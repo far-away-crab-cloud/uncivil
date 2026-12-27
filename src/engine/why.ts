@@ -3,7 +3,7 @@
 
 import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import type { End } from './lookahead';
-import { armyLeft, hasFallen, namesOf, pendingReinforcements, shielded, shielding, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
+import { armyLeft, hasFallen, namesOf, neverBreaks, pendingReinforcements, shielded, shielding, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
 import type { GameResult, GameState, Objective, Side } from './types';
 
 const SIDES: Side[] = ['union', 'confederate'];
@@ -79,7 +79,7 @@ export function why(state: GameState, ends: readonly End[] | null): string[] {
   out.push(
     SIDES.map((s) => {
       const left = wholePercent(shareLeft(state, s));
-      const breaks = shielded(state, s) ? `cannot break while ${whileFull(shielding(state, s))}` : `breaks below ${Math.round(sc.routThreshold[s] * 100)}%`;
+      const breaks = neverBreaks(state, s) ? 'cannot break in this battle' : shielded(state, s) ? `cannot break while ${whileFull(shielding(state, s))}` : `breaks below ${Math.round(sc.routThreshold[s] * 100)}%`;
       return `${ARMY[s]} army: ${left}% left${sc.annihilation ? '' : `, ${breaks}`}.`;
     }).join('\n'),
   );

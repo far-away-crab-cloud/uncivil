@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.14
+
+- **Gaines's Mill: the Union army cannot break.** Only Turkey Hill decides the battle: the Confederates have to capture it before turn 14 is over, and the Union wins by still holding it then. The real Fifth Corps was driven off the hill at sunset and crossed the river in the night, in order, having lost a fifth of its men.
+- Before, the Union army broke below 20%, most often on turns 12 to 14 with Turkey Hill still its own, and a Union player seldom won. Now every game is decided at the hill in the last three turns.
+- The side panel says "The Union cannot break in this battle." wherever an army cannot (Williamsport too).
+- A replay or a saved battle from before this version plays as it did.
+
 ## 0.24.11
 
 - **A unit turns to face the first enemy that attacks it in a turn.** It turns before the attack is worked out, toward an enemy beside it or guns at a distance, and not again before the turn ends. The first attack always meets its front; the ones after it find the unit as the first left it, at its side for 15% more damage or behind it for 30% more and no fire back. Before, a unit that was attacked never turned, and one enemy that got behind it had all of that alone. Now it takes two: one to turn it, and one to strike.

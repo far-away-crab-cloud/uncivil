@@ -1422,6 +1422,9 @@ export function shielded(state: GameState, side: Side): boolean {
   return kept.length > 0 && kept.every((o) => o.owner === side && o.capturePoints >= CAPTURE_POINTS);
 }
 
+/** Whether an army cannot break in this battle at all, whatever it loses: Porter's corps at Gaines's Mill, Meade's army at Williamsport. */
+export const neverBreaks = (state: GameState, side: Side): boolean => !state.scenario.annihilation && !state.scenario.tutorial && !state.scenario.routThreshold[side];
+
 /**
  * Whether a side can be routed yet. Some armies cannot before all of their men are up, and the one that wins when
  * time runs out cannot while every objective it has to keep is at 20/20.

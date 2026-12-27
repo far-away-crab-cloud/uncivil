@@ -532,8 +532,9 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 
 #### Gaines's Mill
 
-- **Confederates** win by capturing Turkey Hill, or by breaking the Union army (below 20%).
+- **Confederates** win by capturing Turkey Hill. The Union army cannot break here, whatever it loses (since 0.24.14): the Fifth Corps was driven off the hill at sunset and crossed the river in order, so the hill decides the day. Before, it broke below 20%, usually on turns 12 to 14 with the hill still its own.
 - **Union** wins by holding Turkey Hill through turn 14, by capturing Gaines's Mill, or by breaking the Confederate army (below 20%).
+- Measured on 0.24.14 over 30 games: a player who plays as well as the computer does on Normal, against the computer on Easy, wins 14 as the Union and 27 as the Confederates, and every game is decided on turns 11 to 14. With the computer on both sides the Union wins 5.
 - Reinforcements arrive for the Union on turns 5 and 12, and for the Confederates on turns 5 and 8. The Confederate army cannot be broken before then.
 - On turns 10 to 12 Hood's and Law's brigades charge with the bayonet (`charges` in the scenario): 1 tile farther, 25% more damage to the next tile, and no return fire from there.
 - Union engineers wait by the bridge, who can dig on Turkey Hill. Each side has a battery of horse artillery, Tidball's and Pelham's, and ambulances.

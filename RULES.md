@@ -397,7 +397,7 @@ A battle ends at once when one of these is true:
 3. The other army breaks at its mark whatever it holds.
 4. An army with no objective to keep breaks at its mark, as does every army where the battle is for [contested ground at the end](#14-the-battles) or has no objectives.
 
-In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up, or before a certain turn.
+In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up, or before a certain turn. And a few armies cannot break at all, whatever they lose: "never" in [the table](#14-the-battles), as for the Union at Gaines's Mill and at Williamsport. The side panel says "The Union cannot break in this battle."
 
 **Medals:** a win earns one star, and two or three for keeping more of the army. How much that takes is set for each battle and side.
 
@@ -457,7 +457,7 @@ First: who moves first, U for the Union and C for the Confederates.
 | First Winchester | C | 10 | Confederates | 20% | 20% | Union: get 4 units off the map (Banks's wagons) |
 | Seven Pines | C | 13 | Union | 20% | 20% | Confederates: hold Seven Pines and Fair Oaks Station |
 | Memphis | U | 12 | Confederates | 20% | 20% | Break the enemy army |
-| Gaines's Mill | C | 14 | Union | 20% | 20% | Union: take Gaines's Mill; Confederates: take Turkey Hill |
+| Gaines's Mill | C | 14 | Union | never | 20% | Union: take Gaines's Mill; Confederates: take Turkey Hill |
 | Malvern Hill | C | 12 | whoever holds it | 20% | 20% | Both: hold The crest at the end |
 | Second Bull Run | C | 15 | Confederates | 20% | 20% | Union: take Deep Cut; Confederates: take Henry Hill |
 | Chantilly | U | 11 | whoever holds it | 20% | 20% | Both: hold The Ox Road at the end |

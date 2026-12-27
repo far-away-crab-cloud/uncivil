@@ -60,7 +60,11 @@ export const GAINES_MILL: Scenario = {
   firstSide: 'confederate',
   turnLimit: 14,
   turnLimitWinner: 'union',
-  routThreshold: { union: 0.2, confederate: 0.2 },
+  // Real: the Fifth Corps was driven off Turkey Hill at sunset and crossed the river in the night, in order, behind Sykes's regulars
+  // and two fresh brigades. It lost about 6,800 of 34,000 men and was not broken up. So the Union army cannot break here: the
+  // day is decided by Turkey Hill. Before 0.24.14 it broke below 20%, and a player who played as well as the computer won 3 games in 12 as
+  // the Union, the army breaking on turns 12 to 14 with the hill still its own. Since then: 7 in 12, every game decided on turns 12 to 14.
+  routThreshold: { union: 0, confederate: 0.2 },
   noRoutWhileWaiting: ['confederate'],
   // Real: Hood's and Law's men went over the swamp and up the hill without stopping to shoot, and broke the line.
   charges: [{ from: 10, until: 12, units: ['c_hood', 'c_law'], more: 0.25 }],
@@ -177,7 +181,7 @@ export const GAINES_MILL: Scenario = {
       'Keep men behind your line for the evening. From turn 10 two fresh Confederate brigades will charge with the bayonet, and those they hit cannot fire back. Shoot them down before they get close.',
       'VICTORY: If you hold Turkey Hill for 14 turns, until it is dark, or break the Confederate army (reduce it below 20% strength after turn 8), then you have won.',
       "If you are feeling bold, you can also win by capturing Gaines's Mill, at the left edge of the map, with infantry.",
-      'DEFEAT: If you lose Turkey Hill, or fall below 20% strength, then your corps will be driven into the river and you will lose.',
+      'DEFEAT: If the Confederates capture Turkey Hill, then your corps will be driven into the river and you will lose. Your corps cannot break in this battle, whatever it loses: only Turkey Hill decides it.',
     ],
     confederate: [
       "You are General Robert E. Lee. This is your first great battle with this army, and Richmond is close enough to hear it.",
@@ -185,7 +189,7 @@ export const GAINES_MILL: Scenario = {
       "Maj. Gen. Stonewall Jackson was supposed to be here this morning. The first of his divisions, Ewell's, comes in at the top of the map on turn 5, and the rest of his men on turn 8.",
       "Bring John Bell Hood's Texans and Evander Law's brigade, who come with Jackson, up to the swamp by turn 10. For three turns they charge without stopping to shoot, and nobody can fire back at them.",
       'One brigade at a time will not do it. Hit the whole Union line at once, and then push where it bends.',
-      'VICTORY: If your infantry captures Turkey Hill (which takes two or more turns), or you break the Union army (reduce it below 20% strength), then you have won.',
+      'VICTORY: If your infantry captures Turkey Hill (which takes two or more turns) within 14 turns, then you have won. The Union corps cannot break in this battle, whatever it loses: only capturing Turkey Hill will do.',
       "DEFEAT: If you lose Gaines's Mill, fail to win within 14 turns, or fall below 20% strength after turn 8, then you will lose.",
     ],
   },

@@ -33,6 +33,7 @@ import {
   canRout,
   shielded,
   shielding,
+  neverBreaks,
   comingArrivals,
   createGame,
   armorOf,
@@ -4234,7 +4235,10 @@ export class BattleScene extends Phaser.Scene {
     this.tellBreak?.();
     // which army cannot break, and the objectives that keep it from breaking, by their names
     const held = safe ? `${safe === 'union' ? 'The Union' : 'Confederates'} cannot break while ${whileFull(shielding(this.state, safe))}.` : '';
-    this.routText.setFontSize(12).setText(held || (marks ? 'Below its black mark, an army loses.' : ''));
+    // and the army that cannot break at all, which has no mark on its bar
+    const never = (['union', 'confederate'] as Side[]).filter((s) => neverBreaks(this.state, s));
+    const unbroken = never.length > 1 ? 'Neither army can break in this battle.' : never.length ? `${never[0] === 'union' ? 'The Union' : 'Confederates'} cannot break in this battle.` : '';
+    this.routText.setFontSize(12).setText(held || unbroken || (marks ? 'Below its black mark, an army loses.' : ''));
     // it has two lines over the objectives: a little smaller first, if it is longer
     for (let size = 11; size >= 10 && this.routText.getWrappedText().length > 2; size--) this.routText.setFontSize(size);
     this.routText.setY(MAP_Y + (this.routText.getWrappedText().length > 1 ? BAR_Y + BAR_GAP + 18 : 121));
