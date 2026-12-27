@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.0
+
+- **A commander counts for the Nerve of their units.** While a commander is on the field, the units they lead have more Nerve: 1 for a named commander, 2 for one with a battle bonus, 3 for one whose units stand firm (Thomas, Chamberlain, Cleburne, Jackson). The unit's card shows it in brackets after the unit's own Nerve, "6 (+3)", and the note names the commander. When a commander leaves the field, a line over the map and in the log says so, and what their units lose. Standing firm is that 3, no longer 2 more on top. A side with nobody in command has 1 less. Under generals' careers a promoted commander adds 1 more and a relieved one 1 less.
+- **Wagons, ambulances, ordnance wagons and the Signal Corps have a Nerve of 5**, and can be pinned, driven back and routed like anyone. Routed, they do nothing for anyone. Not in a battle whose goal is to protect them or to get them away (Iuka, First Winchester, Williamsport): there that side's make no nerve checks. Civilians make none anywhere.
+- The computer chooses which way its units face, so that fewer enemies stand at their sides and behind them.
+- The People screen says what each commander adds to Nerve.
+
 ## 0.23.3
 
 - An army is not wiped out while more of it is still to come than has reached the map. At Chancellorsville, destroying every Confederate unit on the map before General Jackson's march arrives no longer ends the battle: the log says that the battle goes on, and Jackson's men arrive on turns 5, 6 and 7 as before.

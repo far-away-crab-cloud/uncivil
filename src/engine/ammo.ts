@@ -40,7 +40,7 @@ export function spendVolley(state: GameState, u: Unit): void {
 const near = (a: Point, b: Point) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 
 /** Whether a friendly ordnance wagon stands beside this tile. */
-export const besideOrdnance = (state: GameState, side: Side, at: Point): boolean => state.units.some((w) => w.type === 'ordnance' && w.side === side && near(w, at) === 1);
+export const besideOrdnance = (state: GameState, side: Side, at: Point): boolean => state.units.some((w) => w.type === 'ordnance' && w.side === side && !w.routed && near(w, at) === 1);
 
 /** At the start of its side's turn, before it is forgotten whether it attacked (`fired`): what the unit gets back. */
 export function resupply(state: GameState, u: Unit): void {

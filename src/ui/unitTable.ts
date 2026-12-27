@@ -19,7 +19,7 @@ const COLUMNS: { of: Column; letter: string; word?: string; means: string; w: nu
   { of: 'health', letter: '+', means: 'Health, out of 10. With less of it, a unit also hits less hard', w: 40, frame: 1 },
   { of: 'range', letter: 'R', means: 'Range: how many tiles away it can attack', w: 36, frame: 2 },
   { of: 'both', letter: 'A+', means: 'Attack move: whether it can move and then attack in the same turn', w: 36, frame: 3 },
-  { of: 'nerve', letter: 'N', means: 'Nerve, from 1 to 9: how many times in 10 it holds when one attack takes a fifth of its health', w: 40, frame: -1 },
+  { of: 'nerve', letter: 'N', means: 'Nerve, from 1 to 9: how many times in 10 it holds when one attack takes a fifth of its health. The number in brackets is its commander\'s, and is lost when the commander leaves the field', w: 40, frame: -1 },
   { of: 'veteran', letter: '★', means: `Veterans: stars earned in earlier battles of a campaign. ★ ${STAR_GIVES[0]}, ★★ also ${STAR_GIVES[1]}, ★★★ also ${STAR_GIVES[2]}`, w: 36, frame: 4 },
   { of: 'supply', letter: 'A', means: 'Ammunition left. ∞ means it cannot run out in this battle', w: 38, frame: 5 },
 ];

@@ -1,7 +1,7 @@
 import { BAYONET, isOut, resupply, spendVolley, withOrdnance } from './ammo';
 import { ATTACK_BONUS, careerFactor, chargeOf, DEFEND_BONUS, hasBonus, moveOf, standsFirm } from './bonus';
 import { veteranFactor } from './veterans';
-import { hasMorale, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
+import { hasMorale, leadNews, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
 import { beginErrand, marchErrands } from './errand';
 import { angleDamage, angleOf, faceAll, faceAtFirst, guardsFace } from './facing';
 import { noLosses, recordLoss } from './casualties';
@@ -369,6 +369,11 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
     text: 'Its three campaigns can be played again, as the Confederates. The other campaigns and the whole war are not listed for now. Every battle can still be fought by itself.',
   },
   {
+    id: 'lead-2026-12-27',
+    name: 'Commanders count for Nerve',
+    text: "A unit's card now shows its Nerve as \"6 (+3)\": its own, and what its commander adds while on the field. Most commanders add 1 or 2, and a few add 3.\nWhen a commander leaves the field, their units lose it.\nWagons, ambulances and the Signal Corps have a Nerve of 5, and can be routed.",
+  },
+  {
     id: 'hold-2026-12-26',
     name: 'Driven off a place',
     text: "When a unit is driven off a place its side has to keep, nobody can take that place before the turn ends.\nRifle pits, farmhouses and villages give 1 more Nerve. A unit that is driven back can pass through a friend behind it.",
@@ -509,7 +514,7 @@ export const SPOTTED_BONUS = 1.15;
 /** A Signal Corps unit of `side` on a hill or fort within SIGNAL_REACH of `at`, which can see it. */
 export function spotter(state: GameState, side: Side, at: Point): Unit | undefined {
   if (isBlinding(state)) return undefined;
-  return state.units.find((s) => s.side === side && s.type === 'signal' && isHigh(terrainAt(state, s.x, s.y)) && manhattan(s, at) <= SIGNAL_REACH);
+  return state.units.find((s) => s.side === side && s.type === 'signal' && !s.routed && isHigh(terrainAt(state, s.x, s.y)) && manhattan(s, at) <= SIGNAL_REACH);
 }
 
 /** A boat with a mortar: it reaches far, but cannot hit a ship under way. */
@@ -1127,6 +1132,15 @@ export function endTurn(state: GameState): TurnStartInfo {
     }
   }
   const nerve = hasMorale(state) ? routedTurn(state, next) : { fled: [], rallied: [] };
+  // a unit that has just rallied is under the battle's orders again like the rest: it was running when they were given out
+  if (!sc.oldLead) {
+    for (const id of nerve.rallied) {
+      const u = state.units.find((v) => v.id === id);
+      if (!u) continue;
+      beginErrand(state, u);
+      if (takesNoOrders(state, u)) u.moved = u.acted = true;
+    }
+  }
   const arrived: Unit[] = [];
   if (state.ferried === undefined && sc.reinforcements.some((r) => r.ferry && r.side === next && ferryReady(state, r))) state.ferried = state.turn;
   for (const r of sc.reinforcements) {
@@ -1146,6 +1160,7 @@ export function endTurn(state: GameState): TurnStartInfo {
   const spread = burnDown(state);
   checkVictory(state);
   const events = state.result ? [] : fireEvents(state, 'turnStart');
+  leadNews(state);
   return { arrived, events, scorched, spread, ...(weather ? { weather } : {}), ...(nerve.fled.length ? { fled: nerve.fled } : {}), ...(nerve.rallied.length ? { rallied: nerve.rallied } : {}), ...(marched.length ? { marched } : {}) };
 }
 

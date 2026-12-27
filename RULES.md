@@ -36,11 +36,11 @@ Contents: [1. The basics](#1-the-basics) · [2. The turn](#2-the-turn) · [3. Th
 | Mortars | 2 | 3–5 | no | no | no | – | 7 |
 | Sharpshooters | 3 | 1–2 | no | no | no | 4 | 7 |
 | Civilians | 3 | – | – | – | no | – | – |
-| Wagons | 4 | – | – | – | no | – | – |
+| Wagons | 4 | – | – | – | no | – | 5 |
 | Engineers | 3 | 1 | yes | yes | no | 4 | 6 |
-| Signal Corps | 3 | – | – | – | no | – | – |
-| Ambulances | 4 | – | – | – | no | – | – |
-| Ordnance Wagons | 4 | – | – | – | no | – | – |
+| Signal Corps | 3 | – | – | – | no | – | 5 |
+| Ambulances | 4 | – | – | – | no | – | 5 |
+| Ordnance Wagons | 4 | – | – | – | no | – | 5 |
 | Ironclads | 3 | 1–3 | yes | yes | no | – |8 |
 | Gunboats | 5 | 1–3 | yes | yes | no | – |7 |
 
@@ -134,7 +134,8 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
    - 1 more with a friend that can fight beside it;
    - 1 more in rifle pits, or on a farmhouse or village tile: cover that men dug or built. Woods and hills give none. The [terrain table](#terrain-table) has what each kind of ground gives, and of rifle pits and the ground under them only the greater counts;
    - 1 more for each [veteran star](#12-campaigns);
-   - 2 more if it stands firm ([commanders](#8-commanders)).
+   - as many more as its commander's number, from 1 to 3, while the commander is on the field ([commanders](#8-commanders));
+   - 1 less while nobody commands its side.
 4. A unit that fails the check, and has more than 3 health left, is
    - **pinned**, if the attacker is 2 or more tiles away: on its side's next turn it may act where it stands, but not move;
    - **driven back**, if the attacker is beside it: it goes one tile away from the attacker, to a free tile that it can stand on, out of the enemy's reach if it can be. If its own men stand in the way, it passes through one of them to the free tile straight behind him. If there is neither, it stays and loses 1 more health.
@@ -143,7 +144,9 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
    - It does not fire back, takes no objectives, and has no zone of control.
    - An attack on it destroys it.
 6. When a unit is driven off an objective its side has to keep, or routed from it, nobody can capture that objective before the turn ends: its side has a turn to come back.
-7. These make no nerve checks when they are hit: ships, units that do not fight, and troops in a fort, earthworks or a sunken road. Only an attack calls for one, not return fire.
+7. These make no nerve checks when they are hit: ships, civilians, and troops in a fort, earthworks or a sunken road. Only an attack calls for one, not return fire.
+   - Wagons, ambulances, ordnance wagons and the Signal Corps do not fight, but have a Nerve of 5 and check it like anyone. Routed, an ambulance tends nobody, ordnance wagons supply nobody and a signal station reports nothing.
+   - Not in a battle whose goal is to protect them or to get them away ([the battles](#14-the-battles)): there none of that side's make nerve checks.
 8. There is no morale in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it.
 
 #### Brigades known for their nerve
@@ -328,7 +331,9 @@ Hot shot can set the barracks alight. Infantry and engineers of the fort can put
 2. A commander just off the edge of the map counts, as long as units of theirs are on it.
 3. An army's own commander helps only the units directly under them, not the whole army.
 4. A unit gets one commander's bonus: the nearest above it whose bonus is of use to it.
-5. Units that **stand firm** count 2 more Nerve, both when they are hit hard ([morale](#morale)) and when they fire back ([firing back](#firing-back)).
+5. A commander adds to the Nerve of the units they lead, while they are on the field: 1 for a named commander, 2 for one with an advantage in the table below, and 3 for one whose units **stand firm**. It counts when the units are hit hard ([morale](#morale)) and when they fire back ([firing back](#firing-back)), and it is lost when the commander leaves the field: the game says so by name. The unit's card has it in brackets after the unit's own Nerve: "6 (+3)".
+6. Standing firm is that 3, and nothing more on top of it.
+7. Under [generals' careers](#12-campaigns) a promoted commander adds 1 more and a relieved one 1 less, never less than 0 nor more than 3.
 
 ### Famous commanders
 

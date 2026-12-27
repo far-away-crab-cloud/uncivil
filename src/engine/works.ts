@@ -53,7 +53,7 @@ export const aidFor = (state: GameState, u: Unit, v: Unit): number =>
 
 /** The units an ambulance could tend from `from`: it can move first, unlike engineers. */
 function patients(state: GameState, u: Unit, from: Point): Point[] {
-  if (u.type !== 'ambulance' || u.acted || !aidLeft(state, u) || crabAlive(state)) return [];
+  if (u.type !== 'ambulance' || u.acted || u.routed || !aidLeft(state, u) || crabAlive(state)) return [];
   return neighbors(state, from.x, from.y).filter((p) => {
     const v = unitAt(state, p.x, p.y);
     return !!v && v.side === u.side && aidFor(state, u, v) > 0;

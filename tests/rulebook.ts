@@ -1,12 +1,12 @@
 // The tables and the numbers of RULES.md, made from the code. rulebook.test.ts compares the two.
 
 import { BAYONET, VOLLEYS } from '../src/engine/ammo';
-import { ATTACK_BONUS, BONUS_EFFECT, BONUSES, DEFEND_BONUS, PROMOTION_BONUS } from '../src/engine/bonus';
+import { ATTACK_BONUS, BONUS_EFFECT, BONUSES, DEFEND_BONUS, LEAD, LEAD_MOST, PROMOTION_BONUS } from '../src/engine/bonus';
 import { AID_SHARE, AID_STRENGTH, BASE_DAMAGE, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, CAPTURE_POINTS, DAMAGE_SCALE, MINE_CHANCE, MINE_DAMAGE, MORTAR_RANGE, NIGHT_CUT, PITS_STEADY, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from '../src/engine/data';
 import { DIFFICULTIES, difficultyName, HITS } from '../src/engine/difficulty';
 import { CONTACT } from '../src/engine/march';
 import { FAR_REAR_NERVE, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
-import { CORNERED, FIRM, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
+import { CORNERED, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
 import { PICKETS_SEE, RIDERS_SEE } from '../src/engine/plans';
 import { DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
 import type { Scenario, Side, Terrain, UnitType } from '../src/engine/types';
@@ -178,10 +178,13 @@ export const FACTS: string[] = [
   `never less than ${NERVE_LEAST} nor more than ${NERVE_MOST}`,
   `**Nerve**, from ${NERVE_LEAST} to ${NERVE_MOST}`,
   `1 less if the attack took at least ${pct(MORALE_HARD)} of its health`,
-  `${FIRM} more if it stands firm`,
+  `as many more as its commander's number, from ${LEAD.named} to ${LEAD_MOST}, while the commander is on the field`,
+  `${LEAD.named} for a named commander, ${LEAD.known} for one with an advantage in the table below, and ${LEAD.firm} for one whose units **stand firm**`,
+  '1 less while nobody commands its side',
+  `have a Nerve of ${UNIT_STATS.ambulance.nerve} and check it like anyone`,
   `has more than ${ROUT_AT / 10} health left`,
   `if it has ${ROUT_AT / 10} health or less left, is **routed**`,
-  'These make no nerve checks when they are hit: ships, units that do not fight, and troops in a fort, earthworks or a sunken road',
+  'These make no nerve checks when they are hit: ships, civilians, and troops in a fort, earthworks or a sunken road',
   `${PITS_STEADY} more in rifle pits, or on a farmhouse or village tile: cover that men dug or built. Woods and hills give none`,
   'of rifle pits and the ground under them only the greater counts',
   'it passes through one of them to the free tile straight behind him',

@@ -24,12 +24,12 @@ function outcomes(make: () => GameState, a = 'a', d = 'd') {
 }
 
 describe('Nerve', () => {
-  it('is a number for each kind that fights, and none for those who do not', () => {
+  it('is a number for each kind of unit, those who follow the army too, and none for civilians', () => {
     const s = field(open(3), [], RULE);
     const of = (type: UnitType) => nerveOf(s, { side: 'union', name: 'x', type });
     expect((['infantry', 'cavalry', 'dismounted', 'engineer'] as const).map(of)).toEqual([6, 6, 6, 6]);
     expect((['artillery', 'horse', 'mortar', 'sharpshooter'] as const).map(of)).toEqual([7, 7, 7, 7]);
-    expect((['civilian', 'wagon', 'signal', 'ambulance', 'ordnance'] as const).map(of)).toEqual([0, 0, 0, 0, 0]);
+    expect((['civilian', 'wagon', 'signal', 'ambulance', 'ordnance'] as const).map(of)).toEqual([0, 5, 5, 5, 5]);
     expect((['ironclad', 'gunboat'] as const).map(of)).toEqual([8, 7]); // for firing back only
   });
 
@@ -98,10 +98,10 @@ describe('The test of nerve', () => {
     expect(moraleNeeds(s, the(s, 'd'), 20, 100)).toBe(9); // 8 and 2 stars, and 9 is the most
   });
 
-  it('is never made by ships, by those who do not fight, or behind works', () => {
+  it('is never made by ships, by civilians, or behind works', () => {
     const ships = field(['wwwww'], [u('a', 'union', 1, 0, 'gunboat'), u('d', 'confederate', 2, 0, 'gunboat')], RULE);
     expect(moraleNeeds(ships, the(ships, 'd'), 50, 100)).toBeNull();
-    const train = duel(RULE, [u('w', 'confederate', 5, 1, 'wagon')]);
+    const train = duel(RULE, [u('w', 'confederate', 5, 1, 'civilian')]);
     expect(moraleNeeds(train, the(train, 'w'), 50, 100)).toBeNull();
     for (const ground of ['W', 's']) {
       const s = field([`..${ground}....`], [u('a', 'union', 1, 0), u('d', 'confederate', 2, 0)], RULE);
@@ -223,8 +223,8 @@ describe('The test of nerve', () => {
 
 describe("The unit's card", () => {
   it('has Nerve as it stands now, and says what counts for and against it', () => {
-    const s = field(open(7), [u('a', 'union', 2, 1), u('b', 'union', 3, 0), u('d', 'confederate', 3, 1), u('e', 'confederate', 5, 1), u('w', 'confederate', 6, 1, 'wagon')], RULE);
-    expect(unitRow(s, the(s, 'd')).nerve).toBe('5');
+    const s = field(open(7), [u('a', 'union', 2, 1), u('b', 'union', 3, 0), u('d', 'confederate', 3, 1), u('e', 'confederate', 5, 1), u('w', 'confederate', 6, 1, 'civilian')], RULE);
+    expect(unitRow(s, the(s, 'd')).nerve).toBe('6'); // its own: the note has what it comes to where it stands
     expect(unitRow(s, the(s, 'd')).notes).toContain('Nerve 6, −1 enemies on two sides: holds 5 in 10');
     expect(unitRow(s, the(s, 'e')).nerve).toBe('6');
     expect(unitRow(s, the(s, 'e')).notes).toContain('Nerve 6: holds 6 in 10');
@@ -248,7 +248,7 @@ describe("The unit's card", () => {
   });
 
   it('says of a unit that does not fight that it does not fire back or check its nerve, and keeps the other notes short', () => {
-    const s = field(open(7), [u('a', 'union', 2, 1, 'ambulance'), u('g', 'union', 4, 1), u('d', 'confederate', 6, 1)], RULE);
+    const s = field(open(7), [u('a', 'union', 2, 1, 'civilian'), u('g', 'union', 4, 1), u('d', 'confederate', 6, 1)], RULE);
     expect(unitRow(s, the(s, 'a'))).toMatchObject({ nerve: '–' });
     expect(unitRow(s, the(s, 'a')).notes).toContain('Cannot fight: no fire back, no nerve checks');
     the(s, 'g').guard = true;

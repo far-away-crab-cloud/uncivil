@@ -2,12 +2,12 @@
 // is how many times in 10 it holds. Who the troops are is data: a number for each kind of unit, and one of their own for a few brigades that were
 // known for standing, or for not standing. Nothing here knows which war it is.
 
-import { standsFirm } from './bonus';
+import { isLeaderless, leadOf, ledBefore, standsFirm, surname } from './bonus';
 import { crabOn } from './crab';
 import { PITS_STEADY, TERRAIN, UNIT_STATS } from './data';
 import { angleNerve, faceAtFirst } from './facing';
 import { dugIn, fights, hasRule, isBoat, manhattan, neighbors, objectiveAt, pitAt, pitsCount, rand, reachableTiles, stepCost, terrainAt, unitAt } from './rules';
-import type { GameState, Objective, Point, Unit } from './types';
+import type { GameState, Objective, Point, Unit, UnitType } from './types';
 import { lineageOf, veteranStars } from './veterans';
 
 /** A hit has to take this share of the health a unit had to make it test at all. */
@@ -80,30 +80,69 @@ export const NERVE_MOST = 9;
 /** Whether firing back takes nerve: the first time in a turn is sure, and each one after that is a nerve check. Not where there is no morale, nor in a replay from before. */
 export const nerveReplies = (state: GameState): boolean => hasRule(state, 'reprisal') && hasMorale(state) && !state.scenario.oldReply;
 
+/** Those who follow an army and do not fight: they have a Nerve all the same, and can be pinned, driven back and routed. */
+const TRAIN: UnitType[] = ['wagon', 'signal', 'ambulance', 'ordnance'];
+/** Not in a battle whose goal is to protect them or to get them away: there they do as that goal says. Nor in a replay from before they had a Nerve. */
+const trainChecks = (state: GameState, side: Unit['side']): boolean => !state.scenario.oldLead && state.scenario.protect?.side !== side && state.scenario.exit?.side !== side;
+
 /** A unit's own Nerve, 1 to 9: how many times in 10 it holds. A ship has one for firing back only. 0 for those who do not fight. */
 export function nerveOf(state: GameState, u: Pick<Unit, 'side' | 'name' | 'type'>): number {
   const usual = UNIT_STATS[u.type].nerve;
-  if (!usual) return 0;
+  if (!usual || (TRAIN.includes(u.type) && !trainChecks(state, u.side))) return 0;
   const k = lineageOf(u);
   const own = k ? KNOWN[k] : undefined;
   // a brigade known for its nerve had it from its first day; the others of a raw army have yet to find theirs
   return own ?? Math.max(NERVE_LEAST, usual - (state.scenario.raw ?? 0));
 }
 
+/**
+ * The commanders who have left the field since this was last asked, one line each for the log: who, and what their
+ * units lose by it, or have now under whoever leads them instead. It writes the lines into the log itself.
+ */
+export function leadNews(state: GameState): string[] {
+  if (!hasMorale(state) || state.scenario.oldLead) return [];
+  const now = new Map<string, { n: number; name: string; units: string[] }>();
+  for (const u of state.units) {
+    const lead = nerveOf(state, u) ? leadOf(state, u) : null;
+    if (!lead) continue;
+    const row = now.get(lead.who.id) ?? { n: lead.n, name: lead.who.name, units: [] };
+    row.units.push(u.id);
+    now.set(lead.who.id, row);
+  }
+  const before = ledBefore.get(state);
+  ledBefore.set(state, now);
+  const lines: string[] = [];
+  for (const [id, was] of before ?? []) {
+    if (now.has(id)) continue;
+    const left = state.units.filter((u) => was.units.includes(u.id));
+    if (!left.length) continue; // they went with the last of their men
+    const next = leadOf(state, left[0]);
+    lines.push(`${was.name} has left the field. Their units lose +${was.n} Nerve${next ? `, and have +${next.n} under ${surname(next.who.name)}` : ''}.`);
+  }
+  state.log.push(...lines);
+  return lines;
+}
+
 /** What counts for or against a unit when it tests, each with its reason, for whoever wants to know why. */
-export function moraleMods(state: GameState, defender: Unit, share: number, from?: Point): { n: number; why: string }[] {
+export function moraleMods(state: GameState, defender: Unit, share: number, from?: Point): { n: number; why: string; lead?: boolean }[] {
   const angle = from ? angleNerve(state, from, defender) : null;
   const beside = neighbors(state, defender.x, defender.y).map((p) => unitAt(state, p.x, p.y)).filter((u): u is Unit => !!u && fights(u) && !u.routed);
   const stars = veteranStars(state, defender);
   const steady = steadiedBy(state, defender);
+  const old = !!state.scenario.oldLead;
+  const lead = leadOf(state, defender);
   return [
+    // the commander's number comes first: it is shown beside the unit's own
+    ...(lead ? [{ n: lead.n, why: surname(lead.who.name), lead: true }] : []),
+    ...(!old && isLeaderless(state, defender.side) ? [{ n: -1, why: 'nobody in command' }] : []),
     ...(share >= MORALE_HARD ? [{ n: -1, why: 'a heavy blow' }] : []),
     ...(angle ? [angle] : []),
     ...(beside.filter((u) => u.side !== defender.side).length >= 2 ? [{ n: -1, why: 'enemies on two sides' }] : []),
     ...(beside.some((u) => u.side === defender.side) ? [{ n: 1, why: 'friends beside it' }] : []),
     ...(steady ? [steady] : []),
     ...(stars ? [{ n: stars, why: stars > 1 ? 'veteran stars' : 'a veteran star' }] : []),
-    ...(standsFirm(state, defender) ? [{ n: FIRM, why: 'stands firm' }] : []),
+    // standing firm is the commander's 3 now; in a replay from before, it is 2 more as it was
+    ...(old && standsFirm(state, defender) ? [{ n: FIRM, why: 'stands firm' }] : []),
   ];
 }
 

@@ -89,6 +89,22 @@ function nearestFoe(state: GameState, u: Unit, within: number): Unit | undefined
   return best;
 }
 
+/**
+ * The way a unit standing at `at` had better face, where that is not the way it turns by itself (toward the nearest
+ * enemy): the one that leaves the fewest enemies within SIGHT tiles at its side and rear. One beside it counts three
+ * times one farther off, and one behind twice one at the side. Undefined when turning by itself is as good.
+ */
+export function safestFacing(state: GameState, u: Unit, at: Point): Facing | undefined {
+  if (!hasFacing(state) || !faces(u)) return undefined;
+  const foes = state.units.filter((e) => e.side !== u.side && fights(e) && !e.routed && manhattan(e, at) <= SIGHT);
+  if (foes.length < 2) return undefined;
+  const cost = (f: Facing) => foes.reduce((sum, e) => sum + (manhattan(e, at) === 1 ? 3 : 1) * { front: 0, side: 1, rear: 2 }[quarter(at, f, e)], 0);
+  const nearest = foes.reduce((a, b) => (manhattan(b, at) < manhattan(a, at) ? b : a));
+  const usual = toward(at, nearest, u.facing) ?? u.facing;
+  const best = FACINGS.reduce((a, b) => (cost(b) < cost(a) ? b : a), usual ?? FACINGS[0]);
+  return best === usual ? undefined : best;
+}
+
 /** Turn the unit toward the nearest enemy within `within` tiles. False if there is none. */
 export function faceFoe(state: GameState, u: Unit, within = SIGHT): boolean {
   const foe = faces(u) ? nearestFoe(state, u, within) : undefined;

@@ -176,7 +176,13 @@ function isPresent(state: GameState, ch: Character): boolean {
 /** Presence only changes when an event fires or a unit comes or goes, so it is worked out once for each of those. */
 const presence = new WeakMap<GameState, { key: string; present: Map<string, boolean> }>();
 /** After an undo: the same key may stand for another state of things. */
-export const forgetPresence = (state: GameState) => void presence.delete(state);
+export const forgetPresence = (state: GameState) => {
+  presence.delete(state);
+  ledBefore.delete(state);
+};
+
+/** Who led whom when it was last asked (leadNews in morale.ts), by commander. Not kept with a saved battle: after a load or an undo the first look tells nothing. */
+export const ledBefore = new WeakMap<GameState, Map<string, { n: number; name: string; units: string[] }>>();
 
 export function commanderPresent(state: GameState, ch: Character): boolean {
   const key = `${state.firedEvents.size}:${state.units.length}:${state.turn}:${state.active}`;
@@ -201,6 +207,38 @@ export function bonusOf(state: GameState, u: Unit): Bonus | null {
 }
 
 export const hasBonus = (state: GameState, u: Unit, kind: BonusKind): boolean => bonusOf(state, u)?.kind === kind;
+
+/** What a commander adds to the Nerve of the units they lead, while they are on the field: by what is known of them. */
+export const LEAD = { named: 1, known: 2, firm: 3 } as const;
+export const LEAD_MOST = 3;
+
+/** A commander's number before any career in a campaign has changed it. */
+export function leadBase(c: Character): number {
+  const b = bonusOfCharacter(c);
+  return c.nerve ?? (b?.firm ? LEAD.firm : b ? LEAD.known : LEAD.named);
+}
+
+/**
+ * A commander's number for Nerve, 0 to 3: their own where a battle gives one, else 1 for a named commander, 2 for one
+ * with a bonus and 3 for one whose men stand firm. Generals' careers: 1 more when promoted, 1 less when relieved.
+ */
+export function leadOfCharacter(state: GameState, c: Character): number {
+  const base = leadBase(c);
+  const career = state.scenario.careers?.[c.id];
+  return Math.max(0, Math.min(LEAD_MOST, base + (career === 'promoted' ? 1 : career === 'relieved' ? -1 : 0)));
+}
+
+/** The name a commander goes by in a few words: "Thomas" for "George H. Thomas", "Hill" for "A. P. Hill Jr.". */
+export const surname = (name: string): string => name.replace(/"[^"]*"/g, ' ').replace(/,?\s+(Jr\.|Sr\.|II|III)$/, '').trim().split(/\s+/).at(-1) ?? name;
+
+/** The commander whose number a unit has for its Nerve, and the number: null when it has none, or they are not on the field. */
+export function leadOf(state: GameState, u: Unit): { n: number; who: Character } | null {
+  if (state.scenario.oldLead) return null;
+  const c = commanderOf(state, u);
+  if (!c || !commanderPresent(state, c)) return null;
+  const n = leadOfCharacter(state, c);
+  return n ? { n, who: c } : null;
+}
 
 /** Whether a unit stands firm: its commander is on the field, and is one whose men fire back at everyone. */
 export const standsFirm = (state: GameState, u: Unit): boolean => !UNIT_STATS[u.type].indirect && !!bonusOf(state, u)?.firm;

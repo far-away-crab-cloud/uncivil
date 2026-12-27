@@ -5,6 +5,7 @@
 
 import { standsFirm } from './bonus';
 import { nerveReplies, steadies } from './morale';
+import { safestFacing } from './facing';
 import { crabTarget, performAction, type UnitAction } from './actions';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
@@ -869,6 +870,15 @@ const pitsNow = (state: GameState, u: Unit, plan: UnitAction, enemy: number): bo
 
 /** Pick the next unit to act (or null when the side is done). */
 export function nextAIAction(state: GameState): UnitAction | null {
+  const action = chooseAction(state);
+  if (!action || action.then === 'attack' || action.face) return action;
+  // it looks after its sides and rear: where turning toward the nearest enemy would leave more of them there, it faces another way
+  const u = state.units.find((v) => v.id === action.unitId);
+  const face = u && safestFacing(state, u, action.to);
+  return face ? { ...action, face } : action;
+}
+
+function chooseAction(state: GameState): UnitAction | null {
   const mine = state.units.filter((u) => u.side === state.active && !u.acted);
   if (!mine.length) return null;
   const fuse = fireTheMine(state, mine);

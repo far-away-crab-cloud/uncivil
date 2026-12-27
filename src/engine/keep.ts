@@ -71,4 +71,5 @@ export function unpackState(state: GameState, s: SavedState) {
   });
   // the ground the engineers changed
   restoreWorks(state, s.works);
+  forgetPresence(state); // who is on the field is worked out anew, and nobody is said to have just left it
 }

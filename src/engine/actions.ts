@@ -6,6 +6,7 @@ import { crabById, fireTick, strikeCrab, type Burn, type CrabHit } from './crab'
 import { attack, capture, checkVictory, escape, fireEvents, getUnit, leavesMap, moveUnit, strikeMine, wait } from './rules';
 import { scout } from './plans';
 import { settleFacing, type Facing } from './facing';
+import { leadNews } from './morale';
 import type { ActionContext, AttackResult, GameState, MineHit, Point, ScenarioEvent, Work } from './types';
 import { doWork, type WorkKind } from './works';
 
@@ -119,5 +120,6 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
     outcome.burns = fireTick(state, unit.id);
     if (outcome.burns.some((b) => b.destroyed) && !state.result) checkVictory(state);
   }
+  leadNews(state); // a commander who has left the field by this, into the log
   return outcome;
 }

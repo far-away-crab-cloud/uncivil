@@ -5014,6 +5014,8 @@ export class BattleScene extends Phaser.Scene {
     const old = this.logWrapped;
     const before = this.logLines().length;
     // an undo or a replay can also take messages away
+    // a commander who has just left the field is said over the map too: their units have lost what they added
+    if (old.length) for (const entry of log.slice(old.length)) if (entry.includes(' has left the field. ')) this.popText(GAME_W / 2 - 160, MAP_Y + 40, entry, '#ffd84a');
     this.logWrapped = log.map((entry, i) => (old[i]?.entry === entry ? old[i] : { entry, lines: this.logText.getWrappedText(unbroken(inWords(entry))) }));
     const now = `${turn} ${active}`;
     if (old.length === log.length && old.every((m, i) => m === this.logWrapped[i]) && now === this.logTurn) return;

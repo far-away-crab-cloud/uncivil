@@ -390,7 +390,7 @@ export const CAMP: Scenario = {
         lines: [
           { speaker: 'hancock', text: 'Hold there, Maine. One more turn will do it.' },
           { speaker: 'narrator', text: 'In a battle every unit has a front: the white bar on one edge of its tile. An attack at its side does 15% more damage. One from behind does 30% more, and is not fired back at. The order Face turns a unit.' },
-          { speaker: 'narrator', text: 'Every unit there has a Nerve from 1 to 9: infantry has 6. When one attack takes a fifth of its health, it holds that many times in 10. If it does not, it is pinned for a turn, or driven back a tile. With 3 health or less it is routed, and runs.' },
+          { speaker: 'narrator', text: 'Every unit there has a Nerve from 1 to 9: infantry has 6. When one attack takes a fifth of its health, it holds that many times in 10. If it does not, it is pinned for a turn, or driven back a tile. With 3 health or less it is routed, and runs. A commander on the field adds to the Nerve of their units: the card shows it in brackets.' },
           { speaker: 'narrator', text: 'A unit fires back at the first enemy that attacks it in a turn. At the second, infantry fires back 6 times in 10, and at the third 4 times in 10. So several attacks on one unit in the same turn pay.' },
         ],
         hint: 'Press End Turn.',

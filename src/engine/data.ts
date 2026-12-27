@@ -124,7 +124,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: false,
     value: 8,
-    nerve: 0,
+    nerve: 5,
     description: "An army's food and ammunition on wheels. They cannot fight, and are taken by any attack.",
   },
   engineer: {
@@ -148,7 +148,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: false,
     value: 8,
-    nerve: 0,
+    nerve: 5,
     description: 'Flagmen who watch from high ground. On a hill, they watch 4 tiles around: friendly guns hit anything there 15% harder. They cannot fight.',
   },
   ambulance: {
@@ -160,7 +160,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: false,
     value: 4,
-    nerve: 0,
+    nerve: 5,
     description: 'Stretcher-bearers and their wagons. They can move, then tend a unit beside them that has not attacked: it gets back up to 2 health. They cannot fight, and are easily taken.',
   },
   ordnance: {
@@ -172,7 +172,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: false,
     value: 8,
-    nerve: 0,
+    nerve: 5,
     description: 'Ammunition by the box. Under the Ammunition rule, a unit that starts its turn beside them is supplied in full. They cannot fight, and are easily taken.',
   },
   ironclad: {

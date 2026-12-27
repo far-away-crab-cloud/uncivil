@@ -190,6 +190,8 @@ export interface Character {
   face?: string;
   /** A battle bonus of their own, for made-up generals; real ones have theirs in engine/bonus.ts. */
   bonus?: { kind: 'march' | 'attack' | 'defend' | 'guns'; name: string };
+  /** What they add to the Nerve of the units they lead while they are on the field, 0 to 3, when it is not what the rule gives (leadOfCharacter in engine/bonus.ts). */
+  nerve?: number;
   /** Ids of the units this character leads, highlighted on the map while they speak. */
   units?: string[];
   /** Where they are while none of their units is on the map: a unit they are with, or a tile, shown at the edge on that side. */
@@ -347,6 +349,8 @@ export interface Scenario {
   oldReply?: boolean;
   /** A replay from before cover that was dug or built counted for Nerve, a unit could fall back through a friend, and a place could not be taken in the turn its holder was driven off. */
   oldNerve?: boolean;
+  /** A replay from before commanders counted for Nerve, and units that do not fight had one: standing firm is 2 more Nerve, as it was. */
+  oldLead?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */
   oldWire?: boolean;
   /** A battle recorded before an army with most of its men still to come could not be wiped out. */

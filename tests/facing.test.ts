@@ -235,3 +235,18 @@ describe('a replay', () => {
     expect(again.units.map((x) => [x.id, x.x, x.y, x.hp, x.facing])).toEqual(s.units.map((x) => [x.id, x.x, x.y, x.hp, x.facing]));
   });
 });
+
+describe('The computer', () => {
+  it('faces the way that leaves the fewest enemies at its side and rear, where turning by itself would not', async () => {
+    const { safestFacing } = await import('../src/engine/facing');
+    // three enemies beside it: above, to the right and below. By itself it turns up, toward the first of the nearest,
+    // and then one is at its side and one behind it. Facing right, two are at its sides and none behind
+    const s = field(['.....', '.....', '.....', '.....', '.....'], [u('d', 'confederate', 2, 2), u('a', 'union', 2, 1), u('b', 'union', 3, 2), u('c', 'union', 2, 3)], { advanced: ['facing', 'morale'] });
+    const d = the(s, 'd');
+    d.facing = 'w';
+    expect(safestFacing(s, d, d)).toBe('e');
+    // with one enemy only, turning toward it is all there is to do
+    const one = field(['.....'], [u('d', 'confederate', 2, 0), u('a', 'union', 4, 0)], { advanced: ['facing', 'morale'] });
+    expect(safestFacing(one, the(one, 'd'), the(one, 'd'))).toBeUndefined();
+  });
+});

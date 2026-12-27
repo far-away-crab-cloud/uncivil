@@ -62,7 +62,7 @@ export function armyTree(state: GameState, side: Side, ended: VeteranNews[] | nu
     const notes: string[] = [];
     const under = whyUnder(state, live ?? { start: u.hp, under: u.under, type: u.type, side });
     if (under) notes.push(under);
-    if (live && hasRule(state, 'reprisal') && standsFirm(state, live)) notes.push(nerveReplies(state) ? `Stands firm: +${FIRM} Nerve` : 'Stands firm: fires back at all');
+    if (live && hasRule(state, 'reprisal') && standsFirm(state, live)) notes.push(!nerveReplies(state) ? 'Stands firm: fires back at all' : state.scenario.oldLead ? `Stands firm: +${FIRM} Nerve` : 'Stands firm');
     const had = veteranStars(state, u);
     const change = fate === 'coming' ? undefined : ended?.find((v) => v.lineage === lineageOf(u));
     const news = !change ? null : change.stars ? { text: `Gained a veteran star: ${STAR_GIVES[change.stars - 1]}`, good: true } : { text: `Lost its ${had > 1 ? `${had} veteran stars` : 'veteran star'}`, good: false };
