@@ -316,7 +316,7 @@ export const GETTYSBURG: Scenario = {
       trigger: 'turnStart',
       when: (s) => s.active === 'union' && s.turn === 7 && s.units.some((u) => u.errand),
       lines: [
-        { speaker: 'narrator', text: "He moves it anyway, and nobody can stop it. General Sickles's brigades, 1st Brigade (Graham), 1st Brigade (Carr) and 2nd Brigade (Ward), take no other orders on turns 7 and 8. Each time the Union turn ends, they march by themselves: to the Peach Orchard, the road north of it and Devil's Den.", units: ['u_graham', 'u_carr', 'u_ward'], places: ['Peach Orchard', "Devil's Den"] },
+        { speaker: 'narrator', text: "He moves it anyway. 1st Brigade (Graham), 1st Brigade (Carr) and 2nd Brigade (Ward) take no other orders on turns 7 and 8: when the Union turn ends, they march by themselves to the Peach Orchard and Devil's Den.", units: ['u_graham', 'u_carr', 'u_ward'], places: ['Peach Orchard', "Devil's Den"] },
       ],
     },
     {
