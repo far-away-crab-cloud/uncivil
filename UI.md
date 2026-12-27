@@ -147,6 +147,7 @@ here changes, change it here in the same commit.
   and the places under it.
 - A phone has all the objectives in one line. When it does not fit it gets fewer words, never letters too small to read: `shortGoal` in `src/ui/goalLine.ts`.
 - Where a ship decides the battle, the objective says what the player has to do about her: "Sink her to win" or "You lose if she sinks", and on a phone "Sink CSS Tennessee (10/10)" (`src/ui/goalLine.ts`).
+- **The arrow keys, and the arrows over End Turn, go only to units that still wait for an order** (`nextInOrder`), and are greyed out when none does.
 - **After an order that ends a unit's turn, the nearest unit that still waits for one is selected** (`nextToOrder`), unless **Go to the next unit** is off in the options. Not in the tutorial, and not while a dialog is up. Undo leaves nothing selected.
 - **What happened while the player could only watch is marked on the map** when the turn begins: health lost and units gone, until the first order. The marks step aside while a unit is chosen, and never cover the ! of a unit still to act.
 - Skulls on a tile mean that whoever stands there takes more damage, stars that they take less.

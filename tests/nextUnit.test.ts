@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
-import { nextToOrder } from '../src/engine/rules';
+import { nextInOrder, nextToOrder } from '../src/engine/rules';
 import { field, the, u } from './field';
 
 const open = (w: number, h = 5) => Array.from({ length: h }, () => '.'.repeat(w));
@@ -37,5 +37,40 @@ describe('the unit that gets the next order', () => {
     const s = line();
     s.result = { winner: 'union', reason: 'rout', detail: '' };
     expect(nextToOrder(s, { x: 0, y: 0 })).toBeUndefined();
+  });
+});
+
+describe('the unit that the arrow keys go to', () => {
+  const ids = (s: ReturnType<typeof line>, from: string | undefined, by: 1 | -1) => nextInOrder(s, s.units.filter((v) => v.side === 'union'), from, by)?.id;
+
+  it('is the next in the list, or the one before, round the end', () => {
+    const s = line();
+    expect([ids(s, 'a', 1), ids(s, 'b', 1), ids(s, 'c', 1)]).toEqual(['b', 'c', 'a']);
+    expect([ids(s, 'a', -1), ids(s, 'b', -1), ids(s, 'c', -1)]).toEqual(['c', 'a', 'b']);
+    expect([ids(s, undefined, 1), ids(s, undefined, -1)]).toEqual(['a', 'c']);
+  });
+
+  it('passes over a unit that has acted, is on guard, on the march or at work on a line', () => {
+    for (const set of [(v: ReturnType<typeof the>) => (v.acted = true), (v: ReturnType<typeof the>) => (v.guard = true), (v: ReturnType<typeof the>) => (v.march = { x: 5, y: 1 }), (v: ReturnType<typeof the>) => (v.line = { kind: 'dig', tiles: [{ x: 3, y: 3 }] })]) {
+      const s = line();
+      set(the(s, 'b'));
+      expect([ids(s, 'a', 1), ids(s, 'c', -1), ids(s, 'b', 1), ids(s, 'b', -1)]).toEqual(['c', 'a', 'c', 'a']);
+    }
+  });
+
+  it('stays on the only unit that waits, and goes nowhere when none does or the battle is over', () => {
+    const s = line();
+    the(s, 'a').acted = the(s, 'c').acted = true;
+    expect([ids(s, 'b', 1), ids(s, 'b', -1), ids(s, 'a', 1), ids(s, undefined, -1)]).toEqual(['b', 'b', 'b', 'b']);
+    the(s, 'b').acted = true;
+    expect([ids(s, 'b', 1), ids(s, undefined, 1)]).toEqual([undefined, undefined]);
+    const over = line();
+    over.result = { winner: 'union', reason: 'rout', detail: '' };
+    expect(ids(over, 'a', 1)).toBeUndefined();
+  });
+
+  it('never goes to an enemy unit', () => {
+    const s = line();
+    expect(nextInOrder(s, s.units, 'c', 1)?.id).toBe('a');
   });
 });

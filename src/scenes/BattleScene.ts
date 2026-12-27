@@ -76,6 +76,7 @@ import {
   contestHolder,
   hasRule,
   awaitsOrders,
+  nextInOrder,
   nextToOrder,
   holdOut,
   shareLeft,
@@ -4932,13 +4933,20 @@ export class BattleScene extends Phaser.Scene {
     return this.listening && !this.leaving && !this.lesson && ['idle', 'selected'].includes(this.mode);
   }
 
-  /** The arrows over End Turn: on to the next of the player's units, or back to the one before, in the order of the list. They pass over those on guard. */
+  /**
+   * The arrows over End Turn: on to the next of the player's units that still waits for an order, or back to the one before, in the
+   * order of the list. They pass over those that have acted, and those on guard, on the march, at work on a line or taking a place.
+   */
   private stepUnits(by: 1 | -1) {
     if (!this.canStep()) return;
-    const mine = inOrder(this.state.units.filter((u) => u.side === this.state.active && (!u.guard || u === this.selected || u.id === this.stepped)));
-    if (!mine.length) return;
-    const at = mine.findIndex((u) => u.id === (this.selected?.id ?? this.stepped));
-    this.stepTo(mine[at < 0 ? (by > 0 ? 0 : mine.length - 1) : (at + by + mine.length) % mine.length]);
+    const mine = inOrder(this.state.units.filter((u) => u.side === this.state.active));
+    const next = nextInOrder(this.state, mine, this.selected?.id ?? this.stepped, by);
+    if (next) this.stepTo(next);
+  }
+
+  /** Whether the arrows have a unit to go to. */
+  private someWait(): boolean {
+    return this.state.units.some((u) => awaitsOrders(this.state, u));
   }
 
   /** Go to a unit: it flashes on the map, and is selected if it still has orders to get. */
@@ -5420,7 +5428,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.playBar?.setVisible(!this.phone.active).visible) this.playBar.refresh();
     const undo = this.canUndo();
     if (undo !== this.undoOn) this.undoBtn?.setEnabled((this.undoOn = undo));
-    const step = this.canStep();
+    const step = this.canStep() && this.someWait();
     if (step !== this.stepOn) for (const b of this.stepBtns) b.setEnabled((this.stepOn = step));
     if (this.leaving) return;
     this.historyNote?.setVisible(!getSkipNotes());

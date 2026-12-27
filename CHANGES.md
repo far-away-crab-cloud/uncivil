@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.25
+
+- **The arrow keys go only to units that can still be given an order.** Left and right, and the two arrows over End Turn, pass over units that have acted and those on guard, on the march, at work on a line or taking an objective.
+
 ## 0.24.24
 
 - **The Wilderness: the Union army can break while it holds the Brock Road crossroads.** Before, it could not break as long as the crossroads stood at 20/20, and a Confederate player had almost no way to win.
