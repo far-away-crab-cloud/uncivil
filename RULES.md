@@ -650,5 +650,5 @@ For whoever makes the game follow this file:
 
 1. Run `npx vitest run tests/rulebook.test.ts`. It lists every table cell and number that differs from the code. For the text, see what changed with `git diff RULES.md`, or `git log -p RULES.md` if it was committed already.
 2. Change the code: units, damage and terrain are in `src/engine/data.ts`, the rest in `src/engine/`, and a battle's own numbers in its file in `src/scenario/`.
-3. Change what else tells of it: the help in the game, the README, the tutorial, and CHANGES.md if it is major. A sentence with a new number also stands in `tests/rulebook.ts`.
+3. Change what else tells of it: the help in the game, the README, the tutorial, and CHANGES.md if it is major. The site's page How to play (`/rules/`) is made from chapters 1 to 13 of this file each time the site is built (`scripts/site.ts`), so it follows by itself; only its first steps, at the top of the page, are written there by hand. A sentence with a new number also stands in `tests/rulebook.ts`.
 4. Measure the balance if it could tip battles ([BALANCE.md](BALANCE.md), [LEVELS.md](LEVELS.md)), and say so if it does.

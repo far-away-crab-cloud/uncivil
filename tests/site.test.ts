@@ -1,13 +1,17 @@
 // The plain pages of the site, which search engines read (scripts/site.ts): one for each battle on offer, their list,
-// the page for a wrong address and the sitemap; and what the game's own page says about itself.
+// the commanders, the places, the rules, the page for a wrong address and the sitemap; and what the game's own page says about itself.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { anchorOf, markdown } from '../scripts/markdown';
 import { addressOf, finishHome, jpegSize, openBattles, shotOf, SITE, siteMap, sitePages, slug } from '../scripts/site';
+import { cut, pngSize, readPng, writePng } from '../scripts/png';
 import { BATTLES } from '../src/scenario/index';
 import { OFFERED } from '../src/scenario/openPlans';
+import { everyone } from '../src/scenario/people';
+import { everyPlace } from '../src/scenario/places';
 
-const { pages, copies } = sitePages(jpegSize);
+const { pages, copies, cuts } = sitePages(jpegSize, readFileSync('RULES.md', 'utf8'));
 const home = readFileSync('index.html', 'utf8');
 const battles = openBattles();
 const pageOf = (file: string) => pages.find((p) => p.file === file)!;
@@ -74,16 +78,21 @@ describe('the pages of the battles', () => {
   });
 
   it('links only to pages and pictures that are there', () => {
-    const files = new Set([...pages.map((p) => p.file), ...copies.map((c) => c.to), 'index.html', 'favicon-48.png', 'icon-192.png', 'apple-touch-icon.png']);
+    const files = new Set([...pages.map((p) => p.file), ...copies.map((c) => c.to), ...cuts.map((c) => c.to), 'index.html', 'favicon-48.png', 'icon-192.png', 'apple-touch-icon.png']);
+    const ids = new Map(pages.map((p) => [p.file, new Set(one(p.html, / id="([^"]*)"/g))]));
     for (const c of copies) expect(existsSync(c.from), c.from).toBe(true);
     for (const p of pages) {
       const folder = p.file.split('/').slice(0, -1);
       for (const link of [...one(p.html, /href="([^"]*)"/g), ...one(p.html, /src="([^"]*)"/g)]) {
         if (/^https?:/.test(link)) continue;
+        const [path, place] = link.split('#');
         const parts = link.startsWith('/') ? [] : [...folder];
-        for (const step of link.split('/')) if (step === '..') parts.pop(); else if (step && step !== '.') parts.push(step);
-        const file = parts.join('/');
-        expect(files.has(file) || files.has(file ? `${file}/index.html` : 'index.html'), `${p.file} links to ${link}`).toBe(true);
+        for (const step of path.split('/')) if (step === '..') parts.pop(); else if (step && step !== '.') parts.push(step);
+        const to = parts.join('/');
+        // a link that is only "#place" stays on its own page
+        const file = !path ? p.file : files.has(to) ? to : to ? `${to}/index.html` : 'index.html';
+        expect(files.has(file), `${p.file} links to ${link}`).toBe(true);
+        if (place && file !== 'index.html') expect(ids.get(file)?.has(place), `${p.file} links to ${link}`).toBe(true);
       }
     }
   });
@@ -98,6 +107,130 @@ describe('the pages of the battles', () => {
       for (const c of crumbs.itemListElement) expect(p.html.replace(/&amp;/g, '&'), p.file).toContain(`>${c.name}<`);
       expect((data.find((d) => d['@type'] === 'WebPage') as { name: string }).name).toBe(titleOf(p.html)[0].replace(/&amp;/g, '&'));
     }
+  });
+});
+
+describe('the pages of the commanders', () => {
+  const real = new Map(everyone().filter((p) => p.wikipedia).map((p) => [p.character.id, p]));
+  const sideOf = (side: string) => pageOf(side === 'neutral' ? 'commanders/index.html' : `commanders/${side}/index.html`).html;
+
+  it('has everyone who leads or speaks in a battle on offer, on the page of their side, with portrait, story and battles', () => {
+    const ids = new Set(battles.flatMap((b) => b.characters.map((c) => c.id)).filter((id) => real.has(id)));
+    expect(ids.size).toBeGreaterThan(100);
+    for (const id of ids) {
+      const p = real.get(id)!;
+      const entry = new RegExp(`<section class="entry" id="${id}">([\\s\\S]*?)</section>`).exec(sideOf(p.character.side))?.[1] ?? '';
+      expect(entry, id).toContain(`<img src="../${p.character.side === 'neutral' ? '' : '../'}commanders/${id}.png"`);
+      expect(entry.replace(/&quot;/g, '"').replace(/&amp;/g, '&'), id).toContain(p.story!.note);
+      expect(entry, id).toContain(`href="${p.wikipedia}"`);
+      for (const b of battles.filter((x) => x.characters.some((c) => c.id === id))) expect(entry, `${id} at ${b.title}`).toContain(`battles/${slug(b.title)}/"`);
+    }
+    expect(cuts.map((c) => c.to).sort()).toEqual([...ids].map((id) => `commanders/${id}.png`).sort());
+  });
+
+  it('names nobody from a battle that is put away, and nobody twice', () => {
+    for (const side of ['union', 'confederate', 'neutral']) {
+      const ids = one(sideOf(side), /<section class="entry" id="([^"]*)"/g);
+      expect(new Set(ids).size, side).toBe(ids.length);
+      for (const id of ids) expect(battles.some((b) => b.characters.some((c) => c.id === id && c.side === side)), id).toBe(true);
+    }
+  });
+
+  it('is linked from each battle, commander by commander', () => {
+    for (const b of battles) for (const c of b.characters.filter((x) => real.has(x.id) && x.side !== 'neutral')) expect(pageOf(`battles/${slug(b.title)}/index.html`).html, `${b.title}: ${c.id}`).toContain(`href="../../commanders/${c.side}/#${c.id}"`);
+  });
+
+  it('cuts every portrait out of a sheet that is there, from inside it', () => {
+    const sizes = new Map<string, { width: number; height: number }>();
+    for (const c of cuts) {
+      if (!sizes.has(c.from)) sizes.set(c.from, pngSize(readFileSync(c.from))!);
+      const sheet = sizes.get(c.from)!;
+      expect(c.x >= 0 && c.y >= 0 && c.x + c.w <= sheet.width && c.y + c.h <= sheet.height, c.to).toBe(true);
+      expect(c.w * c.scale, c.to).toBeGreaterThan(180);
+    }
+    for (const from of sizes.keys()) expect(readPng(readFileSync(from)).rgba.length, from).toBe(sizes.get(from)!.width * sizes.get(from)!.height * 4);
+  });
+
+  it('makes a cut larger by whole pixels, and writes it as a picture that reads back the same', () => {
+    const sheet = readPng(readFileSync(cuts[0].from));
+    const part = cut(sheet, { x: 9, y: 1, w: 3, h: 2 }, 4);
+    expect([part.width, part.height]).toEqual([12, 8]);
+    const at = (x: number, y: number) => [...part.rgba.subarray((y * 12 + x) * 4, (y * 12 + x) * 4 + 4)];
+    const from = (x: number, y: number) => [...sheet.rgba.subarray((y * sheet.width + x) * 4, (y * sheet.width + x) * 4 + 4)];
+    expect(at(0, 0)).toEqual(from(9, 1));
+    expect(at(3, 3)).toEqual(from(9, 1));
+    expect(at(11, 7)).toEqual(from(11, 2));
+    const back = readPng(writePng(part));
+    expect([back.width, back.height]).toEqual([12, 8]);
+    expect(back.rgba.equals(part.rgba)).toBe(true);
+    expect(() => cut(sheet, { x: sheet.width - 1, y: 0, w: 2, h: 1 }, 1)).toThrow();
+  });
+});
+
+describe('the places', () => {
+  const open = new Set(battles.map((b) => b.id));
+  const places = everyPlace().filter((p) => p.battles.some((b) => open.has(b.id)));
+  const hub = pageOf('places/index.html').html;
+
+  it('are each on the page of their battles with picture and story, and on the list of places with the way there', () => {
+    expect(places.length).toBeGreaterThan(100);
+    for (const p of places) {
+      expect(existsSync(`src/assets/places/${p.id}.png`), p.id).toBe(true);
+      expect(hub, p.id).toContain(`<li id="${p.id}"><img src="../places/${p.id}.png"`);
+      for (const b of battles.filter((x) => p.battles.some((y) => y.id === x.id))) {
+        const html = pageOf(`battles/${slug(b.title)}/index.html`).html;
+        const entry = new RegExp(`<section class="entry" id="${p.id}">([\\s\\S]*?)</section>`).exec(html)?.[1] ?? '';
+        expect(entry.replace(/&quot;/g, '"').replace(/&amp;/g, '&'), `${p.id} at ${b.title}`).toContain(p.about);
+        expect(entry, p.id).toContain(`<img src="../../places/${p.id}.png" width="192" height="144"`);
+        expect(hub, p.id).toContain(`href="../battles/${slug(b.title)}/#${p.id}"`);
+      }
+    }
+    expect(one(hub, /<li id="([^"]*)"/g).length).toBe(places.length);
+  });
+});
+
+describe('every page', () => {
+  it('names each place on it once, so that a link there has one place to go', () => {
+    for (const p of pages) {
+      const ids = one(p.html, / id="([^"]*)"/g);
+      expect(ids.filter((id, i) => ids.indexOf(id) !== i), p.file).toEqual([]);
+    }
+  });
+});
+
+describe('the notes as pages', () => {
+  const html = (md: string) => markdown(md, (href) => (href.startsWith('#gone') ? null : href));
+
+  it('turns headings, lists, tables and what is in a line into HTML', () => {
+    expect(html('## 5. Combat\n\nA **hit** by *luck*, see [damage](#damage) and [the battles](#gone), `x < 1`.')).toBe(
+      '<h2 id="5-combat">5. Combat</h2>\n<p>A <strong>hit</strong> by <em>luck</em>, see <a href="#damage">damage</a> and the battles, <code>x &lt; 1</code>.</p>',
+    );
+    expect(html('1. one\n   - inside\n2. two\n\nBetween.\n\n3. three')).toBe('<ol>\n<li>one\n<ul>\n<li>inside\n</li></ul>\n</li>\n<li>two\n</li></ol>\n<p>Between.</p>\n<ol start="3">\n<li>three\n</li></ol>');
+    expect(html('| Unit | Move |\n| --- | --- |\n| Infantry | 3 |')).toContain('<thead><tr><th scope="col">Unit</th><th scope="col">Move</th></tr></thead>\n<tbody>\n<tr><th scope="row">Infantry</th><td>3</td></tr>');
+    expect(markdown('## The turn', () => null, 1)).toBe('<h3 id="the-turn">The turn</h3>');
+    expect(anchorOf('Winning by objectives, and the counterattack')).toBe('winning-by-objectives-and-the-counterattack');
+  });
+});
+
+describe('the page of the rules', () => {
+  const rules = pageOf('rules/index.html').html;
+  const seen = rules.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+
+  it('is the rule book as it stands, chapter by chapter', () => {
+    const chapters = [...readFileSync('RULES.md', 'utf8').matchAll(/^## (\d+\. .*)$/gm)].map((m) => m[1].trim()).filter((c) => !/The battles|crab/.test(c));
+    expect(chapters.length).toBeGreaterThan(10);
+    for (const c of chapters) expect(seen, c).toContain(`<h3 id="${anchorOf(c)}">${c}</h3>`);
+    expect(seen).toContain('<th scope="row">Infantry</th>');
+  });
+
+  it('leaves out what is for whoever changes the game, the battles that are put away, and what is not to be given away', () => {
+    expect(seen).not.toMatch(/crab|Claude|vitest|Shiloh/i);
+    expect(seen).not.toMatch(/\*\*|\]\(|^\|/m);
+  });
+
+  it('has no link to a place on the page that is not there', () => {
+    const ids = new Set(one(rules, / id="([^"]*)"/g));
+    for (const to of one(rules, /href="#([^"]*)"/g)) expect(ids.has(to), `#${to}`).toBe(true);
   });
 });
 
@@ -117,7 +250,7 @@ describe('the sitemap', () => {
 
   it('lists the game and every page that is to be found, once, by its full address', () => {
     const urls = one(map, /<loc>([^<]*)<\/loc>/g);
-    expect(urls).toEqual([`${SITE}/`, `${SITE}/battles/`, ...battles.map((b) => `${SITE}/battles/${slug(b.title)}/`)]);
+    expect(urls).toEqual([`${SITE}/`, `${SITE}/battles/`, ...battles.map((b) => `${SITE}/battles/${slug(b.title)}/`), `${SITE}/commanders/`, `${SITE}/commanders/union/`, `${SITE}/commanders/confederate/`, `${SITE}/places/`, `${SITE}/rules/`]);
     expect(one(map, /<lastmod>([^<]*)<\/lastmod>/g).every((d) => d === '2026-12-27')).toBe(true);
     expect(map).not.toContain('404');
   });

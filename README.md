@@ -424,7 +424,7 @@ scenario's `characters` list.
 
 Nearly everyone has a pixel-art portrait made with PixelLab: fourteen sheets of commanders, plus
 sheets of politicians, ordinary people and the made-up officers of random battles,
-in `src/assets/portraits/` (the prompts are in `art/pixellab`). `SHEETS` in `src/ui/portraits.ts`
+in `src/assets/portraits/` (the prompts are in `art/pixellab`). `SHEETS` in `src/ui/portraitSheets.ts`
 says who is on each. Anyone without one gets a cartoon portrait drawn in code, loosely based on
 how the real person looked in the 1860s: to style a new character, add their id to `LOOKS` (hair,
 beard, moustache, hat and so on). Characters without either get a plain default.
@@ -448,8 +448,11 @@ the network for the page first, so an installed game updates in the same way. Th
 The game is drawn on a canvas, which a search engine cannot read. So the site also has plain pages, and the build writes them
 (`scripts/site.ts`, the last step of `npm run build`), all from the game's own data:
 
-- **One page for each battle that can be played for now**, at `/battles/<name>/`: what it is, the commanders, each side's orders and how it wins, every unit, and what really happened, with the period picture from the game's newspaper and the map as the game draws it. `/battles/` lists them by campaign. A battle that is put away has no page, and gets one by itself when its campaign is offered again (`src/scenario/openPlans.ts`).
+- **One page for each battle that can be played for now**, at `/battles/<name>/`: what it is, the commanders, each side's orders and how it wins, every unit, the places on its map, and what really happened, with the period picture from the game's newspaper and the map as the game draws it. `/battles/` lists them by campaign. A battle that is put away has no page, and gets one by itself when its campaign is offered again (`src/scenario/openPlans.ts`).
 - **The game's own page** (`index.html`) says what it is in its title, its description and in schema.org data: a `VideoGame` that is also a `WebApplication`, free, with no rating (nobody has rated it, and a made-up one breaks the rules of search engines). The text under the game is for readers and search engines alike; the build puts the list of battles, a picture and the version into it, at the marks `<!-- site:… -->`. Its words give no number of battles, so that they stay true.
+- **The commanders**, at `/commanders/`, `/commanders/union/` and `/commanders/confederate/`: everyone real who leads or speaks in a battle on offer, with the portrait from the game, the years they lived, the quote and story of the People screen, and their part in each battle with the units they lead. The portraits are cut out of the game's sheets at every build (`scripts/png.ts`, `portraitOf` in `src/ui/portraitSheets.ts`), so none is kept twice. Each battle's page links to its commanders there.
+- **The places**, at `/places/`: every place that the maps of those battles name, with its picture from the Places screen. What happened at a place is on the page of its battle, under Places on the map, and the list links there.
+- **How to play**, at `/rules/`: the first steps in six lines, and then the rule book, made from chapters 1 to 13 of [RULES.md](RULES.md) at every build (`scripts/markdown.ts` turns the notes into HTML). A rule changed there is changed on the page with the next push. The tables of single battles, and what is only for whoever changes the game, are left out.
 - **`sitemap.xml`** lists every page, with the day of the build, and `public/robots.txt` points to it. **`404.html`** is shown for an address that is not there, and is kept out of the index.
 - **The maps on the pages** are screenshots, kept in `site/shots/`. `npx tsx scripts/site-shots.ts` takes them again from the built game (all of them, or those named: `npx tsx scripts/site-shots.ts gettysburg`), in a browser that nobody sees. Take them again when a map or the battle screen has changed enough to matter, and for every battle that comes back: `tests/site.test.ts` asks for each.
 - Every page has a title, a description and an address of its own, one main heading, pictures with words for those who cannot see them, and says where it is in the site. `tests/site.test.ts` checks all of that, and that no link leads nowhere.
@@ -1134,7 +1137,9 @@ src/
 site/
   shots/         The map of each battle on offer as the game draws it, for its page on the site
 scripts/
-  site.ts        Writes the plain pages of the site, for search engines: one for each battle, their list, 404.html and sitemap.xml
+  site.ts        Writes the plain pages of the site, for search engines: the battles, the commanders, the places, the rules, 404.html and sitemap.xml
+  markdown.ts    Turns the project's notes into HTML, for the site's page of the rules
+  png.ts         Cuts a portrait out of its sheet and makes it larger, for the site's pages
   site-shots.ts  Takes the pictures in site/shots from the built game
   simulate.ts    Headless AI-vs-AI balance testing
   balance.ts     The same for many battles at a time, with a report on the way
