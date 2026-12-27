@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.20.2
+
+- Sailor's Creek is won by the Confederates when six of their units have left by the west edge, where it took eight before.
+- At Appomattox Court House the Confederates can also win by getting five units off the map by the Lynchburg Road, as most of General Fitzhugh Lee's cavalry really did. Capturing the crossroads still wins as well.
+
 ## 0.20.1
 
 - At Chickamauga the order that opened the Union line is carried out, whoever leads the Union: on turns 10 and 11 General Wood's two brigades, 3rd Brigade (Harker) and 1st Brigade (Buell), take no other orders, and march by themselves toward the Kelly field when the Union turn ends.

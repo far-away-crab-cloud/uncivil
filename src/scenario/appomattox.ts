@@ -7,7 +7,8 @@
 // Real, or told by those who were there: the argument of Gordon and Fitz Lee over whose job it was, Grimes's impatience, "Well, drive them
 // off", the soldier's "make three more crops" and Grimes's quarrel with Gordon (all from Grimes's own account, shortened); Gordon's "frazzle"
 // and Lee's "thousand deaths"; what Custer and Longstreet said, from Longstreet; Lee's and Parker's words about Americans; Grant's about our
-// countrymen; and Wilmer McLean's two houses. The rest is made up.
+// countrymen; Wilmer McLean's two houses; and that most of Fitz Lee's cavalry rode off toward Lynchburg before the white flags, and did not
+// surrender that day. The rest is made up.
 //
 // There are jokes here about generals, headaches and furniture. There are none about the end of it.
 //
@@ -21,6 +22,9 @@ import { APPOMATTOX_HISTORY } from './appomattoxHistory';
 
 const unit = (s: GameState, id: string) => s.units.find((u) => u.id === id);
 const left = (s: GameState, sd: Side) => s.units.filter((u) => u.side === sd).reduce((a, u) => a + u.hp, 0) / s.fielded[sd];
+
+/** Off the map by the way out, for the computer's cavalry. */
+const GO: AIOrder = { kind: 'exit' };
 
 /** Go to a place and stay around it. */
 const at = (x: number, y: number, radius: number, untilTurn?: number): AIOrder => ({ kind: 'defend', x, y, radius, untilTurn });
@@ -70,6 +74,10 @@ export const APPOMATTOX: Scenario = {
   noRoutWhileWaiting: ['union'],
   dark: { until: 2, cut: 0.4, fog: true },
   objectives: [{ id: 'crossroads', name: 'the crossroads', x: 6, y: 8, owner: 'union', capturedBy: 'confederate' }],
+  // Real: Fitz Lee's cavalry did not surrender with the army. Rosser's and Munford's divisions rode off toward Lynchburg that morning. The number
+  // that wins here is the game's: the four cavalry brigades and one more. The computer sends the cavalry and the three divisions of the second
+  // line for the road, and the first line for the crossroads.
+  exit: { side: 'confederate', x: 0, rows: [7, 11], by: 'the Lynchburg Road', need: 5, what: "Part of Lee's army" },
   nightfall: 'A rider with a white dish towel comes out of the Confederate lines. The road to Lynchburg is shut.',
 
   under: { confederate: 'worn out and starving' },
@@ -79,15 +87,15 @@ export const APPOMATTOX: Scenario = {
     { id: 'c_cowand', side: 'confederate', type: 'infantry', name: "Cowand's North Carolinians", leader: 'Col. David Cowand', x: 13, y: 8, hp: 60 },
     { id: 'c_cook', side: 'confederate', type: 'infantry', name: "Cook's Georgians", leader: 'Col. Edwin Nash', x: 13, y: 9, hp: 55 },
     { id: 'c_battle', side: 'confederate', type: 'infantry', name: "Battle's Alabamians", leader: 'Col. Edwin Hobson', x: 13, y: 6, hp: 55 },
-    { id: 'c_wallace', side: 'confederate', type: 'infantry', name: "Wallace's Division", leader: 'Brig. Gen. William Wallace', x: 14, y: 8, hp: 60 },
-    { id: 'c_walker', side: 'confederate', type: 'infantry', name: "Walker's Division", leader: 'Brig. Gen. James A. Walker', x: 14, y: 9, hp: 60 },
-    { id: 'c_evans', side: 'confederate', type: 'infantry', name: "Evans's Division", leader: 'Brig. Gen. Clement Evans', x: 14, y: 10, hp: 70 },
+    { id: 'c_wallace', side: 'confederate', type: 'infantry', name: "Wallace's Division", leader: 'Brig. Gen. William Wallace', x: 14, y: 8, hp: 60, order: GO },
+    { id: 'c_walker', side: 'confederate', type: 'infantry', name: "Walker's Division", leader: 'Brig. Gen. James A. Walker', x: 14, y: 9, hp: 60, order: GO },
+    { id: 'c_evans', side: 'confederate', type: 'infantry', name: "Evans's Division", leader: 'Brig. Gen. Clement Evans', x: 14, y: 10, hp: 70, order: GO },
     { id: 'c_carter', side: 'confederate', type: 'artillery', name: "Carter's Guns", leader: 'Col. Thomas H. Carter', x: 14, y: 7, hp: 70 },
     // ---- Confederate: Fitz Lee's cavalry, on the right ----
-    { id: 'c_roberts', side: 'confederate', type: 'cavalry', name: "Roberts's North Carolinians", leader: 'Brig. Gen. William P. Roberts', x: 12, y: 5, hp: 55 },
-    { id: 'c_beale', side: 'confederate', type: 'cavalry', name: "Rooney Lee's Cavalry", leader: 'Maj. Gen. W. H. F. Lee', x: 12, y: 4, hp: 55 },
-    { id: 'c_rosser', side: 'confederate', type: 'cavalry', name: "Rosser's Cavalry", leader: 'Maj. Gen. Thomas Rosser', x: 11, y: 3, hp: 55 },
-    { id: 'c_munford', side: 'confederate', type: 'cavalry', name: "Munford's Virginians", leader: 'Col. Thomas Munford', x: 10, y: 3, hp: 55 },
+    { id: 'c_roberts', side: 'confederate', type: 'cavalry', name: "Roberts's North Carolinians", leader: 'Brig. Gen. William P. Roberts', x: 12, y: 5, hp: 55, order: GO },
+    { id: 'c_beale', side: 'confederate', type: 'cavalry', name: "Rooney Lee's Cavalry", leader: 'Maj. Gen. W. H. F. Lee', x: 12, y: 4, hp: 55, order: GO },
+    { id: 'c_rosser', side: 'confederate', type: 'cavalry', name: "Rosser's Cavalry", leader: 'Maj. Gen. Thomas Rosser', x: 11, y: 3, hp: 55, order: GO },
+    { id: 'c_munford', side: 'confederate', type: 'cavalry', name: "Munford's Virginians", leader: 'Col. Thomas Munford', x: 10, y: 3, hp: 55, order: GO },
 
     // ---- Union: Crook's cavalry, on the ridge ----
     { id: 'u_smithc', side: 'union', type: 'cavalry', name: "Crook's 3rd Brigade (Smith)", leader: 'Col. Charles H. Smith', x: 10, y: 7, order: at(10, 7, 1, 3) },
@@ -155,18 +163,20 @@ export const APPOMATTOX: Scenario = {
     union: [
       "You are Maj. Gen. Philip Sheridan, and you command everyone who has got in front of General Lee's army. This morning that is the cavalry of Maj. Gen. George Crook and Brig. Gen. Ranald Mackenzie, and they are outnumbered. By nine o'clock it will be two corps of infantry.",
       "The crossroads on the Lynchburg Road, on the left of the map, is the Confederates' way out. Colonel Charles Smith's cavalry brigade is in front of it on the ridge, with two cannon. He cannot hold there for long, and does not have to.",
+      'The Confederates do not need the crossroads to get away. Any of their units that reaches the left edge of the map on the Lynchburg Road, or within two tiles of the road, has left. Their cavalry, at the top of the map, will ride for it.',
       "Maj. Gen. Edward Ord's infantry has marched all night, and comes up the road from Appomattox Station, at the bottom of the map, from turn 3 on. Maj. Gen. George Custer comes by the LeGrand Road on turn 5, and Maj. Gen. Charles Griffin's Fifth Corps from the south on turn 6.",
       'There is fog until the end of turn 2. Until then, fire from a distance does much less damage.',
-      'VICTORY: If you hold the crossroads until the white flags come out (the end of turn 9), or break the Confederate army (reduce it below 20% strength), then you have won.',
-      'DEFEAT: If the Confederates capture the crossroads, or you fall below 20% strength, then the war goes on and you will lose.',
+      'VICTORY: If you hold the crossroads until the white flags come out (the end of turn 9) and fewer than five Confederate units have left by the Lynchburg Road, or you break the Confederate army (reduce it below 20% strength, counting those who got away), then you have won.',
+      'DEFEAT: If the Confederates capture the crossroads, or five of their units leave by the Lynchburg Road, or you fall below 20% strength, then the war goes on and you will lose.',
     ],
     confederate: [
       "You are Maj. Gen. John Gordon, and you command the last attack of General Lee's army: your own infantry, a few guns, and Maj. Gen. Fitzhugh Lee's cavalry on the right. Lt. Gen. James Longstreet is holding the other side of the village, and cannot help you.",
       'You must open the road to Lynchburg. That means the crossroads on the left of the map, on the far side of the ridge. The enemy there is cavalry, and you have more men than he has.',
+      "If the crossroads cannot be captured, save what you can. Any of your units, all marked with a star, that reaches the left edge of the map on the Lynchburg Road, or within two tiles of the road, has got away. General Fitzhugh Lee's cavalry is fast enough to ride around the enemy.",
       'It is not certain that there is only cavalry. Expect infantry from turn 3 on, more of it every turn, and do not stop to count it.',
       'There is fog until the end of turn 2. Until then, fire from a distance does much less damage, so go in close.',
-      'VICTORY: If you capture the crossroads, or break the Union army (reduce it below 20% strength), then you have won.',
-      'DEFEAT: If the crossroads is still closed at the end of turn 9, or you fall below 20% strength, then there is nothing left but to surrender and you will lose.',
+      'VICTORY: If you capture the crossroads, or five of your units leave by the Lynchburg Road before the end of turn 9, or you break the Union army (reduce it below 20% strength), then you have won.',
+      'DEFEAT: If the crossroads is still closed at the end of turn 9 and fewer than five of your units have left, or you fall below 20% strength, counting those who got away, then there is nothing left but to surrender and you will lose.',
     ],
   },
 
@@ -351,9 +361,10 @@ export const APPOMATTOX: Scenario = {
       { speaker: 'narrator', text: 'Other armies held out for some weeks. More than 600,000 soldiers were dead. Four million people who had been slaves were free.' },
     ],
     confederate: [
-      { speaker: 'bgrimes', text: 'We have captured the crossroads, General Gordon! The Lynchburg Road is open!', to: 'gordon' },
-      { speaker: 'gordon', text: 'Then get the wagons on it, and do not let anybody look back.' },
-      { speaker: 'narrator', text: 'In the real battle the road was open for about an hour. Then the Union infantry came, and General Lee sent out the white flags. One of Grimes\'s soldiers shook his hand and said that they would go home, "make three more crops, and try them again."' },
+      { speaker: 'bgrimes', text: 'General Gordon, our men are on the Lynchburg Road, and marching west!', to: 'gordon' },
+      { speaker: 'gordon', text: 'Then keep them marching, and do not let anybody look back.' },
+      { speaker: 'narrator', text: "In the real battle the road was open for about an hour. Then the Union infantry came, and General Lee sent out the white flags. Most of General Fitzhugh Lee's cavalry had ridden off toward Lynchburg before that, and did not surrender that day." },
+      { speaker: 'narrator', text: 'One of Grimes\'s soldiers shook his hand and said that they would go home, "make three more crops, and try them again."' },
       { speaker: 'narrator', text: 'Nobody tried them again. More than 600,000 soldiers were dead. Four million people who had been slaves were free.' },
     ],
   },

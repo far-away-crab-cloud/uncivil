@@ -72,7 +72,7 @@ export const SAILORS_CREEK: Scenario = {
   routThreshold: { union: 0.2, confederate: 0.2 }, // those who get away count as kept
   noRoutWhileWaiting: ['union', 'confederate'],
   objectives: [],
-  exit: { side: 'confederate', x: 0, by: 'the west edge', need: 8, what: "Lee's rear guard" },
+  exit: { side: 'confederate', x: 0, by: 'the west edge', need: 6, what: "Lee's rear guard" },
   nightfall: "It is dark, and too few of them have come out of the valley of Sailor's Creek. Lee has lost a quarter of his army in one afternoon.",
 
   under: { confederate: 'worn out and starving on the retreat' },
@@ -185,16 +185,16 @@ export const SAILORS_CREEK: Scenario = {
       "Maj. Gen. George Crook's horsemen are on Pride's Church Road, at the bottom of the map. Maj. Gen. George Custer comes up by Marshall's Crossroads on turn 2, and Brig. Gen. Thomas Devin's men on turn 3. They have to hold the crossroads until the infantry comes.",
       'The Sixth Corps comes down the road from Deatonville, and the Second Corps north of it, on turns 5 and 6.',
       "The Confederates can leave anywhere on the west edge of the map. Most will try Marshall's Crossroads, but Maj. Gen. John Gordon's men may take the double bridges in the north.",
-      "VICTORY: If no more than seven Confederate units have left by the west edge when it is dark (the end of turn 12), or you break Lee's rear guard (reduce it below 20% strength, counting those who got away), then you have won.",
-      'DEFEAT: If eight of them get away, or you fall below 20% strength, then you will lose.',
+      "VICTORY: If no more than five Confederate units have left by the west edge when it is dark (the end of turn 12), or you break Lee's rear guard (reduce it below 20% strength, counting those who got away), then you have won.",
+      'DEFEAT: If six of them get away, or you fall below 20% strength, then you will lose.',
     ],
     confederate: [
       "You are Lt. Gen. Richard Ewell, in the back half of General Lee's army: Lt. Gen. Richard Anderson's corps goes first, then yours, then Maj. Gen. John Gordon's. General Lee is waiting for you at Rice's Station, off the west edge of the map, with the other half.",
       'The enemy has cavalry in front of you. Before evening he will have two corps of infantry behind you as well. Do not wait for them.',
       "There are two ways out: by the ford and Marshall's Crossroads, at the bottom of the map, or by the Jamestown Road and the double bridges, at the top. Gordon arrives behind the rest on turns 3 and 4.",
       'Your brigades are the size of regiments. Go through the enemy where you can, and around him where you cannot.',
-      'VICTORY: If any eight of your units, all marked with a star, leave by the west edge of the map before dark (the end of turn 12), or you break the Union force (reduce it below 20% strength), then you have won.',
-      'DEFEAT: If it is dark and fewer than eight have got away, or you fall below 20% strength, counting those who got away, then you will lose.',
+      'VICTORY: If any six of your units, all marked with a star, leave by the west edge of the map before dark (the end of turn 12), or you break the Union force (reduce it below 20% strength), then you have won.',
+      'DEFEAT: If it is dark and fewer than six have got away, or you fall below 20% strength, counting those who got away, then you will lose.',
     ],
   },
 

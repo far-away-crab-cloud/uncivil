@@ -86,6 +86,12 @@ the turn limit, or stars that ask for more.
 - *The same day, Chancellorsville as the Confederates:* won on turn 15 with 21% left against 14%. The Union held until the Confederates
   were on Chancellorsville itself. A single game says how a battle goes, not how it is balanced: the computer playing itself still gives the
   Union 30 of 30 there.
+- *The same day, Army of the Potomac III as the Union:* five of eight won. The Wilderness went to the last turn. Spotsylvania, Petersburg and
+  the Crater were lost on time: at Petersburg the Confederates had 6% of their army left, and one unit of 1 health on the courthouse at 20/20.
+  A place that is held ends the battle for the holder however little is left to hold it, so the attacker has to go for the objective from the
+  first turn and not for the army.
+- *The same day, after 0.20.2, the last two battles as the Confederates:* Sailor's Creek won on turn 9 of 12 with six units away, Appomattox on
+  turn 7 of 9 with five away and 20% of the army left. A retreat that succeeds is a win, and the surrender is told afterwards.
 
 - *December 2026, Easy:* won Malvern Hill and Gaines' Mill, the latter at a cost of 86% of the
   Confederates' strength. "i want it to be fun but not this fun".

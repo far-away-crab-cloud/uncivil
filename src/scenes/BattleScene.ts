@@ -2314,7 +2314,7 @@ export class BattleScene extends Phaser.Scene {
       headline: () => {
         const over = this.state.result;
         const s = over?.winner ?? this.state.active;
-        const wagons = this.state.scenario.protect && this.objText.text.split('\n')[1];
+        const wagons = (this.state.scenario.protect || this.state.scenario.exit) && this.objText.text.split('\n')[1];
         const goal = over ? over.detail : this.objRows.length && !liveCrabs(this.state).length ? [...(wagons ? [wagons] : []), ...this.objRows.map((r, i) => heldBy(r.text.replace(FLAG_GAP, ' '), this.state.objectives[i].owner, getSideLetters())), ...(this.holdText?.text ? [this.holdText.text] : [])].join('   ') : this.objText.text.split('\n★').slice(this.objText.text.includes('\n★') ? 1 : 0).map((t, i, all) => (all.length > 1 || i ? `★${t}` : t)).join('   ');
         return { title: `${this.turnLabel()}  ·  ${over ? `${SIDE_COLORS[s].name} victory` : mine() ? `${SIDE_COLORS[s].name} to move` : s === 'union' ? 'The Union is moving' : 'The Confederates are moving'}`, color: s === 'union' ? '#a9c8ff' : '#ffb3a6', goal, time: timeOf(this.state), state: this.state };
       },
@@ -4034,7 +4034,7 @@ export class BattleScene extends Phaser.Scene {
     this.repointObjective = null;
     const sc = this.state.scenario;
     if (sc.exit || sc.flagship || sc.protect || sc.contest) this.watchObjectiveText();
-    const first = sc.protect ? 1 : 0; // after the line about the wagons
+    const first = sc.protect || sc.exit ? 1 : 0; // after the line about the wagons, or about those who got away
     this.objRows = this.state.objectives.map((o, i) => {
       const row = this.add.text(x, y + (i + first) * OBJ_LINE, '', { ...lettering(13), color: INK }).setFixedSize(w, OBJ_LINE).setInteractive({ useHandCursor: true });
       const hide = () => {
@@ -4201,6 +4201,9 @@ export class BattleScene extends Phaser.Scene {
       this.objText.setText(
         `Objective, ${until}\n★ ${SIDE_COLORS[side].name} ${sc.protect.wagons ? 'wagons' : 'civilians'}: ${left} of ${left + gone} safe\n★ ${sideDoes(side, 'lose')} if ${lose} are ${sc.protect.wagons ? 'taken' : 'scattered'}`,
       );
+    } else if (sc.exit && sc.objectives.length) {
+      // a place to capture as well: it is listed under this
+      this.objText.setText(`Objectives, before turn ${sc.turnLimit} is over\n★ Away by ${sc.exit.by ?? `the ${sc.exit.x === 0 ? 'west' : 'east'} edge`}: ${awayCount(this.state)} of ${sc.exit.need}`);
     } else if (sc.exit) {
       const { need, what } = sc.exit;
       const edge = sc.exit.x === 0 ? 'west' : 'east';

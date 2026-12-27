@@ -137,6 +137,8 @@ here changes, change it here in the same commit.
   attacks, and a forecast with the damage both ways and the chance of fire.
 - Each objective in the list says how it stands: held, capture 12/20, TAKEN. A place the player has to keep, with none of their units on it, says
   **no unit on it** instead of held: the first enemy to walk onto it begins to take it (`objectiveStatus` in `src/ui/goalLine.ts`).
+- A battle with both a place to capture and a way off the map (Appomattox Court House) has one line for those who got away, "Away by the Lynchburg Road: 0 of 5",
+  and the places under it.
 - A phone has all the objectives in one line. When it does not fit it gets fewer words, never letters too small to read: `shortGoal` in `src/ui/goalLine.ts`.
 - Where a ship decides the battle, the objective says what the player has to do about her: "Sink her to win" or "You lose if she sinks", and on a phone "Sink CSS Tennessee (10/10)" (`src/ui/goalLine.ts`).
 - **What happened while the player could only watch is marked on the map** when the turn begins: health lost and units gone, until the first order. The marks step aside while a unit is chosen, and never cover the ! of a unit still to act.

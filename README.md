@@ -817,14 +817,14 @@ Nobody won the real battle, so here either side can win by taking a place.
 
 #### Sailor's Creek
 
-- **Union** wins by keeping eight Confederate units from leaving by the west edge of the map until the end of turn 12, or by breaking the Confederate force (below 20%).
-- **Confederates** win by moving eight units off the west edge by then, or by breaking the Union force (below 20%).
+- **Union** wins by keeping six Confederate units from leaving by the west edge of the map until the end of turn 12, or by breaking the Confederate force (below 20%).
+- **Confederates** win by moving six units off the west edge by then, or by breaking the Union force (below 20%).
 - Union reinforcements arrive on turns 2, 3, 5 and 6, and Confederate ones on turns 2 to 4.
 
 #### Appomattox Court House
 
-- **Confederates** win by capturing the crossroads on the Lynchburg road, or by breaking the Union army (below 20%).
-- **Union** wins by holding it until the end of turn 9, when the white flags come out, or by breaking the Confederates (below 20%).
+- **Confederates** win by capturing the crossroads on the Lynchburg Road, by moving five units off the west edge by that road, or by breaking the Union army (below 20%).
+- **Union** wins by holding the crossroads until the end of turn 9, when the white flags come out, with fewer than five Confederate units away, or by breaking the Confederates (below 20%).
 - Fog lies over the field until the end of turn 2. Union infantry and cavalry arrive on turns 3 to 6, and nobody comes for the Confederates.
 
 ### Shenandoah Valley
