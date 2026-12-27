@@ -8,23 +8,27 @@
 //   battles/<name>/          one page for each: what it is, who fights, how it is won, what really happened
 //   commanders/              the people of those battles, a page for each side: portrait, years, a story, and where they fight
 //   places/                  the places named on those maps, with their pictures; what happened at each is on the battle's page
+//   units/                   the kinds of unit in those battles: its picture for each side, what it can do, and how to use it
 //   rules/                   how to play: the first steps, and the rule book (RULES.md) without what is only for whoever changes the game
 //   404.html                 for an address that is not there
 //   sitemap.xml              every page, for search engines; robots.txt (in public/) points to it
 // and in dist/index.html the list of battles under the game, and the version in what it tells search engines.
 
+import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { UNIT_STATS } from '../src/engine/data';
-import type { Scenario, Side, UnitSpec } from '../src/engine/types';
+import type { Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
 import { battlesIn, PLANS, type Plan } from '../src/scenario/campaigns';
 import { BATTLES } from '../src/scenario/index';
 import { notOffered } from '../src/scenario/openPlans';
 import { PAPERS, realPicture } from '../src/scenario/papers';
 import { everyone, type Person } from '../src/scenario/people';
 import { everyPlace, type Place } from '../src/scenario/places';
+import { setColumn, SET_CELL } from '../src/ui/armySets';
 import { portraitOf } from '../src/ui/portraitSheets';
+import { UNIT_GROUPS, UNIT_NOTES } from '../src/ui/unitNotes';
 import { anchorOf, esc, markdown } from './markdown';
 import { cut, readPng, writePng, type Pixels } from './png';
 
@@ -102,7 +106,7 @@ const year = (b: Scenario): string => /\d{4}/.exec(b.date)?.[0] ?? '';
 /** The battle as the books call it: "the Battle of Gettysburg", "the Battle of the Wilderness". */
 const battleOf = (b: Scenario): string => {
   const plain = PAPERS[b.id]?.wikipedia.split('/').pop()?.replace(/_/g, ' ').replace(/\s*\(.*\)$/, '');
-  return plain && /^(First |Second |Third )?(Battle|Siege|Bombardment)/.test(plain) ? `the ${decodeURIComponent(plain)}` : b.title;
+  return plain && /^(First |Second |Third )?(Battle|Siege|Bombardment)/.test(plain) ? `the ${decodeURIComponent(plain)}` : `the fight at ${b.title}`;
 };
 
 const STYLE = `
@@ -159,6 +163,13 @@ blockquote { margin: 0 0 8px; padding-left: 12px; border-left: 3px solid #ffd84a
 .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px 16px; padding: 0; list-style: none; font-size: 15px; }
 .thumbs img { display: block; width: 100%; height: auto; margin-bottom: 4px; border: 1px solid #33406b; image-rendering: pixelated; }
 .thumbs .when { display: block; margin: 0; font-size: 14px; }
+.unit { display: flex; gap: 10px; margin: 0 0 8px; }
+.unit figure { margin: 0; }
+.unit img { width: 96px; height: 96px; border: 1px solid #33406b; background: #7fa650; image-rendering: pixelated; }
+.unit figcaption { text-align: center; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 0 0 12px; }
+.facts dt { color: #c9d7f5; }
+.facts dd { margin: 0; }
 .next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 26px; }
 footer { padding-top: 14px; padding-bottom: 30px; border-top: 1px solid #33406b; font-size: 14px; color: #c9d7f5; }
 `.trim();
@@ -228,7 +239,7 @@ ${head.image ? `<meta property="og:image:width" content="${head.image.width}">\n
 <body>
 <header>
 <a class="brand" href="${top}">${NAME}</a>
-<nav aria-label="Site"><a href="${top}">Play the game</a> <a href="${top}battles/">The battles</a> <a href="${top}commanders/">The commanders</a> <a href="${top}places/">The places</a> <a href="${top}rules/">How to play</a></nav>
+<nav aria-label="Site"><a href="${top}">Play the game</a> <a href="${top}battles/">The battles</a> <a href="${top}commanders/">The commanders</a> <a href="${top}places/">The places</a> <a href="${top}units/">The units</a> <a href="${top}rules/">How to play</a></nav>
 </header>
 <main>
 <ol class="crumbs" aria-label="You are here">${trail.map(([name, file], i) => `<li>${i < trail.length - 1 ? `<a href="${link(file)}">${esc(name)}</a>` : esc(name)}</li>`).join('')}</ol>
@@ -299,7 +310,7 @@ function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page;
   const at = all.indexOf(b);
   const before = all[at - 1];
   const after = all[at + 1];
-  const named = fought.replace(/^the /, '');
+  const named = fought.startsWith('the fight at ') ? b.title : fought.replace(/^the /, '');
   const title = `${named} (${year(b)}): play it free in your browser | ${NAME}`;
   const description = `Fight ${fought} (${dates(b.date)}) turn by turn, as ${playable.map((s) => AS[s]).join(' or ')}: a free tactics game in your browser. ${b.blurb}`;
   const body = `<h1>${esc(b.title)}</h1>
@@ -361,7 +372,7 @@ ${others.length ? `${here.length ? '' : '<h2 id="places">Places on the map</h2>\
 <span><a href="${top}battles/">All the battles</a></span>
 <span>${after ? `<a href="${top}${battleFile(after).replace(/index\.html$/, '')}">${esc(after.title)}</a> →` : ''}</span>
 </nav>`;
-  const data = paper ? [{ '@type': 'Thing', '@id': `${addressOf(file)}#battle`, name: fought.replace(/^the /, ''), sameAs: paper.wikipedia }] : [];
+  const data = paper ? [{ '@type': 'Thing', '@id': `${addressOf(file)}#battle`, name: named, sameAs: paper.wikipedia }] : [];
   const html = page({ file, title, description, crumbs: [['The battles', 'battles/index.html'], [b.title, file]], image, data }, body);
   const copies = [...(photo ? [{ from: `src/assets/papers/${shot!.file}.jpg`, to: photo.file }] : []), ...(image ? [{ from: shotOf(b), to: image.file }] : [])];
   return { page: { file, html, listed: true }, copies };
@@ -543,6 +554,88 @@ export function battleList(top: string, heading: 'h2' | 'h3'): string {
     .join('\n');
 }
 
+/** The set of unit pictures that the game shows unless another is chosen (USUAL_STYLE in src/ui/settings.ts), and its rows of frames for each side. */
+const UNIT_SHEET = 'src/assets/units/sets/giants.png';
+const UNIT_FRAMES = 8;
+
+const unitPicture = (side: Side, type: UnitType): Cut => ({ from: UNIT_SHEET, x: setColumn(type) * SET_CELL, y: (side === 'union' ? 0 : UNIT_FRAMES) * SET_CELL, w: SET_CELL, h: SET_CELL, scale: 3, to: `units/${side}-${type}.png` });
+
+/** The kinds of unit in the battles on offer: a picture for each side, what the kind can do, how to use it, and where it fights. */
+function unitsPage(): { page: Page; cuts: Cut[] } {
+  const file = 'units/index.html';
+  const top = up(file);
+  const battles = openBattles();
+  const all = (b: Scenario) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)];
+  const kinds = (Object.keys(UNIT_NOTES) as UnitType[]).filter((t) => battles.some((b) => all(b).some((u) => u.type === t)));
+  // a sentence about a battle that is put away is left out
+  const away = BATTLES.filter((b) => !battles.includes(b)).map((b) => b.title);
+  const range = (t: UnitType) => {
+    const s = UNIT_STATS[t];
+    return !s.maxRange ? 'does not attack' : s.minRange === s.maxRange ? `${s.maxRange} ${s.maxRange === 1 ? 'tile' : 'tiles'}` : `${s.minRange} to ${s.maxRange} tiles`;
+  };
+  const entry = (t: UnitType) => {
+    const s = UNIT_STATS[t];
+    const also = UNIT_NOTES[t].also;
+    const ship = UNIT_NOTES[t].group === 'Ships';
+    const where = battles.filter((b) => all(b).some((u) => u.type === t));
+    const sides = SIDES.filter((side) => battles.some((b) => all(b).some((u) => u.type === t && u.side === side)));
+    return `<section id="${t}">
+<h3>${esc(s.label)}</h3>
+<div class="unit">
+${sides.map((side) => `<figure><img src="${side}-${t}.png" width="192" height="192" loading="lazy" alt="${esc(`${SIDE_NAME[side]} ${s.label.toLowerCase()}: pixel art from ${NAME}`)}"><figcaption>${SIDE_NAME[side]}</figcaption></figure>`).join('\n')}
+</div>
+<p>${esc(s.description)}${also && !away.some((title) => also.includes(title)) ? ` ${esc(also)}` : ''}</p>
+<dl class="facts">
+<dt>Moves</dt><dd>${s.move} tiles a turn ${ship ? 'on deep water' : 'on open ground'}</dd>
+<dt>Range</dt><dd>${range(t)}</dd>
+${s.maxRange ? `<dt>Moves and attacks in one turn</dt><dd>${s.indirect ? 'no' : 'yes'}</dd>` : ''}
+<dt>Takes objectives</dt><dd>${s.canCapture ? 'yes' : 'no'}</dd>
+${s.nerve && !ship ? `<dt>Nerve</dt><dd>holds ${s.nerve} times in 10 when it is hit hard</dd>` : ''}
+</dl>
+<ul>
+${UNIT_NOTES[t].tips.map((tip) => `<li>${esc(tip)}</li>`).join('\n')}
+</ul>
+<p>${where.length === battles.length ? 'In every battle.' : `In ${where.length} of the ${battles.length} battles: ${where.map((b) => `<a href="${top}${battleFile(b).replace(/index\.html$/, '')}">${esc(b.title)}</a>`).join(', ')}.`}</p>
+</section>`;
+  };
+  const labels = kinds.map((t) => UNIT_STATS[t].label.toLowerCase());
+  const html = page(
+    {
+      file,
+      title: `The units: ${labels.slice(0, 3).join(', ')} and ${kinds.length - 3} more kinds of Civil War unit | ${NAME}`,
+      description: `The ${kinds.length} kinds of unit in the battles of ${NAME}, from infantry and cavalry to ironclads and ambulances: a pixel art picture of each for both sides, how far it moves and fires, and how to use it.`,
+      crumbs: [['The units', file]],
+    },
+    `<h1>The units</h1>
+<p>The battles that ${NAME} has for now are fought with ${kinds.length} kinds of unit. A unit on the map is about a brigade, a few batteries of guns or a ship. Here is each kind as the game draws it, for the Union and for the Confederates, with what it can do and how to use it. The numbers behind them, and the table of the damage that each kind does to each other, are in <a href="${top}rules/#3-the-units">the rule book</a>.</p>
+<p><a class="play" href="${top}">Play the game</a></p>
+${UNIT_GROUPS.filter((g) => kinds.some((t) => UNIT_NOTES[t].group === g))
+  .map((g) => `<h2>${esc(g)}</h2>\n${kinds.filter((t) => UNIT_NOTES[t].group === g).map(entry).join('\n')}`)
+  .join('\n')}
+<p>The game can draw the armies in other ways too, as painted miniatures, wooden blocks or the symbols of a board wargame: Options, then Army style.</p>`,
+  );
+  const cuts = kinds.flatMap((t) => SIDES.filter((side) => battles.some((b) => all(b).some((u) => u.type === t && u.side === side))).map((side) => unitPicture(side, t)));
+  return { page: { file, html, listed: true }, cuts };
+}
+
+/** What a page was when it last changed: kept on the site itself (site-pages.json), so that the next build can tell. */
+export type Dates = Record<string, { hash: string; date: string }>;
+
+/**
+ * The day each page last changed, for the sitemap: today for a page that is new or differs from the one on the site, and otherwise the day it had.
+ * A search engine goes by these days only while they are true, so a page that did not change must not look new with every build.
+ * `texts` is each file with what it says; `before` what the site has now, or null if that could not be read.
+ */
+export function datesOf(texts: Record<string, string>, before: Dates | null, today: string): Dates {
+  const out: Dates = {};
+  for (const [file, text] of Object.entries(texts)) {
+    const hash = createHash('sha256').update(text).digest('hex').slice(0, 16);
+    const was = before?.[file];
+    out[file] = { hash, date: was && was.hash === hash && /^\d{4}-\d{2}-\d{2}$/.test(was.date) && was.date <= today ? was.date : today };
+  }
+  return out;
+}
+
 /** Where the notes are for whoever wants to read one that the site has no page for. */
 const SOURCE = 'https://github.com/luck3y/uncivil/blob/main/';
 
@@ -591,6 +684,7 @@ ${markdown(body, link, 1)}`,
 export function sitePages(sizeOf: SizeOf, rules: string): { pages: Page[]; copies: Copy[]; cuts: Cut[] } {
   const people = peoplePages();
   const places = placesPage();
+  const units = unitsPage();
   const battles = openBattles();
   const made = battles.map((b) => battlePage(b, battles, sizeOf));
   const first = battles[0];
@@ -612,23 +706,23 @@ ${battleList('../', 'h2')}`,
     `<h1>Nothing at this address</h1>
 <p>There is no page here. The game is on the first page of the site, and the battles have pages of their own.</p>
 <p><a class="play" href="/">Play the game</a></p>
-<p><a href="/battles/">The battles</a> · <a href="/commanders/">The commanders</a> · <a href="/places/">The places</a> · <a href="/rules/">How to play</a></p>`,
+<p><a href="/battles/">The battles</a> · <a href="/commanders/">The commanders</a> · <a href="/places/">The places</a> · <a href="/units/">The units</a> · <a href="/rules/">How to play</a></p>`,
   )
     // the 404 page is shown at any address, so everything on it is linked from the top of the site
     .replace(/(href|src)="\.\//g, '$1="/');
   return {
-    pages: [{ file: 'battles/index.html', html: index, listed: true }, ...made.map((m) => m.page), ...people.pages, places.page, rulesPage(rules), { file: '404.html', html: lost, listed: false }],
+    pages: [{ file: 'battles/index.html', html: index, listed: true }, ...made.map((m) => m.page), ...people.pages, places.page, units.page, rulesPage(rules), { file: '404.html', html: lost, listed: false }],
     copies: [...made.flatMap((m) => m.copies), ...places.copies],
-    cuts: people.cuts,
+    cuts: [...people.cuts, ...units.cuts],
   };
 }
 
 /** The sitemap: the game's page and every page listed. `today` is the day of this build: the game changes with every one. */
-export function siteMap(pages: Page[], today: string): string {
-  const urls = [`${SITE}/`, ...pages.filter((p) => p.listed).map((p) => addressOf(p.file))];
+export function siteMap(pages: Page[], dates: Dates): string {
+  const files = ['index.html', ...pages.filter((p) => p.listed).map((p) => p.file)];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url>\n    <loc>${esc(u)}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`).join('\n')}
+${files.map((f) => `  <url>\n    <loc>${esc(addressOf(f))}</loc>\n    <lastmod>${dates[f].date}</lastmod>\n  </url>`).join('\n')}
 </urlset>
 `;
 }
@@ -681,7 +775,21 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     mkdirSync(dirname(join(dist, c.to)), { recursive: true });
     writeFileSync(join(dist, c.to), writePng(cut(sheets.get(c.from)!, c, c.scale)));
   }
-  write('sitemap.xml', siteMap(pages, today));
-  write('index.html', finishHome(readFileSync(join(dist, 'index.html'), 'utf8'), process.env.npm_package_version ?? '', today, (file) => jpegSize(join(root, file))));
-  console.log(`site: ${pages.length} pages, ${copies.length + cuts.length} pictures, sitemap.xml`);
+  // the home page without its day, which is the answer: the page changed if anything else in it did
+  const home = (day: string) => finishHome(readFileSync(join(dist, 'index.html'), 'utf8'), process.env.npm_package_version ?? '', day, (file) => jpegSize(join(root, file)));
+  // only the build that is published asks the site what it has: a build on a desk is never seen by a search engine
+  let before: Dates | null = null;
+  if (process.env.GITHUB_ACTIONS) {
+    try {
+      const got = await fetch(`${SITE}/site-pages.json`, { signal: AbortSignal.timeout(10000) });
+      if (got.ok) before = (await got.json()) as Dates;
+    } catch {
+      // the pages all get today's date
+    }
+  }
+  const dates = datesOf({ 'index.html': home(''), ...Object.fromEntries(pages.filter((p) => p.listed).map((p) => [p.file, p.html])) }, before, today);
+  write('site-pages.json', JSON.stringify(dates));
+  write('sitemap.xml', siteMap(pages, dates));
+  write('index.html', home(dates['index.html'].date));
+  console.log(`site: ${pages.length} pages, ${copies.length + cuts.length} pictures, sitemap.xml (${Object.values(dates).filter((d) => d.date === today).length} pages new or changed${before ? '' : ': the days of the pages before were not read'})`);
 }

@@ -1,6 +1,6 @@
 // Cutting a picture out of a PNG and making it larger by whole pixels, with nothing but Node: for the portraits on the
-// site's pages, which the game keeps in sheets (scripts/site.ts). Reads what the sheets are: 8 bits a channel, with
-// transparency, not interlaced.
+// site's pages, which the game keeps in sheets (scripts/site.ts). Reads what the sheets are: 8 bits a channel or a
+// palette of up to 256 colors, not interlaced.
 
 import { deflateSync, inflateSync } from 'node:zlib';
 
@@ -24,24 +24,32 @@ export function readPng(file: Buffer): Pixels {
   const size = pngSize(file);
   if (!size) throw new Error('not a PNG');
   const { width, height } = size;
-  if (file[24] !== 8 || file[25] !== 6 || file[28] !== 0) throw new Error(`a PNG of a kind that is not read here: depth ${file[24]}, color type ${file[25]}, interlace ${file[28]}`);
+  // bytes for each pixel: red, green, blue and alpha (6), red, green and blue (2), or a number in the palette (3)
+  const bytes = ({ 6: 4, 2: 3, 3: 1 } as Record<number, number | undefined>)[file[25]];
+  if (file[24] !== 8 || !bytes || file[28] !== 0) throw new Error(`a PNG of a kind that is not read here: depth ${file[24]}, color type ${file[25]}, interlace ${file[28]}`);
   const data: Buffer[] = [];
+  let palette: Buffer = Buffer.alloc(0);
+  let clear: Buffer = Buffer.alloc(0);
   for (let at = 8; at < file.length; ) {
     const length = file.readUInt32BE(at);
-    if (file.toString('latin1', at + 4, at + 8) === 'IDAT') data.push(file.subarray(at + 8, at + 8 + length));
+    const type = file.toString('latin1', at + 4, at + 8);
+    const body = file.subarray(at + 8, at + 8 + length);
+    if (type === 'IDAT') data.push(body);
+    else if (type === 'PLTE') palette = body;
+    else if (type === 'tRNS') clear = body;
     at += 12 + length;
   }
   const raw = inflateSync(Buffer.concat(data));
-  const line = width * 4;
-  const rgba = Buffer.alloc(line * height);
+  const line = width * bytes;
+  const plain = Buffer.alloc(line * height);
   for (let y = 0; y < height; y++) {
     const filter = raw[y * (line + 1)];
     const from = y * (line + 1) + 1;
     const to = y * line;
     for (let i = 0; i < line; i++) {
-      const left = i >= 4 ? rgba[to + i - 4] : 0;
-      const above = y ? rgba[to + i - line] : 0;
-      const corner = y && i >= 4 ? rgba[to + i - line - 4] : 0;
+      const left = i >= bytes ? plain[to + i - bytes] : 0;
+      const above = y ? plain[to + i - line] : 0;
+      const corner = y && i >= bytes ? plain[to + i - line - bytes] : 0;
       let guess = 0;
       if (filter === 1) guess = left;
       else if (filter === 2) guess = above;
@@ -53,8 +61,15 @@ export function readPng(file: Buffer): Pixels {
         const c = Math.abs(p - corner);
         guess = a <= b && a <= c ? left : b <= c ? above : corner;
       }
-      rgba[to + i] = (raw[from + i] + guess) & 255;
+      plain[to + i] = (raw[from + i] + guess) & 255;
     }
+  }
+  if (bytes === 4) return { width, height, rgba: plain };
+  const rgba = Buffer.alloc(width * height * 4);
+  for (let i = 0; i < width * height; i++) {
+    if (bytes === 3) plain.copy(rgba, i * 4, i * 3, i * 3 + 3);
+    else palette.copy(rgba, i * 4, plain[i] * 3, plain[i] * 3 + 3);
+    rgba[i * 4 + 3] = bytes === 1 && plain[i] < clear.length ? clear[plain[i]] : 255;
   }
   return { width, height, rgba };
 }

@@ -4,12 +4,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { anchorOf, markdown } from '../scripts/markdown';
-import { addressOf, finishHome, jpegSize, openBattles, shotOf, SITE, siteMap, sitePages, slug } from '../scripts/site';
+import { addressOf, datesOf, finishHome, jpegSize, openBattles, shotOf, SITE, siteMap, sitePages, slug } from '../scripts/site';
+import { UNIT_STATS } from '../src/engine/data';
 import { cut, pngSize, readPng, writePng } from '../scripts/png';
 import { BATTLES } from '../src/scenario/index';
 import { OFFERED } from '../src/scenario/openPlans';
 import { everyone } from '../src/scenario/people';
 import { everyPlace } from '../src/scenario/places';
+import { UNIT_NOTES } from '../src/ui/unitNotes';
 
 const { pages, copies, cuts } = sitePages(jpegSize, readFileSync('RULES.md', 'utf8'));
 const home = readFileSync('index.html', 'utf8');
@@ -125,7 +127,7 @@ describe('the pages of the commanders', () => {
       expect(entry, id).toContain(`href="${p.wikipedia}"`);
       for (const b of battles.filter((x) => x.characters.some((c) => c.id === id))) expect(entry, `${id} at ${b.title}`).toContain(`battles/${slug(b.title)}/"`);
     }
-    expect(cuts.map((c) => c.to).sort()).toEqual([...ids].map((id) => `commanders/${id}.png`).sort());
+    expect(cuts.map((c) => c.to).filter((to) => to.startsWith('commanders/')).sort()).toEqual([...ids].map((id) => `commanders/${id}.png`).sort());
   });
 
   it('names nobody from a battle that is put away, and nobody twice', () => {
@@ -147,6 +149,7 @@ describe('the pages of the commanders', () => {
       const sheet = sizes.get(c.from)!;
       expect(c.x >= 0 && c.y >= 0 && c.x + c.w <= sheet.width && c.y + c.h <= sheet.height, c.to).toBe(true);
       expect(c.w * c.scale, c.to).toBeGreaterThan(180);
+      expect(Number.isInteger(c.scale) && c.scale >= 1, c.to).toBe(true);
     }
     for (const from of sizes.keys()) expect(readPng(readFileSync(from)).rgba.length, from).toBe(sizes.get(from)!.width * sizes.get(from)!.height * 4);
   });
@@ -186,6 +189,31 @@ describe('the places', () => {
       }
     }
     expect(one(hub, /<li id="([^"]*)"/g).length).toBe(places.length);
+  });
+});
+
+describe('the page of the units', () => {
+  const html = pageOf('units/index.html').html;
+  const all = battles.flatMap((b) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)]);
+  const kinds = (Object.keys(UNIT_STATS) as (keyof typeof UNIT_STATS)[]).filter((t) => all.some((u) => u.type === t));
+
+  it('has every kind of unit that fights in a battle on offer, with its picture for each side that has it, and no other kind', () => {
+    expect(one(html, /<section id="([^"]*)">/g).sort()).toEqual([...kinds].sort());
+    for (const t of kinds) {
+      const entry = new RegExp(`<section id="${t}">([\\s\\S]*?)</section>`).exec(html)![1].replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+      expect(entry, t).toContain(`<h3>${UNIT_STATS[t].label}</h3>`);
+      expect(entry, t).toContain(UNIT_STATS[t].description);
+      for (const tip of UNIT_NOTES[t].tips) expect(entry, t).toContain(tip);
+      for (const side of ['union', 'confederate'] as const) {
+        expect(entry.includes(`<img src="${side}-${t}.png"`), `${side} ${t}`).toBe(all.some((u) => u.type === t && u.side === side));
+        expect(cuts.some((c) => c.to === `units/${side}-${t}.png`), `${side} ${t}`).toBe(all.some((u) => u.type === t && u.side === side));
+      }
+    }
+  });
+
+  it('names no battle that is put away', () => {
+    const seen = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+    for (const b of BATTLES.filter((x) => !battles.includes(x))) expect(seen, b.title).not.toContain(b.title);
   });
 });
 
@@ -246,13 +274,30 @@ describe('the page for a wrong address', () => {
 });
 
 describe('the sitemap', () => {
-  const map = siteMap(pages, '2026-12-27');
+  const texts: Record<string, string> = { 'index.html': home, ...Object.fromEntries(pages.filter((p) => p.listed).map((p) => [p.file, p.html])) };
+  const first = datesOf(texts, null, '2026-12-27');
+  const map = siteMap(pages, first);
 
   it('lists the game and every page that is to be found, once, by its full address', () => {
     const urls = one(map, /<loc>([^<]*)<\/loc>/g);
-    expect(urls).toEqual([`${SITE}/`, `${SITE}/battles/`, ...battles.map((b) => `${SITE}/battles/${slug(b.title)}/`), `${SITE}/commanders/`, `${SITE}/commanders/union/`, `${SITE}/commanders/confederate/`, `${SITE}/places/`, `${SITE}/rules/`]);
+    expect(urls).toEqual([`${SITE}/`, `${SITE}/battles/`, ...battles.map((b) => `${SITE}/battles/${slug(b.title)}/`), `${SITE}/commanders/`, `${SITE}/commanders/union/`, `${SITE}/commanders/confederate/`, `${SITE}/places/`, `${SITE}/units/`, `${SITE}/rules/`]);
     expect(one(map, /<lastmod>([^<]*)<\/lastmod>/g).every((d) => d === '2026-12-27')).toBe(true);
     expect(map).not.toContain('404');
+  });
+
+  it('gives a page a new day only when the page changed, so that the days stay true', () => {
+    const changed = { ...texts, 'rules/index.html': `${texts['rules/index.html']} ` };
+    const next = datesOf(changed, first, '2026-12-30');
+    expect(next['rules/index.html'].date).toBe('2026-12-30');
+    expect(next['battles/gettysburg/index.html']).toEqual(first['battles/gettysburg/index.html']);
+    expect(Object.values(next).filter((d) => d.date === '2026-12-30').length).toBe(1);
+    expect(one(siteMap(pages, next), /<lastmod>([^<]*)<\/lastmod>/g).filter((d) => d === '2026-12-30').length).toBe(1);
+    // a page that the site did not have, and a day that cannot be right, count as new
+    expect(datesOf(texts, { ...first, 'units/index.html': { hash: first['units/index.html'].hash, date: '2027-01-05' }, 'places/index.html': undefined as never }, '2026-12-30')).toMatchObject({
+      'units/index.html': { date: '2026-12-30' },
+      'places/index.html': { date: '2026-12-30' },
+      'rules/index.html': { date: '2026-12-27' },
+    });
   });
 
   it('is where robots.txt says it is', () => {
