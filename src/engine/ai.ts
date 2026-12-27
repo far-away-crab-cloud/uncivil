@@ -7,7 +7,7 @@ import { standsFirm } from './bonus';
 import { crabTarget, performAction, type UnitAction } from './actions';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
-import {
+import { coverAt,
   hasFallen,
   attackRange,
   canFireAt,
@@ -265,7 +265,7 @@ function planVsCrab(state: GameState, u: Unit): UnitAction {
   for (const node of reachableTiles(state, u).values()) {
     const tile = { x: node.x, y: node.y };
     const d = nearestCrab(state, tile);
-    let pos = TERRAIN[terrainAt(state, tile.x, tile.y)].defense * 0.3 + (here - (field.get(key(tile.x, tile.y)) ?? 99)) * 1.5;
+    let pos = coverAt(state, tile.x, tile.y) * 0.3 + (here - (field.get(key(tile.x, tile.y)) ?? 99)) * 1.5;
     if (keepOff && d <= 1) pos -= 8; // it strikes whatever stands next to it
     if (keepOff && d > 1) pos += 2 - Math.max(0, d - stats.maxRange) * 0.5;
     if (state.fires?.some((f) => f.x === tile.x && f.y === tile.y)) pos -= 12; // flames from its breath: stay out
@@ -479,7 +479,7 @@ function planAmbulance(state: GameState, u: Unit): UnitAction {
   const closest = (p: Point) => enemies.reduce((m, e) => Math.min(m, manhattan(e, p)), 99);
   const friends = state.units.filter((v) => v.side === u.side && fights(v));
   const exposed = (p: Point) => threatAt(state, u, p) > 0 && friends.filter((v) => manhattan(v, p) <= 2 && closest(v) <= closest(p)).length < 2;
-  const danger = (p: Point) => 1.6 * threatAt(state, u, p) * (1 - TERRAIN[terrainAt(state, p.x, p.y)].defense / 5) + (closest(p) <= 1 ? 6 : 0) + (exposed(p) ? 4 : 0);
+  const danger = (p: Point) => 1.6 * threatAt(state, u, p) * (1 - coverAt(state, p.x, p.y) / 5) + (closest(p) <= 1 ? 6 : 0) + (exposed(p) ? 4 : 0);
   const hurt = aidLeft(state, u) ? state.units.filter((v) => v.side === u.side && fights(v) && !isBoat(v) && (v.start ?? 100) - v.hp >= 10) : [];
   const field = distanceField(state, u.type, hurt.length ? hurt.map((v) => ({ x: v.x, y: v.y })) : [u.home]);
   let best: Candidate = { action: { unitId: u.id, to: { x: u.x, y: u.y }, then: 'wait' }, score: -Infinity };
@@ -504,7 +504,7 @@ function planAmbulance(state: GameState, u: Unit): UnitAction {
 function planOrdnance(state: GameState, u: Unit): UnitAction {
   const enemies = enemiesOf(state, u.side).filter(fights);
   const closest = (p: Point) => enemies.reduce((m, e) => Math.min(m, manhattan(e, p)), 99);
-  const danger = (p: Point) => 1.6 * threatAt(state, u, p) * (1 - TERRAIN[terrainAt(state, p.x, p.y)].defense / 5) + (closest(p) <= 1 ? 6 : 0);
+  const danger = (p: Point) => 1.6 * threatAt(state, u, p) * (1 - coverAt(state, p.x, p.y) / 5) + (closest(p) <= 1 ? 6 : 0);
   const mine = state.units.filter((v) => v.side === u.side && VOLLEYS[v.type] !== undefined);
   // no use where another wagon already stands
   const wants = (v: Unit) => {
@@ -534,7 +534,7 @@ function fightFire(state: GameState, u: Unit): UnitAction | null {
   for (const n of reachableTiles(state, u).values()) {
     const to = { x: n.x, y: n.y };
     const [at] = workTiles(state, u, to, 'douse');
-    const stars = TERRAIN[terrainAt(state, to.x, to.y)].defense;
+    const stars = coverAt(state, to.x, to.y);
     if (at && (!best || stars > best.stars)) best = { action: { unitId: u.id, to, then: 'work', work: 'douse', at }, stars };
   }
   return best && best.action;
@@ -643,7 +643,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan)
   // A unit holding a post in a trench keeps to it: leaving for worse ground costs dearly,
   // unless the enemy is standing on one of the side's objectives and has to be thrown off.
   const inTrench = terrainAt(state, u.x, u.y) === 'fort' || terrainAt(state, u.x, u.y) === 'works';
-  const coverHere = TERRAIN[terrainAt(state, u.x, u.y)].defense;
+  const coverHere = coverAt(state, u.x, u.y);
   const objectiveTaken = state.objectives.some(
     (o) => o.capturedBy !== u.side && (hasFallen(state, o) || enemies.some((e) => e.x === o.x && e.y === o.y)),
   );
@@ -670,7 +670,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan)
     const tile = { x: node.x, y: node.y };
     if (keepOff && tile.x === keepOff.x && tile.y === keepOff.y) continue;
     if (plan && plan.kind !== 'attack' && (tile.x !== plan.to.x || tile.y !== plan.to.y)) continue;
-    const stars = TERRAIN[terrainAt(state, tile.x, tile.y)].defense;
+    const stars = coverAt(state, tile.x, tile.y);
     let pos = stars * 0.6;
     // a torpedo can cost a ship most of its strength
     if (tile.x !== u.x || tile.y !== u.y) pos -= mineRisk(state, u, tile) * stats.value * 0.7;
@@ -858,6 +858,10 @@ function finisher(state: GameState, plan: UnitAction, mine: Unit[]): UnitAction 
 const digsNow = (state: GameState, u: Unit, plan: UnitAction, enemy: number): boolean =>
   u.type === 'infantry' && plan.then === 'wait' && plan.to.x === u.x && plan.to.y === u.y && enemy <= 7 && workTiles(state, u, u, 'dig').length > 0;
 
+/** The same, with rifle pits, where it cannot dig earthworks: only by an army that means to hold its ground, not one on its way to an objective. */
+const pitsNow = (state: GameState, u: Unit, plan: UnitAction, enemy: number): boolean =>
+  u.type === 'infantry' && plan.then === 'wait' && plan.to.x === u.x && plan.to.y === u.y && enemy <= 7 && state.scenario.turnLimitWinner === u.side && workTiles(state, u, u, 'pit').length > 0;
+
 /** Pick the next unit to act (or null when the side is done). */
 export function nextAIAction(state: GameState): UnitAction | null {
   const mine = state.units.filter((u) => u.side === state.active && !u.acted);
@@ -881,6 +885,7 @@ export function nextAIAction(state: GameState): UnitAction | null {
   });
   const plan = planUnit(state, mine[0]);
   if (!crabs && digsNow(state, mine[0], plan, nearestEnemy(mine[0]))) return { unitId: mine[0].id, to: { ...plan.to }, then: 'work', work: 'dig', at: { ...plan.to } };
+  if (!crabs && pitsNow(state, mine[0], plan, nearestEnemy(mine[0]))) return { unitId: mine[0].id, to: { ...plan.to }, then: 'work', work: 'pit', at: { ...plan.to } };
   if (crabs) return plan;
   return (isSharp(state) && finisher(state, plan, mine)) || (hasRule(state, 'reprisal') && opener(state, plan, mine)) || plan;
 }

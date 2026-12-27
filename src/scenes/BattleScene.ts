@@ -5,6 +5,7 @@ import { blazing, fireChance, powderLeft, usesPowder } from '../engine/blaze';
 import { backTo, momentOf, packState, unpackState, type Moment, type SavedState } from '../engine/keep';
 import { WORK_HELP, WORK_LABEL, workOptions, type WorkKind } from '../engine/works';
 import { mapTexture } from '../ui/mapart';
+import { pitBank } from '../ui/pitBank';
 import { MAX_CRABS, canHitCrab, crabAlive, crabAt, crabById, crabDistance, crabMiddle, crabsInReach, crabTiles, crabTurn, inSmash, liveCrabs, spawnCrab, CRAB_HIT, CRAB_HIT_LUCK, CRAB_HP, CRAB_MISSILE, CRAB_MOVE, CRAB_SIZE, CRAB_SMASH, CRAB_SMASH_LUCK, FIRE_DAMAGE, LASER_DAMAGE, type Burn, type Crab, type CrabHit, type CrabTurn } from '../engine/crab';
 import { crabAnims, COMMANDER_BACK_TO_WAR, COMMANDER_CRAB_GONE, COMMANDER_RUDE_CRAB, crabClaimHeadline, crabClaimStory, crabWitnesses, CRAB_CLAIM_DECKS, crabHeadline, crabStory, CRAB_DECKS, crabLook, pick, COMMANDER_CRAB_LINES, CRAB_ZAP, ZAP, CRAB_CHARGING, CRAB_FIRING, CRAB_FX, CRAB_LASER_POSE, LASER_POSE_SCALE, CRAB_DYING, CRAB_TRIUMPH, CRAB_VOICE, crabVoice, CRAB_FACE, CRAB_FRAME, CRAB_KEY, CRAB_LINES, CRAB_POSE, CRAB_SPEAKER, risingSpeech, verseMs } from '../ui/crab';
 import { besideOrdnance, isOut, throwsRocks, volleysLeft, VOLLEYS } from '../engine/ammo';
@@ -26,6 +27,8 @@ import {
   canFireFrom,
   CAMPAIGN_RULES,
   canCapture,
+  coverAt,
+  pitsCount,
   canRout,
   shielded,
   shielding,
@@ -88,7 +91,7 @@ import { PlayBar } from '../ui/playBar';
 import { withNights } from '../scenario/nights';
 import { remark } from '../scenario/remarks';
 import { drawSkulls } from '../ui/skulls';
-import { breakingPoint, whileFull } from '../engine/why';
+import { breakingPoint, lossLine, starGoals, whileFull } from '../engine/why';
 import { CRAB_BAR, makeCrabBar } from '../ui/crabBar';
 import { makeEvalBar } from '../ui/evalBar';
 import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, linePlaces, lineStep, waterNear } from '../engine/line';
@@ -234,7 +237,7 @@ const INFO_END = 482;
 /** The pictures of the orders in the menu beside a unit. */
 const DEED_PICTURE: Record<string, Picture> = {
   Attack: 'sabers', Capture: 'capture', March: 'boots', Wait: 'watch', Guard: 'shield', 'Go via here': 'signpost', Cancel: 'back', 'Strike crab': 'sabers', 'Take ferry': 'bridge',
-  [WORK_LABEL.bridge]: 'bridge', [WORK_LABEL.burn]: 'torch', [WORK_LABEL.dig]: 'spade', [WORK_LABEL.mine]: 'torch', [WORK_LABEL.tend]: 'bandage', [WORK_LABEL.douse]: 'bandage',
+  [WORK_LABEL.bridge]: 'bridge', [WORK_LABEL.burn]: 'torch', [WORK_LABEL.dig]: 'spade', [WORK_LABEL.pit]: 'spade', [WORK_LABEL.mine]: 'torch', [WORK_LABEL.tend]: 'bandage', [WORK_LABEL.douse]: 'bandage',
   [WORK_LABEL.dismount]: 'boots', [WORK_LABEL.mount]: 'horse', [WORK_LABEL.spike]: 'stakes', [WORK_LABEL.clear]: 'spade',
 };
 const deedPicture = (label: string): Picture | undefined => DEED_PICTURE[label] ?? (label.startsWith('Crab') ? 'sabers' : undefined);
@@ -1878,7 +1881,7 @@ export class BattleScene extends Phaser.Scene {
     else playEffect(this, kind === 'bridge' ? 'splash' : 'dirt', cx, cy + 6, { scale: 1 });
     sfx.play((s, t) => s.capturing(t));
     this.repaintMap();
-    this.popText(cx, cy - 10, kind === 'bridge' ? 'Bridged!' : kind === 'burn' ? 'Burned!' : kind === 'spike' ? 'Logs set!' : kind === 'clear' ? 'Cleared!' : 'Dug in!', '#f2d98c');
+    this.popText(cx, cy - 10, kind === 'bridge' ? 'Bridged!' : kind === 'burn' ? 'Burned!' : kind === 'spike' ? 'Logs set!' : kind === 'clear' ? 'Cleared!' : kind === 'pit' ? 'Rifle pits!' : 'Dug in!', '#f2d98c');
     await this.wait(500);
   }
 
@@ -1924,7 +1927,9 @@ export class BattleScene extends Phaser.Scene {
       this.time.delayedCall(4500, () => music.play(costly ? 'costly' : 'defeat')); // once the bugles are done
     }
     await this.playStory(endingOf(this.state, res.winner));
-    await showPapers(this, frontPages(this.state.scenario, record, 'Continue'), undefined, () => showSummary(this, this.state, true, veterans));
+    // the paper is the winner's: a player who lost reads first why, over its headline
+    const why = lost && !crabbed && res.reason !== 'lesson' ? inTime(lossLine(res, this.state.turn, this.state.scenario.routThreshold[human[0]])) : undefined;
+    await showPapers(this, frontPages(this.state.scenario, record, 'Continue'), undefined, () => showSummary(this, this.state, true, veterans), why);
 
     let headline = `${SIDE_COLORS[res.winner].name.toUpperCase()} VICTORY`;
     if (human.length === 1) headline = lost ? 'DEFEAT' : 'VICTORY';
@@ -3201,6 +3206,8 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
+  private pitBanks: Phaser.GameObjects.Graphics[] = [];
+
   private rebuildUnits() {
     this.styleShown = unitLook();
     this.labelsShown = labelVersion();
@@ -3216,6 +3223,10 @@ export class BattleScene extends Phaser.Scene {
       this.views.set(u.id, v);
       this.lastSeen.set(u.id, { x: u.x, y: u.y });
     }
+    // whoever stands in rifle pits has their bank of earth over its feet: the pits in the map are hidden by the figure
+    for (const bank of this.pitBanks) bank.destroy();
+    this.pitBanks = this.state.units.filter((u) => pitsCount(this.state, u)).map((u) => pitBank(this, centerX(u.x), centerY(u.y)));
+    this.unitLayer.add(this.pitBanks);
     this.unitLayer.sort('y'); // the larger figures reach into the tile above: whoever is nearer stands in front
     this.markLayer.sort('y').reverse(); // but its pin goes behind the strength and the stars of whoever stands there
     this.drawArrivals();
@@ -4030,7 +4041,13 @@ export class BattleScene extends Phaser.Scene {
     this.holdText = this.objRows.length ? this.add.text(x, y + (this.objRows.length + first) * OBJ_LINE, '', { ...lettering(13), color: INK }) : null;
   }
 
-  /** Pointing at an army's bar says when it breaks, and how much more it can lose before that. */
+  /** Percent of its army the player has to keep for 2 and for 3 stars: only where a medal can be won, against the computer in a real battle. */
+  private starGoals(side: Side): [number, number] | null {
+    const human = (Object.keys(this.controllers) as Side[]).filter((s) => this.controllers[s] === 'human');
+    return human.length === 1 && human[0] === side && !this.player && !isRandomBattle(this.battleId) ? goalsFor(this.battleId, side, this.annihilation) : null;
+  }
+
+  /** Pointing at an army's bar says when it breaks, and how much more it can lose before that: and the player's own, what to keep for more stars. */
   private tellBreak: (() => void) | null = null;
   private buildBreakTips() {
     this.tellBreak = null;
@@ -4041,7 +4058,8 @@ export class BattleScene extends Phaser.Scene {
     help.raise();
     let over: Side | null = null;
     this.tellBreak = () => {
-      if (over) help.show(PANEL_X - 6, MAP_Y + BAR_Y + 7 + (over === 'union' ? 0 : BAR_GAP), 'left', breakingPoint(this.state, over), this.phone.active ? this.cameras.main.worldView : undefined);
+      const goals = over && this.starGoals(over);
+      if (over) help.show(PANEL_X - 6, MAP_Y + BAR_Y + 7 + (over === 'union' ? 0 : BAR_GAP), 'left', `${breakingPoint(this.state, over)}${goals ? `\n${starGoals(goals)}` : ''}`, this.phone.active ? this.cameras.main.worldView : undefined);
       else help.hide();
     };
     (['union', 'confederate'] as Side[]).forEach((side, i) => {
@@ -4126,6 +4144,13 @@ export class BattleScene extends Phaser.Scene {
         safe = side;
         for (const [width, color] of [[6, 0xffffff], [3, 0x1a1a1a]]) g.lineStyle(width, color, 1).lineBetween(rx, y - 4, rx, y + 1).lineBetween(rx, y + 13, rx, y + 18);
       }
+      // what the player has to keep for 2 and for 3 stars: gold notches on top of the bar, the second one taller
+      this.starGoals(side)?.forEach((goal, n) => {
+        const gx = Math.round(bx + (bw * goal) / 100);
+        const tall = 5 + n * 3;
+        g.fillStyle(0x1a1a1a, 1).fillTriangle(gx - 5, y - 4, gx + 5, y - 4, gx, y + tall + 2);
+        g.fillStyle(0xf2c230, 1).fillTriangle(gx - 3, y - 3, gx + 3, y - 3, gx, y + tall - 1);
+      });
       lines.push(`${SIDE_COLORS[side].name} ${wholePercent(frac)}%`);
     });
     this.barText.setText(lines.join('\n'));
@@ -4356,7 +4381,11 @@ export class BattleScene extends Phaser.Scene {
         // the skulls are drawn over the room left for them
         skulls = { after: `${name}  -`, count: info.trap };
         out.push(`${skulls.after}${'\u00a0'.repeat(info.trap * 2 + 1)}`);
-      } else out.push(`${name}  ${'★'.repeat(info.defense)}${'☆'.repeat(Math.max(0, 3 - info.defense))}`);
+      } else {
+        // rifle pits are named after the ground they are dug in, with the star they add
+        const stars = coverAt(this.state, h.x, h.y);
+        out.push(`${name}${stars > info.defense ? ', rifle pits' : ''}  ${'★'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}`);
+      }
       // torrential rain makes mud of the fields
       const costs = ([['inf', 'infantry'], ['cav', 'cavalry'], ['art', 'artillery']] as const).map(([word, type]) => `${word} ${cost(info.cost[type] + mire(this.state, type, t))}`).join(' · ');
       const wet = t === 'water' || t === 'mines' || t === 'chain';

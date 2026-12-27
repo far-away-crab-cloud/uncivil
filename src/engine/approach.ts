@@ -2,9 +2,9 @@
 // enough and the tile follows, and which ground the enemy can strike.
 
 import { powderLeft, usesPowder } from './blaze';
-import { TERRAIN, trapped } from './data';
+import { trapped } from './data';
 import { crabAlive } from './crab';
-import { attackRange, canFireAt, canFireFrom, key, manhattan, reachableTiles, targetsFrom, terrainAt } from './rules';
+import { attackRange, canFireAt, canFireFrom, coverAt, key, manhattan, reachableTiles, targetsFrom, terrainAt } from './rules';
 import type { GameState, Point, Side, Unit } from './types';
 
 /**
@@ -17,7 +17,7 @@ export function strikes(state: GameState, unit: Unit): Map<string, Point> {
     const stays = x === unit.x && y === unit.y;
     const at = { x, y };
     const ground = terrainAt(state, x, y);
-    const cover = TERRAIN[ground].defense - (trapped(ground) ? 4 : 0);
+    const cover = coverAt(state, x, y) - (trapped(ground) ? 4 : 0);
     for (const t of targetsFrom(state, { ...unit, x, y, moved: unit.moved || !stays }, at)) {
       const worth = (stays ? 1e6 : 0) + cover * 1e4 + manhattan(at, t) * 100 - cost;
       const known = best.get(t.id);

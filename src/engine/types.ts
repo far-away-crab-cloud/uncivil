@@ -614,4 +614,6 @@ export interface Work {
   healed?: number;
   /** A laid bridge that runs east to west, as the engineers who laid it faced. */
   eastWest?: boolean;
+  /** Rifle pits dug here by infantry: a star of cover more. The ground itself is not changed. */
+  pit?: boolean;
 }

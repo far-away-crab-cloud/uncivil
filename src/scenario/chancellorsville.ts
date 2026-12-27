@@ -74,6 +74,8 @@ export const CHANCELLORSVILLE: Scenario = {
   turnLimitWinner: 'union',
   nights: [8, 9],
   routThreshold: { union: 0.2, confederate: 0.2 },
+  // Lee held Hooker's front with two divisions while Jackson marched around him: the battle is not over before Jackson has come out of the woods
+  noRoutWhileWaiting: ['confederate'],
   objectives: [{ id: 'chancellorsville', name: 'Chancellorsville', x: 15, y: 6, owner: 'union', capturedBy: 'confederate' }],
 
   units: [

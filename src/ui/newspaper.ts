@@ -15,7 +15,7 @@ import { withChoices } from '../scenario/formationNames';
 import { linkNames } from './links';
 import { popPage } from './personPopup';
 import { onTap } from './touch';
-import { makeButton } from './widgets';
+import { makeButton, plaque } from './widgets';
 import { wanted as onPhone } from './phoneSize';
 import { largest } from './screenSize';
 import { onAction } from './controls';
@@ -285,13 +285,14 @@ function print(scene: Phaser.Scene, page: FrontPage, links = true, at = MIDDLE):
 
 /** Show front pages in turn, with a way back to the earlier ones. A page that leads to what really happened, or one come back to, can be left directly too. Resolves when the player is done. */
 /** `summary`, if given, adds a Battle summary button that opens it and comes back to the same page. */
-export async function showPapers(scene: Phaser.Scene, pages: FrontPage[], extra?: PaperExtra, summary?: () => Promise<void>): Promise<void> {
+/** `above`, if given, is a line across the top edge of every page: why the player lost, over a paper that tells of the winner's victory. */
+export async function showPapers(scene: Phaser.Scene, pages: FrontPage[], extra?: PaperExtra, summary?: () => Promise<void>, above?: string): Promise<void> {
   const seen = new Set<number>();
   let i = 0;
   while (i < pages.length) {
     const again = seen.has(i);
     const leave = (again || pages[i].next === REALLY) && i < pages.length - 1 ? pages[pages.length - 1].next : undefined;
-    const choice = await showPaper(scene, pages[i], { back: i > 0, leave, skip: again, fresh: !again, extra, summary: !!summary });
+    const choice = await showPaper(scene, pages[i], { back: i > 0, leave, skip: again, fresh: !again, extra, summary: !!summary, above });
     if (choice === 'extra') return extra!.go();
     if (choice === 'summary') {
       await summary!();
@@ -307,7 +308,7 @@ export async function showPapers(scene: Phaser.Scene, pages: FrontPage[], extra?
 type PaperChoice = 'next' | 'back' | 'leave' | 'extra' | 'summary';
 
 /** Put one front page on the screen until a button is pressed. `leave` labels a button that skips the pages after it, as the space bar and Enter do with `skip`. */
-function showPaper(scene: Phaser.Scene, page: FrontPage, { back, leave, skip, fresh, extra, summary }: { back: boolean; leave?: string; skip: boolean; fresh: boolean; extra?: PaperExtra; summary?: boolean }): Promise<PaperChoice> {
+function showPaper(scene: Phaser.Scene, page: FrontPage, { back, leave, skip, fresh, extra, summary, above }: { back: boolean; leave?: string; skip: boolean; fresh: boolean; extra?: PaperExtra; summary?: boolean; above?: string }): Promise<PaperChoice> {
   return new Promise((resolve) => {
     const layer = scene.add.container(0, 0).setDepth(200);
     // a phone's screen is wider than the page; in a battle its own view darkens the sides
@@ -338,6 +339,7 @@ function showPaper(scene: Phaser.Scene, page: FrontPage, { back, leave, skip, fr
     };
     const onward = () => close(leave && skip ? 'leave' : 'next');
     const landed = () => {
+      if (above) layer.add(plaque(scene, at.x, at.y - H / 2 + (phone ? 12 : 1), above, 'brown', { size: 17, centred: true, max: W - 40 }).setName('why lost'));
       const buttons: [string, () => void][] = [['Read more on Wikipedia', () => openPage(page.wikipedia)]];
       if (summary) buttons.push(['Battle summary', () => close('summary')]);
       if (extra) buttons.push([extra.label, () => close('extra')]);

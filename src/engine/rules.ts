@@ -127,6 +127,29 @@ export function terrainAt(state: GameState, x: number, y: number): Terrain {
   return state.terrain[y][x];
 }
 
+/** Tiles with rifle pits, by the terrain grid they were worked out for: the grid is replaced whenever the ground changes (setTerrain in works.ts). */
+const PITS = new WeakMap<Terrain[][], Set<string>>();
+
+/** Whether infantry has dug rifle pits here. */
+export function pitAt(state: GameState, x: number, y: number): boolean {
+  if (!state.works?.length) return false;
+  let pits = PITS.get(state.terrain);
+  if (!pits) PITS.set(state.terrain, (pits = new Set(state.works.filter((w) => w.pit).map((w) => key(w.x, w.y)))));
+  return pits.has(key(x, y));
+}
+
+/** Most stars of cover a tile can have. */
+export const MAX_COVER = 3;
+
+/** Stars of cover on a tile: the ground's, and one more for rifle pits, up to 3. A trap has none to add to. */
+export function coverAt(state: GameState, x: number, y: number): number {
+  const ground = TERRAIN[terrainAt(state, x, y)];
+  return ground.trap || !pitAt(state, x, y) ? ground.defense : Math.min(MAX_COVER, ground.defense + 1);
+}
+
+/** Whether the rifle pits here give their star: not under earthworks dug later, nor in a trap. */
+export const pitsCount = (state: GameState, p: Point): boolean => coverAt(state, p.x, p.y) > TERRAIN[terrainAt(state, p.x, p.y)].defense;
+
 export function unitAt(state: GameState, x: number, y: number): Unit | undefined {
   return state.units.find((u) => u.x === x && u.y === y);
 }
@@ -318,6 +341,16 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
     id: 'virginia-2026-12-26',
     name: 'The Army of Northern Virginia is back',
     text: 'Its three campaigns can be played again, as the Confederates. The other campaigns and the whole war are not listed for now. Every battle can still be fought by itself.',
+  },
+  {
+    id: 'pits-2026-12-26',
+    name: 'Infantry can dig rifle pits',
+    text: 'Infantry that has not moved, with no enemy next to it, has a new order: Dig rifle pits. The tile it stands on has 1 star of cover more for the rest of the battle, up to 3 stars. It takes the whole turn. The computer digs them too, when it has ground to hold.',
+  },
+  {
+    id: 'star-goals-2026-12-26',
+    name: 'Your army\'s bar shows what to keep for 2 and 3 stars',
+    text: 'The two gold notches on your bar in the side panel are those goals. Point at the bar, or tap it under Objectives on a phone, to read them as numbers.',
   },
   {
     id: 'unbroken-2026-12-26',
@@ -570,7 +603,7 @@ export function computeDamage(
   const aHp = Math.ceil(attackerHp / 10);
   const dHp = Math.ceil(defenderHp / 10);
   const ground = terrainAt(state, defender.x, defender.y);
-  const cover = TERRAIN[ground].defense + (hidesIn(defender, ground) ? 1 : 0);
+  const cover = coverAt(state, defender.x, defender.y) + (hidesIn(defender, ground) ? 1 : 0);
   const stars = attacker.type === 'mortar' ? Math.max(0, cover - PLUNGING) : cover;
   const lead =
     (hasBonus(state, attacker, 'attack') ? ATTACK_BONUS : 1) *

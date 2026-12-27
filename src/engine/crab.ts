@@ -6,7 +6,7 @@
 
 import { TERRAIN } from './data';
 import { recordLoss } from './casualties';
-import { inBounds, inLine, manhattan, neighbors, rand, terrainAt, unitAt } from './rules';
+import { coverAt, inBounds, inLine, manhattan, neighbors, rand, terrainAt, unitAt } from './rules';
 import type { GameState, Point, Unit, UnitType } from './types';
 
 /** The crab covers this many tiles on a side, from its top-left corner. */
@@ -215,7 +215,7 @@ export function strikeCrab(state: GameState, unit: Unit, c: Crab): CrabHit {
 
 /** Damage done to a unit by the crab. Its army's breaking point is reckoned without it, so the crab cannot break an army. */
 function hurt(state: GameState, u: Unit, amount: number, cover = true): number {
-  const stars = cover ? TERRAIN[terrainAt(state, u.x, u.y)].defense : 0;
+  const stars = cover ? coverAt(state, u.x, u.y) : 0;
   const damage = Math.min(u.hp, Math.max(1, amount - stars * 3));
   u.hp -= damage;
   if (inLine(u, state.scenario)) state.fielded[u.side] = Math.max(0, state.fielded[u.side] - damage);

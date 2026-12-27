@@ -4,7 +4,7 @@
 import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import type { End } from './lookahead';
 import { armyLeft, hasFallen, namesOf, pendingReinforcements, shielded, shielding, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
-import type { GameState, Objective, Side } from './types';
+import type { GameResult, GameState, Objective, Side } from './types';
 
 const SIDES: Side[] = ['union', 'confederate'];
 const ARMY: Record<Side, string> = { union: 'Union', confederate: 'Confederate' };
@@ -55,6 +55,16 @@ export function breakingPoint(state: GameState, side: Side): string {
   const again = kept.length && kept.every((o) => o.owner === side) ? `\nCannot break once ${whileFull(kept, 'back at')}` : '';
   return `Will break or rout below ${mark}\nAbout ${health} more health, or ${average} average unit${average === 1 ? '' : 's'}${waits}${again}`;
 }
+
+/** What to keep of an army for more stars, for the note on its bar: "Keep 50% for 2 stars, 65% for 3 stars". */
+export const starGoals = ([two, three]: readonly [number, number]): string => `Keep ${two}% for 2 stars, ${three}% for 3 stars`;
+
+/**
+ * Why the player lost, to be read over the winner's newspaper: the turn, what ended the battle, and for an army that broke the mark it fell below.
+ * `below` is that army's breaking point, as a share.
+ */
+export const lossLine = (result: GameResult, turn: number, below: number): string =>
+  `You lost on turn ${turn}. ${result.detail}${result.reason === 'rout' && below ? ` It was below ${Math.round(below * 100)}% of its health.` : ''}`;
 
 const FULL = `${CAPTURE_POINTS}/${CAPTURE_POINTS}`;
 

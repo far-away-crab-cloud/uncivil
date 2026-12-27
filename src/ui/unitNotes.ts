@@ -25,6 +25,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
       'Bring it to the objective: nothing else can take one, but for cavalry on foot if that rule is on.',
       'Defend from woods, hills and walls. Attack after the guns have.',
       'It fires back with the health it had before it was hit, so a frontal attack hurts both sides.',
+      'With a turn to spare and no enemy next to it, dig rifle pits: 1 star of cover more where it stands.',
     ],
   },
   cavalry: {

@@ -8,10 +8,10 @@ import { crabAlive } from './crab';
 import { ablazeAt } from './wildfire';
 import { recordLoss } from './casualties';
 import { AID_SHARE, AID_STRENGTH, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, TERRAIN } from './data';
-import { checkVictory, fights, hasRule, inBounds, isBoat, key, manhattan, neighbors, terrainAt, unitAt } from './rules';
+import { checkVictory, coverAt, fights, hasRule, inBounds, isBoat, key, manhattan, MAX_COVER, neighbors, pitAt, terrainAt, unitAt } from './rules';
 import type { GameState, Point, Side, Terrain, Unit, Work } from './types';
 
-export type WorkKind = 'bridge' | 'burn' | 'dig' | 'mine' | 'tend' | 'douse' | 'dismount' | 'mount' | 'spike' | 'clear';
+export type WorkKind = 'bridge' | 'burn' | 'dig' | 'pit' | 'mine' | 'tend' | 'douse' | 'dismount' | 'mount' | 'spike' | 'clear';
 
 /** Water a bridge can be laid over. */
 const BRIDGEABLE: Terrain[] = ['river', 'water'];
@@ -20,12 +20,13 @@ const DIGGABLE: Terrain[] = ['plain', 'woods', 'corn', 'stubble', 'road'];
 /** Open ground that spiked logs can be set on. */
 const SPIKABLE: Terrain[] = ['plain', 'road'];
 
-export const WORK_LABEL: Record<WorkKind, string> = { bridge: 'Lay bridge', burn: 'Burn bridge', dig: 'Dig in', mine: 'Fire mine', tend: 'Tend wounded', douse: 'Put out fire', dismount: 'Dismount', mount: 'Mount up', spike: 'Spiked Logs', clear: 'Clear logs' };
+export const WORK_LABEL: Record<WorkKind, string> = { bridge: 'Lay bridge', burn: 'Burn bridge', dig: 'Dig in', pit: 'Dig rifle pits', mine: 'Fire mine', tend: 'Tend wounded', douse: 'Put out fire', dismount: 'Dismount', mount: 'Mount up', spike: 'Spiked Logs', clear: 'Clear logs' };
 
 export const WORK_HELP: Record<WorkKind, string> = {
   bridge: 'Lay a pontoon bridge on the creek or deep water next to the engineers. Anyone can cross it from next turn. Wide water takes a bridge a tile at a time: drag over all of it, and they build it by themselves.',
   burn: 'Burn the bridge next to the engineers, so no one can cross there. It cannot have anyone on it.',
   dig: 'Dig earthworks here or next door, in fields, woods or across a road: 3 stars of cover, like a sunken road. Friends can be standing there.',
+  pit: 'Dig rifle pits where the unit stands, in fields, corn or woods, or on a road: 1 star of cover more, for whoever stands there. It takes the whole turn, and cannot be done with an enemy next to the unit.',
   mine: 'Light the fuse. The enemy on top of the mine is all but wiped out, those beside it are hurt, and all within 3 tiles are stunned: they cannot fire back, or do anything on their next turn. It leaves a deep crater, which is a bad place to stop.',
   tend: `Bring wounded men of a unit beside the ambulance back to the ranks: up to ${AID_STRENGTH / 10} health, never more than it started with. It must not have attacked this turn, and it rests until the next. An ambulance has supplies for ${Math.round(AID_SHARE * 100)}% of the health its army has brought to the field.`,
   douse: 'Put out a fire in the barracks, here or next door. Infantry and engineers can do it after moving. If too much burns at once, the fire reaches the powder magazine.',
@@ -67,11 +68,26 @@ const canChange = (state: GameState, u: Unit, at: Point, from: 'cavalry' | 'dism
 const digsItself = (state: GameState, u: Unit, from: Point): boolean =>
   u.type === 'infantry' && state.turn >= (state.scenario.allDig ?? Infinity) && !u.moved && !u.acted && from.x === u.x && from.y === u.y && !crabAlive(state);
 
+/**
+ * Whether infantry could dig rifle pits where it stands: it must not have moved or acted, no enemy that can fight may be next to it,
+ * and the ground must be such as a spade goes into, with no pits in it yet and less than 3 stars of cover.
+ */
+function pitsHere(state: GameState, u: Unit, from: Point): boolean {
+  if (u.type !== 'infantry' || u.moved || u.acted || from.x !== u.x || from.y !== u.y || crabAlive(state)) return false;
+  if (state.scenario.tutorial || digsItself(state, u, from)) return false;
+  if (!DIGGABLE.includes(terrainAt(state, u.x, u.y)) || pitAt(state, u.x, u.y) || coverAt(state, u.x, u.y) >= MAX_COVER || ablazeAt(state, u)) return false;
+  return !neighbors(state, u.x, u.y).some((p) => {
+    const v = unitAt(state, p.x, p.y);
+    return !!v && v.side !== u.side && fights(v);
+  });
+}
+
 /** The tiles this unit could do this kind of work on from `from`. */
 export function workTiles(state: GameState, u: Unit, from: Point, kind: WorkKind): Point[] {
   if (kind === 'tend') return patients(state, u, from);
   if (kind === 'dismount' || kind === 'mount') return canChange(state, u, from, kind === 'mount' ? 'dismounted' : 'cavalry') ? [from] : [];
   if (kind === 'douse') return crabAlive(state) ? [] : fireNear(state, u, from);
+  if (kind === 'pit') return pitsHere(state, u, from) ? [{ x: from.x, y: from.y }] : [];
   if (kind === 'dig' && digsItself(state, u, from)) return worksHere(state, u, from, 'dig', from) ? [{ x: from.x, y: from.y }] : [];
   if (!canWorkFrom(state, u, from)) return [];
   if (kind !== 'mine' && kind !== 'bridge' && kind !== 'burn') return groundWork(state, u, from, kind).filter((p) => !ablazeAt(state, p));
@@ -135,7 +151,7 @@ function fireMine(state: GameState, u: Unit): Work {
 
 /** Every kind of work the unit could do from `from`, with its tiles. */
 export function workOptions(state: GameState, u: Unit, from: Point): { kind: WorkKind; tiles: Point[] }[] {
-  return (['douse', 'tend', 'mine', 'bridge', 'burn', 'dig', 'spike', 'clear', 'dismount', 'mount'] as WorkKind[]).map((kind) => ({ kind, tiles: workTiles(state, u, from, kind) })).filter((o) => o.tiles.length);
+  return (['douse', 'tend', 'mine', 'bridge', 'burn', 'dig', 'pit', 'spike', 'clear', 'dismount', 'mount'] as WorkKind[]).map((kind) => ({ kind, tiles: workTiles(state, u, from, kind) })).filter((o) => o.tiles.length);
 }
 
 /** What a burned bridge leaves: deep water if it was laid on it or stands in it, else a creek. */
@@ -185,6 +201,15 @@ export function doWork(state: GameState, u: Unit, kind: WorkKind, at: Point): Wo
     return { x: at.x, y: at.y, terrain: was, was };
   }
   if (kind === 'tend') return tend(state, u, unitAt(state, at.x, at.y)!, was);
+  if (kind === 'pit') {
+    // the ground is what it was, with pits in it: the grid is replaced all the same, so that the cover is worked out again
+    const pit: Work = { x: at.x, y: at.y, terrain: was, was, pit: true };
+    (state.works ??= []).push(pit);
+    setTerrain(state, at, was);
+    u.acted = u.moved = true;
+    state.log.push(`${u.name} digs rifle pits.`);
+    return pit;
+  }
   const work: Work =
     kind === 'bridge'
       ? { x: at.x, y: at.y, terrain: 'bridge', was, eastWest: at.y === u.y }
@@ -216,7 +241,7 @@ export function laidBridge(state: GameState, x: number, y: number): Work | undef
 
 /** A short stamp of the changes so far, so a picture of the map can be redrawn when it changes. */
 export const worksStamp = (state: GameState): string =>
-  state.works?.length ? `-w${[...state.works.map((w) => `${w.x},${w.y},${w.terrain}`).join()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)}` : '';
+  state.works?.length ? `-w${[...state.works.map((w) => `${w.x},${w.y},${w.terrain}${w.pit ? 'p' : ''}`).join()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)}` : '';
 
 /** Keys of tiles changed in the battle. */
 export const workedTiles = (state: GameState): Set<string> => new Set((state.works ?? []).map((w) => key(w.x, w.y)));

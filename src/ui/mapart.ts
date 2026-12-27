@@ -4,7 +4,7 @@
 
 import * as Phaser from 'phaser';
 import { MAP_LEGEND } from '../engine/data';
-import { terrainAt } from '../engine/rules';
+import { pitsCount, terrainAt } from '../engine/rules';
 import type { GameState, Scenario, Terrain } from '../engine/types';
 import { laidBridge, worksStamp } from '../engine/works';
 import { getTerrainStyle, watchTerrain } from './settings';
@@ -709,6 +709,21 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         break;
     }
   });
+
+  // 7. Rifle pits, dug in the battle by the infantry that stood there: three hollows along the near edge, with the earth thrown up
+  // in front of each. They are low, so that the trees or the corn of the tile still show, and at the edge, where a unit does not hide them.
+  for (const w of state.works ?? []) {
+    if (!w.pit || !inside(w.x, w.y) || !pitsCount(state, w)) continue;
+    for (const a of [0.25, 5.5, 10.75]) {
+      // the mound, rounded at its ends, and the black hollow behind it
+      px(w.x, w.y, a + 0.5, 11, 4, 0.5, '#2a1d14');
+      px(w.x, w.y, a, 11.5, 5, 2, '#2a1d14');
+      px(w.x, w.y, a + 0.5, 11.5, 4, 1.5, '#9b6d42');
+      px(w.x, w.y, a + 1, 11.5, 2.5, 0.5, snow ? '#e8f0f4' : '#c39a66');
+      px(w.x, w.y, a + 0.5, 13.5, 4, 2.5, '#2a1d14');
+      px(w.x, w.y, a + 1, 14, 3, 1.5, '#120c08');
+    }
+  }
   for (const s of state.scenario.scenery ?? []) tile(SCENERY[s.kind], s.x, s.y, 0, s.kind === 'lighthouse' ? 1.3 : 0.9);
 }
 

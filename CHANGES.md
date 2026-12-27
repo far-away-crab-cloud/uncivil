@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.19.0
+
+- Infantry can dig rifle pits where it stands: 1 star of cover more on that tile for the rest of the battle, up to 3. It takes the whole turn, and cannot be done with an enemy next to the unit.
+- At Chancellorsville the Confederates cannot break before Jackson's corps has arrived.
+- Your army's bar shows what to keep of it for 2 and for 3 stars.
+- A battle you lose says why, over the winner's newspaper.
+
 ## 0.18.0
 
 - The army that wins when time runs out cannot break while every objective it has to keep is at 20/20. Once the enemy starts to take one, it can break again. The side panel names the objectives.

@@ -88,7 +88,7 @@ Volleys count only under the optional rule [Ammunition](#11-optional-rules). Ord
 | Deep mud | – | 2 | 3 | 3 | 3 | 2 | – | 2 | – | – |
 | Objective | ★★★ | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
 
-Each ★ is a star of cover ([damage](#damage)). Each 💀 after a minus is the opposite: a unit there is hit 10% harder. – under a unit means that it cannot go there. The letters are those of the [damage table](#damage-table).
+Each ★ is a star of cover ([damage](#damage)). [Rifle pits](#rifle-pits) add one to the tile they are dug in, up to ★★★. Each 💀 after a minus is the opposite: a unit there is hit 10% harder. – under a unit means that it cannot go there. The letters are those of the [damage table](#damage-table).
 
 A **chain of hulks** is a row of old ships, stripped and anchored across a river to hold up a heavy chain that keeps ships out. A gunboat can shove through it, slowly. Only New Orleans has one.
 
@@ -223,6 +223,16 @@ Work takes a whole turn: only an engineer that has not moved can do it.
 - **Spiked Logs** on a free tile of field or road next to them. Men on foot push through slowly and are hit harder there; horses, guns and wagons cannot cross.
 - **Clear logs**, on their own tile or one next to it, whoever set them. The ground is as it was before.
 - **Dig in**, on their own tile or one next to it: earthworks, in fields, woods or on a road.
+
+### Rifle pits
+
+Infantry can **Dig rifle pits** where it stands, in fields, corn, woods or on a road. It takes the whole turn: the unit must not have moved or done anything else, and no enemy that can fight may be next to it.
+
+- The tile has 1 star of cover more for the rest of the battle, for whoever stands on it, the enemy too.
+- No tile has more than ★★★. Woods with rifle pits have ★★★, and rifle pits cannot be dug twice on the same tile.
+- Rifle pits are not earthworks: under One reprisal a turn, troops in them still fire back only at the first enemy that attacks them.
+- Where infantry can dig earthworks (Cold Harbor, from turn 6), it digs those instead. Earthworks dug on a tile with rifle pits take their place.
+- There are none in the tutorial.
 
 ### Signal corps
 
@@ -453,7 +463,7 @@ A random battle starts before dawn, at dawn, in the morning, at noon, in the aft
 | Perryville | Night on turns 13 and 14: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
 | Prairie Grove | Night on turn 12: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
 | Fredericksburg | Night on turns 1 and 18: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
-| Chancellorsville | Night on turns 8 and 9: fire from more than 1 tile away does 40% less. The woods are dry, and can catch fire |
+| Chancellorsville | Night on turns 8 and 9: fire from more than 1 tile away does 40% less. The woods are dry, and can catch fire. The Confederates cannot break while reinforcements are still to come |
 | Champion Hill | Night on turn 15: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
 | Port Hudson | Night on turn 14: fire from more than 1 tile away does 40% less |
 | Brandy Station | The Confederates cannot break while reinforcements are still to come |

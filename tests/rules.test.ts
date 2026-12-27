@@ -700,7 +700,7 @@ describe('dismounted cavalry', () => {
     const kinds = (s: ReturnType<typeof field>, id: string) => workOptions(s, the(s, id), the(s, id)).map((o) => o.kind);
     expect(kinds(riders(), 'cav')).toEqual(['dismount']);
     expect(kinds(field(open(12), [u('cav', 'union', 0, 0, 'cavalry')]), 'cav')).toEqual([]);
-    expect(kinds(field(open(12), [u('inf', 'union', 0, 0)], { advanced: ['dismount'] }), 'inf')).toEqual([]);
+    expect(kinds(field(open(12), [u('inf', 'union', 0, 0)], { advanced: ['dismount'] }), 'inf')).not.toContain('dismount'); // infantry has its rifle pits to dig, and no horses to get off
     const tired = riders();
     the(tired, 'cav').acted = true;
     expect(kinds(tired, 'cav')).toEqual([]);
