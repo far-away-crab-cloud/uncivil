@@ -688,8 +688,8 @@ export class BattleScene extends Phaser.Scene {
       noteFact('loaded from a save');
     }
     this.testing = getBalanceTest() && !this.campaign && !scenario.tutorial;
-    // a battle taken up again was told of when it began
-    if (!this.restore && !this.testing) sendPlayRecord('start', { state: this.state, ...this.playedAs }, getPlayRecords());
+    // a battle taken up again from a save says so
+    if (!this.testing) sendPlayRecord(this.restore ? 'resume' : 'start', { state: this.state, ...this.playedAs }, getPlayRecords());
     // a battle from an old save, without its first turns, cannot be replayed
     const soFar = this.restore?.replay;
     if (!scenario.tutorial && !this.testing && (!this.restore || replayOk(soFar))) {
@@ -1038,6 +1038,7 @@ export class BattleScene extends Phaser.Scene {
   private comeBack() {
     setOwnSide(this.ownSide);
     noteFact('resumed from the main menu');
+    if (!this.testing && !this.player && !this.state.result) sendPlayRecord('resume', { state: this.state, ...this.playedAs }, getPlayRecords());
     this.playMusic();
     this.quieten(this.testing);
     this.voiceLabel?.setText(inWords(this.voiceLabelText()));

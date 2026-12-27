@@ -1,5 +1,6 @@
-// What the game tells its maker about a battle: one record when it begins and one when it ends, sent to a Google Form
-// as the bug reports are (src/ui/bugReport.ts). It shows which battles are played, which are left unfinished, and how they end.
+// What the game tells its maker about how it is played: one record when the game is opened, one when a battle begins, one each time it is
+// taken up again, and one when it ends, sent to a Google Form as the bug reports are (src/ui/bugReport.ts). It shows how many open the game,
+// which battles are played, which are left unfinished, and how they end.
 //
 // A record carries the profile's name, a number made up once for this browser, the country that the computer's clock is set
 // for, the battle and how it went, and at the end the game log and the replay. No address is looked up, and nothing the
@@ -9,7 +10,7 @@
 import { getDifficulty } from './engine/difficulty';
 import { shareLeft, wholePercent } from './engine/rules';
 import type { GameState, WinReason } from './engine/types';
-import { currentProfile } from './profiles';
+import { battleAside, currentProfile, profiles } from './profiles';
 import { ZONES } from './zones';
 
 declare const __BUILD__: string;
@@ -31,8 +32,8 @@ const ENTRY: Record<keyof PlayRecord, string> = {
   log: 'entry.857493258',
 };
 
-/** When a record is sent: as a battle begins, and when it is over or given up. */
-export type RecordKind = 'start' | 'end';
+/** When a record is sent: as a battle begins, when one that was left is taken up again, and when it is over or given up. */
+export type RecordKind = 'start' | 'resume' | 'end';
 
 export interface PlayRecord {
   profile: string;
@@ -42,7 +43,7 @@ export interface PlayRecord {
   campaign: string;
   battle: string;
   side: string;
-  /** 'started' as the battle begins; at its end how it went, or that it was left. */
+  /** 'opened the game' at the main menu; 'started' as a battle begins, 'resumed' with the turn when it is taken up again; at its end how it went, or that it was left. */
   result: string;
   details: string;
   log: string;
@@ -172,7 +173,7 @@ export function playRecord(kind: RecordKind, played: Played, where: Where = here
     campaign,
     battle: `${scenario.title} (${scenario.id})`,
     side: SIDES[mode] ?? mode,
-    result: kind === 'end' ? resultOf(played) : 'started',
+    result: kind === 'end' ? resultOf(played) : kind === 'resume' ? `resumed on turn ${state.turn} of ${scenario.turnLimit}` : 'started',
     details,
     log: kind === 'end' ? logOf(played) : '',
   };
@@ -186,17 +187,50 @@ export function recordsGoOut(): boolean {
   return true;
 }
 
-/** Send a record, if the player lets the game and it is the published game. It never waits, and a failure is nobody's trouble. */
-export function sendPlayRecord(kind: RecordKind, played: Played, allowed: boolean): void {
+/** Post a record, if the player lets the game and it is the published game. It never waits, and a failure is nobody's trouble. */
+function post(make: () => PlayRecord, allowed: boolean, keepalive: boolean): void {
   if (!allowed || !recordsGoOut()) return;
   try {
-    const record = playRecord(kind, played);
+    const record = make();
     const body = new URLSearchParams();
     for (const key of Object.keys(ENTRY) as (keyof PlayRecord)[]) body.set(ENTRY[key], record[key]);
     // Google Forms takes a plain form post; the answer cannot be read from here.
-    // A short record still goes out if the page is being closed; a long one is over the limit for that.
-    void fetch(`${FORM}/formResponse`, { method: 'POST', mode: 'no-cors', body, keepalive: kind === 'start' }).catch(() => {});
+    void fetch(`${FORM}/formResponse`, { method: 'POST', mode: 'no-cors', body, keepalive }).catch(() => {});
   } catch {
-    // never in the way of the battle
+    // never in the way of the game
   }
+}
+
+/** Send the record of a battle. A short one still goes out if the page is being closed; the long one of its end is over the limit for that. */
+export function sendPlayRecord(kind: RecordKind, played: Played, allowed: boolean): void {
+  post(() => playRecord(kind, played), allowed, kind !== 'end');
+}
+
+/** The record that the game was opened: who, where and with what, and no battle. */
+export function visitRecord(where: Where = here()): PlayRecord {
+  let waiting = false;
+  let count = 0;
+  try {
+    waiting = !!battleAside();
+    count = profiles().length;
+  } catch {
+    // unknown, then
+  }
+  const details = [
+    `Difficulty: ${getDifficulty()}`,
+    `Profiles in this browser: ${count}`,
+    `A battle waits to be resumed: ${waiting ? 'yes' : 'no'}`,
+    `Time zone: ${where.zone || 'unknown'}; language: ${where.language || 'unknown'}`,
+    `Browser: ${where.browser}`,
+  ].join('\n');
+  return { profile: where.profile || '(no profile)', id: where.id, country: countryOf(where.zone), version: where.version, campaign: '', battle: '', side: '', result: 'opened the game', details, log: '' };
+}
+
+let visited = false;
+
+/** Send that record: once each time the page is loaded, when the main menu first shows. */
+export function sendVisit(allowed: boolean): void {
+  if (visited) return;
+  visited = true;
+  post(() => visitRecord(), allowed, true);
 }

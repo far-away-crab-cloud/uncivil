@@ -210,7 +210,7 @@ const HELP: Record<string, string> = {
   'Computer turns': 'How fast the computer\'s units move and fight. Fast: three times as fast. Instant: at once and without a sound; the battle log tells what they did. What is said still waits for you, and the tutorial and replays are not changed.',
   'Time format': 'How times of day are shown, everywhere in the game. 24H: 17:30. 12H: 5:30 PM.',
   'Screen shake': 'Cannon fire, explosions and giant crabs shake the screen. Turn it off if that bothers you.',
-  [RECORDS]: 'When a battle begins and when it ends, the game sends its maker a short record: your profile name, the country your clock is set for, the battle, the side you led, how it ended, and the game log. It shows which battles are too hard or never finished. No email and no address are sent. Turn it off to send nothing.',
+  [RECORDS]: 'When you open the game, and when a battle begins, is resumed or ends, the game sends its maker a short record: your profile name, the country your clock is set for, the battle, the side you led, how it ended, and the game log. It shows how many play, and which battles are too hard or never finished. No email and no address are sent. Turn it off to send nothing.',
   Computer: 'How well the computer plays against you.',
   'Despawn crab': 'Sends one giant crab back into the ground each time it is pressed, the newest first, or calls off one that is on its way. A crab on the field goes on the crabs\' own turn, at the end of the side\'s turn, instead of acting. Once the last is gone the battle goes on where it stopped, though it still does not count.',
   'End battle': 'Gives this battle up, without a result, and goes back to where you chose it: the campaign, or the list of battles.',

@@ -21,7 +21,8 @@ import { loadAttributes } from '../ui/unitTable';
 import { loadTabs } from '../ui/tabs';
 import { cameoShown, crabCameo, CRAB_FACE, loadCrab } from '../ui/crab';
 import { dreamWhenIdle } from '../ui/crabDream';
-import { crabSeen, getCrabby, watchCrabby } from '../ui/settings';
+import { crabSeen, getCrabby, getPlayRecords, watchCrabby } from '../ui/settings';
+import { sendVisit } from '../playRecord';
 import { loadSoldiers } from '../ui/figures';
 import { loadTrains } from '../ui/train';
 import { loadPortraits } from '../ui/portraits';
@@ -96,6 +97,7 @@ export class TitleScene extends Phaser.Scene {
 
   create() {
     this.asking = false;
+    sendVisit(getPlayRecords()); // once for each time the page is loaded
     const phone = (this.phone = phoneScreen(this));
     drawBackdrop(this, phone, 'stripes');
     const [left, right] = phone ? [phone.left, (GAME_W + phone.full) / 2] : [0, GAME_W];

@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { createGame } from '../src/engine/rules';
-import { countryOf, LOG_MAX, playId, playRecord, sendPlayRecord, type Played, type Where } from '../src/playRecord';
+import { countryOf, LOG_MAX, playId, playRecord, sendPlayRecord, sendVisit, visitRecord, type Played, type Where } from '../src/playRecord';
 import { BATTLES } from '../src/scenario/index';
 import { getPlayRecords, reloadOptions, setPlayRecords } from '../src/ui/settings';
 
@@ -35,6 +35,12 @@ test('the record of a battle that begins says who plays what, and has no log', (
   expect(r.details).toContain('Henry House Hill held by confederate (20/20)');
   expect(r.details).toContain('Time zone: Europe/Berlin; language: de-DE');
   expect(playRecord('start', battle(), { ...where, profile: '' }).profile).toBe('(no profile)');
+});
+
+test('the record of a battle taken up again says on which turn, and has no log', () => {
+  const played = battle();
+  played.state.turn = 6;
+  expect(playRecord('resume', played, where)).toMatchObject({ battle: 'First Bull Run (bull-run-1861)', side: 'Union', result: 'resumed on turn 6 of 14', log: '' });
 });
 
 test('the record of its end says how it went for whoever led an army, or that it was left', () => {
@@ -86,6 +92,8 @@ test('a record goes to the form from the published game, every part of it under 
   // the long record of the end is not kept alive past the page: browsers refuse that over 64 KB
   sendPlayRecord('end', battle(), true);
   expect(sent.mock.calls[1][1].keepalive).toBe(false);
+  sendPlayRecord('resume', battle(), true);
+  expect(sent.mock.calls[2][1].keepalive).toBe(true);
 });
 
 test('nothing is sent when the player has turned it off, from a copy on one\'s own computer, or by the browser tests', () => {
@@ -110,6 +118,16 @@ test('a failure to send is nobody\'s trouble', () => {
     throw new Error('no fetch');
   });
   expect(() => sendPlayRecord('start', battle(), true)).not.toThrow();
+});
+
+test('opening the game sends one record, without a battle, however often the main menu is shown', () => {
+  expect(visitRecord(where)).toMatchObject({ profile: 'Sam', id: '0123456789', country: 'DE Germany', campaign: '', battle: '', side: '', result: 'opened the game', log: '' });
+  expect(visitRecord(where).details).toContain('A battle waits to be resumed: no');
+  const sent = online();
+  sendVisit(true);
+  sendVisit(true);
+  expect(sent).toHaveBeenCalledTimes(1);
+  expect([...sent.mock.calls[0][1].body.values()]).toContain('opened the game');
 });
 
 test('sending is on until the player turns it off, and that is remembered', () => {

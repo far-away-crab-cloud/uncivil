@@ -294,7 +294,7 @@ phone layout, colors, keys, **Show all campaign battles** and **Unlock all campa
 Only what a player has changed is kept (`reloadOptions` in `src/ui/settings.ts`), so a new default reaches those who never
 touched the option. **Balance test** is not remembered.
 
-**Send play records** is on unless a player turns it off. When a battle begins and when it ends, or is given up with **End battle**, the game posts a
+**Send play records** is on unless a player turns it off. When the game is opened (once, as the main menu first shows), when a battle begins, when one that was left is taken up again (**Resume battle**, or a save), and when it ends or is given up with **End battle**, the game posts a
 short record to a Google Form, as the bug reports are sent (`src/playRecord.ts`): the profile's name, a number made up once for that browser,
 the country the computer's clock is set for (found from its time zone in `src/zones.ts`, with no address looked up), the version, the
 campaign, the battle, the side led and how it went, the difficulty and rules, the browser, and at the end the game log and the replay. It shows
