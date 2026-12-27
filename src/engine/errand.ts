@@ -1,0 +1,60 @@
+// An order from above that nobody can countermand (Scenario.errand): on the turns it names, its units take no other
+// orders, and when their side's turn ends each marches by itself toward the place it was sent to. Whoever plays the
+// side, it is the same: the player cannot stop it, and neither can the computer.
+
+import { marchPath, marchStop } from './march';
+import { moveUnit, reachableTiles, unitAt } from './rules';
+import type { GameState, Point, Unit } from './types';
+
+const same = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
+
+/** Whether the unit has got to where it was sent: it stands there, or beside it while somebody else does. */
+export function arrived(state: GameState, u: Unit, to: Point): boolean {
+  if (same(u, to)) return true;
+  return Math.abs(u.x - to.x) + Math.abs(u.y - to.y) === 1 && !!unitAt(state, to.x, to.y);
+}
+
+/** Where the battle sends this unit on the turn that is beginning for its side, or null: not in historical mode, not once it is there. */
+export function errandFor(state: GameState, u: Unit): Point | null {
+  const e = state.scenario.errand;
+  if (!e || state.scenario.asItWas || u.side !== e.side || state.turn < e.from || state.turn > e.until) return null;
+  const to = e.units[u.id];
+  return to && !u.routed && !arrived(state, u, to) ? to : null;
+}
+
+/** A side's turn begins: its units that are sent somewhere now are marked, and lose the orders they had. */
+export function beginErrand(state: GameState, u: Unit): void {
+  const to = errandFor(state, u);
+  if (!to) {
+    delete u.errand;
+    return;
+  }
+  u.errand = to;
+  delete u.guard;
+  delete u.march;
+  delete u.via;
+  delete u.line;
+  delete u.taking;
+}
+
+/**
+ * A side's turn ends: each of its units that was sent somewhere goes as far along the way as it can. Returns who
+ * went, and by which tiles. One that cannot get any nearer stays, and is still under the order.
+ */
+export function marchErrands(state: GameState): { id: string; path: Point[] }[] {
+  const went: { id: string; path: Point[] }[] = [];
+  for (const u of state.units) {
+    const to = u.side === state.active ? u.errand : undefined;
+    if (!to) continue;
+    delete u.errand;
+    const path = marchPath(state, u, to);
+    if (!path?.length) continue;
+    const stop = marchStop(state, u, path, reachableTiles(state, u));
+    if (stop < 0) continue;
+    const leg = path.slice(0, stop + 1);
+    moveUnit(state, u, leg[stop].x, leg[stop].y);
+    went.push({ id: u.id, path: leg });
+    state.log.push(`${u.name} marches off, as ordered.`);
+  }
+  return went;
+}

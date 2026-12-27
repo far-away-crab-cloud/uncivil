@@ -1454,6 +1454,7 @@ export class BattleScene extends Phaser.Scene {
     if (info.scorched?.length) await this.showBurns(info.scorched);
     this.skyNews = info.weather ?? '';
     this.repaintMap(); // what has burnt down
+    for (const m of info.marched ?? []) await this.animatePath(m.id, m.path); // those the battle sent away go, before everyone is drawn where they now stand
     this.rebuildUnits();
     for (const p of info.spread ?? []) this.popText(centerX(p.x), centerY(p.y) - 10, 'Fire!', '#ff8c42');
     for (const f of info.fled ?? []) this.popText(centerX(f.to.x), centerY(f.to.y) - 30, 'Runs!', '#ffd9a0');
@@ -3050,11 +3051,12 @@ export class BattleScene extends Phaser.Scene {
     // standing orders, from where each marching unit stands now: its next day's march comes at the end of this
     // turn, or of the next if it has already moved this turn
     const standing = (u: Unit) => {
-      const path = u.march && routePath(this.state, u, marchStops(u));
+      // one that the battle has sent somewhere goes at the end of this turn, though it counts as having acted
+      const path = u.errand ? routePath(this.state, u, [u.errand]) : u.march && routePath(this.state, u, marchStops(u));
       flags(u.via ?? []);
-      if (path) days(marchLegs(this.state, u, path, -1), false, this.state.turn + (u.acted ? 1 : 0));
+      if (path) days(marchLegs(this.state, u, path, -1), false, this.state.turn + (u.acted && !u.errand ? 1 : 0));
     };
-    for (const u of this.state.units) if (u.side === this.state.active && u.march && u !== this.selected) standing(u);
+    for (const u of this.state.units) if (u.side === this.state.active && (u.errand || (u.march && u !== this.selected))) standing(u);
     // once March is offered, the way stays in view until the answer: a finger can't point at the place first
     const asked = this.mode === 'menu' ? this.pendingMarch : null;
     if ((this.mode !== 'selected' && !asked) || !this.selected) return;
@@ -4355,7 +4357,8 @@ export class BattleScene extends Phaser.Scene {
       if (charge) out.push(`Bayonet charge to turn ${charge.until}: 1 tile farther, +${Math.round(charge.more * 100)}% damage to the next tile, and no counterattack from there`);
       if (isLeaderless(this.state, focus.side)) out.push(`Nobody is in command, to turn ${this.state.scenario.leaderless!.until}: 1 tile less`);
       if (isHitched(this.state, focus)) out.push(`On the road, hitched to the horses: cannot fire before turn ${this.state.scenario.hitched!.until + 1}`);
-      const { unready } = this.state.scenario;
+      const { unready, errand } = this.state.scenario;
+      if (focus.errand && errand) out.push(`${errand.why}: marches there by itself when this turn ends, and takes no other orders before turn ${errand.until + 1}`);
       if (unready?.units.includes(focus.id) && this.state.turn <= unready.until) out.push(`${unready.why}: ${this.state.turn <= unready.from ? `takes no orders before turn ${unready.from + 1}, and ` : ''}cannot fire back when attacked on ${turnsInWords(Array.from({ length: unready.until - unready.from + 1 }, (_, i) => unready.from + i))}`);
       if (inCannonade(this.state, focus)) out.push(`The great cannonade, to turn ${this.state.scenario.cannonade!.until}: +1 range, and every hit stuns`);
       if (throwsRocks(this.state, focus)) out.push(`Out of cartridges, throws rocks to turn ${this.state.scenario.rocks!.until}: half damage, and only up close`);

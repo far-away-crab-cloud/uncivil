@@ -703,6 +703,7 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 - **Confederates** win by capturing Snodgrass Hill, or by breaking the Union army (below 20%).
 - **Union** wins by holding Snodgrass Hill through turn 17, or by breaking the Confederate army (below 20%).
 - Union reinforcements arrive on turns 2 to 6, and Granger's two brigades on turn 11. Confederates arrive every turn from 2 to 9.
+- The order that opened the line is carried out whoever leads the Union (`errand` in the scenario, `src/engine/errand.ts`): on turns 10 and 11 General Wood's two brigades, 3rd Brigade (Harker) and 1st Brigade (Buell), take no other orders, and each time the Union turn ends they march by themselves toward the Kelly field, as far as they can go. One that has arrived is free again, and both are from turn 12. Their way is drawn on the map and their cards say why. Not in historical mode, and a replay from before it goes without.
 
 #### Chattanooga
 
@@ -1105,7 +1106,8 @@ What playing the six open campaigns through has taught about a battle (December 
   Pickett's division was on the map, and Chancellorsville on turn 4, before Jackson's. Say when it must happen: `noRoutWhileWaiting` (not before
   the last reinforcements are up) and `noRoutBefore` (not before a turn). Then play it and look at which events fired.
 - **A surprise the player has been told of is no surprise.** Told that Jackson was coming, the player marched Howard's corps away on turn 1. A
-  unit that is caught has to be held to it (`unready`), and the player gets something else to do about it: other units to send.
+  unit that is caught has to be held to it (`unready`), and the player gets something else to do about it: other units to send. The same goes for a
+  blunder: the brigades that an order takes out of the line at Chickamauga go whoever leads them (`errand`), and the player has the hole to mend.
 - **Model a thing with a rule the player can see, not with fewer men.** Howard's corps began at 7/10 "surprised at supper", four turns before
   anyone surprised it. It begins at full health now, and the surprise is a rule on its card.
 - **The side that only has to hold needs work for its hands.** A third to a half of a holding army has nothing to do in a turn. Rifle pits give

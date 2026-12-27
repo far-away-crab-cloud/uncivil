@@ -2,6 +2,7 @@ import { BAYONET, isOut, resupply, spendVolley, withOrdnance } from './ammo';
 import { ATTACK_BONUS, careerFactor, chargeOf, DEFEND_BONUS, hasBonus, moveOf, standsFirm } from './bonus';
 import { veteranFactor } from './veterans';
 import { hasMorale, routedTurn, testMorale } from './morale';
+import { beginErrand, marchErrands } from './errand';
 import { noLosses, recordLoss } from './casualties';
 import { hazeNow, isBlinding, isHarsh, mire, openSky, turnWeather, wetPowder } from './weather';
 import { setTerrain } from './works';
@@ -100,7 +101,11 @@ export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[]
     state.units.push(u);
     if (inLine(u, scenario)) state.fielded[u.side] += u.hp;
   }
-  for (const u of state.units) if (u.side === state.active && takesNoOrders(state, u)) u.moved = u.acted = true;
+  for (const u of state.units) {
+    if (u.side !== state.active) continue;
+    beginErrand(state, u);
+    if (takesNoOrders(state, u)) u.moved = u.acted = true;
+  }
   const sky = openSky(state);
   if (sky) state.sky = sky;
   return state;
@@ -709,10 +714,10 @@ export function isHitched(state: GameState, u: Pick<Unit, 'id'>): boolean {
   return !!hitched && state.turn >= hitched.from && state.turn <= hitched.until && hitched.units.includes(u.id);
 }
 
-/** Whether this unit sits out its own turn now, because nobody has told it that an attack is coming (Scenario.unready). */
-export function takesNoOrders(state: GameState, u: Pick<Unit, 'id'>): boolean {
+/** Whether this unit sits out its own turn now: nobody has told it that an attack is coming (Scenario.unready), or it has been sent somewhere and goes when the turn ends (Scenario.errand). */
+export function takesNoOrders(state: GameState, u: Pick<Unit, 'id' | 'errand'>): boolean {
   const { unready } = state.scenario;
-  return !!unready && state.turn <= unready.from && unready.units.includes(u.id);
+  return !!u.errand || (!!unready && state.turn <= unready.from && unready.units.includes(u.id));
 }
 
 /** Whether this unit is not ready for an attack now, and does not fire back (Scenario.unready): on the enemy's turns only. */
@@ -1015,6 +1020,8 @@ export interface TurnStartInfo {
   /** Routed units of the side whose turn begins that ran on, and those that rallied (morale.ts). */
   fled?: { id: string; from: Point; to: Point }[];
   rallied?: string[];
+  /** Units that the battle had sent somewhere, and that marched on as the turn of their side ended: by which tiles (errand.ts). */
+  marched?: { id: string; path: Point[] }[];
 }
 
 /** The river is low enough to wade in places. What engineers have bridged stays as it is. */
@@ -1032,6 +1039,7 @@ function riverFalls(state: GameState, falls: NonNullable<Scenario['falls']>) {
 export function endTurn(state: GameState): TurnStartInfo {
   if (state.result) return { arrived: [], events: [] };
   const sc = state.scenario;
+  const marched = marchErrands(state);
   blazeSpreads(state);
   const scorched = scorch(state);
   if (blazing(state).length || scorched.some((s) => s.destroyed)) {
@@ -1069,6 +1077,7 @@ export function endTurn(state: GameState): TurnStartInfo {
     delete u.shaken;
     if (u.side === next) {
       // the stunned sit this turn out, and so do those who do not know that an attack is coming
+      beginErrand(state, u);
       u.moved = u.acted = !!u.stunned || takesNoOrders(state, u);
       resupply(state, u);
       delete u.fired;
@@ -1096,7 +1105,7 @@ export function endTurn(state: GameState): TurnStartInfo {
   const spread = burnDown(state);
   checkVictory(state);
   const events = state.result ? [] : fireEvents(state, 'turnStart');
-  return { arrived, events, scorched, spread, ...(weather ? { weather } : {}), ...(nerve.fled.length ? { fled: nerve.fled } : {}), ...(nerve.rallied.length ? { rallied: nerve.rallied } : {}) };
+  return { arrived, events, scorched, spread, ...(weather ? { weather } : {}), ...(nerve.fled.length ? { fled: nerve.fled } : {}), ...(nerve.rallied.length ? { rallied: nerve.rallied } : {}), ...(marched.length ? { marched } : {}) };
 }
 
 // ---------------------------------------------------------------------------

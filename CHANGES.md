@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.20.1
+
+- At Chickamauga the order that opened the Union line is carried out, whoever leads the Union: on turns 10 and 11 General Wood's two brigades, 3rd Brigade (Harker) and 1st Brigade (Buell), take no other orders, and march by themselves toward the Kelly field when the Union turn ends.
+
 ## 0.20.0
 
 - **Morale.** Every unit that fights on land has a Leadership, which its card shows: 7 for most, 8 for guns and sharpshooters, 9 for a few famous brigades such as the Iron Brigade and the Stonewall Brigade, 5 for militia. A unit that loses a fifth or more of its health to one attack rolls two dice, and holds if they come to its Leadership or less. A friend beside it, veteran stars and a commander whose men stand firm help; a heavy blow and enemies on two sides do not.

@@ -70,6 +70,8 @@ export const CHICKAMAUGA: Scenario = {
   turnLimitWinner: 'union',
   nights: [7, 14, 15, 16, 17],
   assault: 8,
+  // the order of September 20 that opened the line: General Wood's two brigades leave it, whoever leads the Union
+  errand: { side: 'union', units: { u_harker: { x: 10, y: 5 }, u_buell: { x: 10, y: 6 } }, from: 10, until: 11, why: 'Ordered to the Kelly field by General Rosecrans' },
   routThreshold: { union: 0.2, confederate: 0.2 },
   objectives: [{ id: 'snodgrass', name: 'Snodgrass Hill', x: 7, y: 4, owner: 'union', capturedBy: 'confederate' }],
 
@@ -284,6 +286,14 @@ export const CHICKAMAUGA: Scenario = {
         { speaker: 'rosecrans', text: 'There is a gap in our line, next to General Reynolds? Then General Wood must take his division there as fast as possible, and support him.', places: ['Brotherton farm'] },
         { speaker: 'narrator', text: 'There is no gap. The men there are only hidden in the trees. When General Wood leaves, there will be one. He was shouted at this morning for being slow, and he obeys at once.' },
         { speaker: 'woodt', text: 'I have that order in writing, gentlemen, and I am glad of it. My division leaves its place in the line.' },
+      ],
+    },
+    {
+      id: 'the_march',
+      trigger: 'turnStart',
+      when: (s) => s.active === 'union' && s.turn === 10 && s.units.some((u) => u.errand),
+      lines: [
+        { speaker: 'narrator', text: "Nobody can stop it. General Wood's brigades, 3rd Brigade (Harker) and 1st Brigade (Buell), take no other orders on turns 10 and 11. Each time the Union turn ends, they march by themselves toward the Kelly field.", units: ['u_harker', 'u_buell'], places: ['Kelly field'] },
       ],
     },
     {

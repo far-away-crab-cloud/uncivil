@@ -77,6 +77,8 @@ export interface Unit {
   home: Point;
   /** Where an attacking unit stood when its order's halt began. */
   haltedAt?: Point;
+  /** Where the battle has sent it, for this turn of its side: it takes no other orders, and marches there by itself when the turn ends (errand.ts). */
+  errand?: Point;
   /** A player's marching orders: where the unit marches on to by itself at the end of its side's turns (march.ts). */
   march?: Point;
   /** Places a marching unit goes by way of first, in order. It stops at one only to capture it. */
@@ -431,6 +433,12 @@ export interface Scenario {
   pits?: [number, number][];
   /** Units that are not ready for an attack: they sit out their own turns up to `from`, and on the enemy's turns `from` to `until` they do not fire back (rules.ts). `why` opens the note on their card. */
   unready?: { units: string[]; from: number; until: number; why: string };
+  /**
+   * An order from above that nobody can countermand, the player no more than the computer: on its side's turns `from` to `until`, each of these
+   * units that is on the field takes no other orders, and when the turn ends it marches by itself toward its place, as far as it can go. One that
+   * has arrived is free again. `why` opens the note on their cards, and says where they go. Not in historical mode (errand.ts).
+   */
+  errand?: { side: Side; units: Record<string, Point>; from: number; until: number; why: string };
   /** A great cannonade: on its own turns `from` to `until` the field and horse artillery of `side` shoots 1 tile farther, and always stuns whoever it hits (rules.ts). */
   cannonade?: { side: Side; from: number; until: number };
   /** These units have shot away their last cartridge, and throw rocks on the turns `from` to `until`, whatever the Ammunition rule says: they fight only what is beside them, at half strength (ammo.ts). */
