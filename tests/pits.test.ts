@@ -98,6 +98,39 @@ describe('Dig rifle pits', () => {
   });
 });
 
+describe('rifle pits dug before the battle', () => {
+  it('are there on turn 1, give their star, and are kept in a saved battle', () => {
+    const s = ground({ pits: [[1, 0], [4, 1]] });
+    expect(pitAt(s, 1, 0) && pitAt(s, 4, 1)).toBe(true);
+    expect(pitAt(s, 0, 0)).toBe(false);
+    expect(coverAt(s, 4, 1)).toBe(coverAt(s, 5, 1) + 1);
+    // nobody digs a second time where they are
+    expect(offered(s, 'w')).not.toContain('pit');
+    const back = ground({ pits: [[1, 0], [4, 1]] });
+    digs(s, 'a');
+    unpackState(back, packState(s));
+    expect(pitAt(back, 4, 1) && pitAt(back, 0, 0)).toBe(true);
+    expect(back.works).toHaveLength(3);
+  });
+
+  it.each(BATTLES.filter((b) => b.pits).map((b) => [b.id, b] as const))('%s: on ground that can be dug, each once', (_, b) => {
+    const s = createGame(b, 1);
+    expect(new Set(b.pits!.map(([x, y]) => `${x},${y}`)).size).toBe(b.pits!.length);
+    for (const [x, y] of b.pits!) {
+      expect(['plain', 'woods', 'corn', 'stubble', 'road']).toContain(s.terrain[y][x]);
+      expect(coverAt(s, x, y)).toBeGreaterThan(0);
+    }
+  });
+
+  it('at Chancellorsville are under every unit General Lee has on the field, and under none of the Eleventh Corps', () => {
+    const s = createGame(BATTLES.find((b) => b.id === 'chancellorsville-1863')!, 1);
+    const lee = s.units.filter((x) => x.side === 'confederate' && x.id !== 'c_ga23' && x.id !== 'c_archer' && x.type !== 'ordnance');
+    expect(lee.length).toBe(7);
+    for (const x of lee) expect(pitAt(s, x.x, x.y)).toBe(true);
+    for (const id of ['u_vongilsa', 'u_mclean', 'u_schimmel', 'u_krzy', 'u_buschbeck']) expect(pitAt(s, the(s, id).x, the(s, id).y)).toBe(false);
+  });
+});
+
 describe('the computer', () => {
   /** The Union stands on the farm, which is its own to keep or the Confederates' to take, with the enemy 5 tiles off. */
   const wait = (holder: 'union' | 'confederate') =>

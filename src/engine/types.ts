@@ -422,6 +422,8 @@ export interface Scenario {
   allDig?: number;
   /** Guns that are hitched up and on the road on turns `from` to `until`, and cannot fire (rules.ts). */
   hitched?: { units: string[]; from: number; until: number };
+  /** Tiles where rifle pits were dug before the battle begins, [x, y] each: a star of cover more for whoever stands there (pitAt in rules.ts). */
+  pits?: [number, number][];
   /** Units that are not ready for an attack: they sit out their own turns up to `from`, and on the enemy's turns `from` to `until` they do not fire back (rules.ts). `why` opens the note on their card. */
   unready?: { units: string[]; from: number; until: number; why: string };
   /** A great cannonade: on its own turns `from` to `until` the field and horse artillery of `side` shoots 1 tile farther, and always stuns whoever it hits (rules.ts). */

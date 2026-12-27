@@ -618,6 +618,7 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 - **Confederates** win by capturing Chancellorsville, or by breaking the Union army (below 20%).
 - **Union** wins by holding Chancellorsville through turn 17, or by breaking the Confederate army (below 20%).
 - Jackson's corps arrives in the west on turns 5, 6 and 7. More Confederates come on turns 9 and 10, and two Union brigades on turn 9.
+- Both armies start in rifle pits east and south of Chancellorsville (`pits` in the scenario).
 - Four brigades of Howard's Eleventh Corps, nearest to where Jackson comes in, are not ready for him: they take no orders before turn 6, and cannot fire back when they are attacked on turns 5 and 6 (`unready` in the scenario).
 - Warren's engineers can dig a new line behind the crossroads, and Martin's horse artillery is with the cavalry at Hazel Grove.
 
@@ -1096,6 +1097,20 @@ campaign. Put it in its campaigns in `src/scenario/campaigns.ts`, and in the sam
 (`attack`, `hold`, `defend`, optionally expiring on a turn). Dialog events fire
 on game start, at the start of a turn, or after an action, when their condition
 is true. Each event fires once.
+
+What playing the six open campaigns through has taught about a battle (December 2026):
+
+- **What a battle is known for has to happen in it.** Left alone, an army breaks before its story is told: Gettysburg ended on turn 10, before
+  Pickett's division was on the map, and Chancellorsville on turn 4, before Jackson's. Say when it must happen: `noRoutWhileWaiting` (not before
+  the last reinforcements are up) and `noRoutBefore` (not before a turn). Then play it and look at which events fired.
+- **A surprise the player has been told of is no surprise.** Told that Jackson was coming, the player marched Howard's corps away on turn 1. A
+  unit that is caught has to be held to it (`unready`), and the player gets something else to do about it: other units to send.
+- **Model a thing with a rule the player can see, not with fewer men.** Howard's corps began at 7/10 "surprised at supper", four turns before
+  anyone surprised it. It begins at full health now, and the surprise is a rule on its card.
+- **The side that only has to hold needs work for its hands.** A third to a half of a holding army has nothing to do in a turn. Rifle pits give
+  it one turn's work; Guard takes a unit out of the count of those still to act.
+- **Works that were really dug are on the map from the start** (`pits`, or the map letters for earthworks), so that a line which held in the real
+  battle is not gone in three turns.
 
 ## Balance notes
 

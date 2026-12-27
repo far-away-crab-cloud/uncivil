@@ -78,6 +78,7 @@ export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[]
     terrain,
     units: [],
     objectives: scenario.objectives.map((o) => ({ ...o, capturePoints: CAPTURE_POINTS })),
+    ...(scenario.pits ? { works: scenario.pits.map(([x, y]) => ({ x, y, terrain: terrain[y][x], was: terrain[y][x], pit: true })) } : {}),
     ...(scenario.startFires ? { ablaze: scenario.startFires.map((p) => ({ ...p, turns: BURN_ROUNDS, side: scenario.firstSide })) } : {}),
     turn: 1,
     active: scenario.firstSide,

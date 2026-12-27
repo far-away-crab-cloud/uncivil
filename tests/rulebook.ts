@@ -111,6 +111,7 @@ function conditions(): string {
       says.push(`Nobody commands the ${side === 'union' ? 'Union' : 'Confederates'} on ${turnsInWords(Array.from({ length: until - from + 1 }, (_, i) => from + i))}: every unit of theirs goes 1 tile less, but at least 1, and ${people.map((id) => b.characters.find((c) => c.id === id)!.name).join(' and ')} give no advantage`);
     }
     if (b.allDig) says.push(`From turn ${b.allDig} infantry of both sides can dig earthworks where it stands, as engineers do`);
+    if (b.pits) says.push(`Rifle pits are dug on ${b.pits.length} tiles before the battle`);
     if (b.unready) says.push(`${b.unready.units.map((id) => b.units.find((u) => u.id === id)!.name).join(', ')} take no orders before turn ${b.unready.from + 1}, and cannot fire back when attacked on ${turnsInWords(Array.from({ length: b.unready.until - b.unready.from + 1 }, (_, i) => b.unready!.from + i))}`);
     if (b.hitched) says.push(`${b.hitched.units.map((id) => b.units.find((u) => u.id === id)!.name).join(' and ')} cannot fire on ${turnsInWords(Array.from({ length: b.hitched.until - b.hitched.from + 1 }, (_, i) => b.hitched!.from + i))}`);
     if (b.cannonade) says.push(`A great cannonade on ${turnsInWords(Array.from({ length: b.cannonade.until - b.cannonade.from + 1 }, (_, i) => b.cannonade!.from + i))}: ${b.cannonade.side === 'union' ? 'Union' : 'Confederate'} artillery and horse artillery reaches 1 tile farther, and every hit stuns`);

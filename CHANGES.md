@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.19.3
+
+- Chancellorsville begins with rifle pits already dug: General Lee's line on the roads in the east and south, and the Union's line east and south of Chancellorsville.
+
 ## 0.19.2
 
 - At Chancellorsville four brigades of Howard's Eleventh Corps are not ready for Jackson's corps: they take no orders before turn 6, and cannot fire back when they are attacked on turns 5 and 6. The corps starts at full health instead of 7/10 and 8/10.

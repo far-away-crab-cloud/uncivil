@@ -76,6 +76,12 @@ export const CHANCELLORSVILLE: Scenario = {
   routThreshold: { union: 0.2, confederate: 0.2 },
   // Lee held Hooker's front with two divisions while Jackson marched around him: the battle is not over before Jackson has come out of the woods
   noRoutWhileWaiting: ['confederate'],
+  // Real: both armies dug in on the night of May 1. General Lee's two divisions threw up works across the Turnpike and the Plank Road, and
+  // the Union's Second and Twelfth Corps built log breastworks east and south of Chancellorsville. The Eleventh Corps, in the west, built almost none.
+  pits: [
+    [20, 5], [20, 6], [20, 7], [19, 9], [20, 9], [15, 12], [13, 12], // Lee's line
+    [17, 5], [17, 6], [13, 8], [14, 8], [15, 8], [14, 9], // the Union's
+  ],
   // Real: General Jackson's attack, at about a quarter past five on May 2, found most of the Eleventh Corps facing south, with its rifles
   // stacked and its supper on the fire. Colonel Buschbeck's brigade and Captain Dilger's battery made a stand; the other four brigades did not.
   // General Howard had been warned by General Hooker, and by his own officers, and changed nothing.
@@ -203,6 +209,7 @@ export const CHANCELLORSVILLE: Scenario = {
       'Scouts see a long Confederate column marching past the front of your army. Lee may be retreating, or Lt. Gen. Stonewall Jackson may be going around you, to attack from the left edge of the map, the west.',
       'Your line ends on the left of the map with Maj. Gen. Oliver Howard\'s Eleventh Corps, in open woods with nothing to protect it. Get help there before turn 5.',
       'General Howard does not believe that an attack can come from the west, so four of his brigades stay in their camps, facing south: the brigades of von Gilsa, McLean, Schimmelfennig and Krzyzanowski take no orders before turn 6, and cannot fire back when they are attacked on turns 5 and 6.',
+      'Both armies dug rifle pits in the night, which give 1 star of cover more to whoever stands in them. Yours are east and south of Chancellorsville. General Lee\'s are in front of them, on the roads at the right edge and the bottom of the map.',
       'VICTORY: If you hold Chancellorsville for 17 turns, or break the Confederate army (reduce it below 20% strength), then you have won.',
       'DEFEAT: If you lose Chancellorsville, or fall below 20% strength, then your army must go back over the river and you will lose.',
       'Maj. Gen. John Reynolds brings two brigades from U.S. Ford, at the top of the map, on turn 9.',
@@ -212,6 +219,7 @@ export const CHANCELLORSVILLE: Scenario = {
       "Lt. Gen. Stonewall Jackson's corps is on its way around the end of the Union line. It comes in from the left edge of the map on turns 5, 6 and 7.",
       "The Union brigades nearest to him, of Maj. Gen. Oliver Howard's Eleventh Corps, face south and are not ready for him: the brigades of von Gilsa, McLean, Schimmelfennig and Krzyzanowski stay where they are until turn 6, and cannot fire back when you attack them on turns 5 and 6.",
       "Until then, use the few men you have in the east and south to keep the Union army of Maj. Gen. Joseph Hooker looking their way, and do not get them destroyed.",
+      'Both armies dug rifle pits in the night, which give 1 star of cover more to whoever stands in them. Your men in the east and south stand in theirs: leave them there until General Jackson attacks. The Union has rifle pits east and south of Chancellorsville.',
       'VICTORY: If your infantry captures Chancellorsville (which takes two or more turns), or you break the Union army (reduce it below 20% strength), then you have won.',
       'DEFEAT: If you fail to win within 17 turns, or fall below 20% strength, then you will lose.',
       'Cannon on the bare hill at Hazel Grove reach one tile further than on flat ground, and the hill is close to everything. Take it if you can.',

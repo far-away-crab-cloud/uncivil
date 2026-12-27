@@ -51,6 +51,14 @@ unit keeps to pits as it keeps to woods.
 
 A player's units on guard choose their target by `attackWorth` too, at every level.
 
+## Notes from play
+
+- *December 2026:* digging belongs to the army that has an objective of its own to keep, not to the army that wins when time runs out. At
+  Williamsport those are different armies, and the Union dug while Lee crossed the river.
+- *December 2026:* units with a `hold` order still attack whatever comes beside them, out of their rifle pits, and take the fire that comes
+  back. General Lee's seven brigades at Chancellorsville lose two thirds of their health that way in four turns against a Union that goes for them.
+  Not changed yet: a holding unit that only fired back would be safer, and duller.
+
 ## Rules for changes
 
 - The same battle must always give the same choice, whether it was saved and loaded or not, and choosing must not use up the battle's own luck.

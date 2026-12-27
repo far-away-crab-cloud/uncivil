@@ -73,5 +73,14 @@ the turn limit, or stars that ask for more.
 
 ## Notes from play
 
+- *December 26, 2026, Easy, Army of the Potomac II as the Union, by a script that plays like a careless player:* five of six won, each by
+  breaking the enemy. With the rule that an army holding its objective at 20/20 cannot break, Antietam took two turns longer and left the
+  Union 23% instead of 35%: attacking a place costs more now, and the star goals of such battles (`src/medals.ts`) were set before it.
+  Chancellorsville went from 4 turns to 14, Gettysburg from 10 to 15. Easy is still easy enough: the one loss, Williamsport, was the
+  script digging rifle pits while Lee crossed the river.
+- *The same day, Chancellorsville as the Confederates:* won on turn 15 with 21% left against 14%. The Union held until the Confederates
+  were on Chancellorsville itself. A single game says how a battle goes, not how it is balanced: the computer playing itself still gives the
+  Union 30 of 30 there.
+
 - *December 2026, Easy:* won Malvern Hill and Gaines' Mill, the latter at a cost of 86% of the
   Confederates' strength. "i want it to be fun but not this fun".
