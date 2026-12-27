@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.34
+
+- **Cold Harbor: Hancock's corps attacks the southern end of the trench.** When the computer leads the Union, the six brigades, the guns and the sharpshooters that arrive in the southeast on turn 6 go for the trench by Turkey Hill, as they did on June 3, and for New Cold Harbor only from turn 12. Before, the whole Union army came down the one road in the middle, and the southern half of the trench saw no enemy all day. The Confederate orders now say where the heaviest attack comes and what to do about it: bring brigades from the quiet parts of the trench to the road. Nothing changes for a player who leads the Union.
+
 ## 0.24.33
 
 - **Why an enemy cannot be attacked.** An enemy that was routed in this turn says "got away" while one of your units is chosen that cannot catch it (only cavalry can, before the turn ends). A click on an enemy that is too far says how far your unit fires and how near it can get this turn.

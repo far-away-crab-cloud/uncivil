@@ -13,11 +13,19 @@
 // Map legend:  .=fields  ==road  f=woods  h=hill  ~=river  F=ford  B=bridge  W=trench
 //              *=Old Cold Harbor and New Cold Harbor
 
-import type { GameState, Scenario, Side } from '../engine/types';
+import type { AIOrder, GameState, Scenario, Side } from '../engine/types';
 import { COLD_HARBOR_HISTORY } from './coldharborHistory';
 
 const side = (s: GameState, sd: Side) => s.units.filter((u) => u.side === sd);
 const left = (s: GameState, sd: Side) => side(s, sd).reduce((a, u) => a + u.hp, 0) / s.fielded[sd];
+
+/**
+ * Real: on June 3 Hancock's corps attacked the Confederate right by Turkey Hill, where Breckinridge's division stood. Barlow's men
+ * got into the trench and were driven out again. When the computer leads the Union, the corps does the same until turn 12, and
+ * then goes for New Cold Harbor with the rest. Without this the whole army came down the one road, and the southern half of the
+ * trench, and the division sent to it, saw no enemy all day.
+ */
+const hancock = (x: number, y: number): AIOrder => ({ kind: 'defend', x, y, radius: 1, untilTurn: 12, then: { kind: 'attack' } });
 
 export const COLD_HARBOR: Scenario = {
   id: 'cold-harbor-1864',
@@ -117,14 +125,14 @@ export const COLD_HARBOR: Scenario = {
     {
       turn: 6, side: 'union',
       units: [
-        { id: 'u_miles', side: 'union', type: 'infantry', name: "Barlow's 1st Brigade (Miles)", leader: 'Brig. Gen. Nelson Miles', x: 21, y: 12 },
-        { id: 'u_brooke', side: 'union', type: 'infantry', name: "Barlow's 4th Brigade (Brooke)", leader: 'Brig. Gen. John Brooke', x: 21, y: 13 },
-        { id: 'u_byrnes', side: 'union', type: 'infantry', name: "Barlow's Irish Brigade (Byrnes)", leader: 'Col. Richard Byrnes', x: 21, y: 14 },
-        { id: 'u_mckeen', side: 'union', type: 'infantry', name: "Gibbon's 1st Brigade (McKeen)", leader: 'Col. Boyd McKeen', x: 21, y: 11 },
-        { id: 'u_tyler', side: 'union', type: 'infantry', name: "Gibbon's 4th Brigade (Tyler)", leader: 'Brig. Gen. Robert Tyler', x: 21, y: 10 },
-        { id: 'u_smyth', side: 'union', type: 'infantry', name: "Gibbon's 3rd Brigade (Smyth)", leader: 'Col. Thomas Smyth', x: 21, y: 9 },
-        { id: 'u_tidball', side: 'union', type: 'artillery', name: 'II Corps Guns (Tidball)', leader: 'Col. John Tidball', x: 20, y: 14 },
-        { id: 'u_sharpshooters', side: 'union', type: 'sharpshooter', name: '1st U.S. Sharpshooters', leader: "Birney's division, II Corps", x: 20, y: 12, hp: 60 },
+        { id: 'u_miles', side: 'union', type: 'infantry', name: "Barlow's 1st Brigade (Miles)", leader: 'Brig. Gen. Nelson Miles', x: 21, y: 12, order: hancock(12, 12) },
+        { id: 'u_brooke', side: 'union', type: 'infantry', name: "Barlow's 4th Brigade (Brooke)", leader: 'Brig. Gen. John Brooke', x: 21, y: 13, order: hancock(12, 13) },
+        { id: 'u_byrnes', side: 'union', type: 'infantry', name: "Barlow's Irish Brigade (Byrnes)", leader: 'Col. Richard Byrnes', x: 21, y: 14, order: hancock(12, 11) },
+        { id: 'u_mckeen', side: 'union', type: 'infantry', name: "Gibbon's 1st Brigade (McKeen)", leader: 'Col. Boyd McKeen', x: 21, y: 11, order: hancock(11, 11) },
+        { id: 'u_tyler', side: 'union', type: 'infantry', name: "Gibbon's 4th Brigade (Tyler)", leader: 'Brig. Gen. Robert Tyler', x: 21, y: 10, order: hancock(11, 10) },
+        { id: 'u_smyth', side: 'union', type: 'infantry', name: "Gibbon's 3rd Brigade (Smyth)", leader: 'Col. Thomas Smyth', x: 21, y: 9, order: hancock(11, 9) },
+        { id: 'u_tidball', side: 'union', type: 'artillery', name: 'II Corps Guns (Tidball)', leader: 'Col. John Tidball', x: 20, y: 14, order: hancock(13, 12) },
+        { id: 'u_sharpshooters', side: 'union', type: 'sharpshooter', name: '1st U.S. Sharpshooters', leader: "Birney's division, II Corps", x: 20, y: 12, hp: 60, order: hancock(13, 11) },
       ],
     },
     {
@@ -182,9 +190,9 @@ export const COLD_HARBOR: Scenario = {
     confederate: [
       "You are General Robert E. Lee. You cannot go back any farther. Behind you, off the left edge of the map, is Richmond.",
       'At dawn there is only Union cavalry at the Old Cold Harbor crossroads, on the right of the map, but it has rifles that fire many shots before they must be loaded again. Attack it, or stay in your trench.',
-      "Watch the road in the middle, and the gap by the swampy ravine. Brig. Gen. Eppa Hunton's brigade is your only reserve.",
+      "The Union's heaviest attack comes along the road in the middle of the map, at New Cold Harbor, and Brig. Gen. Eppa Hunton's brigade is your only reserve there. Bring brigades from the quiet parts of your trench to the road. General Lee moved three divisions along his line in that way on June 2.",
       'From turn 6 on your infantry can dig itself in without engineers, wherever it stands. Dig a second line behind the first, and close the gap. The Union infantry can dig too.',
-      "Maj. Gen. John Breckinridge's division comes up in the south, by Turkey Hill, on turn 6, at the same time as a whole Union corps under Maj. Gen. Winfield Hancock.",
+      "Maj. Gen. John Breckinridge's division comes up in the south, by Turkey Hill, on turn 6, at the same time as a whole Union corps under Maj. Gen. Winfield Hancock, which attacks the trench there.",
       'VICTORY: If you hold New Cold Harbor for 15 turns, or your infantry captures Old Cold Harbor (which takes two or more turns), or you break the Union army (reduce it below 20% strength after turn 6), then you have won.',
       'DEFEAT: If you lose New Cold Harbor, or fall below 20% strength, then the road to Richmond is open and you will lose.',
     ],
