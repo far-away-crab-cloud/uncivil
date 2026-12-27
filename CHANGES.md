@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.31
+
+- **The telescope shows one unit's reach.** Take it out (Y) and click a unit, yours or the enemy's: the ground it could strike on its next turn is red with a bar across each tile, and the ground in its range that cover shields is dark blue.
+- The Orders button shows the orders alone. What was said when the battle began is not said again.
+
 ## 0.24.30
 
 - **Telescope button: what every unit can reach.** Beside the field glasses, or the Y key. Your own units' reach is blue with a bar across each tile, the enemy's red with stripes, and pointing at a tile says how many of each side can strike it.

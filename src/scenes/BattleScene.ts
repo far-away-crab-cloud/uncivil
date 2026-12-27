@@ -43,7 +43,6 @@ import {
   endTurn,
   endingOf,
   fireEvents,
-  openingLines,
   advancedRules,
   objectiveAt,
   ruleList,
@@ -2685,9 +2684,10 @@ export class BattleScene extends Phaser.Scene {
 
   /** Whether the ground that the enemy can strike is shown. */
   private threatsOn = false;
-  private threatened: { key: string; at: Map<string, number>; safe: Set<string>; own: Map<string, number> } | null = null;
-  /** Whether the ground that every unit can strike is shown: the player's own as well as the enemy's. One of the two at a time. */
+  private threatened: { key: string; at: Map<string, number>; safe: Set<string> } | null = null;
+  /** Whether the telescope is out: the ground that the one unit clicked can strike, whoever's it is. It or the field glasses, never both. */
   private reachOn = false;
+  private scoped: { key: string; unit: Unit; at: Map<string, number>; safe: Set<string> } | null = null;
   /** The word blocked on each unit that stands where the enemy has it in range and cannot hit it, while its reach is shown. */
   private shelterLayer: Phaser.GameObjects.Container | null = null;
 
@@ -2699,11 +2699,27 @@ export class BattleScene extends Phaser.Scene {
 
   /** How many units of the enemy could strike each tile next turn; empty when it is not shown. */
   private dangers(): Map<string, number> {
-    if ((!this.threatsOn && !this.reachOn) || this.lesson || this.state.result) return new Map();
+    if (!this.threatsOn || this.lesson || this.state.result) return new Map();
     const side = this.foe();
-    const now = `${side}${this.reachOn}${this.state.turn}|${this.state.units.map((u) => `${u.id}${u.x},${u.y}${u.type}${u.stunned ? '!' : ''}${u.routed ? '~' : ''}`).join()}`;
-    if (this.threatened?.key !== now) this.threatened = { key: now, at: threats(this.state, side), safe: sheltered(this.state, side), own: this.reachOn ? threats(this.state, otherSide(side)) : new Map() };
+    const now = `${side}${this.state.turn}|${this.state.units.map((u) => `${u.id}${u.x},${u.y}${u.type}${u.stunned ? '!' : ''}${u.routed ? '~' : ''}`).join()}`;
+    if (this.threatened?.key !== now) this.threatened = { key: now, at: threats(this.state, side), safe: sheltered(this.state, side) };
     return this.threatened.at;
+  }
+
+  /** The unit that the telescope is on: the one that was clicked last, the player's own or the enemy's. */
+  private scopedUnit(): Unit | undefined {
+    if (!this.reachOn || this.lesson || this.state.result) return undefined;
+    const u = this.selected ?? this.steppedUnit() ?? this.chainUnit ?? undefined;
+    return u && this.state.units.includes(u) ? u : undefined;
+  }
+
+  /** What that unit could strike on its next turn, and what it has in range behind cover; nothing without the telescope or a unit. */
+  private scope() {
+    const unit = this.scopedUnit();
+    if (!unit) return (this.scoped = null);
+    const now = `${unit.id}${this.state.turn}|${this.state.units.map((u) => `${u.id}${u.x},${u.y}${u.type}${u.stunned ? '!' : ''}${u.routed ? '~' : ''}`).join()}`;
+    if (this.scoped?.key !== now) this.scoped = { key: now, unit, at: threats(this.state, unit.side, unit), safe: sheltered(this.state, unit.side, unit) };
+    return this.scoped;
   }
 
   private toggleThreats() {
@@ -2714,7 +2730,7 @@ export class BattleScene extends Phaser.Scene {
     this.showLooking();
   }
 
-  /** The telescope: what every unit can reach, the player's own in blue with a bar across each tile. */
+  /** The telescope: what the one unit clicked can reach, a bar across each tile, and the ground that cover keeps it from striking. */
   private toggleReach() {
     if (this.lesson || this.player || this.state.result) return;
     sfx.play((s, t) => s.beep(t));
@@ -3553,59 +3569,46 @@ export class BattleScene extends Phaser.Scene {
       g.lineBetween(px + s, py, px, py + s);
     };
 
-    // all that the enemy can strike, inside a line: one stripe to a tile, and redder where more of them can
-    const at = this.dangers();
-    const foe = at.size || this.reachOn ? this.foe() : null;
-    // with the telescope, what the player's own units can strike: blue, a bar across each tile, inside a blue line, and over an enemy who stands there
-    const mine = this.reachOn && this.threatened ? this.threatened.own : new Map<string, number>();
-    for (const [k, n] of mine) {
-      const [x, y] = k.split(',').map(Number);
-      const [px, py, s] = [tileX(x), tileY(y), TILE];
-      const on = unitAt(this.state, x, y);
-      for (const to of on && on.side === foe ? [g, this.aimLayer] : [g]) {
-        to.fillStyle(0x2f6bff, Math.min(0.34, 0.14 + 0.05 * n)).fillRect(px, py, s, s);
-        to.lineStyle(2.5, 0x0b1e55, 0.6).lineBetween(px + 12, py + s / 2, px + s - 12, py + s / 2);
-        for (const [w, color] of [[5, 0x0b1e55], [2.5, 0x8fc0ff]]) {
-          to.lineStyle(w, color, 0.95);
-          if (!mine.has(key(x, y - 1))) to.lineBetween(px, py, px + s, py);
-          if (!mine.has(key(x, y + 1))) to.lineBetween(px, py + s, px + s, py + s);
-          if (!mine.has(key(x - 1, y))) to.lineBetween(px, py, px, py + s);
-          if (!mine.has(key(x + 1, y))) to.lineBetween(px + s, py, px + s, py + s);
-        }
-      }
-    }
-    // in range of its guns, but behind cover: said on the unit, or it looks as if it were merely too far away
-    // every such tile is navy, with its stripe the other way, and a unit on one has the word on it
+    // what can be struck, inside a line. With the field glasses, all the enemy's: red with one stripe to a tile, redder where more of them
+    // can. With the telescope, one unit's: red with a bar across, never blue, which is where a unit can go. In range but behind cover is navy, with its stripe the other way, or it looks as if it were merely too far away
     this.shelterLayer?.destroy();
     const behind: Unit[] = [];
-    for (const k of at.size ? this.threatened!.safe : []) {
-      const [x, y] = k.split(',').map(Number);
-      const [px, py, s] = [tileX(x), tileY(y), TILE];
-      const on = unitAt(this.state, x, y);
-      if (on && on.side !== foe) behind.push(on);
-      for (const to of on && on.side !== foe ? [g, this.aimLayer] : [g]) {
-        to.fillStyle(0x101c44, 0.2).fillRect(px, py, s, s);
-        for (const [w, color] of [[3.5, 0x101c44], [1.5, 0xe3eafa]]) to.lineStyle(w, color, 0.7).lineBetween(px + 6, py + 6, px + s - 6, py + s - 6);
-      }
-    }
-    this.shelterLayer = behind.length ? drawBlocked(this, behind.map((target) => ({ target, by: [] })), behind[0], null).setDepth(7.5) : null;
-    for (const [k, n] of at) {
-      const [x, y] = k.split(',').map(Number);
-      const [px, py, s] = [tileX(x), tileY(y), TILE];
-      // a unit covers the ground it stands on: where one that can be struck stands, the red and the stripe go over it too
-      const on = unitAt(this.state, x, y);
-      for (const to of on && on.side !== foe ? [g, this.aimLayer] : [g]) {
-        to.fillStyle(0xd02a1a, Math.min(0.3, 0.1 + 0.05 * n)).fillRect(px, py, s, s);
-        to.lineStyle(1.5, 0x6e0f08, 0.45).lineBetween(px + s, py, px, py + s);
-        for (const [w, color] of [[5, 0x2b0a06], [2.5, 0xff5a3c]]) {
-          to.lineStyle(w, color, 0.95);
-          if (!at.has(key(x, y - 1))) to.lineBetween(px, py, px + s, py);
-          if (!at.has(key(x, y + 1))) to.lineBetween(px, py + s, px + s, py + s);
-          if (!at.has(key(x - 1, y))) to.lineBetween(px, py, px, py + s);
-          if (!at.has(key(x + 1, y))) to.lineBetween(px + s, py, px + s, py + s);
+    const wash = (at: Map<string, number>, safe: Set<string>, side: Side, bar: boolean) => {
+      const [fill, dark, light] = [0xd02a1a, 0x2b0a06, 0xff5a3c];
+      for (const k of safe) {
+        const [x, y] = k.split(',').map(Number);
+        const [px, py, s] = [tileX(x), tileY(y), TILE];
+        const on = unitAt(this.state, x, y);
+        if (on && on.side !== side) behind.push(on); // said on the unit too
+        for (const to of on && on.side !== side ? [g, this.aimLayer] : [g]) {
+          to.fillStyle(0x101c44, 0.2).fillRect(px, py, s, s);
+          for (const [w, color] of [[3.5, 0x101c44], [1.5, 0xe3eafa]]) to.lineStyle(w, color, 0.7).lineBetween(px + 6, py + 6, px + s - 6, py + s - 6);
         }
       }
-    }
+      for (const [k, n] of at) {
+        const [x, y] = k.split(',').map(Number);
+        const [px, py, s] = [tileX(x), tileY(y), TILE];
+        // a unit covers the ground it stands on: where one that can be struck stands, the color and the mark go over it too
+        const on = unitAt(this.state, x, y);
+        for (const to of on && on.side !== side ? [g, this.aimLayer] : [g]) {
+          to.fillStyle(fill, Math.min(0.3, 0.1 + 0.05 * n + (bar ? 0.06 : 0))).fillRect(px, py, s, s);
+          if (bar) to.lineStyle(2.5, dark, 0.6).lineBetween(px + 12, py + s / 2, px + s - 12, py + s / 2);
+          else to.lineStyle(1.5, 0x6e0f08, 0.45).lineBetween(px + s, py, px, py + s);
+          for (const [w, color] of [[5, dark], [2.5, light]]) {
+            to.lineStyle(w, color, 0.95);
+            if (!at.has(key(x, y - 1))) to.lineBetween(px, py, px + s, py);
+            if (!at.has(key(x, y + 1))) to.lineBetween(px, py + s, px + s, py + s);
+            if (!at.has(key(x - 1, y))) to.lineBetween(px, py, px, py + s);
+            if (!at.has(key(x + 1, y))) to.lineBetween(px + s, py, px + s, py + s);
+          }
+        }
+      }
+    };
+    const at = this.dangers();
+    if (at.size) wash(at, this.threatened!.safe, this.foe(), false);
+    const one = this.scope();
+    if (one) wash(one.at, one.safe, one.unit.side, true); // one unit's: a bar, whoever's it is
+    this.shelterLayer = behind.length ? drawBlocked(this, behind.map((target) => ({ target, by: [] })), behind[0], null).setDepth(7.5) : null;
 
     if (this.enemyPreview) for (const n of this.enemyPreview.values()) danger(n.x, n.y);
     const move = (n: Point) => {
@@ -4630,9 +4633,10 @@ export class BattleScene extends Phaser.Scene {
       else if (focus && !firing) out[out.length - 1] += `  ${costs}`; // the unit needs the room
       else if (!firing) out.push(`Move cost  ${costs}`);
       const near = this.dangers().get(key(h.x, h.y)) ?? 0;
-      const ours = this.reachOn ? (this.threatened?.own.get(key(h.x, h.y)) ?? 0) : 0;
-      if (ours && !firing) out.push(`${ours} ${SIDE_COLORS[otherSide(this.foe())].name} unit${ours > 1 ? 's' : ''} could strike here next turn`);
-      if ((this.threatsOn || this.reachOn) && !firing) out.push(near ? `${near} enemy unit${near > 1 ? 's' : ''} could strike here next turn` : this.threatened?.safe.has(key(h.x, h.y)) ? 'In range of the enemy, but cover is in the way' : 'Out of the enemy\'s reach');
+      const one = this.scope();
+      if (one && !firing) out.push(!one.at.size ? `${one.unit.name} can strike nothing now` : one.at.has(key(h.x, h.y)) ? `${one.unit.name} could strike here next turn` : one.safe.has(key(h.x, h.y)) ? `In range of ${one.unit.name}, but cover is in the way` : `Out of reach of ${one.unit.name}`);
+      else if (this.reachOn && !firing) out.push('Telescope: click a unit to see what it can reach');
+      if (this.threatsOn && !firing) out.push(near ? `${near} enemy unit${near > 1 ? 's' : ''} could strike here next turn` : this.threatened?.safe.has(key(h.x, h.y)) ? 'In range of the enemy, but cover is in the way' : 'Out of the enemy\'s reach');
       const fire = ablazeAt(this.state, h);
       if (fire && inHistory(this.state)) out.push('On fire, as it really was. In historical mode fires hurt and stop nobody.');
       else if (fire) out.push(`On fire, for ${fire.turns} more ${fire.turns === 1 ? 'round' : 'rounds'}. Nobody can go in, and a unit that ends its turn here loses ${BURN_HURT / 10} health.`);
@@ -5226,16 +5230,16 @@ export class BattleScene extends Phaser.Scene {
     const zone = glasses.list.find((o) => o instanceof Phaser.GameObjects.Zone);
     if (zone) onPoint(zone, () => help.show(left - 8, y + 16, 'left', 'What the enemy can reach ({threats}): the ground that its units could strike on their next turn, as they stand now, in red with stripes. Point at a tile to see how many. Ground in dark blue, with its stripe the other way, is in range of its guns, but cover is in the way: a unit there is marked blocked.'), help.hide);
     // beside them, the orders of the battle, for whoever wants to read them again
-    // the telescope: the reach of every unit, the player's own too
+    // the telescope: the reach of the one unit that is clicked, whoever's
     const far = left - eye - gap;
     const scope = makeButton(this, far, y, eye, 32, '', () => this.toggleReach(), { icon: picture(this, 'telescope', 0, 0, 1) ?? undefined });
     this.reachMark = this.add.graphics().setVisible(false);
     markButton(this.reachMark, far, y, eye, 32);
     const lens = scope.list.find((o) => o instanceof Phaser.GameObjects.Zone);
-    if (lens) onPoint(lens, () => help.show(far - 8, y + 16, 'left', 'What every unit can reach ({reach}): the ground that your own units could strike on their next turn, in blue with a bar across each tile, as well as the enemy\'s, in red with stripes. Point at a tile to see how many of each.'), help.hide);
+    if (lens) onPoint(lens, () => help.show(far - 8, y + 16, 'left', 'What one unit can reach ({reach}): then click a unit, yours or the enemy\'s, to see the ground it could strike on its next turn. Each such tile is red with a bar across it. Dark blue with a stripe is in its range, but cover is in the way: it cannot strike there.'), help.hide);
     const letter = makeButton(this, far - eye - gap, y, eye, 32, '', () => void this.readOrders(), { icon: picture(this, 'orders', 0, 0, 1) ?? undefined });
     const over = letter.list.find((o) => o instanceof Phaser.GameObjects.Zone);
-    if (over) onPoint(over, () => help.show(far - eye - gap - 8, y + 16, 'left', 'Orders ({orders}): your orders for this battle again, and what was said when it began.'), help.hide);
+    if (over) onPoint(over, () => help.show(far - eye - gap - 8, y + 16, 'left', 'Orders ({orders}): your orders for this battle again.'), help.hide);
     this.stepText = this.add.text((PANEL_X + 14 + w + right) / 2, y + 16, '', { ...lettering(13), color: INK, align: 'center' }).setOrigin(0.5);
     this.stepRoom = right - (PANEL_X + 14 + w) - 4;
   }
@@ -5702,7 +5706,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * The orders of the battle once more, and then what was said when it began, even with Skip dialog on: somebody asked for them.
+   * The orders of the battle once more: that one box, and back to the map. What was said when the battle began is not said again.
    * Only while the player can give orders, and not in a lesson or a replay, which have none to read again.
    */
   private async readOrders() {
@@ -5711,7 +5715,6 @@ export class BattleScene extends Phaser.Scene {
     this.clearSelection();
     this.mode = 'busy';
     await this.showBriefing(this.onlyHuman() ?? this.state.active, true);
-    await this.playDialog(openingLines(this.state)); // not as a story being told: Skip dialog would pass over it
     if (this.mode === 'busy') this.mode = 'idle';
     this.refreshInfo();
   }

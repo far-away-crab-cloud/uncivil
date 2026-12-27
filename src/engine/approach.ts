@@ -27,13 +27,16 @@ export function strikes(state: GameState, unit: Unit): Map<string, Point> {
   return new Map([...best].map(([id, b]) => [id, b.at]));
 }
 
-/** How many units of `side` could strike each tile on their next turn, by `key`, as things stand: whoever moves in between can change it. A unit that is stunned by the mine does nothing, and guns fire from where they are. */
-export function threats(state: GameState, side: Side): Map<string, number> {
+/**
+ * How many units of `side` could strike each tile on their next turn, by `key`, as things stand: whoever moves in between can change it.
+ * A unit that is stunned by the mine does nothing, and guns fire from where they are. With `only`, that one unit of the side alone.
+ */
+export function threats(state: GameState, side: Side, only?: Unit): Map<string, number> {
   const count = new Map<string, number>();
   if (crabAlive(state)) return count;
   const { width, height } = state.scenario;
   for (const u of state.units) {
-    if (u.side !== side || u.stunned || u.routed || (usesPowder(state, u) && !powderLeft(state))) continue;
+    if (u.side !== side || (only && u.id !== only.id) || u.stunned || u.routed || (usesPowder(state, u) && !powderLeft(state))) continue;
     const fresh = { ...u, moved: false };
     const struck = new Set<string>();
     for (const { x, y } of reachableTiles(state, fresh).values()) {
@@ -56,14 +59,15 @@ export function threats(state: GameState, side: Side): Map<string, number> {
 /**
  * The tiles that `side` would have within range on its next turn and still cannot strike, from anywhere it can go: cover is in the
  * way of every shot. They are outside what `threats` counts, and without this they look the same as ground that is too far away.
+ * With `only`, for that one unit of the side alone.
  */
-export function sheltered(state: GameState, side: Side): Set<string> {
+export function sheltered(state: GameState, side: Side, only?: Unit): Set<string> {
   const safe = new Set<string>();
   if (crabAlive(state)) return safe;
-  const struck = threats(state, side);
+  const struck = threats(state, side, only);
   const { width, height } = state.scenario;
   for (const u of state.units) {
-    if (u.side !== side || u.stunned || u.routed || (usesPowder(state, u) && !powderLeft(state))) continue;
+    if (u.side !== side || (only && u.id !== only.id) || u.stunned || u.routed || (usesPowder(state, u) && !powderLeft(state))) continue;
     const fresh = { ...u, moved: false };
     for (const { x, y } of reachableTiles(state, fresh).values()) {
       const at = { x, y };

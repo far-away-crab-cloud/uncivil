@@ -134,9 +134,9 @@ export interface PhoneHost {
   options(right: number, top: number): void;
   /** Whether the ground that the enemy can strike is shown, and to change that. */
   threats(): { on: boolean; go: () => void } | null;
-  /** The reach of every unit on the field, both sides': whether it is shown, and the switch. */
+  /** The reach of the one unit that is tapped, whoever's: whether it is shown, and the switch. */
   reach(): { on: boolean; go: () => void } | null;
-  /** Shows the orders and the opening dialog of the battle again, where there are any to show. */
+  /** Shows the orders of the battle again, where there are any to show. */
   orders(): (() => void) | null;
   leave(): void;
   /** Everything that has happened, the latest last. */
@@ -1167,12 +1167,12 @@ export class PhoneView {
           }
           if (reach) {
             x -= 88;
-            this.dock.add(makeButton(scene, x, y, 88, KEY, '', () => host.reach()?.go(), { icon: picture(scene, 'telescope', 0, 0, 2) ?? undefined, look: reach.on ? 'gold' : undefined, onHold: () => this.explain('Every unit\'s reach', 'Shows the ground that your own units could strike on their next turn, in blue with a bar, as well as the enemy\'s, in red with stripes. Another tap hides it.') }));
+            this.dock.add(makeButton(scene, x, y, 88, KEY, '', () => host.reach()?.go(), { icon: picture(scene, 'telescope', 0, 0, 2) ?? undefined, look: reach.on ? 'gold' : undefined, onHold: () => this.explain('One unit\'s reach', 'Then tap a unit, yours or the enemy\'s, to see the ground it could strike on its next turn, red with a bar across each tile. Dark blue with a stripe is in its range, but cover is in the way. Another tap here puts it away.') }));
             x -= GAP;
           }
           if (orders) {
             x -= 88;
-            this.dock.add(makeButton(scene, x, y, 88, KEY, '', () => host.orders()?.(), { icon: picture(scene, 'orders', 0, 0, 2) ?? undefined, onHold: () => this.explain('Orders', 'Shows your orders for this battle again, and what was said when it began.') }));
+            this.dock.add(makeButton(scene, x, y, 88, KEY, '', () => host.orders()?.(), { icon: picture(scene, 'orders', 0, 0, 2) ?? undefined, onHold: () => this.explain('Orders', 'Shows your orders for this battle again.') }));
             x -= GAP;
           }
           if (back) put(150, 'Back', () => host.back());

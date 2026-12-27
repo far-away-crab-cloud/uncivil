@@ -20,7 +20,7 @@ Cells of 32x32 pixels in one row, transparent background, each icon centered in 
   13  arrow pointing left (Back)
   14  magnifying glass (Search in the Gallery), from art/pixellab/menu-icon-magnifier.png
   15 to 26  for the orders in a battle, from art/pixellab/orders/: capture (flag on a hill), watch (Wait), shield (Guard), boots (March), signpost (Go via here), spade (Dig in), glasses (What the enemy can reach), bridge, torch (Burn bridge), bandage (Tend wounded), horse (Mount up), stakes (Spiked logs)
-  27  letter with a red wax seal (Orders: the orders and the opening dialog of a battle, again), from art/pixellab/orders/orders.png
+  27  letter with a red wax seal (Orders: the orders of a battle, again), from art/pixellab/orders/orders.png
   28  brass telescope on a tripod (What every unit can reach), from art/pixellab/orders/telescope.png
 
 Prompts of 15 to 26 (create_image_pixen, 32x32, no background, single color black outline, low detail):

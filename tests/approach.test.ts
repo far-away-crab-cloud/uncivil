@@ -81,6 +81,13 @@ describe('what the enemy has in range and cannot strike', () => {
     const two = field(woods, [u('a', 'union', 9, 2), u('g', 'confederate', 5, 2, 'artillery'), u('h', 'confederate', 8, 4, 'artillery')]);
     expect(threats(two, 'confederate').has('8,2')).toBe(true);
     expect(sheltered(two, 'confederate').has('8,2')).toBe(false);
+    // one unit by itself, as the telescope shows it: the first gun still has it behind the woods, the second can strike it
+    const [first, second] = two.units.filter((x) => x.side === 'confederate');
+    expect(sheltered(two, 'confederate', first).has('8,2')).toBe(true);
+    expect(threats(two, 'confederate', first).has('8,2')).toBe(false);
+    expect(threats(two, 'confederate', second).has('8,2')).toBe(true);
+    // and each tile is counted once, for that unit alone
+    expect([...threats(two, 'confederate', second).values()].every((n) => n === 1)).toBe(true);
   });
 });
 
