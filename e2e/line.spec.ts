@@ -26,7 +26,7 @@ const ground = (game: Game, row: readonly (readonly [number, number])[]) => game
 const line = async (game: Game, id: string) => ((await game.unit(id)) as Unit | undefined)?.line;
 
 async function begin(game: Game) {
-  await game.start(/Shiloh/, 'Command the Union');
+  await game.fight('shiloh-1862');
   await game.press('To battle');
   await game.listen();
   const crew = await makeEngineers(game);

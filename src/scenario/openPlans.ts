@@ -1,5 +1,6 @@
 // Which campaigns are offered for now (December 2026): the Army of the Potomac's for the Union and the Army of Northern Virginia's for the
-// Confederacy. The others are not listed at all. `only: null` offers them all.
+// Confederacy. The others are not listed at all, and neither are the battles that are in none of these (`battleOffered` in campaigns.ts):
+// they come back with the campaign that has them. `only: null` offers them all.
 // It imports nothing, so that the browser tests can ask it too.
 
 export const OFFERED: { only: readonly string[] | null } = { only: ['potomac-1', 'potomac-2', 'potomac-3', 'virginia-1', 'virginia-2', 'virginia-3'] };

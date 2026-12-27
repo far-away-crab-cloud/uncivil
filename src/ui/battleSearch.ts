@@ -2,6 +2,7 @@
 
 import { UNIT_STATS } from '../engine/data';
 import type { Scenario } from '../engine/types';
+import { battleOffered } from '../scenario/campaigns';
 import { BATTLES } from '../scenario/index';
 import { whereFought } from '../scenario/states';
 import { search } from './search';
@@ -20,5 +21,8 @@ export function aboutBattle(b: Scenario): string {
   return said;
 }
 
-/** The battles that fit what was typed, by their place in the list; all of them for nothing typed. */
-export const findBattles = (typed: string): number[] => search(BATTLES.map((_, i) => i), typed, (i) => BATTLES[i].title, (i) => aboutBattle(BATTLES[i]));
+/**
+ * The battles that fit what was typed, by their place in `BATTLES`; all of them for nothing typed. Only those that can be picked for
+ * now, unless `hidden` asks for the others too: the newspapers are about every battle.
+ */
+export const findBattles = (typed: string, hidden = false): number[] => search(BATTLES.map((_, i) => i).filter((i) => hidden || battleOffered(BATTLES[i].id)), typed, (i) => BATTLES[i].title, (i) => aboutBattle(BATTLES[i]));

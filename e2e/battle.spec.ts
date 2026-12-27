@@ -1,13 +1,14 @@
 // Battles as they are played: orders with the mouse, undo, a save, and one that runs to its end.
 import { expect, test } from './game';
 
-const BATTLE = /Glorieta/;
+/** Not on the list of battles for now, and good for a test all the same: small, and soon in contact. Begun by its id. */
+const BATTLE = 'glorieta-1862';
 /** Kerber's infantry can reach the enemy on the first turn. */
 const KERBER = { id: 'u_kerber', from: [12, 6], to: [9, 6] } as const;
 
 test('a unit moves and attacks, and undo takes it all back', { tag: '@smoke' }, async ({ game }) => {
   await game.option('Skip dialog');
-  await game.start(BATTLE, 'Command the Union');
+  await game.fight(BATTLE);
   await game.press('To battle');
   await game.ready();
   const before = await game.battle((b) => JSON.stringify(b.snapshot!.state));
@@ -33,7 +34,7 @@ test('a unit moves and attacks, and undo takes it all back', { tag: '@smoke' }, 
 
 test("a double-click on a unit shows all of its kind on its side, the enemy's too", async ({ game }) => {
   await game.option('Skip dialog');
-  await game.start(BATTLE, 'Command the Union');
+  await game.fight(BATTLE);
   await game.press('To battle');
   await game.ready();
   // what flashes on the map, by id
@@ -65,7 +66,7 @@ test.describe('with Go to the next unit on, as it is for a player', () => {
   test('an order that ends a unit\'s turn selects the nearest unit that still waits for one', async ({ game }) => {
     type Chosen = { mode: string; selected: { id: string; acted: boolean } | null };
     await game.option('Skip dialog');
-    await game.start(BATTLE, 'Command the Union');
+    await game.fight(BATTLE);
     await game.press('To battle');
     await game.ready();
     await game.clickTile(...KERBER.from);
@@ -88,7 +89,7 @@ test.describe('with Go to the next unit on, as it is for a player', () => {
 
 test('a battle saves itself: it is taken up again after the page is closed, and from a file', { tag: '@smoke' }, async ({ game }) => {
   await game.option('Skip dialog');
-  await game.start(BATTLE, 'Command the Union');
+  await game.fight(BATTLE);
   await game.press('To battle');
   await game.ready();
   await game.page.keyboard.press('e');
@@ -153,7 +154,7 @@ test('a battle saves itself: it is taken up again after the page is closed, and 
 test('a battle between two computers ends, and its replay can be watched', async ({ game }) => {
   test.setTimeout(180_000); // a whole battle: about 20 seconds, but several times that on a slow computer
   await game.option('Skip dialog');
-  await game.start(BATTLE, 'Watch the computer play');
+  await game.fight(BATTLE, 'watch');
   await game.hurry();
   await game.press('Continue');
   await game.press('Continue');
@@ -210,7 +211,7 @@ test('a battle between two computers ends, and its replay can be watched', async
 
 test('the labels on units take the colors that the player gives them, in the middle of a battle', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.start(BATTLE, 'Command the Confederacy');
+  await game.fight(BATTLE, 'confederate');
   await game.press('To battle');
   await game.ready();
   await game.press('Options');
@@ -234,7 +235,7 @@ test('the labels on units take the colors that the player gives them, in the mid
 
 test('the units have letters for their sides only while the option is on', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.start(BATTLE, 'Command the Confederacy');
+  await game.fight(BATTLE, 'confederate');
   await game.press('To battle');
   await game.ready();
   const letters = () => game.battle((b) => {
@@ -277,7 +278,7 @@ test('a key that the player chose ends the turn, and the standard one no longer 
   await box.getByRole('button', { name: 'Close' }).click();
   await game.clickAt(640, 450);
   await game.option('Skip dialog');
-  await game.start(BATTLE, 'Command the Confederacy');
+  await game.fight(BATTLE, 'confederate');
   await game.press('To battle');
   await game.ready();
   await game.page.keyboard.press('e');
@@ -288,7 +289,7 @@ test('a key that the player chose ends the turn, and the standard one no longer 
 });
 
 test('Space goes on with the dialog, and leaves the page where it is', async ({ game }) => {
-  await game.start(BATTLE, 'Command the Union');
+  await game.fight(BATTLE);
   await game.press('To battle');
   const line = () => game.battle((b) => (b as unknown as { dialogLine: { text: string } | null }).dialogLine?.text ?? '');
   await expect.poll(line).not.toBe('');
@@ -306,7 +307,7 @@ test('Space goes on with the dialog, and leaves the page where it is', async ({ 
 test('the computer takes its turn at the speed the player chose, and only the computer', async ({ game }) => {
   await game.option('Skip dialog');
   await game.option('Instant');
-  await game.start(BATTLE, 'Command the Union');
+  await game.fight(BATTLE);
   await game.press('To battle');
   await game.ready();
   // the speed at the start of each move, as the game sets it: not that of a test in a hurry
@@ -333,7 +334,7 @@ test('the computer takes its turn at the speed the player chose, and only the co
 
 test('the eval bar says why it stands where it does while it is pointed at', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.start(BATTLE, 'Command the Union');
+  await game.fight(BATTLE, 'union', ['evalbar']);
   await game.press('To battle');
   await game.ready();
   const bar = await game.battle((b) => {
@@ -351,7 +352,7 @@ test('the eval bar says why it stands where it does while it is pointed at', asy
 
 test('a unit on guard stays there and is not among those still to act, until it gets another order', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.start(BATTLE, 'Command the Union');
+  await game.fight(BATTLE);
   await game.press('To battle');
   await game.ready();
   const all = await game.battle((b) => b.state.units.filter((u) => u.side === 'union').length);
@@ -413,7 +414,7 @@ test("a unit clicked while the computer plays stays in the side panel, wherever 
   type Move = { unitId: string; to: { x: number; y: number } };
   await game.option('Skip dialog');
   // the computer stops before each move until it is let go on, so that the clicks come in the middle of its turn on any computer
-  await game.start(BATTLE, 'Watch the computer play');
+  await game.fight(BATTLE, 'watch');
   await game.battle((b) => {
     const it = b as unknown as { execute: (a: Move, ...more: unknown[]) => Promise<void> };
     const w = window as unknown as { __next: Move | null; __go: () => void };
@@ -490,7 +491,7 @@ test("a unit clicked while the computer plays stays in the side panel, wherever 
 
 test('the dial says what time it is when it is pointed at, on the clock that the player chose', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.start(BATTLE, 'Command the Union');
+  await game.fight(BATTLE);
   await game.press('To battle');
   await game.ready();
   // the hour and the part of the day beside the dial, and the date: whatever they are for this battle

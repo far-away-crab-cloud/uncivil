@@ -103,7 +103,7 @@ test('pointing at a mark on the timeline names the battle', async ({ game }) => 
 test('a battle in progress is not given up without asking', async ({ game }) => {
   const asks = 'Give up your battle in progress?';
   await game.option('Skip dialog');
-  await game.start(/Shiloh/, 'Command the Union');
+  await game.fight('shiloh-1862');
   await game.press('To battle');
   await game.ready();
   await game.open();
@@ -116,7 +116,7 @@ test('a battle in progress is not given up without asking', async ({ game }) => 
   await game.at('title');
   await game.press('Select battle');
   await game.at('select');
-  await game.press(/Fort Henry/);
+  await game.press(/Seven Pines/);
   await game.press('Command the Union');
   await game.sees(asks);
   // the key for back only puts the question away
@@ -131,11 +131,11 @@ test('a battle in progress is not given up without asking', async ({ game }) => 
   await game.open();
   await game.press(/^(Play game|Custom battle)$/);
   await game.press('Select battle');
-  await game.press(/Fort Henry/);
+  await game.press(/Seven Pines/);
   await game.press('Command the Union');
   await game.press('Give it up');
   await game.at('battle');
-  await expect.poll(() => game.battle((b) => (b.state as unknown as { scenario: { title: string } }).scenario.title)).toBe('Fort Henry');
+  await expect.poll(() => game.battle((b) => (b.state as unknown as { scenario: { title: string } }).scenario.title)).toBe('Seven Pines');
 });
 
 test.describe('on a phone', () => {

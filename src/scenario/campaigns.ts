@@ -313,6 +313,15 @@ export const planOf = (id: string): Plan => PLANS.find((p) => p.id === id) ?? PL
 /** The campaigns that are offered for now, in the order of the list. */
 export const offeredPlans = (): Plan[] => PLANS.filter((p) => !notOffered(p.id));
 
+/**
+ * Whether a battle can be picked from the list of battles for now: it is in a campaign that is offered. The others are in the game
+ * and not on the list, until a campaign that has them is opened: a saved one, a replay, the papers and the people are as before.
+ */
+export const battleOffered = (id: string): boolean => offeredPlans().some((p) => !p.battles || p.battles.includes(id));
+
+/** The battles on the list, in the order of the list. */
+export const offeredBattles = (): Scenario[] => BATTLES.filter((b) => battleOffered(b.id));
+
 /** The campaigns that a side can lead: its armies', and the whole war. Those that are not offered are left out. */
 export const plansFor = (side: Side): Plan[] => offeredPlans().filter((p) => !p.side || p.side === side);
 

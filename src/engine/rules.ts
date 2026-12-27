@@ -361,12 +361,17 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
   {
     id: 'potomac-only-2026-12-25',
     name: 'Only the Army of the Potomac for now',
-    text: 'Its three campaigns can be played. The others, the Confederate ones and the whole war are coming soon. A campaign you have begun in one of them is kept. Every battle can still be fought by itself.',
+    text: 'Its three campaigns can be played. The others, the Confederate ones and the whole war are coming soon. A campaign you have begun in one of them is kept.',
   },
   {
     id: 'virginia-2026-12-26',
     name: 'The Army of Northern Virginia is back',
-    text: 'Its three campaigns can be played again, as the Confederates. The other campaigns and the whole war are not listed for now. Every battle can still be fought by itself.',
+    text: 'Its three campaigns can be played again, as the Confederates. The other campaigns and the whole war are not listed for now.',
+  },
+  {
+    id: 'battles-2026-12-27',
+    name: 'Battles outside the open campaigns are put away',
+    text: 'Select battle lists the 21 battles of the six campaigns that are open. The other 40 come back with their campaigns. A battle you have saved and your replays are kept.',
   },
   {
     id: 'front-2026-12-27',

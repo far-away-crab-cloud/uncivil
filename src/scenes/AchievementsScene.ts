@@ -3,7 +3,8 @@ import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import type { Side } from '../engine/types';
 import { ANNIHILATION_GOALS, campaignMedal, goalsFor, honorFor, MAX_STARS, medalFor, MEDAL_BATTLES, starsFor } from '../medals';
-import { battlesFor, battlesIn, PLANS, WAR, type Plan } from '../scenario/campaigns';
+import { battleOffered, battlesFor, battlesIn, PLANS, WAR, type Plan } from '../scenario/campaigns';
+import { notOffered } from '../scenario/openPlans';
 import { TUTORIAL } from '../scenario/index';
 import { averageStars, makeCampaignMedal, makeMedal, makeMedalBox, makeSideMark, makeStars, makeWarMedal } from '../ui/medal';
 import { drawBackdrop, drawHeading } from '../ui/menu';
@@ -40,11 +41,11 @@ const only = (whose: Whose): Side | undefined => (whose === 'all' ? undefined : 
 /** Whether a medal can be won there by that side. */
 const winnable = (b: Battle, whose: Whose) => !b.onlySide || whose === 'all' || whose === b.onlySide;
 
-/** The battles whose medals are shown for a campaign. The tutorial's is with the whole war. */
-const medalsIn = (plan: string, whose: Whose): Battle[] => (plan === WAR ? MEDAL_BATTLES : battlesIn(plan)).filter((b) => winnable(b, whose));
+/** The battles whose medals are shown for a campaign. The tutorial's is with the whole war, and a battle that cannot be picked for now has none to show. */
+const medalsIn = (plan: string, whose: Whose): Battle[] => (plan === WAR ? MEDAL_BATTLES.filter((b) => b.tutorial || battleOffered(b.id)) : battlesIn(plan)).filter((b) => winnable(b, whose));
 
-/** The campaigns of a side, or of both, with the whole war first. Those not offered for now are listed too: their battles can still be fought one by one. */
-const listFor = (whose: Whose): Plan[] => PLANS.filter((p) => whose === 'all' || !p.side || p.side === whose).sort((a, b) => Number(b.id === WAR) - Number(a.id === WAR));
+/** The campaigns of a side, or of both, that are offered for now, with the whole war first: it holds every battle that can be picked. */
+const listFor = (whose: Whose): Plan[] => PLANS.filter((p) => (p.id === WAR || !notOffered(p.id)) && (whose === 'all' || !p.side || p.side === whose)).sort((a, b) => Number(b.id === WAR) - Number(a.id === WAR));
 
 /** The medals for a whole campaign: one, or one from each side for the whole war. */
 const wholes = (plan: Plan, whose: Whose): Whole[] => SIDES.filter((s) => (!plan.side || plan.side === s) && (whose === 'all' || whose === s)).map((side) => ({ plan, side }));
@@ -135,6 +136,7 @@ export class AchievementsScene extends Phaser.Scene {
   private draw() {
     for (const o of this.page) o.destroy();
     const before = new Set(this.children.list);
+    if (!listFor(this.side).some((p) => p.id === this.picked)) this.picked = WAR; // asked for one that is not offered for now
     const plan = listFor(this.side).find((p) => p.id === this.picked)!;
     const all: (Whole | Battle)[] = [...wholes(plan, this.side), ...medalsIn(this.picked, this.side)];
     this.cells = search(all, this.finder.typed, (c) => ('plan' in c ? c.plan.name : c.title), (c) => ('plan' in c ? 'Campaign medal' : aboutBattle(c)));

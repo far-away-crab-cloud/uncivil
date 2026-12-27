@@ -390,7 +390,7 @@ export class TitleScene extends Phaser.Scene {
           },
         },
         { label: 'Campaigns', note: 'The war, battle by battle', picture: 'map', hint: 'Follow one army after another through the war, battle by battle, or fight the whole of it. Each campaign keeps its own progress.', go: () => start('campaigns') },
-        { label: 'Select battle', note: 'Any battle, from either side', picture: 'cannon', hint: 'Fight any battle from either side, play a friend on the same screen, or watch the computer.', go: () => start('select') },
+        { label: 'Select battle', note: 'One battle, from either side', picture: 'cannon', hint: 'Fight one battle of the open campaigns from either side, play a friend on the same screen, or watch the computer.', go: () => start('select') },
         { label: 'Back', note: 'To the main menu', picture: 'back', hint: 'Back to the main menu. {back} does the same.', go: () => this.showMenu('main') },
       );
     }

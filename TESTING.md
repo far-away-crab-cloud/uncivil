@@ -6,6 +6,7 @@
 - A test changes only when the behavior was meant to change, and the commit says so. If something could not be tested, say that too.
 - **No flaky tests, and no retries.** One that fails now and then is mended at its cause. A test waits for something to be true in the game, never for a length of time.
 - Files in `tests/old` are never made anew: they prove that old saves and replays still work.
+- **Until further notice (December 27, 2026), no battle outside the campaigns on offer is tested or balanced**: not played through, not measured, not tuned, and no new tests are written for it. The campaigns on offer are in `OFFERED` in `src/scenario/openPlans.ts`. The tests those battles already have keep running, because they guard the engine all battles share, and a browser test may still use one of them as its ground (Glorieta Pass, Shiloh).
 
 ## What runs where
 

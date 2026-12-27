@@ -37,7 +37,7 @@ const pointer = (game: Game) => game.page.evaluate(() => {
 
 test('a battle is played with a controller: orders, back, and the end of the turn', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.start(/Glorieta/, 'Command the Union');
+  await game.fight('glorieta-1862');
   await game.press('To battle');
   await game.ready();
   await game.clickTile(13, 6); // leaves the mouse there, which is where the controller starts

@@ -36,7 +36,7 @@ async function battles(game: Game, phone: boolean) {
   await game.at('select');
   // all of them are back, with the one picked in view
   await game.sees(/Gettysburg \(PA\)/);
-  await game.sees(/Vicksburg \(MS\)/);
+  await game.sees(/Williamsport \(MD\)/); // the battle after it
 }
 
 async function medals(game: Game) {
@@ -44,9 +44,9 @@ async function medals(game: Game) {
   await game.at('achievements');
   await game.sees('Fort Sumter');
   await open(game);
-  await boxOf(game).pressSequentially('shiloh');
+  await boxOf(game).pressSequentially('antietam');
   await expect.poll(() => game.shows('Fort Sumter')).toBe(false);
-  await game.press('Shiloh');
+  await game.press('Antietam');
   await game.sees('Go to this battle');
   await expect(boxOf(game)).toBeHidden();
   await game.page.keyboard.press('Escape');

@@ -81,7 +81,7 @@ export class NewspapersScene extends Phaser.Scene {
 
   private refind() {
     const typed = this.finder.typed;
-    const found = new Set(findBattles(typed).map((i) => BATTLES[i].id));
+    const found = new Set(findBattles(typed, true).map((i) => BATTLES[i].id));
     this.rows = typed ? this.all.filter((r) => r.battle && found.has(r.battle)) : this.all;
     this.fill(0);
   }

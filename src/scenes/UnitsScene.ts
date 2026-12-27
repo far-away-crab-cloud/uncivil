@@ -4,7 +4,7 @@ import { sfx } from '../audio/sfx';
 import { BASE_DAMAGE, CAPTURE_POINTS, DAMAGE_SCALE, PLUNGING, TERRAIN, UNIT_STATS } from '../engine/data';
 import { gainsHeight, isBoat } from '../engine/rules';
 import type { Side, Terrain, UnitType } from '../engine/types';
-import { BATTLES } from '../scenario/index';
+import { offeredBattles } from '../scenario/campaigns';
 import { addSideTag, makeUnitFigure } from '../ui/figures';
 import { drawBackdrop, drawHeading } from '../ui/menu';
 import { phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, together, type PhoneScreen } from '../ui/phoneMenu';
@@ -49,10 +49,11 @@ const yesNo = (b: boolean) => (b ? 'Yes' : 'No');
 function seenIn(type: UnitType): string {
   if (type === 'dismounted') return 'Wherever there is cavalry, unless the rule Dismounted cavalry is off';
   if (type === 'ordnance') return 'The tutorial, and nearly every battle fought by the Ammunition rule';
-  const names = BATTLES.filter((b) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)].some((u) => u.type === type)).map((b) => b.title);
+  const battles = offeredBattles(); // those on the list of battles for now
+  const names = battles.filter((b) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)].some((u) => u.type === type)).map((b) => b.title);
   if (!names.length) return 'The tutorial, and some random battles';
-  if (names.length === BATTLES.length) return 'Every battle';
-  return names.length > 5 ? `${names.length} of the ${BATTLES.length} battles` : names.join(', ');
+  if (names.length === battles.length) return 'Every battle';
+  return names.length > 5 ? `${names.length} of the ${battles.length} battles` : names.join(', ');
 }
 
 /** Every kind of unit in a list, and a page about the one chosen, worked out from the rules themselves. */

@@ -60,10 +60,10 @@ interface Row {
 const monthOf = (date: string): string =>
   date.replace(/^([A-Z][a-z]{2})(.*?)(\d{4}).*$/, (_all, month: string, days: string, year: string) => `${month} ${month === 'Dec' && days.includes('Jan') ? Number(year) - 1 : year}`);
 
-/** "13. Second Bull Run (VA)", for the list. */
+/** "13. Second Bull Run (VA)", for the list: its number among the battles that are on the list. */
 const rowTitle = (i: number): string => {
   const where = whereFought(BATTLES[i].id);
-  return `${i + 1}. ${BATTLES[i].title}${where ? ` (${where.short})` : ''}`;
+  return `${findBattles('').indexOf(i) + 1}. ${BATTLES[i].title}${where ? ` (${where.short})` : ''}`;
 };
 
 /** "infantry", "ironclads", or "1 gunboat". */
@@ -115,7 +115,8 @@ export class SelectScene extends Phaser.Scene {
     this.list = findBattles('');
     this.heading = null;
     const asked = BATTLES.findIndex((b) => b.id === data?.battle);
-    if (asked >= 0) this.picked = asked;
+    if (this.list.includes(asked)) this.picked = asked;
+    if (this.picked < BATTLES.length && !this.list.includes(this.picked)) this.picked = this.list[0] ?? 0; // one that is not on the list for now
     // back from a random battle: offer the same one again
     if (data?.battle && isRandomBattle(data.battle)) {
       this.picked = BATTLES.length;
@@ -315,12 +316,12 @@ export class SelectScene extends Phaser.Scene {
     const widest = (texts: string[]) => Math.max(...texts.map((t) => ruler.setText(t).width));
     const dates = widest(BATTLES.map((b) => monthOf(b.date)));
     ruler.setStyle(lettering(16, 'bold'));
-    this.nameScale = Math.min(1, (ROW_W - 28 - dates) / widest(BATTLES.map((_, i) => rowTitle(i))));
+    this.nameScale = Math.min(1, (ROW_W - 28 - dates) / widest(this.list.map((i) => rowTitle(i))));
     ruler.destroy();
     this.top = 0;
     this.hover = -1;
     this.nothing = this.nobody(ROW_X + ROW_W / 2, ROW_Y + (ROWS * ROW_H) / 2, 18).setVisible(false);
-    this.rows = Array.from({ length: Math.min(ROWS, BATTLES.length) }, (_, k) => {
+    this.rows = Array.from({ length: Math.min(ROWS, this.list.length) }, (_, k) => {
       const y = ROW_Y + k * ROW_H;
       const box = this.add.rectangle(ROW_X, y, ROW_W, ROW_H - 3).setOrigin(0);
       const title = this.add.text(ROW_X + 10, y + (ROW_H - 3) / 2, '', { ...lettering(16, 'bold'), color: INK }).setOrigin(0, 0.5);
@@ -328,7 +329,7 @@ export class SelectScene extends Phaser.Scene {
       return { box, title, date };
     });
     this.bar = makeScrollbar(this, ROW_X + ROW_W + 6, ROW_Y, ROWS * ROW_H - 3, {
-      total: BATTLES.length,
+      total: this.list.length,
       visible: ROWS,
       paused: () => this.overDetail(),
       onScroll: (row) => {

@@ -7,7 +7,7 @@ test.use({ phone: true, viewport: { width: 844, height: 390 } });
 const KERBER = { id: 'u_kerber', from: [12, 6], to: [9, 6] } as const;
 
 test('a battle is played on a phone: orders to a unit, and the end of the turn', { tag: '@smoke' }, async ({ game }) => {
-  await game.start(/Glorieta/, 'Command the Union');
+  await game.fight('glorieta-1862');
   await game.press('To battle');
   await game.listen();
   await game.sees(/^Turn 1 of 13 · Union to move/);
@@ -31,7 +31,7 @@ test('a battle is played on a phone: orders to a unit, and the end of the turn',
 });
 
 test("a tap on an enemy in range takes aim at it while the unit's orders are up", async ({ game }) => {
-  await game.start(/Glorieta/, 'Command the Union');
+  await game.fight('glorieta-1862');
   await game.press('To battle');
   await game.listen();
   await game.clickTile(...KERBER.from);
@@ -49,7 +49,7 @@ test("a tap on an enemy in range takes aim at it while the unit's orders are up"
 });
 
 test('the way of a march is shown before it is ordered', async ({ game }) => {
-  await game.start(/Glorieta/, 'Command the Union');
+  await game.fight('glorieta-1862');
   await game.press('To battle');
   await game.listen();
   const labels = () => game.battle((b) => (b as unknown as { marchLabels: Phaser.GameObjects.Container }).marchLabels.length);
@@ -97,7 +97,7 @@ test('a corps chosen beside the objectives has its flag on its units', async ({ 
 });
 
 test('the battle log has a page of its own in the menu', async ({ game }) => {
-  await game.start(/Glorieta/, 'Command the Union');
+  await game.fight('glorieta-1862');
   await game.press('To battle');
   await game.listen();
   await game.battle((b) => void b.state.log.push('A shot is heard.'));
@@ -109,7 +109,7 @@ test('the battle log has a page of its own in the menu', async ({ game }) => {
 });
 
 test('the units of a battle are shown one army at a time', async ({ game }) => {
-  await game.start(/Glorieta/, 'Command the Union');
+  await game.fight('glorieta-1862');
   await game.press('Units');
   await game.press(/^Confederate: \d+ units$/);
   // some of them by name, whoever they are: the list is as long as the army, and the screen is not
@@ -121,7 +121,7 @@ test.describe('with a finger', () => {
   test.use({ hasTouch: true });
 
   test("tapping an army's bar says when it breaks, in the part of the map in view", async ({ game }) => {
-    await game.start(/Glorieta/, 'Command the Union');
+    await game.fight('glorieta-1862');
     await game.press('To battle');
     await game.listen();
     await game.press('Menu');

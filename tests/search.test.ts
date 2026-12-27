@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { everyone } from '../src/scenario/people';
 import { search } from '../src/ui/search';
+import { battleOffered, offeredBattles, offeredPlans } from '../src/scenario/campaigns';
 import { BATTLES } from '../src/scenario/index';
+import { OFFERED } from '../src/scenario/openPlans';
 import { findBattles } from '../src/ui/battleSearch';
 
 const people = everyone();
@@ -25,8 +27,21 @@ describe('the search on the People screen', () => {
   });
 });
 
+describe('the battles that can be picked for now', () => {
+  it('are those of the campaigns on offer, in the order they were fought, and no others', () => {
+    const picked = findBattles('').map((i) => BATTLES[i].id);
+    const open = new Set(offeredPlans().flatMap((p) => p.battles ?? BATTLES.map((b) => b.id)));
+    expect(picked).toEqual(BATTLES.filter((b) => open.has(b.id)).map((b) => b.id));
+    expect(picked[0]).toBe('fort-sumter-1861');
+    // while only the Potomac's and Northern Virginia's are offered, a battle in the west is not on the list, and is in the game
+    if (OFFERED.only) expect([picked.includes('shiloh-1862'), battleOffered('shiloh-1862'), findBattles('shiloh', true).length]).toEqual([false, false, 1]);
+    expect(offeredBattles().map((b) => b.id)).toEqual(picked);
+  });
+});
+
 describe('the search in Select battle', () => {
-  const found = (typed: string) => findBattles(typed).map((i) => BATTLES[i].title);
+  // among all the battles, as the newspapers are searched
+  const found = (typed: string) => findBattles(typed, true).map((i) => BATTLES[i].title);
 
   it('finds battles by any part of their name, in the order they were fought', () => {
     expect(found('')).toEqual(BATTLES.map((b) => b.title));
