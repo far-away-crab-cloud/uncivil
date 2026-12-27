@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.2
+
+- **Gettysburg: General Sickles moves his corps forward without orders**, whoever leads the Union. 1st Brigade (Graham), 1st Brigade (Carr) and 2nd Brigade (Ward) arrive on turn 7, take no other orders on turns 7 and 8, and march by themselves to the Peach Orchard, the road north of it and Devil's Den. Once there they take orders again. The briefing says so beforehand. Not in historical mode.
+
 ## 0.24.1
 
 - **The Crater: Ledlie's two brigades go down into the crater**, whoever leads the Union. When the mine goes off, Ledlie's 2nd Brigade (Marshall) and Ledlie's 1st Brigade (Bartlett) take no other orders on that turn and the next two, and march into the crater by themselves when the Union turn ends. Once down in it they take orders again. The briefing says so beforehand. Not in historical mode.

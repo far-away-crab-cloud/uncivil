@@ -146,13 +146,67 @@ describe('Chickamauga', () => {
 
   it('is replayed without the order if it was fought before there was one', () => {
     const record = new Recorder(start(b, 'standard', 1), { battle: b.id, mode: 'watch', annihilation: false, advanced: [], build: 'test' }).finish(null, 1);
-    expect(record.fires).toBe(31);
+    expect(record.fires).toBe(32);
     expect(new Player(record).begin()!.scenario.errand).toEqual(b.errand);
     expect(new Player({ ...record, fires: 24 }).begin()!.scenario.errand).toBeUndefined();
   });
 
   it('is one of the battles with such an order', () => {
-    expect(BATTLES.filter((x) => x.errand).map((x) => x.id).sort()).toEqual(['chickamauga-1863', 'crater-1864']);
+    expect(BATTLES.filter((x) => x.errand).map((x) => x.id).sort()).toEqual(['chickamauga-1863', 'crater-1864', 'gettysburg-1863']);
+  });
+});
+
+describe("General Sickles's move at Gettysburg", () => {
+  const g = findBattle('gettysburg-1863')!;
+  const ids = ['u_graham', 'u_carr', 'u_ward'];
+  /** The battle at the start of the Union's turn 7, nobody having done anything. */
+  const turn7 = (sc: Scenario = g) => {
+    const s = start(sc, 'standard', 1);
+    while (!(s.turn === 7 && s.active === 'union')) endTurn(s);
+    return s;
+  };
+
+  it('holds his three brigades from the turn they come on, and says so then', () => {
+    const s = start(g, 'standard', 1);
+    let told: string[] = [];
+    while (!(s.turn === 7 && s.active === 'union')) told = endTurn(s).events.map((e) => e.id);
+    expect(told).toEqual(expect.arrayContaining(['sickles', 'sickles_moves']));
+    expect(told.indexOf('sickles')).toBeLessThan(told.indexOf('sickles_moves'));
+    expect(s.units.filter((x) => x.errand).map((x) => x.id).sort()).toEqual([...ids].sort());
+    for (const id of ids) expect([the(s, id).acted, takesNoOrders(s, the(s, id))]).toEqual([true, true]);
+    // the others who came on with them take orders as usual
+    expect(the(s, 'u_vincent').acted).toBe(false);
+  });
+
+  it('marches them forward when the Union turn ends: to the Peach Orchard, the road north of it and the Den, as it was', () => {
+    const s = turn7();
+    const went = endTurn(s).marched!.map((m) => m.id).sort();
+    expect(went).toEqual([...ids].sort());
+    expect(ids.map((id) => [the(s, id).x, the(s, id).y])).toEqual([[8, 10], [9, 9], [10, 12]]);
+    // where the History of the battle has them on that turn
+    for (const id of ids) expect(g.history!.units[id].track.find((t) => t.turn === 7)).toMatchObject({ x: the(s, id).x, y: the(s, id).y });
+    expect(s.log.some((l) => l.endsWith('moves forward of the line, as General Sickles wants.'))).toBe(true);
+  });
+
+  it('gives them back once they are there', () => {
+    const s = turn7();
+    turns(s, 2);
+    expect(s).toMatchObject({ turn: 8, active: 'union' });
+    for (const id of ids) expect([the(s, id).errand, the(s, id).acted, takesNoOrders(s, the(s, id))]).toEqual([undefined, false, false]);
+  });
+
+  it('is told in the briefing beforehand, by the names the units have', () => {
+    const all = [...g.units, ...g.reinforcements.flatMap((r) => r.units)];
+    const names = ids.map((id) => all.find((x) => x.id === id)!.name);
+    expect(g.briefing.union.join(' ')).toContain(`${names[0]}, ${names[1]} and ${names[2]} take no other orders on turns 7 and 8`);
+  });
+
+  it('is not made in historical mode, nor in a replay from before it', () => {
+    const s = turn7({ ...g, asItWas: true });
+    expect(s.units.some((x) => x.errand)).toBe(false);
+    const record = new Recorder(start(g, 'standard', 1), { battle: g.id, mode: 'watch', annihilation: false, advanced: [], build: 'test' }).finish(null, 1);
+    expect(new Player(record).begin()!.scenario.errand).toEqual(g.errand);
+    expect(new Player({ ...record, fires: 31 }).begin()!.scenario.errand).toBeUndefined();
   });
 });
 

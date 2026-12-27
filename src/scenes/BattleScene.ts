@@ -4412,7 +4412,7 @@ export class BattleScene extends Phaser.Scene {
       if (isLeaderless(this.state, focus.side)) out.push(`Nobody is in command, to turn ${this.state.scenario.leaderless!.until}: 1 tile less`);
       if (isHitched(this.state, focus)) out.push(`On the road, hitched to the horses: cannot fire before turn ${this.state.scenario.hitched!.until + 1}`);
       const { unready, errand } = this.state.scenario;
-      if (focus.errand && errand) out.push(`${errand.why}: marches there by itself when this turn ends, and takes no other orders before turn ${(errandTurns(this.state)?.until ?? errand.until) + 1}`);
+      if (focus.errand && errand) out.push(`${errand.why}: no other orders before turn ${(errandTurns(this.state)?.until ?? errand.until) + 1}`);
       if (unready?.units.includes(focus.id) && this.state.turn <= unready.until) out.push(`${unready.why}: ${this.state.turn <= unready.from ? `takes no orders before turn ${unready.from + 1}, and ` : ''}cannot fire back when attacked on ${turnsInWords(Array.from({ length: unready.until - unready.from + 1 }, (_, i) => unready.from + i))}`);
       if (inCannonade(this.state, focus)) out.push(`The great cannonade, to turn ${this.state.scenario.cannonade!.until}: +1 range, and every hit stuns`);
       if (throwsRocks(this.state, focus)) out.push(`Out of cartridges, throws rocks to turn ${this.state.scenario.rocks!.until}: half damage, and only up close`);

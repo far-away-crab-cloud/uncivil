@@ -122,7 +122,7 @@ function conditions(): string {
       const e = b.errand;
       const names = Object.keys(e.units).map((id) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)].find((u) => u.id === id)!.name);
       const when = e.after ? `on the turn the mine goes off${e.until > e.from ? ` and the ${e.until - e.from === 1 ? 'next' : `${e.until - e.from} after it`}` : ''}` : `on ${turnsInWords(Array.from({ length: e.until - e.from + 1 }, (_, i) => e.from + i))}`;
-      says.push(`${e.why}, ${names.join(' and ')} take no other orders ${when}, and march there by themselves when the ${e.side === 'union' ? 'Union' : 'Confederate'} turn ends, until they have arrived`);
+      says.push(`${e.why}, ${names.length > 2 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)!}` : names.join(' and ')} take no other orders ${when}, and march there by themselves when the ${e.side === 'union' ? 'Union' : 'Confederate'} turn ends, until they have arrived`);
     }
     if (b.hitched) says.push(`${b.hitched.units.map((id) => b.units.find((u) => u.id === id)!.name).join(' and ')} cannot fire on ${turnsInWords(Array.from({ length: b.hitched.until - b.hitched.from + 1 }, (_, i) => b.hitched!.from + i))}`);
     if (b.cannonade) says.push(`A great cannonade on ${turnsInWords(Array.from({ length: b.cannonade.until - b.cannonade.from + 1 }, (_, i) => b.cannonade!.from + i))}: ${b.cannonade.side === 'union' ? 'Union' : 'Confederate'} artillery and horse artillery reaches 1 tile farther, and every hit stuns`);

@@ -82,6 +82,8 @@ export const GETTYSBURG: Scenario = {
     { from: 13, until: 14, units: ['c_garnett', 'c_kemper', 'c_armistead'], more: 0.25 },
   ],
   cannonade: { side: 'confederate', from: 12, until: 13 },
+  // July 2: General Sickles moved the Third Corps half a mile forward of the line he had been given, without orders, whoever leads the Union
+  errand: { side: 'union', units: { u_graham: { x: 8, y: 10 }, u_carr: { x: 9, y: 9 }, u_ward: { x: 10, y: 12 } }, from: 7, until: 8, why: 'Moved forward by General Sickles without orders', goes: 'moves forward of the line, as General Sickles wants' },
   objectives: [{ id: 'cemetery-hill', name: 'Cemetery Hill', x: 12, y: 7, owner: 'union', capturedBy: 'confederate' }],
 
   units: [
@@ -232,6 +234,7 @@ export const GETTYSBURG: Scenario = {
       "You are Maj. Gen. George G. Meade, and you have commanded the Union army for three days. At first all you have here is the cavalry of Brig. Gen. John Buford, on the ridges west of Gettysburg, in front of a whole Confederate corps.",
       'Slow the Confederates down on the ridges to the west, on the left of the map, then fall back through the town of Gettysburg to Cemetery Hill and Cemetery Ridge, south of it. That high ground is the real prize.',
       'Infantry arrives on turns 2 and 3, and most of the army on turn 7.',
+      "Three of the brigades that arrive on turn 7 are Maj. Gen. Daniel Sickles's, and he moves them forward of your line without orders. 1st Brigade (Graham), 1st Brigade (Carr) and 2nd Brigade (Ward) take no other orders on turns 7 and 8, and march by themselves to the Peach Orchard, the road north of it and Devil's Den. Once there, they are yours again.",
       'VICTORY: If you hold Cemetery Hill for 17 turns, or break the Confederate army (reduce it below 20% strength), then you have won.',
       'DEFEAT: If you lose Cemetery Hill, or fall below 20% strength once the rest of the army has arrived on turn 7, then nothing stands between Lee and Washington and you will lose.',
       'On turns 12 and 13 every Confederate cannon fires at once, and stuns whoever it hits. On turns 13 and 14 Pickett\'s men charge. Have a second line behind the first by then.',
@@ -243,6 +246,7 @@ export const GETTYSBURG: Scenario = {
       "More of your men arrive on turns 2, 3 and 4, then Lt. Gen. James Longstreet's on turn 7 and Maj. Gen. George Pickett's on turn 11.",
       'VICTORY: If your infantry captures Cemetery Hill (which takes two or more turns), or you break the Union army (reduce it below 20% strength, from turn 7 on), then you have won.',
       'DEFEAT: If you fail to win within 17 turns, or fall below 20% strength, then you must go home to Virginia and you will lose.',
+      "On turn 7 General Sickles moves three Union brigades forward of their line, to the Peach Orchard and Devil's Den, whoever leads the Union. Longstreet's men arrive in front of them.",
       "Bring your cannon close to Cemetery Ridge by turn 12. On turns 12 and 13 they all fire at once, reach farther, and stun everybody they hit. Pickett's three brigades charge on turns 13 and 14, and nobody beside them can fire back.",
     ],
   },
@@ -305,6 +309,14 @@ export const GETTYSBURG: Scenario = {
       lines: [
         { speaker: 'sickles', text: 'That peach orchard in front of me is higher than my line on Cemetery Ridge, General Meade. I want to move my corps up to it.' },
         { speaker: 'meade', text: 'General Sickles, this is neutral ground. Our guns command it, and so do theirs. You cannot hold it.', places: ['Peach Orchard'] },
+      ],
+    },
+    {
+      id: 'sickles_moves',
+      trigger: 'turnStart',
+      when: (s) => s.active === 'union' && s.turn === 7 && s.units.some((u) => u.errand),
+      lines: [
+        { speaker: 'narrator', text: "He moves it anyway, and nobody can stop it. General Sickles's brigades, 1st Brigade (Graham), 1st Brigade (Carr) and 2nd Brigade (Ward), take no other orders on turns 7 and 8. Each time the Union turn ends, they march by themselves: to the Peach Orchard, the road north of it and Devil's Den.", units: ['u_graham', 'u_carr', 'u_ward'], places: ['Peach Orchard', "Devil's Den"] },
       ],
     },
     {

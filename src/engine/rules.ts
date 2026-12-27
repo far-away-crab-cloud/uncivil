@@ -1154,6 +1154,9 @@ export function endTurn(state: GameState): TurnStartInfo {
       faceAtFirst(state, u);
       if (inLine(u, sc)) state.fielded[u.side] += u.hp;
       arrived.push(u);
+      // one that the battle sends somewhere on the very turn it comes on
+      beginErrand(state, u);
+      if (u.errand) u.moved = u.acted = true;
     }
   }
   blazeTurn(state);

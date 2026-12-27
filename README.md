@@ -639,6 +639,7 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 - **Confederates** win by capturing Cemetery Hill, or by breaking the Union army (below 20%).
 - **Union** wins by holding Cemetery Hill through turn 17, or by breaking the Confederate army (below 20%).
 - Union reinforcements arrive on turns 2, 3 and 7; Confederate on turns 2, 3, 4, 7 and 11. The Union army cannot be broken before turn 7.
+- General Sickles moves his corps forward without orders, whoever leads the Union (`errand` in the scenario): 1st Brigade (Graham), 1st Brigade (Carr) and 2nd Brigade (Ward) come on at turn 7, take no other orders on turns 7 and 8, and each time the Union turn ends they march by themselves to the Peach Orchard, the road north of it and Devil's Den, where the History of the battle has them. One that has arrived is free again. Both briefings say so beforehand. Not in historical mode, and not in a replay from before 0.24.2.
 - Vincent's brigade, with the 20th Maine, charges with the bayonet on turns 9 and 10. On turns 12 and 13 the Confederate cannon reach 1 tile farther and stun whoever they hit (`cannonade` in the scenario), and Pickett's three brigades charge on turns 13 and 14.
 
 #### Williamsport
@@ -1114,6 +1115,7 @@ What playing the six open campaigns through has taught about a battle (December 
   unit that is caught has to be held to it (`unready`), and the player gets something else to do about it: other units to send. The same goes for a
   blunder: the brigades that an order takes out of the line at Chickamauga go whoever leads them (`errand`), and the player has the hole to mend.
   At the Crater the two brigades that nobody had told to go around it go down into it, and the player has four others to send around.
+  At Gettysburg General Sickles's three brigades go forward to the Peach Orchard on the turn they arrive, and the player has the rest of the army to put behind them.
 - **Model a thing with a rule the player can see, not with fewer men.** Howard's corps began at 7/10 "surprised at supper", four turns before
   anyone surprised it. It begins at full health now, and the surprise is a rule on its card.
 - **The side that only has to hold needs work for its hands.** A third to a half of a holding army has nothing to do in a turn. Rifle pits give
