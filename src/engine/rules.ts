@@ -1408,11 +1408,11 @@ export function previewArrival(state: GameState, specs: UnitSpec[]): Unit[] {
 /**
  * The objectives that keep an army from breaking, while every one of them is still its own at all of its capture
  * points: those of the side that wins when time runs out, which the other side wins by taking. Empty for the other
- * side, for a side with no such place, and in a replay from before that rule.
+ * side, for a side with no such place, for one whose battle says it breaks anyway, and in a replay from before that rule.
  */
 export function shielding(state: GameState, side: Side): Objective[] {
   const sc = state.scenario;
-  if (sc.oldBreak || sc.tutorial || sc.annihilation || sc.contest || sc.turnLimitWinner !== side) return [];
+  if (sc.oldBreak || sc.tutorial || sc.annihilation || sc.contest || sc.turnLimitWinner !== side || sc.breaksAnyway?.includes(side)) return [];
   return state.objectives.filter((o) => o.capturedBy !== side);
 }
 

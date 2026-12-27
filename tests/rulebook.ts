@@ -140,6 +140,7 @@ function conditions(): string {
     if (b.naval) says.push('A battle of ships: ships count toward when a side breaks');
     if (b.noRoutWhileWaiting?.length) says.push(`${b.noRoutWhileWaiting.length > 1 ? 'Neither side can' : `The ${NAME[b.noRoutWhileWaiting[0]]} cannot`} break while reinforcements are still to come`);
     for (const side of ['union', 'confederate'] as const) if (b.noRoutBefore?.[side]) says.push(`The ${NAME[side]} cannot break before turn ${b.noRoutBefore[side]}`);
+    for (const side of b.breaksAnyway ?? []) says.push(`The ${NAME[side]} can break while every objective it has to keep is at 20/20`);
     if (says.length) rows.push([b.title, says.join('. ')]);
   }
   return table([['Battle', 'What is different'], ...rows]);

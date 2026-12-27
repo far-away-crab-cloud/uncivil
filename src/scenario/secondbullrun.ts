@@ -6,7 +6,12 @@
 // Deep Cut near Brawner's farm. Longstreet comes in from the left.
 //
 // Pope has to break Jackson before Longstreet breaks him. If he has not done it by the
-// evening of the third day, he has to retreat, as he really did.
+// evening of the third day, he has to retreat, as he really did: and if his army is still
+// whole and still has Henry Hill then, it gets away, and the Union player has won. General Lee meant
+// to destroy that army before it could join General McClellan's, and did not. Before 0.24.15 the
+// Confederates won when time ran out: neither objective was ever touched, and a player who played
+// as well as the computer won no game in 12 as the Union. Since then: 27 in 30 as the Union,
+// 23 in 30 as the Confederates, every game decided on turns 14 and 15.
 //
 // Dialog is dramatized, with several lines adapted from what people remembered.
 //
@@ -66,7 +71,9 @@ export const SECOND_BULL_RUN: Scenario = {
   ],
   firstSide: 'confederate',
   turnLimit: 15,
-  turnLimitWinner: 'confederate',
+  turnLimitWinner: 'union',
+  // it attacks for two days, far from Henry Hill, and can be wrecked in front of the railroad
+  breaksAnyway: ['union'],
   nights: [2],
   // Real: Starke's and Johnson's men ran out at the Deep Cut on August 30, and threw rocks. Which others did is not sure.
   rocks: { from: 11, until: 12, units: ['c_starke', 'c_bjohnson', 'c_ataliaferro', 'c_baylor'] },
@@ -221,16 +228,16 @@ export const SECOND_BULL_RUN: Scenario = {
       'Jackson has marched far from his wagons, and he is short of cartridges. Late in the battle, on turn 11, the four brigades at the Deep Cut run out. Have your men beside it by then.',
       'More of your army arrives as you fight: the divisions of Kearny, Hooker and Reno over the Stone Bridge on turns 4 and 5, Porter\'s Fifth Corps from the south on turn 8, and Ricketts\'s division on turn 9.',
       "Maj. Gen. James Longstreet comes in from the left edge of the map on turn 5, with the other half of Lee's army. Guard the bottom left!",
-      'VICTORY: If your infantry captures the Deep Cut (which takes two or more turns), or you break the Confederate army (reduce it below 20% strength after turn 8), then you have won.',
-      'DEFEAT: If you lose Henry Hill, fail to win within 15 turns, or fall below 20% strength after turn 9, then your army must retreat to Washington and you will lose.',
+      'VICTORY: If your infantry captures the Deep Cut (which takes two or more turns), or you break the Confederate army (reduce it below 20% strength after turn 8), then you have won. You also win if you still hold Henry Hill when turn 15 is over, and your army has not broken: it then marches away over the Stone Bridge in the night.',
+      'DEFEAT: If you lose Henry Hill, or fall below 20% strength after turn 9, then your army is cut off from Washington and you will lose.',
     ],
     confederate: [
       "You command General Robert E. Lee's army: one half under Maj. Gen. Stonewall Jackson, and from turn 5 the other half, under Maj. Gen. James Longstreet, which comes in from the left.",
       'Hold the unfinished railroad. The Union army, under Maj. Gen. John Pope, will attack it again and again, most of all at the Deep Cut on your right.',
       "Jackson's four brigades at the Deep Cut run out of cartridges on turns 11 and 12, and can only throw rocks. Have fresh men behind them by then, and cannon that can reach the ground in front.",
       "When General Pope has used up his men there, send Longstreet's divisions along the turnpike to Henry Hill, and cut off the Union army's road home.",
-      'VICTORY: If your infantry captures Henry Hill (which takes two or more turns), or you hold the Deep Cut for 15 turns, or break the Union army (reduce it below 20% strength after turn 9), then you have won.',
-      'DEFEAT: If you lose the Deep Cut, or fall below 20% strength after turn 8, then you will lose.',
+      'VICTORY: If your infantry captures Henry Hill (which takes two or more turns), or you break the Union army (reduce it below 20% strength after turn 9), then you have won.',
+      "DEFEAT: If you lose the Deep Cut, fall below 20% strength after turn 8, or fail to win within 15 turns, then you will lose. Holding the unfinished railroad is not enough: General Pope's army would march away over the Stone Bridge in the night, and join General McClellan's.",
     ],
   },
 
@@ -394,7 +401,12 @@ export const SECOND_BULL_RUN: Scenario = {
   },
 
   outro: {
-    union: [
+    // made up, both: the first for an army that held Henry Hill until dark, the second for one that took the Deep Cut or broke the Confederates
+    union: (s) => s.result?.reason === 'turnLimit' ? [
+      { speaker: 'mcdowell', text: 'Henry Hill is still ours, General Pope, and it is dark. The army can cross the Stone Bridge tonight, with its cannon and its wagons.', to: 'pope', places: ['Henry Hill', 'Stone Bridge'] },
+      { speaker: 'pope', text: 'Then write to Washington that we have held the field against the whole of Lee\'s army, General McDowell.', to: 'mcdowell' },
+      { speaker: 'narrator', text: "In the real battle it went the same way, and it was called a defeat. General Pope's army went back to Washington in good order, and he lost his command." },
+    ] : [
       { speaker: 'pope', text: 'Headquarters in the saddle, gentlemen! We have beaten Lee. What will General McClellan say now?' },
       { speaker: 'mcdowell', text: 'That he sent you the men who did it, sir.' },
       { speaker: 'narrator', text: "In the real battle General Pope never believed that Longstreet had come, until 25,000 Confederates struck the left end of his line. His army went back to Washington, and he lost his command." },

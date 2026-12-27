@@ -24,6 +24,8 @@ export interface BattlePapers {
   realWinner: Side | 'neither';
   /** By winning side. The tutorial has no battle to report, only the history. */
   won?: Record<Side, PaperStory>;
+  /** Printed in place of `won` when that side won because time ran out, where that is another story than winning outright. */
+  onTime?: Partial<Record<Side, PaperStory>>;
   /** `picture`: whose picture fits this headline, if not the winner's. */
   history: PaperStory & { losses: string; picture?: Side };
   /** Printed with the report of that side's win. For the history, see `realPicture`. */
@@ -568,6 +570,14 @@ export const PAPERS: Record<string, BattlePapers> = {
       deck: 'Pope attacked the wrong enemy, and was struck from the side.',
       text: "General Pope was sure that Stonewall Jackson wanted to escape, and attacked him piece by piece for two days. He did not believe the reports that General Longstreet had come to help. On August 30, Fitz John Porter's attack broke down at the Deep Cut, and then Longstreet's 25,000 men struck the left end of the Union line, where hardly anybody was.\n\nA stand on Chinn Ridge and Henry Hill saved the army, which marched away over the Stone Bridge at night. Pope lost his command, and was sent to Minnesota. Four days later, Lee crossed into Maryland.",
       losses: 'Killed, wounded and missing: Union about 14,000, Confederate about 7,300.',
+    },
+    // made up: for a Union army that held Henry Hill to the last turn without taking the Deep Cut, as the real one did
+    onTime: {
+      union: {
+        headline: 'POPE SAVES HIS ARMY!',
+        deck: 'Henry Hill holds until dark, and the road home is open.',
+        text: "General Pope did not catch Stonewall Jackson. For three days his men went up the bank of an old railroad, and for three days they came down again. Then General Longstreet came out of the woods on their left, with the other half of General Lee's army.\n\nBut the line on Henry Hill held until dark, and behind it the army is crossing the Stone Bridge in good order, with its cannon and its wagons. General Pope says that he has won. His soldiers say that they are still an army, which this summer is nearly the same thing.",
+      },
     },
     pictures: {
       union: { file: 'secondbullrun-union', caption: 'General John Pope. Photograph, about 1862.' },

@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.15
+
+- **Second Bull Run: the Union wins by saving its army.** If it still holds Henry Hill when turn 15 is over, and has not broken, it marches away over the Stone Bridge in the night, as the real army did. Capturing the Deep Cut still wins at once.
+- **The Confederates now have to break the Union army or capture Henry Hill.** Holding the unfinished railroad to the end is no longer enough: General Lee meant to destroy General Pope's army before it joined General McClellan's.
+- Before, the Confederates won when time ran out, neither objective was ever in danger, and the Union player had almost no way to win. Now the battle is decided on its last two turns, from either side.
+- A newspaper and an ending of their own for the army that gets away. A replay or a saved battle from before this version plays as it did.
+
 ## 0.24.14
 
 - **Gaines's Mill: the Union army cannot break.** Only Turkey Hill decides the battle: the Confederates have to capture it before turn 14 is over, and the Union wins by still holding it then. The real Fifth Corps was driven off the hill at sunset and crossed the river in the night, in order, having lost a fifth of its men.

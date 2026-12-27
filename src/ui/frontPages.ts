@@ -46,7 +46,7 @@ export function frontPages(sc: Scenario, r: BattleRecord, last: string): FrontPa
   const real = papers.history.picture ?? (papers.realWinner === 'neither' ? loser : papers.realWinner);
   const common = { battle: sc, dateline: `${papers.place}, ${sc.date}`, wikipedia: papers.wikipedia };
   const pages: FrontPage[] = [];
-  const report = reason === 'lesson' ? undefined : papers.won?.[winner];
+  const report = reason === 'lesson' ? undefined : (reason === 'turnLimit' && papers.onTime?.[winner]) || papers.won?.[winner];
   if (report) {
     const name = SIDE_COLORS[loser].name;
     const percent = (s: Side) => `${wholePercent(left?.[s] ?? 0)}%`;

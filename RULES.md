@@ -396,6 +396,7 @@ A battle ends at once when one of these is true:
 2. It cannot break again once every such objective is back at 20/20 ([contested ground](#6-objectives) says how an objective wins its points back).
 3. The other army breaks at its mark whatever it holds.
 4. An army with no objective to keep breaks at its mark, as does every army where the battle is for [contested ground at the end](#14-the-battles) or has no objectives.
+5. At Second Bull Run the Union army breaks at its mark although it wins when time runs out and holds Henry Hill at 20/20: it spends the battle attacking the unfinished railroad, far from that hill ([conditions of single battles](#conditions-of-single-battles)).
 
 In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up, or before a certain turn. And a few armies cannot break at all, whatever they lose: "never" in [the table](#14-the-battles), as for the Union at Gaines's Mill and at Williamsport. The side panel says "The Union cannot break in this battle."
 
@@ -459,7 +460,7 @@ First: who moves first, U for the Union and C for the Confederates.
 | Memphis | U | 12 | Confederates | 20% | 20% | Break the enemy army |
 | Gaines's Mill | C | 14 | Union | never | 20% | Union: take Gaines's Mill; Confederates: take Turkey Hill |
 | Malvern Hill | C | 12 | whoever holds it | 20% | 20% | Both: hold The crest at the end |
-| Second Bull Run | C | 15 | Confederates | 20% | 20% | Union: take Deep Cut; Confederates: take Henry Hill |
+| Second Bull Run | C | 15 | Union | 20% | 20% | Union: take Deep Cut; Confederates: take Henry Hill |
 | Chantilly | U | 11 | whoever holds it | 20% | 20% | Both: hold The Ox Road at the end |
 | Antietam | U | 16 | Confederates | 20% | 20% | Union: take Sharpsburg |
 | Iuka | U | 11 | Union | 20% | 20% | Confederates: get 4 units off the map (Price's wagons) |
@@ -533,7 +534,7 @@ A random battle starts before dawn, at dawn, in the morning, at noon, in the aft
 | Memphis | A battle of ships: ships count toward when a side breaks |
 | Gaines's Mill | A bayonet charge on turns 10 to 12, by Whiting's Texas Brigade (Hood) and Whiting's 3rd Brigade (Law): 1 tile farther, 25% more damage to the next tile, and no return fire from there. The Confederates cannot break while reinforcements are still to come |
 | Malvern Hill | Night on turns 10 to 12: fire from more than 1 tile away does 40% less. 2 ships can fire over the hill, 7 tiles far, for 25% less. Neither side can break while reinforcements are still to come |
-| Second Bull Run | Night on turn 2: fire from more than 1 tile away does 40% less. 4 Confederate units are out of cartridges on turns 11 to 12 and throw rocks: they fight only what is beside them, for 50% less. Neither side can break while reinforcements are still to come |
+| Second Bull Run | Night on turn 2: fire from more than 1 tile away does 40% less. 4 Confederate units are out of cartridges on turns 11 to 12 and throw rocks: they fight only what is beside them, for 50% less. Neither side can break while reinforcements are still to come. The Union can break while every objective it has to keep is at 20/20 |
 | Chantilly | Night on turn 11: fire from more than 1 tile away does 40% less. Rain from turn 4: return fire, and fire from more than 1 tile away, does 40% less |
 | Antietam | The Confederates cannot break while reinforcements are still to come |
 | Iuka | Night on turns 6 to 10: fire from more than 1 tile away does 40% less |

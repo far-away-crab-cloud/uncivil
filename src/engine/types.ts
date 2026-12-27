@@ -349,6 +349,11 @@ export interface Scenario {
   oldAway?: boolean;
   /** A replay from before an army could not break with every objective it has to keep at 20/20 (0.18.0). */
   oldBreak?: boolean;
+  /**
+   * Sides that break at their mark although they win when time runs out and every objective they have to keep is at 20/20: an army
+   * that spends the battle attacking, and can be wrecked far from the place it keeps. The Union at Second Bull Run.
+   */
+  breaksAnyway?: Side[];
   /** A replay from before return fire took nerve: a unit fires back once a turn, and behind works, on a ship or standing firm every time. */
   oldReply?: boolean;
   /** A replay from before cover that was dug or built counted for Nerve, a unit could fall back through a friend, and a place could not be taken in the turn its holder was driven off. */

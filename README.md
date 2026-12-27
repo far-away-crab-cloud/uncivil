@@ -548,8 +548,9 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 
 #### Second Bull Run
 
-- **Union** wins by capturing the Deep Cut, or by breaking the Confederate army (below 20%).
-- **Confederates** win by capturing Henry Hill, by holding the Deep Cut through turn 15, or by breaking the Union army (below 20%).
+- **Union** wins by capturing the Deep Cut, by breaking the Confederate army (below 20%), or by still holding Henry Hill with an unbroken army when turn 15 is over: the army then gets away over the Stone Bridge, as the real one did (since 0.24.15).
+- **Confederates** win by capturing Henry Hill, or by breaking the Union army (below 20%). Holding the Deep Cut to the end is no longer enough. The Union army can break here although it wins on time and holds Henry Hill at 20/20 (`breaksAnyway` in the scenario): it attacks for two days, far from that hill.
+- Before 0.24.15 the Confederates won when time ran out. Neither objective was touched in any measured game, and a player who played as well as the computer does on Normal, against the computer on Easy, won 0 games in 12 as the Union. Measured after, 30 games each: 27 as the Union, 23 as the Confederates, 19 for the Union with the computer on both sides, every game decided on turns 14 and 15.
 - Union reinforcements arrive on turns 4, 5, 8 and 9, Confederate reinforcements on turns 5, 6 and 8. Neither army can be broken before its last men are up.
 - On turns 11 and 12 the four brigades of Jackson's own division, at the Deep Cut, are out of cartridges and throw rocks, at half strength (`rocks` in the scenario). That is the Union's best chance there, until Longstreet attacks.
 - Berdan's Sharpshooters arrive with Porter on turn 8. The Confederates have a Signal Corps unit on Stony Ridge.
