@@ -69,6 +69,8 @@ export const ANTIETAM: Scenario = {
   firstSide: 'union',
   turnLimit: 16,
   turnLimitWinner: 'confederate',
+  // General A. P. Hill's division comes up from Harpers Ferry on turn 10, as it did, in time to save General Lee's right
+  noRoutWhileWaiting: ['confederate'],
   routThreshold: { union: 0.2, confederate: 0.2 },
   objectives: [{ id: 'sharpsburg', name: 'Sharpsburg', x: 7, y: 10, owner: 'confederate', capturedBy: 'union' }],
 

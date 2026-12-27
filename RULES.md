@@ -323,7 +323,7 @@ A battle ends at once when one of these is true:
 3. The other army breaks at its mark whatever it holds.
 4. An army with no objective to keep breaks at its mark, as does every army where the battle is for [contested ground at the end](#14-the-battles) or has no objectives.
 
-In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up.
+In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up, or before a certain turn.
 
 **Medals:** a win earns one star, and two or three for keeping more of the army. How much that takes is set for each battle and side.
 
@@ -459,6 +459,7 @@ A random battle starts before dawn, at dawn, in the morning, at noon, in the aft
 | Malvern Hill | Night on turns 10 to 12: fire from more than 1 tile away does 40% less. 2 ships can fire over the hill, 7 tiles far, for 25% less. Neither side can break while reinforcements are still to come |
 | Second Bull Run | Night on turn 2: fire from more than 1 tile away does 40% less. 4 Confederate units are out of cartridges on turns 11 to 12 and throw rocks: they fight only what is beside them, for 50% less. Neither side can break while reinforcements are still to come |
 | Chantilly | Night on turn 11: fire from more than 1 tile away does 40% less. Rain from turn 4: return fire, and fire from more than 1 tile away, does 40% less |
+| Antietam | The Confederates cannot break while reinforcements are still to come |
 | Iuka | Night on turns 6 to 10: fire from more than 1 tile away does 40% less |
 | Perryville | Night on turns 13 and 14: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
 | Prairie Grove | Night on turn 12: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
@@ -467,7 +468,7 @@ A random battle starts before dawn, at dawn, in the morning, at noon, in the aft
 | Champion Hill | Night on turn 15: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
 | Port Hudson | Night on turn 14: fire from more than 1 tile away does 40% less |
 | Brandy Station | The Confederates cannot break while reinforcements are still to come |
-| Gettysburg | A great cannonade on turns 12 and 13: Confederate artillery and horse artillery reaches 1 tile farther, and every hit stuns. A bayonet charge on turns 9 and 10, by 3rd Brigade (Vincent): 1 tile farther, 25% more damage to the next tile, and no return fire from there. A bayonet charge on turns 13 and 14, by Garnett's Brigade and Kemper's Brigade and Armistead's Brigade: 1 tile farther, 25% more damage to the next tile, and no return fire from there. The Union cannot break while reinforcements are still to come |
+| Gettysburg | A great cannonade on turns 12 and 13: Confederate artillery and horse artillery reaches 1 tile farther, and every hit stuns. A bayonet charge on turns 9 and 10, by 3rd Brigade (Vincent): 1 tile farther, 25% more damage to the next tile, and no return fire from there. A bayonet charge on turns 13 and 14, by Garnett's Brigade and Kemper's Brigade and Armistead's Brigade: 1 tile farther, 25% more damage to the next tile, and no return fire from there. Neither side can break while reinforcements are still to come. The Confederates cannot break before turn 15 |
 | Williamsport | Night on turns 11 to 13: fire from more than 1 tile away does 40% less. A ferry takes 1 unit over, and is back 3 turns later. The river falls on turn 12: 6 tiles of it become a ford |
 | Fort Wagner | Dusk until turn 12: fire from more than 1 tile away does 50% less. The Union cannot break while reinforcements are still to come |
 | Chickamauga | Night on turns 7 and 14 to 17: fire from more than 1 tile away does 40% less |

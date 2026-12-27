@@ -1279,6 +1279,7 @@ export function shielded(state: GameState, side: Side): boolean {
  * time runs out cannot while every objective it has to keep is at 20/20.
  */
 export function canRout(state: GameState, side: Side): boolean {
+  if (state.turn < (state.scenario.noRoutBefore?.[side] ?? 0)) return false;
   return !(state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side)) && !shielded(state, side);
 }
 

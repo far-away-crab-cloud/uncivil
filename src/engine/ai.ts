@@ -858,9 +858,9 @@ function finisher(state: GameState, plan: UnitAction, mine: Unit[]): UnitAction 
 const digsNow = (state: GameState, u: Unit, plan: UnitAction, enemy: number): boolean =>
   u.type === 'infantry' && plan.then === 'wait' && plan.to.x === u.x && plan.to.y === u.y && enemy <= 7 && workTiles(state, u, u, 'dig').length > 0;
 
-/** The same, with rifle pits, where it cannot dig earthworks: only by an army that means to hold its ground, not one on its way to an objective. */
+/** The same, with rifle pits, where it cannot dig earthworks: only by an army that has an objective of its own to keep, not one on its way to the enemy's or after an army that is getting away. */
 const pitsNow = (state: GameState, u: Unit, plan: UnitAction, enemy: number): boolean =>
-  u.type === 'infantry' && plan.then === 'wait' && plan.to.x === u.x && plan.to.y === u.y && enemy <= 7 && state.scenario.turnLimitWinner === u.side && workTiles(state, u, u, 'pit').length > 0;
+  u.type === 'infantry' && plan.then === 'wait' && plan.to.x === u.x && plan.to.y === u.y && enemy <= 7 && state.objectives.some((o) => o.owner === u.side && o.capturedBy !== u.side) && workTiles(state, u, u, 'pit').length > 0;
 
 /** Pick the next unit to act (or null when the side is done). */
 export function nextAIAction(state: GameState): UnitAction | null {

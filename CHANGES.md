@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.19.1
+
+- At Gettysburg the Confederates cannot break before turn 15, so the third day is fought: the cannonade on turns 12 and 13, and Pickett's charge on turns 13 and 14.
+- At Antietam they cannot break before A. P. Hill's division has arrived, on turn 10.
+
 ## 0.19.0
 
 - Infantry can dig rifle pits where it stands: 1 star of cover more on that tile for the rest of the battle, up to 3. It takes the whole turn, and cannot be done with an enemy next to the unit.

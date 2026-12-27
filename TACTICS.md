@@ -37,8 +37,8 @@ more his do. A side that wins when time runs out minds its losses more from the 
 because every objective it has to keep is at 20/20, is not near breaking however few men it has (`shielded`): to break it, an objective
 has to be begun first.
 
-**Rifle pits** (`pitsNow`): infantry of the army that wins when time runs out digs them when it means to wait where it stands and the
-enemy is within 7 tiles. The other army does not: it has an objective to get to. Cover is counted with the pits in it (`coverAt`), so a
+**Rifle pits** (`pitsNow`): infantry of an army that has an objective of its own to keep digs them when it means to wait where it stands and the
+enemy is within 7 tiles. An army with none to keep does not: it has an objective to get to, or an enemy to catch. Cover is counted with the pits in it (`coverAt`), so a
 unit keeps to pits as it keeps to woods.
 
 ## On Normal and Hard only

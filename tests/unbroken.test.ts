@@ -60,6 +60,22 @@ describe('an army that has its objectives at 20/20', () => {
     expect(s.result).toMatchObject({ winner: 'union', reason: 'rout' });
   });
 
+  it('does not break before the turn its battle names, and the note on its bar says so', () => {
+    // the Union loses when time runs out here, so nothing else keeps it from breaking
+    const s = field(open(6), [u('a', 'union', 0, 0, 'infantry', 10), u('rest', 'union', 5, 2, 'infantry', 10), u('b', 'confederate', 1, 0)], { ...marks, noRoutBefore: { union: 3 } });
+    expect(canRout(s, 'union')).toBe(false);
+    expect(breakingPoint(s, 'union')).toContain('Not before turn 3');
+    s.turn = 3;
+    expect(canRout(s, 'union')).toBe(true);
+    expect(breakingPoint(s, 'union')).not.toContain('Not before');
+  });
+
+  it('keeps the Confederates at Gettysburg on the field until Pickett has charged', () => {
+    const b = BATTLES.find((x) => x.id === 'gettysburg-1863')!;
+    const last = Math.max(...b.charges!.filter((c) => c.units.some((id) => id.startsWith('c_'))).map((c) => c.until));
+    expect(b.noRoutBefore).toEqual({ confederate: last + 1 });
+  });
+
   it('is told by the names of the objectives, and their points', () => {
     const s = stand();
     expect(breakingPoint(s, 'confederate')).toBe('Cannot break while the hill is at 20/20\nOnce it is below 20/20: breaks below 60%');

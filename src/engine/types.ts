@@ -359,6 +359,8 @@ export interface Scenario {
   assault?: number;
   /** Sides that cannot be routed while they still have reinforcements on the way. */
   noRoutWhileWaiting?: Side[];
+  /** The turn before which a side cannot be routed, whatever it has lost: so that an attack the battle is known for is made. */
+  noRoutBefore?: Partial<Record<Side, number>>;
   /** A side routs (loses) when its remaining strength falls below this fraction of what it has fielded. */
   routThreshold: Record<Side, number>;
   /** Set when the only way to win is to destroy every enemy unit. After turn `ordersEnd`, computer units stop guarding places and all attack. */

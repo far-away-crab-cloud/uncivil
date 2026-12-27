@@ -39,8 +39,8 @@ export interface Replay {
   build: string;
   battle: string;
   mode: 'union' | 'confederate' | 'hotseat' | 'watch';
-  /** Fought since cover blocks a shot, and guns can stun and start fires (December 24, 2026). One without it is played without any of that. 2: muskets start fires too. 3: nothing catches fire in the rain, and random battles have weather. 4: night falls in the longer battles. 5: random battles start at any time of day, and Chickamauga and Atlanta stay dark to the end. 6: rain puts fires out, and random battles can start with one. 7: the weather changes. 8: an ambulance's supplies go by the size of its army. 9: men in stumps and wire are hit harder. 10: the weather on turns 5 to 7 at Fort Sumter is what it was. 11: a fire in the barracks there spreads at the end of the fort's turn, and not in the rain. 12: a train brings Kirby Smith's men at First Bull Run. 13: Fredericksburg begins on December 11, with the bridges still to build. 14: Jackson's men throw rocks at Second Bull Run. 15: bayonet charges. 16: the cannonade and the charges at Gettysburg. 17: those at Spotsylvania, and Lee's guns on the road. 18: infantry digs in at Cold Harbor. 19: nobody in command at Five Forks. 20: an army cannot break while every objective it has to keep is at 20/20. 21: at Chancellorsville the Confederates cannot break before Jackson is up. */
-  fires?: boolean | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21;
+  /** Fought since cover blocks a shot, and guns can stun and start fires (December 24, 2026). One without it is played without any of that. 2: muskets start fires too. 3: nothing catches fire in the rain, and random battles have weather. 4: night falls in the longer battles. 5: random battles start at any time of day, and Chickamauga and Atlanta stay dark to the end. 6: rain puts fires out, and random battles can start with one. 7: the weather changes. 8: an ambulance's supplies go by the size of its army. 9: men in stumps and wire are hit harder. 10: the weather on turns 5 to 7 at Fort Sumter is what it was. 11: a fire in the barracks there spreads at the end of the fort's turn, and not in the rain. 12: a train brings Kirby Smith's men at First Bull Run. 13: Fredericksburg begins on December 11, with the bridges still to build. 14: Jackson's men throw rocks at Second Bull Run. 15: bayonet charges. 16: the cannonade and the charges at Gettysburg. 17: those at Spotsylvania, and Lee's guns on the road. 18: infantry digs in at Cold Harbor. 19: nobody in command at Five Forks. 20: an army cannot break while every objective it has to keep is at 20/20. 21: at Chancellorsville the Confederates cannot break before Jackson is up. 22: nor at Gettysburg before Pickett is, nor at Antietam before A. P. Hill is. */
+  fires?: boolean | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22;
   /** Fought since a unit that got away counts as still in its army. */
   away?: boolean;
   /** Watched in historical mode, by its rules for fires. */
@@ -100,7 +100,7 @@ export class Recorder {
   constructor(state: GameState, how: HowFought, soFar?: Replay) {
     this.difficulty = getDifficulty();
     this.replay = soFar ?? {
-      v: 1, when: 0, fires: state.sky ? 21 : 6, away: !state.scenario.oldAway, ...how, difficulty: this.difficulty, seed: state.rngState, map: state.scenario.map, labels: state.scenario.labels, objectives: state.scenario.objectives, turnLimit: Number.isFinite(state.scenario.turnLimit) ? state.scenario.turnLimit : 0, computer: state.computer,
+      v: 1, when: 0, fires: state.sky ? 22 : 6, away: !state.scenario.oldAway, ...how, difficulty: this.difficulty, seed: state.rngState, map: state.scenario.map, labels: state.scenario.labels, objectives: state.scenario.objectives, turnLimit: Number.isFinite(state.scenario.turnLimit) ? state.scenario.turnLimit : 0, computer: state.computer,
       veterans: state.scenario.veterans, careers: state.scenario.careers, ids: state.units.map((u) => u.id), start: state.units.flatMap((u) => [u.x, u.y, u.hp]), fielded: { ...state.fielded }, steps: [], result: null, turn: 1,
     };
     this.replay.ids.forEach((id, i) => this.number.set(id, i));
@@ -231,6 +231,8 @@ export class Player {
     if (rules < 5 && isRandomBattle(r.battle)) sc = { ...sc, clock: undefined, nights: undefined };
     if (rules < 5 && NIGHTS_BEFORE[r.battle]) sc = { ...sc, nights: NIGHTS_BEFORE[r.battle] };
     if (rules < 4) sc = { ...sc, nights: undefined };
+    if (rules < 22 && sc.id === 'gettysburg-1863') sc = { ...sc, noRoutWhileWaiting: ['union'], noRoutBefore: undefined };
+    if (rules < 22 && sc.id === 'antietam-1862') sc = { ...sc, noRoutWhileWaiting: undefined };
     if (rules < 21 && sc.id === 'chancellorsville-1863') sc = { ...sc, noRoutWhileWaiting: undefined };
     if (rules < 19) sc = { ...sc, leaderless: undefined };
     if (rules < 18) sc = { ...sc, allDig: undefined };

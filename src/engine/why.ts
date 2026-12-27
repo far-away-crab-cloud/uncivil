@@ -51,7 +51,8 @@ export function breakingPoint(state: GameState, side: Side): string {
   const kept = shielding(state, side);
   const mark = `${Math.round(below * 100)}%`;
   if (shielded(state, side)) return `Cannot break while ${whileFull(kept)}\nOnce ${kept.length > 1 ? 'one of them' : 'it'} is below ${FULL}: breaks below ${mark}`;
-  const waits = state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side) ? '\nNot before all of its men are up' : '';
+  const before = state.scenario.noRoutBefore?.[side] ?? 0;
+  const waits = state.turn < before ? `\nNot before turn ${before}` : state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side) ? '\nNot before all of its men are up' : '';
   const again = kept.length && kept.every((o) => o.owner === side) ? `\nCannot break once ${whileFull(kept, 'back at')}` : '';
   return `Will break or rout below ${mark}\nAbout ${health} more health, or ${average} average unit${average === 1 ? '' : 's'}${waits}${again}`;
 }

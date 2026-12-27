@@ -70,7 +70,10 @@ export const GETTYSBURG: Scenario = {
   firstSide: 'confederate',
   turnLimit: 17,
   turnLimitWinner: 'union',
-  noRoutWhileWaiting: ['union'],
+  // the Confederates too: General Pickett's division comes up on turn 11, for the third day, and the battle is not over before it has
+  noRoutWhileWaiting: ['union', 'confederate'],
+  // nor before General Pickett's charge has been made, on turns 13 and 14: General Lee's army did not give up the field before it
+  noRoutBefore: { confederate: 15 },
   routThreshold: { union: 0.2, confederate: 0.2 },
   // Real: the 20th Maine of Vincent's brigade on July 2, and Pickett's Charge on July 3, after two hours of cannon fire. Most of the real
   // shells went over the heads of the infantry behind the wall. Here they do what General Lee had meant them to do.
