@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Most Uncivil: Free Civil War Tactics Game in Your Browser</title>
-    <meta name="description" content="Command Union or Confederate armies in 61 real Civil War battles, from Fort Sumter to Gettysburg and Appomattox. A free turn-based tactics game: no download." />
-    <meta name="claude:search" content="A turn-based tactics game set in the American Civil War. Learn the basics at a camp of instruction, fight a campaign from Fort Sumter to Appomattox, or pick a single battle or a random one. Command Union or Confederate brigades, cavalry, batteries and sharpshooters on a grid map, with historical commanders and their dialog between turns. A historical wargame in the style of classic handheld grid-tactics games, in pixel art." />
+    <meta name="description" content="Command Union or Confederate armies in the real battles of the American Civil War, from Fort Sumter and Bull Run to Gettysburg and Appomattox. A free turn-based tactics game in your browser: no download, no account." />
+    <meta name="claude:search" content="A turn-based tactics game set in the American Civil War. Learn the basics at a camp of instruction, fight a campaign from Fort Sumter to Appomattox, or pick a single battle. Command Union or Confederate brigades, cavalry, batteries and sharpshooters on a grid map, with historical commanders and their dialog between turns. A historical wargame in the style of classic handheld grid-tactics games, in pixel art." />
     <link rel="canonical" href="https://uncivil.zaptillion.net/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#0b1433" />
@@ -25,14 +25,15 @@
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://uncivil.zaptillion.net/" />
     <meta property="og:title" content="Most Uncivil: Civil War Tactics" />
-    <meta property="og:description" content="Fight 61 real Civil War battles, a campaign or a random battle, as the Union or the Confederacy. A free turn-based tactics game that plays in your browser." />
+    <meta property="og:description" content="Fight the real battles of the Civil War, from Fort Sumter to Gettysburg and Appomattox, one at a time or as a campaign, as the Union or the Confederacy. A free turn-based tactics game that plays in your browser." />
     <meta property="og:image" content="https://uncivil.zaptillion.net/social-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:alt" content="The Most Uncivil title over the pixel art battle map of Gettysburg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Most Uncivil: Civil War Tactics" />
-    <meta name="twitter:description" content="Fight 61 real Civil War battles, a campaign or a random battle, as the Union or the Confederacy. Free, in your browser." />
+    <meta name="twitter:description" content="Fight the real battles of the Civil War, from Fort Sumter to Appomattox, as the Union or the Confederacy. Free, in your browser." />
     <meta name="twitter:image" content="https://uncivil.zaptillion.net/social-card.png" />
     <meta name="twitter:image:alt" content="The Most Uncivil title over the pixel art battle map of Gettysburg" />
 
@@ -45,27 +46,53 @@
             "@type": "WebSite",
             "@id": "https://uncivil.zaptillion.net/#website",
             "name": "Most Uncivil",
-            "alternateName": "Most Uncivil: Civil War Tactics",
+            "alternateName": ["Most Uncivil: Civil War Tactics", "uncivil.zaptillion.net"],
             "url": "https://uncivil.zaptillion.net/",
-            "inLanguage": "en"
+            "inLanguage": "en",
+            "publisher": { "@id": "https://uncivil.zaptillion.net/#author" }
           },
           {
-            "@type": "VideoGame",
+            "@type": "WebPage",
+            "@id": "https://uncivil.zaptillion.net/#page",
+            "url": "https://uncivil.zaptillion.net/",
+            "name": "Most Uncivil: Free Civil War Tactics Game in Your Browser",
+            "inLanguage": "en",
+            "isPartOf": { "@id": "https://uncivil.zaptillion.net/#website" },
+            "mainEntity": { "@id": "https://uncivil.zaptillion.net/#game" },
+            "primaryImageOfPage": { "@type": "ImageObject", "url": "https://uncivil.zaptillion.net/social-card.png", "width": 1200, "height": 630 },
+            "dateModified": ""
+          },
+          {
+            "@type": "Person",
+            "@id": "https://uncivil.zaptillion.net/#author",
+            "name": "luck3y",
+            "url": "https://github.com/luck3y"
+          },
+          {
+            "@type": ["VideoGame", "WebApplication"],
             "@id": "https://uncivil.zaptillion.net/#game",
             "name": "Most Uncivil",
+            "alternateName": "Most Uncivil: Civil War Tactics",
             "url": "https://uncivil.zaptillion.net/",
             "image": "https://uncivil.zaptillion.net/social-card.png",
-            "description": "A free turn-based tactics game set in the American Civil War. Learn the basics at a camp of instruction, fight 61 historical battles from Fort Sumter to Appomattox one at a time or as a campaign, or play a randomly generated battle. Command Union or Confederate infantry, cavalry, artillery, horse artillery and sharpshooters with their historical commanders.",
+            "description": "A free turn-based tactics game set in the American Civil War. Learn the basics at a camp of instruction, then fight the war's battles from Fort Sumter to Appomattox, one at a time or as a campaign. Command Union or Confederate infantry, cavalry, artillery, horse artillery and sharpshooters with their historical commanders, against the computer or a friend on the same screen.",
             "genre": ["Turn-based tactics", "Strategy", "Wargame", "Historical"],
             "about": { "@type": "Thing", "name": "American Civil War", "sameAs": "https://en.wikipedia.org/wiki/American_Civil_War" },
             "gamePlatform": "Web browser",
-            "applicationCategory": "Game",
+            "applicationCategory": "GameApplication",
+            "applicationSubCategory": "Turn-based strategy",
             "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript. Plays in a current browser on a computer, a tablet or a phone.",
+            "softwareVersion": "",
             "playMode": ["SinglePlayer", "MultiPlayer"],
             "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 2 },
             "inLanguage": "en",
             "isAccessibleForFree": true,
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" },
+            "author": { "@id": "https://uncivil.zaptillion.net/#author" },
+            "publisher": { "@id": "https://uncivil.zaptillion.net/#author" },
+            "license": "https://www.apache.org/licenses/LICENSE-2.0",
+            "sameAs": "https://github.com/luck3y/uncivil",
             "isPartOf": { "@id": "https://uncivil.zaptillion.net/#website" }
           }
         ]
@@ -92,6 +119,14 @@
       #about { box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 32px 28px 48px; color: #fffdf0; font: 16px/1.5 Georgia, serif; }
       #about h1 { margin: 0 0 4px; font-size: 30px; }
       #about h2 { margin: 22px 0 6px; font-size: 19px; }
+      #about h3 { margin: 16px 0 4px; font-size: 16px; }
+      #about a { color: #ffd84a; }
+      #about figure { margin: 16px 0; }
+      #about figure img { display: block; max-width: 100%; height: auto; border: 1px solid #33406b; }
+      #about figcaption { margin-top: 6px; font-size: 14px; color: #c9d7f5; }
+      #about .list { padding: 0; list-style: none; }
+      #about .list li { margin: 0 0 10px; }
+      #about .when { color: #c9d7f5; font-style: italic; }
       #about p, #about ul { margin: 0 0 10px; }
     </style>
     <meta name="google-site-verification" content="_fjSKQzZLtyaK1lodMWvQ31KICWTqjYciKkcQW8FnXk" />
@@ -99,19 +134,31 @@
   <body>
     <div id="game"><p id="loading">The game is loading…</p><p id="turn">Turn your phone sideways for a bigger battlefield.</p></div>
     <main id="about">
-      <h1>About Most Uncivil</h1>
-      <p><strong>Battles of the American Civil War.</strong> A free turn-based tactics game that plays in your browser: no download, no account.</p>
+      <h1>Most Uncivil: a free tactics game of the American Civil War</h1>
+      <p><strong>Battles of the American Civil War, turn by turn.</strong> Most Uncivil plays in your browser, on a computer, a tablet or a phone. It is free, with nothing to download and no account.</p>
+      <!-- site:picture -->
       <h2>How it plays</h2>
       <p>Command Union or Confederate brigades on a grid map. Move, attack, take cover in woods and towns, and hold the objectives before night falls. Infantry, cavalry, artillery, horse artillery and sharpshooters each fight differently, and famous commanders give the men they lead an edge while they are on the field.</p>
       <ul>
         <li>Learn the basics in a guided tutorial: a mock battle at a camp of instruction.</li>
-        <li>Follow one Union army after another through ten campaigns, or fight the whole war as either side, or watch the computer fight both.</li>
-        <li>Pick any single battle, play a friend on the same screen, or try a random battle with a new map every time.</li>
+        <li>Lead the Army of the Potomac through three campaigns as the Union, or the Army of Northern Virginia through three as the Confederacy.</li>
+        <li>Pick a single battle from either side, play a friend on the same screen, or watch the computer fight both sides.</li>
         <li>Choose Easy, Normal or Hard against the computer.</li>
+        <li>Earn a medal of up to three stars for each battle, and watch any battle again as a replay.</li>
       </ul>
       <h2>The battles</h2>
-      <p>Fort Sumter, First Bull Run, Wilson's Creek, Fort Henry, Fort Donelson, Pea Ridge, Hampton Roads, Glorieta Pass, Island No. 10, Shiloh, New Orleans, Plum Point Bend, First Winchester, Seven Pines, Memphis, Gaines's Mill, Malvern Hill, Second Bull Run, Chantilly, Antietam, Iuka, Corinth, Perryville, Prairie Grove, Fredericksburg, Stones River, Galveston, Chancellorsville, Champion Hill, Vicksburg, Port Hudson, Brandy Station, Gettysburg, Williamsport, Fort Wagner, Chickamauga, Chattanooga, Fort Sanders, Olustee, the Wilderness, Spotsylvania, New Market, Resaca, Cold Harbor, Petersburg, Kennesaw Mountain, Monocacy, Atlanta, the Crater, Mobile Bay, Jonesborough, Third Winchester, Cedar Creek, Westport, Franklin, Nashville, Second Fort Fisher, Bentonville, Five Forks, Sailor's Creek and Appomattox Court House.</p>
+      <p>Each battle has a page of its own: who fought it, what your orders are, and what really happened. <a href="battles/">See all the battles.</a></p>
+      <!-- site:battles -->
       <p>Leaders and units are historical, and the dialog between turns is dramatized, with some lines taken from period accounts. After each battle, newspapers report the result, and historical mode shows what each unit really did.</p>
+      <h2>Questions</h2>
+      <h3>Is it really free?</h3>
+      <p>Yes. There is nothing to buy, no advertising and no account. The code is open, at <a href="https://github.com/luck3y/uncivil">github.com/luck3y/uncivil</a>.</p>
+      <h3>Does it work on a phone?</h3>
+      <p>Yes, held sideways. From the browser's menu it can be added to the home screen, where it opens full screen like an app, and it then also opens without a network.</p>
+      <h3>Can two people play?</h3>
+      <p>Yes, on the same screen, taking turns: choose <strong>Two players</strong> when you pick a battle.</p>
+      <h3>Where is my progress kept?</h3>
+      <p>In your browser, on your own device. Campaigns, medals and a battle in progress can be written to a save file and loaded on another device.</p>
       <p>Sound effects and the instruments in the music made with <a href="https://elevenlabs.io">elevenlabs.io</a>.</p>
     </main>
     <noscript><p style="color:#fffdf0;font:16px Georgia,serif;text-align:center">Most Uncivil needs JavaScript to play.</p></noscript>

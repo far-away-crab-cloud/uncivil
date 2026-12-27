@@ -443,6 +443,17 @@ the network for the page first, so an installed game updates in the same way. Th
 **Settings > Pages > Source: GitHub Actions**. The game is then at
 `https://<your-user>.github.io/<repo-name>/`.
 
+## Found by search engines
+
+The game is drawn on a canvas, which a search engine cannot read. So the site also has plain pages, and the build writes them
+(`scripts/site.ts`, the last step of `npm run build`), all from the game's own data:
+
+- **One page for each battle that can be played for now**, at `/battles/<name>/`: what it is, the commanders, each side's orders and how it wins, every unit, and what really happened, with the period picture from the game's newspaper and the map as the game draws it. `/battles/` lists them by campaign. A battle that is put away has no page, and gets one by itself when its campaign is offered again (`src/scenario/openPlans.ts`).
+- **The game's own page** (`index.html`) says what it is in its title, its description and in schema.org data: a `VideoGame` that is also a `WebApplication`, free, with no rating (nobody has rated it, and a made-up one breaks the rules of search engines). The text under the game is for readers and search engines alike; the build puts the list of battles, a picture and the version into it, at the marks `<!-- site:… -->`. Its words give no number of battles, so that they stay true.
+- **`sitemap.xml`** lists every page, with the day of the build, and `public/robots.txt` points to it. **`404.html`** is shown for an address that is not there, and is kept out of the index.
+- **The maps on the pages** are screenshots, kept in `site/shots/`. `npx tsx scripts/site-shots.ts` takes them again from the built game (all of them, or those named: `npx tsx scripts/site-shots.ts gettysburg`), in a browser that nobody sees. Take them again when a map or the battle screen has changed enough to matter, and for every battle that comes back: `tests/site.test.ts` asks for each.
+- Every page has a title, a description and an address of its own, one main heading, pictures with words for those who cannot see them, and says where it is in the site. `tests/site.test.ts` checks all of that, and that no link leads nowhere.
+
 ## How to play
 
 - Click one of your units to see where it can move (blue). Click a blue tile to move, then choose **Attack**, **Capture**, **Wait**, **Guard** or **Cancel** (a unit that captures goes on by itself at the end of each turn, until the place is taken or you give it another order. **Guard** keeps the unit there turn after turn, with a G on the map, and at the end of each turn it attacks an enemy in range, the one it hurts most; it is not counted among the units still to act until you give it another order. Engineers have **Lay bridge**, **Burn bridge** and **Dig in** too, then a brown box to click for where). While these are up, the enemies in range stay marked: click one to take aim at it. Hover over the (i) beside a button to see what it does.
@@ -1120,7 +1131,11 @@ src/
   audio/           Synthesized music (ABC reader, tune list, arranger, band, player) and sound effects
   scenes/          Phaser scenes: title, battle selection, campaign selection, campaign, battle, units, people, places, music and achievements
   ui/              Drawing (map tiles, counters, figures, portraits, the campaign maps and timeline), theme, buttons, settings
+site/
+  shots/         The map of each battle on offer as the game draws it, for its page on the site
 scripts/
+  site.ts        Writes the plain pages of the site, for search engines: one for each battle, their list, 404.html and sitemap.xml
+  site-shots.ts  Takes the pictures in site/shots from the built game
   simulate.ts    Headless AI-vs-AI balance testing
   balance.ts     The same for many battles at a time, with a report on the way
   make_zones.py  Writes src/zones.ts, the country of each time zone, from the time zone database
