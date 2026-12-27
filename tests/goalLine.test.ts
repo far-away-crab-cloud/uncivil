@@ -71,5 +71,8 @@ describe('how an objective stands', () => {
   it('says so when the player has no unit on a place they have to keep, until someone is taking it', () => {
     expect(objectiveStatus(hill, true)).toBe('no unit on it');
     expect(objectiveStatus({ ...hill, capturePoints: 12 }, true)).toBe('capture 12/20');
+    // an enemy stands on it, and the player has to drive it off; or its holder was just driven off it
+    expect(objectiveStatus({ ...hill, capturePoints: 12 }, true, true)).toBe('enemy on it 12/20');
+    expect(objectiveStatus({ ...hill, driven: true }, true)).toBe('no capture this turn');
   });
 });

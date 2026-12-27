@@ -6,7 +6,7 @@ import { AID_SHARE, AID_STRENGTH, BASE_DAMAGE, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, 
 import { DIFFICULTIES, difficultyName, HITS } from '../src/engine/difficulty';
 import { CONTACT } from '../src/engine/march';
 import { FAR_REAR_NERVE, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
-import { CORNERED, FIRM, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
+import { BUILT, CORNERED, FIRM, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
 import { PICKETS_SEE, RIDERS_SEE } from '../src/engine/plans';
 import { DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
 import type { Scenario, Side, Terrain, UnitType } from '../src/engine/types';
@@ -182,6 +182,9 @@ export const FACTS: string[] = [
   `has more than ${ROUT_AT / 10} health left`,
   `if it has ${ROUT_AT / 10} health or less left, is **routed**`,
   'These make no nerve checks when they are hit: ships, units that do not fight, and troops in a fort, earthworks or a sunken road',
+  `${BUILT} more in rifle pits, or on a farmhouse or village tile: cover that men dug or built. Woods and hills give none, and it counts once`,
+  'it passes through one of them to the free tile straight behind him',
+  'nobody can capture that objective before the turn ends',
   `${REPLY_TIRES} less for each time after the first that it has already fired back this turn: a unit with Nerve 6 fires back 6 times in 10 at the second attacker, ${6 - REPLY_TIRES} times in 10 at the third and ${6 - 2 * REPLY_TIRES} times in 10 at the fourth`,
   `${REPLY_WORKS} more in a fort, earthworks or a sunken road`,
   `it stays and loses ${CORNERED / 10} more health`,

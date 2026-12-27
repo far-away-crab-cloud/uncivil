@@ -89,7 +89,7 @@ describe('Firing back', () => {
     d.replies = 1;
     expect(replyNerve(s, d)).toBe(6); // 7, and enemies on two sides
     expect(unitRow(s, d).nerve).toBe('7');
-    expect(unitRow(s, d).notes).toContain('Nerve 7, for firing back only: a ship is not pinned, driven back or routed');
+    expect(unitRow(s, d).notes).toContain('Nerve 7, for firing back only');
     d.silent = true;
     expect(spent(s, d)).toBe(true);
   });
@@ -120,11 +120,11 @@ describe('Firing back', () => {
     const d = the(s, 'd');
     expect(unitRow(s, d).notes.join()).not.toContain('fired back');
     d.replies = 1;
-    expect(unitRow(s, d).notes).toContain('Has fired back once this turn: does so again 5 times in 10');
+    expect(unitRow(s, d).notes).toContain('Fired back once: again 5 in 10');
     d.replies = 2;
-    expect(unitRow(s, d).notes).toContain('Has fired back 2 times this turn: does so again 3 times in 10');
+    expect(unitRow(s, d).notes).toContain('Fired back 2 times: again 3 in 10');
     d.silent = true;
-    expect(unitRow(s, d).notes).toContain('Its nerve failed: does not fire back again this turn');
+    expect(unitRow(s, d).notes).toContain('No more fire back this turn');
   });
 
   it('is counted on by the computer: an attack on a unit that may not fire back is worth more', () => {

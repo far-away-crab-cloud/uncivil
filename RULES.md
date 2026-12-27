@@ -132,17 +132,19 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
    - 1 less with two or more enemies that can fight beside it;
    - 1 less if it is attacked at its side, 2 less if it is attacked from behind, and 1 less if it is fired on from behind at a distance ([facing](#facing));
    - 1 more with a friend that can fight beside it;
+   - 1 more in rifle pits, or on a farmhouse or village tile: cover that men dug or built. Woods and hills give none, and it counts once;
    - 1 more for each [veteran star](#12-campaigns);
    - 2 more if it stands firm ([commanders](#8-commanders)).
 4. A unit that fails the check, and has more than 3 health left, is
    - **pinned**, if the attacker is 2 or more tiles away: on its side's next turn it may act where it stands, but not move;
-   - **driven back**, if the attacker is beside it: it goes one tile away from the attacker, to a free tile that it can stand on, out of the enemy's reach if it can be. If there is none, it stays and loses 1 more health.
+   - **driven back**, if the attacker is beside it: it goes one tile away from the attacker, to a free tile that it can stand on, out of the enemy's reach if it can be. If its own men stand in the way, it passes through one of them to the free tile straight behind him. If there is neither, it stays and loses 1 more health.
 5. A unit that fails the check, if it has 3 health or less left, is **routed**: it runs as far from the enemy as its move takes it, and its orders are forgotten.
    - At the start of each of its side's turns it rallies, and can act at once, if no enemy that can fight is within 3 tiles. If one is, it runs on and does nothing else.
    - It does not fire back, takes no objectives, and has no zone of control.
    - An attack on it destroys it.
-6. These make no nerve checks when they are hit: ships, units that do not fight, and troops in a fort, earthworks or a sunken road. Only an attack calls for one, not return fire.
-7. There is no morale in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it.
+6. When a unit is driven off an objective its side has to keep, or routed from it, nobody can capture that objective before the turn ends: its side has a turn to come back.
+7. These make no nerve checks when they are hit: ships, units that do not fight, and troops in a fort, earthworks or a sunken road. Only an attack calls for one, not return fire.
+8. There is no morale in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it.
 
 #### Brigades known for their nerve
 
@@ -326,7 +328,8 @@ Hot shot can set the barracks alight. Infantry and engineers of the fort can put
 2. A commander just off the edge of the map counts, as long as units of theirs are on it.
 3. An army's own commander helps only the units directly under them, not the whole army.
 4. A unit gets one commander's bonus: the nearest above it whose bonus is of use to it.
-5. Units that **stand firm** fire back at every attacker, and are steadier when they test their nerve ([morale](#morale)).
+5. Units that **stand firm** count 2 more Nerve, both when they are hit hard ([morale](#morale)) and when they fire back ([firing back](#firing-back)).
+6. A commander can have another advantage in one battle, where the history says so. At First Bull Run, Jackson's brigade takes 15% less damage and stands firm, as it did on Henry House Hill; the marching that made it the "foot cavalry" came a year later.
 
 ### Famous commanders
 

@@ -188,9 +188,9 @@ describe('an attack at the side or from behind', () => {
 describe('what the player sees and does', () => {
   it("says on the unit's card which way it faces, and where its back is", () => {
     const s = ring();
-    expect(unitRow(s, the(s, 'd')).notes).toContain('Faces right: an enemy beside it on the left side is behind it');
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Faces right');
     the(s, 'd').facing = 's';
-    expect(unitRow(s, the(s, 'd')).notes).toContain('Faces down: an enemy beside it on the upper side is behind it');
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Faces down');
     expect(unitRow(ring([], {}), the(ring([], {}), 'd')).notes.join()).not.toContain('Faces');
   });
 

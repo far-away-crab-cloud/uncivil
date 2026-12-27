@@ -369,19 +369,24 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
     text: 'Its three campaigns can be played again, as the Confederates. The other campaigns and the whole war are not listed for now. Every battle can still be fought by itself.',
   },
   {
+    id: 'hold-2026-12-26',
+    name: 'Driven off a place',
+    text: "When a unit is driven off a place its side has to keep, nobody can take that place before the turn ends.\nRifle pits, farmhouses and villages give 1 more Nerve. A unit that is driven back can pass through a friend behind it.",
+  },
+  {
     id: 'reply-2026-12-26',
     name: 'Firing back takes nerve',
-    text: "Until now a unit fired back only at the first enemy that attacked it in a turn, and ships and troops behind works fired back at everyone. Now every unit fires back at the first enemy for sure, and at each one after that if it passes a nerve check. A unit with Nerve 6 fires back 6 times in 10 the second time, 4 times in 10 the third and 2 times in 10 the fourth. What counts for or against its Nerve when it is hit counts here too: a friend beside it is 1 more, enemies on two sides 1 less.\nIf the check fails, the unit is marked with a crossed-out circle, and does not fire back again that turn. The forecast of an attack says how likely the target is to fire back.\nTroops in a fort, earthworks or a sunken road count 3 more for firing back: with Nerve 6 that is 9 times in 10 the second time and 7 times in 10 the third. The men of a general who stands firm count 2 more. Ships now have a Nerve for firing back, 7 for gunboats and 8 for ironclads. They are still never pinned, driven back or routed.\nThis rule can no longer be turned off.",
+    text: "A unit fires back at the first enemy that attacks it in a turn. At each one after that only if its nerve holds: with Nerve 6 that is 6 times in 10, then 4, then 2.\nForts and earthworks count 3 more.",
   },
   {
     id: 'facing-2026-12-26',
     name: 'Units have a front, sides and a rear',
-    text: "A white bar with a point, on one edge of a unit's tile, shows which way the unit faces. Its card says so too.\nAn enemy beside it at its side does 15% more damage, and the unit's Nerve counts 1 less. An enemy beside it behind it does 30% more, its Nerve counts 2 less, and it does not fire back. Fire from behind it from 2 or more tiles away costs it 1 Nerve. The forecast of an attack says when it comes at the side or from behind.\nA unit turns toward the enemy it attacks. When it has done anything else you told it, it turns by itself toward the nearest enemy within 3 tiles. Face, a new order in the menu, lets you choose the way instead: the unit stays where it has moved to, and is done for the turn. A unit on guard turns toward the nearest enemy each time you end the turn. A unit that is attacked does not turn, so one that is left facing the wrong way can be taken from behind.\nShips have no front, and troops in a fort, earthworks or a sunken road have no side or rear.",
+    text: "The white bar on one edge of a unit's tile is its front.\nAn attack at its side does 15% more damage. One from behind does 30% more, and is not fired back at.\nA unit turns toward what it attacks. The order Face turns it another way.",
   },
   {
     id: 'nerve-2026-12-26',
     name: 'Units have a Nerve, and can lose it',
-    text: "Every unit that fights on land now has a number called Nerve, from 1 to 9. It is how many times in 10 the unit holds when it is hit hard: a unit with Nerve 6 holds 6 times in 10. Most infantry and cavalry have 6, guns and sharpshooters 7, a few famous brigades such as the Iron Brigade and the Stonewall Brigade 8, and militia 3. At First Bull Run and Wilson's Creek, where hardly anyone has been under fire before, everyone has 1 less.\nThe Units screen in the main menu has the Nerve of each kind of unit. In a battle it is on the unit's card in the side panel, in the column with the flag, as it stands at that moment: a friend beside the unit counts as 1 more, and enemies on two sides as 1 less. The note on the card says what is counted.\nA unit is hit hard when one attack takes a fifth or more of its health: that calls for a nerve check. An attack that takes two fifths counts as 1 less. If the unit does not hold, and it was fired on from 2 or more tiles away, it is pinned: it cannot move on its next turn. If the enemy is beside it, it is driven back one tile. If it has 3 health or less left, it is routed: it runs away and does nothing else, and any attack destroys it. It is yours again once no enemy is within 3 tiles.\nBefore you attack, the forecast says how likely the target is to lose its nerve. Troops in a fort, earthworks or a sunken road never do, and nor do ships.",
+    text: "Nerve, from 1 to 9, is how many times in 10 a unit holds when one attack takes a fifth of its health. Infantry has 6, guns 7.\nIf it does not hold it is pinned for a turn, or driven back a tile by an enemy beside it. With 3 health or less it is routed, and runs.\nThe numbers are on the unit's card and in the forecast of an attack.",
   },
   {
     id: 'pits-2026-12-26',
@@ -891,6 +896,7 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   state.log.push(
     `${attacker.name} attacks ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
   );
+  if (morale?.off) state.log.push(`${defender.name} is ${morale.result === 'routed' ? 'routed from' : 'driven off'} ${morale.off}.${state.scenario.oldNerve ? '' : ' Nobody can take it before the turn ends.'}`);
   attacker.acted = true;
   attacker.moved = true;
   attacker.fired = true;
@@ -907,7 +913,7 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
 export function canCapture(state: GameState, unit: Unit): boolean {
   if (!UNIT_STATS[unit.type].canCapture || unit.routed || crabAlive(state)) return false;
   const obj = objectiveAt(state, unit.x, unit.y);
-  return !!obj && obj.owner !== unit.side && obj.capturedBy === unit.side;
+  return !!obj && obj.owner !== unit.side && obj.capturedBy === unit.side && !obj.driven;
 }
 
 /** Whether a unit goes on taking the place it stands on by itself. */
@@ -1103,6 +1109,7 @@ export function endTurn(state: GameState): TurnStartInfo {
     }
   }
   state.active = next;
+  for (const o of state.objectives) delete o.driven;
   for (const u of state.units) {
     delete u.replied;
     delete u.replies;

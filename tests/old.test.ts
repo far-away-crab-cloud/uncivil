@@ -118,10 +118,15 @@ describe('a replay from before the weather changed', () => {
     expect([then.oldReply, now.oldReply]).toEqual([true, undefined]);
   });
 
+  it('has no cover that steadies, no falling back through a friend and no turn of grace for a place, when it is from before those', () => {
+    const [then, now] = [27, 28].map((fires) => new Player({ ...record('bull-run-1861'), fires: fires as Replay['fires'] }).begin()!.scenario);
+    expect([then.oldNerve, now.oldNerve]).toEqual([true, undefined]);
+  });
+
   it('has none, and one of today has the same as the battle', () => {
     for (const id of ['atlanta-1864', randomBattleId(3)]) {
       const r = record(id);
-      expect(r.fires).toBe(27);
+      expect(r.fires).toBe(28);
       expect(new Player(r).begin()!.sky).toEqual(start(findBattle(id)!, 'standard', 1).sky);
       expect(new Player({ ...r, fires: 6 }).begin()!.sky).toBeUndefined();
     }

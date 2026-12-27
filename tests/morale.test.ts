@@ -225,9 +225,9 @@ describe("The unit's card", () => {
   it('has Nerve as it stands now, and says what counts for and against it', () => {
     const s = field(open(7), [u('a', 'union', 2, 1), u('b', 'union', 3, 0), u('d', 'confederate', 3, 1), u('e', 'confederate', 5, 1), u('w', 'confederate', 6, 1, 'wagon')], RULE);
     expect(unitRow(s, the(s, 'd')).nerve).toBe('5');
-    expect(unitRow(s, the(s, 'd')).notes).toContain('Nerve 6, −1 enemies on two sides: hit hard, it holds 5 times in 10');
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Nerve 6, −1 enemies on two sides: holds 5 in 10');
     expect(unitRow(s, the(s, 'e')).nerve).toBe('6');
-    expect(unitRow(s, the(s, 'e')).notes).toContain('Nerve 6: hit hard, it holds 6 times in 10');
+    expect(unitRow(s, the(s, 'e')).notes).toContain('Nerve 6: holds 6 in 10');
     expect(unitRow(s, the(s, 'w')).nerve).toBe('–');
     the(s, 'd').pinned = true;
     the(s, 'e').routed = true;
@@ -238,7 +238,7 @@ describe("The unit's card", () => {
   it('says that troops behind works are not tested, and nothing where there is no morale', () => {
     const works = field(['..W....'], [u('a', 'union', 1, 0), u('d', 'confederate', 2, 0)], RULE);
     expect(unitRow(works, the(works, 'd'))).toMatchObject({ nerve: '–' });
-    expect(unitRow(works, the(works, 'd')).notes).toContain('Behind works: no nerve check when it is hit. Nerve 6 for firing back');
+    expect(unitRow(works, the(works, 'd')).notes).toContain('Behind works: no nerve checks');
     const without = field(open(7), [u('a', 'union', 2, 1), u('d', 'confederate', 3, 1)]);
     expect(unitRow(without, the(without, 'd')).nerve).toBe('–');
     expect(unitRow(without, the(without, 'd')).notes.join()).not.toContain('Nerve');

@@ -27,6 +27,7 @@ import {
   canFireFrom,
   CAMPAIGN_RULES,
   canCapture,
+  fights,
   coverAt,
   pitsCount,
   canRout,
@@ -1820,17 +1821,18 @@ export class BattleScene extends Phaser.Scene {
         this.popText(centerX(outcome.attack.lit.x), centerY(outcome.attack.lit.y) - 10, 'Fire!', '#ff8c42');
         await this.wait(250);
       }
-      if (outcome.attack.stunned) this.popText(centerX(targetPos.x), centerY(targetPos.y) - 30, 'Stunned!', '#fff2a8');
-      if (outcome.attack.quiet && !outcome.attack.defenderDestroyed) {
-        this.popText(centerX(targetPos.x), centerY(targetPos.y) - (outcome.attack.stunned ? 46 : 30), 'No fire back!', '#ffd9a0');
-        this.rebuildUnits(); // the crossed-out circle
-      }
+      // what became of the target, one line above the other so that none covers another
       const nerve = outcome.attack.morale;
-      if (nerve && nerve.result !== 'held') {
-        const at = nerve.to ?? targetPos;
-        if (nerve.to) this.rebuildUnits(); // it has gone from where it stood
-        this.popText(centerX(at.x), centerY(at.y) - (outcome.attack.stunned ? 46 : 30), { pinned: 'Pinned!', back: 'Driven back!', cornered: 'Nowhere to go!', routed: 'Routed!' }[nerve.result], '#ffd9a0');
-      }
+      const failed = nerve && nerve.result !== 'held' ? nerve : null;
+      const said: [string, string][] = [];
+      if (outcome.attack.stunned) said.push(['Stunned!', '#fff2a8']);
+      if (outcome.attack.quiet && !outcome.attack.defenderDestroyed) said.push(['No fire back!', '#ffd9a0']);
+      if (failed) said.push([({ pinned: 'Pinned!', back: 'Driven back!', cornered: 'Nowhere to go!', routed: 'Routed!' } as Record<string, string>)[failed.result], '#ffd9a0']);
+      if (outcome.attack.quiet || failed?.to) this.rebuildUnits(); // the crossed-out circle, or it has gone from where it stood
+      const at = failed?.to ?? targetPos;
+      said.forEach(([text, color], i) => this.popText(centerX(at.x), centerY(at.y) - 30 - (said.length - 1 - i) * 20, text, color));
+      // a place its side has to keep: said where nobody can miss it, for it is theirs to win back
+      if (failed?.off && target) this.popText(GAME_W / 2 - 160, MAP_Y + 40, `${target.name} is ${failed.result === 'routed' ? 'routed from' : 'driven off'} ${failed.off}!`, '#ffd84a');
       if (outcome.attack.defenderDestroyed || outcome.attack.attackerDestroyed) sfx.play((s, t) => s.destroyed(t));
       if (outcome.attack.defenderDestroyed) playEffect(this, 'wreck', centerX(targetPos.x), centerY(targetPos.y));
       if (outcome.attack.attackerDestroyed) playEffect(this, 'wreck', centerX(attacker.x), centerY(attacker.y));
@@ -4267,8 +4269,11 @@ export class BattleScene extends Phaser.Scene {
     else if (crabs.length) this.objText.setText(`${crabs.length} crabs (${crabs.map((c) => c.hp).join(', ')})! War waits.`);
     this.objRows.forEach((row, i) => {
       const o = this.state.objectives[i];
-      const status = objectiveStatus(o, !this.lesson && this.onlyHuman() === o.owner && unitAt(this.state, o.x, o.y)?.side !== o.owner);
+      const on = unitAt(this.state, o.x, o.y);
+      const mine = !this.lesson && this.onlyHuman() === o.owner;
+      const status = objectiveStatus(o, mine && on?.side !== o.owner, mine && !!on && on.side !== o.owner && fights(on));
       row.setText(`★${FLAG_GAP}${atStart(o.name)} (${status})`);
+      row.setScale(Math.min(1, (PANEL_W - 24) / row.width)); // a long name with a long state still fits the panel
       // the flag of whoever holds it now
       if (this.objFlags[i]?.side !== o.owner) {
         this.objFlags[i]?.flag.destroy();
@@ -4336,6 +4341,7 @@ export class BattleScene extends Phaser.Scene {
         if (most && !target.shaken && !target.stunned) out.push(`Chance to stun: ${least}–${most}%`);
         const nerve = target.routed ? null : moraleForecast(this.state, this.dest, target, f.minDamage, f.maxDamage);
         if (target.routed) out.push('Routed: any attack destroys it');
+        else if (nerve?.off) out.push(`May be ${nerve.as === 'routed' ? 'routed from' : 'driven off'} ${nerve.off}: ${Math.round(nerve.least * 100)}–${Math.round(nerve.most * 100)}%`);
         else if (nerve) out.push(`Its nerve may fail: ${Math.round(nerve.least * 100)}–${Math.round(nerve.most * 100)}% to be ${{ pinned: 'pinned', back: 'driven back', routed: 'routed' }[nerve.as]}`);
         const fire = chanceOfFire(this.state, probe, target);
         if (fire) out.push(`Chance to start a fire: ${Math.round(fire * 100)}%`);
@@ -4405,8 +4411,8 @@ export class BattleScene extends Phaser.Scene {
       if (throwsRocks(this.state, focus)) out.push(`Out of cartridges, throws rocks to turn ${this.state.scenario.rocks!.until}: half damage, and only up close`);
       else if (volleys === 0) out.push(`Out of ammunition: ${UNIT_STATS[focus.type].guns ? 'cannot fight' : 'half damage, and only up close'}`);
       if (volleys !== null && volleys < VOLLEYS[focus.type]! && besideOrdnance(this.state, focus.side, focus)) out.push('More ammunition next turn, from the wagons beside it');
-      if (!firing && spent(this.state, focus)) out.push(nerveReplies(this.state) ? 'Its nerve failed: does not fire back again this turn' : 'Has fired back, and cannot again this turn');
-      else if (!firing && focus.replies && nerveReplies(this.state)) out.push(`Has fired back ${focus.replies === 1 ? 'once' : `${focus.replies} times`} this turn: does so again ${replyNerve(this.state, focus)} times in 10`);
+      if (!firing && spent(this.state, focus)) out.push(nerveReplies(this.state) ? 'No more fire back this turn' : 'Has fired back, and cannot again this turn');
+      else if (!firing && focus.replies && nerveReplies(this.state)) out.push(`Fired back ${focus.replies === 1 ? 'once' : `${focus.replies} times`}: again ${replyNerve(this.state, focus)} in 10`);
       if (focus.routed) out.push(`Routed: runs, and does nothing else, until no enemy is within ${RALLY_REACH} tiles. Any attack destroys it`);
       else if (focus.pinned) out.push('Pinned by fire: cannot move on its next turn');
       if (focus.stunned) out.push('Stunned by the mine: cannot fire back or act');

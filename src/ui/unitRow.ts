@@ -2,14 +2,14 @@
 
 import type { GameState, Unit, UnitType } from '../engine/types';
 import { AID_STRENGTH, PLUNGING, UNIT_STATS } from '../engine/data';
-import { keepsTaking, attackRange, displayHp, hasRule, isAground, isBoat, SIGNAL_REACH, spent, SPOTTED_BONUS, takesNoOrders } from '../engine/rules';
+import { keepsTaking, attackRange, displayHp, fights as canFight, hasRule, isAground, isBoat, neighbors, SIGNAL_REACH, spent, SPOTTED_BONUS, takesNoOrders, unitAt } from '../engine/rules';
 import { throwsRocks, VOLLEYS, volleysLeft } from '../engine/ammo';
 import { powderLeft, usesPowder } from '../engine/blaze';
 import { aidLeft, aidTotal } from '../engine/works';
 import { STAR_GIVES, veteranStars } from '../engine/veterans';
 import { moveOf, standsFirm } from '../engine/bonus';
-import { FACING_WORD, hasFacing, OPPOSITE } from '../engine/facing';
-import { FIRM, hasMorale, nerveOf, nerveReplies, replyNerve, MORALE_LEAST, moraleMods, moraleNeeds } from '../engine/morale';
+import { angleOf, FACING_WORD, hasFacing, REAR_NERVE, SIDE_NERVE } from '../engine/facing';
+import { FIRM, hasMorale, keeps, nerveOf, nerveReplies, replyNerve, MORALE_LEAST, moraleMods, moraleNeeds } from '../engine/morale';
 
 export interface UnitRow {
   health: string;
@@ -86,18 +86,27 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   const now = nerve ? moraleNeeds(state, unit, MORALE_LEAST * 100, 100) : null;
   if (unit.routed) notes.push('Routed');
   else if (unit.pinned) notes.push('Pinned');
-  if (nerve && isBoat(unit)) notes.push(`Nerve ${nerve}, for firing back only: a ship is not pinned, driven back or routed`);
-  else if (nerve && now === null) notes.push(`Behind works: no nerve check when it is hit. Nerve ${nerve} for firing back`);
+  if (nerve && isBoat(unit)) notes.push(`Nerve ${nerve}, for firing back only`);
+  else if (nerve && now === null) notes.push('Behind works: no nerve checks');
   else if (nerve && now !== null) {
     const mods = moraleMods(state, unit, MORALE_LEAST).map((m) => `${m.n > 0 ? '+' : '−'}${Math.abs(m.n)} ${m.why}`);
-    notes.push(`Nerve ${nerve}${mods.length ? `, ${mods.join(', ')}` : ''}: hit hard, it holds ${now} times in 10`);
+    notes.push(`Nerve ${nerve}${mods.length ? `, ${mods.join(', ')}` : ''}: holds ${now} in 10`);
+    // where it is open now, so that whoever owns it can turn it or bring up a friend before the blow
+    const angles = neighbors(state, unit.x, unit.y).flatMap((p) => {
+      const v = unitAt(state, p.x, p.y);
+      return v && v.side !== unit.side && canFight(v) ? [angleOf(state, v, unit)] : [];
+    });
+    if (angles.includes('rear')) notes.push(`Enemy behind it: −${REAR_NERVE} Nerve, no fire back`);
+    else if (angles.includes('side')) notes.push(`Enemy at its side: −${SIDE_NERVE} Nerve`);
+    const place = keeps(state, unit);
+    if (place) notes.push(`Holds ${place.name}: can be driven off`);
   }
-  if (unit.facing && hasFacing(state) && !unit.routed) notes.push(`Faces ${FACING_WORD[unit.facing]}: an enemy beside it on the ${FACING_WORD[OPPOSITE[unit.facing]] === 'up' ? 'upper' : FACING_WORD[OPPOSITE[unit.facing]] === 'down' ? 'lower' : FACING_WORD[OPPOSITE[unit.facing]]} side is behind it`);
+  if (unit.facing && hasFacing(state) && !unit.routed) notes.push(`Faces ${FACING_WORD[unit.facing]}`);
   const stars = veteranStars(state, unit);
   if (stars) notes.push(`Veterans: ${STAR_GIVES.slice(0, stars).join(', ')}`);
   if (hasRule(state, 'reprisal') && standsFirm(state, unit)) notes.push(nerveReplies(state) ? `Stands firm: +${FIRM} Nerve` : 'Stands firm: fires back at all');
-  if (nerveReplies(state) && spent(state, unit)) notes.push('Its nerve failed: does not fire back again this turn');
-  else if (unit.replies && nerveReplies(state)) notes.push(`Has fired back ${unit.replies === 1 ? 'once' : `${unit.replies} times`} this turn: does so again ${replyNerve(state, unit)} times in 10`);
+  if (nerveReplies(state) && spent(state, unit)) notes.push('No more fire back this turn');
+  else if (unit.replies && nerveReplies(state)) notes.push(`Fired back ${unit.replies === 1 ? 'once' : `${unit.replies} times`}: again ${replyNerve(state, unit)} in 10`);
   if (stats.canCapture && state.scenario.objectives.length) notes.push('Takes objectives');
   if (unit.type === 'ordnance' && hasRule(state, 'ammo')) notes.push('Supplies units beside it');
   const kind = KIND[unit.type];

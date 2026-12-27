@@ -132,6 +132,8 @@ export interface Objective {
   capturedBy: Side;
   /** Capture points left (20 at full); infantry reduce this by their displayed HP. */
   capturePoints: number;
+  /** The unit that held it was driven off it this turn: nobody takes it before the turn ends (morale.ts). */
+  driven?: boolean;
 }
 
 export type Edge = 'north' | 'south' | 'east' | 'west';
@@ -187,7 +189,7 @@ export interface Character {
   /** The portrait to show, when it is not the one named by `id`: for made-up people in a random battle. */
   face?: string;
   /** A battle bonus of their own, for made-up generals; real ones have theirs in engine/bonus.ts. */
-  bonus?: { kind: 'march' | 'attack' | 'defend' | 'guns'; name: string };
+  bonus?: { kind: 'march' | 'attack' | 'defend' | 'guns'; name: string; firm?: boolean };
   /** Ids of the units this character leads, highlighted on the map while they speak. */
   units?: string[];
   /** Where they are while none of their units is on the map: a unit they are with, or a tile, shown at the edge on that side. */
@@ -343,6 +345,8 @@ export interface Scenario {
   oldBreak?: boolean;
   /** A replay from before return fire took nerve: a unit fires back once a turn, and behind works, on a ship or standing firm every time. */
   oldReply?: boolean;
+  /** A replay from before cover that was dug or built counted for Nerve, a unit could fall back through a friend, and a place could not be taken in the turn its holder was driven off. */
+  oldNerve?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */
   oldWire?: boolean;
   /** What the weather is on some turns whatever the dice say, because the battle's story tells of it. The dice go on from the last. */

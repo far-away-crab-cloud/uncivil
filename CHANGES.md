@@ -2,6 +2,15 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.23.0
+
+- **Driven off a place.** When a unit is driven off an objective its side has to keep, or routed from it, the game says so by name over the map and in the log, and nobody can capture the place before that turn ends: its side has a turn to come back. The forecast of an attack names the place ("May be driven off Henry House Hill"), and the list of objectives says when an enemy stands on one of yours.
+- **Rifle pits and walls steady a unit.** In rifle pits, or on a farmhouse or village tile, a unit counts 1 more Nerve when it is hit hard. Woods and hills give nothing for nerve.
+- A unit that is driven back with its own men behind it passes through them to the free tile behind, instead of standing and losing 1 more health.
+- A unit's card says when an enemy is at its side or behind it, and when it holds a place it can be driven off.
+- At First Bull Run, Jackson's brigade stands firm (2 more Nerve, 15% less damage taken) instead of marching 1 tile farther.
+- The tutorial explains fronts, Nerve and firing back.
+
 ## 0.22.0
 
 - **Firing back takes nerve.** A unit still fires back at the first enemy that attacks it in a turn. To fire back at another it has to pass a nerve check, harder each time: a unit with Nerve 6 fires back 6 times in 10 at the second attacker, 4 times in 10 at the third and 2 times in 10 at the fourth. If it fails, it is marked with a crossed-out circle and does not fire back again that turn.

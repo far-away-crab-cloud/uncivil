@@ -6,8 +6,8 @@ import { standsFirm } from './bonus';
 import { crabOn } from './crab';
 import { UNIT_STATS } from './data';
 import { angleNerve, faceAtFirst } from './facing';
-import { dugIn, fights, hasRule, isBoat, manhattan, neighbors, rand, reachableTiles, stepCost, unitAt } from './rules';
-import type { GameState, Point, Unit } from './types';
+import { dugIn, fights, hasRule, isBoat, manhattan, neighbors, objectiveAt, pitAt, pitsCount, rand, reachableTiles, stepCost, terrainAt, unitAt } from './rules';
+import type { GameState, Objective, Point, Terrain, Unit } from './types';
 import { lineageOf, veteranStars } from './veterans';
 
 /** A hit has to take this share of the health a unit had to make it test at all. */
@@ -27,6 +27,27 @@ export const FIRM = 2;
 export const REPLY_TIRES = 2;
 /** What a fort, earthworks or a sunken road add to it for firing back. */
 export const REPLY_WORKS = 3;
+
+/** What cover that was dug or built adds to a unit's Nerve: rifle pits, or walls. Woods and hills add nothing, and it counts once. */
+export const BUILT = 1;
+/** Ground with walls and roofs. */
+const WALLS: Terrain[] = ['house', 'town'];
+
+/** The cover a unit stands in that men made, in words for the card, or null: not in a replay from before it counted. */
+export function builtCover(state: GameState, at: Point): string | null {
+  if (state.scenario.oldNerve) return null;
+  if (pitAt(state, at.x, at.y) && pitsCount(state, at)) return 'in rifle pits';
+  return WALLS.includes(terrainAt(state, at.x, at.y)) ? 'behind walls' : null;
+}
+
+/** What standing on this tile adds to a unit's Nerve, for the computer choosing where to stand. */
+export const steadies = (state: GameState, u: Unit, at: Point): number => (hasMorale(state) && nerveOf(state, u) && builtCover(state, at) ? BUILT : 0);
+
+/** The objective a unit stands on that its side has to keep: the enemy wins by taking it. */
+export function keeps(state: GameState, u: Unit): Objective | null {
+  const o = objectiveAt(state, u.x, u.y);
+  return o && o.owner === u.side && o.capturedBy !== u.side ? o : null;
+}
 
 /** Brigades with a Nerve of their own, by their lineage (veterans.ts). */
 export const KNOWN: Record<string, number> = {
@@ -73,11 +94,13 @@ export function moraleMods(state: GameState, defender: Unit, share: number, from
   const angle = from ? angleNerve(state, from, defender) : null;
   const beside = neighbors(state, defender.x, defender.y).map((p) => unitAt(state, p.x, p.y)).filter((u): u is Unit => !!u && fights(u) && !u.routed);
   const stars = veteranStars(state, defender);
+  const built = builtCover(state, defender);
   return [
     ...(share >= MORALE_HARD ? [{ n: -1, why: 'a heavy blow' }] : []),
     ...(angle ? [angle] : []),
     ...(beside.filter((u) => u.side !== defender.side).length >= 2 ? [{ n: -1, why: 'enemies on two sides' }] : []),
     ...(beside.some((u) => u.side === defender.side) ? [{ n: 1, why: 'friends beside it' }] : []),
+    ...(built ? [{ n: BUILT, why: built }] : []),
     ...(stars ? [{ n: stars, why: stars > 1 ? 'veteran stars' : 'a veteran star' }] : []),
     ...(standsFirm(state, defender) ? [{ n: FIRM, why: 'stands firm' }] : []),
   ];
@@ -131,17 +154,31 @@ export interface MoraleOutcome {
   to?: Point;
   /** What it lost for having nowhere to go. */
   loss?: number;
+  /** The objective it had to keep, and was driven off or ran from. */
+  off?: string;
 }
 
 const foes = (state: GameState, u: Unit): Unit[] => state.units.filter((e) => e.side !== u.side && fights(e) && !e.routed);
 const nearestFoe = (state: GameState, u: Unit, at: Point): number => Math.min(99, ...foes(state, u).map((e) => manhattan(e, at)));
 
-/** The tile a unit falls back to from `attackerAt`: one step, away from the blow. Null if there is none. */
+/**
+ * The tile a unit falls back to from `attackerAt`: one step, away from the blow. If its own men stand in the way there,
+ * it passes through one of them to the free tile straight behind him. Null if there is neither.
+ */
 export function fallBackTile(state: GameState, defender: Unit, attackerAt: Point): Point | null {
   const straight = { x: defender.x * 2 - attackerAt.x, y: defender.y * 2 - attackerAt.y };
-  const free = neighbors(state, defender.x, defender.y).filter(
-    (p) => manhattan(p, attackerAt) > manhattan(defender, attackerAt) && !unitAt(state, p.x, p.y) && !crabOn(state, p.x, p.y) && isFinite(stepCost(state, defender.type, defender, p)),
-  );
+  const away = neighbors(state, defender.x, defender.y).filter((p) => manhattan(p, attackerAt) > manhattan(defender, attackerAt));
+  const open = (p: Point, from: Point) => !unitAt(state, p.x, p.y) && !crabOn(state, p.x, p.y) && isFinite(stepCost(state, defender.type, from, p));
+  const inBounds = (p: Point) => p.x >= 0 && p.y >= 0 && p.x < state.scenario.width && p.y < state.scenario.height;
+  let free = away.filter((p) => open(p, defender));
+  // through a friend, only when no tile beside it is open: an open one comes first
+  if (!free.length && !state.scenario.oldNerve) {
+    free = away
+      .filter((p) => unitAt(state, p.x, p.y)?.side === defender.side && isFinite(stepCost(state, defender.type, defender, p)))
+      .map((p) => ({ from: p, to: { x: p.x * 2 - defender.x, y: p.y * 2 - defender.y } }))
+      .filter(({ from, to }) => inBounds(to) && open(to, from))
+      .map(({ to }) => to);
+  }
   // out of the enemy's reach first, then straight back, then toward where it came from
   const rank = (p: Point) => foes(state, defender).filter((e) => manhattan(e, p) === 1).length * 100 + (p.x === straight.x && p.y === straight.y ? 0 : 10) + Math.min(9, manhattan(p, defender.home));
   return free.sort((a, b) => rank(a) - rank(b))[0] ?? null;
@@ -187,7 +224,17 @@ export function testMorale(state: GameState, attacker: Unit, defender: Unit, dam
   if (rand(state) < holdChance(needs)) return { needs, result: 'held' };
   const from = { x: defender.x, y: defender.y };
   const kind = failsAs(attacker, defender, defender.hp);
-  if (kind === 'routed') return { needs, result: 'routed', from, to: rout(state, defender) };
+  // a place it had to keep, and now leaves: nobody takes it in the same turn, so that its side has one to answer in
+  const place = keeps(state, defender);
+  const left = (): { off?: string } => {
+    if (!place || (defender.x === from.x && defender.y === from.y)) return {};
+    if (!state.scenario.oldNerve) place.driven = true;
+    return { off: place.name };
+  };
+  if (kind === 'routed') {
+    const to = rout(state, defender);
+    return { needs, result: 'routed', from, to, ...left() };
+  }
   if (kind === 'pinned') {
     defender.pinned = true;
     return { needs, result: 'pinned' };
@@ -201,7 +248,7 @@ export function testMorale(state: GameState, attacker: Unit, defender: Unit, dam
   defender.x = to.x;
   defender.y = to.y;
   delete defender.taking;
-  return { needs, result: 'back', from, to };
+  return { needs, result: 'back', from, to, ...left() };
 }
 
 /** At the start of a side's turn: its routed units rally, or run on and do nothing else. */
@@ -226,12 +273,14 @@ export function routedTurn(state: GameState, side: Unit['side']): { fled: { id: 
 }
 
 /** What an attack may do to its target's nerve, for the forecast: the chance that it fails, least and most, and what failing means. */
-export function moraleForecast(state: GameState, attackerAt: Point, defender: Unit, minDamage: number, maxDamage: number): { least: number; most: number; as: 'pinned' | 'back' | 'routed' } | null {
+export function moraleForecast(state: GameState, attackerAt: Point, defender: Unit, minDamage: number, maxDamage: number): { least: number; most: number; as: 'pinned' | 'back' | 'routed'; off?: string } | null {
   const odds = (damage: number) => {
     const needs = moraleNeeds(state, defender, damage, defender.hp, attackerAt);
     return needs === null ? 0 : 1 - holdChance(needs);
   };
   const [least, most] = [odds(minDamage), odds(maxDamage)];
   if (!most) return null;
-  return { least, most, as: failsAs(attackerAt, defender, defender.hp - Math.min(defender.hp - 1, maxDamage)) };
+  const as = failsAs(attackerAt, defender, defender.hp - Math.min(defender.hp - 1, maxDamage));
+  const place = as === 'pinned' ? null : keeps(state, defender);
+  return { least, most, as, ...(place ? { off: place.name } : {}) };
 }

@@ -4,7 +4,7 @@
 // defend) shape where units want to be.
 
 import { standsFirm } from './bonus';
-import { nerveReplies } from './morale';
+import { nerveReplies, steadies } from './morale';
 import { crabTarget, performAction, type UnitAction } from './actions';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
@@ -673,7 +673,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan)
     if (keepOff && tile.x === keepOff.x && tile.y === keepOff.y) continue;
     if (plan && plan.kind !== 'attack' && (tile.x !== plan.to.x || tile.y !== plan.to.y)) continue;
     const stars = coverAt(state, tile.x, tile.y);
-    let pos = stars * 0.6;
+    // rifle pits and walls steady whoever stands there: worth as much as a star of cover
+    let pos = (stars + steadies(state, u, tile)) * 0.6;
     // a torpedo can cost a ship most of its strength
     if (tile.x !== u.x || tile.y !== u.y) pos -= mineRisk(state, u, tile) * stats.value * 0.7;
     if (terrainAt(state, tile.x, tile.y) === 'crater') pos -= 3; // a trap

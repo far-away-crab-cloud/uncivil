@@ -63,6 +63,7 @@ December 2026. `src/scenario/fortsumter.ts` and `src/scenario/bullrun.ts` are th
   way of winning that leads to it.
 - Orders say what to do about a danger, not only that there is one.
 - **No dice.** The game has none, so no text the player reads speaks of dice or of rolling. A chance is a plain number: "holds 6 times in 10", "40% to be driven back". What is left to chance is "luck" or "chance".
+- **Announcements and card notes are short.** A change in the New Changes box gets two or three short lines: what is new, and its numbers. A note on a unit's card is a few words: "Enemy behind it: −2 Nerve, no fire back". Whatever more there is to say goes in [CHANGES.md](CHANGES.md) and [RULES.md](RULES.md), which may be as long as they need.
 
 ## Real and made up
 

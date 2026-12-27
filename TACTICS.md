@@ -35,6 +35,8 @@ in strength: a full unit is worth its `value` in `UNIT_STATS`.
 - the chance that its nerve fails ([morale](RULES.md#morale)): a unit that would rout counts as most of what is left of it, one that is pinned or driven back as a part of the danger it is, and one driven off a place that its side has to hold as much more;
 - less the return fire, by how likely it is: the first to attack a unit in a turn takes its fire for sure, and those after it only if its nerve holds ([firing back](RULES.md#firing-back)). So of those who would attack the same unit, the one who loses least by it goes first (`opener` in `src/engine/ai.ts`), behind works too.
 
+Where it stands, rifle pits and walls count as a star of cover more, for the Nerve they give (`steadies` in `src/engine/morale.ts`). It does not yet reckon that a place whose holder it has just driven off cannot be taken until its next turn: it walks onto it all the same, which is what it would do then anyway.
+
 **The armies' breaking points** (`strain`): the nearer our army is to breaking, the more our losses count, and the nearer the enemy's is, the
 more his do. A side that wins when time runs out minds its losses more from the start, as it need not fight. An army that cannot break,
 because every objective it has to keep is at 20/20, is not near breaking however few men it has (`shielded`): to break it, an objective

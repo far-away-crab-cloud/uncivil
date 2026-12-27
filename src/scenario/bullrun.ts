@@ -237,7 +237,8 @@ export const BULL_RUN: Scenario = {
     { id: 'howard', name: 'Oliver O. Howard', title: 'Col., 3rd Brigade', side: 'union', units: ['u_howard'] },
     { id: 'beauregard', name: 'P. G. T. Beauregard', title: 'Brig. Gen., Army of the Potomac', side: 'confederate', at: { x: 12, y: 12 } },
     { id: 'johnston', name: 'Joseph E. Johnston', title: 'Brig. Gen., Army of the Shenandoah', side: 'confederate', at: { x: 12, y: 9 } },
-    { id: 'jackson', name: 'Thomas J. Jackson', title: 'Brig. Gen., 1st Brigade', side: 'confederate', units: ['c_jackson'] },
+    // on this hill he got his name: here his brigade stands firm, and the marching that made it the "foot cavalry" came a year later
+    { id: 'jackson', name: 'Thomas J. Jackson', title: 'Brig. Gen., 1st Brigade', side: 'confederate', units: ['c_jackson'], bonus: { kind: 'defend', name: 'Like a stone wall', firm: true } },
     { id: 'bee', name: 'Barnard Bee', title: 'Brig. Gen., 3rd Brigade', side: 'confederate', units: ['c_bee'] },
     { id: 'evans', name: 'Nathan Evans', title: 'Col., 7th Brigade', side: 'confederate', units: ['c_evans'] },
     { id: 'alexander', name: 'E. Porter Alexander', title: 'Capt., Signal Officer', side: 'confederate', units: ['c_signal'] },

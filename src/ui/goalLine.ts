@@ -13,10 +13,13 @@ export const atStart = (name: string): string => name.charAt(0).toUpperCase() + 
 
 /**
  * How an objective stands, for its line in the list: "held", "capture 12/20", "TAKEN". `empty`: it is the player's own to keep, and none of
- * their units is on it, so the first enemy that walks onto it begins to take it.
+ * their units is on it, so the first enemy that walks onto it begins to take it. `enemy`: one stands on it now, and the player has to drive
+ * it off. `driven`: its holder was driven off it this turn, and nobody takes it before the turn ends.
  */
-export function objectiveStatus(o: { owner: Side; capturedBy: Side; capturePoints: number }, empty: boolean): string {
+export function objectiveStatus(o: { owner: Side; capturedBy: Side; capturePoints: number; driven?: boolean }, empty: boolean, enemy = false): string {
   if (o.owner === o.capturedBy) return 'TAKEN';
+  if (enemy) return `enemy on it ${o.capturePoints}/20`;
+  if (o.driven) return 'no capture this turn';
   if (o.capturePoints < 20) return `capture ${o.capturePoints}/20`;
   return empty ? 'no unit on it' : 'held';
 }
