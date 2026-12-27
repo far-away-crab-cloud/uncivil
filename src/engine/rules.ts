@@ -552,9 +552,18 @@ export const blindFire = (state: GameState, u: { id: string }) => (state.scenari
 /** What a shot cannot pass through on its way to something further off. */
 export const BLOCKS_FIRE: Terrain[] = ['woods', 'hill', 'house', 'town', 'fort'];
 
-/** Which tiles stop a shot between these two. */
-function stopsShot(state: GameState, from: Point, to: Point): (x: number, y: number) => boolean {
-  const walls = terrainAt(state, from.x, from.y) === 'fort' || terrainAt(state, to.x, to.y) === 'fort';
+/**
+ * The guns that fire over a wall: earthworks, a trench or the wall of a fort is low, and a cannon's shot goes over it. Rifles are
+ * stopped by it. (Mortars fire over everything.)
+ */
+export const OVER_WALLS: UnitType[] = ['artillery', 'horse', 'ironclad', 'gunboat'];
+
+/** Whether this unit's fire goes over a wall in its way. Not in a replay from before it did (Scenario.oldWalls). */
+export const firesOverWalls = (state: GameState, by?: { type: UnitType }): boolean => !!by && !state.scenario.oldWalls && OVER_WALLS.includes(by.type);
+
+/** Which tiles stop a shot between these two, fired by `by`. */
+function stopsShot(state: GameState, from: Point, to: Point, by?: { type: UnitType }): (x: number, y: number) => boolean {
+  const walls = firesOverWalls(state, by) || terrainAt(state, from.x, from.y) === 'fort' || terrainAt(state, to.x, to.y) === 'fort';
   return (x, y) => {
     const t = terrainAt(state, x, y);
     return BLOCKS_FIRE.includes(t) && !(walls && t === 'fort');
@@ -562,9 +571,9 @@ function stopsShot(state: GameState, from: Point, to: Point): (x: number, y: num
 }
 
 /** The cover that a shot from one tile to another runs into, on each shortest way there: first what lies nearest the straight line between them. */
-export function inTheWay(state: GameState, from: Point, to: Point): Point[] {
+export function inTheWay(state: GameState, from: Point, to: Point, by?: { type: UnitType }): Point[] {
   const [dx, dy] = [Math.sign(to.x - from.x), Math.sign(to.y - from.y)];
-  const blocks = stopsShot(state, from, to);
+  const blocks = stopsShot(state, from, to, by);
   const found = new Map<string, Point>();
   const go = (x: number, y: number) => {
     if (Math.abs(to.x - x) + Math.abs(to.y - y) <= 1) return;
@@ -581,11 +590,11 @@ export function inTheWay(state: GameState, from: Point, to: Point): Point[] {
 /**
  * Whether a shot from one tile can reach another: some shortest way of steps between them is free of cover. The two
  * tiles themselves never block it, so a unit can fire from cover, and at one in cover. The walls of a fort do not
- * block fire from inside it, or at it.
+ * block fire from inside it, or at it, and never the fire of a gun (`by`).
  */
-export function clearShot(state: GameState, from: Point, to: Point): boolean {
+export function clearShot(state: GameState, from: Point, to: Point, by?: { type: UnitType }): boolean {
   const [dx, dy] = [Math.sign(to.x - from.x), Math.sign(to.y - from.y)];
-  const blocks = stopsShot(state, from, to);
+  const blocks = stopsShot(state, from, to, by);
   const pass = (x: number, y: number): boolean => {
     const left = Math.abs(to.x - x) + Math.abs(to.y - y);
     if (left <= 1) return true;
@@ -596,7 +605,7 @@ export function clearShot(state: GameState, from: Point, to: Point): boolean {
 
 /** Whether nothing stands in the way of this unit's fire. Mortars throw theirs over everything, and so do guns that fire over a hill (Scenario.blindFire). */
 export const canFireAt = (state: GameState, unit: Unit, from: Point, to: Point): boolean =>
-  state.scenario.fireRules === 0 || unit.type === 'mortar' || isMortar(state, unit) || !!blindFire(state, unit) || clearShot(state, from, to);
+  state.scenario.fireRules === 0 || unit.type === 'mortar' || isMortar(state, unit) || !!blindFire(state, unit) || clearShot(state, from, to, unit);
 
 /** `blind`: also as far as it can fire without seeing its target. */
 export function attackRange(state: GameState, unit: Unit, from: Point, blind = true): { min: number; max: number } {
@@ -641,7 +650,7 @@ export function blockedShots(state: GameState, unit: Unit, from: Point): { targe
   const { min, max } = attackRange(state, unit, from);
   return state.units
     .filter((t) => t.side !== unit.side && !outOfItsLine(state, unit, t) && manhattan(from, t) >= min && manhattan(from, t) <= max && !canFireAt(state, unit, from, t))
-    .map((target) => ({ target, by: inTheWay(state, from, target) }));
+    .map((target) => ({ target, by: inTheWay(state, from, target, unit) }));
 }
 
 /** How much harder a unit in this ground is hit. In replays from before 0.5.6 wire only slowed men down. */

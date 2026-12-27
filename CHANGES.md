@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.23
+
+- **Guns fire over earthworks.** Artillery, horse artillery and ships' guns are no longer stopped by earthworks, trenches, breastworks or the wall of a fort between them and their target. Woods, hills, farmhouses and villages still stop them, and rifles are still stopped by all of these. Spiked logs, ditches and the earthworks that engineers dig never stopped any fire.
+- A replay from before this version plays as it did.
+
 ## 0.24.22
 
 - **Brandy Station: neither army can break.** Both cavalries fought over Fleetwood Hill until dark, and neither was broken. Now only the hill at nightfall decides the battle. Before, the Confederate cavalry was broken by turn 12 in every game, and the hill never came into it.

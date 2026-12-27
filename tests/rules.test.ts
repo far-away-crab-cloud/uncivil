@@ -774,11 +774,17 @@ describe('the line of fire', () => {
     return targetsFrom(s, the(s, 'me'), the(s, 'me')).length > 0;
   };
 
-  it.each([['woods', 'f'], ['a hill', 'h'], ['a farmhouse', 'o'], ['a village', 't'], ['a fort wall', 'W']])('is blocked by %s in between', (_name, c) => {
+  it.each([['woods', 'f'], ['a hill', 'h'], ['a farmhouse', 'o'], ['a village', 't']])('is blocked by %s in between', (_name, c) => {
     for (const type of ['artillery', 'horse', 'sharpshooter'] as const) {
       expect(hits(['...'], type, [0, 0], [2, 0]), type).toBe(true);
       expect(hits([`.${c}.`], type, [0, 0], [2, 0]), type).toBe(false);
     }
+  });
+
+  it('is blocked by a fort wall in between for rifles, and not for guns', () => {
+    expect(hits(['.W.'], 'sharpshooter', [0, 0], [2, 0])).toBe(false);
+    for (const type of ['artillery', 'horse'] as const) expect(hits(['.W.'], type, [0, 0], [2, 0]), type).toBe(true);
+    for (const type of ['artillery', 'horse'] as const) expect(hits(['.W.'], type, [0, 0], [2, 0], { oldWalls: true }), `${type}, in an old replay`).toBe(false);
   });
 
   it('is not blocked by the cover that either of them is in', () => {

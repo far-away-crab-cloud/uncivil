@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
-import { blockedShots, createGame, inTheWay, targetsFrom } from '../src/engine/rules';
+import { blockedShots, canFireAt, clearShot, createGame, inTheWay, OVER_WALLS, STANDARD_RULES, targetsFrom, terrainAt } from '../src/engine/rules';
+import { setTerrain } from '../src/engine/works';
 import { MALVERN_HILL } from '../src/scenario/malvernhill';
+import { SEVEN_PINES } from '../src/scenario/sevenpines';
 
 const battle = () => {
   const s = createGame(MALVERN_HILL, 1);
@@ -37,4 +39,46 @@ test('round a corner, the cover on each way there is named', () => {
   const { s } = battle();
   expect(inTheWay(s, { x: 10, y: 10 }, { x: 9, y: 7 })).toEqual([{ x: 10, y: 9 }, { x: 9, y: 10 }]); // the one straight ahead first
   expect(inTheWay(s, { x: 11, y: 5 }, { x: 11, y: 3 })).toEqual([]); // up the road
+});
+
+// Seven Pines: the earthworks at 7,9, with open ground on both sides of them.
+const sevenPines = (old = false) => {
+  const s = createGame({ ...SEVEN_PINES, advanced: [...STANDARD_RULES], oldWalls: old || undefined }, 1);
+  const put = (id: string, x: number, y: number) => Object.assign(s.units.find((u) => u.id === id)!, { x, y });
+  s.units = s.units.filter((u) => ['u_bailey', 'u_naglee', 'c_garland'].includes(u.id));
+  return { s, put };
+};
+
+test('guns fire over earthworks, trenches and fort walls, and rifles do not', () => {
+  const { s, put } = sevenPines();
+  expect([terrainAt(s, 6, 9), terrainAt(s, 7, 9), terrainAt(s, 8, 9)]).toEqual(['plain', 'fort', 'plain']);
+  const guns = put('u_bailey', 8, 9);
+  const enemy = put('c_garland', 6, 9); // straight behind the earthworks
+  expect(targetsFrom(s, guns, guns)).toEqual([enemy]);
+  expect(blockedShots(s, guns, guns)).toEqual([]);
+  expect(OVER_WALLS).toEqual(['artillery', 'horse', 'ironclad', 'gunboat']);
+  for (const type of OVER_WALLS) expect(clearShot(s, guns, enemy, { type }), type).toBe(true);
+  for (const type of ['infantry', 'sharpshooter', 'dismounted'] as const) expect(clearShot(s, guns, enemy, { type }), type).toBe(false);
+  expect(inTheWay(s, guns, enemy, { type: 'sharpshooter' })).toEqual([{ x: 7, y: 9 }]);
+  // and the enemy's guns fire back over it
+  expect(canFireAt(s, { ...enemy, type: 'artillery' }, enemy, guns)).toBe(true);
+});
+
+test('woods still stop a gun, and spiked logs and dug earthworks stop nothing', () => {
+  const { s, put } = sevenPines();
+  const guns = put('u_bailey', 8, 9);
+  const enemy = put('c_garland', 6, 9);
+  for (const [ground, clear] of [['woods', false], ['house', false], ['hill', false], ['town', false], ['spikes', true], ['works', true]] as const) {
+    setTerrain(s, { x: 7, y: 9 }, ground);
+    expect(canFireAt(s, guns, guns, enemy), ground).toBe(clear);
+    expect(clearShot(s, guns, enemy, { type: 'sharpshooter' }), `a rifle, ${ground}`).toBe(clear);
+  }
+});
+
+test('in a replay from before guns fired over them, earthworks stop a gun as they did', () => {
+  const { s, put } = sevenPines(true);
+  const guns = put('u_bailey', 8, 9);
+  const enemy = put('c_garland', 6, 9);
+  expect(targetsFrom(s, guns, guns)).toEqual([]);
+  expect(blockedShots(s, guns, guns)).toEqual([{ target: enemy, by: [{ x: 7, y: 9 }] }]);
 });

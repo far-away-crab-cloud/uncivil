@@ -65,7 +65,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     canCapture: false,
     value: 12,
     nerve: 7,
-    description: 'Fires at range 2-3 (2-4 from a hill or fort), but not through cover. Cannot move and fire in one turn. Helpless if caught at close range.',
+    description: 'Fires at range 2-3 (2-4 from a hill or fort), over earthworks but not through woods, hills or buildings. Cannot move and fire in one turn. Helpless if caught at close range.',
   },
   horse: {
     label: 'Horse Artillery',

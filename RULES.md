@@ -99,9 +99,10 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
 ### Attacking
 
 1. A unit may attack one enemy within its range.
-2. **Line of fire:** a unit cannot fire through cover, but it can fire from cover, and at a unit in cover. Woods, hills, farmhouses, villages and fort walls block fire at anything 2 or more tiles away. The shot is clear if one of the shortest ways of steps to the target has none of them in between. Other units do not block it.
+2. **Line of fire:** a unit cannot fire through cover, but it can fire from cover, and at a unit in cover. Woods, hills, farmhouses and villages block fire at anything 2 or more tiles away. So does a fort wall, which some battles call earthworks, a trench or breastworks, but only the fire of rifles: artillery, horse artillery and ships' guns fire over it. The shot is clear if one of the shortest ways of steps to the target has none of them in between. Other units do not block it.
    - Mortars, and mortar boats, fire over everything.
    - The walls of a fort do not block fire from inside it, or at it.
+   - Earthworks that engineers dig, rifle pits, ditches and spiked logs block no fire at all.
    - Guns that [can fire over a hill](#conditions-of-single-battles) do so.
 3. The attacker hits first. Then the target fires back, if it can.
 
