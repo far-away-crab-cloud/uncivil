@@ -75,7 +75,16 @@ the turn limit, or stars that ask for more.
 
 - **The four notes of December 26, 2026 below were played without the standard rules** (Contested ground, One reprisal a turn, Dismounted
   cavalry): the script started each battle by itself and left them out. The computer playing itself, quoted in them, had the rules on. They say
-  how the battles went without those rules, and are to be played again with them and with Morale.
+  how the battles went without those rules. The note after this one is the same campaigns with them, and with Nerve.
+- *December 26 and 27, 2026, Easy, all six open campaigns with the standard rules and Nerve (0.23.2 to 0.24.4), by the same script:* 25 of
+  41 battles won. About three attacks in ten fail a nerve check, and half of all routed units are destroyed before they rally, so battles end
+  sooner and more often by an army breaking (25 of 41) than on time (10). Battles where a small first line waits for the rest of its army
+  were over before the rest came: Chancellorsville on turn 5 (0.23.3: an army is not wiped out while most of it is still to come), Brandy
+  Station on turn 7 (0.24.4: Gregg's wing comes on when it really reached the hill). Holding a place got harder, then easier: on 0.23.x the
+  Confederates lost Petersburg, the Crater and Five Forks when the unit on the objective was driven off; with commanders counting for Nerve
+  (0.24.0) all three were held to the last turn or two. The computer against itself, 12 games each on 0.24.4, for when the balance is looked
+  at: Gettysburg, Confederates 11 and Union 1; Petersburg, Five Forks and Chantilly, Union 12 of 12; Brandy Station, Union 24 of 24;
+  First Bull Run, Union 8 and Confederates 4; the Crater, Union 7 and Confederates 5; Spotsylvania, Confederates 10 and Union 2.
 - *December 26, 2026, Easy, Army of the Potomac II as the Union, by a script that plays like a careless player:* five of six won, each by
   breaking the enemy. With the rule that an army holding its objective at 20/20 cannot break, Antietam took two turns longer and left the
   Union 23% instead of 35%: attacking a place costs more now, and the star goals of such battles (`src/medals.ts`) were set before it.
