@@ -5,6 +5,7 @@
 import { crabById, fireTick, strikeCrab, type Burn, type CrabHit } from './crab';
 import { attack, capture, checkVictory, escape, fireEvents, getUnit, leavesMap, moveUnit, strikeMine, wait } from './rules';
 import { scout } from './plans';
+import { settleFacing, type Facing } from './facing';
 import type { ActionContext, AttackResult, GameState, MineHit, Point, ScenarioEvent, Work } from './types';
 import { doWork, type WorkKind } from './works';
 
@@ -14,6 +15,8 @@ export interface UnitAction {
   then: 'attack' | 'capture' | 'wait' | 'work';
   /** With 'wait': stay there on guard, on the turns after this one too. With 'attack': still on guard after it. */
   guard?: boolean;
+  /** With anything but an attack on a unit: the way it faces afterwards (facing.ts). Left out, it turns by itself. */
+  face?: Facing;
   /** A unit's id, or crabTarget(id) for a giant crab. */
   targetId?: string;
   /** Capture, or sink the target, in one go, when replaying history. */
@@ -63,6 +66,7 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
   }
 
   let ctx: ActionContext = { kind: 'wait', unit };
+  let struck: Point | undefined;
   const outcome: ActionOutcome = { ok: true, events };
 
   const mine = action.torpedoed || startedAt.x !== unit.x || startedAt.y !== unit.y ? strikeMine(state, unit, action.torpedoed) : null;
@@ -82,6 +86,7 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
   } else if (action.then === 'attack' && action.targetId) {
     const target = getUnit(state, action.targetId);
     if (target) {
+      struck = { x: target.x, y: target.y };
       const res = attack(state, unit, target, action.outright);
       outcome.attack = res;
       ctx = { kind: 'attack', unit, target, attackResult: res };
@@ -102,6 +107,7 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
     wait(state, unit);
   }
   if (action.guard) unit.guard = true;
+  settleFacing(state, unit, startedAt, action.face, struck);
 
   if (!state.result) events.push(...fireEvents(state, 'afterAction', ctx));
   const still = getUnit(state, unit.id);

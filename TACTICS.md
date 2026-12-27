@@ -31,6 +31,7 @@ in strength: a full unit is worth its `value` in `UNIT_STATS`.
 - the danger that the target is to our units, more for guns, which hurt without being hurt back;
 - the chance to stun it, when others can then attack it for nothing;
 - nothing for a routed unit's danger, as it cannot fight, and all of what is left of it, as any attack destroys it;
+- where the attack comes from ([facing](RULES.md#facing)): at the side or from behind it does more damage, from behind nothing is fired back, and the target's nerve fails sooner, all of which the forecast it reckons with already has. The computer does not yet guard its own sides and rear beyond turning toward the nearest enemy, as every unit does;
 - the chance that its nerve fails ([morale](RULES.md#morale)): a unit that would rout counts as most of what is left of it, one that is pinned or driven back as a part of the danger it is, and one driven off a place that its side has to hold as much more;
 - less the return fire.
 

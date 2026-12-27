@@ -1,10 +1,11 @@
-// Morale: a unit that is hit hard tests its nerve against its Leadership, and one that fails is pinned, falls back or
-// runs. Who the troops are is data: a number for each kind of unit, and one of their own for a few brigades that were
+// Morale: a unit that is hit hard may lose its nerve, and is then pinned, falls back or runs. Its Nerve, 1 to 9,
+// is how many times in 10 it holds. Who the troops are is data: a number for each kind of unit, and one of their own for a few brigades that were
 // known for standing, or for not standing. Nothing here knows which war it is.
 
 import { standsFirm } from './bonus';
 import { crabOn } from './crab';
 import { UNIT_STATS } from './data';
+import { angleNerve, faceAtFirst } from './facing';
 import { dugIn, fights, hasRule, isBoat, manhattan, neighbors, rand, reachableTiles, stepCost, unitAt } from './rules';
 import type { GameState, Point, Unit } from './types';
 import { lineageOf, veteranStars } from './veterans';
@@ -19,48 +20,54 @@ export const ROUT_AT = 30;
 export const RALLY_REACH = 3;
 /** What a unit loses (0-100) that has to fall back and has nowhere to go. */
 export const CORNERED = 10;
-/** What standing firm under its commander adds to a unit's Leadership. */
+/** What standing firm under its commander adds to a unit's Nerve. */
 export const FIRM = 2;
 
-/** Brigades with a Leadership of their own, by their lineage (veterans.ts). */
+/** Brigades with a Nerve of their own, by their lineage (veterans.ts). */
 export const KNOWN: Record<string, number> = {
-  'union:Iron Brigade': 9,
-  'union:The Iron Brigade': 9,
-  'union:Black Hat Brigade': 9,
-  'union:Irish Brigade': 9,
-  'union:Vermont Brigade': 9,
-  'union:U.S. Regulars': 9,
-  'union:The Regulars': 9,
-  'union:Lightning Brigade': 9,
-  'confederate:Stonewall Brigade': 9,
-  'confederate:Texas Brigade': 9,
-  'confederate:Orphan Brigade': 9,
-  'confederate:The Orphan Brigade': 9,
-  'confederate:Louisiana Tigers': 9,
-  'confederate:VMI Cadets': 8,
-  'confederate:Georgia Militia': 5,
-  'confederate:N.C. Junior Reserves': 5,
+  'union:Iron Brigade': 8,
+  'union:The Iron Brigade': 8,
+  'union:Black Hat Brigade': 8,
+  'union:Irish Brigade': 8,
+  'union:Vermont Brigade': 8,
+  'union:U.S. Regulars': 8,
+  'union:The Regulars': 8,
+  'union:Lightning Brigade': 8,
+  'confederate:Stonewall Brigade': 8,
+  'confederate:Texas Brigade': 8,
+  'confederate:Orphan Brigade': 8,
+  'confederate:The Orphan Brigade': 8,
+  'confederate:Louisiana Tigers': 8,
+  'confederate:VMI Cadets': 7,
+  'confederate:Georgia Militia': 3,
+  'confederate:N.C. Junior Reserves': 3,
 };
 
 /** Whether units test their nerve in this battle. Not in a lesson, where every step is set, nor where history is shown as it went. */
 export const hasMorale = (state: GameState): boolean => hasRule(state, 'morale') && !state.scenario.tutorial && !state.scenario.asItWas;
 
-/** A unit's Leadership, 2 to 12, as its card shows it. 0 for one that never tests: ships, and those who do not fight. */
-export function leadershipOf(state: GameState, u: Pick<Unit, 'side' | 'name' | 'type'>): number {
-  const usual = UNIT_STATS[u.type].leadership;
+/** Nerve is never less than this nor more than NERVE_MOST, whatever counts for or against a unit: nobody is sure to run, or to hold. */
+export const NERVE_LEAST = 1;
+export const NERVE_MOST = 9;
+
+/** A unit's own Nerve, 1 to 9: how many times in 10 it holds. 0 for one that makes no nerve checks: ships, and those who do not fight. */
+export function nerveOf(state: GameState, u: Pick<Unit, 'side' | 'name' | 'type'>): number {
+  const usual = UNIT_STATS[u.type].nerve;
   if (!usual) return 0;
   const k = lineageOf(u);
   const own = k ? KNOWN[k] : undefined;
   // a brigade known for its nerve had it from its first day; the others of a raw army have yet to find theirs
-  return own ?? Math.max(2, usual - (state.scenario.raw ?? 0));
+  return own ?? Math.max(NERVE_LEAST, usual - (state.scenario.raw ?? 0));
 }
 
 /** What counts for or against a unit when it tests, each with its reason, for whoever wants to know why. */
-export function moraleMods(state: GameState, defender: Unit, share: number): { n: number; why: string }[] {
+export function moraleMods(state: GameState, defender: Unit, share: number, from?: Point): { n: number; why: string }[] {
+  const angle = from ? angleNerve(state, from, defender) : null;
   const beside = neighbors(state, defender.x, defender.y).map((p) => unitAt(state, p.x, p.y)).filter((u): u is Unit => !!u && fights(u) && !u.routed);
   const stars = veteranStars(state, defender);
   return [
     ...(share >= MORALE_HARD ? [{ n: -1, why: 'a heavy blow' }] : []),
+    ...(angle ? [angle] : []),
     ...(beside.filter((u) => u.side !== defender.side).length >= 2 ? [{ n: -1, why: 'enemies on two sides' }] : []),
     ...(beside.some((u) => u.side === defender.side) ? [{ n: 1, why: 'friends beside it' }] : []),
     ...(stars ? [{ n: stars, why: stars > 1 ? 'veteran stars' : 'a veteran star' }] : []),
@@ -69,23 +76,19 @@ export function moraleMods(state: GameState, defender: Unit, share: number): { n
 }
 
 /**
- * What two dice must not exceed for `defender` to hold after a hit that took `damage` of the `before` it had (0-100).
+ * The Nerve `defender` has, with all that counts for and against it, after a hit that took `damage` of the `before` it had (0-100).
  * Null when it does not test: the hit was light, or it is behind works, a ship, or already running.
  */
-export function moraleNeeds(state: GameState, defender: Unit, damage: number, before: number): number | null {
+export function moraleNeeds(state: GameState, defender: Unit, damage: number, before: number, from?: Point): number | null {
   if (!hasMorale(state) || before <= 0 || damage >= before || defender.routed || isBoat(defender) || dugIn(state, defender)) return null;
-  const leadership = leadershipOf(state, defender);
+  const nerve = nerveOf(state, defender);
   const share = damage / before;
-  if (!leadership || share < MORALE_LEAST) return null;
-  return leadership + moraleMods(state, defender, share).reduce((sum, m) => sum + m.n, 0);
+  if (!nerve || share < MORALE_LEAST) return null;
+  return Math.max(NERVE_LEAST, Math.min(NERVE_MOST, nerve + moraleMods(state, defender, share, from).reduce((sum, m) => sum + m.n, 0)));
 }
 
-/** The chance, 0-1, that two dice come to `needs` or less. */
-export function holdChance(needs: number): number {
-  let ways = 0;
-  for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b <= needs) ways++;
-  return ways / 36;
-}
+/** The chance, 0-1, that a unit with this Nerve holds: a tenth for each point. */
+export const holdChance = (nerve: number): number => Math.max(NERVE_LEAST, Math.min(NERVE_MOST, nerve)) / 10;
 
 export type MoraleResult = 'held' | 'pinned' | 'back' | 'cornered' | 'routed';
 
@@ -93,9 +96,8 @@ export type MoraleResult = 'held' | 'pinned' | 'back' | 'cornered' | 'routed';
 export const failsAs = (attackerAt: Point, defender: Point, left: number): 'pinned' | 'back' | 'routed' =>
   left <= ROUT_AT ? 'routed' : manhattan(attackerAt, defender) === 1 ? 'back' : 'pinned';
 
-/** A test that was made: the dice, what they had to stay under, and what came of it. */
+/** A test that was made: the Nerve it was made with, and what came of it. */
 export interface MoraleOutcome {
-  dice: [number, number];
   needs: number;
   result: MoraleResult;
   /** Where it stood, and where it went to, if it gave ground. */
@@ -149,32 +151,31 @@ function rout(state: GameState, u: Unit): Point {
 }
 
 /**
- * The test itself, after a hit and whatever was fired back. `before` is the health the defender had. It rolls only if
- * there is something to test, so a battle without the rule draws no luck for it.
+ * The test itself, after a hit and whatever was fired back. `before` is the health the defender had. Luck is drawn only
+ * if there is something to test, so a battle without the rule draws none for it.
  */
 export function testMorale(state: GameState, attacker: Unit, defender: Unit, damage: number, before: number): MoraleOutcome | null {
   if (defender.hp <= 0 || attacker.hp <= 0) return null;
-  const needs = moraleNeeds(state, defender, damage, before);
+  const needs = moraleNeeds(state, defender, damage, before, attacker);
   if (needs === null) return null;
-  const dice: [number, number] = [1 + Math.floor(rand(state) * 6), 1 + Math.floor(rand(state) * 6)];
-  if (dice[0] + dice[1] <= needs) return { dice, needs, result: 'held' };
+  if (rand(state) < holdChance(needs)) return { needs, result: 'held' };
   const from = { x: defender.x, y: defender.y };
   const kind = failsAs(attacker, defender, defender.hp);
-  if (kind === 'routed') return { dice, needs, result: 'routed', from, to: rout(state, defender) };
+  if (kind === 'routed') return { needs, result: 'routed', from, to: rout(state, defender) };
   if (kind === 'pinned') {
     defender.pinned = true;
-    return { dice, needs, result: 'pinned' };
+    return { needs, result: 'pinned' };
   }
   const to = fallBackTile(state, defender, attacker);
   if (!to) {
     const loss = Math.min(defender.hp, CORNERED);
     defender.hp -= loss;
-    return { dice, needs, result: 'cornered', loss };
+    return { needs, result: 'cornered', loss };
   }
   defender.x = to.x;
   defender.y = to.y;
   delete defender.taking;
-  return { dice, needs, result: 'back', from, to };
+  return { needs, result: 'back', from, to };
 }
 
 /** At the start of a side's turn: its routed units rally, or run on and do nothing else. */
@@ -185,6 +186,7 @@ export function routedTurn(state: GameState, side: Unit['side']): { fled: { id: 
     if (u.side !== side || !u.routed) continue;
     if (rallies(state, u)) {
       delete u.routed;
+      faceAtFirst(state, u);
       rallied.push(u.id);
       state.log.push(`${u.name} rallies.`);
       continue;
@@ -200,7 +202,7 @@ export function routedTurn(state: GameState, side: Unit['side']): { fled: { id: 
 /** What an attack may do to its target's nerve, for the forecast: the chance that it fails, least and most, and what failing means. */
 export function moraleForecast(state: GameState, attackerAt: Point, defender: Unit, minDamage: number, maxDamage: number): { least: number; most: number; as: 'pinned' | 'back' | 'routed' } | null {
   const odds = (damage: number) => {
-    const needs = moraleNeeds(state, defender, damage, defender.hp);
+    const needs = moraleNeeds(state, defender, damage, defender.hp, attackerAt);
     return needs === null ? 0 : 1 - holdChance(needs);
   };
   const [least, most] = [odds(minDamage), odds(maxDamage)];

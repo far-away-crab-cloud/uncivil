@@ -62,6 +62,7 @@ December 2026. `src/scenario/fortsumter.ts` and `src/scenario/bullrun.ts` are th
 - **A scene plays when its words are true.** Nobody asks to fire at men who have already attacked him. An ending fits every
   way of winning that leads to it.
 - Orders say what to do about a danger, not only that there is one.
+- **No dice.** The game has none, so no text the player reads speaks of dice or of rolling. A chance is a plain number: "holds 6 times in 10", "40% to be driven back". What is left to chance is "luck" or "chance".
 
 ## Real and made up
 

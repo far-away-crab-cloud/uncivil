@@ -6,7 +6,7 @@ import { add, openBox } from './pageBox';
 export function openCustomBox(now: Custom, done: (custom: Custom) => void) {
   let custom = { ...now };
   const ui = openBox('Custom battle', () => ui.close());
-  add(ui.box, 'p', 'Anything left on Random is up to the dice, and so is the map. Choices that do not go together are greyed out. Make another gives a new map with the same choices.');
+  add(ui.box, 'p', 'Anything left on Random is left to chance, and so is the map. Choices that do not go together are greyed out. Make another gives a new map with the same choices.');
   const parts = add(ui.box, 'div', '', 'parts');
   const redraws: (() => void)[] = [];
   const redraw = () => redraws.forEach((r) => r());

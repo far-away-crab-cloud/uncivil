@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.21.0
+
+- **Leadership is now called Nerve, and is a number from 1 to 9: how many times in 10 a unit holds when it is hit hard.** An attack that takes a fifth or more of a unit's health calls for a nerve check. Most infantry and cavalry have 6, guns and sharpshooters 7, a few famous brigades 8, militia 3. Everything that counts for or against a unit is worth 1, so a tenth. The Units screen has the Nerve of each kind of unit, and the unit's card has it as it stands in the battle.
+- **Facing.** Every unit that fights on land has a front, shown by a white bar with a point on one edge of its tile. An enemy beside it at its side does 15% more damage. One behind it does 30% more, and is not fired back at. Both take from its Nerve when it makes a nerve check, and so does fire from behind it at a distance.
+- A unit turns toward whom it attacks. When it has done anything else, it turns by itself toward the nearest enemy within 3 tiles. **Face**, a new order, turns it the way you choose, and a unit on guard turns by itself each time you end the turn. A unit that is attacked does not turn.
+- Troops in a fort, earthworks or a sunken road have no side and no rear.
+
 ## 0.20.2
 
 - Sailor's Creek is won by the Confederates when six of their units have left by the west edge, where it took eight before.
@@ -13,8 +20,8 @@ The major changes to how the game plays, by version, the latest first. The main 
 
 ## 0.20.0
 
-- **Morale.** Every unit that fights on land has a Leadership, which its card shows: 7 for most, 8 for guns and sharpshooters, 9 for a few famous brigades such as the Iron Brigade and the Stonewall Brigade, 5 for militia. A unit that loses a fifth or more of its health to one attack rolls two dice, and holds if they come to its Leadership or less. A friend beside it, veteran stars and a commander whose men stand firm help; a heavy blow and enemies on two sides do not.
-- A unit that fails is pinned by fire from a distance, and cannot move on its next turn; is driven back a tile by an enemy beside it, or loses 1 more health if it has nowhere to go; and with 3 health or less it is routed. Routed troops run, do nothing else, and are destroyed by any attack. They rally once no enemy is within 3 tiles.
+- **Morale.** Every unit that fights on land has a Leadership, which its card shows: 7 for most, 8 for guns and sharpshooters, 9 for a few famous brigades such as the Iron Brigade and the Stonewall Brigade, 5 for militia. When one attack takes a fifth or more of a unit's health, the unit may lose its nerve: with Leadership 7 it holds 58% of the time, with 8 72%, with 9 83%. A friend beside it, veteran stars and a commander whose men stand firm help; a heavy blow and enemies on two sides do not.
+- A unit that loses its nerve is pinned by fire from a distance, and cannot move on its next turn; is driven back a tile by an enemy beside it, or loses 1 more health if it has nowhere to go; and with 3 health or less it is routed. Routed troops run, do nothing else, and are destroyed by any attack. They rally once no enemy is within 3 tiles.
 - Troops in a fort, earthworks or a sunken road never test, and nor do ships. At First Bull Run and Wilson's Creek both armies are raw, with 1 less.
 - The attack forecast says how likely the target's nerve is to fail, and the computer counts on it.
 
@@ -228,7 +235,7 @@ The major changes to how the game plays, by version, the latest first. The main 
 - Rain wets the powder. Fog and snowfall make it hard to hit anything further off. Torrential rain also turns fields to mud, and nobody sees or shoots as far
 - Historical mode has the weather of the real battle, as far as it is known
 - The top of the battle screen shows the weather, with the temperature and a weather vane for the wind
-- The description of each battle tells the time of day and the weather to expect, and that of a random battle everything that was rolled for it
+- The description of each battle tells the time of day and the weather to expect, and that of a random battle everything that chance chose for it
 
 ## 0.3.8
 
@@ -296,7 +303,7 @@ The major changes to how the game plays, by version, the latest first. The main 
 - Campaign medals: finish a campaign and it gets a medal, with the average of its battles' stars, always rounded down
 - The eval bar is much better at telling who is winning: it now plays the battle on from where it stands, many times over, and shows how often each side wins
 - Find your units: the side panel lists them by kind and shows which have acted, two arrows over End Turn go through them one by one, and a double-click on a unit, yours or the enemy's, shows all of its kind on that side
-- Undo: a button beside End Turn takes back the last order you gave, if you clicked the wrong one. The dice stay the same, so it won't improve your luck
+- Undo: a button beside End Turn takes back the last order you gave, if you clicked the wrong one. The luck stays the same, so it won't improve yours
 - Replays: your last 30 battles are kept under Intel, to be watched again move by move, saved to a file or loaded from one. Save as video makes an MP4 of one, with a choice of what to show
 - Island No. 10, Stones River, Champion Hill, Fort Wagner and Chickamauga: the computer now fights for the objective itself, and drives off whoever stands on it. Armies hold together longer there, and the garrisons at Island No. 10 and Fort Wagner no longer break, so the place has to be taken, with a turn or two more to do it
 - The computer now plays on Easy unless you choose otherwise, as the game is still being balanced. Normal and Hard are in the Options

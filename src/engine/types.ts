@@ -4,6 +4,7 @@
 
 import type { Crab } from './crab';
 import type { MoraleOutcome } from './morale';
+import type { Facing } from './facing';
 import type { AdvancedRule } from './rules';
 import type { WorkKind } from './works';
 
@@ -77,6 +78,8 @@ export interface Unit {
   home: Point;
   /** Where an attacking unit stood when its order's halt began. */
   haltedAt?: Point;
+  /** Which way its front is, with the Facing rule (facing.ts): up, right, down or left on the map. Ships and those who do not fight have none. */
+  facing?: Facing;
   /** Where the battle has sent it, for this turn of its side: it takes no other orders, and marches there by itself when the turn ends (errand.ts). */
   errand?: Point;
   /** A player's marching orders: where the unit marches on to by itself at the end of its side's turns (march.ts). */
@@ -466,7 +469,7 @@ export interface Scenario {
   unarmed?: string[];
   /** Units with spare rifles, all loaded: they fire back at full strength, whatever the attack did to them. */
   rifles?: string[];
-  /** Both armies are raw: what is taken off the Leadership of every unit that has none of its own (morale.ts). */
+  /** Both armies are raw: what is taken off the Nerve of every unit that has none of its own (morale.ts). */
   raw?: number;
   /** Boats with a heavy mortar, which throws shells far (MORTAR_RANGE), but only at the land. Give them in `aground` too. */
   mortars?: string[];

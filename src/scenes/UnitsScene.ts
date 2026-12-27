@@ -271,7 +271,7 @@ export class UnitsScene extends Phaser.Scene {
       ['Move and fire', s.maxRange ? yesNo(!s.indirect) : 'No'],
       ['Fires back', s.maxRange ? yesNo(!s.indirect) : 'No'],
       ['Takes objectives', s.canCapture ? `In ${CAPTURE_POINTS / 10} turns or more` : 'No'],
-      ['Leadership', s.leadership ? `${s.leadership}: holds on two dice of ${s.leadership} or less` : 'Never tests its nerve'],
+      ['Nerve', s.nerve ? `${s.nerve}: holds ${s.nerve} in 10` : 'No nerve checks'],
     ];
   }
 
@@ -322,11 +322,11 @@ export class UnitsScene extends Phaser.Scene {
     // --- its numbers ---
     heading(left, y0, 270, 'Base stats');
     this.facts(type).forEach(([name, value], i) => {
-      put(left, y0 + 34 + i * 27, name, 16, FAINT);
-      put(left + 270, y0 + 34 + i * 27, value, 16, INK, 'bold').setOrigin(1, 0);
+      put(left, y0 + 34 + i * 26, name, 16, FAINT);
+      put(left + 270, y0 + 34 + i * 26, value, 16, INK, 'bold').setOrigin(1, 0);
     });
-    heading(left, y0 + 194, 270, 'Where you meet it');
-    put(left, y0 + 226, seenIn(type), 16).setWordWrapWidth(270);
+    heading(left, y0 + 202, 270, 'Where you meet it');
+    put(left, y0 + 234, seenIn(type), 16).setWordWrapWidth(270);
 
     // --- damage both ways ---
     const dx = left + 306;

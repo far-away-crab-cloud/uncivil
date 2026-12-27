@@ -5,7 +5,8 @@ import { ATTACK_BONUS, BONUS_EFFECT, BONUSES, DEFEND_BONUS, PROMOTION_BONUS } fr
 import { AID_SHARE, AID_STRENGTH, BASE_DAMAGE, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, CAPTURE_POINTS, DAMAGE_SCALE, MINE_CHANCE, MINE_DAMAGE, MORTAR_RANGE, NIGHT_CUT, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from '../src/engine/data';
 import { DIFFICULTIES, difficultyName, HITS } from '../src/engine/difficulty';
 import { CONTACT } from '../src/engine/march';
-import { CORNERED, FIRM, holdChance, KNOWN, MORALE_HARD, MORALE_LEAST, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
+import { FAR_REAR_NERVE, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
+import { CORNERED, FIRM, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, MORALE_HARD, MORALE_LEAST, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
 import { PICKETS_SEE, RIDERS_SEE } from '../src/engine/plans';
 import { DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
 import type { Scenario, Side, Terrain, UnitType } from '../src/engine/types';
@@ -29,11 +30,11 @@ function units(): string {
     return maxRange < minRange ? '–' : minRange === maxRange ? minRange : `${minRange}–${maxRange}`;
   };
   return table([
-    ['Unit', 'Move', 'Range', 'Moves and attacks', 'Fires back', 'Takes objectives', 'Volleys', 'Leadership'],
+    ['Unit', 'Move', 'Range', 'Moves and attacks', 'Fires back', 'Takes objectives', 'Volleys', 'Nerve'],
     ...TYPES.map((t) => {
       const s = UNIT_STATS[t];
       const armed = s.maxRange >= s.minRange;
-      return [s.label, s.move, reach(t), !armed ? '–' : s.indirect ? 'no' : 'yes', !armed ? '–' : s.indirect ? 'no' : 'yes', s.canCapture ? 'yes' : 'no', VOLLEYS[t] ?? '–', s.leadership || '–'];
+      return [s.label, s.move, reach(t), !armed ? '–' : s.indirect ? 'no' : 'yes', !armed ? '–' : s.indirect ? 'no' : 'yes', s.canCapture ? 'yes' : 'no', VOLLEYS[t] ?? '–', s.nerve || '–'];
     }),
   ]);
 }
@@ -74,7 +75,7 @@ function commanders(): string {
   ]);
 }
 
-const brigades = (): string => table([['Brigade', 'Side', 'Leadership'], ...Object.entries(KNOWN).map(([k, n]) => [lineageName(k), k.startsWith('union:') ? 'Union' : 'Confederate', n])]);
+const brigades = (): string => table([['Brigade', 'Side', 'Nerve'], ...Object.entries(KNOWN).map(([k, n]) => [lineageName(k), k.startsWith('union:') ? 'Union' : 'Confederate', n])]);
 
 const difficulty = (): string => table([['Level', "The computer's hits", "The player's hits"], ...DIFFICULTIES.map((d) => [difficultyName(d), pct(HITS[d].dealt), pct(HITS[d].taken)])]);
 
@@ -113,7 +114,7 @@ function conditions(): string {
       const { side, people, from, until } = b.leaderless;
       says.push(`Nobody commands the ${side === 'union' ? 'Union' : 'Confederates'} on ${turnsInWords(Array.from({ length: until - from + 1 }, (_, i) => from + i))}: every unit of theirs goes 1 tile less, but at least 1, and ${people.map((id) => b.characters.find((c) => c.id === id)!.name).join(' and ')} give no advantage`);
     }
-    if (b.raw) says.push(`Both armies are raw: every unit without a Leadership of its own has ${b.raw} less`);
+    if (b.raw) says.push(`Both armies are raw: every unit without a Nerve of its own has ${b.raw} less`);
     if (b.allDig) says.push(`From turn ${b.allDig} infantry of both sides can dig earthworks where it stands, as engineers do`);
     if (b.pits) says.push(`Rifle pits are dug on ${b.pits.length} tiles before the battle`);
     if (b.unready) says.push(`${b.unready.units.map((id) => b.units.find((u) => u.id === id)!.name).join(', ')} take no orders before turn ${b.unready.from + 1}, and cannot fire back when attacked on ${turnsInWords(Array.from({ length: b.unready.until - b.unready.from + 1 }, (_, i) => b.unready!.from + i))}`);
@@ -172,14 +173,22 @@ export const FACTS: string[] = [
   `fires back with ${pct(SIMULTANEOUS_FIRE)} of the health it had before the hit`,
   `takes at least ${pct(STUN_LEAST)} of the health the target had left can stun`,
   `Mortars ignore ${PLUNGING} stars of cover`,
-  `loses at least ${pct(MORALE_LEAST)} of the health it had to one attack tests its nerve`,
-  `Leadership 7 holds ${pct(holdChance(7))} of the time, 8 ${pct(holdChance(8))}, 9 ${pct(holdChance(9))} and 10 ${pct(holdChance(10))}`,
+  `loses at least ${pct(MORALE_LEAST)} of the health it had to one attack makes a **nerve check**`,
+  `Nerve 6 holds ${pct(holdChance(6))} of the time, 7 ${pct(holdChance(7))} and 8 ${pct(holdChance(8))}`,
+  `never less than ${NERVE_LEAST} nor more than ${NERVE_MOST}`,
+  `**Nerve**, from ${NERVE_LEAST} to ${NERVE_MOST}`,
   `1 less if the attack took at least ${pct(MORALE_HARD)} of its health`,
   `${FIRM} more if it stands firm`,
   `has more than ${ROUT_AT / 10} health left`,
   `if it has ${ROUT_AT / 10} health or less left, is **routed**`,
+  'These make no nerve checks: ships, units that do not fight, and troops in a fort, earthworks or a sunken road',
   `it stays and loses ${CORNERED / 10} more health`,
   `if no enemy that can fight is within ${RALLY_REACH} tiles`,
+  `${SIDE_NERVE} less if it is attacked at its side, ${REAR_NERVE} less if it is attacked from behind, and ${FAR_REAR_NERVE} less if it is fired on from behind at a distance`,
+  `**beside the unit at its side** does ${pct(SIDE_DAMAGE)} more damage`,
+  `**beside the unit behind it** does ${pct(REAR_DAMAGE)} more damage, and the unit does not fire back`,
+  `toward the nearest enemy that can fight within ${SIGHT} tiles`,
+  `or within ${SIGHT} tiles if that is more`,
   `is hit ${pct(trapped('crater'))} harder by anyone who is not in one too, among spiked logs ${pct(trapped('spikes'))}, and in stumps and wire ${pct(trapped('wire'))}`,
   `Guns hit a target ${pct(SPOTTED_BONUS - 1)} harder if it is within ${SIGNAL_REACH} tiles of a friendly`,
   `An objective has ${CAPTURE_POINTS} capture points`,

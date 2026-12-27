@@ -6,6 +6,7 @@ import { performAction, type ActionOutcome, type UnitAction } from './engine/act
 import { getDifficulty, type Difficulty } from './engine/difficulty';
 import { crabTurn, liveCrabs, spawnCrab } from './engine/crab';
 import { createGame, endTurn, type AdvancedRule } from './engine/rules';
+import { faceAll, FACINGS } from './engine/facing';
 import type { GameResult, GameState, Scenario, Side, Unit, UnitSpec } from './engine/types';
 import { annihilationVersion } from './scenario/annihilation';
 import { findBattle } from './scenario/index';
@@ -145,7 +146,8 @@ export class Recorder {
   /** unit, x, y, what it does, target (a unit's number, or below 0 for a crab), flags, work, x and y of the work */
   private write(a: UnitAction): number[] {
     const target = !a.targetId ? 0 : a.targetId.startsWith('crab:') ? -Number(a.targetId.slice(5)) : this.numberOf(a.targetId) + 1;
-    const flags = (a.outright ? 1 : 0) + (a.torpedoed === undefined ? 0 : a.torpedoed ? 2 : 4);
+    // from 8 up: the way it was told to face, and whether it stays on guard, which decide how it stands when it is attacked (engine/facing.ts)
+    const flags = (a.outright ? 1 : 0) + (a.torpedoed === undefined ? 0 : a.torpedoed ? 2 : 4) + (a.face ? (FACINGS.indexOf(a.face) + 1) * 8 : 0) + (a.guard ? 64 : 0);
     const out = [this.numberOf(a.unitId), a.to.x, a.to.y, DOES.indexOf(a.then), target, flags, ...(a.work && a.at ? [WORKS.indexOf(a.work) + 1, a.at.x, a.at.y] : [])];
     while (out.length > 4 && !out.at(-1)) if (a.work) break; else out.pop();
     return out;
@@ -264,6 +266,7 @@ export class Player {
       this.hp.set(u.id, u.hp);
       return true;
     });
+    faceAll(state); // from where they really began
     state.fielded = { ...r.fielded };
     state.computer = r.computer;
     state.difficulty = r.difficulty;
@@ -320,6 +323,8 @@ export class Player {
       ...(target ? { targetId: target < 0 ? `crab:${-target}` : ids[target - 1] } : {}),
       ...(flags & 1 ? { outright: true } : {}),
       ...(flags & 6 ? { torpedoed: !!(flags & 2) } : {}),
+      ...(flags & 56 ? { face: FACINGS[((flags & 56) >> 3) - 1] } : {}),
+      ...(flags & 64 ? { guard: true } : {}),
       ...(work ? { work: WORKS[work - 1], at: { x: wx, y: wy } } : {}),
     };
   }

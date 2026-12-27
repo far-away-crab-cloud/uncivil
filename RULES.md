@@ -22,29 +22,29 @@ Contents: [1. The basics](#1-the-basics) · [2. The turn](#2-the-turn) · [3. Th
 4. **Guard:** the unit stays where it is, on later turns too, until it gets another order. At the end of each of its side's later turns it attacks an enemy in range, if there is one: the one most worth it, for the damage it does, the danger that the enemy is, and the return fire. It does not move for that, fights back as usual, and is not counted among the units still to act.
 5. **March:** a unit sent somewhere too far for one turn goes on by itself at the end of each of its side's turns. It halts if an enemy that can fight comes within 3 tiles.
 6. **Line of works:** engineers can be given a line to dig, to set spiked logs along, or to bridge. At the end of each of their side's turns they do one turn's work, or move on if there is none left beside them. They stop if an enemy that can fight is next to them, and move no further with one within 3 tiles.
-7. The last order can be taken back. The dice stay the same.
+7. The last order can be taken back. The luck stays the same.
 
 ## 3. The units
 
-| Unit | Move | Range | Moves and attacks | Fires back | Takes objectives | Volleys | Leadership |
+| Unit | Move | Range | Moves and attacks | Fires back | Takes objectives | Volleys | Nerve |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Infantry | 3 | 1 | yes | yes | yes | 4 | 7 |
-| Cavalry | 6 | 1 | yes | yes | no | 4 | 7 |
-| Dismounted Cavalry | 3 | 1 | yes | yes | yes | 4 | 7 |
-| Artillery | 4 | 2–3 | no | no | no | 3 | 8 |
-| Horse Artillery | 5 | 2 | yes | yes | no | 3 | 8 |
-| Mortars | 2 | 3–5 | no | no | no | – | 8 |
-| Sharpshooters | 3 | 1–2 | no | no | no | 4 | 8 |
+| Infantry | 3 | 1 | yes | yes | yes | 4 | 6 |
+| Cavalry | 6 | 1 | yes | yes | no | 4 | 6 |
+| Dismounted Cavalry | 3 | 1 | yes | yes | yes | 4 | 6 |
+| Artillery | 4 | 2–3 | no | no | no | 3 | 7 |
+| Horse Artillery | 5 | 2 | yes | yes | no | 3 | 7 |
+| Mortars | 2 | 3–5 | no | no | no | – | 7 |
+| Sharpshooters | 3 | 1–2 | no | no | no | 4 | 7 |
 | Civilians | 3 | – | – | – | no | – | – |
 | Wagons | 4 | – | – | – | no | – | – |
-| Engineers | 3 | 1 | yes | yes | no | 4 | 7 |
+| Engineers | 3 | 1 | yes | yes | no | 4 | 6 |
 | Signal Corps | 3 | – | – | – | no | – | – |
 | Ambulances | 4 | – | – | – | no | – | – |
 | Ordnance Wagons | 4 | – | – | – | no | – | – |
 | Ironclads | 3 | 1–3 | yes | yes | no | – | – |
 | Gunboats | 5 | 1–3 | yes | yes | no | – | – |
 
-Leadership is what a unit tests its nerve against ([morale](#morale)); – is a unit that never tests. Volleys count only under the optional rule [Ammunition](#11-optional-rules). Ordnance wagons are only there under it too. Dismounted cavalry are troopers who have left their horses behind and fight on foot, usually as light skirmishers with short-barreled carbines. They hit less hard than infantry, partly because one man in four stays back to hold the horses ([optional rules](#11-optional-rules)).
+Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale)); – is a unit that makes no nerve checks. Volleys count only under the optional rule [Ammunition](#11-optional-rules). Ordnance wagons are only there under it too. Dismounted cavalry are troopers who have left their horses behind and fight on foot, usually as light skirmishers with short-barreled carbines. They hit less hard than infantry, partly because one man in four stays back to hold the horses ([optional rules](#11-optional-rules)).
 
 - **Range from high ground:** artillery and horse artillery on a hill or in a fort reach 1 tile further. Mortars do not.
 - **Moves and attacks:** a unit with "no" may move, or attack, but not both in one turn.
@@ -121,46 +121,63 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
 
 ### Morale
 
-1. Every unit that fights on land has a **Leadership** ([the units](#3-the-units)). A few brigades have one of their own ([below](#brigades-known-for-their-nerve)), and in [some battles](#conditions-of-single-battles) both armies are raw.
-2. A unit that loses at least 20% of the health it had to one attack tests its nerve, after it has fired back. Two dice are rolled, and it holds if they come to its Leadership or less. Leadership 7 holds 58% of the time, 8 72%, 9 83% and 10 92%.
-3. For the test its Leadership counts
+1. Every unit that fights on land has a **Nerve**, from 1 to 9 ([the units](#3-the-units)): how many times in 10 it holds when it is hit hard. It is never 0 and never 10, whatever counts for or against a unit: no unit is sure to run, and none is sure to hold. A few brigades have one of their own ([below](#brigades-known-for-their-nerve)), and in [some battles](#conditions-of-single-battles) both armies are raw.
+2. A unit that loses at least 20% of the health it had to one attack makes a **nerve check**, after it has fired back. It holds as many times in 10 as its Nerve says: Nerve 6 holds 60% of the time, 7 70% and 8 80%.
+3. For the check its Nerve counts as follows, but never less than 1 nor more than 9:
    - 1 less if the attack took at least 40% of its health;
    - 1 less with two or more enemies that can fight beside it;
+   - 1 less if it is attacked at its side, 2 less if it is attacked from behind, and 1 less if it is fired on from behind at a distance ([facing](#facing));
    - 1 more with a friend that can fight beside it;
    - 1 more for each [veteran star](#12-campaigns);
    - 2 more if it stands firm ([commanders](#8-commanders)).
-4. A unit that fails, and has more than 3 health left, is
+4. A unit that fails the check, and has more than 3 health left, is
    - **pinned**, if the attacker is 2 or more tiles away: on its side's next turn it may act where it stands, but not move;
    - **driven back**, if the attacker is beside it: it goes one tile away from the attacker, to a free tile that it can stand on, out of the enemy's reach if it can be. If there is none, it stays and loses 1 more health.
-5. A unit that fails, if it has 3 health or less left, is **routed**: it runs as far from the enemy as its move takes it, and its orders are forgotten.
+5. A unit that fails the check, if it has 3 health or less left, is **routed**: it runs as far from the enemy as its move takes it, and its orders are forgotten.
    - At the start of each of its side's turns it rallies, and can act at once, if no enemy that can fight is within 3 tiles. If one is, it runs on and does nothing else.
    - It does not fire back, takes no objectives, and has no zone of control.
    - An attack on it destroys it.
-6. These never test: ships, units that do not fight, and troops in a fort, earthworks or a sunken road. Only an attack calls for a test, not return fire.
+6. These make no nerve checks: ships, units that do not fight, and troops in a fort, earthworks or a sunken road. Only an attack calls for one, not return fire.
 7. There is no morale in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it.
 
 #### Brigades known for their nerve
 
-| Brigade | Side | Leadership |
+| Brigade | Side | Nerve |
 | --- | --- | --- |
-| Iron Brigade | Union | 9 |
-| The Iron Brigade | Union | 9 |
-| Black Hat Brigade | Union | 9 |
-| Irish Brigade | Union | 9 |
-| Vermont Brigade | Union | 9 |
-| U.S. Regulars | Union | 9 |
-| The Regulars | Union | 9 |
-| Lightning Brigade | Union | 9 |
-| Stonewall Brigade | Confederate | 9 |
-| Texas Brigade | Confederate | 9 |
-| Orphan Brigade | Confederate | 9 |
-| The Orphan Brigade | Confederate | 9 |
-| Louisiana Tigers | Confederate | 9 |
-| VMI Cadets | Confederate | 8 |
-| Georgia Militia | Confederate | 5 |
-| N.C. Junior Reserves | Confederate | 5 |
+| Iron Brigade | Union | 8 |
+| The Iron Brigade | Union | 8 |
+| Black Hat Brigade | Union | 8 |
+| Irish Brigade | Union | 8 |
+| Vermont Brigade | Union | 8 |
+| U.S. Regulars | Union | 8 |
+| The Regulars | Union | 8 |
+| Lightning Brigade | Union | 8 |
+| Stonewall Brigade | Confederate | 8 |
+| Texas Brigade | Confederate | 8 |
+| Orphan Brigade | Confederate | 8 |
+| The Orphan Brigade | Confederate | 8 |
+| Louisiana Tigers | Confederate | 8 |
+| VMI Cadets | Confederate | 7 |
+| Georgia Militia | Confederate | 3 |
+| N.C. Junior Reserves | Confederate | 3 |
 
 A brigade goes by its name without its commander's, so the Iron Brigade is the same under Gibbon and under Meredith.
+
+### Facing
+
+1. Every unit that fights on land has a **front**: it faces up, right, down or left on the map, and a white bar with a point on that edge of its tile shows it. Ships and units that do not fight have none.
+2. Seen from the unit, the tile before it is its front, the two tiles beside it are its sides, and the tile behind it is its rear. At a distance, an attacker is behind it if he is farther back than he is to either side.
+3. An attack by an enemy **beside the unit at its side** does 15% more damage.
+4. An attack by an enemy **beside the unit behind it** does 30% more damage, and the unit does not fire back.
+5. Both shake its nerve, and so does fire from behind it at a distance ([morale](#morale)).
+6. A unit turns only on its own side's turn:
+   - toward the enemy it attacks;
+   - the way the player says, with **Face**: it stays where it has moved to, without firing, and is done for the turn;
+   - by itself, when it has done anything else it was told: toward the nearest enemy that can fight within 3 tiles, and with none so near, the way it came. A unit that is given no order keeps its facing.
+   - A unit on guard turns toward the nearest enemy in its range, or within 3 tiles if that is more, each time its side ends the turn.
+7. A unit that comes onto the field, or rallies, faces the nearest enemy. A unit that is attacked does not turn.
+8. Troops in a fort, earthworks or a sunken road have no side and no rear, and neither have the routed.
+9. There is no facing in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it.
 
 ### Fire
 
@@ -479,15 +496,15 @@ One random battle in four has dry woods, but never when there is snow on the gro
 
 A random battle is fought somewhere near one of the 20 cities that the weather of the battles is taken from, each as likely as the others, or with snow on the ground near one where it snows in that month. Its [weather](#weather) starts and changes by the climate of that place and month.
 
-The storms at Chantilly and New Market break on their turn whatever the dice say, and it does not rain there before. They last to the end. So do the fog at Appomattox Court House and Fort Sanders until it lifts. At Fort Sumter the weather is always the real one from turn 5 to 7: rain, a thunderstorm in the night, and a clear morning. In dry woods it rains less than a third as often as elsewhere.
+The storms at Chantilly and New Market break on their turn whatever the weather would otherwise be, and it does not rain there before. They last to the end. So do the fog at Appomattox Court House and Fort Sanders until it lifts. At Fort Sumter the weather is always the real one from turn 5 to 7: rain, a thunderstorm in the night, and a clear morning. In dry woods it rains less than a third as often as elsewhere.
 
 A random battle starts before dawn, at dawn, in the morning, at noon, in the afternoon, late in the afternoon or in the evening, each as often as the others. One that starts in the morning lasts until night; in the others each turn takes three quarters of an hour, and on the turns that fall in the dark, fire from more than 1 tile away does 40% less.
 
 | Battle | What is different |
 | --- | --- |
 | Fort Sumter | Dark until turn 1: fire from more than 1 tile away does 40% less. Night on turn 6: fire from more than 1 tile away does 40% less. The rain on turn 5 puts out the fires in the barracks. The weather is settled: rain on turn 5, thunderstorm on turn 6, clear on turn 7. The guns of the Union have powder for 24 shots between them |
-| First Bull Run | Both armies are raw: every unit without a Leadership of its own has 1 less |
-| Wilson's Creek | Both armies are raw: every unit without a Leadership of its own has 1 less |
+| First Bull Run | Both armies are raw: every unit without a Nerve of its own has 1 less |
+| Wilson's Creek | Both armies are raw: every unit without a Nerve of its own has 1 less |
 | Fort Henry | The Union cannot break while reinforcements are still to come |
 | Fort Donelson | The Union cannot break while reinforcements are still to come |
 | Pea Ridge | Night on turn 7: fire from more than 1 tile away does 40% less |

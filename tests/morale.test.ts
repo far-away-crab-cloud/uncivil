@@ -1,7 +1,7 @@
-// Morale: a unit that is hit hard tests its nerve against its Leadership, and is pinned, driven back or routed if it fails.
+// Morale: a unit that is hit hard holds as many times in 10 as its Nerve says, and is pinned, driven back or routed if it does not.
 import { describe, expect, it } from 'vitest';
 import { UNIT_STATS } from '../src/engine/data';
-import { CORNERED, fallBackTile, hasMorale, holdChance, KNOWN, leadershipOf, moraleForecast, moraleNeeds, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
+import { CORNERED, fallBackTile, hasMorale, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, nerveOf, moraleForecast, moraleNeeds, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
 import { attack, canCapture, canCounter, endTurn, forecast, manhattan, reachableTiles, STANDARD_RULES, unitAt } from '../src/engine/rules';
 import { attackWorth, outlook } from '../src/engine/targets';
 import type { GameState, Scenario, UnitSpec, UnitType } from '../src/engine/types';
@@ -23,31 +23,31 @@ function outcomes(make: () => GameState, a = 'a', d = 'd') {
   });
 }
 
-describe('Leadership', () => {
+describe('Nerve', () => {
   it('is a number for each kind that fights on land, and none for ships and those who do not fight', () => {
     const s = field(open(3), [], RULE);
-    const of = (type: UnitType) => leadershipOf(s, { side: 'union', name: 'x', type });
-    expect((['infantry', 'cavalry', 'dismounted', 'engineer'] as const).map(of)).toEqual([7, 7, 7, 7]);
-    expect((['artillery', 'horse', 'mortar', 'sharpshooter'] as const).map(of)).toEqual([8, 8, 8, 8]);
+    const of = (type: UnitType) => nerveOf(s, { side: 'union', name: 'x', type });
+    expect((['infantry', 'cavalry', 'dismounted', 'engineer'] as const).map(of)).toEqual([6, 6, 6, 6]);
+    expect((['artillery', 'horse', 'mortar', 'sharpshooter'] as const).map(of)).toEqual([7, 7, 7, 7]);
     expect((['civilian', 'wagon', 'signal', 'ambulance', 'ordnance', 'ironclad', 'gunboat'] as const).map(of)).toEqual([0, 0, 0, 0, 0, 0, 0]);
   });
 
   it('is their own for brigades known for their nerve, whoever leads them', () => {
     const s = field(open(3), [], RULE);
-    expect(leadershipOf(s, { side: 'union', name: 'Iron Brigade (Meredith)', type: 'infantry' })).toBe(9);
-    expect(leadershipOf(s, { side: 'confederate', name: 'Georgia Militia (Smith)', type: 'infantry' })).toBe(5);
-    expect(leadershipOf(s, { side: 'confederate', name: 'Iron Brigade', type: 'infantry' })).toBe(7); // the other side has none of that name
-    for (const n of Object.values(KNOWN)) expect(n).toBeGreaterThanOrEqual(2);
+    expect(nerveOf(s, { side: 'union', name: 'Iron Brigade (Meredith)', type: 'infantry' })).toBe(8);
+    expect(nerveOf(s, { side: 'confederate', name: 'Georgia Militia (Smith)', type: 'infantry' })).toBe(3);
+    expect(nerveOf(s, { side: 'confederate', name: 'Iron Brigade', type: 'infantry' })).toBe(6); // the other side has none of that name
+    for (const n of Object.values(KNOWN)) expect(n >= NERVE_LEAST && n <= NERVE_MOST).toBe(true);
   });
 
   it('is lower in a raw army, but not for a brigade with its own', () => {
     const s = field(open(3), [], { ...RULE, raw: 1 });
-    expect(leadershipOf(s, { side: 'union', name: 'x', type: 'infantry' })).toBe(6);
-    expect(leadershipOf(s, { side: 'confederate', name: 'Stonewall Brigade', type: 'infantry' })).toBe(9);
+    expect(nerveOf(s, { side: 'union', name: 'x', type: 'infantry' })).toBe(5);
+    expect(nerveOf(s, { side: 'confederate', name: 'Stonewall Brigade', type: 'infantry' })).toBe(8);
   });
 
-  it('holds on two dice as often as the rules say', () => {
-    expect([1, 2, 7, 8, 9, 10, 12, 13].map((n) => Math.round(holdChance(n) * 100))).toEqual([0, 3, 58, 72, 83, 92, 100, 100]);
+  it('is how many times in 10 the unit holds, and never none or all of them', () => {
+    expect([-2, 0, 1, 3, 6, 7, 9, 10, 14].map((n) => Math.round(holdChance(n) * 100))).toEqual([10, 10, 10, 30, 60, 70, 90, 90, 90]);
   });
 });
 
@@ -73,28 +73,28 @@ describe('The test of nerve', () => {
     const s = duel();
     const d = the(s, 'd');
     expect(moraleNeeds(s, d, 19, 100)).toBeNull();
-    expect(moraleNeeds(s, d, 20, 100)).toBe(7);
-    expect(moraleNeeds(s, d, 10, 50)).toBe(7);
+    expect(moraleNeeds(s, d, 20, 100)).toBe(6);
+    expect(moraleNeeds(s, d, 10, 50)).toBe(6);
     expect(moraleNeeds(s, d, 100, 100)).toBeNull(); // nobody is left to test
   });
 
   it('counts a heavy blow and enemies on two sides against the unit, and a friend beside it for it', () => {
     const s = duel();
-    expect(moraleNeeds(s, the(s, 'd'), 40, 100)).toBe(6);
+    expect(moraleNeeds(s, the(s, 'd'), 40, 100)).toBe(5);
     const crowded = duel(RULE, [u('b', 'union', 3, 0)]);
-    expect(moraleNeeds(crowded, the(crowded, 'd'), 20, 100)).toBe(6);
+    expect(moraleNeeds(crowded, the(crowded, 'd'), 20, 100)).toBe(5);
     const backed = duel(RULE, [u('e', 'confederate', 4, 1)]);
-    expect(moraleNeeds(backed, the(backed, 'd'), 20, 100)).toBe(8);
+    expect(moraleNeeds(backed, the(backed, 'd'), 20, 100)).toBe(7);
     const both = duel(RULE, [u('b', 'union', 3, 0), u('e', 'confederate', 4, 1)]);
-    expect(moraleNeeds(both, the(both, 'd'), 45, 100)).toBe(6);
+    expect(moraleNeeds(both, the(both, 'd'), 45, 100)).toBe(5);
     // those who cannot fight count for nobody
     const wagons = duel(RULE, [u('b', 'union', 3, 0, 'wagon'), u('e', 'confederate', 4, 1, 'ambulance')]);
-    expect(moraleNeeds(wagons, the(wagons, 'd'), 20, 100)).toBe(7);
+    expect(moraleNeeds(wagons, the(wagons, 'd'), 20, 100)).toBe(6);
   });
 
   it('counts a veteran star for the unit', () => {
     const s = field(open(7), [u('a', 'union', 2, 1), named(u('d', 'confederate', 3, 1), 'Texas Brigade (Hood)')], { ...RULE, veterans: { 'confederate:Texas Brigade': 2 } });
-    expect(moraleNeeds(s, the(s, 'd'), 20, 100)).toBe(11);
+    expect(moraleNeeds(s, the(s, 'd'), 20, 100)).toBe(9); // 8 and 2 stars, and 9 is the most
   });
 
   it('is never made by ships, by those who do not fight, or behind works', () => {
@@ -108,15 +108,15 @@ describe('The test of nerve', () => {
     }
   });
 
-  it('holds or drives the unit back when the enemy is beside it, by the dice', () => {
+  it('holds or drives the unit back when the enemy is beside it, about as often as its Nerve says', () => {
     const all = outcomes(() => duel());
     const tested = all.filter((o) => o.result.morale);
     expect(tested.length).toBeGreaterThan(100);
     for (const { result, after, s } of tested) {
       const m = result.morale!;
-      expect(m.needs).toBe(7);
-      const held = m.dice[0] + m.dice[1] <= m.needs;
-      expect(m.result).toBe(held ? 'held' : 'back');
+      expect(m.needs).toBe(6);
+      const held = m.result === 'held';
+      expect(['held', 'back']).toContain(m.result);
       expect([after!.x, after!.y]).toEqual(held ? [3, 1] : [m.to!.x, m.to!.y]);
       if (!held) {
         expect(manhattan(m.to!, the(s, 'a'))).toBe(2);
@@ -221,13 +221,13 @@ describe('The test of nerve', () => {
 });
 
 describe("The unit's card", () => {
-  it('has Leadership as it stands now, and says what counts for and against it', () => {
+  it('has Nerve as it stands now, and says what counts for and against it', () => {
     const s = field(open(7), [u('a', 'union', 2, 1), u('b', 'union', 3, 0), u('d', 'confederate', 3, 1), u('e', 'confederate', 5, 1), u('w', 'confederate', 6, 1, 'wagon')], RULE);
-    expect(unitRow(s, the(s, 'd')).lead).toBe('6');
-    expect(unitRow(s, the(s, 'd')).notes).toContain('Leadership 7, −1 enemies on two sides: holds 42%');
-    expect(unitRow(s, the(s, 'e')).lead).toBe('7');
-    expect(unitRow(s, the(s, 'e')).notes).toContain('Leadership 7: holds 58%');
-    expect(unitRow(s, the(s, 'w')).lead).toBe('–');
+    expect(unitRow(s, the(s, 'd')).nerve).toBe('5');
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Nerve 6, −1 enemies on two sides: hit hard, it holds 5 times in 10');
+    expect(unitRow(s, the(s, 'e')).nerve).toBe('6');
+    expect(unitRow(s, the(s, 'e')).notes).toContain('Nerve 6: hit hard, it holds 6 times in 10');
+    expect(unitRow(s, the(s, 'w')).nerve).toBe('–');
     the(s, 'd').pinned = true;
     the(s, 'e').routed = true;
     expect(unitRow(s, the(s, 'd')).notes).toContain('Pinned');
@@ -236,11 +236,11 @@ describe("The unit's card", () => {
 
   it('says that troops behind works are not tested, and nothing where there is no morale', () => {
     const works = field(['..W....'], [u('a', 'union', 1, 0), u('d', 'confederate', 2, 0)], RULE);
-    expect(unitRow(works, the(works, 'd'))).toMatchObject({ lead: '–' });
-    expect(unitRow(works, the(works, 'd')).notes).toContain('Behind works: its nerve is not tested');
+    expect(unitRow(works, the(works, 'd'))).toMatchObject({ nerve: '–' });
+    expect(unitRow(works, the(works, 'd')).notes).toContain('Behind works: it makes no nerve checks');
     const without = field(open(7), [u('a', 'union', 2, 1), u('d', 'confederate', 3, 1)]);
-    expect(unitRow(without, the(without, 'd')).lead).toBe('–');
-    expect(unitRow(without, the(without, 'd')).notes.join()).not.toContain('Leadership');
+    expect(unitRow(without, the(without, 'd')).nerve).toBe('–');
+    expect(unitRow(without, the(without, 'd')).notes.join()).not.toContain('Nerve');
   });
 });
 
@@ -250,7 +250,7 @@ describe('The forecast of an attack', () => {
     const f = forecast(s, the(s, 'a'), the(s, 'd'), the(s, 'a'));
     const near = moraleForecast(s, the(s, 'a'), the(s, 'd'), f.minDamage, f.maxDamage)!;
     expect(near.as).toBe('back');
-    expect(near.most).toBeCloseTo(1 - holdChance(7));
+    expect(near.most).toBeCloseTo(0.4); // Nerve 6
     expect(near.least).toBeLessThanOrEqual(near.most);
     const g = forecast(s, the(s, 'g'), the(s, 'd'), the(s, 'g'));
     expect(moraleForecast(s, the(s, 'g'), the(s, 'd'), g.minDamage, g.maxDamage)!.as).toBe('pinned');
@@ -280,7 +280,7 @@ describe('The computer', () => {
     expect(attackWorth(outlook(s, the(s, 'a')), the(s, 'd'), the(s, 'a')).kill).toBe(1);
   });
 
-  it('has a Leadership in the table for every kind of unit', () => {
-    for (const s of Object.values(UNIT_STATS)) expect(s.leadership === 0 || (s.leadership >= 2 && s.leadership <= 12)).toBe(true);
+  it('has a Nerve in the table for every kind of unit', () => {
+    for (const s of Object.values(UNIT_STATS)) expect(s.nerve === 0 || (s.nerve >= NERVE_LEAST && s.nerve <= NERVE_MOST)).toBe(true);
   });
 });

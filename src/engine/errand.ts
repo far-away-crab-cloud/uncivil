@@ -2,6 +2,7 @@
 // orders, and when their side's turn ends each marches by itself toward the place it was sent to. Whoever plays the
 // side, it is the same: the player cannot stop it, and neither can the computer.
 
+import { settleFacing } from './facing';
 import { marchPath, marchStop } from './march';
 import { moveUnit, reachableTiles, unitAt } from './rules';
 import type { GameState, Point, Unit } from './types';
@@ -52,7 +53,9 @@ export function marchErrands(state: GameState): { id: string; path: Point[] }[] 
     const stop = marchStop(state, u, path, reachableTiles(state, u));
     if (stop < 0) continue;
     const leg = path.slice(0, stop + 1);
+    const from = { x: u.x, y: u.y };
     moveUnit(state, u, leg[stop].x, leg[stop].y);
+    settleFacing(state, u, from);
     went.push({ id: u.id, path: leg });
     state.log.push(`${u.name} marches off, as ordered.`);
   }

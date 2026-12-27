@@ -128,6 +128,18 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
     for (const [x, y] of [[-9, -19], [0, -23], [9, -19]]) g.fillStyle(0x1a1a1a, 1).fillRect(x - 4, y - 2, 8, 4).fillRect(x - 2, y - 4, 4, 8).fillStyle(0xfff2a8, 1).fillRect(x - 3, y - 1, 6, 2).fillRect(x - 1, y - 3, 2, 6);
     c.add(g);
   }
+  if (u.facing && !u.routed) {
+    // its front: a bar along that edge of its tile with a point in the middle, out of the way of the marks inside the tile
+    const [fx, fy] = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[u.facing];
+    const g = scene.add.graphics();
+    const draw = (long: number, thick: number, base: number, tip: number, half: number, color: number) => {
+      g.fillStyle(color, 1).fillRect(fx * 22 - (fx ? thick : long) / 2, fy * 22 - (fy ? thick : long) / 2, fx ? thick : long, fy ? thick : long);
+      g.fillTriangle(fx * tip, fy * tip, fx * base - fy * half, fy * base + fx * half, fx * base + fy * half, fy * base - fx * half);
+    };
+    draw(28, 6, 23, 31, 7.5, 0x1a1a1a);
+    draw(24, 2.5, 23.5, 28, 4.5, 0xffffff);
+    c.add(g.setName('front'));
+  }
   if (u.routed) {
     // running: a white flag on a staff over its shoulder
     const g = scene.add.graphics();

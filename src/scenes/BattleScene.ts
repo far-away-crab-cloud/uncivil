@@ -106,6 +106,7 @@ import { keepReplay, replayOk } from '../replays';
 import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
 import { moraleForecast, RALLY_REACH } from '../engine/morale';
+import { angleOf, faces, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE } from '../engine/facing';
 import { awardMedal, goalsFor, MAX_STARS, type Award } from '../medals';
 import { annihilationVersion } from '../scenario/annihilation';
 import { BATTLES, battleById, type PlayMode } from '../scenario/index';
@@ -237,7 +238,7 @@ const MOVE_MS = 90; // per tile
 const INFO_END = 482;
 /** The pictures of the orders in the menu beside a unit. */
 const DEED_PICTURE: Record<string, Picture> = {
-  Attack: 'sabers', Capture: 'capture', March: 'boots', Wait: 'watch', Guard: 'shield', 'Go via here': 'signpost', Cancel: 'back', 'Strike crab': 'sabers', 'Take ferry': 'bridge',
+  Attack: 'sabers', Capture: 'capture', March: 'boots', Wait: 'watch', Guard: 'shield', Face: 'signpost', 'Go via here': 'signpost', Cancel: 'back', 'Strike crab': 'sabers', 'Take ferry': 'bridge',
   [WORK_LABEL.bridge]: 'bridge', [WORK_LABEL.burn]: 'torch', [WORK_LABEL.dig]: 'spade', [WORK_LABEL.pit]: 'spade', [WORK_LABEL.mine]: 'torch', [WORK_LABEL.tend]: 'bandage', [WORK_LABEL.douse]: 'bandage',
   [WORK_LABEL.dismount]: 'boots', [WORK_LABEL.mount]: 'horse', [WORK_LABEL.spike]: 'stakes', [WORK_LABEL.clear]: 'spade',
 };
@@ -2613,6 +2614,7 @@ export class BattleScene extends Phaser.Scene {
     const path = pathFromReach(this.state, this.selected, this.reach!, t.x, t.y);
     await this.animatePath(this.selected.id, path);
     this.dest = t;
+    this.turning = false;
     this.mode = 'menu';
     this.drawOverlay();
     this.openMenu();
@@ -2781,7 +2783,26 @@ export class BattleScene extends Phaser.Scene {
         help: 'Choose the way yourself: the unit will pass through this place. Then click where it should go next. You can add as many places as you like. It stops at one only to capture an objective there.',
       });
     }
-    items.push({ label: 'Cancel', fn: () => this.cancel(), help: 'Take the move back. The unit returns to where it started and can move again.' });
+    // which way it faces when it has got there: left to itself, toward the nearest enemy
+    if (!task && !this.pendingMarch && hasFacing(this.state) && faces(u) && !leavesMap(this.state, probe)) {
+      items.push({
+        label: 'Face',
+        fn: () => {
+          this.turning = true;
+          this.closeMenu();
+          this.openMenu();
+        },
+        help: `Stay here without firing, and choose which way the unit faces. An enemy beside it at its side does ${SIDE_DAMAGE * 100}% more damage, and one behind it ${REAR_DAMAGE * 100}% more, without being fired back at. With Wait, it turns by itself toward the nearest enemy within 3 tiles.`,
+      });
+    }
+    if (this.turning) {
+      items = FACINGS.map((f) => ({
+        label: `Face ${FACING_WORD[f]}`,
+        fn: () => this.finishHumanAction({ unitId: u.id, to: d, then: 'wait', face: f }),
+        help: `Stay here without firing, with the unit's front to the ${f === 'n' ? 'top' : f === 's' ? 'bottom' : FACING_WORD[f]} of the map. The unit is done for this turn.`,
+      }));
+    }
+    items.push({ label: 'Cancel', fn: () => this.cancel(), help: this.turning ? 'Back to the other orders.' : 'Take the move back. The unit returns to where it started and can move again.' });
 
     items = menuOrder(items);
     // a phone has them in a place of their own
@@ -2835,6 +2856,8 @@ export class BattleScene extends Phaser.Scene {
 
   /** What the menu offers. */
   private deeds: Deed[] = [];
+  /** The menu is asking which way the unit should face. */
+  private turning = false;
 
   private closeMenu() {
     this.menu?.destroy();
@@ -2867,6 +2890,7 @@ export class BattleScene extends Phaser.Scene {
   /** `line`: works to go on with by itself. `walk`: the unit is still to be shown walking there. */
   private finishHumanAction(action: UnitAction, line?: Unit['line'], walk = false) {
     this.clearToll();
+    this.turning = false;
     // new orders replace a march; marching on is only for a unit told to march that just waits
     const unit = getUnit(this.state, action.unitId);
     if (unit && !this.state.scenario.tutorial) {
@@ -2929,6 +2953,12 @@ export class BattleScene extends Phaser.Scene {
       this.working = null;
       this.mode = 'menu';
       this.drawOverlay();
+      this.openMenu();
+      return;
+    }
+    if (this.mode === 'menu' && this.turning) {
+      this.turning = false;
+      this.closeMenu();
       this.openMenu();
       return;
     }
@@ -4292,7 +4322,11 @@ export class BattleScene extends Phaser.Scene {
         if (isOut(this.state, { ...this.selected, ...this.dest })) out.push(`${throwsRocks(this.state, this.selected) ? 'Rocks' : 'Bayonets'} only: half damage`);
         const flank = Math.min(FLANK_MAX, flankers(this.state, this.selected, target).length);
         if (flank && FLANK_BONUS) out.push(`Flanked by ${flank} unit${flank > 1 ? 's' : ''}: +${Math.round(flank * FLANK_BONUS * 100)}%`);
-        out.push(f.canCounter ? `Counterattack: up to ${f.counterMax}%${hasRule(this.state, 'reprisal') && standsFirm(this.state, target) ? ' (stands firm)' : ''}` : chargeOf(this.state, this.selected) && manhattan(this.dest, target) === 1 ? 'No counterattack: bayonet charge' : target.stunned || target.shaken ? 'No counterattack: it is stunned' : spent(this.state, target) ? 'No counterattack: it has fired back already' : 'No counterattack');
+        out.push(f.canCounter ? `Counterattack: up to ${f.counterMax}%${hasRule(this.state, 'reprisal') && standsFirm(this.state, target) ? ' (stands firm)' : ''}` : chargeOf(this.state, this.selected) && manhattan(this.dest, target) === 1 ? 'No counterattack: bayonet charge' : target.stunned || target.shaken ? 'No counterattack: it is stunned' : spent(this.state, target) ? 'No counterattack: it has fired back already' : angleOf(this.state, this.dest, target) === 'rear' ? 'No counterattack: you are behind it' : 'No counterattack');
+        const angle = angleOf(this.state, this.dest, target);
+        if (angle === 'rear') out.push(`From behind: +${REAR_DAMAGE * 100}% damage, and its Nerve is ${REAR_NERVE} less`);
+        else if (angle === 'side') out.push(`At its side: +${SIDE_DAMAGE * 100}% damage, and its Nerve is ${SIDE_NERVE} less`);
+        else if (angle === 'far rear') out.push(`From behind: its Nerve is ${FAR_REAR_NERVE} less`);
         const probe = { ...this.selected, ...this.dest };
         const [least, most] = [f.minDamage, f.maxDamage].map((d) => Math.round(stunChance(probe, target, d, inCannonade(this.state, probe)) * 100));
         if (most && !target.shaken && !target.stunned) out.push(`Chance to stun: ${least}–${most}%`);

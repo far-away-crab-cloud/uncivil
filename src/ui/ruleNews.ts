@@ -56,7 +56,7 @@ export function tellRuleNews(onOpen: () => void, onClose: () => void) {
   body.tabIndex = 0; // so that the arrow keys can scroll it
   for (const c of [...news.changes].reverse()) {
     add(body, 'b', c.name);
-    add(body, 'p', c.text);
+    for (const part of c.text.split('\n')) add(body, 'p', part); // a long one comes in paragraphs
   }
   if (rules.length) add(body, 'p', `${one ? 'This rule is' : 'These rules are'} now on by default. ${listed(news.names)} began before that, and we suggest turning ${them} on there.`);
   if (rules.length) {

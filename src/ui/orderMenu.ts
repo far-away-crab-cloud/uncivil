@@ -3,7 +3,7 @@
 import { WORK_LABEL } from '../engine/works';
 
 /** What the ground and the enemy allow just now, then what every unit can do, then what only some kinds can. */
-const ORDER = ['Attack', 'crab', 'Capture', 'March', 'Take ferry', 'Wait', 'Guard', ...Object.values(WORK_LABEL), 'Go via here', 'Cancel'];
+const ORDER = ['Attack', 'crab', 'Face up', 'Face right', 'Face down', 'Face left', 'Capture', 'March', 'Take ferry', 'Wait', 'Guard', ...Object.values(WORK_LABEL), 'Face', 'Go via here', 'Cancel'];
 
 const rank = (label: string) => ORDER.indexOf(/crab/i.test(label) ? 'crab' : label);
 

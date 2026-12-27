@@ -3,6 +3,7 @@ import { ATTACK_BONUS, careerFactor, chargeOf, DEFEND_BONUS, hasBonus, moveOf, s
 import { veteranFactor } from './veterans';
 import { hasMorale, routedTurn, testMorale } from './morale';
 import { beginErrand, marchErrands } from './errand';
+import { angleDamage, angleOf, faceAll, faceAtFirst, guardsFace } from './facing';
 import { noLosses, recordLoss } from './casualties';
 import { hazeNow, isBlinding, isHarsh, mire, openSky, turnWeather, wetPowder } from './weather';
 import { setTerrain } from './works';
@@ -106,6 +107,7 @@ export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[]
     beginErrand(state, u);
     if (takesNoOrders(state, u)) u.moved = u.acted = true;
   }
+  faceAll(state);
   const sky = openSky(state);
   if (sky) state.sky = sky;
   return state;
@@ -273,7 +275,12 @@ export const ADVANCED_RULES = [
   {
     id: 'morale',
     name: 'Morale',
-    help: 'A unit that loses a fifth or more of its health to one attack tests its nerve: two dice must not come to more than its Leadership. If it fails, fire from a distance pins it, so that it cannot move on its next turn; an enemy beside it drives it back a tile; and with 3 health or less it runs, and is destroyed if it is attacked before it rallies. Ships, and troops in a fort, earthworks or a sunken road, never test.',
+    help: 'Every unit that fights on land has a Nerve, from 1 to 9: how many times in 10 it holds when it is hit hard. Most infantry and cavalry have 6, guns and sharpshooters 7. A unit is hit hard when one attack takes a fifth or more of its health: that calls for a nerve check. If it does not hold, fire from 2 or more tiles away pins it, so that it cannot move on its next turn; an enemy beside it drives it back a tile; and with 3 health or less it is routed: it runs, and any attack destroys it, until no enemy is within 3 tiles. Ships, and troops in a fort, earthworks or a sunken road, never lose their nerve.',
+  },
+  {
+    id: 'facing',
+    name: 'Facing',
+    help: 'Every unit that fights on land has a front: a white bar with a point on one edge of its tile. An enemy beside it at its side does 15% more damage, and its Nerve counts 1 less. An enemy beside it behind it does 30% more, its Nerve counts 2 less, and it does not fire back. Fire from behind it from 2 or more tiles away costs it 1 Nerve. A unit turns toward whom it attacks. When it has done anything else, it turns by itself toward the nearest enemy within 3 tiles, or the way you say with Face. Ships, and troops in a fort, earthworks or a sunken road, have no side or rear.',
   },
   { id: 'evalbar', name: 'Eval bar', help: "A bar down the map's left edge shows who is winning and by how much, like a chess engine's. Hover over it to see why." },
   {
@@ -322,13 +329,13 @@ export function ruleList(v: unknown): AdvancedRule[] {
 }
 
 /** Rules that battles are meant to be fought by, and are balanced with. All but the fixed ones can be turned off. */
-export const STANDARD_RULES: readonly AdvancedRule[] = ['contested', 'reprisal', 'dismount', 'morale'];
+export const STANDARD_RULES: readonly AdvancedRule[] = ['contested', 'reprisal', 'dismount', 'morale', 'facing'];
 
 /**
  * Rules that are part of the game, with no switch: every new battle is fought by them, and so is the next battle of a
  * campaign under way. Only a replay or a saved battle from before such a rule goes without it, which is why it is still a rule in the list.
  */
-export const FIXED_RULES: readonly AdvancedRule[] = ['morale'];
+export const FIXED_RULES: readonly AdvancedRule[] = ['morale', 'facing'];
 
 /**
  * Rules that became standard after the game was out, the latest last. Campaigns begun before that are offered them once
@@ -362,9 +369,14 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
     text: 'Its three campaigns can be played again, as the Confederates. The other campaigns and the whole war are not listed for now. Every battle can still be fought by itself.',
   },
   {
-    id: 'morale-2026-12-26',
-    name: 'Units now have morale',
-    text: 'A unit that loses a fifth or more of its health to one attack tests its nerve: two dice must not come to more than its Leadership, which its card shows. If it fails, fire from a distance pins it for a turn, an enemy beside it drives it back a tile, and with 3 health or less it runs, and is destroyed if it is attacked before it rallies. The attack forecast says how likely that is. Troops in a fort, earthworks or a sunken road never test, and nor do ships.',
+    id: 'facing-2026-12-26',
+    name: 'Units have a front, sides and a rear',
+    text: "A white bar with a point, on one edge of a unit's tile, shows which way the unit faces. Its card says so too.\nAn enemy beside it at its side does 15% more damage, and the unit's Nerve counts 1 less. An enemy beside it behind it does 30% more, its Nerve counts 2 less, and it does not fire back. Fire from behind it from 2 or more tiles away costs it 1 Nerve. The forecast of an attack says when it comes at the side or from behind.\nA unit turns toward the enemy it attacks. When it has done anything else you told it, it turns by itself toward the nearest enemy within 3 tiles. Face, a new order in the menu, lets you choose the way instead: the unit stays where it has moved to, and is done for the turn. A unit on guard turns toward the nearest enemy each time you end the turn. A unit that is attacked does not turn, so one that is left facing the wrong way can be taken from behind.\nShips have no front, and troops in a fort, earthworks or a sunken road have no side or rear.",
+  },
+  {
+    id: 'nerve-2026-12-26',
+    name: 'Units have a Nerve, and can lose it',
+    text: "Every unit that fights on land now has a number called Nerve, from 1 to 9. It is how many times in 10 the unit holds when it is hit hard: a unit with Nerve 6 holds 6 times in 10. Most infantry and cavalry have 6, guns and sharpshooters 7, a few famous brigades such as the Iron Brigade and the Stonewall Brigade 8, and militia 3. At First Bull Run and Wilson's Creek, where hardly anyone has been under fire before, everyone has 1 less.\nThe Units screen in the main menu has the Nerve of each kind of unit. In a battle it is on the unit's card in the side panel, in the column with the flag, as it stands at that moment: a friend beside the unit counts as 1 more, and enemies on two sides as 1 less. The note on the card says what is counted.\nA unit is hit hard when one attack takes a fifth or more of its health: that calls for a nerve check. An attack that takes two fifths counts as 1 less. If the unit does not hold, and it was fired on from 2 or more tiles away, it is pinned: it cannot move on its next turn. If the enemy is beside it, it is driven back one tile. If it has 3 health or less left, it is routed: it runs away and does nothing else, and any attack destroys it. It is yours again once no enemy is within 3 tiles.\nBefore you attack, the forecast says how likely the target is to lose its nerve. Troops in a fort, earthworks or a sunken road never do, and nor do ships.",
   },
   {
     id: 'pits-2026-12-26',
@@ -641,6 +653,7 @@ export function computeDamage(
     (trapIn(state, terrainAt(state, attacker.x, attacker.y)) ? 1 : 1 + trapIn(state, ground)) *
     difficultyFactor(state, attacker.side, defender.side) *
     flankFactor(state, attacker, defender) *
+    (attacker.side === state.active ? angleDamage(state, attacker, defender) : 1) * // an attack, not the fire that answers one
     veteranFactor(state, attacker, defender) *
     (isOut(state, attacker) ? BAYONET : 1) *
     (manhattan(attacker, defender) === 1 ? 1 + (chargeOf(state, attacker)?.more ?? 0) : 1) *
@@ -752,7 +765,7 @@ export function stunChance(attacker: Unit, defender: Unit, damage: number, sure 
 export function canCounter(state: GameState, _attacker: Unit, attackerPos: Point, defender: Unit): boolean {
   if (chargeOf(state, _attacker) && manhattan(attackerPos, defender) === 1) return false;
   const ds = UNIT_STATS[defender.type];
-  if (ds.indirect || defender.stunned || defender.shaken || defender.routed || isUnready(state, defender) || spent(state, defender) || outOfItsLine(state, defender, _attacker)) return false;
+  if (ds.indirect || defender.stunned || defender.shaken || defender.routed || isUnready(state, defender) || spent(state, defender) || outOfItsLine(state, defender, _attacker) || angleOf(state, attackerPos, defender) === 'rear') return false;
   const { min, max } = attackRange(state, defender, defender, false);
   const d = manhattan(attackerPos, defender);
   return d >= min && d <= max && canFireAt(state, defender, defender, attackerPos);
@@ -1040,6 +1053,7 @@ export function endTurn(state: GameState): TurnStartInfo {
   if (state.result) return { arrived: [], events: [] };
   const sc = state.scenario;
   const marched = marchErrands(state);
+  guardsFace(state);
   blazeSpreads(state);
   const scorched = scorch(state);
   if (blazing(state).length || scorched.some((s) => s.destroyed)) {
@@ -1097,6 +1111,7 @@ export function endTurn(state: GameState): TurnStartInfo {
       if (!spot) continue;
       const u = makeUnit({ ...spec, x: spot.x, y: spot.y });
       state.units.push(u);
+      faceAtFirst(state, u);
       if (inLine(u, sc)) state.fielded[u.side] += u.hp;
       arrived.push(u);
     }

@@ -8,7 +8,8 @@ import { powderLeft, usesPowder } from '../engine/blaze';
 import { aidLeft, aidTotal } from '../engine/works';
 import { STAR_GIVES, veteranStars } from '../engine/veterans';
 import { moveOf, standsFirm } from '../engine/bonus';
-import { hasMorale, holdChance, leadershipOf, MORALE_LEAST, moraleMods, moraleNeeds } from '../engine/morale';
+import { FACING_WORD, hasFacing, OPPOSITE } from '../engine/facing';
+import { hasMorale, nerveOf, MORALE_LEAST, moraleMods, moraleNeeds } from '../engine/morale';
 
 export interface UnitRow {
   health: string;
@@ -16,8 +17,8 @@ export interface UnitRow {
   range: string;
   /** Moves and attacks in one turn: Y, N, or – for a unit that cannot attack, or cannot move. */
   both: string;
-  /** Leadership as it stands now, with what counts for and against it; – for a unit that never tests its nerve, or where there is no morale. */
-  lead: string;
+  /** Nerve as it stands now, with what counts for and against it; – for a unit that makes no nerve checks, or where there is no morale. */
+  nerve: string;
   /** A star for each it has earned in a campaign, or nothing. */
   veteran: string;
   /** Volleys, shots or medical supplies left; ∞ where nothing is counted, – for a unit that has none to use. */
@@ -80,16 +81,17 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   if (unit.guard) notes.push('On guard until it gets another order: attacks an enemy in range at the end of your turn');
   else if (unit.acted && !takesNoOrders(state, unit)) notes.push('Done this turn');
   if (keepsTaking(state, unit)) notes.push('Goes on capturing until it gets another order');
-  const leadership = hasMorale(state) ? leadershipOf(state, unit) : 0;
-  // what the dice would be rolled against if it were hit now: a light blow, with whoever stands beside it
-  const now = leadership ? moraleNeeds(state, unit, MORALE_LEAST * 100, 100) : null;
+  const nerve = hasMorale(state) ? nerveOf(state, unit) : 0;
+  // what it would hold by if it were hit now: a light blow, with whoever stands beside it
+  const now = nerve ? moraleNeeds(state, unit, MORALE_LEAST * 100, 100) : null;
   if (unit.routed) notes.push('Routed');
   else if (unit.pinned) notes.push('Pinned');
-  if (leadership && now === null) notes.push('Behind works: its nerve is not tested');
-  else if (leadership && now !== null) {
+  if (nerve && now === null) notes.push('Behind works: it makes no nerve checks');
+  else if (nerve && now !== null) {
     const mods = moraleMods(state, unit, MORALE_LEAST).map((m) => `${m.n > 0 ? '+' : '−'}${Math.abs(m.n)} ${m.why}`);
-    notes.push(`Leadership ${leadership}${mods.length ? `, ${mods.join(', ')}` : ''}: holds ${Math.round(holdChance(now) * 100)}%`);
+    notes.push(`Nerve ${nerve}${mods.length ? `, ${mods.join(', ')}` : ''}: hit hard, it holds ${now} times in 10`);
   }
+  if (unit.facing && hasFacing(state) && !unit.routed) notes.push(`Faces ${FACING_WORD[unit.facing]}: an enemy beside it on the ${FACING_WORD[OPPOSITE[unit.facing]] === 'up' ? 'upper' : FACING_WORD[OPPOSITE[unit.facing]] === 'down' ? 'lower' : FACING_WORD[OPPOSITE[unit.facing]]} side is behind it`);
   const stars = veteranStars(state, unit);
   if (stars) notes.push(`Veterans: ${STAR_GIVES.slice(0, stars).join(', ')}`);
   if (hasRule(state, 'reprisal') && standsFirm(state, unit)) notes.push('Stands firm: fires back at all');
@@ -103,7 +105,7 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
     move: String(moveOf(state, unit)),
     range: !fights ? '–' : min === max ? String(min) : `${min}–${max}`,
     both: !fights || isAground(state, unit) ? '–' : stats.indirect ? 'N' : 'Y',
-    lead: now === null ? '–' : String(now),
+    nerve: now === null ? '–' : String(now),
     veteran: '★'.repeat(stars),
     supply: supplyLeft(state, unit, fights),
     medical: unit.type === 'ambulance',
