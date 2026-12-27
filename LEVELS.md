@@ -73,6 +73,9 @@ the turn limit, or stars that ask for more.
 
 ## Notes from play
 
+- **The four notes of December 26, 2026 below were played without the standard rules** (Contested ground, One reprisal a turn, Dismounted
+  cavalry): the script started each battle by itself and left them out. The computer playing itself, quoted in them, had the rules on. They say
+  how the battles went without those rules, and are to be played again with them and with Morale.
 - *December 26, 2026, Easy, Army of the Potomac II as the Union, by a script that plays like a careless player:* five of six won, each by
   breaking the enemy. With the rule that an army holding its objective at 20/20 cannot break, Antietam took two turns longer and left the
   Union 23% instead of 35%: attacking a place costs more now, and the star goals of such battles (`src/medals.ts`) were set before it.
@@ -91,7 +94,8 @@ the turn limit, or stars that ask for more.
   A place that is held ends the battle for the holder however little is left to hold it, so the attacker has to go for the objective from the
   first turn and not for the army.
 - *The same day, after 0.20.2, the last two battles as the Confederates:* Sailor's Creek won on turn 9 of 12 with six units away, Appomattox on
-  turn 7 of 9 with five away and 20% of the army left. A retreat that succeeds is a win, and the surrender is told afterwards.
+  turn 7 of 9 with five away and 20% of the army left. A retreat that succeeds is a win, and the surrender is told afterwards. Again with the
+  standard rules and Morale: Sailor's Creek lost on turn 10 with five away of the six needed, Appomattox won on turn 6 with five away and 36% left.
 
 - *December 2026, Easy:* won Malvern Hill and Gaines' Mill, the latter at a cost of 86% of the
   Confederates' strength. "i want it to be fun but not this fun".
