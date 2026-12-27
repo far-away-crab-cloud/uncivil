@@ -17,7 +17,7 @@
 [![Vitest](https://img.shields.io/github/package-json/dependency-version/luck3y/uncivil/dev/vitest)](https://vitest.dev)
 🦀
 
-[![The main menu: two generals with folded arms, a cheerful one in blue and a grim one in gray, in front of blue and red stripes](docs/main-menu.png)](https://uncivil.zaptillion.net)
+[![The main menu: General Grant in blue with a cigar and General Lee in gray, back to back with folded arms, in front of blue and red stripes](docs/main-menu.png)](https://uncivil.zaptillion.net)
 
 A turn-based tactics game of the American Civil War. Learn the basics at a **camp of instruction**, then
 fight the war's battles, 61 of them from Fort Sumter to Appomattox, one at a time or as a campaign. Play either side against the computer, play two players on one
@@ -144,7 +144,7 @@ Other commands:
 
 ## Ways to play
 
-The main menu is a column of buttons beside two generals: **Continue campaign** (when a campaign is in progress), **Play game** (then called **Custom battle**), **Intel**, **Achievements** and **Options**.
+The main menu is a column of buttons beside two generals, Grant and Lee: **Continue campaign** (when a campaign is in progress), **Play game** (then called **Custom battle**), **Intel**, **Achievements** and **Options**.
 The bar at the foot has **Profile**, **Full screen**, **Install**, **Report a bug**, **Feedback** (it goes to the same Google Form, marked `[FEEDBACK]`), **Changes**, **Get Crabby** (once the crab has been called) and, in the installed game, **Quit**. **Resume battle** is on top when a battle was left unfinished.
 **Play game** opens a second column with **Tutorial**, **Campaigns** and **Select battle**, and **Intel** one with **Units**, **Unit types**, **People**, **Places**, **Music**, **Newspapers** and **Replays**;
 **Back** or Esc returns. Point at a button to see what it does: it grows longer, and a note appears beside it.

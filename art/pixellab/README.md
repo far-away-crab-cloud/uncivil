@@ -246,3 +246,5 @@ narrow and as ribbed as a railroad, so `src/ui/mapart.ts` draws them, in the col
 ## The main menu mock-ups
 
 [`menu-mockups`](menu-mockups/index.html) has 21 looks for the main menu, drawn to choose from: open `index.html` in a browser. The first, Two generals, was chosen.
+
+[`menu-generals`](menu-generals) has the two generals themselves: `0-first-pair.png`, a cheerful Union officer and a grim Confederate one who were nobody in particular, and seven pairs of General Grant and General Lee, from the same cartoon to a painted portrait. `f-graphic-novel.png` is on the menu, set at the bottom right of a picture of the first pair's size (268 by 234) so that no screen had to be laid out again.
