@@ -4749,7 +4749,7 @@ export class BattleScene extends Phaser.Scene {
         for (const t of [name, kind]) t.setScale(Math.min(1, tw / t.width));
         this.unitHead.add([makeUnitIcon(this, u, x + 21, y + 21, 42), name, kind]);
         // routed, pinned, stunned or out of ammunition: stamped across its picture, where nobody can miss it
-        if (stamp) this.unitHead.add(makeStamp(this, stamp, x + 21, y + 21, 56));
+        if (stamp) this.unitHead.add(makeStamp(this, stamp, x + 21, y + 21, 58));
       }
     }
     return u ? 47 : 0;

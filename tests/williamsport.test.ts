@@ -120,7 +120,7 @@ it('an army that leaves its trenches at once and runs for the ferry mostly does 
   // before firing back took nerve it was 21, and 35 of 49 if it held the ridge. These nine are a sample of the 49, where it gets away four times
   const winners = Array.from({ length: 9 }, (_, i) => run(1236 + i).result?.winner);
   expect(winners.filter((w) => w === 'union').length).toBeGreaterThanOrEqual(5);
-}, 60000);
+}, 240_000); // nine whole games: 13 seconds alone, and over a minute on a computer that is busy with something else
 
 it('outlines the landing and the bridge that are to be built, tile by tile until they are', () => {
   const s = createGame(BATTLES.find((b) => b.id === 'williamsport-1863')!, 1);
