@@ -61,7 +61,7 @@ const MEN: Record<string, { u: string; c: string }> = {
     c: 'cobb 1482, cooke 1439, kershaw 2071, ransom 1600, wilcox 2248, mahone 1847, barksdale 943, semmes 1460, kemper 1734, jenkins 2288, law 1956, robertson 1731, pender 1845, lane 2778, archer 1617, gregg 1649, brock 1306, thomas 1629, atkinson 2199, hoke 1613, jwalker 2436, paxton 1615, fitzlee 1629',
   },
   'chancellorsville-1863': {
-    u: 'vongilsa 1475, mclean 2319, schimmel 1954, krzy 1515, buschbeck 1415, barlow 1734, ward 2150, hayman 2481, graham 2271, franklin 1442, carr 1996, mott 2121, berdan 566, huey 400~, knipe 1822, ruger 2207, candy 2317, greene 1948, zook 946, caldwell 1415, carroll 2033, ayres 1495, mcquade 1985, meredith 1871, root 1166',
+    u: 'vongilsa 1475, mclean 2319, schimmel 1954, krzy 1515, buschbeck 1415, barlow 1734, ward 2150, hayman 2481, graham 2271, franklin 1442, carr 1996, mott 2121, berdan 566, huey 400~, knipe 1822, ruger 2207, candy 2317, greene 1948, zook 946, caldwell 1415, carroll 2033, ayres 1495, mcquade 1985',
     c: 'semmes 1716, wofford 1950, kershaw 2343, mahone 1793, wright 1705, posey 1608, ga23 300~, archer 1526, iverson 1791, oneal 2221, doles 1630, ramseur 1556, colquitt 2264, warren 2620, nicholls 1544, jones 1632, paxton 1812, heth 1300, pender 1792, lane 2516, mcgowan 2031, perry 848',
   },
   'brandy-station-1863': {

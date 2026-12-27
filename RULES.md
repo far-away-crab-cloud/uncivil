@@ -396,7 +396,7 @@ A battle ends at once when one of these is true:
 2. It cannot break again once every such objective is back at 20/20 ([contested ground](#6-objectives) says how an objective wins its points back).
 3. The other army breaks at its mark whatever it holds.
 4. An army with no objective to keep breaks at its mark, as does every army where the battle is for [contested ground at the end](#14-the-battles) or has no objectives.
-5. At Second Bull Run the Union army breaks at its mark although it wins when time runs out and holds Henry Hill at 20/20: it spends the battle attacking the unfinished railroad, far from that hill ([conditions of single battles](#conditions-of-single-battles)).
+5. At Second Bull Run the Union army breaks at its mark although it wins when time runs out and holds Henry Hill at 20/20: it spends the battle attacking the unfinished railroad, far from that hill ([conditions of single battles](#conditions-of-single-battles)). At Chancellorsville the Union army breaks at its mark although it holds Chancellorsville at 20/20: the attack that decides the battle falls on the Eleventh Corps, at the other end of its line.
 
 In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up, or before a certain turn. And a few armies cannot break at all, whatever they lose: "never" in [the table](#14-the-battles), as for the Union at Gaines's Mill and at Williamsport. The side panel says "The Union cannot break in this battle."
 
@@ -541,7 +541,7 @@ A random battle starts before dawn, at dawn, in the morning, at noon, in the aft
 | Perryville | Night on turns 13 and 14: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
 | Prairie Grove | Night on turn 12: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
 | Fredericksburg | Night on turns 1 and 18: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
-| Chancellorsville | Night on turns 8 and 9: fire from more than 1 tile away does 40% less. Rifle pits are dug on 13 tiles before the battle. 1st Brigade (von Gilsa), 2nd Brigade (McLean), 1st Brigade (Schimmelfennig), 2nd Brigade (Krzyzanowski) take no orders before turn 6, and cannot fire back when attacked on turns 5 and 6. The woods are dry, and can catch fire. The Confederates cannot break while reinforcements are still to come |
+| Chancellorsville | Night on turns 8 and 9: fire from more than 1 tile away does 40% less. Rifle pits are dug on 13 tiles before the battle. 1st Brigade (von Gilsa), 2nd Brigade (McLean), 1st Brigade (Schimmelfennig), 2nd Brigade (Krzyzanowski) take no orders before turn 6, and cannot fire back when attacked on turns 5 and 6. The woods are dry, and can catch fire. The Confederates cannot break while reinforcements are still to come. The Union can break while every objective it has to keep is at 20/20 |
 | Champion Hill | Night on turn 15: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
 | Port Hudson | Night on turn 14: fire from more than 1 tile away does 40% less |
 | Brandy Station | Neither side can break while reinforcements are still to come |

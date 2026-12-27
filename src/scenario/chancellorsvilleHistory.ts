@@ -230,14 +230,6 @@ export const CHANCELLORSVILLE_HISTORY: ScenarioHistory = {
       { turn: 9, x: 11, y: 2, note: "Marches through the night to the Ely's Ford Road." },
       { turn: 12, x: 11, y: 2, note: 'Hardly fires a shot all morning.' },
     ] },
-    u_meredith: { uncertain: true, track: [
-      { turn: 9, x: 15, y: 0, note: "Reynolds's First Corps has marched all day from below Fredericksburg." },
-      { turn: 10, x: 11, y: 1, note: "On the far right by Hunting Run. Thousands of fresh men stay here unused." },
-    ] },
-    u_root: { uncertain: true, track: [
-      { turn: 9, x: 16, y: 0, note: 'Arrives with the First Corps.' },
-      { turn: 10, x: 12, y: 1, note: 'Waits for an order to attack that never comes.' },
-    ] },
 
     // ---- Confederate: with Lee ----
     c_semmes: { track: [

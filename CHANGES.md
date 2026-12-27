@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.20
+
+- **Chancellorsville: the Union army can break while it still holds Chancellorsville.** General Hooker's army gave up the crossroads with most of its men unbeaten. Before, nothing that General Jackson's attack did to the Eleventh Corps counted while Chancellorsville stood at 20/20, and the Confederates had almost no way to win.
+- **General Reynolds's two brigades no longer come on turn 9.** His First Corps reached the field in the night and was never sent into the fight: it is north of the map.
+- The orders of both sides are shorter, and can be read without scrolling.
+- A replay or a saved battle from before this version plays as it did.
+
 ## 0.24.19
 
 - **The next unit is selected for you.** When an order ends a unit's turn, the nearest of your units that still waits for an order is selected. **Go to the next unit**, in the options under **Colors and UI assistance**, turns it off.

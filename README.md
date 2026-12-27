@@ -632,9 +632,9 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 
 #### Chancellorsville
 
-- **Confederates** win by capturing Chancellorsville, or by breaking the Union army (below 20%).
+- **Confederates** win by capturing Chancellorsville, or by breaking the Union army (below 20%), which can break while it still holds Chancellorsville at 20/20 (`breaksAnyway`).
 - **Union** wins by holding Chancellorsville through turn 17, or by breaking the Confederate army (below 20%).
-- Jackson's corps arrives in the west on turns 5, 6 and 7. More Confederates come on turns 9 and 10, and two Union brigades on turn 9.
+- Jackson's corps arrives in the west on turns 5, 6 and 7. More Confederates come on turns 9 and 10. No more Union men come: General Reynolds's First Corps, which General Hooker never used, is north of the map.
 - Most of the Confederate army is in that march. If the Union destroys every Confederate unit on the map before it arrives, the battle goes on.
 - Both armies start in rifle pits east and south of Chancellorsville (`pits` in the scenario).
 - Four brigades of Howard's Eleventh Corps, nearest to where Jackson comes in, are not ready for him: they take no orders before turn 6, and cannot fire back when they are attacked on turns 5 and 6 (`unready` in the scenario).

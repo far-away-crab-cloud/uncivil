@@ -584,7 +584,6 @@ export const COMMANDS: Record<string, Command[]> = {
 
   'chancellorsville-1863': [
     army('Army of the Potomac', 'Hooker', 'u_ambulance u_engineers', [
-      corps('I Corps', 'Reynolds', '', [div('1st Division', 'Wadsworth', 'u_meredith'), div('2nd Division', 'Robinson', 'u_root')], { at: 'away' }),
       corps('II Corps', 'Couch', '', [
         div('1st Division', 'Hancock', 'u_caldwell u_zook u_meagher'),
         div('3rd Division', 'French', 'u_carroll'),
