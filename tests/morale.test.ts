@@ -192,6 +192,9 @@ describe('The test of nerve', () => {
     expect([ids('foot'), ids('guns'), ids('horse')]).toEqual([[], [], ['d']]);
     expect([gotAway(the(s, 'foot'), d), gotAway(the(s, 'horse'), d)]).toEqual([true, false]);
     expect(whyNot(s, the(s, 'foot'), d)).toBe('Routed this turn: only cavalry can catch it');
+    // from further off it is the same answer, not that it is too far: a march up to it would be for nothing
+    expect(whyNot(s, the(s, 'foot'), d, { x: 0, y: 4 })).toBe('Routed this turn: only cavalry can catch it');
+    expect(whyNot(s, the(s, 'horse'), d, { x: 8, y: 4 })).toBe('Out of reach: fires 1 tile, 8 away');
     // the cavalry rides it down
     expect(attack(s, the(s, 'horse'), d, false)).toMatchObject({ damage: 25, defenderDestroyed: true });
   });

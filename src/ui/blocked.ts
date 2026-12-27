@@ -1,4 +1,4 @@
-// What a gun could reach if there were no cover in the way: a word on each such enemy, and a box round the cover.
+// What a unit has in range and cannot attack: a word on each such enemy, and a box round the cover, where cover is why.
 
 import * as Phaser from 'phaser';
 import type { blockedShots } from '../engine/rules';
@@ -6,7 +6,8 @@ import type { Point } from '../engine/types';
 import { centerX, centerY, tileX, tileY } from './draw';
 import { lettering, TILE } from './theme';
 
-type Blocked = ReturnType<typeof blockedShots>;
+/** `word`: what is written on the enemy, where it is not cover that keeps it safe. */
+type Blocked = (ReturnType<typeof blockedShots>[number] & { word?: string })[];
 
 const NAVY = 0x101c44;
 const PALE = 0xe3eafa;
@@ -20,7 +21,7 @@ export function drawBlocked(scene: Phaser.Scene, shots: Blocked, from: Point, po
   for (const p of cover.values()) dashedBox(g, tileX(p.x) + 3, tileY(p.y) + 3, TILE - 6);
 
   const asked = shots.find((s) => s.target.x === pointed?.x && s.target.y === pointed.y);
-  if (asked) {
+  if (asked?.by.length) {
     const wall = asked.by[0];
     const [x, y] = [centerX(wall.x), centerY(wall.y)];
     for (const [w, color] of [[7, NAVY], [3.5, PALE]]) {
@@ -29,8 +30,8 @@ export function drawBlocked(scene: Phaser.Scene, shots: Blocked, from: Point, po
     }
   }
 
-  for (const { target } of shots) {
-    const said = scene.add.text(centerX(target.x), tileY(target.y) + 3, 'blocked', { ...lettering(11, 'bold'), color: '#ffffff' }).setOrigin(0.5);
+  for (const { target, word } of shots) {
+    const said = scene.add.text(centerX(target.x), tileY(target.y) + 3, word ?? 'blocked', { ...lettering(11, 'bold'), color: '#ffffff' }).setOrigin(0.5);
     const [w, h] = [said.width + 2, 13];
     g.fillStyle(PALE, 1).fillRoundedRect(said.x - w / 2 - 1.5, said.y - h / 2 - 1.5, w + 3, h + 3, 4);
     g.fillStyle(NAVY, 1).fillRoundedRect(said.x - w / 2, said.y - h / 2, w, h, 3);

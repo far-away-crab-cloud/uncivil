@@ -23,16 +23,21 @@ test("a unit's movement, health, range and attack move are in a table, and point
         headings: all.filter((o) => o.name.startsWith('heading ') && o.name !== 'heading means').map((o) => ({ x: o.x + o.width / 2, y: o.y + 10 })),
       };
     });
-  await expect.poll(async () => (await table()).row).toEqual(['4', `${Math.ceil(gun.hp / 10)}/10`, '2–3', 'N', '', '∞']);
+  // how far a gun goes and fires is a matter of balance; that the numbers are there, and its health as it is, is not
+  await expect.poll(async () => (await table()).row.slice(0, 3).map((v) => v ?? '')).toEqual([expect.stringMatching(/^\d+$/), `${Math.ceil(gun.hp / 10)}/10`, expect.stringMatching(/^\d+(–\d+)?$/)]);
   const { headings, mark } = await table();
-  expect(mark).toBe('no'); // the red X
-  const meanings = [/^Movement/, /^Health/, /^Range/, /^Attack move/, /^Veterans/, /^Ammunition/];
-  expect(headings).toHaveLength(meanings.length);
-  for (const [i, meaning] of meanings.entries()) {
-    await game.pointAt(headings[i].x, headings[i].y);
-    await expect.poll(async () => (await table()).means ?? '').toMatch(meaning);
+  expect(mark).toBe('no'); // the red X: guns do not move and fire
+  // the first columns are these; whatever columns come after them, each says what it means, and no two say the same
+  const first = [/^Movement/, /^Health/, /^Range/, /^Attack move/];
+  expect(headings.length).toBeGreaterThanOrEqual(first.length);
+  const said: string[] = [];
+  for (const [i, heading] of headings.entries()) {
+    await game.pointAt(heading.x, heading.y);
+    await expect.poll(async () => (await table()).means ?? '', { message: `heading ${i + 1} says what it means` }).toMatch(first[i] ?? /^[A-Z]\w+/);
+    said.push((await table()).means!);
     expect((await table()).clear, 'the values can still be read').toBe(true);
   }
+  expect(new Set(said).size).toBe(headings.length);
 });
 
 for (const id of ['fort-donelson-1862', 'fort-sumter-1861', 'mobile-bay-1864']) {

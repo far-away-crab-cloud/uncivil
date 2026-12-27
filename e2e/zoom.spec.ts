@@ -34,7 +34,11 @@ test('the wheel brings the map closer, a click still finds its unit, and a drag 
   expect(await game.battle((b) => (b as unknown as Zoom).selected?.id)).toBe('u_koltes'); // a drag is no order
 
   await game.press('Whole map');
-  await expect.poll(() => game.battle((b) => (b as unknown as Zoom).zoom.on)).toBe(false);
+  // it goes back a little with every picture the game draws, and a test in a hurry draws few: ask for them
+  await expect.poll(async () => {
+    await game.frames(2);
+    return game.battle((b) => (b as unknown as Zoom).zoom.on);
+  }, { timeout: 15_000 }).toBe(false);
   at = await unit();
   expect(at).toEqual(before);
 });

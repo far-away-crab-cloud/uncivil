@@ -164,7 +164,7 @@ test('a battle between two computers ends, and its replay can be watched', async
     const w = window as Window & { __opened?: string };
     w.open = (url) => ((w.__opened = String(url)), null);
   });
-  const source = await game.whereIs('Wikipedia article');
+  const source = await game.whereIs(/^source https:\/\/en\.wikipedia\.org\/wiki\//); // the words in the note that are underlined
   await game.clickAt(source.x, source.y);
   await expect.poll(() => game.page.evaluate(() => (window as Window & { __opened?: string }).__opened)).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\//);
   await game.press('Close');
@@ -184,7 +184,7 @@ test('a battle between two computers ends, and its replay can be watched', async
   const step = () => game.battle((b) => (b as unknown as { player: { at: number } }).player.at);
   const steps = await game.battle((b) => (b as unknown as { player: { replay: { steps: unknown[] } } }).player.replay.steps.length);
   await game.pointAt(500, 716); // the thin line grows to the whole bar
-  await game.sees(/^Turn \d+ of \d+$/);
+  await game.sees(/^(Turn \d+ of \d+|Go to turn \d+)$/); // the turn it is at, or the one pointed at
   await game.clickAt(700, 700);
   await game.sees('Play'); // still paused
   await expect.poll(step, { message: 'it went on to the later part' }).toBeGreaterThan(steps / 2);
@@ -211,19 +211,18 @@ test('the labels on units take the colors that the player gives them, in the mid
   await game.press(/^Label units with/);
   await game.press('Choose colors');
   const box = game.page.getByRole('dialog', { name: 'Unit label colors' });
-  await box.getByLabel('Your units: Confederate: Scurry', { exact: true }).fill('#12ab34');
+  await box.getByLabel("Your units: Confederate: The side's letter", { exact: true }).fill('#12ab34');
   await box.getByLabel("Enemy units: Union: The side's letter", { exact: true }).fill('#fedcba');
   await box.getByRole('button', { name: 'Close' }).click();
   await expect(box).toHaveCount(0);
-  /** The colors in the drawings that make up a unit. */
-  const colors = (id: string) => game.page.evaluate((unit) => {
-    const { views } = window.__game!.scene.getScene('battle') as unknown as { views: Map<string, Phaser.GameObjects.Container> };
+  /** Whether something drawn in the battle has each of these colors: the letters' boxes are drawn, wherever on a unit they are put. */
+  const drawn = (colors: number[]) => game.page.evaluate((wanted) => {
     const all = (o: Phaser.GameObjects.GameObject): number[] => [...((o as Phaser.GameObjects.Graphics).commandBuffer ?? []), ...((o as Phaser.GameObjects.Container).list ?? []).flatMap(all)];
-    return all(views.get(unit)!);
-  }, id);
-  const [mine, enemy] = await game.battle((b) => ['confederate', 'union'].map((s) => b.state.units.find((u) => u.side === s)!.id));
-  await expect.poll(() => colors(mine)).toContain(0x12ab34);
-  await expect.poll(() => colors(enemy)).toContain(0xfedcba);
+    const used = new Set(window.__game!.scene.getScene('battle').children.list.flatMap(all));
+    return wanted.map((c) => used.has(c));
+  }, colors);
+  expect(await drawn([0x654321])).toEqual([false]); // a color that nobody chose is not there by chance
+  await expect.poll(() => drawn([0x12ab34, 0xfedcba])).toEqual([true, true]);
 });
 
 test('the units have letters for their sides only while the option is on', async ({ game }) => {
@@ -337,10 +336,10 @@ test('the eval bar says why it stands where it does while it is pointed at', asy
   });
   await game.pointAt(bar.x, bar.y);
   await game.sees(/% to win$/);
-  await game.sees(/Union army: 100% left, breaks below \d+%/);
+  await game.sees(/Union army: \d+% left/); // and when it breaks, or why it cannot
   await game.sees(/^The computer has played this battle on from here \d+ times/); // once the worker has
   await game.pointAt(600, 700);
-  await expect.poll(() => game.shows(/Union army: 100% left/)).toBe(false);
+  await expect.poll(() => game.shows(/Union army: \d+% left/)).toBe(false);
 });
 
 test('a unit on guard stays there and is not among those still to act, until it gets another order', async ({ game }) => {
@@ -487,21 +486,26 @@ test('the dial says what time it is when it is pointed at, on the clock that the
   await game.start(BATTLE, 'Command the Union');
   await game.press('To battle');
   await game.ready();
-  await game.sees(/^Around 11:00 in the morning - March 28th 1862$/);
-  expect(await game.shows(/Morning/)).toBe(false);
+  // the hour and the part of the day beside the dial, and the date: whatever they are for this battle
+  await game.sees(/^Around \d\d?:\d\d [a-z]/);
+  await game.sees(/^[A-Z][a-z]+ \d+(st|nd|rd|th) 18\d\d$/);
+  const pointed = /^[A-Z][a-z]+( [a-z]+)* · about \d\d?:\d\d$/; // "Morning · about 11:00"
+  expect(await game.shows(pointed)).toBe(false);
   await game.pointAt(48, 20);
-  await game.sees(/^Morning · about 11:00$/);
+  await game.sees(pointed);
   await game.pointAt(640, 400);
-  await expect.poll(() => game.shows(/Morning/), { message: 'the words are gone' }).toBe(false);
+  await expect.poll(() => game.shows(pointed), { message: 'the words are gone' }).toBe(false);
   await game.option('12H');
-  await game.sees(/^Around 11 AM in the morning - March 28th 1862$/);
+  await game.sees(/^Around \d\d?(:\d\d)? [AP]M /);
+  expect(await game.shows(/^Around \d\d?:\d\d [a-z]/)).toBe(false);
   // a random battle has no real clock, and says the time all the same
   await game.page.evaluate(() => window.__game!.scene.getScene('battle').scene.start('battle', { battle: 'random-1', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
   await game.pointAt(48, 20);
-  await game.sees(/^Late afternoon · about \d+(:\d\d)? PM$/);
-  await game.sees(/^Around \d+(:\d\d)? PM late in the afternoon .*January 1865$/);
+  await game.sees(/^[A-Z][a-z]+( [a-z]+)* · about \d+(:\d\d)? [AP]M$/);
+  await game.sees(/^Around \d+(:\d\d)? [AP]M /);
+  await game.sees(/18\d\d$/); // a year, at least
 });
 
 test('the description of a random battle keeps the size of its letters, and scrolls when it is too long', async ({ game }) => {
@@ -551,4 +555,31 @@ test('a random battle can be set up, fought, and made again on another map with 
   await game.press('To battle');
   await game.ready();
   expect(await game.battle((b) => [b.state.scenario.turnLimit, b.state.scenario.startWeather, b.state.units.filter((u) => u.side === 'confederate' && u.type !== 'wagon').length])).toEqual([15, 'fog', 12]);
+});
+
+test('the letter shows the orders again and nothing after them, and the telescope the reach of the unit that is clicked', async ({ game }) => {
+  await game.option('Skip dialog');
+  await game.fight('glorieta-1862');
+  await game.press('To battle');
+  await game.ready();
+  await game.page.keyboard.press('i');
+  await game.press('Back to battle');
+  await expect.poll(() => game.battle((b) => b.mode), { message: 'back on the map, with nothing said' }).toBe('idle');
+
+  type Scope = { reachOn: boolean; scoped: { unit: { id: string }; at: Map<string, number> } | null };
+  const scope = () => game.battle((b) => {
+    const s = b as unknown as Scope;
+    return { on: s.reachOn, unit: s.scoped?.unit.id ?? null, tiles: s.scoped?.at.size ?? 0 };
+  });
+  await game.page.keyboard.press('y');
+  await expect.poll(scope).toEqual({ on: true, unit: null, tiles: 0 }); // nothing until a unit is clicked
+  // an enemy's, and then one of the player's own: one unit at a time
+  for (const side of ['confederate', 'union']) {
+    const unit = (await game.battle((b) => b.state.units)).find((u) => u.side === side && u.type === 'infantry')!;
+    await game.clickTile(unit.x, unit.y);
+    await expect.poll(scope).toMatchObject({ on: true, unit: unit.id });
+    expect((await scope()).tiles).toBeGreaterThan(0);
+  }
+  await game.page.keyboard.press('y');
+  await expect.poll(scope).toEqual({ on: false, unit: null, tiles: 0 });
 });

@@ -10,7 +10,7 @@ const TILE = 44, MAP_X = 8, MAP_Y = 52;
 interface Battle extends Phaser.Scene {
   mode: string;
   recorder: { replay: { seed: number } } | null;
-  state: { rngState: number; log: string[]; scenario: { turnLimit: number; startWeather?: string }; turn: number; active: string; result?: unknown; units: { id: string; x: number; y: number; hp: number; acted: boolean; side: string; type: string }[] };
+  state: { rngState: number; log: string[]; scenario: { turnLimit: number; startWeather?: string }; turn: number; active: string; result?: unknown; units: { id: string; name: string; x: number; y: number; hp: number; acted: boolean; side: string; type: string }[] };
   snapshot: { state: unknown } | null;
   pace: (fast: boolean) => void;
 }
@@ -49,8 +49,9 @@ export class Game {
       const walk = (o: Phaser.GameObjects.GameObject, top = o) => {
         const t = o as Phaser.GameObjects.Text & { list?: Phaser.GameObjects.GameObject[] };
         if (!t.visible || t.alpha === 0) return;
-        // a link in a text has no words of its own, but a name: "link to lincoln"
-        const said = t.type === 'Text' ? t.text : t.name.startsWith('link to ') ? t.name : '';
+        // a link in a text has no words of its own, but a name: "link to lincoln", or "source https://..." for one that leaves the game;
+        // and so has a button with a picture alone: "button back"
+        const said = t.type === 'Text' ? t.text : /^(link to|source|button) /.test(t.name) ? t.name : '';
         if (said) {
           const b = t.getBounds();
           // a phone's screen is wider than the game's 1280, and has a camera each for the map, the bar, the dialog and the cards
@@ -165,6 +166,18 @@ export class Game {
     await this.press(how);
     await this.at('battle');
     // the same luck every time, set while the orders are still up, so that the same test is the same battle
+    await this.battle((b) => {
+      b.state.rngState = b.recorder!.replay.seed = 12345;
+    });
+  }
+
+  /**
+   * Straight into a battle by its id, past the menus, with the same luck every time: for a test that is not about choosing a battle.
+   * The list of battles changes with the campaigns on offer, and what a test looks for should not hang on it.
+   */
+  async fight(battle: string, mode: 'union' | 'confederate' | 'hotseat' | 'watch' = 'union') {
+    await this.page.evaluate(([id, how]) => window.__game!.scene.getScenes(true)[0].scene.start('battle', { battle: id, mode: how }), [battle, mode] as const);
+    await this.at('battle');
     await this.battle((b) => {
       b.state.rngState = b.recorder!.replay.seed = 12345;
     });

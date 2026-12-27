@@ -20,9 +20,15 @@ describe('why a unit cannot attack an enemy', () => {
     expect(whyNot(state, one('artillery'), { x: 10, y: 8 }, { x: 10, y: 5 })).toBe('Cannot fire after moving');
   });
 
-  it('says that the enemy is too far away', () => {
-    expect(whyNot(state, one('artillery'), { x: 20, y: 6 })).toBe('Out of reach this turn');
-    expect(whyNot(state, one('infantry'), { x: 18, y: 6 })).toBe('Out of reach this turn');
+  it('says that the enemy is too far away, with how far the unit fires and how near it can get', () => {
+    // guns fire from where they are
+    expect(whyNot(state, one('artillery'), { x: 20, y: 6 })).toMatch(/^Out of reach: fires \d tiles, 10 away$/);
+    // infantry can go nearer first, and still not near enough
+    const said = whyNot(state, one('infantry'), { x: 18, y: 6 });
+    expect(said).toMatch(/^Out of reach: fires 1 tile, \d away at best$/);
+    expect(Number(said.match(/(\d) away/)![1])).toBeGreaterThan(1);
+    // with the place it goes to chosen, it is the distance from there
+    expect(whyNot(state, one('infantry'), { x: 18, y: 6 }, { x: 12, y: 6 })).toBe('Out of reach: fires 1 tile, 6 away');
   });
 
   it('says that some units never attack', () => {

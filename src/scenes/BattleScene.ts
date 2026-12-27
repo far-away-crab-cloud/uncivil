@@ -110,7 +110,7 @@ import { keepReplay, replayCode, replayOk } from '../replays';
 import { sendPlayRecord, type Played } from '../playRecord';
 import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
-import { moraleForecast, nerveReplies } from '../engine/morale';
+import { gotAway, moraleForecast, nerveReplies } from '../engine/morale';
 import { errandTurns } from '../engine/errand';
 import { angleAsItStands, angleBonus, angleOf, faces, FACING_EDGE, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, turnsToFace } from '../engine/facing';
 import { awardMedal, goalsFor, MAX_STARS, type Award } from '../medals';
@@ -3509,14 +3509,17 @@ export class BattleScene extends Phaser.Scene {
 
   private blockedLayer: Phaser.GameObjects.Container | null = null;
 
-  /** The enemies in range of the chosen unit that cover keeps it from hitting, from where it is or where it is about to go. */
-  private blocked() {
+  /**
+   * The enemies that the chosen unit cannot attack: those in range, from where it is or where it is about to go, with cover in the
+   * way, and those that were routed in this turn and got away from it, wherever they are.
+   */
+  private blocked(): Parameters<typeof drawBlocked>[1] {
     const u = this.selected;
     if (!u || this.lesson || this.working || !['selected', 'menu', 'targeting'].includes(this.mode)) return [];
     const from = this.dest ?? u;
     const there = { ...u, x: from.x, y: from.y, moved: u.moved || from.x !== u.x || from.y !== u.y };
     const spots = this.mode === 'selected' ? this.strikeSpots() : null; // it can go where it has a clear shot
-    return blockedShots(this.state, there, from).filter((b) => !spots?.has(b.target.id));
+    return [...blockedShots(this.state, there, from).filter((b) => !spots?.has(b.target.id)), ...this.state.units.filter((t) => t.side !== u.side && gotAway(u, t)).map((target) => ({ target, by: [], word: 'got away' }))];
   }
 
   private showBlocked() {
@@ -4579,6 +4582,7 @@ export class BattleScene extends Phaser.Scene {
       if (volleys !== null && volleys < VOLLEYS[focus.type]! && besideOrdnance(this.state, focus.side, focus)) out.push('More ammunition next turn');
       // (the note on its card has the fire back it has left, and whether it is routed or pinned)
       if (!firing && spent(this.state, focus) && !nerveReplies(this.state)) out.push('Has fired back, and cannot again this turn');
+      if (focus.fled && focus.side !== this.state.active) out.push('Routed this turn, and got away: only cavalry can attack it before the turn ends');
       if (focus.stunned) out.push('Stunned by the mine: cannot fire back or act');
       else if (focus.shaken) out.push('Stunned by artillery: cannot fire back this turn');
       const gun = this.mode === 'selected' && !ghost && focus.side !== this.selected?.side ? this.selected : null;

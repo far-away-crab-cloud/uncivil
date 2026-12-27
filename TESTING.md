@@ -61,7 +61,7 @@ In `tests/`, with [Vitest](https://vitest.dev), without a browser.
 
 ## Browser tests
 
-In `e2e/`, with [Playwright](https://playwright.dev): the built game, played with the mouse in a browser that nobody sees. They open every screen at desktop and phone size, and play an order and its undo, a save taken up again, a battle to its end and its replay, the tutorial, a campaign battle, a battle on a phone and one with a gamepad. `e2e/game.ts` has the helpers: they find things by the words on the screen, and wait for them. They play with **Go to the next unit** off, so that nothing is selected after an order (`ready` waits for that); a test of that option asks for it with `test.use({ nextUnit: true })`.
+In `e2e/`, with [Playwright](https://playwright.dev): the built game, played with the mouse in a browser that nobody sees. They open every screen at desktop and phone size, and play an order and its undo, a save taken up again, a battle to its end and its replay, the tutorial, a campaign battle, a battle on a phone and one with a gamepad. `e2e/game.ts` has the helpers: they find things by the words on the screen, and wait for them. A test that is not about choosing a battle goes straight into it with `fight('its-id')`, past menus that change with the campaigns on offer. What a test looks for is what it is about, and no more: a pattern for a number that a battle's balance may change (`/Union army: \d+% left/`), a count read from the game where the test needs one, never a copied sentence that is not the point of the test. They play with **Go to the next unit** off, so that nothing is selected after an order (`ready` waits for that); a test of that option asks for it with `test.use({ nextUnit: true })`.
 
 ## Lint
 

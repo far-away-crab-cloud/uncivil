@@ -30,6 +30,8 @@ async function begin(game: Game) {
   await game.press('To battle');
   await game.listen();
   const crew = await makeEngineers(game);
+  // a phone shows a part of the map: bring the places into it
+  await game.page.evaluate((row) => (window.__game!.scene.getScene('battle') as unknown as { phone: { revealTiles(t: { x: number; y: number }[]): void } }).phone.revealTiles(row.map(([x, y]) => ({ x, y }))), crew.row);
   await game.clickTile(...crew.row[0]);
   await game.clickTile(...crew.row[0]);
   await game.press('Dig in');
@@ -94,14 +96,14 @@ test.describe('on a phone', () => {
 });
 
 test('earthworks dug in the yard of Fort Sumter are seen on the map', async ({ page, game }) => {
-  await game.start(/^Fort Sumter/, 'Command the Union');
+  await game.fight('fort-sumter-1861');
   await game.press('To battle');
   await game.listen();
   /** The newest drawing of the map, cut down to one tile. */
   const picture = (x: number, y: number) =>
     page.evaluate(([i, j]) => {
       const { textures } = window.__game!;
-      const name = textures.getTextureKeys().filter((k) => k.startsWith('map-fort-sumter')).pop()!;
+      const name = textures.getTextureKeys().filter((k) => k.startsWith('map-') && k.includes('fort-sumter')).pop()!; // in whatever style of terrain
       const map = textures.get(name).getSourceImage() as HTMLCanvasElement;
       const size = map.width / 22;
       const cut = document.createElement('canvas');

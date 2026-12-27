@@ -4,10 +4,10 @@ import { expect, test, type Game } from './game';
 const SCREENS: [scene: string, way: string[], shows: string | RegExp][] = [
   ['select', ['Play game', 'Select battle'], /Fort Sumter/],
   ['campaigns', ['Play game', 'Campaigns'], /Army of the Potomac I\b/],
-  ['formations', ['Archives', 'Units'], /^All \(\d+\)$/],
+  ['formations', ['Archives', 'Units'], /^All \(?\d+\)?$/], // "All (70)", and "All 70" on a phone
   ['units', ['Archives', 'Unit types'], 'Infantry'],
   ['people', ['Archives', 'People'], /^Union \(\d+\)$/],
-  ['places', ['Archives', 'Places'], 'Fort Sumter'],
+  ['places', ['Archives', 'Places'], /^(1-\d+ of \d+|Places)$/], // how many there are, or on a phone the screen's name: not which come first
   ['music', ['Archives', 'Music'], 'Play'],
   ['replays', ['Archives', 'Replays'], 'No replays yet'],
   ['achievements', ['Achievements'], /0 of \d+ medals/],
@@ -18,7 +18,7 @@ const everyScreen = async (game: Game) => {
     for (const step of way) await game.press(step);
     await game.at(scene);
     await game.sees(shows);
-    await game.press(/^(Main menu|Menu)$/);
+    await game.press(/^(Main menu|Menu|button back)$/); // in words, or the arrow that a phone has
     await game.at('title');
   }
 };

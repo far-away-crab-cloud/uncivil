@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.33
+
+- **Why an enemy cannot be attacked.** An enemy that was routed in this turn says "got away" while one of your units is chosen that cannot catch it (only cavalry can, before the turn ends). A click on an enemy that is too far says how far your unit fires and how near it can get this turn.
+
 ## 0.24.32
 
 - The stamp on a unit's card (PINNED, ROUTED, STUNNED, NO AMMO) is on a slip of pale paper, in heavier ink, so that it can be read over the unit's picture.

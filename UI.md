@@ -121,6 +121,7 @@ here changes, change it here in the same commit.
 - The chosen unit stands on a gold tile in a thick frame. While its orders are up or its target is chosen, gold corners over it and over the pins beside it
   mark it, since a large figure hides its tile. Its commanders have thin ones, with their stars on their hats, or at
   their feet where another unit stands behind them or in the map's top row, and not over the faces or the top bar.
+- An enemy that the chosen unit cannot attack because it was routed in this turn says **got away**, in the same small plate as blocked, wherever it stands: a march up to it would be for nothing. A click on an enemy that is too far gives the numbers (`whyNot`): how far the unit fires, and how near it can get.
 - With a unit chosen that fires at a distance, the enemies in range that cover keeps it from hitting say **blocked**, and the cover has a dashed
   box. Pointing at one, or tapping it, draws the line as far as what is in the way.
 - A click on an enemy that the chosen unit can't attack now says why over it, such as **Too close to fire at** (`src/ui/whyNot.ts`), and the unit

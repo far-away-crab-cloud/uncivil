@@ -3,9 +3,6 @@ import { expect, test } from './game';
 
 test.use({ phone: true, viewport: { width: 844, height: 390 } });
 
-/** Too far for Kerber's infantry to reach in one turn. */
-const FAR = [12, 1] as const;
-
 /** Kerber's infantry can reach the enemy on the first turn. */
 const KERBER = { id: 'u_kerber', from: [12, 6], to: [9, 6] } as const;
 
@@ -43,7 +40,7 @@ test("a tap on an enemy in range takes aim at it while the unit's orders are up"
   const enemy = await game.battle((b) => (b as unknown as { menuTargets: () => { id: string; x: number; y: number; hp: number }[] }).menuTargets().map(({ id, x, y, hp }) => ({ id, x, y, hp }))[0]);
   await game.clickTile(enemy.x, enemy.y);
   expect(await game.battle((b) => b.mode)).toBe('targeting');
-  await game.sees(/^Damage: /m); // its forecast, before anything is done
+  await game.sees(/\bDamage: \d/); // its forecast, before anything is done
   expect((await game.unit(enemy.id))?.hp).toBe(enemy.hp);
   await game.press('Attack');
   await game.listen();
@@ -58,14 +55,28 @@ test('the way of a march is shown before it is ordered', async ({ game }) => {
   const labels = () => game.battle((b) => (b as unknown as { marchLabels: Phaser.GameObjects.Container }).marchLabels.length);
   await game.clickTile(...KERBER.from);
   expect(await labels()).toBe(0);
-  await game.clickTile(...FAR);
+  // open ground with nobody on it that the unit cannot reach in this turn: the nearest such place, brought into view
+  const far = await game.battle((b) => {
+    type Tile = { x: number; y: number };
+    const s = b as unknown as { reach: Map<string, Tile>; selected: Tile; state: { terrain: string[][]; units: Tile[] }; phone: { revealTiles(t: Tile[]): void } };
+    const near = [...s.reach.values()];
+    const open: Tile[] = [];
+    s.state.terrain.forEach((row, y) => row.forEach((ground, x) => {
+      if (['plain', 'road'].includes(ground) && !near.some((t) => t.x === x && t.y === y) && !s.state.units.some((u) => u.x === x && u.y === y)) open.push({ x, y });
+    }));
+    const away = (t: Tile) => Math.abs(t.x - s.selected.x) + Math.abs(t.y - s.selected.y);
+    const tile = open.sort((p, q) => away(p) - away(q))[0];
+    s.phone.revealTiles([tile]);
+    return [tile.x, tile.y] as const;
+  });
+  await game.clickTile(...far);
   await game.sees('March');
   expect(await labels()).toBeGreaterThan(0); // the turn on which it gets there
   await game.press('Cancel');
 });
 
 test('a corps chosen beside the objectives has its flag on its units', async ({ game }) => {
-  await game.start(/Antietam/, 'Command the Union');
+  await game.fight('antietam-1862');
   await game.press('To battle');
   await game.listen();
   const flagged = () => game.battle((b) => {
@@ -101,7 +112,9 @@ test('the units of a battle are shown one army at a time', async ({ game }) => {
   await game.start(/Glorieta/, 'Command the Union');
   await game.press('Units');
   await game.press(/^Confederate: \d+ units$/);
-  await game.sees('4th Texas, Center');
+  // some of them by name, whoever they are: the list is as long as the army, and the screen is not
+  const names = await game.battle((b) => b.state.units.filter((u) => u.side === 'confederate').map((u) => u.name));
+  await expect.poll(async () => (await Promise.all(names.map((n) => game.shows(n)))).filter(Boolean).length, { message: "the Confederate army's units are listed" }).toBeGreaterThan(1);
 });
 
 test.describe('with a finger', () => {

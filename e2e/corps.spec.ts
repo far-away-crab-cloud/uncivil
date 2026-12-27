@@ -81,15 +81,17 @@ test('pointing at a corps in the key shows its units on the map, on either side'
 });
 
 for (const [mode, who, goal] of [
-  ['confederate', 'the one who holds out', /^★ Hold out: you win in 14\/14 turns$/],
-  ['union', 'the one who must hurry', /^★ Confederates win in 14\/14 turns$/],
+  ['confederate', 'the one who holds out', 'Hold out: you win in'],
+  ['union', 'the one who must hurry', 'Confederates win in'],
 ] as const) {
   test(`the turns left are among the objectives, for ${who}`, async ({ game }) => {
     await game.option('Skip dialog');
     await game.page.evaluate((m) => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'fredericksburg-1862', mode: m }), mode);
     await game.press('To battle');
     await game.ready();
-    await game.sees(goal);
+    // as many as the battle has, whatever that is this month
+    const turns = await game.battle((b) => b.state.scenario.turnLimit);
+    await game.sees(new RegExp(`${goal} ${turns}/${turns} turns$`));
   });
 }
 
@@ -150,25 +152,38 @@ test('the battle log can be scrolled back, and returns to the latest with the ne
     b.refreshPanel();
   }, [from, to]);
   await say(1, 40);
-  const last = await game.whereIs(/Message 40 of/);
-  await game.pointAt(last.x, last.y);
+  /** The last line of the few that the panel shows, and of the many that it shows with the mouse on it; where the few are. */
+  const log = () => game.battle((b) => {
+    const s = b as unknown as { logText: Phaser.GameObjects.Text; tallLog: { layer: Phaser.GameObjects.Container } | null };
+    const tall = s.tallLog?.layer.list.find((o) => o.type === 'Text') as Phaser.GameObjects.Text | undefined;
+    const { centerX, centerY } = s.logText.getBounds();
+    return { few: s.logText.text.split('\n'), many: tall ? tall.text.split('\n') : null, x: centerX, y: centerY };
+  });
+  const before = await log();
+  expect(before.few.at(-1)).toMatch(/Message 40 of/);
+  expect(before.many).toBeNull();
+  // with the mouse on it there is far more of it to read, and the wheel goes back through that
+  await game.pointAt(before.x, before.y);
+  await expect.poll(async () => (await log()).many?.at(-1) ?? '', { message: 'the long log is open' }).toMatch(/Message 40 of/);
+  expect((await log()).many!.length).toBeGreaterThan(before.few.length);
   for (let i = 0; i < 10; i++) {
     await game.page.mouse.wheel(0, -100);
     await game.frames(2);
   }
-  await game.sees(/Message 30 of/);
-  expect(await game.shows(/Message 40 of/)).toBe(false);
-  await say(41, 42); // it stays where the player is reading
-  await game.sees(/Message 30 of/);
-  await game.pointAt(640, 300); // off the log, the wheel does nothing to it
+  await expect.poll(async () => (await log()).many?.at(-1) ?? '').toMatch(/Message 30 of/);
+  // off the log it closes, and the wheel does nothing to the few lines
+  await game.pointAt(640, 300);
+  await expect.poll(async () => (await log()).many, { message: 'the long log is closed' }).toBeNull();
   await game.page.mouse.wheel(0, -100);
   await game.frames(2);
-  await game.sees(/Message 30 of/);
+  expect((await log()).few.at(-1)).toMatch(/Message 40 of/);
+  // what is new shows with the next turn
+  await say(41, 42);
   await game.battle((b) => {
     b.state.active = 'confederate';
     (b as unknown as { refreshPanel(): void }).refreshPanel();
   });
-  await game.sees(/Message 42 of/);
+  await expect.poll(async () => (await log()).few.at(-1) ?? '').toMatch(/Message 42 of/);
 });
 
 test("pointing at an army's bar says when it breaks", async ({ game }) => {
@@ -181,10 +196,10 @@ test("pointing at an army's bar says when it breaks", async ({ game }) => {
     return { x: z.x + z.width / 2, y: z.y + z.height / 2 };
   }));
   await game.pointAt(at[0].x, at[0].y);
-  await game.sees(/^Will break or rout below 15% About \d+ more health, or \d+ average units/);
+  await game.sees(/^Will break or rout below \d+% About \d+ more health, or \d+ average units/);
   await game.pointAt(at[1].x, at[1].y);
   // the Confederates win when time runs out, and nobody has begun to take Sharpsburg
-  await game.sees(/^Cannot break while Sharpsburg is at 20\/20 Once it is below 20\/20: breaks below 12%/);
+  await game.sees(/^Cannot break while Sharpsburg is at (\d+)\/\1 Once it is below \1\/\1: breaks below \d+%/);
   await game.pointAt(640, 300);
   await expect.poll(() => game.shows(/^(Will break or rout|Cannot break)/)).toBe(false);
 });

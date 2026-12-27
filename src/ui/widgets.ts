@@ -194,6 +194,7 @@ export function makeButton(
   opts: { look?: keyof typeof LOOKS; fontSize?: number; picture?: Picture; /** a picture of its own instead, at the size it should have */ icon?: Phaser.GameObjects.Image; under?: boolean; /** the words start at the left, after the picture, with a smaller line under them */ left?: boolean; note?: string; /** how much longer it grows, to the right, while it is pointed at */ stretch?: number; /** once it has grown, and when it is left */ onStretch?: (out: boolean) => void; /** a finger held on it does this instead, such as saying what it is for */ onHold?: () => void } = {},
 ): Button {
   const c = scene.add.container(x, y) as Button;
+  if (!label && opts.picture) c.setName(`button ${opts.picture}`); // a button without words still has a name: "button back"
   const g = scene.add.graphics();
   const look = opts.look ?? 'cream';
   let longer = 0;

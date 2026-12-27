@@ -19,8 +19,8 @@ const firstBattle = async (game: Game) => {
   await game.press('link to anderson');
   await game.sees('Find out more on Wikipedia');
   await game.press('Close');
-  // a place's, too
-  await game.press('link to fort-sumter');
+  // a place's, too: the battle's name on the plaque
+  await game.press(/^Army of the Potomac I: /);
   await game.sees('In one battle');
   await game.press('Close');
   await game.press('March to battle');
