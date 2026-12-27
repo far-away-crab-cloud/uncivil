@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.8
+
+- **Seven Pines: three more Confederate brigades.** Texas Brigade (Hood) arrives with Whiting's division on turn 4, and Pryor's Brigade and Colston's Brigade with Wilcox's on turn 7. All three were on the field, with 2,396, 2,601 and 1,799 men, and the battle had left them out: the army that attacks had 14 brigades of infantry on the map against 17. It has 17 against 17 now.
+- With the computer on both sides, 12 games: before, the Confederate army broke in 4 of them and took Savage's Station in 1. Now it breaks in none, and takes the station in 1. In historical mode Hood's brigade waits in the woods west of Fair Oaks, as it did.
+
 ## 0.24.7
 
 - **Chantilly: a Union regiment starts at 7/10.** A Union unit there is a regiment and a Confederate one a brigade, and about 6,000 Union soldiers fought 15,000 to 20,000 of Jackson's. All units had the same health, so the Union had the more on every turn. Each of the 13 regiments now starts at 7/10, and its card says why. The two Union brigades that arrive on turn 7 are at full health.

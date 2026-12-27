@@ -265,11 +265,11 @@ export const COMMANDS: Record<string, Command[]> = {
     ], { at: 'away' }),
     army('Army before Richmond', 'J. E. Johnston', 'c_ambulance', [
       corps('Right Wing', 'Longstreet', '', [
-        div("Longstreet's Division", 'R. H. Anderson', 'c_jenkins c_kemper c_pickett c_wilcox'),
+        div("Longstreet's Division", 'R. H. Anderson', 'c_jenkins c_kemper c_pickett c_wilcox c_pryor c_colston'),
         div("D. H. Hill's Division", 'D. H. Hill', 'c_garland c_gbanderson c_rodes c_rains c_carter c_bondurant'),
         div("Huger's Division", 'Huger', 'c_mahone c_armistead c_blanchard'),
       ], { at: { x: 1, y: 11 } }),
-      corps('Left Wing', 'G. W. Smith', '', [div("Smith's Division", 'Whiting', 'c_law c_pettigrew c_hampton c_hatton')], { at: { x: 0, y: 4 } }),
+      corps('Left Wing', 'G. W. Smith', '', [div("Smith's Division", 'Whiting', 'c_law c_hood c_pettigrew c_hampton c_hatton')], { at: { x: 0, y: 4 } }),
     ], { at: { x: 1, y: 3 } }),
   ],
 

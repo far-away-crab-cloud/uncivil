@@ -195,6 +195,16 @@ export const SEVEN_PINES_HISTORY: ScenarioHistory = {
       { turn: 9, x: 12, y: 11, note: 'Attacked by Hooker.' },
       { turn: 11, x: 9, y: 11, note: 'Ordered back, and not pleased about it.' },
     ] },
+    c_pryor: { track: [
+      { turn: 7, x: 2, y: 12, note: 'Behind Wilcox, up the Charles City Road and back again, all day.' },
+      { turn: 9, x: 12, y: 12, note: 'In line beside Wilcox. Hooker attacks them both.' },
+      { turn: 11, x: 9, y: 12, note: 'Ordered back with Wilcox.' },
+    ] },
+    c_colston: { uncertain: true, track: [
+      { turn: 7, x: 1, y: 12, note: 'The last of the three brigades that marched with Wilcox.' },
+      { turn: 9, x: 10, y: 12, note: 'Behind Pryor. Little of the brigade gets into the fight.' },
+      { turn: 11, x: 8, y: 12, note: 'Back.' },
+    ] },
     // ---- Confederate: Huger ----
     c_mahone: { track: [
       { turn: 7, x: 3, y: 9, note: 'On the wrong road, behind the others.' },
@@ -212,6 +222,12 @@ export const SEVEN_PINES_HISTORY: ScenarioHistory = {
       { turn: 5, x: 9, y: 5, note: "Meets Abercrombie's guns at Fair Oaks." },
       { turn: 6, x: 11, y: 4, note: 'Attacks again and again.' },
       { turn: 8, x: 8, y: 4, note: 'Back into the woods.' },
+    ] },
+    c_hood: { track: [
+      { turn: 4, x: 2, y: 3, note: 'Down the Nine Mile Road.' },
+      { turn: 5, x: 6, y: 5, note: "Sent to the right, to find D. H. Hill's left." },
+      { turn: 6, x: 8, y: 7, note: 'In the woods west of Fair Oaks, where it waits. It hardly fires a shot.' },
+      { turn: 9, x: 7, y: 5, note: 'Called back to Whiting.' },
     ] },
     c_pettigrew: { track: [
       { turn: 4, x: 4, y: 2, note: 'Down the Nine Mile Road.' },

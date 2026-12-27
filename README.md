@@ -518,6 +518,7 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 - **Confederates** win by capturing Savage's Station, or by breaking the Union army (below 20%).
 - **Union** wins by holding Savage's Station through turn 13, or by breaking the Confederate army (below 20%).
 - Turns 1 to 8 are May 31, and 9 to 13 June 1. Both armies arrive in pieces: Kearny on turn 2, Whiting on turn 4, Sumner over the Grapevine Bridge from turn 5, and Huger on turn 7.
+- Each army has 17 brigades of infantry here: every brigade that was on the field. Three of the Confederates' came in with 0.24.8: Texas Brigade (Hood) with Whiting on turn 4, and Pryor's Brigade and Colston's Brigade with Wilcox's on turn 7. Before that it was 14 to 17, and with the computer on both sides the Confederate army broke in 4 games of 12. Now it breaks in none; it takes Savage's Station in 1 of 12, as before.
 - A Union working party can go on digging at Seven Pines. Both armies have ambulances, the Confederates' from the Richmond Ambulance Committee.
 
 #### Gaines's Mill

@@ -85,6 +85,12 @@ the turn limit, or stars that ask for more.
   (0.24.0) all three were held to the last turn or two. The computer against itself, 12 games each on 0.24.4, for when the balance is looked
   at: Gettysburg, Confederates 11 and Union 1; Petersburg, Five Forks and Chantilly, Union 12 of 12; Brandy Station, Union 24 of 24;
   First Bull Run, Union 8 and Confederates 4; the Crater, Union 7 and Confederates 5; Spotsylvania, Confederates 10 and Union 2.
+- *December 27, 2026, Seven Pines, the number of units (0.24.8):* the Confederates had 14 brigades of infantry to the Union's 17, where 17 were
+  on the field. With the computer on both sides, 12 games each: none of the three added, the Confederates take Savage's Station in 1 game and
+  their army breaks in 4; Hood's added, 1 and 2; Pryor's, 1 and 0; Pryor's and Colston's, 1 and 1; all three, 1 and 0. What is left at the end
+  goes from Union 55% and Confederates 33% to 46% and 39%. So the numbers were not what keeps the Confederates from winning: in every game
+  one of their brigades stands on the station, for 1 to 4 turns, and in 11 of 12 it is driven off before the place is taken. All three were added,
+  because the record has them.
 - *December 27, 2026, Chantilly, what a unit stands for (0.24.7):* a Union unit there is a regiment and a Confederate one a brigade, both
   with 100 health, so 6,000 men outweighed 15,000 to 20,000. With the computer on both sides, 12 games each, by the health a regiment starts
   with: 100, Union 12; 85, Union 12; 75, Union 10; 70, Union 10 of 24; 65, Union 2; 50 and 35, none, broken by turn 8 and turn 6. The true

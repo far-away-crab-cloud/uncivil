@@ -40,7 +40,7 @@ const MEN: Record<string, { u: string; c: string }> = {
   },
   'seven-pines-1862': {
     u: 'palmer 1692, wessells 1910, naglee 2721, bailey 500, peck 2029, devens 2047, abercrombie 3118, west 450, berry 2216, jameson 1905, thompson 400, gorman 2717, kirby 130~, burns 3417, dana 2466, howard 2330, meagher 1620, french 2124, birney 2269, sickles 2534, starr 2073',
-    c: 'garland 3256, gbanderson 2224, rodes 3468, rains 1950, carter 80~, bondurant 80~, jenkins 2908, law 2658, pettigrew 1987, hampton 2253, hatton 2178, kemper 2550, pickett 2542, wilcox 2656, mahone 1987, armistead 1182',
+    c: 'garland 3256, gbanderson 2224, rodes 3468, rains 1950, carter 80~, bondurant 80~, jenkins 2908, law 2658, hood 2396, pettigrew 1987, hampton 2253, hatton 2178, kemper 2550, pickett 2542, wilcox 2656, pryor 2601, colston 1799, mahone 1987, armistead 1182',
   },
   'gaines-mill-1862': {
     u: 'butterfield 3100~, berdan 600~, martindale 1900~, griffin 3000~, warren 1100~, chapman 1400~, buchanan 1900~, taylor 3000~, newton 2600~, bartlett 2800~, meagher 1600~, french 1900~',

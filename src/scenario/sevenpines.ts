@@ -7,6 +7,9 @@
 //
 // May 31 is turns 1 to 8, and June 1 turns 9 to 13.
 //
+// All of the brigades that fought are here, and three that were on the field and hardly fought: Hood's, sent to the right
+// from the Nine Mile Road and called back, and Pryor's and Colston's, which marched with Wilcox all of the first day.
+//
 // Dialog is made up, apart from these: Sumner's "I tell you I can cross. I am ordered!" is as it was reported, and so
 // is Johnston's line about dodging shells, which one of his couriers remembered. The joke about the gloves is one that Kearny really made to Howard,
 // though not on the field. McClellan's last words here are from a letter to his wife, shortened. That Lowe filled one balloon
@@ -22,6 +25,16 @@ import { SEVEN_PINES_HISTORY } from './sevenpinesHistory';
 const unit = (s: GameState, id: string) => s.units.find((u) => u.id === id);
 const side = (s: GameState, sd: Side) => s.units.filter((u) => u.side === sd);
 const left = (s: GameState, sd: Side) => side(s, sd).reduce((a, u) => a + u.hp, 0) / s.fielded[sd];
+
+/**
+ * Three Confederate brigades that were not in the battle before 0.24.8: Hood's with Whiting, and Pryor's and Colston's with Longstreet.
+ * A replay from before then is played without them.
+ */
+const LATER = new Set(['c_hood', 'c_pryor', 'c_colston']);
+export const sevenPinesBefore = (sc: Scenario): Scenario => ({
+  ...sc,
+  reinforcements: sc.reinforcements.map((r) => ({ ...r, units: r.units.filter((u) => !LATER.has(u.id)) })),
+});
 
 // the fighting stopped at dark, and began again at half past six in the morning
 // `press`: they go on for Savage's Station past the smaller fights, or they would never get there in time
@@ -128,6 +141,7 @@ export const SEVEN_PINES: Scenario = {
         { id: 'c_pettigrew', side: 'confederate', type: 'infantry', name: "Pettigrew's Brigade", leader: 'Brig. Gen. Johnston Pettigrew', x: 0, y: 2, order: DARK },
         { id: 'c_hampton', side: 'confederate', type: 'infantry', name: "Hampton's Brigade", leader: 'Brig. Gen. Wade Hampton', x: 0, y: 1, order: DARK },
         { id: 'c_hatton', side: 'confederate', type: 'infantry', name: 'Tennessee Brigade (Hatton)', leader: 'Brig. Gen. Robert Hatton', x: 0, y: 3, order: DARK },
+        { id: 'c_hood', side: 'confederate', type: 'infantry', name: 'Texas Brigade (Hood)', leader: 'Brig. Gen. John Bell Hood', x: 1, y: 3, order: DARK },
       ],
     },
     {
@@ -155,6 +169,8 @@ export const SEVEN_PINES: Scenario = {
         { id: 'c_wilcox', side: 'confederate', type: 'infantry', name: "Wilcox's Brigade", leader: 'Brig. Gen. Cadmus Wilcox', x: 0, y: 11, order: DARK },
         { id: 'c_mahone', side: 'confederate', type: 'infantry', name: "Huger's 1st Brigade (Mahone)", leader: 'Brig. Gen. William Mahone', x: 1, y: 10, order: DARK },
         { id: 'c_armistead', side: 'confederate', type: 'infantry', name: "Huger's 3rd Brigade (Armistead)", leader: 'Brig. Gen. Lewis Armistead', x: 0, y: 9, order: DARK },
+        { id: 'c_pryor', side: 'confederate', type: 'infantry', name: "Pryor's Brigade", leader: 'Brig. Gen. Roger Pryor', x: 1, y: 11, order: DARK },
+        { id: 'c_colston', side: 'confederate', type: 'infantry', name: "Colston's Brigade", leader: 'Brig. Gen. Raleigh Colston', x: 0, y: 12, order: DARK },
       ],
     },
     {
@@ -194,10 +210,10 @@ export const SEVEN_PINES: Scenario = {
     { id: 'meagher', name: 'Thomas Francis Meagher', title: 'Brig. Gen., the Irish Brigade', side: 'union', units: ['u_meagher'] },
     { id: 'johnston', name: 'Joseph E. Johnston', title: 'Gen., commanding the army before Richmond', side: 'confederate', at: { x: 1, y: 3 } },
     { id: 'gwsmith', name: 'Gustavus W. Smith', title: 'Maj. Gen., left wing', side: 'confederate', at: { x: 0, y: 4 } },
-    { id: 'whiting', name: 'W. H. C. Whiting', title: "Brig. Gen., Smith's Division", side: 'confederate', units: ['c_law', 'c_pettigrew', 'c_hampton', 'c_hatton'] },
+    { id: 'whiting', name: 'W. H. C. Whiting', title: "Brig. Gen., Smith's Division", side: 'confederate', units: ['c_law', 'c_pettigrew', 'c_hampton', 'c_hatton', 'c_hood'] },
     { id: 'pettigrew', name: 'J. Johnston Pettigrew', title: "Brig. Gen., Smith's Division", side: 'confederate', units: ['c_pettigrew'] },
     { id: 'hatton', name: 'Robert H. Hatton', title: 'Brig. Gen., Tennessee Brigade', side: 'confederate', units: ['c_hatton'] },
-    { id: 'longstreet', name: 'James Longstreet', title: 'Maj. Gen., right wing', side: 'confederate', units: ['c_jenkins', 'c_kemper', 'c_pickett', 'c_wilcox'], at: { x: 1, y: 11 } },
+    { id: 'longstreet', name: 'James Longstreet', title: 'Maj. Gen., right wing', side: 'confederate', units: ['c_jenkins', 'c_kemper', 'c_pickett', 'c_wilcox', 'c_pryor', 'c_colston'], at: { x: 1, y: 11 } },
     { id: 'dhhill', name: 'D. H. Hill', title: 'Maj. Gen., on the Williamsburg Road', side: 'confederate', units: ['c_garland', 'c_gbanderson', 'c_rodes', 'c_rains', 'c_carter', 'c_bondurant'] },
     { id: 'gordon', name: 'John B. Gordon', title: "Col., 6th Alabama, Rodes's Brigade", side: 'confederate', units: ['c_rodes'] },
     { id: 'mjenkins', name: 'Micah Jenkins', title: "Col., R. H. Anderson's Brigade", side: 'confederate', units: ['c_jenkins'] },

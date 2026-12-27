@@ -109,6 +109,8 @@ const NAMESAKES: Record<string, string[][]> = {
   "confederate:Smith's Division": [['vicksburg-1863']],
   "confederate:Scott's Brigade": [['kennesaw-1864']],
   "confederate:Jones's Brigade": [['brandy-station-1863']],
+  // the three regiments he had on the Peninsula, and the brigade he was given in Jackson's corps a year later
+  "confederate:Colston's Brigade": [['chancellorsville-1863']],
   "confederate:Anderson's Division": [['perryville-1862']],
   "confederate:Walker's Division": [['sailors-creek-1865', 'appomattox-1865']],
   "union:Rice's Brigade": [['atlanta-1864']],
