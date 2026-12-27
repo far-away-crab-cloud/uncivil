@@ -643,10 +643,11 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 #### Brandy Station
 
 - A cavalry battle: Pleasonton's Union cavalry corps, with two brigades of infantry, against Stuart's cavalry.
-- **Union** wins by holding Fleetwood Hill at nightfall after turn 14, or by breaking the Confederate cavalry (below 20%).
-- **Confederates** win by holding the hill at nightfall, or by breaking the Union corps (below 20%).
-- Gregg's wing arrives at Kelly's Ford on turn 6 and Duffié's division on turn 7; Munford's brigade comes for the Confederates on turn 5. Neither army can be broken before the last of its men are up. Gregg really reached Brandy Station about 11 o'clock, after a roundabout march: the map's road is short, so his wing comes on late enough to be at Fleetwood Hill at that hour.
-- Stuart's brigades were nearly twice the size of Pleasonton's. Two detachments that were sent to Fleetwood Hill apart from their brigades are units of their own: the 12th Virginia with White's Battalion, and Cobb's Legion with the 1st South Carolina.
+- **Union** wins by holding Fleetwood Hill at nightfall after turn 14.
+- **Confederates** win by holding the hill at nightfall.
+- Neither side can break, whatever it loses: both cavalries fought until dark, and only the hill decides.
+- Gregg's wing arrives at Kelly's Ford on turn 6 and Duffié's division on turn 7; Munford's brigade comes for the Confederates on turn 5. Gregg really reached Brandy Station about 11 o'clock, after a roundabout march: the map's road is short, so his wing comes on late enough to be at Fleetwood Hill at that hour.
+- Stuart's brigades were nearly twice the size of Pleasonton's: six of the seven Union cavalry brigades start at 8/10, and their cards say why. Two detachments that were sent to Fleetwood Hill apart from their brigades are units of their own: the 12th Virginia with White's Battalion, and Cobb's Legion with the 1st South Carolina.
 - The Confederate computer holds the line by St. James Church until turn 5, then goes back to Fleetwood Hill, as Stuart's men did. The Union computer keeps Buford's wing by Beverly's Ford until Gregg is up on turn 6, then goes for the hill.
 - Stuart's Signal Corps unit is on Fleetwood Hill, and helps his guns as long as it stands.
 - Both sides have ambulances.

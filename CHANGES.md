@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.22
+
+- **Brandy Station: neither army can break.** Both cavalries fought over Fleetwood Hill until dark, and neither was broken. Now only the hill at nightfall decides the battle. Before, the Confederate cavalry was broken by turn 12 in every game, and the hill never came into it.
+- **Six of the seven Union cavalry brigades start at 8/10.** General Pleasonton's brigades were smaller than General Stuart's, and each card says so.
+- A replay or a saved battle from before this version plays as it did.
+
 ## 0.24.20
 
 - **Chancellorsville: the Union army can break while it still holds Chancellorsville.** General Hooker's army gave up the crossroads with most of its men unbeaten. Before, nothing that General Jackson's attack did to the Eleventh Corps counted while Chancellorsville stood at 20/20, and the Confederates had almost no way to win.

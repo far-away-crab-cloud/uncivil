@@ -1,7 +1,7 @@
 // Brandy Station: Gregg's wing comes onto the map at the hour that puts it at Fleetwood Hill when it really came, and the two Confederate
 // detachments that were sent to the hill apart from their brigades are units of their own.
 import { describe, expect, it } from 'vitest';
-import { canRout, createGame, endTurn, STANDARD_RULES } from '../src/engine/rules';
+import { checkVictory, createGame, endTurn, neverBreaks, STANDARD_RULES } from '../src/engine/rules';
 import type { GameState } from '../src/engine/types';
 import { Player, Recorder, type Replay } from '../src/replay';
 import { BRANDY_STATION_HISTORY } from '../src/scenario/brandystationHistory';
@@ -27,13 +27,29 @@ describe('Brandy Station', () => {
     expect([has(s, 'u_cesnola'), has(s, 'u_igregg')]).toEqual([true, true]);
   });
 
-  it('lets neither army break before the last of its men are up', () => {
+  it('lets neither army break, whatever it has lost: Fleetwood Hill at nightfall decides it', () => {
     const s = game();
-    expect([canRout(s, 'union'), canRout(s, 'confederate')]).toEqual([false, false]);
-    until(s, 5, 'confederate'); // Munford is up
-    expect([canRout(s, 'union'), canRout(s, 'confederate')]).toEqual([false, true]);
-    until(s, 7, 'union'); // and Duffié
-    expect(canRout(s, 'union')).toBe(true);
+    expect(battle.routThreshold).toEqual({ union: 0, confederate: 0 });
+    until(s, 8, 'union'); // everybody is up
+    for (const u of s.units) u.hp = Math.min(u.hp, 5);
+    expect([neverBreaks(s, 'union'), neverBreaks(s, 'confederate')]).toEqual([true, true]);
+    checkVictory(s);
+    expect(s.result).toBeNull();
+    for (const side of ['union', 'confederate'] as const) {
+      expect(battle.briefing[side].join(' ')).toContain('Neither army can break in this battle, whatever it loses: only Fleetwood Hill decides it.');
+      expect(battle.briefing[side].join(' ')).not.toContain('below 20%');
+    }
+  });
+
+  it("starts six of the seven Union cavalry brigades at 8/10, smaller than Stuart's, and says so on their cards and in both briefings", () => {
+    const all = [...battle.units, ...battle.reinforcements.flatMap((r) => r.units)];
+    const cavalry = all.filter((u) => u.side === 'union' && u.type === 'cavalry');
+    expect(cavalry.map((u) => [u.id, u.hp ?? 100])).toEqual([['u_davis', 80], ['u_devin', 80], ['u_whiting', 100], ['u_wyndham', 80], ['u_kilpatrick', 80], ['u_cesnola', 80], ['u_igregg', 80]]);
+    for (const u of cavalry.filter((v) => v.hp === 80)) expect(u.under, u.id).toBe("smaller than Stuart's brigades");
+    // Stuart's own are untouched
+    expect(all.filter((u) => u.side === 'confederate' && u.type === 'cavalry' && !u.under).every((u) => (u.hp ?? 100) === 100)).toBe(true);
+    expect(battle.briefing.union.join(' ')).toContain("Most of your cavalry brigades are smaller than General Stuart's: they start at 8/10.");
+    expect(battle.briefing.confederate.join(' ')).toContain('Most of the Union cavalry brigades are smaller than yours: they start at 8/10.');
   });
 
   it('has the two Confederate detachments on the map from the start, each with the reason for its health', () => {
@@ -72,5 +88,16 @@ describe('a replay of Brandy Station from before level 33', () => {
     expect(old.noRoutWhileWaiting).toEqual(['confederate']);
     const jones = old.units.find((u) => u.id === 'c_jones')!;
     expect([jones.x, jones.y, jones.order]).toEqual([12, 3, { kind: 'attack' }]);
+  });
+
+  it('from before level 44 has armies that break below 20%, and every Union cavalry brigade at 10/10', () => {
+    const [old, now] = [then(43), then(44)];
+    expect(old.routThreshold).toEqual({ union: 0.2, confederate: 0.2 });
+    expect(old.noRoutWhileWaiting).toEqual(['union', 'confederate']);
+    expect(now.routThreshold).toEqual({ union: 0, confederate: 0 });
+    const davis = (sc: typeof old) => sc.units.find((u) => u.id === 'u_davis')!;
+    expect([davis(old).hp ?? 100, davis(old).under, davis(now).hp]).toEqual([100, undefined, 80]);
+    const wyndham = (sc: typeof old) => sc.reinforcements.flatMap((r) => r.units).find((u) => u.id === 'u_wyndham')!;
+    expect([wyndham(old).hp ?? 100, wyndham(now).hp]).toEqual([100, 80]);
   });
 });

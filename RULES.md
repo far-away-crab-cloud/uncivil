@@ -398,7 +398,7 @@ A battle ends at once when one of these is true:
 4. An army with no objective to keep breaks at its mark, as does every army where the battle is for [contested ground at the end](#14-the-battles) or has no objectives.
 5. At Second Bull Run the Union army breaks at its mark although it wins when time runs out and holds Henry Hill at 20/20: it spends the battle attacking the unfinished railroad, far from that hill ([conditions of single battles](#conditions-of-single-battles)). At Chancellorsville the Union army breaks at its mark although it holds Chancellorsville at 20/20: the attack that decides the battle falls on the Eleventh Corps, at the other end of its line.
 
-In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up, or before a certain turn. And a few armies cannot break at all, whatever they lose: "never" in [the table](#14-the-battles), as for the Union at Gaines's Mill and at Williamsport. The side panel says "The Union cannot break in this battle."
+In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up, or before a certain turn. And a few armies cannot break at all, whatever they lose: "never" in [the table](#14-the-battles), as for the Union at Gaines's Mill and at Williamsport, and for both sides at Brandy Station, where only Fleetwood Hill at nightfall decides. The side panel says "The Union cannot break in this battle."
 
 **Medals:** a win earns one star, and two or three for keeping more of the army. How much that takes is set for each battle and side.
 
@@ -474,7 +474,7 @@ First: who moves first, U for the Union and C for the Confederates.
 | Champion Hill | U | 15 | Confederates | 20% | 20% | Union: take Baker's Creek bridge |
 | Vicksburg | U | 13 | Confederates | 20% | 20% | Union: take Vicksburg or The depot |
 | Port Hudson | U | 14 | Confederates | 20% | 20% | Union: take Commissary Hill or Port Hudson |
-| Brandy Station | U | 14 | whoever holds it | 20% | 20% | Both: hold Fleetwood Hill at the end |
+| Brandy Station | U | 14 | whoever holds it | never | never | Both: hold Fleetwood Hill at the end |
 | Gettysburg | C | 17 | Union | 20% | 20% | Confederates: take Cemetery Hill |
 | Williamsport | C | 15 | Union | never | 20% | Confederates: get 4 of 12 units off the map (The guns and the main body) |
 | Fort Wagner | U | 12 | Confederates | 20% | never | Union: take Battery Wagner |
@@ -544,7 +544,6 @@ A random battle starts before dawn, at dawn, in the morning, at noon, in the aft
 | Chancellorsville | Night on turns 8 and 9: fire from more than 1 tile away does 40% less. Rifle pits are dug on 13 tiles before the battle. 1st Brigade (von Gilsa), 2nd Brigade (McLean), 1st Brigade (Schimmelfennig), 2nd Brigade (Krzyzanowski) take no orders before turn 6, and cannot fire back when attacked on turns 5 and 6. The woods are dry, and can catch fire. The Confederates cannot break while reinforcements are still to come. The Union can break while every objective it has to keep is at 20/20 |
 | Champion Hill | Night on turn 15: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
 | Port Hudson | Night on turn 14: fire from more than 1 tile away does 40% less |
-| Brandy Station | Neither side can break while reinforcements are still to come |
 | Gettysburg | Moved forward by General Sickles without orders, 1st Brigade (Graham), 1st Brigade (Carr) and 2nd Brigade (Ward) take no other orders on turns 7 and 8, and march there by themselves when the Union turn ends, until they have arrived. A great cannonade on turns 12 and 13: Confederate artillery and horse artillery reaches 1 tile farther, and every hit stuns. A bayonet charge on turns 9 and 10, by 3rd Brigade (Vincent): 1 tile farther, 25% more damage to the next tile, and no return fire from there. A bayonet charge on turns 13 and 14, by Garnett's Brigade and Kemper's Brigade and Armistead's Brigade: 1 tile farther, 25% more damage to the next tile, and no return fire from there. Neither side can break while reinforcements are still to come. The Confederates cannot break before turn 15 |
 | Williamsport | Night on turns 11 to 13: fire from more than 1 tile away does 40% less. A ferry takes 1 unit over, and is back 3 turns later. The river falls on turn 12: 6 tiles of it become a ford |
 | Fort Wagner | Dusk until turn 12: fire from more than 1 tile away does 50% less. The Union cannot break while reinforcements are still to come |

@@ -15,7 +15,9 @@
 // o'clock. The map's road from the ford is short and straight, so his wing
 // comes onto the map on turn 6 and Duffié's division on turn 7: that puts
 // them at Fleetwood Hill at the hour they really came. Real too: Stuart's
-// brigades were nearly twice the size of Pleasonton's (men.ts), and the
+// brigades were nearly twice the size of Pleasonton's (men.ts): six of the
+// seven Union cavalry brigades start at 8/10 (0.24.22; the Reserve Brigade,
+// about 1,850 men, is as large as one of Stuart's). Real too: the
 // 12th Virginia with White's Battalion, and Cobb's Legion with the 1st South
 // Carolina, were sent to Fleetwood Hill apart from their brigades. They are
 // units of their own here. Their health is the game's.
@@ -27,7 +29,7 @@
 //              s=stone wall  o=church or farmhouse  t=Brandy Station, Stevensburg
 
 import { tents } from './scenery';
-import type { GameState, Scenario, Side } from '../engine/types';
+import type { GameState, Scenario, Side, UnitSpec } from '../engine/types';
 import { BRANDY_STATION_HISTORY } from './brandystationHistory';
 
 const unit = (s: GameState, id: string) => s.units.find((u) => u.id === id);
@@ -83,16 +85,20 @@ export const BRANDY_STATION: Scenario = {
   firstSide: 'union',
   turnLimit: 14,
   turnLimitWinner: 'confederate',
-  noRoutWhileWaiting: ['union', 'confederate'],
-  routThreshold: { union: 0.2, confederate: 0.2 },
+  // Real: neither cavalry broke. They charged and counter-charged over Fleetwood Hill all day, and at dusk General Pleasonton took his
+  // corps back over the river in good order: about 900 Union men lost of 11,000, and about 500 Confederates of 9,500. So neither side
+  // can break here, and the hill at nightfall decides it (0.24.22). Before, the Confederate cavalry was broken by turn 12 in every game.
+  // Over 30 games each on Easy, with the standard rules: a player as the Union wins 30, a player as the Confederates 20, and the
+  // computer against itself is 13 to 17. Nearly all of them go to nightfall.
+  routThreshold: { union: 0, confederate: 0 },
   objectives: [],
   contest: { x: FLEETWOOD.x, y: FLEETWOOD.y, name: 'Fleetwood Hill' },
   nightfall: 'Night falls with Fleetwood Hill in Confederate hands.',
 
   units: [
     // ---- Union: Buford's wing, at Beverly's Ford. It fought in front of St. James Church all morning, and goes for the hill when Gregg is up ----
-    { id: 'u_davis', side: 'union', type: 'cavalry', name: '1st Brigade (Davis)', leader: 'Col. Benjamin F. Davis', x: 12, y: 0, order: { kind: 'defend', x: 12, y: 2, radius: 1, untilTurn: 6, then: { kind: 'defend', x: 11, y: 7, radius: 1 } } },
-    { id: 'u_devin', side: 'union', type: 'cavalry', name: '2nd Brigade (Devin)', leader: 'Col. Thomas Devin', x: 11, y: 0, order: { kind: 'defend', x: 11, y: 2, radius: 1, untilTurn: 6, then: { kind: 'defend', x: 11, y: 6, radius: 1 } } },
+    { id: 'u_davis', side: 'union', type: 'cavalry', name: '1st Brigade (Davis)', leader: 'Col. Benjamin F. Davis', x: 12, y: 0, hp: 80, under: "smaller than Stuart's brigades", order: { kind: 'defend', x: 12, y: 2, radius: 1, untilTurn: 6, then: { kind: 'defend', x: 11, y: 7, radius: 1 } } },
+    { id: 'u_devin', side: 'union', type: 'cavalry', name: '2nd Brigade (Devin)', leader: 'Col. Thomas Devin', x: 11, y: 0, hp: 80, under: "smaller than Stuart's brigades", order: { kind: 'defend', x: 11, y: 2, radius: 1, untilTurn: 6, then: { kind: 'defend', x: 11, y: 6, radius: 1 } } },
     { id: 'u_whiting', side: 'union', type: 'cavalry', name: 'Reserve Brigade (Whiting)', leader: 'Maj. Charles J. Whiting', x: 13, y: 0, order: { kind: 'defend', x: 13, y: 3, radius: 1, untilTurn: 6 } },
     { id: 'u_ames', side: 'union', type: 'infantry', name: "Ames's Brigade", leader: 'Brig. Gen. Adelbert Ames', x: 10, y: 0, order: { kind: 'defend', x: 12, y: 2, radius: 1, untilTurn: 10 } },
     { id: 'u_robertson', side: 'union', type: 'horse', name: 'Horse Artillery, right wing', leader: 'Capt. James M. Robertson', x: 14, y: 0, hp: 80, order: { kind: 'defend', x: 12, y: 2, radius: 2, untilTurn: 6 } },
@@ -119,8 +125,8 @@ export const BRANDY_STATION: Scenario = {
       // Gregg's wing: gathering its scattered units at Kelly's Ford cost two hours, and the road round Robertson three more
       turn: 6, side: 'union', from: 'east',
       units: [
-        { id: 'u_wyndham', side: 'union', type: 'cavalry', name: "Gregg's 1st Brigade (Wyndham)", leader: 'Col. Sir Percy Wyndham', x: 21, y: 11, order: { kind: 'defend', x: 11, y: 8, radius: 1 } },
-        { id: 'u_kilpatrick', side: 'union', type: 'cavalry', name: "Gregg's 2nd Brigade (Kilpatrick)", leader: 'Col. Judson Kilpatrick', x: 20, y: 11, order: { kind: 'defend', x: 12, y: 8, radius: 1 } },
+        { id: 'u_wyndham', side: 'union', type: 'cavalry', name: "Gregg's 1st Brigade (Wyndham)", leader: 'Col. Sir Percy Wyndham', x: 21, y: 11, hp: 80, under: "smaller than Stuart's brigades", order: { kind: 'defend', x: 11, y: 8, radius: 1 } },
+        { id: 'u_kilpatrick', side: 'union', type: 'cavalry', name: "Gregg's 2nd Brigade (Kilpatrick)", leader: 'Col. Judson Kilpatrick', x: 20, y: 11, hp: 80, under: "smaller than Stuart's brigades", order: { kind: 'defend', x: 12, y: 8, radius: 1 } },
         { id: 'u_martin', side: 'union', type: 'horse', name: '6th New York Battery', leader: 'Capt. Joseph W. Martin', x: 20, y: 10, hp: 60, order: { kind: 'defend', x: 12, y: 9, radius: 2 } },
         { id: 'u_russell', side: 'union', type: 'infantry', name: "Russell's Brigade", leader: 'Brig. Gen. David A. Russell', x: 21, y: 14, order: { kind: 'defend', x: 17, y: 12, radius: 2, untilTurn: 8 } },
       ],
@@ -129,8 +135,8 @@ export const BRANDY_STATION: Scenario = {
       // Duffié's division lost its way to the ford
       turn: 7, side: 'union', from: 'east',
       units: [
-        { id: 'u_cesnola', side: 'union', type: 'cavalry', name: "Duffié's 1st Brigade (di Cesnola)", leader: 'Col. Luigi P. di Cesnola', x: 20, y: 13, order: { kind: 'defend', x: 8, y: 12, radius: 2, untilTurn: 9 } },
-        { id: 'u_igregg', side: 'union', type: 'cavalry', name: "Duffié's 2nd Brigade (J. I. Gregg)", leader: 'Col. J. Irvin Gregg', x: 21, y: 13, order: { kind: 'defend', x: 9, y: 12, radius: 2, untilTurn: 9 } },
+        { id: 'u_cesnola', side: 'union', type: 'cavalry', name: "Duffié's 1st Brigade (di Cesnola)", leader: 'Col. Luigi P. di Cesnola', x: 20, y: 13, hp: 80, under: "smaller than Stuart's brigades", order: { kind: 'defend', x: 8, y: 12, radius: 2, untilTurn: 9 } },
+        { id: 'u_igregg', side: 'union', type: 'cavalry', name: "Duffié's 2nd Brigade (J. I. Gregg)", leader: 'Col. J. Irvin Gregg', x: 21, y: 13, hp: 80, under: "smaller than Stuart's brigades", order: { kind: 'defend', x: 9, y: 12, radius: 2, untilTurn: 9 } },
       ],
     },
     {
@@ -157,17 +163,17 @@ export const BRANDY_STATION: Scenario = {
   briefing: {
     union: [
       "You are Brig. Gen. Alfred Pleasonton. You command the cavalry of the Union army, and two brigades of infantry. Maj. Gen. Joseph Hooker, who commands the whole army, wants Maj. Gen. Jeb Stuart's Confederate cavalry scattered and destroyed.",
-      "Brig. Gen. John Buford's half of your force crosses the Rappahannock River at Beverly's Ford, at the top of the map. Brig. Gen. David Gregg's half arrives at Kelly's Ford, in the southeast, on turn 6: it lost two hours gathering its brigades, and more on the road. Colonel Alfred Duffié's division follows it on turn 7. Your corps cannot break before Duffié's division has arrived, and the Confederate cavalry cannot break before its last brigade has arrived on turn 5.",
+      "Brig. Gen. John Buford's half of your force crosses the Rappahannock River at Beverly's Ford, at the top of the map. Brig. Gen. David Gregg's half arrives at Kelly's Ford, in the southeast, on turn 6: it lost two hours gathering its brigades, and more on the road. Colonel Alfred Duffié's division follows it on turn 7. Most of your cavalry brigades are smaller than General Stuart's: they start at 8/10.",
       'The two halves should meet on Fleetwood Hill, in the middle of the map, behind the Confederate camps. Stuart has made it his headquarters.',
-      'VICTORY: If you hold Fleetwood Hill at nightfall, after turn 14 (stand on it, or have more health within 2 tiles of it), or break the Confederate cavalry (reduce it below 20% strength), then you have won.',
-      'DEFEAT: If the Confederates hold Fleetwood Hill at nightfall, or you fall below 20% strength, then your corps must go back over the river and you will lose.',
+      'VICTORY: If you hold Fleetwood Hill at nightfall, after turn 14 (stand on it, or have more health within 2 tiles of it), then you have won.',
+      'DEFEAT: If the Confederates hold Fleetwood Hill at nightfall, then your corps must go back over the river and you will lose. Neither army can break in this battle, whatever it loses: only Fleetwood Hill decides it.',
     ],
     confederate: [
       "You are Maj. Gen. Jeb Stuart. Your cavalry is camped around Brandy Station, after parading for General Lee yesterday. At dawn, Yankees come out of the fog at Beverly's Ford, at the top of the map.",
       "A second Union column is on its way to Kelly's Ford, in the southeast, and arrives there on turns 6 and 7. Only Brig. Gen. Beverly Robertson's brigade watches that way, and Fleetwood Hill behind you has a single howitzer, a short cannon, on it.",
-      "Brig. Gen. Fitzhugh Lee's brigade, led today by Colonel Thomas Munford, arrives from the west on turn 5. Your cavalry cannot break before it has arrived, and the Union corps cannot break before its second column has arrived on turn 7.",
-      'VICTORY: If you hold Fleetwood Hill at nightfall, after turn 14 (stand on it, or have more health within 2 tiles of it), or break the Union corps (reduce it below 20% strength), then you have won.',
-      'DEFEAT: If the Union holds Fleetwood Hill at nightfall, or you fall below 20% strength, then you will lose.',
+      "Brig. Gen. Fitzhugh Lee's brigade, led today by Colonel Thomas Munford, arrives from the west on turn 5. Most of the Union cavalry brigades are smaller than yours: they start at 8/10.",
+      'VICTORY: If you hold Fleetwood Hill at nightfall, after turn 14 (stand on it, or have more health within 2 tiles of it), then you have won.',
+      'DEFEAT: If the Union holds Fleetwood Hill at nightfall, then you will lose. Neither army can break in this battle, whatever it loses: only Fleetwood Hill decides it.',
     ],
   },
 
@@ -302,6 +308,15 @@ export const BRANDY_STATION: Scenario = {
       { speaker: 'narrator', text: "That is how the real battle ended too. Southern papers called General Stuart's men \"puffed up cavalry\". A week later Lee's army marched north, toward Pennsylvania." },
     ],
   },
+};
+
+/**
+ * The battle as it was before 0.24.22 (replays before level 44): every Union cavalry brigade at 10/10, and both sides breaking
+ * below 20% once the last of their men were up.
+ */
+export const brandyStationBreaking = (sc: Scenario): Scenario => {
+  const full = (u: UnitSpec): UnitSpec => (u.side === 'union' && u.type === 'cavalry' && u.hp === 80 ? { ...u, hp: undefined, under: undefined } : u);
+  return { ...sc, routThreshold: { union: 0.2, confederate: 0.2 }, noRoutWhileWaiting: ['union', 'confederate'], units: sc.units.map(full), reinforcements: sc.reinforcements.map((r) => ({ ...r, units: r.units.map(full) })) };
 };
 
 /**
