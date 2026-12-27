@@ -28,7 +28,7 @@ Questions that came up during the work, with what was chosen meanwhile. Nothing 
 
 ## Content
 
-- [ ] **Newspapers the player has seen** (much later on). Intel > Newspapers shows every front page for now. Later it is to show only those the player has actually read, and the others grayed out. Each profile then has to remember which were shown.
+- [ ] **Newspapers the player has seen** (much later on). Archives > Newspapers shows every front page for now. Later it is to show only those the player has actually read, and the others grayed out. Each profile then has to remember which were shown.
 - [ ] **The range of Nerve, to look at again.** It runs from 1 to 9 and is never 0 or 10 (`NERVE_LEAST` and `NERVE_MOST` in `src/engine/morale.ts`), so the steadiest unit still runs 1 time in 10 and the worst still holds 1 time in 10. Whether 0 and 10 should be possible, and whether a point should be worth a tenth everywhere, is open.
 - [ ] **Nerve of their own for more brigades.** Only sixteen names have one (`KNOWN` in `src/engine/morale.ts`); everybody else has that of their kind. Green regiments, militia and the hardest veterans of each battle could have theirs, and a general who is relieved under Generals' careers could cost his units a point.
 - [ ] **The computer and facing.** It gains from attacking at the side and from behind, because its forecast counts them, but it does not turn a unit by choice, keep a line so that no rear can be reached, or send cavalry round on purpose.

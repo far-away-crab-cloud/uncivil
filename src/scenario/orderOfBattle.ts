@@ -1,4 +1,4 @@
-// Every named army, corps, division and unit of the game, for the Units screen of the Intel menu: gathered from the
+// Every named army, corps, division and unit of the game, for the Units screen of the Archives menu: gathered from the
 // orders of battle (command.ts) and the units of all battles, with what each was made up of and where it fought.
 
 import type { Scenario, Side, UnitSpec } from '../engine/types';

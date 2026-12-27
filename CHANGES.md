@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.28
+
+- **The last three turns say who wins when they run out.** The banner at the start of each turn has a second line: "Last turn: keep Turkey Hill (4/20) and you win", or "capture Turkey Hill (4/20), or you lose".
+- **A battle won on time says why.** The end names the objective that was kept and its capture points: "Night falls, and Turkey Hill is still the Union's: 4 of its 20 capture points are left." Before, it said only that the field was in Union hands.
+- The Intel menu is now called Archives.
+
 ## 0.24.27
 
 - **Every order has its own key, and you can change it.** 1 or W is Wait, 2 or G Guard, 3 or A Attack, 4 or C Capture, 5 or F Face, and the arrow keys say which way to face. Before, the numbers went by an order's place in the menu, so 1 was not always the same order. Options, Choose keys has them all under Orders.

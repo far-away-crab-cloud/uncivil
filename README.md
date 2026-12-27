@@ -144,9 +144,9 @@ Other commands:
 
 ## Ways to play
 
-The main menu is a column of buttons beside two generals, Grant and Lee: **Continue campaign** (when a campaign is in progress), **Play game** (then called **Custom battle**), **Intel**, **Achievements** and **Options**.
+The main menu is a column of buttons beside two generals, Grant and Lee: **Continue campaign** (when a campaign is in progress), **Play game** (then called **Custom battle**), **Archives**, **Achievements** and **Options**.
 The bar at the foot has **Profile**, **Full screen**, **Install**, **Share**, **Report a bug**, **Feedback** (it goes to the same Google Form, marked `[FEEDBACK]`), **Changes**, **Get Crabby** (once the crab has been called) and, in the installed game, **Quit**. **Resume battle** is on top when a battle was left unfinished.
-**Play game** opens a second column with **Tutorial**, **Campaigns** and **Select battle**, and **Intel** one with **Units**, **Unit types**, **People**, **Places**, **Music**, **Newspapers** and **Replays**;
+**Play game** opens a second column with **Tutorial**, **Campaigns** and **Select battle**, and **Archives** one with **Units**, **Unit types**, **People**, **Places**, **Music**, **Newspapers** and **Replays**;
 **Back** or Esc returns. Point at a button to see what it does: it grows longer, and a note appears beside it.
 
 **Full screen** does what the device allows (`src/ui/fullscreen.ts`). On computers, Android and iPads it hides the browser, and on
@@ -469,6 +469,7 @@ the network for the page first, so an installed game updates in the same way. Th
 - **Click a unit** to see its corps and division in the side panel, with a small picture of what kind of unit it is. Stars on the map mark its commanders: one for a brigade, two for a division, three for a corps and four for an army. Gold lines run up the chain of command, and white ones lead to the other division commanders of the corps. Generals are shown with one of their own units, which is a guess. One who has no unit on the field is marked at the edge of the map behind the army, with an arrow pointing off it and a broken line.
 - **During dialog**, the speaker's units are outlined in gold and the listener's in white. Commanders with no units on the map get a small portrait with an arrow toward where they are, at the edge if they are beyond it. Places they mention glow in orange.
 - **Point at an objective** in the side panel to make it glow on the map.
+- **The last three turns say who wins when they run out:** the banner of each turn names the objective, its capture points and what to do about it ("Last turn: keep Turkey Hill (4/20) and you win"), and a battle won on time ends by naming the objective that was kept (`lastTurns` in `src/engine/why.ts`).
 - **Arrows at the map's edge** show where reinforcements are due within five turns. The number is the turns left, and the shape and color show the side (square for Union, round for Confederate). Gold means next turn. Point at an arrow to see ghosts of the units that are coming, on the tiles where they are due. Click it to keep them there, then click a ghost to examine it like any other unit.
 
 - **The Camp Courier** comes in after each battle, spinning, off the press, out of the dark or through an iris, to report how yours ended. If the real battle went the other way, or you destroyed a whole army, a second edition tells what really happened. Both link to the battle's Wikipedia page. The reports are in `src/scenario/papers.ts`, and the wartime pictures are listed with their sources in `src/assets/papers/CREDITS.md`.

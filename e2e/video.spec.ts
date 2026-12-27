@@ -6,7 +6,7 @@ import { expect, test } from './game';
 test.use({ channel: 'chrome' });
 
 test('a turn of a replay is saved as a video that plays', async ({ game }) => {
-  await game.press('Intel');
+  await game.press('Archives');
   await game.press('Replays');
   await game.at('replays');
   const choosing = game.page.waitForEvent('filechooser');

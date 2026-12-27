@@ -3,7 +3,7 @@
 import { expect, test, type Game } from './game';
 
 async function song(game: Game) {
-  await game.press('Intel');
+  await game.press('Archives');
   await game.press('People');
   await game.at('people');
   await game.press(/^Union \(/);
@@ -41,7 +41,7 @@ async function song(game: Game) {
 test('Chamberlain sings, and his chin moves with the words', async ({ game }) => song(game));
 
 async function finding(game: Game, phone: boolean) {
-  await game.press('Intel');
+  await game.press('Archives');
   await game.press('People');
   await game.at('people');
   await game.sees(/^All \(\d+\)$/); // the first tab, with everybody
@@ -75,7 +75,7 @@ test.describe('on a phone, to search', () => {
 });
 
 test('the music has a screen of its own, with a search', async ({ game }) => {
-  await game.press('Intel');
+  await game.press('Archives');
   await game.press('Music');
   await game.at('music');
   await game.sees('Play');

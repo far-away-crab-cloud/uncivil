@@ -95,7 +95,7 @@ import { PlayBar } from '../ui/playBar';
 import { turnsInWords, withNights } from '../scenario/nights';
 import { remark } from '../scenario/remarks';
 import { drawSkulls } from '../ui/skulls';
-import { breakingPoint, lossLine, starGoals, whileFull } from '../engine/why';
+import { breakingPoint, lastTurns, lossLine, starGoals, whileFull } from '../engine/why';
 import { CRAB_BAR, makeCrabBar } from '../ui/crabBar';
 import { makeEvalBar } from '../ui/evalBar';
 import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, linePlaces, lineStep, waterNear, worksThere } from '../engine/line';
@@ -1995,7 +1995,10 @@ export class BattleScene extends Phaser.Scene {
     layer.add(plaque(this, GAME_W / 2, y, headline, res.winner === 'union' ? 'blue' : 'red', { size: 36, centred: true }));
     let sub = res.reason === 'lesson' ? res.detail : `${SIDE_COLORS[res.winner].name} victory on turn ${this.state.turn}. ${inTime(res.detail)}`;
     if (crabbed) sub += `\n\nThe giant crab came up in this battle, so it does not count: ${lost ? 'no harm done.' : human.length === 1 ? 'you won, but there is no medal for it.' : 'nothing is won or lost by it.'}${this.campaign ? ' The campaign goes on as if it had not been fought, so you can fight it again.' : ''}`;
-    layer.add(this.add.text(rx, y + 40, sub, { ...lettering(award ? 18 : 22), color: INK, lineSpacing: 3 }).setWordWrapWidth(rw));
+    const said = this.add.text(rx, y + 40, sub, { ...lettering(award ? 18 : 22), color: INK, lineSpacing: 3 }).setWordWrapWidth(rw);
+    // above a medal there is room for three lines: a longer account is written smaller, and never runs into the medal
+    for (let size = parseInt(String(said.style.fontSize)); award && said.height > 78 && size > 14; ) said.setFontSize(--size);
+    layer.add(said);
     const again: BattleOptions = { battle: this.battleId, mode: this.playMode, campaign: this.campaign, plan: this.plan, annihilation: this.annihilation, advanced: this.advanced };
     const saved = this.campaign && getCampaign();
     // the last battle of a campaign leads to the end of the war
@@ -3830,16 +3833,21 @@ export class BattleScene extends Phaser.Scene {
   private async banner() {
     const s = this.state.active;
     const who = this.controllers[s] === 'human' ? (this.playMode === 'hotseat' ? `${SIDE_COLORS[s].name} player` : 'Your move') : 'Enemy move';
-    const label = `${this.turnLabel()}${isNight(this.state) ? ', night' : ''}  ·  ${SIDE_COLORS[s].name}${this.film ? '' : `  ·  ${this.player ? 'Replay' : who}`}${this.skyNews ? `\n${this.skyNews}` : ''}`;
+    // in the last turns, who wins when they run out: nobody should find that out from the end of the battle
+    const more = [this.skyNews, this.lesson ? null : lastTurns(this.state, this.onlyHuman())].filter(Boolean);
+    const label = `${this.turnLabel()}${isNight(this.state) ? ', night' : ''}  ·  ${SIDE_COLORS[s].name}${this.film ? '' : `  ·  ${this.player ? 'Replay' : who}`}${more.map((m) => `\n${m}`).join('')}`;
     const mapW = this.state.scenario.width * TILE;
     const cy = MAP_Y + (this.state.scenario.height * TILE) / 2;
-    const high = this.skyNews ? 100 : 70;
+    const high = 70 + 32 * more.length;
     const parts = this.phone.active
       ? this.phone.news(label, SIDE_COLORS[s].dark, high)
       : [
           this.add.rectangle(MAP_X + mapW / 2, cy, mapW, high, SIDE_COLORS[s].dark, 0.85).setDepth(80),
           this.add.text(MAP_X + mapW / 2, cy, label, { ...lettering(28, 'bold'), color: '#ffffff', align: 'center' }).setOrigin(0.5).setDepth(81),
         ];
+    // a long line is drawn smaller, never cut
+    const words = parts[1] as Phaser.GameObjects.Text;
+    if (!this.phone.active && words.width > mapW - 40) words.setScale((mapW - 40) / words.width);
     await this.tween({ targets: parts, alpha: { from: 0, to: 1 }, duration: 220 });
     await this.wait(this.playMode === 'watch' ? 450 : 750);
     await this.tween({ targets: parts, alpha: 0, duration: 220 });

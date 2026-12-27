@@ -357,7 +357,7 @@ export class TitleScene extends Phaser.Scene {
           go: () => this.showMenu('play'),
           look: items.length ? undefined : 'gold',
         },
-        { label: 'Intel', picture: 'kepi', hint: 'The units, the people, the places, the music and the newspapers of the game, and replays of your battles.', go: () => this.showMenu('intel') },
+        { label: 'Archives', picture: 'kepi', hint: 'The units, the people, the places, the music and the newspapers of the game, and replays of your battles.', go: () => this.showMenu('intel') },
         { label: 'Achievements', picture: 'medal', hint: 'A medal for every battle won, with up to three stars, and one for every campaign.', go: () => start('achievements') },
         {
           label: 'Options',

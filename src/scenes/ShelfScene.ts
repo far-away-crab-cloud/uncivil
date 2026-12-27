@@ -65,7 +65,7 @@ const TABS: [Tab | 'all', string][] = [
   ['people', 'Others'],
 ];
 
-/** Three screens of the Intel menu that are laid out alike: everyone in the game or the places they fought at, with a closer look at each, or all the music to listen to. A portrait that is still drawn in code is marked, so it is plain which are left to make. */
+/** Three screens of the Archives menu that are laid out alike: everyone in the game or the places they fought at, with a closer look at each, or all the music to listen to. A portrait that is still drawn in code is marked, so it is plain which are left to make. */
 class ShelfScene extends Phaser.Scene {
   private phone: PhoneScreen | null = null;
   private at: Layout = DESKTOP;

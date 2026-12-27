@@ -62,7 +62,7 @@ test('typing finds a battle in Select battle', async ({ game }) => battles(game,
 test('typing finds a medal in Achievements', async ({ game }) => medals(game));
 
 test('typing finds a replay', async ({ game }) => {
-  await game.press('Intel');
+  await game.press('Archives');
   await game.press('Replays');
   await game.at('replays');
   const choosing = game.page.waitForEvent('filechooser');

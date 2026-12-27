@@ -172,7 +172,7 @@ test('a battle between two computers ends, and its replay can be watched', async
   await game.press('Main menu');
   await game.at('title');
   expect(await game.shows('Resume battle')).toBe(false); // it is over
-  await game.press('Intel');
+  await game.press('Archives');
   await game.press('Replays');
   await game.press('Watch it');
   await game.at('battle');

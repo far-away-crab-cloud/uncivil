@@ -3,8 +3,8 @@
 
 import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import type { End } from './lookahead';
-import { armyLeft, hasFallen, namesOf, neverBreaks, pendingReinforcements, shielded, shielding, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
-import type { GameResult, GameState, Objective, Side } from './types';
+import { armyLeft, hasFallen, holdOut, holdsAll, namesOf, stillKept, withPoints, neverBreaks, pendingReinforcements, shielded, shielding, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
+import { otherSide, type GameResult, type GameState, type Objective, type Side } from './types';
 
 const SIDES: Side[] = ['union', 'confederate'];
 const ARMY: Record<Side, string> = { union: 'Union', confederate: 'Confederate' };
@@ -97,4 +97,31 @@ export function why(state: GameState, ends: readonly End[] | null): string[] {
     out.push(sc.contest ? `Whoever holds ${sc.contest.name} after turn ${sc.turnLimit} wins. ${holder ? `Now ${does(holder)}.` : 'Now nobody does.'}` : `If nobody has won by the end of turn ${sc.turnLimit}, ${does(sc.turnLimitWinner)}.`);
   }
   return out;
+}
+
+/** How many turns from the end the turn banner begins to say who wins when they run out. */
+export const LAST_TURNS = 3;
+
+/**
+ * For the banner of a turn, in the last turns of a battle: who wins when they run out, and what the other side has to do about it.
+ * `me`: the side of the only player, null when both or neither are played. Null earlier in the battle, and in one with no last turn.
+ */
+export function lastTurns(state: GameState, me: Side | null): string | null {
+  const h = holdOut(state);
+  if (!h || state.result || h.left < 1 || h.left > LAST_TURNS || holdsAll(state)) return null;
+  const sc = state.scenario;
+  const when = h.left === 1 ? 'Last turn' : `${h.left} turns left`;
+  const wins = h.winner === 'union' ? 'the Union wins' : 'the Confederates win';
+  if (sc.contest) {
+    const place = sc.contest.name.replace(/^The /, 'the ');
+    if (!me) return `${when}: whoever holds ${place} at the end wins`;
+    return me === h.winner ? `${when}: hold ${place} and you win` : `${when}: take ${place}, or you lose`;
+  }
+  const kept = sc.exit || sc.protect ? [] : stillKept(state, h.winner);
+  if (!kept.length) return me === h.winner ? `${when}: hold out and you win` : `${when}: then ${wins}`;
+  // one captured objective wins the battle, unless the battle says that the side needs all of them
+  const all = !!sc.needsAll?.includes(otherSide(h.winner));
+  if (me === h.winner) return `${when}: keep ${withPoints(kept, all ? 'or' : 'and')} and you win`;
+  if (me) return `${when}: capture ${withPoints(kept, all ? 'and' : 'or')}, or you lose`;
+  return `${when}: ${wins} unless ${withPoints(kept, all ? 'and' : 'or')} ${kept.length > 1 && all ? 'are' : 'is'} captured`;
 }

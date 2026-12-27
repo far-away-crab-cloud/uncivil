@@ -1083,6 +1083,33 @@ function freeTileNear(state: GameState, x: number, y: number, type: Unit['type']
   return null;
 }
 
+/**
+ * The objectives that the side which wins on time still has, of those the other side wins by taking: what stands between that
+ * side and a win when the turns run out. None where the battle is decided by who holds one place at the end.
+ */
+export function stillKept(state: GameState, winner: Side): Objective[] {
+  return state.scenario.contest ? [] : state.objectives.filter((o) => o.capturedBy !== winner && o.owner === winner);
+}
+
+/** "Turkey Hill (4/20)", "A (20/20) or B (12/20)": objectives with their capture points, as the side panel has them. */
+export const withPoints = (places: readonly Objective[], join: 'and' | 'or'): string => {
+  const each = places.map((o) => `${o.name} (${o.capturePoints}/${CAPTURE_POINTS})`);
+  return each.length > 2 ? `${each.slice(0, -1).join(', ')} ${join} ${each[each.length - 1]}` : each.join(` ${join} `);
+};
+
+/** Why the battle went to the side that wins on time, when its last turn is over. Empty where no objective says it. */
+function whyTimeWon(state: GameState): string {
+  const sc = state.scenario;
+  const kept = stillKept(state, sc.turnLimitWinner);
+  if (!kept.length) return '';
+  const whose = sc.turnLimitWinner === 'union' ? "the Union's" : "the Confederates'";
+  const when = sc.clock ? 'Time runs out' : 'Night falls';
+  if (kept.length > 1) return `${when}, and ${withPoints(kept, 'and')} are still ${whose}.`;
+  const [o] = kept;
+  const left = o.capturePoints >= CAPTURE_POINTS ? `all ${CAPTURE_POINTS} of its capture points` : `${o.capturePoints} of its ${CAPTURE_POINTS} capture points`;
+  return `${when}, and ${o.name} is still ${whose}: ${left} are left.`;
+}
+
 /** Who wins if the battle lasts to its last turn, as it stands, and how many turns are left, this one included. Null for a battle without a last turn, and for a lesson. */
 export function holdOut(state: GameState): { winner: Side; left: number; of: number } | null {
   const sc = state.scenario;
@@ -1141,10 +1168,11 @@ export function endTurn(state: GameState): TurnStartInfo {
     if (crabAlive(state)) state.crabTurns = (state.crabTurns ?? 0) + 1;
     else if (state.turn >= sc.turnLimit + (state.crabTurns ?? 0)) {
       placeFell(state); // night leaves no time for a counterattack
+      const timeUp = sc.exit || sc.protect ? '' : whyTimeWon(state);
       state.result ??= {
         winner: sc.turnLimitWinner,
         reason: 'turnLimit',
-        detail: sc.exit && !sc.nightfall ? `${sc.clock ? 'Time ran out' : 'Night fell'} before ${sc.exit.what.replace(/^The /, 'the ')} could get away.` : sc.nightfall ?? (sc.protect ? (sc.protect.wagons ? 'The wagons got through.' : 'The civilians are safe.') : `The day ends with the field in ${sc.turnLimitWinner === 'union' ? 'Union' : 'Confederate'} hands.`),
+        detail: [timeUp, sc.exit && !sc.nightfall ? `${sc.clock ? 'Time ran out' : 'Night fell'} before ${sc.exit.what.replace(/^The /, 'the ')} could get away.` : sc.nightfall ?? (sc.protect ? (sc.protect.wagons ? 'The wagons got through.' : 'The civilians are safe.') : (timeUp ? '' : `The day ends with the field in ${sc.turnLimitWinner === 'union' ? 'Union' : 'Confederate'} hands.`))].filter(Boolean).join(' '),
         ...(sc.contest ? atNightfall(state) : {}),
       };
       return { arrived: [], events: [] };
