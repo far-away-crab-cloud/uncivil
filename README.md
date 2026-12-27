@@ -827,6 +827,7 @@ Nobody won the real battle, so here either side can win by taking a place.
 
 - **Union** wins by capturing the courthouse in Petersburg, or by breaking the Confederate army (below 20%, once all of it has come).
 - **Confederates** win by holding the courthouse until midnight (the end of turn 12), or by breaking the Union army (below 20%).
+- A ditch lies in front of the Dimmock Line, everywhere but at the two roads and the two railroads: infantry crosses it slowly and is hit 30% harder in it, and cavalry and guns cannot cross it.
 - The Union guns come on turn 4 and two of Hancock's brigades on turn 7. Hoke's three brigades come on turns 6, 7 and 8, the first of them on a train that is seen from turn 4 on.
 - Graham's battery is horse artillery, and both sides have ambulances.
 

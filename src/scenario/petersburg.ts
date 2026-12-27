@@ -16,7 +16,10 @@
 //
 // Main sources: Wikipedia's "Second Battle of Petersburg", and its articles on Smith, Hincks, Beauregard and Wise.
 //
-// Map legend:  .=fields  ==road  #=railroad  f=woods  h=hill  ~=creek  w=river  B=bridge  F=ford  W=the Dimmock Line  o=house  t=Petersburg  *=the courthouse
+// Real: the Dimmock Line had a ditch in front of it, as much as fifteen feet deep, and trees felled with their branches outward. It is in front of
+// the line here everywhere but where a road or a railroad goes through: those are the ways in, and the places to defend.
+//
+// Map legend:  .=fields  ==road  #=railroad  f=woods  h=hill  ~=creek  w=river  B=bridge  F=ford  W=the Dimmock Line  d=its ditch  o=house  t=Petersburg  *=the courthouse
 
 import type { GameState, Scenario, Side } from '../engine/types';
 import { PETERSBURG_HISTORY } from './petersburgHistory';
@@ -35,24 +38,24 @@ export const PETERSBURG: Scenario = {
     'General Grant has slipped away from General Lee and crossed the James River. In front of him is the city of Petersburg, where the railroads to Richmond meet, and in its ten miles of trenches is almost nobody. ' +
     'The Union general William Smith has until midnight to walk in. General Beauregard has until midnight to find somebody to stop him.',
   history: PETERSBURG_HISTORY,
-  terrainNames: { river: "Harrison's Creek", water: 'Appomattox River', fort: 'Dimmock Line', town: 'Petersburg', objective: 'The courthouse', rail: 'Railroad', house: 'House' },
+  terrainNames: { river: "Harrison's Creek", water: 'Appomattox River', fort: 'Dimmock Line', ditch: 'Ditch of the line', town: 'Petersburg', objective: 'The courthouse', rail: 'Railroad', house: 'House' },
   width: 22,
   height: 15,
   map: [
     'wwwwwwwwwwwwwwwwwwwwww',
-    'wwwwww..~.....W......f',
+    'wwwwww..~.....Wd.....f',
     '########B######W######',
-    'tt.=..f..~f....W.f....',
-    'ttt=..h..F....W..f....',
-    'tt*=....~..o..W.....f.',
+    'tt.=..f..~f....Wdf....',
+    'ttt=..h..F....Wd.f....',
+    'tt*=....~..o..Wd....f.',
     'ttt=====B=====W=======',
-    'tt#.=...~.....W...f.o.',
-    '..#.=.hF...f..W....h..',
-    '..##=.f~.f.f.W...ff...',
+    'tt#.=...~.....Wd..f.o.',
+    '..#.=.hF...f..Wd...h..',
+    '..##=.f~.f.f.Wd..ff...',
     '...#===B=====W========',
-    '...##.~......W........',
-    '...f##.......Wf...o.f.',
-    '.....#....f.W.........',
+    '...##.~......Wd.......',
+    '...f##.......Wd...o.f.',
+    '.....#....f.Wd........',
     '.f...#######W#########',
   ],
   labels: [
@@ -172,6 +175,7 @@ export const PETERSBURG: Scenario = {
     union: [
       'You are Maj. Gen. William Smith, whom everybody calls Baldy. General Grant has sent you ahead to take the city of Petersburg, on the left of the map. General Lee does not know where you are. For one afternoon, neither does anybody else who matters.',
       'The trenches in front of you, called the Dimmock Line, are deep, with cannon in them, and hardly any infantry. They were made for ten times as many men.',
+      'A ditch lies in front of the trenches. Infantry needs 2 of its movement to get into it, and is hit 30% harder while it is down there. Cavalry and cannon cannot cross it at all: they go through where the two roads and the two railroads do.',
       "Go through the line, over Harrison's Creek, and into the city. Brig. Gen. August Kautz's cavalry can go around by the south.",
       "Your cannon come up on turn 4, when their horses have finished drinking. Two brigades of Maj. Gen. Winfield Hancock's corps come on turn 7.",
       "The Confederate division of Maj. Gen. Robert Hoke is on its way to Petersburg from the north. Its first brigade comes by train, and gets off in the city on turn 6. Two more march in on turns 7 and 8. Be there first.",
@@ -181,6 +185,7 @@ export const PETERSBURG: Scenario = {
     confederate: [
       'You are General P. G. T. Beauregard, and you command the defense of Petersburg, on the left of the map, with about one man for every ten feet of trench.',
       "Brig. Gen. Henry Wise's men are in the trenches, called the Dimmock Line. Behind them, in the city, are the militia, who are too old or too young, and some men from the hospitals, who are too ill.",
+      "The ditch in front of the trenches slows infantry, and stops cavalry and cannon. It has four gaps, where the two roads and the two railroads go through. Keep men and cannon at those.",
       "You can not hold the trenches all day. Make every hour cost something. Harrison's Creek is the next place to stand, and after that there is only the city.",
       "Maj. Gen. Robert Hoke's division is coming from the north, one brigade at a time: by train on turn 6, and on foot on turns 7 and 8.",
       'VICTORY: If you hold the courthouse in Petersburg until midnight (the end of turn 12), or break the Union army (reduce it below 20% strength), then you have won.',
