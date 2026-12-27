@@ -85,6 +85,14 @@ the turn limit, or stars that ask for more.
   (0.24.0) all three were held to the last turn or two. The computer against itself, 12 games each on 0.24.4, for when the balance is looked
   at: Gettysburg, Confederates 11 and Union 1; Petersburg, Five Forks and Chantilly, Union 12 of 12; Brandy Station, Union 24 of 24;
   First Bull Run, Union 8 and Confederates 4; the Crater, Union 7 and Confederates 5; Spotsylvania, Confederates 10 and Union 2.
+- *December 27, 2026, Seven Pines, the goal (0.24.9):* the Confederates had to take Savage's Station, 13 tiles behind the Union front, and the
+  Union army could not break while it stood at 20/20. With `press: 4` one brigade ran there alone on turn 7 or 8 and was driven off by turn 10.
+  The goal is now both the crossroads at Seven Pines and Fair Oaks Station (`needsAll`), with no `press`. With the computer on both sides,
+  24 games: before, Confederates 1 (the station, turn 8) and Union 23 on time; after, Confederates 9 (both places on turn 12 once, the Union army
+  broken on turn 13 eight times) and Union 15 on time. Seven Pines is taken in 16 games, first on turns 11 to 13, and Fair Oaks Station in
+  17, first on turns 9 to 12; the Union wins Fair Oaks back in 16 of the 17. Sumner's brigades arrive on turns 5 to 7, so the crossroads falls
+  four to eight turns after him and five or more after it really did: the computer's attack on May 31 is slower than Hill's was. Left at the
+  end, on average: Union 29%, Confederates 46% (before: 49% and 41%). No strengths and no arrival turns were changed.
 - *December 27, 2026, Seven Pines, the number of units (0.24.8):* the Confederates had 14 brigades of infantry to the Union's 17, where 17 were
   on the field. With the computer on both sides, 12 games each: none of the three added, the Confederates take Savage's Station in 1 game and
   their army breaks in 4; Hood's added, 1 and 2; Pryor's, 1 and 0; Pryor's and Colston's, 1 and 1; all three, 1 and 0. What is left at the end

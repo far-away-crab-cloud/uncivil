@@ -44,8 +44,8 @@ export interface Replay {
   build: string;
   battle: string;
   mode: 'union' | 'confederate' | 'hotseat' | 'watch';
-  /** Fought since cover blocks a shot, and guns can stun and start fires (December 24, 2026). One without it is played without any of that. 2: muskets start fires too. 3: nothing catches fire in the rain, and random battles have weather. 4: night falls in the longer battles. 5: random battles start at any time of day, and Chickamauga and Atlanta stay dark to the end. 6: rain puts fires out, and random battles can start with one. 7: the weather changes. 8: an ambulance's supplies go by the size of its army. 9: men in stumps and wire are hit harder. 10: the weather on turns 5 to 7 at Fort Sumter is what it was. 11: a fire in the barracks there spreads at the end of the fort's turn, and not in the rain. 12: a train brings Kirby Smith's men at First Bull Run. 13: Fredericksburg begins on December 11, with the bridges still to build. 14: Jackson's men throw rocks at Second Bull Run. 15: bayonet charges. 16: the cannonade and the charges at Gettysburg. 17: those at Spotsylvania, and Lee's guns on the road. 18: infantry digs in at Cold Harbor. 19: nobody in command at Five Forks. 20: an army cannot break while every objective it has to keep is at 20/20. 21: at Chancellorsville the Confederates cannot break before Jackson is up. 22: nor at Gettysburg before Pickett is, nor at Antietam before A. P. Hill is. 23: units that are not ready for an attack do not fire back (Chancellorsville). 24: rifle pits dug before the battle (Chancellorsville). 25: units sent away by an order nobody can countermand (Chickamauga). 26: Sailor's Creek and Appomattox Court House can be won by getting men away as they are now. 27: firing back takes nerve after the first time in a turn. 28: rifle pits and walls count for Nerve, a unit falls back through a friend, and a place is not taken in the turn its holder was driven off. 29: an army with most of its men still to come is not wiped out. 30: a commander counts for the Nerve of their units, and units that do not fight have one. 33: at Brandy Station Gregg's wing comes onto the map three turns later, and two Confederate detachments are units of their own. 34: Gettysburg has four more Union brigades. 35: at Chantilly a Union regiment starts at 7/10. 36: Seven Pines has three more Confederate brigades. */
-  fires?: boolean | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35 | 36;
+  /** Fought since cover blocks a shot, and guns can stun and start fires (December 24, 2026). One without it is played without any of that. 2: muskets start fires too. 3: nothing catches fire in the rain, and random battles have weather. 4: night falls in the longer battles. 5: random battles start at any time of day, and Chickamauga and Atlanta stay dark to the end. 6: rain puts fires out, and random battles can start with one. 7: the weather changes. 8: an ambulance's supplies go by the size of its army. 9: men in stumps and wire are hit harder. 10: the weather on turns 5 to 7 at Fort Sumter is what it was. 11: a fire in the barracks there spreads at the end of the fort's turn, and not in the rain. 12: a train brings Kirby Smith's men at First Bull Run. 13: Fredericksburg begins on December 11, with the bridges still to build. 14: Jackson's men throw rocks at Second Bull Run. 15: bayonet charges. 16: the cannonade and the charges at Gettysburg. 17: those at Spotsylvania, and Lee's guns on the road. 18: infantry digs in at Cold Harbor. 19: nobody in command at Five Forks. 20: an army cannot break while every objective it has to keep is at 20/20. 21: at Chancellorsville the Confederates cannot break before Jackson is up. 22: nor at Gettysburg before Pickett is, nor at Antietam before A. P. Hill is. 23: units that are not ready for an attack do not fire back (Chancellorsville). 24: rifle pits dug before the battle (Chancellorsville). 25: units sent away by an order nobody can countermand (Chickamauga). 26: Sailor's Creek and Appomattox Court House can be won by getting men away as they are now. 27: firing back takes nerve after the first time in a turn. 28: rifle pits and walls count for Nerve, a unit falls back through a friend, and a place is not taken in the turn its holder was driven off. 29: an army with most of its men still to come is not wiped out. 30: a commander counts for the Nerve of their units, and units that do not fight have one. 33: at Brandy Station Gregg's wing comes onto the map three turns later, and two Confederate detachments are units of their own. 34: Gettysburg has four more Union brigades. 35: at Chantilly a Union regiment starts at 7/10. 36: Seven Pines has three more Confederate brigades. 37: at Seven Pines the Confederates have to take the crossroads and Fair Oaks Station, not Savage's Station. */
+  fires?: boolean | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35 | 36 | 37;
   /** Fought since a unit that got away counts as still in its army. */
   away?: boolean;
   /** Watched in historical mode, by its rules for fires. */
@@ -105,7 +105,7 @@ export class Recorder {
   constructor(state: GameState, how: HowFought, soFar?: Replay) {
     this.difficulty = getDifficulty();
     this.replay = soFar ?? {
-      v: 1, when: 0, fires: state.sky ? 36 : 6, away: !state.scenario.oldAway, ...how, difficulty: this.difficulty, seed: state.rngState, map: state.scenario.map, labels: state.scenario.labels, objectives: state.scenario.objectives, turnLimit: Number.isFinite(state.scenario.turnLimit) ? state.scenario.turnLimit : 0, computer: state.computer,
+      v: 1, when: 0, fires: state.sky ? 37 : 6, away: !state.scenario.oldAway, ...how, difficulty: this.difficulty, seed: state.rngState, map: state.scenario.map, labels: state.scenario.labels, objectives: state.scenario.objectives, turnLimit: Number.isFinite(state.scenario.turnLimit) ? state.scenario.turnLimit : 0, computer: state.computer,
       veterans: state.scenario.veterans, careers: state.scenario.careers, ids: state.units.map((u) => u.id), start: state.units.flatMap((u) => [u.x, u.y, u.hp]), fielded: { ...state.fielded }, steps: [], result: null, turn: 1,
     };
     this.replay.ids.forEach((id, i) => this.number.set(id, i));
@@ -212,6 +212,26 @@ export function turnOver(turns: number[], steps: number, at: number, by: 1 | -1)
   return turns.filter((t) => t < at - 2).at(-1) ?? 0;
 }
 
+/** The battle as it was at a level of the rules, with the units and the objectives it had then. */
+export function battleBefore(sc: Scenario, rules: number): Scenario {
+  if (rules < 33 && sc.id === 'brandy-station-1863') sc = brandyStationBefore(sc);
+  if (rules < 34 && sc.id === 'gettysburg-1863') sc = gettysburgBefore(sc);
+  if (rules < 35 && sc.id === 'chantilly-1862') sc = chantillyBefore(sc);
+  if (rules < 37 && sc.id === 'seven-pines-1862') sc = sevenPinesBefore(sc, rules);
+  return sc;
+}
+
+/**
+ * The battle a saved one goes on as: as it was when it began, by the level of its replay so far. One without a replay is from
+ * before there were replays, unless its objectives are those the battle has today.
+ */
+export function battleAsSaved(sc: Scenario, saved: { state: { objectives?: unknown }; replay?: unknown }): Scenario {
+  const r = saved.replay;
+  if (r && typeof r === 'object') return battleBefore(sc, Number((r as Partial<Replay>).fires ?? 0));
+  const ids = Array.isArray(saved.state.objectives) ? saved.state.objectives.map((o) => (o as { id?: unknown } | null)?.id) : [];
+  return ids.length === sc.objectives.length && ids.every((id, i) => id === sc.objectives[i].id) ? sc : battleBefore(sc, 0);
+}
+
 /** Plays a replay, step by step. */
 export class Player {
   /** The step to do next. */
@@ -237,10 +257,7 @@ export class Player {
     if (rules < 5 && isRandomBattle(r.battle)) sc = { ...sc, clock: undefined, nights: undefined };
     if (rules < 5 && NIGHTS_BEFORE[r.battle]) sc = { ...sc, nights: NIGHTS_BEFORE[r.battle] };
     if (rules < 4) sc = { ...sc, nights: undefined };
-    if (rules < 33 && sc.id === 'brandy-station-1863') sc = brandyStationBefore(sc);
-    if (rules < 34 && sc.id === 'gettysburg-1863') sc = gettysburgBefore(sc);
-    if (rules < 35 && sc.id === 'chantilly-1862') sc = chantillyBefore(sc);
-    if (rules < 36 && sc.id === 'seven-pines-1862') sc = sevenPinesBefore(sc);
+    sc = battleBefore(sc, rules);
     if (rules < 26 && sc.id === 'sailors-creek-1865' && sc.exit) sc = { ...sc, exit: { ...sc.exit, need: 8 } };
     if (rules < 26 && sc.id === 'appomattox-1865') sc = { ...sc, exit: undefined };
     if (rules < 25 || (rules < 31 && sc.id === 'crater-1864') || (rules < 32 && sc.id === 'gettysburg-1863')) sc = { ...sc, errand: undefined };

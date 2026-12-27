@@ -2,6 +2,14 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.9
+
+- **Seven Pines: the Confederates have to take the crossroads at Seven Pines and Fair Oaks Station.** Both, and hold them; the Union wins by still holding either after turn 13. Before, the goal was Savage's Station, about three miles behind anything the real attack reached. General Johnston meant to destroy the two Union corps south of the river: the crossroads is what his men really took, and Fair Oaks Station, where the road from the Grapevine Bridge comes in, is where General Sumner really stopped them.
+- The Union army cannot break while both places are at 20/20, so it can be broken once one of them is under attack. With the old goal it could not be broken at all unless a Confederate unit reached the station.
+- The Confederate computer no longer sends one brigade ahead alone. With the computer on both sides, 24 games: before, the Confederates won 1. Now they win 9, one by holding both places and eight by breaking the Union army on turn 13, and the Union wins 15. The crossroads first falls on turn 11 to 13, and Fair Oaks Station on turn 9 to 12.
+- Savage's Station is still on the map, with its trains. In historical mode nothing changes.
+- **A saved battle goes on as it was when it began.** A battle saved before its units or its objectives were changed is carried on with those it had: a Seven Pines saved before this version still has Savage's Station as its goal. Before, such a save would not have loaded.
+
 ## 0.24.8
 
 - **Seven Pines: three more Confederate brigades.** Texas Brigade (Hood) arrives with Whiting's division on turn 4, and Pryor's Brigade and Colston's Brigade with Wilcox's on turn 7. All three were on the field, with 2,396, 2,601 and 1,799 men, and the battle had left them out: the army that attacks had 14 brigades of infantry on the map against 17. It has 17 against 17 now.

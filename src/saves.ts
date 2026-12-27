@@ -9,6 +9,7 @@ import { battlesOf, campaigns, getCampaign, readCampaigns, reloadCampaign, repla
 import { planOf } from './scenario/campaigns';
 import { medalCount, reloadMedals, replaceMedals, savedMedals } from './medals';
 import { addProfile, battleAside, currentProfile, passOn, profiles, putBattleAside, removeProfile, setProfile, wipe } from './profiles';
+import { battleAsSaved } from './replay';
 import { moveReplays, wipeReplays } from './replays';
 import { findBattle } from './scenario/index';
 import type { BattleScene, SavedBattle } from './scenes/BattleScene';
@@ -85,8 +86,10 @@ const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((s)
 /** Whether a saved battle is whole and fits its map. */
 function battleOk(b: unknown): b is SavedBattle {
   if (!isObj(b) || !isObj(b.state)) return false;
-  const sc = typeof b.battle === 'string' ? findBattle(b.battle) : undefined;
-  if (!sc || !['union', 'confederate', 'hotseat', 'watch'].includes(b.mode as string)) return false;
+  const now = typeof b.battle === 'string' ? findBattle(b.battle) : undefined;
+  if (!now || !['union', 'confederate', 'hotseat', 'watch'].includes(b.mode as string)) return false;
+  // it has to fit the battle as it was when it began
+  const sc = battleAsSaved(now, { state: b.state, replay: b.replay });
   const s = b.state;
   const unitOk = (u: unknown) =>
     isObj(u) && typeof u.id === 'string' && isSide(u.side) && typeof u.type === 'string' && u.type in UNIT_STATS &&

@@ -452,7 +452,7 @@ First: who moves first, U for the Union and C for the Confederates.
 | New Orleans | U | 12 | Confederates | never | never | Union: get 7 units off the map (Farragut's fleet) |
 | Plum Point Bend | C | 10 | Union | 20% | 20% | Union: keep USS Cincinnati |
 | First Winchester | C | 10 | Confederates | 20% | 20% | Union: get 4 units off the map (Banks's wagons) |
-| Seven Pines | C | 13 | Union | 20% | 20% | Confederates: take Savage's Station |
+| Seven Pines | C | 13 | Union | 20% | 20% | Confederates: hold Seven Pines and Fair Oaks Station |
 | Memphis | U | 12 | Confederates | 20% | 20% | Break the enemy army |
 | Gaines's Mill | C | 14 | Union | 20% | 20% | Union: take Gaines's Mill; Confederates: take Turkey Hill |
 | Malvern Hill | C | 12 | whoever holds it | 20% | 20% | Both: hold The crest at the end |
@@ -526,7 +526,7 @@ A random battle starts before dawn, at dawn, in the morning, at noon, in the aft
 | New Orleans | Dark until turn 6: fire from more than 1 tile away does 50% less. Current: a step west costs ships 1 more. A battle of ships: ships count toward when a side breaks |
 | Plum Point Bend | Current: a step west costs ships 1 more. A battle of ships: ships count toward when a side breaks. The Union cannot break while reinforcements are still to come |
 | First Winchester | Fog until turn 3: fire from more than 1 tile away does 40% less |
-| Seven Pines | Night on turn 8: fire from more than 1 tile away does 40% less |
+| Seven Pines | Night on turn 8: fire from more than 1 tile away does 40% less. The Confederates have to hold all their places at once |
 | Memphis | A battle of ships: ships count toward when a side breaks |
 | Gaines's Mill | A bayonet charge on turns 10 to 12, by Whiting's Texas Brigade (Hood) and Whiting's 3rd Brigade (Law): 1 tile farther, 25% more damage to the next tile, and no return fire from there. The Confederates cannot break while reinforcements are still to come |
 | Malvern Hill | Night on turns 10 to 12: fire from more than 1 tile away does 40% less. 2 ships can fire over the hill, 7 tiles far, for 25% less. Neither side can break while reinforcements are still to come |

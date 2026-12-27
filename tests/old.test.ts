@@ -10,7 +10,7 @@ import { unpackState } from '../src/engine/keep';
 import { endTurn } from '../src/engine/rules';
 import { aidFor } from '../src/engine/works';
 import { medalCount, replaceMedals, starsFor } from '../src/medals';
-import { endOf, Player, Recorder, type Replay } from '../src/replay';
+import { battleAsSaved, endOf, Player, Recorder, type Replay } from '../src/replay';
 import { readReplay, replayCode } from '../src/replays';
 import { readSave } from '../src/saves';
 import { findBattle } from '../src/scenario/index';
@@ -126,7 +126,7 @@ describe('a replay from before the weather changed', () => {
   it('has none, and one of today has the same as the battle', () => {
     for (const id of ['atlanta-1864', randomBattleId(3)]) {
       const r = record(id);
-      expect(r.fires).toBe(36);
+      expect(r.fires).toBe(37);
       expect(new Player(r).begin()!.sky).toEqual(start(findBattle(id)!, 'standard', 1).sky);
       expect(new Player({ ...r, fires: 6 }).begin()!.sky).toBeUndefined();
     }
@@ -192,7 +192,11 @@ describe('a save from December 23, 2026', () => {
 
   it('still has its battle, which can be fought to the end', () => {
     const { battle } = read();
-    const s = start(findBattle(battle!.battle)!, 'standard', 1);
+    // it goes on as the battle was then: at Seven Pines the one objective was Savage's Station, and three brigades were not in it
+    const then = battleAsSaved(findBattle(battle!.battle)!, battle!);
+    expect(then.objectives.map((o) => o.id)).toEqual(['savage']);
+    expect(then.reinforcements.flatMap((r) => r.units).filter((u) => ['c_hood', 'c_pryor', 'c_colston'].includes(u.id))).toEqual([]);
+    const s = start(then, 'standard', 1);
     unpackState(s, battle!.state);
     expect(s.turn).toBe(battle!.state.turn);
     for (let i = 0; !s.result && i < 5000; i++) {

@@ -102,7 +102,7 @@ import { isSaying, onVoicesChanged } from '../audio/speech';
 import { planOf as campaignPlan, WAR } from '../scenario/campaigns';
 import { campaignEdge, careersIn, chooseCampaign, getCampaign, nextBattle, recordBattle, veteransIn, wornScenario, type BattleRecord } from '../campaign';
 import { putBattleAside } from '../profiles';
-import { Player, Recorder, turnsOf, type Replay, type StepKind } from '../replay';
+import { battleAsSaved, Player, Recorder, turnsOf, type Replay, type StepKind } from '../replay';
 import { keepReplay, replayOk } from '../replays';
 import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
@@ -649,6 +649,8 @@ export class BattleScene extends Phaser.Scene {
   /** The battle to fight, by the rules it is fought by. */
   private makeBattle(): GameState {
     let scenario = battleById(this.battleId);
+    // a battle that was saved goes on as it was when it began: a unit or an objective that came later is not in it
+    if (this.restore) scenario = battleAsSaved(scenario, this.restore);
     if (this.annihilation && !scenario.tutorial) scenario = annihilationVersion(scenario);
     else if (this.playMode === 'watch' && getHistorical() && scenario.history) {
       // a replay stops where the history does; the extra turns are for players

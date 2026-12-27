@@ -446,7 +446,7 @@ export const PAPERS: Record<string, BattlePapers> = {
       union: {
         headline: 'SUMNER CROSSES THE FLOOD!',
         deck: 'The army is saved at Fair Oaks. A professor saw it all from a balloon.',
-        text: "The enemy fell upon General Casey's camps on Saturday, while dinner was being served, and stayed to eat it. He did not get what he came for, the depot at Savage's Station.\n\nThe Grapevine Bridge was afloat when General Sumner came to it. He was told that it could not be crossed, and crossed it. General Thomas Meagher's Irish Brigade was among his men. Professor Lowe reported the whole battle by telegraph from a thousand feet up. General McClellan, who is ill, is studying the report, and may have an answer by Tuesday.",
+        text: "The enemy fell upon General Casey's camps on Saturday, while dinner was being served, and stayed to eat it. He did not get what he came for, the two corps on this side of the river.\n\nThe Grapevine Bridge was afloat when General Sumner came to it. He was told that it could not be crossed, and crossed it. General Thomas Meagher's Irish Brigade was among his men. Professor Lowe reported the whole battle by telegraph from a thousand feet up. General McClellan, who is ill, is studying the report, and may have an answer by Tuesday.",
       },
       confederate: {
         headline: 'TWO CORPS BEATEN!',

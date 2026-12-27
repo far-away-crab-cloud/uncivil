@@ -2,8 +2,10 @@
 //
 // One tile is roughly 400 yards. North is up. The Chickahominy is in flood after a night of storms, with two Union
 // corps on the south side of it and three on the north. The Confederates come from Richmond, in the west.
-// They really took the crossroads at Seven Pines, and that won them nothing, so here they must go on to
-// Savage's Station: the depot behind it, and the way out for everybody south of the river.
+// Johnston meant to destroy the two corps south of the river. So the Confederates have to take two places: the crossroads
+// at Seven Pines, which they really took, and Fair Oaks Station, where the road from the Grapevine Bridge comes in and
+// where Sumner really stopped them. While both are untouched the Union army cannot break. Before 0.24.9 the goal was
+// Savage's Station, three miles behind anything they reached: one brigade ran there alone, and the two corps could not be broken.
 //
 // May 31 is turns 1 to 8, and June 1 turns 9 to 13.
 //
@@ -19,7 +21,7 @@
 //              W=earthworks  o=house  t=station  *=Savage's Station
 
 import { tents } from './scenery';
-import type { AIOrder, DialogLine, GameState, Scenario, Side } from '../engine/types';
+import type { AIOrder, DialogLine, GameState, Scenario, Side, UnitSpec } from '../engine/types';
 import { SEVEN_PINES_HISTORY } from './sevenpinesHistory';
 
 const unit = (s: GameState, id: string) => s.units.find((u) => u.id === id);
@@ -27,18 +29,30 @@ const side = (s: GameState, sd: Side) => s.units.filter((u) => u.side === sd);
 const left = (s: GameState, sd: Side) => side(s, sd).reduce((a, u) => a + u.hp, 0) / s.fielded[sd];
 
 /**
- * Three Confederate brigades that were not in the battle before 0.24.8: Hood's with Whiting, and Pryor's and Colston's with Longstreet.
- * A replay from before then is played without them.
+ * A replay from before 0.24.9 (level 37) has the old goal: Savage's Station alone, with the Confederate infantry pressing on for it and
+ * two Union brigades kept back for it. One from before 0.24.8 (level 36) is also played without three Confederate brigades: Hood's with
+ * Whiting, and Pryor's and Colston's with Longstreet.
  */
 const LATER = new Set(['c_hood', 'c_pryor', 'c_colston']);
-export const sevenPinesBefore = (sc: Scenario): Scenario => ({
-  ...sc,
-  reinforcements: sc.reinforcements.map((r) => ({ ...r, units: r.units.filter((u) => !LATER.has(u.id)) })),
-});
+const KEPT_BACK = new Set(['u_meagher', 'u_birney']);
+export function sevenPinesBefore(sc: Scenario, level: number): Scenario {
+  const then = (u: UnitSpec): UnitSpec =>
+    u.order === DARK ? { ...u, order: PRESSED } : KEPT_BACK.has(u.id) && u.order?.kind === 'defend' ? { ...u, order: { ...u.order, reserveFor: 'savage' } } : u;
+  return {
+    ...sc,
+    objectives: [{ id: 'savage', name: "Savage's Station", x: 20, y: 6, owner: 'union', capturedBy: 'confederate' }],
+    needsAll: undefined,
+    nightfall: "The Confederates go back to Richmond, and the Union army keeps Savage's Station, and a mountain of hard biscuit.",
+    units: sc.units.map(then),
+    reinforcements: sc.reinforcements.map((r) => ({ ...r, units: r.units.filter((u) => level >= 36 || !LATER.has(u.id)).map(then) })),
+    edge: sc.edge && { union: { ...sc.edge.union, unit: then(sc.edge.union.unit) }, confederate: { ...sc.edge.confederate, unit: then(sc.edge.confederate.unit) } },
+  };
+}
 
 // the fighting stopped at dark, and began again at half past six in the morning
-// `press`: they go on for Savage's Station past the smaller fights, or they would never get there in time
-const DARK: AIOrder = { kind: 'attack', halt: { from: 8, until: 9 }, press: 4 };
+const DARK: AIOrder = { kind: 'attack', halt: { from: 8, until: 9 } };
+// as it was while the goal was Savage's Station: they went on for it past the smaller fights
+const PRESSED: AIOrder = { kind: 'attack', halt: { from: 8, until: 9 }, press: 4 };
 
 /** Howard lost the arm, if the brigade was hit hard enough for that here. */
 const GLOVES: DialogLine[] = [
@@ -75,9 +89,9 @@ export const SEVEN_PINES: Scenario = {
     'f.f.=.f.f~~~~~~~~~~~~~',
   ],
   labels: [
-    { text: 'Seven Pines', aka: ['the crossroads'], x: 13, y: 9.6, area: [[11, 9, 14, 12, 'Wo'], [13, 10, 13, 10]] },
+    { text: 'Seven Pines', aka: ['the crossroads'], x: 13, y: 10, area: [[11, 9, 14, 12, 'Wo'], [13, 10, 13, 10]] },
     { text: "Casey's Redoubt", aka: ['the redoubt'], x: 7, y: 9.6, area: [[7, 8, 7, 11, 'W']] },
-    { text: 'Fair Oaks Station', aka: ['Fair Oaks'], x: 11.5, y: 4.6, area: [[11, 5, 12, 5]] },
+    { text: 'Fair Oaks Station', aka: ['Fair Oaks'], x: 11.5, y: 5, area: [[11, 5, 12, 5]] },
     { text: "Savage's Station", x: 19.6, y: 4.7, area: [[20, 5, 21, 6, 't*']] },
     { text: 'Third line', x: 17, y: 9.6, area: [[17, 8, 17, 11, 'W']] },
     { text: 'Grapevine Bridge', aka: ['the bridge'], x: 15, y: 1.6, area: [[15, 2, 15, 2]] },
@@ -95,7 +109,11 @@ export const SEVEN_PINES: Scenario = {
   turnLimitWinner: 'union',
   nights: [8],
   routThreshold: { union: 0.2, confederate: 0.2 },
-  objectives: [{ id: 'savage', name: "Savage's Station", x: 20, y: 6, owner: 'union', capturedBy: 'confederate' }],
+  objectives: [
+    { id: 'crossroads', name: 'Seven Pines', x: 13, y: 10, owner: 'union', capturedBy: 'confederate' },
+    { id: 'fairoaks', name: 'Fair Oaks Station', x: 11, y: 5, owner: 'union', capturedBy: 'confederate' },
+  ],
+  needsAll: ['confederate'],
 
   units: [
     // ---- Union: Casey's division, IV Corps, in front ----
@@ -177,14 +195,14 @@ export const SEVEN_PINES: Scenario = {
       turn: 7, side: 'union',
       units: [
         { id: 'u_howard', side: 'union', type: 'infantry', name: "Richardson's 1st Brigade (Howard)", leader: 'Brig. Gen. Oliver Howard', x: 15, y: 0, order: { kind: 'defend', x: 14, y: 7, radius: 2 } },
-        { id: 'u_meagher', side: 'union', type: 'infantry', name: 'Irish Brigade (Meagher)', leader: 'Brig. Gen. Thomas Meagher', x: 14, y: 0, order: { kind: 'defend', x: 15, y: 6, radius: 2, reserveFor: 'savage' } },
+        { id: 'u_meagher', side: 'union', type: 'infantry', name: 'Irish Brigade (Meagher)', leader: 'Brig. Gen. Thomas Meagher', x: 14, y: 0, order: { kind: 'defend', x: 15, y: 6, radius: 2, reserveFor: 'fairoaks' } },
         { id: 'u_french', side: 'union', type: 'infantry', name: "Richardson's 3rd Brigade (French)", leader: 'Brig. Gen. William French', x: 16, y: 0, order: { kind: 'defend', x: 15, y: 8, radius: 2 } },
       ],
     },
     {
       turn: 8, side: 'union',
       units: [
-        { id: 'u_birney', side: 'union', type: 'infantry', name: "Kearny's 2nd Brigade (Birney)", leader: 'Brig. Gen. David Birney', x: 21, y: 7, order: { kind: 'defend', x: 17, y: 7, radius: 2, reserveFor: 'savage' } },
+        { id: 'u_birney', side: 'union', type: 'infantry', name: "Kearny's 2nd Brigade (Birney)", leader: 'Brig. Gen. David Birney', x: 21, y: 7, order: { kind: 'defend', x: 17, y: 7, radius: 2, reserveFor: 'crossroads' } },
         { id: 'u_sickles', side: 'union', type: 'infantry', name: 'Excelsior Brigade (Sickles)', leader: 'Brig. Gen. Daniel Sickles', x: 21, y: 10, hp: 75, under: 'badly hurt at Williamsburg, weeks ago', order: { kind: 'defend', x: 17, y: 9, radius: 2, untilTurn: 9 } },
         { id: 'u_starr', side: 'union', type: 'infantry', name: 'New Jersey Brigade (Starr)', leader: 'Col. Samuel Starr', x: 21, y: 11, hp: 70, under: 'badly hurt at Williamsburg, weeks ago', order: { kind: 'defend', x: 17, y: 11, radius: 2, untilTurn: 9 } },
       ],
@@ -226,16 +244,17 @@ export const SEVEN_PINES: Scenario = {
       'General McClellan is in bed with malaria, on the far side of the Chickahominy River. You command the Union troops on the south side.',
       "Brig. Gen. Silas Casey's division is in front, at the left of the map, in earthworks that are half finished. It is the smallest and least experienced in the army. It cannot stay there for long, but every hour helps.",
       "Brig. Gen. Philip Kearny's division comes up the Williamsburg Road behind you on turn 2. Brig. Gen. Edwin Sumner's Second Corps is still north of the river. It has one bridge left, the Grapevine Bridge, and the flood is pulling that one apart.",
-      "You can give up Casey's earthworks, and Seven Pines too. You cannot give up the supply depot at Savage's Station: your army has no other way out.",
-      "VICTORY: If you hold Savage's Station for 13 turns, or break the Confederate army (reduce it below 20% strength), then you have won.",
-      "DEFEAT: If you lose Savage's Station, or fall below 20% strength, then your army is trapped and you will lose.",
+      "You can give up Casey's earthworks. Keep the crossroads at Seven Pines, or Fair Oaks Station, where the road from the Grapevine Bridge comes in: the Confederates have to take both. Your army cannot break while both are at 20/20.",
+      'VICTORY: If you still hold either Seven Pines or Fair Oaks Station after 13 turns, or break the Confederate army (reduce it below 20% strength), then you have won.',
+      'DEFEAT: If you lose both of them and win neither back on your next turn, or fall below 20% strength, then your two corps are cut off and you will lose.',
     ],
     confederate: [
       'You are General Joseph Johnston, and your army defends Richmond.',
       'Two Union corps are on this side of the Chickahominy River, and last night it flooded. Destroy them before the rest of the Union army can cross.',
       "Maj. Gen. D. H. Hill's division goes down the Williamsburg Road first. Brig. Gen. W. H. C. Whiting's division comes on turn 4, down the Nine Mile Road to Fair Oaks. Maj. Gen. James Longstreet and Maj. Gen. Benjamin Huger should be here already, and nobody can say where they are.",
       'Go quickly. General Kearny\'s Union division is close behind Seven Pines, and General Sumner\'s corps is just over the river. Night falls on turn 8, and by morning there will be many more Union troops.',
-      "VICTORY: If your infantry captures Savage's Station (which takes two or more turns), or you break the Union army (reduce it below 20% strength), then you have won.",
+      'Take the crossroads at Seven Pines, and Fair Oaks Station, where the road from the Grapevine Bridge comes in. The Union army cannot break while both are at 20/20: begin to take one, and it can.',
+      'VICTORY: If your infantry captures both Seven Pines and Fair Oaks Station (each takes two or more turns), or you break the Union army (reduce it below 20% strength), then you have won.',
       'DEFEAT: If you fail to win within 13 turns, or fall below 20% strength, then your army will go back to Richmond and you will lose.',
     ],
   },
@@ -322,7 +341,7 @@ export const SEVEN_PINES: Scenario = {
       when: (s) => s.active === 'union' && s.turn === 4,
       lines: [
         { speaker: 'narrator', text: "A train has come to Savage's Station from White House Landing, the Union supply base about fifteen miles east of here. It brought hard biscuit and cartridges. It will go back with wounded men, to the hospital ships on the river there.", places: ["Savage's Station"] },
-        { speaker: 'heintzelman', text: "Keep the rebels away from Savage's Station. As long as we hold it, the army gets its food, and the wounded get to a bed.", places: ["Savage's Station"] },
+        { speaker: 'heintzelman', text: "As long as the trains run to Savage's Station, the army gets its food, and the wounded get to a bed.", places: ["Savage's Station"] },
       ],
     },
     {
@@ -429,7 +448,7 @@ export const SEVEN_PINES: Scenario = {
     },
   },
 
-  nightfall: "The Confederates go back to Richmond, and the Union army keeps Savage's Station, and a mountain of hard biscuit.",
+  nightfall: 'The Confederates go back to Richmond, and the Union army keeps its ground south of the river, and a mountain of hard biscuit.',
 
   outro: {
     union: (s) => [
@@ -440,12 +459,12 @@ export const SEVEN_PINES: Scenario = {
     ],
     confederate: (s) => [
       s.result?.reason === 'objective'
-        ? { speaker: 'longstreet', text: "Savage's Station is ours, with a week of rations for a hundred thousand men.", places: ["Savage's Station"] }
+        ? { speaker: 'longstreet', text: 'Seven Pines and Fair Oaks Station are ours, and the road to the Grapevine Bridge with them. Nobody else is coming over that river.', places: ['Seven Pines', 'Fair Oaks Station'] }
         : { speaker: 'longstreet', text: 'The Union line is broken, and what is left of it is running for the bridges.' },
       { speaker: 'dhhill', text: 'We have caught two Union corps with their backs to a river. It went just as it was planned.', to: 'longstreet' },
       { speaker: 'gwsmith', text: 'Did it? Would somebody tell me what the plan was?', to: 'dhhill' },
       { speaker: 'bhuger', text: 'I believe I was late for it.', to: 'gwsmith' },
-      { speaker: 'narrator', text: "In the real battle the Confederates took Seven Pines, but never came near Savage's Station. On June 1 they went back to Richmond, and General Robert E. Lee was given the army of the wounded General Johnston." },
+      { speaker: 'narrator', text: "In the real battle the Confederates took Seven Pines, and General Sumner stopped them at Fair Oaks Station. On June 1 they went back to Richmond, and General Robert E. Lee was given the army of the wounded General Johnston." },
     ],
   },
 };
