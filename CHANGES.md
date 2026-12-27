@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.24
+
+- **The Wilderness: the Union army can break while it holds the Brock Road crossroads.** Before, it could not break as long as the crossroads stood at 20/20, and a Confederate player had almost no way to win.
+- **Longstreet's flank attack.** On turns 11 and 12 Mahone's Virginians, Wofford's Georgians and Anderson's Georgians charge with the bayonet: 1 tile farther, 25% more damage, and no fire back from the tile they hit.
+- **Burnside is late.** Two brigades of his corps come on turn 11 instead of turn 8, as they really did.
+- A replay or a saved battle from before this version plays as it did.
+
 ## 0.24.23
 
 - **Guns fire over earthworks.** Artillery, horse artillery and ships' guns are no longer stopped by earthworks, trenches, breastworks or the wall of a fort between them and their target. Woods, hills, farmhouses and villages still stop them, and rifles are still stopped by all of these. Spiked logs, ditches and the earthworks that engineers dig never stopped any fire.

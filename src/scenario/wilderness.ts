@@ -15,12 +15,31 @@
 // Map legend:  .=fields  ==road  #=unfinished railroad  f=woods  h=hill  ~=creek
 //              s=earthworks  o=house or tavern  *=objective
 
-import type { GameState, Scenario, Side } from '../engine/types';
+import type { GameState, Scenario, Side, UnitSpec } from '../engine/types';
 import { WILDERNESS_HISTORY } from './wildernessHistory';
 
 const unit = (s: GameState, id: string) => s.units.find((u) => u.id === id);
 const side = (s: GameState, sd: Side) => s.units.filter((u) => u.side === sd);
 const left = (s: GameState, sd: Side) => side(s, sd).reduce((a, u) => a + u.hp, 0) / s.fielded[sd];
+
+/** The turn on which the two late brigades of General Burnside's corps come on. */
+const BURNSIDE = 11;
+const LATE: UnitSpec[] = [
+  { id: 'u_hartranft', side: 'union', type: 'infantry', name: "Hartranft's Brigade", leader: 'Col. John Hartranft', x: 14, y: 0 },
+  { id: 'u_sgriffin', side: 'union', type: 'infantry', name: "Griffin's New Englanders", leader: 'Col. Simon Griffin', x: 13, y: 0 },
+];
+
+/**
+ * The battle as it was before 0.24.24, for the replays and saved battles of then: General Burnside's two brigades came on with the
+ * others on turn 8, nobody charged, and the Union army could not break while the Brock Road crossroads was at 20/20.
+ */
+export function wildernessBefore(sc: Scenario): Scenario {
+  const late = (id: string) => LATE.some((u) => u.id === id);
+  const reinforcements = sc.reinforcements
+    .filter((r) => !r.units.every((u) => late(u.id)))
+    .map((r) => (r.side === 'union' && r.turn === 8 ? { ...r, units: [...LATE, ...r.units] } : r));
+  return { ...sc, breaksAnyway: undefined, charges: undefined, reinforcements };
+}
 
 export const WILDERNESS: Scenario = {
   id: 'wilderness-1864',
@@ -72,6 +91,15 @@ export const WILDERNESS: Scenario = {
   nights: [7],
   noRoutWhileWaiting: ['union', 'confederate'],
   routThreshold: { union: 0.2, confederate: 0.2 },
+  // Real: on the morning of May 6 General Longstreet's flank attack drove General Hancock's wing back to the Brock Road in disorder, and
+  // the crossroads itself was never touched. So the Union army can break here although it wins when time runs out and holds the
+  // crossroads at 20/20 (0.24.24). Before, a Confederate player won 1 game in 12, and the Union army ended most games near 30%.
+  // Over 30 games each on Easy, with the standard rules: a player as the Union wins 29, a player as the Confederates 19, and the computer
+  // against itself is 24 to 6.
+  breaksAnyway: ['union'],
+  // Real: about eleven o'clock on May 6 (turn 11) the brigades of Mahone, Wofford and G. T. Anderson went along the unfinished railroad
+  // and hit the end of the Union line, which rolled up "like a wet blanket".
+  charges: [{ from: 11, until: 12, units: ['c_mahone', 'c_wofford', 'c_gtanderson'], more: 0.25 }],
   objectives: [
     { id: 'cross', name: 'Brock Road crossroads', x: 16, y: 10, owner: 'union', capturedBy: 'confederate' },
     { id: 'tapp', name: "Lee's headquarters", x: 11, y: 10, owner: 'confederate', capturedBy: 'union' },
@@ -160,8 +188,6 @@ export const WILDERNESS: Scenario = {
     {
       turn: 8, side: 'union',
       units: [
-        { id: 'u_hartranft', side: 'union', type: 'infantry', name: "Hartranft's Brigade", leader: 'Col. John Hartranft', x: 14, y: 0 },
-        { id: 'u_sgriffin', side: 'union', type: 'infantry', name: "Griffin's New Englanders", leader: 'Col. Simon Griffin', x: 13, y: 0 },
         { id: 'u_shaler', side: 'union', type: 'infantry', name: "Shaler's Brigade", leader: 'Brig. Gen. Alexander Shaler', x: 15, y: 0, order: { kind: 'defend', x: 10, y: 0, radius: 1 } },
         { id: 'u_custer', side: 'union', type: 'cavalry', name: 'Michigan Brigade (Custer)', leader: 'Brig. Gen. George A. Custer', x: 19, y: 14, order: { kind: 'defend', x: 17, y: 14, radius: 3 } },
       ],
@@ -192,6 +218,9 @@ export const WILDERNESS: Scenario = {
         { id: 'c_perrin', side: 'confederate', type: 'infantry', name: "Perrin's Alabamians", leader: 'Brig. Gen. Abner Perrin', x: 1, y: 12 },
       ],
     },
+    // Real: General Burnside's two divisions were to attack at dawn on May 6 (turn 8). They lost their way in the woods and attacked about
+    // two in the afternoon. So they come on late (0.24.24; before, on turn 8).
+    { turn: BURNSIDE, side: 'union', units: LATE },
     { turn: 4, side: 'union', units: [{ id: 'u_sharpshooters', side: 'union', type: 'sharpshooter', name: '2nd U.S. Sharpshooters', leader: 'Lt. Col. Homer Stoughton', x: 16, y: 14, hp: 55 }] },
   ],
 
@@ -228,15 +257,16 @@ export const WILDERNESS: Scenario = {
     union: [
       "You are Lt. Gen. Ulysses S. Grant, on your way to Richmond with the Union army. Hold the Brock Road crossroads, on the right of the map, and your road south stays open.",
       "Brig. Gen. George Getty's division must reach the crossroads before the Confederates of Lt. Gen. A. P. Hill do. They are coming down the Orange Plank Road, and only a few hundred of your cavalry stand in their way.",
-      "Maj. Gen. Winfield Hancock's corps comes up from the south on turns 4 to 6, and Maj. Gen. Ambrose Burnside's on turns 8 and 9. On the same turns Lt. Gen. James Longstreet's Confederate corps comes to help General Lee.",
+      "Maj. Gen. Winfield Hancock's corps comes up from the south on turns 4 to 6. Maj. Gen. Ambrose Burnside's corps is late: one brigade comes on turn 9, and two more only on turn 11, at the top of the map.",
+      "Lt. Gen. James Longstreet's Confederate corps comes to help General Lee on turns 8 and 9. On turns 11 and 12 three of its brigades charge with the bayonet from the unfinished railroad, in the south: those they hit cannot fire back.",
       "VICTORY: If your infantry captures Lee's headquarters at the Tapp farm (which takes two or more turns), or you hold the crossroads for 16 turns, or break the Confederate army (reduce it below 20% strength once all of it is here), then you have won.",
-      'DEFEAT: If you lose the crossroads, or fall below 20% strength once your whole army is here, then the road south is shut and you will lose.',
+      'DEFEAT: If you lose the crossroads, or fall below 20% strength once your whole army is here, then the road south is shut and you will lose. Holding the crossroads does not stop your army from breaking.',
     ],
     confederate: [
       'You are General Robert E. Lee, with your headquarters at the Tapp farm. The Union army of Lt. Gen. Ulysses S. Grant is marching south through the woods in front of you, where it cannot use its numbers or its cannon.',
-      "Two of your three corps are here. Send Lt. Gen. A. P. Hill's down the Orange Plank Road to the Brock Road crossroads, on the right of the map, before Maj. Gen. Winfield Hancock's Union corps can fill the woods around it.",
-      "Lt. Gen. James Longstreet's corps arrives on turns 8 and 9. In the south, an unfinished railroad leads around the end of the Union line.",
-      'VICTORY: If your infantry captures the Brock Road crossroads (which takes two or more turns), or you break the Union army (reduce it below 20% strength once all of it is here), then you have won.',
+      "Two of your three corps are here. Send Lt. Gen. A. P. Hill's down the Orange Plank Road to the Brock Road crossroads, on the right of the map, before Maj. Gen. Winfield Hancock's Union corps can fill the woods around it. A Union cavalry regiment stands on that road, nearer to the Tapp farm than your men are: drive it off before it takes your headquarters.",
+      "Lt. Gen. James Longstreet's corps arrives on turns 8 and 9. In the south, an unfinished railroad leads around the end of the Union line. On turns 11 and 12 Mahone's Virginians, Wofford's Georgians and Anderson's Georgians charge with the bayonet: they go 1 tile farther, and whoever they attack from the next tile cannot fire back. Have them at the end of the Union line by then.",
+      'VICTORY: If your infantry captures the Brock Road crossroads (which takes two or more turns), or you break the Union army (reduce it below 20% strength once all of it is here), then you have won. The Union army can break while it still holds the crossroads.',
       'DEFEAT: If you lose your headquarters at the Tapp farm, fail to win within 16 turns, or fall below 20% strength once your whole army is here, then you will lose.',
     ],
   },

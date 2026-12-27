@@ -187,13 +187,13 @@ export const WILDERNESS_HISTORY: ScenarioHistory = {
 
     // ---- Union: Burnside's Ninth Corps ----
     u_hartranft: { track: [
-      { turn: 8, x: 14, y: 5, note: "Expected at dawn. Burnside's men are hours late, as they were at Antietam." },
-      { turn: 10, x: 10, y: 8, note: 'Lost in the woods between the two roads.' },
+      { turn: 11, x: 14, y: 4, note: "Expected at dawn. Burnside's men are hours late, as they were at Antietam." },
+      { turn: 12, x: 10, y: 8, note: 'Lost in the woods between the two roads.' },
       { turn: 13, x: 9, y: 8, note: "Attacks Hill's flank at last, with no result." },
     ] },
     u_sgriffin: { track: [
-      { turn: 8, x: 13, y: 4, note: 'Waits for orders.' },
-      { turn: 10, x: 10, y: 7, note: 'Cuts its way through the thickets.' },
+      { turn: 11, x: 13, y: 4, note: 'Hours late, with the rest of the corps.' },
+      { turn: 12, x: 10, y: 7, note: 'Cuts its way through the thickets.' },
       { turn: 13, x: 10, y: 8, note: "Fights Perry's Alabamians to a standoff." },
     ] },
     u_leasure: { track: [

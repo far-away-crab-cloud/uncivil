@@ -795,8 +795,10 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 Nobody won the real battle, so here either side can win by taking a place.
 
 - **Union** wins by capturing Lee's headquarters at the Tapp farm, by holding the Brock Road crossroads through turn 16, or by breaking the Confederate army (below 20%).
-- **Confederates** win by capturing the crossroads, or by breaking the Union army (below 20%).
-- Union reinforcements arrive on turns 2, 4, 5, 6, 8 and 9; Confederate on turns 2, 8 and 9. Neither army can be broken before the last of its men arrive.
+- **Confederates** win by capturing the crossroads, or by breaking the Union army (below 20%). The Union army can break although it holds the crossroads at 20/20.
+- Union reinforcements arrive on turns 2, 4, 5, 6, 8, 9 and 11; Confederate on turns 2, 8 and 9. Neither army can be broken before the last of its men arrive.
+- Two brigades of Burnside's corps come on turn 11: they were to attack at dawn on the second day (turn 8), and got lost in the woods until the afternoon.
+- Longstreet's flank attack: on turns 11 and 12 the brigades of Mahone, Wofford and G. T. Anderson charge with the bayonet, 1 tile farther and without fire back from the tile they hit.
 - Union engineers near the Brock Road, and sharpshooters on both sides.
 
 #### Spotsylvania
