@@ -51,6 +51,13 @@ test('the options, the profiles, the changes and the bug report open and close',
   await game.press('Close');
   await game.press('Changes');
   await expect(game.page.getByText('Version 0.3.0', { exact: true })).toBeVisible();
+  await game.page.getByRole('button', { name: 'Close' }).click();
+  await game.press('Share');
+  await expect(game.page.getByRole('img', { name: 'QR code of https://uncivil.zaptillion.net/' })).toBeVisible();
+  await expect(game.page.getByRole('dialog', { name: 'Share' }).getByText('uncivil.zaptillion.net', { exact: true })).toBeVisible();
+  await game.page.keyboard.press('Escape');
+  await expect(game.page.getByRole('dialog', { name: 'Share' })).toHaveCount(0);
+  await game.sees('Share');
 });
 
 test('the options are still as the player left them after the page is loaded again, and the screen does not shake', async ({ game }) => {

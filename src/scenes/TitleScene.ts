@@ -36,6 +36,7 @@ import { fullscreenButton, installButton, installed, pressFullscreen, pressInsta
 import { getNewVersion, updateReady, watchUpdates } from '../ui/update';
 import { openBugReport, openFeedback, VERSION_LABEL } from '../ui/bugReport';
 import { openChanges } from '../ui/changes';
+import { openShare } from '../ui/share';
 import { tellRuleNews } from '../ui/ruleNews';
 import { onTap } from '../ui/touch';
 import { startOrAsk } from '../ui/giveUp';
@@ -257,6 +258,14 @@ export class TitleScene extends Phaser.Scene {
       { label: `Profile: ${currentProfile()?.name ?? 'none'}`, hint: currentProfile() ? 'Whose campaign and medals these are. Change to somebody else, or save, load or start afresh.' : 'Give yourself a name, so that several people can play here, each with their own campaign and medals. Save and load are here too.', go: () => openSaveMenu(this) },
       ...(full ? [{ ...full, go: () => pressFullscreen(() => this.pauseInput(true), () => this.pauseInput(false)) }] : []),
       ...(install ? [{ ...install, go: () => pressInstall(() => this.pauseInput(true), () => this.pauseInput(false)) }] : []),
+      {
+        label: 'Share',
+        hint: "The game's address as a QR code to point a phone at, and to copy or send.",
+        go: () => {
+          this.pauseInput(true);
+          openShare(() => this.pauseInput(false));
+        },
+      },
       {
         label: 'Report a bug',
         hint: 'Something went wrong? Tell the author in a short form.',

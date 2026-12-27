@@ -17,6 +17,7 @@ they come up.
 Touch controls (`src/ui/touch.ts`) and the phone layouts for battles (`src/ui/phoneView.ts`) and menus (`src/ui/phoneMenu.ts`) are done. What is left:
 
 - [ ] **Held upright**, if it is wanted.
+- [ ] **A replay as a QR code or a link.** Share shows the game's address as a QR code (`src/ui/qr.ts`, up to 106 bytes). A replay could be shared the same way: scan it, and the game opens on that battle. The files are 3 to 10 KB now, 1 to 3 KB zipped, and the largest QR code holds 2,953 bytes, too dense to read well from a screen. It needs a packed form of a replay first, a few bytes an order instead of JSON (not measured yet, perhaps under 1 KB), larger sizes of code in `qr.ts`, and a way into the game by the address.
 
 ## To decide
 

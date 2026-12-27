@@ -35,7 +35,7 @@ here changes, change it here in the same commit.
 
 ## Buttons and menus
 
-- The main menu is a column under the game's name, each button shorter than the one over it, and small things are links in the bar at the foot. On a phone the buttons stand two by two. Pointing at a button makes it grow to the right, with a note beside it that says
+- The main menu is a column under the game's name, each button shorter than the one over it, and small things are links in the bar at the foot: the profile, the full screen, installing, sharing, reports and the list of changes. On a phone the buttons stand two by two. Pointing at a button makes it grow to the right, with a note beside it that says
   what it does. Every item needs such a note.
 - **Play game** and **Intel** open a second column with **Back** at the end. Intel is what there is to read: Units (the order of battle), Unit types, People, Places,
   Music, Newspapers, Replays.
