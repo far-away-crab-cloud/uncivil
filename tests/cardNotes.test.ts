@@ -1,0 +1,44 @@
+// The notes on a unit's card: a few words each, three lines at most, and what is always true of the unit is the first to go.
+
+import { describe, expect, it } from 'vitest';
+import { notesThatFit, unitRow } from '../src/ui/unitRow';
+import { field, the, u } from './field';
+
+const open = (n: number) => Array.from({ length: n }, () => '.'.repeat(n));
+/** A card with room for so many notes. */
+const room = (n: number) => (notes: string[]) => notes.length <= n;
+
+describe("the notes on a unit's card", () => {
+  it('drops what is always true of the unit first, from the last of it, and then the news from its end', () => {
+    const row = { notes: ['Started at 6/10: a small unit', 'Pinned: cannot move next turn', 'Nerve holds 8 in 10', 'Faces west', 'Never fires back'], standing: ['Started at 6/10: a small unit', 'Faces west', 'Never fires back'] };
+    expect(notesThatFit(row, () => true)).toEqual(row.notes);
+    expect(notesThatFit(row, room(4))).toEqual(row.notes.slice(0, 4));
+    expect(notesThatFit(row, room(2))).toEqual(['Pinned: cannot move next turn', 'Nerve holds 8 in 10']);
+    expect(notesThatFit(row, room(1))).toEqual(['Pinned: cannot move next turn']);
+    // one always stays
+    expect(notesThatFit(row, () => false)).toEqual(['Pinned: cannot move next turn']);
+    expect(notesThatFit({ notes: [], standing: [] }, () => false)).toEqual([]);
+  });
+
+  it('marks as always true: where it started, which way it faces, and what its kind does', () => {
+    const s = field(open(7), [u('a', 'union', 2, 2, 'artillery'), u('d', 'confederate', 5, 5)], { advanced: ['facing', 'morale'] });
+    the(s, 'a').start = 60;
+    const row = unitRow(s, the(s, 'a'));
+    expect(row.standing).toEqual([row.notes[0], expect.stringMatching(/^Faces /), '+1 range on a hill or in a fort']);
+    expect(row.notes.find((n) => n.startsWith('Nerve holds'))).toBeDefined();
+    expect(row.standing.join()).not.toContain('Nerve holds');
+    // once it has turned to face an attack, that is news
+    the(s, 'a').faced = true;
+    expect(unitRow(s, the(s, 'a')).standing.join()).not.toContain('Faces');
+  });
+
+  it('says nothing that the map or a column says already', () => {
+    const s = field(open(7), [u('a', 'union', 2, 2), u('d', 'confederate', 5, 5)], { advanced: ['facing', 'morale'], objectives: [{ id: 'o', name: 'The crest', x: 3, y: 3, owner: 'confederate', capturedBy: 'union' }] });
+    expect(unitRow(s, the(s, 'a')).notes.join()).not.toContain('Takes objectives');
+    // every unit of the side that waits has done
+    the(s, 'a').acted = true;
+    the(s, 'd').acted = true;
+    expect(unitRow(s, the(s, s.active === 'union' ? 'a' : 'd')).notes).toContain('Done this turn');
+    expect(unitRow(s, the(s, s.active === 'union' ? 'd' : 'a')).notes).not.toContain('Done this turn');
+  });
+});

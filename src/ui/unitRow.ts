@@ -26,6 +26,26 @@ export interface UnitRow {
   /** Whether those are medical supplies. */
   medical: boolean;
   notes: string[];
+  /** Those of the notes that are true of the unit all battle long, and not news of this turn: the first to go where there is no room. */
+  standing: string[];
+}
+
+/**
+ * The notes there is room for, in their order: `fits` says whether a list of them does. What goes first is what is always
+ * true of the unit, from the last of it, and then the news of this turn from its end. One note always stays.
+ */
+export function notesThatFit(row: Pick<UnitRow, 'notes' | 'standing'>, fits: (notes: string[]) => boolean): string[] {
+  const shown = [...row.notes];
+  while (shown.length > 1 && !fits(shown)) {
+    let drop = shown.length - 1;
+    for (let i = drop; i >= 0; i--) {
+      if (!row.standing.includes(shown[i])) continue;
+      drop = i;
+      break;
+    }
+    shown.splice(drop, 1);
+  }
+  return shown;
 }
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
@@ -76,10 +96,17 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   const fights = max >= min;
   const stats = UNIT_STATS[unit.type];
   const notes: string[] = [];
+  const standing: string[] = [];
+  /** A note that is true all battle long. */
+  const always = (note: string) => {
+    notes.push(note);
+    standing.push(note);
+  };
   const under = whyUnder(state, unit);
-  if (under) notes.push(under);
+  if (under) always(under);
   if (unit.guard) notes.push('On guard: attacks what comes in range');
-  else if (unit.acted && !takesNoOrders(state, unit)) notes.push('Done this turn');
+  // (in the other side's turn it says nothing: every unit of the side that waits has done)
+  else if (unit.acted && unit.side === state.active && !takesNoOrders(state, unit)) notes.push('Done this turn');
   if (keepsTaking(state, unit)) notes.push('Goes on capturing');
   const nerve = hasMorale(state) ? nerveOf(state, unit) : 0;
   const led = nerve ? leadOf(state, unit) : null;
@@ -87,15 +114,17 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   const now = nerve ? moraleNeeds(state, unit, MORALE_LEAST * 100, 100) : null;
   // a battle saved, or a replay recorded, before there was Nerve goes on without it: said, or every card has a bare dash
   if (!hasRule(state, 'morale') && !state.scenario.tutorial && !state.scenario.asItWas && UNIT_STATS[unit.type].nerve && !isBoat(unit)) notes.push('From before Nerve: no nerve checks');
-  if (unit.routed) notes.push('Routed');
-  else if (unit.pinned) notes.push('Pinned');
-  if (nerve && isBoat(unit)) notes.push(`Nerve ${nerve}, for firing back only`);
-  else if (nerve && now === null) notes.push('Behind works: no nerve checks');
+  if (unit.routed) notes.push(unit.fled ? 'Routed this turn: only cavalry can attack it' : 'Routed: any attack destroys it');
+  else if (unit.pinned) notes.push('Pinned: cannot move next turn');
+  if (nerve && isBoat(unit)) always(`Nerve ${nerve}, for firing back only`);
+  else if (unit.routed) {
+    // its nerve has failed already
+  } else if (nerve && now === null) notes.push('Behind works: no nerve checks');
   else if (nerve && now !== null) {
     const all = moraleMods(state, unit, MORALE_LEAST);
-    const lead = all.find((m) => m.lead);
+    // its own Nerve and its commander's are in the column above: here what they come to where it stands, and why that is more or less
     const mods = all.filter((m) => !m.lead).map((m) => `${m.n > 0 ? '+' : '−'}${Math.abs(m.n)} ${m.why}`);
-    notes.push(`Nerve ${nerve}${lead ? ` (+${lead.n} ${lead.why})` : ''}${mods.length ? `, ${mods.join(', ')}` : ''}: holds ${now} in 10`);
+    notes.push(`Nerve holds ${now} in 10${mods.length ? `: ${mods.join(', ')}` : ''}`);
     // where it is open now, so that whoever owns it can turn it or bring up a friend before the blow
     const beside = neighbors(state, unit.x, unit.y).flatMap((p) => {
       const v = unitAt(state, p.x, p.y);
@@ -106,22 +135,21 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
     else if (angles.includes('side')) notes.push(`Enemy at its side: −${SIDE_NERVE} Nerve`);
     // it turns to face the first that attacks it, and the others then find its side or its rear
     else if (turnsToFace(state, unit) && new Set(beside.map((v) => toward(unit, v))).size > 1) notes.push('Enemies on two sides: it turns to face only the first');
-    if (unit.faced) notes.push('Has turned to face an attack: not again this turn');
     const place = keeps(state, unit);
     if (place) notes.push(`Holds ${place.name}: can be driven off`);
   }
-  if (unit.facing && hasFacing(state) && !unit.routed) notes.push(`Facing: ${FACING_WORD[unit.facing][0].toUpperCase()}${FACING_WORD[unit.facing].slice(1)}`);
+  // the arrow on the map says the same: the words are for when it cannot turn again
+  if (unit.facing && hasFacing(state) && !unit.routed) (unit.faced ? (n: string) => notes.push(n) : always)(`Faces ${FACING_WORD[unit.facing]}${unit.faced ? ': cannot turn again this turn' : ''}`);
   const stars = veteranStars(state, unit);
-  if (stars) notes.push(`Veterans: ${STAR_GIVES.slice(0, stars).join(', ')}`);
+  if (stars) always(`Veterans: ${STAR_GIVES.slice(0, stars).join(', ')}`);
   // where the Nerve note has it among what counts, it is not said twice
   if (hasRule(state, 'reprisal') && standsFirm(state, unit) && !notes.some((n) => n.includes('stands firm')) && !(nerveReplies(state) && !state.scenario.oldLead)) notes.push(nerveReplies(state) ? `Stands firm: +${FIRM} Nerve` : 'Stands firm: fires back at all');
   if (nerveReplies(state) && spent(state, unit)) notes.push('No more fire back this turn');
   else if (unit.replies && nerveReplies(state)) notes.push(`Fired back ${unit.replies === 1 ? 'once' : `${unit.replies} times`}: again ${replyNerve(state, unit)} in 10`);
-  if (stats.canCapture && state.scenario.objectives.length) notes.push('Takes objectives');
-  if (unit.type === 'ordnance' && hasRule(state, 'ammo')) notes.push('Supplies units beside it');
+  if (unit.type === 'ordnance' && hasRule(state, 'ammo')) always('Supplies units beside it');
   const kind = KIND[unit.type];
-  if (kind) notes.push(kind);
-  if (!fights && volleysLeft(state, unit) !== 0) notes.push(hasMorale(state) ? `Cannot fight: no fire back${nerve ? '' : ', no nerve checks'}` : 'Cannot fight'); // or the panel says why: it is out of ammunition
+  if (kind) always(kind);
+  if (!fights && volleysLeft(state, unit) !== 0) always(hasMorale(state) ? `Cannot fight: no fire back${nerve ? '' : ', no nerve checks'}` : 'Cannot fight'); // or the panel says why: it is out of ammunition
   return {
     health: `${displayHp(unit)}/10`,
     move: String(moveOf(state, unit)),
@@ -133,5 +161,6 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
     supply: supplyLeft(state, unit, fights),
     medical: unit.type === 'ambulance',
     notes,
+    standing,
   };
 }

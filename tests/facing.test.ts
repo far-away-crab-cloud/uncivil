@@ -268,7 +268,7 @@ describe('a unit that is attacked', () => {
     expect(notes()).not.toContain('Enemy behind it');
     expect(meetAttack(s, the(s, 'rear'), the(s, 'd'))).toBe(true); // the turn alone, without the blow that may drive it back
     expect(notes()).toContain('Enemy behind it: −2 Nerve, no fire back');
-    expect(notes()).toContain('Has turned to face an attack: not again this turn');
+    expect(notes()).toContain(': cannot turn again this turn');
     const one = field(open(7), [u('front', 'union', 4, 2), u('d', 'confederate', 3, 2)], { advanced: ['facing', 'morale'] });
     expect(unitRow(one, the(one, 'd')).notes.join()).not.toContain('two sides');
   });
@@ -277,10 +277,13 @@ describe('a unit that is attacked', () => {
 describe('what the player sees and does', () => {
   it("says on the unit's card which way it faces, and where its back is", () => {
     const s = ring();
-    expect(unitRow(s, the(s, 'd')).notes).toContain('Facing: East');
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Faces east');
     the(s, 'd').facing = 's';
-    expect(unitRow(s, the(s, 'd')).notes).toContain('Facing: South');
-    expect(unitRow(ring([], {}), the(ring([], {}), 'd')).notes.join()).not.toContain('Facing');
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Faces south');
+    // once it has turned to face an attack, the same note says that it cannot again
+    the(s, 'd').faced = true;
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Faces south: cannot turn again this turn');
+    expect(unitRow(ring([], {}), the(ring([], {}), 'd')).notes.join()).not.toContain('Faces');
   });
 
   it('has Face among the orders after Guard, and the four ways before Cancel', () => {

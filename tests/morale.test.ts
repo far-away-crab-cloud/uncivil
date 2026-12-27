@@ -259,14 +259,16 @@ describe("The unit's card", () => {
   it('has Nerve as it stands now, and says what counts for and against it', () => {
     const s = field(open(7), [u('a', 'union', 2, 1), u('b', 'union', 3, 0), u('d', 'confederate', 3, 1), u('e', 'confederate', 5, 1), u('w', 'confederate', 6, 1, 'civilian')], RULE);
     expect(unitRow(s, the(s, 'd')).nerve).toBe('6'); // its own: the note has what it comes to where it stands
-    expect(unitRow(s, the(s, 'd')).notes).toContain('Nerve 6, −1 enemies on two sides: holds 5 in 10');
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Nerve holds 5 in 10: −1 enemies on two sides');
     expect(unitRow(s, the(s, 'e')).nerve).toBe('6');
-    expect(unitRow(s, the(s, 'e')).notes).toContain('Nerve 6: holds 6 in 10');
+    expect(unitRow(s, the(s, 'e')).notes).toContain('Nerve holds 6 in 10');
     expect(unitRow(s, the(s, 'w')).nerve).toBe('–');
     the(s, 'd').pinned = true;
     the(s, 'e').routed = true;
-    expect(unitRow(s, the(s, 'd')).notes).toContain('Pinned');
-    expect(unitRow(s, the(s, 'e')).notes).toContain('Routed');
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Pinned: cannot move next turn');
+    expect(unitRow(s, the(s, 'e')).notes).toContain('Routed: any attack destroys it');
+    // its nerve has failed already: nothing about the next check
+    expect(unitRow(s, the(s, 'e')).notes.join()).not.toMatch(/Nerve holds|no nerve checks/);
   });
 
   it('says that troops behind works are not tested, and why there is no Nerve in a battle from before it', () => {

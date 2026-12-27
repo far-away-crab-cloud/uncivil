@@ -108,7 +108,7 @@ import { keepReplay, replayCode, replayOk } from '../replays';
 import { sendPlayRecord, type Played } from '../playRecord';
 import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
-import { moraleForecast, nerveReplies, RALLY_REACH, replyNerve } from '../engine/morale';
+import { moraleForecast, nerveReplies } from '../engine/morale';
 import { errandTurns } from '../engine/errand';
 import { angleAsItStands, angleOf, faces, FACING_EDGE, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, turnsToFace } from '../engine/facing';
 import { awardMedal, goalsFor, MAX_STARS, type Award } from '../medals';
@@ -167,7 +167,7 @@ import { linkNames, linkWords } from '../ui/links';
 import { menuOrder } from '../ui/orderMenu';
 import { armyTiles } from '../ui/turnView';
 import { unitRow } from '../ui/unitRow';
-import { drawUnitTable } from '../ui/unitTable';
+import { drawUnitTable, NOTE_LINES } from '../ui/unitTable';
 import { drawUnits } from '../ui/unitsPage';
 import { makeTabs } from '../ui/tabs';
 import { everyone, personNamed, type Person } from '../scenario/people';
@@ -4394,8 +4394,7 @@ export class BattleScene extends Phaser.Scene {
       this.infoPlate.removeAll(true);
     }
     const under = MAP_Y + 222 + plate + this.showUnitHead(focus, MAP_Y + 222 + plate);
-    const top = under + this.showUnitTable(firing ? null : focus, under);
-    this.brief = focus && !firing ? { y: MAP_Y + 217 + plate, h: top - (MAP_Y + 217 + plate) } : null;
+    let top = under + this.showUnitTable(firing ? null : focus, under);
     if (crab) out.push(...this.crabDetails(crab));
     if (focus) {
       if (!firing) {
@@ -4411,7 +4410,7 @@ export class BattleScene extends Phaser.Scene {
         link(focus.leader, 0);
         out.push(focus.leader);
       }
-      if (!firing && hasRule(this.state, 'dismount') && (focus.type === 'cavalry' || focus.type === 'dismounted')) out.push(focus.type === 'cavalry' ? 'Mounted  ·  can dismount' : 'On foot  ·  can mount up again');
+      if (!firing && hasRule(this.state, 'dismount') && (focus.type === 'cavalry' || focus.type === 'dismounted')) out.push(focus.type === 'cavalry' ? 'Mounted  ·  can dismount, to take objectives' : 'On foot  ·  takes objectives  ·  can mount up again');
       const armor = armorOf(this.state, focus);
       if (armor) out.push(`${!isBoat(focus) ? this.state.scenario.armorName ?? 'Good cover' : focus.type === 'ironclad' ? 'Heavy armor' : isRam(this.state, focus) ? 'Thick timber sides' : 'Shallow water around her'}: -${Math.round(armor * 100)}% damage taken`);
       const blind = blindFire(this.state, focus);
@@ -4444,10 +4443,8 @@ export class BattleScene extends Phaser.Scene {
       if (throwsRocks(this.state, focus)) out.push(`Out of cartridges, throws rocks to turn ${this.state.scenario.rocks!.until}: half damage, and only up close`);
       else if (volleys === 0) out.push(`Out of ammunition: ${UNIT_STATS[focus.type].guns ? 'cannot fight' : 'half damage, and only up close'}`);
       if (volleys !== null && volleys < VOLLEYS[focus.type]! && besideOrdnance(this.state, focus.side, focus)) out.push('More ammunition next turn');
-      if (!firing && spent(this.state, focus)) out.push(nerveReplies(this.state) ? 'No more fire back this turn' : 'Has fired back, and cannot again this turn');
-      else if (!firing && focus.replies && nerveReplies(this.state)) out.push(`Fired back ${focus.replies === 1 ? 'once' : `${focus.replies} times`}: again ${replyNerve(this.state, focus)} in 10`);
-      if (focus.routed) out.push(focus.fled ? 'Routed this turn: only cavalry can attack it' : `Routed: runs until no enemy is within ${RALLY_REACH} tiles. Any attack destroys it`);
-      else if (focus.pinned) out.push('Pinned: cannot move next turn');
+      // (the note on its card has the fire back it has left, and whether it is routed or pinned)
+      if (!firing && spent(this.state, focus) && !nerveReplies(this.state)) out.push('Has fired back, and cannot again this turn');
       if (focus.stunned) out.push('Stunned by the mine: cannot fire back or act');
       else if (focus.shaken) out.push('Stunned by artillery: cannot fire back this turn');
       const gun = this.mode === 'selected' && !ghost && focus.side !== this.selected?.side ? this.selected : null;
@@ -4522,11 +4519,17 @@ export class BattleScene extends Phaser.Scene {
     const idle = !out.length && !focus && !crab && !this.phone?.active && !this.film; // (the panel is first drawn before there is a phone view)
     if (idle) out.push('Point at a unit or a tile to read about it here.');
     // smaller if need be, to stay clear of the log
-    this.infoText.setColor(idle ? '#55607f' : INK).setText(inWords(out.join('\n'))).setY(top);
-    const room = MAP_Y + INFO_END - 8 - top;
+    this.infoText.setColor(idle ? '#55607f' : INK).setText(inWords(out.join('\n')));
     // (the lines closer together before the letters get smaller)
-    const fits = (size: number, apart: number) => this.infoText.setLineSpacing(apart).setFontSize(size).height <= room;
-    for (const size of [17, 16, 15, 14, 13, 12]) if ((size > 12 && fits(size, 3)) || fits(size, 0)) break;
+    const fits = (size: number, apart: number) => this.infoText.setLineSpacing(apart).setFontSize(size).height <= MAP_Y + INFO_END - 8 - top;
+    const fit = () => {
+      this.infoText.setY(top);
+      for (const size of [17, 16, 15, 14, 13, 12]) if ((size > 12 && fits(size, 3)) || fits(size, 0)) return true;
+      return this.infoText.y + this.infoText.height <= MAP_Y + INFO_END;
+    };
+    // a unit with very much to say under its card gets by with fewer lines of notes on it, so that nothing is written over the log
+    for (let lines = NOTE_LINES - 1; !fit() && lines > 0 && focus && !firing; lines--) top = under + this.showUnitTable(focus, under, lines);
+    this.brief = focus && !firing ? { y: MAP_Y + 217 + plate, h: top - (MAP_Y + 217 + plate) } : null;
     // a unit with very much to say gets the line of the casualties too
     const clear = this.infoText.y + this.infoText.height <= MAP_Y + INFO_END;
     this.lossLine.setVisible(clear);
@@ -4582,13 +4585,13 @@ export class BattleScene extends Phaser.Scene {
   private tableH = 0;
 
   /** The table of what the unit can do, and the height it takes up. It is drawn anew only when something in it changes, so that a heading being pointed at stays open. */
-  private showUnitTable(u: Unit | undefined | null, y: number): number {
+  private showUnitTable(u: Unit | undefined | null, y: number, lines = NOTE_LINES): number {
     const row = u ? unitRow(this.state, u) : null;
-    const key = row ? `${u!.id}:${y}:${JSON.stringify(row)}` : '';
+    const key = row ? `${u!.id}:${y}:${lines}:${JSON.stringify(row)}` : '';
     if (key !== this.tableKey) {
       this.tableKey = key;
       this.unitTable.removeAll(true);
-      this.tableH = row ? drawUnitTable(this, this.unitTable, row, PANEL_X + 16, y + 2, PANEL_W - 32) + 8 : 0;
+      this.tableH = row ? drawUnitTable(this, this.unitTable, row, PANEL_X + 16, y + 2, PANEL_W - 32, lines) + 8 : 0;
     }
     return this.tableH;
   }

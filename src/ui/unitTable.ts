@@ -3,7 +3,7 @@
 
 import type * as Phaser from 'phaser';
 import { STAR_GIVES } from '../engine/veterans';
-import type { UnitRow } from './unitRow';
+import { notesThatFit, type UnitRow } from './unitRow';
 import { INK, INK_NUM, lettering } from './theme';
 
 const URL_ = new URL('../assets/units/attributes.png', import.meta.url).href;
@@ -31,21 +31,29 @@ export function loadAttributes(scene: Phaser.Scene) {
   if (!scene.textures.exists(KEY)) scene.load.spritesheet(KEY, URL_, { frameWidth: ICON.w, frameHeight: ICON.h });
 }
 
-/** Draws the table into `into`, `w` wide, by its top left corner, and returns its height. Pointing at a heading says what it means. */
-export function drawUnitTable(scene: Phaser.Scene, into: Phaser.GameObjects.Container, row: UnitRow, x: number, y: number, w: number): number {
+/** How many lines of notes a card has at most, where nothing else needs the room. */
+export const NOTE_LINES = 3;
+
+/**
+ * Draws the table into `into`, `w` wide, by its top left corner, and returns its height. Pointing at a heading says what it means.
+ * The notes take `lines` lines at most: those that say what the unit always is go first (notesThatFit).
+ */
+export function drawUnitTable(scene: Phaser.Scene, into: Phaser.GameObjects.Container, row: UnitRow, x: number, y: number, w: number, lines = NOTE_LINES): number {
   const text = (tx: number, ty: number, s: string, size: number, style: '' | 'bold' = '') => scene.add.text(tx, ty, s, { ...lettering(size, style || undefined), color: INK });
   // the notes have a line of their own: beside six columns they would be a word wide
   const under = HEAD + 26;
-  const title = text(x + 6, y + under + 3, 'Note:', 13, 'bold');
-  const note = text(x + 14 + title.width, y + under + 4, row.notes.join(' · '), 13).setWordWrapWidth(w - title.width - 20).setName('unit notes');
-  title.setVisible(!!row.notes.length);
+  // the whole width of the table, with no heading: they are plainly notes, and a heading beside them cost a fifth of every line
+  const note = text(x + 6, y + under + 4, '', 13).setWordWrapWidth(w - 12).setName('unit notes');
+  // (the dot stays with the note before it, at the end of a line and never at the start of one)
+  const joined = (notes: string[]) => notes.join('\u00a0· ');
+  note.setText(joined(notesThatFit(row, (notes) => note.setText(joined(notes)).getWrappedText().length <= lines)));
   const h = row.notes.length ? under + note.height + 8 : under;
   const g = scene.add.graphics();
   g.fillStyle(LINE, 0.22).fillRect(x, y, w, HEAD);
   g.lineStyle(1, LINE).strokeRect(x + 0.5, y + 0.5, w - 1, h - 1).lineBetween(x, y + HEAD + 0.5, x + w, y + HEAD + 0.5);
   if (row.notes.length) g.lineBetween(x, y + under + 0.5, x + w, y + under + 0.5);
   const tip = scene.add.container(0, 0).setVisible(false);
-  into.add([g, title, note]);
+  into.add([g, note]);
   let cx = x;
   COLUMNS.forEach((c, i) => {
     const medical = c.of === 'supply' && row.medical;

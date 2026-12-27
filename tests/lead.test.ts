@@ -31,7 +31,7 @@ describe("A commander's number for Nerve", () => {
     expect(moraleMods(s, a, 0.25)[0]).toEqual({ n: 3, why: 'Thomas', lead: true });
     expect(moraleNeeds(s, a, 25, 100)).toBe(9); // 6, and 3: the most there is
     expect(unitRow(s, a).nerve).toBe('6 (+3)');
-    expect(unitRow(s, a).notes).toContain('Nerve 6 (+3 Thomas): holds 9 in 10');
+    expect(unitRow(s, a).notes).toContain('Nerve holds 9 in 10');
     // the other brigade has no commander, and no bracket
     expect(unitRow(s, the(s, 'b')).nerve).toBe('6');
     expect(leadOf(s, the(s, 'b'))).toBeNull();
