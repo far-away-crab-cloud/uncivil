@@ -175,19 +175,21 @@ A brigade goes by its name without its commander's, so the Iron Brigade is the s
 
 ### Facing
 
-1. Every unit that fights on land has a **front**: it faces up, right, down or left on the map, and a white bar with a point on that edge of its tile shows it. Ships and units that do not fight have none.
+1. Every unit that fights on land has a **front**: it faces north, east, south or west, north being the top of the map, and a small arrow in the upper right corner of its tile points that way. Ships and units that do not fight have none.
 2. Seen from the unit, the tile before it is its front, the two tiles beside it are its sides, and the tile behind it is its rear. At a distance, an attacker is behind it if he is farther back than he is to either side.
 3. An attack by an enemy **beside the unit at its side** does 15% more damage.
 4. An attack by an enemy **beside the unit behind it** does 30% more damage, and the unit does not fire back.
 5. Both shake its nerve, and so does fire from behind it at a distance ([morale](#morale)).
-6. A unit turns only on its own side's turn:
+6. A unit turns on its own side's turn:
    - toward the enemy it attacks;
    - the way the player says, with **Face**: it stays where it has moved to, without firing, and is done for the turn;
    - by itself, when it has done anything else it was told: toward the nearest enemy that can fight within 3 tiles, and with none so near, the way it came. A unit that is given no order keeps its facing.
    - A unit on guard turns toward the nearest enemy in its range, or within 3 tiles if that is more, each time its side ends the turn.
-7. A unit that comes onto the field, or rallies, faces the nearest enemy. A unit that is attacked does not turn.
-8. Troops in a fort, earthworks or a sunken road have no side and no rear, and neither have the routed.
-9. There is no facing in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it.
+7. On the enemy's turn a unit turns once: **to face the first enemy that attacks it in that turn**, beside it or at a distance, before the attack is worked out. So the first attack always meets its front: it does no more damage, takes nothing from its Nerve, and is fired back at. The unit does not turn again before the turn ends, and every attack after the first finds it as the first left it. It takes two to get at a unit's side or rear: one to turn it, and one to strike.
+   - A unit that is stunned, or not ready for an attack, does not turn: it is taken as it stands.
+8. A unit that comes onto the field, or rallies, faces the nearest enemy.
+9. Troops in a fort, earthworks or a sunken road have no side and no rear, and neither have the routed.
+10. There is no facing in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it, and in a replay from before units turned to face an attack they stand as they stood.
 
 ### Fire
 

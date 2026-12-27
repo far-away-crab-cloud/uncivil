@@ -8,7 +8,7 @@ import { powderLeft, usesPowder } from '../engine/blaze';
 import { aidLeft, aidTotal } from '../engine/works';
 import { STAR_GIVES, veteranStars } from '../engine/veterans';
 import { leadOf, moveOf, standsFirm } from '../engine/bonus';
-import { angleOf, FACING_WORD, hasFacing, REAR_NERVE, SIDE_NERVE } from '../engine/facing';
+import { angleOf, FACING_WORD, hasFacing, REAR_NERVE, SIDE_NERVE, toward, turnsToFace } from '../engine/facing';
 import { FIRM, hasMorale, keeps, nerveOf, nerveReplies, replyNerve, MORALE_LEAST, moraleMods, moraleNeeds } from '../engine/morale';
 
 export interface UnitRow {
@@ -97,16 +97,20 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
     const mods = all.filter((m) => !m.lead).map((m) => `${m.n > 0 ? '+' : '−'}${Math.abs(m.n)} ${m.why}`);
     notes.push(`Nerve ${nerve}${lead ? ` (+${lead.n} ${lead.why})` : ''}${mods.length ? `, ${mods.join(', ')}` : ''}: holds ${now} in 10`);
     // where it is open now, so that whoever owns it can turn it or bring up a friend before the blow
-    const angles = neighbors(state, unit.x, unit.y).flatMap((p) => {
+    const beside = neighbors(state, unit.x, unit.y).flatMap((p) => {
       const v = unitAt(state, p.x, p.y);
-      return v && v.side !== unit.side && canFight(v) ? [angleOf(state, v, unit)] : [];
+      return v && v.side !== unit.side && canFight(v) ? [v] : [];
     });
+    const angles = beside.map((v) => angleOf(state, v, unit));
     if (angles.includes('rear')) notes.push(`Enemy behind it: −${REAR_NERVE} Nerve, no fire back`);
     else if (angles.includes('side')) notes.push(`Enemy at its side: −${SIDE_NERVE} Nerve`);
+    // it turns to face the first that attacks it, and the others then find its side or its rear
+    else if (turnsToFace(state, unit) && new Set(beside.map((v) => toward(unit, v))).size > 1) notes.push('Enemies on two sides: it turns to face only the first');
+    if (unit.faced) notes.push('Has turned to face an attack: not again this turn');
     const place = keeps(state, unit);
     if (place) notes.push(`Holds ${place.name}: can be driven off`);
   }
-  if (unit.facing && hasFacing(state) && !unit.routed) notes.push(`Faces ${FACING_WORD[unit.facing]}`);
+  if (unit.facing && hasFacing(state) && !unit.routed) notes.push(`Facing: ${FACING_WORD[unit.facing][0].toUpperCase()}${FACING_WORD[unit.facing].slice(1)}`);
   const stars = veteranStars(state, unit);
   if (stars) notes.push(`Veterans: ${STAR_GIVES.slice(0, stars).join(', ')}`);
   // where the Nerve note has it among what counts, it is not said twice

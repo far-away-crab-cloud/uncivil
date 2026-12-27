@@ -2,6 +2,14 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.11
+
+- **A unit turns to face the first enemy that attacks it in a turn.** It turns before the attack is worked out, toward an enemy beside it or guns at a distance, and not again before the turn ends. The first attack always meets its front; the ones after it find the unit as the first left it, at its side for 15% more damage or behind it for 30% more and no fire back. Before, a unit that was attacked never turned, and one enemy that got behind it had all of that alone. Now it takes two: one to turn it, and one to strike.
+- A unit that is stunned, or not ready for an attack (Jackson's flank attack at Chancellorsville), does not turn. Troops in a fort, earthworks or a sunken road have no side or rear, as before.
+- The forecast of an attack says when the target will turn to face it, and a unit's card says when enemies stand on two sides of it, and when it has turned already.
+- **The way a unit faces is shown by a small arrow in the upper right corner of its tile**, in place of the white bar along one edge. Its card says "Facing: North", East, South or West, north being the top of the map, and the order Face has the same four words.
+- A replay from before this version plays as it did.
+
 ## 0.24.10
 
 - **A routed unit gets away in the turn it is routed.** For the rest of that turn only cavalry can attack it: riders catch what men on foot cannot. From its side's next turn on anyone can, and any attack still destroys it. Its card says "Routed this turn: only cavalry can attack it", and an enemy that cannot reach it is told why.

@@ -1,7 +1,7 @@
 // Facing: a unit has a front, and an enemy beside it at its side or behind it hits harder (engine/facing.ts).
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
-import { angleOf, FACINGS, faces, hasFacing, quarter, REAR_DAMAGE, SIDE_DAMAGE, toward } from '../src/engine/facing';
+import { angleAsItStands, angleOf, FACINGS, faces, hasFacing, meetAttack, quarter, REAR_DAMAGE, SIDE_DAMAGE, toward, turnsToFace } from '../src/engine/facing';
 import { moraleNeeds } from '../src/engine/morale';
 import { canCounter, computeDamage, endTurn, FIXED_RULES, forecast, STANDARD_RULES } from '../src/engine/rules';
 import type { GameState, Scenario, UnitSpec } from '../src/engine/types';
@@ -17,6 +17,12 @@ const open = (w: number, h = 5) => Array.from({ length: h }, () => '.'.repeat(w)
 /** `d` in the middle, facing right at `front`. */
 const ring = (more: UnitSpec[] = [], rules: Partial<Scenario> = RULE, map = open(7)): GameState => {
   const s = field(map, [u('front', 'union', 4, 2), u('d', 'confederate', 3, 2), ...more], rules);
+  return s;
+};
+/** The same, with `d` attacked once already this turn: it has turned to face that, and stands as it stands. */
+const met = (more: UnitSpec[] = [], rules: Partial<Scenario> = RULE, map = open(7)): GameState => {
+  const s = ring(more, rules, map);
+  the(s, 'd').faced = true;
   return s;
 };
 
@@ -59,7 +65,7 @@ describe('which way a unit faces', () => {
     expect(the(s, 'b').facing).toBe('s');
     performAction(s, { unitId: 'b', to: { x: 2, y: 2 }, then: 'attack', targetId: 'd' });
     expect(the(s, 'b').facing).toBe('e');
-    expect(the(s, 'd').facing).toBe('e'); // the one attacked does not turn: that is for its own turn
+    expect(the(s, 'd').facing).toBe('w'); // and the one attacked turns to face him
   });
 
   it('turns by itself toward the nearest enemy within 3 tiles when it has done what it was told, and else the way it came', () => {
@@ -116,7 +122,7 @@ describe('which way a unit faces', () => {
 
 describe('an attack at the side or from behind', () => {
   it('is told by where the attacker stands: beside the unit at its side or behind it, or behind it at a distance', () => {
-    const s = ring();
+    const s = met();
     const d = the(s, 'd');
     expect(d.facing).toBe('e');
     expect(angleOf(s, { x: 4, y: 2 }, d)).toBeNull();
@@ -133,7 +139,7 @@ describe('an attack at the side or from behind', () => {
   });
 
   it('does 15% more damage at the side and 30% more from behind, and nothing more from the front or when firing back', () => {
-    const s = ring([u('side', 'union', 3, 1), u('rear', 'union', 2, 2)]);
+    const s = met([u('side', 'union', 3, 1), u('rear', 'union', 2, 2)]);
     the(s, 'd').facing = 'e';
     const plain = ring([u('side', 'union', 3, 1), u('rear', 'union', 2, 2)], {});
     const dmg = (t: GameState, id: string) => computeDamage(t, the(t, id), 100, the(t, 'd'), 100, 5);
@@ -147,7 +153,7 @@ describe('an attack at the side or from behind', () => {
   });
 
   it('is not fired back at from behind, and the forecast says so', () => {
-    const s = ring([u('side', 'union', 3, 1), u('rear', 'union', 2, 2)]);
+    const s = met([u('side', 'union', 3, 1), u('rear', 'union', 2, 2)]);
     the(s, 'd').facing = 'e';
     const d = the(s, 'd');
     expect(canCounter(s, the(s, 'front'), the(s, 'front'), d)).toBe(true);
@@ -161,6 +167,7 @@ describe('an attack at the side or from behind', () => {
     const s = field(open(9), [u('front', 'union', 6, 2), u('d', 'confederate', 3, 2)], { advanced: ['facing', 'morale'] });
     const d = the(s, 'd');
     expect(d.facing).toBe('e');
+    d.faced = true;
     const needs = (from: { x: number; y: number }) => moraleNeeds(s, d, 20, 100, from);
     expect(needs({ x: 4, y: 2 })).toBe(6);
     expect(needs({ x: 3, y: 1 })).toBe(5);
@@ -174,10 +181,11 @@ describe('an attack at the side or from behind', () => {
     for (const ground of ['W', 's']) {
       const s = field([`..${ground}....`, '.......', '.......'], [u('a', 'union', 1, 0), u('d', 'confederate', 2, 0)], RULE);
       the(s, 'd').facing = 'e';
+      the(s, 'd').faced = true;
       expect(angleOf(s, the(s, 'a'), the(s, 'd')), ground).toBeNull();
       expect(canCounter(s, the(s, 'a'), the(s, 'a'), the(s, 'd'))).toBe(true);
     }
-    const s = ring([u('rear', 'union', 2, 2), u('w', 'confederate', 0, 0, 'wagon')]);
+    const s = met([u('rear', 'union', 2, 2), u('w', 'confederate', 0, 0, 'wagon')]);
     the(s, 'd').facing = 'e';
     the(s, 'd').routed = true;
     expect(angleOf(s, the(s, 'rear'), the(s, 'd'))).toBeNull();
@@ -185,19 +193,100 @@ describe('an attack at the side or from behind', () => {
   });
 });
 
+describe('a unit that is attacked', () => {
+  const both = (rules: Partial<Scenario> = RULE) => ring([u('side', 'union', 3, 1), u('rear', 'union', 2, 2), u('gun', 'union', 0, 2, 'artillery')], rules);
+  const hit = (s: GameState, id: string) => performAction(s, { unitId: id, to: { x: the(s, id).x, y: the(s, id).y }, then: 'attack', targetId: 'd' }).attack!;
+
+  it('turns to face the first enemy that attacks it in a turn, so that he finds its front', () => {
+    const s = both();
+    const d = the(s, 'd');
+    expect([d.facing, turnsToFace(s, d)]).toEqual(['e', true]);
+    // as it stands he is behind it, but it will turn: no more damage, and it can fire back
+    expect([angleAsItStands(s, the(s, 'rear'), d), angleOf(s, the(s, 'rear'), d)]).toEqual(['rear', null]);
+    expect(forecast(s, the(s, 'rear'), d, the(s, 'rear')).canCounter).toBe(true);
+    const plain = computeDamage(both({}), the(s, 'rear'), 100, d, 100, 5);
+    expect(computeDamage(s, the(s, 'rear'), 100, d, 100, 5)).toBe(plain);
+    expect(hit(s, 'rear').turned).toBe(true);
+    expect([d.facing, d.faced, turnsToFace(s, d)]).toEqual(['w', true, false]);
+  });
+
+  it('does not turn again that turn: the second finds it as the first left it', () => {
+    const s = both();
+    const d = the(s, 'd');
+    hit(s, 'rear');
+    // front is behind it now, and side at its side
+    expect([angleOf(s, the(s, 'front'), d), angleOf(s, the(s, 'side'), d)]).toEqual(['rear', 'side']);
+    expect(canCounter(s, the(s, 'front'), the(s, 'front'), d)).toBe(false);
+    expect(hit(s, 'side').turned).toBeUndefined();
+    expect(d.facing).toBe('w');
+    // an attack from the front uses the turn up as well
+    const t = both();
+    expect(hit(t, 'front').turned).toBe(true);
+    expect([the(t, 'd').facing, angleOf(t, the(t, 'rear'), the(t, 'd'))]).toEqual(['e', 'rear']);
+  });
+
+  it('turns toward guns that fire on it from a distance too', () => {
+    const s = both();
+    expect(hit(s, 'gun').turned).toBe(true);
+    expect([the(s, 'd').facing, angleOf(s, the(s, 'front'), the(s, 'd'))]).toEqual(['w', 'rear']);
+  });
+
+  it('can turn again on the next turn', () => {
+    const s = both();
+    hit(s, 'rear');
+    endTurn(s);
+    expect([the(s, 'd').faced, turnsToFace(s, the(s, 'd'))]).toEqual([undefined, true]);
+  });
+
+  it('is taken as it stands while it is stunned, or not ready for an attack', () => {
+    for (const how of ['stunned', 'shaken', 'unready'] as const) {
+      const s = both(how === 'unready' ? { ...RULE, unready: { units: ['d'], from: 1, until: 2, why: 'Asleep' } } : RULE);
+      const d = the(s, 'd');
+      if (how !== 'unready') d[how] = true;
+      expect([how, turnsToFace(s, d), angleOf(s, the(s, 'rear'), d)]).toEqual([how, false, 'rear']);
+      expect(hit(s, 'rear').turned).toBeUndefined();
+      expect(d.facing).toBe('e');
+    }
+  });
+
+  it('stands as it stood in a replay from before, and where there is no side or rear to turn', () => {
+    const old = both({ ...RULE, oldFront: true });
+    expect([turnsToFace(old, the(old, 'd')), angleOf(old, the(old, 'rear'), the(old, 'd'))]).toEqual([false, 'rear']);
+    expect(hit(old, 'rear').turned).toBeUndefined();
+    expect([the(old, 'd').facing, the(old, 'd').faced]).toEqual(['e', undefined]);
+    const works = field(['..W....', '.......', '.......'], [u('a', 'union', 1, 0), u('d', 'confederate', 2, 0)], RULE);
+    the(works, 'd').facing = 'e';
+    expect(turnsToFace(works, the(works, 'd'))).toBe(false);
+    expect(hit(works, 'a').turned).toBeUndefined();
+    expect(the(works, 'd').facing).toBe('e');
+  });
+
+  it('has it on its card: enemies on two sides before the first attack, and that it has turned after', () => {
+    const s = field(open(7), [u('front', 'union', 4, 2), u('d', 'confederate', 3, 2), u('rear', 'union', 2, 2)], { advanced: ['facing', 'morale'] });
+    const notes = () => unitRow(s, the(s, 'd')).notes.join(' | ');
+    expect(notes()).toContain('Enemies on two sides: it turns to face only the first');
+    expect(notes()).not.toContain('Enemy behind it');
+    expect(meetAttack(s, the(s, 'rear'), the(s, 'd'))).toBe(true); // the turn alone, without the blow that may drive it back
+    expect(notes()).toContain('Enemy behind it: −2 Nerve, no fire back');
+    expect(notes()).toContain('Has turned to face an attack: not again this turn');
+    const one = field(open(7), [u('front', 'union', 4, 2), u('d', 'confederate', 3, 2)], { advanced: ['facing', 'morale'] });
+    expect(unitRow(one, the(one, 'd')).notes.join()).not.toContain('two sides');
+  });
+});
+
 describe('what the player sees and does', () => {
   it("says on the unit's card which way it faces, and where its back is", () => {
     const s = ring();
-    expect(unitRow(s, the(s, 'd')).notes).toContain('Faces right');
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Facing: East');
     the(s, 'd').facing = 's';
-    expect(unitRow(s, the(s, 'd')).notes).toContain('Faces down');
-    expect(unitRow(ring([], {}), the(ring([], {}), 'd')).notes.join()).not.toContain('Faces');
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Facing: South');
+    expect(unitRow(ring([], {}), the(ring([], {}), 'd')).notes.join()).not.toContain('Facing');
   });
 
   it('has Face among the orders after Guard, and the four ways before Cancel', () => {
     expect(menuOrder(['Cancel', 'Face', 'Guard', 'Wait', 'Attack'].map((label) => ({ label }))).map((x) => x.label)).toEqual(['Attack', 'Wait', 'Guard', 'Face', 'Cancel']);
-    const ways = menuCells(['Cancel', 'Face left', 'Face down', 'Face right', 'Face up'].map((label) => ({ label })));
-    expect(ways.map((c) => [c.item.label, c.row, c.col])).toEqual([['Face up', 0, 0], ['Face right', 0, 1], ['Face down', 1, 0], ['Face left', 1, 1], ['Cancel', 2, 0]]);
+    const ways = menuCells(['Cancel', 'Face west', 'Face south', 'Face east', 'Face north'].map((label) => ({ label })));
+    expect(ways.map((c) => [c.item.label, c.row, c.col])).toEqual([['Face north', 0, 0], ['Face east', 0, 1], ['Face south', 1, 0], ['Face west', 1, 1], ['Cancel', 2, 0]]);
   });
 });
 

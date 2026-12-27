@@ -124,6 +124,7 @@ describe('A unit on a place its side has to keep', () => {
     const s = make();
     const d = the(s, 'd');
     d.facing = 'e';
+    d.faced = true; // attacked once already this turn: it does not turn again
     const notes = unitRow(s, d).notes.join(' | ');
     expect(notes).toContain('Holds Henry House Hill: can be driven off');
     expect(notes).toContain('Enemy behind it: −2 Nerve, no fire back');

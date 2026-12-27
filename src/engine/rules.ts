@@ -3,7 +3,7 @@ import { ATTACK_BONUS, careerFactor, chargeOf, DEFEND_BONUS, hasBonus, moveOf, s
 import { veteranFactor } from './veterans';
 import { gotAway, hasMorale, leadNews, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
 import { beginErrand, marchErrands } from './errand';
-import { angleDamage, angleOf, faceAll, faceAtFirst, guardsFace } from './facing';
+import { angleDamage, angleOf, faceAll, faceAtFirst, guardsFace, meetAttack } from './facing';
 import { noLosses, recordLoss } from './casualties';
 import { hazeNow, isBlinding, isHarsh, mire, openSky, turnWeather, wetPowder } from './weather';
 import { setTerrain } from './works';
@@ -280,7 +280,7 @@ export const ADVANCED_RULES = [
   {
     id: 'facing',
     name: 'Facing',
-    help: 'Every unit that fights on land has a front: a white bar with a point on one edge of its tile. An enemy beside it at its side does 15% more damage, and its Nerve counts 1 less. An enemy beside it behind it does 30% more, its Nerve counts 2 less, and it does not fire back. Fire from behind it from 2 or more tiles away costs it 1 Nerve. A unit turns toward whom it attacks. When it has done anything else, it turns by itself toward the nearest enemy within 3 tiles, or the way you say with Face. Ships, and troops in a fort, earthworks or a sunken road, have no side or rear.',
+    help: 'Every unit that fights on land has a front: the small arrow in the upper right corner of its tile points that way. A unit turns to face the first enemy that attacks it in a turn, and not again that turn. An enemy beside it at its side then does 15% more damage, and its Nerve counts 1 less. An enemy beside it behind it does 30% more, its Nerve counts 2 less, and it does not fire back. Fire from behind it from 2 or more tiles away costs it 1 Nerve. A unit turns toward whom it attacks. When it has done anything else, it turns by itself toward the nearest enemy within 3 tiles, or the way you say with Face. Ships, and troops in a fort, earthworks or a sunken road, have no side or rear.',
   },
   { id: 'evalbar', name: 'Eval bar', help: "A bar down the map's left edge shows who is winning and by how much, like a chess engine's. Hover over it to see why." },
   {
@@ -369,6 +369,11 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
     text: 'Its three campaigns can be played again, as the Confederates. The other campaigns and the whole war are not listed for now. Every battle can still be fought by itself.',
   },
   {
+    id: 'front-2026-12-27',
+    name: 'A unit turns to face the first attack',
+    text: "A unit turns to face the first enemy that attacks it in a turn, and not again that turn.\nSo it takes two to get at its side or rear: one to turn it, and one to strike.\nThe small arrow in the upper right corner of its tile points the way it faces.",
+  },
+  {
     id: 'rout-2026-12-27',
     name: 'Routed units get away',
     text: 'In the turn a unit is routed, only cavalry can attack it.\nFrom its side\'s next turn on anyone can, and any attack destroys it.',
@@ -391,7 +396,7 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
   {
     id: 'facing-2026-12-26',
     name: 'Units have a front, sides and a rear',
-    text: "The white bar on one edge of a unit's tile is its front.\nAn attack at its side does 15% more damage. One from behind does 30% more, and is not fired back at.\nA unit turns toward what it attacks. The order Face turns it another way.",
+    text: "The small arrow in the upper right corner of a unit's tile points to its front.\nAn attack at its side does 15% more damage. One from behind does 30% more, and is not fired back at.\nA unit turns toward what it attacks. The order Face turns it another way.",
   },
   {
     id: 'nerve-2026-12-26',
@@ -867,6 +872,8 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   const before = defender.hp;
   const at = { x: defender.x, y: defender.y };
   if (usesPowder(state, attacker)) state.shotsFired = (state.shotsFired ?? 0) + 1;
+  // the first attack on it in a turn finds it turned to face it
+  const turned = !outright && meetAttack(state, attacker, defender);
   const damage = outright ? defender.hp : Math.min(defender.hp, computeDamage(state, attacker, attacker.hp, defender, defender.hp, luck));
   const stun = state.scenario.fireRules === 0 ? 0 : stunChance(attacker, defender, damage, inCannonade(state, attacker));
   defender.hp -= damage;
@@ -900,6 +907,7 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
     defenderDestroyed: defender.hp <= 0,
     attackerDestroyed: attacker.hp <= 0,
     ...(stunned ? { stunned } : {}),
+    ...(turned ? { turned } : {}),
     ...(quiet ? { quiet } : {}),
     ...(morale ? { morale } : {}),
   };
@@ -1125,6 +1133,7 @@ export function endTurn(state: GameState): TurnStartInfo {
     delete u.replies;
     delete u.silent;
     delete u.shaken;
+    delete u.faced;
     delete u.fled;
     if (u.side === next) {
       // the stunned sit this turn out, and so do those who do not know that an attack is coming

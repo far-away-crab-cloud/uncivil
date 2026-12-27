@@ -1030,6 +1030,7 @@ export function settlePlans(state: GameState): void {
     delete u.replied;
     delete u.replies;
     delete u.silent;
+    delete u.faced;
     if (u.side !== side) continue;
     u.moved = u.acted = !!u.stunned || !!u.routed || takesNoOrders(copy, u);
     delete u.fired;

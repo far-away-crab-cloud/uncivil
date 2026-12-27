@@ -199,6 +199,8 @@ export const FACTS: string[] = [
   `**beside the unit at its side** does ${pct(SIDE_DAMAGE)} more damage`,
   `**beside the unit behind it** does ${pct(REAR_DAMAGE)} more damage, and the unit does not fire back`,
   `toward the nearest enemy that can fight within ${SIGHT} tiles`,
+  'On the enemy\'s turn a unit turns once: **to face the first enemy that attacks it in that turn**',
+  'A unit that is stunned, or not ready for an attack, does not turn: it is taken as it stands',
   `or within ${SIGHT} tiles if that is more`,
   `is hit ${pct(trapped('crater'))} harder by anyone who is not in one too, among spiked logs ${pct(trapped('spikes'))}, and in stumps and wire ${pct(trapped('wire'))}`,
   `Guns hit a target ${pct(SPOTTED_BONUS - 1)} harder if it is within ${SIGNAL_REACH} tiles of a friendly`,

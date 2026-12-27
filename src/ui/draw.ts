@@ -128,17 +128,18 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
     for (const [x, y] of [[-9, -19], [0, -23], [9, -19]]) g.fillStyle(0x1a1a1a, 1).fillRect(x - 4, y - 2, 8, 4).fillRect(x - 2, y - 4, 4, 8).fillStyle(0xfff2a8, 1).fillRect(x - 3, y - 1, 6, 2).fillRect(x - 1, y - 3, 2, 6);
     c.add(g);
   }
-  if (u.facing && !u.routed) {
-    // its front: a bar along that edge of its tile with a point in the middle, out of the way of the marks inside the tile
-    const [fx, fy] = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[u.facing];
-    const g = scene.add.graphics();
-    const draw = (long: number, thick: number, base: number, tip: number, half: number, color: number) => {
-      g.fillStyle(color, 1).fillRect(fx * 22 - (fx ? thick : long) / 2, fy * 22 - (fy ? thick : long) / 2, fx ? thick : long, fy ? thick : long);
-      g.fillTriangle(fx * tip, fy * tip, fx * base - fy * half, fy * base + fx * half, fx * base + fy * half, fy * base - fx * half);
-    };
-    draw(28, 6, 23, 31, 7.5, 0x1a1a1a);
-    draw(24, 2.5, 23.5, 28, 4.5, 0xffffff);
-    c.add(g.setName('front'));
+  const compass = !!u.facing && !u.routed;
+  if (compass) {
+    // its front: a small arrow in the upper right corner of its tile that points the way it faces, like a compass needle.
+    // Just under the corner itself, where the ! of the unit on the next tile is
+    const [fx, fy] = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] }[u.facing!];
+    const g = scene.add.graphics({ x: 16, y: -9 });
+    g.fillStyle(0x1a1a1a, 1).fillCircle(0, 0, 7.5);
+    g.fillStyle(0xffffff, 1);
+    // the head, and a short shaft behind it
+    g.fillTriangle(fx * 5.5, fy * 5.5, -fy * 4.5 - fx * 0.5, fx * 4.5 - fy * 0.5, fy * 4.5 - fx * 0.5, -fx * 4.5 - fy * 0.5);
+    g.fillRect(fx ? Math.min(-fx * 0.5, -fx * 5) : -1.5, fy ? Math.min(-fy * 0.5, -fy * 5) : -1.5, fx ? 4.5 : 3, fy ? 4.5 : 3);
+    c.add(g.setName(COMPASS));
   }
   if (u.routed) {
     // running: a white flag on a staff over its shoulder
@@ -154,8 +155,8 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
     c.add(g.setName('pinned'));
   }
   if (key) {
-    // the objective is about this one: a gold star beside its head, and lower while the flag of its corps is in that corner
-    const g = scene.add.graphics({ x: 18, y: -19 }).setName(STAR);
+    // the objective is about this one: a gold star beside its head, and lower while its compass or the flag of its corps is in that corner
+    const g = scene.add.graphics({ x: 18, y: compass ? STAR_LOW : -19 }).setName(STAR);
     g.fillStyle(0x1a1a1a, 1).fillPoints(starPoints(0, 0, 10.5), true);
     g.fillStyle(0xffd23c, 1).fillPoints(starPoints(0, 0, 7), true);
     c.add(g);
@@ -200,8 +201,8 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
     c.add(g);
   }
   if (volleys !== null && volleys < 2) {
-    // a cartridge on its right: light on dark for the last one, and for none a bright box with it crossed out
-    const g = scene.add.graphics();
+    // a cartridge on its right, under its compass: light on dark for the last one, and for none a bright box with it crossed out
+    const g = scene.add.graphics({ y: compass ? 8 : 0 });
     g.fillStyle(0x1a1a1a, 1).fillRoundedRect(9, -9, 14, 15, 2);
     if (!volleys) g.fillStyle(0xffd23c, 1).fillRect(11, -7, 10, 11);
     g.fillStyle(volleys ? 0xfff8e0 : 0x1a1a1a, 1).fillRect(14, -3, 4, 6).fillRect(15, -5, 2, 2);
@@ -333,6 +334,9 @@ function drawCounter(g: Phaser.GameObjects.Graphics, u: Unit) {
 const FRONT = 'front';
 const PIN = 'pin';
 const STAR = 'star';
+const COMPASS = 'compass';
+/** Where the gold star of a unit the objective is about goes while its compass is over it. */
+const STAR_LOW = 8;
 const CORPS = 'corps';
 const IN_FRONT = 'in front';
 /** Put something in front of the figure of a unit, but behind its letter and its health. */
@@ -356,11 +360,14 @@ export function liftMarks(unit: Phaser.GameObjects.Container, layer: Phaser.Game
   const pin = marks.getByName(PIN) as Phaser.GameObjects.Graphics | null;
   const star = marks.getByName(STAR) as Phaser.GameObjects.Graphics | null;
   const flag = marks.getByName(CORPS) as Phaser.GameObjects.Container | null;
+  const compass = marks.getByName(COMPASS) as Phaser.GameObjects.Graphics | null;
   return () => {
     const now = shows();
     pin?.setVisible(now.pin);
     flag?.setVisible(now.corps);
-    star?.setY(now.corps ? 0 : -19);
+    // the flag of its corps takes the corner while it is shown
+    compass?.setVisible(!now.corps);
+    star?.setY(now.corps ? 0 : compass ? STAR_LOW : -19);
     marks.setPosition(unit.x, unit.y).setScale(unit.scaleX, unit.scaleY).setAlpha(unit.alpha).setVisible(unit.visible);
   };
 }

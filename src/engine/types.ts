@@ -118,6 +118,8 @@ export interface Unit {
   pinned?: boolean;
   /** It has broken and runs: it does nothing else until no enemy is near, and whoever attacks it destroys it (morale.ts). */
   routed?: boolean;
+  /** It has been attacked in this turn, and turned to face that attack: it does not turn again before the turn ends (facing.ts). */
+  faced?: boolean;
   /** It was routed in this turn, and has got away for now: only cavalry can attack it before the turn ends (morale.ts). */
   fled?: boolean;
   /** Ticks it has left on fire, from a crab's fire breath: one each time another unit moves or acts. */
@@ -353,6 +355,8 @@ export interface Scenario {
   oldNerve?: boolean;
   /** A replay from before commanders counted for Nerve, and units that do not fight had one: standing firm is 2 more Nerve, as it was. */
   oldLead?: boolean;
+  /** A replay from before a unit turned to face the first attack on it in a turn: it stands as it stood, as it was. */
+  oldFront?: boolean;
   /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */
   oldRout?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */
@@ -568,6 +572,8 @@ export interface AttackResult {
   cut?: Point[];
   /** The guns stunned the defender. */
   stunned?: boolean;
+  /** The defender turned to face this attack: its one turn toward an attacker this turn (facing.ts). */
+  turned?: boolean;
   /** The defender could have fired back, and its nerve failed it: it does not again this turn. */
   quiet?: boolean;
   /** The defender tested its nerve, and this came of it (morale.ts). */

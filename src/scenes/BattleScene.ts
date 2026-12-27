@@ -108,7 +108,7 @@ import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
 import { moraleForecast, nerveReplies, RALLY_REACH, replyNerve } from '../engine/morale';
 import { errandTurns } from '../engine/errand';
-import { angleOf, faces, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE } from '../engine/facing';
+import { angleAsItStands, angleOf, faces, FACING_EDGE, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, turnsToFace } from '../engine/facing';
 import { awardMedal, goalsFor, MAX_STARS, type Award } from '../medals';
 import { annihilationVersion } from '../scenario/annihilation';
 import { BATTLES, battleById, type PlayMode } from '../scenario/index';
@@ -2808,7 +2808,7 @@ export class BattleScene extends Phaser.Scene {
       items = FACINGS.map((f) => ({
         label: `Face ${FACING_WORD[f]}`,
         fn: () => this.finishHumanAction({ unitId: u.id, to: d, then: 'wait', face: f }),
-        help: `Stay here without firing, with the unit's front to the ${f === 'n' ? 'top' : f === 's' ? 'bottom' : FACING_WORD[f]} of the map. The unit is done for this turn.`,
+        help: `Stay here without firing, with the unit's front to the ${FACING_EDGE[f]} of the map. The unit is done for this turn.`,
       }));
     }
     items.push({ label: 'Cancel', fn: () => this.cancel(), help: this.turning ? 'Back to the other orders.' : 'Take the move back. The unit returns to where it started and can move again.' });
@@ -4344,6 +4344,7 @@ export class BattleScene extends Phaser.Scene {
         if (angle === 'rear') out.push(`From behind: +${REAR_DAMAGE * 100}% damage, and its Nerve is ${REAR_NERVE} less`);
         else if (angle === 'side') out.push(`At its side: +${SIDE_DAMAGE * 100}% damage, and its Nerve is ${SIDE_NERVE} less`);
         else if (angle === 'far rear') out.push(`From behind: its Nerve is ${FAR_REAR_NERVE} less`);
+        else if (turnsToFace(this.state, target) && angleAsItStands(this.state, this.dest, target)) out.push('It turns to face this attack, once a turn');
         const probe = { ...this.selected, ...this.dest };
         const [least, most] = [f.minDamage, f.maxDamage].map((d) => Math.round(stunChance(probe, target, d, inCannonade(this.state, probe)) * 100));
         if (most && !target.shaken && !target.stunned) out.push(`Chance to stun: ${fromTo(least, most)}`);

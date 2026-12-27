@@ -1,15 +1,18 @@
 // Facing: every unit that fights on land has a front. An enemy beside it at its side hits harder, one behind it
-// harder still and without being fired back at, and both shake its nerve (morale.ts). A unit turns only on its own
-// side's turn: toward whom it attacks, the way the player says, or by itself toward the nearest enemy.
+// harder still and without being fired back at, and both shake its nerve (morale.ts). A unit turns on its own side's
+// turn: toward whom it attacks, the way the player says, or by itself toward the nearest enemy. On the enemy's turn it
+// turns once, to face the first that attacks it: its side and rear are open only to those who come after.
 
-import { dugIn, fights, hasRule, isBoat, manhattan, attackRange } from './rules';
+import { dugIn, fights, hasRule, isBoat, isUnready, manhattan, attackRange } from './rules';
 import type { GameState, Point, Unit } from './types';
 
 export type Facing = 'n' | 'e' | 's' | 'w';
 export const FACINGS: readonly Facing[] = ['n', 'e', 's', 'w'];
 const VEC: Record<Facing, Point> = { n: { x: 0, y: -1 }, e: { x: 1, y: 0 }, s: { x: 0, y: 1 }, w: { x: -1, y: 0 } };
-/** As the player sees it on the screen. */
-export const FACING_WORD: Record<Facing, string> = { n: 'up', e: 'right', s: 'down', w: 'left' };
+/** As the player reads it: north is the top of the map. */
+export const FACING_WORD: Record<Facing, string> = { n: 'north', e: 'east', s: 'south', w: 'west' };
+/** The edge of the map that is, as it lies on the screen. */
+export const FACING_EDGE: Record<Facing, string> = { n: 'top', e: 'right', s: 'bottom', w: 'left' };
 export const OPPOSITE: Record<Facing, Facing> = { n: 's', e: 'w', s: 'n', w: 'e' };
 
 /** How much more damage an attack from beside the unit does at its side, and behind it. */
@@ -52,16 +55,39 @@ export function quarter(at: Point, facing: Facing, from: Point): 'front' | 'side
 
 export type Angle = 'side' | 'rear' | 'far rear';
 
+/** Whether it has a side and a rear at all: not ships, those who do not fight, troops in a fort, earthworks or a sunken road, or the routed. */
+const hasRear = (state: GameState, u: Unit): boolean => !!u.facing && hasFacing(state) && faces(u) && !u.routed && !dugIn(state, u);
+
 /**
- * How an attack from `from` comes at the defender, where that matters: at its side or from behind, by an enemy beside
- * it, or from behind at a distance. Null from the front, and for those with no rear to turn: ships, those who do not
- * fight, troops in a fort, earthworks or a sunken road, and the routed.
+ * Whether the unit will turn to face whoever attacks it next: it does so once in a turn, at the first attack, whatever
+ * that does to it. Not while it is stunned, or not ready for an attack (Scenario.unready): those are taken as they stand.
  */
-export function angleOf(state: GameState, from: Point, defender: Unit): Angle | null {
-  if (!defender.facing || !hasFacing(state) || !faces(defender) || defender.routed || dugIn(state, defender)) return null;
-  const q = quarter(defender, defender.facing, from);
+export const turnsToFace = (state: GameState, u: Unit): boolean =>
+  hasRear(state, u) && !state.scenario.oldFront && !u.faced && !u.stunned && !u.shaken && !isUnready(state, u);
+
+/** How an attack from `from` would come at the defender if it stood as it stands now, and did not turn. */
+export function angleAsItStands(state: GameState, from: Point, defender: Unit): Angle | null {
+  if (!hasRear(state, defender)) return null;
+  const q = quarter(defender, defender.facing!, from);
   if (manhattan(from, defender) === 1) return q === 'front' ? null : q;
   return q === 'rear' ? 'far rear' : null;
+}
+
+/**
+ * How an attack from `from` comes at the defender, where that matters: at its side or from behind, by an enemy beside
+ * it, or from behind at a distance. Null from the front, for a unit that will turn to face it (turnsToFace), and for
+ * those with no rear to turn: ships, those who do not fight, troops in a fort, earthworks or a sunken road, and the routed.
+ */
+export function angleOf(state: GameState, from: Point, defender: Unit): Angle | null {
+  return turnsToFace(state, defender) ? null : angleAsItStands(state, from, defender);
+}
+
+/** An attack from `from` is about to fall on the unit: if it still can this turn, it turns to face it. True if it did. */
+export function meetAttack(state: GameState, from: Point, defender: Unit): boolean {
+  if (!turnsToFace(state, defender)) return false;
+  defender.facing = toward(defender, from, defender.facing) ?? defender.facing;
+  defender.faced = true;
+  return true;
 }
 
 /** What an attack from there does more: damage, as a factor. */
