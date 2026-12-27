@@ -39,6 +39,8 @@ export const CRATER: Scenario = {
   width: 22,
   height: 15,
   mine: { side: 'union', from: { x: 14, y: 7 }, crater: [{ x: 10, y: 6 }, { x: 10, y: 7 }, { x: 10, y: 8 }] },
+  // Ledlie had told his brigadiers nothing of going around: Marshall's men went down into the crater, and Bartlett's after them, whoever leads the Union
+  errand: { side: 'union', after: 'mine', units: { u_marshall: { x: 10, y: 7 }, u_bartlett: { x: 10, y: 8 } }, from: 0, until: 2, why: 'Sent into the crater with no word to go around it', goes: 'goes down toward the crater, with no orders to go around it' },
   map: [
     'tt.=..f..W....#..=..f.',
     't..=.f...W....#..=.f..',
@@ -154,6 +156,7 @@ export const CRATER: Scenario = {
       'To fire the mine, select the 48th Pennsylvania at the mouth of the tunnel and choose Fire mine. It destroys nearly everything on top of it, and stuns the enemy within 3 tiles: they cannot fire back, or act on their next turn.',
       'You choose when. If the 48th leaves the mouth of the mine, or is lost, there will be no explosion.',
       'Go around the crater, not into it. It takes a whole turn to climb down, there is no cover, and anyone at the edge hits you 30% harder.',
+      "Two brigades will not go around it. When the mine goes off, Ledlie's 2nd Brigade (Marshall) and Ledlie's 1st Brigade (Bartlett) take no other orders on that turn and the next two, and march into the crater by themselves. Once they are down in it, they are yours again.",
       "Brig. Gen. Edward Ferrero's division of U.S. Colored Troops, the freshest in the army, arrives on turn 3.",
       'VICTORY: If your infantry captures Blandford Church, on Cemetery Hill at the left of the map (which takes two or more turns), or you break the Confederate army (reduce it below 20% strength), then you have won.',
       'DEFEAT: If you fail to win within 12 turns, or fall below 20% strength, then the chance is gone and you will lose.',
@@ -163,6 +166,7 @@ export const CRATER: Scenario = {
       'If the ground blows up, close the gap with whatever is left. The men near it will be stunned for a turn.',
       "Brig. Gen. William Mahone's brigades come from the west on turns 4, 5 and 7.",
       'A crater is a trap for whoever is in it. From its edge you hit them 30% harder.',
+      "If the mine goes off, Ledlie's two brigades, the nearest to it, will go down into the crater by themselves, whoever leads the Union.",
       'VICTORY: If you hold Blandford Church, on Cemetery Hill, through turn 12, or break the Union Ninth Corps (reduce it below 20% strength), then you have won.',
       'DEFEAT: If Blandford Church is captured, or you fall below 20% strength, then Petersburg is lost and you will lose.',
     ],
@@ -208,6 +212,14 @@ export const CRATER: Scenario = {
         { speaker: 'narrator', text: 'Nobody has thought of ladders. The men stick bayonets in the wall of their own trench and climb out over them.' },
         { speaker: 'burnside', text: 'Has General Ledlie gone forward to the crater with his men?' },
         { speaker: 'ledlie', text: 'In spirit.', to: 'burnside', from: { x: 16, y: 8 } },
+      ],
+    },
+    {
+      id: 'into_the_crater',
+      trigger: 'afterAction',
+      when: (s, ctx) => ctx?.kind === 'mine' && s.units.some((u) => u.errand),
+      lines: [
+        { speaker: 'narrator', text: "Nobody can stop it. Ledlie's 2nd Brigade (Marshall) and Ledlie's 1st Brigade (Bartlett) take no other orders on this turn and the next two. Each time the Union turn ends, they march by themselves toward the crater. Once they are down in it, they take orders again.", units: ['u_marshall', 'u_bartlett'] },
       ],
     },
     {

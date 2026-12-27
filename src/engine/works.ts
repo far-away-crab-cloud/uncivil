@@ -127,7 +127,7 @@ export const mineReady = (state: GameState, side: Side): boolean => state.scenar
 /** The mine goes off: the pit, and what it does to everyone near. Returns the first tile's change, with who was hurt. */
 function fireMine(state: GameState, u: Unit): Work {
   const { crater, side } = state.scenario.mine!;
-  const pits: Work[] = crater.map((p) => ({ x: p.x, y: p.y, terrain: 'crater', was: terrainAt(state, p.x, p.y) }));
+  const pits: Work[] = crater.map((p) => ({ x: p.x, y: p.y, terrain: 'crater', was: terrainAt(state, p.x, p.y), turn: state.turn }));
   for (const w of pits) setTerrain(state, w, 'crater');
   (state.works ??= []).push(...pits);
   u.acted = true;

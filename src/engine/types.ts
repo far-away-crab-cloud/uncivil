@@ -456,8 +456,10 @@ export interface Scenario {
    * An order from above that nobody can countermand, the player no more than the computer: on its side's turns `from` to `until`, each of these
    * units that is on the field takes no other orders, and when the turn ends it marches by itself toward its place, as far as it can go. One that
    * has arrived is free again. `why` opens the note on their cards, and says where they go. Not in historical mode (errand.ts).
+   * With `after: 'mine'` the order waits for the side's mine: it goes out the moment the mine goes off, and `from` and `until` are
+   * counted from that turn, which is 0. `goes` is what the log says of a unit that went, in place of "marches off, as ordered".
    */
-  errand?: { side: Side; units: Record<string, Point>; from: number; until: number; why: string };
+  errand?: { side: Side; units: Record<string, Point>; from: number; until: number; why: string; after?: 'mine'; goes?: string };
   /** A great cannonade: on its own turns `from` to `until` the field and horse artillery of `side` shoots 1 tile farther, and always stuns whoever it hits (rules.ts). */
   cannonade?: { side: Side; from: number; until: number };
   /** These units have shot away their last cartridge, and throw rocks on the turns `from` to `until`, whatever the Ammunition rule says: they fight only what is beside them, at half strength (ammo.ts). */
@@ -652,6 +654,8 @@ export interface Work {
   terrain: Terrain;
   /** What it was before. */
   was: Terrain;
+  /** The turn a mine made it. */
+  turn?: number;
   /** Units caught when a mine went up, with what each lost. */
   blast?: { id: string; x: number; y: number; damage: number; destroyed: boolean }[];
   /** Strength an ambulance brought back to the unit here. The ground itself is not changed. */

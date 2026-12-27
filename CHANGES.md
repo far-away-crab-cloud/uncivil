@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.1
+
+- **The Crater: Ledlie's two brigades go down into the crater**, whoever leads the Union. When the mine goes off, Ledlie's 2nd Brigade (Marshall) and Ledlie's 1st Brigade (Bartlett) take no other orders on that turn and the next two, and march into the crater by themselves when the Union turn ends. Once down in it they take orders again. The briefing says so beforehand. Not in historical mode.
+
 ## 0.24.0
 
 - **A commander counts for the Nerve of their units.** While a commander is on the field, the units they lead have more Nerve: 1 for a named commander, 2 for one with a battle bonus, 3 for one whose units stand firm (Thomas, Chamberlain, Cleburne, Jackson). The unit's card shows it in brackets after the unit's own Nerve, "6 (+3)", and the note names the commander. When a commander leaves the field, a line over the map and in the log says so, and what their units lose. Standing firm is that 3, no longer 2 more on top. A side with nobody in command has 1 less. Under generals' careers a promoted commander adds 1 more and a relieved one 1 less.

@@ -15,10 +15,20 @@ export function arrived(state: GameState, u: Unit, to: Point): boolean {
   return Math.abs(u.x - to.x) + Math.abs(u.y - to.y) === 1 && !!unitAt(state, to.x, to.y);
 }
 
+/** The turns on which the battle's order holds, or null: one that waits for a mine has none before the mine goes off. */
+export function errandTurns(state: GameState): { from: number; until: number } | null {
+  const e = state.scenario.errand;
+  if (!e) return null;
+  if (!e.after) return { from: e.from, until: e.until };
+  const on = state.works?.find((w) => w.terrain === 'crater' && w.turn !== undefined)?.turn;
+  return on === undefined ? null : { from: on + e.from, until: on + e.until };
+}
+
 /** Where the battle sends this unit on the turn that is beginning for its side, or null: not in historical mode, not once it is there. */
 export function errandFor(state: GameState, u: Unit): Point | null {
   const e = state.scenario.errand;
-  if (!e || state.scenario.asItWas || u.side !== e.side || state.turn < e.from || state.turn > e.until) return null;
+  const turns = errandTurns(state);
+  if (!e || !turns || state.scenario.asItWas || u.side !== e.side || state.turn < turns.from || state.turn > turns.until) return null;
   const to = e.units[u.id];
   return to && !u.routed && !arrived(state, u, to) ? to : null;
 }
@@ -36,6 +46,19 @@ export function beginErrand(state: GameState, u: Unit): void {
   delete u.via;
   delete u.line;
   delete u.taking;
+}
+
+/**
+ * The mine has gone off in the middle of its side's turn: an order that waited for it goes out now. Those it sends
+ * do nothing more this turn, whether they had acted or not, and march when it ends.
+ */
+export function errandsAfterMine(state: GameState): void {
+  if (state.scenario.errand?.after !== 'mine') return;
+  for (const u of state.units) {
+    if (u.side !== state.active) continue;
+    beginErrand(state, u);
+    if (u.errand) u.moved = u.acted = true;
+  }
 }
 
 /**
@@ -57,7 +80,7 @@ export function marchErrands(state: GameState): { id: string; path: Point[] }[] 
     moveUnit(state, u, leg[stop].x, leg[stop].y);
     settleFacing(state, u, from);
     went.push({ id: u.id, path: leg });
-    state.log.push(`${u.name} marches off, as ordered.`);
+    state.log.push(`${u.name} ${state.scenario.errand?.goes ?? 'marches off, as ordered'}.`);
   }
   return went;
 }

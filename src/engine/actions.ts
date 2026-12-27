@@ -5,6 +5,7 @@
 import { crabById, fireTick, strikeCrab, type Burn, type CrabHit } from './crab';
 import { attack, capture, checkVictory, escape, fireEvents, getUnit, leavesMap, moveUnit, strikeMine, wait } from './rules';
 import { scout } from './plans';
+import { errandsAfterMine } from './errand';
 import { settleFacing, type Facing } from './facing';
 import { leadNews } from './morale';
 import type { ActionContext, AttackResult, GameState, MineHit, Point, ScenarioEvent, Work } from './types';
@@ -103,7 +104,10 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
     const done = doWork(state, unit, action.work, action.at);
     if (done) outcome.work = done;
     else wait(state, unit);
-    if (done && action.work === 'mine') ctx = { kind: 'mine', unit };
+    if (done && action.work === 'mine') {
+      ctx = { kind: 'mine', unit };
+      errandsAfterMine(state);
+    }
   } else {
     wait(state, unit);
   }

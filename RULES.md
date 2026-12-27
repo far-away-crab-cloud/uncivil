@@ -319,7 +319,7 @@ An ambulance may move and then tend a unit beside it, which gives back up to 2 h
 
 ### The mine (the Crater)
 
-Engineers on the marked tile can set it off, once. Whoever stands on the mine loses 9 health, whoever is beside it 2.5, and enemies within 3 tiles are stunned: they cannot fire back, and miss their next turn. It leaves a crater.
+Engineers on the marked tile can set it off, once. Whoever stands on the mine loses 9 health, whoever is beside it 2.5, and enemies within 3 tiles are stunned: they cannot fire back, and miss their next turn. It leaves a crater. A battle can send units somewhere the moment its mine goes off, whoever leads them ([the battles](#14-the-battles)): they do nothing more that turn.
 
 ### Fires (Fort Sumter)
 
@@ -556,7 +556,7 @@ A random battle starts before dawn, at dawn, in the morning, at noon, in the aft
 | Petersburg | Night on turns 8 to 12: fire from more than 1 tile away does 40% less. The Confederates cannot break while reinforcements are still to come |
 | Kennesaw Mountain | Night on turn 13: fire from more than 1 tile away does 40% less. The Union cannot break while reinforcements are still to come |
 | Atlanta | Night on turns 14 to 16: fire from more than 1 tile away does 40% less. The Confederates cannot break while reinforcements are still to come |
-| The Crater | The Confederates cannot break while reinforcements are still to come |
+| The Crater | Sent into the crater with no word to go around it, Ledlie's 2nd Brigade (Marshall) and Ledlie's 1st Brigade (Bartlett) take no other orders on the turn the mine goes off and the 2 after it, and march there by themselves when the Union turn ends, until they have arrived. The Confederates cannot break while reinforcements are still to come |
 | Mobile Bay | The Confederates laid the torpedoes. A battle of ships: ships count toward when a side breaks |
 | Jonesborough | The Union cannot break while reinforcements are still to come |
 | Third Winchester | Neither side can break while reinforcements are still to come |

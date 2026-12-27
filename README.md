@@ -806,6 +806,7 @@ Nobody won the real battle, so here either side can win by taking a place.
 - **Confederates** win by holding the church through turn 12, or by breaking the IX Corps (below 20%).
 - The 48th Pennsylvania can fire the mine (`mine` in the scenario) from its mouth, once: 90% damage to whoever is on top of it, 25% to anyone beside it, and enemies within 3 tiles are stunned: they cannot fire back or do anything on their next turn. It turns three tiles of trench into a crater, which only men on foot can enter, at a cost of 3 moves. It has no cover, and units in it take 30% more damage from anyone outside it.
 - Ferrero's two brigades of U.S. Colored Troops arrive on turn 3 and Turner's men on turn 5. Mahone's brigades come for the Confederates on turns 4, 5 and 7.
+- Ledlie's two brigades go down into the crater whoever leads the Union (`errand` with `after: 'mine'` in the scenario): from the moment the mine goes off, Ledlie's 2nd Brigade (Marshall) and Ledlie's 1st Brigade (Bartlett) take no other orders on that turn and the next two, and each time the Union turn ends they march by themselves toward the crater. One that is down in it is free again. The briefing of either side says so beforehand. Not in historical mode, and not in a replay from before 0.24.1.
 - Confederate Coehorn mortars stand behind the place where the mine goes off.
 - Both sides have ambulances.
 
@@ -1112,6 +1113,7 @@ What playing the six open campaigns through has taught about a battle (December 
 - **A surprise the player has been told of is no surprise.** Told that Jackson was coming, the player marched Howard's corps away on turn 1. A
   unit that is caught has to be held to it (`unready`), and the player gets something else to do about it: other units to send. The same goes for a
   blunder: the brigades that an order takes out of the line at Chickamauga go whoever leads them (`errand`), and the player has the hole to mend.
+  At the Crater the two brigades that nobody had told to go around it go down into it, and the player has four others to send around.
 - **Model a thing with a rule the player can see, not with fewer men.** Howard's corps began at 7/10 "surprised at supper", four turns before
   anyone surprised it. It begins at full health now, and the surprise is a rule on its card.
 - **The side that only has to hold needs work for its hands.** A third to a half of a holding army has nothing to do in a turn. Rifle pits give

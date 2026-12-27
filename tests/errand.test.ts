@@ -146,12 +146,80 @@ describe('Chickamauga', () => {
 
   it('is replayed without the order if it was fought before there was one', () => {
     const record = new Recorder(start(b, 'standard', 1), { battle: b.id, mode: 'watch', annihilation: false, advanced: [], build: 'test' }).finish(null, 1);
-    expect(record.fires).toBe(30);
+    expect(record.fires).toBe(31);
     expect(new Player(record).begin()!.scenario.errand).toEqual(b.errand);
     expect(new Player({ ...record, fires: 24 }).begin()!.scenario.errand).toBeUndefined();
   });
 
-  it('is the only battle with such an order', () => {
-    expect(BATTLES.filter((x) => x.errand).map((x) => x.id)).toEqual(['chickamauga-1863']);
+  it('is one of the battles with such an order', () => {
+    expect(BATTLES.filter((x) => x.errand).map((x) => x.id).sort()).toEqual(['chickamauga-1863', 'crater-1864']);
+  });
+});
+
+describe('an order that waits for the mine', () => {
+  const crater = findBattle('crater-1864')!;
+  const blow = (s: GameState) => performAction(s, { unitId: 'u_48th', to: { x: 14, y: 7 }, then: 'work', work: 'mine', at: { x: 14, y: 7 } });
+  const ledlie = (s: GameState) => ['u_marshall', 'u_bartlett'].map((id) => the(s, id));
+  const where = (s: GameState) => ledlie(s).map((x) => terrainAt(s, x.x, x.y));
+
+  it('sends nobody before the mine has gone off, however long that takes', () => {
+    const s = start(crater, 'standard', 1);
+    turns(s, 4);
+    expect(s).toMatchObject({ turn: 3, active: 'union' });
+    expect(ledlie(s).map((x) => [x.errand, takesNoOrders(s, x)])).toEqual([[undefined, false], [undefined, false]]);
+  });
+
+  it("goes out the moment it does: Ledlie's two brigades do nothing more that turn, and march toward the crater when it ends", () => {
+    const s = start(crater, 'standard', 1);
+    const said = blow(s).events.map((e) => e.id);
+    expect(said).toEqual(['mine', 'into_the_crater']);
+    expect(ledlie(s).map((x) => [x.errand, x.acted, takesNoOrders(s, x)])).toEqual([[{ x: 10, y: 7 }, true, true], [{ x: 10, y: 8 }, true, true]]);
+    // nobody else is held
+    expect(s.units.filter((x) => x.errand).length).toBe(2);
+    const from = ledlie(s).map((x) => x.x);
+    const went = endTurn(s).marched!.map((m) => m.id).sort();
+    expect(went).toEqual(['u_bartlett', 'u_marshall']);
+    expect(ledlie(s).every((x, i) => x.x < from[i])).toBe(true);
+    expect(s.log.some((l) => l.endsWith('goes down toward the crater, with no orders to go around it.'))).toBe(true);
+  });
+
+  it('holds them until they are down in it, and gives them back then', () => {
+    const s = start(crater, 'standard', 1);
+    blow(s);
+    turns(s, 2);
+    // the turn after the mine: still under it, and into the crater as that turn ends
+    expect(ledlie(s).map((x) => takesNoOrders(s, x))).toEqual([true, true]);
+    turns(s, 2);
+    expect(s).toMatchObject({ turn: 3, active: 'union' });
+    expect(where(s)).toEqual(['crater', 'crater']);
+    expect(ledlie(s).map((x) => [x.errand, x.acted, takesNoOrders(s, x)])).toEqual([[undefined, false, false], [undefined, false, false]]);
+  });
+
+  it('lets them go after the second turn that follows the mine, wherever they are', () => {
+    const s = start(crater, 'standard', 1);
+    Object.assign(the(s, 'u_marshall'), { x: 21, y: 0 });
+    Object.assign(the(s, 'u_bartlett'), { x: 21, y: 14 });
+    blow(s);
+    turns(s, 4);
+    expect(s).toMatchObject({ turn: 3, active: 'union' });
+    expect(ledlie(s).map((x) => takesNoOrders(s, x))).toEqual([true, true]);
+    turns(s, 2);
+    expect(ledlie(s).map((x) => [x.errand, takesNoOrders(s, x)])).toEqual([[undefined, false], [undefined, false]]);
+  });
+
+  it('is not given in historical mode, nor in a replay from before it', () => {
+    const s = start({ ...crater, asItWas: true }, 'standard', 1);
+    blow(s);
+    expect(s.units.some((x) => x.errand)).toBe(false);
+    const record = new Recorder(start(crater, 'standard', 1), { battle: crater.id, mode: 'watch', annihilation: false, advanced: [], build: 'test' }).finish(null, 1);
+    expect(new Player(record).begin()!.scenario.errand).toEqual(crater.errand);
+    expect(new Player({ ...record, fires: 30 }).begin()!.scenario.errand).toBeUndefined();
+  });
+
+  it('is told in the briefing beforehand, by the names the units have', () => {
+    const s = start(crater, 'standard', 1);
+    blow(s);
+    expect(crater.briefing.union.join(' ')).toContain("Ledlie's 2nd Brigade (Marshall) and Ledlie's 1st Brigade (Bartlett) take no other orders on that turn and the next two");
+    for (const x of ledlie(s)) expect(crater.units.find((v) => v.id === x.id)!.name).toBe(x.name);
   });
 });
