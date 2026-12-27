@@ -76,6 +76,13 @@ test.describe('with Go to the next unit on, as it is for a player', () => {
     expect((await game.unit(KERBER.id))?.acted).toBe(true);
     expect(next).toMatchObject({ acted: false });
     expect(next?.id).not.toBe(KERBER.id);
+
+    // and Undo selects the unit whose order was taken back
+    await game.page.keyboard.press('u');
+    await game.press('Undo');
+    await expect.poll(() => game.battle((b) => (b as unknown as Chosen).selected?.id ?? null), { timeout: 30_000 }).toBe(KERBER.id);
+    expect(await game.battle((b) => (b as unknown as Chosen).mode)).toBe('selected');
+    expect((await game.unit(KERBER.id))?.acted).toBe(false);
   });
 });
 

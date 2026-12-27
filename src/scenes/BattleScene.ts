@@ -335,7 +335,7 @@ export class BattleScene extends Phaser.Scene {
   private player: Player | null = null;
   private from: NonNullable<BattleOptions['from']> = { scene: 'title', label: 'Main menu' };
   /** The battle as it was before the last order the player gave, for Undo. One order only, and only in the turn it was given. */
-  private undoPoint: { state: Moment; unit: string; attack: boolean; crabs: number; unwrite?: () => void } | null = null;
+  private undoPoint: { state: Moment; unit: string; id: string; attack: boolean; crabs: number; unwrite?: () => void } | null = null;
   private undoBtn: Button | null = null;
   private undoOn: boolean | null = null;
   private paused = false;
@@ -1037,6 +1037,9 @@ export class BattleScene extends Phaser.Scene {
     this.refreshPanel();
     this.drawOverlay();
     this.keep();
+    // it is the unit to give other orders to: chosen again, as the next unit is after an order
+    const again = getNextUnit() && !this.lesson && this.mode === 'idle' ? getUnit(this.state, p.id) : undefined;
+    if (again && !again.acted && again.side === this.state.active) this.select(again);
   }
 
   /** Close the question and let the battle go on. */
@@ -3021,7 +3024,7 @@ export class BattleScene extends Phaser.Scene {
     // new orders replace a march; marching on is only for a unit told to march that just waits
     const unit = getUnit(this.state, action.unitId);
     if (unit && !this.state.scenario.tutorial) {
-      this.undoPoint = { state: momentOf(this.state), unit: unit.name, attack: action.then === 'attack', crabs: liveCrabs(this.state).length, unwrite: this.recorder?.mark() };
+      this.undoPoint = { state: momentOf(this.state), unit: unit.name, id: unit.id, attack: action.then === 'attack', crabs: liveCrabs(this.state).length, unwrite: this.recorder?.mark() };
     }
     const far = this.pendingMarch;
     const stops = far && [...this.via, far];
