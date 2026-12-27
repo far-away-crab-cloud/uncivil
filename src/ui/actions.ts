@@ -15,6 +15,7 @@ export const ACTIONS: readonly (Action & { group: string })[] = [
   { group: 'Battle', id: 'previousUnit', name: 'Previous unit', keys: ['ArrowLeft'], button: 'Pad LB', places: ['battle'] },
   { group: 'Battle', id: 'nextUnit', name: 'Next unit', keys: ['ArrowRight', 'Tab'], button: 'Pad RB', places: ['battle'] },
   { group: 'Battle', id: 'threats', name: 'What the enemy can reach', keys: ['T'], button: 'Pad LS', places: ['battle'] },
+  { group: 'Battle', id: 'reach', name: 'What every unit can reach', keys: ['Y'], places: ['battle'] },
   { group: 'Battle', id: 'orders', name: 'Read the orders again', keys: ['I'], places: ['battle'] },
   { group: 'Battle', id: 'voices', name: 'Change the voices', keys: ['V'], places: ['battle', 'replay'] },
   // The orders of a unit, by the names in its menu (orderMenu.ts). They work in the menu, and on a selected unit without it.

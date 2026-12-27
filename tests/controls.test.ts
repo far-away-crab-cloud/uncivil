@@ -106,6 +106,14 @@ describe('the key for reading the orders of the battle again', () => {
     expect(keysOf('orders')).toEqual(['I', '', '']);
     expect(ACTIONS.filter((a) => a.id !== 'orders' && a.places.includes('battle') && a.keys.includes('I'))).toEqual([]);
   });
+
+  it('has a neighbor for the reach of every unit, on Y, beside T for the enemy\'s alone', () => {
+    resetKeys();
+    expect(ACTIONS.find((a) => a.id === 'reach')).toMatchObject({ group: 'Battle', places: ['battle'] });
+    expect(keysOf('reach')).toEqual(['Y', '', '']);
+    expect(keysOf('threats')[0]).toBe('T');
+    expect(ACTIONS.filter((a) => a.id !== 'reach' && a.places.includes('battle') && a.keys.includes('Y'))).toEqual([]);
+  });
 });
 
 describe('the keys of the orders', () => {

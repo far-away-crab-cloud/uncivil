@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.30
+
+- **Telescope button: what every unit can reach.** Beside the field glasses, or the Y key. Your own units' reach is blue with a bar across each tile, the enemy's red with stripes, and pointing at a tile says how many of each side can strike it.
+- The note on a unit's card about its nerve says "+1 with a friendly unit beside it", where it said "+1 friends beside it".
+
 ## 0.24.29
 
 - **Orders button.** The letter with the red seal, beside the field glasses, or the I key, shows your orders for the battle again and what was said when it began.

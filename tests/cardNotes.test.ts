@@ -65,3 +65,13 @@ describe("the stamp across a unit's picture on its card", () => {
     for (const word of STAMPS) expect(word.length, word).toBeLessThanOrEqual(7);
   });
 });
+
+describe('the note on what a unit\'s nerve holds by', () => {
+  it('says that the 1 more is for a friendly unit beside it, on the card of a unit that does not fight too', () => {
+    const s = field(open(7), [u('a', 'union', 2, 2, 'signal'), u('b', 'union', 3, 2), u('d', 'confederate', 5, 5)], { advanced: ['morale'] });
+    const note = unitRow(s, the(s, 'a')).notes.find((n) => n.startsWith('Nerve holds'));
+    expect(note).toMatch(/^Nerve holds \d+ in 10: \+1 with a friendly unit beside it$/);
+    const alone = field(open(7), [u('a', 'union', 2, 2, 'signal'), u('d', 'confederate', 5, 5)], { advanced: ['morale'] });
+    expect(unitRow(alone, the(alone, 'a')).notes.find((n) => n.startsWith('Nerve holds'))).toMatch(/^Nerve holds \d+ in 10$/);
+  });
+});

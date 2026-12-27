@@ -140,7 +140,7 @@ export function moraleMods(state: GameState, defender: Unit, share: number, from
     ...(share >= MORALE_HARD ? [{ n: -1, why: 'a heavy blow' }] : []),
     ...(angle ? [angle] : []),
     ...(beside.filter((u) => u.side !== defender.side).length >= 2 ? [{ n: -1, why: 'enemies on two sides' }] : []),
-    ...(beside.some((u) => u.side === defender.side) ? [{ n: 1, why: 'friends beside it' }] : []),
+    ...(beside.some((u) => u.side === defender.side) ? [{ n: 1, why: 'with a friendly unit beside it' }] : []),
     ...(steady ? [steady] : []),
     ...(stars ? [{ n: stars, why: stars > 1 ? 'veteran stars' : 'a veteran star' }] : []),
     // standing firm is the commander's 3 now; in a replay from before, it is 2 more as it was

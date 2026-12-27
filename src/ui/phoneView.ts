@@ -134,6 +134,8 @@ export interface PhoneHost {
   options(right: number, top: number): void;
   /** Whether the ground that the enemy can strike is shown, and to change that. */
   threats(): { on: boolean; go: () => void } | null;
+  /** The reach of every unit on the field, both sides': whether it is shown, and the switch. */
+  reach(): { on: boolean; go: () => void } | null;
   /** Shows the orders and the opening dialog of the battle again, where there are any to show. */
   orders(): (() => void) | null;
   leave(): void;
@@ -1075,9 +1077,10 @@ export class PhoneView {
     const left = step || end ? host.waiting() : 0;
     const threats = step || end ? host.threats() : null;
     const orders = step || end ? host.orders() : null;
+    const reach = step || end ? host.reach() : null;
     const ask = hidden || !this.hasStrip ? null : host.asks();
     const corps = !hidden && this.showGoals ? host.corps() : [];
-    const says = hidden ? 'hidden' : [corps.map((c) => `${c.name}${c.on}`).join(),threats?.on, !!orders, deeds?.map((d) => d.label), ask?.title, sure?.label, pace?.label, back, undo, step, end, press, left, replay && [replay.button, replay.speed], this.foot].join('|');
+    const says = hidden ? 'hidden' : [corps.map((c) => `${c.name}${c.on}`).join(),threats?.on, reach?.on, !!orders, deeds?.map((d) => d.label), ask?.title, sure?.label, pace?.label, back, undo, step, end, press, left, replay && [replay.button, replay.speed], this.foot].join('|');
     if (says !== this.dockKey) {
       this.dockKey = says;
       this.putTipAway();
@@ -1160,6 +1163,11 @@ export class PhoneView {
             const help = 'Shows the ground that the enemy could strike on its next turn, in red with stripes. Another tap hides it.';
             x -= 88;
             this.dock.add(makeButton(scene, x, y, 88, KEY, '', () => host.threats()?.go(), { icon: picture(scene, 'glasses', 0, 0, 2) ?? undefined, look: threats.on ? 'gold' : undefined, onHold: () => this.explain('The enemy\'s reach', help) }));
+            x -= GAP;
+          }
+          if (reach) {
+            x -= 88;
+            this.dock.add(makeButton(scene, x, y, 88, KEY, '', () => host.reach()?.go(), { icon: picture(scene, 'telescope', 0, 0, 2) ?? undefined, look: reach.on ? 'gold' : undefined, onHold: () => this.explain('Every unit\'s reach', 'Shows the ground that your own units could strike on their next turn, in blue with a bar, as well as the enemy\'s, in red with stripes. Another tap hides it.') }));
             x -= GAP;
           }
           if (orders) {
