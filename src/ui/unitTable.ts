@@ -1,5 +1,5 @@
 // The table of what a unit can do, in the side panel: movement, health, range, moving and attacking in one
-// turn, veteran stars, ammunition, notes.
+// turn, Leadership, veteran stars, ammunition, notes.
 
 import type * as Phaser from 'phaser';
 import { STAR_GIVES } from '../engine/veterans';
@@ -12,15 +12,16 @@ const ICON = { w: 56, h: 32 };
 const HEAD = 24;
 const LINE = 0x8a97bd;
 
-type Column = 'move' | 'health' | 'range' | 'both' | 'veteran' | 'supply';
-/** What each heading means, its letter if the pictures are missing, and how wide it is, of 256. The order is that of the pictures. */
-const COLUMNS: { of: Column; letter: string; means: string; w: number }[] = [
-  { of: 'move', letter: 'M', means: 'Movement: how far it can go in a turn. Rough ground costs more', w: 32 },
-  { of: 'health', letter: '+', means: 'Health, out of 10. With less of it, a unit also hits less hard', w: 48 },
-  { of: 'range', letter: 'R', means: 'Range: how many tiles away it can attack', w: 40 },
-  { of: 'both', letter: 'A+', means: 'Attack move: whether it can move and then attack in the same turn', w: 48 },
-  { of: 'veteran', letter: '★', means: `Veterans: stars earned in earlier battles of a campaign. ★ ${STAR_GIVES[0]}, ★★ also ${STAR_GIVES[1]}, ★★★ also ${STAR_GIVES[2]}`, w: 42 },
-  { of: 'supply', letter: 'A', means: 'Ammunition left. ∞ means it cannot run out in this battle', w: 46 },
+type Column = 'move' | 'health' | 'range' | 'both' | 'lead' | 'veteran' | 'supply';
+/** What each heading means, its letter if the pictures are missing, which picture it has, and how wide it is, of 256. */
+const COLUMNS: { of: Column; letter: string; means: string; w: number; frame: number }[] = [
+  { of: 'move', letter: 'M', means: 'Movement: how far it can go in a turn. Rough ground costs more', w: 30, frame: 0 },
+  { of: 'health', letter: '+', means: 'Health, out of 10. With less of it, a unit also hits less hard', w: 44, frame: 1 },
+  { of: 'range', letter: 'R', means: 'Range: how many tiles away it can attack', w: 36, frame: 2 },
+  { of: 'both', letter: 'A+', means: 'Attack move: whether it can move and then attack in the same turn', w: 40, frame: 3 },
+  { of: 'lead', letter: 'L', means: 'Leadership, as it stands now: when one attack takes a fifth of its health, two dice must not come to more than this, or it is pinned, driven back or routed. A friend beside it helps, and enemies on two sides do not', w: 32, frame: 9 },
+  { of: 'veteran', letter: '★', means: `Veterans: stars earned in earlier battles of a campaign. ★ ${STAR_GIVES[0]}, ★★ also ${STAR_GIVES[1]}, ★★★ also ${STAR_GIVES[2]}`, w: 36, frame: 4 },
+  { of: 'supply', letter: 'A', means: 'Ammunition left. ∞ means it cannot run out in this battle', w: 38, frame: 5 },
 ];
 /** The pictures after those of the headings. */
 const FRAME = { medical: 6, Y: 7, N: 8 };
@@ -51,7 +52,7 @@ export function drawUnitTable(scene: Phaser.Scene, into: Phaser.GameObjects.Cont
     const cw = Math.round((c.w * w) / 256);
     const mid = cx + cw / 2;
     const picture = scene.textures.exists(KEY)
-      ? scene.add.image(Math.round(mid), y + HEAD / 2, KEY, medical ? FRAME.medical : i).setScale(0.62).setTint(INK_NUM)
+      ? scene.add.image(Math.round(mid), y + HEAD / 2, KEY, medical ? FRAME.medical : c.frame).setScale(0.62).setTint(INK_NUM)
       : text(mid, y + HEAD / 2, c.letter, 14, 'bold').setOrigin(0.5);
     const value = text(mid, y + HEAD + 4, row[c.of], 15, 'bold').setOrigin(0.5, 0).setName(`unit ${c.of}`);
     if (row[c.of] === '∞') value.setFontFamily('sans-serif').setFontSize(24).setY(y + HEAD - 2); // the pixel letters have only a dot for it

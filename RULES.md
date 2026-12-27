@@ -26,25 +26,25 @@ Contents: [1. The basics](#1-the-basics) · [2. The turn](#2-the-turn) · [3. Th
 
 ## 3. The units
 
-| Unit | Move | Range | Moves and attacks | Fires back | Takes objectives | Volleys |
-| --- | --- | --- | --- | --- | --- | --- |
-| Infantry | 3 | 1 | yes | yes | yes | 4 |
-| Cavalry | 6 | 1 | yes | yes | no | 4 |
-| Dismounted Cavalry | 3 | 1 | yes | yes | yes | 4 |
-| Artillery | 4 | 2–3 | no | no | no | 3 |
-| Horse Artillery | 5 | 2 | yes | yes | no | 3 |
-| Mortars | 2 | 3–5 | no | no | no | – |
-| Sharpshooters | 3 | 1–2 | no | no | no | 4 |
-| Civilians | 3 | – | – | – | no | – |
-| Wagons | 4 | – | – | – | no | – |
-| Engineers | 3 | 1 | yes | yes | no | 4 |
-| Signal Corps | 3 | – | – | – | no | – |
-| Ambulances | 4 | – | – | – | no | – |
-| Ordnance Wagons | 4 | – | – | – | no | – |
-| Ironclads | 3 | 1–3 | yes | yes | no | – |
-| Gunboats | 5 | 1–3 | yes | yes | no | – |
+| Unit | Move | Range | Moves and attacks | Fires back | Takes objectives | Volleys | Leadership |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Infantry | 3 | 1 | yes | yes | yes | 4 | 7 |
+| Cavalry | 6 | 1 | yes | yes | no | 4 | 7 |
+| Dismounted Cavalry | 3 | 1 | yes | yes | yes | 4 | 7 |
+| Artillery | 4 | 2–3 | no | no | no | 3 | 8 |
+| Horse Artillery | 5 | 2 | yes | yes | no | 3 | 8 |
+| Mortars | 2 | 3–5 | no | no | no | – | 8 |
+| Sharpshooters | 3 | 1–2 | no | no | no | 4 | 8 |
+| Civilians | 3 | – | – | – | no | – | – |
+| Wagons | 4 | – | – | – | no | – | – |
+| Engineers | 3 | 1 | yes | yes | no | 4 | 7 |
+| Signal Corps | 3 | – | – | – | no | – | – |
+| Ambulances | 4 | – | – | – | no | – | – |
+| Ordnance Wagons | 4 | – | – | – | no | – | – |
+| Ironclads | 3 | 1–3 | yes | yes | no | – | – |
+| Gunboats | 5 | 1–3 | yes | yes | no | – | – |
 
-Volleys count only under the optional rule [Ammunition](#11-optional-rules). Ordnance wagons are only there under it too. Dismounted cavalry are troopers who have left their horses behind and fight on foot, usually as light skirmishers with short-barreled carbines. They hit less hard than infantry, partly because one man in four stays back to hold the horses ([optional rules](#11-optional-rules)).
+Leadership is what a unit tests its nerve against ([morale](#morale)); – is a unit that never tests. Volleys count only under the optional rule [Ammunition](#11-optional-rules). Ordnance wagons are only there under it too. Dismounted cavalry are troopers who have left their horses behind and fight on foot, usually as light skirmishers with short-barreled carbines. They hit less hard than infantry, partly because one man in four stays back to hold the horses ([optional rules](#11-optional-rules)).
 
 - **Range from high ground:** artillery and horse artillery on a hill or in a fort reach 1 tile further. Mortars do not.
 - **Moves and attacks:** a unit with "no" may move, or attack, but not both in one turn.
@@ -118,6 +118,49 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
 2. The target still fires back at the guns that stunned it, if it can: the two volleys count as fired together.
 3. Only an attack stuns, not return fire. Ships do not stun and are not stunned, nor are units that never fire back ([the units](#3-the-units)).
 4. A unit stunned by artillery moves and attacks as usual on its own next turn.
+
+### Morale
+
+1. Every unit that fights on land has a **Leadership** ([the units](#3-the-units)). A few brigades have one of their own ([below](#brigades-known-for-their-nerve)), and in [some battles](#conditions-of-single-battles) both armies are raw.
+2. A unit that loses at least 20% of the health it had to one attack tests its nerve, after it has fired back. Two dice are rolled, and it holds if they come to its Leadership or less. Leadership 7 holds 58% of the time, 8 72%, 9 83% and 10 92%.
+3. For the test its Leadership counts
+   - 1 less if the attack took at least 40% of its health;
+   - 1 less with two or more enemies that can fight beside it;
+   - 1 more with a friend that can fight beside it;
+   - 1 more for each [veteran star](#12-campaigns);
+   - 2 more if it stands firm ([commanders](#8-commanders)).
+4. A unit that fails, and has more than 3 health left, is
+   - **pinned**, if the attacker is 2 or more tiles away: on its side's next turn it may act where it stands, but not move;
+   - **driven back**, if the attacker is beside it: it goes one tile away from the attacker, to a free tile that it can stand on, out of the enemy's reach if it can be. If there is none, it stays and loses 1 more health.
+5. A unit that fails, if it has 3 health or less left, is **routed**: it runs as far from the enemy as its move takes it, and its orders are forgotten.
+   - At the start of each of its side's turns it rallies, and can act at once, if no enemy that can fight is within 3 tiles. If one is, it runs on and does nothing else.
+   - It does not fire back, takes no objectives, and has no zone of control.
+   - An attack on it destroys it.
+6. These never test: ships, units that do not fight, and troops in a fort, earthworks or a sunken road. Only an attack calls for a test, not return fire.
+7. There is no morale in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it.
+
+#### Brigades known for their nerve
+
+| Brigade | Side | Leadership |
+| --- | --- | --- |
+| Iron Brigade | Union | 9 |
+| The Iron Brigade | Union | 9 |
+| Black Hat Brigade | Union | 9 |
+| Irish Brigade | Union | 9 |
+| Vermont Brigade | Union | 9 |
+| U.S. Regulars | Union | 9 |
+| The Regulars | Union | 9 |
+| Lightning Brigade | Union | 9 |
+| Stonewall Brigade | Confederate | 9 |
+| Texas Brigade | Confederate | 9 |
+| Orphan Brigade | Confederate | 9 |
+| The Orphan Brigade | Confederate | 9 |
+| Louisiana Tigers | Confederate | 9 |
+| VMI Cadets | Confederate | 8 |
+| Georgia Militia | Confederate | 5 |
+| N.C. Junior Reserves | Confederate | 5 |
+
+A brigade goes by its name without its commander's, so the Iron Brigade is the same under Gibbon and under Meredith.
 
 ### Fire
 
@@ -262,7 +305,7 @@ Hot shot can set the barracks alight. Infantry and engineers of the fort can put
 2. A commander just off the edge of the map counts, as long as units of theirs are on it.
 3. An army's own commander helps only the units directly under them, not the whole army.
 4. A unit gets one commander's bonus: the nearest above it whose bonus is of use to it.
-5. Units that **stand firm** fire back at every attacker.
+5. Units that **stand firm** fire back at every attacker, and are steadier when they test their nerve ([morale](#morale)).
 
 ### Famous commanders
 
@@ -443,6 +486,8 @@ A random battle starts before dawn, at dawn, in the morning, at noon, in the aft
 | Battle | What is different |
 | --- | --- |
 | Fort Sumter | Dark until turn 1: fire from more than 1 tile away does 40% less. Night on turn 6: fire from more than 1 tile away does 40% less. The rain on turn 5 puts out the fires in the barracks. The weather is settled: rain on turn 5, thunderstorm on turn 6, clear on turn 7. The guns of the Union have powder for 24 shots between them |
+| First Bull Run | Both armies are raw: every unit without a Leadership of its own has 1 less |
+| Wilson's Creek | Both armies are raw: every unit without a Leadership of its own has 1 less |
 | Fort Henry | The Union cannot break while reinforcements are still to come |
 | Fort Donelson | The Union cannot break while reinforcements are still to come |
 | Pea Ridge | Night on turn 7: fire from more than 1 tile away does 40% less |

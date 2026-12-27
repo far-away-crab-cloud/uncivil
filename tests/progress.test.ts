@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { nextPlan, answerRuleNews, campaignOf, finishedAs, getCampaign, inMarch, lockedBy, marching, nextBattle, openBattles, readCampaigns, recordBattle, replaceCampaign, restartWar, ruleNews, savedCampaign, standing, startCampaign, takeUpWar, warSoFar, warStep, type BattleRecord } from '../src/campaign';
 import { packState } from '../src/engine/keep';
-import { createGame, STANDARD_RULES } from '../src/engine/rules';
+import { createGame, FIXED_RULES, STANDARD_RULES } from '../src/engine/rules';
 import type { Side } from '../src/engine/types';
 import { awardCampaign, awardMedal, campaignMedal, goalsFor, honorFor, medalCount, medalFor, medalsSavedElsewhere, replaceMedals, savedMedals, starsFor, wonOrLost } from '../src/medals';
 import { addProfile, badName, currentProfile, putBattleAside, removeProfile, setProfile } from '../src/profiles';
@@ -300,7 +300,7 @@ describe('saved progress', () => {
     startCampaign('potomac-1', 'union', false, [...STANDARD_RULES]);
     expect(ruleNews()?.rules ?? []).toEqual([]);
     replaceCampaign({ current: 'potomac-1', all: { 'potomac-1': { side: 'union', results: { 'bull-run-1861': won('union') }, annihilation: false, advanced: [] } } });
-    expect(ruleNews()?.rules).toEqual([...STANDARD_RULES]);
+    expect(ruleNews()?.rules).toEqual(STANDARD_RULES.filter((r) => !FIXED_RULES.includes(r))); // a fixed rule is not offered: it is there
     answerRuleNews(true);
     expect(getCampaign()!.advanced).toEqual(expect.arrayContaining([...STANDARD_RULES]));
     expect(ruleNews()?.rules ?? []).toEqual([]);
@@ -310,7 +310,19 @@ describe('saved progress', () => {
     replaceCampaign({ current: 'potomac-1', all: { 'potomac-1': { side: 'union', results: { 'bull-run-1861': won('union') }, annihilation: false, advanced: ['reprisal'], news: '2026-12-23' } } });
     expect(ruleNews()?.rules).toEqual(['dismount']); // Contested ground was turned off, or never wanted
     answerRuleNews(true);
-    expect(getCampaign()!.advanced).toEqual(['reprisal', 'dismount']);
+    expect(getCampaign()!.advanced).toEqual(['reprisal', 'dismount', ...FIXED_RULES]);
+  });
+
+  it('fights by the fixed rules whatever was chosen, in a campaign old or new and in a single battle', () => {
+    expect(FIXED_RULES).toContain('morale');
+    startCampaign('potomac-1', 'union', false, []);
+    expect(getCampaign()!.advanced).toEqual([...FIXED_RULES]);
+    replaceCampaign({ current: 'potomac-1', all: { 'potomac-1': { side: 'union', results: { 'bull-run-1861': won('union') }, annihilation: false, advanced: ['zoc'] } } });
+    expect(getCampaign()!.advanced).toEqual(expect.arrayContaining(['zoc', ...FIXED_RULES]));
+    for (const r of FIXED_RULES) options.setRule(r, false);
+    expect(options.getAdvanced()).toEqual(expect.arrayContaining([...FIXED_RULES]));
+    options.reloadOptions();
+    expect(options.getAdvanced()).toEqual(expect.arrayContaining([...FIXED_RULES]));
   });
 
   it('says on the map how many stars a battle was won with', () => {

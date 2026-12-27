@@ -105,6 +105,7 @@ import { Player, Recorder, turnsOf, type Replay, type StepKind } from '../replay
 import { keepReplay, replayOk } from '../replays';
 import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
+import { moraleForecast, RALLY_REACH } from '../engine/morale';
 import { awardMedal, goalsFor, MAX_STARS, type Award } from '../medals';
 import { annihilationVersion } from '../scenario/annihilation';
 import { BATTLES, battleById, type PlayMode } from '../scenario/index';
@@ -1455,6 +1456,11 @@ export class BattleScene extends Phaser.Scene {
     this.repaintMap(); // what has burnt down
     this.rebuildUnits();
     for (const p of info.spread ?? []) this.popText(centerX(p.x), centerY(p.y) - 10, 'Fire!', '#ff8c42');
+    for (const f of info.fled ?? []) this.popText(centerX(f.to.x), centerY(f.to.y) - 30, 'Runs!', '#ffd9a0');
+    for (const id of info.rallied ?? []) {
+      const u = getUnit(this.state, id);
+      if (u) this.popText(centerX(u.x), centerY(u.y) - 30, 'Rallied!', '#c8f0a8');
+    }
     this.refreshPanel();
     if (this.state.result) return this.gameOver();
     await this.beginTurn(info.events, info.arrived);
@@ -1813,6 +1819,12 @@ export class BattleScene extends Phaser.Scene {
         await this.wait(250);
       }
       if (outcome.attack.stunned) this.popText(centerX(targetPos.x), centerY(targetPos.y) - 30, 'Stunned!', '#fff2a8');
+      const nerve = outcome.attack.morale;
+      if (nerve && nerve.result !== 'held') {
+        const at = nerve.to ?? targetPos;
+        if (nerve.to) this.rebuildUnits(); // it has gone from where it stood
+        this.popText(centerX(at.x), centerY(at.y) - (outcome.attack.stunned ? 46 : 30), { pinned: 'Pinned!', back: 'Driven back!', cornered: 'Nowhere to go!', routed: 'Routed!' }[nerve.result], '#ffd9a0');
+      }
       if (outcome.attack.defenderDestroyed || outcome.attack.attackerDestroyed) sfx.play((s, t) => s.destroyed(t));
       if (outcome.attack.defenderDestroyed) playEffect(this, 'wreck', centerX(targetPos.x), centerY(targetPos.y));
       if (outcome.attack.attackerDestroyed) playEffect(this, 'wreck', centerX(attacker.x), centerY(attacker.y));
@@ -2623,7 +2635,7 @@ export class BattleScene extends Phaser.Scene {
     if (!this.threatsOn || this.lesson || this.state.result) return new Map();
     const { active } = this.state;
     const side = otherSide(this.controllers[active] === 'human' ? active : this.ownSide);
-    const now = `${side}${this.state.turn}|${this.state.units.map((u) => `${u.id}${u.x},${u.y}${u.type}${u.stunned ? '!' : ''}`).join()}`;
+    const now = `${side}${this.state.turn}|${this.state.units.map((u) => `${u.id}${u.x},${u.y}${u.type}${u.stunned ? '!' : ''}${u.routed ? '~' : ''}`).join()}`;
     if (this.threatened?.key !== now) this.threatened = { key: now, at: threats(this.state, side) };
     return this.threatened.at;
   }
@@ -4279,6 +4291,9 @@ export class BattleScene extends Phaser.Scene {
         const probe = { ...this.selected, ...this.dest };
         const [least, most] = [f.minDamage, f.maxDamage].map((d) => Math.round(stunChance(probe, target, d, inCannonade(this.state, probe)) * 100));
         if (most && !target.shaken && !target.stunned) out.push(`Chance to stun: ${least}–${most}%`);
+        const nerve = target.routed ? null : moraleForecast(this.state, this.dest, target, f.minDamage, f.maxDamage);
+        if (target.routed) out.push('Routed: any attack destroys it');
+        else if (nerve) out.push(`Its nerve may fail: ${Math.round(nerve.least * 100)}–${Math.round(nerve.most * 100)}% to be ${{ pinned: 'pinned', back: 'driven back', routed: 'routed' }[nerve.as]}`);
         const fire = chanceOfFire(this.state, probe, target);
         if (fire) out.push(`Chance to start a fire: ${Math.round(fire * 100)}%`);
         if (this.lesson) out.push('');
@@ -4347,6 +4362,8 @@ export class BattleScene extends Phaser.Scene {
       else if (volleys === 0) out.push(`Out of ammunition: ${UNIT_STATS[focus.type].guns ? 'cannot fight' : 'half damage, and only up close'}`);
       if (volleys !== null && volleys < VOLLEYS[focus.type]! && besideOrdnance(this.state, focus.side, focus)) out.push('More ammunition next turn, from the wagons beside it');
       if (!firing && spent(this.state, focus)) out.push('Has fired back, and cannot again this turn');
+      if (focus.routed) out.push(`Routed: runs, and does nothing else, until no enemy is within ${RALLY_REACH} tiles. Any attack destroys it`);
+      else if (focus.pinned) out.push('Pinned by fire: cannot move on its next turn');
       if (focus.stunned) out.push('Stunned by the mine: cannot fire back or act');
       else if (focus.shaken) out.push('Stunned by artillery: cannot fire back this turn');
       const gun = this.mode === 'selected' && !ghost && focus.side !== this.selected?.side ? this.selected : null;

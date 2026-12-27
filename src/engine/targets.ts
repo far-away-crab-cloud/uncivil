@@ -7,6 +7,7 @@
 import { moveOf } from './bonus';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
 import { getDifficulty } from './difficulty';
+import { moraleForecast } from './morale';
 import { attackRange, canCounter, computeDamage, fights, hasFallen, shareLeft, shielded, forecast, inCannonade, key, manhattan, neighbors, stunChance, targetsFrom, terrainAt, type Forecast } from './rules';
 import type { GameState, Objective, Point, Side, Unit } from './types';
 
@@ -32,6 +33,10 @@ const CARE = 1;
 const PRESS_HOME = 0.5;
 /** How much more our losses count for a side that wins when time runs out: it need not fight at all. */
 const WAITING = 0.4;
+/** What a unit that runs is worth, as a share of what is left of it: it is out of the fight, and whoever reaches it destroys it. */
+const ROUTED = 0.6;
+/** How much of the danger from a unit is gone for a turn when it is pinned, or driven back out of its place. */
+const HELD_OFF = 0.3;
 
 const reachCache = new WeakMap<object, Map<string, Set<string>>>();
 
@@ -136,7 +141,7 @@ function dangerOf(o: Outlook, t: Unit): number {
   let worst = o.danger.get(t.id);
   if (worst !== undefined) return worst;
   worst = 0;
-  if (fights(t)) {
+  if (fights(t) && !t.routed) {
     const hits = hitsOf(o, t);
     for (const v of o.state.units) if (v.side !== t.side && hits.has(key(v.x, v.y))) worst = Math.max(worst, (Math.min(v.hp, blow(o.state, t, v)) / 100) * UNIT_STATS[v.type].value);
     if (UNIT_STATS[t.type].maxRange > 1) worst *= DANGER_FROM_AFAR;
@@ -173,6 +178,18 @@ export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): 
   const moved = { ...u, x: from.x, y: from.y };
   const stun = state.scenario.fireRules === 0 || t.shaken || t.stunned ? 0 : (1 - kill) * stunChance(moved, t, damage, inCannonade(state, moved));
   if (stun && helpersFor(o, t).length && canCounter(state, { ...u, x: t.x, y: t.y }, neighbors(state, t.x, t.y)[0], t)) worth += stun * dangerOf(o, t);
+  // its nerve may fail: a unit that runs is as good as gone, one driven off a place has lost it, and one that is pinned comes at nobody
+  const nerve = kill < 1 ? moraleForecast(state, from, t, f.minDamage, f.maxDamage) : null;
+  if (nerve) {
+    const fails = (1 - kill) * ((nerve.least + nerve.most) / 2);
+    const left = (t.hp - damage) / 100;
+    if (nerve.as === 'routed') worth += fails * (left * theirs * 1.6 * ROUTED * o.press + dangerOf(o, t) * (1 - damage / t.hp) * ROUTED);
+    else {
+      worth += fails * dangerOf(o, t) * HELD_OFF;
+      const place = nerve.as === 'back' && state.objectives.find((q) => q.x === t.x && q.y === t.y);
+      if (place && place.capturedBy !== t.side) worth += fails * (decides(state, place) ? MATE / 2 : theirs * 0.3);
+    }
+  }
   if (!overdue) worth -= (f.counterMax / 100) * mine * (f.counterMax >= u.hp ? 2.2 : 1.1) * o.care;
   return { worth, damage, kill };
 }
@@ -192,7 +209,7 @@ export function together(o: Outlook, t: Unit, damage: number): number {
 /** What one enemy could be expected to do to this unit at `at`: it has only one attack, and others of ours to choose from. */
 function harm(o: Outlook, e: Unit, at: Point): number {
   const { state, u } = o;
-  if (e.stunned || !hitsOf(o, e).has(key(at.x, at.y))) return 0;
+  if (e.stunned || e.routed || !hitsOf(o, e).has(key(at.x, at.y))) return 0;
   const id = `${e.id}|${terrainAt(state, at.x, at.y)}`;
   let hit = o.blows.get(id);
   if (hit === undefined) o.blows.set(id, (hit = blow(state, e, { ...u, x: at.x, y: at.y })));

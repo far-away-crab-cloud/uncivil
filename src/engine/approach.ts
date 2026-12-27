@@ -33,7 +33,7 @@ export function threats(state: GameState, side: Side): Map<string, number> {
   if (crabAlive(state)) return count;
   const { width, height } = state.scenario;
   for (const u of state.units) {
-    if (u.side !== side || u.stunned || (usesPowder(state, u) && !powderLeft(state))) continue;
+    if (u.side !== side || u.stunned || u.routed || (usesPowder(state, u) && !powderLeft(state))) continue;
     const fresh = { ...u, moved: false };
     const struck = new Set<string>();
     for (const { x, y } of reachableTiles(state, fresh).values()) {

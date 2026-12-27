@@ -3,6 +3,7 @@
 // (see scripts/simulate.ts) as well as in the browser.
 
 import type { Crab } from './crab';
+import type { MoraleOutcome } from './morale';
 import type { AdvancedRule } from './rules';
 import type { WorkKind } from './works';
 
@@ -104,6 +105,10 @@ export interface Unit {
   stunned?: boolean;
   /** Stunned by artillery: it cannot fire back for the rest of this turn (`stunChance` in rules.ts). */
   shaken?: boolean;
+  /** Its nerve failed under fire from a distance: it does not move on its side's next turn (morale.ts). */
+  pinned?: boolean;
+  /** It has broken and runs: it does nothing else until no enemy is near, and whoever attacks it destroys it (morale.ts). */
+  routed?: boolean;
   /** Ticks it has left on fire, from a crab's fire breath: one each time another unit moves or acts. */
   burning?: number;
 }
@@ -453,6 +458,8 @@ export interface Scenario {
   unarmed?: string[];
   /** Units with spare rifles, all loaded: they fire back at full strength, whatever the attack did to them. */
   rifles?: string[];
+  /** Both armies are raw: what is taken off the Leadership of every unit that has none of its own (morale.ts). */
+  raw?: number;
   /** Boats with a heavy mortar, which throws shells far (MORTAR_RANGE), but only at the land. Give them in `aground` too. */
   mortars?: string[];
   /**
@@ -528,6 +535,8 @@ export interface AttackResult {
   cut?: Point[];
   /** The guns stunned the defender. */
   stunned?: boolean;
+  /** The defender tested its nerve, and this came of it (morale.ts). */
+  morale?: MoraleOutcome;
 }
 
 /** What a unit of the computer's means to do on its next turn (Scouts' report, engine/plans.ts). */

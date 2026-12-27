@@ -59,6 +59,8 @@ export const WILSONS_CREEK: Scenario = {
   scenery: tents([12, 7], [9, 7], [7, 8], [15, 6], [16, 5], [14, 9]),
   firstSide: 'union',
   turnLimit: 14,
+  // 1861: nobody on this field has been under fire before
+  raw: 1,
   turnLimitWinner: 'union',
   routThreshold: { union: 0.2, confederate: 0.2 },
   objectives: [

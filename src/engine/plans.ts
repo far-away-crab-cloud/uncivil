@@ -34,7 +34,7 @@ export const planOf = (state: GameState, u: Unit): UnitPlan | undefined =>
 /** Whether the unit could still do what it planned, as things stand. */
 export function planHolds(state: GameState, plan: UnitPlan): boolean {
   const u = getUnit(state, plan.unitId);
-  if (!u || u.stunned) return false;
+  if (!u || u.stunned || u.routed) return false;
   if (plan.kind !== 'attack') {
     const there = unitAt(state, plan.to.x, plan.to.y);
     return (!there || there.side === u.side) && fullyReachable(state, u, plan.to);

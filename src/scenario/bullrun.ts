@@ -98,6 +98,8 @@ export const BULL_RUN: Scenario = {
   ],
   firstSide: 'union',
   turnLimit: 14,
+  // 1861: nobody on this field has been under fire before
+  raw: 1,
   turnLimitWinner: 'confederate',
   routThreshold: { union: 0.2, confederate: 0.2 },
   objectives: [

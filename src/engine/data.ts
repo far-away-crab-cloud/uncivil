@@ -12,6 +12,8 @@ export interface UnitStats {
   canCapture: boolean;
   /** Rough worth used by the AI when weighing trades. */
   value: number;
+  /** What two dice must not exceed for it to hold when it is hit hard (morale.ts). 0: it never tests. */
+  leadership: number;
   description: string;
 }
 
@@ -25,6 +27,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: true,
     value: 10,
+    leadership: 7,
     description: 'The backbone of the army. Slow, sturdy, and the arm that seizes objectives.',
   },
   cavalry: {
@@ -36,6 +39,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: false,
     value: 11,
+    leadership: 7,
     description: 'Fast and deadly against guns and flanks, but suffers charging formed infantry in cover.',
   },
   // cavalry on foot, under the Dismounted cavalry rule: one man in four is holding the horses
@@ -48,6 +52,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: true,
     value: 10,
+    leadership: 7,
     description: 'Cavalry fighting on foot. They walk like infantry and can seize objectives, but hit less hard: one man in four is behind the line, holding the horses.',
   },
   artillery: {
@@ -59,6 +64,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: true,
     canCapture: false,
     value: 12,
+    leadership: 8,
     description: 'Fires at range 2-3 (2-4 from a hill or fort), but not through cover. Cannot move and fire in one turn. Helpless if caught at close range.',
   },
   horse: {
@@ -70,6 +76,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: true,
     canCapture: false,
     value: 11,
+    leadership: 8,
     description: 'Light guns with every gunner mounted, to keep up with the cavalry. Can move and fire, and fires back at range 2. Helpless up close.',
   },
   mortar: {
@@ -81,6 +88,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: true,
     canCapture: false,
     value: 12,
+    leadership: 8,
     description: 'Lob heavy shells high over walls and trees: cover counts for 2 stars less against them. Range 3-5, the same from any ground. Cannot move and fire in one turn, or hit anything near.',
   },
   sharpshooter: {
@@ -92,6 +100,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: false,
     value: 9,
+    leadership: 8,
     description: 'Picked riflemen who pick off gun crews from 2 tiles, if no cover is in between. Cannot move and fire in one turn and never fire back. An extra star of cover in woods, farms and towns.',
   },
   civilian: {
@@ -103,6 +112,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: false,
     value: 8,
+    leadership: 0,
     description: 'Families and their wagons, caught between the armies. They cannot fight, and are scattered by any attack.',
   },
   wagon: {
@@ -114,6 +124,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: false,
     value: 8,
+    leadership: 0,
     description: "An army's food and ammunition on wheels. They cannot fight, and are taken by any attack.",
   },
   engineer: {
@@ -125,6 +136,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: false,
     value: 9,
+    leadership: 7,
     description: 'Pioneers with few rifles. Without moving, they lay a bridge, burn one, or dig earthworks.',
   },
   signal: {
@@ -136,6 +148,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: false,
     value: 8,
+    leadership: 0,
     description: 'Flagmen who watch from high ground. On a hill, they watch 4 tiles around: friendly guns hit anything there 15% harder. They cannot fight.',
   },
   ambulance: {
@@ -147,6 +160,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: false,
     value: 4,
+    leadership: 0,
     description: 'Stretcher-bearers and their wagons. They can move, then tend a unit beside them that has not attacked: it gets back up to 2 health. They cannot fight, and are easily taken.',
   },
   ordnance: {
@@ -158,6 +172,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: false,
     canCapture: false,
     value: 8,
+    leadership: 0,
     description: 'Ammunition by the box. Under the Ammunition rule, a unit that starts its turn beside them is supplied in full. They cannot fight, and are easily taken.',
   },
   ironclad: {
@@ -169,6 +184,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: true,
     canCapture: false,
     value: 16,
+    leadership: 0,
     description: 'River warships in iron casemates. They keep to deep water, shell anything within 3 tiles, and shrug off rifle fire. Guns on land can hurt them.',
   },
   gunboat: {
@@ -180,6 +196,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: true,
     canCapture: false,
     value: 12,
+    leadership: 0,
     description: 'Wooden "timberclad" steamers with heavy guns. Faster than the ironclads but far easier to hurt. They keep to deep water.',
   },
 };

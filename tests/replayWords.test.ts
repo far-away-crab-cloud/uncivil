@@ -22,7 +22,8 @@ it('names the campaign, the bonus unit and the advanced rules', () => {
 });
 
 it('tells which standard rules were off, and that a campaign gave no unit', () => {
-  expect(foughtUnder(replay({ campaign: 'C', advanced: ['contested', 'dismount'] }))).toEqual(['Campaign: C', 'No bonus unit', 'Advanced rules: none', 'Standard rules not in use: One reprisal a turn']);
+  expect(foughtUnder(replay({ campaign: 'C', advanced: ['contested', 'dismount'] }))).toEqual(['Campaign: C', 'No bonus unit', 'Advanced rules: none', 'Standard rules not in use: One reprisal a turn', 'Fought before this was in the rules: Morale']);
+  expect(foughtUnder(replay({ campaign: 'C', advanced: [...STANDARD_RULES] })).join()).not.toContain('Fought before');
 });
 
 it('says how it came out for the player, or who won if there was none, or two', () => {

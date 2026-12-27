@@ -2,9 +2,9 @@
 
 A walking man (movement), a cross as on a medical kit (health), a crosshair (range), the man walking up to a bullseye
 (moves and attacks in one turn), a medal (veteran stars), a bullet (ammunition), a bullet and a cross (medical supplies),
-a check mark and an X. The man, the crosshair and the bullet were made with PixelLab (prompts: "pedestrian crossing sign
+a check mark and an X, and the colors that a regiment rallies to (Leadership). The man, the crosshair and the bullet were made with PixelLab (prompts: "pedestrian crossing sign
 pictogram, solid black walking stick man in side profile", "solid black circular crosshair target reticle", "solid black
-silhouette of a single upright rifle bullet cartridge"); the rest is drawn here. A row of nine 56x32 pictures, white, each
+silhouette of a single upright rifle bullet cartridge"); the rest is drawn here. A row of ten 56x32 pictures, white, each
 in the middle of its own; the game gives them their color.
 """
 import math
@@ -60,8 +60,15 @@ d.ellipse((2, 12, 21, 31), fill=255)
 star = [(12 + k * math.sin(i * math.pi / 5) - 0.5, 22 - k * math.cos(i * math.pi / 5)) for i in range(10) for k in [6.5 if i % 2 == 0 else 2.8]]
 d.polygon(star, fill=0)
 
-sheet = Image.new('RGBA', (W * 9, H), (0, 0, 0, 0))
-for i, a in enumerate((man, plus, cross, both, medal, bullet, beside(bullet, plus.resize((20, 20)), 6), yes, no)):
+# the colors on their staff, with a swallow tail and a bar across
+colors = Image.new('L', (26, 30), 0)
+d = ImageDraw.Draw(colors)
+d.rectangle((0, 0, 3, 29), fill=255)
+d.polygon([(4, 2), (25, 2), (19, 9), (25, 16), (4, 16)], fill=255)
+d.rectangle((7, 7, 16, 10), fill=0)
+
+sheet = Image.new('RGBA', (W * 10, H), (0, 0, 0, 0))
+for i, a in enumerate((man, plus, cross, both, medal, bullet, beside(bullet, plus.resize((20, 20)), 6), yes, no, colors)):
     assert a.width <= W and a.height <= H, a.size
     s = Image.new('RGBA', a.size, (255, 255, 255, 255))
     s.putalpha(a)

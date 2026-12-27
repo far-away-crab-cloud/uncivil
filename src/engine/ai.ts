@@ -696,7 +696,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan)
     if (stats.maxRange > 1) {
       // Guns and sharpshooters stay out of reach of enemy infantry and want targets next turn.
       const adjEnemies = enemies.filter((e) => !UNIT_STATS[e.type].indirect && manhattan(e, tile) <= UNIT_STATS[e.type].move).length;
-      pos -= adjEnemies * 2.5;
+      // but not in a fight to the end that has gone on far too long: a battery that fled out of reach of ships would never come back
+      if (!overdue) pos -= adjEnemies * 2.5;
       const inRange = enemies.some((e) => {
         const d = manhattan(e, tile);
         return d >= stats.minRange && d <= Math.max(blindFire(state, u)?.range ?? 0, stats.maxRange + (gainsHeight(u.type) && isHigh(terrainAt(state, tile.x, tile.y)) ? 1 : 0)) && canFireAt(state, u, tile, e);
@@ -905,7 +906,7 @@ export function settlePlans(state: GameState): void {
   for (const u of copy.units) {
     delete u.replied;
     if (u.side !== side) continue;
-    u.moved = u.acted = !!u.stunned || takesNoOrders(copy, u);
+    u.moved = u.acted = !!u.stunned || !!u.routed || takesNoOrders(copy, u);
     delete u.fired;
   }
   const list: UnitPlan[] = [];

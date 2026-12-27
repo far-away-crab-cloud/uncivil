@@ -128,6 +128,19 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
     for (const [x, y] of [[-9, -19], [0, -23], [9, -19]]) g.fillStyle(0x1a1a1a, 1).fillRect(x - 4, y - 2, 8, 4).fillRect(x - 2, y - 4, 4, 8).fillStyle(0xfff2a8, 1).fillRect(x - 3, y - 1, 6, 2).fillRect(x - 1, y - 3, 2, 6);
     c.add(g);
   }
+  if (u.routed) {
+    // running: a white flag on a staff over its shoulder
+    const g = scene.add.graphics();
+    g.fillStyle(0x1a1a1a, 1).fillRect(-21, -26, 4, 20).fillRect(-18, -27, 15, 12);
+    g.fillStyle(0xffffff, 1).fillRect(-16, -25, 11, 8);
+    c.add(g.setName('routed'));
+  } else if (u.pinned) {
+    // held down: a heavy arrow pointing at the ground over its head
+    const g = scene.add.graphics();
+    g.fillStyle(0x1a1a1a, 1).fillRect(-5, -31, 10, 9).fillTriangle(-11, -23, 11, -23, 0, -12);
+    g.fillStyle(0xffd9a0, 1).fillRect(-3, -29, 6, 7).fillTriangle(-7, -22, 7, -22, 0, -15);
+    c.add(g.setName('pinned'));
+  }
   if (key) {
     // the objective is about this one: a gold star beside its head, and lower while the flag of its corps is in that corner
     const g = scene.add.graphics({ x: 18, y: -19 }).setName(STAR);

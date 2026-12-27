@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.20.0
+
+- **Morale.** Every unit that fights on land has a Leadership, which its card shows: 7 for most, 8 for guns and sharpshooters, 9 for a few famous brigades such as the Iron Brigade and the Stonewall Brigade, 5 for militia. A unit that loses a fifth or more of its health to one attack rolls two dice, and holds if they come to its Leadership or less. A friend beside it, veteran stars and a commander whose men stand firm help; a heavy blow and enemies on two sides do not.
+- A unit that fails is pinned by fire from a distance, and cannot move on its next turn; is driven back a tile by an enemy beside it, or loses 1 more health if it has nowhere to go; and with 3 health or less it is routed. Routed troops run, do nothing else, and are destroyed by any attack. They rally once no enemy is within 3 tiles.
+- Troops in a fort, earthworks or a sunken road never test, and nor do ships. At First Bull Run and Wilson's Creek both armies are raw, with 1 less.
+- The attack forecast says how likely the target's nerve is to fail, and the computer counts on it.
+
 ## 0.19.3
 
 - Chancellorsville begins with rifle pits already dug: General Lee's line on the roads in the east and south, and the Union's line east and south of Chancellorsville.

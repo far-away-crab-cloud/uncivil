@@ -2,7 +2,7 @@
 
 import { hasPlayed, own } from './profiles';
 import { commanderOf } from './engine/bonus';
-import { dueTurn, fights, GAME_NEWS, RULE_NEWS, ruleList, type AdvancedRule } from './engine/rules';
+import { dueTurn, fights, FIXED_RULES, GAME_NEWS, RULE_NEWS, ruleList, type AdvancedRule } from './engine/rules';
 import type { Career, GameState, Scenario, Side, Unit, UnitSpec, WinReason } from './engine/types';
 import { lineageOf, MAX_STARS, STAR_DAMAGE } from './engine/veterans';
 import { BATTLES } from './scenario/index';
@@ -125,7 +125,7 @@ function load(c: Partial<Campaign> | null, plan: string): Campaign | null {
   const merit = tallies(c.merit, -MERIT_MAX, MERIT_MAX);
   const before = typeof c.before?.battle === 'string' && results[c.before.battle] ? { battle: c.before.battle, veterans: stars(c.before.veterans), merit: tallies(c.before.merit, -MERIT_MAX, MERIT_MAX) } : undefined;
   const careerNews = Array.isArray(c.careerNews) ? c.careerNews.filter((v) => typeof v?.id === 'string' && typeof v.name === 'string' && isSide(v.side)) : [];
-  return { plan, side: c.side, results, annihilation: c.annihilation === true, advanced: ruleList(c.advanced), turnedOff: ruleList(c.turnedOff), news: typeof c.news === 'string' ? c.news : undefined, veterans, veteranNews, order, merit, careerNews, before };
+  return { plan, side: c.side, results, annihilation: c.annihilation === true, advanced: ruleList([...ruleList(c.advanced), ...FIXED_RULES]), turnedOff: ruleList(c.turnedOff), news: typeof c.news === 'string' ? c.news : undefined, veterans, veteranNews, order, merit, careerNews, before };
 }
 
 const saving = () => ({ current, done, all, ...(march ? { march } : {}) });
@@ -250,7 +250,7 @@ export function campaignSavedElsewhere(key: string | null, saved: string | null)
 
 export function startCampaign(plan: string, side: Side | null, annihilation: boolean, advanced: AdvancedRule[] = []) {
   current = plan;
-  all[plan] = { plan, side, results: {}, annihilation, advanced, news: RULE_NEWS.at(-1)?.id, veterans: {}, veteranNews: [], order: [], merit: {}, careerNews: [] };
+  all[plan] = { plan, side, results: {}, annihilation, advanced: ruleList([...advanced, ...FIXED_RULES]), news: RULE_NEWS.at(-1)?.id, veterans: {}, veteranNews: [], order: [], merit: {}, careerNews: [] };
   save();
 }
 

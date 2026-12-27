@@ -30,6 +30,8 @@ in strength: a full unit is worth its `value` in `UNIT_STATS`.
 - the damage, and the chance to destroy the target;
 - the danger that the target is to our units, more for guns, which hurt without being hurt back;
 - the chance to stun it, when others can then attack it for nothing;
+- nothing for a routed unit's danger, as it cannot fight, and all of what is left of it, as any attack destroys it;
+- the chance that its nerve fails ([morale](RULES.md#morale)): a unit that would rout counts as most of what is left of it, one that is pinned or driven back as a part of the danger it is, and one driven off a place that its side has to hold as much more;
 - less the return fire.
 
 **The armies' breaking points** (`strain`): the nearer our army is to breaking, the more our losses count, and the nearer the enemy's is, the

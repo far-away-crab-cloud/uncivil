@@ -1,7 +1,7 @@
 // What a replay is called and what is said about it in the list, and the search through them.
 
 import { difficultyName } from '../engine/difficulty';
-import { ADVANCED_RULES, LOOSE_RULES, STANDARD_RULES, VIEW_RULES } from '../engine/rules';
+import { ADVANCED_RULES, FIXED_RULES, LOOSE_RULES, STANDARD_RULES, VIEW_RULES } from '../engine/rules';
 import type { Replay } from '../replay';
 import { findBattle } from '../scenario/index';
 import { aboutBattle } from './battleSearch';
@@ -28,13 +28,16 @@ export function foughtUnder(r: Replay): string[] {
   const names = (ids: readonly string[]) => ADVANCED_RULES.filter((a) => ids.includes(a.id)).map((a) => a.name).join(', ');
   const usual: readonly string[] = [...STANDARD_RULES, ...VIEW_RULES, ...LOOSE_RULES];
   const advanced = names(r.advanced.filter((id) => !usual.includes(id)));
-  const off = names(STANDARD_RULES.filter((id) => !r.advanced.includes(id)));
+  const off = names(STANDARD_RULES.filter((id) => !r.advanced.includes(id) && !FIXED_RULES.includes(id)));
+  // a rule with no switch is missing only from a battle fought before there was one
+  const before = r.historical ? '' : names(FIXED_RULES.filter((id) => !r.advanced.includes(id)));
   const bonus = (r.extra ?? []).map((u) => `${u.name} (${SIDE_COLORS[u.side].name})`);
   return [
     r.campaign ? `Campaign: ${r.campaign}` : 'A single battle, not in a campaign',
     bonus.length ? `Bonus unit${bonus.length > 1 ? 's' : ''}: ${bonus.join(', ')}` : r.campaign ? 'No bonus unit' : '',
     `Advanced rules: ${advanced || 'none'}`,
     off && `Standard rules not in use: ${off}`,
+    before && `Fought before this was in the rules: ${before}`,
     r.historical ? 'Historical mode' : '',
     r.annihilation ? 'Annihilation' : '',
     r.crab ? 'With a giant crab' : '',

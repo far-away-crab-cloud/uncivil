@@ -1,0 +1,286 @@
+// Morale: a unit that is hit hard tests its nerve against its Leadership, and is pinned, driven back or routed if it fails.
+import { describe, expect, it } from 'vitest';
+import { UNIT_STATS } from '../src/engine/data';
+import { CORNERED, fallBackTile, hasMorale, holdChance, KNOWN, leadershipOf, moraleForecast, moraleNeeds, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
+import { attack, canCapture, canCounter, endTurn, forecast, manhattan, reachableTiles, STANDARD_RULES, unitAt } from '../src/engine/rules';
+import { attackWorth, outlook } from '../src/engine/targets';
+import type { GameState, Scenario, UnitSpec, UnitType } from '../src/engine/types';
+import { unitRow } from '../src/ui/unitRow';
+import { field, the, u } from './field';
+
+const RULE: Partial<Scenario> = { advanced: ['morale'] };
+const open = (w: number, h = 3) => Array.from({ length: h }, () => '.'.repeat(w));
+const named = (spec: UnitSpec, name: string): UnitSpec => ({ ...spec, name });
+
+/** The same attack with each of many lucks: what each made of the defender. */
+function outcomes(make: () => GameState, a = 'a', d = 'd') {
+  return Array.from({ length: 300 }, (_, seed) => {
+    const s = make();
+    s.rngState = seed * 7919 + 1;
+    const before = { ...the(s, d) };
+    const result = attack(s, the(s, a), the(s, d));
+    return { s, before, result, after: s.units.find((v) => v.id === d) };
+  });
+}
+
+describe('Leadership', () => {
+  it('is a number for each kind that fights on land, and none for ships and those who do not fight', () => {
+    const s = field(open(3), [], RULE);
+    const of = (type: UnitType) => leadershipOf(s, { side: 'union', name: 'x', type });
+    expect((['infantry', 'cavalry', 'dismounted', 'engineer'] as const).map(of)).toEqual([7, 7, 7, 7]);
+    expect((['artillery', 'horse', 'mortar', 'sharpshooter'] as const).map(of)).toEqual([8, 8, 8, 8]);
+    expect((['civilian', 'wagon', 'signal', 'ambulance', 'ordnance', 'ironclad', 'gunboat'] as const).map(of)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+  });
+
+  it('is their own for brigades known for their nerve, whoever leads them', () => {
+    const s = field(open(3), [], RULE);
+    expect(leadershipOf(s, { side: 'union', name: 'Iron Brigade (Meredith)', type: 'infantry' })).toBe(9);
+    expect(leadershipOf(s, { side: 'confederate', name: 'Georgia Militia (Smith)', type: 'infantry' })).toBe(5);
+    expect(leadershipOf(s, { side: 'confederate', name: 'Iron Brigade', type: 'infantry' })).toBe(7); // the other side has none of that name
+    for (const n of Object.values(KNOWN)) expect(n).toBeGreaterThanOrEqual(2);
+  });
+
+  it('is lower in a raw army, but not for a brigade with its own', () => {
+    const s = field(open(3), [], { ...RULE, raw: 1 });
+    expect(leadershipOf(s, { side: 'union', name: 'x', type: 'infantry' })).toBe(6);
+    expect(leadershipOf(s, { side: 'confederate', name: 'Stonewall Brigade', type: 'infantry' })).toBe(9);
+  });
+
+  it('holds on two dice as often as the rules say', () => {
+    expect([1, 2, 7, 8, 9, 10, 12, 13].map((n) => Math.round(holdChance(n) * 100))).toEqual([0, 3, 58, 72, 83, 92, 100, 100]);
+  });
+});
+
+describe('The test of nerve', () => {
+  const duel = (more: Partial<Scenario> = RULE, extra: UnitSpec[] = [], hp = 100) => field(open(7), [u('a', 'union', 2, 1), u('d', 'confederate', 3, 1, 'infantry', hp), ...extra], more);
+
+  it('is not made without the rule, in a lesson, or where history is shown as it went', () => {
+    for (const more of [{}, { advanced: [...STANDARD_RULES].filter((r) => r !== 'morale') }, { ...RULE, asItWas: true }] as Partial<Scenario>[]) {
+      expect(hasMorale(duel(more))).toBe(false);
+      for (const o of outcomes(() => duel(more))) expect(o.result.morale).toBeUndefined();
+    }
+    expect(STANDARD_RULES).toContain('morale');
+  });
+
+  it('takes no luck from a battle that goes without it', () => {
+    const [without, other] = [duel({}), duel({ advanced: ['flanking'] })];
+    attack(without, the(without, 'a'), the(without, 'd'));
+    attack(other, the(other, 'a'), the(other, 'd'));
+    expect(without.rngState).toBe(other.rngState);
+  });
+
+  it('needs a hit that takes a fifth of what the unit had', () => {
+    const s = duel();
+    const d = the(s, 'd');
+    expect(moraleNeeds(s, d, 19, 100)).toBeNull();
+    expect(moraleNeeds(s, d, 20, 100)).toBe(7);
+    expect(moraleNeeds(s, d, 10, 50)).toBe(7);
+    expect(moraleNeeds(s, d, 100, 100)).toBeNull(); // nobody is left to test
+  });
+
+  it('counts a heavy blow and enemies on two sides against the unit, and a friend beside it for it', () => {
+    const s = duel();
+    expect(moraleNeeds(s, the(s, 'd'), 40, 100)).toBe(6);
+    const crowded = duel(RULE, [u('b', 'union', 3, 0)]);
+    expect(moraleNeeds(crowded, the(crowded, 'd'), 20, 100)).toBe(6);
+    const backed = duel(RULE, [u('e', 'confederate', 4, 1)]);
+    expect(moraleNeeds(backed, the(backed, 'd'), 20, 100)).toBe(8);
+    const both = duel(RULE, [u('b', 'union', 3, 0), u('e', 'confederate', 4, 1)]);
+    expect(moraleNeeds(both, the(both, 'd'), 45, 100)).toBe(6);
+    // those who cannot fight count for nobody
+    const wagons = duel(RULE, [u('b', 'union', 3, 0, 'wagon'), u('e', 'confederate', 4, 1, 'ambulance')]);
+    expect(moraleNeeds(wagons, the(wagons, 'd'), 20, 100)).toBe(7);
+  });
+
+  it('counts a veteran star for the unit', () => {
+    const s = field(open(7), [u('a', 'union', 2, 1), named(u('d', 'confederate', 3, 1), 'Texas Brigade (Hood)')], { ...RULE, veterans: { 'confederate:Texas Brigade': 2 } });
+    expect(moraleNeeds(s, the(s, 'd'), 20, 100)).toBe(11);
+  });
+
+  it('is never made by ships, by those who do not fight, or behind works', () => {
+    const ships = field(['wwwww'], [u('a', 'union', 1, 0, 'gunboat'), u('d', 'confederate', 2, 0, 'gunboat')], RULE);
+    expect(moraleNeeds(ships, the(ships, 'd'), 50, 100)).toBeNull();
+    const train = duel(RULE, [u('w', 'confederate', 5, 1, 'wagon')]);
+    expect(moraleNeeds(train, the(train, 'w'), 50, 100)).toBeNull();
+    for (const ground of ['W', 's']) {
+      const s = field([`..${ground}....`], [u('a', 'union', 1, 0), u('d', 'confederate', 2, 0)], RULE);
+      expect(moraleNeeds(s, the(s, 'd'), 50, 100), ground).toBeNull();
+    }
+  });
+
+  it('holds or drives the unit back when the enemy is beside it, by the dice', () => {
+    const all = outcomes(() => duel());
+    const tested = all.filter((o) => o.result.morale);
+    expect(tested.length).toBeGreaterThan(100);
+    for (const { result, after, s } of tested) {
+      const m = result.morale!;
+      expect(m.needs).toBe(7);
+      const held = m.dice[0] + m.dice[1] <= m.needs;
+      expect(m.result).toBe(held ? 'held' : 'back');
+      expect([after!.x, after!.y]).toEqual(held ? [3, 1] : [m.to!.x, m.to!.y]);
+      if (!held) {
+        expect(manhattan(m.to!, the(s, 'a'))).toBe(2);
+        expect(m.from).toEqual({ x: 3, y: 1 });
+        expect(s.log.at(-1)).toContain('driven back');
+      }
+    }
+    expect(new Set(tested.map((o) => o.result.morale!.result))).toEqual(new Set(['held', 'back']));
+    // a light hit calls for no test
+    for (const o of all.filter((x) => !x.result.morale)) expect(o.result.damage / 100).toBeLessThan(0.2);
+  });
+
+  it('falls straight back if it can, and out of reach of the enemy before that', () => {
+    const s = duel();
+    expect(fallBackTile(s, the(s, 'd'), the(s, 'a'))).toEqual({ x: 4, y: 1 });
+    const taken = duel(RULE, [u('e', 'confederate', 4, 1)]);
+    expect(fallBackTile(taken, the(taken, 'd'), the(taken, 'a'))!.x).toBe(3); // to one side
+    const watched = duel(RULE, [u('b', 'union', 5, 1)]);
+    expect(fallBackTile(watched, the(watched, 'd'), the(watched, 'a'))!.x).toBe(3); // straight back is beside another enemy
+  });
+
+  it('costs a unit with nowhere to go 1 health more', () => {
+    const corner = () => field(['..'], [u('a', 'union', 0, 0), u('d', 'confederate', 1, 0)], RULE);
+    const failed = outcomes(corner).filter((o) => o.result.morale && o.result.morale.result !== 'held');
+    expect(failed.length).toBeGreaterThan(10);
+    for (const { result, before, after } of failed) {
+      expect(result.morale).toMatchObject({ result: 'cornered', loss: CORNERED });
+      expect(after!.hp).toBe(before.hp - result.damage - CORNERED);
+      expect([after!.x, after!.y]).toEqual([1, 0]);
+    }
+  });
+
+  it('pins a unit that is fired at from a distance: it does not move on its next turn, and then it is over', () => {
+    const guns = () => field(open(8), [u('a', 'union', 1, 1, 'artillery'), u('d', 'confederate', 4, 1)], RULE);
+    const failed = outcomes(guns).filter((o) => o.result.morale && o.result.morale.result !== 'held');
+    expect(failed.length).toBeGreaterThan(10);
+    const { s, result } = failed[0];
+    expect(result.morale!.result).toBe('pinned');
+    const d = the(s, 'd');
+    expect(d.pinned).toBe(true);
+    expect([d.x, d.y]).toEqual([4, 1]);
+    endTurn(s); // its own turn
+    expect([...reachableTiles(s, d).keys()]).toEqual(['4,1']);
+    expect(d.acted).toBe(false); // it can still fight where it stands
+    endTurn(s);
+    expect(d.pinned).toBeUndefined();
+    endTurn(s);
+    expect(reachableTiles(s, d).size).toBeGreaterThan(1);
+  });
+
+  it('routs a unit that fails with 3 health or less left', () => {
+    const weak = () => field(open(9), [u('a', 'union', 2, 1), u('d', 'confederate', 3, 1, 'infantry', 45), u('far', 'confederate', 8, 1)], RULE);
+    const failed = outcomes(weak).filter((o) => o.after && o.result.morale && o.result.morale.result !== 'held');
+    expect(failed.length).toBeGreaterThan(10);
+    for (const { s, result, after } of failed) {
+      expect(after!.hp).toBeLessThanOrEqual(ROUT_AT);
+      expect(result.morale!.result).toBe('routed');
+      expect(after!.routed).toBe(true);
+      expect(manhattan(after!, the(s, 'a'))).toBeGreaterThan(1);
+      expect(canCounter(s, the(s, 'a'), the(s, 'a'), after!)).toBe(false);
+    }
+  });
+
+  it('lets a routed unit do nothing but run, and whoever attacks it destroys it', () => {
+    const s = field(open(9), [u('a', 'union', 2, 1), u('b', 'union', 0, 0), u('d', 'confederate', 3, 1, 'infantry', 25)], { ...RULE, objectives: [{ id: 'o', name: 'The farm', x: 3, y: 1, owner: 'union', capturedBy: 'confederate' }] });
+    const d = the(s, 'd');
+    d.routed = true;
+    d.guard = true;
+    expect(canCapture(s, d)).toBe(false);
+    expect(forecast(s, the(s, 'a'), d, the(s, 'a'))).toMatchObject({ minDamage: 25, maxDamage: 25, canCounter: false });
+    const info = endTurn(s); // its own turn: the enemy is beside it, so it runs on
+    expect(info.fled).toEqual([{ id: 'd', from: { x: 3, y: 1 }, to: { x: d.x, y: d.y } }]);
+    expect(manhattan(d, the(s, 'a'))).toBeGreaterThan(RALLY_REACH);
+    expect(d).toMatchObject({ routed: true, acted: true, moved: true });
+    expect(d.guard).toBeUndefined();
+    endTurn(s);
+    const result = attack(s, the(s, 'b'), d, false);
+    expect(result).toMatchObject({ damage: 25, defenderDestroyed: true, counter: 0 });
+    expect(result.morale).toBeUndefined();
+  });
+
+  it('rallies a routed unit at the start of its turn, once no enemy that can fight is within 3 tiles', () => {
+    const s = field(open(9), [u('a', 'union', 0, 1), u('w', 'union', 5, 1, 'wagon'), u('d', 'confederate', 4, 1, 'infantry', 25)], RULE);
+    const d = the(s, 'd');
+    d.routed = true;
+    const info = endTurn(s);
+    expect(info.rallied).toEqual(['d']);
+    expect(d.routed).toBeUndefined();
+    expect(d.acted).toBe(false);
+    expect([d.x, d.y]).toEqual([4, 1]);
+  });
+
+  it('gives no zone of control to a routed unit', () => {
+    const s = field(open(7, 1), [u('a', 'union', 0, 0, 'cavalry'), u('d', 'confederate', 3, 0, 'wagon'), u('r', 'confederate', 2, 0, 'infantry', 20)], { advanced: ['morale', 'zoc'] });
+    expect(unitAt(s, 2, 0)!.id).toBe('r');
+    the(s, 'r').y = 0;
+    const lane = field(['.......', '.......'], [u('a', 'union', 0, 0, 'cavalry'), u('r', 'confederate', 2, 1, 'infantry', 20)], { advanced: ['morale', 'zoc'] });
+    expect(reachableTiles(lane, the(lane, 'a')).has('5,0')).toBe(false); // it must stop beside him
+    the(lane, 'r').routed = true;
+    expect(reachableTiles(lane, the(lane, 'a')).has('5,0')).toBe(true);
+  });
+});
+
+describe("The unit's card", () => {
+  it('has Leadership as it stands now, and says what counts for and against it', () => {
+    const s = field(open(7), [u('a', 'union', 2, 1), u('b', 'union', 3, 0), u('d', 'confederate', 3, 1), u('e', 'confederate', 5, 1), u('w', 'confederate', 6, 1, 'wagon')], RULE);
+    expect(unitRow(s, the(s, 'd')).lead).toBe('6');
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Leadership 7, −1 enemies on two sides: holds 42%');
+    expect(unitRow(s, the(s, 'e')).lead).toBe('7');
+    expect(unitRow(s, the(s, 'e')).notes).toContain('Leadership 7: holds 58%');
+    expect(unitRow(s, the(s, 'w')).lead).toBe('–');
+    the(s, 'd').pinned = true;
+    the(s, 'e').routed = true;
+    expect(unitRow(s, the(s, 'd')).notes).toContain('Pinned');
+    expect(unitRow(s, the(s, 'e')).notes).toContain('Routed');
+  });
+
+  it('says that troops behind works are not tested, and nothing where there is no morale', () => {
+    const works = field(['..W....'], [u('a', 'union', 1, 0), u('d', 'confederate', 2, 0)], RULE);
+    expect(unitRow(works, the(works, 'd'))).toMatchObject({ lead: '–' });
+    expect(unitRow(works, the(works, 'd')).notes).toContain('Behind works: its nerve is not tested');
+    const without = field(open(7), [u('a', 'union', 2, 1), u('d', 'confederate', 3, 1)]);
+    expect(unitRow(without, the(without, 'd')).lead).toBe('–');
+    expect(unitRow(without, the(without, 'd')).notes.join()).not.toContain('Leadership');
+  });
+});
+
+describe('The forecast of an attack', () => {
+  it('says how likely the target is to fail, and what failing means', () => {
+    const s = field(open(8), [u('a', 'union', 2, 1), u('g', 'union', 0, 1, 'artillery'), u('d', 'confederate', 3, 1), u('w', 'confederate', 6, 1, 'infantry', 40)], RULE);
+    const f = forecast(s, the(s, 'a'), the(s, 'd'), the(s, 'a'));
+    const near = moraleForecast(s, the(s, 'a'), the(s, 'd'), f.minDamage, f.maxDamage)!;
+    expect(near.as).toBe('back');
+    expect(near.most).toBeCloseTo(1 - holdChance(7));
+    expect(near.least).toBeLessThanOrEqual(near.most);
+    const g = forecast(s, the(s, 'g'), the(s, 'd'), the(s, 'g'));
+    expect(moraleForecast(s, the(s, 'g'), the(s, 'd'), g.minDamage, g.maxDamage)!.as).toBe('pinned');
+    expect(moraleForecast(s, the(s, 'a'), the(s, 'd'), 5, 10)).toBeNull();
+    expect(moraleForecast(s, { x: 5, y: 1 }, the(s, 'w'), 12, 15)!.as).toBe('routed');
+  });
+
+  it('is nothing without the rule', () => {
+    const s = field(open(8), [u('a', 'union', 2, 1), u('d', 'confederate', 3, 1)]);
+    expect(moraleForecast(s, the(s, 'a'), the(s, 'd'), 21, 26)).toBeNull();
+  });
+});
+
+describe('The computer', () => {
+  it('thinks more of an attack that may drive a unit off a place it has to hold', () => {
+    const place: Scenario['objectives'] = [{ id: 'o', name: 'The farm', x: 3, y: 1, owner: 'confederate', capturedBy: 'union' }];
+    const worth = (more: Partial<Scenario>) => {
+      const s = field(open(7), [u('a', 'union', 2, 1), u('d', 'confederate', 3, 1)], { ...more, objectives: place });
+      return attackWorth(outlook(s, the(s, 'a')), the(s, 'd'), the(s, 'a')).worth;
+    };
+    expect(worth(RULE)).toBeGreaterThan(worth({}));
+  });
+
+  it('knows that an attack on a routed unit destroys it', () => {
+    const s = field(open(7), [u('a', 'union', 2, 1, 'engineer', 30), u('d', 'confederate', 3, 1, 'infantry', 30)], RULE);
+    the(s, 'd').routed = true;
+    expect(attackWorth(outlook(s, the(s, 'a')), the(s, 'd'), the(s, 'a')).kill).toBe(1);
+  });
+
+  it('has a Leadership in the table for every kind of unit', () => {
+    for (const s of Object.values(UNIT_STATS)) expect(s.leadership === 0 || (s.leadership >= 2 && s.leadership <= 12)).toBe(true);
+  });
+});

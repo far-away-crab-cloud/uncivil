@@ -52,7 +52,7 @@ import {
 import { addColorChoice } from './colorChoice';
 import { openLabelBox, type LabelKinds } from './labelBox';
 import { labelKinds } from './labelKinds';
-import { ADVANCED_RULES, CAMPAIGN_RULES, LOOSE_RULES, type AdvancedRule } from '../engine/rules';
+import { ADVANCED_RULES, CAMPAIGN_RULES, FIXED_RULES, LOOSE_RULES, type AdvancedRule } from '../engine/rules';
 import { STYLE_NAMES } from './armySets';
 import { openArmyStyle } from './armyStyle';
 import { openTerrainStyle } from './terrainStyle';
@@ -270,7 +270,7 @@ function ruleSections(fixed?: FixedRules): { rows: RuleRow[]; campaign: RuleRow[
   });
   return {
     rows: [
-      ...ADVANCED_RULES.filter((r) => !CAMPAIGN_RULES.includes(r.id)).map(row),
+      ...ADVANCED_RULES.filter((r) => !CAMPAIGN_RULES.includes(r.id) && !FIXED_RULES.includes(r.id)).map(row), // a fixed rule has no switch
       { name: 'Annihilation', help: ANNIHILATION_HELP, on: () => (fixed ? fixed.annihilation() : getAnnihilation()), set: setAnnihilation },
     ],
     campaign: ADVANCED_RULES.filter((r) => CAMPAIGN_RULES.includes(r.id)).map(row),

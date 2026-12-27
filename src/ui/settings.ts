@@ -4,7 +4,7 @@
 import { canSpeak } from '../audio/speech';
 import { to24 } from '../engine/clock';
 import { DIFFICULTIES, USUAL_DIFFICULTY, setDifficulty as playAt, type Difficulty } from '../engine/difficulty';
-import { ADVANCED_RULES, LOOSE_RULES, ruleList, STANDARD_RULES, type AdvancedRule } from '../engine/rules';
+import { ADVANCED_RULES, FIXED_RULES, LOOSE_RULES, ruleList, STANDARD_RULES, type AdvancedRule } from '../engine/rules';
 
 import { own } from '../profiles';
 import { UNIT_STYLES, type UnitStyle } from './armySets';
@@ -143,7 +143,7 @@ const RULE = 'rule.';
 const ruleWatchers = new Set<() => void>();
 
 export function setRule(rule: AdvancedRule, on: boolean) {
-  advanced = ruleList(on ? [...advanced, rule] : advanced.filter((r) => r !== rule));
+  advanced = ruleList([...(on ? [...advanced, rule] : advanced.filter((r) => r !== rule)), ...FIXED_RULES]);
   if (LOOSE_RULES.includes(rule)) {
     try {
       localStorage.setItem(LOOSE_KEY + rule, on ? 'on' : 'off');
@@ -412,7 +412,7 @@ export function reloadOptions() {
   dialogSeconds = typeof kept.dialogSeconds === 'number' ? halfSeconds(kept.dialogSeconds) : 4;
   turnSpeed = kept.turnSpeed === 'fast' || kept.turnSpeed === 'instant' ? kept.turnSpeed : 'normal';
   timeFormat = kept.timeFormat === '12' ? '12' : '24';
-  const rules = ADVANCED_RULES.map((r) => r.id).filter((r) => !LOOSE_RULES.includes(r) && flag(RULE + r, ON_AT_FIRST.includes(r)));
+  const rules = ADVANCED_RULES.map((r) => r.id).filter((r) => !LOOSE_RULES.includes(r) && (FIXED_RULES.includes(r) || flag(RULE + r, ON_AT_FIRST.includes(r))));
   advanced = ruleList([...rules, ...looseRules()]);
   for (const w of ruleWatchers) w();
 }

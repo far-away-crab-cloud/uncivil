@@ -1,6 +1,7 @@
 import { BAYONET, isOut, resupply, spendVolley, withOrdnance } from './ammo';
 import { ATTACK_BONUS, careerFactor, chargeOf, DEFEND_BONUS, hasBonus, moveOf, standsFirm } from './bonus';
 import { veteranFactor } from './veterans';
+import { hasMorale, routedTurn, testMorale } from './morale';
 import { noLosses, recordLoss } from './casualties';
 import { hazeNow, isBlinding, isHarsh, mire, openSky, turnWeather, wetPowder } from './weather';
 import { setTerrain } from './works';
@@ -264,6 +265,11 @@ export const ADVANCED_RULES = [
     name: 'Dismounted cavalry',
     help: 'Cavalry can dismount after moving. On foot it moves 3 tiles and can take objectives, but hits less hard than infantry, since one man in four holds the horses. Dismounting, or mounting up again, uses the unit\'s action for the turn.',
   },
+  {
+    id: 'morale',
+    name: 'Morale',
+    help: 'A unit that loses a fifth or more of its health to one attack tests its nerve: two dice must not come to more than its Leadership. If it fails, fire from a distance pins it, so that it cannot move on its next turn; an enemy beside it drives it back a tile; and with 3 health or less it runs, and is destroyed if it is attacked before it rallies. Ships, and troops in a fort, earthworks or a sunken road, never test.',
+  },
   { id: 'evalbar', name: 'Eval bar', help: "A bar down the map's left edge shows who is winning and by how much, like a chess engine's. Hover over it to see why." },
   {
     id: 'veterans',
@@ -310,8 +316,14 @@ export function ruleList(v: unknown): AdvancedRule[] {
   return RULE_IDS.filter((id) => v.includes(id)) as AdvancedRule[];
 }
 
-/** Rules that battles are meant to be fought by, and are balanced with, though they can be turned off. */
-export const STANDARD_RULES: readonly AdvancedRule[] = ['contested', 'reprisal', 'dismount'];
+/** Rules that battles are meant to be fought by, and are balanced with. All but the fixed ones can be turned off. */
+export const STANDARD_RULES: readonly AdvancedRule[] = ['contested', 'reprisal', 'dismount', 'morale'];
+
+/**
+ * Rules that are part of the game, with no switch: every new battle is fought by them, and so is the next battle of a
+ * campaign under way. Only a replay or a saved battle from before such a rule goes without it, which is why it is still a rule in the list.
+ */
+export const FIXED_RULES: readonly AdvancedRule[] = ['morale'];
 
 /**
  * Rules that became standard after the game was out, the latest last. Campaigns begun before that are offered them once
@@ -343,6 +355,11 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
     id: 'virginia-2026-12-26',
     name: 'The Army of Northern Virginia is back',
     text: 'Its three campaigns can be played again, as the Confederates. The other campaigns and the whole war are not listed for now. Every battle can still be fought by itself.',
+  },
+  {
+    id: 'morale-2026-12-26',
+    name: 'Units now have morale',
+    text: 'A unit that loses a fifth or more of its health to one attack tests its nerve: two dice must not come to more than its Leadership, which its card shows. If it fails, fire from a distance pins it for a turn, an enemy beside it drives it back a tile, and with 3 health or less it runs, and is destroyed if it is attacked before it rallies. The attack forecast says how likely that is. Troops in a fort, earthworks or a sunken road never test, and nor do ships.',
   },
   {
     id: 'pits-2026-12-26',
@@ -406,7 +423,7 @@ export function enemyZone(state: GameState, side: Side): Set<string> {
   const zone = new Set<string>();
   if (!hasRule(state, 'zoc')) return zone;
   for (const e of state.units) {
-    if (e.side === side || !fights(e)) continue;
+    if (e.side === side || !fights(e) || e.routed) continue;
     for (const n of neighbors(state, e.x, e.y)) zone.add(key(n.x, n.y));
   }
   return zone;
@@ -423,7 +440,7 @@ export function against(state: GameState, type: Unit['type'], from: Point, to: P
 }
 
 function fullReach(state: GameState, unit: Unit): Map<string, ReachNode> {
-  const move = moveOf(state, unit);
+  const move = unit.pinned ? 0 : moveOf(state, unit); // pinned troops fight where they stand
   const all = new Map<string, ReachNode>();
   const start: ReachNode = { x: unit.x, y: unit.y, cost: 0, prev: null };
   all.set(key(unit.x, unit.y), start);
@@ -602,6 +619,7 @@ export function computeDamage(
 ): number {
   const base = BASE_DAMAGE[attacker.type][defender.type];
   if (base <= 0) return 0;
+  if (defender.routed) return defenderHp; // they are ridden down, or give themselves up
   const aHp = Math.ceil(attackerHp / 10);
   const dHp = Math.ceil(defenderHp / 10);
   const ground = terrainAt(state, defender.x, defender.y);
@@ -729,7 +747,7 @@ export function stunChance(attacker: Unit, defender: Unit, damage: number, sure 
 export function canCounter(state: GameState, _attacker: Unit, attackerPos: Point, defender: Unit): boolean {
   if (chargeOf(state, _attacker) && manhattan(attackerPos, defender) === 1) return false;
   const ds = UNIT_STATS[defender.type];
-  if (ds.indirect || defender.stunned || defender.shaken || isUnready(state, defender) || spent(state, defender) || outOfItsLine(state, defender, _attacker)) return false;
+  if (ds.indirect || defender.stunned || defender.shaken || defender.routed || isUnready(state, defender) || spent(state, defender) || outOfItsLine(state, defender, _attacker)) return false;
   const { min, max } = attackRange(state, defender, defender, false);
   const d = manhattan(attackerPos, defender);
   return d >= min && d <= max && canFireAt(state, defender, defender, attackerPos);
@@ -797,6 +815,9 @@ function trample(state: GameState, hits: Point[]): Point[] {
   return cut;
 }
 
+/** What the log says of a unit whose nerve failed. */
+const MORALE_NEWS = { pinned: 'pinned', back: 'driven back', cornered: 'nowhere to fall back to', routed: 'routed' } as const;
+
 export function attack(state: GameState, attacker: Unit, defender: Unit, outright = false): AttackResult {
   const luck = Math.floor(rand(state) * 10);
   const before = defender.hp;
@@ -819,6 +840,9 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   // after it has fired back at the guns themselves: the volleys count as fired together
   const stunned = stun > 0 && defender.hp > 0 && !defender.shaken && rand(state) < stun;
   if (stunned) defender.shaken = true;
+  // and after that its nerve: it has fired back, and now holds, is pinned, gives ground or runs
+  const morale = outright ? null : testMorale(state, attacker, defender, damage, before);
+  if (morale?.loss) recordLoss(state, defender.side, defender.type, morale.loss, defender.hp <= 0);
   const result: AttackResult = {
     attackerId: attacker.id,
     defenderId: defender.id,
@@ -827,9 +851,10 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
     defenderDestroyed: defender.hp <= 0,
     attackerDestroyed: attacker.hp <= 0,
     ...(stunned ? { stunned } : {}),
+    ...(morale ? { morale } : {}),
   };
   state.log.push(
-    `${attacker.name} attacks ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${stunned ? ', stunned' : ''}`,
+    `${attacker.name} attacks ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${stunned ? ', stunned' : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
   );
   attacker.acted = true;
   attacker.moved = true;
@@ -845,7 +870,7 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
 }
 
 export function canCapture(state: GameState, unit: Unit): boolean {
-  if (!UNIT_STATS[unit.type].canCapture || crabAlive(state)) return false;
+  if (!UNIT_STATS[unit.type].canCapture || unit.routed || crabAlive(state)) return false;
   const obj = objectiveAt(state, unit.x, unit.y);
   return !!obj && obj.owner !== unit.side && obj.capturedBy === unit.side;
 }
@@ -987,6 +1012,9 @@ export interface TurnStartInfo {
   spread?: Point[];
   /** What is said of the weather, if it has changed, or of a river that has fallen. */
   weather?: string;
+  /** Routed units of the side whose turn begins that ran on, and those that rallied (morale.ts). */
+  fled?: { id: string; from: Point; to: Point }[];
+  rallied?: string[];
 }
 
 /** The river is low enough to wade in places. What engineers have bridged stays as it is. */
@@ -1044,8 +1072,12 @@ export function endTurn(state: GameState): TurnStartInfo {
       u.moved = u.acted = !!u.stunned || takesNoOrders(state, u);
       resupply(state, u);
       delete u.fired;
-    } else delete u.stunned;
+    } else {
+      delete u.stunned;
+      delete u.pinned; // it has sat its turn out
+    }
   }
+  const nerve = hasMorale(state) ? routedTurn(state, next) : { fled: [], rallied: [] };
   const arrived: Unit[] = [];
   if (state.ferried === undefined && sc.reinforcements.some((r) => r.ferry && r.side === next && ferryReady(state, r))) state.ferried = state.turn;
   for (const r of sc.reinforcements) {
@@ -1064,7 +1096,7 @@ export function endTurn(state: GameState): TurnStartInfo {
   const spread = burnDown(state);
   checkVictory(state);
   const events = state.result ? [] : fireEvents(state, 'turnStart');
-  return { arrived, events, scorched, spread, ...(weather ? { weather } : {}) };
+  return { arrived, events, scorched, spread, ...(weather ? { weather } : {}), ...(nerve.fled.length ? { fled: nerve.fled } : {}), ...(nerve.rallied.length ? { rallied: nerve.rallied } : {}) };
 }
 
 // ---------------------------------------------------------------------------

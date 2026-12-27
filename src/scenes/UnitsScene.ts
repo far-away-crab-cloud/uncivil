@@ -271,6 +271,7 @@ export class UnitsScene extends Phaser.Scene {
       ['Move and fire', s.maxRange ? yesNo(!s.indirect) : 'No'],
       ['Fires back', s.maxRange ? yesNo(!s.indirect) : 'No'],
       ['Takes objectives', s.canCapture ? `In ${CAPTURE_POINTS / 10} turns or more` : 'No'],
+      ['Leadership', s.leadership ? `${s.leadership}: holds on two dice of ${s.leadership} or less` : 'Never tests its nerve'],
     ];
   }
 
