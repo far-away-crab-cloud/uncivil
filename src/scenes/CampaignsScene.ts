@@ -19,6 +19,7 @@ import { campaignPages, showPapers } from '../ui/newspaper';
 import { phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
 import { getAdvanced, getAnnihilation, watchRules } from '../ui/settings';
 import { GAME_H, INK, INK_NUM, lettering, SIDE_COLORS } from '../ui/theme';
+import { campaignState, fought } from '../ui/campaignWords';
 import { drawTimeline } from '../ui/timeline';
 import { onTap } from '../ui/touch';
 import { drawWarMap, loadMaps, MAP_H, MAP_W, MARKER_FRAME, MARKERS_KEY, MARKERS_URL, type MapMarker, type MarkerState } from '../ui/warMap';
@@ -53,12 +54,10 @@ function stateOf(plan: Plan, side: Side): string {
     if (step) return `Campaign ${step.at} of ${WAR_ORDER[side].length}`;
   }
   const after = lockedBy(plan.id);
-  if (after) return `After ${planOf(after).army} ${planOf(after).numeral}`.trim();
   const c = progressOf(plan.id, side);
-  if (!c) return plan.id === nextPlan(side) ? 'Next in the story' : 'Not begun';
-  if (nextBattle(c)) return 'Under way';
-  const { winner } = standing(c);
-  return !c.side ? 'Finished' : !winner ? 'Finished, a draw' : winner === c.side ? '★ Finished, won' : '✕ Finished, lost';
+  const winner = c && !nextBattle(c) ? standing(c).winner : undefined;
+  const over = !c || winner === undefined ? null : !c.side ? 'Finished' : !winner ? 'Finished, a draw' : winner === c.side ? '★ Finished, won' : '✕ Finished, lost';
+  return campaignState({ lockedAfter: after && `${planOf(after).army} ${planOf(after).numeral}`.trim(), begun: !!c, over });
 }
 
 /** Choose a campaign: the list, and for each a map with the battles fought and the next one (in gray while it is locked), or the timeline of them all. */
@@ -198,10 +197,10 @@ export class CampaignsScene extends Phaser.Scene {
       sfx.play((s, t) => s.beep(t));
       pick();
     });
-    // one that has been begun counts the battles fought: 1/7
+    // the battles fought, of all it has: 1/7, and 0/8 before it is begun
     const battles = battlesIn(plan.id);
     const c = progressOf(plan.id, this.side);
-    const count = c ? `${battles.filter((b) => c.results[b.id]).length}/${battles.length}` : battles.length;
+    const count = fought(battles.filter((b) => c?.results[b.id]).length, battles.length);
     const name = this.text(x + 10, y + h * 0.31, `${plan.name} (${count})`, size, locked ? GREY : INK, 'bold').setOrigin(0, 0.5);
     name.setScale(Math.min(1, (w - 20) / name.width));
     const says = this.text(x + 10, y + h * 0.72, `${spanOf(plan.id)}  ·  ${stateOf(plan, this.side)}`, size * 0.8, GREY).setOrigin(0, 0.5);
@@ -395,7 +394,7 @@ export class CampaignsScene extends Phaser.Scene {
         const t = this.text(x + at * w, cy - 1, words, size, color, style).setOrigin(0, 0.5);
         t.setScale(Math.min(1, (room * w) / Math.max(1, t.width)));
       };
-      let says = here ? (c ? '▶ Under way' : '▶ Next') : c ? 'Under way' : 'To come';
+      let says = here && !c ? '▶ Next' : (here ? '▶ ' : '') + campaignState({ lockedAfter: lockedBy(id) && '', begun: !!c });
       if (over) {
         const end = standing(c);
         const score = `${end.points[this.side]} to ${end.points[this.side === 'union' ? 'confederate' : 'union']}`;
@@ -405,7 +404,7 @@ export class CampaignsScene extends Phaser.Scene {
       cell(0.012, `${i + 1}`, 0.03, faint, 'bold');
       cell(0.05, plan.name, 0.34, faint, 'bold');
       cell(0.41, spanOf(id), 0.24, faint);
-      cell(0.67, `${mine.filter((b) => c?.results[b.id]).length}/${mine.length}`, 0.07, faint);
+      cell(0.67, fought(mine.filter((b) => c?.results[b.id]).length, mine.length), 0.07, faint);
       cell(0.76, says, 0.23, faint, 'bold');
     });
   }
