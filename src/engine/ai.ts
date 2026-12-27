@@ -773,9 +773,9 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     for (const t of targets) {
       if (plan?.kind === 'attack' && t.id !== plan.targetId) continue;
       const on = objectiveAt(state, t.x, t.y);
-      const { worth, damage } = attackWorth(view, t, tile, overdue || (!!on && deciding.includes(on)));
+      const { worth, damage, runs } = attackWorth(view, t, tile, overdue || (!!on && deciding.includes(on)));
       let s = worth;
-      if (sharp) s += together(view, t, damage) + whim(state, u, t) + (stats.maxRange > 1 ? 0 : minds * relief(view, t, tile, damage));
+      if (sharp) s += together(view, t, damage) * (1 - runs) + whim(state, u, t) + (stats.maxRange > 1 ? 0 : minds * relief(view, t, tile, damage));
       // civilians the other side must protect are what this battle is about
       if (!fights(t) && (state.scenario.protect?.side === t.side || (state.scenario.exit?.civilians && state.scenario.exit.side === t.side))) s += 12;
       // and so is anyone trying to get away

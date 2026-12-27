@@ -6,7 +6,7 @@ import { AID_SHARE, AID_STRENGTH, BASE_DAMAGE, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, 
 import { DIFFICULTIES, difficultyName, HITS } from '../src/engine/difficulty';
 import { CONTACT } from '../src/engine/march';
 import { FAR_REAR_NERVE, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
-import { CORNERED, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
+import { CORNERED, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, RIDES_DOWN, ROUT_AT } from '../src/engine/morale';
 import { PICKETS_SEE, RIDERS_SEE } from '../src/engine/plans';
 import { DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
 import type { Scenario, Side, Terrain, UnitType } from '../src/engine/types';
@@ -185,6 +185,7 @@ export const FACTS: string[] = [
   `have a Nerve of ${UNIT_STATS.ambulance.nerve} and check it like anyone`,
   `has more than ${ROUT_AT / 10} health left`,
   `if it has ${ROUT_AT / 10} health or less left, is **routed**`,
+  `In the turn it was routed, only ${RIDES_DOWN.join(' and ')} can attack it`,
   'These make no nerve checks when they are hit: ships, civilians, and troops in a fort, earthworks or a sunken road',
   `${PITS_STEADY} more in rifle pits, or on a farmhouse or village tile: cover that men dug or built. Woods and hills give none`,
   'of rifle pits and the ground under them only the greater counts',

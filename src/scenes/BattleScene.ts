@@ -4422,7 +4422,7 @@ export class BattleScene extends Phaser.Scene {
       if (volleys !== null && volleys < VOLLEYS[focus.type]! && besideOrdnance(this.state, focus.side, focus)) out.push('More ammunition next turn');
       if (!firing && spent(this.state, focus)) out.push(nerveReplies(this.state) ? 'No more fire back this turn' : 'Has fired back, and cannot again this turn');
       else if (!firing && focus.replies && nerveReplies(this.state)) out.push(`Fired back ${focus.replies === 1 ? 'once' : `${focus.replies} times`}: again ${replyNerve(this.state, focus)} in 10`);
-      if (focus.routed) out.push(`Routed: runs until no enemy is within ${RALLY_REACH} tiles. Any attack destroys it`);
+      if (focus.routed) out.push(focus.fled ? 'Routed this turn: only cavalry can attack it' : `Routed: runs until no enemy is within ${RALLY_REACH} tiles. Any attack destroys it`);
       else if (focus.pinned) out.push('Pinned: cannot move next turn');
       if (focus.stunned) out.push('Stunned by the mine: cannot fire back or act');
       else if (focus.shaken) out.push('Stunned by artillery: cannot fire back this turn');

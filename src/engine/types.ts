@@ -118,6 +118,8 @@ export interface Unit {
   pinned?: boolean;
   /** It has broken and runs: it does nothing else until no enemy is near, and whoever attacks it destroys it (morale.ts). */
   routed?: boolean;
+  /** It was routed in this turn, and has got away for now: only cavalry can attack it before the turn ends (morale.ts). */
+  fled?: boolean;
   /** Ticks it has left on fire, from a crab's fire breath: one each time another unit moves or acts. */
   burning?: number;
 }
@@ -351,6 +353,8 @@ export interface Scenario {
   oldNerve?: boolean;
   /** A replay from before commanders counted for Nerve, and units that do not fight had one: standing firm is 2 more Nerve, as it was. */
   oldLead?: boolean;
+  /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */
+  oldRout?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */
   oldWire?: boolean;
   /** A battle recorded before an army with most of its men still to come could not be wiped out. */

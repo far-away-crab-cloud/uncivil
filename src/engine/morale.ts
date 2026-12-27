@@ -18,6 +18,8 @@ export const MORALE_HARD = 0.4;
 export const ROUT_AT = 30;
 /** Routed troops rally when no enemy that can fight is this near. */
 export const RALLY_REACH = 3;
+/** Who can still attack a unit in the turn it was routed: riders catch what men on foot cannot. */
+export const RIDES_DOWN: UnitType[] = ['cavalry'];
 /** What a unit loses (0-100) that has to fall back and has nowhere to go. */
 export const CORNERED = 10;
 /** What standing firm under its commander adds to a unit's Nerve. */
@@ -238,6 +240,9 @@ export function fleeTile(state: GameState, u: Unit): Point {
 /** Whether routed troops find their feet again: nobody who can fight is near them. */
 export const rallies = (state: GameState, u: Unit): boolean => nearestFoe(state, u, u) > RALLY_REACH;
 
+/** Whether `target` is out of this attacker's reach for the rest of the turn: it was routed in it, and only cavalry catches it. */
+export const gotAway = (attacker: Unit, target: Unit): boolean => !!target.fled && !RIDES_DOWN.includes(attacker.type);
+
 /** It runs, and all its orders are forgotten. */
 function rout(state: GameState, u: Unit): Point {
   delete u.pinned;
@@ -273,6 +278,7 @@ export function testMorale(state: GameState, attacker: Unit, defender: Unit, dam
   };
   if (kind === 'routed') {
     const to = rout(state, defender);
+    if (!state.scenario.oldRout) defender.fled = true;
     return { needs, result: 'routed', from, to, ...left() };
   }
   if (kind === 'pinned') {

@@ -2,6 +2,7 @@
 
 import { attackRange, canFireFrom, manhattan } from '../engine/rules';
 import { isOut } from '../engine/ammo';
+import { gotAway } from '../engine/morale';
 import type { GameState, Point, Unit } from '../engine/types';
 
 /** For an enemy that `u` can't strike on this turn. `from`: where it is, or is about to go. Cover in the way has a word of its own (blocked.ts). */
@@ -9,6 +10,8 @@ export function whyNot(state: GameState, u: Unit, foe: Point, from: Point = u): 
   const { min, max } = attackRange(state, u, from);
   if (max < min) return isOut(state, { ...u, x: from.x, y: from.y }) ? 'Out of ammunition' : 'This unit cannot attack';
   const away = manhattan(from, foe);
+  const target = state.units.find((t) => t.x === foe.x && t.y === foe.y);
+  if (target && gotAway(u, target) && away >= min && away <= max) return 'Routed this turn: only cavalry can catch it';
   if (away < min) return 'Too close to fire at';
   if (away <= max && !canFireFrom(u, from)) return 'Cannot fire after moving';
   return 'Out of reach this turn';

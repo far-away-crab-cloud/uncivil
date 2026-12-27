@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.10
+
+- **A routed unit gets away in the turn it is routed.** For the rest of that turn only cavalry can attack it: riders catch what men on foot cannot. From its side's next turn on anyone can, and any attack still destroys it. Its card says "Routed this turn: only cavalry can attack it", and an enemy that cannot reach it is told why.
+- Before, the unit that routed it, or the one beside that, attacked it again at once: of 304 units routed in 18 games with the computer on both sides, 109 were destroyed, 90 of them in the same enemy turn. After the change, of 300 routed 74 were destroyed, 11 of them by cavalry in the same turn.
+- The computer counts a unit it would rout as mostly getting away, and no longer plans for another unit to finish it in the same turn.
+- A replay from before this version plays as it did.
+
 ## 0.24.9
 
 - **Seven Pines: the Confederates have to take the crossroads at Seven Pines and Fair Oaks Station.** Both, and hold them; the Union wins by still holding either after turn 13. Before, the goal was Savage's Station, about three miles behind anything the real attack reached. General Johnston meant to destroy the two Union corps south of the river: the crossroads is what his men really took, and Fair Oaks Station, where the road from the Grapevine Bridge comes in, is where General Sumner really stopped them.

@@ -1,11 +1,12 @@
 // Morale: a unit that is hit hard holds as many times in 10 as its Nerve says, and is pinned, driven back or routed if it does not.
 import { describe, expect, it } from 'vitest';
 import { UNIT_STATS } from '../src/engine/data';
-import { CORNERED, fallBackTile, hasMorale, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, nerveOf, moraleForecast, moraleNeeds, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
-import { attack, canCapture, canCounter, endTurn, forecast, manhattan, reachableTiles, STANDARD_RULES, unitAt } from '../src/engine/rules';
+import { CORNERED, fallBackTile, gotAway, hasMorale, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, nerveOf, moraleForecast, moraleNeeds, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
+import { attack, canCapture, canCounter, endTurn, forecast, manhattan, reachableTiles, STANDARD_RULES, targetsFrom, unitAt } from '../src/engine/rules';
 import { attackWorth, outlook } from '../src/engine/targets';
 import type { GameState, Scenario, UnitSpec, UnitType } from '../src/engine/types';
 import { unitRow } from '../src/ui/unitRow';
+import { whyNot } from '../src/ui/whyNot';
 import { field, the, u } from './field';
 
 const RULE: Partial<Scenario> = { advanced: ['morale'] };
@@ -176,9 +177,42 @@ describe('The test of nerve', () => {
       expect(after!.hp).toBeLessThanOrEqual(ROUT_AT);
       expect(result.morale!.result).toBe('routed');
       expect(after!.routed).toBe(true);
+      expect(after!.fled).toBe(true);
       expect(manhattan(after!, the(s, 'a'))).toBeGreaterThan(1);
       expect(canCounter(s, the(s, 'a'), the(s, 'a'), after!)).toBe(false);
     }
+  });
+
+  it('lets a unit get away in the turn it was routed: only cavalry can attack it before the turn ends', () => {
+    // routed, and stopped between infantry, cavalry and guns of the enemy's that have not acted yet
+    const s = field(open(9, 5), [u('foot', 'union', 2, 1), u('horse', 'union', 4, 1, 'cavalry'), u('guns', 'union', 3, 3, 'artillery'), u('d', 'confederate', 3, 1, 'infantry', 25)], RULE);
+    const d = the(s, 'd');
+    d.routed = d.fled = true;
+    const ids = (id: string) => targetsFrom(s, the(s, id), the(s, id)).map((t) => t.id);
+    expect([ids('foot'), ids('guns'), ids('horse')]).toEqual([[], [], ['d']]);
+    expect([gotAway(the(s, 'foot'), d), gotAway(the(s, 'horse'), d)]).toEqual([true, false]);
+    expect(whyNot(s, the(s, 'foot'), d)).toBe('Routed this turn: only cavalry can catch it');
+    // the cavalry rides it down
+    expect(attack(s, the(s, 'horse'), d, false)).toMatchObject({ damage: 25, defenderDestroyed: true });
+  });
+
+  it('lets anyone attack it again from the next turn on, and as it was in a replay from before', () => {
+    const make = (more: Partial<Scenario> = {}) => field(open(9), [u('a', 'union', 2, 1), u('d', 'confederate', 3, 1, 'infantry', 45), u('far', 'confederate', 8, 1)], { ...RULE, ...more });
+    const ran = outcomes(make).find((o) => o.after?.routed)!;
+    expect(ran.after!.fled).toBe(true);
+    endTurn(ran.s);
+    expect(ran.after!.fled).toBeUndefined();
+    const old = outcomes(() => make({ oldRout: true })).find((o) => o.after?.routed)!;
+    expect(old.after!.fled).toBeUndefined();
+  });
+
+  it('has the computer count a rout for less, and not on finishing whoever it routs', () => {
+    const make = (more: Partial<Scenario> = {}) => field(open(9), [u('a', 'union', 2, 1), u('b', 'union', 3, 0), u('d', 'confederate', 3, 1, 'infantry', 45)], { ...RULE, ...more });
+    const worth = (s: GameState) => attackWorth(outlook(s, the(s, 'a')), the(s, 'd'), the(s, 'a'));
+    const [now, before] = [worth(make()), worth(make({ oldRout: true }))];
+    expect(now.runs).toBeGreaterThan(0);
+    expect(before.runs).toBe(0);
+    expect(now.worth).toBeLessThan(before.worth);
   });
 
   it('lets a routed unit do nothing but run, and whoever attacks it destroys it', () => {

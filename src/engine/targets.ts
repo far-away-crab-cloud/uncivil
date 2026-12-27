@@ -35,6 +35,8 @@ const PRESS_HOME = 0.5;
 const WAITING = 0.4;
 /** What a unit that runs is worth, as a share of what is left of it: it is out of the fight, and whoever reaches it destroys it. */
 const ROUTED = 0.6;
+/** The same, now that it gets away in the turn it is routed, from all but cavalry: most of those rally. */
+const ROUTED_AWAY = 0.3;
 /** How much of the danger from a unit is gone for a turn when it is pinned, or driven back out of its place. */
 const HELD_OFF = 0.3;
 
@@ -166,7 +168,7 @@ function helpersFor(o: Outlook, t: Unit): number[] {
 const killChance = (f: Forecast, hp: number): number => (f.minDamage >= hp ? 1 : f.maxDamage < hp ? 0 : (f.maxDamage - hp + 1) / (f.maxDamage - f.minDamage + 1));
 
 /** What an attack on `t` from `from` is worth, whoever plans it. `overdue`: never mind what it costs. */
-export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): { worth: number; damage: number; kill: number } {
+export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): { worth: number; damage: number; kill: number; runs: number } {
   const { state, u } = o;
   const f = forecast(state, u, t, from);
   const damage = Math.min(t.hp, (f.minDamage + f.maxDamage) / 2);
@@ -180,10 +182,15 @@ export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): 
   if (stun && helpersFor(o, t).length && canCounter(state, { ...u, x: t.x, y: t.y }, neighbors(state, t.x, t.y)[0], t)) worth += stun * dangerOf(o, t);
   // its nerve may fail: a unit that runs is as good as gone, one driven off a place has lost it, and one that is pinned comes at nobody
   const nerve = kill < 1 ? moraleForecast(state, from, t, f.minDamage, f.maxDamage) : null;
+  let runs = 0;
   if (nerve) {
     const fails = (1 - kill) * ((nerve.least + nerve.most) / 2);
     const left = (t.hp - damage) / 100;
-    if (nerve.as === 'routed') worth += fails * (left * theirs * 1.6 * ROUTED * o.press + dangerOf(o, t) * (1 - damage / t.hp) * ROUTED);
+    if (nerve.as === 'routed') {
+      worth += fails * (left * theirs * 1.6 * (state.scenario.oldRout ? ROUTED : ROUTED_AWAY) * o.press + dangerOf(o, t) * (1 - damage / t.hp) * ROUTED);
+      // and nobody on foot finishes it this turn
+      if (!state.scenario.oldRout) runs = fails;
+    }
     else {
       worth += fails * dangerOf(o, t) * HELD_OFF;
       const place = nerve.as === 'back' && state.objectives.find((q) => q.x === t.x && q.y === t.y);
@@ -191,7 +198,7 @@ export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): 
     }
   }
   if (!overdue) worth -= f.counterChance * (f.counterMax / 100) * mine * (f.counterMax >= u.hp ? 2.2 : 1.1) * o.care;
-  return { worth, damage, kill };
+  return { worth, damage, kill, runs };
 }
 
 /** What it adds that others still to act could finish what this attack begins. Nothing, if they could not. */

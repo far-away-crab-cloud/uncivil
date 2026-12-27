@@ -143,6 +143,7 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
    - At the start of each of its side's turns it rallies, and can act at once, if no enemy that can fight is within 3 tiles. If one is, it runs on and does nothing else.
    - It does not fire back, takes no objectives, and has no zone of control.
    - An attack on it destroys it.
+   - In the turn it was routed, only cavalry can attack it: it has got away for now. From its side's next turn on, anyone can.
 6. When a unit is driven off an objective its side has to keep, or routed from it, nobody can capture that objective before the turn ends: its side has a turn to come back.
 7. These make no nerve checks when they are hit: ships, civilians, and troops in a fort, earthworks or a sunken road. Only an attack calls for one, not return fire.
    - Wagons, ambulances, ordnance wagons and the Signal Corps do not fight, but have a Nerve of 5 and check it like anyone. Routed, an ambulance tends nobody, ordnance wagons supply nobody and a signal station reports nothing.
