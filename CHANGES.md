@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.3
+
+- **The computer keeps a unit on a place it has to keep**, once an enemy that could take it is near: within that enemy's move and 2 tiles more. A unit that can reach the place steps onto it first thing, the unit on it stays, and when the computer has driven an enemy off the place, a unit that has not acted yet steps on. If nobody can reach it, the nearest free unit is sent toward it. While no enemy is near, nothing changes.
+
 ## 0.24.2
 
 - **Gettysburg: General Sickles moves his corps forward without orders**, whoever leads the Union. 1st Brigade (Graham), 1st Brigade (Carr) and 2nd Brigade (Ward) arrive on turn 7, take no other orders on turns 7 and 8, and march by themselves to the Peach Orchard, the road north of it and Devil's Den. Once there they take orders again. The briefing says so beforehand. Not in historical mode.

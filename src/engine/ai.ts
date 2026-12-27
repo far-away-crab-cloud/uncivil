@@ -4,7 +4,7 @@
 // defend) shape where units want to be.
 
 import { standsFirm } from './bonus';
-import { nerveReplies, steadies } from './morale';
+import { keeps, nerveReplies, steadies } from './morale';
 import { safestFacing } from './facing';
 import { crabTarget, performAction, type UnitAction } from './actions';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
@@ -44,7 +44,7 @@ import { coverAt,
 } from './rules';
 import { besideOrdnance, volleysLeft, VOLLEYS } from './ammo';
 import { planOf, scout, tellsPlans } from './plans';
-import type { AIOrder, GameState, Point, Side, Terrain, Unit, UnitPlan, UnitType } from './types';
+import type { AIOrder, GameState, Objective, Point, Side, Terrain, Unit, UnitPlan, UnitType } from './types';
 import { attackWorth, chasing, decides, exposure, isSharp, MATE, outlook, relief, strikes, together, whim } from './targets';
 import { ablazeAt } from './wildfire';
 import { aidFor, aidLeft, mineReady, workTiles } from './works';
@@ -595,14 +595,14 @@ const MINDS_TAKING = 0.4;
 const MINDS_HOLDING = 0.5;
 
 /** The best action, or the best that carries out `plan`: null if none does any more. */
-function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan): UnitAction | null {
+function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan, only?: Point): UnitAction | null {
   if (crabAlive(state)) return planVsCrab(state, u);
   const leaving = u.order.kind === 'exit' || (u.order.kind === 'defend' && effectiveOrder(state, u).kind === 'exit');
   if (u.type === 'ambulance' && !(leaving && (wayOut(state, u) || nextOver(state, u)))) return planAmbulance(state, u);
   if (u.type === 'ordnance') return planOrdnance(state, u);
   const flames = fightFire(state, u);
   if (flames) return flames;
-  const change = keepOff || plan ? null : changeHorses(state, u);
+  const change = keepOff || plan || only ? null : changeHorses(state, u);
   if (change) return change;
   const order = effectiveOrder(state, u);
   const mortar = isMortar(state, u) ? attackRange(state, u, u) : null;
@@ -672,6 +672,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan)
   for (const node of reach.values()) {
     const tile = { x: node.x, y: node.y };
     if (keepOff && tile.x === keepOff.x && tile.y === keepOff.y) continue;
+    if (only && (tile.x !== only.x || tile.y !== only.y)) continue;
     if (plan && plan.kind !== 'attack' && (tile.x !== plan.to.x || tile.y !== plan.to.y)) continue;
     const stars = coverAt(state, tile.x, tile.y);
     // rifle pits and walls steady whoever stands there: worth as much as a star of cover
@@ -776,6 +777,77 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan)
 
 /** How many more points a turn another unit must take for a tired one to make way for it. */
 const RELIEF = 3;
+
+/** How much farther than its own move an enemy that can capture is still a threat to a place. */
+export const POST_ALARM = 2;
+
+/** Whether an enemy that could take this place is near enough to walk onto it soon: within its move and POST_ALARM tiles more. */
+export const threatened = (state: GameState, o: Objective): boolean =>
+  state.units.some((e) => e.side === o.capturedBy && e.side !== o.owner && UNIT_STATS[e.type].canCapture && !e.routed && manhattan(e, o) <= UNIT_STATS[e.type].move + POST_ALARM);
+
+/** Units that can hold a place: those who fight on foot or on horseback. Not guns, ships, engineers or signalmen. */
+const canHold = (u: Unit): boolean => fights(u) && !isBoat(u) && !u.routed && !UNIT_STATS[u.type].guns && u.type !== 'engineer' && u.type !== 'signal';
+
+/**
+ * A place the side has to keep, that an enemy could soon walk onto, and nobody is standing on: one unit still to act
+ * goes there now, and does from there what it can. The nearest that has half its strength, or else the strongest.
+ * This is also what puts a unit back on a place from which the enemy has just been driven.
+ */
+function postAUnit(state: GameState, mine: Unit[]): UnitAction | null {
+  for (const o of state.objectives) {
+    if (o.owner !== state.active || o.capturedBy === state.active || !threatened(state, o) || state.units.some((v) => v.x === o.x && v.y === o.y)) continue;
+    const able = mine.filter((v) => canHold(v) && !keeps(state, v) && manhattan(v, o) <= UNIT_STATS[v.type].move && reachableTiles(state, v).has(key(o.x, o.y)));
+    if (!able.length) {
+      const sent = sendToward(state, o);
+      if (sent) return sent;
+      continue;
+    }
+    const fit = able.filter((v) => displayHp(v) >= 5);
+    const best = (fit.length ? fit : able).reduce((a, b) => {
+      const d = fit.length ? manhattan(a, o) - manhattan(b, o) : 0;
+      return d < 0 || (d === 0 && a.hp >= b.hp) ? a : b;
+    });
+    const action = bestAction(state, best, undefined, undefined, o);
+    if (action && action.to.x === o.x && action.to.y === o.y) return action;
+  }
+  return null;
+}
+
+/** How many turns' march away a unit may be and still be called to a place in danger. */
+export const POST_CALL = 3;
+
+/**
+ * Nobody can get onto the place this turn: the one unit that is nearest by the way it would walk, and no more than
+ * POST_CALL turns off, goes toward it as far as it can. Only one that is free to: it has no post of its own, or its post is the place. If that one has acted already, it is on its way, and nobody else is sent.
+ */
+function sendToward(state: GameState, o: Objective): UnitAction | null {
+  const fields = new Map<UnitType, Map<string, number>>();
+  const way = (v: Unit) => {
+    if (!fields.has(v.type)) fields.set(v.type, distanceField(state, v.type, [o]));
+    return fields.get(v.type)!;
+  };
+  let nearest: Unit | null = null;
+  let off = Infinity;
+  for (const v of state.units) {
+    if (v.side !== state.active || !canHold(v) || keeps(state, v)) continue;
+    // not one that the battle has given a post of its own somewhere else
+    const order = effectiveOrder(state, v);
+    const post = order.kind === 'hold' ? v.home : order.kind === 'defend' ? { x: order.x, y: order.y } : null;
+    if (order.kind !== 'attack' && !(post && manhattan(post, o) <= ('radius' in order ? order.radius : 0) + 1)) continue;
+    const d = way(v).get(key(v.x, v.y)) ?? Infinity;
+    if (d <= UNIT_STATS[v.type].move * POST_CALL && d < off) [nearest, off] = [v, d];
+  }
+  if (!nearest || nearest.acted) return null;
+  const field = way(nearest);
+  let to: Point | null = null;
+  let left = off;
+  for (const n of reachableTiles(state, nearest).values()) {
+    const d = field.get(key(n.x, n.y)) ?? Infinity;
+    if (d < left) [to, left] = [{ x: n.x, y: n.y }, d];
+  }
+  const action = to && bestAction(state, nearest, undefined, undefined, to);
+  return action && action.to.x === to!.x && action.to.y === to!.y ? action : null;
+}
 
 /** The strongest unit still to act that would go and take this objective now, if any. */
 function bestCapturer(state: GameState, o: Point, atLeast = 0): UnitAction | null {
@@ -887,18 +959,26 @@ function chooseAction(state: GameState): UnitAction | null {
   const crabs = crabAlive(state);
   const change = !crabs && hasRule(state, 'contested') && changePlaces(state);
   if (change) return change;
+  const post = crabs ? null : postAUnit(state, mine);
+  if (post) return post;
   const nearestEnemy = (u: Unit) => (crabs ? nearestCrab(state, u) : enemies.reduce((m, e) => Math.min(m, manhattan(u, e)), 99));
   // Guns fire first (before friends block lines or targets move), then units
   // nearest the fight, so the front line acts before the reserves. Ambulances go last: by then it is known who has
   // not attacked, and tending them costs nothing.
+  // While an enemy stands on a place the side has to keep, the unit nearest to it that could hold it acts after the
+  // others: if they drive him off, it is still free to step on.
+  const lost = crabs ? undefined : state.objectives.find((o) => o.owner === state.active && o.capturedBy !== state.active && enemies.some((e) => e.x === o.x && e.y === o.y));
+  const reserve = lost && mine.filter((v) => canHold(v) && manhattan(v, lost) <= UNIT_STATS[v.type].move).sort((a, b) => manhattan(a, lost) - manhattan(b, lost) || b.hp - a.hp)[0];
   mine.sort((a, b) => {
-    const rank = (u: Unit) => (u.type === 'ambulance' || u.type === 'ordnance' ? 2 : UNIT_STATS[u.type].indirect ? 0 : 1);
+    const rank = (u: Unit) => (u.type === 'ambulance' || u.type === 'ordnance' ? 2 : u === reserve ? 1.5 : UNIT_STATS[u.type].indirect ? 0 : 1);
     const ga = rank(a);
     const gb = rank(b);
     if (ga !== gb) return ga - gb;
     return nearestEnemy(a) - nearestEnemy(b);
   });
-  const plan = planUnit(state, mine[0]);
+  // one that stands on a place its side has to keep, with an enemy near who could take it, does not leave it
+  const kept = crabs || !canHold(mine[0]) ? null : keeps(state, mine[0]);
+  const plan = (kept && threatened(state, kept) && bestAction(state, mine[0], undefined, undefined, mine[0])) || planUnit(state, mine[0]);
   if (!crabs && digsNow(state, mine[0], plan, nearestEnemy(mine[0]))) return { unitId: mine[0].id, to: { ...plan.to }, then: 'work', work: 'dig', at: { ...plan.to } };
   if (!crabs && pitsNow(state, mine[0], plan, nearestEnemy(mine[0]))) return { unitId: mine[0].id, to: { ...plan.to }, then: 'work', work: 'pit', at: { ...plan.to } };
   if (crabs) return plan;

@@ -1,0 +1,95 @@
+// The computer keeps a unit on a place it has to keep, once an enemy who could take it is near.
+import { describe, expect, it } from 'vitest';
+import { performAction } from '../src/engine/actions';
+import { nextAIAction, POST_ALARM, threatened } from '../src/engine/ai';
+import { UNIT_STATS } from '../src/engine/data';
+import type { GameState, Scenario } from '../src/engine/types';
+import { field, the, u } from './field';
+
+const open = (w: number, h = 5) => Array.from({ length: h }, () => '.'.repeat(w));
+/** The Confederates have to keep the place at (2,2), and move first. */
+const place: Partial<Scenario> = { firstSide: 'confederate', objectives: [{ id: 'hill', name: 'The hill', x: 2, y: 2, owner: 'confederate', capturedBy: 'union' }] };
+const turn = (s: GameState) => {
+  for (let a = nextAIAction(s); a; a = nextAIAction(s)) performAction(s, a);
+};
+const onIt = (s: GameState) => s.units.filter((x) => x.x === 2 && x.y === 2).map((x) => x.id);
+const reach = UNIT_STATS.infantry.move + POST_ALARM;
+
+describe('A place the computer has to keep', () => {
+  it('is in danger when an enemy who can capture is within its move and 2 tiles more, and not from guns or the routed', () => {
+    const at = (x: number, type: 'infantry' | 'artillery' = 'infantry') => field(open(16), [u('d', 'confederate', 0, 0), u('a', 'union', x, 2, type)], place);
+    const hill = (s: GameState) => s.objectives[0];
+    expect([reach + 2, reach + 3].map((x) => threatened(at(x), hill(at(x))))).toEqual([true, false]);
+    expect(threatened(at(4, 'artillery'), hill(at(4, 'artillery')))).toBe(false);
+    const ran = at(4);
+    the(ran, 'a').routed = true;
+    expect(threatened(ran, hill(ran))).toBe(false);
+  });
+
+  it('gets a unit as soon as it is: the first thing the computer does that turn', () => {
+    const s = field(open(16), [u('d', 'confederate', 3, 1), u('e', 'confederate', 5, 4), u('a', 'union', 2 + reach, 2)], place);
+    expect(nextAIAction(s)).toMatchObject({ unitId: 'd', to: { x: 2, y: 2 } });
+    turn(s);
+    expect(onIt(s).length).toBe(1);
+  });
+
+  it('is left alone while no such enemy is near: nobody is called back to an empty place', () => {
+    const s = field(open(16), [u('d', 'confederate', 3, 1), u('e', 'confederate', 5, 4), u('a', 'union', 15, 2)], place);
+    expect(threatened(s, s.objectives[0])).toBe(false);
+    turn(s);
+    expect(onIt(s)).toEqual([]);
+  });
+
+  it('is not left by the unit that stands on it, with an enemy near', () => {
+    // the enemy stands where the unit would go for it, but for the place
+    const s = field(open(16), [u('d', 'confederate', 2, 2), u('a', 'union', 5, 2)], place);
+    turn(s);
+    expect(onIt(s)).toEqual(['d']);
+    // and from there it still attacks what comes beside it
+    const near = field(open(16), [u('d', 'confederate', 2, 2), u('a', 'union', 3, 2)], place);
+    expect(nextAIAction(near)).toMatchObject({ unitId: 'd', to: { x: 2, y: 2 }, then: 'attack' });
+  });
+
+  it('is filled again in the same turn, once the enemy on it is gone', () => {
+    // the enemy on the place is all but destroyed: one unit finishes it, and another, that has not acted, steps on
+    const s = field(open(16), [u('d', 'confederate', 1, 2), u('e', 'confederate', 2, 0), u('a', 'union', 2, 2, 'infantry', 3), u('b', 'union', 6, 2)], place);
+    turn(s);
+    expect(s.units.some((x) => x.id === 'a')).toBe(false);
+    expect(onIt(s).length).toBe(1);
+  });
+
+  it('is not given to guns, who cannot hold anything', () => {
+    const s = field(open(16), [u('g', 'confederate', 2, 1, 'artillery'), u('a', 'union', 6, 2)], place);
+    expect(nextAIAction(s)!.to).not.toEqual({ x: 2, y: 2 });
+    turn(s);
+    expect(onIt(s)).toEqual([]);
+  });
+});
+
+describe('A place in danger that nobody can reach this turn', () => {
+  it('has the one nearest unit sent toward it, and no second one after it', () => {
+    // two units, 5 and 7 tiles from the place by the way they walk; the enemy is as near to it as the nearer of them
+    const s = field(open(16, 7), [u('d', 'confederate', 5, 4), u('e', 'confederate', 7, 4), u('a', 'union', 2, 6), u('b', 'union', 15, 0)], place);
+    const before = ['d', 'e'].map((id) => Math.abs(the(s, id).x - 2) + Math.abs(the(s, id).y - 2));
+    const first = nextAIAction(s)!;
+    expect(first.unitId).toBe('d');
+    expect(Math.abs(first.to.x - 2) + Math.abs(first.to.y - 2)).toBeLessThan(before[0]);
+    performAction(s, first);
+    // the other does as it would have done anyway: it is not sent after the first
+    const second = nextAIAction(s)!;
+    expect(second.unitId).toBe('e');
+    turn(s);
+    expect(onIt(s)).toEqual([]);
+  });
+});
+
+describe('While an enemy stands on the place', () => {
+  it('the unit nearest to it acts last, and steps on once the others have driven him off', () => {
+    // `a` is all but destroyed: `e`, farther off, finishes it, and `d`, beside the place, is still free to step on
+    const s = field(open(16), [u('d', 'confederate', 1, 2), u('e', 'confederate', 3, 2), u('a', 'union', 2, 2, 'infantry', 3), u('b', 'union', 7, 2)], place);
+    const first = nextAIAction(s)!;
+    expect(first.unitId).toBe('e');
+    turn(s);
+    expect(onIt(s)).toEqual(['d']);
+  });
+});
