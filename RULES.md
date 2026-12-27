@@ -41,10 +41,10 @@ Contents: [1. The basics](#1-the-basics) · [2. The turn](#2-the-turn) · [3. Th
 | Signal Corps | 3 | – | – | – | no | – | – |
 | Ambulances | 4 | – | – | – | no | – | – |
 | Ordnance Wagons | 4 | – | – | – | no | – | – |
-| Ironclads | 3 | 1–3 | yes | yes | no | – | – |
-| Gunboats | 5 | 1–3 | yes | yes | no | – | – |
+| Ironclads | 3 | 1–3 | yes | yes | no | – |8 |
+| Gunboats | 5 | 1–3 | yes | yes | no | – |7 |
 
-Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale)); – is a unit that makes no nerve checks. Volleys count only under the optional rule [Ammunition](#11-optional-rules). Ordnance wagons are only there under it too. Dismounted cavalry are troopers who have left their horses behind and fight on foot, usually as light skirmishers with short-barreled carbines. They hit less hard than infantry, partly because one man in four stays back to hold the horses ([optional rules](#11-optional-rules)).
+Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale)); – is a unit that makes no nerve checks. A ship has a Nerve only for [firing back](#firing-back). Volleys count only under the optional rule [Ammunition](#11-optional-rules). Ordnance wagons are only there under it too. Dismounted cavalry are troopers who have left their horses behind and fight on foot, usually as light skirmishers with short-barreled carbines. They hit less hard than infantry, partly because one man in four stays back to hold the horses ([optional rules](#11-optional-rules)).
 
 - **Range from high ground:** artillery and horse artillery on a hill or in a fort reach 1 tile further. Mortars do not.
 - **Moves and attacks:** a unit with "no" may move, or attack, but not both in one turn.
@@ -109,7 +109,11 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
 
 1. A unit fires back if it survived, the attacker is within its range with a clear line of fire, and it is one that fires back ([the units](#3-the-units)).
 2. It fires back with 100% of the health it had before the hit: the two volleys count as fired together.
-3. It fires back only at the first enemy that attacks it in each side's turn (**One reprisal a turn**, a standard rule). Exempt, and firing back at everyone: ships, troops in a fort, earthworks or a sunken road, and units that stand firm ([commanders](#8-commanders)).
+3. It always fires back at the first enemy that attacks it in each side's turn. To fire back at another it makes a **nerve check** ([morale](#morale)), with the same things counting for and against its Nerve as when it is hit, and also
+   - 2 less for each time after the first that it has already fired back this turn: a unit with Nerve 6 fires back 6 times in 10 at the second attacker, 4 times in 10 at the third and 2 times in 10 at the fourth;
+   - 3 more in a fort, earthworks or a sunken road.
+
+   If it fails, it is marked with a crossed-out circle, and does not fire back again in that turn. Ships have a Nerve for this and for nothing else. A replay from before this rule goes by the old one: a unit fires back once a turn, and ships, troops behind works and units that stand firm every time.
 4. A stunned unit does not fire back. Artillery stuns, and so does [the mine](#the-mine-the-crater).
 
 ### Stunning
@@ -137,7 +141,7 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
    - At the start of each of its side's turns it rallies, and can act at once, if no enemy that can fight is within 3 tiles. If one is, it runs on and does nothing else.
    - It does not fire back, takes no objectives, and has no zone of control.
    - An attack on it destroys it.
-6. These make no nerve checks: ships, units that do not fight, and troops in a fort, earthworks or a sunken road. Only an attack calls for one, not return fire.
+6. These make no nerve checks when they are hit: ships, units that do not fight, and troops in a fort, earthworks or a sunken road. Only an attack calls for one, not return fire.
 7. There is no morale in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it.
 
 #### Brigades known for their nerve
@@ -290,7 +294,7 @@ Infantry can **Dig rifle pits** where it stands, in fields, corn, woods or on a 
 
 - The tile has 1 star of cover more for the rest of the battle, for whoever stands on it, the enemy too.
 - No tile has more than ★★★. Woods with rifle pits have ★★★, and rifle pits cannot be dug twice on the same tile.
-- Rifle pits are not earthworks: under One reprisal a turn, troops in them still fire back only at the first enemy that attacks them.
+- Rifle pits are not earthworks: troops in them have nothing more for firing back, and make nerve checks when they are hit.
 - Where infantry can dig earthworks (Cold Harbor, from turn 6), it digs those instead. Earthworks dug on a tile with rifle pits take their place.
 - There are none in the tutorial.
 
@@ -389,7 +393,7 @@ In some battles a side also [cannot break](#conditions-of-single-battles) before
 
 ## 11. Optional rules
 
-Contested ground, One reprisal a turn and Dismounted cavalry are standard: on unless turned off. The others are off unless turned on.
+Contested ground and Dismounted cavalry are standard: on unless turned off. The others are off unless turned on.
 
 - **Zones of control:** a unit that steps next to an enemy that can fight must stop there. One that starts next to an enemy may still move away.
 - **Flanking:** each other friendly unit that can fight next to the target adds 10% to the damage, up to 30%. It works for return fire too.

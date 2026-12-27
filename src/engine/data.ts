@@ -12,7 +12,7 @@ export interface UnitStats {
   canCapture: boolean;
   /** Rough worth used by the AI when weighing trades. */
   value: number;
-  /** How steady it is when it is hit hard, 1 to 9: how many times in 10 it holds (morale.ts). 0: it never loses its nerve. */
+  /** How steady it is, 1 to 9: how many times in 10 it holds when it is hit hard, and fires back again (morale.ts). A ship has one for firing back only. 0: it makes no nerve checks. */
   nerve: number;
   description: string;
 }
@@ -184,7 +184,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: true,
     canCapture: false,
     value: 16,
-    nerve: 0,
+    nerve: 8,
     description: 'River warships in iron casemates. They keep to deep water, shell anything within 3 tiles, and shrug off rifle fire. Guns on land can hurt them.',
   },
   gunboat: {
@@ -196,7 +196,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     guns: true,
     canCapture: false,
     value: 12,
-    nerve: 0,
+    nerve: 7,
     description: 'Wooden "timberclad" steamers with heavy guns. Faster than the ironclads but far easier to hurt. They keep to deep water.',
   },
 };

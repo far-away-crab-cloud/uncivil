@@ -4,6 +4,7 @@
 // defend) shape where units want to be.
 
 import { standsFirm } from './bonus';
+import { nerveReplies } from './morale';
 import { crabTarget, performAction, type UnitAction } from './actions';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
@@ -816,13 +817,14 @@ function fireTheMine(state: GameState, units: Unit[]): UnitAction | null {
 }
 
 /**
- * Under the One reprisal rule the first to attack a unit takes its fire for all the others. If more than one would
+ * The first to attack a unit in a turn is sure to take its fire, and the others may not. If more than one would
  * attack the same unit, whoever loses least by it goes first: best of all someone it cannot fire back at, who weakens it.
  */
 function opener(state: GameState, plan: UnitAction, mine: Unit[]): UnitAction | null {
   if (plan.then !== 'attack') return null;
   const target = state.units.find((e) => e.id === plan.targetId);
-  if (!target || target.replied || dugIn(state, target) || standsFirm(state, target)) return null;
+  // where firing back takes nerve, only the first is sure to be fired on, behind works too
+  if (!target || target.replied || (!nerveReplies(state) && (dugIn(state, target) || standsFirm(state, target)))) return null;
   const price = (a: UnitAction): number => {
     const u = state.units.find((v) => v.id === a.unitId)!;
     const loss = forecast(state, u, target, a.to).counterMax;
@@ -905,6 +907,8 @@ export function settlePlans(state: GameState): void {
   const copy: GameState = { ...structuredClone(rest), scenario, active: side, rngState: (state.rngState ^ 0x5bd1e995) >>> 0 };
   for (const u of copy.units) {
     delete u.replied;
+    delete u.replies;
+    delete u.silent;
     if (u.side !== side) continue;
     u.moved = u.acted = !!u.stunned || !!u.routed || takesNoOrders(copy, u);
     delete u.fired;

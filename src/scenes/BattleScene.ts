@@ -105,7 +105,7 @@ import { Player, Recorder, turnsOf, type Replay, type StepKind } from '../replay
 import { keepReplay, replayOk } from '../replays';
 import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
-import { moraleForecast, RALLY_REACH } from '../engine/morale';
+import { moraleForecast, nerveReplies, RALLY_REACH, replyNerve } from '../engine/morale';
 import { angleOf, faces, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE } from '../engine/facing';
 import { awardMedal, goalsFor, MAX_STARS, type Award } from '../medals';
 import { annihilationVersion } from '../scenario/annihilation';
@@ -1821,6 +1821,10 @@ export class BattleScene extends Phaser.Scene {
         await this.wait(250);
       }
       if (outcome.attack.stunned) this.popText(centerX(targetPos.x), centerY(targetPos.y) - 30, 'Stunned!', '#fff2a8');
+      if (outcome.attack.quiet && !outcome.attack.defenderDestroyed) {
+        this.popText(centerX(targetPos.x), centerY(targetPos.y) - (outcome.attack.stunned ? 46 : 30), 'No fire back!', '#ffd9a0');
+        this.rebuildUnits(); // the crossed-out circle
+      }
       const nerve = outcome.attack.morale;
       if (nerve && nerve.result !== 'held') {
         const at = nerve.to ?? targetPos;
@@ -4322,7 +4326,7 @@ export class BattleScene extends Phaser.Scene {
         if (isOut(this.state, { ...this.selected, ...this.dest })) out.push(`${throwsRocks(this.state, this.selected) ? 'Rocks' : 'Bayonets'} only: half damage`);
         const flank = Math.min(FLANK_MAX, flankers(this.state, this.selected, target).length);
         if (flank && FLANK_BONUS) out.push(`Flanked by ${flank} unit${flank > 1 ? 's' : ''}: +${Math.round(flank * FLANK_BONUS * 100)}%`);
-        out.push(f.canCounter ? `Counterattack: up to ${f.counterMax}%${hasRule(this.state, 'reprisal') && standsFirm(this.state, target) ? ' (stands firm)' : ''}` : chargeOf(this.state, this.selected) && manhattan(this.dest, target) === 1 ? 'No counterattack: bayonet charge' : target.stunned || target.shaken ? 'No counterattack: it is stunned' : spent(this.state, target) ? 'No counterattack: it has fired back already' : angleOf(this.state, this.dest, target) === 'rear' ? 'No counterattack: you are behind it' : 'No counterattack');
+        out.push(f.canCounter ? `Counterattack: up to ${f.counterMax}%${f.counterChance < 1 ? `, ${Math.round(f.counterChance * 10)} times in 10` : ''}${hasRule(this.state, 'reprisal') && !nerveReplies(this.state) && standsFirm(this.state, target) ? ' (stands firm)' : ''}` : chargeOf(this.state, this.selected) && manhattan(this.dest, target) === 1 ? 'No counterattack: bayonet charge' : target.stunned || target.shaken ? 'No counterattack: it is stunned' : spent(this.state, target) ? 'No counterattack: it has fired back already' : angleOf(this.state, this.dest, target) === 'rear' ? 'No counterattack: you are behind it' : 'No counterattack');
         const angle = angleOf(this.state, this.dest, target);
         if (angle === 'rear') out.push(`From behind: +${REAR_DAMAGE * 100}% damage, and its Nerve is ${REAR_NERVE} less`);
         else if (angle === 'side') out.push(`At its side: +${SIDE_DAMAGE * 100}% damage, and its Nerve is ${SIDE_NERVE} less`);
@@ -4401,7 +4405,8 @@ export class BattleScene extends Phaser.Scene {
       if (throwsRocks(this.state, focus)) out.push(`Out of cartridges, throws rocks to turn ${this.state.scenario.rocks!.until}: half damage, and only up close`);
       else if (volleys === 0) out.push(`Out of ammunition: ${UNIT_STATS[focus.type].guns ? 'cannot fight' : 'half damage, and only up close'}`);
       if (volleys !== null && volleys < VOLLEYS[focus.type]! && besideOrdnance(this.state, focus.side, focus)) out.push('More ammunition next turn, from the wagons beside it');
-      if (!firing && spent(this.state, focus)) out.push('Has fired back, and cannot again this turn');
+      if (!firing && spent(this.state, focus)) out.push(nerveReplies(this.state) ? 'Its nerve failed: does not fire back again this turn' : 'Has fired back, and cannot again this turn');
+      else if (!firing && focus.replies && nerveReplies(this.state)) out.push(`Has fired back ${focus.replies === 1 ? 'once' : `${focus.replies} times`} this turn: does so again ${replyNerve(this.state, focus)} times in 10`);
       if (focus.routed) out.push(`Routed: runs, and does nothing else, until no enemy is within ${RALLY_REACH} tiles. Any attack destroys it`);
       else if (focus.pinned) out.push('Pinned by fire: cannot move on its next turn');
       if (focus.stunned) out.push('Stunned by the mine: cannot fire back or act');

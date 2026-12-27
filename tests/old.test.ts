@@ -66,7 +66,7 @@ describe('a replay from before cover blocked a shot', () => {
 
   it('goes as it did then, with units firing back over cover', () => {
     // a battle by the rules of then: with many guns, and cover in their way
-    const s = start({ ...findBattle('port-hudson-1863')!, fireRules: 0 }, 'standard', 1, false);
+    const s = start({ ...findBattle('port-hudson-1863')!, fireRules: 0, oldReply: true }, 'standard', 1, false);
     const recorder = new Recorder(s, { battle: 'port-hudson-1863', mode: 'watch', annihilation: false, advanced: s.scenario.advanced!, build: 'test' });
     playOut(s, recorder);
     const now = recorder.finish(s.result, 1);
@@ -113,10 +113,15 @@ describe('a replay from before the weather changed', () => {
     expect(smith).toEqual([[undefined, [5, 0, 13]], [2, [6, 8, 12]]]);
   });
 
+  it('fires back by the rule as it was, once a turn, when it is from before firing back took nerve', () => {
+    const [then, now] = [26, 27].map((fires) => new Player({ ...record('bull-run-1861'), fires: fires as Replay['fires'] }).begin()!.scenario);
+    expect([then.oldReply, now.oldReply]).toEqual([true, undefined]);
+  });
+
   it('has none, and one of today has the same as the battle', () => {
     for (const id of ['atlanta-1864', randomBattleId(3)]) {
       const r = record(id);
-      expect(r.fires).toBe(26);
+      expect(r.fires).toBe(27);
       expect(new Player(r).begin()!.sky).toEqual(start(findBattle(id)!, 'standard', 1).sky);
       expect(new Player({ ...r, fires: 6 }).begin()!.sky).toBeUndefined();
     }

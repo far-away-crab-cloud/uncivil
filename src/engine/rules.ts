@@ -1,7 +1,7 @@
 import { BAYONET, isOut, resupply, spendVolley, withOrdnance } from './ammo';
 import { ATTACK_BONUS, careerFactor, chargeOf, DEFEND_BONUS, hasBonus, moveOf, standsFirm } from './bonus';
 import { veteranFactor } from './veterans';
-import { hasMorale, routedTurn, testMorale } from './morale';
+import { hasMorale, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
 import { beginErrand, marchErrands } from './errand';
 import { angleDamage, angleOf, faceAll, faceAtFirst, guardsFace } from './facing';
 import { noLosses, recordLoss } from './casualties';
@@ -254,8 +254,8 @@ export const ADVANCED_RULES = [
   },
   {
     id: 'reprisal',
-    name: 'One reprisal a turn',
-    help: 'A unit fires back only at the first enemy that attacks it each turn. After that it is marked with a crossed-out circle, and others can attack it without being shot at. Ships, and troops in a fort, earthworks or a sunken road, still fire back at everyone. So do the men of a few generals who stand firm, marked with a shield.',
+    name: 'Return fire takes nerve',
+    help: 'A unit always fires back at the first enemy that attacks it in a turn. To fire back at another it has to pass a nerve check: a unit with Nerve 6 does so 6 times in 10 the second time, 4 times in 10 the third and 2 times in 10 the fourth. If it fails, it is marked with a crossed-out circle, and does not fire back again that turn. Troops in a fort, earthworks or a sunken road count 3 more for this. Ships have a Nerve for it too: 7 for gunboats, 8 for ironclads.',
   },
   {
     id: 'scouts',
@@ -335,7 +335,7 @@ export const STANDARD_RULES: readonly AdvancedRule[] = ['contested', 'reprisal',
  * Rules that are part of the game, with no switch: every new battle is fought by them, and so is the next battle of a
  * campaign under way. Only a replay or a saved battle from before such a rule goes without it, which is why it is still a rule in the list.
  */
-export const FIXED_RULES: readonly AdvancedRule[] = ['morale', 'facing'];
+export const FIXED_RULES: readonly AdvancedRule[] = ['reprisal', 'morale', 'facing'];
 
 /**
  * Rules that became standard after the game was out, the latest last. Campaigns begun before that are offered them once
@@ -367,6 +367,11 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
     id: 'virginia-2026-12-26',
     name: 'The Army of Northern Virginia is back',
     text: 'Its three campaigns can be played again, as the Confederates. The other campaigns and the whole war are not listed for now. Every battle can still be fought by itself.',
+  },
+  {
+    id: 'reply-2026-12-26',
+    name: 'Firing back takes nerve',
+    text: "Until now a unit fired back only at the first enemy that attacked it in a turn, and ships and troops behind works fired back at everyone. Now every unit fires back at the first enemy for sure, and at each one after that if it passes a nerve check. A unit with Nerve 6 fires back 6 times in 10 the second time, 4 times in 10 the third and 2 times in 10 the fourth. What counts for or against its Nerve when it is hit counts here too: a friend beside it is 1 more, enemies on two sides 1 less.\nIf the check fails, the unit is marked with a crossed-out circle, and does not fire back again that turn. The forecast of an attack says how likely the target is to fire back.\nTroops in a fort, earthworks or a sunken road count 3 more for firing back: with Nerve 6 that is 9 times in 10 the second time and 7 times in 10 the third. The men of a general who stands firm count 2 more. Ships now have a Nerve for firing back, 7 for gunboats and 8 for ironclads. They are still never pinned, driven back or routed.\nThis rule can no longer be turned off.",
   },
   {
     id: 'facing-2026-12-26',
@@ -411,7 +416,7 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
 ];
 
 /** Rules that may be changed between the battles of a campaign. */
-export const OPEN_RULES: readonly AdvancedRule[] = ['contested', 'reprisal', 'dismount'];
+export const OPEN_RULES: readonly AdvancedRule[] = ['contested', 'dismount'];
 
 /** Whether this battle uses one of the rules in the list. In the tutorial, only the standard ones. */
 export const hasRule = (state: GameState, rule: AdvancedRule): boolean => (!state.scenario.tutorial || STANDARD_RULES.includes(rule)) && !!state.scenario.advanced?.includes(rule);
@@ -712,14 +717,20 @@ export interface Forecast {
   /** Counter damage assuming the low-luck initial hit. */
   counterMax: number;
   canCounter: boolean;
+  /** The chance, 0-1, that it fires back if it can: 1 unless it has fired back this turn already, and needs its nerve for more. */
+  counterChance: number;
 }
 
-/** Behind these, men can load and fire back at one attacker after another, even under the One reprisal rule. */
+/** Behind these, men load and fire back at one attacker after another more readily, and their nerve is not tested when they are hit. */
 const DUG_IN: Terrain[] = ['fort', 'works', 'lane'];
 export const dugIn = (state: GameState, u: Point): boolean => DUG_IN.includes(terrainAt(state, u.x, u.y));
 
-/** One reprisal a turn (advanced rules): it has fired back already, and whoever attacks it now gets off free. */
-export const spent = (state: GameState, u: Unit): boolean => !!u.replied && hasRule(state, 'reprisal') && !dugIn(state, u) && !isBoat(u) && !standsFirm(state, u);
+/**
+ * It does not fire back again this turn, and whoever attacks it now gets off free: it failed the nerve check for firing
+ * back. As the rule was before Nerve, it has fired back once, and is not behind works, on a ship or standing firm.
+ */
+export const spent = (state: GameState, u: Unit): boolean =>
+  nerveReplies(state) ? !!u.silent : !!u.replied && hasRule(state, 'reprisal') && !dugIn(state, u) && !isBoat(u) && !standsFirm(state, u);
 
 /** Whether these guns are on the road behind their horses this turn, and cannot fire (Scenario.hitched). */
 export function isHitched(state: GameState, u: Pick<Unit, 'id'>): boolean {
@@ -782,7 +793,7 @@ export function forecast(state: GameState, attacker: Unit, defender: Unit, from:
     const left = defender.hp - minDamage;
     counterMax = computeDamage(state, defender, returnFireHp(state, defender, defender.hp, left), moved, attacker.hp, 9);
   }
-  return { minDamage, maxDamage, counterMax, canCounter: counterOk };
+  return { minDamage, maxDamage, counterMax, canCounter: counterOk, counterChance: counterOk ? replyChance(state, defender, from) : 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -847,11 +858,16 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   state.dealt[attacker.id] = (state.dealt[attacker.id] ?? 0) + damage;
   recordLoss(state, defender.side, defender.type, damage, defender.hp <= 0);
   let counter = 0;
-  if (defender.hp > 0 && canCounter(state, attacker, attacker, defender)) {
+  // it fires back at the first for sure, and at whoever comes after that if its nerve holds: luck is drawn only when there is a check
+  const again = defender.hp > 0 && canCounter(state, attacker, attacker, defender) ? replyChance(state, defender, attacker) : 0;
+  const quiet = again > 0 && again < 1 && rand(state) >= again;
+  if (quiet) defender.silent = true;
+  if (again > 0 && !quiet) {
     const cluck = Math.floor(rand(state) * 10);
     counter = Math.min(attacker.hp, computeDamage(state, defender, returnFireHp(state, defender, before, defender.hp), attacker, attacker.hp, cluck));
     attacker.hp -= counter;
     defender.replied = true;
+    if (nerveReplies(state)) defender.replies = (defender.replies ?? 0) + 1;
     state.dealt[defender.id] = (state.dealt[defender.id] ?? 0) + counter;
     recordLoss(state, attacker.side, attacker.type, counter, attacker.hp <= 0);
   }
@@ -869,10 +885,11 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
     defenderDestroyed: defender.hp <= 0,
     attackerDestroyed: attacker.hp <= 0,
     ...(stunned ? { stunned } : {}),
+    ...(quiet ? { quiet } : {}),
     ...(morale ? { morale } : {}),
   };
   state.log.push(
-    `${attacker.name} attacks ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${stunned ? ', stunned' : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
+    `${attacker.name} attacks ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
   );
   attacker.acted = true;
   attacker.moved = true;
@@ -1088,6 +1105,8 @@ export function endTurn(state: GameState): TurnStartInfo {
   state.active = next;
   for (const u of state.units) {
     delete u.replied;
+    delete u.replies;
+    delete u.silent;
     delete u.shaken;
     if (u.side === next) {
       // the stunned sit this turn out, and so do those who do not know that an attack is coming

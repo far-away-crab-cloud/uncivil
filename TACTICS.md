@@ -33,7 +33,7 @@ in strength: a full unit is worth its `value` in `UNIT_STATS`.
 - nothing for a routed unit's danger, as it cannot fight, and all of what is left of it, as any attack destroys it;
 - where the attack comes from ([facing](RULES.md#facing)): at the side or from behind it does more damage, from behind nothing is fired back, and the target's nerve fails sooner, all of which the forecast it reckons with already has. The computer does not yet guard its own sides and rear beyond turning toward the nearest enemy, as every unit does;
 - the chance that its nerve fails ([morale](RULES.md#morale)): a unit that would rout counts as most of what is left of it, one that is pinned or driven back as a part of the danger it is, and one driven off a place that its side has to hold as much more;
-- less the return fire.
+- less the return fire, by how likely it is: the first to attack a unit in a turn takes its fire for sure, and those after it only if its nerve holds ([firing back](RULES.md#firing-back)). So of those who would attack the same unit, the one who loses least by it goes first (`opener` in `src/engine/ai.ts`), behind works too.
 
 **The armies' breaking points** (`strain`): the nearer our army is to breaking, the more our losses count, and the nearer the enemy's is, the
 more his do. A side that wins when time runs out minds its losses more from the start, as it need not fight. An army that cannot break,

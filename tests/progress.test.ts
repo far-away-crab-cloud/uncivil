@@ -310,7 +310,7 @@ describe('saved progress', () => {
     replaceCampaign({ current: 'potomac-1', all: { 'potomac-1': { side: 'union', results: { 'bull-run-1861': won('union') }, annihilation: false, advanced: ['reprisal'], news: '2026-12-23' } } });
     expect(ruleNews()?.rules).toEqual(['dismount']); // Contested ground was turned off, or never wanted
     answerRuleNews(true);
-    expect(getCampaign()!.advanced).toEqual(['reprisal', 'dismount', ...FIXED_RULES]);
+    expect(getCampaign()!.advanced).toEqual(['reprisal', 'dismount', ...FIXED_RULES.filter((r) => r !== 'reprisal')]);
   });
 
   it('fights by the fixed rules whatever was chosen, in a campaign old or new and in a single battle', () => {

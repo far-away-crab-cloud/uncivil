@@ -23,6 +23,11 @@ export const CORNERED = 10;
 /** What standing firm under its commander adds to a unit's Nerve. */
 export const FIRM = 2;
 
+/** What each time a unit has fired back in a turn takes off its Nerve for doing so again, after the second. */
+export const REPLY_TIRES = 2;
+/** What a fort, earthworks or a sunken road add to it for firing back. */
+export const REPLY_WORKS = 3;
+
 /** Brigades with a Nerve of their own, by their lineage (veterans.ts). */
 export const KNOWN: Record<string, number> = {
   'union:Iron Brigade': 8,
@@ -50,7 +55,10 @@ export const hasMorale = (state: GameState): boolean => hasRule(state, 'morale')
 export const NERVE_LEAST = 1;
 export const NERVE_MOST = 9;
 
-/** A unit's own Nerve, 1 to 9: how many times in 10 it holds. 0 for one that makes no nerve checks: ships, and those who do not fight. */
+/** Whether firing back takes nerve: the first time in a turn is sure, and each one after that is a nerve check. Not where there is no morale, nor in a replay from before. */
+export const nerveReplies = (state: GameState): boolean => hasRule(state, 'reprisal') && hasMorale(state) && !state.scenario.oldReply;
+
+/** A unit's own Nerve, 1 to 9: how many times in 10 it holds. A ship has one for firing back only. 0 for those who do not fight. */
 export function nerveOf(state: GameState, u: Pick<Unit, 'side' | 'name' | 'type'>): number {
   const usual = UNIT_STATS[u.type].nerve;
   if (!usual) return 0;
@@ -85,6 +93,24 @@ export function moraleNeeds(state: GameState, defender: Unit, damage: number, be
   const share = damage / before;
   if (!nerve || share < MORALE_LEAST) return null;
   return Math.max(NERVE_LEAST, Math.min(NERVE_MOST, nerve + moraleMods(state, defender, share, from).reduce((sum, m) => sum + m.n, 0)));
+}
+
+/**
+ * The Nerve `defender` fires back by at an attacker at `from`, with all that counts for and against it. Null while it
+ * has not fired back this turn: the first time is sure.
+ */
+export function replyNerve(state: GameState, defender: Unit, from?: Point): number | null {
+  const done = defender.replies ?? 0;
+  const own = nerveOf(state, defender);
+  if (!nerveReplies(state) || !done || !own) return null;
+  const mods = moraleMods(state, defender, 0, from).reduce((sum, m) => sum + m.n, 0);
+  return Math.max(NERVE_LEAST, Math.min(NERVE_MOST, own + mods + (dugIn(state, defender) ? REPLY_WORKS : 0) - (done - 1) * REPLY_TIRES));
+}
+
+/** The chance, 0-1, that it fires back at an attacker there, if nothing else keeps it from that. */
+export function replyChance(state: GameState, defender: Unit, from?: Point): number {
+  const n = replyNerve(state, defender, from);
+  return n === null ? 1 : holdChance(n);
 }
 
 /** The chance, 0-1, that a unit with this Nerve holds: a tenth for each point. */

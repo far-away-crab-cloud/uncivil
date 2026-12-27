@@ -3,6 +3,7 @@
 
 import * as Phaser from 'phaser';
 import { BONUS_EFFECT, bonusOfCharacter } from '../engine/bonus';
+import { FIRM } from '../engine/morale';
 import { commandsOf } from '../scenario/commands';
 import { leadsInBattle } from '../scenario/forces';
 import { withChoices } from '../scenario/formationNames';
@@ -129,7 +130,7 @@ export function personCard(scene: Phaser.Scene, p: Person, on: CardActions): Pha
     const wrap = (t: Phaser.GameObjects.Text) => (items.push(t.setWordWrapWidth(tw - narrow)), t);
     let ty = top;
     const bonus = commander ? bonusOfCharacter(ch) : undefined;
-    if (bonus) ty += wrap(text(ty, `★ Battle bonus: ${bonus.name}, ${BONUS_EFFECT[bonus.kind]}${bonus.kind === 'guns' ? '' : ' for the units they lead'}, while on the field${bonus.firm ? '. Stands firm: with the rule One reprisal a turn, they still fire back at every attacker' : ''}`, size, '#8a5a00', 'bold')).height + 8;
+    if (bonus) ty += wrap(text(ty, `★ Battle bonus: ${bonus.name}, ${BONUS_EFFECT[bonus.kind]}${bonus.kind === 'guns' ? '' : ' for the units they lead'}, while on the field${bonus.firm ? `. Stands firm: ${FIRM} more Nerve, when they are hit hard and for firing back` : ''}`, size, '#8a5a00', 'bold')).height + 8;
     for (const s of about) ty += wrap(text(ty, crab ? s : withChoices(s, battleOf(s), speaks), size, INK)).height + 6;
     listed = ty;
     if (story) items.push(...addStory(scene, story, x + 34, Math.max(y + 312, ty), w - 68 - narrow, bottom));

@@ -118,7 +118,7 @@ export type CorpsMark = { color: number; mark: string };
  * A unit on the map in the chosen style. `grayIfActed` takes its colors once it has acted; `ready` puts a gold ! on its
  * upper left corner while it waits for orders. `stars`: its veteran stars, along the bottom.
  * `volleys`: what it has left under the Ammunition rule, marked once it is down to its last.
- * `spent`: it has fired back this turn and cannot again (the One reprisal rule). `firm`: it fires back at everyone all the same.
+ * `spent`: it does not fire back again this turn (rules.ts). `firm`: it stands firm under its general, a shield.
  */
 export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true, corps?: CorpsMark, ready = false, stars = 0, key = false, spent = false, firm = false, volleys: number | null = null): Phaser.GameObjects.Container {
   const c = getUnitStyle() === 'traditional' ? makeTraditionalUnit(scene, u, grayIfActed) : makeModernUnit(scene, u, grayIfActed);

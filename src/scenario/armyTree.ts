@@ -2,6 +2,7 @@
 
 import { displayHp, dueTurn, hasRule } from '../engine/rules';
 import { standsFirm } from '../engine/bonus';
+import { FIRM, nerveReplies } from '../engine/morale';
 import type { Character, GameState, Side, UnitSpec } from '../engine/types';
 import type { VeteranNews } from '../campaign';
 import { menSaid } from './men';
@@ -61,7 +62,7 @@ export function armyTree(state: GameState, side: Side, ended: VeteranNews[] | nu
     const notes: string[] = [];
     const under = whyUnder(state, live ?? { start: u.hp, under: u.under, type: u.type, side });
     if (under) notes.push(under);
-    if (live && hasRule(state, 'reprisal') && standsFirm(state, live)) notes.push('Stands firm: fires back at all');
+    if (live && hasRule(state, 'reprisal') && standsFirm(state, live)) notes.push(nerveReplies(state) ? `Stands firm: +${FIRM} Nerve` : 'Stands firm: fires back at all');
     const had = veteranStars(state, u);
     const change = fate === 'coming' ? undefined : ended?.find((v) => v.lineage === lineageOf(u));
     const news = !change ? null : change.stars ? { text: `Gained a veteran star: ${STAR_GIVES[change.stars - 1]}`, good: true } : { text: `Lost its ${had > 1 ? `${had} veteran stars` : 'veteran star'}`, good: false };

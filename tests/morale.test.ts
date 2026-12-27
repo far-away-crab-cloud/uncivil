@@ -24,12 +24,13 @@ function outcomes(make: () => GameState, a = 'a', d = 'd') {
 }
 
 describe('Nerve', () => {
-  it('is a number for each kind that fights on land, and none for ships and those who do not fight', () => {
+  it('is a number for each kind that fights, and none for those who do not', () => {
     const s = field(open(3), [], RULE);
     const of = (type: UnitType) => nerveOf(s, { side: 'union', name: 'x', type });
     expect((['infantry', 'cavalry', 'dismounted', 'engineer'] as const).map(of)).toEqual([6, 6, 6, 6]);
     expect((['artillery', 'horse', 'mortar', 'sharpshooter'] as const).map(of)).toEqual([7, 7, 7, 7]);
-    expect((['civilian', 'wagon', 'signal', 'ambulance', 'ordnance', 'ironclad', 'gunboat'] as const).map(of)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect((['civilian', 'wagon', 'signal', 'ambulance', 'ordnance'] as const).map(of)).toEqual([0, 0, 0, 0, 0]);
+    expect((['ironclad', 'gunboat'] as const).map(of)).toEqual([8, 7]); // for firing back only
   });
 
   it('is their own for brigades known for their nerve, whoever leads them', () => {
@@ -237,7 +238,7 @@ describe("The unit's card", () => {
   it('says that troops behind works are not tested, and nothing where there is no morale', () => {
     const works = field(['..W....'], [u('a', 'union', 1, 0), u('d', 'confederate', 2, 0)], RULE);
     expect(unitRow(works, the(works, 'd'))).toMatchObject({ nerve: '–' });
-    expect(unitRow(works, the(works, 'd')).notes).toContain('Behind works: it makes no nerve checks');
+    expect(unitRow(works, the(works, 'd')).notes).toContain('Behind works: no nerve check when it is hit. Nerve 6 for firing back');
     const without = field(open(7), [u('a', 'union', 2, 1), u('d', 'confederate', 3, 1)]);
     expect(unitRow(without, the(without, 'd')).nerve).toBe('–');
     expect(unitRow(without, the(without, 'd')).notes.join()).not.toContain('Nerve');

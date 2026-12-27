@@ -104,8 +104,12 @@ export interface Unit {
   volleys?: number;
   /** Under that rule: where it stood when its side's last turn began. */
   stood?: Point;
-  /** It has fired back at an attacker during this turn, and under the One reprisal rule will not again until the next. */
+  /** It has fired back at an attacker during this turn. As the rule was before Nerve, it does not again until the next. */
   replied?: boolean;
+  /** How many times it has fired back this turn: each one after the first takes a nerve check, harder each time (morale.ts). */
+  replies?: number;
+  /** It failed that check: it does not fire back again this turn. */
+  silent?: boolean;
   /** Dazed by a mine: it cannot fire back, nor do anything on its side's next turn. */
   stunned?: boolean;
   /** Stunned by artillery: it cannot fire back for the rest of this turn (`stunChance` in rules.ts). */
@@ -337,6 +341,8 @@ export interface Scenario {
   oldAway?: boolean;
   /** A replay from before an army could not break with every objective it has to keep at 20/20 (0.18.0). */
   oldBreak?: boolean;
+  /** A replay from before return fire took nerve: a unit fires back once a turn, and behind works, on a ship or standing firm every time. */
+  oldReply?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */
   oldWire?: boolean;
   /** What the weather is on some turns whatever the dice say, because the battle's story tells of it. The dice go on from the last. */
@@ -546,6 +552,8 @@ export interface AttackResult {
   cut?: Point[];
   /** The guns stunned the defender. */
   stunned?: boolean;
+  /** The defender could have fired back, and its nerve failed it: it does not again this turn. */
+  quiet?: boolean;
   /** The defender tested its nerve, and this came of it (morale.ts). */
   morale?: MoraleOutcome;
 }

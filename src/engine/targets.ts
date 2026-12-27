@@ -190,7 +190,7 @@ export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): 
       if (place && place.capturedBy !== t.side) worth += fails * (decides(state, place) ? MATE / 2 : theirs * 0.3);
     }
   }
-  if (!overdue) worth -= (f.counterMax / 100) * mine * (f.counterMax >= u.hp ? 2.2 : 1.1) * o.care;
+  if (!overdue) worth -= f.counterChance * (f.counterMax / 100) * mine * (f.counterMax >= u.hp ? 2.2 : 1.1) * o.care;
   return { worth, damage, kill };
 }
 

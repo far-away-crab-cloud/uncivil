@@ -271,7 +271,7 @@ export class UnitsScene extends Phaser.Scene {
       ['Move and fire', s.maxRange ? yesNo(!s.indirect) : 'No'],
       ['Fires back', s.maxRange ? yesNo(!s.indirect) : 'No'],
       ['Takes objectives', s.canCapture ? `In ${CAPTURE_POINTS / 10} turns or more` : 'No'],
-      ['Nerve', s.nerve ? `${s.nerve}: holds ${s.nerve} in 10` : 'No nerve checks'],
+      ['Nerve', s.nerve ? isBoat({ type }) ? `${s.nerve}, for firing back` : `${s.nerve}: holds ${s.nerve} in 10` : 'No nerve checks'],
     ];
   }
 

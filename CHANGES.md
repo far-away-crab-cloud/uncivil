@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.22.0
+
+- **Firing back takes nerve.** A unit still fires back at the first enemy that attacks it in a turn. To fire back at another it has to pass a nerve check, harder each time: a unit with Nerve 6 fires back 6 times in 10 at the second attacker, 4 times in 10 at the third and 2 times in 10 at the fourth. If it fails, it is marked with a crossed-out circle and does not fire back again that turn.
+- Troops in a fort, earthworks or a sunken road no longer fire back at everyone: they count 3 more for it. Ships have a Nerve for firing back, 7 for gunboats and 8 for ironclads. The men of a general who stands firm count 2 more.
+- The forecast of an attack says how many times in 10 the target fires back, and the unit's card says how often it has done so this turn.
+- The rule One reprisal a turn is gone as a rule of its own, and this one has no switch.
+
 ## 0.21.0
 
 - **Leadership is now called Nerve, and is a number from 1 to 9: how many times in 10 a unit holds when it is hit hard.** An attack that takes a fifth or more of a unit's health calls for a nerve check. Most infantry and cavalry have 6, guns and sharpshooters 7, a few famous brigades 8, militia 3. Everything that counts for or against a unit is worth 1, so a tenth. The Units screen has the Nerve of each kind of unit, and the unit's card has it as it stands in the battle.
