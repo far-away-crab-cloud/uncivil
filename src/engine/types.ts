@@ -349,6 +349,8 @@ export interface Scenario {
   oldNerve?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */
   oldWire?: boolean;
+  /** A battle recorded before an army with most of its men still to come could not be wiped out. */
+  oldWipe?: boolean;
   /** What the weather is on some turns whatever the dice say, because the battle's story tells of it. The dice go on from the last. */
   skies?: Record<number, Weather>;
   /** A replay from before there were `skies`. */

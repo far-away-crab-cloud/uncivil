@@ -1294,6 +1294,26 @@ export function pendingReinforcements(state: GameState, side: Side): boolean {
   );
 }
 
+/** The health of the units of a side that are still to come on a known turn, of those that count toward breaking. */
+export function strengthToCome(state: GameState, side: Side): number {
+  const sideStartedThisTurn = side === state.scenario.firstSide || state.active === side;
+  let sum = 0;
+  for (const r of state.scenario.reinforcements) {
+    const due = dueTurn(state, r);
+    if (r.side !== side || !Number.isFinite(due) || due < state.turn || (due === state.turn && sideStartedThisTurn)) continue;
+    for (const spec of r.units) if (inLine(spec, state.scenario) && !getUnit(state, spec.id)) sum += spec.hp ?? 100;
+  }
+  return sum;
+}
+
+/**
+ * Whether the greater part of a side's army has yet to reach the field: more health is still to come than has come so
+ * far. Such an army is not wiped out when its first units are, as Lee's two divisions at Chancellorsville while
+ * Jackson is still marching.
+ */
+export const mainBodyToCome = (state: GameState, side: Side): boolean =>
+  !state.scenario.oldWipe && strengthToCome(state, side) > state.fielded[side];
+
 /** Men on their way to a stretch of the map's edge. */
 export interface Arrival {
   side: Side;
@@ -1424,6 +1444,12 @@ export function checkVictory(state: GameState): void {
   for (const side of ['union', 'confederate'] as Side[]) {
     const left = strength(state, side);
     // wiped out: that is the end, whoever was still on the way, but not for a side that has yet to come at all
+    if (left <= 0 && mainBodyToCome(state, side)) {
+      const name = side === 'union' ? 'Union' : 'Confederate';
+      const line = `Every ${name} unit on the map is destroyed, but most of the ${name} army has yet to arrive. The battle goes on.`;
+      if (!state.log.includes(line)) state.log.push(line);
+      continue;
+    }
     if (left <= 0 && (state.fielded[side] > 0 || !pendingReinforcements(state, side))) {
       state.result = {
         winner: otherSide(side),

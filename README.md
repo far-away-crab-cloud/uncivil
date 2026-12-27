@@ -620,6 +620,7 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 - **Confederates** win by capturing Chancellorsville, or by breaking the Union army (below 20%).
 - **Union** wins by holding Chancellorsville through turn 17, or by breaking the Confederate army (below 20%).
 - Jackson's corps arrives in the west on turns 5, 6 and 7. More Confederates come on turns 9 and 10, and two Union brigades on turn 9.
+- Most of the Confederate army is in that march. If the Union destroys every Confederate unit on the map before it arrives, the battle goes on.
 - Both armies start in rifle pits east and south of Chancellorsville (`pits` in the scenario).
 - Four brigades of Howard's Eleventh Corps, nearest to where Jackson comes in, are not ready for him: they take no orders before turn 6, and cannot fire back when they are attacked on turns 5 and 6 (`unready` in the scenario).
 - Warren's engineers can dig a new line behind the crossroads, and Martin's horse artillery is with the cavalry at Hazel Grove.
@@ -1105,7 +1106,9 @@ What playing the six open campaigns through has taught about a battle (December 
 
 - **What a battle is known for has to happen in it.** Left alone, an army breaks before its story is told: Gettysburg ended on turn 10, before
   Pickett's division was on the map, and Chancellorsville on turn 4, before Jackson's. Say when it must happen: `noRoutWhileWaiting` (not before
-  the last reinforcements are up) and `noRoutBefore` (not before a turn). Then play it and look at which events fired.
+  the last reinforcements are up) and `noRoutBefore` (not before a turn). Then play it and look at which events fired. With Nerve, a routed
+  unit is destroyed by any attack, so a small first line can be gone to the last unit before the rest comes: an army is not wiped out while
+  more of its health is still to come than has reached the map.
 - **A surprise the player has been told of is no surprise.** Told that Jackson was coming, the player marched Howard's corps away on turn 1. A
   unit that is caught has to be held to it (`unready`), and the player gets something else to do about it: other units to send. The same goes for a
   blunder: the brigades that an order takes out of the line at Chickamauga go whoever leads them (`errand`), and the player has the hole to mend.

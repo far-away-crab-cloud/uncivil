@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.23.3
+
+- An army is not wiped out while more of it is still to come than has reached the map. At Chancellorsville, destroying every Confederate unit on the map before General Jackson's march arrives no longer ends the battle: the log says that the battle goes on, and Jackson's men arrive on turns 5, 6 and 7 as before.
+
 ## 0.23.2
 
 - The notes on a unit's card and the lines under it are shorter: "On guard: attacks what comes in range", "Pinned: cannot move next turn". A unit that does not fight says so ("Cannot fight: no fire back, no nerve checks"), and in a battle saved before there was Nerve each card says "From before Nerve: no nerve checks".

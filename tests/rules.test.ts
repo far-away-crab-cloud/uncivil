@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { backTo, momentOf, packState, unpackState } from '../src/engine/keep';
-import { attack, awaitsOrders, canCounter, capture, checkVictory, computeDamage, createGame, endTurn, forecast, keepsTaking, moveUnit, reachableTiles, shareLeft, STANDARD_RULES, strength, stunChance, targetsFrom, wholePercent } from '../src/engine/rules';
+import { attack, awaitsOrders, canCounter, capture, checkVictory, computeDamage, createGame, endTurn, forecast, keepsTaking, moveUnit, reachableTiles, shareLeft, STANDARD_RULES, strength, strengthToCome, stunChance, targetsFrom, wholePercent } from '../src/engine/rules';
 import { TERRAIN, trapped, UNIT_STATS } from '../src/engine/data';
 import { nextAIAction } from '../src/engine/ai';
 import { guardTarget } from '../src/engine/targets';
@@ -247,12 +247,50 @@ describe('fighting', () => {
 });
 
 describe('an army that is wiped out', () => {
-  const late = (side: 'union' | 'confederate'): Partial<Scenario> => ({ reinforcements: [{ turn: 9, side, units: [u('late', side, 4, 0)] }] });
+  const late = (side: 'union' | 'confederate', hp = 100): Partial<Scenario> => ({ reinforcements: [{ turn: 9, side, units: [u('late', side, 4, 0, 'infantry', hp)] }] });
+  const goesOn = 'Every Confederate unit on the map is destroyed, but most of the Confederate army has yet to arrive. The battle goes on.';
 
   it('has lost, whoever was still on the way', () => {
-    const s = field(open(5), [u('a', 'union', 0, 0), u('foe', 'confederate', 1, 0, 'infantry', 1)], { ...late('confederate'), noRoutWhileWaiting: ['confederate'] });
+    const s = field(open(5), [u('a', 'union', 0, 0), u('foe', 'confederate', 1, 0, 'infantry', 1)], { ...late('confederate', 1), noRoutWhileWaiting: ['confederate'] });
     attack(s, the(s, 'a'), the(s, 'foe'));
     expect(s.result).toMatchObject({ winner: 'union', reason: 'annihilation' });
+  });
+
+  it('has not lost while more of it is still to come than has reached the map, and the log says so once', () => {
+    const s = field(open(5), [u('a', 'union', 0, 0), u('foe', 'confederate', 1, 0, 'infantry', 1)], { ...late('confederate'), noRoutWhileWaiting: ['confederate'] });
+    attack(s, the(s, 'a'), the(s, 'foe'));
+    expect(s.result).toBeNull();
+    checkVictory(s);
+    expect(s.log.filter((l) => l === goesOn)).toHaveLength(1);
+    // once the rest is up, it can be wiped out like any army
+    while (s.turn < 9 || s.active !== 'confederate') endTurn(s);
+    expect(the(s, 'late').hp).toBe(100);
+    s.units = s.units.filter((x) => x.id !== 'late');
+    checkVictory(s);
+    expect(s.result).toMatchObject({ winner: 'union', reason: 'annihilation' });
+  });
+
+  it('counts only units that count toward breaking, and men waiting for a boat that has not come are not counted', () => {
+    const wagons: Partial<Scenario> = { reinforcements: [{ turn: 9, side: 'confederate', units: [u('late', 'confederate', 4, 0, 'ambulance')] }] };
+    const s = field(open(5), [u('a', 'union', 0, 0), u('foe', 'confederate', 1, 0, 'infantry', 1)], wagons);
+    expect(strengthToCome(s, 'confederate')).toBe(0);
+    const t = field(open(5), [u('a', 'union', 0, 0), u('foe', 'confederate', 1, 0, 'infantry', 1)], late('confederate'));
+    expect(strengthToCome(t, 'confederate')).toBe(100);
+    expect(strengthToCome(t, 'union')).toBe(0);
+  });
+
+  it('is wiped out as before in a battle recorded before the change', () => {
+    const s = field(open(5), [u('a', 'union', 0, 0), u('foe', 'confederate', 1, 0, 'infantry', 1)], { ...late('confederate'), oldWipe: true });
+    attack(s, the(s, 'a'), the(s, 'foe'));
+    expect(s.result).toMatchObject({ winner: 'union', reason: 'annihilation' });
+  });
+
+  it('at Chancellorsville, losing every unit that starts on the map does not end the battle for the Confederates', () => {
+    const s = createGame(BATTLES.find((b) => b.id === 'chancellorsville-1863')!, 1);
+    s.units = s.units.filter((x) => x.side !== 'confederate');
+    checkVictory(s);
+    expect(s.result).toBeNull();
+    expect(s.log).toContain(goesOn);
   });
 
   it('is not one that has yet to come', () => {
