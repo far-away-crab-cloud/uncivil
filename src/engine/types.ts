@@ -325,6 +325,8 @@ export interface Scenario {
   oldAid?: boolean;
   /** For replays from when a unit that got away no longer counted toward its army. */
   oldAway?: boolean;
+  /** A replay from before an army could not break with every objective it has to keep at 20/20 (0.18.0). */
+  oldBreak?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */
   oldWire?: boolean;
   /** What the weather is on some turns whatever the dice say, because the battle's story tells of it. The dice go on from the last. */

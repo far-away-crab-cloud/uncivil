@@ -183,9 +183,10 @@ test("pointing at an army's bar says when it breaks", async ({ game }) => {
   await game.pointAt(at[0].x, at[0].y);
   await game.sees(/^Will break or rout below 15% About \d+ more health, or \d+ average units/);
   await game.pointAt(at[1].x, at[1].y);
-  await game.sees(/^Will break or rout below 12% /);
+  // the Confederates win when time runs out, and nobody has begun to take Sharpsburg
+  await game.sees(/^Cannot break while Sharpsburg is at 20\/20 Once it is below 20\/20: breaks below 12%/);
   await game.pointAt(640, 300);
-  await expect.poll(() => game.shows(/^Will break or rout/)).toBe(false);
+  await expect.poll(() => game.shows(/^(Will break or rout|Cannot break)/)).toBe(false);
 });
 
 test('pointing at the chain of hulks says what it is', async ({ game }) => {

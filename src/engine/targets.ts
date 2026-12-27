@@ -7,7 +7,7 @@
 import { moveOf } from './bonus';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
 import { getDifficulty } from './difficulty';
-import { attackRange, canCounter, computeDamage, fights, hasFallen, shareLeft, forecast, inCannonade, key, manhattan, neighbors, stunChance, targetsFrom, terrainAt, type Forecast } from './rules';
+import { attackRange, canCounter, computeDamage, fights, hasFallen, shareLeft, shielded, forecast, inCannonade, key, manhattan, neighbors, stunChance, targetsFrom, terrainAt, type Forecast } from './rules';
 import type { GameState, Objective, Point, Side, Unit } from './types';
 
 /** Whether the side to move plans its attacks together and looks at what comes after them: the computer does, but not against a player on Easy. */
@@ -76,7 +76,7 @@ function blow(state: GameState, a: Unit, d: Unit): number {
 /** How near an army is to breaking: 0 for a whole one, 1 for one that breaks. An army that never breaks is never near it. */
 export function strain(state: GameState, side: Side): number {
   const line = state.scenario.routThreshold[side];
-  return line > 0 ? Math.min(1, Math.max(0, (1 - shareLeft(state, side)) / (1 - line))) : 0;
+  return line > 0 && !shielded(state, side) ? Math.min(1, Math.max(0, (1 - shareLeft(state, side)) / (1 - line))) : 0;
 }
 
 /**

@@ -27,6 +27,8 @@ import {
   CAMPAIGN_RULES,
   canCapture,
   canRout,
+  shielded,
+  shielding,
   comingArrivals,
   createGame,
   armorOf,
@@ -86,7 +88,7 @@ import { PlayBar } from '../ui/playBar';
 import { withNights } from '../scenario/nights';
 import { remark } from '../scenario/remarks';
 import { drawSkulls } from '../ui/skulls';
-import { breakingPoint } from '../engine/why';
+import { breakingPoint, whileFull } from '../engine/why';
 import { CRAB_BAR, makeCrabBar } from '../ui/crabBar';
 import { makeEvalBar } from '../ui/evalBar';
 import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, linePlaces, lineStep, waterNear } from '../engine/line';
@@ -247,6 +249,9 @@ interface NameLink {
 const OBJ_LINE = 16.5;
 /** Between the star of an objective and its name, where the flag of its holder goes. */
 const FLAG_GAP = '     ';
+/** In the side panel: where the first army's bar is under the map's top, and how far down the second is from it. */
+const BAR_Y = 70;
+const BAR_GAP = 24;
 /** The height of the row of arrows over End Turn. */
 const STEPPER = 38;
 /** Lines of the battle log while the mouse is on it. */
@@ -3889,8 +3894,8 @@ export class BattleScene extends Phaser.Scene {
     band(this.state.scenario.tutorial ? 68 : 143);
     this.barsG = this.add.graphics();
     this.buildBreakTips();
-    this.barText = this.add.text(x + 16, MAP_Y + 75, '', { ...lettering(13), color: INK, lineSpacing: 15 });
-    this.routText = this.add.text(x + 16, MAP_Y + 124, '', { ...lettering(12), color: '#55607f' });
+    this.barText = this.add.text(x + 16, MAP_Y + BAR_Y - 1, '', { ...lettering(13), color: INK, lineSpacing: BAR_GAP - 15 });
+    this.routText = this.add.text(x + 16, MAP_Y + 121, '', { ...lettering(12), color: '#55607f' }).setWordWrapWidth(w - 32).setName('breaking');
     this.objText = this.add.text(x + 16, MAP_Y + 145, '', { ...lettering(13), color: INK, lineSpacing: 2.5 }).setWordWrapWidth(w - 32);
     if (this.state.scenario.tutorial) {
       // no army can break in a lesson, so the list of lessons takes the room of the strength bars as well
@@ -4036,11 +4041,11 @@ export class BattleScene extends Phaser.Scene {
     help.raise();
     let over: Side | null = null;
     this.tellBreak = () => {
-      if (over) help.show(PANEL_X - 6, MAP_Y + 83 + (over === 'union' ? 0 : 30), 'left', breakingPoint(this.state, over), this.phone.active ? this.cameras.main.worldView : undefined);
+      if (over) help.show(PANEL_X - 6, MAP_Y + BAR_Y + 7 + (over === 'union' ? 0 : BAR_GAP), 'left', breakingPoint(this.state, over), this.phone.active ? this.cameras.main.worldView : undefined);
       else help.hide();
     };
     (['union', 'confederate'] as Side[]).forEach((side, i) => {
-      const zone = this.add.zone(PANEL_X + 14, MAP_Y + 69 + i * 30, PANEL_W - 28, 28).setOrigin(0).setInteractive({ cursor: 'help' }).setName(`breaks ${side}`);
+      const zone = this.add.zone(PANEL_X + 14, MAP_Y + BAR_Y - 5 + i * BAR_GAP, PANEL_W - 28, BAR_GAP - 2).setOrigin(0).setInteractive({ cursor: 'help' }).setName(`breaks ${side}`);
       const point = (on: boolean) => () => {
         over = on ? side : null;
         this.tellBreak?.();
@@ -4105,8 +4110,9 @@ export class BattleScene extends Phaser.Scene {
     const bw = PANEL_W - 148;
     const lines: string[] = [];
     let marks = false;
+    let safe: Side | null = null;
     (['union', 'confederate'] as Side[]).forEach((side, i) => {
-      const y = MAP_Y + 76 + i * 30;
+      const y = MAP_Y + BAR_Y + i * BAR_GAP;
       const frac = shareLeft(this.state, side);
       g.fillStyle(0x101c44, 1).fillRect(bx - 2, y - 2, bw + 4, 18).fillStyle(0xc3cbe2, 1).fillRect(bx, y, bw, 14);
       g.fillStyle(SIDE_COLORS[side].main, 1).fillRect(bx, y, bw * frac, 14).fillStyle(0xffffff, 0.28).fillRect(bx, y, bw * frac, 4);
@@ -4115,12 +4121,21 @@ export class BattleScene extends Phaser.Scene {
       if (rout && canRout(this.state, side)) {
         marks = true;
         for (const [width, color] of [[6, 0xffffff], [3, 0x1a1a1a]]) g.lineStyle(width, color, 1).lineBetween(rx, y - 4, rx, y + 18);
+      } else if (rout && shielded(this.state, side)) {
+        // the mark is open in the middle: this army cannot break below it for now
+        safe = side;
+        for (const [width, color] of [[6, 0xffffff], [3, 0x1a1a1a]]) g.lineStyle(width, color, 1).lineBetween(rx, y - 4, rx, y + 1).lineBetween(rx, y + 13, rx, y + 18);
       }
       lines.push(`${SIDE_COLORS[side].name} ${wholePercent(frac)}%`);
     });
     this.barText.setText(lines.join('\n'));
     this.tellBreak?.();
-    this.routText.setText(marks ? 'Below its black mark, an army loses.' : '');
+    // which army cannot break, and the objectives that keep it from breaking, by their names
+    const held = safe ? `${safe === 'union' ? 'The Union' : 'Confederates'} cannot break while ${whileFull(shielding(this.state, safe))}.` : '';
+    this.routText.setFontSize(12).setText(held || (marks ? 'Below its black mark, an army loses.' : ''));
+    // it has two lines over the objectives: a little smaller first, if it is longer
+    for (let size = 11; size >= 10 && this.routText.getWrappedText().length > 2; size--) this.routText.setFontSize(size);
+    this.routText.setY(MAP_Y + (this.routText.getWrappedText().length > 1 ? BAR_Y + BAR_GAP + 18 : 121));
 
     const lessons = this.state.scenario.tutorial?.steps.length;
     const all = this.state.scenario.needsAll?.[0];

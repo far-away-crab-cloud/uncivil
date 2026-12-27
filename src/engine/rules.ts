@@ -320,6 +320,11 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
     text: 'Its three campaigns can be played again, as the Confederates. The other campaigns and the whole war are not listed for now. Every battle can still be fought by itself.',
   },
   {
+    id: 'unbroken-2026-12-26',
+    name: 'An army that still has its objectives at 20/20 cannot break',
+    text: 'This is for the army that wins when time runs out. To break it, the other side must first start to take one of its objectives, so that it has fewer than 20 capture points. The side panel says which objectives those are, and the log says when the army can break again.',
+  },
+  {
     id: 'targets-2026-12-25',
     name: 'The computer has learned to aim',
     text: 'It chooses its targets better at every level. On Normal and Hard its units also attack together, and it is not so easily baited.',
@@ -804,6 +809,8 @@ export const keepsTaking = (state: GameState, u: Unit): boolean => !!u.taking &&
 export function capture(state: GameState, unit: Unit, outright = false): { done: boolean; left: number } {
   const obj = objectiveAt(state, unit.x, unit.y);
   if (!obj || !canCapture(state, unit)) return { done: false, left: obj?.capturePoints ?? 0 };
+  const safe = shielded(state, obj.owner);
+  const keeper = obj.owner;
   obj.capturePoints -= outright ? obj.capturePoints : displayHp(unit);
   unit.acted = true;
   unit.moved = true;
@@ -817,6 +824,7 @@ export function capture(state: GameState, unit: Unit, outright = false): { done:
   } else {
     state.log.push(`${unit.name} is taking ${obj.name} (${obj.capturePoints} left)`);
   }
+  breakNews(state, obj, keeper, safe);
   checkVictory(state);
   return { done, left: obj.capturePoints };
 }
@@ -837,9 +845,11 @@ function winBack(state: GameState): void {
     const u = unitAt(state, o.x, o.y);
     if (u && u.side !== o.owner) continue;
     const by = u && fights(u) ? Math.max(DRIFT, displayHp(u)) : DRIFT;
+    const safe = shielded(state, o.owner);
     o.capturePoints = Math.min(CAPTURE_POINTS, o.capturePoints + by);
     const now = o.capturePoints === CAPTURE_POINTS ? 'safe again' : `${o.capturePoints} of ${CAPTURE_POINTS}`;
     state.log.push(u ? `${o.name} won back by ${u.name} (${now})` : `${o.name} recovers (${now})`);
+    breakNews(state, o, o.owner, safe);
   }
 }
 
@@ -877,6 +887,7 @@ function counterattack(state: GameState): void {
     o.owner = state.active;
     o.capturePoints = hasRule(state, 'contested') ? Math.min(CAPTURE_POINTS, displayHp(u)) : CAPTURE_POINTS;
     state.log.push(`${u.name} wins back ${o.name}!`);
+    breakNews(state, o, o.owner, false);
   }
   if (holdsAll(state) === otherSide(state.active)) placeFell(state);
 }
@@ -886,7 +897,10 @@ function resetAbandonedCaptures(state: GameState): void {
   for (const o of state.objectives) {
     if (o.owner === o.capturedBy) continue;
     const u = unitAt(state, o.x, o.y);
-    if (!u || u.side !== o.capturedBy) o.capturePoints = CAPTURE_POINTS;
+    if (u?.side === o.capturedBy || o.capturePoints >= CAPTURE_POINTS) continue;
+    const safe = shielded(state, o.owner);
+    o.capturePoints = CAPTURE_POINTS;
+    breakNews(state, o, o.owner, safe);
   }
 }
 
@@ -1210,10 +1224,44 @@ export function previewArrival(state: GameState, specs: UnitSpec[]): Unit[] {
   return ghosts;
 }
 
-/** Whether a side can be routed yet; some armies cannot before all of their men are up. */
-export function canRout(state: GameState, side: Side): boolean {
-  return !(state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side));
+/**
+ * The objectives that keep an army from breaking, while every one of them is still its own at all of its capture
+ * points: those of the side that wins when time runs out, which the other side wins by taking. Empty for the other
+ * side, for a side with no such place, and in a replay from before that rule.
+ */
+export function shielding(state: GameState, side: Side): Objective[] {
+  const sc = state.scenario;
+  if (sc.oldBreak || sc.tutorial || sc.annihilation || sc.contest || sc.turnLimitWinner !== side) return [];
+  return state.objectives.filter((o) => o.capturedBy !== side);
 }
+
+/** Whether an army cannot break now, because the enemy has not begun to take any objective it has to keep. */
+export function shielded(state: GameState, side: Side): boolean {
+  const kept = shielding(state, side);
+  return kept.length > 0 && kept.every((o) => o.owner === side && o.capturePoints >= CAPTURE_POINTS);
+}
+
+/**
+ * Whether a side can be routed yet. Some armies cannot before all of their men are up, and the one that wins when
+ * time runs out cannot while every objective it has to keep is at 20/20.
+ */
+export function canRout(state: GameState, side: Side): boolean {
+  return !(state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side)) && !shielded(state, side);
+}
+
+/** "Marye's Heights and Prospect Hill", as a sentence names the objectives that keep an army from breaking. */
+export const namesOf = (places: readonly Objective[]): string => {
+  const names = places.map((o) => o.name);
+  return names.length > 2 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join(' and ');
+};
+
+/** For the log, when a change to `o` has changed whether its owner's army can break. */
+const breakNews = (state: GameState, o: Objective, side: Side, before: boolean): void => {
+  const now = shielded(state, side);
+  if (now === before) return;
+  const army = `The ${side === 'union' ? 'Union' : 'Confederate'} army`;
+  state.log.push(now ? `${army} cannot break: ${o.name} is back at ${CAPTURE_POINTS}/${CAPTURE_POINTS}.` : `${army} can break now: ${o.name} is below ${CAPTURE_POINTS}/${CAPTURE_POINTS}.`);
+};
 
 export function checkVictory(state: GameState): void {
   if (state.result) return;

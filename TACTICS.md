@@ -33,7 +33,9 @@ in strength: a full unit is worth its `value` in `UNIT_STATS`.
 - less the return fire.
 
 **The armies' breaking points** (`strain`): the nearer our army is to breaking, the more our losses count, and the nearer the enemy's is, the
-more his do. A side that wins when time runs out minds its losses more from the start, as it need not fight.
+more his do. A side that wins when time runs out minds its losses more from the start, as it need not fight. An army that cannot break,
+because every objective it has to keep is at 20/20, is not near breaking however few men it has (`shielded`): to break it, an objective
+has to be begun first.
 
 ## On Normal and Hard only
 

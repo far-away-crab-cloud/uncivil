@@ -1,6 +1,7 @@
 # How orders, narration and dialog are written
 
-Read this before writing or changing any order, narrator's line or dialog. The jokes have a guide of their own,
+Read this before writing or changing any order, narrator's line or dialog, and any other words the player reads: a line in the side panel,
+a note, the log, a rule in [RULES.md](RULES.md), the Changes box. The jokes have a guide of their own,
 [HUMOR.md](HUMOR.md). Both apply to every line.
 
 **The reader has never heard of the battle.** These rules come from going through Fort Sumter and First Bull Run line by line in
@@ -15,6 +16,8 @@ December 2026. `src/scenario/fortsumter.ts` and `src/scenario/bullrun.ts` are th
   surname will do.
 - **Don't be afraid of detail the reader likely doesn't know:** where a march began and where it goes, why it is late, what
   people expect to happen. If it gets long, make it two lines.
+- **Call a thing what the game calls it, with the number on the screen.** An objective is an objective, by its name, and its capture points are
+  "20/20". No figure of speech stands in for a rule: the player may have no idea what it means.
 - **Give a reason or a consequence** where the reader would ask "so what?".
 - **Explain the terms of the time** in passing, or use a plain word: cannon, train, sentries.
 - **Name only places that are on the map,** or say in a word or two where they are ("the fords in the southeast"). In orders, say where on the map something is
@@ -30,6 +33,7 @@ December 2026. `src/scenario/fortsumter.ts` and `src/scenario/bullrun.ts` are th
 | Tyler will pretend to attack. | Brigadier General Tyler, who commands our First Division, will pretend to attack. |
 | The march has taken longer than planned. | We left our camps around Centreville at two in the morning, and it is more than ten miles to Sudley Ford. |
 | We're on the hill! | General McDowell, my division is on Henry House Hill! |
+| The army cannot break while its ground is untouched. | Confederates cannot break while the courthouse is at 20/20. |
 
 ## Show it on the map
 

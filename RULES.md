@@ -306,7 +306,14 @@ A battle ends at once when one of these is true:
 4. **A special goal** is met or lost: units that get off the map, wagons, civilians or a flagship to be kept safe, or a fort to be kept from burning.
 5. **Time runs out:** after the last turn the side named in [the table](#14-the-battles) wins. Where a place is contested, it is whoever stands on it, or else whoever has more health within 2 tiles of it.
 
-In some battles a side [cannot break](#conditions-of-single-battles) before all of its men are up.
+**An army that cannot break.** The army that wins when time runs out does not break while every objective it has to keep is still its own and at 20 capture points of 20. Only objectives that the other side can take count. The side panel names them: "Confederates cannot break while the courthouse is at 20/20."
+
+1. As soon as the enemy starts to take one of them, so that it has fewer than 20 points, that army can break again. If it is below its mark by then, it breaks at once.
+2. It cannot break again once every such objective is back at 20/20 ([contested ground](#6-objectives) says how an objective wins its points back).
+3. The other army breaks at its mark whatever it holds.
+4. An army with no objective to keep breaks at its mark, as does every army where the battle is for [contested ground at the end](#14-the-battles) or has no objectives.
+
+In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up.
 
 **Medals:** a win earns one star, and two or three for keeping more of the army. How much that takes is set for each battle and side.
 

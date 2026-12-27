@@ -1,10 +1,10 @@
 // Why the eval bar stands where it does, in words: how the battles that the computer played on from here ended, and
 // what there is to see on the field.
 
-import { UNIT_STATS } from './data';
+import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import type { End } from './lookahead';
-import { armyLeft, hasFallen, canRout, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
-import type { GameState, Side } from './types';
+import { armyLeft, hasFallen, namesOf, pendingReinforcements, shielded, shielding, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
+import type { GameState, Objective, Side } from './types';
 
 const SIDES: Side[] = ['union', 'confederate'];
 const ARMY: Record<Side, string> = { union: 'Union', confederate: 'Confederate' };
@@ -48,9 +48,18 @@ export function breakingPoint(state: GameState, side: Side): string {
   const units = state.units.filter((u) => u.side === side && inLine(u, state.scenario)).length;
   const health = Math.max(1, Math.ceil(lose / 10));
   const average = Math.max(1, Math.round((lose * units) / Math.max(1, left)));
-  const waits = canRout(state, side) ? '' : '\nNot before all of its men are up';
-  return `Will break or rout below ${Math.round(below * 100)}%\nAbout ${health} more health, or ${average} average unit${average === 1 ? '' : 's'}${waits}`;
+  const kept = shielding(state, side);
+  const mark = `${Math.round(below * 100)}%`;
+  if (shielded(state, side)) return `Cannot break while ${whileFull(kept)}\nOnce ${kept.length > 1 ? 'one of them' : 'it'} is below ${FULL}: breaks below ${mark}`;
+  const waits = state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side) ? '\nNot before all of its men are up' : '';
+  const again = kept.length && kept.every((o) => o.owner === side) ? `\nCannot break once ${whileFull(kept, 'back at')}` : '';
+  return `Will break or rout below ${mark}\nAbout ${health} more health, or ${average} average unit${average === 1 ? '' : 's'}${waits}${again}`;
 }
+
+const FULL = `${CAPTURE_POINTS}/${CAPTURE_POINTS}`;
+
+/** "the courthouse is at 20/20", "Marye's Heights and Prospect Hill are at 20/20": what keeps an army from breaking. */
+export const whileFull = (kept: readonly Objective[], at = 'at'): string => `${namesOf(kept)} ${kept.length > 1 ? 'are' : 'is'} ${at} ${FULL}`;
 
 /** `ends`: of the battles played on, or null while there are none. */
 export function why(state: GameState, ends: readonly End[] | null): string[] {
@@ -59,7 +68,8 @@ export function why(state: GameState, ends: readonly End[] | null): string[] {
   out.push(
     SIDES.map((s) => {
       const left = wholePercent(shareLeft(state, s));
-      return `${ARMY[s]} army: ${left}% left${sc.annihilation ? '' : `, breaks below ${Math.round(sc.routThreshold[s] * 100)}%`}.`;
+      const breaks = shielded(state, s) ? `cannot break while ${whileFull(shielding(state, s))}` : `breaks below ${Math.round(sc.routThreshold[s] * 100)}%`;
+      return `${ARMY[s]} army: ${left}% left${sc.annihilation ? '' : `, ${breaks}`}.`;
     }).join('\n'),
   );
   if (!sc.annihilation) out.push(...pressed(state));

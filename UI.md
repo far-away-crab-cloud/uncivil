@@ -105,6 +105,8 @@ here changes, change it here in the same commit.
   raised. A phone has the same bar, with the turn and the goals on the last plate, and says over its menu which battle it is and when. In a replay that menu has two columns, to fit under it. The arrow points to where the wind comes from, as the
   words under it say when it is pointed at. The hand of the dial goes with the sun.
 - **The side panel** has, from the top, whose turn it is, the turns, the objectives, then the unit that was picked or the list of units.
+  Each army's bar has a black mark where it breaks. The mark is open in the middle while that army cannot break, and the line under the bars then
+  names the objectives that keep it from breaking, with their points, in two lines at most.
   Whose turn it is stands on a plate in that side's color, with its square or circle. The headings of the objectives and the casualties are on pale
   blue bands. Where nothing is pointed at, it says what the space is for.
   In the list a dark box round the silhouette of a kind heads the units of that kind, so that they read as one group.

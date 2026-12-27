@@ -30,6 +30,7 @@ import {
   reachableTiles,
   SIGNAL_REACH,
   armyLeft,
+  shielded,
   targetsFrom,
   terrainAt,
   toBridge,
@@ -115,7 +116,7 @@ function aboutToLose(state: GameState, side: Side): { x: number; y: number } | t
   if (taking) return taking;
   const line = state.scenario.routThreshold[side];
   const { left, of } = armyLeft(state, side);
-  if (LAST_STAND_ROUT && line > 0 && left < (line + LAST_STAND_MARGIN) * of) return true;
+  if (LAST_STAND_ROUT && line > 0 && !shielded(state, side) && left < (line + LAST_STAND_MARGIN) * of) return true;
   return null;
 }
 

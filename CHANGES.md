@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.18.0
+
+- The army that wins when time runs out cannot break while every objective it has to keep is at 20/20. Once the enemy starts to take one, it can break again. The side panel names the objectives.
+
 ## 0.17.0
 
 - The three campaigns of the Army of Northern Virginia can be played again, as the Confederates.
