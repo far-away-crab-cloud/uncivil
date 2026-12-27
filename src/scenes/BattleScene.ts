@@ -4525,7 +4525,8 @@ export class BattleScene extends Phaser.Scene {
     const fit = () => {
       this.infoText.setY(top);
       for (const size of [17, 16, 15, 14, 13, 12]) if ((size > 12 && fits(size, 3)) || fits(size, 0)) return true;
-      return this.infoText.y + this.infoText.height <= MAP_Y + INFO_END;
+      // (it may take the line of the casualties, which is hidden then, but not the log's)
+      return this.infoText.y + this.infoText.height <= MAP_Y + INFO_END + 18;
     };
     // a unit with very much to say under its card gets by with fewer lines of notes on it, so that nothing is written over the log
     for (let lines = NOTE_LINES - 1; !fit() && lines > 0 && focus && !firing; lines--) top = under + this.showUnitTable(focus, under, lines);

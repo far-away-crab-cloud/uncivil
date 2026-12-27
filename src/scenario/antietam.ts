@@ -7,6 +7,12 @@
 // north in the morning, the center at midday and the south in the afternoon, so
 // most of McClellan's army arrives turn by turn.
 //
+// The Confederate brigades are small, as they were: General Lee's army lost perhaps a third of its men to
+// straggling on the march into Maryland, and its brigades averaged about 800 men here against 1,500 in a
+// Union brigade (men.ts). They start at 8.5 of 10, the four smallest at 6.5. With all of them at 10
+// (before 0.24.17) the two armies were the same size on the map, and a Union player who played as well as
+// the computer won no game in 12. Since: 11 in 12 as the Union, 11 in 12 as the Confederates.
+//
 // Dialog is dramatized. Hood's answer to Lee about his division is reported in
 // several period accounts.
 //
@@ -72,6 +78,7 @@ export const ANTIETAM: Scenario = {
   // General A. P. Hill's division comes up from Harpers Ferry on turn 10, as it did, in time to save General Lee's right
   noRoutWhileWaiting: ['confederate'],
   routThreshold: { union: 0.2, confederate: 0.2 },
+  under: { confederate: 'many men fell out on the march into Maryland' },
   objectives: [{ id: 'sharpsburg', name: 'Sharpsburg', x: 7, y: 10, owner: 'confederate', capturedBy: 'union' }],
 
   units: [
@@ -95,28 +102,28 @@ export const ANTIETAM: Scenario = {
     { id: 'u_farnsworth', side: 'union', type: 'cavalry', name: '2nd Brigade (Farnsworth)', leader: 'Col. John Farnsworth', x: 18, y: 10, order: { kind: 'hold', radius: 2, untilTurn: 9 } },
 
     // ---- Confederate: Jackson's line, facing north ----
-    { id: 'c_douglass', side: 'confederate', type: 'infantry', name: "Lawton's Brigade (Douglass)", leader: 'Col. Marcellus Douglass', x: 9, y: 4, order: { kind: 'hold', radius: 2 } },
-    { id: 'c_walker', side: 'confederate', type: 'infantry', name: "Trimble's Brigade (Walker)", leader: 'Col. James Walker', x: 11, y: 5, order: { kind: 'hold', radius: 2 } },
-    { id: 'c_hays', side: 'confederate', type: 'infantry', name: 'Louisiana Tigers (Hays)', leader: 'Brig. Gen. Harry Hays', x: 8, y: 5, hp: 75, under: 'shrunk to a few hundred men', order: { kind: 'hold', radius: 2 } },
-    { id: 'c_early', side: 'confederate', type: 'infantry', name: "Early's Brigade", leader: 'Brig. Gen. Jubal Early', x: 4, y: 4, order: { kind: 'defend', x: 5, y: 4, radius: 2 } },
-    { id: 'c_grigsby', side: 'confederate', type: 'infantry', name: 'Stonewall Brigade (Grigsby)', leader: 'Col. Andrew Grigsby', x: 6, y: 3, hp: 75, under: 'shrunk to a few hundred men', order: { kind: 'defend', x: 6, y: 4, radius: 1 } },
-    { id: 'c_starke', side: 'confederate', type: 'infantry', name: "Starke's Brigade", leader: 'Brig. Gen. William Starke', x: 5, y: 4, order: { kind: 'defend', x: 6, y: 5, radius: 2 } },
-    { id: 'c_wofford', side: 'confederate', type: 'infantry', name: 'Texas Brigade (Wofford)', leader: 'Col. William Wofford', x: 6, y: 6, order: { kind: 'defend', x: 7, y: 5, radius: 2 } },
-    { id: 'c_law', side: 'confederate', type: 'infantry', name: "Law's Brigade", leader: 'Col. Evander Law', x: 5, y: 6, order: { kind: 'defend', x: 8, y: 5, radius: 2 } },
+    { id: 'c_douglass', side: 'confederate', type: 'infantry', name: "Lawton's Brigade (Douglass)", leader: 'Col. Marcellus Douglass', x: 9, y: 4, hp: 85, order: { kind: 'hold', radius: 2 } },
+    { id: 'c_walker', side: 'confederate', type: 'infantry', name: "Trimble's Brigade (Walker)", leader: 'Col. James Walker', x: 11, y: 5, hp: 85, order: { kind: 'hold', radius: 2 } },
+    { id: 'c_hays', side: 'confederate', type: 'infantry', name: 'Louisiana Tigers (Hays)', leader: 'Brig. Gen. Harry Hays', x: 8, y: 5, hp: 65, under: 'shrunk to a few hundred men', order: { kind: 'hold', radius: 2 } },
+    { id: 'c_early', side: 'confederate', type: 'infantry', name: "Early's Brigade", leader: 'Brig. Gen. Jubal Early', x: 4, y: 4, hp: 85, order: { kind: 'defend', x: 5, y: 4, radius: 2 } },
+    { id: 'c_grigsby', side: 'confederate', type: 'infantry', name: 'Stonewall Brigade (Grigsby)', leader: 'Col. Andrew Grigsby', x: 6, y: 3, hp: 65, under: 'shrunk to a few hundred men', order: { kind: 'defend', x: 6, y: 4, radius: 1 } },
+    { id: 'c_starke', side: 'confederate', type: 'infantry', name: "Starke's Brigade", leader: 'Brig. Gen. William Starke', x: 5, y: 4, hp: 85, order: { kind: 'defend', x: 6, y: 5, radius: 2 } },
+    { id: 'c_wofford', side: 'confederate', type: 'infantry', name: 'Texas Brigade (Wofford)', leader: 'Col. William Wofford', x: 6, y: 6, hp: 85, order: { kind: 'defend', x: 7, y: 5, radius: 2 } },
+    { id: 'c_law', side: 'confederate', type: 'infantry', name: "Law's Brigade", leader: 'Col. Evander Law', x: 5, y: 6, hp: 85, order: { kind: 'defend', x: 8, y: 5, radius: 2 } },
     { id: 'c_pelham', side: 'confederate', type: 'horse', name: 'Horse Artillery (Pelham)', leader: 'Capt. John Pelham', x: 4, y: 2, order: { kind: 'hold', radius: 1 } },
     { id: 'c_flee', side: 'confederate', type: 'cavalry', name: "Fitz Lee's Cavalry", leader: 'Brig. Gen. Fitzhugh Lee', x: 3, y: 2, order: { kind: 'hold', radius: 3 } },
     { id: 'c_sdlee', side: 'confederate', type: 'artillery', name: "S. D. Lee's Guns", leader: 'Col. Stephen D. Lee', x: 8, y: 7, order: { kind: 'defend', x: 8, y: 8, radius: 1 } },
     // ---- Confederate: D. H. Hill, in the sunken road ----
-    { id: 'c_ripley', side: 'confederate', type: 'infantry', name: "Ripley's Brigade", leader: 'Brig. Gen. Roswell Ripley', x: 9, y: 6, order: { kind: 'defend', x: 9, y: 7, radius: 1 } },
-    { id: 'c_rodes', side: 'confederate', type: 'infantry', name: "Rodes's Brigade", leader: 'Brig. Gen. Robert Rodes', x: 10, y: 8, order: { kind: 'hold', radius: 1 } },
-    { id: 'c_gbanderson', side: 'confederate', type: 'infantry', name: "G. B. Anderson's Brigade", leader: 'Brig. Gen. George B. Anderson', x: 12, y: 8, order: { kind: 'hold', radius: 1 } },
+    { id: 'c_ripley', side: 'confederate', type: 'infantry', name: "Ripley's Brigade", leader: 'Brig. Gen. Roswell Ripley', x: 9, y: 6, hp: 85, order: { kind: 'defend', x: 9, y: 7, radius: 1 } },
+    { id: 'c_rodes', side: 'confederate', type: 'infantry', name: "Rodes's Brigade", leader: 'Brig. Gen. Robert Rodes', x: 10, y: 8, hp: 85, order: { kind: 'hold', radius: 1 } },
+    { id: 'c_gbanderson', side: 'confederate', type: 'infantry', name: "G. B. Anderson's Brigade", leader: 'Brig. Gen. George B. Anderson', x: 12, y: 8, hp: 85, order: { kind: 'hold', radius: 1 } },
     // ---- Confederate: Longstreet's right ----
-    { id: 'c_gtanderson', side: 'confederate', type: 'infantry', name: "G. T. Anderson's Brigade", leader: 'Col. George T. Anderson', x: 8, y: 10, order: { kind: 'hold', radius: 2 } },
-    { id: 'c_drayton', side: 'confederate', type: 'infantry', name: "Drayton's Brigade", leader: 'Brig. Gen. Thomas Drayton', x: 9, y: 11, order: { kind: 'hold', radius: 2 } },
-    { id: 'c_kemper', side: 'confederate', type: 'infantry', name: "Kemper's Brigade", leader: 'Brig. Gen. James Kemper', x: 8, y: 12, hp: 75, under: 'shrunk to a few hundred men', order: { kind: 'hold', radius: 2 } },
+    { id: 'c_gtanderson', side: 'confederate', type: 'infantry', name: "G. T. Anderson's Brigade", leader: 'Col. George T. Anderson', x: 8, y: 10, hp: 85, order: { kind: 'hold', radius: 2 } },
+    { id: 'c_drayton', side: 'confederate', type: 'infantry', name: "Drayton's Brigade", leader: 'Brig. Gen. Thomas Drayton', x: 9, y: 11, hp: 85, order: { kind: 'hold', radius: 2 } },
+    { id: 'c_kemper', side: 'confederate', type: 'infantry', name: "Kemper's Brigade", leader: 'Brig. Gen. James Kemper', x: 8, y: 12, hp: 65, under: 'shrunk to a few hundred men', order: { kind: 'hold', radius: 2 } },
     { id: 'c_walton', side: 'confederate', type: 'artillery', name: 'Washington Artillery', leader: 'Col. James Walton', x: 8, y: 11, order: { kind: 'hold', radius: 1 } },
-    { id: 'c_toombs', side: 'confederate', type: 'infantry', name: "Toombs's Georgians", leader: 'Brig. Gen. Robert Toombs', x: 13, y: 12, hp: 75, under: 'shrunk to a few hundred men', order: { kind: 'hold', radius: 1 } },
-    { id: 'c_ransom', side: 'confederate', type: 'infantry', name: "Ransom's Brigade", leader: 'Brig. Gen. Robert Ransom', x: 12, y: 14, order: { kind: 'hold', radius: 2 } },
+    { id: 'c_toombs', side: 'confederate', type: 'infantry', name: "Toombs's Georgians", leader: 'Brig. Gen. Robert Toombs', x: 13, y: 12, hp: 65, under: 'shrunk to a few hundred men', order: { kind: 'hold', radius: 1 } },
+    { id: 'c_ransom', side: 'confederate', type: 'infantry', name: "Ransom's Brigade", leader: 'Brig. Gen. Robert Ransom', x: 12, y: 14, hp: 85, order: { kind: 'hold', radius: 2 } },
     { id: 'u_signal', side: 'union', type: 'signal', name: 'Signal Corps, Elk Ridge', leader: 'Lt. Joseph Gloskoski', x: 18, y: 8, hp: 40, order: { kind: 'hold', radius: 0 } },
     { id: 'u_engineers', side: 'union', type: 'engineer', name: 'U.S. Engineer Battalion', leader: 'Capt. James Duane', x: 17, y: 10, hp: 60 },
     { id: 'u_2uss', side: 'union', type: 'sharpshooter', name: '2nd U.S. Sharpshooters', leader: 'Col. Henry Post', x: 9, y: 1, hp: 50 },
@@ -151,16 +158,16 @@ export const ANTIETAM: Scenario = {
     {
       turn: 4, side: 'confederate',
       units: [
-        { id: 'c_barksdale', side: 'confederate', type: 'infantry', name: "Barksdale's Mississippians", leader: 'Brig. Gen. William Barksdale', x: 5, y: 9, order: { kind: 'defend', x: 6, y: 6, radius: 2 } },
-        { id: 'c_kershaw', side: 'confederate', type: 'infantry', name: "Kershaw's Brigade", leader: 'Brig. Gen. Joseph Kershaw', x: 4, y: 9, order: { kind: 'defend', x: 7, y: 7, radius: 2 } },
+        { id: 'c_barksdale', side: 'confederate', type: 'infantry', name: "Barksdale's Mississippians", leader: 'Brig. Gen. William Barksdale', x: 5, y: 9, hp: 85, order: { kind: 'defend', x: 6, y: 6, radius: 2 } },
+        { id: 'c_kershaw', side: 'confederate', type: 'infantry', name: "Kershaw's Brigade", leader: 'Brig. Gen. Joseph Kershaw', x: 4, y: 9, hp: 85, order: { kind: 'defend', x: 7, y: 7, radius: 2 } },
       ],
     },
-    { turn: 6, side: 'confederate', from: 'west', units: [{ id: 'c_wright', side: 'confederate', type: 'infantry', name: "Wright's Brigade", leader: 'Brig. Gen. Ambrose Wright', x: 7, y: 9, order: { kind: 'defend', x: 11, y: 8, radius: 1 } }] },
+    { turn: 6, side: 'confederate', from: 'west', units: [{ id: 'c_wright', side: 'confederate', type: 'infantry', name: "Wright's Brigade", leader: 'Brig. Gen. Ambrose Wright', x: 7, y: 9, hp: 85, order: { kind: 'defend', x: 11, y: 8, radius: 1 } }] },
     {
       turn: 10, side: 'confederate',
       units: [
-        { id: 'c_gregg', side: 'confederate', type: 'infantry', name: "Gregg's South Carolinians", leader: 'Brig. Gen. Maxcy Gregg', x: 2, y: 11, order: { kind: 'defend', x: 8, y: 12, radius: 3 } },
-        { id: 'c_archer', side: 'confederate', type: 'infantry', name: "Archer's Brigade", leader: 'Brig. Gen. James Archer', x: 1, y: 11, order: { kind: 'defend', x: 7, y: 11, radius: 3 } },
+        { id: 'c_gregg', side: 'confederate', type: 'infantry', name: "Gregg's South Carolinians", leader: 'Brig. Gen. Maxcy Gregg', x: 2, y: 11, hp: 85, order: { kind: 'defend', x: 8, y: 12, radius: 3 } },
+        { id: 'c_archer', side: 'confederate', type: 'infantry', name: "Archer's Brigade", leader: 'Brig. Gen. James Archer', x: 1, y: 11, hp: 85, order: { kind: 'defend', x: 7, y: 11, radius: 3 } },
       ],
     },
   ],
@@ -200,7 +207,7 @@ export const ANTIETAM: Scenario = {
       "In the south, at the bottom of the map, Maj. Gen. Ambrose Burnside's men can cross the creek at the bridge that is now called Burnside's Bridge, or below it at Snavely's Ford. Hurry: a Confederate division under Maj. Gen. A. P. Hill is marching here from Harpers Ferry, 17 miles away, and arrives on turn 10.",
     ],
     confederate: [
-      "You are General Robert E. Lee, and you command the Confederate army around the village of Sharpsburg. You are outnumbered, with the Potomac River at your back.",
+      "You are General Robert E. Lee, and you command the Confederate army around the village of Sharpsburg. You are outnumbered, with the Potomac River at your back. Your brigades are small: many of your men fell out on the march into Maryland.",
       'The Union army will come from the north first, at the top of the map, then over the creek in the center, then in the south. Move your men to meet each blow.',
       'The corn in the north stands higher than a man, and is good cover for your men, but only until somebody is hit in it. Then the bullets have cut it down.',
       'The West Woods and the sunken road, a farm lane worn down below the fields, are strong positions. Do not leave them without a reason.',
@@ -340,7 +347,7 @@ export const ANTIETAM: Scenario = {
     },
     confederate: {
       text: "Your win at Chantilly cost the Union general Pope his wagons, and your men have had something to eat. More of them have kept up: General Richard Garnett's brigade stands with General Longstreet, south of Sharpsburg.",
-      unit: { id: 'c_garnett', side: 'confederate', type: 'infantry', name: "Garnett's Brigade", leader: 'Brig. Gen. Richard Garnett', x: 10, y: 11, hp: 75, under: 'shrunk to a few hundred men', order: { kind: 'hold', radius: 2 } },
+      unit: { id: 'c_garnett', side: 'confederate', type: 'infantry', name: "Garnett's Brigade", leader: 'Brig. Gen. Richard Garnett', x: 10, y: 11, hp: 65, under: 'shrunk to a few hundred men', order: { kind: 'hold', radius: 2 } },
     },
   },
 

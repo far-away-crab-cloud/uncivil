@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.17
+
+- **Antietam: the Confederate brigades are their real size.** General Lee's army lost perhaps a third of its men on the march into Maryland, and its brigades were about half as large as the Union's. They now start at 9/10, the four smallest at 7/10, and each card says why.
+- Before, both armies were the same size on the map, and the Union had almost no way to win. Now either side can win it, and it is decided in the last four turns.
+- A replay or a saved battle from before this version plays as it did.
+
 ## 0.24.15
 
 - **Second Bull Run: the Union wins by saving its army.** If it still holds Henry Hill when turn 15 is over, and has not broken, it marches away over the Stone Bridge in the night, as the real army did. Capturing the Deep Cut still wins at once.

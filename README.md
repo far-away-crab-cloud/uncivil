@@ -617,6 +617,7 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 
 - **Union** wins by capturing Sharpsburg, or by breaking the Confederate army (below 20%).
 - **Confederates** win by holding Sharpsburg through turn 16, or by breaking the Union army (below 20%).
+- The Confederate brigades are small, as they were after the march into Maryland: they start at 8.5 of 10, the four smallest at 6.5 (since 0.24.17; a Confederate brigade here averaged about 800 men, a Union one about 1,500). With all of them at 10 the armies were the same size on the map, and a player who played as well as the computer does on Normal, against the computer on Easy, won 0 games in 12 as the Union. Measured after, 30 games each: 27 as the Union, 27 as the Confederates, 15 for the Union with the computer on both sides, every game decided on turns 12 to 16.
 - Union reinforcements arrive on turns 2, 3, 5 and 8; Confederate on turns 4, 6 and 10.
 - The Cornfield is standing corn, 2 stars of cover on each of its six tiles until somebody is hit there, and none after that.
 - The Union has a Signal Corps unit on Elk Ridge, the U.S. Engineer Battalion by the Middle Bridge, who can lay another bridge over the creek, and the 2nd U.S. Sharpshooters at the Cornfield.
