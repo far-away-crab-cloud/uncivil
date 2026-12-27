@@ -85,6 +85,11 @@ the turn limit, or stars that ask for more.
   (0.24.0) all three were held to the last turn or two. The computer against itself, 12 games each on 0.24.4, for when the balance is looked
   at: Gettysburg, Confederates 11 and Union 1; Petersburg, Five Forks and Chantilly, Union 12 of 12; Brandy Station, Union 24 of 24;
   First Bull Run, Union 8 and Confederates 4; the Crater, Union 7 and Confederates 5; Spotsylvania, Confederates 10 and Union 2.
+- *December 27, 2026, Gettysburg, the number of units (0.24.6):* a unit is 100 health whatever its size, so what an army weighs is its number
+  of units. The Union had 20 units of infantry to the Confederates' 25, where the armies had 51 brigades to 37. With the computer on both sides,
+  12 games each: no Union brigades added, Confederates 12; two added, Confederates 7; four, Confederates 3; six, Confederates 1; eight,
+  none. One brigade more or less moves the result by about one game in eight, so a battle can be far out for want of two units. Four were added.
+  The script then won it from both sides: as the Confederates on turn 12 (Union 19%, Confederates 38%), as the Union on turn 14 (30% to 6%).
 - *December 26, 2026, Easy, Army of the Potomac II as the Union, by a script that plays like a careless player:* five of six won, each by
   breaking the enemy. With the rule that an army holding its objective at 20/20 cannot break, Antietam took two turns longer and left the
   Union 23% instead of 35%: attacking a place costs more now, and the star goals of such battles (`src/medals.ts`) were set before it.

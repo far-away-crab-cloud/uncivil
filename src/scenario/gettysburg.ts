@@ -1,7 +1,11 @@
 // Battle of Gettysburg, July 1-3, 1863
 //
 // One tile is very roughly 500 yards; one unit is a brigade, a group of
-// batteries or a cavalry brigade, and only about half of each army is shown.
+// batteries or a cavalry brigade, and only part of each army is shown: 24 units of
+// Union infantry, for 26 of its 51 brigades (Hays's division is one unit of three),
+// and 25 of the Confederates' 37 brigades. The Union had the
+// more men, but an attacker needs more than a defender here, and with eight more
+// Union brigades the computer never won as the Confederates (LEVELS.md).
 // North is up: the fight starts on the ridges west of the town, and the Union
 // army then falls back to the high ground south of it, in the shape of a fish
 // hook from Culp's Hill around Cemetery Hill and down to the Round Tops. Three
@@ -16,6 +20,16 @@
 
 import type { GameState, Scenario, Side } from '../engine/types';
 import { GETTYSBURG_HISTORY } from './gettysburgHistory';
+
+/**
+ * Four Union brigades of the second day that were not in the battle before 0.24.6: three that fought in the Wheatfield, and one on Culp's Hill.
+ * A replay from before then is played without them.
+ */
+const LATER = new Set(['u_cross', 'u_detrobriand', 'u_sweitzer', 'u_candy']);
+export const gettysburgBefore = (sc: Scenario): Scenario => ({
+  ...sc,
+  reinforcements: sc.reinforcements.map((r) => ({ ...r, units: r.units.filter((u) => !LATER.has(u.id)) })),
+});
 
 const unit = (s: GameState, id: string) => s.units.find((u) => u.id === id);
 const side = (s: GameState, sd: Side) => s.units.filter((u) => u.side === sd);
@@ -129,15 +143,20 @@ export const GETTYSBURG: Scenario = {
         { id: 'u_hays', side: 'union', type: 'infantry', name: "Hays's Division (Smyth)", leader: 'Brig. Gen. Alexander Hays', x: 13, y: 8, order: { kind: 'defend', x: 11, y: 8, radius: 1 } },
         { id: 'u_harrow', side: 'union', type: 'infantry', name: '1st Brigade (Harrow)', leader: 'Brig. Gen. William Harrow', x: 14, y: 11, order: { kind: 'defend', x: 12, y: 10, radius: 1 } },
         { id: 'u_kelly', side: 'union', type: 'infantry', name: 'Irish Brigade (Kelly)', leader: 'Col. Patrick Kelly', x: 14, y: 10, hp: 70, under: 'shrunk to a few hundred men', order: { kind: 'defend', x: 12, y: 11, radius: 2 } },
+        { id: 'u_cross', side: 'union', type: 'infantry', name: '1st Brigade (Cross)', leader: 'Col. Edward Cross', x: 14, y: 9, order: { kind: 'defend', x: 12, y: 10, radius: 2 } },
         { id: 'u_hazard', side: 'union', type: 'artillery', name: 'Second Corps Guns', leader: 'Capt. John Hazard', x: 13, y: 11, order: { kind: 'defend', x: 12, y: 9, radius: 1 } },
         { id: 'u_ward', side: 'union', type: 'infantry', name: '2nd Brigade (Ward)', leader: 'Brig. Gen. J. H. Hobart Ward', x: 11, y: 12, order: { kind: 'defend', x: 10, y: 12, radius: 1 } },
         { id: 'u_graham', side: 'union', type: 'infantry', name: '1st Brigade (Graham)', leader: 'Brig. Gen. Charles Graham', x: 10, y: 10, order: { kind: 'defend', x: 8, y: 10, radius: 1 } },
         { id: 'u_carr', side: 'union', type: 'infantry', name: '1st Brigade (Carr)', leader: 'Brig. Gen. Joseph Carr', x: 11, y: 10, order: { kind: 'defend', x: 9, y: 9, radius: 1 } },
+        // Birney's third brigade, in the Wheatfield between Ward and Graham; it starts there, so General Sickles need not move it
+        { id: 'u_detrobriand', side: 'union', type: 'infantry', name: '3rd Brigade (de Trobriand)', leader: 'Col. P. Régis de Trobriand', x: 11, y: 11, order: { kind: 'defend', x: 10, y: 11, radius: 1 } },
         { id: 'u_stannard', side: 'union', type: 'infantry', name: 'Vermont Brigade (Stannard)', leader: 'Brig. Gen. George Stannard', x: 15, y: 9, order: { kind: 'defend', x: 11, y: 10, radius: 2 } },
         { id: 'u_mcgilvery', side: 'union', type: 'artillery', name: 'Reserve Guns (McGilvery)', leader: 'Lt. Col. Freeman McGilvery', x: 13, y: 12, order: { kind: 'defend', x: 12, y: 11, radius: 1 } },
         { id: 'u_vincent', side: 'union', type: 'infantry', name: '3rd Brigade (Vincent)', leader: 'Col. Strong Vincent', x: 15, y: 12, order: { kind: 'defend', x: 12, y: 12, radius: 1 } },
         { id: 'u_weed', side: 'union', type: 'infantry', name: '3rd Brigade (Weed)', leader: 'Brig. Gen. Stephen Weed', x: 16, y: 12, order: { kind: 'defend', x: 12, y: 13, radius: 1 } },
         { id: 'u_day', side: 'union', type: 'infantry', name: 'U.S. Regulars (Day)', leader: 'Col. Hannibal Day', x: 16, y: 11, order: { kind: 'defend', x: 12, y: 11, radius: 2 } },
+        { id: 'u_sweitzer', side: 'union', type: 'infantry', name: '2nd Brigade (Sweitzer)', leader: 'Col. Jacob Sweitzer', x: 15, y: 11, order: { kind: 'defend', x: 11, y: 11, radius: 2 } },
+        { id: 'u_candy', side: 'union', type: 'infantry', name: '1st Brigade (Candy)', leader: 'Col. Charles Candy', x: 15, y: 8, order: { kind: 'defend', x: 15, y: 6, radius: 1 } },
         { id: 'u_greene', side: 'union', type: 'infantry', name: '3rd Brigade (Greene)', leader: 'Brig. Gen. George Greene', x: 15, y: 7, order: { kind: 'defend', x: 16, y: 7, radius: 1 } },
         { id: 'u_mcdougall', side: 'union', type: 'infantry', name: '1st Brigade (McDougall)', leader: 'Col. Archibald McDougall', x: 16, y: 9, order: { kind: 'defend', x: 16, y: 8, radius: 1 } },
         { id: 'u_ambulance2', side: 'union', type: 'ambulance', name: "Second Corps Ambulances", leader: 'Capt. Thomas Livermore', x: 14, y: 14, order: { kind: 'hold', radius: 2 } },
@@ -202,8 +221,8 @@ export const GETTYSBURG: Scenario = {
     { id: 'reynolds', name: 'John Reynolds', title: 'Maj. Gen., First Corps', side: 'union', units: ['u_cutler', 'u_meredith', 'u_baxter', 'u_stone', 'u_wainwright'] },
     { id: 'howard', name: 'Oliver O. Howard', title: 'Maj. Gen., Eleventh Corps', side: 'union', units: ['u_amsberg', 'u_ames', 'u_smith', 'u_osborn'] },
     { id: 'meade', name: 'George G. Meade', title: 'Maj. Gen., Army of the Potomac', side: 'union', at: { x: 14, y: 8 } },
-    { id: 'hancock', name: 'Winfield S. Hancock', title: 'Maj. Gen., Second Corps', side: 'union', units: ['u_webb', 'u_hays', 'u_harrow', 'u_kelly', 'u_hazard', 'u_stannard'] },
-    { id: 'sickles', name: 'Daniel Sickles', title: 'Maj. Gen., Third Corps', side: 'union', units: ['u_ward', 'u_graham', 'u_carr'] },
+    { id: 'hancock', name: 'Winfield S. Hancock', title: 'Maj. Gen., Second Corps', side: 'union', units: ['u_webb', 'u_hays', 'u_harrow', 'u_kelly', 'u_cross', 'u_hazard', 'u_stannard'] },
+    { id: 'sickles', name: 'Daniel Sickles', title: 'Maj. Gen., Third Corps', side: 'union', units: ['u_ward', 'u_graham', 'u_detrobriand', 'u_carr'] },
     { id: 'chamberlain', name: 'Joshua Chamberlain', title: 'Col., 20th Maine', side: 'union', units: ['u_vincent'] },
     { id: 'relee', name: 'Robert E. Lee', title: 'Gen., Army of Northern Virginia', side: 'confederate', at: { x: -3, y: 7 } },
     { id: 'aphill', name: 'A. P. Hill', title: 'Lt. Gen., Third Corps', side: 'confederate', units: ['c_archer', 'c_davis', 'c_pettigrew', 'c_brock', 'c_perrin', 'c_scales', 'c_wilcox', 'c_wright'] },
@@ -212,12 +231,12 @@ export const GETTYSBURG: Scenario = {
     { id: 'hood', name: 'John Bell Hood', title: 'Maj. Gen., division commander', side: 'confederate', units: ['c_law', 'c_robertson', 'c_benning', 'c_dd_sharpshooters'] },
     { id: 'pickett', name: 'George Pickett', title: 'Maj. Gen., division commander', side: 'confederate', units: ['c_garnett', 'c_armistead', 'c_kemper'] },
     { id: 'armistead', name: 'Lewis Armistead', title: 'Brig. Gen., brigade commander', side: 'confederate', units: ['c_armistead'] },
-    { id: 'birney', name: 'David B. Birney', title: 'Commanding 1st Division', side: 'union', units: ['u_ward', 'u_graham'] },
-    { id: 'sykes', name: 'George Sykes', title: 'Commanding V Corps', side: 'union', units: ['u_vincent', 'u_day', 'u_weed'] },
+    { id: 'birney', name: 'David B. Birney', title: 'Commanding 1st Division', side: 'union', units: ['u_ward', 'u_graham', 'u_detrobriand'] },
+    { id: 'sykes', name: 'George Sykes', title: 'Commanding V Corps', side: 'union', units: ['u_vincent', 'u_sweitzer', 'u_day', 'u_weed'] },
     { id: 'ayres', name: 'Romeyn B. Ayres', title: 'Commanding 2nd Division', side: 'union', units: ['u_day', 'u_weed'] },
     { id: 'barlow', name: 'Francis C. Barlow', title: 'Commanding 1st Division', side: 'union', units: ['u_ames'] },
-    { id: 'slocum', name: 'Henry W. Slocum', title: 'Commanding XII Corps', side: 'union', units: ['u_mcdougall', 'u_greene'] },
-    { id: 'geary', name: 'John W. Geary', title: 'Commanding 2nd Division', side: 'union', units: ['u_greene'] },
+    { id: 'slocum', name: 'Henry W. Slocum', title: 'Commanding XII Corps', side: 'union', units: ['u_mcdougall', 'u_greene', 'u_candy'] },
+    { id: 'geary', name: 'John W. Geary', title: 'Commanding 2nd Division', side: 'union', units: ['u_greene', 'u_candy'] },
     { id: 'pleasonton', name: 'Alfred Pleasonton', title: 'Commanding Cavalry Corps', side: 'union', units: ['u_gamble', 'u_devin', 'u_calef'] },
     { id: 'rotyler', name: 'Robert O. Tyler', title: 'Commanding Artillery Reserve', side: 'union', units: ['u_mcgilvery'] },
     { id: 'ejohnson', name: 'Edward "Allegheny" Johnson', title: 'Commanding Johnson\'s Division', side: 'confederate', units: ['c_nicholls', 'c_steuart', 'c_jones'] },

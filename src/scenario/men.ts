@@ -69,7 +69,7 @@ const MEN: Record<string, { u: string; c: string }> = {
     c: 'jones 1700~, whflee 2000~, hampton 2200~, robertson 1000~, munford 1900~',
   },
   'gettysburg-1863': {
-    u: 'gamble 1600, devin 1150, calef 75~, cutler 2015, meredith 1830, baxter 1450, stone 1315, wainwright 600, amsberg 1685, ames 1340, smith 1640, osborn 605, berdan 450~, webb 1250, hays 3648, harrow 1410, kelly 530, hazard 600, ward 2190, graham 1516, carr 1715, stannard 1950, mcgilvery 385, vincent 1335, weed 1485, day 1575, greene 1425, mcdougall 1835',
+    u: 'gamble 1600, devin 1150, calef 75~, cutler 2015, meredith 1830, baxter 1450, stone 1315, wainwright 600, amsberg 1685, ames 1340, smith 1640, osborn 605, berdan 450~, webb 1250, hays 3648, harrow 1410, kelly 530, hazard 600, ward 2190, graham 1516, carr 1715, stannard 1950, mcgilvery 385, vincent 1335, weed 1485, day 1575, greene 1425, mcdougall 1835, cross 850, detrobriand 1390, sweitzer 1420, candy 1800',
     // the source has 1,840 for Brockenbrough, but its losses and most accounts fit a brigade of about half that
     c: 'archer 1200, davis 2305, pegram 375, pettigrew 2584, brock 970~, perrin 1880, scales 1405, daniel 2160, iverson 1385, doles 1325, carter 385, gordon 1813, hays 1295, avery 1244, law 1930, robertson 1735, benning 1420, kershaw 2180, barksdale 1620, wilcox 1725, wright 1415, alexander 575, steuart 2120, jones 1520, nicholls 1105, garnett 1460, armistead 1950, kemper 1635',
   },

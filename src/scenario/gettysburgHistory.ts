@@ -138,6 +138,11 @@ export const GETTYSBURG_HISTORY: ScenarioHistory = {
       { turn: 9, x: 10, y: 11, note: 'Father Corby blesses the kneeling Irish Brigade. Then it charges into the Wheatfield.' },
       { turn: 10, x: 13, y: 11, note: 'Driven out again when the Peach Orchard falls. The field has changed hands six times.' },
     ] },
+    u_cross: { track: [
+      { turn: 7, x: 12, y: 10, note: "Caldwell's division, in reserve. Colonel Cross has tied a black handkerchief around his head today, where he always wore a red one." },
+      { turn: 9, x: 11, y: 11, note: 'Into the Wheatfield, on the left of the division. Colonel Cross is shot there, and dies that night.' },
+      { turn: 10, x: 13, y: 10, note: 'Driven out with the rest when the Peach Orchard falls.' },
+    ] },
     u_hazard: { track: [
       { turn: 7, x: 12, y: 9, note: 'Five batteries along the ridge.' },
       { turn: 13, x: 12, y: 9, note: 'Lt. Cushing, 22 and already hit twice, has his last gun rolled up to the wall. He dies giving the order to fire.' },
@@ -154,6 +159,12 @@ export const GETTYSBURG_HISTORY: ScenarioHistory = {
       { turn: 7, x: 10, y: 12, note: "The left end of Sickles's line, among the boulders of Devil's Den." },
       { turn: 8, x: 10, y: 12, note: 'Attacked by Texans and Georgians. The 124th New York counterattacks, led by two officers on horseback. Both are killed.' },
       { turn: 9, x: 11, y: 12, note: "Loses Devil's Den and three guns." },
+      { turn: 10, x: 14, y: 11, note: 'To the rear.' },
+    ] },
+    u_detrobriand: { track: [
+      { turn: 7, x: 10, y: 11, note: 'On a stony hill beside the Wheatfield, between Ward and Graham.' },
+      { turn: 8, x: 10, y: 11, note: 'Holds the Wheatfield against Georgians and South Carolinians.' },
+      { turn: 9, x: 11, y: 11, note: "Out of ammunition. It goes back when Caldwell's division comes up." },
       { turn: 10, x: 14, y: 11, note: 'To the rear.' },
     ] },
     u_graham: { track: [
@@ -184,6 +195,12 @@ export const GETTYSBURG_HISTORY: ScenarioHistory = {
       { turn: 8, x: 14, y: 13, note: 'On the way to help Sickles when it is called back to the hill.' },
       { turn: 9, x: 12, y: 13, note: "O'Rorke leads the 140th New York over the crest at a run and is killed. Soon Weed is, too." },
     ] },
+    u_sweitzer: { track: [
+      { turn: 7, x: 15, y: 11, note: 'Fifth Corps, in reserve after a night march.' },
+      { turn: 8, x: 11, y: 11, note: 'Sent to the Wheatfield.' },
+      { turn: 9, x: 10, y: 11, note: 'Goes back into the Wheatfield and is fired on from three sides. The colonel of the 4th Michigan is bayoneted holding on to his flag.' },
+      { turn: 10, x: 13, y: 11, note: 'Fights its way out.' },
+    ] },
     u_day: { track: [
       { turn: 7, x: 16, y: 11, note: 'Regular Army infantry, in reserve.' },
       { turn: 8, x: 14, y: 11, note: 'Sent toward the Wheatfield.' },
@@ -196,6 +213,12 @@ export const GETTYSBURG_HISTORY: ScenarioHistory = {
       { turn: 7, x: 16, y: 7, note: "Pop Greene, 62 and an engineer, has his men build strong log walls on Culp's Hill." },
       { turn: 10, x: 16, y: 7, note: "When the rest of the corps is sent away, his 1,400 men hold off a division in the dark." },
       { turn: 12, x: 16, y: 7, note: 'Seven hours of shooting leave the trees on the hill dead.' },
+    ] },
+    u_candy: { track: [
+      { turn: 7, x: 15, y: 6, note: "On Culp's Hill, beside Greene." },
+      { turn: 9, x: 16, y: 10, note: 'Sent to help the left. General Geary takes the wrong road, and the brigade never gets there.' },
+      { turn: 11, x: 15, y: 6, note: 'Back on the hill before dawn. The guns open at half past four.' },
+      { turn: 12, x: 15, y: 6, note: 'Fires down the hill for seven hours.' },
     ] },
     u_ambulance2: { uncertain: true, track: [
       { turn: 7, x: 15, y: 10, note: "Behind Cemetery Ridge, taking the wounded back to the farms along Rock Creek." },

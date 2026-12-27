@@ -708,18 +708,18 @@ export const COMMANDS: Record<string, Command[]> = {
         // Doubleday takes over when Reynolds falls on the first morning, and Newton on the second day
       ], { next: [{ event: 'reynolds_up', leader: 'Doubleday' }, { event: 'second_day', leader: 'Newton' }] }),
       corps('II Corps', 'Hancock', 'u_hazard u_ambulance2', [
-        div('1st Division', 'Caldwell', 'u_kelly'),
+        div('1st Division', 'Caldwell', 'u_kelly u_cross'),
         div('2nd Division', 'Gibbon', 'u_harrow u_webb'),
         div('3rd Division', 'Hays', 'u_hays'),
       ]),
-      corps('III Corps', 'Sickles', '', [div('1st Division', 'Birney', 'u_ward u_graham u_berdan'), div('2nd Division', 'Humphreys', 'u_carr')]),
-      corps('V Corps', 'Sykes', '', [div('1st Division', 'Barnes', 'u_vincent'), div('2nd Division', 'Ayres', 'u_day u_weed')]),
+      corps('III Corps', 'Sickles', '', [div('1st Division', 'Birney', 'u_ward u_graham u_detrobriand u_berdan'), div('2nd Division', 'Humphreys', 'u_carr')]),
+      corps('V Corps', 'Sykes', '', [div('1st Division', 'Barnes', 'u_vincent u_sweitzer'), div('2nd Division', 'Ayres', 'u_day u_weed')]),
       corps('XI Corps', 'Howard', 'u_osborn', [
         div('1st Division', 'Barlow', 'u_ames'),
         div('2nd Division', 'von Steinwehr', 'u_smith'),
         div('3rd Division', 'Schurz', 'u_amsberg u_krzy'),
       ]),
-      corps('XII Corps', 'Slocum', '', [div('1st Division', 'Ruger', 'u_mcdougall'), div('2nd Division', 'Geary', 'u_greene')]),
+      corps('XII Corps', 'Slocum', '', [div('1st Division', 'Ruger', 'u_mcdougall'), div('2nd Division', 'Geary', 'u_greene u_candy')]),
       corps('Cavalry Corps', 'Pleasonton', '', [div('1st Division', 'Buford', 'u_gamble u_devin u_calef')], { at: 'away' }),
       div('Artillery Reserve', 'Tyler', 'u_mcgilvery', { at: 'away' }),
     ], { at: { x: 14, y: 8 }, from: 'second_day' }),

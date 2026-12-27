@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.6
+
+- **Gettysburg: four more Union brigades.** 1st Brigade (Cross), 3rd Brigade (de Trobriand) and 2nd Brigade (Sweitzer), who fought in the Wheatfield, and 1st Brigade (Candy) on Culp's Hill arrive with the rest of the army on turn 7. The Union had 51 infantry brigades at Gettysburg to the Confederates' 37, and the battle showed 20 against 25. It shows 24 against 25 now.
+- Before, with the computer on both sides the Union won 1 game in 12. Now it wins 9 and the Confederates 3. With all eight brigades that the record would allow, the Confederates won none, so four were added.
+
 ## 0.24.5
 
 - **The computer's army comes to help a place it has to keep.** While an enemy that can capture stands on such a place or within 2 tiles of it, the computer's units that have a post of their own within 6 tiles leave it and fight for the place, and go back when no such enemy is left there. A unit with an enemy of its own near, a unit in a fort or earthworks, and guns stay where they are. Before, one unit was put on the place and the rest of the army stood at its posts: at Gettysburg the Union watched from Culp's Hill and the Round Tops while Cemetery Hill fell.

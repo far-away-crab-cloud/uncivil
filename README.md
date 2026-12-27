@@ -641,6 +641,7 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 - **Confederates** win by capturing Cemetery Hill, or by breaking the Union army (below 20%).
 - **Union** wins by holding Cemetery Hill through turn 17, or by breaking the Confederate army (below 20%).
 - Union reinforcements arrive on turns 2, 3 and 7; Confederate on turns 2, 3, 4, 7 and 11. The Union army cannot be broken before turn 7.
+- The Union has 24 units of infantry here, of its 51 brigades, and the Confederates 25, of their 37. Four of the Union's came in with 0.24.6, on turn 7: 1st Brigade (Cross), 3rd Brigade (de Trobriand) and 2nd Brigade (Sweitzer), who fought in the Wheatfield, and 1st Brigade (Candy) on Culp's Hill. Before that the Union had 20 to the Confederates' 25, and with the computer on both sides it won 1 game in 12. With eight more brigades instead of four the Confederates won none in 12, so it is four.
 - General Sickles moves his corps forward without orders, whoever leads the Union (`errand` in the scenario): 1st Brigade (Graham), 1st Brigade (Carr) and 2nd Brigade (Ward) come on at turn 7, take no other orders on turns 7 and 8, and each time the Union turn ends they march by themselves to the Peach Orchard, the road north of it and Devil's Den, where the History of the battle has them. One that has arrived is free again. Both briefings say so beforehand. Not in historical mode, and not in a replay from before 0.24.2.
 - Vincent's brigade, with the 20th Maine, charges with the bayonet on turns 9 and 10. On turns 12 and 13 the Confederate cannon reach 1 tile farther and stun whoever they hit (`cannonade` in the scenario), and Pickett's three brigades charge on turns 13 and 14.
 
@@ -1116,6 +1117,10 @@ What playing the six open campaigns through has taught about a battle (December 
 - **Bring a column on when it really reached the fight, not when it crossed the map's edge.** A map's road is shorter and straighter than the
   march was. Gregg's wing at Brandy Station crossed Kelly's Ford at half past six and reached Fleetwood Hill about eleven; coming on at the ford
   on turn 3 it was on the hill by turn 4, both Union wings struck together, and the battle was over on turn 7 of 14 whoever played.
+- **Count both armies' units against the record.** A unit is 100 health whatever its size, so an army's weight in a battle is how many units it
+  has, not how many men they stand for. Gettysburg had 28 units a side, which was 20 Union infantry brigades of 51 against 25 Confederate ones of
+  37: the larger army was the smaller one on the map, and lost on its own hill. The missing brigades were found in the order of battle, with the
+  ground they fought on. An attacker needs more than a defender, so the true proportion (eight more) was too much, and half of it was right.
 - **A surprise the player has been told of is no surprise.** Told that Jackson was coming, the player marched Howard's corps away on turn 1. A
   unit that is caught has to be held to it (`unready`), and the player gets something else to do about it: other units to send. The same goes for a
   blunder: the brigades that an order takes out of the line at Chickamauga go whoever leads them (`errand`), and the player has the hole to mend.
