@@ -174,6 +174,9 @@ here changes, change it here in the same commit.
 - Zoomed out on a phone until it is narrower than the screen, the map stands to the left of the buttons, not under them (`acrossMap` in `src/ui/turnView.ts`).
 - On a tablet a battle begins with the whole map above the buttons (`wholeMap`, the same file), and it can't be made smaller than that.
 - Choosing a unit moves the map only if the unit or its reach is under the card or the buttons: what is beside the card stays where it is.
+- **What holds a unit back is stamped across its picture on the card,** as a clerk would stamp a paper: one word in red ink, slanted, in a frame (`stampFor` in `unitRow.ts`, `makeStamp` in `stamp.ts`). ROUTED, STUNNED, PINNED or NO AMMO, the worst first, and at most 7 letters. The marks on the map stay small; the card is where nobody may miss it.
+- **The small buttons beside the arrows** are for looking, not for orders: the letter with the red seal shows the orders and the opening dialog again (`readOrders`), the field glasses show what the enemy can reach. Each has a key and a note when pointed at, and a phone has both in its row.
+- **The enemy's reach is drawn over the units in it** as well as under them: a figure hides the ground it stands on. Ground that is in range but behind cover is dark blue with its stripe the other way, never red, and a unit there has the word "blocked" on it, as an enemy has that a selected gun cannot hit.
 - **Nobody finds out from the end of a battle who won it on time.** In the last 3 turns the banner of each turn has a second line that names the objective, its capture points and what the player has to do (`lastTurns` in `src/engine/why.ts`), and the result of a battle won on time names the objective that was kept (`whyTimeWon` in `src/engine/rules.ts`). On the end screen an account too long for the three lines above a medal is written smaller.
 - A banner over the map, such as the crab's bar, takes its room from the map: one that was seen whole is still whole under it.
 - Where the map is above the buttons, the orders of a unit and the question before the turn ends are in the strip under it too, not over it (`inStrip`).
@@ -223,7 +226,7 @@ here changes, change it here in the same commit.
 
 - Screens listen for actions, not keys (`onAction`), so that every key can be changed and a controller works. Text that names a key uses the
   one the player has set.
-- **Esc goes back a step** everywhere. Space or Enter goes on.
+- **Esc goes back a step** everywhere. Space or Enter goes on: in a battle with nothing being said, to the next unit that waits for an order, and to the end of the turn when none does.
 - A phone or tablet held sideways has layouts of its own (`phoneScreen`): a bar on top with Menu, the search and Options, or only an arrow and a gear where tabs need the room (`phoneEnds`). A new screen
   needs both.
 - There the screen is 620 to 960 high, by its shape, and not 720: lay it out from `PHONE_TOP`, `PHONE_BOTTOM` and `PHONE_H`, in as many

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { strikes, threats } from '../src/engine/approach';
+import { sheltered, strikes, threats } from '../src/engine/approach';
 import { UNIT_STATS } from '../src/engine/data';
 import { sizeFor } from '../src/ui/screenSize';
 import { field, the, u } from './field';
@@ -53,6 +53,34 @@ describe('what the enemy can reach', () => {
     const before = threats(s, 'confederate');
     the(s, 'g').moved = true;
     expect(threats(s, 'confederate')).toEqual(before);
+  });
+});
+
+describe('what the enemy has in range and cannot strike', () => {
+  it('is the ground behind cover from its guns, and none of it is ground that they can strike', () => {
+    // a battery, and woods two tiles in front of it
+    const woods = ['...........', '...........', '.......f...', '...........', '...........'];
+    const s = field(woods, [u('a', 'union', 9, 2), u('g', 'confederate', 5, 2, 'artillery')]);
+    const [struck, safe] = [threats(s, 'confederate'), sheltered(s, 'confederate')];
+    // the woods themselves can be fired at, and the ground behind them cannot
+    expect(struck.has('7,2')).toBe(true);
+    expect(safe.has('8,2')).toBe(true);
+    expect(struck.has('8,2')).toBe(false);
+    expect(safe.has('9,2')).toBe(UNIT_STATS.artillery.maxRange >= 4);
+    for (const k of safe) expect(struck.has(k), k).toBe(false);
+    // beyond their range it is neither
+    expect(safe.has('10,4')).toBe(false);
+    expect(struck.has('10,4')).toBe(false);
+  });
+
+  it('is nothing on open ground, or for those who fight at arm\'s length, and what a second gun can strike is not safe', () => {
+    const plain = Array.from({ length: 5 }, () => '...........');
+    expect(sheltered(field(plain, [u('a', 'union', 9, 2), u('g', 'confederate', 5, 2, 'artillery')]), 'confederate').size).toBe(0);
+    const woods = ['...........', '...........', '.......f...', '...........', '...........'];
+    expect(sheltered(field(woods, [u('a', 'union', 9, 2), u('b', 'confederate', 5, 2)]), 'confederate').size).toBe(0);
+    const two = field(woods, [u('a', 'union', 9, 2), u('g', 'confederate', 5, 2, 'artillery'), u('h', 'confederate', 8, 4, 'artillery')]);
+    expect(threats(two, 'confederate').has('8,2')).toBe(true);
+    expect(sheltered(two, 'confederate').has('8,2')).toBe(false);
   });
 });
 

@@ -4,7 +4,7 @@ import { howItEnded, lookBack } from '../src/ui/ending';
 import { BATTLES } from '../src/scenario/index';
 import { PAPERS } from '../src/scenario/papers';
 import { field, u } from './field';
-import { endTurn } from '../src/engine/rules';
+import { createGame, endTurn, fireEvents, openingLines } from '../src/engine/rules';
 import { performAction } from '../src/engine/actions';
 import { LAST_TURNS, lastTurns } from '../src/engine/why';
 
@@ -110,5 +110,21 @@ describe('a battle that is won when the turns run out', () => {
     endTurn(bare);
     endTurn(bare);
     expect(bare.result?.detail).toBe('The day ends with the field in Confederate hands.');
+  });
+});
+
+describe('the orders, read again in the middle of a battle', () => {
+  it('have the lines that every battle began with, and reading them fires no event', () => {
+    for (const battle of BATTLES) {
+      const fresh = createGame(battle, 1);
+      const again = openingLines(fresh);
+      expect(fresh.firedEvents.size, battle.id).toBe(0);
+      const said = fireEvents(fresh, 'start').flatMap((ev) => (typeof ev.lines === 'function' ? ev.lines(fresh) : ev.lines));
+      expect(again, battle.id).toEqual(said);
+      // later in the battle they are the same lines still
+      expect(openingLines(fresh), battle.id).toEqual(said);
+    }
+    const coldHarbor = createGame(BATTLES.find((b) => b.id === 'cold-harbor-1864')!, 1);
+    expect(openingLines(coldHarbor).map((l) => l.speaker)).toEqual(['narrator', 'sheridan', 'rhanderson']);
   });
 });

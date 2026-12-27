@@ -3,7 +3,7 @@
 import type { GameState, Unit, UnitType } from '../engine/types';
 import { AID_STRENGTH, PLUNGING, UNIT_STATS } from '../engine/data';
 import { keepsTaking, attackRange, displayHp, fights as canFight, hasRule, isAground, isBoat, neighbors, SIGNAL_REACH, spent, SPOTTED_BONUS, takesNoOrders, unitAt } from '../engine/rules';
-import { throwsRocks, VOLLEYS, volleysLeft } from '../engine/ammo';
+import { isOut, throwsRocks, VOLLEYS, volleysLeft } from '../engine/ammo';
 import { powderLeft, usesPowder } from '../engine/blaze';
 import { aidLeft, aidTotal } from '../engine/works';
 import { STAR_GIVES, veteranStars } from '../engine/veterans';
@@ -89,6 +89,18 @@ function supplyLeft(state: GameState, unit: Unit, fights: boolean): string {
   if (throwsRocks(state, unit)) return 'Rocks';
   const volleys = volleysLeft(state, unit);
   return volleys !== null ? `${volleys}/${VOLLEYS[unit.type]}` : fights ? '∞' : '–';
+}
+
+/** Every word that is stamped across a unit's picture on its card (stamp.ts). */
+export const STAMPS = ['ROUTED', 'STUNNED', 'PINNED', 'NO AMMO'] as const;
+
+/** The one word for what holds a unit back now, the worst first; null for a unit with nothing the matter. */
+export function stampFor(state: GameState, u: Unit): (typeof STAMPS)[number] | null {
+  if (u.routed) return 'ROUTED';
+  if (u.stunned || u.shaken) return 'STUNNED';
+  if (u.pinned) return 'PINNED';
+  if (isOut(state, u)) return 'NO AMMO';
+  return null;
 }
 
 export function unitRow(state: GameState, unit: Unit): UnitRow {

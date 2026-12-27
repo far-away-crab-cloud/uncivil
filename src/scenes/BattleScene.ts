@@ -43,6 +43,7 @@ import {
   endTurn,
   endingOf,
   fireEvents,
+  openingLines,
   advancedRules,
   objectiveAt,
   ruleList,
@@ -168,7 +169,7 @@ import { formationCard } from '../ui/formationCard';
 import { linkNames, linkWords } from '../ui/links';
 import { FACE_ACTIONS, menuOrder, ORDER_ACTIONS, orderAction } from '../ui/orderMenu';
 import { armyTiles } from '../ui/turnView';
-import { unitRow } from '../ui/unitRow';
+import { stampFor, unitRow } from '../ui/unitRow';
 import { drawUnitTable, NOTE_LINES } from '../ui/unitTable';
 import { drawUnits } from '../ui/unitsPage';
 import { makeTabs } from '../ui/tabs';
@@ -179,7 +180,7 @@ import { makeHelp } from '../ui/help';
 import { dialogPanel, EDGE, makeButton, markButton, makeScrollbar, panel, picture, pointIn, type Button, type Picture, type Scrollbar, plaque, stretched } from '../ui/widgets';
 import { inWords, isTap, onPoint, touching } from '../ui/touch';
 import { muster, toll, type Muster } from '../engine/toll';
-import { strikes, threats } from '../engine/approach';
+import { sheltered, strikes, threats } from '../engine/approach';
 import { ROOM } from '../ui/phoneMenu';
 import { besideTile, bestCorner } from '../ui/cardPlace';
 import { MapZoom } from '../ui/mapZoom';
@@ -193,6 +194,7 @@ import { phoneWords } from '../ui/tapWords';
 import { PhoneView, type Deed } from '../ui/phoneView';
 import { strikeTip } from '../ui/strikeTip';
 import { keyFor, onAction, type Place as PadPlace } from '../ui/controls';
+import { makeStamp } from '../ui/stamp';
 import type { Grid } from '../ui/gamepad';
 
 const canStillAct = (count: number) => `${count} unit${count === 1 ? '' : 's'} can still act`;
@@ -799,10 +801,19 @@ export class BattleScene extends Phaser.Scene {
       else this.stepUnits(1);
     });
     onAction(this, 'threats', () => this.toggleThreats());
+    onAction(this, 'orders', () => void this.readOrders());
     // the keys of the orders: in the menu beside a unit, and on a selected unit without opening it
     for (const id of [...ORDER_ACTIONS, ...FACE_ACTIONS]) onAction(this, id, () => this.orderByKey(id));
     onAction(this, 'voices', () => this.toggleDialogVoice());
-    onAction(this, 'next', () => this.player || this.hurryDialog());
+    onAction(this, 'next', (e) => {
+      if (this.player) return;
+      if (this.dialogResolve) return this.hurryDialog();
+      // nothing is being said: the key goes on to the next unit that waits for an order, and ends the turn when none does
+      if (this.optionsOpen() || !this.canStep()) return;
+      e.preventDefault();
+      if (this.someWait()) this.stepUnits(1);
+      else this.tryEndTurn();
+    });
     onAction(this, 'pause', () => this.player && this.togglePause());
     onAction(this, 'skipLine', () => this.player && this.hurryDialog());
 
@@ -2389,6 +2400,7 @@ export class BattleScene extends Phaser.Scene {
       endTurn: () => this.tryEndTurn(),
       back: () => this.cancel(),
       threats: () => (this.lesson || this.player ? null : { on: this.threatsOn, go: () => this.toggleThreats() }),
+      orders: () => (this.lesson || this.player ? null : () => void this.readOrders()),
       hurry: () => this.hurryDialog(),
       tap: (t) => {
         this.pointAt(t);
@@ -2666,15 +2678,22 @@ export class BattleScene extends Phaser.Scene {
 
   /** Whether the ground that the enemy can strike is shown. */
   private threatsOn = false;
-  private threatened: { key: string; at: Map<string, number> } | null = null;
+  private threatened: { key: string; at: Map<string, number>; safe: Set<string> } | null = null;
+  /** The word blocked on each unit that stands where the enemy has it in range and cannot hit it, while its reach is shown. */
+  private shelterLayer: Phaser.GameObjects.Container | null = null;
+
+  /** The side whose reach the field glasses show: the enemy of whoever is at the screen. */
+  private foe(): Side {
+    const { active } = this.state;
+    return otherSide(this.controllers[active] === 'human' ? active : this.ownSide);
+  }
 
   /** How many units of the enemy could strike each tile next turn; empty when it is not shown. */
   private dangers(): Map<string, number> {
     if (!this.threatsOn || this.lesson || this.state.result) return new Map();
-    const { active } = this.state;
-    const side = otherSide(this.controllers[active] === 'human' ? active : this.ownSide);
+    const side = this.foe();
     const now = `${side}${this.state.turn}|${this.state.units.map((u) => `${u.id}${u.x},${u.y}${u.type}${u.stunned ? '!' : ''}${u.routed ? '~' : ''}`).join()}`;
-    if (this.threatened?.key !== now) this.threatened = { key: now, at: threats(this.state, side) };
+    if (this.threatened?.key !== now) this.threatened = { key: now, at: threats(this.state, side), safe: sheltered(this.state, side) };
     return this.threatened.at;
   }
 
@@ -3512,17 +3531,37 @@ export class BattleScene extends Phaser.Scene {
 
     // all that the enemy can strike, inside a line: one stripe to a tile, and redder where more of them can
     const at = this.dangers();
+    const foe = at.size ? this.foe() : null;
+    // in range of its guns, but behind cover: said on the unit, or it looks as if it were merely too far away
+    // every such tile is navy, with its stripe the other way, and a unit on one has the word on it
+    this.shelterLayer?.destroy();
+    const behind: Unit[] = [];
+    for (const k of at.size ? this.threatened!.safe : []) {
+      const [x, y] = k.split(',').map(Number);
+      const [px, py, s] = [tileX(x), tileY(y), TILE];
+      const on = unitAt(this.state, x, y);
+      if (on && on.side !== foe) behind.push(on);
+      for (const to of on && on.side !== foe ? [g, this.aimLayer] : [g]) {
+        to.fillStyle(0x101c44, 0.2).fillRect(px, py, s, s);
+        for (const [w, color] of [[3.5, 0x101c44], [1.5, 0xe3eafa]]) to.lineStyle(w, color, 0.7).lineBetween(px + 6, py + 6, px + s - 6, py + s - 6);
+      }
+    }
+    this.shelterLayer = behind.length ? drawBlocked(this, behind.map((target) => ({ target, by: [] })), behind[0], null).setDepth(7.5) : null;
     for (const [k, n] of at) {
       const [x, y] = k.split(',').map(Number);
       const [px, py, s] = [tileX(x), tileY(y), TILE];
-      g.fillStyle(0xd02a1a, Math.min(0.3, 0.1 + 0.05 * n)).fillRect(px, py, s, s);
-      g.lineStyle(1.5, 0x6e0f08, 0.45).lineBetween(px + s, py, px, py + s);
-      for (const [w, color] of [[5, 0x2b0a06], [2.5, 0xff5a3c]]) {
-        g.lineStyle(w, color, 0.95);
-        if (!at.has(key(x, y - 1))) g.lineBetween(px, py, px + s, py);
-        if (!at.has(key(x, y + 1))) g.lineBetween(px, py + s, px + s, py + s);
-        if (!at.has(key(x - 1, y))) g.lineBetween(px, py, px, py + s);
-        if (!at.has(key(x + 1, y))) g.lineBetween(px + s, py, px + s, py + s);
+      // a unit covers the ground it stands on: where one that can be struck stands, the red and the stripe go over it too
+      const on = unitAt(this.state, x, y);
+      for (const to of on && on.side !== foe ? [g, this.aimLayer] : [g]) {
+        to.fillStyle(0xd02a1a, Math.min(0.3, 0.1 + 0.05 * n)).fillRect(px, py, s, s);
+        to.lineStyle(1.5, 0x6e0f08, 0.45).lineBetween(px + s, py, px, py + s);
+        for (const [w, color] of [[5, 0x2b0a06], [2.5, 0xff5a3c]]) {
+          to.lineStyle(w, color, 0.95);
+          if (!at.has(key(x, y - 1))) to.lineBetween(px, py, px + s, py);
+          if (!at.has(key(x, y + 1))) to.lineBetween(px, py + s, px + s, py + s);
+          if (!at.has(key(x - 1, y))) to.lineBetween(px, py, px, py + s);
+          if (!at.has(key(x + 1, y))) to.lineBetween(px + s, py, px + s, py + s);
+        }
       }
     }
 
@@ -4548,7 +4587,7 @@ export class BattleScene extends Phaser.Scene {
       else if (focus && !firing) out[out.length - 1] += `  ${costs}`; // the unit needs the room
       else if (!firing) out.push(`Move cost  ${costs}`);
       const near = this.dangers().get(key(h.x, h.y)) ?? 0;
-      if (this.threatsOn && !firing) out.push(near ? `${near} enemy unit${near > 1 ? 's' : ''} could strike here next turn` : 'Out of the enemy\'s reach');
+      if (this.threatsOn && !firing) out.push(near ? `${near} enemy unit${near > 1 ? 's' : ''} could strike here next turn` : this.threatened?.safe.has(key(h.x, h.y)) ? 'In range of the enemy, but cover is in the way' : 'Out of the enemy\'s reach');
       const fire = ablazeAt(this.state, h);
       if (fire && inHistory(this.state)) out.push('On fire, as it really was. In historical mode fires hurt and stop nobody.');
       else if (fire) out.push(`On fire, for ${fire.turns} more ${fire.turns === 1 ? 'round' : 'rounds'}. Nobody can go in, and a unit that ends its turn here loses ${BURN_HURT / 10} health.`);
@@ -4648,7 +4687,8 @@ export class BattleScene extends Phaser.Scene {
 
   /** What the unit under the pointer is: a small picture, its name, its kind and strength. Returns the height used. */
   private showUnitHead(u: Unit | undefined | null, y: number): number {
-    const key = u ? `${u.id}:${y}:${displayHp(u)}` : '';
+    const stamp = u ? stampFor(this.state, u) : null;
+    const key = u ? `${u.id}:${y}:${displayHp(u)}:${stamp}` : '';
     if (key !== this.headKey) {
       this.headKey = key;
       this.unitHead.removeAll(true);
@@ -4659,6 +4699,8 @@ export class BattleScene extends Phaser.Scene {
         const kind = this.add.text(x + 50, y + 23, `${SIDE_COLORS[u.side].name} ${UNIT_STATS[u.type].label}`, { ...lettering(14), color: INK });
         for (const t of [name, kind]) t.setScale(Math.min(1, tw / t.width));
         this.unitHead.add([makeUnitIcon(this, u, x + 21, y + 21, 42), name, kind]);
+        // routed, pinned, stunned or out of ammunition: stamped across its picture, where nobody can miss it
+        if (stamp) this.unitHead.add(makeStamp(this, stamp, x + 21, y + 21, 56));
       }
     }
     return u ? 47 : 0;
@@ -5116,7 +5158,7 @@ export class BattleScene extends Phaser.Scene {
   /** The arrows that step through the player's units, and between them how many still have orders to get. */
   private buildStepper() {
     const y = GAME_H - 70 - STEPPER;
-    const w = 58;
+    const w = 44;
     const arrow = (x: number, by: 1 | -1) => {
       const b = makeButton(this, x, y, w, 32, '', () => this.stepUnits(by));
       const g = this.add.graphics();
@@ -5124,8 +5166,8 @@ export class BattleScene extends Phaser.Scene {
       b.add(g);
       return b;
     };
-    const eye = 52;
-    const right = PANEL_X + PANEL_W - 14 - eye - 6 - w;
+    const eye = 40;
+    const right = PANEL_X + PANEL_W - 14 - 2 * (eye + 6) - w;
     this.stepBtns = [arrow(PANEL_X + 14, -1), arrow(right, 1)];
     const left = PANEL_X + PANEL_W - 14 - eye;
     const glasses = makeButton(this, left, y, eye, 32, '', () => this.toggleThreats(), { icon: picture(this, 'glasses', 0, 0, 1) ?? undefined });
@@ -5136,7 +5178,11 @@ export class BattleScene extends Phaser.Scene {
     const help = makeHelp(this, tips);
     help.raise();
     const zone = glasses.list.find((o) => o instanceof Phaser.GameObjects.Zone);
-    if (zone) onPoint(zone, () => help.show(left - 8, y + 16, 'left', 'What the enemy can reach ({threats}): the ground that its units could strike on their next turn, as they stand now, in red with stripes. Point at a tile to see how many.'), help.hide);
+    if (zone) onPoint(zone, () => help.show(left - 8, y + 16, 'left', 'What the enemy can reach ({threats}): the ground that its units could strike on their next turn, as they stand now, in red with stripes. Point at a tile to see how many. Ground in dark blue, with its stripe the other way, is in range of its guns, but cover is in the way: a unit there is marked blocked.'), help.hide);
+    // beside them, the orders of the battle, for whoever wants to read them again
+    const letter = makeButton(this, left - eye - 6, y, eye, 32, '', () => void this.readOrders(), { icon: picture(this, 'orders', 0, 0, 1) ?? undefined });
+    const over = letter.list.find((o) => o instanceof Phaser.GameObjects.Zone);
+    if (over) onPoint(over, () => help.show(left - eye - 14, y + 16, 'left', 'Orders ({orders}): your orders for this battle again, and what was said when it began.'), help.hide);
     this.stepText = this.add.text((PANEL_X + 14 + w + right) / 2, y + 16, '', { ...lettering(13), color: INK, align: 'center' }).setOrigin(0.5);
   }
 
@@ -5535,7 +5581,8 @@ export class BattleScene extends Phaser.Scene {
     this.showNextLine();
   }
 
-  private showBriefing(side: Side): Promise<void> {
+  /** `again`: in the middle of the battle, for whoever asked to read them once more. */
+  private showBriefing(side: Side, again = false): Promise<void> {
     return new Promise((resolve) => {
       const layer = this.add.container(0, 0).setDepth(150);
       layer.add(this.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.55).setOrigin(0).setInteractive());
@@ -5592,12 +5639,27 @@ export class BattleScene extends Phaser.Scene {
       }
       layer.add(
         // clear of the frame below it
-        makeButton(this, GAME_W / 2 - 100, y + h - 96 + less, 200, 48, this.playMode === 'watch' ? 'Continue' : tutorial ? 'Begin' : 'To battle', () => {
+        makeButton(this, GAME_W / 2 - 100, y + h - 96 + less, 200, 48, this.playMode === 'watch' ? 'Continue' : tutorial ? 'Begin' : again ? 'Back to battle' : 'To battle', () => {
           layer.destroy();
           resolve();
         }, { fontSize: 20, look: 'gold' }),
       );
     });
+  }
+
+  /**
+   * The orders of the battle once more, and then what was said when it began, even with Skip dialog on: somebody asked for them.
+   * Only while the player can give orders, and not in a lesson or a replay, which have none to read again.
+   */
+  private async readOrders() {
+    if (!this.canStep() || this.player || this.state.result || this.optionsOpen() || this.dialogResolve || this.drawing) return;
+    sfx.play((s, t) => s.beep(t));
+    this.clearSelection();
+    this.mode = 'busy';
+    await this.showBriefing(this.onlyHuman() ?? this.state.active, true);
+    await this.playDialog(openingLines(this.state)); // not as a story being told: Skip dialog would pass over it
+    if (this.mode === 'busy') this.mode = 'idle';
+    this.refreshInfo();
   }
 
   // ---------------------------------------------------------------------------

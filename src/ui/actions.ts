@@ -6,7 +6,7 @@ const ALL: Place[] = ['menus', 'battle', 'replay'];
 /** In the order of the window for the controls, by heading. */
 export const ACTIONS: readonly (Action & { group: string })[] = [
   { group: 'Everywhere', id: 'click', name: 'Click', keys: [], button: 'Pad A', places: ALL },
-  { group: 'Everywhere', id: 'next', name: 'Go on, skip dialog', keys: ['Space', 'Enter'], button: 'Pad Menu', places: ['menus', 'battle'] },
+  { group: 'Everywhere', id: 'next', name: 'Go on: skip dialog, next unit, end turn', keys: ['Space', 'Enter'], button: 'Pad Menu', places: ['menus', 'battle'] },
   { group: 'Everywhere', id: 'back', name: 'Back, cancel', keys: ['Escape'], button: 'Pad B', places: ALL },
   { group: 'Everywhere', id: 'music', name: 'Music on or off', keys: ['M'], places: ALL },
   { group: 'Everywhere', id: 'sounds', name: 'Sounds on or off', keys: ['S'], places: ALL },
@@ -15,6 +15,7 @@ export const ACTIONS: readonly (Action & { group: string })[] = [
   { group: 'Battle', id: 'previousUnit', name: 'Previous unit', keys: ['ArrowLeft'], button: 'Pad LB', places: ['battle'] },
   { group: 'Battle', id: 'nextUnit', name: 'Next unit', keys: ['ArrowRight', 'Tab'], button: 'Pad RB', places: ['battle'] },
   { group: 'Battle', id: 'threats', name: 'What the enemy can reach', keys: ['T'], button: 'Pad LS', places: ['battle'] },
+  { group: 'Battle', id: 'orders', name: 'Read the orders again', keys: ['I'], places: ['battle'] },
   { group: 'Battle', id: 'voices', name: 'Change the voices', keys: ['V'], places: ['battle', 'replay'] },
   // The orders of a unit, by the names in its menu (orderMenu.ts). They work in the menu, and on a selected unit without it.
   { group: 'Orders', id: 'orderWait', name: 'Wait', keys: ['1', 'W'], places: ['battle'] },

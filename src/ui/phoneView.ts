@@ -134,6 +134,8 @@ export interface PhoneHost {
   options(right: number, top: number): void;
   /** Whether the ground that the enemy can strike is shown, and to change that. */
   threats(): { on: boolean; go: () => void } | null;
+  /** Shows the orders and the opening dialog of the battle again, where there are any to show. */
+  orders(): (() => void) | null;
   leave(): void;
   /** Everything that has happened, the latest last. */
   log(): string[];
@@ -1072,9 +1074,10 @@ export class PhoneView {
     const press = end && host.pressEnd();
     const left = step || end ? host.waiting() : 0;
     const threats = step || end ? host.threats() : null;
+    const orders = step || end ? host.orders() : null;
     const ask = hidden || !this.hasStrip ? null : host.asks();
     const corps = !hidden && this.showGoals ? host.corps() : [];
-    const says = hidden ? 'hidden' : [corps.map((c) => `${c.name}${c.on}`).join(),threats?.on,deeds?.map((d) => d.label), ask?.title, sure?.label, pace?.label, back, undo, step, end, press, left, replay && [replay.button, replay.speed], this.foot].join('|');
+    const says = hidden ? 'hidden' : [corps.map((c) => `${c.name}${c.on}`).join(),threats?.on, !!orders, deeds?.map((d) => d.label), ask?.title, sure?.label, pace?.label, back, undo, step, end, press, left, replay && [replay.button, replay.speed], this.foot].join('|');
     if (says !== this.dockKey) {
       this.dockKey = says;
       this.putTipAway();
@@ -1157,6 +1160,11 @@ export class PhoneView {
             const help = 'Shows the ground that the enemy could strike on its next turn, in red with stripes. Another tap hides it.';
             x -= 88;
             this.dock.add(makeButton(scene, x, y, 88, KEY, '', () => host.threats()?.go(), { icon: picture(scene, 'glasses', 0, 0, 2) ?? undefined, look: threats.on ? 'gold' : undefined, onHold: () => this.explain('The enemy\'s reach', help) }));
+            x -= GAP;
+          }
+          if (orders) {
+            x -= 88;
+            this.dock.add(makeButton(scene, x, y, 88, KEY, '', () => host.orders()?.(), { icon: picture(scene, 'orders', 0, 0, 2) ?? undefined, onHold: () => this.explain('Orders', 'Shows your orders for this battle again, and what was said when it began.') }));
             x -= GAP;
           }
           if (back) put(150, 'Back', () => host.back());

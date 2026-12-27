@@ -98,6 +98,16 @@ describe('a controller', () => {
   });
 });
 
+describe('the key for reading the orders of the battle again', () => {
+  it('is I at first, works in a battle only, and is not among the orders of a unit', () => {
+    resetKeys();
+    const orders = ACTIONS.find((a) => a.id === 'orders');
+    expect(orders).toMatchObject({ group: 'Battle', places: ['battle'] });
+    expect(keysOf('orders')).toEqual(['I', '', '']);
+    expect(ACTIONS.filter((a) => a.id !== 'orders' && a.places.includes('battle') && a.keys.includes('I'))).toEqual([]);
+  });
+});
+
 describe('the keys of the orders', () => {
   const MENU = ['Attack', 'Strike crab', 'Crab (640)', 'Capture', 'March', 'Take ferry', 'Wait', 'Guard', 'Face', 'Go via here', 'Cancel', 'Face north', 'Face east', 'Face south', 'Face west', ...Object.values(WORK_LABEL)];
 

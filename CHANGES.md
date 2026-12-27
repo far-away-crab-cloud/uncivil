@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.29
+
+- **Orders button.** The letter with the red seal, beside the field glasses, or the I key, shows your orders for the battle again and what was said when it began.
+- **The enemy's reach shows on your units.** With the field glasses on, the red and its stripe go over a unit that can be struck. Ground that the enemy's guns have in range but cannot hit, because cover is in the way, is dark blue, and a unit there is marked "blocked".
+- **A unit's state is stamped on its card.** ROUTED, STUNNED, PINNED or NO AMMO, in red ink across its picture in the side panel.
+- **Space goes to the next unit that waits for an order,** and ends the turn when none does. It still skips dialog while somebody is talking.
+
 ## 0.24.28
 
 - **The last three turns say who wins when they run out.** The banner at the start of each turn has a second line: "Last turn: keep Turkey Hill (4/20) and you win", or "capture Turkey Hill (4/20), or you lose".

@@ -1570,6 +1570,11 @@ export function endingOf(state: GameState, winner: Side): DialogLine[] {
   return typeof words === 'function' ? words(state) : words;
 }
 
+/** What is said as the battle begins: the lines of the events that play then. Reading them again fires nothing. */
+export function openingLines(state: GameState): DialogLine[] {
+  return state.scenario.events.filter((ev) => ev.trigger === 'start').flatMap((ev) => (typeof ev.lines === 'function' ? ev.lines(state) : ev.lines));
+}
+
 /** Fire every not-yet-fired event for this trigger whose condition holds. */
 export function fireEvents(state: GameState, trigger: GameEventTrigger, ctx?: ActionContext): ScenarioEvent[] {
   const fired: ScenarioEvent[] = [];

@@ -1,7 +1,7 @@
 // The notes on a unit's card: a few words each, three lines at most, and what is always true of the unit is the first to go.
 
 import { describe, expect, it } from 'vitest';
-import { notesThatFit, unitRow } from '../src/ui/unitRow';
+import { notesThatFit, stampFor, STAMPS, unitRow } from '../src/ui/unitRow';
 import { field, the, u } from './field';
 
 const open = (n: number) => Array.from({ length: n }, () => '.'.repeat(n));
@@ -40,5 +40,28 @@ describe("the notes on a unit's card", () => {
     the(s, 'd').acted = true;
     expect(unitRow(s, the(s, s.active === 'union' ? 'a' : 'd')).notes).toContain('Done this turn');
     expect(unitRow(s, the(s, s.active === 'union' ? 'd' : 'a')).notes).not.toContain('Done this turn');
+  });
+});
+
+describe("the stamp across a unit's picture on its card", () => {
+  it('is one word for what holds the unit back, the worst first, and nothing for a unit with nothing the matter', () => {
+    const s = field(open(7), [u('a', 'union', 2, 2), u('d', 'confederate', 5, 5)], { advanced: ['morale', 'ammo'] });
+    const a = the(s, 'a');
+    expect(stampFor(s, a)).toBeNull();
+    a.volleys = 0;
+    expect(stampFor(s, a)).toBe('NO AMMO');
+    a.pinned = true;
+    expect(stampFor(s, a)).toBe('PINNED');
+    a.shaken = true;
+    expect(stampFor(s, a)).toBe('STUNNED');
+    a.shaken = false;
+    a.stunned = true;
+    expect(stampFor(s, a)).toBe('STUNNED');
+    a.routed = true;
+    expect(stampFor(s, a)).toBe('ROUTED');
+    // the enemy's card says it as well: whoever is looking has to know
+    expect(stampFor(s, the(s, 'd'))).toBeNull();
+    // short enough to go across a picture 42 pixels wide
+    for (const word of STAMPS) expect(word.length, word).toBeLessThanOrEqual(7);
   });
 });

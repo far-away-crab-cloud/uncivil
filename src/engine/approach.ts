@@ -52,3 +52,32 @@ export function threats(state: GameState, side: Side): Map<string, number> {
   }
   return count;
 }
+
+/**
+ * The tiles that `side` would have within range on its next turn and still cannot strike, from anywhere it can go: cover is in the
+ * way of every shot. They are outside what `threats` counts, and without this they look the same as ground that is too far away.
+ */
+export function sheltered(state: GameState, side: Side): Set<string> {
+  const safe = new Set<string>();
+  if (crabAlive(state)) return safe;
+  const struck = threats(state, side);
+  const { width, height } = state.scenario;
+  for (const u of state.units) {
+    if (u.side !== side || u.stunned || u.routed || (usesPowder(state, u) && !powderLeft(state))) continue;
+    const fresh = { ...u, moved: false };
+    for (const { x, y } of reachableTiles(state, fresh).values()) {
+      const at = { x, y };
+      if (!canFireFrom(fresh, at)) continue;
+      const unit = { ...fresh, x, y, moved: x !== u.x || y !== u.y };
+      const { min, max } = attackRange(state, unit, at);
+      for (let ty = Math.max(0, y - max); ty <= Math.min(height - 1, y + max); ty++) {
+        for (let tx = Math.max(0, x - max); tx <= Math.min(width - 1, x + max); tx++) {
+          const d = manhattan(at, { x: tx, y: ty });
+          const k = key(tx, ty);
+          if (d >= Math.max(1, min) && d <= max && !struck.has(k) && !safe.has(k) && !canFireAt(state, unit, at, { x: tx, y: ty })) safe.add(k);
+        }
+      }
+    }
+  }
+  return safe;
+}
