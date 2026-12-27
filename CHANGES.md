@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.4
+
+- **Brandy Station is fought through the day, as it was.** Gregg's wing comes onto the map at Kelly's Ford on turn 6 and Duffié's division on turn 7, three turns later than before: that puts them at Fleetwood Hill about 11 o'clock, when they really reached it. Until then the Union has Buford's wing alone, and neither army can break before the last of its men are up.
+- Stuart has two more units, the detachments that were sent to Fleetwood Hill apart from their brigades: the 12th Virginia with White's Battalion, and Cobb's Legion with the 1st South Carolina. The Confederate computer holds the line by St. James Church until turn 5 and then goes back to the hill, and the Union computer keeps Buford's wing by Beverly's Ford until Gregg is up.
+- Before, the battle was over on turn 7 of 14 whoever played it, and the computer never won it as the Confederates.
+
 ## 0.24.3
 
 - **The computer keeps a unit on a place it has to keep**, once an enemy that could take it is near: within that enemy's move and 2 tiles more. A unit that can reach the place steps onto it first thing, the unit on it stays, and when the computer has driven an enemy off the place, a unit that has not acted yet steps on. If nobody can reach it, the nearest free unit is sent toward it. While no enemy is near, nothing changes.

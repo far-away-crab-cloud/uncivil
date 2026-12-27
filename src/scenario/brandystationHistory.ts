@@ -106,10 +106,15 @@ export const BRANDY_STATION_HISTORY: ScenarioHistory = {
 
     // ---- Confederate ----
     c_jones: { track: [
-      { turn: 1, x: 12, y: 3, note: 'Woken by the firing, many of the men only half dressed, the brigade rides for the ford road.' },
+      { turn: 1, x: 12, y: 4, note: 'Woken by the firing, many of the men only half dressed, the brigade mounts by St. James Church and sends two regiments up the ford road.' },
       { turn: 3, x: 12, y: 4, note: 'Holds the line by St. James Church.' },
       { turn: 8, x: 11, y: 6, note: 'Called back to Fleetwood Hill when Gregg appears behind the army.' },
       { turn: 10, x: 11, y: 7, note: 'Helps clear the hill.' },
+    ] },
+    c_harman: { uncertain: true, track: [
+      { turn: 1, x: 11, y: 4, note: "With Jones's brigade by St. James Church." },
+      { turn: 7, x: 10, y: 8, note: 'Sent back at the gallop when Gregg appears: the first Confederates on Fleetwood Hill, and driven off it by Wyndham.' },
+      { turn: 9, x: 10, y: 8, note: 'Rallies behind the hill and charges again.' },
     ] },
     c_beckham: { track: [
       { turn: 1, x: 13, y: 4, note: 'Gunners swing one or two pieces round and fire, so that the rest can get away.' },
@@ -125,6 +130,11 @@ export const BRANDY_STATION_HISTORY: ScenarioHistory = {
       { turn: 2, x: 12, y: 6, note: 'Rides north and forms on the right of the guns at St. James Church.' },
       { turn: 8, x: 12, y: 8, note: 'Races back to Fleetwood Hill.' },
       { turn: 9, x: 11, y: 8, note: 'Arrives as Kilpatrick attacks, and takes the hill for good.' },
+    ] },
+    c_young: { uncertain: true, track: [
+      { turn: 1, x: 9, y: 9, note: "In camp near Brandy Station, with Hampton's brigade." },
+      { turn: 2, x: 13, y: 6, note: 'Rides north with Hampton.' },
+      { turn: 8, x: 12, y: 7, note: "Charges up the east slope of Fleetwood Hill, ahead of the rest of Hampton's brigade." },
     ] },
     c_robertson: { uncertain: true, track: [
       { turn: 1, x: 16, y: 11, note: 'Blocks the direct road from Kelly\'s Ford.' },

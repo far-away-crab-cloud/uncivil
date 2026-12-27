@@ -630,7 +630,9 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 - A cavalry battle: Pleasonton's Union cavalry corps, with two brigades of infantry, against Stuart's cavalry.
 - **Union** wins by holding Fleetwood Hill at nightfall after turn 14, or by breaking the Confederate cavalry (below 20%).
 - **Confederates** win by holding the hill at nightfall, or by breaking the Union corps (below 20%).
-- Gregg's wing arrives at Kelly's Ford on turn 3 and Duffié's division on turn 4; Munford's brigade comes for the Confederates on turn 5. The Confederate cavalry cannot be broken before then.
+- Gregg's wing arrives at Kelly's Ford on turn 6 and Duffié's division on turn 7; Munford's brigade comes for the Confederates on turn 5. Neither army can be broken before the last of its men are up. Gregg really reached Brandy Station about 11 o'clock, after a roundabout march: the map's road is short, so his wing comes on late enough to be at Fleetwood Hill at that hour.
+- Stuart's brigades were nearly twice the size of Pleasonton's. Two detachments that were sent to Fleetwood Hill apart from their brigades are units of their own: the 12th Virginia with White's Battalion, and Cobb's Legion with the 1st South Carolina.
+- The Confederate computer holds the line by St. James Church until turn 5, then goes back to Fleetwood Hill, as Stuart's men did. The Union computer keeps Buford's wing by Beverly's Ford until Gregg is up on turn 6, then goes for the hill.
 - Stuart's Signal Corps unit is on Fleetwood Hill, and helps his guns as long as it stands.
 - Both sides have ambulances.
 
@@ -1111,6 +1113,9 @@ What playing the six open campaigns through has taught about a battle (December 
   the last reinforcements are up) and `noRoutBefore` (not before a turn). Then play it and look at which events fired. With Nerve, a routed
   unit is destroyed by any attack, so a small first line can be gone to the last unit before the rest comes: an army is not wiped out while
   more of its health is still to come than has reached the map.
+- **Bring a column on when it really reached the fight, not when it crossed the map's edge.** A map's road is shorter and straighter than the
+  march was. Gregg's wing at Brandy Station crossed Kelly's Ford at half past six and reached Fleetwood Hill about eleven; coming on at the ford
+  on turn 3 it was on the hill by turn 4, both Union wings struck together, and the battle was over on turn 7 of 14 whoever played.
 - **A surprise the player has been told of is no surprise.** Told that Jackson was coming, the player marched Howard's corps away on turn 1. A
   unit that is caught has to be held to it (`unready`), and the player gets something else to do about it: other units to send. The same goes for a
   blunder: the brigades that an order takes out of the line at Chickamauga go whoever leads them (`errand`), and the player has the hole to mend.

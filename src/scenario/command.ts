@@ -696,7 +696,7 @@ export const COMMANDS: Record<string, Command[]> = {
         div('2nd Cavalry Division', 'Duffié', 'u_cesnola u_igregg'),
       ]),
     ], { at: ['u_ames'] }),
-    army('Cavalry Division', 'Stuart', 'c_jones c_beckham c_whflee c_hampton c_robertson c_butler c_carter c_munford c_signal c_ambulance', [], { at: { x: 11, y: 7 } }),
+    army('Cavalry Division', 'Stuart', 'c_jones c_harman c_beckham c_whflee c_hampton c_young c_robertson c_butler c_carter c_munford c_signal c_ambulance', [], { at: { x: 11, y: 7 } }),
   ],
 
   'gettysburg-1863': [
