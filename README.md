@@ -396,6 +396,8 @@ warning. Leave the main menu alone for two and a half minutes and it climbs up o
 
 The keys named here are the standard ones. **Controls** in the Options window has them all, two for each action if you like, and a way back to the standard ones. A key that is given to a second action in the same place is taken from the first, and the window says so. The instructions in the game name the keys you chose. (`src/ui/controls.ts`; the list of actions is in `src/ui/actions.ts`.)
 
+**Every order has a key of its own** (`src/ui/actions.ts`, under Orders in that window): 1 or W for Wait, 2 or G for Guard, 3 or A for Attack, 4 or C for Capture, 5 or F for Face, then the arrow keys for the way to face. The other orders have one each, and the menu of orders shows the key on every button. With a unit selected and no menu open, the key gives the order where the unit stands; a key for an order the unit cannot be given there does nothing.
+
 A **controller** plays the whole game (`src/ui/gamepad.ts`). The left stick moves a pointer, the D-pad moves it a tile at a time on the map and from button to button elsewhere, and the right stick scrolls. On an Xbox controller **A** clicks, **B** goes back, **Y** ends the turn, **X** undoes, **LB** and **RB** go through your units, and **Menu** goes on; all of these can be changed in the same window. While you use a controller, the instructions name its buttons, by their PlayStation names on one of those. The browser only notices a controller once you press a button on it.
 
 ## Dialog voices

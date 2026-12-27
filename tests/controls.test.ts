@@ -1,7 +1,9 @@
 // The keys that the player can set (src/ui/controls.ts), and this game's own list (src/ui/actions.ts).
 import { beforeEach, describe, expect, it } from 'vitest';
+import { WORK_LABEL } from '../src/engine/works';
 import { ACTIONS } from '../src/ui/actions';
 import { actionsOf, keyFor, keyOf, keysOf, PAD_SLOT, readKeys, resetKeys, setKey, setPadInUse, takenBy, withKeys } from '../src/ui/controls';
+import { FACE_ACTIONS, ORDER_ACTIONS, orderAction } from '../src/ui/orderMenu';
 import { leap, stickSpeed } from '../src/ui/gamepadMoves';
 
 beforeEach(resetKeys);
@@ -15,9 +17,9 @@ describe('the keys', () => {
   });
 
   it('can be changed, taken away and put back', () => {
-    expect(setKey('endTurn', 0, 'X')).toEqual([]);
+    expect(setKey('endTurn', 0, 'Q')).toEqual([]);
     setKey('endTurn', 1, 'T');
-    expect(keysOf('endTurn')).toEqual(['X', 'T', 'Pad Y']);
+    expect(keysOf('endTurn')).toEqual(['Q', 'T', 'Pad Y']);
     setKey('endTurn', 0, '');
     expect(keyFor('endTurn')).toBe('T');
     resetKeys();
@@ -93,5 +95,47 @@ describe('a controller', () => {
     expect(leap(spots[0], spots, 1, 0)).toBe(spots[2]);
     expect(leap(spots[0], spots, 0, 1)).toBe(spots[1]);
     expect(leap(spots[0], spots, -1, 0)).toBeNull();
+  });
+});
+
+describe('the keys of the orders', () => {
+  const MENU = ['Attack', 'Strike crab', 'Crab (640)', 'Capture', 'March', 'Take ferry', 'Wait', 'Guard', 'Face', 'Go via here', 'Cancel', 'Face north', 'Face east', 'Face south', 'Face west', ...Object.values(WORK_LABEL)];
+
+  it('has an action for everything a menu of orders can offer, and the player can set its keys', () => {
+    resetKeys();
+    for (const label of MENU) {
+      const id = orderAction(label);
+      expect(ACTIONS.find((a) => a.id === id), label).toBeDefined();
+    }
+    expect(orderAction('Cancel')).toBe('back');
+    for (const id of [...ORDER_ACTIONS, ...FACE_ACTIONS]) expect(ACTIONS.find((a) => a.id === id)?.group, id).toBe('Orders');
+    expect(ACTIONS.filter((a) => a.group === 'Orders').map((a) => a.id).sort()).toEqual([...new Set([...ORDER_ACTIONS, ...FACE_ACTIONS])].sort());
+  });
+
+  it('are 1 for Wait and 2 for Guard at first, each with a letter too, and the arrows say which way to face', () => {
+    resetKeys();
+    expect([keysOf('orderWait'), keysOf('orderGuard'), keysOf('orderAttack'), keysOf('orderCapture'), keysOf('orderFace')]).toEqual([
+      ['1', 'W', ''],
+      ['2', 'G', ''],
+      ['3', 'A', ''],
+      ['4', 'C', ''],
+      ['5', 'F', ''],
+    ]);
+    expect(FACE_ACTIONS.map((id) => keysOf(id)[0])).toEqual(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']);
+    // the arrows that say which way to face are the ones that go from unit to unit: the two never meet
+    expect(takenBy('faceWest', 'ArrowLeft')).toEqual([]);
+    expect(keyFor('orderWait')).toBe('1');
+  });
+
+  it('take a key from another order or from an action of the battle, which then has none', () => {
+    resetKeys();
+    expect(setKey('orderWait', 0, 'E').map((a) => a.id)).toEqual(['endTurn']);
+    expect(setKey('orderGuard', 0, 'W').map((a) => a.id)).toEqual(['orderWait']);
+    expect([keysOf('orderWait'), keysOf('orderGuard').slice(0, 2), keysOf('endTurn')[0]]).toEqual([['E', '', ''], ['W', 'G'], '']);
+    resetKeys();
+  });
+
+  it('gives getting off the horses and back on them one key', () => {
+    expect([orderAction(WORK_LABEL.dismount), orderAction(WORK_LABEL.mount)]).toEqual(['orderRide', 'orderRide']);
   });
 });

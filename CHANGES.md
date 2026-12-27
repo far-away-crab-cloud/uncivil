@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.27
+
+- **Every order has its own key, and you can change it.** 1 or W is Wait, 2 or G Guard, 3 or A Attack, 4 or C Capture, 5 or F Face, and the arrow keys say which way to face. Before, the numbers went by an order's place in the menu, so 1 was not always the same order. Options, Choose keys has them all under Orders.
+- **An order's key works without the menu.** With a unit selected, press the key and the unit gets that order where it stands.
+
 ## 0.24.26
 
 - **Cavalry on horseback hits twice as hard from the side and from behind.** At the side of a unit it does 30% more damage, where others do 15% more, and from behind 60% more, where others do 30% more. From the front it is as weak against infantry as before: riding round a line is what it is for.

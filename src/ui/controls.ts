@@ -5,7 +5,7 @@
 import type * as Phaser from 'phaser';
 
 /** Where an action works. Two actions can share a key if there is no place where both do. */
-export type Place = 'menus' | 'battle' | 'replay';
+export type Place = 'menus' | 'battle' | 'replay' | 'facing';
 
 export interface Action {
   id: string;

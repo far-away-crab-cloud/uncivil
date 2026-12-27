@@ -241,6 +241,7 @@ here changes, change it here in the same commit.
 - A campaign's map is higher on a tablet, as far as the names of the battles under it leave room (`mapHeight` in `src/ui/screenSize.ts`).
 - The warning that units can still act opens there on the side of the map with fewer of them, so that it hides as few as it can.
 - The few lines of the battle log on a phone's card open the whole log at a tap, on them or on the tab beside them.
+- **Every order has its own key, the same on every unit, and the button shows it** (`orderAction` in `src/ui/orderMenu.ts`, the keys in `src/ui/actions.ts`). A key is never a position in the menu. The key works on a selected unit without the menu. A new order gets an action there, and a line in the window for the controls.
 - The menu of orders has one order for every kind of unit (`src/ui/orderMenu.ts`): an enemy to attack or a place to capture first, then
   Wait, Guard, what only some units can do such as Dismount or Dig in, Go via here, and Cancel. A new order gets its place there. On a phone
   Wait and Guard, with Cancel and Go via here under them, are always the two rows at the bottom, and the rest is above.

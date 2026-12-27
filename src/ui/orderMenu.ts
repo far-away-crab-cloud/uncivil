@@ -1,9 +1,45 @@
-// The order of the menu of orders, the same for every kind of unit: whoever learns that Wait is 1 finds it there again.
+// The order of the menu of orders, the same for every kind of unit, and the key of each order: whoever learns that Wait is 1 finds
+// it there again, whatever else the menu offers.
 
 import { WORK_LABEL } from '../engine/works';
 
 /** What the ground and the enemy allow just now, then what every unit can do, then what only some kinds can. */
 const ORDER = ['Attack', 'crab', 'Face north', 'Face east', 'Face south', 'Face west', 'Capture', 'March', 'Take ferry', 'Wait', 'Guard', ...Object.values(WORK_LABEL), 'Face', 'Go via here', 'Cancel'];
+
+/** The action that gives each order, by its name in the menu: the player sets its keys in the window for the controls (actions.ts). */
+const KEYS: Record<string, string> = {
+  Attack: 'orderAttack',
+  Capture: 'orderCapture',
+  March: 'orderMarch',
+  'Take ferry': 'orderFerry',
+  Wait: 'orderWait',
+  Guard: 'orderGuard',
+  Face: 'orderFace',
+  'Go via here': 'orderVia',
+  Cancel: 'back',
+  'Face north': 'faceNorth',
+  'Face east': 'faceEast',
+  'Face south': 'faceSouth',
+  'Face west': 'faceWest',
+  [WORK_LABEL.dig]: 'orderDig',
+  [WORK_LABEL.pit]: 'orderPit',
+  [WORK_LABEL.bridge]: 'orderBridge',
+  [WORK_LABEL.burn]: 'orderBurn',
+  [WORK_LABEL.spike]: 'orderSpike',
+  [WORK_LABEL.clear]: 'orderClear',
+  [WORK_LABEL.douse]: 'orderDouse',
+  [WORK_LABEL.tend]: 'orderTend',
+  [WORK_LABEL.mine]: 'orderMine',
+  [WORK_LABEL.dismount]: 'orderRide',
+  [WORK_LABEL.mount]: 'orderRide',
+};
+
+/** The action that gives the order with this name in the menu. */
+export const orderAction = (label: string): string | undefined => (/crab/i.test(label) ? 'orderCrab' : KEYS[label]);
+/** Every action that is an order, but for Cancel, which is the way back everywhere. */
+export const ORDER_ACTIONS: readonly string[] = [...new Set([...Object.values(KEYS).filter((id) => id !== 'back'), 'orderCrab'])];
+/** Those that say which way to face: they are given only in the menu that asks. */
+export const FACE_ACTIONS: readonly string[] = ['faceNorth', 'faceEast', 'faceSouth', 'faceWest'];
 
 const rank = (label: string) => ORDER.indexOf(/crab/i.test(label) ? 'crab' : label);
 

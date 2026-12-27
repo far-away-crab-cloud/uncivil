@@ -166,7 +166,7 @@ import { isFormation, isPerson, type Page } from '../scenario/placeNames';
 import { figureBox, placeNames } from '../ui/mapNames';
 import { formationCard } from '../ui/formationCard';
 import { linkNames, linkWords } from '../ui/links';
-import { menuOrder } from '../ui/orderMenu';
+import { FACE_ACTIONS, menuOrder, ORDER_ACTIONS, orderAction } from '../ui/orderMenu';
 import { armyTiles } from '../ui/turnView';
 import { unitRow } from '../ui/unitRow';
 import { drawUnitTable, NOTE_LINES } from '../ui/unitTable';
@@ -192,7 +192,7 @@ import { shownLines, unbroken } from '../ui/logLines';
 import { phoneWords } from '../ui/tapWords';
 import { PhoneView, type Deed } from '../ui/phoneView';
 import { strikeTip } from '../ui/strikeTip';
-import { actionsOf, onAction, type Place as PadPlace } from '../ui/controls';
+import { keyFor, onAction, type Place as PadPlace } from '../ui/controls';
 import type { Grid } from '../ui/gamepad';
 
 const canStillAct = (count: number) => `${count} unit${count === 1 ? '' : 's'} can still act`;
@@ -799,13 +799,8 @@ export class BattleScene extends Phaser.Scene {
       else this.stepUnits(1);
     });
     onAction(this, 'threats', () => this.toggleThreats());
-    // the numbers in the menu beside a unit
-    this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
-      const deed = /^[1-9]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey && this.mode === 'menu' && this.menu && !this.optionsOpen() && !actionsOf(e.key, 'battle').length ? this.deeds[Number(e.key) - 1] : undefined;
-      if (!deed) return;
-      sfx.play((s, t) => s.beep(t));
-      deed.fn();
-    });
+    // the keys of the orders: in the menu beside a unit, and on a selected unit without opening it
+    for (const id of [...ORDER_ACTIONS, ...FACE_ACTIONS]) onAction(this, id, () => this.orderByKey(id));
     onAction(this, 'voices', () => this.toggleDialogVoice());
     onAction(this, 'next', () => this.player || this.hurryDialog());
     onAction(this, 'pause', () => this.player && this.togglePause());
@@ -2842,9 +2837,9 @@ export class BattleScene extends Phaser.Scene {
     items.push({ label: 'Cancel', fn: () => this.cancel(), help: this.turning ? 'Back to the other orders.' : 'Take the move back. The unit returns to where it started and can move again.' });
 
     items = menuOrder(items);
-    // a phone has them in a place of their own
+    // a phone has them in a place of their own, and an order given by its key needs no menu
     this.deeds = items;
-    if (this.phone.active) return;
+    if (this.phone.active || this.unseen) return;
     // wide enough for the longest of them at the size of the others
     const words = this.add.text(0, 0, items.map((it) => it.label).join('\n'), lettering(16, 'bold')).setVisible(false);
     const w = Math.max(150, Math.ceil(words.width) + (touching() ? 86 : 104));
@@ -2862,7 +2857,9 @@ export class BattleScene extends Phaser.Scene {
     items.forEach((it, i) => {
       this.menu!.add(makeButton(this, mx, my + i * (h + 4), w, h, it.label, it.fn, { picture: deedPicture(it.label), look: i === 0 && ['Attack', 'March'].includes(it.label) ? 'gold' : undefined }));
       // the key that gives it
-      if (!touching() && i < 9) this.menu!.add(this.add.text(mx + w - 18, my + i * (h + 4) + h / 2, String(i + 1), { ...lettering(14, 'bold'), color: i === 0 && ['Attack', 'March'].includes(it.label) ? INK : '#55607f' }).setOrigin(1, 0.5));
+      const act = orderAction(it.label);
+      const keyed = act && keyFor(act) !== 'no key' ? keyFor(act) : '';
+      if (!touching() && keyed) this.menu!.add(this.add.text(mx + w - (keyed.length > 1 ? 10 : 18), my + i * (h + 4) + h / 2, keyed, { ...lettering(keyed.length > 1 ? 12 : 14, 'bold'), color: i === 0 && ['Attack', 'March'].includes(it.label) ? INK : '#55607f' }).setOrigin(1, 0.5));
     });
     // an (i) beside each button, on the side away from the unit, explains what it does
     const help = makeHelp(this, this.menu);
@@ -2893,6 +2890,37 @@ export class BattleScene extends Phaser.Scene {
 
   /** What the menu offers. */
   private deeds: Deed[] = [];
+  /** The menu is being asked for an order by its key, and is not drawn. */
+  private unseen = false;
+
+  /** Give the order that the menu has for this action. False if it has none. */
+  private giveOrder(id: string): boolean {
+    const deed = this.deeds.find((d) => orderAction(d.label) === id);
+    if (!deed) return false;
+    sfx.play((s, t) => s.beep(t));
+    deed.fn();
+    return true;
+  }
+
+  /**
+   * The key of an order was pressed. With the menu open, that order is given. With a unit selected and no menu, it is given where the
+   * unit stands, as if the menu had been opened there: an order the unit cannot be given there does nothing.
+   */
+  private orderByKey(id: string) {
+    if (this.optionsOpen() || this.dialogResolve) return;
+    if (this.mode === 'menu') {
+      if (this.menu || this.phone.active) this.giveOrder(id);
+      return;
+    }
+    const u = this.selected;
+    if (!u || this.mode !== 'selected' || !this.canStep() || this.drawing || this.via.length || FACE_ACTIONS.includes(id)) return;
+    this.unseen = true;
+    void this.chooseDestination({ x: u.x, y: u.y })
+      .finally(() => (this.unseen = false))
+      .then(() => {
+        if (this.mode === 'menu' && !this.menu && !this.giveOrder(id)) this.cancel();
+      });
+  }
   /** The menu is asking which way the unit should face. */
   private turning = false;
 
