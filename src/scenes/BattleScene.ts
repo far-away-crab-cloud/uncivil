@@ -97,7 +97,7 @@ import { drawSkulls } from '../ui/skulls';
 import { breakingPoint, lossLine, starGoals, whileFull } from '../engine/why';
 import { CRAB_BAR, makeCrabBar } from '../ui/crabBar';
 import { makeEvalBar } from '../ui/evalBar';
-import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, linePlaces, lineStep, waterNear } from '../engine/line';
+import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, linePlaces, lineStep, waterNear, worksThere } from '../engine/line';
 import { enemyNear, marchLegs, marchStop, marchStops, routePath, stopsLeft, takesAt } from '../engine/march';
 import { sfx, type Voice } from '../audio/sfx';
 import { isSaying, onVoicesChanged } from '../audio/speech';
@@ -2208,12 +2208,16 @@ export class BattleScene extends Phaser.Scene {
     const u = this.selected;
     const d = this.dest;
     if (!u || !d) return;
-    const line = lineOrder(this.state, kind, drawn);
+    const line = lineOrder(this.state, kind, drawn, u);
     const step = lineStep(this.state, { ...u, line }, true);
     const moved = d.x !== u.x || d.y !== u.y;
     if (!line || (!moved && step.do === 'halt')) {
       const at = drawn.at(-1)!;
-      this.popText(centerX(at.x), centerY(at.y) - 10, line ? 'No way there' : { dig: 'Nowhere to dig here', spike: 'No room for logs here', bridge: 'No water to bridge here' }[kind], '#ffd84a');
+      // all of it is another unit's work already: a second unit there would stand idle
+      const theirs = !line && drawn.map((p) => worksThere(this.state, kind, p, u)).find((v) => !!v);
+      const none = { dig: 'Nowhere to dig here', spike: 'No room for logs here', bridge: 'No water to bridge here' }[kind];
+      this.popText(centerX(at.x), centerY(at.y) - 10, line ? 'No way there' : theirs ? `${theirs.name} has that order already` : none, '#ffd84a');
+      if (theirs) this.state.log.push(`${u.name} gets no order: ${theirs.name} has orders for that work already, and one unit does a tile in one turn.`);
       this.drawOverlay();
       return this.refreshInfo();
     }
@@ -2225,6 +2229,8 @@ export class BattleScene extends Phaser.Scene {
 
   /** Takes a line off the engineers' orders once there is nothing left of it to do. */
   private closeLine(u: Unit | undefined) {
+    // (and off those of any other unit whose work somebody else has done: it waits for orders again at once)
+    for (const v of this.state.units) if (v !== u && v.side === u?.side && v.line && !lineLeft(this.state, v.line).length) v.line = undefined;
     if (!u?.line || lineLeft(this.state, u.line).length) return;
     if (u.line.tiles.length > 1) {
       this.state.log.push(`${u.name} finishes its ${{ dig: 'line of trenches', spike: 'line of spiked logs', bridge: 'bridge' }[u.line.kind]}.`);
@@ -3146,7 +3152,7 @@ export class BattleScene extends Phaser.Scene {
     const d = this.dest;
     if (!this.drawing || !kind || !u || !d) return null;
     const moved = d.x !== u.x || d.y !== u.y;
-    return { unit: { ...u, x: d.x, y: d.y, line: lineOrder(this.state, kind, this.drawing) }, first: this.state.turn + (moved ? 1 : 0) };
+    return { unit: { ...u, x: d.x, y: d.y, line: lineOrder(this.state, kind, this.drawing, u) }, first: this.state.turn + (moved ? 1 : 0) };
   }
 
   /** At the end of the side's turn, engineers go on with the lines they were told to build. */

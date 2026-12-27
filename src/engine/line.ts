@@ -115,9 +115,16 @@ export function lineDays(state: GameState, unit: Unit): Map<string, number> {
   return days;
 }
 
-/** The places of a drawn line that can be worked on, as an order; undefined if there are none. */
-export function lineOrder(state: GameState, kind: LineKind, drawn: Point[]): Unit['line'] {
-  const tiles = drawn.filter((p) => couldWork(state, kind, p)).map((p) => ({ x: p.x, y: p.y }));
+/** The unit of `by`'s side, other than `by`, that already has orders for the same work at a place: a second unit there would have nothing to do. */
+export const worksThere = (state: GameState, kind: LineKind, p: Point, by: Unit): Unit | undefined =>
+  state.units.find((v) => v.id !== by.id && v.side === by.side && v.line?.kind === kind && lineLeft(state, v.line).some((q) => same(p, q)));
+
+/**
+ * The places of a drawn line that can be worked on, as an order; undefined if there are none. With `by`, the unit that gets the order,
+ * places that another unit of its side has orders for already are left out: one unit does a place in one turn, and a second adds nothing.
+ */
+export function lineOrder(state: GameState, kind: LineKind, drawn: Point[], by?: Unit): Unit['line'] {
+  const tiles = drawn.filter((p) => couldWork(state, kind, p) && !(by && worksThere(state, kind, p, by))).map((p) => ({ x: p.x, y: p.y }));
   return tiles.length ? { kind, tiles } : undefined;
 }
 

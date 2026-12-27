@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { packState, unpackState } from '../src/engine/keep';
-import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, lineStep, waterNear } from '../src/engine/line';
+import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, lineStep, waterNear, worksThere } from '../src/engine/line';
 import { marchPath, marchStop } from '../src/engine/march';
 import { awaitsOrders, endTurn } from '../src/engine/rules';
 import type { GameState, Point, Unit } from '../src/engine/types';
@@ -107,6 +107,23 @@ describe('a line of works', () => {
     const beside = foe(1);
     the(beside, 'eng').line = lineOrder(beside, 'dig', row(1, 0, 2));
     expect(lineStep(beside, the(beside, 'eng'))).toMatchObject({ do: 'halt' });
+  });
+
+  it('leaves out of a line what another unit of its side has orders for already: a second unit there would stand idle', () => {
+    const s = camp([u('more', 'union', 2, 1, 'engineer'), u('theirs', 'confederate', 9, 5, 'engineer')]);
+    the(s, 'eng').line = lineOrder(s, 'dig', row(1, 1, 1));
+    // the same tile again: no order at all, and it says whose it is
+    expect(lineOrder(s, 'dig', row(1, 1, 1), the(s, 'more'))).toBeUndefined();
+    expect(worksThere(s, 'dig', { x: 1, y: 1 }, the(s, 'more'))?.id).toBe('eng');
+    // a longer line: only what is left of it
+    expect(lineOrder(s, 'dig', row(1, 1, 3), the(s, 'more'))!.tiles.map(at)).toEqual(['2,1', '3,1']);
+    // its own orders are no hindrance, nor other work there, nor the enemy's
+    expect(lineOrder(s, 'dig', row(1, 1, 1), the(s, 'eng'))!.tiles.map(at)).toEqual(['1,1']);
+    expect(lineOrder(s, 'spike', row(1, 1, 1), the(s, 'more'))!.tiles.map(at)).toEqual(['1,1']);
+    expect(lineOrder(s, 'dig', row(1, 1, 1), the(s, 'theirs'))!.tiles.map(at)).toEqual(['1,1']);
+    // once the tile is dug, nobody has orders for it
+    expect(performAction(s, { unitId: 'eng', to: { x: 0, y: 1 }, then: 'work', work: 'dig', at: { x: 1, y: 1 } }).ok).toBe(true);
+    expect(worksThere(s, 'dig', { x: 1, y: 1 }, the(s, 'more'))).toBeUndefined();
   });
 
   it('ends where there is no way to it', () => {
