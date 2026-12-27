@@ -1,8 +1,11 @@
 // Battle of Chantilly, or Ox Hill, September 1, 1862
 //
 // One tile is roughly 100 yards, and north is up, except that the Warrenton Pike at the bottom is really two miles to the south. A
-// Union unit is a regiment, or a brigade in the last two arrivals. A Confederate one is a brigade, and after a month of marching and three days of
-// battle, not much larger. Pope's beaten army was going back to Washington along the pike. Stonewall Jackson came around the north of it to cut the
+// Union unit is a regiment, or a brigade in the last two arrivals. A Confederate one is a brigade. About 6,000 Union soldiers fought 15,000 to
+// 20,000 of Jackson's here, so a regiment was a third of a brigade or less, and a regiment starts at 7/10 (`REGIMENT`). Not at a third: the real
+// Jackson held his ground in the storm and did not push, and the game's attacks with everything, so that at a third the Union is broken by
+// turn 6 (LEVELS.md). At 10/10, as it was before 0.24.7, the Union had the more health on every turn and the Confederates never won.
+// Pope's beaten army was going back to Washington along the pike. Stonewall Jackson came around the north of it to cut the
 // road. Isaac Stevens, with a few regiments, attacked him to stop him, and then Philip Kearny came to help Stevens.
 //
 // A thunderstorm broke over the battle. The rain ruined the cartridges and the men used bayonets, so from turn 4 the game has a new
@@ -25,6 +28,15 @@ import { CHANTILLY_HISTORY } from './chantillyHistory';
 
 const side = (s: GameState, sd: Side) => s.units.filter((u) => u.side === sd);
 const left = (s: GameState, sd: Side) => side(s, sd).reduce((a, u) => a + u.hp, 0) / s.fielded[sd];
+
+/** A Union regiment is smaller than the brigades it fights. */
+const REGIMENT = { hp: 70, under: 'a regiment, not a brigade' };
+const REGIMENTS = { hp: 70, under: 'two small regiments' };
+/** Chantilly as it was before 0.24.7, for a replay from then: every regiment at full health. */
+export const chantillyBefore = (sc: Scenario): Scenario => {
+  const full = <T extends { hp?: number; under?: string }>(u: T): T => (u.under === REGIMENT.under || u.under === REGIMENTS.under ? { ...u, hp: undefined, under: undefined } : u);
+  return { ...sc, units: sc.units.map(full), reinforcements: sc.reinforcements.map((r) => ({ ...r, units: r.units.map(full) })) };
+};
 
 const at = (x: number, y: number, radius: number, untilTurn?: number): AIOrder => ({ kind: 'defend', x, y, radius, untilTurn });
 const ATTACK: AIOrder = { kind: 'attack' };
@@ -81,12 +93,12 @@ export const CHANTILLY: Scenario = {
 
   units: [
     // ---- Union: Stevens's division, up from the pike ----
-    { id: 'u_79ny', side: 'union', type: 'infantry', name: '79th New York (Highlanders)', leader: 'Lt. Col. David Morrison', x: 9, y: 9, order: at(10, 7, 2, 7) },
-    { id: 'u_28ma', side: 'union', type: 'infantry', name: '28th Massachusetts', leader: 'Capt. Andrew Caraher', x: 10, y: 9, order: at(9, 8, 2, 7) },
-    { id: 'u_50pa', side: 'union', type: 'infantry', name: '50th Pennsylvania', leader: 'Maj. Edward Overton', x: 12, y: 9, order: at(12, 8, 2, 8) },
-    { id: 'u_8mi', side: 'union', type: 'infantry', name: '8th Michigan', leader: 'Lt. Col. Frank Graves', x: 11, y: 10, order: at(12, 9, 2, 8) },
-    { id: 'u_100pa', side: 'union', type: 'infantry', name: '100th Pennsylvania (Roundheads)', leader: 'Capt. James Cornelius', x: 9, y: 10, order: at(8, 9, 2, 8) },
-    { id: 'u_46ny', side: 'union', type: 'infantry', name: '46th New York', leader: 'Maj. Julius Parcus', x: 12, y: 11, order: road(2) },
+    { id: 'u_79ny', side: 'union', type: 'infantry', name: '79th New York (Highlanders)', leader: 'Lt. Col. David Morrison', x: 9, y: 9, ...REGIMENT, order: at(10, 7, 2, 7) },
+    { id: 'u_28ma', side: 'union', type: 'infantry', name: '28th Massachusetts', leader: 'Capt. Andrew Caraher', x: 10, y: 9, ...REGIMENT, order: at(9, 8, 2, 7) },
+    { id: 'u_50pa', side: 'union', type: 'infantry', name: '50th Pennsylvania', leader: 'Maj. Edward Overton', x: 12, y: 9, ...REGIMENT, order: at(12, 8, 2, 8) },
+    { id: 'u_8mi', side: 'union', type: 'infantry', name: '8th Michigan', leader: 'Lt. Col. Frank Graves', x: 11, y: 10, ...REGIMENT, order: at(12, 9, 2, 8) },
+    { id: 'u_100pa', side: 'union', type: 'infantry', name: '100th Pennsylvania (Roundheads)', leader: 'Capt. James Cornelius', x: 9, y: 10, ...REGIMENT, order: at(8, 9, 2, 8) },
+    { id: 'u_46ny', side: 'union', type: 'infantry', name: '46th New York', leader: 'Maj. Julius Parcus', x: 12, y: 11, ...REGIMENT, order: road(2) },
     { id: 'u_benjamin', side: 'union', type: 'artillery', name: "Benjamin's Battery", leader: 'Lt. Samuel Benjamin', x: 13, y: 10, order: at(12, 10, 1) },
 
     // ---- Confederate: Ewell's old division, under Lawton, and the first of A. P. Hill's ----
@@ -105,18 +117,18 @@ export const CHANTILLY: Scenario = {
     {
       turn: 2, side: 'union',
       units: [
-        { id: 'u_21ma', side: 'union', type: 'infantry', name: '21st Massachusetts', leader: 'Col. William Clark', x: 14, y: 14, order: road(2) },
-        { id: 'u_51ny', side: 'union', type: 'infantry', name: '51st New York', leader: 'Lt. Col. Robert Potter', x: 13, y: 14, order: at(12, 12, 2) },
-        { id: 'u_51pa', side: 'union', type: 'infantry', name: '51st Pennsylvania', leader: 'Col. John Hartranft', x: 15, y: 14, order: road(1) },
+        { id: 'u_21ma', side: 'union', type: 'infantry', name: '21st Massachusetts', leader: 'Col. William Clark', x: 14, y: 14, ...REGIMENT, order: road(2) },
+        { id: 'u_51ny', side: 'union', type: 'infantry', name: '51st New York', leader: 'Lt. Col. Robert Potter', x: 13, y: 14, ...REGIMENT, order: at(12, 12, 2) },
+        { id: 'u_51pa', side: 'union', type: 'infantry', name: '51st Pennsylvania', leader: 'Col. John Hartranft', x: 15, y: 14, ...REGIMENT, order: road(1) },
       ],
     },
     {
       turn: 4, side: 'union',
       units: [
-        { id: 'u_1ny', side: 'union', type: 'infantry', name: '1st New York', leader: 'Capt. Joseph Yeamans', x: 11, y: 14, order: at(9, 9, 3) },
-        { id: 'u_38ny', side: 'union', type: 'infantry', name: '38th and 101st New York', leader: 'Col. J. H. Hobart Ward', x: 10, y: 14, order: at(8, 9, 3) },
-        { id: 'u_40ny', side: 'union', type: 'infantry', name: '40th New York', leader: 'Col. Thomas Egan', x: 9, y: 14, order: at(7, 10, 3) },
-        { id: 'u_4me', side: 'union', type: 'infantry', name: '3rd and 4th Maine', leader: 'Col. Elijah Walker', x: 12, y: 14, order: at(10, 10, 3) },
+        { id: 'u_1ny', side: 'union', type: 'infantry', name: '1st New York', leader: 'Capt. Joseph Yeamans', x: 11, y: 14, ...REGIMENT, order: at(9, 9, 3) },
+        { id: 'u_38ny', side: 'union', type: 'infantry', name: '38th and 101st New York', leader: 'Col. J. H. Hobart Ward', x: 10, y: 14, ...REGIMENTS, order: at(8, 9, 3) },
+        { id: 'u_40ny', side: 'union', type: 'infantry', name: '40th New York', leader: 'Col. Thomas Egan', x: 9, y: 14, ...REGIMENT, order: at(7, 10, 3) },
+        { id: 'u_4me', side: 'union', type: 'infantry', name: '3rd and 4th Maine', leader: 'Col. Elijah Walker', x: 12, y: 14, ...REGIMENTS, order: at(10, 10, 3) },
         { id: 'u_randolph', side: 'union', type: 'artillery', name: "Randolph's Battery", leader: 'Capt. George Randolph', x: 14, y: 14, order: at(10, 11, 1) },
       ],
     },

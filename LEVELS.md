@@ -85,6 +85,10 @@ the turn limit, or stars that ask for more.
   (0.24.0) all three were held to the last turn or two. The computer against itself, 12 games each on 0.24.4, for when the balance is looked
   at: Gettysburg, Confederates 11 and Union 1; Petersburg, Five Forks and Chantilly, Union 12 of 12; Brandy Station, Union 24 of 24;
   First Bull Run, Union 8 and Confederates 4; the Crater, Union 7 and Confederates 5; Spotsylvania, Confederates 10 and Union 2.
+- *December 27, 2026, Chantilly, what a unit stands for (0.24.7):* a Union unit there is a regiment and a Confederate one a brigade, both
+  with 100 health, so 6,000 men outweighed 15,000 to 20,000. With the computer on both sides, 12 games each, by the health a regiment starts
+  with: 100, Union 12; 85, Union 12; 75, Union 10; 70, Union 10 of 24; 65, Union 2; 50 and 35, none, broken by turn 8 and turn 6. The true
+  size is about 35. The battle is sharp around 70 because both armies are near breaking on turn 10 of 11. It is 70, with the reason on the card.
 - *December 27, 2026, Gettysburg, the number of units (0.24.6):* a unit is 100 health whatever its size, so what an army weighs is its number
   of units. The Union had 20 units of infantry to the Confederates' 25, where the armies had 51 brigades to 37. With the computer on both sides,
   12 games each: no Union brigades added, Confederates 12; two added, Confederates 7; four, Confederates 3; six, Confederates 1; eight,

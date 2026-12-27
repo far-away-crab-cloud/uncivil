@@ -550,6 +550,7 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 - **Confederates** win by holding the Ox Road at the end of turn 11, or by breaking the Union army (below 20%).
 - A thunderstorm breaks on turn 4 (`storm`): from then on, fire from more than one tile away, and all fire back at an attacker, does 40% less damage.
 - Pelham's horse artillery comes with the Confederates on turn 3, and both armies have ambulances.
+- A Union unit is a regiment here and a Confederate one a brigade, and about 6,000 Union soldiers fought 15,000 to 20,000 Confederates. Since 0.24.7 each of the 13 Union regiments starts at 7/10, and its card says why. Before, at 10/10, the Union had the more health on every turn and the computer never won as the Confederates. At 3 or 4 in 10, a regiment's true size, the Union is broken by turn 6: the game's Jackson attacks with everything, where the real one held his ground in the storm.
 
 ### Army of the Tennessee I
 

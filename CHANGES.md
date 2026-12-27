@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.7
+
+- **Chantilly: a Union regiment starts at 7/10.** A Union unit there is a regiment and a Confederate one a brigade, and about 6,000 Union soldiers fought 15,000 to 20,000 of Jackson's. All units had the same health, so the Union had the more on every turn. Each of the 13 regiments now starts at 7/10, and its card says why. The two Union brigades that arrive on turn 7 are at full health.
+- Before, with the computer on both sides the Confederates won none of 24 games. Now they win 14 and the Union 10, every one on turn 10 or 11 of 11. At a regiment's true size, 3 or 4 in 10, the Union is broken by turn 6: the game's Jackson attacks with everything, where the real one held his ground in the storm.
+
 ## 0.24.6
 
 - **Gettysburg: four more Union brigades.** 1st Brigade (Cross), 3rd Brigade (de Trobriand) and 2nd Brigade (Sweitzer), who fought in the Wheatfield, and 1st Brigade (Candy) on Culp's Hill arrive with the rest of the army on turn 7. The Union had 51 infantry brigades at Gettysburg to the Confederates' 37, and the battle showed 20 against 25. It shows 24 against 25 now.
