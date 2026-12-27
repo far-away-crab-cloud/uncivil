@@ -103,7 +103,8 @@ import { planOf as campaignPlan, WAR } from '../scenario/campaigns';
 import { campaignEdge, careersIn, chooseCampaign, getCampaign, nextBattle, recordBattle, veteransIn, wornScenario, type BattleRecord } from '../campaign';
 import { putBattleAside } from '../profiles';
 import { battleAsSaved, Player, Recorder, turnsOf, type Replay, type StepKind } from '../replay';
-import { keepReplay, replayOk } from '../replays';
+import { keepReplay, replayCode, replayOk } from '../replays';
+import { sendPlayRecord, type Played } from '../playRecord';
 import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
 import { moraleForecast, nerveReplies, RALLY_REACH, replyNerve } from '../engine/morale';
@@ -137,7 +138,7 @@ import { hasChin, talkingAt } from '../ui/chins';
 import { cutOutMouth } from '../ui/cutoutMouth';
 import { CROP, makeNewspaper, makePortrait } from '../ui/portraits';
 import { shake } from '../ui/shake';
-import { getBalanceTest, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, inTime, TURN_SPEEDS, getHistorical, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
+import { getBalanceTest, getPlayRecords, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, inTime, TURN_SPEEDS, getHistorical, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
 import { commandLine } from '../scenario/command';
 import { bonusFor, BONUS_EFFECT, commanderOf, PROMOTION_BONUS, standsFirm, chargeOf, isLeaderless } from '../engine/bonus';
 import { corpsLabel, corpsOf, makeCorpsFlag, type CorpsEntry } from '../ui/corps';
@@ -322,6 +323,8 @@ export class BattleScene extends Phaser.Scene {
   private plan: string = WAR;
   /** A balance test: no dialog or music, the computer at full speed, and the battle starts again when it ends. */
   private testing = false;
+  /** How this battle is being played, for the record of it (playRecord.ts). */
+  private playedAs: Omit<Played, 'state' | 'replay'> = { mode: 'union' };
   /** Writes this battle down for a replay. */
   private recorder: Recorder | null = null;
   /** The replay being shown, if this is not a battle but a replay of one. */
@@ -677,12 +680,16 @@ export class BattleScene extends Phaser.Scene {
     // the difficulty setting is for a battle against the computer, not for watching, two players or the tutorial
     const m = this.playMode;
     this.state.computer = scenario.tutorial ? undefined : m === 'union' ? 'confederate' : m === 'confederate' ? 'union' : undefined;
-    noteBattle(this.state, [this.playMode, this.campaign ? 'campaign' : '', this.annihilation ? 'annihilation' : '', this.advanced.length ? `advanced:${this.advanced.join(',')}` : '', getHistorical() ? 'historical' : ''].filter(Boolean).join(' '));
+    const startedAs = [this.playMode, this.campaign ? 'campaign' : '', this.annihilation ? 'annihilation' : '', this.advanced.length ? `advanced:${this.advanced.join(',')}` : '', getHistorical() ? 'historical' : ''].filter(Boolean).join(' ');
+    noteBattle(this.state, startedAs);
+    this.playedAs = { mode: this.playMode, campaign: this.campaign ? campaignPlan(this.plan).name : undefined, how: startedAs };
     if (this.restore) {
       this.takeUp(this.restore);
       noteFact('loaded from a save');
     }
     this.testing = getBalanceTest() && !this.campaign && !scenario.tutorial;
+    // a battle taken up again was told of when it began
+    if (!this.restore && !this.testing) sendPlayRecord('start', { state: this.state, ...this.playedAs }, getPlayRecords());
     // a battle from an old save, without its first turns, cannot be replayed
     const soFar = this.restore?.replay;
     if (!scenario.tutorial && !this.testing && (!this.restore || replayOk(soFar))) {
@@ -895,6 +902,7 @@ export class BattleScene extends Phaser.Scene {
         ? ['campaign', { pick: this.battleId }, 'It will not count, and your campaign stays as it was. You can fight this battle again from the start.']
         : ['select', { battle: this.battleId }, 'It will not count, and you cannot come back to it.'];
     const end = () => {
+      if (!this.state.result) this.sendEnd(); // given up
       putBattleAside(null);
       this.scene.start(scene, data);
     };
@@ -1918,6 +1926,15 @@ export class BattleScene extends Phaser.Scene {
     if (/-w\d+$/.test(old)) this.textures.remove(old);
   }
 
+  /** Tell the game's maker how the battle went, or that it was given up, with its log and its replay (playRecord.ts). */
+  private sendEnd() {
+    if (this.testing || this.player) return;
+    const played = { state: this.state, ...this.playedAs };
+    const { recorder } = this;
+    const packed = recorder ? replayCode({ ...recorder.replay, when: recorder.replay.when || Date.now() }) : Promise.resolve(null);
+    void packed.then((replay) => sendPlayRecord('end', { ...played, replay }, getPlayRecords()));
+  }
+
   private async gameOver() {
     if (this.player) return this.replayOver();
     if (this.mode === 'over') return;
@@ -1930,6 +1947,7 @@ export class BattleScene extends Phaser.Scene {
     const left = (s: Side) => shareLeft(this.state, s);
     const record: BattleRecord = { ...res, turn: this.state.turn, left: { union: left('union'), confederate: left('confederate') } };
     if (this.testing) return this.nextTest(record);
+    this.sendEnd();
     const before = this.campaign && getCampaign();
     const unfinished = before && !!nextBattle(before);
     // a battle the giant crab came up in counts for nothing: no medal for a win, and nothing lost by a defeat

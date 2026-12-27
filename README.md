@@ -294,6 +294,14 @@ phone layout, colors, keys, **Show all campaign battles** and **Unlock all campa
 Only what a player has changed is kept (`reloadOptions` in `src/ui/settings.ts`), so a new default reaches those who never
 touched the option. **Balance test** is not remembered.
 
+**Send play records** is on unless a player turns it off. When a battle begins and when it ends, or is given up with **End battle**, the game posts a
+short record to a Google Form, as the bug reports are sent (`src/playRecord.ts`): the profile's name, a number made up once for that browser,
+the country the computer's clock is set for (found from its time zone in `src/zones.ts`, with no address looked up), the version, the
+campaign, the battle, the side led and how it went, the difficulty and rules, the browser, and at the end the game log and the replay. It shows
+which battles are played, which are left unfinished and how they end. Nothing is sent from a copy run on one's own computer or by the browser
+tests, nor from the balance test or while a replay is watched. It is not announced in the Changes box, nor listed in CHANGES.md: the option and its note say what is sent. The form must stay published to
+anyone with the link; if a question of the form is changed, its `entry` number in `src/playRecord.ts` changes with it.
+
 **Time format** shows times of day as **24H** (17:30, the default) or **12H** (5:30 PM), everywhere but in what people say in words. The battles are written with AM and PM, and `inTime` in `src/ui/settings.ts` turns them into what the player chose.
 
 **Computer turns** sets how fast the computer's units move and fight: **Normal**, **Fast** (three times as fast) or **Instant**
@@ -1074,6 +1082,8 @@ src/
   tabs.ts          Keeping several open tabs of the game in step
   saves.ts         Save files for the campaign and medals, and changing from one profile to another
   profiles.ts      Who is playing, and where in the browser their progress is kept
+  playRecord.ts    The record of a battle begun or ended that is sent to the game's maker, unless turned off
+  zones.ts         Which country each time zone is in (written by scripts/make_zones.py)
   scenario/
     index.ts       List of battles, and the campaign's story
     campaigns.ts   The campaigns: their battles, order and endings
@@ -1096,6 +1106,7 @@ src/
 scripts/
   simulate.ts    Headless AI-vs-AI balance testing
   balance.ts     The same for many battles at a time, with a report on the way
+  make_zones.py  Writes src/zones.ts, the country of each time zone, from the time zone database
 ```
 
 ### Adding a scenario

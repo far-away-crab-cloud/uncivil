@@ -1,0 +1,202 @@
+// What the game tells its maker about a battle: one record when it begins and one when it ends, sent to a Google Form
+// as the bug reports are (src/ui/bugReport.ts). It shows which battles are played, which are left unfinished, and how they end.
+//
+// A record carries the profile's name, a number made up once for this browser, the country that the computer's clock is set
+// for, the battle and how it went, and at the end the game log and the replay. No address is looked up, and nothing the
+// player typed is sent but the profile's name. The Options have a switch for it (Send play records).
+// Nothing is sent from a copy run on one's own computer, nor by the browser tests.
+
+import { getDifficulty } from './engine/difficulty';
+import { shareLeft, wholePercent } from './engine/rules';
+import type { GameState, WinReason } from './engine/types';
+import { currentProfile } from './profiles';
+import { ZONES } from './zones';
+
+declare const __BUILD__: string;
+declare const __VERSION__: string;
+
+/** The form, without its last part (/viewform). Empty: no record is sent. */
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSemZ-nZHEn4pmt7GrsF0dCwa4swy9kmmmwbUOHSyG_DbNt3ew';
+/** The form's questions, each named as the record's part is. The form must stay published to anyone with the link, as the bug reports' is. */
+const ENTRY: Record<keyof PlayRecord, string> = {
+  profile: 'entry.2076964852',
+  id: 'entry.1913590510',
+  country: 'entry.209776246',
+  version: 'entry.212100209',
+  campaign: 'entry.1272742521',
+  battle: 'entry.147106338',
+  side: 'entry.1105818217',
+  result: 'entry.1602843994',
+  details: 'entry.1918391794',
+  log: 'entry.857493258',
+};
+
+/** When a record is sent: as a battle begins, and when it is over or given up. */
+export type RecordKind = 'start' | 'end';
+
+export interface PlayRecord {
+  profile: string;
+  id: string;
+  country: string;
+  version: string;
+  campaign: string;
+  battle: string;
+  side: string;
+  /** 'started' as the battle begins; at its end how it went, or that it was left. */
+  result: string;
+  details: string;
+  log: string;
+}
+
+/** A battle, and how it is being played. */
+export interface Played {
+  state: GameState;
+  /** Who leads: 'union', 'confederate', 'hotseat' for two players, 'watch' for the computer on both sides. */
+  mode: string;
+  /** The campaign's name, if the battle is part of one. */
+  campaign?: string;
+  /** How it was started, in the words of the bug report: the mode, the rules and the rest. */
+  how?: string;
+  /** The replay as a code, to watch the battle again (src/replays.ts). */
+  replay?: string | null;
+}
+
+/** What the browser says about where and what it is. */
+export interface Where {
+  profile: string;
+  id: string;
+  zone: string;
+  language: string;
+  browser: string;
+  version: string;
+}
+
+/** A spreadsheet cell holds 50,000 characters: the log and the replay together stay under that. */
+export const LOG_MAX = 45000;
+
+let countries: Map<string, string> | null = null;
+
+/** The country a time zone is in, as "DE Germany", or 'unknown'. A guess at where the player is: it is where their clock is set for. */
+export function countryOf(zone: string): string {
+  countries ??= new Map(
+    ZONES.trim()
+      .split('\n')
+      .flatMap((line) => {
+        const [code, name, zones] = line.split('|');
+        return zones.split(',').map((z): [string, string] => [z, `${code} ${name}`]);
+      }),
+  );
+  return countries.get(zone) ?? 'unknown';
+}
+
+const ID_KEY = 'uncivil.playId';
+
+/** A number made up for this browser, the same for all its profiles: it tells two players of one name apart, and says nothing else. */
+export function playId(): string {
+  try {
+    const kept = localStorage.getItem(ID_KEY);
+    if (kept && /^[0-9a-f]{10}$/.test(kept)) return kept;
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(ID_KEY, id);
+    return id;
+  } catch {
+    return 'none';
+  }
+}
+
+function here(): Where {
+  let zone = '';
+  try {
+    zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
+  } catch {
+    // an old browser: the country stays unknown
+  }
+  const nav = typeof navigator === 'undefined' ? null : navigator;
+  const size = typeof screen === 'undefined' ? '' : `; screen ${screen.width}x${screen.height}, window ${innerWidth}x${innerHeight}`;
+  return {
+    profile: currentProfile()?.name ?? '',
+    id: playId(),
+    zone,
+    language: nav?.language ?? '',
+    browser: `${nav?.userAgent ?? ''}${size}`,
+    version: `${typeof __VERSION__ === 'string' ? __VERSION__ : ''} ${typeof __BUILD__ === 'string' ? __BUILD__ : ''}`.trim(),
+  };
+}
+
+const SIDES: Record<string, string> = { union: 'Union', confederate: 'Confederate', hotseat: 'two players', watch: 'watching' };
+const ENDED: Record<WinReason, string> = { objective: 'objective taken', turnLimit: 'time ran out', rout: 'an army broke', annihilation: 'an army wiped out', lesson: 'lesson done' };
+
+/** How the battle went, from the side of whoever led one army against the computer. */
+function resultOf({ state, mode }: Played): string {
+  const turn = `turn ${state.turn} of ${state.scenario.turnLimit}`;
+  const crab = state.crabbed ? ', with a crab' : '';
+  if (!state.result) return `left on ${turn}${crab}`;
+  const { winner, reason } = state.result;
+  const who = mode === 'union' || mode === 'confederate' ? (winner === mode ? 'won' : 'lost') : `${SIDES[winner]} won`;
+  return `${who}: ${ENDED[reason]}, ${turn}${crab}`;
+}
+
+/** The end of the log, with the replay in front of it, as much as a spreadsheet cell holds. */
+function logOf({ state, replay }: Played): string {
+  const code = replay && replay.length < LOG_MAX - 5000 ? `Replay: ${replay}\n\n` : '';
+  const room = LOG_MAX - code.length;
+  const lines = [...state.log];
+  let size = lines.reduce((n, l) => n + l.length + 1, 0);
+  let cut = 0;
+  while (size > room - 60 && lines.length > 1) {
+    size -= lines.shift()!.length + 1;
+    cut++;
+  }
+  return `${code}${cut ? `(the first ${cut} lines of the log are left out)\n` : ''}${lines.join('\n')}`.slice(0, LOG_MAX);
+}
+
+/** The record of a battle that has begun, or of one that is over or given up. */
+export function playRecord(kind: RecordKind, played: Played, where: Where = here()): PlayRecord {
+  const { state, mode, campaign = '', how = '' } = played;
+  const { scenario } = state;
+  const left = (side: 'union' | 'confederate') => wholePercent(shareLeft(state, side));
+  const details = [
+    `Started as: ${how || mode}`,
+    `Difficulty: ${getDifficulty()}`,
+    `Turn: ${state.turn} of ${scenario.turnLimit}`,
+    `Left: Union ${left('union')}%, Confederate ${left('confederate')}%`,
+    `Objectives: ${state.objectives.map((o) => `${o.name} held by ${o.owner} (${o.capturePoints}/20)`).join('; ') || 'none'}`,
+    `Time zone: ${where.zone || 'unknown'}; language: ${where.language || 'unknown'}`,
+    `Browser: ${where.browser}`,
+  ].join('\n');
+  return {
+    profile: where.profile || '(no profile)',
+    id: where.id,
+    country: countryOf(where.zone),
+    version: where.version,
+    campaign,
+    battle: `${scenario.title} (${scenario.id})`,
+    side: SIDES[mode] ?? mode,
+    result: kind === 'end' ? resultOf(played) : 'started',
+    details,
+    log: kind === 'end' ? logOf(played) : '',
+  };
+}
+
+/** Whether records go out from here: from the game as it is published, with a form to send them to. */
+export function recordsGoOut(): boolean {
+  if (!FORM || Object.values(ENTRY).some((e) => !e)) return false;
+  if (typeof navigator === 'undefined' || navigator.webdriver) return false; // the browser tests
+  if (typeof location === 'undefined' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:') return false; // a copy on one's own computer
+  return true;
+}
+
+/** Send a record, if the player lets the game and it is the published game. It never waits, and a failure is nobody's trouble. */
+export function sendPlayRecord(kind: RecordKind, played: Played, allowed: boolean): void {
+  if (!allowed || !recordsGoOut()) return;
+  try {
+    const record = playRecord(kind, played);
+    const body = new URLSearchParams();
+    for (const key of Object.keys(ENTRY) as (keyof PlayRecord)[]) body.set(ENTRY[key], record[key]);
+    // Google Forms takes a plain form post; the answer cannot be read from here.
+    // A short record still goes out if the page is being closed; a long one is over the limit for that.
+    void fetch(`${FORM}/formResponse`, { method: 'POST', mode: 'no-cors', body, keepalive: kind === 'start' }).catch(() => {});
+  } catch {
+    // never in the way of the battle
+  }
+}
