@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.38
+
+- **Five Forks: the computer's Fifth Corps forms up before it attacks**, as the real one did around Gravelly Run Church until a quarter past four. Its nine brigades stand where they arrive (turns 5 to 7) until turn 9, and reach the breastworks on turns 10 and 11. Before, they attacked from turn 7 and the Confederates were broken by turn 11 of 14. A player who leads the Union is not held back. The Confederate orders say when and where the attack comes.
+
 ## 0.24.37
 
 - **Battles outside the open campaigns are put away.** Select battle lists the 21 battles of the six campaigns on offer (the Army of the Potomac's and the Army of Northern Virginia's), and Achievements their medals. The other 40 come back as their campaigns are opened. A saved battle, replays, and medals already won are kept.

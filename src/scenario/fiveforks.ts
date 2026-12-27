@@ -14,12 +14,19 @@
 //              s=log breastworks  o=farmhouse or church  t=Dinwiddie Court House
 //              *=Five Forks
 
-import type { GameState, Scenario, Side } from '../engine/types';
+import type { AIOrder, GameState, Scenario, Side } from '../engine/types';
 import { FIVE_FORKS_HISTORY } from './fiveforksHistory';
 
 const unit = (s: GameState, id: string) => s.units.find((u) => u.id === id);
 const side = (s: GameState, sd: Side) => s.units.filter((u) => u.side === sd);
 const left = (s: GameState, sd: Side) => side(s, sd).reduce((a, u) => a + u.hp, 0) / s.fielded[sd];
+
+/**
+ * Real: the Fifth Corps came up through the morning of April 1, formed around Gravelly Run Church, and went forward at a quarter past four in
+ * the afternoon. The computer's corps does the same: each brigade stands where it comes onto the map until turn 9 and attacks then, so that it
+ * is at the breastworks on turns 10 and 11. A player's corps goes when the player sends it.
+ */
+const forming = (x: number, y: number): AIOrder => ({ kind: 'defend', x, y, radius: 1, untilTurn: 9, then: { kind: 'attack' } });
 
 export const FIVE_FORKS: Scenario = {
   id: 'five-forks-1865',
@@ -114,25 +121,25 @@ export const FIVE_FORKS: Scenario = {
     {
       turn: 5, side: 'union',
       units: [
-        { id: 'u_winthrop', side: 'union', type: 'infantry', name: "Ayres's 1st Brigade (Winthrop)", leader: 'Col. Frederick Winthrop', x: 17, y: 9 },
-        { id: 'u_gwyn', side: 'union', type: 'infantry', name: "Ayres's 3rd Brigade (Gwyn)", leader: 'Col. James Gwyn', x: 18, y: 9 },
-        { id: 'u_bowerman', side: 'union', type: 'infantry', name: 'Maryland Brigade (Bowerman)', leader: 'Col. Richard Bowerman', x: 19, y: 10 },
+        { id: 'u_winthrop', side: 'union', type: 'infantry', name: "Ayres's 1st Brigade (Winthrop)", leader: 'Col. Frederick Winthrop', x: 17, y: 9, order: forming(17, 9) },
+        { id: 'u_gwyn', side: 'union', type: 'infantry', name: "Ayres's 3rd Brigade (Gwyn)", leader: 'Col. James Gwyn', x: 18, y: 9, order: forming(18, 9) },
+        { id: 'u_bowerman', side: 'union', type: 'infantry', name: 'Maryland Brigade (Bowerman)', leader: 'Col. Richard Bowerman', x: 19, y: 10, order: forming(19, 10) },
       ],
     },
     {
       turn: 6, side: 'union',
       units: [
-        { id: 'u_chamberlain', side: 'union', type: 'infantry', name: "Griffin's 1st Brigade (Chamberlain)", leader: 'Brig. Gen. Joshua Chamberlain', x: 18, y: 8 },
-        { id: 'u_gregory', side: 'union', type: 'infantry', name: "Griffin's 2nd Brigade (Gregory)", leader: 'Brig. Gen. Edgar Gregory', x: 19, y: 8 },
-        { id: 'u_bartlett', side: 'union', type: 'infantry', name: "Griffin's 3rd Brigade (Bartlett)", leader: 'Brig. Gen. Joseph Bartlett', x: 20, y: 9 },
+        { id: 'u_chamberlain', side: 'union', type: 'infantry', name: "Griffin's 1st Brigade (Chamberlain)", leader: 'Brig. Gen. Joshua Chamberlain', x: 18, y: 8, order: forming(18, 8) },
+        { id: 'u_gregory', side: 'union', type: 'infantry', name: "Griffin's 2nd Brigade (Gregory)", leader: 'Brig. Gen. Edgar Gregory', x: 19, y: 8, order: forming(19, 8) },
+        { id: 'u_bartlett', side: 'union', type: 'infantry', name: "Griffin's 3rd Brigade (Bartlett)", leader: 'Brig. Gen. Joseph Bartlett', x: 20, y: 9, order: forming(20, 9) },
       ],
     },
     {
       turn: 7, side: 'union',
       units: [
-        { id: 'u_kellogg', side: 'union', type: 'infantry', name: 'Iron Brigade (Kellogg)', leader: 'Col. John Kellogg', x: 19, y: 10 },
-        { id: 'u_baxter', side: 'union', type: 'infantry', name: "Crawford's 2nd Brigade (Baxter)", leader: 'Brig. Gen. Henry Baxter', x: 19, y: 12 },
-        { id: 'u_coulter', side: 'union', type: 'infantry', name: "Crawford's 3rd Brigade (Coulter)", leader: 'Brig. Gen. Richard Coulter', x: 18, y: 12 },
+        { id: 'u_kellogg', side: 'union', type: 'infantry', name: 'Iron Brigade (Kellogg)', leader: 'Col. John Kellogg', x: 19, y: 10, order: forming(19, 10) },
+        { id: 'u_baxter', side: 'union', type: 'infantry', name: "Crawford's 2nd Brigade (Baxter)", leader: 'Brig. Gen. Henry Baxter', x: 19, y: 12, order: forming(19, 12) },
+        { id: 'u_coulter', side: 'union', type: 'infantry', name: "Crawford's 3rd Brigade (Coulter)", leader: 'Brig. Gen. Richard Coulter', x: 18, y: 12, order: forming(18, 12) },
         { id: 'u_mackenzie', side: 'union', type: 'cavalry', name: "Mackenzie's Cavalry", leader: 'Brig. Gen. Ranald Mackenzie', x: 12, y: 14 },
       ],
     },
@@ -167,8 +174,9 @@ export const FIVE_FORKS: Scenario = {
     ],
     confederate: [
       "You are Maj. Gen. George Pickett, with the last men General Lee can spare. If the crossroads at Five Forks falls, so does the railroad behind it, and then Richmond.",
-      'You get no reinforcements. The Union general Philip Sheridan gets thirteen brigades, most of them on turns 5 to 7.',
-      'On the first day you are the stronger side. Hit his cavalry then, at the bottom of the map, but be back behind your log breastworks at Five Forks when the Union infantry comes on turn 5.',
+      "You get no reinforcements. The Union general Philip Sheridan gets thirteen brigades: three of cavalry on turn 2, the nine infantry brigades of Maj. Gen. Gouverneur Warren's Fifth Corps on turns 5 to 7, in the right of the map, and one more of cavalry on turn 7.",
+      'On the first day, turns 1 to 4, you are the stronger side. Hit his cavalry then, at the bottom of the map, and be back behind your log breastworks at Five Forks by turn 6, when the second day begins.',
+      'In the real battle the Fifth Corps needed most of the second day to form up around Gravelly Run Church, and attacked at a quarter past four, which is turn 11. It came from the east, against the angle: the east end of your breastworks. Expect it there from turn 9 on, and have infantry and cannon at the angle by then.',
       'On turns 10 to 12 you will be at a fish dinner behind the lines, and nobody commands in your place. Every unit goes 1 tile less then, so put each one where it has to fight before turn 10.',
       'VICTORY: If you hold Five Forks for 14 turns, or break the Union force (reduce it below 20% strength after turn 7), then you have won.',
       'DEFEAT: If you lose Five Forks, or fall below 20% strength, then the railroad is lost and you will lose.',
