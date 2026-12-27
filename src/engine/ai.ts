@@ -32,6 +32,7 @@ import { coverAt,
   armyLeft,
   shielded,
   targetsFrom,
+  takesNoOrders,
   terrainAt,
   toBridge,
   isBoat,
@@ -904,7 +905,7 @@ export function settlePlans(state: GameState): void {
   for (const u of copy.units) {
     delete u.replied;
     if (u.side !== side) continue;
-    u.moved = u.acted = !!u.stunned;
+    u.moved = u.acted = !!u.stunned || takesNoOrders(copy, u);
     delete u.fired;
   }
   const list: UnitPlan[] = [];

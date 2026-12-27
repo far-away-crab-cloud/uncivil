@@ -98,6 +98,7 @@ export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[]
     state.units.push(u);
     if (inLine(u, scenario)) state.fielded[u.side] += u.hp;
   }
+  for (const u of state.units) if (u.side === state.active && takesNoOrders(state, u)) u.moved = u.acted = true;
   const sky = openSky(state);
   if (sky) state.sky = sky;
   return state;
@@ -689,6 +690,18 @@ export function isHitched(state: GameState, u: Pick<Unit, 'id'>): boolean {
   return !!hitched && state.turn >= hitched.from && state.turn <= hitched.until && hitched.units.includes(u.id);
 }
 
+/** Whether this unit sits out its own turn now, because nobody has told it that an attack is coming (Scenario.unready). */
+export function takesNoOrders(state: GameState, u: Pick<Unit, 'id'>): boolean {
+  const { unready } = state.scenario;
+  return !!unready && state.turn <= unready.from && unready.units.includes(u.id);
+}
+
+/** Whether this unit is not ready for an attack now, and does not fire back (Scenario.unready): on the enemy's turns only. */
+export function isUnready(state: GameState, u: Pick<Unit, 'id' | 'side'>): boolean {
+  const { unready } = state.scenario;
+  return !!unready && state.active !== u.side && state.turn >= unready.from && state.turn <= unready.until && unready.units.includes(u.id);
+}
+
 /** Whether these guns are part of a great cannonade now (Scenario.cannonade). */
 export function inCannonade(state: GameState, u: Pick<Unit, 'side' | 'type'>): boolean {
   const c = state.scenario.cannonade;
@@ -715,7 +728,7 @@ export function stunChance(attacker: Unit, defender: Unit, damage: number, sure 
 export function canCounter(state: GameState, _attacker: Unit, attackerPos: Point, defender: Unit): boolean {
   if (chargeOf(state, _attacker) && manhattan(attackerPos, defender) === 1) return false;
   const ds = UNIT_STATS[defender.type];
-  if (ds.indirect || defender.stunned || defender.shaken || spent(state, defender) || outOfItsLine(state, defender, _attacker)) return false;
+  if (ds.indirect || defender.stunned || defender.shaken || isUnready(state, defender) || spent(state, defender) || outOfItsLine(state, defender, _attacker)) return false;
   const { min, max } = attackRange(state, defender, defender, false);
   const d = manhattan(attackerPos, defender);
   return d >= min && d <= max && canFireAt(state, defender, defender, attackerPos);
@@ -1026,9 +1039,8 @@ export function endTurn(state: GameState): TurnStartInfo {
     delete u.replied;
     delete u.shaken;
     if (u.side === next) {
-      // the stunned sit this turn out
-      u.moved = !!u.stunned;
-      u.acted = !!u.stunned;
+      // the stunned sit this turn out, and so do those who do not know that an attack is coming
+      u.moved = u.acted = !!u.stunned || takesNoOrders(state, u);
       resupply(state, u);
       delete u.fired;
     } else delete u.stunned;

@@ -76,15 +76,19 @@ export const CHANCELLORSVILLE: Scenario = {
   routThreshold: { union: 0.2, confederate: 0.2 },
   // Lee held Hooker's front with two divisions while Jackson marched around him: the battle is not over before Jackson has come out of the woods
   noRoutWhileWaiting: ['confederate'],
+  // Real: General Jackson's attack, at about a quarter past five on May 2, found most of the Eleventh Corps facing south, with its rifles
+  // stacked and its supper on the fire. Colonel Buschbeck's brigade and Captain Dilger's battery made a stand; the other four brigades did not.
+  // General Howard had been warned by General Hooker, and by his own officers, and changed nothing.
+  unready: { units: ['u_vongilsa', 'u_mclean', 'u_schimmel', 'u_krzy'], from: 5, until: 6, why: 'Not ready for an attack' },
   objectives: [{ id: 'chancellorsville', name: 'Chancellorsville', x: 15, y: 6, owner: 'union', capturedBy: 'confederate' }],
 
   units: [
     // ---- Union: Howard's Eleventh Corps, the right flank ----
-    { id: 'u_vongilsa', side: 'union', type: 'infantry', name: '1st Brigade (von Gilsa)', leader: 'Col. Leopold von Gilsa', x: 2, y: 5, hp: 70, under: 'surprised at supper, with its rifles stacked', order: { kind: 'hold', radius: 1, untilTurn: 6 } },
-    { id: 'u_mclean', side: 'union', type: 'infantry', name: '2nd Brigade (McLean)', leader: 'Brig. Gen. Nathaniel McLean', x: 3, y: 6, hp: 80, under: 'surprised at supper, with its rifles stacked', order: { kind: 'hold', radius: 1, untilTurn: 6 } },
-    { id: 'u_schimmel', side: 'union', type: 'infantry', name: '1st Brigade (Schimmelfennig)', leader: 'Brig. Gen. A. Schimmelfennig', x: 5, y: 4, hp: 80, under: 'surprised at supper, with its rifles stacked', order: { kind: 'hold', radius: 1 } },
-    { id: 'u_krzy', side: 'union', type: 'infantry', name: '2nd Brigade (Krzyzanowski)', leader: 'Col. Wladimir Krzyzanowski', x: 6, y: 4, hp: 80, under: 'surprised at supper, with its rifles stacked', order: { kind: 'hold', radius: 1 } },
-    { id: 'u_buschbeck', side: 'union', type: 'infantry', name: '1st Brigade (Buschbeck)', leader: 'Col. Adolphus Buschbeck', x: 6, y: 7, hp: 80, under: 'surprised at supper, with its rifles stacked', order: { kind: 'hold', radius: 2 } },
+    { id: 'u_vongilsa', side: 'union', type: 'infantry', name: '1st Brigade (von Gilsa)', leader: 'Col. Leopold von Gilsa', x: 2, y: 5, order: { kind: 'hold', radius: 1, untilTurn: 6 } },
+    { id: 'u_mclean', side: 'union', type: 'infantry', name: '2nd Brigade (McLean)', leader: 'Brig. Gen. Nathaniel McLean', x: 3, y: 6, order: { kind: 'hold', radius: 1, untilTurn: 6 } },
+    { id: 'u_schimmel', side: 'union', type: 'infantry', name: '1st Brigade (Schimmelfennig)', leader: 'Brig. Gen. A. Schimmelfennig', x: 5, y: 4, order: { kind: 'hold', radius: 1 } },
+    { id: 'u_krzy', side: 'union', type: 'infantry', name: '2nd Brigade (Krzyzanowski)', leader: 'Col. Wladimir Krzyzanowski', x: 6, y: 4, order: { kind: 'hold', radius: 1 } },
+    { id: 'u_buschbeck', side: 'union', type: 'infantry', name: '1st Brigade (Buschbeck)', leader: 'Col. Adolphus Buschbeck', x: 6, y: 7, order: { kind: 'hold', radius: 2 } },
     { id: 'u_barlow', side: 'union', type: 'infantry', name: '2nd Brigade (Barlow)', leader: 'Brig. Gen. Francis Barlow', x: 7, y: 7, order: { kind: 'defend', x: 9, y: 10, radius: 2, untilTurn: 7 } },
     { id: 'u_dilger', side: 'union', type: 'artillery', name: "Dilger's Ohio Battery", leader: 'Capt. Hubert Dilger', x: 5, y: 6, order: { kind: 'hold', radius: 2 } },
     // ---- Union: Sickles's Third Corps ----
@@ -198,6 +202,7 @@ export const CHANCELLORSVILLE: Scenario = {
       "You are Maj. Gen. Joseph Hooker, and you command the Union army. It is twice the size of General Robert E. Lee's, and it holds Chancellorsville, which is one big house at a crossroads in the woods called the Wilderness.",
       'Scouts see a long Confederate column marching past the front of your army. Lee may be retreating, or Lt. Gen. Stonewall Jackson may be going around you, to attack from the left edge of the map, the west.',
       'Your line ends on the left of the map with Maj. Gen. Oliver Howard\'s Eleventh Corps, in open woods with nothing to protect it. Get help there before turn 5.',
+      'General Howard does not believe that an attack can come from the west, so four of his brigades stay in their camps, facing south: the brigades of von Gilsa, McLean, Schimmelfennig and Krzyzanowski take no orders before turn 6, and cannot fire back when they are attacked on turns 5 and 6.',
       'VICTORY: If you hold Chancellorsville for 17 turns, or break the Confederate army (reduce it below 20% strength), then you have won.',
       'DEFEAT: If you lose Chancellorsville, or fall below 20% strength, then your army must go back over the river and you will lose.',
       'Maj. Gen. John Reynolds brings two brigades from U.S. Ford, at the top of the map, on turn 9.',
@@ -205,6 +210,7 @@ export const CHANCELLORSVILLE: Scenario = {
     confederate: [
       "You are General Robert E. Lee. The Union army around the crossroads of Chancellorsville has twice as many men as you, so you have done what no book allows and split your army in two.",
       "Lt. Gen. Stonewall Jackson's corps is on its way around the end of the Union line. It comes in from the left edge of the map on turns 5, 6 and 7.",
+      "The Union brigades nearest to him, of Maj. Gen. Oliver Howard's Eleventh Corps, face south and are not ready for him: the brigades of von Gilsa, McLean, Schimmelfennig and Krzyzanowski stay where they are until turn 6, and cannot fire back when you attack them on turns 5 and 6.",
       "Until then, use the few men you have in the east and south to keep the Union army of Maj. Gen. Joseph Hooker looking their way, and do not get them destroyed.",
       'VICTORY: If your infantry captures Chancellorsville (which takes two or more turns), or you break the Union army (reduce it below 20% strength), then you have won.',
       'DEFEAT: If you fail to win within 17 turns, or fall below 20% strength, then you will lose.',

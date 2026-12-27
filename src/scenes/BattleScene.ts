@@ -88,7 +88,7 @@ import { music } from '../audio/music';
 import { momentInWords, timeOf } from '../engine/clock';
 import { TimeDial } from '../ui/timeDial';
 import { PlayBar } from '../ui/playBar';
-import { withNights } from '../scenario/nights';
+import { turnsInWords, withNights } from '../scenario/nights';
 import { remark } from '../scenario/remarks';
 import { drawSkulls } from '../ui/skulls';
 import { breakingPoint, lossLine, starGoals, whileFull } from '../engine/why';
@@ -4335,6 +4335,8 @@ export class BattleScene extends Phaser.Scene {
       if (charge) out.push(`Bayonet charge to turn ${charge.until}: 1 tile farther, +${Math.round(charge.more * 100)}% damage to the next tile, and no counterattack from there`);
       if (isLeaderless(this.state, focus.side)) out.push(`Nobody is in command, to turn ${this.state.scenario.leaderless!.until}: 1 tile less`);
       if (isHitched(this.state, focus)) out.push(`On the road, hitched to the horses: cannot fire before turn ${this.state.scenario.hitched!.until + 1}`);
+      const { unready } = this.state.scenario;
+      if (unready?.units.includes(focus.id) && this.state.turn <= unready.until) out.push(`${unready.why}: ${this.state.turn <= unready.from ? `takes no orders before turn ${unready.from + 1}, and ` : ''}cannot fire back when attacked on ${turnsInWords(Array.from({ length: unready.until - unready.from + 1 }, (_, i) => unready.from + i))}`);
       if (inCannonade(this.state, focus)) out.push(`The great cannonade, to turn ${this.state.scenario.cannonade!.until}: +1 range, and every hit stuns`);
       if (throwsRocks(this.state, focus)) out.push(`Out of cartridges, throws rocks to turn ${this.state.scenario.rocks!.until}: half damage, and only up close`);
       else if (volleys === 0) out.push(`Out of ammunition: ${UNIT_STATS[focus.type].guns ? 'cannot fight' : 'half damage, and only up close'}`);
