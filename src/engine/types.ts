@@ -189,7 +189,7 @@ export interface Character {
   /** The portrait to show, when it is not the one named by `id`: for made-up people in a random battle. */
   face?: string;
   /** A battle bonus of their own, for made-up generals; real ones have theirs in engine/bonus.ts. */
-  bonus?: { kind: 'march' | 'attack' | 'defend' | 'guns'; name: string; firm?: boolean };
+  bonus?: { kind: 'march' | 'attack' | 'defend' | 'guns'; name: string };
   /** Ids of the units this character leads, highlighted on the map while they speak. */
   units?: string[];
   /** Where they are while none of their units is on the map: a unit they are with, or a tile, shown at the edge on that side. */

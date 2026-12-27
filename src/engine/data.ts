@@ -246,6 +246,8 @@ export interface TerrainInfo {
    * ground too. Shown as a minus and as many skulls, where the stars would be.
    */
   trap?: number;
+  /** What standing on it adds to a unit's Nerve when it is hit hard (engine/morale.ts): walls steady men, and here woods and hills do not. */
+  steadies?: number;
   /** What it turns into when it burns down, for ground that can be set on fire (engine/wildfire.ts). */
   burns?: Terrain;
   /** What it is, for a kind of ground whose name does not say it. Shown when a tile of it is pointed at. */
@@ -253,6 +255,9 @@ export interface TerrainInfo {
 }
 
 const I = Infinity;
+
+/** What standing in rifle pits adds to a unit's Nerve. It does not add to what the ground under them gives: the greater of the two counts. */
+export const PITS_STEADY = 1;
 
 export const TERRAIN: Record<Terrain, TerrainInfo> = {
   plain: { label: 'Fields', defense: 1, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
@@ -268,8 +273,8 @@ export const TERRAIN: Record<Terrain, TerrainInfo> = {
   chain: { label: 'Chain of hulks', note: 'Old ships anchored in a row, holding up a heavy chain across the river to keep ships out. A gunboat can shove through, an ironclad cannot.', defense: 0, cost: { infantry: I, cavalry: I, dismounted: I, artillery: I, horse: I, sharpshooter: I, civilian: I, wagon: I, ordnance: I, engineer: I, signal: I, ambulance: I, ironclad: I, gunboat: 4, mortar: I } },
   ford: { label: 'Ford', defense: 0, cost: { infantry: 2, cavalry: 2, dismounted: 2, artillery: 3, horse: 3, sharpshooter: 2, civilian: 2, wagon: 3, ordnance: 3, engineer: 2, signal: 2, ambulance: 3, ironclad: I, gunboat: I, mortar: 2 } },
   bridge: { label: 'Bridge', defense: 0, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  house: { label: 'Farmhouse', burns: 'ruins', defense: 2, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  town: { label: 'Village', burns: 'ruins', defense: 3, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
+  house: { label: 'Farmhouse', burns: 'ruins', defense: 2, steadies: 1, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
+  town: { label: 'Village', burns: 'ruins', defense: 3, steadies: 1, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
   lane: { label: 'Sunken road', defense: 3, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
   fort: { label: 'Fort wall', defense: 3, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
   works: { label: 'Earthworks', defense: 3, cost: { infantry: 1, cavalry: 2, dismounted: 1, artillery: 2, horse: 2, sharpshooter: 1, civilian: 1, wagon: 2, ordnance: 2, engineer: 1, signal: 1, ambulance: 2, ironclad: I, gunboat: I, mortar: 2 } },

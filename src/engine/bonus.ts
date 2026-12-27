@@ -46,7 +46,7 @@ export const BONUSES: Record<string, Bonus> = {
   wilson: { kind: 'march', name: 'Wilson\'s raiders' },
   hunt: { kind: 'guns', name: 'Master of the guns' },
   // Confederate
-  jackson: { kind: 'march', name: 'Foot cavalry' },
+  jackson: { kind: 'march', name: 'Foot cavalry', firm: true }, // "standing like a stone wall", from First Bull Run on
   stuart: { kind: 'march', name: 'Jeb Stuart\'s ride' },
   wheeler: { kind: 'march', name: 'Fightin\' Joe' },
   longstreet: { kind: 'defend', name: 'Old War Horse' },

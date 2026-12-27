@@ -1,7 +1,8 @@
 // What steadies a unit, where it falls back to, and what happens when it is driven off a place its side has to keep.
 import { describe, expect, it } from 'vitest';
-import { BUILT, builtCover, fallBackTile, keeps, moraleForecast, moraleMods, moraleNeeds } from '../src/engine/morale';
+import { fallBackTile, keeps, moraleForecast, moraleMods, moraleNeeds, steadiedBy } from '../src/engine/morale';
 import { attack, canCapture, endTurn, forecast } from '../src/engine/rules';
+import { TERRAIN } from '../src/engine/data';
 import { standsFirm } from '../src/engine/bonus';
 import { findBattle } from '../src/scenario/index';
 import type { GameState, Scenario, Terrain } from '../src/engine/types';
@@ -21,10 +22,11 @@ describe('Cover that men dug or built', () => {
   const at = (ground: Terrain, more: Partial<Scenario> = {}) => on(field(open(5), [u('a', 'union', 1, 1), u('d', 'confederate', 2, 1)], { ...RULE, ...more }), 2, 1, ground);
 
   it('counts 1 more Nerve on a farmhouse or village tile, and none in woods or on a hill', () => {
-    expect(BUILT).toBe(1);
     const needs = (ground: Terrain) => moraleNeeds(at(ground), the(at(ground), 'd'), 25, 100);
     expect((['plain', 'house', 'town', 'woods', 'hill'] as const).map(needs)).toEqual([6, 7, 7, 6, 6]);
-    expect(builtCover(at('town'), { x: 2, y: 1 })).toBe('behind walls');
+    expect(steadiedBy(at('town'), { x: 2, y: 1 })).toEqual({ n: 1, why: 'village' });
+    // which ground steadies, and by how much, is a number in the terrain table: one line to change
+    expect(Object.entries(TERRAIN).filter(([, t]) => t.steadies).map(([k, t]) => [k, t.steadies])).toEqual([['house', 1], ['town', 1]]);
   });
 
   it('counts 1 more in rifle pits, and once only when the pits are in a village', () => {
@@ -36,7 +38,7 @@ describe('Cover that men dug or built', () => {
 
   it('is said on the card, and counts for nothing in a replay from before it did', () => {
     const s = at('house');
-    expect(unitRow(s, the(s, 'd')).notes.join(' ')).toContain('+1 behind walls');
+    expect(unitRow(s, the(s, 'd')).notes.join(' ')).toContain('+1 farmhouse');
     const old = at('house', { oldNerve: true });
     expect(moraleNeeds(old, the(old, 'd'), 25, 100)).toBe(6);
   });

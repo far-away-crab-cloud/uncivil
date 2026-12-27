@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.23.1
+
+- Jackson's men stand firm in every battle he commands, and keep their extra tile of move: at First Bull Run too, where 0.23.0 had given them less damage taken instead.
+- The unit card's Nerve column has the word Nerve for a heading, not a flag.
+- What each kind of ground gives for Nerve is a number in the terrain table of the rules, like its stars of cover.
+
 ## 0.23.0
 
 - **Driven off a place.** When a unit is driven off an objective its side has to keep, or routed from it, the game says so by name over the map and in the log, and nobody can capture the place before that turn ends: its side has a turn to come back. The forecast of an attack names the place ("May be driven off Henry House Hill"), and the list of objectives says when an enemy stands on one of yours.

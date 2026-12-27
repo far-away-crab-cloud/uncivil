@@ -14,12 +14,12 @@ const LINE = 0x8a97bd;
 
 type Column = 'move' | 'health' | 'range' | 'both' | 'nerve' | 'veteran' | 'supply';
 /** What each heading means, its letter if the pictures are missing, which picture it has, and how wide it is, of 256. */
-const COLUMNS: { of: Column; letter: string; means: string; w: number; frame: number }[] = [
+const COLUMNS: { of: Column; letter: string; word?: string; means: string; w: number; frame: number }[] = [
   { of: 'move', letter: 'M', means: 'Movement: how far it can go in a turn. Rough ground costs more', w: 30, frame: 0 },
-  { of: 'health', letter: '+', means: 'Health, out of 10. With less of it, a unit also hits less hard', w: 44, frame: 1 },
+  { of: 'health', letter: '+', means: 'Health, out of 10. With less of it, a unit also hits less hard', w: 40, frame: 1 },
   { of: 'range', letter: 'R', means: 'Range: how many tiles away it can attack', w: 36, frame: 2 },
-  { of: 'both', letter: 'A+', means: 'Attack move: whether it can move and then attack in the same turn', w: 40, frame: 3 },
-  { of: 'nerve', letter: 'N', means: 'Nerve, from 1 to 9, as it stands now: how many times in 10 the unit holds when one attack takes a fifth or more of its health. If it does not hold, it is pinned, driven back or routed. The note below says what counts for and against it', w: 32, frame: 9 },
+  { of: 'both', letter: 'A+', means: 'Attack move: whether it can move and then attack in the same turn', w: 36, frame: 3 },
+  { of: 'nerve', letter: 'N', means: 'Nerve, from 1 to 9: how many times in 10 it holds when one attack takes a fifth of its health', w: 40, frame: -1 },
   { of: 'veteran', letter: '★', means: `Veterans: stars earned in earlier battles of a campaign. ★ ${STAR_GIVES[0]}, ★★ also ${STAR_GIVES[1]}, ★★★ also ${STAR_GIVES[2]}`, w: 36, frame: 4 },
   { of: 'supply', letter: 'A', means: 'Ammunition left. ∞ means it cannot run out in this battle', w: 38, frame: 5 },
 ];
@@ -51,9 +51,13 @@ export function drawUnitTable(scene: Phaser.Scene, into: Phaser.GameObjects.Cont
     const medical = c.of === 'supply' && row.medical;
     const cw = Math.round((c.w * w) / 256);
     const mid = cx + cw / 2;
-    const picture = scene.textures.exists(KEY)
+    // Nerve has its word for a heading: no picture says it, and a flag is an objective elsewhere
+    const picture = c.frame < 0
+      ? text(mid, y + HEAD / 2, 'Nerve', 12, 'bold').setOrigin(0.5)
+      : scene.textures.exists(KEY)
       ? scene.add.image(Math.round(mid), y + HEAD / 2, KEY, medical ? FRAME.medical : c.frame).setScale(0.62).setTint(INK_NUM)
       : text(mid, y + HEAD / 2, c.letter, 14, 'bold').setOrigin(0.5);
+    if (c.frame < 0) picture.setScale(Math.min(1, (cw - 4) / picture.width));
     const value = text(mid, y + HEAD + 4, row[c.of], 15, 'bold').setOrigin(0.5, 0).setName(`unit ${c.of}`);
     if (row[c.of] === '∞') value.setFontFamily('sans-serif').setFontSize(24).setY(y + HEAD - 2); // the pixel letters have only a dot for it
     value.setScale(Math.min(1, (cw - 6) / Math.max(1, value.width)));

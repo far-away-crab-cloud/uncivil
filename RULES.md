@@ -59,34 +59,34 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 
 ### Terrain table
 
-| Terrain | Cover | Inf, Dis, SS, Sig | Cav | Art, HA, Amb | Mor | Civ | Wag, Ord | Eng | Iron | Gun |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fields | ★ | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Road | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Railroad | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Woods | ★★ | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
-| Hill | ★★★ | 2 | 2 | 2 | 2 | 2 | 2 | 2 | – | – |
-| Creek | – | – | – | – | – | – | – | – | – | – |
-| Deep water | – | – | – | – | – | – | – | – | 1 | 1 |
-| Torpedoes | – | – | – | – | – | – | – | – | 2 | 2 |
-| Chain of hulks | – | – | – | – | – | – | – | – | – | 4 |
-| Ford | – | 2 | 2 | 3 | 2 | 2 | 3 | 2 | – | – |
-| Bridge | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Farmhouse | ★★ | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Village | ★★★ | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Sunken road | ★★★ | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Fort wall | ★★★ | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Earthworks | ★★★ | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
-| Crater | -💀💀💀 | 3 | – | – | – | – | – | 3 | – | – |
-| Ditch | -💀💀💀 | 2 | – | – | – | – | – | 2 | – | – |
-| Standing corn | ★★ | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
-| Trampled corn | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Burnt woods | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Ruins | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Spiked logs | -💀💀 | 2 | – | – | – | 2 | – | 1 | – | – |
-| Stumps and wire | -💀 | 2 | 3 | – | – | 2 | – | 1 | – | – |
-| Deep mud | – | 2 | 3 | 3 | 3 | 2 | – | 2 | – | – |
-| Objective | ★★★ | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Terrain | Cover | Nerve | Inf, Dis, SS, Sig | Cav | Art, HA, Amb | Mor | Civ | Wag, Ord | Eng | Iron | Gun |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fields | ★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Road | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Railroad | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Woods | ★★ | – | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
+| Hill | ★★★ | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | – | – |
+| Creek | – | – | – | – | – | – | – | – | – | – | – |
+| Deep water | – | – | – | – | – | – | – | – | – | 1 | 1 |
+| Torpedoes | – | – | – | – | – | – | – | – | – | 2 | 2 |
+| Chain of hulks | – | – | – | – | – | – | – | – | – | – | 4 |
+| Ford | – | – | 2 | 2 | 3 | 2 | 2 | 3 | 2 | – | – |
+| Bridge | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Farmhouse | ★★ | +1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Village | ★★★ | +1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Sunken road | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Fort wall | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Earthworks | ★★★ | – | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
+| Crater | -💀💀💀 | – | 3 | – | – | – | – | – | 3 | – | – |
+| Ditch | -💀💀💀 | – | 2 | – | – | – | – | – | 2 | – | – |
+| Standing corn | ★★ | – | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
+| Trampled corn | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Burnt woods | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Ruins | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Spiked logs | -💀💀 | – | 2 | – | – | – | 2 | – | 1 | – | – |
+| Stumps and wire | -💀 | – | 2 | 3 | – | – | 2 | – | 1 | – | – |
+| Deep mud | – | – | 2 | 3 | 3 | 3 | 2 | – | 2 | – | – |
+| Objective | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
 
 Each ★ is a star of cover ([damage](#damage)). [Rifle pits](#rifle-pits) add one to the tile they are dug in, up to ★★★. Each 💀 after a minus is the opposite: a unit there is hit 10% harder. – under a unit means that it cannot go there. The letters are those of the [damage table](#damage-table).
 
@@ -132,7 +132,7 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
    - 1 less with two or more enemies that can fight beside it;
    - 1 less if it is attacked at its side, 2 less if it is attacked from behind, and 1 less if it is fired on from behind at a distance ([facing](#facing));
    - 1 more with a friend that can fight beside it;
-   - 1 more in rifle pits, or on a farmhouse or village tile: cover that men dug or built. Woods and hills give none, and it counts once;
+   - 1 more in rifle pits, or on a farmhouse or village tile: cover that men dug or built. Woods and hills give none. The [terrain table](#terrain-table) has what each kind of ground gives, and of rifle pits and the ground under them only the greater counts;
    - 1 more for each [veteran star](#12-campaigns);
    - 2 more if it stands firm ([commanders](#8-commanders)).
 4. A unit that fails the check, and has more than 3 health left, is
@@ -329,7 +329,6 @@ Hot shot can set the barracks alight. Infantry and engineers of the fort can put
 3. An army's own commander helps only the units directly under them, not the whole army.
 4. A unit gets one commander's bonus: the nearest above it whose bonus is of use to it.
 5. Units that **stand firm** count 2 more Nerve, both when they are hit hard ([morale](#morale)) and when they fire back ([firing back](#firing-back)).
-6. A commander can have another advantage in one battle, where the history says so. At First Bull Run, Jackson's brigade takes 15% less damage and stands firm, as it did on Henry House Hill; the marching that made it the "foot cavalry" came a year later.
 
 ### Famous commanders
 
@@ -350,7 +349,7 @@ Hot shot can set the barracks alight. Infantry and engineers of the fort can put
 | John F. Reynolds | Union | Rode to the guns | +1 move | – |
 | James Wilson | Union | Wilson's raiders | +1 move | – |
 | Henry J. Hunt | Union | Master of the guns | +1 artillery range | – |
-| Thomas "Stonewall" Jackson | Confederate | Foot cavalry | +1 move | – |
+| Thomas "Stonewall" Jackson | Confederate | Foot cavalry | +1 move | yes |
 | J. E. B. Stuart | Confederate | Jeb Stuart's ride | +1 move | – |
 | Joseph Wheeler | Confederate | Fightin' Joe | +1 move | – |
 | James Longstreet | Confederate | Old War Horse | -15% damage taken | – |

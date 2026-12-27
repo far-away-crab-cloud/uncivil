@@ -4,10 +4,10 @@
 
 import { standsFirm } from './bonus';
 import { crabOn } from './crab';
-import { UNIT_STATS } from './data';
+import { PITS_STEADY, TERRAIN, UNIT_STATS } from './data';
 import { angleNerve, faceAtFirst } from './facing';
 import { dugIn, fights, hasRule, isBoat, manhattan, neighbors, objectiveAt, pitAt, pitsCount, rand, reachableTiles, stepCost, terrainAt, unitAt } from './rules';
-import type { GameState, Objective, Point, Terrain, Unit } from './types';
+import type { GameState, Objective, Point, Unit } from './types';
 import { lineageOf, veteranStars } from './veterans';
 
 /** A hit has to take this share of the health a unit had to make it test at all. */
@@ -28,20 +28,21 @@ export const REPLY_TIRES = 2;
 /** What a fort, earthworks or a sunken road add to it for firing back. */
 export const REPLY_WORKS = 3;
 
-/** What cover that was dug or built adds to a unit's Nerve: rifle pits, or walls. Woods and hills add nothing, and it counts once. */
-export const BUILT = 1;
-/** Ground with walls and roofs. */
-const WALLS: Terrain[] = ['house', 'town'];
-
-/** The cover a unit stands in that men made, in words for the card, or null: not in a replay from before it counted. */
-export function builtCover(state: GameState, at: Point): string | null {
+/**
+ * What the place a unit stands on adds to its Nerve, and the word for it on the card: rifle pits, or ground that steadies
+ * (`steadies` in TERRAIN). The greater of the two counts, never both. Null where neither does, and in a replay from before.
+ */
+export function steadiedBy(state: GameState, at: Point): { n: number; why: string } | null {
   if (state.scenario.oldNerve) return null;
-  if (pitAt(state, at.x, at.y) && pitsCount(state, at)) return 'in rifle pits';
-  return WALLS.includes(terrainAt(state, at.x, at.y)) ? 'behind walls' : null;
+  const ground = TERRAIN[terrainAt(state, at.x, at.y)];
+  const pits = pitAt(state, at.x, at.y) && pitsCount(state, at) ? PITS_STEADY : 0;
+  const n = Math.max(pits, ground.steadies ?? 0);
+  if (n <= 0) return null;
+  return { n, why: pits >= n ? 'in rifle pits' : ground.label.toLowerCase() };
 }
 
 /** What standing on this tile adds to a unit's Nerve, for the computer choosing where to stand. */
-export const steadies = (state: GameState, u: Unit, at: Point): number => (hasMorale(state) && nerveOf(state, u) && builtCover(state, at) ? BUILT : 0);
+export const steadies = (state: GameState, u: Unit, at: Point): number => (hasMorale(state) && nerveOf(state, u) ? steadiedBy(state, at)?.n ?? 0 : 0);
 
 /** The objective a unit stands on that its side has to keep: the enemy wins by taking it. */
 export function keeps(state: GameState, u: Unit): Objective | null {
@@ -94,13 +95,13 @@ export function moraleMods(state: GameState, defender: Unit, share: number, from
   const angle = from ? angleNerve(state, from, defender) : null;
   const beside = neighbors(state, defender.x, defender.y).map((p) => unitAt(state, p.x, p.y)).filter((u): u is Unit => !!u && fights(u) && !u.routed);
   const stars = veteranStars(state, defender);
-  const built = builtCover(state, defender);
+  const steady = steadiedBy(state, defender);
   return [
     ...(share >= MORALE_HARD ? [{ n: -1, why: 'a heavy blow' }] : []),
     ...(angle ? [angle] : []),
     ...(beside.filter((u) => u.side !== defender.side).length >= 2 ? [{ n: -1, why: 'enemies on two sides' }] : []),
     ...(beside.some((u) => u.side === defender.side) ? [{ n: 1, why: 'friends beside it' }] : []),
-    ...(built ? [{ n: BUILT, why: built }] : []),
+    ...(steady ? [steady] : []),
     ...(stars ? [{ n: stars, why: stars > 1 ? 'veteran stars' : 'a veteran star' }] : []),
     ...(standsFirm(state, defender) ? [{ n: FIRM, why: 'stands firm' }] : []),
   ];
