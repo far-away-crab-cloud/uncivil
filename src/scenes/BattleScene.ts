@@ -112,7 +112,7 @@ import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
 import { moraleForecast, nerveReplies } from '../engine/morale';
 import { errandTurns } from '../engine/errand';
-import { angleAsItStands, angleOf, faces, FACING_EDGE, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, turnsToFace } from '../engine/facing';
+import { angleAsItStands, angleBonus, angleOf, faces, FACING_EDGE, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, turnsToFace } from '../engine/facing';
 import { awardMedal, goalsFor, MAX_STARS, type Award } from '../medals';
 import { annihilationVersion } from '../scenario/annihilation';
 import { BATTLES, battleById, type PlayMode } from '../scenario/index';
@@ -2829,7 +2829,7 @@ export class BattleScene extends Phaser.Scene {
           this.closeMenu();
           this.openMenu();
         },
-        help: `Stay here without firing, and choose which way the unit faces. An enemy beside it at its side does ${SIDE_DAMAGE * 100}% more damage, and one behind it ${REAR_DAMAGE * 100}% more, without being fired back at. With Wait, it turns by itself toward the nearest enemy within 3 tiles.`,
+        help: `Stay here without firing, and choose which way the unit faces. An enemy beside it at its side does ${SIDE_DAMAGE * 100}% more damage, and one behind it ${REAR_DAMAGE * 100}% more, without being fired back at; cavalry on horseback does twice that. With Wait, it turns by itself toward the nearest enemy within 3 tiles.`,
       });
     }
     if (this.turning) {
@@ -4377,8 +4377,8 @@ export class BattleScene extends Phaser.Scene {
         if (flank && FLANK_BONUS) out.push(`Flanked by ${flank} unit${flank > 1 ? 's' : ''}: +${Math.round(flank * FLANK_BONUS * 100)}%`);
         out.push(f.canCounter ? `Counterattack: up to ${f.counterMax}%${f.counterChance < 1 ? `, ${Math.round(f.counterChance * 10)} times in 10` : ''}${hasRule(this.state, 'reprisal') && !nerveReplies(this.state) && standsFirm(this.state, target) ? ' (stands firm)' : ''}` : chargeOf(this.state, this.selected) && manhattan(this.dest, target) === 1 ? 'No counterattack: bayonet charge' : target.stunned || target.shaken ? 'No counterattack: it is stunned' : spent(this.state, target) ? 'No counterattack: it has fired back already' : angleOf(this.state, this.dest, target) === 'rear' ? 'No counterattack: you are behind it' : 'No counterattack');
         const angle = angleOf(this.state, this.dest, target);
-        if (angle === 'rear') out.push(`From behind: +${REAR_DAMAGE * 100}% damage, and its Nerve is ${REAR_NERVE} less`);
-        else if (angle === 'side') out.push(`At its side: +${SIDE_DAMAGE * 100}% damage, and its Nerve is ${SIDE_NERVE} less`);
+        if (angle === 'rear') out.push(`From behind: +${Math.round(angleBonus(this.state, this.selected, 'rear') * 100)}% damage, and its Nerve is ${REAR_NERVE} less`);
+        else if (angle === 'side') out.push(`At its side: +${Math.round(angleBonus(this.state, this.selected, 'side') * 100)}% damage, and its Nerve is ${SIDE_NERVE} less`);
         else if (angle === 'far rear') out.push(`From behind: its Nerve is ${FAR_REAR_NERVE} less`);
         else if (turnsToFace(this.state, target) && angleAsItStands(this.state, this.dest, target)) out.push('It turns to face this attack, once a turn');
         const probe = { ...this.selected, ...this.dest };

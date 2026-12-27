@@ -351,6 +351,8 @@ export interface Scenario {
   oldBreak?: boolean;
   /** A replay from before guns fired over earthworks, trenches and fort walls (0.24.23): there they stop every shot. */
   oldWalls?: boolean;
+  /** A replay from before cavalry on horseback did twice the damage of others at a side and from behind (0.24.26). */
+  oldRide?: boolean;
   /**
    * Sides that break at their mark although they win when time runs out and every objective they have to keep is at 20/20: an army
    * that spends the battle attacking, and can be wrecked far from the place it keeps. The Union at Second Bull Run.

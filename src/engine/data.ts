@@ -40,7 +40,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     canCapture: false,
     value: 11,
     nerve: 6,
-    description: 'Fast and deadly against guns and flanks, but suffers charging formed infantry in cover.',
+    description: 'Fast, and deadly against guns. At the side of a unit and behind it, it does twice the extra damage that others do. Suffers charging formed infantry from the front.',
   },
   // cavalry on foot, under the Dismounted cavalry rule: one man in four is holding the horses
   dismounted: {

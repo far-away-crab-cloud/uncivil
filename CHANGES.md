@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.26
+
+- **Cavalry on horseback hits twice as hard from the side and from behind.** At the side of a unit it does 30% more damage, where others do 15% more, and from behind 60% more, where others do 30% more. From the front it is as weak against infantry as before: riding round a line is what it is for.
+- A replay from before this version plays as it did.
+
 ## 0.24.25
 
 - **The arrow keys go only to units that can still be given an order.** Left and right, and the two arrows over End Turn, pass over units that have acted and those on guard, on the march, at work on a line or taking an objective.

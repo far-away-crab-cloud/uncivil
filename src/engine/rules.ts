@@ -280,7 +280,7 @@ export const ADVANCED_RULES = [
   {
     id: 'facing',
     name: 'Facing',
-    help: 'Every unit that fights on land has a front: the small arrow in the upper right corner of its tile points that way. A unit turns to face the first enemy that attacks it in a turn, and not again that turn. An enemy beside it at its side then does 15% more damage, and its Nerve counts 1 less. An enemy beside it behind it does 30% more, its Nerve counts 2 less, and it does not fire back. Fire from behind it from 2 or more tiles away costs it 1 Nerve. A unit turns toward whom it attacks. When it has done anything else, it turns by itself toward the nearest enemy within 3 tiles, or the way you say with Face. Ships, and troops in a fort, earthworks or a sunken road, have no side or rear.',
+    help: 'Every unit that fights on land has a front: the small arrow in the upper right corner of its tile points that way. A unit turns to face the first enemy that attacks it in a turn, and not again that turn. An enemy beside it at its side then does 15% more damage, and its Nerve counts 1 less. An enemy beside it behind it does 30% more, its Nerve counts 2 less, and it does not fire back. Cavalry on horseback does twice as much more: 30% at the side and 60% from behind. Fire from behind it from 2 or more tiles away costs it 1 Nerve. A unit turns toward whom it attacks. When it has done anything else, it turns by itself toward the nearest enemy within 3 tiles, or the way you say with Face. Ships, and troops in a fort, earthworks or a sunken road, have no side or rear.',
   },
   { id: 'evalbar', name: 'Eval bar', help: "A bar down the map's left edge shows who is winning and by how much, like a chess engine's. Hover over it to see why." },
   {

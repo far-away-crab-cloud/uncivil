@@ -5,7 +5,7 @@ import { ATTACK_BONUS, BONUS_EFFECT, BONUSES, DEFEND_BONUS, LEAD, LEAD_MOST, PRO
 import { AID_SHARE, AID_STRENGTH, BASE_DAMAGE, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, CAPTURE_POINTS, DAMAGE_SCALE, MINE_CHANCE, MINE_DAMAGE, MORTAR_RANGE, NIGHT_CUT, PITS_STEADY, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from '../src/engine/data';
 import { DIFFICULTIES, difficultyName, HITS } from '../src/engine/difficulty';
 import { CONTACT } from '../src/engine/march';
-import { FAR_REAR_NERVE, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
+import { CAVALRY_ANGLE, FAR_REAR_NERVE, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
 import { CORNERED, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, RIDES_DOWN, ROUT_AT } from '../src/engine/morale';
 import { PICKETS_SEE, RIDERS_SEE } from '../src/engine/plans';
 import { DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
@@ -199,6 +199,7 @@ export const FACTS: string[] = [
   `${SIDE_NERVE} less if it is attacked at its side, ${REAR_NERVE} less if it is attacked from behind, and ${FAR_REAR_NERVE} less if it is fired on from behind at a distance`,
   `**beside the unit at its side** does ${pct(SIDE_DAMAGE)} more damage`,
   `**beside the unit behind it** does ${pct(REAR_DAMAGE)} more damage, and the unit does not fire back`,
+  `**Cavalry on horseback does twice as much more**: ${pct(SIDE_DAMAGE * CAVALRY_ANGLE)} at the side and ${pct(REAR_DAMAGE * CAVALRY_ANGLE)} from behind`,
   `toward the nearest enemy that can fight within ${SIGHT} tiles`,
   'On the enemy\'s turn a unit turns once: **to face the first enemy that attacks it in that turn**',
   'A unit that is stunned, or not ready for an attack, does not turn: it is taken as it stands',

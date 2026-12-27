@@ -180,6 +180,7 @@ A brigade goes by its name without its commander's, so the Iron Brigade is the s
 2. Seen from the unit, the tile before it is its front, the two tiles beside it are its sides, and the tile behind it is its rear. At a distance, an attacker is behind it if he is farther back than he is to either side.
 3. An attack by an enemy **beside the unit at its side** does 15% more damage.
 4. An attack by an enemy **beside the unit behind it** does 30% more damage, and the unit does not fire back.
+   - **Cavalry on horseback does twice as much more**: 30% at the side and 60% from behind. On foot it does what the others do.
 5. Both shake its nerve, and so does fire from behind it at a distance ([morale](#morale)).
 6. A unit turns on its own side's turn:
    - toward the enemy it attacks;

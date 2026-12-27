@@ -1,7 +1,7 @@
 // Facing: a unit has a front, and an enemy beside it at its side or behind it hits harder (engine/facing.ts).
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
-import { angleAsItStands, angleOf, FACINGS, faces, hasFacing, meetAttack, quarter, REAR_DAMAGE, SIDE_DAMAGE, toward, turnsToFace } from '../src/engine/facing';
+import { angleAsItStands, angleBonus, angleOf, FACINGS, faces, hasFacing, meetAttack, quarter, REAR_DAMAGE, SIDE_DAMAGE, toward, turnsToFace } from '../src/engine/facing';
 import { moraleNeeds } from '../src/engine/morale';
 import { canCounter, computeDamage, endTurn, FIXED_RULES, forecast, STANDARD_RULES } from '../src/engine/rules';
 import type { GameState, Scenario, UnitSpec } from '../src/engine/types';
@@ -147,6 +147,18 @@ describe('an attack at the side or from behind', () => {
     expect(dmg(s, 'side') / dmg(plain, 'side')).toBeCloseTo(1 + SIDE_DAMAGE, 1);
     expect(dmg(s, 'rear') / dmg(plain, 'rear')).toBeCloseTo(1 + REAR_DAMAGE, 1);
     expect(dmg(s, 'rear')).toBeGreaterThan(dmg(s, 'side'));
+    // cavalry on horseback gets twice as much more, and on foot what the others get
+    const as = (t: GameState, id: string, type: 'cavalry' | 'dismounted') => computeDamage(t, { ...the(t, id), type }, 100, the(t, 'd'), 100, 5);
+    expect(as(s, 'front', 'cavalry')).toBe(as(plain, 'front', 'cavalry'));
+    // (damage is in whole points, so the factors are near, not exact)
+    const near = (got: number, want: number) => expect(Math.abs(got - want), `${got} for ${want}`).toBeLessThan(0.08);
+    near(as(s, 'side', 'cavalry') / as(plain, 'side', 'cavalry'), 1.3);
+    near(as(s, 'rear', 'cavalry') / as(plain, 'rear', 'cavalry'), 1.6);
+    near(as(s, 'rear', 'dismounted') / as(plain, 'rear', 'dismounted'), 1.3);
+    expect([angleBonus(s, { type: 'cavalry' }, 'side'), angleBonus(s, { type: 'cavalry' }, 'rear'), angleBonus(s, { type: 'infantry' }, 'rear'), angleBonus(s, { type: 'horse' }, 'side')]).toEqual([0.3, 0.6, 0.3, 0.15]);
+    // and in a replay from before it did, what the others get
+    const old = { ...s, scenario: { ...s.scenario, oldRide: true } };
+    near(as(old, 'rear', 'cavalry') / as(plain, 'rear', 'cavalry'), 1.3);
     // the fire that answers an attack is not an attack: the attacker's own back does not count
     the(s, 'front').facing = 'e';
     expect(computeDamage(s, the(s, 'd'), 100, the(s, 'front'), 100, 5)).toBe(computeDamage(plain, the(plain, 'd'), 100, the(plain, 'front'), 100, 5));
