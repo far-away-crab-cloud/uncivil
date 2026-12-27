@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.39
+
+- **Appomattox Court House: six Confederate units must get away, not five.** The four cavalry brigades ride round the Union's flank and are off the map by turn 3 whatever the Union does, so with five the Union lost as soon as any one of the other eight got through. Now it is the cavalry and two more. Both sets of orders say so, and the Union's say to keep a unit on the crossroads and put the infantry across the Lynchburg Road.
+
 ## 0.24.38
 
 - **Five Forks: the computer's Fifth Corps forms up before it attacks**, as the real one did around Gravelly Run Church until a quarter past four. Its nine brigades stand where they arrive (turns 5 to 7) until turn 9, and reach the breastworks on turns 10 and 11. Before, they attacked from turn 7 and the Confederates were broken by turn 11 of 14. A player who leads the Union is not held back. The Confederate orders say when and where the attack comes.

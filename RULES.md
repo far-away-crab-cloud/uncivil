@@ -505,7 +505,7 @@ First: who moves first, U for the Union and C for the Confederates.
 | Bentonville | U | 12 | whoever holds it | 20% | 20% | Both: hold the Morris farm at the end |
 | Five Forks | U | 14 | Confederates | 20% | 20% | Union: take Five Forks |
 | Sailor's Creek | C | 12 | Union | 20% | 20% | Confederates: get 6 units off the map (Lee's rear guard) |
-| Appomattox Court House | C | 9 | Union | 20% | 20% | Confederates: take the crossroads; Confederates: get 5 units off the map (Part of Lee's army) |
+| Appomattox Court House | C | 9 | Union | 20% | 20% | Confederates: take the crossroads; Confederates: get 6 units off the map (Part of Lee's army) |
 
 ### Conditions of single battles
 

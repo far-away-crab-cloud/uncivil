@@ -869,8 +869,8 @@ Nobody won the real battle, so here either side can win by taking a place.
 
 #### Appomattox Court House
 
-- **Confederates** win by capturing the crossroads on the Lynchburg Road, by moving five units off the west edge by that road, or by breaking the Union army (below 20%).
-- **Union** wins by holding the crossroads until the end of turn 9, when the white flags come out, with fewer than five Confederate units away, or by breaking the Confederates (below 20%).
+- **Confederates** win by capturing the crossroads on the Lynchburg Road, by moving six units off the west edge by that road, or by breaking the Union army (below 20%). Their four cavalry brigades ride round the Union's flank and are away by turn 3, so it comes down to two more.
+- **Union** wins by holding the crossroads until the end of turn 9, when the white flags come out, with fewer than six Confederate units away, or by breaking the Confederates (below 20%).
 - Fog lies over the field until the end of turn 2. Union infantry and cavalry arrive on turns 3 to 6, and nobody comes for the Confederates.
 
 ### Shenandoah Valley

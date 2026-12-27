@@ -75,9 +75,10 @@ export const APPOMATTOX: Scenario = {
   dark: { until: 2, cut: 0.4, fog: true },
   objectives: [{ id: 'crossroads', name: 'the crossroads', x: 6, y: 8, owner: 'union', capturedBy: 'confederate' }],
   // Real: Fitz Lee's cavalry did not surrender with the army. Rosser's and Munford's divisions rode off toward Lynchburg that morning. The number
-  // that wins here is the game's: the four cavalry brigades and one more. The computer sends the cavalry and the three divisions of the second
+  // that wins here is the game's: the four cavalry brigades and two more. The cavalry rides round the Union's flank and is away by turn 3 whatever
+  // the Union does, so with one more the Union had eight units to stop and lost by letting any one of them through. The computer sends the cavalry and the three divisions of the second
   // line for the road, and the first line for the crossroads.
-  exit: { side: 'confederate', x: 0, rows: [7, 11], by: 'the Lynchburg Road', need: 5, what: "Part of Lee's army" },
+  exit: { side: 'confederate', x: 0, rows: [7, 11], by: 'the Lynchburg Road', need: 6, what: "Part of Lee's army" },
   nightfall: 'A rider with a white dish towel comes out of the Confederate lines. The road to Lynchburg is shut.',
 
   under: { confederate: 'worn out and starving' },
@@ -163,20 +164,20 @@ export const APPOMATTOX: Scenario = {
     union: [
       "You are Maj. Gen. Philip Sheridan, and you command everyone who has got in front of General Lee's army. This morning that is the cavalry of Maj. Gen. George Crook and Brig. Gen. Ranald Mackenzie, and they are outnumbered. By nine o'clock it will be two corps of infantry.",
       "The crossroads on the Lynchburg Road, on the left of the map, is the Confederates' way out. Colonel Charles Smith's cavalry brigade is in front of it on the ridge, with two cannon. He cannot hold there for long, and does not have to.",
-      'The Confederates do not need the crossroads to get away. Any of their units that reaches the left edge of the map on the Lynchburg Road, or within two tiles of the road, has left. Their cavalry, at the top of the map, will ride for it.',
+      'The Confederates do not need the crossroads to get away. Any of their units that reaches the left edge of the map on the Lynchburg Road, or within two tiles of the road, has left. Their cavalry, at the top of the map, will ride for it: four units, too fast to catch. Six must leave for the Confederates to win, so let no more than one of their infantry or cannon follow the cavalry. Keep a unit on the crossroads, and put the infantry across the Lynchburg Road as it arrives.',
       "Maj. Gen. Edward Ord's infantry has marched all night, and comes up the road from Appomattox Station, at the bottom of the map, from turn 3 on. Maj. Gen. George Custer comes by the LeGrand Road on turn 5, and Maj. Gen. Charles Griffin's Fifth Corps from the south on turn 6.",
       'There is fog until the end of turn 2. Until then, fire from a distance does much less damage.',
-      'VICTORY: If you hold the crossroads until the white flags come out (the end of turn 9) and fewer than five Confederate units have left by the Lynchburg Road, or you break the Confederate army (reduce it below 20% strength, counting those who got away), then you have won.',
-      'DEFEAT: If the Confederates capture the crossroads, or five of their units leave by the Lynchburg Road, or you fall below 20% strength, then the war goes on and you will lose.',
+      'VICTORY: If you hold the crossroads until the white flags come out (the end of turn 9) and fewer than six Confederate units have left by the Lynchburg Road, or you break the Confederate army (reduce it below 20% strength, counting those who got away), then you have won.',
+      'DEFEAT: If the Confederates capture the crossroads, or six of their units leave by the Lynchburg Road, or you fall below 20% strength, then the war goes on and you will lose.',
     ],
     confederate: [
       "You are Maj. Gen. John Gordon, and you command the last attack of General Lee's army: your own infantry, a few guns, and Maj. Gen. Fitzhugh Lee's cavalry on the right. Lt. Gen. James Longstreet is holding the other side of the village, and cannot help you.",
       'You must open the road to Lynchburg. That means the crossroads on the left of the map, on the far side of the ridge. The enemy there is cavalry, and you have more men than he has.',
-      "If the crossroads cannot be captured, save what you can. Any of your units, all marked with a star, that reaches the left edge of the map on the Lynchburg Road, or within two tiles of the road, has got away. General Fitzhugh Lee's cavalry is fast enough to ride around the enemy.",
+      "If the crossroads cannot be captured, save what you can. Any of your units, all marked with a star, that reaches the left edge of the map on the Lynchburg Road, or within two tiles of the road, has got away. General Fitzhugh Lee's cavalry is fast enough to ride around the enemy. It is four units, and six must get away, so two of your infantry or your cannon have to follow it.",
       'It is not certain that there is only cavalry. Expect infantry from turn 3 on, more of it every turn, and do not stop to count it.',
       'There is fog until the end of turn 2. Until then, fire from a distance does much less damage, so go in close.',
-      'VICTORY: If you capture the crossroads, or five of your units leave by the Lynchburg Road before the end of turn 9, or you break the Union army (reduce it below 20% strength), then you have won.',
-      'DEFEAT: If the crossroads is still closed at the end of turn 9 and fewer than five of your units have left, or you fall below 20% strength, counting those who got away, then there is nothing left but to surrender and you will lose.',
+      'VICTORY: If you capture the crossroads, or six of your units leave by the Lynchburg Road before the end of turn 9, or you break the Union army (reduce it below 20% strength), then you have won.',
+      'DEFEAT: If the crossroads is still closed at the end of turn 9 and fewer than six of your units have left, or you fall below 20% strength, counting those who got away, then there is nothing left but to surrender and you will lose.',
     ],
   },
 

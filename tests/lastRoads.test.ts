@@ -1,5 +1,5 @@
-// The last two battles of Lee's army can be won by getting men away: six units at Sailor's Creek, and at Appomattox Court House five by the
-// Lynchburg Road, as most of Fitz Lee's cavalry really did.
+// The last two battles of Lee's army can be won by getting men away: six units at Sailor's Creek, and at Appomattox Court House six by the
+// Lynchburg Road, as most of Fitz Lee's cavalry really did, and two more.
 import { describe, expect, it } from 'vitest';
 import { awayCount, createGame, escape, leavesMap, mayLeave, STANDARD_RULES } from '../src/engine/rules';
 import type { GameState } from '../src/engine/types';
@@ -13,10 +13,10 @@ const leave = (s: GameState, n: number) => {
 };
 
 describe('Appomattox Court House', () => {
-  it('is won by the Confederates when five of their units have left by the Lynchburg Road, and not by four', () => {
+  it('is won by the Confederates when six of their units have left by the Lynchburg Road, and not by five', () => {
     const s = game('appomattox-1865');
-    leave(s, 4);
-    expect([awayCount(s), s.result]).toEqual([4, null]);
+    leave(s, 5);
+    expect([awayCount(s), s.result]).toEqual([5, null]);
     leave(s, 1);
     expect(s.result).toMatchObject({ winner: 'confederate', reason: 'objective', detail: "Part of Lee's army got away." });
   });
@@ -33,8 +33,8 @@ describe('Appomattox Court House', () => {
   it('still goes to the Union when the turns run out with the crossroads held and too few away', () => {
     const s = game('appomattox-1865');
     expect([s.scenario.turnLimitWinner, s.objectives.map((o) => [o.name, o.owner])]).toEqual(['union', [['the crossroads', 'union']]]);
-    expect(findBattle('appomattox-1865')!.briefing.confederate.join(' ')).toMatch(/five of your units leave by the Lynchburg Road before the end of turn 9/);
-    expect(findBattle('appomattox-1865')!.briefing.union.join(' ')).toMatch(/five of their units leave by the Lynchburg Road/);
+    expect(findBattle('appomattox-1865')!.briefing.confederate.join(' ')).toMatch(/six of your units leave by the Lynchburg Road before the end of turn 9/);
+    expect(findBattle('appomattox-1865')!.briefing.union.join(' ')).toMatch(/six of their units leave by the Lynchburg Road/);
   });
 });
 
@@ -55,8 +55,8 @@ describe('a replay of the last two battles from before 0.20.2', () => {
   const record = (id: string) => new Recorder(start(findBattle(id)!, 'standard', 1), { battle: id, mode: 'watch', annihilation: false, advanced: [], build: 'test' }).finish(null, 1);
   const then = (id: string, fires: number) => new Player({ ...record(id), fires: fires as Replay['fires'] }).begin()!.scenario.exit;
 
-  it('has eight to get away at Sailor\'s Creek, and no way out at Appomattox', () => {
+  it('has eight to get away at Sailor\'s Creek, and no way out at Appomattox, and from before 0.24.39 five to get away there', () => {
     expect([then('sailors-creek-1865', 25)?.need, then('sailors-creek-1865', 26)?.need]).toEqual([8, 6]);
-    expect([then('appomattox-1865', 25), then('appomattox-1865', 26)?.need]).toEqual([undefined, 5]);
+    expect([then('appomattox-1865', 25), then('appomattox-1865', 26)?.need, then('appomattox-1865', 47)?.need, then('appomattox-1865', 48)?.need]).toEqual([undefined, 5, 5, 6]);
   });
 });
