@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.5
+
+- **The computer's army comes to help a place it has to keep.** While an enemy that can capture stands on such a place or within 2 tiles of it, the computer's units that have a post of their own within 6 tiles leave it and fight for the place, and go back when no such enemy is left there. A unit with an enemy of its own near, a unit in a fort or earthworks, and guns stay where they are. Before, one unit was put on the place and the rest of the army stood at its posts: at Gettysburg the Union watched from Culp's Hill and the Round Tops while Cemetery Hill fell.
+- With the computer against itself, 144 games each way: at First Bull Run the Union took Henry House Hill in 52 games before and in 26 now, and at Gettysburg the Confederates took Cemetery Hill in 38 before and in 26 now. The Union at Gettysburg still loses most games, by its army breaking.
+
 ## 0.24.4
 
 - **Brandy Station is fought through the day, as it was.** Gregg's wing comes onto the map at Kelly's Ford on turn 6 and Duffié's division on turn 7, three turns later than before: that puts them at Fleetwood Hill about 11 o'clock, when they really reached it. Until then the Union has Buford's wing alone, and neither army can break before the last of its men are up.

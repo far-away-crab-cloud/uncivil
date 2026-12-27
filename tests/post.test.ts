@@ -1,9 +1,10 @@
 // The computer keeps a unit on a place it has to keep, once an enemy who could take it is near.
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
-import { nextAIAction, POST_ALARM, threatened } from '../src/engine/ai';
+import { HELP_ALARM, HELP_REACH, nextAIAction, POST_ALARM, threatened } from '../src/engine/ai';
 import { UNIT_STATS } from '../src/engine/data';
 import type { GameState, Scenario } from '../src/engine/types';
+import { setTerrain } from '../src/engine/works';
 import { field, the, u } from './field';
 
 const open = (w: number, h = 5) => Array.from({ length: h }, () => '.'.repeat(w));
@@ -91,5 +92,67 @@ describe('While an enemy stands on the place', () => {
     expect(first.unitId).toBe('e');
     turn(s);
     expect(onIt(s)).toEqual(['d']);
+  });
+});
+
+describe('When an enemy who could take the place is on it or within 2 tiles', () => {
+  const far = (s: GameState, id: string) => Math.abs(the(s, id).x - 2) + Math.abs(the(s, id).y - 2);
+  /** `k` stands on the place; `h` has a post of its own, `off` tiles from the place; the enemy `a` is `near` tiles from the place. */
+  const set = (off: number, near: number, more: ReturnType<typeof u>[] = [], type: 'infantry' | 'artillery' = 'infantry') =>
+    field(open(16, 9), [u('k', 'confederate', 2, 2), { ...u('h', 'confederate', 2 + off, 2, type), order: { kind: 'hold', radius: 1 } }, u('a', 'union', 2, 2 + near), ...more], place);
+
+  it('a unit with a post of its own within 6 tiles leaves it and goes to fight for the place', () => {
+    const s = set(HELP_REACH, HELP_ALARM);
+    turn(s);
+    expect(far(s, 'h')).toBeLessThan(HELP_REACH - 1);
+    // it comes up beside the place on its next turn, and attacks the enemy on the one after
+    const acts: string[] = [];
+    for (let n = 0; n < 2; n++) {
+      for (const x of s.units) x.moved = x.acted = false;
+      for (let a = nextAIAction(s); a; a = nextAIAction(s)) {
+        if (a.unitId === 'h') acts.push(a.then);
+        performAction(s, a);
+      }
+    }
+    expect(acts).toEqual(['wait', 'attack']);
+  });
+
+  it('it stays at its post while the enemy is farther from the place than that', () => {
+    const s = set(HELP_REACH, HELP_ALARM + 1);
+    turn(s);
+    expect(far(s, 'h')).toBeGreaterThanOrEqual(HELP_REACH - 1);
+  });
+
+  it('it stays when it is farther off than 6 tiles', () => {
+    const s = set(HELP_REACH + 1, HELP_ALARM);
+    turn(s);
+    expect(far(s, 'h')).toBeGreaterThanOrEqual(HELP_REACH);
+  });
+
+  it('it stays when it has an enemy of its own near its post', () => {
+    const s = set(HELP_REACH, HELP_ALARM, [u('b', 'union', 2 + HELP_REACH + 3, 2)]);
+    turn(s);
+    expect(far(s, 'h')).toBeGreaterThanOrEqual(HELP_REACH - 1);
+  });
+
+  it('guns stay, and so does a unit in earthworks', () => {
+    const guns = set(HELP_REACH, HELP_ALARM, [], 'artillery');
+    turn(guns);
+    expect(far(guns, 'h')).toBeGreaterThanOrEqual(HELP_REACH - 1);
+    const dug = set(HELP_REACH, HELP_ALARM);
+    setTerrain(dug, the(dug, 'h'), 'works');
+    turn(dug);
+    expect(far(dug, 'h')).toBe(HELP_REACH);
+  });
+
+  it('it goes back to its post when the enemy is gone from there', () => {
+    const s = set(HELP_REACH, HELP_ALARM, [u('z', 'union', 15, 8)]);
+    turn(s);
+    const there = far(s, 'h');
+    s.units = s.units.filter((x) => x.id !== 'a');
+    s.active = 'confederate';
+    for (const x of s.units) x.moved = x.acted = false;
+    turn(s);
+    expect(far(s, 'h')).toBeGreaterThan(there);
   });
 });

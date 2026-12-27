@@ -153,8 +153,38 @@ function effectiveOrder(state: GameState, u: Unit): AIOrder {
       }
     }
     if (o.untilGone && !state.units.some((x) => o.untilGone!.includes(x.id))) return { kind: 'attack' };
+    const help = placeToHelp(state, u, o);
+    if (help) return { kind: 'defend', x: help.x, y: help.y, radius: HELP_ROOM };
   }
   return o;
+}
+
+/** How near an enemy that can capture must come to a place the side has to keep before its other units go to help. */
+export const HELP_ALARM = 2;
+/** From how far off a unit with a post of its own goes to help. Below 0, nobody does: for measuring what it changes. */
+export let HELP_REACH = 6;
+export const setHelpReach = (v: number) => { HELP_REACH = v; };
+/** How far from the place those who came to help spread out, to get at whoever threatens it. */
+export const HELP_ROOM = 2;
+
+/**
+ * The place this unit leaves its post to fight for: one its side has to keep, with an enemy who could take it standing
+ * on it or within HELP_ALARM tiles, and no more than HELP_REACH tiles from here. Not a unit with an enemy of its own
+ * to mind, at its post or beside it; not one in a fort or works, which leaves them only for an enemy at the foot of
+ * the place (RALLY_RANGE); not guns. It goes back to its order when the enemy is gone from there.
+ */
+function placeToHelp(state: GameState, u: Unit, o: AIOrder & { kind: 'hold' | 'defend' }): Objective | null {
+  if (!canHold(u) || keeps(state, u) || dugIn(state, u)) return null;
+  const foes = state.units.filter((e) => e.side !== u.side && fights(e) && !e.routed);
+  const post = o.kind === 'hold' ? u.home : o;
+  for (const place of state.objectives) {
+    if (place.owner !== u.side || place.capturedBy === u.side || manhattan(u, place) > HELP_REACH) continue;
+    if (!foes.some((e) => UNIT_STATS[e.type].canCapture && manhattan(e, place) <= HELP_ALARM)) continue;
+    // whoever is near the place is what it goes for; anyone else near its post, or beside it, is its own to mind
+    const own = foes.some((e) => manhattan(e, place) > HELP_ROOM + 1 && (manhattan(e, post) <= o.radius + 2 || manhattan(e, u) <= 2));
+    if (!own) return place;
+  }
+  return null;
 }
 
 const waysOut = new WeakMap<GameState['terrain'], Map<string, number>>();

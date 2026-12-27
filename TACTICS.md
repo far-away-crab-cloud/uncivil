@@ -38,6 +38,16 @@ in strength: a full unit is worth its `value` in `UNIT_STATS`.
 - a unit that stands on the place does not leave it while the danger lasts;
 - while an enemy stands on the place, the unit nearest to it that could hold it acts after the others, so that it is still free to step on when they have driven him off.
 
+**The army comes to help** (`placeToHelp` in `src/engine/ai.ts`). While an enemy that can capture stands on such a place or within 2 tiles of it, the computer's units with a hold or defend order, no more than 6 tiles from the place, leave their posts and fight for it: for as long as that lasts their order is to defend the place, 2 tiles around it. They go back to their own order when no such enemy is left there. These stay where they are:
+
+- a unit with an enemy of its own to mind: one within 2 tiles of it, or near its post (as near as would make it strike from there), that is more than 3 tiles from the place;
+- a unit in a fort, earthworks or a sunken road, which leaves them only for an enemy at the foot of the place, as before;
+- guns, ships, engineers and signalmen, and a unit standing on another place its side has to keep.
+
+Units with an attack order are not called back. This is what an army on the inside of a curve has over one on the outside: at Gettysburg the Union's wings are a few tiles from Cemetery Hill, and the Confederates' are a march apart.
+
+Measured with the computer against itself, 144 games of each battle with this and 144 without (`setHelpReach(-1)` turns it off): at First Bull Run the Union took Henry House Hill in 52 games before and 26 after, and the Confederates won 40 before and 61 after. At Gettysburg the Confederates took Cemetery Hill in 38 before and 26 after, and the Union won 6 before and 10 after: the army comes to the hill now, and mostly breaks in the fight for it. At Spotsylvania nothing moved (the Court House fell in 41 and 41), and at Petersburg, Five Forks and the Crater not one game of 48 changed, since nearly everyone there with a post is in works. No battle ended sooner on average.
+
 While no such enemy is near, none of this happens: a place that history left empty until the enemy came (Blandford Church) is empty until then. Measured at First Bull Run, the Crater, Gettysburg, Cold Harbor and Spotsylvania, 6 games each of the computer against itself: at the Crater the church stood empty at 17 of the 21 turn ends in danger before, and at 7 of 33 after, each time with a unit 1 to 3 tiles off and on its way. At the other four it changed little: there the place was empty mostly because an enemy stood on it, or because the last unit to act had driven him off.
 
 The computer looks after its own sides and rear by the way it faces: when it has moved or waited, it faces the way that leaves the fewest enemies within 3 tiles at its side and behind it, one beside it counting three times one farther off (`safestFacing` in `src/engine/facing.ts`). It does not yet choose where to stand by that;
