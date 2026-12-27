@@ -175,7 +175,7 @@ import { strikes, threats } from '../engine/approach';
 import { ROOM } from '../ui/phoneMenu';
 import { besideTile, bestCorner } from '../ui/cardPlace';
 import { MapZoom } from '../ui/mapZoom';
-import { atStart, flagshipGoal, heldBy, sideDoes } from '../ui/goalLine';
+import { atStart, flagshipGoal, heldBy, objectiveStatus, sideDoes } from '../ui/goalLine';
 import { makeFog, type Fog } from '../ui/fog';
 import { emptierSide, inSight, sideBySide } from '../ui/mapView';
 import { whyNot } from '../ui/whyNot';
@@ -4042,9 +4042,14 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Percent of its army the player has to keep for 2 and for 3 stars: only where a medal can be won, against the computer in a real battle. */
-  private starGoals(side: Side): [number, number] | null {
+  /** The side a person plays, when the computer has the other and this is no replay. */
+  private onlyHuman(): Side | null {
     const human = (Object.keys(this.controllers) as Side[]).filter((s) => this.controllers[s] === 'human');
-    return human.length === 1 && human[0] === side && !this.player && !isRandomBattle(this.battleId) ? goalsFor(this.battleId, side, this.annihilation) : null;
+    return human.length === 1 && !this.player ? human[0] : null;
+  }
+
+  private starGoals(side: Side): [number, number] | null {
+    return this.onlyHuman() === side && !isRandomBattle(this.battleId) ? goalsFor(this.battleId, side, this.annihilation) : null;
   }
 
   /** Pointing at an army's bar says when it breaks, and how much more it can lose before that: and the player's own, what to keep for more stars. */
@@ -4211,7 +4216,7 @@ export class BattleScene extends Phaser.Scene {
     else if (crabs.length) this.objText.setText(`${crabs.length} crabs (${crabs.map((c) => c.hp).join(', ')})! War waits.`);
     this.objRows.forEach((row, i) => {
       const o = this.state.objectives[i];
-      const status = o.owner === o.capturedBy ? 'TAKEN' : o.capturePoints < 20 ? `capture ${o.capturePoints}/20` : 'held';
+      const status = objectiveStatus(o, !this.lesson && this.onlyHuman() === o.owner && unitAt(this.state, o.x, o.y)?.side !== o.owner);
       row.setText(`★${FLAG_GAP}${atStart(o.name)} (${status})`);
       // the flag of whoever holds it now
       if (this.objFlags[i]?.side !== o.owner) {

@@ -11,6 +11,16 @@ export const sideDoes = (side: Side, verb: string): string => (side === 'union' 
 /** A place's name at the start of a line: "The courthouse". */
 export const atStart = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
 
+/**
+ * How an objective stands, for its line in the list: "held", "capture 12/20", "TAKEN". `empty`: it is the player's own to keep, and none of
+ * their units is on it, so the first enemy that walks onto it begins to take it.
+ */
+export function objectiveStatus(o: { owner: Side; capturedBy: Side; capturePoints: number }, empty: boolean): string {
+  if (o.owner === o.capturedBy) return 'TAKEN';
+  if (o.capturePoints < 20) return `capture ${o.capturePoints}/20`;
+  return empty ? 'no unit on it' : 'held';
+}
+
 /** Who holds a place: "Marye's Heights (Conf.)" for "(held)". */
 export const heldBy = (row: string, owner: Side, letters: boolean): string => row.replace('(held)', `(${brief(owner, letters)})`);
 

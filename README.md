@@ -1109,6 +1109,9 @@ What playing the six open campaigns through has taught about a battle (December 
   anyone surprised it. It begins at full health now, and the surprise is a rule on its card.
 - **The side that only has to hold needs work for its hands.** A third to a half of a holding army has nothing to do in a turn. Rifle pits give
   it one turn's work; Guard takes a unit out of the count of those still to act.
+- **In a battle where one side holds a place, that place is where it ends.** An army with its objectives at 20/20 cannot break, so the attacker
+  has to go there, and the defender has to keep a unit on it: an empty objective is taken by the first unit that walks onto it. Such a battle
+  runs to its last turns, and the army that held may have very little left.
 - **Works that were really dug are on the map from the start** (`pits`, or the map letters for earthworks), so that a line which held in the real
   battle is not gone in three turns.
 

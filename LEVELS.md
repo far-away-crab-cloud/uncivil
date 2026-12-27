@@ -78,6 +78,11 @@ the turn limit, or stars that ask for more.
   Union 23% instead of 35%: attacking a place costs more now, and the star goals of such battles (`src/medals.ts`) were set before it.
   Chancellorsville went from 4 turns to 14, Gettysburg from 10 to 15. Easy is still easy enough: the one loss, Williamsport, was the
   script digging rifle pits while Lee crossed the river.
+- *The same day, Army of Northern Virginia III as the Confederates:* four of eight won. The three battles where the Confederates hold a place
+  (Petersburg, the Crater, Five Forks) used to end on turns 10 and 11 with nobody near the objective. They go to the last turn or two now, and
+  are decided there: Petersburg was held to midnight with 3% of the army left, the Crater lost when Blandford Church fell on turn 11 of 12,
+  Five Forks lost when the last unit died on turn 13 of 14. A script that left the objective empty lost Petersburg on turn 9: keeping a unit
+  on the objective is the whole job in these battles.
 - *The same day, Chancellorsville as the Confederates:* won on turn 15 with 21% left against 14%. The Union held until the Confederates
   were on Chancellorsville itself. A single game says how a battle goes, not how it is balanced: the computer playing itself still gives the
   Union 30 of 30 there.

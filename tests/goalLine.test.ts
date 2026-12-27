@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atStart, flagshipGoal, heldBy, shortGoal, sideDoes } from '../src/ui/goalLine';
+import { atStart, flagshipGoal, heldBy, objectiveStatus, shortGoal, sideDoes } from '../src/ui/goalLine';
 
 describe('the objectives on a phone', () => {
   it('say who holds a place, and leave the others as they are', () => {
@@ -56,5 +56,20 @@ describe('the objectives on a phone', () => {
     expect(shortGoal('★ Union wins in 4/9 turns', true)).toBe('★ U wins in 4 turns');
     expect(shortGoal("★ Wagons burned: 0 of 4 (Union wins)   ★ Kozlowski's Ranch (U)   ★ Union wins in 13/13 turns", true)).toBe("★ Wagons burned 0/4 ★ Kozlowski's Ranch (U) ★ U wins in 13 turns");
     expect(shortGoal('★ Win it back this turn, or lose', true)).toBe('★ Win it back this turn, or lose');
+  });
+});
+
+describe('how an objective stands', () => {
+  const hill = { owner: 'confederate', capturedBy: 'union', capturePoints: 20 } as const;
+
+  it('is held, being captured or taken', () => {
+    expect(objectiveStatus(hill, false)).toBe('held');
+    expect(objectiveStatus({ ...hill, capturePoints: 12 }, false)).toBe('capture 12/20');
+    expect(objectiveStatus({ ...hill, owner: 'union' }, false)).toBe('TAKEN');
+  });
+
+  it('says so when the player has no unit on a place they have to keep, until someone is taking it', () => {
+    expect(objectiveStatus(hill, true)).toBe('no unit on it');
+    expect(objectiveStatus({ ...hill, capturePoints: 12 }, true)).toBe('capture 12/20');
   });
 });
