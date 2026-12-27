@@ -7,7 +7,7 @@ import type { Career, GameState, Scenario, Side, Unit, UnitSpec, WinReason } fro
 import { lineageOf, MAX_STARS, STAR_DAMAGE } from './engine/veterans';
 import { BATTLES } from './scenario/index';
 import { battlesFor, planOf, PLANS, WAR, WAR_ORDER, whenFought } from './scenario/campaigns';
-import { comingSoon } from './scenario/openPlans';
+import { notOffered } from './scenario/openPlans';
 import { getAdvanced, getHistorical } from './ui/settings';
 
 /** How a battle ended. Campaigns saved by older versions only know the winner. */
@@ -163,10 +163,10 @@ export const finishedAs = (plan: string, side: Side): boolean => (plan === WAR ?
 export const planSide = (c: Campaign | null): Side => (c && (planOf(c.plan).side ?? c.side)) || 'union';
 
 /** The next campaign in a side's story that has not been finished, among those that are open. */
-export const nextPlan = (side: Side): string | null => PLANS.find((p) => p.side === side && !p.aside && !done.includes(p.id) && !lockedBy(p.id) && !comingSoon(p.id))?.id ?? null;
+export const nextPlan = (side: Side): string | null => PLANS.find((p) => p.side === side && !p.aside && !done.includes(p.id) && !lockedBy(p.id) && !notOffered(p.id))?.id ?? null;
 
 /** The whole war being fought, if there is one. It waits in the save while the whole war is not offered. */
-export const marching = (): March | null => (comingSoon(WAR) ? null : march);
+export const marching = (): March | null => (notOffered(WAR) ? null : march);
 
 /** Fight the whole war as `side`, or watch it being fought. */
 export function takeUpWar(side: Side, lead: boolean) {

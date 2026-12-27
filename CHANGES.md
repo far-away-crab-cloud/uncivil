@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.17.0
+
+- The three campaigns of the Army of Northern Virginia can be played again, as the Confederates.
+- The campaigns that can't be played for now, and the whole war, are no longer listed.
+
 ## 0.16.24
 
 - Units no longer carry a U or a C. To have the letters back, use Colors and UI assistance in the options.

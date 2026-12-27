@@ -3,7 +3,7 @@ import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import type { Side } from '../engine/types';
 import { ANNIHILATION_GOALS, campaignMedal, goalsFor, honorFor, MAX_STARS, medalFor, MEDAL_BATTLES, starsFor } from '../medals';
-import { battlesFor, battlesIn, PLANS, plansFor, WAR, type Plan } from '../scenario/campaigns';
+import { battlesFor, battlesIn, PLANS, WAR, type Plan } from '../scenario/campaigns';
 import { TUTORIAL } from '../scenario/index';
 import { averageStars, makeCampaignMedal, makeMedal, makeMedalBox, makeSideMark, makeStars, makeWarMedal } from '../ui/medal';
 import { drawBackdrop, drawHeading } from '../ui/menu';
@@ -43,8 +43,8 @@ const winnable = (b: Battle, whose: Whose) => !b.onlySide || whose === 'all' || 
 /** The battles whose medals are shown for a campaign. The tutorial's is with the whole war. */
 const medalsIn = (plan: string, whose: Whose): Battle[] => (plan === WAR ? MEDAL_BATTLES : battlesIn(plan)).filter((b) => winnable(b, whose));
 
-/** The campaigns of a side, or of both, with the whole war first. */
-const listFor = (whose: Whose): Plan[] => (whose === 'all' ? [...PLANS] : plansFor(whose)).sort((a, b) => Number(b.id === WAR) - Number(a.id === WAR));
+/** The campaigns of a side, or of both, with the whole war first. Those not offered for now are listed too: their battles can still be fought one by one. */
+const listFor = (whose: Whose): Plan[] => PLANS.filter((p) => whose === 'all' || !p.side || p.side === whose).sort((a, b) => Number(b.id === WAR) - Number(a.id === WAR));
 
 /** The medals for a whole campaign: one, or one from each side for the whole war. */
 const wholes = (plan: Plan, whose: Whose): Whole[] => SIDES.filter((s) => (!plan.side || plan.side === s) && (whose === 'all' || whose === s)).map((side) => ({ plan, side }));

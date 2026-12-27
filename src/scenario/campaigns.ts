@@ -5,6 +5,7 @@
 import type { Scenario, Side } from '../engine/types';
 import type { RegionId } from '../ui/regions';
 import { BATTLES } from './index';
+import { notOffered } from './openPlans';
 
 export interface Plan {
   id: string;
@@ -309,8 +310,11 @@ export const WAR_ORDER: Record<Side, string[]> = {
 
 export const planOf = (id: string): Plan => PLANS.find((p) => p.id === id) ?? PLANS[PLANS.length - 1];
 
-/** The campaigns that a side can lead: its armies', and the whole war. */
-export const plansFor = (side: Side): Plan[] => PLANS.filter((p) => !p.side || p.side === side);
+/** The campaigns that are offered for now, in the order of the list. */
+export const offeredPlans = (): Plan[] => PLANS.filter((p) => !notOffered(p.id));
+
+/** The campaigns that a side can lead: its armies', and the whole war. Those that are not offered are left out. */
+export const plansFor = (side: Side): Plan[] => offeredPlans().filter((p) => !p.side || p.side === side);
 
 /** The battles of a campaign that a side can lead: without Fort Sumter for the Confederates. All of them when nobody leads. */
 export const battlesFor = (id: string, side: Side | null | undefined): Scenario[] => battlesIn(id).filter((b) => !b.onlySide || !side || b.onlySide === side);

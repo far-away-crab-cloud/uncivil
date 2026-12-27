@@ -93,7 +93,7 @@ here changes, change it here in the same commit.
   number when it is pointed at. Who won it is a square or a circle as well as a color.
 - The description pane has the story, then **Conditions and Weather**, which must match what the battle does.
 - A battle that ended otherwise than the real one says so afterwards, and what really happened. It is not repeated in the description of the next one.
-- Only what is open can be chosen. What is still to come is in gray, also in the list of results.
+- Only what is open can be chosen. What is still to come is in gray, also in the list of results. A campaign that is not offered for now is not listed at all.
 - Under the picture at the end of a campaign are the words about it and the button onward, also on a phone, where the results have **Next campaign** (**Next** on a tablet) in the bar. There is one line of words under the results on a phone, which leaves the table larger.
 
 ## In a battle

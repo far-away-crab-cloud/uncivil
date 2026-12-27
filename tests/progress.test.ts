@@ -8,7 +8,7 @@ import { addProfile, badName, currentProfile, putBattleAside, removeProfile, set
 import { reloadCampaign } from '../src/campaign';
 import { reloadMedals } from '../src/medals';
 import { battlesIn, PLANS, plansFor, WAR, WAR_ORDER, whenFought } from '../src/scenario/campaigns';
-import { comingSoon, OFFERED } from '../src/scenario/openPlans';
+import { notOffered, OFFERED } from '../src/scenario/openPlans';
 import { HANDOVERS, OPENINGS } from '../src/scenario/openings';
 import { BATTLES } from '../src/scenario/index';
 import { ADVANCED_RULES } from '../src/engine/rules';
@@ -39,20 +39,30 @@ beforeEach(() => {
 });
 
 describe('the campaigns on offer', () => {
-  it("are the Army of the Potomac's, and the rest are coming soon", () => {
+  it("are the Army of the Potomac's and the Army of Northern Virginia's, and the rest are not listed", () => {
     OFFERED.only = offered;
-    expect(PLANS.filter((p) => !comingSoon(p.id)).map((p) => p.id)).toEqual(['potomac-1', 'potomac-2', 'potomac-3']);
+    expect(PLANS.filter((p) => !notOffered(p.id)).map((p) => p.id)).toEqual(['potomac-1', 'potomac-2', 'potomac-3', 'virginia-1', 'virginia-2', 'virginia-3']);
+    expect(plansFor('union').map((p) => p.id)).toEqual(['potomac-1', 'potomac-2', 'potomac-3']);
+    expect(plansFor('confederate').map((p) => p.id)).toEqual(['virginia-1', 'virginia-2', 'virginia-3']);
+    OFFERED.only = null;
+    expect(plansFor('union').length).toBeGreaterThan(3);
+    expect(plansFor('union').some((p) => p.id === WAR)).toBe(true);
   });
 
-  it('follow one another, and nothing leads to one that is coming soon', () => {
+  it('follow one another, and nothing leads to one that is not offered', () => {
     takeUpWar('union', true);
     OFFERED.only = offered;
-    expect([marching(), inMarch('potomac-1'), nextPlan('confederate')]).toEqual([null, false, null]);
+    expect([marching(), inMarch('potomac-1')]).toEqual([null, false]);
     for (const id of ['potomac-1', 'potomac-2', 'potomac-3']) {
       expect(nextPlan('union')).toBe(id);
       fight(id, 'union');
     }
     expect(nextPlan('union')).toBeNull();
+    for (const id of ['virginia-1', 'virginia-2', 'virginia-3']) {
+      expect(nextPlan('confederate')).toBe(id);
+      fight(id, 'confederate');
+    }
+    expect(nextPlan('confederate')).toBeNull();
     // the war that was being fought is still in the save
     OFFERED.only = null;
     expect(marching()).toEqual({ side: 'union', lead: true });

@@ -315,6 +315,11 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
     text: 'Its three campaigns can be played. The others, the Confederate ones and the whole war are coming soon. A campaign you have begun in one of them is kept. Every battle can still be fought by itself.',
   },
   {
+    id: 'virginia-2026-12-26',
+    name: 'The Army of Northern Virginia is back',
+    text: 'Its three campaigns can be played again, as the Confederates. The other campaigns and the whole war are not listed for now. Every battle can still be fought by itself.',
+  },
+  {
     id: 'targets-2026-12-25',
     name: 'The computer has learned to aim',
     text: 'It chooses its targets better at every level. On Normal and Hard its units also attack together, and it is not so easily baited.',

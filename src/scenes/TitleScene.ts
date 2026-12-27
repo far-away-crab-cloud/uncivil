@@ -3,7 +3,7 @@ import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { getCampaign, inMarch, marching, nextBattle, warStep } from '../campaign';
 import { planOf, WAR } from '../scenario/campaigns';
-import { comingSoon } from '../scenario/openPlans';
+import { notOffered } from '../scenario/openPlans';
 import { currentProfile } from '../profiles';
 import { unfinishedBattle } from '../saves';
 import { TUTORIAL } from '../scenario/index';
@@ -312,7 +312,7 @@ export class TitleScene extends Phaser.Scene {
         });
       }
       const begun = getCampaign();
-      const c = begun && !comingSoon(begun.plan) ? begun : null;
+      const c = begun && !notOffered(begun.plan) ? begun : null;
       const next = c && nextBattle(c);
       if (c && next) {
         items.push({
