@@ -2,6 +2,14 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.19
+
+- **The next unit is selected for you.** When an order ends a unit's turn, the nearest of your units that still waits for an order is selected. **Go to the next unit**, in the options under **Colors and UI assistance**, turns it off.
+
+## 0.24.18
+
+- **The timeline shows both armies' campaigns, and every battle by name.** The campaign you are looking at is gold, with a gold band through its months, so you can see which battles each army's campaigns have in common.
+
 ## 0.24.17
 
 - **Antietam: the Confederate brigades are their real size.** General Lee's army lost perhaps a third of its men on the march into Maryland, and its brigades were about half as large as the Union's. They now start at 9/10, the four smallest at 7/10, and each card says why.

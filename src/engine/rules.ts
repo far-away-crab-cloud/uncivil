@@ -823,6 +823,13 @@ export function forecast(state: GameState, attacker: Unit, defender: Unit, from:
 /** Whether a unit still waits for an order this turn. Those on guard, on the march, at work on a line and taking a place need none. */
 export const awaitsOrders = (state: GameState, u: Unit): boolean => !state.result && u.side === state.active && !u.acted && !u.guard && !u.march && !u.line && !keepsTaking(state, u);
 
+/** The unit that gets the next order, once the one at `from` has had its own: the nearest that still waits for one, and of several as near the first in the list. */
+export function nextToOrder(state: GameState, from: Point): Unit | undefined {
+  let next: Unit | undefined;
+  for (const u of state.units) if (awaitsOrders(state, u) && (!next || manhattan(u, from) < manhattan(next, from))) next = u;
+  return next;
+}
+
 export function activeUnits(state: GameState): Unit[] {
   return state.units.filter((u) => u.side === state.active && !u.acted);
 }

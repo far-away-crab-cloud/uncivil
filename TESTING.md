@@ -61,7 +61,7 @@ In `tests/`, with [Vitest](https://vitest.dev), without a browser.
 
 ## Browser tests
 
-In `e2e/`, with [Playwright](https://playwright.dev): the built game, played with the mouse in a browser that nobody sees. They open every screen at desktop and phone size, and play an order and its undo, a save taken up again, a battle to its end and its replay, the tutorial, a campaign battle, a battle on a phone and one with a gamepad. `e2e/game.ts` has the helpers: they find things by the words on the screen, and wait for them.
+In `e2e/`, with [Playwright](https://playwright.dev): the built game, played with the mouse in a browser that nobody sees. They open every screen at desktop and phone size, and play an order and its undo, a save taken up again, a battle to its end and its replay, the tutorial, a campaign battle, a battle on a phone and one with a gamepad. `e2e/game.ts` has the helpers: they find things by the words on the screen, and wait for them. They play with **Go to the next unit** off, so that nothing is selected after an order (`ready` waits for that); a test of that option asks for it with `test.use({ nextUnit: true })`.
 
 ## Lint
 

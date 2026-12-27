@@ -19,6 +19,8 @@ import {
   getBalanceTest,
   getScreenShake,
   getSideLetters,
+  getNextUnit,
+  setNextUnit,
   getTurnSpeed,
   getTimeFormat,
   setScreenShake,
@@ -188,6 +190,7 @@ let toldRinger = false;
 /** What each option does, shown when the pointer is over its (i) icon. */
 const LETTERS = 'Label units with Union(U) or Confederate(C)';
 const RECORDS = 'Send play records';
+const NEXT = 'Go to the next unit';
 const HELP: Record<string, string> = {
   Music: 'Tick to play music (or press {music}), and slide to set how loud it plays.',
   Sounds: 'Tick to hear gunfire, cannon and other battle sounds (or press {sounds}), and slide to set how loud they are.',
@@ -205,6 +208,7 @@ const HELP: Record<string, string> = {
   'Color filter': 'For colorblind players: changes the colors of the whole game so that they are easier to tell apart, the two sides above all. Try them out with the list open. If a filter is too much, lower its strength. Videos of replays are made without it.',
   Controls: 'Your own keys for everything that has one.',
   [LETTERS]: 'Puts a letter on every unit, flagpole and badge: U for the Union, C for the Confederacy. It helps if you find the two sides hard to tell apart.',
+  [NEXT]: 'When an order ends a unit\'s turn, the nearest of your units that still waits for an order is selected, so you need not click it.',
   'Label colors': 'Your own colors for the labels that tell units apart: the badge of the side, and the flags of the corps, for your units and for the enemy.',
   Difficulty: 'How hard the units hit. Easy: the computer\'s do 5% less damage and yours 2% more. Normal: all do the same. Hard: the computer\'s do 3% more. On Normal and Hard the computer also has its units attack together, and thinks of what you could do next. It counts from the next hit, and not in the tutorial, with two players or when the computer plays itself.',
   'Computer turns': 'How fast the computer\'s units move and fight. Fast: three times as fast. Instant: at once and without a sound; the battle log tells what they did. What is said still waits for you, and the tutorial and replays are not changed.',
@@ -626,8 +630,9 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
     rows.addSwitch(row(0), 'Historical mode', getHistorical, setHistorical);
     rows.addSwitch(row(1), 'Skip historical notes', getSkipNotes, setSkipNotes);
   });
-  submenu(at.colors, 'Colors and UI assistance', 3, (rows, row, sub, subX) => {
+  submenu(at.colors, 'Colors and UI assistance', 4, (rows, row, sub, subX) => {
     rows.addSwitch(row(1), LETTERS, getSideLetters, letters);
+    rows.addSwitch(row(3), NEXT, getNextUnit, setNextUnit);
     rows.buttonRow(row(2), 'Label colors', 'Choose colors', () => openLabelBox(battle?.labels() ?? labelKinds(), () => battle?.refresh()));
     sub.add(rows.label(row(0), 'Color filter'));
     addColorChoice(scene, sub, subX + sliderX, row(0) - 13, w - sliderX - 28, 26); // its list lies over the rest
@@ -915,6 +920,7 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
       label(row(2), 'Label colors');
       page.add(makeButton(scene, control, row(2) - 28, right - control, 56, 'Choose', () => openLabelBox(battle?.labels() ?? labelKinds(), () => battle?.refresh()), { fontSize: 19 }));
       flip(row(3), 'Screen shake', getScreenShake, setScreenShake);
+      flip(row(4), NEXT, getNextUnit, setNextUnit);
       addColorChoice(scene, page, control, row(0) - 28, right - control, 56, 1.45); // last, for its list lies over the rest
     },
     Rules: () => {

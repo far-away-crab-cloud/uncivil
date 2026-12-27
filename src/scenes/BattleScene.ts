@@ -76,6 +76,7 @@ import {
   contestHolder,
   hasRule,
   awaitsOrders,
+  nextToOrder,
   holdOut,
   shareLeft,
   wholePercent,
@@ -139,7 +140,7 @@ import { hasChin, talkingAt } from '../ui/chins';
 import { cutOutMouth } from '../ui/cutoutMouth';
 import { CROP, makeNewspaper, makePortrait } from '../ui/portraits';
 import { shake } from '../ui/shake';
-import { getBalanceTest, getPlayRecords, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, inTime, TURN_SPEEDS, getHistorical, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
+import { getBalanceTest, getPlayRecords, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
 import { commandLine } from '../scenario/command';
 import { bonusFor, BONUS_EFFECT, commanderOf, PROMOTION_BONUS, standsFirm, chargeOf, isLeaderless } from '../engine/bonus';
 import { corpsLabel, corpsOf, makeCorpsFlag, type CorpsEntry } from '../ui/corps';
@@ -2968,6 +2969,11 @@ export class BattleScene extends Phaser.Scene {
         this.state.log.push('All units have acted. Press End Turn ({endTurn}).');
         this.refreshPanel();
       }
+      // it needs no more orders this turn (or the unit is gone): on to the nearest that still waits for one
+      const done = getUnit(this.state, action.unitId);
+      const over = !done || !awaitsOrders(this.state, done);
+      const next = over && getNextUnit() && !this.lesson && this.canStep() ? nextToOrder(this.state, done ?? action.to) : undefined;
+      if (next) this.stepTo(next);
       this.keep();
     });
   }

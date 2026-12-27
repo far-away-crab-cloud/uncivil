@@ -79,6 +79,15 @@ export function setSideLetters(on: boolean) {
   keep('sideLetters', on);
 }
 
+/** Go to the next unit: when an order ends a unit's turn, the nearest unit that still waits for one is selected. */
+let nextUnit = true;
+export const getNextUnit = (): boolean => nextUnit;
+
+export function setNextUnit(on: boolean) {
+  nextUnit = on;
+  keep('nextUnit', on);
+}
+
 /** All that the look of the units on the map depends on. */
 export const unitLook = (): string => `${unitStyle} ${unitMotion} ${sideLetters}`;
 
@@ -411,6 +420,7 @@ export function reloadOptions() {
   unitStyle = UNIT_STYLES.find((s) => s === kept[ARMY_KEPT]) ?? USUAL_STYLE;
   unitMotion = flag('unitMotion', true);
   sideLetters = flag('sideLetters', false);
+  nextUnit = flag('nextUnit', true);
   terrainStyle = TERRAIN_STYLES.find((s) => s === kept[GROUND_KEPT]) ?? USUAL_GROUND;
   historical = flag('historical', false);
   annihilation = flag('annihilation', false);

@@ -60,6 +60,25 @@ test("a double-click on a unit shows all of its kind on its side, the enemy's to
   }
 });
 
+test.describe('with Go to the next unit on, as it is for a player', () => {
+  test.use({ nextUnit: true });
+  test('an order that ends a unit\'s turn selects the nearest unit that still waits for one', async ({ game }) => {
+    type Chosen = { mode: string; selected: { id: string; acted: boolean } | null };
+    await game.option('Skip dialog');
+    await game.start(BATTLE, 'Command the Union');
+    await game.press('To battle');
+    await game.ready();
+    await game.clickTile(...KERBER.from);
+    await game.clickTile(...KERBER.from);
+    await game.press('Wait');
+    await expect.poll(() => game.battle((b) => (b as unknown as Chosen).mode), { timeout: 30_000 }).toBe('selected');
+    const next = await game.battle((b) => (b as unknown as Chosen).selected);
+    expect((await game.unit(KERBER.id))?.acted).toBe(true);
+    expect(next).toMatchObject({ acted: false });
+    expect(next?.id).not.toBe(KERBER.id);
+  });
+});
+
 test('a battle saves itself: it is taken up again after the page is closed, and from a file', { tag: '@smoke' }, async ({ game }) => {
   await game.option('Skip dialog');
   await game.start(BATTLE, 'Command the Union');
