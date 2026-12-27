@@ -19,10 +19,13 @@ export const atStart = (name: string): string => name.charAt(0).toUpperCase() + 
 export function objectiveStatus(o: { owner: Side; capturedBy: Side; capturePoints: number; driven?: boolean }, empty: boolean, enemy = false): string {
   if (o.owner === o.capturedBy) return 'TAKEN';
   if (enemy) return `enemy on it ${o.capturePoints}/20`;
-  if (o.driven) return 'no capture this turn';
+  if (o.driven) return 'safe this turn';
   if (o.capturePoints < 20) return `capture ${o.capturePoints}/20`;
   return empty ? 'no unit on it' : 'held';
 }
+
+/** A chance that lies between two numbers, or is one: "30–40%", "70%". */
+export const fromTo = (least: number, most: number): string => (least === most ? `${least}%` : `${least}–${most}%`);
 
 /** Who holds a place: "Marye's Heights (Conf.)" for "(held)". */
 export const heldBy = (row: string, owner: Side, letters: boolean): string => row.replace('(held)', `(${brief(owner, letters)})`);

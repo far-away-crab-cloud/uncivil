@@ -178,7 +178,7 @@ import { strikes, threats } from '../engine/approach';
 import { ROOM } from '../ui/phoneMenu';
 import { besideTile, bestCorner } from '../ui/cardPlace';
 import { MapZoom } from '../ui/mapZoom';
-import { atStart, flagshipGoal, heldBy, objectiveStatus, sideDoes } from '../ui/goalLine';
+import { atStart, flagshipGoal, fromTo, heldBy, objectiveStatus, sideDoes } from '../ui/goalLine';
 import { makeFog, type Fog } from '../ui/fog';
 import { emptierSide, inSight, sideBySide } from '../ui/mapView';
 import { whyNot } from '../ui/whyNot';
@@ -4273,12 +4273,17 @@ export class BattleScene extends Phaser.Scene {
       const mine = !this.lesson && this.onlyHuman() === o.owner;
       const status = objectiveStatus(o, mine && on?.side !== o.owner, mine && !!on && on.side !== o.owner && fights(on));
       row.setText(`★${FLAG_GAP}${atStart(o.name)} (${status})`);
-      row.setScale(Math.min(1, (PANEL_W - 24) / row.width)); // a long name with a long state still fits the panel
+      // a long name with a long state is drawn smaller, never cut: its box is as wide as the list, whatever is written in it
+      const wide = row.displayWidth;
+      row.setScale(1).setFixedSize(0, 0);
+      const fit = Math.min(1, wide / row.width);
+      row.setFixedSize(wide / fit, OBJ_LINE / fit).setScale(fit);
       // the flag of whoever holds it now
       if (this.objFlags[i]?.side !== o.owner) {
         this.objFlags[i]?.flag.destroy();
         this.objFlags[i] = { side: o.owner, flag: this.add.container(row.x + 17, row.y + 1, [makeSideFlag(this, o.owner, 0, 0)]).setScale(0.6).setName(`held by ${o.owner}`) };
       }
+      this.objFlags[i].flag.setX(row.x + 17 * fit).setScale(0.6 * fit); // it keeps its place in the gap left for it
     });
 
     // casualties so far, in men: killed, wounded and missing together
@@ -4338,11 +4343,12 @@ export class BattleScene extends Phaser.Scene {
         else if (angle === 'far rear') out.push(`From behind: its Nerve is ${FAR_REAR_NERVE} less`);
         const probe = { ...this.selected, ...this.dest };
         const [least, most] = [f.minDamage, f.maxDamage].map((d) => Math.round(stunChance(probe, target, d, inCannonade(this.state, probe)) * 100));
-        if (most && !target.shaken && !target.stunned) out.push(`Chance to stun: ${least}–${most}%`);
+        if (most && !target.shaken && !target.stunned) out.push(`Chance to stun: ${fromTo(least, most)}`);
         const nerve = target.routed ? null : moraleForecast(this.state, this.dest, target, f.minDamage, f.maxDamage);
         if (target.routed) out.push('Routed: any attack destroys it');
-        else if (nerve?.off) out.push(`May be ${nerve.as === 'routed' ? 'routed from' : 'driven off'} ${nerve.off}: ${Math.round(nerve.least * 100)}–${Math.round(nerve.most * 100)}%`);
-        else if (nerve) out.push(`Its nerve may fail: ${Math.round(nerve.least * 100)}–${Math.round(nerve.most * 100)}% to be ${{ pinned: 'pinned', back: 'driven back', routed: 'routed' }[nerve.as]}`);
+        const odds = nerve ? fromTo(Math.round(nerve.least * 100), Math.round(nerve.most * 100)) : '';
+        if (nerve?.off) out.push(`May be ${nerve.as === 'routed' ? 'routed from' : 'driven off'} ${nerve.off}: ${odds}`);
+        else if (nerve) out.push(`Its nerve may fail: ${odds} to be ${{ pinned: 'pinned', back: 'driven back', routed: 'routed' }[nerve.as]}`);
         const fire = chanceOfFire(this.state, probe, target);
         if (fire) out.push(`Chance to start a fire: ${Math.round(fire * 100)}%`);
         if (this.lesson) out.push('');
@@ -4410,11 +4416,11 @@ export class BattleScene extends Phaser.Scene {
       if (inCannonade(this.state, focus)) out.push(`The great cannonade, to turn ${this.state.scenario.cannonade!.until}: +1 range, and every hit stuns`);
       if (throwsRocks(this.state, focus)) out.push(`Out of cartridges, throws rocks to turn ${this.state.scenario.rocks!.until}: half damage, and only up close`);
       else if (volleys === 0) out.push(`Out of ammunition: ${UNIT_STATS[focus.type].guns ? 'cannot fight' : 'half damage, and only up close'}`);
-      if (volleys !== null && volleys < VOLLEYS[focus.type]! && besideOrdnance(this.state, focus.side, focus)) out.push('More ammunition next turn, from the wagons beside it');
+      if (volleys !== null && volleys < VOLLEYS[focus.type]! && besideOrdnance(this.state, focus.side, focus)) out.push('More ammunition next turn');
       if (!firing && spent(this.state, focus)) out.push(nerveReplies(this.state) ? 'No more fire back this turn' : 'Has fired back, and cannot again this turn');
       else if (!firing && focus.replies && nerveReplies(this.state)) out.push(`Fired back ${focus.replies === 1 ? 'once' : `${focus.replies} times`}: again ${replyNerve(this.state, focus)} in 10`);
-      if (focus.routed) out.push(`Routed: runs, and does nothing else, until no enemy is within ${RALLY_REACH} tiles. Any attack destroys it`);
-      else if (focus.pinned) out.push('Pinned by fire: cannot move on its next turn');
+      if (focus.routed) out.push(`Routed: runs until no enemy is within ${RALLY_REACH} tiles. Any attack destroys it`);
+      else if (focus.pinned) out.push('Pinned: cannot move next turn');
       if (focus.stunned) out.push('Stunned by the mine: cannot fire back or act');
       else if (focus.shaken) out.push('Stunned by artillery: cannot fire back this turn');
       const gun = this.mode === 'selected' && !ghost && focus.side !== this.selected?.side ? this.selected : null;

@@ -235,13 +235,26 @@ describe("The unit's card", () => {
     expect(unitRow(s, the(s, 'e')).notes).toContain('Routed');
   });
 
-  it('says that troops behind works are not tested, and nothing where there is no morale', () => {
+  it('says that troops behind works are not tested, and why there is no Nerve in a battle from before it', () => {
     const works = field(['..W....'], [u('a', 'union', 1, 0), u('d', 'confederate', 2, 0)], RULE);
     expect(unitRow(works, the(works, 'd'))).toMatchObject({ nerve: '–' });
     expect(unitRow(works, the(works, 'd')).notes).toContain('Behind works: no nerve checks');
     const without = field(open(7), [u('a', 'union', 2, 1), u('d', 'confederate', 3, 1)]);
     expect(unitRow(without, the(without, 'd')).nerve).toBe('–');
-    expect(unitRow(without, the(without, 'd')).notes.join()).not.toContain('Nerve');
+    expect(unitRow(without, the(without, 'd')).notes).toContain('From before Nerve: no nerve checks');
+    // historical mode has none either, and says nothing of it
+    const lesson = field(open(7), [u('a', 'union', 2, 1), u('d', 'confederate', 3, 1)], { asItWas: true });
+    expect(unitRow(lesson, the(lesson, 'd')).notes.join()).not.toContain('Nerve');
+  });
+
+  it('says of a unit that does not fight that it does not fire back or check its nerve, and keeps the other notes short', () => {
+    const s = field(open(7), [u('a', 'union', 2, 1, 'ambulance'), u('g', 'union', 4, 1), u('d', 'confederate', 6, 1)], RULE);
+    expect(unitRow(s, the(s, 'a'))).toMatchObject({ nerve: '–' });
+    expect(unitRow(s, the(s, 'a')).notes).toContain('Cannot fight: no fire back, no nerve checks');
+    the(s, 'g').guard = true;
+    expect(unitRow(s, the(s, 'g')).notes).toContain('On guard: attacks what comes in range');
+    // no note is longer than a short line
+    for (const id of ['a', 'g', 'd']) for (const note of unitRow(s, the(s, id)).notes) expect(note.length, note).toBeLessThanOrEqual(60);
   });
 });
 

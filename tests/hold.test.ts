@@ -95,7 +95,7 @@ describe('A unit on a place its side has to keep', () => {
     expect(result.morale).toMatchObject({ off: 'Henry House Hill' });
     expect(s.log.at(-1)).toBe('d is driven off Henry House Hill. Nobody can take it before the turn ends.');
     expect(s.objectives[0].driven).toBe(true);
-    expect(objectiveStatus(s.objectives[0], true)).toBe('no capture this turn');
+    expect(objectiveStatus(s.objectives[0], true)).toBe('safe this turn');
     // the other Union brigade walks onto it, and cannot start to take it
     const b = the(s, 'b');
     Object.assign(b, { x: 3, y: 1 });

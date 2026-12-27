@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.23.2
+
+- The notes on a unit's card and the lines under it are shorter: "On guard: attacks what comes in range", "Pinned: cannot move next turn". A unit that does not fight says so ("Cannot fight: no fire back, no nerve checks"), and in a battle saved before there was Nerve each card says "From before Nerve: no nerve checks".
+- A long objective line in the side panel is drawn smaller instead of being cut off, and an objective whose holder was just driven off says "safe this turn".
+- A chance that is one number is written as one: "70%", not "70–70%".
+
 ## 0.23.1
 
 - Jackson's men stand firm in every battle he commands, and keep their extra tile of move: at First Bull Run too, where 0.23.0 had given them less damage taken instead.

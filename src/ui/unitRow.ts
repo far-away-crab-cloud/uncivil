@@ -78,12 +78,14 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   const notes: string[] = [];
   const under = whyUnder(state, unit);
   if (under) notes.push(under);
-  if (unit.guard) notes.push('On guard until it gets another order: attacks an enemy in range at the end of your turn');
+  if (unit.guard) notes.push('On guard: attacks what comes in range');
   else if (unit.acted && !takesNoOrders(state, unit)) notes.push('Done this turn');
-  if (keepsTaking(state, unit)) notes.push('Goes on capturing until it gets another order');
+  if (keepsTaking(state, unit)) notes.push('Goes on capturing');
   const nerve = hasMorale(state) ? nerveOf(state, unit) : 0;
   // what it would hold by if it were hit now: a light blow, with whoever stands beside it
   const now = nerve ? moraleNeeds(state, unit, MORALE_LEAST * 100, 100) : null;
+  // a battle saved, or a replay recorded, before there was Nerve goes on without it: said, or every card has a bare dash
+  if (!hasRule(state, 'morale') && !state.scenario.tutorial && !state.scenario.asItWas && UNIT_STATS[unit.type].nerve && !isBoat(unit)) notes.push('From before Nerve: no nerve checks');
   if (unit.routed) notes.push('Routed');
   else if (unit.pinned) notes.push('Pinned');
   if (nerve && isBoat(unit)) notes.push(`Nerve ${nerve}, for firing back only`);
@@ -104,14 +106,15 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   if (unit.facing && hasFacing(state) && !unit.routed) notes.push(`Faces ${FACING_WORD[unit.facing]}`);
   const stars = veteranStars(state, unit);
   if (stars) notes.push(`Veterans: ${STAR_GIVES.slice(0, stars).join(', ')}`);
-  if (hasRule(state, 'reprisal') && standsFirm(state, unit)) notes.push(nerveReplies(state) ? `Stands firm: +${FIRM} Nerve` : 'Stands firm: fires back at all');
+  // where the Nerve note has it among what counts, it is not said twice
+  if (hasRule(state, 'reprisal') && standsFirm(state, unit) && !notes.some((n) => n.includes('stands firm'))) notes.push(nerveReplies(state) ? `Stands firm: +${FIRM} Nerve` : 'Stands firm: fires back at all');
   if (nerveReplies(state) && spent(state, unit)) notes.push('No more fire back this turn');
   else if (unit.replies && nerveReplies(state)) notes.push(`Fired back ${unit.replies === 1 ? 'once' : `${unit.replies} times`}: again ${replyNerve(state, unit)} in 10`);
   if (stats.canCapture && state.scenario.objectives.length) notes.push('Takes objectives');
   if (unit.type === 'ordnance' && hasRule(state, 'ammo')) notes.push('Supplies units beside it');
   const kind = KIND[unit.type];
   if (kind) notes.push(kind);
-  if (!fights && volleysLeft(state, unit) !== 0) notes.push('Cannot fight'); // or the panel says why: it is out of ammunition
+  if (!fights && volleysLeft(state, unit) !== 0) notes.push(hasMorale(state) ? 'Cannot fight: no fire back, no nerve checks' : 'Cannot fight'); // or the panel says why: it is out of ammunition
   return {
     health: `${displayHp(unit)}/10`,
     move: String(moveOf(state, unit)),

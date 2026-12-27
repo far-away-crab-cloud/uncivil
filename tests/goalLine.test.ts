@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atStart, flagshipGoal, heldBy, objectiveStatus, shortGoal, sideDoes } from '../src/ui/goalLine';
+import { atStart, flagshipGoal, fromTo, heldBy, objectiveStatus, shortGoal, sideDoes } from '../src/ui/goalLine';
 
 describe('the objectives on a phone', () => {
   it('say who holds a place, and leave the others as they are', () => {
@@ -73,6 +73,8 @@ describe('how an objective stands', () => {
     expect(objectiveStatus({ ...hill, capturePoints: 12 }, true)).toBe('capture 12/20');
     // an enemy stands on it, and the player has to drive it off; or its holder was just driven off it
     expect(objectiveStatus({ ...hill, capturePoints: 12 }, true, true)).toBe('enemy on it 12/20');
-    expect(objectiveStatus({ ...hill, driven: true }, true)).toBe('no capture this turn');
+    expect(objectiveStatus({ ...hill, driven: true }, true)).toBe('safe this turn');
+    // a chance is one number when its ends are the same
+    expect([fromTo(30, 40), fromTo(70, 70)]).toEqual(['30–40%', '70%']);
   });
 });
