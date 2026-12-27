@@ -437,7 +437,7 @@ export const CRAB_LINES = [
   'Click. Clack. Click. That is the sound of your doom, walking.',
   'Your surgeons will be busy tonight.',
   'You thought this was history. It was always a crab story.',
-  'Let the record show: the crab was undefeated. Let the record show it in big letters.',
+  'Let the record show: the crab was undefeated. LET THE RECORD SHOW IT IN HUGE CRABBY LETTERS!',
   'Is that a saber? How adorable. I have two, and they are part of me.',
   'Your mules have deserted. Smart mules.',
   'March faster. It makes the chase more fun.',
