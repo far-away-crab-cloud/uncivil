@@ -283,6 +283,10 @@ export const test = base.extend<{ game: Game; phone: boolean; firstVisit: boolea
     if (!firstVisit) await page.addInitScript(() => localStorage.getItem('uncivil.profiles') ?? localStorage.setItem('uncivil.profiles', JSON.stringify({ last: 't', list: [{ id: 't', name: 'Tester' }] })));
     if (!firstVisit && !nextUnit) await page.addInitScript(() => localStorage.getItem('uncivil.options@t') ?? localStorage.setItem('uncivil.options@t', JSON.stringify({ nextUnit: false })));
     if (phone) await page.addInitScript(() => localStorage.setItem('uncivil.phoneLayout', 'on'));
+    // the same luck from the first moment of every battle: its opening weather is drawn before a test can reach the battle (start and fight below)
+    await page.addInitScript(() => {
+      window.__seed = 12345;
+    });
     // SLOW=4 npm run test:screens: a browser four times as slow, to find tests that only work on a fast computer
     const slow = Number(process.env.SLOW);
     if (slow > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow });
