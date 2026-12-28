@@ -12,7 +12,8 @@ const LEFT = 'tests/settingLeft.json';
 /** The two sides and the war by name. A file that has none of these may still lean on the war in other ways: this is a floor, not a proof. */
 const WAR = /\b(union|confedera\w*|rebels?|yankees?|civil war)\b/gi;
 
-const files = (where: string) => execSync(`git ls-files -- ${where}`, { encoding: 'utf8' }).split('\n').filter((f) => /\.(ts|mts|mjs)$/.test(f));
+// (with the files git does not know yet: a new one counts before it is committed, not after)
+const files = (where: string) => execSync(`git ls-files --cached --others --exclude-standard -- ${where}`, { encoding: 'utf8' }).split('\n').filter((f) => /\.(ts|mts|mjs)$/.test(f) && existsSync(f));
 const outside = files('src tests e2e scripts');
 const read = (f: string) => readFileSync(f, 'utf8');
 
