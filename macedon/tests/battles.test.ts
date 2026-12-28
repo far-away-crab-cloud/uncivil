@@ -1,7 +1,10 @@
 // The battles of this war, fought by the computer from both sides: with the usual rules, with every rule there is, and until
 // one army is destroyed. After every order the battle is checked for anything impossible (tests/playOut.ts).
 
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { PAPER_FILES } from '@setting/scenario/paperFiles';
+import { OPENING, PAPERS } from '@setting/scenario/papers';
 import { TERRAIN } from '@core/engine/data';
 import { ADVANCED_RULES, attack, attackRange, canFireAt, createGame, endTurn, getUnit, key, manhattan, moveUnit, parseMap, reachableTiles, STANDARD_RULES, targetsFrom } from '@core/engine/rules';
 import type { Scenario } from '@core/engine/types';
@@ -142,5 +145,16 @@ describe('the battle summary', () => {
       // how the losses divide is left out where nobody knows, and never made of nothing
       for (const part of Object.values(divide(sc, side, lost) ?? {})) expect(Number.isFinite(part)).toBe(true);
     }
+  });
+});
+
+describe('the pictures on the scrolls', () => {
+  it('each has its file, its source beside it, its line in the credits, and is loaded by the game', () => {
+    const at = 'macedon/src/assets/papers';
+    const credits = readFileSync(`${at}/CREDITS.md`, 'utf8');
+    const files = [...Object.values(PAPERS).flatMap((p) => Object.values(p.pictures).map((x) => x.file)), OPENING.picture.file];
+    expect(files.length).toBeGreaterThan(3);
+    const lacking = files.filter((f) => !existsSync(`${at}/${f}.jpg`) || !/^From: +https:/m.test(existsSync(`${at}/${f}.txt`) ? readFileSync(`${at}/${f}.txt`, 'utf8') : '') || !credits.includes(`\`${f}.jpg\``) || !PAPER_FILES[f]);
+    expect(lacking).toEqual([]);
   });
 });
