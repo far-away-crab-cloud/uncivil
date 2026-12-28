@@ -304,7 +304,7 @@ anyone with the link; if a question of the form is changed, its `entry` number i
 
 **Time format** shows times of day as **24H** (17:30, the default) or **12H** (5:30 PM), everywhere but in what people say in words. The battles are written with AM and PM, and `inTime` in `src/ui/settings.ts` turns them into what the player chose.
 
-**Computer turns** sets how fast the computer's units move and fight: **Normal**, **Fast** (three times as fast) or **Instant**
+**Turn banner**, under Dialog, sets how long the banner that opens each turn stays up: **Normal**, **Long**, or **Click**, which waits for a click or the space bar. A click or the space bar sends it away at once whatever is chosen. **Computer turns** sets how fast the computer's units move and fight: **Normal**, **Fast** (three times as fast) or **Instant**
 (at once, without a sound: the battle log tells what they did). Dialog, crabs and the end of a battle keep their own
 speed, and the tutorial and replays are not changed.
 
@@ -437,7 +437,8 @@ The site is published from the branch `v1.x` alone. A push to it on GitHub tests
 deploys it to GitHub Pages (`.github/workflows/deploy.yml`), unless only notes (`.md`) or `art/` changed. A push to `main` is
 tested and built in the same way, but not published. The build writes its commit into
 `version.json`: a game that finds a newer one there when it starts reloads itself, and one left open offers
-**Get the new version** on the main menu (`src/ui/update.ts`). The build also lists its files
+**Get the new version** on the main menu (`src/ui/update.ts`). The page is then asked for with the version after a `?`, because
+the site's servers hand out their copy of the plain address for ten minutes after a new one is out. The build also lists its files
 in `files.json`. A service worker (`public/sw.js`, with `src/ui/offline.ts`) keeps them for playing without a network, but always asks
 the network for the page first, so an installed game updates in the same way. The dev server doesn't use it; `npm run build` and
 `npm run preview` do. One-time setup in the GitHub repo:
