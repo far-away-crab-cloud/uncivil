@@ -46,7 +46,7 @@ export const DRILL: Scenario = {
   routThreshold: { macedon: 0, persia: 0 },
   objectives: [],
   units: [
-    { id: ROYAL, side: 'macedon', type: 'lancer', name: 'Royal Squadron', leader: 'Cleitus the Black', x: 7, y: 6 },
+    { id: ROYAL, side: 'macedon', type: 'lancer', name: 'Royal Squadron', leader: 'Cleitus the Black', x: 8, y: 7 }, // six tiles from where it charges
     { id: PAEONIANS, side: 'macedon', type: 'lighthorse', name: 'Paeonian Scouts', leader: 'Ariston', x: 7, y: 7 },
     { id: PIKES, side: 'macedon', type: 'pike', name: "Coenus's Phalanx", leader: 'Coenus', x: 8, y: 6 },
     { id: AGRIANIANS, side: 'macedon', type: 'javelin', name: 'Agrianians', leader: 'Attalus', x: 8, y: 8 },

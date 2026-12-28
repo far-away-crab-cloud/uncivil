@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { TERRAIN } from '@core/engine/data';
-import { ADVANCED_RULES, attackRange, canFireAt, createGame, getUnit, manhattan, parseMap, STANDARD_RULES } from '@core/engine/rules';
+import { ADVANCED_RULES, attack, attackRange, canFireAt, createGame, endTurn, getUnit, key, manhattan, moveUnit, parseMap, reachableTiles, STANDARD_RULES } from '@core/engine/rules';
 import type { Scenario } from '@core/engine/types';
 import { annihilationVersion } from '@core/war/annihilation';
 import { spanOf, whenFought } from '@core/war/campaigns';
@@ -81,6 +81,35 @@ describe.each([TUTORIAL, ...BATTLES].map((sc) => [sc.id, sc] as const))('%s', (_
 
 describe('the lesson', () => {
   const { steps, enemy } = TUTORIAL.tutorial!;
+
+  it('can be done from its first step to its last: every tile it marks can be reached, and every target hit from there', () => {
+    const state = createGame(TUTORIAL, 1);
+    for (const { title, task } of steps) {
+      if ('unit' in task) {
+        const unit = getUnit(state, task.unit)!;
+        expect(unit.side, title).toBe(state.active);
+        expect(reachableTiles(state, unit).has(key(task.to.x, task.to.y)), `${title}: ${unit.name} reaches ${task.to.x},${task.to.y}`).toBe(true);
+        moveUnit(state, unit, task.to.x, task.to.y);
+        if (task.target) {
+          const target = getUnit(state, task.target)!;
+          const { min, max } = attackRange(state, unit, unit);
+          expect(manhattan(unit, target) >= min && manhattan(unit, target) <= max && canFireAt(state, unit, unit, target), `${title}: ${target.name} is in reach`).toBe(true);
+          attack(state, unit, target);
+        } else unit.acted = true;
+      } else {
+        const turn = state.turn;
+        endTurn(state);
+        for (const order of enemy[turn] ?? []) {
+          const unit = getUnit(state, order.unitId);
+          if (!unit) continue;
+          if (order.to) moveUnit(state, unit, order.to.x, order.to.y);
+          const target = order.targetId && getUnit(state, order.targetId);
+          if (target) attack(state, unit, target);
+        }
+        if (!state.result) endTurn(state);
+      }
+    }
+  });
   const shots = steps.flatMap(({ title, task }) => ('unit' in task && task.target ? [[title, task.unit, task.to, task.target] as const] : []));
 
   it.each(shots)('%s: the target can be hit from there', (_title, id, to, targetId) => {
