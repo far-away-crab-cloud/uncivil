@@ -2566,9 +2566,13 @@ export class BattleScene extends Phaser.Scene {
         if (other && other.side === this.state.active && !other.acted) return this.select(other);
         // a click on an enemy within reach is enough: it goes to the best place for that, and the next click attacks
         const spot = other && !this.lesson && !goal && !this.via.length && this.strikeSpots().get(other.id);
-        if (spot) return void this.chooseDestination(spot, other);
         // a click on a wall it can batter does the same: it goes where it can reach that wall, and the next click batters
-        const ram = !other && !this.lesson && !goal && !this.via.length && this.batterSpots().get(key(t.x, t.y));
+        const foe = !other || other.side !== this.state.active;
+        const ram = foe && !this.lesson && !goal && !this.via.length && this.batterSpots().get(key(t.x, t.y));
+        // an enemy on that wall: where it can do either, it is asked which
+        const both = spot && ram && [spot, ram].find((p) => this.strikesFrom(p).includes(other) && this.battersFrom(p, t));
+        if (both) return void this.chooseDestination(both, other, t);
+        if (spot) return void this.chooseDestination(spot, other);
         if (ram) return void this.chooseDestination(ram, undefined, t);
         const wall = other && this.blocked().find((b) => b.target === other)?.by[0];
         if (wall) {
@@ -2692,7 +2696,6 @@ export class BattleScene extends Phaser.Scene {
     this.sayOver(foe, whyNot(this.state, u, foe, from));
   }
 
-  /** `strike`: the enemy it goes there to attack. */
   /** The walls the chosen unit could batter this turn, each with the nearest place to do it from: where it stands, if it can. */
   private batterSpots(): Map<string, Point> {
     const spots = new Map<string, Point>();
@@ -2703,6 +2706,18 @@ export class BattleScene extends Phaser.Scene {
     return spots;
   }
 
+  /** Whom the chosen unit could attack from `p`. */
+  private strikesFrom(p: Point): Unit[] {
+    const u = this.selected!;
+    return targetsFrom(this.state, { ...u, x: p.x, y: p.y, moved: u.moved || p.x !== u.x || p.y !== u.y }, p);
+  }
+
+  /** Whether the chosen unit could batter the wall `at` from `p`. */
+  private battersFrom(p: Point, at: Point): boolean {
+    return workTiles(this.state, this.selected!, p, 'batter').some((w) => w.x === at.x && w.y === at.y);
+  }
+
+  /** `strike`: the enemy it goes there to attack. `wall`: the wall it goes there to batter. With both, the player is asked which. */
   private async chooseDestination(t: Point, strike?: Unit, wall?: Point) {
     if (!this.selected) return;
     this.mode = 'busy';
@@ -2714,7 +2729,7 @@ export class BattleScene extends Phaser.Scene {
     this.turning = false;
     this.mode = 'menu';
     this.drawOverlay();
-    this.openMenu();
+    this.openMenu(strike && wall && { strike, wall });
     // clear of its orders, with two tiles on every side: who stands near decides whether it is a good place
     const { width, height } = this.state.scenario;
     const near = (v: number, max: number) => [Math.max(0, v - 2), Math.min(max - 1, v + 2)];
@@ -2722,9 +2737,13 @@ export class BattleScene extends Phaser.Scene {
     this.phone.revealChoice([{ x: xs[0], y: ys[0] }, { x: xs[1], y: ys[1] }]);
     const u = this.selected;
     // it was sent at a wall: that wall is marked, and a click on it batters
-    if (wall) return this.startWorking('batter', workTiles(this.state, u, t, 'batter'));
+    if (strike && wall) return;
+    if (wall) {
+      this.startWorking('batter', workTiles(this.state, u, t, 'batter'));
+      return this.takeAim(wall);
+    }
     if (!strike) return;
-    this.startTargeting(targetsFrom(this.state, { ...u, ...t, moved: u.moved || t.x !== u.x || t.y !== u.y }, t));
+    this.startTargeting(this.strikesFrom(t));
     if (!this.aim) this.takeAim(strike);
   }
 
@@ -2837,7 +2856,8 @@ export class BattleScene extends Phaser.Scene {
     return targetsFrom(this.state, { ...u, ...d, moved: u.moved || d.x !== u.x || d.y !== u.y }, d);
   }
 
-  private openMenu() {
+  /** `either`: an enemy on a wall was clicked, and all there is to ask is whether to attack that enemy or batter that wall. */
+  private openMenu(either?: { strike: Unit; wall: Point }) {
     const u = this.selected!;
     const d = this.dest!;
     const moved = d.x !== u.x || d.y !== u.y;
@@ -2945,6 +2965,19 @@ export class BattleScene extends Phaser.Scene {
         fn: () => this.finishHumanAction({ unitId: u.id, to: d, then: 'wait', face: f }),
         help: `Stay here without firing, with the unit's front to the ${FACING_EDGE[f]} of the map. The unit is done for this turn.`,
       }));
+    }
+    if (either) {
+      items = [
+        {
+          label: 'Attack',
+          fn: () => {
+            this.startTargeting(targets);
+            if (!this.aim) this.takeAim(either.strike);
+          },
+          help: `Attack ${either.strike.name}, on the wall. You see the forecast first.`,
+        },
+        { label: WORK_LABEL.batter, fn: () => this.finishHumanAction({ unitId: u.id, to: d, then: 'work', work: 'batter', at: either.wall }), help: WORK_HELP.batter },
+      ];
     }
     items.push({ label: 'Cancel', fn: () => this.cancel(), help: this.turning ? 'Back to the other orders.' : 'Take the move back. The unit returns to where it started and can move again.' });
 
