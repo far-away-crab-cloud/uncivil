@@ -1,3 +1,4 @@
+import { toColumn, wayOut } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { withChoices } from '@setting/scenario/formationNames';
 import { linkNames } from '../ui/links';
@@ -18,7 +19,7 @@ import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
 import { campaignPages, showPapers } from '../ui/newspaper';
 import { phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
 import { getAdvanced, getAnnihilation, watchRules } from '../ui/settings';
-import { GAME_H, INK, INK_NUM, lettering, SIDE_COLORS } from '../ui/theme';
+import { INK, INK_NUM, lettering, SIDE_COLORS } from '../ui/theme';
 import { campaignState, fought } from '../ui/campaignWords';
 import { drawTimeline } from '../ui/timeline';
 import { onTap } from '../ui/touch';
@@ -113,8 +114,8 @@ export class CampaignsScene extends Phaser.Scene {
       sfx.hush();
       unwatch();
     });
-    const leave = () => this.scene.start('title');
-    if (!phone) makeButton(this, LIST.x, GAME_H - 64, 160, 46, 'Main menu', leave);
+    const leave = () => toColumn(this, 'play');
+    if (!phone) wayOut(this, LIST.x);
     onAction(this, 'back', () => {
       if (this.started) return;
       if (phone && (this.opened || this.tab === 'timeline')) this.go(phone, { opened: false, tab: 'map' });
@@ -453,7 +454,7 @@ export class CampaignsScene extends Phaser.Scene {
   }
 
   private drawPhoneList(phone: PhoneScreen) {
-    this.bar(phone, 'Campaigns', { label: 'Menu', go: () => this.scene.start('title') }, { label: 'Timeline', go: () => this.go(phone, { tab: 'timeline' }) });
+    this.bar(phone, 'Campaigns', { label: 'Menu', go: () => toColumn(this, 'play') }, { label: 'Timeline', go: () => this.go(phone, { tab: 'timeline' }) });
     const x = phone.left + 10;
     const w = phone.w - 20;
     const h = PHONE_BOTTOM - PHONE_TOP;

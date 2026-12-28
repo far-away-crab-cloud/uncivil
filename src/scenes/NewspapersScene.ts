@@ -1,3 +1,4 @@
+import { toColumn, wayOut } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
@@ -10,9 +11,9 @@ import { archive, type ArchiveRow } from '../ui/frontPages';
 import { loadPicture, miniature, showPapers } from '../ui/newspaper';
 import { popupOpen } from '../ui/personPopup';
 import { phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
-import { GAME_H, INK, lettering } from '../ui/theme';
+import { INK, lettering } from '../ui/theme';
 import { onTap } from '../ui/touch';
-import { makeButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
+import { makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
 import { BATTLES } from '@setting/scenario/index';
 
 const FAINT = '#55607f';
@@ -57,7 +58,7 @@ export class NewspapersScene extends Phaser.Scene {
       heading: () => heading,
       changed: () => this.refind(),
     });
-    const back = () => this.scene.start('title');
+    const back = () => toColumn(this, 'intel');
     panel(this, this.box.x, this.box.y, this.box.w, this.box.h);
     if (phone) {
       heading = phoneBar(this, phone, 'Newspapers', { label: 'Menu', w: 196, picture: 'back', go: back }, [
@@ -66,7 +67,7 @@ export class NewspapersScene extends Phaser.Scene {
       ]);
     } else {
       this.finder.button(296, 18, 44, 44);
-      makeButton(this, 30, GAME_H - 64, 160, 46, 'Main menu', back);
+      wayOut(this);
     }
     // Escape puts an open paper away first
     onAction(this, 'back', () => (this.reading ? doAction(this.game, 'next') : this.finder.open ? this.finder.close() : back()));

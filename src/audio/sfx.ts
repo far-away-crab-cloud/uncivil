@@ -185,17 +185,23 @@ export class SfxSynth {
     } else if (how === 'clash' || how === 'ride') {
       if (this.clip(how, at, 0.3 + power * 0.25)) return;
       if (how === 'ride') this.gallop(at, 0.24, 0.4);
-      for (let i = 0; i < 3 + Math.round(power * 4); i++) {
-        const t = at + 0.05 + i * rand(0.06, 0.1);
-        this.saber(t, 0.12);
-        if (i % 2) this.tone(t, 0.06, 0.25, 'triangle', rand(120, 190), 70); // a shield takes it
+      // two lines pressing on each other: a low roar under it all, and no ring of sabers, which made it tinkle
+      this.noise(at, 0.7, 0.14 + power * 0.08, { type: 'lowpass', freq: 500, endFreq: 220 });
+      for (let i = 0; i < 4 + Math.round(power * 5); i++) {
+        const t = at + 0.04 + i * rand(0.05, 0.09);
+        // a shield takes a spear: wood and hide
+        this.tone(t, 0.09, 0.4, 'triangle', rand(95, 150), 55);
+        this.noise(t, 0.05, 0.3, { type: 'lowpass', freq: rand(600, 1100), endFreq: 180 });
+        if (i % 3 === 1) this.noise(t + 0.02, 0.03, 0.22, { type: 'bandpass', freq: rand(1200, 1800), endFreq: 700 }); // a shaft breaks
       }
+      // iron on iron once or twice, and far quieter than the rest
+      for (let i = 0; i < 1 + Math.round(power); i++) this.saber(at + rand(0.15, 0.5), 0.05);
     } else if (how === 'arrows') {
       if (this.clip('arrows', at, 0.35 + power * 0.25)) return;
       for (let i = 0; i < 3 + Math.round(power * 5); i++) {
         const t = at + i * rand(0.03, 0.07);
-        this.noise(t, 0.16, 0.12, { type: 'bandpass', freq: rand(2400, 3400), endFreq: 900 });
-        this.tone(t + 0.3, 0.04, 0.18, 'triangle', rand(170, 240), 80);
+        this.noise(t, 0.18, 0.1, { type: 'bandpass', freq: rand(1500, 2300), endFreq: 600 }); // lower than a hiss
+        this.tone(t + 0.3, 0.05, 0.22, 'triangle', rand(120, 180), 70);
       }
     } else if (how === 'gun') {
       this.cannon(at, 0); // light guns, fired straight at the target

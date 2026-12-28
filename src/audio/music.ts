@@ -4,7 +4,7 @@
 
 import { arrange, type Performance } from './arrange';
 import { Band } from './band';
-import { BREVET_TUNE, patter } from './brevet';
+import { patter } from './brevet';
 import { crabPerformance, CRAB_TUNE } from './crabTune';
 import { fieldMusic } from './fieldMusic';
 import { loudness } from '../ui/settings';
@@ -13,7 +13,7 @@ import { Players } from './players';
 import { stringBand } from './stringBand';
 import type { Tape } from './tape';
 import type { Side } from '../engine/sides';
-import { CAMPAIGN_TUNE, CAMPAIGN_TUNES, COSTLY_TUNE, DEFEAT_TUNE, IDLE_TUNE, MARCHES, MENU_TUNES, TITLE_TUNE, VALLEY_TUNE } from '@setting/audio/tunes';
+import { CAMPAIGN_TUNE, CAMPAIGN_TUNES, COSTLY_TUNE, DEFEAT_TUNE, IDLE_TUNE, MARCHES, MENU_TUNES, SUNG, TITLE_TUNE, VALLEY_TUNE } from '@setting/audio/tunes';
 import type { TuneDef } from './tune';
 import { store } from '../store';
 
@@ -24,7 +24,7 @@ export type GameList = 'title' | 'idle' | 'campaign' | 'battle' | 'crab' | 'defe
 export type { Side };
 
 /** Every tune in the game. */
-export const ALL_TUNES: TuneDef[] = [TITLE_TUNE, ...MENU_TUNES, IDLE_TUNE, CAMPAIGN_TUNE, ...CAMPAIGN_TUNES, VALLEY_TUNE, ...MARCHES, DEFEAT_TUNE, COSTLY_TUNE, BREVET_TUNE, CRAB_TUNE];
+export const ALL_TUNES: TuneDef[] = [TITLE_TUNE, ...MENU_TUNES, IDLE_TUNE, CAMPAIGN_TUNE, ...CAMPAIGN_TUNES, VALLEY_TUNE, ...MARCHES, DEFEAT_TUNE, COSTLY_TUNE, ...SUNG, CRAB_TUNE];
 
 export const perform = (def: TuneDef) => (def.style === 'patter' ? patter() : def.style === 'bugle' ? loneBugle(def) : def.style === 'parlor' ? parlor(def) : def.style === 'strings' ? stringBand(def) : fieldMusic(def));
 
