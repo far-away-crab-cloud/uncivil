@@ -3822,6 +3822,7 @@ export class BattleScene extends Phaser.Scene {
     const how = UNIT_LOOKS[type].strikes;
     if (how === 'charge' || how === 'clash' || how === 'ride') return playEffect(this, 'sabers', (ax + bx) / 2, (ay + by) / 2, { grow: 1.25 });
     if (how === 'arrows') return this.throwRocks(ax, ay, bx, by, true);
+    if (how === 'stone') return this.throwStone(ax, ay, bx, by, ['ford', 'river', 'water', 'mines', 'chain'].includes(terrainAt(this.state, to.x, to.y)));
     const guns = UNIT_STATS[type].guns;
     playEffect(this, guns ? 'cannon' : 'volley', ...ahead(guns ? 38 : 30), { angle, scale: UNIT_LOOKS[type].flash ?? 0.85 });
     if (guns && UNIT_STATS[type].indirect) return; // its shell makes its own mark
@@ -3848,6 +3849,21 @@ export class BattleScene extends Phaser.Scene {
         onComplete: () => rock.destroy(),
       });
     }
+  }
+
+  /** One stone from an engine: high over whatever is between, and a mark where it comes down. */
+  private throwStone(ax: number, ay: number, bx: number, by: number, wet: boolean) {
+    const high = 46 + Math.hypot(bx - ax, by - ay) * 0.25;
+    const stone = this.add.circle(ax, ay - 8, 4.5, 0x8d8578).setStrokeStyle(1.5, 0x101c44).setDepth(41);
+    this.tweens.add({
+      targets: stone,
+      duration: 550,
+      onUpdate: (tw: Phaser.Tweens.Tween) => stone.setPosition(ax + (bx - ax) * tw.progress, ay - 8 + (by - ay + 8) * tw.progress - Math.sin(tw.progress * Math.PI) * high),
+      onComplete: () => {
+        stone.destroy();
+        playEffect(this, wet ? 'splash' : 'dirt', bx, by + 8, { scale: 1.1 });
+      },
+    });
   }
 
   private async animateAttack(from: Point, to: Point, damage: number, counter: number, attacker: Shooter, defender: Shooter) {

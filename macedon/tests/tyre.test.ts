@@ -15,6 +15,7 @@ import { BATTER, batterOf, doWork, wallFull, wallLeft, WORK_HELP, WORK_LABEL, wo
 import { WORKS } from '@core/replay';
 import { TYRE } from '@setting/scenario/tyre';
 import { unitRow } from '@core/ui/unitRow';
+import { UNIT_LOOKS } from '@setting/ui/unitLooks';
 import { UNIT_NOTES } from '@setting/ui/unitNotes';
 
 const unit = (id: string, side: 'macedon' | 'persia', type: UnitSpec['type'], x: number, y: number, more: Partial<UnitSpec> = {}): UnitSpec => ({ id, side, type, x, y, name: id, leader: '', ...more });
@@ -129,6 +130,8 @@ describe('what the screens need of a siege', () => {
   it('has notes on every kind of unit that a siege brings', () => {
     for (const type of ['galley', 'ramship', 'transport', 'garrison', 'engine'] as const) expect(UNIT_NOTES[type].group, type).toBe('Sieges');
     expect(can('ramship', 'batters') && can('engine', 'batters') && can('ramship', 'sails')).toBe(true);
+    // an engine throws a stone; the men on the wall shoot arrows
+    expect([UNIT_LOOKS.engine.strikes, UNIT_LOOKS.garrison.strikes]).toEqual(['stone', 'arrows']);
   });
 });
 

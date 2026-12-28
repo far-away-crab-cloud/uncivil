@@ -19,7 +19,7 @@ export const UNIT_LOOKS: Record<UnitType, UnitLook> = {
   ramship: { strikes: 'clash' },
   transport: { strikes: 'clash' },
   garrison: { strikes: 'arrows' },
-  engine: { strikes: 'arrows' },
+  engine: { strikes: 'stone' },
 };
 
 /** What happens in other wars' battles and is never heard in this one (src/audio/soundList.ts): no trains, no shells, no guns beyond the hills, no thrown rocks, and a scroll is unrolled without a sound. */

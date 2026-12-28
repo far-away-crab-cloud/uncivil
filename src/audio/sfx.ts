@@ -5,7 +5,7 @@
 
 /** What a unit is heard as when it moves, when that is not footsteps; and when it strikes, when that is not a volley. The war says which of its kinds are which. */
 export type MoveSound = 'gallop' | 'steamer';
-export type StrikeSound = 'charge' | 'gun' | 'shot' | 'clash' | 'ride' | 'arrows';
+export type StrikeSound = 'charge' | 'gun' | 'shot' | 'clash' | 'ride' | 'arrows' | 'stone';
 import { setSinger, songTime, type SungLine } from './brevet';
 import { Clips } from './clips';
 import { music } from './music';
@@ -179,7 +179,7 @@ export class SfxSynth {
 
   /**
    * Close attack or return fire: a charge of horsemen, a light gun, one aimed shot, or without any of these a volley. Where no powder
-   * is burned: a clash of spears and shields, horsemen riding in with them, or a flight of arrows or javelins. `power` (0-1) is the strength of the firing unit.
+   * is burned: a clash of spears and shields, horsemen riding in with them, a flight of arrows or javelins, or one stone from an engine. `power` (0-1) is the strength of the firing unit.
    * `over` are recordings played at the same time, whatever the attack sounds like.
    */
   strike(at: number, how: StrikeSound | undefined, power: number, over: readonly string[] = []) {
@@ -222,6 +222,13 @@ export class SfxSynth {
         this.noise(t, 0.18, 0.1, { type: 'bandpass', freq: rand(1500, 2300), endFreq: 600 }); // lower than a hiss
         this.tone(t + 0.3, 0.05, 0.22, 'triangle', rand(120, 180), 70);
       }
+    } else if (how === 'stone') {
+      // the arm of the engine goes over, the stone is a while in the air, and then it lands
+      this.noise(at, 0.16, 0.22, { type: 'bandpass', freq: 700, endFreq: 240, q: 1.2 });
+      this.tone(at + 0.02, 0.12, 0.3, 'triangle', 150, 70);
+      this.noise(at + 0.12, 0.42, 0.07, { type: 'bandpass', freq: 900, endFreq: 380, q: 0.7, attack: 0.1 });
+      this.tone(at + 0.55, 0.3, 0.5 + power * 0.2, 'sine', 90, 38);
+      this.noise(at + 0.55, 0.3, 0.3 + power * 0.15, { type: 'lowpass', freq: 900, endFreq: 160 });
     } else if (how === 'gun') {
       this.cannon(at, 0); // light guns, fired straight at the target
     } else if (how === 'shot') {
