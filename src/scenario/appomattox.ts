@@ -172,7 +172,7 @@ export const APPOMATTOX: Scenario = {
     ],
     confederate: [
       "You are Maj. Gen. John Gordon, and you command the last attack of General Lee's army: your own infantry, a few guns, and Maj. Gen. Fitzhugh Lee's cavalry on the right. Lt. Gen. James Longstreet is holding the other side of the village, and cannot help you.",
-      'You must open the road to Lynchburg. That means the crossroads on the left of the map, on the far side of the ridge. The enemy there is cavalry, and you have more men than he has.',
+      'You must open the road to Lynchburg. That means the crossroads on the left of the map, on the far side of the ridge. The enemy there is cavalry: four brigades at 10 health and some cannon. You have 13 units, but the strongest of them have 7. Send three or four at one of his, never one alone.',
       "If the crossroads cannot be captured, save what you can. Any of your units, all marked with a star, that reaches the left edge of the map on the Lynchburg Road, or within two tiles of the road, has got away. General Fitzhugh Lee's cavalry is fast enough to ride around the enemy. It is four units, and six must get away, so two of your infantry or your cannon have to follow it.",
       'It is not certain that there is only cavalry. Expect infantry from turn 3 on, more of it every turn, and do not stop to count it.',
       'There is fog until the end of turn 2. Until then, fire from a distance does much less damage, so go in close.',

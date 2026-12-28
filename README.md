@@ -863,6 +863,7 @@ Nobody won the real battle, so here either side can win by taking a place.
 
 - **Union** wins by capturing Five Forks, or by breaking the Confederate force (below 20%).
 - **Confederates** win by holding Five Forks through turn 14, or by breaking the Union force (below 20%).
+- The computer's Confederates come out against the Union cavalry on the first day, as General Pickett did on March 31: three brigades of infantry and three of cavalry stand in front of it until turn 3, and then go back to Five Forks. A player who leads the Confederates is told to do it, and is not bound.
 - The computer's Fifth Corps forms up where it arrives until turn 9, as the real one did around Gravelly Run Church, and reaches the breastworks on turns 10 and 11. A player's corps goes when it is sent.
 - Union reinforcements arrive on turns 2, 5, 6 and 7. The Confederates get none. The Union force cannot be broken before the last of them arrive.
 - On turns 10 to 12 Pickett and Fitzhugh Lee are at the shad bake: every Confederate unit goes 1 tile less, and the two give no bonus (`leaderless` in the scenario).

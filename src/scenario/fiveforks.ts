@@ -28,6 +28,16 @@ const left = (s: GameState, sd: Side) => side(s, sd).reduce((a, u) => a + u.hp, 
  */
 const forming = (x: number, y: number): AIOrder => ({ kind: 'defend', x, y, radius: 1, untilTurn: 9, then: { kind: 'attack' } });
 
+/**
+ * Real: on March 31 General Pickett came out of his works with his infantry and Fitzhugh Lee's cavalry, and drove General Sheridan's horsemen
+ * back on Dinwiddie Court House. In the night he went back to Five Forks. The computer's Confederates do the same: three brigades of infantry
+ * and three of cavalry stand in front of the Union cavalry until turn 3, and then go back to the posts they have for the second day. A player
+ * who leads the Confederates is told to do it in the orders, and is not bound.
+ * Measured, 12 games each with the computer on Normal for the Union: 7 Union wins without it, 6 with it. With the infantry alone the Union won
+ * 2, and with the infantry and Rooney Lee's two brigades 4 or 5: the cavalry that comes out is mostly lost, and that is what the attack costs.
+ */
+const sortie = (x: number, y: number, then: AIOrder): AIOrder => ({ kind: 'defend', x, y, radius: 2, untilTurn: 3, then });
+
 export const FIVE_FORKS: Scenario = {
   id: 'five-forks-1865',
   title: 'Five Forks',
@@ -90,17 +100,17 @@ export const FIVE_FORKS: Scenario = {
     { id: 'u_horse', side: 'union', type: 'horse', name: 'Horse Artillery', leader: 'Capt. Marcus Miller', x: 11, y: 14 },
 
     // ---- Confederate: Pickett's infantry in the works, from west to east ----
-    { id: 'c_steuart', side: 'confederate', type: 'infantry', name: "Steuart's Brigade", leader: 'Brig. Gen. George H. Steuart', x: 10, y: 5, order: { kind: 'defend', x: 10, y: 5, radius: 1 } },
-    { id: 'c_corse', side: 'confederate', type: 'infantry', name: "Corse's Virginians", leader: 'Brig. Gen. Montgomery Corse', x: 6, y: 5, order: { kind: 'defend', x: 6, y: 5, radius: 1 } },
-    { id: 'c_mayo', side: 'confederate', type: 'infantry', name: "Terry's Virginians (Mayo)", leader: 'Col. Robert Mayo', x: 8, y: 5, order: { kind: 'defend', x: 8, y: 5, radius: 1 } },
+    { id: 'c_steuart', side: 'confederate', type: 'infantry', name: "Steuart's Brigade", leader: 'Brig. Gen. George H. Steuart', x: 10, y: 5, order: sortie(10, 8, { kind: 'defend', x: 10, y: 5, radius: 1 }) },
+    { id: 'c_corse', side: 'confederate', type: 'infantry', name: "Corse's Virginians", leader: 'Brig. Gen. Montgomery Corse', x: 6, y: 5, order: sortie(7, 8, { kind: 'defend', x: 6, y: 5, radius: 1 }) },
+    { id: 'c_mayo', side: 'confederate', type: 'infantry', name: "Terry's Virginians (Mayo)", leader: 'Col. Robert Mayo', x: 8, y: 5, order: sortie(8, 8, { kind: 'defend', x: 8, y: 5, radius: 1 }) },
     { id: 'c_wallace', side: 'confederate', type: 'infantry', name: "Wallace's South Carolinians", leader: 'Brig. Gen. William Wallace', x: 12, y: 5, order: { kind: 'defend', x: 12, y: 5, radius: 1 } },
     { id: 'c_ransom', side: 'confederate', type: 'infantry', name: "Ransom's North Carolinians", leader: 'Brig. Gen. Matt Ransom', x: 14, y: 5, order: { kind: 'defend', x: 14, y: 5, radius: 1 } },
     { id: 'c_pegram', side: 'confederate', type: 'artillery', name: "Pegram's Guns", leader: 'Col. William Pegram', x: 9, y: 5, order: { kind: 'defend', x: 9, y: 5, radius: 1 } },
     { id: 'c_mcgregor', side: 'confederate', type: 'horse', name: "McGregor's Horse Artillery", leader: 'Maj. William McGregor', x: 5, y: 5, hp: 95, order: { kind: 'defend', x: 5, y: 5, radius: 1 } },
     // ---- Confederate: cavalry ----
-    { id: 'c_beale', side: 'confederate', type: 'cavalry', name: "Rooney Lee's Virginians (Beale)", leader: 'Brig. Gen. Richard Beale', x: 3, y: 5, order: { kind: 'defend', x: 4, y: 6, radius: 3 } },
-    { id: 'c_barringer', side: 'confederate', type: 'cavalry', name: "Barringer's North Carolinians", leader: 'Brig. Gen. Rufus Barringer', x: 2, y: 5, order: { kind: 'defend', x: 3, y: 5, radius: 3 } },
-    { id: 'c_munford', side: 'confederate', type: 'cavalry', name: "Fitz Lee's Division (Munford)", leader: 'Col. Thomas Munford', x: 9, y: 6, order: { kind: 'defend', x: 14, y: 6, radius: 3 } },
+    { id: 'c_beale', side: 'confederate', type: 'cavalry', name: "Rooney Lee's Virginians (Beale)", leader: 'Brig. Gen. Richard Beale', x: 3, y: 5, order: sortie(7, 9, { kind: 'defend', x: 4, y: 6, radius: 3 }) },
+    { id: 'c_barringer', side: 'confederate', type: 'cavalry', name: "Barringer's North Carolinians", leader: 'Brig. Gen. Rufus Barringer', x: 2, y: 5, order: sortie(6, 9, { kind: 'defend', x: 3, y: 5, radius: 3 }) },
+    { id: 'c_munford', side: 'confederate', type: 'cavalry', name: "Fitz Lee's Division (Munford)", leader: 'Col. Thomas Munford', x: 9, y: 6, order: sortie(9, 8, { kind: 'defend', x: 14, y: 6, radius: 3 }) },
     { id: 'c_roberts', side: 'confederate', type: 'cavalry', name: "Roberts's Brigade", leader: 'Brig. Gen. William P. Roberts', x: 18, y: 4, hp: 70, under: 'a very small brigade', order: { kind: 'defend', x: 17, y: 4, radius: 2 } },
     { id: 'c_mccausland', side: 'confederate', type: 'cavalry', name: "Rosser's Brigade (McCausland)", leader: 'Brig. Gen. John McCausland', x: 8, y: 1, order: { kind: 'defend', x: 9, y: 3, radius: 2, untilTurn: 14 } },
     { id: 'c_dearing', side: 'confederate', type: 'cavalry', name: "Rosser's Brigade (Dearing)", leader: 'Brig. Gen. James Dearing', x: 10, y: 1, order: { kind: 'defend', x: 11, y: 4, radius: 2, untilTurn: 14 } },
