@@ -50,6 +50,36 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Battle_of_the_Granicus', own: false,
   },
   {
+    id: 'the-mole', name: 'The mole', where: 'Between the shore and the island of Tyre, Phoenicia', on: 'tyre-332bc',
+    about: 'A causeway that Alexander built through the sea to reach the island: four stades long and two hundred feet wide, by Diodorus, of stone from Old Tyre and timber from Lebanon. The Tyrians burned the towers on its end with a fireship, and he built them again. Sand has gathered against it ever since, and Tyre is now the end of a neck of land.',
+    page: 'Siege_of_Tyre_(332_BC)', own: false,
+  },
+  {
+    id: 'the-shore', name: 'The shore', where: 'The mainland opposite Tyre', on: 'tyre-332bc',
+    about: 'Old Tyre stood here, on the mainland. The Tyrians told Alexander that he could sacrifice to Heracles there and not in the city. He pulled it down for stone for the mole.',
+    page: 'Ushu', own: false,
+  },
+  {
+    id: 'the-south-wall', name: 'The south wall', where: 'The side of Tyre that faced Egypt', on: 'tyre-332bc',
+    about: 'Rams carried on ships were tried all round the island. On the south side the wall shook, and three days later, in a calm, a long stretch of it was brought down. The Hypaspists went in there over gangways. On the map south is at the top.',
+    page: 'Siege_of_Tyre_(332_BC)', own: false,
+  },
+  {
+    id: 'the-egyptian-harbor', name: 'The Egyptian harbor', where: 'The south side of Tyre', on: 'tyre-332bc',
+    about: 'The harbor that faced Egypt. It was closed with a boom. The Phoenician ships with Alexander broke it on the day of the assault and sank the Tyrian ships moored inside.',
+    page: 'Siege_of_Tyre_(332_BC)', own: false,
+  },
+  {
+    id: 'the-sidonian-harbor', name: 'The Sidonian harbor', where: 'The north side of Tyre', on: 'tyre-332bc',
+    about: 'The harbor that faced Sidon. It had no boom, and the kings of Cyprus sailed into it and took that side of the city. It is still the harbor of the town.',
+    page: 'Siege_of_Tyre_(332_BC)', own: false,
+  },
+  {
+    id: 'the-temple-of-melqart', name: 'The temple of Melqart', where: 'In the island city of Tyre', on: 'tyre-332bc',
+    about: 'Melqart was the god of Tyre, and the Greeks called him Heracles, from whom the kings of Macedon said they were descended. Alexander asked to sacrifice in his temple, and the siege began when he was refused. Herodotus saw two pillars in it, one of gold and one of emerald. Those who took refuge in it were spared.',
+    page: 'Melqart', own: false,
+  },
+  {
     id: 'pinarus', name: 'Pinarus', where: 'Cilicia, now the province of Hatay in southern Turkey', on: 'issus-333bc',
     about: 'A stream that runs from the Amanus mountains into the Gulf of Issus. It is either the Payas or the Deli Çay, seven miles apart: the width of the plain as the ancient writers give it fits the Payas better. In November it can be waded anywhere, but its north bank is steep in places.',
     page: 'Battle_of_Issus', own: false,
@@ -142,7 +172,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
+const FACE: Record<string, string> = { 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

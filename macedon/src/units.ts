@@ -5,7 +5,7 @@ import type { TerrainInfo, UnitStats } from '@core/engine/data';
 import type { Terrain } from '@core/engine/types';
 
 /** Every kind of unit. A new one also needs its notes (ui/unitNotes.ts), how it sounds (ui/unitLooks.ts) and its pictures (ui/unitPictures.ts). */
-export type UnitType = 'pike' | 'guard' | 'hoplite' | 'levy' | 'lancer' | 'lighthorse' | 'horsearcher' | 'javelin' | 'archer' | 'chariot' | 'elephant';
+export type UnitType = 'pike' | 'guard' | 'hoplite' | 'levy' | 'lancer' | 'lighthorse' | 'horsearcher' | 'javelin' | 'archer' | 'chariot' | 'elephant' | 'galley' | 'ramship' | 'transport' | 'garrison' | 'engine';
 
 /** The kind that stands for men on foot: the computer measures the way to a place as they would walk it. */
 export const FOOT: UnitType = 'hoplite';
@@ -149,6 +149,70 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     can: ['frightensHorses'],
     description: 'Horses that have never met one will not go near it. Hit hard, it may turn and run through its own side.',
   },
+  galley: {
+    label: 'War galleys',
+    move: 5,
+    minRange: 1,
+    maxRange: 1,
+    indirect: false,
+    guns: false,
+    canCapture: false,
+    value: 10,
+    nerve: 6,
+    can: ['sails'],
+    description: 'Ships of three banks of oars with a bronze ram at the bow, and archers on deck. They sink other ships, and keep them away from the ones that carry the rams and the troops.',
+  },
+  ramship: {
+    label: 'Siege ships',
+    move: 3,
+    minRange: 1,
+    maxRange: 1,
+    indirect: false,
+    guns: false,
+    canCapture: false,
+    value: 12,
+    nerve: 6,
+    can: ['sails', 'batters'],
+    description: 'Two ships lashed side by side, with a ram or a tower built across them. Slow, and helpless against a galley, but they batter down a wall from the sea.',
+  },
+  transport: {
+    label: 'Troop ships',
+    move: 4,
+    minRange: 1,
+    maxRange: 1,
+    indirect: false,
+    guns: false,
+    canCapture: false,
+    value: 12,
+    nerve: 6,
+    can: ['sails'],
+    description: 'Ships with soldiers aboard and gangways at the bow. They put them ashore where the wall is down or a quay is free. If the ship is sunk, the soldiers go with it.',
+  },
+  garrison: {
+    label: 'Wall guards',
+    move: 3,
+    minRange: 1,
+    maxRange: 2,
+    indirect: false,
+    guns: false,
+    canCapture: true,
+    value: 9,
+    nerve: 6,
+    description: 'The men of a city on its wall, with bows, stones and whatever else can be thrown down. Only they can stand on the wall, and they are hard to hurt there.',
+  },
+  engine: {
+    label: 'Siege engines',
+    move: 1,
+    minRange: 2,
+    maxRange: 3,
+    indirect: true,
+    guns: false,
+    canCapture: false,
+    value: 12,
+    nerve: 6,
+    can: ['batters', 'overWalls', 'lobs'],
+    description: 'Stone throwers and a ram under a shed of hides, pushed forward a few paces at a time. They throw over a wall at the men on it, and batter the wall itself when they reach it.',
+  },
 };
 
 /**
@@ -157,35 +221,46 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
  */
 export const HAND_TO_HAND = 0.5;
 
-const row = (pike: number, guard: number, hoplite: number, levy: number, lancer: number, lighthorse: number, horsearcher: number, javelin: number, archer: number, chariot: number, elephant: number): Record<UnitType, number> => {
-  const all = { pike, guard, hoplite, levy, lancer, lighthorse, horsearcher, javelin, archer, chariot, elephant };
+const row = (pike: number, guard: number, hoplite: number, levy: number, lancer: number, lighthorse: number, horsearcher: number, javelin: number, archer: number, chariot: number, elephant: number, ship = 0, garrison = javelin, engine = archer): Record<UnitType, number> => {
+  // a ship is hit the same whatever she carries, unless a row of its own says otherwise below
+  const all = { pike, guard, hoplite, levy, lancer, lighthorse, horsearcher, javelin, archer, chariot, elephant, galley: ship, ramship: ship, transport: ship, garrison, engine };
   for (const k of Object.keys(all) as UnitType[]) all[k] = Math.round(all[k] * HAND_TO_HAND);
   return all;
 };
 
 /**
  * Base damage (% of a full-strength defender) a full-strength attacker deals on open ground, before what each kind can do
- * is counted. Rows are attackers, columns are defenders, in the order of UnitType.
+ * is counted. Rows are attackers, columns are defenders, in the order of UnitType, as far as the elephants:
+ * after them come what a ship takes, what the men on a wall take, and what siege engines take. Men on a wall are hit like javelineers and engines like
+ * archers where a row does not say. Horses, chariots and elephants do nothing to a ship.
  */
 export const BASE_DAMAGE: Record<UnitType, Record<UnitType, number>> = {
-  pike: row(40, 40, 42, 55, 40, 40, 30, 40, 50, 45, 25),
-  guard: row(38, 40, 42, 55, 38, 42, 32, 45, 52, 45, 25),
-  hoplite: row(34, 36, 40, 52, 34, 38, 28, 42, 50, 40, 22),
-  levy: row(18, 18, 22, 35, 18, 22, 15, 28, 35, 25, 10),
+  pike: row(40, 40, 42, 55, 40, 40, 30, 40, 50, 45, 25, 10),
+  guard: row(38, 40, 42, 55, 38, 42, 32, 45, 52, 45, 25, 10),
+  hoplite: row(34, 36, 40, 52, 34, 38, 28, 42, 50, 40, 22, 10),
+  levy: row(18, 18, 22, 35, 18, 22, 15, 28, 35, 25, 10, 6),
   // a charge of lances breaks light troops, and does little to a hedge of pikes
   lancer: row(25, 35, 36, 60, 40, 50, 50, 60, 65, 50, 15),
   lighthorse: row(15, 20, 22, 40, 28, 38, 42, 50, 55, 45, 10),
   horsearcher: row(15, 15, 18, 28, 20, 25, 25, 25, 28, 30, 25),
   // javelins bring down the drivers of chariots and elephants
-  javelin: row(18, 18, 20, 30, 22, 26, 22, 28, 30, 50, 40),
-  archer: row(18, 18, 20, 32, 22, 26, 24, 28, 30, 45, 35),
+  javelin: row(18, 18, 20, 30, 22, 26, 22, 28, 30, 50, 40, 20),
+  archer: row(18, 18, 20, 32, 22, 26, 24, 28, 30, 45, 35, 22),
   chariot: row(30, 35, 40, 60, 25, 25, 20, 20, 30, 30, 10),
   elephant: row(35, 35, 40, 55, 50, 50, 30, 25, 30, 40, 35),
+  // the ram at the bow for other ships, and the archers on deck for everybody else
+  galley: { ...row(14, 14, 14, 20, 14, 16, 14, 18, 20, 16, 10, 40, 16, 16), ramship: 25, transport: 28 },
+  ramship: row(6, 6, 6, 10, 6, 6, 6, 8, 10, 8, 4, 10, 8, 8),
+  transport: row(8, 8, 8, 12, 8, 8, 8, 10, 12, 10, 5, 10, 10, 10),
+  // arrows, stones and hot sand from the wall: worst for the ships that must lie under it, and least for armored men who have got up to them
+  garrison: { ...row(14, 14, 16, 26, 24, 28, 24, 28, 30, 40, 25, 22, 30, 34), ramship: 15, transport: 15 },
+  // stones thrown over the wall
+  engine: row(20, 20, 22, 30, 20, 22, 20, 24, 26, 30, 25, 22, 32, 34),
 };
 
 const I = Infinity;
-/** What a tile costs men on foot, horses, chariots and elephants. */
-const cost = (foot: number, horse: number, wheels: number, elephant: number): Record<UnitType, number> => ({ pike: foot, guard: foot, hoplite: foot, levy: foot, javelin: foot, archer: foot, lancer: horse, lighthorse: horse, horsearcher: horse, chariot: wheels, elephant });
+/** What a tile costs men on foot, horses, chariots (and siege engines) and elephants; then ships, and the men of a city's wall, who go where men on foot do unless it says otherwise. */
+const cost = (foot: number, horse: number, wheels: number, elephant: number, ship = I, onWall = foot): Record<UnitType, number> => ({ galley: ship, ramship: ship, transport: ship, garrison: onWall, engine: wheels, pike: foot, guard: foot, hoplite: foot, levy: foot, javelin: foot, archer: foot, lancer: horse, lighthorse: horse, horsearcher: horse, chariot: wheels, elephant });
 const NONE = cost(I, I, I, I);
 
 // (the engine lists every kind of ground it knows; the ones this war has no use for cost what the nearest of its own does)
@@ -196,7 +271,7 @@ export const TERRAIN: Record<Terrain, TerrainInfo> = {
   woods: { label: 'Woods', burns: 'burnt', defense: 2, cost: cost(1, 2, I, 2) },
   hill: { label: 'Hill', defense: 2, cost: cost(2, 2, 3, 2) },
   river: { label: 'Stream', defense: 0, cost: NONE },
-  water: { label: 'Deep water', defense: 0, cost: NONE },
+  water: { label: 'Deep water', defense: 0, cost: cost(I, I, I, I, 1, I) },
   mines: { label: 'Deep water', defense: 0, cost: NONE },
   chain: { label: 'Deep water', defense: 0, cost: NONE },
   ford: { label: 'Ford', defense: 0, cost: cost(2, 2, 3, 2) },
@@ -217,6 +292,8 @@ export const TERRAIN: Record<Terrain, TerrainInfo> = {
   wire: { label: 'Stakes', trap: 1, defense: 0, cost: cost(2, I, I, I) },
   mud: { label: 'Soft ground', defense: 0, cost: cost(2, 3, I, 3) },
   rock: { label: 'Cliff', note: 'Rock too steep to climb. Nobody can cross it.', defense: 0, cost: NONE },
+  wall: { label: 'City wall', note: 'Only the wall guards of the city can stand on it. Rams batter it down, a tile at a time.', defense: 3, steadies: 1, cost: cost(I, I, I, I, I, 1) },
+  breach: { label: 'Breach', note: 'A wall battered down to a slope of rubble. Men on foot can climb it. Horses, chariots and engines cannot.', defense: 1, cost: cost(2, I, I, I) },
   objective: { label: 'Objective', defense: 0, cost: cost(1, 1, 1, 1) },
 };
 
@@ -230,13 +307,13 @@ export const SUPPLY_WAGON: { type: UnitType; id: string; name: string; leader: s
 /** The same in a sentence, for the battle summary of a battle with no real one beside it. */
 export const MEN_NOTE = 'a unit of the phalanx or of hoplites is about 1,500 men, of levies 3,000, of cavalry 600 and of javelineers or archers 500.';
 
-export const MEN: Record<UnitType, number> = { pike: 1500, guard: 1000, hoplite: 1500, levy: 3000, lancer: 600, lighthorse: 600, horsearcher: 800, javelin: 500, archer: 500, chariot: 150, elephant: 60 };
+export const MEN: Record<UnitType, number> = { pike: 1500, guard: 1000, hoplite: 1500, levy: 3000, lancer: 600, lighthorse: 600, horsearcher: 800, javelin: 500, archer: 500, chariot: 150, elephant: 60, galley: 2000, ramship: 600, transport: 1000, garrison: 1500, engine: 300 };
 
 /** The chance that an attack by each kind of unit starts a fire. None does. */
 export const FIRE_CHANCE: Partial<Record<UnitType, number>> = {};
 
 /** What each kind of unit takes off the crab at full strength. */
-export const CRAB_HURTS: Record<UnitType, number> = { pike: 44, guard: 40, hoplite: 38, levy: 20, lancer: 40, lighthorse: 28, horsearcher: 24, javelin: 26, archer: 24, chariot: 36, elephant: 60 };
+export const CRAB_HURTS: Record<UnitType, number> = { pike: 44, guard: 40, hoplite: 38, levy: 20, lancer: 40, lighthorse: 28, horsearcher: 24, javelin: 26, archer: 24, chariot: 36, elephant: 60, galley: 30, ramship: 30, transport: 10, garrison: 26, engine: 40 };
 
 /** The order of the kinds in a list of an army's units: the few that are easily lost come before the many. */
-export const ROSTER_ORDER: UnitType[] = ['elephant', 'chariot', 'lancer', 'lighthorse', 'horsearcher', 'guard', 'javelin', 'archer', 'pike', 'hoplite', 'levy'];
+export const ROSTER_ORDER: UnitType[] = ['engine', 'ramship', 'transport', 'galley', 'elephant', 'chariot', 'lancer', 'lighthorse', 'horsearcher', 'guard', 'javelin', 'archer', 'garrison', 'pike', 'hoplite', 'levy'];

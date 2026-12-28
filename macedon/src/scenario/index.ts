@@ -6,6 +6,7 @@ import { GATES } from './gates';
 import { GRANICUS } from './granicus';
 import { HYDASPES } from './hydaspes';
 import { ISSUS } from './issus';
+import { TYRE } from './tyre';
 import { isRandomBattle, randomBattleById } from './random';
 import { DRILL } from './drill';
 
@@ -13,7 +14,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, GAUGAMELA, GATES, HYDASPES];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES];
 
 export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -43,6 +44,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'Three years ago King Alexander crossed into Asia with an army his father had built and a treasury his father had emptied. He has beaten the Great King once already, at Issus, and taken his family, his coast and Egypt. The Great King has written to offer him everything west of the river Euphrates. General Parmenion said that he would accept, if he were Alexander. Alexander said that so would he, if he were Parmenion.',
     persia:
       'Two years ago, at Issus, the Great King met the Macedonian in a narrow place where numbers did not count, and lost his family and his tent. He has written twice to offer peace, and the western half of the empire with it. The Macedonian has answered that Asia cannot have two kings. So the Great King has called up the eastern half, found the widest plain in Assyria, and had it levelled.',
+  },
+  [TYRE.id]: {
+    macedon:
+      'After Issus the Great King fled east, and King Alexander did not follow him. The Persian fleet still holds the sea behind him, and it lives on the ports of Phoenicia, so he has gone down the coast taking them. Sidon opened its gates. Tyre, on its island, sent a gold crown and said that no Macedonian might come in. He has been in front of it since January, building a road through the sea, and it is now July.',
+    persia:
+      'After Issus the Macedonian came down the coast, and the cities of Phoenicia opened their gates to him one after another. Tyre sent him a gold crown and told him that no Persian and no Macedonian would be let into the city. Tyre is an island; a king of Babylon once sat in front of it for thirteen years. This one has built a road through the sea for seven months, and now the fleets of Sidon and Cyprus have gone over to him.',
   },
   [HYDASPES.id]: {
     macedon:

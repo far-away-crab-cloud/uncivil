@@ -15,14 +15,19 @@ export const UNIT_LOOKS: Record<UnitType, UnitLook> = {
   archer: { strikes: 'arrows' },
   chariot: { moves: 'gallop', strikes: 'ride', over: ['horses'], dust: 0.7 },
   elephant: { strikes: 'clash', over: ['trumpet'], dust: 0.5 },
+  galley: { strikes: 'clash' },
+  ramship: { strikes: 'clash' },
+  transport: { strikes: 'clash' },
+  garrison: { strikes: 'arrows' },
+  engine: { strikes: 'arrows' },
 };
 
 /** What happens in other wars' battles and is never heard in this one (src/audio/soundList.ts): no trains, no shells, no guns beyond the hills, no thrown rocks, and a scroll is unrolled without a sound. */
 export const NOT_HEARD: readonly string[] = ['train', 'shell', 'rocks', 'far', 'news'];
 
-/** The kinds whose cost to cross a tile is shown when the tile is pointed at, each with its short word. No kind sails. */
+/** The kinds whose cost to cross a tile is shown when the tile is pointed at, each with its short word, and the kind that stands for the ships. */
 export const COST_KINDS: readonly (readonly [string, UnitType])[] = [['foot', 'hoplite'], ['horse', 'lancer'], ['chariot', 'chariot']];
-export const COST_SHIP: UnitType | null = null;
+export const COST_SHIP: UnitType | null = 'galley';
 
 /** The units on the small map that shows a Terrain style in the options: side, kind, and where. */
 export const STYLE_SAMPLE: readonly [Side, UnitType, number, number][] = [

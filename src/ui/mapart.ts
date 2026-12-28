@@ -6,7 +6,7 @@ import * as Phaser from 'phaser';
 import { MAP_LEGEND } from '../engine/data';
 import { pitsCount, terrainAt } from '../engine/rules';
 import type { GameState, Scenario, Terrain } from '../engine/types';
-import { laidBridge, worksStamp } from '../engine/works';
+import { laidBridge, wallFull, wallLeft, worksStamp } from '../engine/works';
 import { getTerrainStyle, watchTerrain } from './settings';
 import { channels, colorsOf, GROUND_PATTERNS, toneOf, type TerrainSheet, type TerrainStyle } from './terrainStyles';
 import { MAP_X, MAP_Y, TILE } from './theme';
@@ -639,6 +639,53 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         if (!same(1, 0)) px(x, y, T - 1, 0, 1, T, '#575149');
         if (!same(-1, 0)) px(x, y, 0, 0, 1, T, '#a39a8c');
         if (!same(0, -1)) px(x, y, 0, 0, T, 1, snow ? '#f2f5f8' : '#b8afa0');
+        break;
+      }
+      case 'wall': {
+        // a city wall seen from above: the walk along its top, courses of stone, and battlements on every side that is not more wall
+        const joins = (dx: number, dy: number) => at(x + dx, y + dy) === 'wall' || at(x + dx, y + dy) === 'breach';
+        px(x, y, 0, 0, T, T, '#b9a67c');
+        for (let i = 0; i < 4; i++) {
+          px(x, y, 0, 3.5 + i * 3.5, T, 0.5, '#8f7f5c');
+          for (let j = 0; j < 3; j++) px(x, y, ((i % 2) * 2.5 + j * 5.5 + hash(x, y, i * 3 + j) * 1.5) % T, i * 3.5, 0.5, 3.5, '#8f7f5c');
+        }
+        for (const [dx, dy] of SIDES) {
+          if (joins(dx, dy)) continue;
+          // the outer face in shadow, and the teeth of the battlements on it
+          px(x, y, dx > 0 ? T - 3 : 0, dy > 0 ? T - 3 : 0, dx ? 3 : T, dy ? 3 : T, '#5f5440');
+          for (let i = 0; i < 4; i++) px(x, y, dx ? (dx > 0 ? T - 3 : 0) : 1 + i * 4, dy ? (dy > 0 ? T - 3 : 0) : 1 + i * 4, dx ? 3 : 2.5, dy ? 3 : 2.5, '#d9c9a0');
+        }
+        // what the rams have done to it: cracks first, then stones gone from the top
+        const full = wallFull(state, { x, y });
+        const hurt = full ? 1 - wallLeft(state, { x, y }) / full : 0;
+        const cracks = hurt > 0 ? Math.ceil(hurt * 4) : 0;
+        for (let i = 0; i < cracks; i++) {
+          let [a, b] = [3 + hash(x, y, 90 + i) * 10, 2 + hash(x, y, 95 + i) * 4];
+          for (let k = 0; k < 5; k++) {
+            px(x, y, a, b, 1, 2, '#2e261b');
+            a += hash(x, y, 100 + i * 7 + k) < 0.5 ? -1 : 1;
+            b += 2;
+          }
+        }
+        for (let i = 0; i < cracks - 1; i++) {
+          const [a, b] = [2 + hash(x, y, 120 + i) * 10, 2 + hash(x, y, 125 + i) * 10];
+          px(x, y, a, b, 3, 2.5, '#4a4032');
+          px(x, y, a + 0.5, b + 0.5, 2, 1.5, '#2e261b');
+        }
+        break;
+      }
+      case 'breach': {
+        // the wall battered down: a slope of broken stone, with the stumps of the wall where it still stands on either hand
+        px(x, y, 0, 0, T, T, '#6f6451');
+        for (let i = 0; i < 22; i++) {
+          const [a, b, w] = [hash(x, y, i + 130) * 14, hash(x, y, i + 160) * 14, 1.5 + hash(x, y, i + 190) * 2];
+          px(x, y, a, b + 0.5, w, w * 0.8, '#3a3226');
+          px(x, y, a, b, w, w * 0.8, i % 3 ? '#b9a67c' : '#d9c9a0');
+        }
+        for (const [dx, dy] of SIDES) {
+          if (at(x + dx, y + dy) !== 'wall') continue;
+          px(x, y, dx > 0 ? T - 2.5 : 0, dy > 0 ? T - 2.5 : 0, dx ? 2.5 : T, dy ? 2.5 : T, '#8f7f5c');
+        }
         break;
       }
       case 'corn':

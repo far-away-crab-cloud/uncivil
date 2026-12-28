@@ -35,6 +35,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Arrian says that 120 Macedonians of note fell in the gap in the phalanx alone, among them Ptolemy, son of Seleucus. The Persian dead included Arsames, Rheomithres and Atizyes, who had got away from the Granicus, and Sabaces, Satrap of Egypt.',
   },
+  'tyre-332bc': {
+    strength: {
+      macedon: { text: 'the army of about 30,000, and some 200 ships from Phoenicia and Cyprus (Arrian); two ships of picked men made the assault', men: 30000 },
+      persia: { text: 'not counted; 8,000 were killed and about 30,000 sold, by Arrian, so some 40,000 people were in the city', men: 40000 },
+    },
+    losses: {
+      macedon: { total: '20 Hypaspists in the assault and about 400 in the whole siege (Arrian), which nobody believes' },
+      persia: { total: '8,000 killed and about 30,000 sold (Arrian); more than 7,000 killed and 2,000 crucified (Diodorus); 6,000 killed and 2,000 crucified, with 15,000 smuggled out by the Sidonians (Curtius)' },
+    },
+    note: 'Admetus, who led the Hypaspists over the gangway, was killed on the wall. King Azemilcus, the chief men of the city and the envoys from Carthage were found in the temple of Melqart and spared.',
+  },
   'gates-330bc': {
     strength: {
       macedon: { text: 'not counted by any ancient writer: about 13,000 by the units Arrian names', men: 13000 },

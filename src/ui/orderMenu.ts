@@ -30,6 +30,8 @@ const KEYS: Record<string, string> = {
   [WORK_LABEL.douse]: 'orderDouse',
   [WORK_LABEL.tend]: 'orderTend',
   [WORK_LABEL.mine]: 'orderMine',
+  [WORK_LABEL.batter]: 'orderBatter',
+  [WORK_LABEL.land]: 'orderLand',
   [WORK_LABEL.dismount]: 'orderRide',
   [WORK_LABEL.mount]: 'orderRide',
 };

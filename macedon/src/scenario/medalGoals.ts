@@ -10,6 +10,8 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   'granicus-334bc': { macedon: [70, 85], persia: [45, 60] },
   // Diodorus counts 450 Macedonian dead at Issus (17.36.6), Curtius 182 (3.11.27)
   'issus-333bc': { macedon: [70, 85], persia: [45, 60] },
+  // Arrian counts 20 Hypaspists dead in the assault on Tyre (2.24.4), which nobody believes
+  'tyre-332bc': { macedon: [50, 70], persia: [45, 60] },
   // nobody counts the dead of the second battle at the Gates
   'gates-330bc': { macedon: [60, 80], persia: [45, 60] },
   'gaugamela-331bc': { macedon: [70, 85], persia: [45, 60] },

@@ -87,6 +87,8 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 | Stumps and wire | -💀 | – | 2 | 3 | – | – | 2 | – | 1 | – | – |
 | Deep mud | – | – | 2 | 3 | 3 | 3 | 2 | – | 2 | – | – |
 | Cliff | – | – | – | – | – | – | – | – | – | – | – |
+| City wall | – | – | – | – | – | – | – | – | – | – | – |
+| Breach | – | – | – | – | – | – | – | – | – | – | – |
 | Objective | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
 
 Each ★ is a star of cover ([damage](#damage)). [Rifle pits](#rifle-pits) add one to the tile they are dug in, up to ★★★. Each 💀 after a minus is the opposite: a unit there is hit 10% harder. – under a unit means that it cannot go there. The letters are those of the [damage table](#damage-table).
@@ -652,11 +654,12 @@ Only for whoever presses Get crabby. While it lives the war waits: the armies ca
 
 ## 16. Rules that no unit of this war uses
 
-The engine under this game is made for other wars too, and three of its rules are for kinds of unit that the Civil War does not have. A war says which of its kinds each belongs to.
+The engine under this game is made for other wars too, and four of its rules are for kinds of unit, and of ground, that the Civil War does not have. A war says which of its kinds each belongs to.
 
 1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
 2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.
 3. **Frightened horses.** A kind on horses has 2 less Nerve while an enemy that frightens horses stands beside it. When such an enemy is itself routed, it runs through the units of its own side that stood beside it: each loses 1.5 health, but is never destroyed by it.
+4. **Sieges.** A battle can have a city wall. Each tile of it has a strength, which the battle gives, and which may differ from one stretch to another. Only a kind made for it can stand on a wall, and nobody else can cross one; it blocks fire like high ground and gives 3 stars of cover. A kind that batters can, after moving, **Batter wall** on a wall tile next to it instead of attacking: the wall loses 5 of its strength, or less in proportion when the unit is below full health, but never less than 1. At 0 the tile becomes a breach for good: rough ground with 1 star of cover that men on foot can climb. A ship with troops aboard can, after moving, **Land troops** on a free tile next to it where they can stand: from then on the unit is those troops, at the health the ship had, and it does nothing more that turn. Troops aboard count toward their army's strength, and are lost with their ship.
 
 ## Changing a rule
 

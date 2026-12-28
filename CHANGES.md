@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.7.0
+
+- **Rather Ancient: Tyre, July 332 BC.** The siege of the island city, on its last day, led as Alexander or as the Tyrians. It comes between Issus and Gaugamela, and the campaign now has all seven of its battles. The Macedonians have until the end of turn 14 to take the temple of Melqart.
+- **City walls.** Only wall guards can stand on a wall, and nobody can cross one. Siege ships and siege engines batter it, up to 5 of its strength a turn, and at 0 it becomes a breach that men on foot can climb. A wall that has been hit shows a bar over it and cracks in its stones, and the panel tells its strength.
+- **Ships that land troops.** A troop ship beside a breach, or beside any ground its men can stand on, puts them ashore, and is from then on the soldiers it carried.
+- **Five new kinds of unit:** war galleys, siege ships, troop ships, wall guards and siege engines. The Units screen has them under Sieges.
+
 ## 1.6.0
 
 - **Rather Ancient: Chaeronea, August 338 BC.** The campaign now begins four years earlier, with King Philip against Athens and Thebes, led as Philip or as the Greeks. The Greek line reaches from a river to the hills and cannot be gone round. Alexander, who is eighteen, has the cavalry of the left wing.

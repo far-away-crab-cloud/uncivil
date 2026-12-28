@@ -32,7 +32,7 @@ Seven battles are planned, built one at a time, in the order they were fought. T
 - [x] Chaeronea, 338 BC: Alexander at eighteen, under his father Philip, against Athens and Thebes.
 - [x] The Granicus, 334 BC.
 - [x] Issus, 333 BC.
-- [ ] Tyre, 332 BC: a siege, which needs rules for walls, towers and a mole. The Jaxartes (329 BC) stands in if they grow too large.
+- [x] Tyre, 332 BC: the last day of the siege. Walls that are battered down, ships that land troops and the mole are in the engine (RULES.md, 16). Not in it: starving a city out, building engines during a battle, mines under a wall, fireships.
 - [x] Gaugamela, 331 BC.
 - [x] The Persian Gates, 330 BC.
 - [x] The Hydaspes, 326 BC.

@@ -42,14 +42,13 @@ import { coverAt,
   pendingReinforcements,
   mayLeave,
   isHeart,
-  captureRate,
-} from './rules';
+  captureRate, unitAt, } from './rules';
 import { besideOrdnance, volleysLeft, VOLLEYS } from './ammo';
 import { planOf, scout, tellsPlans } from './plans';
 import type { AIOrder, GameState, Objective, Point, Side, Terrain, Unit, UnitPlan, UnitType } from './types';
 import { attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, outlook, relief, strikes, together, whim } from './targets';
 import { ablazeAt } from './wildfire';
-import { aidFor, aidLeft, mineReady, workTiles } from './works';
+import { aidFor, aidLeft, mineReady, wallLeft, workTiles } from './works';
 import { otherSide } from './sides';
 import { can } from './kinds';
 import { FOOT } from './kinds';
@@ -265,6 +264,9 @@ function goalsFor(state: GameState, u: Unit, order: AIOrder): Point[] {
     const open = objs.filter((o) => !state.units.some((v) => (v.side === u.side ? v !== u && UNIT_STATS[v.type].canCapture : fights(v)) && manhattan(v, o) <= 2));
     if (open.length) return open.map((o) => ({ x: o.x, y: o.y }));
   }
+  // in a siege the ships that fight go for the enemy's ships first: those keep the harbors shut, and sink the rams
+  const afloat = state.scenario.walls && isBoat(u) && !can(u.type, 'batters') ? enemies.filter((e) => isBoat(e)) : [];
+  if (afloat.length) return afloat.map((e) => ({ x: e.x, y: e.y }));
   // a ship makes for the one ship whose loss would win the battle
   const prize = !state.scenario.annihilation && isBoat(u) && enemies.find((e) => e.id === state.scenario.flagship?.unit);
   if (prize) return [{ x: prize.x, y: prize.y }];
@@ -633,6 +635,68 @@ function changeHorses(state: GameState, u: Unit): UnitAction | null {
 const MINDS_TAKING = 0.4;
 const MINDS_HOLDING = 0.5;
 
+/**
+ * A siege (works.ts). What can batter a wall goes for the weakest wall in the battle and batters it: every ram on the same
+ * tile, so that one breach is made soon and not three late. A ship with troops aboard lands them where they can walk from
+ * to what they are after, by the shortest way; until there is such a place it keeps out of reach where it is.
+ */
+function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAction; goto?: Point[] } | null {
+  const free = (p: Point) => (unitAt(state, p.x, p.y)?.id ?? u.id) === u.id;
+  const stands = [...reachableTiles(state, u).values()].filter(free);
+  if (u.carries) {
+    const troops = u.carries;
+    const field = distanceField(state, troops, goalsFor(state, { ...u, type: troops }, order));
+    const far = (p: Point) => field.get(key(p.x, p.y)) ?? Infinity;
+    let best: { from: Point; at: Point } | null = null;
+    for (const from of stands)
+      for (const at of workTiles(state, u, from, 'land')) if (isFinite(far(at)) && (!best || far(at) < far(best.at))) best = { from, at };
+    if (best) return { action: { unitId: u.id, to: { x: best.from.x, y: best.from.y }, then: 'work', work: 'land', at: best.at } };
+    // no way in this turn: make for the water beside the nearest place there is one, or wait for the rams to make one
+    const shores: Point[] = [];
+    for (const [k, d] of field) {
+      const [x, y] = k.split(',').map(Number);
+      if (!isFinite(d) || unitAt(state, x, y)) continue;
+      shores.push(...neighbors(state, x, y).filter((p) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[u.type])));
+    }
+    // none yet: come up behind the rams, three tiles off the wall they are at, which is out of reach of the men on it
+    const rams = state.units.filter((v) => v.side === u.side && can(v.type, 'batters') && isBoat(v));
+    const near: Point[] = [];
+    for (let y = 0; y < state.scenario.height; y++)
+      for (let x = 0; x < state.scenario.width; x++) {
+        if (!isFinite(TERRAIN[terrainAt(state, x, y)].cost[u.type]) || !rams.some((v) => manhattan(v, { x, y }) === 2)) continue;
+        if (enemiesOf(state, u.side).some((e) => fights(e) && manhattan(e, { x, y }) <= UNIT_STATS[e.type].maxRange + 1)) continue;
+        near.push({ x, y });
+      }
+    // a ship full of soldiers does not fight: it goes to the way in if there is one, by water that nobody reaches, and waits
+    const way = shores.length ? distanceField(state, u.type, shores) : near.length ? distanceField(state, u.type, near) : null;
+    const safe = stands.filter((p) => !enemiesOf(state, u.side).some((e) => fights(e) && manhattan(e, p) <= UNIT_STATS[e.type].maxRange));
+    const next = way && (shores.length && !safe.length ? stands : safe).sort((a, b) => (way.get(key(a.x, a.y)) ?? 99) - (way.get(key(b.x, b.y)) ?? 99))[0];
+    return { action: { unitId: u.id, to: next ? { x: next.x, y: next.y } : { x: u.x, y: u.y }, then: 'wait' } };
+  }
+  if (!can(u.type, 'batters') || !state.scenario.walls) return null;
+  let hit: { from: Point; at: Point; left: number } | null = null;
+  for (const from of stands)
+    for (const at of workTiles(state, u, from, 'batter')) {
+      const left = wallLeft(state, at);
+      if (!hit || left < hit.left) hit = { from, at, left };
+    }
+  if (hit) return { action: { unitId: u.id, to: { x: hit.from.x, y: hit.from.y }, then: 'work', work: 'batter', at: hit.at } };
+  // the walls it could come next to at all, and of those the weakest
+  const beside: { p: Point; left: number }[] = [];
+  for (let y = 0; y < state.scenario.height; y++)
+    for (let x = 0; x < state.scenario.width; x++) {
+      const left = wallLeft(state, { x, y });
+      if (!left) continue;
+      for (const p of neighbors(state, x, y)) if (isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[u.type])) beside.push({ p, left });
+    }
+  // only those it can get to count: a wall across the water is no use to an engine on land
+  const reach = distanceField(state, u.type, [{ x: u.x, y: u.y }]);
+  const open = beside.filter((b) => reach.has(key(b.p.x, b.p.y)));
+  if (!open.length) return null;
+  const least = Math.min(...open.map((b) => b.left));
+  return { goto: open.filter((b) => b.left === least).map((b) => b.p) };
+}
+
 /** The best action, or the best that carries out `plan`: null if none does any more. */
 function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan, only?: Point): UnitAction | null {
   if (crabAlive(state)) return planVsCrab(state, u);
@@ -660,6 +724,9 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
         if (isFinite(TERRAIN[terrainAt(state, x, y)].cost[u.type]) && goals.some((g) => manhattan(g, { x, y }) <= stats.maxRange && canFireAt(state, u, { x, y }, g))) near.push({ x, y });
     if (near.length) goals = near;
   }
+  const siege = keepOff || plan || only ? null : planSiege(state, u, order);
+  if (siege?.action) return siege.action;
+  if (siege?.goto) goals = siege.goto;
   if (can(u.type, 'signals')) {
     const post = signalPost(state, u);
     if (post && post.x === u.x && post.y === u.y) return { unitId: u.id, to: post, then: 'wait' };

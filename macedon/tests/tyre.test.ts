@@ -1,0 +1,206 @@
+// A siege (src/engine/works.ts): a city wall that only its guards can stand on, rams that batter it down, and ships that put
+// troops ashore where it is down. And Tyre, the battle built on them.
+
+import { describe, expect, it } from 'vitest';
+import { performAction } from '@core/engine/actions';
+import { nextAIAction } from '@core/engine/ai';
+import { TERRAIN, UNIT_STATS } from '@core/engine/data';
+import { inPersonWith } from '@core/engine/history';
+import { packState, unpackState } from '@core/engine/keep';
+import { can } from '@core/engine/kinds';
+import { clearShot, coverAt, createGame, endTurn, inLine, parseMap, reachableTiles, shareLeft, STANDARD_RULES, terrainAt } from '@core/engine/rules';
+import { sideIn } from '@core/engine/sides';
+import type { GameState, Scenario, UnitSpec } from '@core/engine/types';
+import { BATTER, batterOf, doWork, wallFull, wallLeft, WORK_HELP, WORK_LABEL, workOptions, workTiles } from '@core/engine/works';
+import { WORKS } from '@core/replay';
+import { TYRE } from '@setting/scenario/tyre';
+import { UNIT_NOTES } from '@setting/ui/unitNotes';
+
+const unit = (id: string, side: 'macedon' | 'persia', type: UnitSpec['type'], x: number, y: number, more: Partial<UnitSpec> = {}): UnitSpec => ({ id, side, type, x, y, name: id, leader: '', ...more });
+
+/** A stretch of sea, a wall of four tiles with a weak one at its left end, and a town behind it. */
+const small = (units: UnitSpec[], more: Partial<Scenario> = {}): GameState =>
+  createGame(
+    {
+      ...TYRE, width: 6, height: 4, labels: [], events: [], characters: [], reinforcements: [], objectives: [],
+      map: ['wwwwww', 'wwwwww', 'wMMMMw', 'M.tt.M'],
+      walls: { strength: 10, parts: [{ area: [1, 2, 1, 2], strength: 4 }] },
+      units, advanced: [...STANDARD_RULES], ...more,
+    },
+    7,
+  );
+const the = (s: GameState, id: string) => s.units.find((u) => u.id === id)!;
+
+describe('a city wall', () => {
+  it('is ground for its guards alone, and nobody else gets onto it or over it', () => {
+    for (const [type, stats] of Object.entries(UNIT_STATS)) expect(isFinite(TERRAIN.wall.cost[type as UnitSpec['type']]), stats.label).toBe(type === 'garrison');
+    const s = small([unit('g', 'persia', 'garrison', 2, 3), unit('h', 'persia', 'hoplite', 3, 3), unit('ship', 'macedon', 'galley', 2, 0)]);
+    endTurn(s);
+    expect(reachableTiles(s, the(s, 'g')).has('2,2')).toBe(true);
+    expect([...reachableTiles(s, the(s, 'h')).keys()].some((k) => k.endsWith(',2'))).toBe(false);
+  });
+  it('covers the men on it, and hides what is behind it', () => {
+    const s = small([unit('g', 'persia', 'garrison', 2, 2), unit('ship', 'macedon', 'galley', 2, 0)]);
+    expect(coverAt(s, 2, 2)).toBe(3);
+    expect(clearShot(s, { x: 2, y: 1 }, { x: 2, y: 3 })).toBe(false);
+    expect(clearShot(s, { x: 2, y: 0 }, { x: 2, y: 2 })).toBe(true);
+  });
+  it('has the strength the battle gives it, and a stretch of its own where the battle says so', () => {
+    const s = small([unit('ram', 'macedon', 'ramship', 2, 1)]);
+    expect([wallFull(s, { x: 1, y: 2 }), wallFull(s, { x: 2, y: 2 }), wallLeft(s, { x: 2, y: 2 })]).toEqual([4, 10, 10]);
+    expect(wallLeft(s, { x: 2, y: 1 })).toBe(0);
+  });
+});
+
+describe('battering', () => {
+  it('is for the kinds that can, next to a wall, after moving up to it', () => {
+    const s = small([unit('ram', 'macedon', 'ramship', 3, 0), unit('galley', 'macedon', 'galley', 5, 0)]);
+    expect(workTiles(s, the(s, 'ram'), { x: 3, y: 0 }, 'batter')).toEqual([]);
+    expect(workTiles(s, the(s, 'ram'), { x: 3, y: 1 }, 'batter')).toEqual([{ x: 3, y: 2 }]);
+    expect(workTiles(s, the(s, 'galley'), { x: 4, y: 1 }, 'batter')).toEqual([]);
+    expect(workOptions(s, the(s, 'ram'), { x: 3, y: 1 }).map((o) => o.kind)).toEqual(['batter']);
+    const did = performAction(s, { unitId: 'ram', to: { x: 3, y: 1 }, then: 'work', work: 'batter', at: { x: 3, y: 2 } });
+    expect(did.work).toMatchObject({ x: 3, y: 2, terrain: 'wall', wall: 10 - BATTER });
+    expect(the(s, 'ram').acted).toBe(true);
+  });
+  it('takes less off the wall when the ram is hurt, and never nothing', () => {
+    expect([100, 60, 50, 10, 1].map((hp) => batterOf({ hp }))).toEqual([BATTER, 3, 3, 1, 1]);
+  });
+  it('makes a breach at 0, which men on foot can climb and horses cannot', () => {
+    const s = small([unit('ram', 'macedon', 'ramship', 1, 1), unit('g', 'persia', 'garrison', 1, 2)]);
+    expect(doWork(s, the(s, 'ram'), 'batter', { x: 1, y: 2 })).toMatchObject({ terrain: 'breach', was: 'wall' });
+    expect(terrainAt(s, 1, 2)).toBe('breach');
+    expect(wallLeft(s, { x: 1, y: 2 })).toBe(0);
+    // the guard who stood on it stands in the breach
+    expect([the(s, 'g').x, the(s, 'g').y, coverAt(s, 1, 2)]).toEqual([1, 2, 1]);
+    expect(isFinite(TERRAIN.breach.cost.pike) && isFinite(TERRAIN.breach.cost.guard)).toBe(true);
+    for (const type of ['lancer', 'chariot', 'elephant', 'engine', 'galley'] as const) expect(TERRAIN.breach.cost[type], type).toBe(Infinity);
+    expect(workTiles(s, the(s, 'ram'), { x: 1, y: 1 }, 'batter').some((p) => p.x === 1)).toBe(false);
+  });
+  it('is kept in a saved battle: what is left of each wall, and each breach', () => {
+    const s = small([unit('ram', 'macedon', 'ramship', 2, 1), unit('ram2', 'macedon', 'ramship', 1, 1)]);
+    doWork(s, the(s, 'ram'), 'batter', { x: 2, y: 2 });
+    doWork(s, the(s, 'ram2'), 'batter', { x: 1, y: 2 });
+    const again = small([unit('ram', 'macedon', 'ramship', 2, 1), unit('ram2', 'macedon', 'ramship', 1, 1)]);
+    unpackState(again, packState(s));
+    expect([wallLeft(again, { x: 2, y: 2 }), terrainAt(again, 1, 2), wallLeft(again, { x: 3, y: 2 })]).toEqual([10 - BATTER, 'breach', 10]);
+  });
+  it('is not offered where the battle has no walls to fall', () => {
+    const s = small([unit('ram', 'macedon', 'ramship', 2, 1)], { walls: undefined });
+    expect(workTiles(s, the(s, 'ram'), { x: 2, y: 1 }, 'batter')).toEqual([]);
+  });
+});
+
+describe('landing', () => {
+  const ship = (y = 1) => unit('ship', 'macedon', 'transport', 1, y, { carries: 'guard', hp: 80 });
+  it('needs a free tile beside the ship that the troops can stand on', () => {
+    const s = small([ship(0), unit('ram', 'macedon', 'ramship', 1, 1)]);
+    expect(workTiles(s, the(s, 'ship'), { x: 1, y: 1 }, 'land')).toEqual([]);
+    doWork(s, the(s, 'ram'), 'batter', { x: 1, y: 2 });
+    expect(workTiles(s, the(s, 'ship'), { x: 1, y: 1 }, 'land')).toEqual([{ x: 1, y: 2 }]);
+    expect(workTiles(s, the(s, 'ram'), { x: 1, y: 1 }, 'land')).toEqual([]);
+  });
+  it('makes the unit the troops it carried, where they landed, and counts them in the army from then on', () => {
+    const s = small([ship(), unit('g', 'persia', 'garrison', 3, 2)], { map: ['wwwwww', 'wwwwww', 'wbMMMw', 'M.tt.M'] });
+    // the troops count while they are aboard, so a ship sunk with them is a loss to the army; an empty ship is not
+    expect(inLine(the(s, 'ship'), s.scenario)).toBe(true);
+    expect(inLine({ type: 'transport' }, s.scenario)).toBe(false);
+    expect(s.fielded.macedon).toBe(80);
+    expect(performAction(s, { unitId: 'ship', to: { x: 1, y: 1 }, then: 'work', work: 'land', at: { x: 1, y: 2 } }).work).toBeTruthy();
+    const troops = the(s, 'ship');
+    expect([troops.type, troops.carries, troops.x, troops.y, troops.hp, troops.acted]).toEqual(['guard', undefined, 1, 2, 80, true]);
+    expect(s.fielded.macedon).toBe(80);
+    expect(shareLeft(s, 'macedon')).toBe(1);
+  });
+});
+
+describe('what the screens need of a siege', () => {
+  it('has a label and a help text for each kind of work, and a place for it in a replay', () => {
+    for (const kind of ['batter', 'land'] as const) {
+      expect(WORK_LABEL[kind]).toBeTruthy();
+      expect(WORK_HELP[kind]).toBeTruthy();
+      expect(WORKS).toContain(kind);
+    }
+    expect(WORK_HELP.batter).toContain(`up to ${BATTER}`);
+    // a replay names work by its place in this list: new kinds go at the end
+    expect(WORKS.slice(-2)).toEqual(['batter', 'land']);
+  });
+  it('has notes on every kind of unit that a siege brings', () => {
+    for (const type of ['galley', 'ramship', 'transport', 'garrison', 'engine'] as const) expect(UNIT_NOTES[type].group, type).toBe('Sieges');
+    expect(can('ramship', 'batters') && can('engine', 'batters') && can('ramship', 'sails')).toBe(true);
+  });
+});
+
+describe('the computer in a siege', () => {
+  it('batters the weakest wall it can reach, and lands where the wall is down', () => {
+    const s = small([unit('ram', 'macedon', 'ramship', 3, 0), unit('ship', 'macedon', 'transport', 5, 0, { carries: 'guard' }), unit('g', 'persia', 'hoplite', 3, 3)], {
+      objectives: [{ id: 'o', name: 'The town', x: 2, y: 3, owner: 'persia', capturedBy: 'macedon' }],
+    });
+    const orders = () => {
+      const all = [];
+      for (let a = nextAIAction(s), n = 0; a && n < 20; a = nextAIAction(s), n++) {
+        all.push(a);
+        performAction(s, a);
+      }
+      return all;
+    };
+    const given = [];
+    for (let turn = 0; turn < 3 && the(s, 'ship').carries && !s.result; turn++) {
+      given.push(...orders());
+      endTurn(s);
+      if (!s.result) endTurn(s);
+    }
+    expect(given.find((a) => a.unitId === 'ram')).toMatchObject({ then: 'work', work: 'batter', at: { x: 1, y: 2 } });
+    expect(terrainAt(s, 1, 2)).toBe('breach');
+    // a ship full of soldiers does not fight: it waits, and then it lands them
+    const ships = given.filter((a) => a.unitId === 'ship');
+    expect(ships.every((a) => a.then === 'wait' || a.work === 'land')).toBe(true);
+    expect(ships.at(-1)).toMatchObject({ then: 'work', work: 'land', at: { x: 1, y: 2 } });
+    expect(the(s, 'ship').type).toBe('guard');
+  });
+});
+
+describe('Tyre', () => {
+  const map = parseMap(TYRE);
+  const game = () => createGame({ ...TYRE, advanced: [...STANDARD_RULES] }, 332);
+  it('is an island: wall or harbor mouth all round, and no way in on foot', () => {
+    const ring: [number, number][] = [];
+    for (let x = 8; x <= 17; x++) ring.push([x, 2], [x, 11]);
+    for (let y = 3; y <= 10; y++) ring.push([8, y], [17, y]);
+    for (const [x, y] of ring) expect(['wall', 'water'], `${x},${y}`).toContain(map[y][x]);
+    expect(ring.filter(([x, y]) => map[y][x] === 'water').map(([x, y]) => `${x},${y}`).sort()).toEqual(['12,11', '12,2', '13,11', '13,2']);
+    const s = game();
+    // the pikes on the mole can walk to its end and no further
+    const craterus = s.units.find((u) => u.id === 'm_craterus')!;
+    expect([...reachableTiles(s, { ...craterus, x: 7, y: 6 }).keys()].every((k) => Number(k.split(',')[0]) <= 7)).toBe(true);
+  });
+  it('has the mole laid from the shore to the wall, and the engines at its end under the strongest stretch', () => {
+    for (let x = 2; x <= 7; x++) expect(map[6][x]).toBe('bridge');
+    expect(map[6][8]).toBe('wall');
+    const s = game();
+    expect([wallFull(s, { x: 8, y: 6 }), wallFull(s, { x: 10, y: 2 }), wallFull(s, { x: 10, y: 11 }), wallFull(s, { x: 17, y: 6 })]).toEqual([30, 12, 20, 20]);
+    const engines = s.units.find((u) => u.id === 'm_engines')!;
+    expect(workTiles(s, engines, engines, 'batter')).toEqual([{ x: 8, y: 6 }]);
+    for (const side of ['macedon', 'persia'] as const) for (const n of ['20', '30', '12']) expect(TYRE.briefing[side].join(' ')).toContain(n);
+  });
+  it('puts every unit where its kind can be, the wall guards on the wall and a Tyrian galley in each tile of the harbor mouths', () => {
+    for (const u of TYRE.units) expect(isFinite(TERRAIN[map[u.y][u.x]].cost[u.type]), u.id).toBe(true);
+    for (const u of TYRE.units.filter((v) => v.type === 'garrison')) expect(map[u.y][u.x], u.id).toBe('wall');
+    const galleys = TYRE.units.filter((u) => u.side === 'persia' && u.type === 'galley').map((u) => `${u.x},${u.y}`).sort();
+    expect(galleys).toEqual(['12,11', '12,2', '13,11', '13,2']);
+    // a unit below full strength says why
+    for (const u of TYRE.units) if (u.hp) expect(u.under, u.id).toBeTruthy();
+  });
+  it('has troops aboard the three troop ships, Alexander with the first, and names the Tyrians as its second side', () => {
+    const s = game();
+    expect(s.units.filter((u) => u.carries).map((u) => [u.id, u.carries])).toEqual([['m_royal', 'guard'], ['m_admetus', 'guard'], ['m_coenus', 'pike']]);
+    expect(inPersonWith(TYRE, s.units.find((u) => u.id === 'm_royal')!)?.name).toBe('Alexander');
+    expect(inPersonWith(TYRE, s.units.find((u) => u.id === 'p_temple')!)?.name).toBe('Azemilcus');
+    expect(sideIn(TYRE, 'persia').name).toBe('Tyrian');
+    expect(TYRE.briefing.persia.join(' ')).not.toMatch(/Persian|Great King/);
+  });
+  it('gives the Tyrians the day at the end of the last turn, as both orders say', () => {
+    expect(TYRE.turnLimitWinner).toBe('persia');
+    for (const side of ['macedon', 'persia'] as const) expect(TYRE.briefing[side].join(' ')).toContain(`at the end of turn ${TYRE.turnLimit}`);
+  });
+});

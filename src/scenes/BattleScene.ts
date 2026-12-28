@@ -3,7 +3,7 @@ import { crabIdOf, crabTarget, performAction, type UnitAction } from '../engine/
 import { ablazeAt, BURN_HURT, chanceOfFire, inHistory, type Scorched } from '../engine/wildfire';
 import { blazing, fireChance, powderLeft, usesPowder } from '../engine/blaze';
 import { backTo, momentOf, packState, unpackState, type Moment, type SavedState } from '../engine/keep';
-import { WORK_HELP, WORK_LABEL, workOptions, type WorkKind } from '../engine/works';
+import { WORK_HELP, WORK_LABEL, wallFull, wallLeft, workOptions, type WorkKind } from '../engine/works';
 import { mapTexture } from '../ui/mapart';
 import { pitBank } from '../ui/pitBank';
 import { MAX_CRABS, canHitCrab, crabAlive, crabAt, crabById, crabDistance, crabMiddle, crabsInReach, crabTiles, crabTurn, inSmash, liveCrabs, spawnCrab, CRAB_HIT, CRAB_HIT_LUCK, CRAB_HP, CRAB_MISSILE, CRAB_MOVE, CRAB_SIZE, CRAB_SMASH, CRAB_SMASH_LUCK, FIRE_DAMAGE, LASER_DAMAGE, type Burn, type Crab, type CrabHit, type CrabTurn } from '../engine/crab';
@@ -1932,6 +1932,21 @@ export class BattleScene extends Phaser.Scene {
       this.popText(cx, cy - 10, kind === 'mount' ? 'Mounted!' : 'On foot!', '#f2d98c');
       return this.wait(500);
     }
+    if (kind === 'land') {
+      sfx.play((s, t) => s.capturing(t));
+      this.rebuildUnits();
+      this.popText(cx, cy - 10, 'Ashore!', '#f2d98c');
+      return this.wait(500);
+    }
+    if (kind === 'batter') {
+      const left = wallLeft(this.state, { x, y });
+      playEffect(this, left ? 'dirt' : 'explosion', cx, cy, { scale: left ? 1 : 0.8 });
+      sfx.play((s, t) => s.capturing(t));
+      this.repaintMap();
+      this.drawWalls();
+      this.popText(cx, cy - 10, left ? `Wall ${left}/${wallFull(this.state, { x, y })}` : 'Breach!', '#f2d98c');
+      return this.wait(500);
+    }
     if (kind === 'burn') playEffect(this, 'explosion', cx, cy, { scale: 0.8 });
     else playEffect(this, kind === 'bridge' ? 'splash' : 'dirt', cx, cy + 6, { scale: 1 });
     sfx.play((s, t) => s.capturing(t));
@@ -3426,6 +3441,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.trains.update(this.state, still) && !this.player) sfx.play((s, t) => s.train(t));
     this.drawCrabs();
     this.drawFires();
+    this.drawWalls();
     this.raiseFlags();
   }
 
@@ -4351,9 +4367,9 @@ export class BattleScene extends Phaser.Scene {
     this.tellTime();
     this.updateEvalBar?.();
     const s = this.state.active;
-    const col = SIDE_COLORS[s];
-    const won = this.state.result && SIDE_COLORS[this.state.result.winner];
-    this.headerText.setText(won ? `${won.name} victory` : `${col.name} to move`);
+    // by the name the battle gives the side: the second army is not the same people in every battle of a war
+    const named = (side: Side) => sideIn(this.state.scenario, side).name;
+    this.headerText.setText(this.state.result ? `${named(this.state.result.winner)} victory` : `${named(s)} to move`);
     this.drawHeadPlate(this.state.result?.winner ?? s);
     const ctrl = this.controllers[s] === 'human' ? 'Human' : 'Computer';
     const time = getHistorical() && historicalTime(this.state);
@@ -4669,6 +4685,7 @@ export class BattleScene extends Phaser.Scene {
         const stars = coverAt(this.state, h.x, h.y);
         out.push(`${name}${stars > info.defense ? ', rifle pits' : ''}  ${'★'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}`);
       }
+      if (t === 'wall' && wallFull(this.state, h)) out.push(`Wall strength  ${wallLeft(this.state, h)} of ${wallFull(this.state, h)}`);
       // torrential rain makes mud of the fields
       const costs = COST_KINDS.map(([word, type]) => `${word} ${cost(info.cost[type] + mire(this.state, type, t))}`).join(' · ');
       const wet = t === 'water' || t === 'mines' || t === 'chain';
@@ -6258,6 +6275,29 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Flames on every burning tile, and a small one on every unit that is on fire, flickering. */
+  private wallBars?: Phaser.GameObjects.Container;
+
+  /**
+   * How much of a battered city wall is left: a bar along the top of every tile of it that has been hit. A wall nobody has touched
+   * has none. The cracks in the wall's own picture say the same (ui/mapart.ts), so it is not told by the bar's length alone.
+   */
+  private drawWalls() {
+    this.wallBars?.destroy();
+    this.wallBars = undefined;
+    const hit = new Map<string, Point>();
+    for (const w of this.state.works ?? []) if (w.wall !== undefined && terrainAt(this.state, w.x, w.y) === 'wall') hit.set(key(w.x, w.y), { x: w.x, y: w.y });
+    if (!hit.size) return;
+    const bars = (this.wallBars = this.add.container(0, 0).setDepth(46));
+    const [w, h] = [TILE - 10, 5];
+    for (const p of hit.values()) {
+      const share = wallLeft(this.state, p) / wallFull(this.state, p);
+      const [x, y] = [centerX(p.x) - w / 2, centerY(p.y) - TILE / 2 + 2];
+      bars.add(this.add.rectangle(x - 1, y - 1, w + 2, h + 2, 0x101c44, 1).setOrigin(0));
+      bars.add(this.add.rectangle(x, y, w, h, 0x4a4032, 1).setOrigin(0));
+      bars.add(this.add.rectangle(x, y, Math.max(1, Math.round(w * share)), h, 0xe8dcb8, 1).setOrigin(0));
+    }
+  }
+
   private fireLayer?: Phaser.GameObjects.Container;
   private fireTop?: Phaser.GameObjects.Container;
   private drawFires() {

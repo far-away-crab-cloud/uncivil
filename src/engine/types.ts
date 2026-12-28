@@ -45,6 +45,8 @@ export type Terrain =
   | 'wire' // telegraph wire strung between stumps, at the height of a knee
   | 'mud' // a plowed field after days of rain: slow going, and nowhere to hide
   | 'rock' // a cliff or a mountainside too steep to climb: nobody crosses it, and nobody stands on it
+  | 'wall' // a city's wall: only those who man it stand on it, and it stands until it is battered down (works.ts)
+  | 'breach' // what is left of it then: a slope of rubble that anybody on foot can climb
   | 'objective';
 
 export interface Point {
@@ -75,6 +77,8 @@ export interface Unit {
   y: number;
   /** Strength 0-100. Displayed as 1-10 like Advance Wars style games. */
   hp: number;
+  /** For a ship: the kind of troops aboard (UnitSpec.carries). */
+  carries?: UnitType;
   moved: boolean;
   acted: boolean;
   order: AIOrder;
@@ -193,6 +197,8 @@ export interface UnitSpec {
   /** Why it starts below full strength, for its card: "only half a brigade". Kinds that are small by nature have theirs in src/ui/unitRow.ts. */
   under?: string;
   order?: AIOrder;
+  /** For a ship: the kind of troops aboard, which it can put ashore (works.ts). The unit is those troops from then on. */
+  carries?: UnitType;
 }
 
 export interface Character {
@@ -399,6 +405,11 @@ export interface Scenario {
   oldBlaze?: boolean;
   /** Tiles that are on fire when the battle starts. */
   startFires?: Point[];
+  /**
+   * A city's walls: the strength of each tile of wall, and the stretches that are weaker or stronger than the rest.
+   * A tile falls to 0 under battering (works.ts) and is a breach from then on.
+   */
+  walls?: { strength: number; parts?: { name?: string; area: [x0: number, y0: number, x1: number, y1: number]; strength: number }[] };
   /** Banks of the wide water that are cliffs and not beaches: the land tiles from (x0, y0) to (x1, y1). Only for looks. */
   cliffs?: { kind: 'rock' | 'clay' | 'boulders' | 'snow'; area: [x0: number, y0: number, x1: number, y1: number] }[];
   /** Things to look at that change nothing in the battle. */
@@ -711,4 +722,6 @@ export interface Work {
   eastWest?: boolean;
   /** Rifle pits dug here by infantry: a star of cover more. The ground itself is not changed. */
   pit?: boolean;
+  /** A city wall that has been battered and still stands: the strength it has left. The ground itself is not changed. */
+  wall?: number;
 }

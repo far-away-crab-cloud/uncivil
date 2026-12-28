@@ -20,7 +20,7 @@ export const STYLE_NOTES: Record<UnitStyle, string> = {
 export const isArmySet = (s: UnitStyle): s is ArmySet => (ARMY_SETS as readonly string[]).includes(s);
 
 /** The columns of the sheet, as KINDS in macedon/art/build_art.py: every kind, then the man with the standard. */
-const KINDS: readonly (UnitType | 'colors')[] = ['pike', 'guard', 'hoplite', 'levy', 'lancer', 'lighthorse', 'horsearcher', 'javelin', 'archer', 'chariot', 'elephant', 'colors'];
+const KINDS: readonly (UnitType | 'colors')[] = ['pike', 'guard', 'hoplite', 'levy', 'lancer', 'lighthorse', 'horsearcher', 'javelin', 'archer', 'chariot', 'elephant', 'galley', 'ramship', 'transport', 'garrison', 'engine', 'colors'];
 export const SET_COLUMNS = KINDS.length;
 export const SET_CELL = 64;
 

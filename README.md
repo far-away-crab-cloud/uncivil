@@ -913,6 +913,7 @@ Nobody won the real battle, so here either side can win by taking a place.
 - **Confederates** win by capturing Bushong's Hill with infantry by the end of turn 12, or by breaking the Union army (below 20%) after turn 9.
 - **Union** wins by holding the hill until then, or by breaking the Confederates (below 20%).
 - A cliff (`rock` terrain, `R` on a map) can be crossed by nobody and stood on by nobody. The Persian Gates of the second war are made of it.
+- A city wall (`wall` terrain, `M` on a map; a battle's `walls` gives its strength) is stood on only by the kinds made for it, until a kind that `batters` has brought a tile of it down to a breach (`breach`, `b`). A unit that `carries` another kind is a ship with those troops aboard, and lands them (`src/engine/works.ts`). RULES.md, 16, has the rules, and Tyre of the second war is built on them.
 - Deep mud (`mud` terrain) takes foot soldiers 2 moves and horses and guns 3, and gives no cover. A storm from turn 5 on cuts fire from beyond the next tile, and fire back at an attacker, by 20%.
 - A Union Signal Corps unit stands on Bushong's Hill.
 
@@ -1121,7 +1122,7 @@ The rules, the computer's play and the screens are meant to serve other wars too
 
 - **`src/`** is the engine and its screens. It should know of no war in particular.
 - **`uncivil/`** is the American Civil War: its battles, people, places and texts (`uncivil/src/scenario`), its pictures and sounds (`uncivil/src/assets`), the sources of its art (`uncivil/art`) and the pictures of its site (`uncivil/site`). It has the same folders as the project has, so a thing is found where it would be in `src/`. Another war gets a tree of its own beside it.
-- **`macedon/`** is the second war: Alexander against Persia, with six battles so far, Chaeronea, the Granicus, Issus, Gaugamela, the Persian Gates and the Hydaspes, and a campaign of them for each side (`macedon/TODO.md` has the plan for the rest). `npm run dev --setting=macedon` runs it, `SETTING=macedon npm run build` builds it into `dist-macedon`, and `SETTING=macedon npx vitest run` runs its tests (`macedon/tests`). [macedon/TODO.md](macedon/TODO.md) has where it stands. It is not published.
+- **`macedon/`** is the second war: Alexander against Persia, with seven battles, Chaeronea, the Granicus, Issus, Tyre, Gaugamela, the Persian Gates and the Hydaspes, and a campaign of them for each side (`macedon/TODO.md` has the plan for the rest). `npm run dev --setting=macedon` runs it, `SETTING=macedon npm run build` builds it into `dist-macedon`, and `SETTING=macedon npx vitest run` runs its tests (`macedon/tests`). [macedon/TODO.md](macedon/TODO.md) has where it stands. It is not published.
 
 Code in one tree imports code of the other by two names only, `@setting/...` for `uncivil/src/...` and `@core/...` for `src/...` (`tsconfig.json`, `vite.config.ts`, `vitest.config.ts`). A picture or a sound is reached by its path, because the build follows only paths there.
 

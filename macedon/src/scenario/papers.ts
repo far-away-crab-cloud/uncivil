@@ -140,6 +140,37 @@ export const PAPERS: Record<string, BattlePapers> = {
     // no picture yet: the scroll is printed without one
     pictures: {},
   },
+  'tyre-332bc': {
+    place: 'Tyre, Phoenicia',
+    wikipedia: 'https://en.wikipedia.org/wiki/Siege_of_Tyre_(332_BC)',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Tyre Has Fallen',
+        deck: 'After seven months the wall came down on the side nobody was watching.',
+        text: 'The herald of the Macedonians announces: King Alexander has taken Tyre. Rams carried on ships broke the wall on the south side, and the Hypaspists went in over gangways with the king among them. The fleets of Sidon and Cyprus forced both harbors at the same hour. King Azemilcus was found in the temple of Melqart and has been spared. The king will now make the sacrifice to Heracles that he asked leave to make in January.',
+      },
+      persia: {
+        headline: 'Tyre Throws the Macedonian Back into the Sea',
+        deck: 'His ships came with rams and gangways, and went away with neither.',
+        text: 'The herald of the Tyrians announces: the Macedonian Alexander has made his assault on the city, by the mole and by sea, and it has failed. His rams were burned at the foot of the wall and his picked men drowned under it. The city thanks Melqart, and reminds the envoys from Carthage that their fleet has still not been seen.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'The Sun Sets on the Walls of Tyre',
+        deck: 'The Macedonian is still outside them.',
+        text: 'The herald of the Tyrians announces: at dark the city was still ours, and the Macedonian Alexander was where he has been since January, which is outside it. He has a mole, and a fleet, and seven months fewer than he had.',
+      },
+    },
+    history: {
+      headline: 'Alexander Takes Tyre after Seven Months',
+      deck: 'A road through the sea, a borrowed fleet, and a weak place in the wall.',
+      text: 'Tyre stood on an island half a mile from the shore and refused to let Alexander in. He built a causeway toward it, and the Tyrians burned the towers on it. Then the ports of Phoenicia and the kings of Cyprus, whose ships had been the Persian fleet, came over to him with some 200 of them, and Tyre was shut in. Rams on ships found a weak stretch of wall on the south side. On a calm day in July he broke it down, sent in the Hypaspists and the brigade of Coenus over gangways, and forced both harbors at once. The Tyrians made a last stand at the shrine of Agenor.',
+      losses: 'Arrian counts 8,000 Tyrians killed and about 30,000 sold, and 400 Macedonian dead in the whole siege, which nobody believes. Diodorus and Curtius add that 2,000 men were crucified along the shore.',
+    },
+    pictures: {},
+  },
   'issus-333bc': {
     place: 'The river Pinarus, near Issus, Cilicia',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Issus',
