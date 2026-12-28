@@ -6,7 +6,7 @@ with bronze, silver and gold in rows (Brandy Station's medal is made from Stones
 blank one (EXTRA, in the order they were added), and the gray medal for a battle not won yet in the last column,
 and uncivil/src/assets/medals/honors.png: the Union and Confederate campaign medals, the laurel wreath and the medal box,
 and uncivil/src/assets/medals/campaigns.png: a medal for each campaign (CAMPAIGNS), in the same rows,
-and uncivil/src/assets/medals/stars.png: the gold and gray stars at 46, 26 and 20 pixels.
+and src/assets/ui/stars.png: the gold and gray stars at 46, 26 and 20 pixels.
 """
 import colorsys
 
@@ -805,4 +805,4 @@ if __name__ == '__main__':
             a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
             stars.paste(Image.fromarray(a), (x, row * 46))
             x += size
-    stars.save('uncivil/src/assets/medals/stars.png', optimize=True)
+    stars.save('src/assets/ui/stars.png', optimize=True)

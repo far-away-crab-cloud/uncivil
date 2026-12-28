@@ -15,6 +15,7 @@ import type { BattleScene, SavedBattle } from './scenes/BattleScene';
 import { dropBattle, resumeBattle, startBattle, waitingBattle } from './scenes/resume';
 import { reloadOptions } from './ui/settings';
 import { SIDES, isSide } from './engine/sides';
+import { TITLE } from '@setting/title';
 
 const GAME = 'most-uncivil';
 const VERSION = 2; // 2: several campaigns
@@ -114,9 +115,9 @@ export function readSave(text: string): SaveFile | string {
   try {
     f = JSON.parse(text);
   } catch {
-    return "That file isn't a Most Uncivil save.";
+    return `That file isn't a ${TITLE.name} save.`;
   }
-  if (!isObj(f) || f.game !== GAME) return "That file isn't a Most Uncivil save.";
+  if (!isObj(f) || f.game !== GAME) return `That file isn't a ${TITLE.name} save.`;
   if (!isInt(f.version) || f.version > VERSION) return 'That save comes from a newer version of the game.';
   if (f.battle != null && !battleOk(f.battle)) return 'The battle in that save is damaged, so nothing was loaded.';
   return { game: GAME, version: f.version, saved: typeof f.saved === 'string' ? f.saved : '', campaign: f.campaign ?? null, medals: f.medals ?? null, honors: f.honors ?? null, battle: (f.battle as SavedBattle) ?? null };

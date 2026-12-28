@@ -7,6 +7,7 @@ import { WORKS, type Replay } from './replay';
 import { findBattle } from '@setting/scenario/index';
 import { SIDES, isSide } from './engine/sides';
 import { store } from './store';
+import { TITLE } from '@setting/title';
 
 const KEY = 'uncivil.replays';
 /** The oldest go when there are more. */
@@ -152,6 +153,6 @@ export async function readReplay(text: string): Promise<Replay | string> {
   } catch {
     /* not one of ours */
   }
-  if (!v) return "That file isn't a Most Uncivil replay.";
+  if (!v) return `That file isn't a ${TITLE.name} replay.`;
   return replayOk(v) ? v : 'That replay is damaged, or comes from a newer version of the game.';
 }

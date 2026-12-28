@@ -12,7 +12,10 @@ const keyOf = (side: Side) => `${side}-train`;
 const STACK = { back: 15, down: 2 };
 
 export function loadTrains(scene: Phaser.Scene) {
-  for (const side of SIDES) if (!scene.textures.exists(keyOf(side))) scene.load.image(keyOf(side), TRAIN_PICTURES[side]);
+  for (const side of SIDES) {
+    const picture = TRAIN_PICTURES[side];
+    if (picture && !scene.textures.exists(keyOf(side))) scene.load.image(keyOf(side), picture);
+  }
 }
 
 /** Where on the screen the edge of the map is that a train comes in over. */

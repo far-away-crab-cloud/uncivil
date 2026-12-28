@@ -5,7 +5,7 @@ import { lettering, INK, PAPER, PAPER_DARK } from './theme';
 import { onTap, TAP_SLOP, touching } from './touch';
 
 const SHEET = 'interface';
-const SHEET_URL = new URL('../../uncivil/src/assets/menu/interface.png', import.meta.url).href;
+const SHEET_URL = new URL('../assets/ui/interface.png', import.meta.url).href;
 /** Panels and buttons in the sheet, with the size of their corners; the icons after them, with their own size. */
 const PIECES = { panel: 18, cream: 12, pointed: 12, gray: 12, brown: 12, blue: 12, red: 12, gold: 12, frame: 18, label: 8 };
 // the tick runs two pixels past the box's right edge
@@ -13,13 +13,13 @@ const ICONS = { box: [29, 28], ticked: [29, 28], knob: [21, 22] };
 type Piece = keyof typeof PIECES;
 const CELL = 48;
 const BAR = 'scrollbar';
-const BAR_URL = new URL('../../uncivil/src/assets/menu/scrollbar.png', import.meta.url).href;
+const BAR_URL = new URL('../assets/ui/scrollbar.png', import.meta.url).href;
 const SLIDER = 'slider';
-const SLIDER_URL = new URL('../../uncivil/src/assets/menu/slider.png', import.meta.url).href;
+const SLIDER_URL = new URL('../assets/ui/slider.png', import.meta.url).href;
 
 // ---- the small pictures on the buttons ----
 const PICTURES = 'menu-icons';
-const PICTURES_URL = new URL('../../uncivil/src/assets/menu/menu-icons.png', import.meta.url).href;
+const PICTURES_URL = new URL('../assets/ui/menu-icons.png', import.meta.url).href;
 /** What each picture shows, from the left. */
 const PICTURE_NAMES = ['sabers', 'kepi', 'medal', 'portrait', 'gear', 'spyglass', 'crate', 'satchel', 'quill', 'bugle', 'map', 'flag', 'cannon', 'back', 'magnifier', 'capture', 'watch', 'shield', 'boots', 'signpost', 'spade', 'glasses', 'bridge', 'torch', 'bandage', 'horse', 'stakes', 'orders', 'telescope'] as const;
 export type Picture = (typeof PICTURE_NAMES)[number];

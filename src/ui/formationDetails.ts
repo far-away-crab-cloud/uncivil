@@ -76,7 +76,7 @@ function linesOf(f: Formation, now?: Scenario): Line[] {
     const most = [...f.outings].sort((a, b) => b.units.length - a.units.length)[0];
     const parts = LEVELS.flatMap((level) => {
       const n = below(f).filter((b) => b.level === level).length;
-      const name = level === 'Fleets and ships' ? 'ships' : level.toLowerCase();
+      const name = (level as string) === 'Fleets and ships' ? 'ships' : level.toLowerCase();
       return n ? [`${n} ${n > 1 ? name : name.replace(/ies$/, n === 1 && name !== 'others' ? 'y' : 'ies').replace(/(?<!p)s$/, '')}`] : [];
     });
     out.push({ text: 'In the game', head: true });
@@ -136,7 +136,9 @@ export function formationDetails(scene: Phaser.Scene, c: Phaser.GameObjects.Cont
   words(tx, top + largeH / 2, named, large, SIDE_COLORS[f.side].css, most, 'bold');
   more.forEach((line, i) => words(tx, top + largeH + (i + 0.5) * lessH, line, less, SIDE_COLORS[f.side].css, most));
   let under = top + largeH + more.length * lessH;
-  const kind = f.unit ? UNIT_STATS[f.unit.type].label : f.level === 'Corps' ? 'Corps' : f.level === 'Armies' ? 'Army' : f.level === 'Fleets and ships' ? 'Fleet' : f.level.slice(0, -1);
+  // a war's own words for its levels: not every war has corps or fleets
+  const level: string = f.level;
+  const kind = f.unit ? UNIT_STATS[f.unit.type].label : level === 'Corps' ? 'Corps' : level === 'Armies' ? 'Army' : level === 'Fleets and ships' ? 'Fleet' : level.slice(0, -1);
   const about = wrapName(`${SIDE_COLORS[f.side].name} · ${kind}${f.army && f.army !== f.name ? ` · ${f.army}` : ''}`, fits(big ? 18 : 14, most), fits(big ? 18 : 14, most));
   for (const line of [about.first, ...about.more]) {
     words(tx, under + 9, line, big ? 18 : 14, FAINT, most);

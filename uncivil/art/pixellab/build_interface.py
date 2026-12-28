@@ -1,4 +1,4 @@
-"""Make uncivil/src/assets/menu/interface.png from the two interface sheets.
+"""Make src/assets/ui/interface.png from the two interface sheets.
 
 Each panel and button is cut down to its four corners with a short plain stretch between them, at
 twice its size, for the game to pull to any length. The pieces stand side by side in cells of 48 pixels.

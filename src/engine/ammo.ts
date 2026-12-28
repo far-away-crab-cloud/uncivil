@@ -70,8 +70,10 @@ const MOST = 3;
  * could reach that part from. A large body of reinforcements brings its own.
  */
 export function withOrdnance(sc: Scenario, terrain: Terrain[][]): Scenario {
-  if (!usesRule(sc)) return sc;
-  const spec = (side: Side, n: number, at: Point): UnitSpec => ({ id: `${side[0]}_${SUPPLY_WAGON.id}${n}`, side, type: SUPPLY_WAGON.type, name: SUPPLY_WAGON.name, leader: SUPPLY_WAGON.leader, x: at.x, y: at.y });
+  // a war whose men carry nothing that runs out has no wagon to bring more
+  const wagon = SUPPLY_WAGON;
+  if (!usesRule(sc) || !wagon) return sc;
+  const spec = (side: Side, n: number, at: Point): UnitSpec => ({ id: `${side[0]}_${wagon.id}${n}`, side, type: wagon.type, name: wagon.name, leader: wagon.leader, x: at.x, y: at.y });
   const men = (units: readonly UnitSpec[], side: Side) => units.filter((u) => u.side === side && VOLLEYS[u.type] !== undefined && terrain[u.y]?.[u.x] !== undefined);
   const units = [...sc.units];
   const reinforcements = sc.reinforcements.map((r) => ({ ...r, units: [...r.units] }));
@@ -104,7 +106,7 @@ const middle = (us: readonly Point[]): Point => ({ x: us.reduce((s, u) => s + u.
 
 /** The free tile nearest to `want` from which a wagon can drive to these units, off the objectives and clear of the enemy. */
 function spot(sc: Scenario, terrain: Terrain[][], all: readonly UnitSpec[], part: readonly UnitSpec[], foes: readonly UnitSpec[], want: Point): Point | null {
-  const cost = (x: number, y: number) => TERRAIN[terrain[y]?.[x]]?.cost[SUPPLY_WAGON.type] ?? Infinity;
+  const cost = (x: number, y: number) => (SUPPLY_WAGON && TERRAIN[terrain[y]?.[x]]?.cost[SUPPLY_WAGON.type]) ?? Infinity;
   const seen = new Set<string>();
   const open: Point[] = part.filter((u) => isFinite(cost(u.x, u.y))).map((u) => ({ x: u.x, y: u.y }));
   for (const p of open) seen.add(`${p.x},${p.y}`);

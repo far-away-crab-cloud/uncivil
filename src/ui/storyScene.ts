@@ -2,15 +2,12 @@
 
 import * as Phaser from 'phaser';
 import { INK_NUM } from './theme';
+import { PICTURES } from '@setting/ui/pictures';
+import type { Moment } from './warPictures';
 
-export type Moment = 'union-victory' | 'confederate-victory' | 'defeat' | 'surrender';
+export type { Moment };
 
-const URLS: Record<Moment, string> = {
-  'union-victory': new URL('../../uncivil/src/assets/scenes/union-victory.png', import.meta.url).href,
-  'confederate-victory': new URL('../../uncivil/src/assets/scenes/confederate-victory.png', import.meta.url).href,
-  defeat: new URL('../../uncivil/src/assets/scenes/defeat.png', import.meta.url).href,
-  surrender: new URL('../../uncivil/src/assets/scenes/surrender.png', import.meta.url).href,
-};
+const URLS: Record<Moment, string> = PICTURES.moments;
 export const SCENE_W = 344;
 export const SCENE_H = 192;
 

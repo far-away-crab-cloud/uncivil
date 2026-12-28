@@ -6,9 +6,10 @@ import type { Scenario } from '../engine/types';
 import { FRAMES, flagOf, type Tint } from '@setting/scenario/flags';
 import { badgeOf, type Badge } from '@setting/scenario/formationFacts';
 import type { Formation } from '@setting/scenario/orderOfBattle';
+import { PICTURES } from '@setting/ui/pictures';
 
 const KEY = 'standards';
-const URL_ = new URL('../../uncivil/src/assets/flags/standards.png', import.meta.url).href;
+const URL_ = PICTURES.standards;
 const ACROSS = 10;
 const GAP = 2; // clear round each picture, or the next one shows at the edge of a flag drawn small
 export const STANDARD = { w: 128, h: 96 };
@@ -36,7 +37,8 @@ export const badgeSaid = (f: Formation): string | null => {
   const b = badgeOf(f);
   if (!b) return null;
   const color = ['', 'red', b.corps === 'XIX' ? 'blue' : 'white', b.corps === 'XIX' ? 'white' : 'blue', b.corps === 'XV' ? 'yellow' : 'green'][b.division];
-  return `Badge: ${color ? SAID[b.badge].replace(/^an? /, `a ${color} `) : SAID[b.badge]}, worn on the cap ${b.from < 1864 ? 'from 1863 on' : 'late in the war'}.`;
+  const said: string = SAID[b.badge];
+  return `Badge: ${color ? said.replace(/^an? /, `a ${color} `) : said}, worn on the cap ${b.from < 1864 ? 'from 1863 on' : 'late in the war'}.`;
 };
 
 /** What its flag was, where it is not only the national one. */
@@ -75,7 +77,7 @@ function drawBadge(g: Phaser.GameObjects.Graphics, badge: Badge, color: number) 
       sabers: () => [1, -1].forEach((m) => { poly([[-17, 15], [-14, 18], [6, 2], [16, -10], [20, -21], [10, -10], [0, 0]].map(([x, y]) => ({ x: x * m, y }))); poly([[-16, 6], [-13, 4], [-5, 14], [-8, 16]].map(([x, y]) => ({ x: x * m, y }))); }),
       square: () => poly([{ x: 0, y: -19 }, { x: 19, y: 0 }, { x: 0, y: 19 }, { x: -19, y: 0 }]),
     };
-    shapes[badge]();
+    (shapes as Record<string, () => void>)[badge]();
   };
   pass(0x2b2419, 1.14);
   pass(color, 1);
@@ -94,7 +96,7 @@ export function makeStandard(scene: Phaser.Scene, f: Formation, x: number, y: nu
   if (badge) {
     // the middle of the cloth, which is from 22 to 77 high there, so that the whole badge is on it; a three-cornered one is widest at the pole
     const pennant = /-[1-4]$/.test(frame);
-    const g = scene.add.graphics({ x: pennant ? 45 : frame === 'headquarters' ? 60 : 68, y: pennant ? 47 : 49 }).setScale(pennant ? 0.62 : 0.88);
+    const g = scene.add.graphics({ x: pennant ? 45 : (frame as string) === 'headquarters' ? 60 : 68, y: pennant ? 47 : 49 }).setScale(pennant ? 0.62 : 0.88);
     drawBadge(g, badge, TINTS[color ?? 'red']);
     c.add(g);
   }

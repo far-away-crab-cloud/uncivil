@@ -3,35 +3,24 @@
 import * as Phaser from 'phaser';
 import type { Side } from '../engine/types';
 import { WAR } from '../war/campaigns';
-import { TUTORIAL } from '@setting/scenario/index';
 import { makeSideFlag } from './flags';
 import { getSideLetters } from './settings';
 import { lettering, SIDE_COLORS } from './theme';
 import { SIDE } from '../engine/sides';
 import { SIDES, forBoth } from '../engine/sides';
+import { PICTURES } from '@setting/ui/pictures';
 
-const SHEET = new URL('../../uncivil/src/assets/medals/medals.png', import.meta.url).href;
+const SHEET = PICTURES.medals;
 const KEY = 'medals';
 const FRAME = { frameWidth: 44, frameHeight: 64 };
-/**
- * The battle on each column of the sheet, and the gray medal after them. Bronze, silver and gold are the rows.
- * A battle added later goes at the end, whatever its date, as in EXTRA in uncivil/art/pixellab/build_medals.py.
- */
-const ORDER = [
-  TUTORIAL.id, 'bull-run-1861', 'wilsons-creek-1861', 'fort-donelson-1862', 'shiloh-1862', 'gaines-mill-1862', 'second-bull-run-1862', 'antietam-1862',
-  'perryville-1862', 'fredericksburg-1862', 'stones-river-1862', 'chancellorsville-1863', 'champion-hill-1863', 'brandy-station-1863', 'gettysburg-1863',
-  'chickamauga-1863', 'chattanooga-1863', 'wilderness-1864', 'spotsylvania-1864', 'cold-harbor-1864', 'atlanta-1864', 'cedar-creek-1864', 'franklin-1864',
-  'nashville-1864', 'five-forks-1865', 'galveston-1863', 'mobile-bay-1864', 'hampton-roads-1862', 'memphis-1862', 'crater-1864', 'new-orleans-1862', 'port-hudson-1863', 'island-10-1862', 'corinth-1862', 'seven-pines-1862', 'pea-ridge-1862', 'iuka-1862', 'olustee-1864', 'chantilly-1862', 'malvern-hill-1862', 'sailors-creek-1865', 'bentonville-1865', 'fort-sumter-1861', 'fort-henry-1862', 'plum-point-1862', 'vicksburg-1863', 'kennesaw-1864', 'glorieta-1862', 'fort-wagner-1863', 'fort-sanders-1863', 'new-market-1864', 'monocacy-1864', 'winchester-1862', 'appomattox-1865', 'jonesborough-1864', 'resaca-1864', 'petersburg-1864', 'third-winchester-1864', 'westport-1864', 'prairie-grove-1862', 'fort-fisher-1865', 'williamsport-1863',
-];
+/** The battle on each column of the sheet, and the gray medal after them. Bronze, silver and gold are the rows. */
+const ORDER = PICTURES.medalOrder;
 const COLUMNS = ORDER.length + 1;
 
-const HONORS = new URL('../../uncivil/src/assets/medals/honors.png', import.meta.url).href;
-const CAMPAIGNS = new URL('../../uncivil/src/assets/medals/campaigns.png', import.meta.url).href;
-/** The campaign on each column of its sheet, as in CAMPAIGNS in uncivil/art/pixellab/build_medals.py. */
-const CAMPAIGN_ORDER = [
-  'potomac-1', 'tennessee-1', 'potomac-2', 'tennessee-2', 'cumberland', 'sherman', 'potomac-3', 'valley', 'navy', 'far-west', 'virginia-1', 'confederate-tennessee-1',
-  'mississippi-1', 'virginia-2', 'mississippi-2', 'confederate-tennessee-2', 'confederate-tennessee-3', 'virginia-3', 'confederate-valley', 'confederate-coast', 'confederate-far-west', 'war:union', 'war:confederate',
-];
+const HONORS = PICTURES.honors;
+const CAMPAIGNS = PICTURES.campaignMedals;
+/** The campaign on each column of its sheet. */
+const CAMPAIGN_ORDER = PICTURES.campaignMedalOrder;
 /** Frames of the honors sheet. */
 const CAMPAIGN_MEDAL = forBoth((s) => SIDES.indexOf(s));
 const WREATH = 2;
@@ -98,7 +87,7 @@ export function makeMedal(scene: Phaser.Scene, battle: string, stars: number, x:
 }
 
 /** Gold and gray stars, from the medal sheets. Each row has them 46, 26 and 20 pixels wide, side by side. */
-const STARS = new URL('../../uncivil/src/assets/medals/stars.png', import.meta.url).href;
+const STARS = new URL('../assets/ui/stars.png', import.meta.url).href;
 const STAR_SIZES = [46, 26, 20];
 
 export function loadStars(scene: Phaser.Scene) {

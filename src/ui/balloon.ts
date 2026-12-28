@@ -4,9 +4,10 @@
 import * as Phaser from 'phaser';
 import type { DialogLine, Point } from '../engine/types';
 import { MAP_X, MAP_Y, TILE } from './theme';
+import { PICTURES } from '@setting/ui/pictures';
 
 const KEY = 'balloon';
-const URL_ = new URL('../../uncivil/src/assets/scenes/balloon.png', import.meta.url).href;
+const URL_ = PICTURES.balloon;
 const W = 128;
 const H = 192;
 /** The balloon's middle, a little left of the picture's. */
@@ -18,7 +19,7 @@ const POSES: Pose[] = ['telescope', 'notebook', 'pointing'];
 const DEPTH = 69;
 
 export function loadBalloon(scene: Phaser.Scene) {
-  if (!scene.textures.exists(KEY)) scene.load.spritesheet(KEY, URL_, { frameWidth: W, frameHeight: H });
+  if (URL_ && !scene.textures.exists(KEY)) scene.load.spritesheet(KEY, URL_, { frameWidth: W, frameHeight: H });
 }
 
 export interface Balloon {

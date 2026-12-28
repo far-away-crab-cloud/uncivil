@@ -1,4 +1,4 @@
-"""The headings of the unit's table in the side panel, and its yes and no: uncivil/src/assets/units/attributes.png.
+"""The headings of the unit's table in the side panel, and its yes and no: src/assets/ui/attributes.png.
 
 A walking man (movement), a cross as on a medical kit (health), a crosshair (range), the man walking up to a bullseye
 (moves and attacks in one turn), a medal (veteran stars), a bullet (ammunition), a bullet and a cross (medical supplies),

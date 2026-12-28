@@ -5,7 +5,7 @@
 
 /** What a unit is heard as when it moves, when that is not footsteps; and when it strikes, when that is not a volley. The war says which of its kinds are which. */
 export type MoveSound = 'gallop' | 'steamer';
-export type StrikeSound = 'charge' | 'gun' | 'shot';
+export type StrikeSound = 'charge' | 'gun' | 'shot' | 'clash' | 'ride' | 'arrows';
 import { setSinger, songTime, type SungLine } from './brevet';
 import { Clips } from './clips';
 import { music } from './music';
@@ -172,13 +172,31 @@ export class SfxSynth {
 
   // ---- combat -------------------------------------------------------------
 
-  /** Close attack or return fire: a charge of horsemen, a light gun, one aimed shot, or without any of these a volley. `power` (0-1) is the strength of the firing unit. */
+  /**
+   * Close attack or return fire: a charge of horsemen, a light gun, one aimed shot, or without any of these a volley. Where no powder
+   * is burned: a clash of spears and shields, horsemen riding in with them, or a flight of arrows or javelins. `power` (0-1) is the strength of the firing unit.
+   */
   strike(at: number, how: StrikeSound | undefined, power: number) {
     if (how === 'charge') {
       if (this.clip('charge', at, 0.3 + power * 0.25)) return;
       this.gallop(at, 0.24, 0.4);
       this.musketry(at + 0.04, 2 + Math.round(power * 2), 0.2, 0.3); // pistols and carbines
       for (let i = 0; i < 2 + Math.round(power * 3); i++) this.saber(at + 0.08 + i * rand(0.07, 0.11), 0.13);
+    } else if (how === 'clash' || how === 'ride') {
+      if (this.clip(how, at, 0.3 + power * 0.25)) return;
+      if (how === 'ride') this.gallop(at, 0.24, 0.4);
+      for (let i = 0; i < 3 + Math.round(power * 4); i++) {
+        const t = at + 0.05 + i * rand(0.06, 0.1);
+        this.saber(t, 0.12);
+        if (i % 2) this.tone(t, 0.06, 0.25, 'triangle', rand(120, 190), 70); // a shield takes it
+      }
+    } else if (how === 'arrows') {
+      if (this.clip('arrows', at, 0.35 + power * 0.25)) return;
+      for (let i = 0; i < 3 + Math.round(power * 5); i++) {
+        const t = at + i * rand(0.03, 0.07);
+        this.noise(t, 0.16, 0.12, { type: 'bandpass', freq: rand(2400, 3400), endFreq: 900 });
+        this.tone(t + 0.3, 0.04, 0.18, 'triangle', rand(170, 240), 80);
+      }
     } else if (how === 'gun') {
       this.cannon(at, 0); // light guns, fired straight at the target
     } else if (how === 'shot') {

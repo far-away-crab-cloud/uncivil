@@ -54,7 +54,7 @@ export const rowsOf = (lanes: Lane[], each: number, wide: number): Row[] =>
 /** How many men, if the number of every fighting unit is known, and how many units. */
 export function sizeOf(posts: Post[]): { units: number; men: number | null } {
   const units = [...new Set(posts.flatMap((p) => p.units.map((u) => u)))];
-  const fighting = units.filter((u) => levelOfUnit(u) !== 'Others');
+  const fighting = units.filter((u) => (levelOfUnit(u) as string) !== 'Others');
   const men = fighting.map((u) => menOf(posts[0].battle.id, u)?.men);
   return { units: units.length, men: men.length && men.every((n) => n) ? men.reduce<number>((a, n) => a + n!, 0) : null };
 }
@@ -91,11 +91,11 @@ let wall: { army: Formation; days: number }[] | null = null;
 export function wallOf(days: (f: Formation) => Day[]): Formation[] {
   if (!wall) {
     // a flotilla that served under an army once had other battles of its own
-    const alone = new Set(formations().filter((f) => f.level === 'Fleets and ships' && !f.unit && aloneIn(f)));
+    const alone = new Set(formations().filter((f) => (f.level as string) === 'Fleets and ships' && !f.unit && aloneIn(f)));
     const kinds: Kind[] = ['Army', 'Fleet', 'Garrison or district'];
     const place = (f: Formation) => kinds.indexOf(kindOf(f));
     wall = formations()
-      .filter((f) => f.level === 'Armies' || (f.level === 'Fleets and ships' && alone.has(f)))
+      .filter((f) => f.level === 'Armies' || ((f.level as string) === 'Fleets and ships' && alone.has(f)))
       .map((army) => ({ army, days: days(army).length }))
       .sort((a, b) => Number(b.days > 1) - Number(a.days > 1) || (a.days > 1 ? b.days - a.days : place(a.army) - place(b.army)));
   }

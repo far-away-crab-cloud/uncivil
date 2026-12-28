@@ -12,18 +12,18 @@ import { dialogPanel, plaque } from './widgets';
  * 192 wide, so that the striking claw, which reaches past the square, has room and stays out of the next pose.
  */
 export const CRAB_KEY = 'giant-crab';
-const CRAB_URL = new URL('../../uncivil/src/assets/units/giant-crab.png', import.meta.url).href;
+const CRAB_URL = new URL('../assets/ui/giant-crab.png', import.meta.url).href;
 export const CRAB_FRAME = 128;
 const CRAB_FRAME_W = 192;
 export const CRAB_POSE = { stand: 0, scuttle: 1, strike: 2, hurt: 3 } as const;
 
 /** Its 256x256 portrait, for the speech box. */
 export const CRAB_FACE = 'giant-crab-portrait';
-const FACE_URL = new URL('../../uncivil/src/assets/units/giant-crab-portrait.png', import.meta.url).href;
+const FACE_URL = new URL('../assets/ui/giant-crab-portrait.png', import.meta.url).href;
 
 /** Charging and firing its laser eyes, crackling with lightning: 256x256, drawn a little larger than its poses. */
 export const CRAB_LASER_POSE = 'giant-crab-laser';
-const LASER_POSE_URL = new URL('../../uncivil/src/assets/units/giant-crab-laser.png', import.meta.url).href;
+const LASER_POSE_URL = new URL('../assets/ui/giant-crab-laser.png', import.meta.url).href;
 /** Scale for the laser pose, as a share of the scale for its 128-pixel poses: the crab fills more of this picture. */
 export const LASER_POSE_SCALE = 120 / 239;
 

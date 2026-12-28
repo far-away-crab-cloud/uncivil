@@ -201,6 +201,7 @@ import { FIRST, SECOND, isSide, forBoth, oneOrMany, They, bareSide, sidesWith } 
 import { can } from '../engine/kinds';
 import { COST_KINDS, COST_SHIP, UNIT_LOOKS } from '@setting/ui/unitLooks';
 import { CHARGE_SPENT, chargeSpent } from '../engine/rules';
+import { TITLE } from '@setting/title';
 
 const canStillAct = (count: number) => `${count} unit${count === 1 ? '' : 's'} can still act`;
 
@@ -3790,7 +3791,9 @@ export class BattleScene extends Phaser.Scene {
     const angle = Math.atan2(by - ay, bx - ax);
     const ahead = (d: number): [number, number] => [ax + Math.cos(angle) * d, ay + Math.sin(angle) * d];
     if (rocks) return this.throwRocks(ax, ay, bx, by);
-    if (UNIT_LOOKS[type].strikes === 'charge') return playEffect(this, 'sabers', (ax + bx) / 2, (ay + by) / 2, { grow: 1.25 });
+    const how = UNIT_LOOKS[type].strikes;
+    if (how === 'charge' || how === 'clash' || how === 'ride') return playEffect(this, 'sabers', (ax + bx) / 2, (ay + by) / 2, { grow: 1.25 });
+    if (how === 'arrows') return this.throwRocks(ax, ay, bx, by, true);
     const guns = UNIT_STATS[type].guns;
     playEffect(this, guns ? 'cannon' : 'volley', ...ahead(guns ? 38 : 30), { angle, scale: UNIT_LOOKS[type].flash ?? 0.85 });
     if (guns && UNIT_STATS[type].indirect) return; // its shell makes its own mark
@@ -3799,17 +3802,21 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Rocks from one unit at the next, each with a throw of its own. */
-  private throwRocks(ax: number, ay: number, bx: number, by: number) {
+  private throwRocks(ax: number, ay: number, bx: number, by: number, arrows = false) {
     for (let i = 0; i < 7; i++) {
       const [sx, sy, ex, ey] = [ax + Phaser.Math.Between(-12, 12), ay + Phaser.Math.Between(-10, 10), bx + Phaser.Math.Between(-14, 14), by + Phaser.Math.Between(-6, 14)];
       const high = Phaser.Math.Between(16, 34);
-      const rock = this.add.rectangle(sx, sy, 6, 5, i % 2 ? 0x8d8578 : 0x6d655a).setStrokeStyle(1, 0x101c44).setDepth(41);
+      const rock = arrows ? this.add.rectangle(sx, sy, 11, 2, 0x4a3524).setDepth(41) : this.add.rectangle(sx, sy, 6, 5, i % 2 ? 0x8d8578 : 0x6d655a).setStrokeStyle(1, 0x101c44).setDepth(41);
       this.tweens.add({
         targets: rock,
-        angle: 360,
+        angle: arrows ? 0 : 360,
         delay: i * 45,
         duration: 280,
-        onUpdate: (tw: Phaser.Tweens.Tween) => rock.setPosition(sx + (ex - sx) * tw.progress, sy + (ey - sy) * tw.progress - Math.sin(tw.progress * Math.PI) * high),
+        onUpdate: (tw: Phaser.Tweens.Tween) => {
+          rock.setPosition(sx + (ex - sx) * tw.progress, sy + (ey - sy) * tw.progress - Math.sin(tw.progress * Math.PI) * high);
+          // an arrow points the way it flies, up and then down
+          if (arrows) rock.setRotation(Math.atan2(ey - sy - Math.cos(tw.progress * Math.PI) * Math.PI * high, ex - sx));
+        },
         onComplete: () => rock.destroy(),
       });
     }
@@ -4020,7 +4027,7 @@ export class BattleScene extends Phaser.Scene {
     this.momentText = this.testing ? null : this.add.text(DATE_X, PLATE_Y + 12, '', { ...lettering(14, 'bold'), color: '#fffdf0' }).setOrigin(0, 0.5);
     this.dateText = this.testing ? null : this.add.text(DATE_X, PLATE_Y + 26, '', { ...lettering(13), color: '#b4c3ea' }).setOrigin(0, 0.5);
     // a video has the game's address: over the side panel, or under the name where that is left out
-    const address = this.film?.options.address ? 'uncivil.zaptillion.net' : '';
+    const address = this.film?.options.address ? TITLE.address : '';
     const beside = !!address && this.film!.options.panel;
     if (beside) {
       drawInfoPlate(this.add.graphics(), PANEL_X, PLATE_Y, PANEL_W, PLATE_H);
@@ -4649,8 +4656,10 @@ export class BattleScene extends Phaser.Scene {
       // torrential rain makes mud of the fields
       const costs = COST_KINDS.map(([word, type]) => `${word} ${cost(info.cost[type] + mire(this.state, type, t))}`).join(' · ');
       const wet = t === 'water' || t === 'mines' || t === 'chain';
-      if (wet && focus && !this.state.scenario.upstream) out[out.length - 1] += `  ships ${cost(info.cost[COST_SHIP])}`;
-      else if (wet) out.push(`Move cost  ships ${cost(info.cost[COST_SHIP])}${this.state.scenario.upstream ? ', 1 more against the current' : ''} · others –`);
+      const ship = COST_SHIP;
+      if (wet && !ship) out.push('No unit can cross');
+      else if (wet && ship && focus && !this.state.scenario.upstream) out[out.length - 1] += `  ships ${cost(info.cost[ship])}`;
+      else if (wet && ship) out.push(`Move cost  ships ${cost(info.cost[ship])}${this.state.scenario.upstream ? ', 1 more against the current' : ''} · others –`);
       else if (focus && !firing) out[out.length - 1] += `  ${costs}`; // the unit needs the room
       else if (!firing) out.push(`Move cost  ${costs}`);
       const near = this.dangers().get(key(h.x, h.y)) ?? 0;

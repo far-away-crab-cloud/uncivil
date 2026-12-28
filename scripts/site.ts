@@ -29,7 +29,7 @@ import { PAPERS, realPicture } from '@setting/scenario/papers';
 import { everyone, type Person } from '@setting/scenario/people';
 import { everyPlace, type Place } from '@setting/scenario/places';
 import { setColumn, SET_CELL } from '@setting/ui/armySets';
-import { portraitOf } from '../src/ui/portraitSheets';
+import { portraitOf } from '@setting/ui/portraitSheets';
 import { UNIT_GROUPS, UNIT_NOTES } from '@setting/ui/unitNotes';
 import { anchorOf, esc, markdown } from './markdown';
 import { cut, readPng, writePng, type Pixels } from './png';

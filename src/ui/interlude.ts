@@ -19,10 +19,9 @@ import { makeButton, panel } from './widgets';
 import { onAction } from './controls';
 import { SIDES, SIDE, FIRST, SECOND } from '../engine/sides';
 import { can } from '../engine/kinds';
+import { scenePicture, WALKS } from '@setting/ui/pictures';
 
 const PLACES: Place[] = ['camp', 'road', 'river', 'bluff', 'mountains', 'burning', 'winter', 'trenches', 'harbor', 'valley', 'prairie', 'richmond'];
-const PICTURES = import.meta.glob<string>('../../uncivil/src/assets/scenes/story-*.png', { eager: true, query: '?url', import: 'default' });
-const WALKS = import.meta.glob<string>('../../uncivil/src/assets/scenes/{*-march,*-colors,intro-*}.png', { eager: true, query: '?url', import: 'default' });
 /** The pictures are shown this many times as large. */
 const K = 3;
 const LAND_Y = 184;
@@ -62,7 +61,7 @@ const nameOf = (path: string) => path.replace(/^.*\/|\.png$/g, '');
 export function loadInterlude(scene: Phaser.Scene, shots: Shot[]) {
   const places = new Set(shots.map((s) => s.place));
   for (const place of PLACES) {
-    const url = PICTURES[`../../uncivil/src/assets/scenes/story-${place}.png`];
+    const url = scenePicture(`story-${place}`);
     if (places.has(place) && url && !scene.textures.exists(`story-${place}`)) scene.load.image(`story-${place}`, url);
   }
   for (const [path, url] of Object.entries(WALKS)) {

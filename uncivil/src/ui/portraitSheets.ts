@@ -11,7 +11,7 @@ export const CROP = { x: 9, y: 1, w: 49, h: 63 };
 export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: number; h: number } }[] = [
   {
     key: 'portraits-1',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-1.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-1.png', import.meta.url).href,
     who: [
       'grant', 'sheridan', 'thomas', 'meade',
       'mcdowell', 'hooker', 'hancock', 'sherman',
@@ -21,7 +21,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-2',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-2.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-2.png', import.meta.url).href,
     who: [
       'burnside', 'porter', 'rosecrans', 'anderson',
       'couch', 'mcclellan', 'pope', 'buell',
@@ -31,7 +31,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-3',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-3.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-3.png', import.meta.url).href,
     who: [
       'howard', 'wright', 'warren', 'mcpherson',
       'logan', 'custer', 'mcclernand', 'garfield',
@@ -41,7 +41,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-4',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-4.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-4.png', import.meta.url).href,
     who: [
       'mccook', 'sickles', 'lewwallace', 'sigel',
       'lyon', 'sumner', 'meagher', 'chamberlain',
@@ -51,7 +51,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-5',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-5.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-5.png', import.meta.url).href,
     who: [
       'buford', 'reynolds', 'sedgwick', 'kearny',
       'schofield', 'upton', 'heintzelman', 'doubleday',
@@ -61,7 +61,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-6',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-6.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-6.png', import.meta.url).href,
     who: [
       'ricketts', 'crittenden', 'birney', 'blair',
       'sykes', 'merritt', 'slocum', 'gilbert',
@@ -71,7 +71,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-7',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-7.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-7.png', import.meta.url).href,
     who: [
       'ayres', 'potter', 'berdan', 'vancleve',
       'mitchell', 'rotyler', 'tgstevenson', 'pleasonton',
@@ -81,7 +81,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-8',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-8.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-8.png', import.meta.url).href,
     who: [
       'dmgregg', 'kilpatrick', 'duffie', 'ames',
       'banks', 'keyes', 'ord', 'farragut',
@@ -92,7 +92,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   // some are for battles that may come later: they wait on the People screen (WAITING in scenario/people.ts)
   {
     key: 'portraits-10',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-10.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-10.png', import.meta.url).href,
     who: [
       'vanbrunt', 'gumorris', 'jbsmith', 'worden',
       'sdgreene', 'cjones', 'jrtucker', 'foote',
@@ -102,7 +102,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-9',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-9.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-9.png', import.meta.url).href,
     who: [
       'myer', 'burrell', 'renshaw', 'wainwright',
       'edwardlea', 'craven', 'drayton', 'jouett',
@@ -112,7 +112,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-11',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-11.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-11.png', import.meta.url).href,
     who: [
       'griffin', 'getty', 'wilson', 'cfsmith',
       'gibbon', 'hayes', 'emory', 'schurz',
@@ -122,7 +122,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-12',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-12.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-12.png', import.meta.url).href,
     who: [
       'barry', 'sturgis', 'totten', 'butterfield',
       'cox', 'dodge', 'leggett', 'starkweather',
@@ -132,7 +132,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-13',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-13.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-13.png', import.meta.url).href,
     who: [
       'hunter', 'hurlbut', 'mansfield', 'mcarthur',
       'peabody', 'tyler', 'webster', 'whlwallace',
@@ -142,20 +142,20 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-14',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-14.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-14.png', import.meta.url).href,
     who: [
       'jcdavis', 'seymour',
     ],
   },
   {
     key: 'portraits-15',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-15.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-15.png', import.meta.url).href,
     cell: { w: 98, h: 126 },
     who: ['chdavis', 'awellet', 'jemontgomery', 'mjthompson'],
   },
   {
     key: 'portraits-16',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-16.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-16.png', import.meta.url).href,
     cell: { w: 62, h: 80 },
     who: [
       'pleasants', 'reese', 'ledlie', 'ferrero',
@@ -164,7 +164,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-17',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-17.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-17.png', import.meta.url).href,
     who: [
       'tbailey', 'csboggs', 'hhbell', 'warley',
       'huger', 'kennon', 'dwight', 'cailloux',
@@ -175,7 +175,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   // the last seven are for battles that may come later
   {
     key: 'portraits-18',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-18.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-18.png', import.meta.url).href,
     who: [
       'jwbissell', 'eapaine', 'schamilton', 'letterman',
       'mackall', 'hollins', 'lmwalker', 'gantt',
@@ -186,7 +186,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   // Corinth, with a real eagle
   {
     key: 'portraits-19',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-19.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-19.png', import.meta.url).href,
     who: [
       'oldabe', 'cshamilton', 'tadavies', 'mckean',
       'hackleman', 'jwfuller', 'mower', 'mmcrocker',
@@ -197,7 +197,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   // Seven Pines and Pea Ridge
   {
     key: 'portraits-20',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-20.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-20.png', import.meta.url).href,
     who: [
       'lowe', 'naglee', 'curtis', 'osterhaus',
       'asboth', 'eacarr', 'vandever', 'pettigrew',
@@ -208,7 +208,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   // Iuka, Olustee and Chantilly
   {
     key: 'portraits-21',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-21.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-21.png', import.meta.url).href,
     who: [
       'sanborn', 'sears', 'jrhawley', 'fribley',
       'wbarton', 'jmontgomery', 'hallowell', 'swails',
@@ -219,7 +219,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   // Malvern Hill, Sailor's Creek and division commanders
   {
     key: 'portraits-22',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-22.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-22.png', import.meta.url).href,
     who: [
       'hunt', 'tomcuster', 'humphreys', 'keifer',
       'steinwehr', 'whfrench', 'rwjohnson', 'jcrobinson',
@@ -230,7 +230,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   // more division commanders
   {
     key: 'portraits-23',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-23.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-23.png', import.meta.url).href,
     who: [
       'kimball', 'morell', 'negley', 'ruger',
       'mlsmith', 'wheaton', 'aswilliams', 'drjones',
@@ -240,7 +240,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-24',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-24.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-24.png', import.meta.url).href,
     who: [
       'jgfoster', 'njhall', 'gvfox', 'carlin',
       'jdmorgan', 'rsripley', 'pryor', 'wigfall',
@@ -249,7 +249,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-25',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-25.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-25.png', import.meta.url).href,
     who: [
       'stembel', 'kilty', 'steele', 'jegriffith',
       'jhforney', 'martinsmith', 'waul', 'harker',
@@ -259,7 +259,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-26',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-26.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-26.png', import.meta.url).href,
     who: [
       'tappan', 'chivington', 'mchaves', 'scurry',
       'pyron', 'raguet', 'shropshire', 'valle',
@@ -269,7 +269,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-27',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-27.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-27.png', import.meta.url).href,
     who: [
       'snbenjamin', 'fwjudge', 'bghumphreys', 'gbryan',
       'stahel', 'thoburn', 'hadupont', 'wharton',
@@ -279,7 +279,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-28',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-28.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-28.png', import.meta.url).href,
     who: [
       'rtaylor', 'cswinder', 'crwheat', 'jwlatimer',
       'ghgordon', 'bgrimes', 'rmackenzie', 'eparker',
@@ -289,7 +289,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-29',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-29.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-29.png', import.meta.url).href,
     who: [
       'hindman', 'herron', 'ahterry', 'wlamb',
       'nmcurtis', 'bharrison', 'darussell', 'jennison',
@@ -299,7 +299,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-30',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-30.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-30.png', import.meta.url).href,
     who: [
       'jnewton', 'ahays', 'gsgreene', 'jccaldwell',
       'wdpender', 'emlaw', 'westarke', 'trobriand',
@@ -310,7 +310,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   // these two are only on the People screen so far
   {
     key: 'portraits-politicians',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-politicians.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-politicians.png', import.meta.url).href,
     who: [
       'lincoln', 'seward', 'stanton', 'chase',
       'welles', 'ajohnson', 'stevens', 'douglass',
@@ -320,7 +320,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   },
   {
     key: 'portraits-people',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-people.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-people.png', import.meta.url).href,
     who: [
       'u_private', 'u_sergeant', 'drummer', 'gunner',
       'c_private', 'veteran', 'boy', 'c_sergeant',
@@ -331,7 +331,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
   {
     // faces for the made-up people of random battles
     key: 'portraits-random',
-    url: new URL('../../uncivil/src/assets/portraits/portraits-random.png', import.meta.url).href,
+    url: new URL('../assets/portraits/portraits-random.png', import.meta.url).href,
     who: [
       'rand_u1', 'rand_u2', 'rand_u3', 'rand_u4',
       'rand_c1', 'rand_c2', 'rand_c3', 'rand_c4',

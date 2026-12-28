@@ -3,8 +3,8 @@
 import type * as Phaser from 'phaser';
 import type { Place } from '@setting/scenario/places';
 import { onTap } from './touch';
+import { placePicture as fileOf } from '@setting/ui/pictures';
 
-const FILES = import.meta.glob<string>('../../uncivil/src/assets/places/*.png', { eager: true, query: '?url', import: 'default' });
 /** As they are drawn, in their own pixels. */
 export const PICTURE = { w: 192, h: 144 };
 
@@ -14,7 +14,7 @@ function load(scene: Phaser.Scene, p: Place): Promise<boolean> {
   const { textures } = scene;
   return new Promise((done) => {
     if (textures.exists(key(p))) return done(true);
-    const file = FILES[`../../uncivil/src/assets/places/${p.id}.png`];
+    const file = fileOf(p.id);
     if (!file) return done(false);
     const img = new Image();
     img.onload = () => {

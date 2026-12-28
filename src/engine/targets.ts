@@ -8,7 +8,7 @@ import { moveOf } from './bonus';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
 import { getDifficulty } from './difficulty';
 import { moraleForecast } from './morale';
-import { attackRange, canCounter, computeDamage, fights, hasFallen, shareLeft, shielded, forecast, inCannonade, key, manhattan, neighbors, stunChance, targetsFrom, terrainAt, type Forecast } from './rules';
+import { attackRange, canCounter, computeDamage, fights, hasFallen, isHeart, shareLeft, shielded, forecast, inCannonade, key, manhattan, neighbors, stunChance, targetsFrom, terrainAt, type Forecast } from './rules';
 import type { GameState, Objective, Point, Side, Unit } from './types';
 import { otherSide } from './sides';
 
@@ -169,13 +169,18 @@ function helpersFor(o: Outlook, t: Unit): number[] {
 const killChance = (f: Forecast, hp: number): number => (f.minDamage >= hp ? 1 : f.maxDamage < hp ? 0 : (f.maxDamage - hp + 1) / (f.maxDamage - f.minDamage + 1));
 
 /** What an attack on `t` from `from` is worth, whoever plans it. `overdue`: never mind what it costs. */
+/** How many times its strength the unit an army cannot fight on without counts for: the enemy's as a target, ours for what comes back at it. */
+export const HEART = 3;
+
 export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): { worth: number; damage: number; kill: number; runs: number } {
   const { state, u } = o;
   const f = forecast(state, u, t, from);
   const damage = Math.min(t.hp, (f.minDamage + f.maxDamage) / 2);
   const kill = killChance(f, t.hp);
   const [mine, theirs] = [UNIT_STATS[u.type].value, UNIT_STATS[t.type].value];
-  let worth = ((damage / 100) * theirs * 1.6 + kill * theirs * 0.8) * o.press;
+  // the unit his army cannot fight on without is worth the battle, and ours is not to be thrown away
+  const [prize, dear] = [isHeart(state, t) ? HEART : 1, isHeart(state, u) ? HEART : 1];
+  let worth = ((damage / 100) * theirs * 1.6 + kill * theirs * 0.8) * o.press * prize;
   worth += dangerOf(o, t) * (damage / t.hp) * DANGER;
   // our infantry can go in for nothing against someone who is stunned
   const moved = { ...u, x: from.x, y: from.y };
@@ -198,7 +203,7 @@ export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): 
       if (place && place.capturedBy !== t.side) worth += fails * (decides(state, place) ? MATE / 2 : theirs * 0.3);
     }
   }
-  if (!overdue) worth -= f.counterChance * (f.counterMax / 100) * mine * (f.counterMax >= u.hp ? 2.2 : 1.1) * o.care;
+  if (!overdue) worth -= f.counterChance * (f.counterMax / 100) * mine * (f.counterMax >= u.hp ? 2.2 : 1.1) * o.care * dear;
   return { worth, damage, kill, runs };
 }
 

@@ -28,5 +28,6 @@
     "unicorn/no-array-reverse": "off",
     "unicorn/prefer-add-event-listener": "off"
   },
-  "ignorePatterns": ["dist", "art", "e2e-results"]
+  // the second war is checked against its own tree (tsconfig.macedon.json), which this run does not see
+  "ignorePatterns": ["dist", "dist-*", "art", "e2e-results", "macedon"]
 }

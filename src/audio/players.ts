@@ -24,7 +24,8 @@ interface Loaded extends Sample {
   level: number;
 }
 
-const FILES = import.meta.glob<string>('../../uncivil/src/assets/notes/*.mp3', { query: '?url', import: 'default', eager: true });
+
+const FILES = import.meta.glob<string>('../assets/notes/*.mp3', { query: '?url', import: 'default', eager: true });
 
 const NOTES: Record<Instrument, Sample[]> = {
   fiddle: [
@@ -134,7 +135,7 @@ export class Players {
   }
 
   private async fetch(file: string): Promise<AudioBuffer> {
-    return this.ctx.decodeAudioData(await (await fetch(FILES[`../../uncivil/src/assets/notes/${file}.mp3`])).arrayBuffer());
+    return this.ctx.decodeAudioData(await (await fetch(FILES[`../assets/notes/${file}.mp3`])).arrayBuffer());
   }
 
   private async addDrum(which: Drum, file: string) {

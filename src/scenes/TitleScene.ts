@@ -44,6 +44,7 @@ import { onTap } from '../ui/touch';
 import { startOrAsk } from '../ui/giveUp';
 import { onAction } from '../ui/controls';
 import { FIRST } from '../engine/sides';
+import { TITLE } from '@setting/title';
 
 const sampleVoice = () => sfx.speak('Form line of battle! Skirmishers, forward!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 });
 
@@ -110,7 +111,7 @@ export class TitleScene extends Phaser.Scene {
     const logo = { left: left + (phone ? 24 : 40), top: phone ? 10 : 18, scale: k };
     drawTitle(this, logo.left, logo.top, k);
     this.add
-      .text(right - (phone ? 24 : 22), 12, 'Battles of the American Civil War', { ...lettering(phone ? 24 : 21), color: '#fffdf0' })
+      .text(right - (phone ? 24 : 22), 12, TITLE.tagline, { ...lettering(phone ? 24 : 21), color: '#fffdf0' })
       .setOrigin(1, 0)
       .setStroke('#101c44', 5);
     this.drawFoot(left, right);
@@ -162,7 +163,7 @@ export class TitleScene extends Phaser.Scene {
     const [from, to] = phone ? [this.phone!.left + 24, this.phone!.right - 24] : [24, GAME_W - 22];
     const y = bottom - 14;
     const print = this.add
-      .text(from, y, 'Leaders and units are historical; dialog is dramatized. Maps, soldiers and portraits made with PixelLab. Newspaper pictures from Wikimedia Commons.', { ...lettering(phone ? 15 : 13), color: '#c9d7f5' })
+      .text(from, y, TITLE.credits, { ...lettering(phone ? 15 : 13), color: '#c9d7f5' })
       .setOrigin(0, 0.5);
     const version = this.add.text(to, y, VERSION_LABEL, { ...lettering(phone ? 15 : 13), color: '#c9d7f5' }).setOrigin(1, 0.5);
     print.setScale(Math.min(1, (to - from - version.width - 20) / print.width));
