@@ -62,16 +62,16 @@ describe('the option', () => {
     const options = await import('../src/ui/settings');
     localStorage.clear();
     options.reloadOptions();
-    expect(options.getTerrainStyle()).toBe('cartoon');
+    expect(options.getTerrainStyle()).toBe('realistic');
     let told = 0;
     const stop = options.watchTerrain(() => told++);
     options.setTerrainStyle('candy');
     stop();
     options.reloadOptions();
     expect([options.getTerrainStyle(), told]).toEqual(['candy', 1]);
-    localStorage.setItem('uncivil.options', '{"groundLook":"lava"}');
+    localStorage.setItem('uncivil.options', '{"groundStyle":"lava"}');
     options.reloadOptions();
-    expect(options.getTerrainStyle()).toBe('cartoon');
+    expect(options.getTerrainStyle()).toBe('realistic');
   });
 
   it('comes to the default once for those who had chosen before, and keeps what they choose after that', async () => {
@@ -79,10 +79,21 @@ describe('the option', () => {
     localStorage.clear();
     localStorage.setItem('uncivil.options', '{"unitStyle":"cats","terrainStyle":"original","difficulty":"hard"}');
     options.reloadOptions();
-    expect([options.getUnitStyle(), options.getTerrainStyle(), options.getDifficulty()]).toEqual(['giants', 'cartoon', 'hard']);
+    expect([options.getUnitStyle(), options.getTerrainStyle(), options.getDifficulty()]).toEqual(['giants', 'realistic', 'hard']);
     options.setUnitStyle('cats');
     options.setTerrainStyle('original');
     options.reloadOptions();
     expect([options.getUnitStyle(), options.getTerrainStyle()]).toEqual(['cats', 'original']);
+  });
+
+  it('brings those who had chosen while Cartoon was the default to Realistic, once', async () => {
+    const options = await import('../src/ui/settings');
+    localStorage.clear();
+    localStorage.setItem('uncivil.options', '{"armyLook":"cats","groundLook":"candy"}');
+    options.reloadOptions();
+    expect([options.getUnitStyle(), options.getTerrainStyle()]).toEqual(['cats', 'realistic']);
+    options.setTerrainStyle('cartoon');
+    options.reloadOptions();
+    expect(options.getTerrainStyle()).toBe('cartoon');
   });
 });
