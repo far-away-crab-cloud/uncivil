@@ -1,4 +1,6 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
@@ -16,8 +18,9 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 const SETTING = process.env.SETTING || process.env.npm_config_setting || 'uncivil';
 /**
  * The room this build keeps its saves in (src/store.ts): none for the released game. `ROOM=uncivil-next` is the next version
- * at /next/, and another war has its folder's name. A build with a room also asks search engines to leave it alone.
+ * at /next/, and another war has its folder's name. A build that is given a room is for trying out, and asks search engines to leave it alone.
  */
+const TRIAL = !!process.env.ROOM;
 const ROOM = process.env.ROOM ?? (SETTING === 'uncivil' ? '' : SETTING);
 const TREES = {
   '@setting': fileURLToPath(new URL(`./${SETTING}/src`, import.meta.url)),
@@ -59,31 +62,47 @@ const notForSearch: Plugin = {
 };
 
 /**
- * The page of a war that is not the Civil War: index.html is the Civil War's, so its title and the text under the game are
- * taken from the war's own page.json (`title`, and `about` as HTML). Without that file the page is left as it is.
- * What the game is called when it is installed (public/manifest.webmanifest) is the Civil War's too: `name` and
- * `description` of page.json take its place in the build, and it is an app of its own to a browser, not the Civil War's.
+ * The page of a war that is not the Civil War: index.html is the Civil War's, so what it says is taken from the war's own tree.
+ * page.json has the title, the address, what search engines and shared links read (`head`, by the name of each meta tag, and
+ * `data`), and what the game is called when it is installed (`name` and `description`, for public/manifest.webmanifest: it is an app
+ * of its own to a browser, not the Civil War's). about.html is the text under the game.
  */
 interface WarPage {
-  title: string;
-  about: string;
   name: string;
   description: string;
+  title: string;
+  canonical: string;
+  head: Record<string, string>;
+  data: object[];
 }
+
+const ofWar = (file: string) => fileURLToPath(new URL(`./${SETTING}/${file}`, import.meta.url));
+const attribute = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 const warPage: Plugin = {
   name: 'war-page',
   transformIndexHtml(html) {
-    const file = fileURLToPath(new URL(`./${SETTING}/page.json`, import.meta.url));
-    if (!existsSync(file)) return html;
-    const page = JSON.parse(readFileSync(file, 'utf8')) as WarPage;
-    return html
-      .replace(/<title>[^<]*<\/title>/, `<title>${page.title}</title>`)
-      .replace(/<main id="about">[\s\S]*?<\/main>/, `<main id="about">${page.about}</main>`)
-      .replace(/Most Uncivil needs JavaScript to play\./, 'This game needs JavaScript to play.');
+    if (!existsSync(ofWar('page.json'))) return html;
+    const page = JSON.parse(readFileSync(ofWar('page.json'), 'utf8')) as WarPage;
+    let out = html;
+    // a tag that index.html no longer has would leave the Civil War's words on this war's page
+    const put = (what: RegExp, by: string) => {
+      if (!what.test(out)) throw new Error(`index.html has nothing like ${what}, which ${SETTING}/page.json is to replace`);
+      out = out.replace(what, () => by);
+    };
+    put(/<title>[^<]*<\/title>/, `<title>${attribute(page.title)}</title>`);
+    put(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${page.canonical}"`);
+    for (const [name, content] of Object.entries(page.head)) {
+      const kind = name.startsWith('og:') ? 'property' : 'name';
+      put(new RegExp(`<meta ${kind}="${name}" content="[^"]*"`), `<meta ${kind}="${name}" content="${attribute(content)}"`);
+    }
+    put(/(<script type="application\/ld\+json">)[\s\S]*?(<\/script>)/, `<script type="application/ld+json">\n${JSON.stringify({ '@context': 'https://schema.org', '@graph': page.data }, null, 2).replace(/</g, '\\u003c')}\n</script>`);
+    put(/<main id="about">[\s\S]*?<\/main>/, `<main id="about">\n${readFileSync(ofWar('about.html'), 'utf8')}</main>`);
+    put(/Most Uncivil needs JavaScript to play\./, `${page.name} needs JavaScript to play.`);
+    return out;
   },
   writeBundle(options) {
-    const file = fileURLToPath(new URL(`./${SETTING}/page.json`, import.meta.url));
+    const file = ofWar('page.json');
     const manifest = `${options.dir}/manifest.webmanifest`;
     let page: WarPage;
     let was: Record<string, unknown>;
@@ -97,10 +116,29 @@ const warPage: Plugin = {
   },
 };
 
+/**
+ * The plain pages of another war (scripts/site.ts), once its game is built, and its picture for shared links in place of the Civil War's.
+ * The Civil War's are made by `npm run build`. This way a build of the war is the whole of it, wherever it is published from.
+ */
+let outDir = '';
+const warSite: Plugin = {
+  name: 'war-site',
+  apply: 'build',
+  configResolved(config) {
+    outDir = resolve(config.root, config.build.outDir);
+  },
+  closeBundle() {
+    if (!existsSync(ofWar('src/site.ts'))) return;
+    copyFileSync(ofWar('site/social-card.png'), `${outDir}/social-card.png`);
+    const here = (file: string) => fileURLToPath(new URL(file, import.meta.url));
+    execFileSync(process.execPath, [here('./node_modules/tsx/dist/cli.mjs'), '--tsconfig', here(`./tsconfig.${SETTING}.json`), here('./scripts/site.ts'), outDir], { stdio: 'inherit' });
+  },
+};
+
 export default defineConfig(({ mode }) => ({
   base: './',
   resolve: { alias: TREES },
-  plugins: [...(SETTING === 'uncivil' ? [] : [warPage]), ...(ROOM ? [notForSearch] : []), ...(mode === 'single' ? [viteSingleFile()] : [versionFile, fileList])],
+  plugins: [...(SETTING === 'uncivil' ? [] : [warPage]), ...(TRIAL ? [notForSearch] : []), ...(mode === 'single' ? [viteSingleFile()] : [versionFile, fileList]), ...(SETTING !== 'uncivil' && !TRIAL && mode !== 'single' ? [warSite] : [])],
   // the commit the site was built from, for bug reports (GitHub Actions sets GITHUB_SHA)
   define: { __ROOM__: JSON.stringify(ROOM), __WAR__: JSON.stringify(SETTING), __VERSION__: JSON.stringify(process.env.npm_package_version ?? ''), __BUILD__: JSON.stringify(`${commit} ${new Date().toISOString().slice(0, 10)}`) },
   build: {

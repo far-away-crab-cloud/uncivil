@@ -74,7 +74,7 @@ jobs:
         run: |
           npm ci --prefer-offline --no-audit --no-fund
           ROOM=uncivil-next GITHUB_SHA=$(git rev-parse HEAD) npx vite build --outDir ../dist/next
-      # The second war, from main too, at /macedon/, with saves of its own and not for search engines. If it does not build
+      # The second war, from main too, at /macedon/, with saves of its own, and with its own pages for search engines (vite.config.ts). If it does not build
       # it is left out, and the rest is published all the same.
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/v1.x'
         continue-on-error: true

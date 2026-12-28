@@ -553,7 +553,22 @@ def own_tiles():
     save(sheet, 'tiles', 'own.png')
 
 
+# ---- the picture that a shared link shows ------------------------------------------------------------------------------------
+def social_card():
+    """1200x630: the main menu's stripes, title and two kings, each pixel made larger by whole pixels."""
+    menu = lambda name: Image.open(os.path.join(OUT, 'menu', name)).convert('RGBA')
+    big = lambda im, k: im.resize((im.width * k, im.height * k), Image.NEAREST)
+    card = big(menu('stripes.png'), 4).crop((40, 45, 1240, 675))
+    kings, title = big(menu('generals.png'), 2), big(menu('logo.png'), 2)
+    card.alpha_composite(kings, (1200 - kings.width - 14, 630 - kings.height))
+    card.alpha_composite(title, (10, (630 - title.height) // 2))
+    p = os.path.join(HERE, '..', 'site', 'social-card.png')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    card.convert('RGB').save(p, optimize=True)
+
+
 if __name__ == '__main__':
+    social_card()
     own_tiles()
     generated()
     army_set()
