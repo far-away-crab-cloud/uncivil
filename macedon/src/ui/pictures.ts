@@ -27,7 +27,7 @@ export const PICTURES: WarPictures = {
     // no war ends here yet
     surrender: DEFEAT,
   },
-  medalOrder: ['scouts-331bc', 'gaugamela-331bc'],
+  medalOrder: ['scouts-331bc', 'granicus-334bc', 'gaugamela-331bc'],
   campaignMedalOrder: ['alexander', 'darius', 'war:macedon', 'war:persia'],
 };
 

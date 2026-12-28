@@ -3407,6 +3407,8 @@ export class BattleScene extends Phaser.Scene {
     for (const u of this.state.units) {
       const mine = u.side === this.state.active;
       const v = makeUnitCounter(this, u, mine, corpsOf(this.state).byUnit.get(u.id), commands && awaitsOrders(this.state, u), veteranStars(this.state, u), isKeyUnit(this.state, u), spent(this.state, u), hasRule(this.state, 'reprisal') && standsFirm(this.state, u), volleysLeft(this.state, u));
+      // its army's commander is with it in person: a crown over its head
+      if (inPersonWith(this.state.scenario, u)) v.add(drawCrown(this, -2, -TILE * 0.5 - 14, 24, 17));
       this.unitLayer.add(v);
       this.followMarks.push(liftMarks(v, this.markLayer, () => ({ pin: u !== this.selected, corps: !!this.listed?.corps && corpsOf(this.state).byUnit.get(u.id) === this.listed.corps })));
       this.views.set(u.id, v);
@@ -4691,7 +4693,7 @@ export class BattleScene extends Phaser.Scene {
       if (u && this.pointedWhat) {
         const ready = this.pointed.filter((v) => !this.hasActed(v)).length;
         out.push(this.pointedWhat, `${this.pointed.length} unit${this.pointed.length > 1 ? 's' : ''}${u.side === this.state.active ? `  ·  ${ready} can act` : ''}`);
-      } else if (this.pointed.length === 1) out.push(u.name, `Health ${displayHp(u)}/10  ·  ${u.guard ? 'on guard' : this.hasActed(u) ? 'done for this turn' : u.march ? 'marching' : keepsTaking(this.state, u) && u.side === this.state.active ? 'capturing' : u.side === this.state.active ? 'can act' : 'waiting'}`);
+      } else if (this.pointed.length === 1) out.push(inPersonWith(this.state.scenario, u) ? `${u.name}, with ${inPersonWith(this.state.scenario, u)!.name}` : u.name, `Health ${displayHp(u)}/10  ·  ${u.guard ? 'on guard' : this.hasActed(u) ? 'done for this turn' : u.march ? 'marching' : keepsTaking(this.state, u) && u.side === this.state.active ? 'capturing' : u.side === this.state.active ? 'can act' : 'waiting'}`);
     }
     // a place that would be empty says what it is for
     const idle = !out.length && !focus && !crab && !this.phone?.active && !this.film; // (the panel is first drawn before there is a phone view)
@@ -5018,7 +5020,7 @@ export class BattleScene extends Phaser.Scene {
     const most = Math.max(...sides.map((s) => s.rows.length));
     // the key's lines draw closer together where there are many, to leave the units some room
     const need = (step: number) => 24 + most * step + 16;
-    const list = units.length ? makeRoster(this, PANEL_X + 16, 0, PANEL_W - 32, end - y - need(most > 5 ? 13 : 16), units, this.hasActed, (us, what) => this.pointedAt(us, what), (u) => this.stepTo(u), (type) => this.keepKind(listed.side, type)) : null;
+    const list = units.length ? makeRoster(this, PANEL_X + 16, 0, PANEL_W - 32, end - y - need(most > 5 ? 13 : 16), units, this.hasActed, (us, what) => this.pointedAt(us, what), (u) => this.stepTo(u), (type) => this.keepKind(listed.side, type), (u) => !!inPersonWith(this.state.scenario, u)) : null;
     const step = most ? Math.min(17, (end - y - (list?.height ?? 0) - 40) / most) : 0;
     const hasKey = step >= 11 || (!most && !this.lesson);
     if (hasKey) this.drawCorpsKey(layer, y, step);

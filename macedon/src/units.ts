@@ -100,7 +100,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     description: 'Riders of the steppe who shoot from the saddle, close in when a line wavers, and are gone when it turns on them.',
   },
   javelin: {
-    label: 'Javelin men',
+    label: 'Javelineers',
     move: 4,
     minRange: 1,
     maxRange: 2,
@@ -227,7 +227,7 @@ export const SUPPLY_WAGON: { type: UnitType; id: string; name: string; leader: s
 
 /** Roughly how many men one unit at full strength stands for, by kind. A battle scales them to the army's real size. */
 /** The same in a sentence, for the battle summary of a battle with no real one beside it. */
-export const MEN_NOTE = 'a unit of the phalanx or of hoplites is about 1,500 men, of levies 3,000, of cavalry 600 and of javelin men or archers 500.';
+export const MEN_NOTE = 'a unit of the phalanx or of hoplites is about 1,500 men, of levies 3,000, of cavalry 600 and of javelineers or archers 500.';
 
 export const MEN: Record<UnitType, number> = { pike: 1500, guard: 1000, hoplite: 1500, levy: 3000, lancer: 600, lighthorse: 600, horsearcher: 800, javelin: 500, archer: 500, chariot: 150, elephant: 60 };
 

@@ -15,6 +15,21 @@ export interface Place {
 
 const PLACES: { id: string; name: string; where: string; about: string; page: string; own: boolean; on: string }[] = [
   {
+    id: 'granicus', name: 'Granicus', where: 'Hellespontine Phrygia, now north-western Turkey', on: 'granicus-334bc',
+    about: 'A river that runs north from Mount Ida into the Sea of Marmara, now the Biga Çayı. In May it can be waded almost anywhere, but its banks are steep in places. Where on it the battle was fought is not surely known.',
+    page: 'Biga_Çayı', own: true,
+  },
+  {
+    id: 'far-bank', name: 'The far bank', where: 'The east bank of the Granicus', on: 'granicus-334bc',
+    about: 'The satraps lined the east bank with their cavalry, which gave up the room a horseman needs to charge. Ancient and modern writers alike have called it a mistake.',
+    page: 'Battle_of_the_Granicus', own: false,
+  },
+  {
+    id: 'ridge', name: 'The ridge', where: 'Behind the east bank of the Granicus', on: 'granicus-334bc',
+    about: 'The Greeks in Persian pay stood on rising ground behind the cavalry, and took no part until the cavalry had gone. Then they were surrounded on it.',
+    page: 'Battle_of_the_Granicus', own: false,
+  },
+  {
     id: 'gaugamela', name: 'Gaugamela', where: 'Assyria, now northern Iraq', on: 'gaugamela-331bc',
     about: 'A village whose name is said to mean "the camel\'s house". The battle was fought on the plain some miles from it, and the ancient writers often name the battle after the city of Arbela instead, which is seventy miles away and easier to say. The field has not been found for sure: Tel Gomel, north-east of Mosul, is the place most often proposed.',
     page: 'Battle_of_Gaugamela', own: false,
@@ -42,7 +57,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'gaugamela-331bc': 'gaugamela' };
+const FACE: Record<string, string> = { 'granicus-334bc': 'granicus', 'gaugamela-331bc': 'gaugamela' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

@@ -167,7 +167,7 @@ def flags():
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle to a column and a gray one after them.
 METALS = [((190, 120, 62), (126, 72, 34), (232, 168, 108)), ((186, 192, 204), (112, 120, 136), (238, 242, 248)), ((238, 190, 56), (160, 112, 24), (255, 232, 140))]
 GRAY = ((150, 150, 150), (96, 96, 96), (196, 196, 196))
-RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
+RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
            'macedon': ((176, 36, 44), (240, 196, 60)), 'persia': ((38, 70, 150), (240, 196, 60))}
 
 
@@ -200,6 +200,10 @@ def medal(what, metal, size=(44, 64), big=1):
         d.polygon([(cx + r - 4, cy - 4), (cx + 2, cy + 1), (cx + 2, cy - 5)], fill=dark + (255,))
         d.rectangle((cx - 2, cy - 6, cx + 2, cy + 6), fill=dark + (255,))
         d.polygon([(cx - 4, cy + 6), (cx + 4, cy + 6), (cx, cy + 10)], fill=dark + (255,))
+    elif what == 'granicus':
+        # a river
+        for dy in (-5, 0, 5):
+            d.line([(cx - r + 5 + k * 2, cy + dy + round(2 * math.sin(k * 0.9))) for k in range(r - 4)], fill=dark + (255,), width=2)
     elif what == 'scouts':
         # a horse's head
         d.polygon([(cx - 6, cy + 8), (cx - 3, cy - 3), (cx + 1, cy - 9), (cx + 3, cy - 5), (cx + 8, cy + 1), (cx + 6, cy + 4), (cx + 1, cy + 1), (cx + 3, cy + 8)], fill=dark + (255,))
@@ -208,7 +212,7 @@ def medal(what, metal, size=(44, 64), big=1):
 
 
 def medals():
-    battles = ['scouts', 'gaugamela', 'gray']
+    battles = ['scouts', 'granicus', 'gaugamela', 'gray']
     sheet = Image.new('RGBA', (44 * len(battles), 192), (0, 0, 0, 0))
     for row, metal in enumerate(METALS):
         for col, what in enumerate(battles):
@@ -392,6 +396,43 @@ SEAS = [
 ]
 
 
+# From the Aegean to the Tigris, for a campaign that begins at the Hellespont. Land by how high it roughly is, the seas as the rough
+# shapes of the small map, and the rivers that the battles are fought on or named after.
+ASIA = dict(west=24.0, east=50.0, south=30.1, north=41.93)
+HALYS = [(39.8, 37.9), (39.2, 35.6), (38.7, 34.9), (39.3, 33.6), (40.4, 34.1), (41.1, 34.5), (41.7, 35.95)]
+GRANICUS_RIVER = [(39.9, 27.1), (40.2, 27.25), (40.4, 27.3)]
+
+
+def asia():
+    rnd = random.Random(334)
+    im = Image.new('RGB', (PW, PH))
+    px = im.load()
+    for y in range(PH):
+        for x in range(PW):
+            lon = ASIA['west'] + x / PW * (ASIA['east'] - ASIA['west'])
+            lat = ASIA['north'] - y / PH * (ASIA['north'] - ASIA['south'])
+            # the plateau of Anatolia and Armenia, the Zagros, and the desert of Syria and Arabia
+            plateau = max(0, 1 - abs(lat - 38.8) / 2.6) * min(1, max(0, (lon - 28.5) / 3)) * (1 + max(0, (lon - 38) / 8))
+            zagros = max(0, ((lon - 43.5) * 0.62 + (lat - 35.6) * 0.78 - 0.9) / 2.6)
+            high = min(1, max(plateau * 0.7, zagros))
+            desert = min(1, max(0, (35.2 - lat) * 0.5 + min(0, lon - 36.5) * 0 + (0.4 if lon > 37 else 0)) / 1.6) if lat < 35.6 and lon > 36.2 else 0
+            ridge = math.sin((lon * 0.62 - lat * 0.78) * 7 + math.sin(lat * 4) * 1.4)
+            if high > 0.05:
+                base = (168 - 46 * high + 20 * ridge * min(high * 3, 1), 150 - 50 * high + 16 * ridge * min(high * 3, 1), 96 - 30 * high + 9 * ridge * min(high * 3, 1))
+            else:
+                base = (176 + 38 * desert, 172 + 14 * desert, 104 + 26 * desert)
+            j = (rnd.random() - 0.5) * 10
+            px[x, y] = tuple(max(0, min(255, round(c + j))) for c in base)
+    d = ImageDraw.Draw(im)
+    for sea in SEAS:
+        d.polygon([to_px(ASIA, PW, PH, la, lo) for la, lo in sea], fill=WATER, outline=WATER_DARK)
+    for pts, width in ((TIGRIS, 2), (EUPHRATES, 2), (HALYS, 1), (GRANICUS_RIVER, 1)):
+        line = [to_px(ASIA, PW, PH, la, lo) for la, lo in pts]
+        d.line(line, fill=WATER_DARK, width=width + 1)
+        d.line(line, fill=WATER, width=width)
+    save(im, 'campaign', 'map-asia.png')
+
+
 def world():
     im = Image.new('RGB', (80, 44), (190, 176, 118))
     d = ImageDraw.Draw(im)
@@ -406,6 +447,8 @@ def world():
 def generated():
     """What PixelLab drew, as it came: the portraits, the two kings, the scenes, a place, and the two standards side by side as src/ui/standards.ts cuts them."""
     save(raw('raw', 'portraits.png'), 'portraits', 'portraits-1.png')
+    save(raw('raw', 'portraits-2.png'), 'portraits', 'portraits-2.png')
+    save(raw('raw', 'place-granicus.png').convert('RGB'), 'places', 'granicus.png')
     save(raw('raw', 'generals.png'), 'menu', 'generals.png')
     for name in ('macedon-victory', 'persia-victory', 'defeat'):
         save(raw('raw', name + '.png'), 'scenes', name + '.png')
@@ -442,5 +485,6 @@ if __name__ == '__main__':
     stripes([(196, 44, 52), (224, 150, 40), (150, 30, 44)], [(40, 78, 170), (236, 190, 60), (26, 50, 118)], 'stripes.png')
     logo()
     region()
+    asia()
     world()
     print('edges of the map:', ASSYRIA, 'and of the small one:', WORLD)

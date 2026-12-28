@@ -17,6 +17,17 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
       'herald', 'persian-herald', 'menidas', 'aretes',
     ],
   },
+  {
+    // the people of the battles before and after Gaugamela. The third and fourth rows wait for theirs.
+    key: 'portraits-2',
+    url: new URL('../assets/portraits/portraits-2.png', import.meta.url).href,
+    who: [
+      'memnon', 'arsites', 'spithridates', 'mithridates',
+      'arsames', 'rheomithres', 'omares', 'calas',
+      'porus', 'philip', 'ariobarzanes', 'azemilcus',
+      'amyntas', 'ptolemy', 'scythian-chief', 'demosthenes',
+    ],
+  },
 ];
 
 /** Where someone's portrait is: the sheet's file, and the part of it to cut out. Null for someone who is drawn in code. */

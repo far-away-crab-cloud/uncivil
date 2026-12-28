@@ -11,8 +11,15 @@ const MACEDON: Record<string, number> = {
   m_royal: 300, m_companions: 1500, m_hypaspists: 3000, m_coenus: 1500, m_perdiccas: 1500, m_meleager: 1500, m_polyperchon: 1500, m_simmias: 1500, m_craterus: 1500,
   m_thessalians: 1800, m_allied: 600, m_agrianians: 1000, m_archers: 500, m_prodromoi: 600, m_paeonians: 200, m_menidas: 400, m_thracians: 1000, m_balacrus: 1000,
 };
-export const MEN_IN: Record<string, Map<string, Men>> = { 'gaugamela-331bc': new Map(Object.entries(MACEDON).map(([id, n]) => [id, rough(n)])) };
+// At the Granicus the same establishments, three years younger. Arrian gives the satraps 20,000 horse and nearly 20,000 hired Greeks (1.14.4),
+// Diodorus 10,000 horse and 100,000 foot (17.19.5); modern estimates of the Greeks run from 4,000 to 6,000.
+const GRANICUS: Record<string, number> = {
+  m_royal: 300, m_companions: 1500, m_socrates: 200, m_prodromoi: 900, m_hypaspists: 3000, m_perdiccas: 1500, m_coenus: 1500, m_amyntas: 1500, m_philip: 1500, m_meleager: 1500, m_craterus: 1500,
+  m_thessalians: 1800, m_allied: 600, m_thracians: 900, m_agrianians: 500, m_archers: 500,
+};
+const roughly = (all: Record<string, number>) => new Map(Object.entries(all).map(([id, n]) => [id, rough(n)]));
+export const MEN_IN: Record<string, Map<string, Men>> = { 'granicus-334bc': roughly(GRANICUS), 'gaugamela-331bc': roughly(MACEDON) };
 
-const TOTALS: Record<string, Record<Side, [number, number]>> = { 'gaugamela-331bc': { macedon: [47000, 47000], persia: [50000, 120000] } };
+const TOTALS: Record<string, Record<Side, [number, number]>> = { 'granicus-334bc': { macedon: [18000, 18000], persia: [15000, 40000] }, 'gaugamela-331bc': { macedon: [47000, 47000], persia: [50000, 120000] } };
 export const TOTAL_IN = Object.keys(TOTALS);
 export const totalOf = (battle: string, side: Side): [number, number] | undefined => TOTALS[battle]?.[side];

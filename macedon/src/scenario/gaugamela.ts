@@ -99,7 +99,7 @@ export const GAUGAMELA: Scenario = {
     { id: 'm_allied', side: 'macedon', type: 'lighthorse', name: 'Allied Greek Horse', leader: 'Erigyius', x: 5, y: 3, order: guard(5, 3, 2, 6) },
     { id: 'm_thessalians', side: 'macedon', type: 'lancer', name: 'Thessalians', leader: 'Philip, son of Menelaus', x: 5, y: 2, order: guard(5, 2, 2, 6) },
     // ---- in front of the right wing, against the chariots ----
-    { id: 'm_balacrus', side: 'macedon', type: 'javelin', name: "Balacrus's Javelin Men", leader: 'Balacrus', x: 6, y: 11 },
+    { id: 'm_balacrus', side: 'macedon', type: 'javelin', name: "Balacrus's Javelineers", leader: 'Balacrus', x: 6, y: 11 },
     { id: 'm_archers', side: 'macedon', type: 'archer', name: 'Macedonian Archers', leader: 'Brison', x: 6, y: 10 },
     // ---- the guard of the right flank, bent back ----
     { id: 'm_agrianians', side: 'macedon', type: 'javelin', name: 'Agrianians', leader: 'Attalus', x: 5, y: 13 },
@@ -107,7 +107,7 @@ export const GAUGAMELA: Scenario = {
     { id: 'm_menidas', side: 'macedon', type: 'lighthorse', name: 'Mercenary Horse', leader: 'Menidas', x: 7, y: 12 },
     { id: 'm_cleander', side: 'macedon', type: 'hoplite', name: 'Old Mercenaries', leader: 'Cleander', x: 4, y: 13 },
     // ---- the guard of the left flank ----
-    { id: 'm_thracians', side: 'macedon', type: 'javelin', name: 'Thracian Javelin Men', leader: 'Sitalces', x: 5, y: 1, order: guard(5, 1, 2, 6) },
+    { id: 'm_thracians', side: 'macedon', type: 'javelin', name: 'Thracian Javelineers', leader: 'Sitalces', x: 5, y: 1, order: guard(5, 1, 2, 6) },
     { id: 'm_agathon', side: 'macedon', type: 'lighthorse', name: 'Odrysian Horse', leader: 'Agathon', x: 4, y: 1, order: guard(4, 1, 2, 6) },
     // ---- the second line, to face about if the army is surrounded (3.12.1) ----
     { id: 'm_league1', side: 'macedon', type: 'hoplite', name: 'Greek Allies, Right', leader: 'Officers of the League of Corinth', x: 3, y: 9, order: guard(3, 9, 3, 5) },
@@ -178,7 +178,7 @@ export const GAUGAMELA: Scenario = {
     macedon: [
       'You are Alexander, King of Macedon. In front of you is the army of Darius, the Great King of Persia, on a plain that he has had levelled for his chariots. It is longer than yours at both ends.',
       'Your phalanx is in the middle: six brigades with pikes. An enemy that attacks one from the tile in front of it does 30% less damage. An enemy at its side or behind it does much more, so keep the brigades side by side and facing east.',
-      "The scythed chariots have one charge in them. After it, a chariot does a quarter of its damage. Balacrus's Javelin Men and the Macedonian Archers stand in front of your right wing to meet them: javelins and arrows hurt chariots and elephants most.",
+      "The scythed chariots have one charge in them. After it, a chariot does a quarter of its damage. Balacrus's Javelineers and the Macedonian Archers stand in front of your right wing to meet them: javelins and arrows hurt chariots and elephants most.",
       'Horses are afraid of elephants: your cavalry has 2 less Nerve beside the Indian Elephants. Send men on foot at them.',
       'There are iron spikes in the ground at the bottom of the map, in front of the Persian left wing. Horses cannot cross them.',
       "The Great King is in his chariot behind the middle of his line, with the King's Kinsmen. Parmenion holds your left wing at the top of the map, and will be outnumbered there. He needs to last until you are through.",
@@ -189,7 +189,7 @@ export const GAUGAMELA: Scenario = {
       'You are Darius, the Great King of Persia. Alexander of Macedon has taken the western half of your empire, and has come to Assyria for the rest. You have chosen this plain and had it levelled, and your line is longer than his at both ends.',
       'Your cavalry on both wings is your strength: Bessus with the Bactrians at the bottom of the map, Mazaeus with the Syrians, Medes and Armenians at the top. Send them around the ends of his line. A unit attacked at its side or from behind takes much more damage, and his phalanx most of all.',
       'Do not send anyone at the front of his phalanx who can go anywhere else: an attack on a brigade of it from the tile in front does 30% less damage.',
-      'Your scythed chariots have one charge in them: the first attack of each does full damage, and every one after it a quarter. Choose what they hit. His javelin men and archers hurt them most.',
+      'Your scythed chariots have one charge in them: the first attack of each does full damage, and every one after it a quarter. Choose what they hit. His javelineers and archers hurt them most.',
       'Macedonian horses are afraid of your Indian Elephants: his cavalry has 2 less Nerve beside them. If the elephants are routed, they run through your own units beside them.',
       "You are in your chariot behind the middle of your line, with the King's Kinsmen. Alexander will come for you himself, with the Royal Squadron and the Companions.",
       'VICTORY: If you capture the Macedonian camp at the left edge of the map with infantry (it takes two or more turns), or if you reduce the Macedonian army below 20% of its strength, or if you are still in your chariot at the end of turn 14, then you have won.',
