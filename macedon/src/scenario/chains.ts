@@ -64,8 +64,8 @@ export const COMMANDS: Record<string, Command[]> = {
     army('Army of Macedon', 'Alexander', '', [
       corps('The Assault', 'Alexander', 'm_royal m_admetus m_coenus m_rams1 m_rams2'),
       corps('On the Mole', 'Craterus', 'm_craterus m_archers m_engines'),
-      corps('Phoenician Fleet', 'Gerostratus', 'm_aradus m_sidon'),
-      corps('Fleet of Cyprus', 'Pnytagoras', 'm_cyprus1 m_cyprus2'),
+      corps('Phoenician Fleet', 'Gerostratus', 'm_aradus m_sidon m_marines_s'),
+      corps('Fleet of Cyprus', 'Pnytagoras', 'm_cyprus1 m_cyprus2 m_marines_n'),
     ]),
     army('City of Tyre', 'Azemilcus', 'p_temple p_agenor p_citizens1', [
       corps('On the Wall', 'Officers of the Tyrians', 'p_wall_s1 p_wall_s2 p_wall_e1 p_wall_e2 p_wall_n1 p_wall_n2 p_wall_w'),

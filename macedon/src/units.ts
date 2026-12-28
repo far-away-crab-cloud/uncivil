@@ -255,7 +255,8 @@ export const BASE_DAMAGE: Record<UnitType, Record<UnitType, number>> = {
   // arrows, stones and hot sand from the wall: worst for the ships that must lie under it, and least for armored men who have got up to them
   garrison: { ...row(14, 14, 16, 26, 24, 28, 24, 28, 30, 40, 25, 22, 30, 34), ramship: 15, transport: 15 },
   // stones thrown over the wall
-  engine: row(20, 20, 22, 30, 20, 22, 20, 24, 26, 30, 25, 22, 32, 34),
+  // most of all at the men on the wall, who cannot get out of the way
+  engine: row(28, 28, 30, 40, 26, 28, 26, 32, 34, 36, 30, 30, 50, 40),
 };
 
 const I = Infinity;

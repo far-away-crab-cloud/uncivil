@@ -132,9 +132,13 @@ export const TYRE: Scenario = {
     // ---- the Phoenicians, for the harbor that faces Egypt: 2.24.1 ----
     { id: 'm_sidon', side: 'macedon', type: 'galley', name: 'Ships of Sidon', leader: 'Officers of the Phoenicians', x: 10, y: 0 },
     { id: 'm_aradus', side: 'macedon', type: 'galley', name: 'Ships of Aradus and Byblos', leader: 'Gerostratus', x: 15, y: 0 },
+    // their fighting men, who took the harbor: a ship of them is the game's way of putting them ashore
+    { id: 'm_marines_s', side: 'macedon', type: 'transport', carries: 'hoplite', name: 'Marines of the Phoenician Ships', leader: 'Officers of the Phoenicians', x: 17, y: 0 },
     // ---- the kings of Cyprus, for the harbor that faces Sidon: 2.20.3, 2.24.1 ----
     { id: 'm_cyprus1', side: 'macedon', type: 'galley', name: 'Ships of Salamis', leader: 'Pnytagoras', x: 11, y: 13 },
     { id: 'm_cyprus2', side: 'macedon', type: 'galley', name: 'Ships of Amathus and Curium', leader: 'Androcles', x: 15, y: 13 },
+    // the Cypriots sailed in and took the city on that side: 2.24.1
+    { id: 'm_marines_n', side: 'macedon', type: 'transport', carries: 'hoplite', name: 'Marines of the Cypriot Ships', leader: 'Officers of the kings of Cyprus', x: 17, y: 13 },
 
     // ---- Tyre: the men on the wall, round the island ----
     { id: 'p_wall_s1', side: 'persia', type: 'garrison', name: 'South Wall, by the Harbor', leader: 'Officers of the Tyrians', x: 10, y: 2, order: guard(10, 2, 2) },
@@ -171,7 +175,7 @@ export const TYRE: Scenario = {
       'You are Alexander. Tyre is the island in the middle of the map, with a wall all round it. The shore and your mole are on the left. South is at the top of the map.',
       'Nobody but the wall guards of Tyre can stand on a city wall, and nobody can cross one. It has to be battered down. Point at a tile of wall to see its strength: 20 for most of it, 30 where it faces the mole, and 12 along the south wall, at the top, which your rams shook three days ago.',
       'Your two siege ships, at the top left, batter a wall they are next to: up to 5 off its strength each turn, less when the ship is hurt. So do the engines at the end of the mole. At 0 that tile of wall is a breach, and men on foot can climb it.',
-      'Your three troop ships carry the Hypaspists and the brigade of Coenus. Next to a breach, or to the quay inside a harbor, a ship can put its troops ashore. If a troop ship is sunk the troops are lost with it, so keep them out of reach of the wall until there is a way in.',
+      'Your three troop ships at the top left carry the Hypaspists and the brigade of Coenus, and one with each fleet, on the right, carries its marines. Next to a breach, or to the quay inside a harbor, a ship can put its troops ashore. If a troop ship is sunk the troops are lost with it, so keep them out of reach of the wall until there is a way in.',
       'The men on the wall reach 2 tiles and are hard to hurt. Tyrian galleys are in the mouth of each harbor. Your own galleys, at the top and at the bottom, can sink them, and then that harbor is a way in too.',
       'VICTORY: If your infantry captures the temple of Melqart in the middle of the city (it takes two or more turns), or if you reduce the Tyrians below 20% of their strength, then you have won.',
       'DEFEAT: If the Tyrians still hold the temple at the end of turn 14, or if your army falls below 20% of its strength, then you will lose. Galleys and siege ships do not count toward the strength of an army. The troops aboard a troop ship do.',

@@ -37,7 +37,7 @@ const CHAERONEA: Record<string, number> = {
 };
 // At Tyre nobody counts the assault: two ships of picked men, the fleets as Arrian gives them (2.20.1 to 2.20.3), and the rest as a guess.
 const TYRE: Record<string, number> = {
-  m_royal: 500, m_admetus: 1000, m_coenus: 1500, m_craterus: 1500, m_archers: 500, m_engines: 300, m_rams1: 600, m_rams2: 600, m_sidon: 8000, m_aradus: 8000, m_cyprus1: 12000, m_cyprus2: 12000,
+  m_royal: 500, m_admetus: 1000, m_coenus: 1500, m_craterus: 1500, m_archers: 500, m_engines: 300, m_rams1: 600, m_rams2: 600, m_sidon: 8000, m_aradus: 8000, m_cyprus1: 12000, m_cyprus2: 12000, m_marines_s: 1500, m_marines_n: 1500,
 };
 const roughly = (all: Record<string, number>) => new Map(Object.entries(all).map(([id, n]) => [id, rough(n)]));
 export const MEN_IN: Record<string, Map<string, Men>> = { 'granicus-334bc': roughly(GRANICUS), 'issus-333bc': roughly(ISSUS), 'gaugamela-331bc': roughly(MACEDON), 'gates-330bc': roughly(GATES), 'hydaspes-326bc': roughly(HYDASPES), 'chaeronea-338bc': roughly(CHAERONEA), 'tyre-332bc': roughly(TYRE) };
