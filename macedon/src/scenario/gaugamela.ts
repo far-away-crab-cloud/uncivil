@@ -152,14 +152,14 @@ export const GAUGAMELA: Scenario = {
   reinforcements: [],
 
   characters: [
-    { id: 'alexander', name: 'Alexander', title: 'King of Macedon', side: 'macedon', face: 'alexander', units: ['m_royal'], bonus: { kind: 'attack', name: 'Leads the charge himself' } },
+    { id: 'alexander', name: 'Alexander', title: 'King of Macedon', side: 'macedon', face: 'alexander', units: ['m_royal'], inPerson: true, bonus: { kind: 'attack', name: 'Leads the charge himself' } },
     { id: 'parmenion', name: 'Parmenion', title: 'General, commanding the left wing', side: 'macedon', face: 'parmenion', units: ['m_thessalians', 'm_allied', 'm_thracians', 'm_agathon'], bonus: { kind: 'defend', name: 'Seventy years old, and never yet surprised' } },
     { id: 'philotas', name: 'Philotas', title: 'Commander of the Companion cavalry', side: 'macedon', face: 'philotas', units: ['m_companions'] },
     { id: 'cleitus', name: 'Cleitus the Black', title: 'Commander of the Royal Squadron', side: 'macedon', face: 'cleitus', units: ['m_royal'] },
     { id: 'nicanor', name: 'Nicanor', title: 'Commander of the Hypaspists', side: 'macedon', face: 'nicanor', units: ['m_hypaspists'] },
     { id: 'craterus', name: 'Craterus', title: 'Commander of the left of the phalanx', side: 'macedon', face: 'craterus', units: ['m_craterus', 'm_simmias', 'm_polyperchon'] },
     { id: 'coenus', name: 'Coenus', title: 'Commander of a brigade of the phalanx', side: 'macedon', face: 'coenus', units: ['m_coenus', 'm_perdiccas', 'm_meleager'] },
-    { id: 'darius', name: 'Darius', title: 'Great King of Persia', side: 'persia', face: 'darius', units: ['p_kinsmen', 'p_apple'], at: "Darius's chariot" },
+    { id: 'darius', name: 'Darius', title: 'Great King of Persia', side: 'persia', face: 'darius', units: ['p_kinsmen', 'p_apple'], inPerson: true, at: "Darius's chariot" },
     { id: 'bessus', name: 'Bessus', title: 'Satrap of Bactria, commanding the left wing', side: 'persia', face: 'bessus', units: ['p_bactrians', 'p_vanguard', 'p_scythians', 'p_dahae', 'p_arachosians'], bonus: { kind: 'attack', name: 'The best cavalry of the empire' } },
     { id: 'mazaeus', name: 'Mazaeus', title: 'Satrap of Syria, commanding the right wing', side: 'persia', face: 'mazaeus', units: ['p_syrians', 'p_medes', 'p_armenians', 'p_cappadocians', 'p_parthians', 'p_hyrcanians'], bonus: { kind: 'attack', name: 'Knows this ground' } },
     { id: 'patron', name: 'Patron', title: 'of Phocis, commander of the Greek mercenaries', side: 'persia', face: 'patron', units: ['p_greeks1', 'p_greeks2'] },

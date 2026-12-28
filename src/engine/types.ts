@@ -209,6 +209,8 @@ export interface Character {
   units?: string[];
   /** Where they are while none of their units is on the map: a unit they are with, or a tile, shown at the edge on that side. */
   at?: Point | string;
+  /** The army's commander, on the field in person with the first of `units`: a king with his guard. That unit's panel names him, under a crown (inPersonWith in engine/history.ts). */
+  inPerson?: true;
 }
 
 export interface MapLabel {

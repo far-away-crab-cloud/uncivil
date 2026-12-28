@@ -12,7 +12,7 @@ import { besideOrdnance, isOut, throwsRocks, volleysLeft, VOLLEYS } from '../eng
 import { nextAIAction, settlePlans } from '../engine/ai';
 import { guardTarget } from '../engine/targets';
 import { planHolds, planOf } from '../engine/plans';
-import { historicalEnding, historicalMove, historicalTime, nextHistoricalAction, type HistoricalMove } from '../engine/history';
+import { hasHistory, historicalEnding, historicalMove, historicalTime, inPersonWith, nextHistoricalAction, type HistoricalMove } from '../engine/history';
 import { MINE_CHANCE, MINE_DAMAGE, TERRAIN, trapped, UNIT_STATS } from '../engine/data';
 import {
   holdsAll,
@@ -177,7 +177,7 @@ import { everyone, personNamed, type Person } from '@setting/scenario/people';
 import { inOrder, makeRoster } from '../ui/roster';
 import { lettering, GAME_H, GAME_W, INK, MAP_X, MAP_Y, PANEL_W, PANEL_X, SIDE_COLORS, TILE } from '../ui/theme';
 import { makeHelp } from '../ui/help';
-import { dialogPanel, EDGE, makeButton, markButton, makeScrollbar, panel, picture, pointIn, type Button, type Picture, type Scrollbar, plaque, stretched } from '../ui/widgets';
+import { dialogPanel, drawCrown, EDGE, makeButton, markButton, makeScrollbar, panel, picture, pointIn, type Button, type Picture, type Scrollbar, plaque, stretched } from '../ui/widgets';
 import { inWords, isTap, onPoint, touching } from '../ui/touch';
 import { muster, toll, type Muster } from '../engine/toll';
 import { sheltered, strikes, threats } from '../engine/approach';
@@ -4115,6 +4115,7 @@ export class BattleScene extends Phaser.Scene {
       },
       end: () => this.askToEnd(),
       labels: () => labelKinds(this.ownSide, this.state),
+      history: hasHistory(this.state.scenario, []),
     }, { button: !this.film, size: TOP_BUTTON });
     this.optionsOpen = controls;
     this.showOptions = (right, top) => controls.toggle(right, top);
@@ -4568,6 +4569,13 @@ export class BattleScene extends Phaser.Scene {
         }
         link(focus.leader, 0);
         out.push(focus.leader);
+        // the army's commander, where he is with this unit himself
+        const king = inPersonWith(this.state.scenario, focus);
+        // unless the line above is his already
+        if (king && !focus.leader.includes(king.name)) {
+          link(king.name, 'In person: '.length);
+          out.push(`In person: ${king.name}${king.title ? `, ${king.title}` : ''}`);
+        }
       }
       if (!firing && hasRule(this.state, 'dismount') && (UNIT_STATS[focus.type].afoot || UNIT_STATS[focus.type].mounted)) out.push(UNIT_STATS[focus.type].afoot ? 'Mounted  ·  can dismount, to take objectives' : 'On foot  ·  takes objectives  ·  can mount up again');
       const armor = armorOf(this.state, focus);
@@ -4770,19 +4778,22 @@ export class BattleScene extends Phaser.Scene {
   /** What the unit under the pointer is: a small picture, its name, its kind and strength. Returns the height used. */
   private showUnitHead(u: Unit | undefined | null, y: number): number {
     const stamp = u ? stampFor(this.state, u) : null;
-    const key = u ? `${u.id}:${y}:${displayHp(u)}:${stamp}` : '';
+    const crowned = !!u && !!inPersonWith(this.state.scenario, u);
+    const key = u ? `${u.id}:${y}:${displayHp(u)}:${stamp}:${crowned}` : '';
     if (key !== this.headKey) {
       this.headKey = key;
       this.unitHead.removeAll(true);
       if (u) {
         const x = PANEL_X + 16;
-        const tw = PANEL_W - 32 - 50;
+        const tw = PANEL_W - 32 - 50 - (crowned ? 40 : 0);
         const name = this.add.text(x + 50, y + 2, u.name, { ...lettering(16, 'bold'), color: INK });
         const kind = this.add.text(x + 50, y + 23, `${SIDE_COLORS[u.side].name} ${UNIT_STATS[u.type].label}`, { ...lettering(14), color: INK });
         for (const t of [name, kind]) t.setScale(Math.min(1, tw / t.width));
         this.unitHead.add([makeUnitIcon(this, u, x + 21, y + 21, 42), name, kind]);
         // routed, pinned, stunned or out of ammunition: stamped across its picture, where nobody can miss it
         if (stamp) this.unitHead.add(makeStamp(this, stamp, x + 21, y + 21, 58));
+        // its army's commander is with it in person: a crown at the end of the row
+        if (crowned) this.unitHead.add(drawCrown(this, PANEL_X + PANEL_W - 16 - 34, y + 6, 34, 28));
       }
     }
     return u ? 47 : 0;
