@@ -108,6 +108,7 @@ export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[]
   }
   for (const u of state.units) {
     if (u.side !== state.active) continue;
+    u.began = { x: u.x, y: u.y };
     beginErrand(state, u);
     if (takesNoOrders(state, u)) u.moved = u.acted = true;
   }
@@ -284,7 +285,7 @@ export const ADVANCED_RULES = [
   {
     id: 'facing',
     name: 'Facing',
-    help: 'Every unit that fights on land has a front: the small arrow in the upper right corner of its tile points that way. A unit turns to face the first enemy that attacks it in a turn, and not again that turn. An enemy beside it at its side then does 15% more damage, and its Nerve counts 1 less. An enemy beside it behind it does 30% more, its Nerve counts 2 less, and it does not fire back. Cavalry on horseback does twice as much more: 30% at the side and 60% from behind. Fire from behind it from 2 or more tiles away costs it 1 Nerve. A unit turns toward whom it attacks. When it has done anything else, it turns by itself toward the nearest enemy within 3 tiles, or the way you say with Face. Ships, and troops in a fort, earthworks or a sunken road, have no side or rear.',
+    help: 'Every unit that fights on land has a front: the small arrow in the upper right corner of its tile points that way. A unit turns to face the first enemy beside it that attacks it in a turn, and not again that turn. Fire from 2 or more tiles away turns nobody, and a pinned unit does not turn at all. An enemy beside it at its side then does 15% more damage, and its Nerve counts 1 less. An enemy beside it behind it does 30% more, its Nerve counts 2 less, and it does not fire back. Cavalry on horseback does twice as much more: 30% at the side and 60% from behind. If it attacks 3 tiles or more from where it began its turn, it does 25% more again at a side, from behind, or on a unit that is pinned, stunned or routed. Fire from behind it from 2 or more tiles away costs it 1 Nerve. A unit turns toward whom it attacks. When it has done anything else, it turns by itself toward the nearest enemy within 3 tiles, or the way you say with Face. Ships, and troops in a fort, earthworks or a sunken road, have no side or rear.',
   },
   { id: 'evalbar', name: 'Eval bar', help: "A bar down the map's left edge shows who is winning and by how much, like a chess engine's. Hover over it to see why." },
   {
@@ -380,7 +381,7 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
   {
     id: 'front-2026-12-27',
     name: 'A unit turns to face the first attack',
-    text: "A unit turns to face the first enemy that attacks it in a turn, and not again that turn.\nSo it takes two to get at its side or rear: one to turn it, and one to strike.\nThe small arrow in the upper right corner of its tile points the way it faces.",
+    text: "A unit turns to face the first enemy beside it that attacks it in a turn, and not again that turn.\nSo it takes two beside it to get at its side or rear: one to turn it, and one to strike.\nFire from a distance turns nobody, and a pinned unit does not turn.\nThe small arrow in the upper right corner of its tile points the way it faces.",
   },
   {
     id: 'rout-2026-12-27',
@@ -675,6 +676,22 @@ export const CHARGE_SPENT = 0.25;
 /** Whether this is not its charge: it has made it already, or it is answering an attack. */
 export const chargeSpent = (state: GameState, u: Unit): boolean => can(u.type, 'oneCharge') && (!!u.charged || u.side !== state.active);
 
+/** Cavalry on horseback that attacks this many tiles or more from where it began its turn has room to charge. */
+export const RIDE_RUN = 3;
+/** How much more damage such a charge does, where it can go home: 0.25 is 25% more. */
+export const RIDE_BONUS = 0.25;
+
+/**
+ * Whether this attack is a charge that goes home: by a kind that rides, on its own turn, on an enemy beside it, RIDE_RUN tiles or more
+ * from where it began the turn, and at the target's side, from behind, or on one that cannot meet it: pinned, stunned or routed.
+ * Never at the front of troops that stand and face it. `attacker` may be the unit as it would stand after a move.
+ */
+export function ridesHome(state: GameState, attacker: Unit, defender: Unit): boolean {
+  if (state.scenario.oldPivot || !can(attacker.type, 'rides') || attacker.side !== state.active || manhattan(attacker, defender) !== 1) return false;
+  if (!attacker.began || manhattan(attacker.began, attacker) < RIDE_RUN) return false;
+  return !!(defender.pinned || defender.stunned || defender.shaken || defender.routed || angleOf(state, attacker, defender));
+}
+
 export function computeDamage(
   state: GameState,
   attacker: Unit,
@@ -706,6 +723,7 @@ export function computeDamage(
     veteranFactor(state, attacker, defender) *
     (isOut(state, attacker) ? BAYONET : 1) *
     (chargeSpent(state, attacker) ? CHARGE_SPENT : 1) *
+    (ridesHome(state, attacker, defender) ? 1 + RIDE_BONUS : 1) *
     (manhattan(attacker, defender) === 1 ? 1 + (chargeOf(state, attacker)?.more ?? 0) : 1) *
     careerFactor(state, attacker) *
     (UNIT_STATS[attacker.type].guns && spotter(state, attacker.side, defender) ? SPOTTED_BONUS : 1);
@@ -918,8 +936,9 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   const before = defender.hp;
   const at = { x: defender.x, y: defender.y };
   if (usesPowder(state, attacker)) state.shotsFired = (state.shotsFired ?? 0) + 1;
-  // the first attack on it in a turn finds it turned to face it
+  // the first attack on it in a turn by an enemy beside it finds it turned to face it
   const turned = !outright && meetAttack(state, attacker, defender);
+  const charge = !outright && ridesHome(state, attacker, defender);
   const damage = outright ? defender.hp : Math.min(defender.hp, computeDamage(state, attacker, attacker.hp, defender, defender.hp, luck));
   const stun = state.scenario.fireRules === 0 ? 0 : stunChance(attacker, defender, damage, inCannonade(state, attacker));
   defender.hp -= damage;
@@ -954,11 +973,12 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
     attackerDestroyed: attacker.hp <= 0,
     ...(stunned ? { stunned } : {}),
     ...(turned ? { turned } : {}),
+    ...(charge ? { charge } : {}),
     ...(quiet ? { quiet } : {}),
     ...(morale ? { morale } : {}),
   };
   state.log.push(
-    `${attacker.name} attacks ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
+    `${attacker.name} ${charge ? 'charges' : 'attacks'} ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
   );
   for (const t of morale?.trampled ?? []) state.log.push(`${defender.name} runs through ${state.units.find((u) => u.id === t.id)?.name ?? 'its own side'}: -${t.loss}`);
   if (morale?.off) state.log.push(`${defender.name} is ${morale.result === 'routed' ? 'routed from' : 'driven off'} ${morale.off}.${state.scenario.oldNerve ? '' : ' Nobody can take it before the turn ends.'}`);
@@ -992,12 +1012,26 @@ export function waitsToCapture(state: GameState, unit: Unit): Objective | undefi
 /** Whether a unit goes on taking the place it stands on by itself. */
 export const keepsTaking = (state: GameState, u: Unit): boolean => !!u.taking && canCapture(state, u);
 
+/** Each friendly unit beside an objective that could take it itself takes this many points more off it, when the unit on it captures. */
+export const CAPTURE_HELP = 2;
+
+/** The friendly units beside `at` that help a unit there to take the place: those of a kind that captures, not routed and not stunned. */
+export const captureHelpers = (state: GameState, unit: Pick<Unit, 'side' | 'id'>, at: Point): Unit[] =>
+  state.scenario.oldPivot
+    ? []
+    : neighbors(state, at.x, at.y)
+        .map((p) => unitAt(state, p.x, p.y))
+        .filter((v): v is Unit => !!v && v.id !== unit.id && v.side === unit.side && v.hp > 0 && UNIT_STATS[v.type].canCapture && !v.routed && !v.stunned);
+
+/** The capture points a unit takes off the objective under it in one turn: its health, and CAPTURE_HELP for each helper beside it. Never the whole 20 at once. */
+export const captureRate = (state: GameState, unit: Unit, at: Point = unit): number => displayHp(unit) + CAPTURE_HELP * captureHelpers(state, unit, at).length;
+
 export function capture(state: GameState, unit: Unit, outright = false): { done: boolean; left: number } {
   const obj = objectiveAt(state, unit.x, unit.y);
   if (!obj || !canCapture(state, unit)) return { done: false, left: obj?.capturePoints ?? 0 };
   const safe = shielded(state, obj.owner);
   const keeper = obj.owner;
-  obj.capturePoints -= outright ? obj.capturePoints : displayHp(unit);
+  obj.capturePoints -= outright ? obj.capturePoints : captureRate(state, unit);
   unit.acted = true;
   unit.moved = true;
   let done = false;
@@ -1225,6 +1259,7 @@ export function endTurn(state: GameState): TurnStartInfo {
     delete u.fled;
     if (u.side === next) {
       // the stunned sit this turn out, and so do those who do not know that an attack is coming
+      u.began = { x: u.x, y: u.y };
       beginErrand(state, u);
       u.moved = u.acted = !!u.stunned || takesNoOrders(state, u);
       resupply(state, u);

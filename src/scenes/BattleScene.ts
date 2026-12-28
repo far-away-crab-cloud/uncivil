@@ -200,7 +200,7 @@ import { SIDE, SIDES } from '../engine/sides';
 import { FIRST, SECOND, isSide, forBoth, oneOrMany, They, bareSide, sidesWith } from '../engine/sides';
 import { can } from '../engine/kinds';
 import { COST_KINDS, COST_SHIP, UNIT_LOOKS } from '@setting/ui/unitLooks';
-import { CHARGE_SPENT, chargeSpent } from '../engine/rules';
+import { CAPTURE_HELP, captureHelpers, CHARGE_SPENT, chargeSpent, RIDE_BONUS, RIDE_RUN, ridesHome } from '../engine/rules';
 import { TITLE } from '@setting/title';
 
 const canStillAct = (count: number) => `${count} unit${count === 1 ? '' : 's'} can still act`;
@@ -1859,6 +1859,7 @@ export class BattleScene extends Phaser.Scene {
       const failed = nerve && nerve.result !== 'held' ? nerve : null;
       const said: [string, string][] = [];
       if (outcome.attack.stunned) said.push(['Stunned!', '#fff2a8']);
+      if (outcome.attack.charge) said.push(['Charge!', '#ffe08a']);
       if (outcome.attack.quiet && !outcome.attack.defenderDestroyed) said.push(['No fire back!', '#ffd9a0']);
       if (failed) said.push([({ pinned: 'Pinned!', back: 'Driven back!', cornered: 'Nowhere to go!', routed: 'Routed!' } as Record<string, string>)[failed.result], '#ffd9a0']);
       if (outcome.attack.quiet || failed?.to) this.rebuildUnits(); // the crossed-out circle, or it has gone from where it stood
@@ -2825,7 +2826,7 @@ export class BattleScene extends Phaser.Scene {
       items.push({
         label: 'Capture',
         fn: () => this.finishHumanAction({ unitId: u.id, to: d, then: 'capture' }),
-        help: `Start taking this objective. Each turn here takes the unit's health from 20 capture points, and it goes on by itself until you give it another order. ${hasRule(this.state, 'contested') ? 'If the unit leaves, the enemy has to win them back.' : 'Moving off resets the count.'}`,
+        help: `Start taking this objective. Each turn here takes the unit's health from 20 capture points${captureHelpers(this.state, probe, d).length ? `, and ${CAPTURE_HELP} more for each of the ${captureHelpers(this.state, probe, d).length} friendly units beside it that could take it` : ''}, and it goes on by itself until you give it another order. ${hasRule(this.state, 'contested') ? 'If the unit leaves, the enemy has to win them back.' : 'Moving off resets the count.'}`,
       });
     } else {
       // no Capture in the menu, on the very place it came for: say why
@@ -4523,8 +4524,9 @@ export class BattleScene extends Phaser.Scene {
         else if (angle === 'side') out.push(`At its side: +${Math.round(angleBonus(this.state, this.selected, 'side', target) * 100)}% damage, and its Nerve is ${SIDE_NERVE} less`);
         else if (angle === 'far rear') out.push(`From behind: its Nerve is ${FAR_REAR_NERVE} less`);
         else if (meetsPikes(this.state, this.dest, target)) out.push(`Into its pikes: -${Math.round(FRONT_CUT * 100)}% damage`);
-        else if (turnsToFace(this.state, target) && angleAsItStands(this.state, this.dest, target)) out.push('It turns to face this attack, once a turn');
+        else if (turnsToFace(this.state, target, this.dest) && angleAsItStands(this.state, this.dest, target)) out.push('It turns to face this attack, once a turn');
         const probe = { ...this.selected, ...this.dest };
+        if (ridesHome(this.state, probe, target)) out.push(`A charge of ${RIDE_RUN} tiles or more: +${Math.round(RIDE_BONUS * 100)}% damage`);
         const [least, most] = [f.minDamage, f.maxDamage].map((d) => Math.round(stunChance(probe, target, d, inCannonade(this.state, probe)) * 100));
         if (most && !target.shaken && !target.stunned) out.push(`Chance to stun: ${fromTo(least, most)}`);
         const nerve = target.routed ? null : moraleForecast(this.state, this.dest, target, f.minDamage, f.maxDamage);

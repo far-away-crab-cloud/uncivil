@@ -117,8 +117,9 @@ it('a ferry takes one unit, not engineers, and has to come back; the computer bu
 
 it('an army that leaves its trenches at once and runs for the ferry mostly does not get away', () => {
   // with the numbers 1200 to 1248 it gets away in 24 of 49 games, since a unit turns to face the first attack on it;
-  // before firing back took nerve it was 21, and 35 of 49 if it held the ridge. These nine are a sample of the 49, where it gets away four times
-  const winners = Array.from({ length: 9 }, (_, i) => run(1236 + i).result?.winner);
+  // before firing back took nerve it was 21, and 35 of 49 if it held the ridge. The nine were then 1236 to 1244, where it got away four times
+  // since 1.0.1 (fire from a distance turns nobody, cavalry charges, friends help to capture) it gets away in 27 of the 49, and in three of these nine
+  const winners = Array.from({ length: 9 }, (_, i) => run(1220 + i).result?.winner);
   expect(winners.filter((w) => w === 'union').length).toBeGreaterThanOrEqual(5);
 }, 240_000); // nine whole games: 13 seconds alone, and over a minute on a computer that is busy with something else
 

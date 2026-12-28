@@ -125,6 +125,8 @@ export interface Unit {
   routed?: boolean;
   /** It has been attacked in this turn, and turned to face that attack: it does not turn again before the turn ends (facing.ts). */
   faced?: boolean;
+  /** Where it stood when this turn of its side's began: cavalry that has ridden far enough from there charges home (RIDE_RUN in rules.ts). */
+  began?: Point;
   /** It has made its one charge (a kind that can `oneCharge`, kinds.ts): what it does from now on is a fraction of it. */
   charged?: boolean;
   /** It was routed in this turn, and has got away for now: only cavalry can attack it before the turn ends (morale.ts). */
@@ -375,6 +377,11 @@ export interface Scenario {
   oldLead?: boolean;
   /** A replay from before a unit turned to face the first attack on it in a turn: it stands as it stood, as it was. */
   oldFront?: boolean;
+  /**
+   * A replay from before 1.0.1: a unit turns to face the first attack of a turn from any distance, and when it is pinned; nobody beside an
+   * objective helps to take it; and cavalry gets nothing for a ride of 3 tiles.
+   */
+  oldPivot?: boolean;
   /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */
   oldRout?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */
@@ -595,6 +602,8 @@ export interface AttackResult {
   cut?: Point[];
   /** The guns stunned the defender. */
   stunned?: boolean;
+  /** It was a cavalry charge that went home (ridesHome in rules.ts). */
+  charge?: boolean;
   /** The defender turned to face this attack: its one turn toward an attacker this turn (facing.ts). */
   turned?: boolean;
   /** The defender could have fired back, and its nerve failed it: it does not again this turn. */
