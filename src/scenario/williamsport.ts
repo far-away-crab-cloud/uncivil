@@ -202,6 +202,7 @@ export const WILLIAMSPORT: Scenario = {
       'He is also building a bridge at Falling Waters, in the southwest, which takes nine turns or more. On turn 12 the river will have fallen, and men can wade it at Williamsport.',
       'Only the 12 units with a star count for him: his guns, the wagons of the wounded, and the divisions of Lt. Gen. Richard Ewell and Lt. Gen. James Longstreet. Lt. Gen. A. P. Hill\'s corps and the cavalry are there to buy them time.',
       'His trenches run along Salisbury Ridge, behind Marsh Run. There are gaps in them, and he has pioneers to fill them.',
+      'Marsh Run can be crossed only by its two bridges, on the Hagerstown Road and the Boonsboro Road. The U.S. Engineer Battalion, which comes on turn 4, can lay another in one turn: stand it beside the creek, and on its next turn choose Lay bridge.',
       'You have six brigades of cavalry here from the start. The infantry comes up from the east on turns 2 to 5. Whoever gets to the ferry landing stops the ferry.',
       'VICTORY: If you destroy 9 of the 12 units with a star, or fewer than 4 of them have left by the end of turn 15, or you break the Confederate army (reduce it below 20% strength, counting those who got away), then you have won.',
       'DEFEAT: If 4 units with a star get away over the river, or you lose your whole army, then you will lose. Your army is too large to be broken otherwise.',
