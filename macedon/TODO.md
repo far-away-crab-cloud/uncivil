@@ -7,7 +7,7 @@ It has four battles, the Granicus (May, 334 BC), Issus (November, 333 BC), Gauga
 ## Decided for now
 
 - **One art style only: the big heads.** Every unit is one big cartoon figure with a big head, like the Civil War's Army style Big heads, and the portraits and menu pictures are cartoons to match. No counters, no small figures, no other Army styles. Others may be chosen later.
-- **The title is a working one:** "Gaugamela, 331 BC" on the main menu (`macedon/src/title.ts`, and the logo drawn by `macedon/art/build_art.py`). The game's own name is not chosen.
+- **The title is "Rather Ancient"**, and under it "Bronze, iron, and the occasional bad omen." (`macedon/src/title.ts`, `macedon/page.json`, and the logo drawn by `macedon/art/build_art.py`). One game for several ancient wars, Alexander's the first. The folder is still `macedon/`, and Alexander and Darius are still the two on the main menu.
 - **Where it is played:** `https://uncivil.zaptillion.net/macedon/`, a folder of the Civil War game's site, until it has a name and a place of its own. The deploy on `v1.x` builds it there from `main`, as it builds `/next/`.
 - **The interface is the engine's:** buttons, tabs, sliders, markers, stars and the crab are in `src/assets/ui`, and the recorded notes of the instruments in `src/assets/notes`. Only what shows a war is made for it.
 - **Losing Alexander does not end the battle.** A rule for it exists (`heart` on a battle, RULES.md chapter 10), and Darius uses it: when the King's Kinsmen are destroyed or routed, the Persians have lost. With the same rule for the Royal Squadron the computer's Persians won 16 games of 16 by turn 5, by killing that one unit, so the Macedonians do not have it.
