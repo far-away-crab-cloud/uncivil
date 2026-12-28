@@ -41,7 +41,7 @@ export const DRILL: Scenario = {
   ],
   labels: [],
   firstSide: 'macedon',
-  turnLimit: 6,
+  turnLimit: 2, // as many as the lesson ends its turn: with its last step it is over
   turnLimitWinner: 'macedon',
   routThreshold: { macedon: 0, persia: 0 },
   objectives: [],
@@ -129,6 +129,11 @@ export const DRILL: Scenario = {
     ],
     enemy: {
       1: [{ unitId: SCOUTS, to: { x: 11, y: 7 }, targetId: PAEONIANS }],
+      // whoever is left runs, for the player to watch
+      2: [
+        { unitId: SCOUTS, to: { x: 15, y: 6 } },
+        { unitId: PICKET, to: { x: 13, y: 8 } },
+      ],
     },
   },
   outro: {
