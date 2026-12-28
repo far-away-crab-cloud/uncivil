@@ -67,6 +67,17 @@ In `scripts/site.ts`:
 
 A page made from one of the project's notes goes through `scripts/markdown.ts`, which knows the little Markdown that the notes use.
 
+### Another war's pages
+
+Rather Ancient, at `/macedon/`, has the same pages from the same script: battles, commanders, places, units and how to play, with a sitemap of its own. They are made at the end of its own build (`SETTING=macedon npx vite build`, the plugin `war-site` in `vite.config.ts`), so they are published with it from `main`.
+
+- The sentences about a war are in `site.ts` of its tree (`uncivil/src/site.ts`, `macedon/src/site.ts`; the shape is `src/war/siteShape.ts`). Everything else in `scripts/site.ts` is the same for any war.
+- What the head of its first page says is in `macedon/page.json`, and the text under the game in `macedon/about.html`. They are put in place of what `index.html` says; the build stops if a tag they replace is gone from it.
+- Its map pictures are in `macedon/site/shots/`, taken as the Civil War's are: the command is at the top of `scripts/site-shots.ts`. Its picture for shared links is `macedon/site/social-card.png` (`social_card()` in `macedon/art/build_art.py`).
+- Its page of the rules has the first steps and chapter 16 of `RULES.md`, and links to the Civil War game's rule book for the rest: the same text at two addresses would compete with itself.
+- It has no list of changes and no 404 page of its own. `public/robots.txt` names both sitemaps; the one on the site is the one of `v1.x`.
+- `macedon/tests/site.test.ts` checks its pages.
+
 ## 5. Decided against
 
 - **A rating, reviews or anything else made up** for a richer listing.

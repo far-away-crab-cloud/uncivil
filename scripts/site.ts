@@ -1,7 +1,10 @@
 // The pages of the site that are plain HTML, for search engines and for anyone who wants to read before playing.
 // The game itself is drawn on a canvas, which a search engine cannot read: these pages say in words what is in it.
 //
-//   npm run build   -> writes them into dist/ after the game is built (the last step of the build)
+//   npm run build                      -> writes them into dist/ after the game is built (the last step of the build)
+//   SETTING=macedon npx vite build     -> the same for another war, into the folder it is built in (vite.config.ts)
+//
+// The sentences about the war itself are in site.ts of its tree (@setting/site); everything here is the same for any war.
 //
 // Everything is made from the game's own data, so a page cannot say what the game does not have:
 //   battles/                 the battles that can be played for now, by campaign (uncivil/src/scenario/openPlans.ts)
@@ -21,6 +24,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { battleLink, slug } from '../src/battleLink';
 import { UNIT_STATS } from '../src/engine/data';
+import { can } from '../src/engine/kinds';
+import { FIRST, forBoth, SECOND, sideIn, SIDES } from '../src/engine/sides';
 import type { Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
 import { battlesIn, PLANS, type Plan } from '../src/war/campaigns';
 import { BATTLES } from '@setting/scenario/index';
@@ -28,6 +33,7 @@ import { notOffered } from '@setting/scenario/openPlans';
 import { PAPERS, realPicture } from '@setting/scenario/papers';
 import { everyone, type Person } from '@setting/scenario/people';
 import { everyPlace, type Place } from '@setting/scenario/places';
+import { SITE_WORDS as W } from '@setting/site';
 import { setColumn, SET_CELL } from '@setting/ui/armySets';
 import { portraitOf } from '@setting/ui/portraitSheets';
 import { UNIT_GROUPS, UNIT_NOTES } from '@setting/ui/unitNotes';
@@ -36,12 +42,12 @@ import { cut, readPng, writePng, type Pixels } from './png';
 
 export { esc };
 
-/** The battle whose map is pictured on the home page. */
-const SHOWN = 'gettysburg-1863';
+/** Where the pages are. The canonical address of every page begins with it. */
+export const SITE = W.site;
+export const NAME = W.name;
 
-/** Where the site is. The canonical address of every page begins with it. */
-export const SITE = 'https://uncivil.zaptillion.net';
-export const NAME = 'Most Uncivil';
+/** A sentence of the war's own with the way from the page to the top of the pages put in. */
+const fill = (html: string, top: string): string => html.replaceAll('{top}', top);
 
 export interface Page {
   /** Where it is written under dist/, and so its address: "battles/gettysburg/index.html" is /battles/gettysburg/. */
@@ -71,11 +77,6 @@ export interface Cut {
 /** Width and height of a picture, so that the page does not jump when it loads. */
 export type SizeOf = (file: string) => { width: number; height: number } | null;
 
-const SIDES: Side[] = ['union', 'confederate'];
-const SIDE_NAME: Record<Side, string> = { union: 'Union', confederate: 'Confederate' };
-/** "as the Union or the Confederacy". */
-const AS: Record<Side, string> = { union: 'the Union', confederate: 'the Confederacy' };
-
 export { slug };
 
 /** The campaigns on offer, in the order of the story. */
@@ -99,12 +100,12 @@ const battleFile = (b: Scenario): string => `battles/${slug(b.title)}/index.html
 const mapName = (b: Scenario): string => `${slug(b.title)}-map.jpg`;
 
 /** The picture of a battle's map as the game draws it, kept in the repository (scripts/site-shots.ts takes them). */
-export const shotOf = (b: Scenario): string => `uncivil/site/shots/${slug(b.title)}.jpg`;
+export const shotOf = (b: Scenario): string => `${W.tree}/site/shots/${slug(b.title)}.jpg`;
 
 /** "July 1-3, 1863" as "July 1–3, 1863". */
 const dates = (d: string): string => d.replace(/(\d) ?- ?(\d)/g, '$1–$2').replace(/ - /g, ' – ');
 
-const year = (b: Scenario): string => /\d{4}/.exec(b.date)?.[0] ?? '';
+const year = (b: Scenario): string => W.year.exec(b.date)?.[0] ?? '';
 
 /** The battle as the books call it: "the Battle of Gettysburg", "the Battle of the Wilderness". */
 const battleOf = (b: Scenario): string => {
@@ -206,7 +207,7 @@ function page(head: Head, body: string): string {
       name: head.title,
       description: head.description,
       inLanguage: 'en',
-      isPartOf: { '@id': `${SITE}/#website` },
+      isPartOf: { '@id': `${W.website}/#website` },
       breadcrumb: { '@id': `${url}#crumbs` },
       ...(head.image ? { primaryImageOfPage: { '@type': 'ImageObject', url: picture, width: head.image.width, height: head.image.height, caption: head.image.alt } } : {}),
     },
@@ -252,7 +253,7 @@ ${head.image ? `<meta property="og:image:width" content="${head.image.width}">\n
 ${body}
 </main>
 <footer>
-<p>${NAME} is a free turn-based tactics game of the American Civil War. It plays in a browser, on a computer or a phone, with nothing to download and no account. <a href="${top}">Play it here.</a> <a href="${top}changes/">What is new.</a></p>
+<p>${fill(W.footer, top)}</p>
 </footer>
 </body>
 </html>
@@ -278,13 +279,13 @@ function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page;
   const where = paper?.place ?? '';
   // the period picture that the game's newspaper prints with what really happened
   const shot = paper && realPicture(paper);
-  const shotSize = shot ? sizeOf(`uncivil/src/assets/papers/${shot.file}.jpg`) : null;
+  const shotSize = shot ? sizeOf(`${W.tree}/src/assets/papers/${shot.file}.jpg`) : null;
   const photo = shot && shotSize ? { file: `battles/${slug(b.title)}/${shot.file}.jpg`, alt: shot.caption, ...shotSize } : undefined;
   // the map as the game draws it
   const mapSize = sizeOf(shotOf(b));
   const places = [...new Set((b.labels ?? []).map((l) => l.text))];
   const image = mapSize
-    ? { file: `battles/${slug(b.title)}/${mapName(b)}`, alt: `The map of ${fought} in ${NAME}, a pixel art tactics game: Union and Confederate units on turn 1${places.length ? `, with ${places.slice(0, 3).join(', ')}` : ''}.`, ...mapSize }
+    ? { file: `battles/${slug(b.title)}/${mapName(b)}`, alt: `The map of ${fought} in ${NAME}, a pixel art tactics game: ${W.battle.onMap(b)} on turn 1${places.length ? `, with ${places.slice(0, 3).join(', ')}` : ''}.`, ...mapSize }
     : undefined;
   const led = (side: Side | 'neutral') =>
     b.characters
@@ -336,27 +337,27 @@ function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page;
   const after = all[at + 1];
   const named = fought.startsWith('the fight at ') ? b.title : fought.replace(/^the /, '');
   const title = `${named} (${year(b)}): play it free in your browser | ${NAME}`;
-  const description = `Fight ${fought} (${dates(b.date)}) turn by turn, as ${playable.map((s) => AS[s]).join(' or ')}: a free tactics game in your browser. ${b.blurb}`;
+  const description = `Fight ${fought} (${dates(b.date)}) turn by turn, as ${playable.map((s) => W.as(b, s)).join(' or ')}: a free tactics game in your browser. ${b.blurb}`;
   const body = `<h1>${esc(b.title)}</h1>
 <p class="when">${esc(dates(b.date))}${where ? ` · ${esc(where)}` : ''}</p>
 <p>${esc(b.blurb)}</p>
-<p>In ${NAME} you fight ${esc(fought)} on a map of ${b.width} by ${b.height} tiles, in ${b.turnLimit} turns${b.onlySide ? `, as the ${SIDE_NAME[b.onlySide]} side` : ', from either side'}: against the computer${b.onlySide ? '' : ', against a friend on the same screen'}, or watching the computer fight itself.</p>
+<p>In ${NAME} you fight ${esc(fought)} on a map of ${b.width} by ${b.height} tiles, in ${b.turnLimit} turns${b.onlySide ? `, as the ${sideIn(b, b.onlySide).name} side` : ', from either side'}: against the computer${b.onlySide ? '' : ', against a friend on the same screen'}, or watching the computer fight itself.</p>
 <p><a class="play" href="${top}${battleLink(b.title)}">Play ${esc(b.title)} now</a></p>
-<p>The game opens on this battle, and asks ${b.onlySide ? 'how you want to play it' : 'which side you command'}.${plansWith(b).length ? ` Or meet it in a campaign: ${plansWith(b).map((p) => `${esc(p.name)} (${SIDE_NAME[p.side!]})`).join(', ')}.` : ''}</p>
+<p>The game opens on this battle, and asks ${b.onlySide ? 'how you want to play it' : 'which side you command'}.${plansWith(b).length ? ` Or meet it in a campaign: ${plansWith(b).map((p) => `${esc(p.name)} (${sideIn(null, p.side!).name})`).join(', ')}.` : ''}</p>
 ${image ? `<figure><img src="${mapName(b)}" width="${image.width}" height="${image.height}" alt="${esc(image.alt)}"><figcaption>${esc(b.title)} as the game opens: turn 1 of ${b.turnLimit}.</figcaption></figure>` : ''}
 <h2>The commanders</h2>
 <div class="sides">
-${SIDES.map((s) => `<section><h3>${SIDE_NAME[s]}</h3>\n<ul class="faces">\n${led(s)}\n</ul></section>`).join('\n')}
+${SIDES.map((s) => `<section><h3>${sideIn(b, s).name}</h3>\n<ul class="faces">\n${led(s)}\n</ul></section>`).join('\n')}
 ${led('neutral') ? `<section><h3>Others</h3>\n<ul class="faces">\n${led('neutral')}\n</ul></section>` : ''}
 </div>
 <h2>Your orders</h2>
 <div class="sides">
-${playable.map((s) => `<section><h3>As the ${SIDE_NAME[s]}</h3>\n${orders(s)}</section>`).join('\n')}
+${playable.map((s) => `<section><h3>As the ${sideIn(b, s).name}</h3>\n${orders(s)}</section>`).join('\n')}
 </div>
 <h2>The armies on the map</h2>
-<p>Each unit is a brigade, a regiment, a group of cannon or a ship of the real battle, with the officer who led it and the commander it was under. What each kind of unit can do is on the page of <a href="${top}units/">the units</a>.</p>
+<p>${W.battle.units} What each kind of unit can do is on the page of <a href="${top}units/">the units</a>.</p>
 <div class="sides">
-${SIDES.map((s) => `<section><h3>${SIDE_NAME[s]}</h3>\n${unitsOf(s)}</section>`).join('\n')}
+${SIDES.map((s) => `<section><h3>${sideIn(b, s).name}</h3>\n${unitsOf(s)}</section>`).join('\n')}
 </div>
 ${
   paper
@@ -369,7 +370,7 @@ ${paper.history.text.split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join('\n')}
 ${photo ? `<figure><img src="${shot!.file}.jpg" width="${photo.width}" height="${photo.height}" loading="lazy" alt="${esc(photo.alt)}"><figcaption>${esc(photo.alt)}</figcaption></figure>` : ''}
 <p>More about ${esc(fought)}: <a href="${esc(paper.wikipedia)}">Wikipedia</a>.</p>
 </div>
-<p>In the game the battle may end differently. A newspaper reports your result afterwards, and historical mode shows where each unit really went.</p>`
+<p>${W.battle.afterwards}</p>`
     : ''
 }
 ${
@@ -379,7 +380,7 @@ ${
 ${here
   .map(
     (p) => `<section class="entry" id="${p.id}">
-<img src="${top}${placePicture(p)}" width="192" height="144" loading="lazy" alt="${esc(placeAlt(p))}">
+${placeImage(p, top)}
 <div>
 <h3>${esc(p.name)}</h3>
 <p class="when">${esc(p.where)}</p>
@@ -399,7 +400,7 @@ ${others.length ? `${here.length ? '' : '<h2 id="places">Places on the map</h2>\
 </nav>`;
   const data = paper ? [{ '@type': 'Thing', '@id': `${addressOf(file)}#battle`, name: named, sameAs: paper.wikipedia }] : [];
   const html = page({ file, title, description, crumbs: [['The battles', 'battles/index.html'], [b.title, file]], image, data }, body);
-  const copies = [...(photo ? [{ from: `uncivil/src/assets/papers/${shot!.file}.jpg`, to: photo.file }] : []), ...(image ? [{ from: shotOf(b), to: image.file }] : [])];
+  const copies = [...(photo ? [{ from: `${W.tree}/src/assets/papers/${shot!.file}.jpg`, to: photo.file }] : []), ...(image ? [{ from: shotOf(b), to: image.file }] : [])];
   return { page: { file, html, listed: true }, copies };
 }
 
@@ -429,7 +430,7 @@ function cast(): Map<string, Cast> {
   return theCast;
 }
 
-const PEOPLE_FILE: Record<Side | 'neutral', string> = { union: 'commanders/union/index.html', confederate: 'commanders/confederate/index.html', neutral: 'commanders/index.html' };
+const PEOPLE_FILE: Record<Side | 'neutral', string> = { ...forBoth((s) => `commanders/${W.sides[s].folder}/index.html`), neutral: 'commanders/index.html' };
 
 /** From the top of the site to someone's entry: "commanders/union/#grant". */
 const personLink = (id: string): string => `${PEOPLE_FILE[cast().get(id)!.side].replace(/index\.html$/, '')}#${id}`;
@@ -444,11 +445,14 @@ const PORTRAIT_WIDTH = 196;
 function portraitCut(id: string): Cut | null {
   const at = portraitOf(id);
   if (!at) return null;
-  return { from: `uncivil/src/assets/portraits/${at.url.split('/').pop()!}`, x: at.x, y: at.y, w: at.w, h: at.h, scale: Math.max(1, Math.round(PORTRAIT_WIDTH / at.w)), to: portraitFile(id) };
+  return { from: `${W.tree}/src/assets/portraits/${at.url.split('/').pop()!}`, x: at.x, y: at.y, w: at.w, h: at.h, scale: Math.max(1, Math.round(PORTRAIT_WIDTH / at.w)), to: portraitFile(id) };
 }
 
 /** "Union officer", "President of the United States" would need more than the game knows: the side says enough. */
-const portraitAlt = (c: Cast): string => `${c.person.character.name}${c.side === 'neutral' ? '' : `, ${SIDE_NAME[c.side]}`}: pixel art portrait from ${NAME}`;
+const portraitAlt = (c: Cast): string => {
+  const side = c.side === 'neutral' ? undefined : W.sides[c.side].label;
+  return `${c.person.character.name}${side ? `, ${side}` : ''}: pixel art portrait from ${NAME}`;
+};
 
 /** One person: portrait, years, what they said, a story, and their part in each battle. */
 function personEntry(c: Cast, top: string): string {
@@ -482,12 +486,15 @@ function peoplePages(): { pages: Page[]; cuts: Cut[] } {
   const names = (side: Side | 'neutral', top: string) =>
     `<ul class="names">\n${of(side).map((c) => `<li><a href="${top}${personLink(c.person.character.id)}">${esc(c.person.character.name)}</a></li>`).join('\n')}\n</ul>`;
   const sidePage = (side: Side): Page => {
+    const { heading, short } = W.sides[side];
+    const other = W.sides[side === FIRST ? SECOND : FIRST];
     const file = PEOPLE_FILE[side];
     const top = up(file);
     const mine = of(side);
+    const words = W.sides[side].page(mine.length, few(side));
     const people = {
       '@type': 'ItemList',
-      name: `${SIDE_NAME[side]} commanders in ${NAME}`,
+      name: `${heading} in ${NAME}`,
       numberOfItems: mine.length,
       itemListElement: mine.map((c, i) => ({
         '@type': 'ListItem',
@@ -498,14 +505,14 @@ function peoplePages(): { pages: Page[]; cuts: Cut[] } {
     const html = page(
       {
         file,
-        title: `${SIDE_NAME[side]} commanders of the Civil War: ${mine.length} portraits and stories | ${NAME}`,
-        description: `The ${mine.length} ${SIDE_NAME[side]} generals and officers of ${NAME}, among them ${few(side)}: a pixel art portrait of each, the years they lived, a story about them, and the battles where they fight in the game.`,
-        crumbs: [['The commanders', PEOPLE_FILE.neutral], [SIDE_NAME[side], file]],
+        title: words.title,
+        description: words.description,
+        crumbs: [['The commanders', PEOPLE_FILE.neutral], [short, file]],
         data: [people],
       },
-      `<h1>${SIDE_NAME[side]} commanders</h1>
-<p>The ${mine.length} people of the ${SIDE_NAME[side]} side in the battles that ${NAME} has for now, by family name. Each has a portrait in the game, speaks before and during the battles, and leads the units named here. The stories were checked against their Wikipedia articles.</p>
-<p><a class="play" href="${top}">Play the game</a> <a href="${top}${PEOPLE_FILE[side === 'union' ? 'confederate' : 'union'].replace(/index\.html$/, '')}">${SIDE_NAME[side === 'union' ? 'confederate' : 'union']} commanders</a></p>
+      `<h1>${heading}</h1>
+<p>${fill(words.intro, top)}</p>
+<p><a class="play" href="${top}">Play the game</a> <a href="${top}commanders/${other.folder}/">${other.heading}</a></p>
 ${names(side, top)}
 ${mine.map((c) => personEntry(c, top)).join('\n')}`,
     );
@@ -513,20 +520,21 @@ ${mine.map((c) => personEntry(c, top)).join('\n')}`,
   };
   const file = PEOPLE_FILE.neutral;
   const top = up(file);
+  const words = W.people({ all: all.length, of: { ...forBoth((s) => of(s).length), neutral: of('neutral').length } });
   const hub = page(
     {
       file,
-      title: `The commanders: ${all.length} people of the Civil War in pixel art | ${NAME}`,
-      description: `Everyone who leads or speaks in the battles of ${NAME}: ${of('union').length} Union and ${of('confederate').length} Confederate generals and officers, each with a pixel art portrait, a story, and the battles they are in.`,
+      title: words.title,
+      description: words.description,
       crumbs: [['The commanders', file]],
     },
     `<h1>The commanders</h1>
-<p>${NAME} has ${all.length} real people in the battles that can be played for now: ${of('union').length} on the Union side and ${of('confederate').length} on the Confederate side. They give you your orders, argue before the battle, and lead the units on the map. In the game they are on the People screen, under Archives.</p>
+<p>${fill(words.intro, top)}</p>
 <p><a class="play" href="${top}">Play the game</a></p>
-${SIDES.map((s) => `<h2><a href="${top}${PEOPLE_FILE[s].replace(/index\.html$/, '')}">${SIDE_NAME[s]} commanders</a></h2>\n<p>${of(s).length} people, among them ${esc(few(s))}.</p>\n${names(s, top)}`).join('\n')}
+${SIDES.map((s) => `<h2><a href="${top}${PEOPLE_FILE[s].replace(/index\.html$/, '')}">${W.sides[s].heading}</a></h2>\n<p>${of(s).length} people, among them ${esc(few(s))}.</p>\n${names(s, top)}`).join('\n')}
 ${of('neutral').length ? `<h2>Others</h2>\n${of('neutral').map((c) => personEntry(c, top).replace(/<(\/?)h2>/g, '<$1h3>')).join('\n')}` : ''}`,
   );
-  return { pages: [{ file, html: hub, listed: true }, sidePage('union'), sidePage('confederate')], cuts: all.flatMap((c) => portraitCut(c.person.character.id) ?? []) };
+  return { pages: [{ file, html: hub, listed: true }, sidePage(FIRST), sidePage(SECOND)], cuts: all.flatMap((c) => portraitCut(c.person.character.id) ?? []) };
 }
 
 /** The places that a battle's map names, by name. */
@@ -534,6 +542,12 @@ const placesOf = (b: Scenario): Place[] => everyPlace().filter((p) => p.battles.
 
 /** From the top of the site to a place's picture. */
 const placePicture = (p: Place): string => `places/${p.id}.png`;
+
+const placeSource = (p: Place): string => `${W.tree}/src/assets/places/${p.id}.png`;
+
+/** The picture of a place, or nothing where the war has none of it: not every war has one for each place its maps name. */
+const placeImage = (p: Place, top: string): string =>
+  existsSync(join(dirname(fileURLToPath(import.meta.url)), '..', placeSource(p))) ? `<img src="${top}${placePicture(p)}" width="192" height="144" loading="lazy" alt="${esc(placeAlt(p))}">` : '';
 
 const placeAlt = (p: Place): string => `${p.name}, ${p.where.replace(/^[A-Z]/, (c) => (/^(Near|In|On|At|North|South|East|West|Between|Outside|Above|Below|Across) /.test(p.where) ? c.toLowerCase() : c))}: pixel art from ${NAME}`;
 
@@ -543,26 +557,27 @@ function placesPage(): { page: Page; copies: Copy[] } {
   const top = up(file);
   const open = openBattles();
   const all = everyPlace().filter((p) => open.some((b) => p.battles.some((x) => x.id === b.id)));
+  const words = W.places(all.length, all[0].name, all.at(-1)!.name);
   const html = page(
     {
       file,
-      title: `Places of the Civil War battlefields: ${all.length} hills, farms and bridges in pixel art | ${NAME}`,
-      description: `The ${all.length} places named on the battle maps of ${NAME}, from ${all[0].name} to ${all.at(-1)!.name}: a pixel art picture of each, where it is, and the battle that was fought over it.`,
+      title: words.title,
+      description: words.description,
       crumbs: [['The places', file]],
     },
     `<h1>The places</h1>
-<p>The maps of ${NAME} name ${all.length} places of the real battlefields: hills, farms, churches, fords and crossroads. Each has a picture in the game, on the Places screen under Archives. What happened at a place is on the page of its battle.</p>
+<p>${fill(words.intro, top)}</p>
 <p><a class="play" href="${top}">Play the game</a></p>
 <ul class="thumbs">
 ${all
   .map((p) => {
     const mine = open.filter((b) => p.battles.some((x) => x.id === b.id));
-    return `<li id="${p.id}"><img src="${top}${placePicture(p)}" width="192" height="144" loading="lazy" alt="${esc(placeAlt(p))}"><strong>${esc(p.name)}</strong><span class="when">${esc(p.where)}</span>${mine.map((b) => `<a href="${top}${battleFile(b).replace(/index\.html$/, '')}#${p.id}">${esc(b.title)}</a>`).join(', ')}</li>`;
+    return `<li id="${p.id}">${placeImage(p, top)}<strong>${esc(p.name)}</strong><span class="when">${esc(p.where)}</span>${mine.map((b) => `<a href="${top}${battleFile(b).replace(/index\.html$/, '')}#${p.id}">${esc(b.title)}</a>`).join(', ')}</li>`;
   })
   .join('\n')}
 </ul>`,
   );
-  return { page: { file, html, listed: true }, copies: all.map((p) => ({ from: `uncivil/src/assets/places/${p.id}.png`, to: placePicture(p) })) };
+  return { page: { file, html, listed: true }, copies: all.filter((p) => placeImage(p, top)).map((p) => ({ from: placeSource(p), to: placePicture(p) })) };
 }
 
 /** The list of battles by campaign, as HTML: on the battles page, and under the game on the home page (`top` is the way from there to the site's top). */
@@ -570,9 +585,9 @@ export function battleList(top: string, heading: 'h2' | 'h3'): string {
   const battles = openBattles();
   const seen = new Set<string>();
   return openPlans()
-    .filter((p) => p.side === 'union')
+    .filter((p) => p.side === FIRST)
     .map((p) => {
-      const twin = openPlans().find((q) => q.side === 'confederate' && q.numeral === p.numeral);
+      const twin = openPlans().find((q) => q.side === SECOND && q.numeral === p.numeral);
       const mine = battles.filter((b) => p.battles!.includes(b.id) || twin?.battles!.includes(b.id));
       const rows = mine
         .filter((b) => !seen.has(b.id) && seen.add(b.id))
@@ -583,10 +598,9 @@ export function battleList(top: string, heading: 'h2' | 'h3'): string {
 }
 
 /** The set of unit pictures that the game shows unless another is chosen (USUAL_STYLE in src/ui/settings.ts), and its rows of frames for each side. */
-const UNIT_SHEET = 'uncivil/src/assets/units/sets/giants.png';
-const UNIT_FRAMES = 8;
+const UNIT_SHEET = `${W.tree}/src/assets/units/sets/giants.png`;
 
-const unitPicture = (side: Side, type: UnitType): Cut => ({ from: UNIT_SHEET, x: setColumn(type) * SET_CELL, y: (side === 'union' ? 0 : UNIT_FRAMES) * SET_CELL, w: SET_CELL, h: SET_CELL, scale: 3, to: `units/${side}-${type}.png` });
+const unitPicture = (side: Side, type: UnitType): Cut => ({ from: UNIT_SHEET, x: setColumn(type) * SET_CELL, y: (side === FIRST ? 0 : W.unitRows) * SET_CELL, w: SET_CELL, h: SET_CELL, scale: 3, to: `units/${side}-${type}.png` });
 
 /** The kinds of unit in the battles on offer: a picture for each side, what the kind can do, how to use it, and where it fights. */
 function unitsPage(): { page: Page; cuts: Cut[] } {
@@ -604,13 +618,13 @@ function unitsPage(): { page: Page; cuts: Cut[] } {
   const entry = (t: UnitType) => {
     const s = UNIT_STATS[t];
     const also = UNIT_NOTES[t].also;
-    const ship = UNIT_NOTES[t].group === 'Ships';
+    const ship = can(t, 'sails');
     const where = battles.filter((b) => all(b).some((u) => u.type === t));
     const sides = SIDES.filter((side) => battles.some((b) => all(b).some((u) => u.type === t && u.side === side)));
     return `<section id="${t}">
 <h3>${esc(s.label)}</h3>
 <div class="unit">
-${sides.map((side) => `<figure><img src="${side}-${t}.png" width="192" height="192" loading="lazy" alt="${esc(`${SIDE_NAME[side]} ${s.label.toLowerCase()}: pixel art from ${NAME}`)}"><figcaption>${SIDE_NAME[side]}</figcaption></figure>`).join('\n')}
+${sides.map((side) => `<figure><img src="${side}-${t}.png" width="192" height="192" loading="lazy" alt="${esc(`${sideIn(null, side).name} ${s.label.toLowerCase()}: pixel art from ${NAME}`)}"><figcaption>${sideIn(null, side).name}</figcaption></figure>`).join('\n')}
 </div>
 <p>${esc(s.description)}${also && !away.some((title) => also.includes(title)) ? ` ${esc(also)}` : ''}</p>
 <dl class="facts">
@@ -627,20 +641,20 @@ ${UNIT_NOTES[t].tips.map((tip) => `<li>${esc(tip)}</li>`).join('\n')}
 </section>`;
   };
   const labels = kinds.map((t) => UNIT_STATS[t].label.toLowerCase());
+  const words = W.units(labels);
   const html = page(
     {
       file,
-      title: `The units: ${labels.slice(0, 3).join(', ')} and ${kinds.length - 3} more kinds of Civil War unit | ${NAME}`,
-      description: `The ${kinds.length} kinds of unit in the battles of ${NAME}, from infantry and cavalry to ironclads and ambulances: a pixel art picture of each for both sides, how far it moves and fires, and how to use it.`,
+      title: words.title,
+      description: words.description,
       crumbs: [['The units', file]],
     },
     `<h1>The units</h1>
-<p>The battles that ${NAME} has for now are fought with ${kinds.length} kinds of unit. A unit on the map is about a brigade, a few batteries of guns or a ship. Here is each kind as the game draws it, for the Union and for the Confederates, with what it can do and how to use it. The numbers behind them, and the table of the damage that each kind does to each other, are in <a href="${top}rules/#3-the-units">the rule book</a>.</p>
+<p>${fill(words.intro, top)}</p>
 <p><a class="play" href="${top}">Play the game</a></p>
 ${UNIT_GROUPS.filter((g) => kinds.some((t) => UNIT_NOTES[t].group === g))
   .map((g) => `<h2>${esc(g)}</h2>\n${kinds.filter((t) => UNIT_NOTES[t].group === g).map(entry).join('\n')}`)
-  .join('\n')}
-<p>The game can draw the armies in other ways too, as painted miniatures, wooden blocks or the symbols of a board wargame: Options, then Army style.</p>`,
+  .join('\n')}${W.unitsEnd ? `\n<p>${W.unitsEnd}</p>` : ''}`,
   );
   const cuts = kinds.flatMap((t) => SIDES.filter((side) => battles.some((b) => all(b).some((u) => u.type === t && u.side === side))).map((side) => unitPicture(side, t)));
   return { page: { file, html, listed: true }, cuts };
@@ -674,54 +688,58 @@ const SOURCE = 'https://github.com/luck3y/uncivil/blob/main/';
 export function rulesPage(rules: string): Page {
   const file = 'rules/index.html';
   const parts = rules.replace(/\r\n/g, '\n').split(/\n(?=## )/).slice(1);
-  const kept = parts.filter((p) => /^## \d+\. /.test(p) && !/^## \d+\. (The battles|The giant enemy crab)/.test(p));
-  const body = kept.join('\n');
+  const own = W.rules.chapters === 'all' ? null : W.rules.chapters;
+  const kept = own ? [] : parts.filter((p) => /^## \d+\. /.test(p) && !/^## \d+\. (The battles|The giant enemy crab)/.test(p));
+  // of the chapter of the rules that only some wars use, its list: what it opens with is for readers of the first war's rules
+  const extra = own && parts.find((p) => /^## \d+\. Rules that no unit of this war uses/.test(p))?.replace(/^[\s\S]*?\n(?=1\. )/, '');
+  if (own && !extra) throw new Error('RULES.md has no chapter of the rules that only some wars use');
+  const body = extra || kept.join('\n');
   const here = new Set([...body.matchAll(/^#{2,5} (.*)$/gm)].map((m) => anchorOf(m[1])));
   const link = (href: string): string | null => (href.startsWith('#') ? (here.has(href.slice(1)) ? href : null) : /^https?:/.test(href) ? href : /^[A-Z]+\.md$/.test(href) ? SOURCE + href : null);
   const chapters = kept.map((p) => /^## (.*)$/m.exec(p)![1]);
   const html = page(
     {
       file,
-      title: `How to play ${NAME}: the rules of the Civil War tactics game`,
-      description: `How ${NAME} is played: giving orders, moving, attacking and capturing, then the whole rule book with its numbers. Units, terrain, damage, morale, facing, weather, commanders and what wins a battle.`,
+      title: W.rules.title,
+      description: W.rules.description,
       crumbs: [['How to play', file]],
     },
     `<h1>How to play ${NAME}</h1>
-<p>${NAME} is a turn-based tactics game of the American Civil War. You lead one side, the Union or the Confederates, on a map of square tiles, and the two sides take turns. This page has the first steps, and then every rule with its numbers, set out as for a tabletop game.</p>
+<p>${W.rules.intro}</p>
 <p><a class="play" href="../">Play the game</a></p>
 <h2 id="first-steps">The first steps</h2>
 <ol>
-<li><strong>Read your orders.</strong> Each battle opens with them: where you are, what you have to take or hold, in how many turns, and what loses the battle.</li>
-<li><strong>Click one of your units.</strong> The tiles it can move to turn blue. Click one, then choose <strong>Attack</strong>, <strong>Capture</strong>, <strong>Wait</strong> or <strong>Guard</strong>.</li>
-<li><strong>Attack what is in reach.</strong> Enemies that the unit can attack have red corners. Point at one for a forecast of the damage to both sides, and click to attack. The enemy fires back at the same moment, so cover and numbers matter.</li>
-<li><strong>Take the objectives with infantry.</strong> Capturing a place takes two or more turns, and the unit goes on with it by itself until the place is taken or you give it another order.</li>
-<li><strong>End your turn</strong> when every unit has its order, with the End Turn button or the E key. <strong>Undo</strong>, or U, takes back your last order.</li>
-<li><strong>Watch the turns.</strong> Every battle has a limit, and your orders say who wins when it runs out.</li>
+${W.rules.steps.map((step) => `<li>${step}</li>`).join('\n')}
 </ol>
-<p>The game's own tutorial teaches the same on a small map: choose <strong>Play game</strong>, then <strong>Tutorial</strong>. What each battle asks of you is on <a href="../battles/">its page</a>.</p>
-<h2 id="the-rule-book">The rule book</h2>
+<p>${W.rules.tutorial}</p>
+${
+  own
+    ? `<h2 id="the-rules">${esc(own.heading)}</h2>\n<p>${own.intro}</p>`
+    : `<h2 id="the-rule-book">The rule book</h2>
 <ol class="contents" start="1">
 ${chapters.map((c) => `<li><a href="#${anchorOf(c)}">${esc(c.replace(/^\d+\. /, ''))}</a></li>`).join('\n')}
-</ol>
+</ol>`
+}
 ${markdown(body, link, 1)}`,
   );
   return { file, html, listed: true };
 }
 
 /** What changed in each version, the latest first. `changes` is CHANGES.md, without its first lines, which say where the list is kept. */
-export function changesPage(changes: string): Page {
+export function changesPage(changes: string, say: NonNullable<typeof W.changes>): Page {
   const file = 'changes/index.html';
   const body = changes.replace(/\r\n/g, '\n').split(/\n(?=## )/).slice(1).join('\n');
   const versions = [...body.matchAll(/^## (.*)$/gm)].map((m) => m[1].trim());
+  const words = say(esc(versions[0]));
   const html = page(
     {
       file,
-      title: `What is new in ${NAME}: the changes, version by version`,
-      description: `Every major change to ${NAME}, the free tactics game of the American Civil War, from version ${versions[0]} back to the first: new battles, rules and units, and what the computer does differently.`,
+      title: words.title,
+      description: words.description,
       crumbs: [['Changes', file]],
     },
     `<h1>What is new in ${NAME}</h1>
-<p>The major changes to how the game plays, by version, the latest first. The latest is ${esc(versions[0])}. The game shows the same list on its main menu, under Changes.</p>
+<p>${words.intro}</p>
 <p><a class="play" href="../">Play the game</a></p>
 ${markdown(body, (href) => (/^https?:/.test(href) ? href : null))}`,
   );
@@ -737,20 +755,21 @@ export function sitePages(sizeOf: SizeOf, rules: string, changes: string): { pag
   const made = battles.map((b) => battlePage(b, battles, sizeOf));
   const first = battles[0];
   const last = battles[battles.length - 1];
+  const words = W.battles(battles.length, first, last, [year(first), year(last)]);
   const index = page(
     {
       file: 'battles/index.html',
-      title: `The ${battles.length} Civil War battles you can play, ${first.title} to ${last.title.replace(/ Court House$/, '')} | ${NAME}`,
-      description: `The ${battles.length} battles of the American Civil War in ${NAME}, from ${first.title} (${year(first)}) to ${last.title} (${year(last)}): what each one is, who fights it, and how it is won. Free to play in your browser.`,
+      title: words.title,
+      description: words.description,
       crumbs: [['The battles', 'battles/index.html']],
     },
     `<h1>The battles</h1>
-<p>${NAME} has ${battles.length} battles of the American Civil War to play for now, in the order they were fought in Virginia, Maryland and Pennsylvania between ${year(first)} and ${year(last)}. The Union leads the Army of the Potomac through them in three campaigns, and the Confederacy the Army of Northern Virginia. Each battle can also be fought by itself, from either side. More battles, in the West and at sea, come back with their campaigns.</p>
+<p>${fill(words.intro, '../')}</p>
 <p><a class="play" href="../">Play the game</a></p>
 ${battleList('../', 'h2')}`,
   );
-  const lost = page(
-    { file: '404.html', title: `Nothing at this address | ${NAME}`, description: `There is no page at this address. ${NAME} is a free tactics game of the American Civil War.`, crumbs: [['Not found', '404.html']], noindex: true },
+  const lost = W.lost && page(
+    { file: '404.html', title: `Nothing at this address | ${NAME}`, description: W.lost, crumbs: [['Not found', '404.html']], noindex: true },
     `<h1>Nothing at this address</h1>
 <p>There is no page here. The game is on the first page of the site, and the battles have pages of their own.</p>
 <p><a class="play" href="/">Play the game</a></p>
@@ -759,7 +778,7 @@ ${battleList('../', 'h2')}`,
     // the 404 page is shown at any address, so everything on it is linked from the top of the site
     .replace(/(href|src)="\.\//g, '$1="/');
   return {
-    pages: [{ file: 'battles/index.html', html: index, listed: true }, ...made.map((m) => m.page), ...people.pages, places.page, units.page, rulesPage(rules), changesPage(changes), { file: '404.html', html: lost, listed: false }],
+    pages: [{ file: 'battles/index.html', html: index, listed: true }, ...made.map((m) => m.page), ...people.pages, places.page, units.page, rulesPage(rules), ...(W.changes ? [changesPage(changes, W.changes)] : []), ...(lost ? [{ file: '404.html', html: lost, listed: false }] : [])],
     copies: [...made.flatMap((m) => m.copies), ...places.copies],
     cuts: [...people.cuts, ...units.cuts],
   };
@@ -778,10 +797,10 @@ ${files.map((f) => `  <url>\n    <loc>${esc(addressOf(f))}</loc>\n    <lastmod>$
 /** The home page as built, with what only the build knows: the battles under the game, and the version and day for search engines. */
 export function finishHome(html: string, version: string, today: string, sizeOf: SizeOf): string {
   for (const mark of ['<!-- site:picture -->', '<!-- site:battles -->', '"softwareVersion": ""', '"dateModified": ""']) if (!html.includes(mark)) throw new Error(`index.html has no ${mark}`);
-  const shown = openBattles().find((b) => b.id === SHOWN);
+  const shown = openBattles().find((b) => b.id === W.shown);
   const size = shown && sizeOf(shotOf(shown));
   const picture = shown && size
-    ? `<figure><img src="battles/${slug(shown.title)}/${mapName(shown)}" width="${size.width}" height="${size.height}" loading="lazy" alt="${NAME}, a pixel art tactics game of the American Civil War: the map of ${esc(battleOf(shown))} on turn 1, with Union and Confederate units, the objective and the side panel."><figcaption>${esc(shown.title)}, ${esc(dates(shown.date))}, as the game opens it.</figcaption></figure>`
+    ? `<figure><img src="battles/${slug(shown.title)}/${mapName(shown)}" width="${size.width}" height="${size.height}" loading="lazy" alt="${esc(W.homePicture(battleOf(shown)))}"><figcaption>${esc(shown.title)}, ${esc(dates(shown.date))}, as the game opens it.</figcaption></figure>`
     : '';
   return html
     .replace('<!-- site:picture -->', picture)
@@ -804,8 +823,9 @@ export const jpegSize: SizeOf = (file) => {
 // run as a script: write it all into dist/
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const dist = join(root, 'dist');
-  if (!existsSync(join(dist, 'index.html'))) throw new Error('dist/index.html is not there: build the game first');
+  // where the game was built: another war says where (vite.config.ts)
+  const dist = process.argv[2] ?? join(root, 'dist');
+  if (!existsSync(join(dist, 'index.html'))) throw new Error(`${dist} has no index.html: build the game first`);
   const today = new Date().toISOString().slice(0, 10);
   const { pages, copies, cuts } = sitePages((file) => jpegSize(join(root, file)), readFileSync(join(root, 'RULES.md'), 'utf8'), readFileSync(join(root, 'CHANGES.md'), 'utf8'));
   const write = (file: string, text: string) => {

@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://uncivil.zaptillion.net/sitemap.xml
+Sitemap: https://uncivil.zaptillion.net/macedon/sitemap.xml

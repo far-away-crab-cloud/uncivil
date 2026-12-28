@@ -1,6 +1,105 @@
 {
   "name": "Rather Ancient",
   "description": "Turn-based battles of the ancient world.",
-  "title": "Rather Ancient: a preview",
-  "about": "<h1>Rather Ancient</h1><p>Bronze, iron, and the occasional bad omen. Battles of the ancient world, turn by turn, beginning with Alexander's war against Persia: lead King Alexander, or Darius, the Great King. This is a preview on the engine of Most Uncivil.</p>"
+  "title": "Rather Ancient: Free Alexander the Great Tactics Game in Your Browser",
+  "head": {
+    "description": "Lead Alexander the Great, or the armies that fought him, in seven ancient battles from Chaeronea and Gaugamela to the siege of Tyre and the elephants of the Hydaspes. A free turn-based tactics game in your browser: no download, no account.",
+    "claude:search": "A turn-based tactics game of ancient battles, beginning with the wars of Alexander the Great. Learn the basics in a short lesson, fight a campaign of seven battles from Chaeronea to the Hydaspes, or pick a single one. Lead the Macedonians or the Persians, Greeks, Tyrians and Indians against them, with phalanxes, cavalry, elephants, scythed chariots and siege engines.",
+    "apple-mobile-web-app-title": "Rather Ancient",
+    "og:site_name": "Rather Ancient",
+    "og:url": "https://uncivil.zaptillion.net/macedon/",
+    "og:title": "Rather Ancient: Battles of Alexander the Great",
+    "og:description": "Seven ancient battles from Greece to India, one at a time or as a campaign, for Alexander or against him. A free turn-based tactics game that plays in your browser.",
+    "og:image": "https://uncivil.zaptillion.net/macedon/social-card.png",
+    "og:image:alt": "The Rather Ancient title beside pixel art portraits of King Alexander and Darius, the Great King",
+    "twitter:title": "Rather Ancient: Battles of Alexander the Great",
+    "twitter:description": "Seven ancient battles from Greece to India, for Alexander or against him. Free, in your browser.",
+    "twitter:image": "https://uncivil.zaptillion.net/macedon/social-card.png",
+    "twitter:image:alt": "The Rather Ancient title beside pixel art portraits of King Alexander and Darius, the Great King"
+  },
+  "canonical": "https://uncivil.zaptillion.net/macedon/",
+  "data": [
+    {
+      "@type": "WebPage",
+      "@id": "https://uncivil.zaptillion.net/macedon/#page",
+      "url": "https://uncivil.zaptillion.net/macedon/",
+      "name": "Rather Ancient: Free Alexander the Great Tactics Game in Your Browser",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://uncivil.zaptillion.net/#website"
+      },
+      "mainEntity": {
+        "@id": "https://uncivil.zaptillion.net/macedon/#game"
+      },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://uncivil.zaptillion.net/macedon/social-card.png",
+        "width": 1200,
+        "height": 630
+      },
+      "dateModified": ""
+    },
+    {
+      "@type": "Person",
+      "@id": "https://uncivil.zaptillion.net/#author",
+      "name": "luck3y",
+      "url": "https://github.com/luck3y"
+    },
+    {
+      "@type": [
+        "VideoGame",
+        "WebApplication"
+      ],
+      "@id": "https://uncivil.zaptillion.net/macedon/#game",
+      "name": "Rather Ancient",
+      "url": "https://uncivil.zaptillion.net/macedon/",
+      "image": "https://uncivil.zaptillion.net/macedon/social-card.png",
+      "description": "Lead Alexander the Great, or the armies that fought him, in seven ancient battles from Chaeronea and Gaugamela to the siege of Tyre and the elephants of the Hydaspes. A free turn-based tactics game in your browser: no download, no account.",
+      "genre": [
+        "Turn-based tactics",
+        "Strategy",
+        "Wargame",
+        "Historical"
+      ],
+      "about": {
+        "@type": "Thing",
+        "name": "Wars of Alexander the Great",
+        "sameAs": "https://en.wikipedia.org/wiki/Wars_of_Alexander_the_Great"
+      },
+      "gamePlatform": "Web browser",
+      "applicationCategory": "GameApplication",
+      "applicationSubCategory": "Turn-based strategy",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript. Plays in a current browser on a computer, a tablet or a phone.",
+      "softwareVersion": "",
+      "playMode": [
+        "SinglePlayer",
+        "MultiPlayer"
+      ],
+      "numberOfPlayers": {
+        "@type": "QuantitativeValue",
+        "minValue": 1,
+        "maxValue": 2
+      },
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      },
+      "author": {
+        "@id": "https://uncivil.zaptillion.net/#author"
+      },
+      "publisher": {
+        "@id": "https://uncivil.zaptillion.net/#author"
+      },
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "sameAs": "https://github.com/luck3y/uncivil",
+      "isPartOf": {
+        "@id": "https://uncivil.zaptillion.net/#website"
+      }
+    }
+  ]
 }
