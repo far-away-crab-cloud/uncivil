@@ -10,6 +10,7 @@
 //   places/                  the places named on those maps, with their pictures; what happened at each is on the battle's page
 //   units/                   the kinds of unit in those battles: its picture for each side, what it can do, and how to use it
 //   rules/                   how to play: the first steps, and the rule book (RULES.md) without what is only for whoever changes the game
+//   changes/                 what changed in each version (CHANGES.md)
 //   404.html                 for an address that is not there
 //   sitemap.xml              every page, for search engines; robots.txt (in public/) points to it
 // and in dist/index.html the list of battles under the game, and the version in what it tells search engines.
@@ -251,7 +252,7 @@ ${head.image ? `<meta property="og:image:width" content="${head.image.width}">\n
 ${body}
 </main>
 <footer>
-<p>${NAME} is a free turn-based tactics game of the American Civil War. It plays in a browser, on a computer or a phone, with nothing to download and no account. <a href="${top}">Play it here.</a></p>
+<p>${NAME} is a free turn-based tactics game of the American Civil War. It plays in a browser, on a computer or a phone, with nothing to download and no account. <a href="${top}">Play it here.</a> <a href="${top}changes/">What is new.</a></p>
 </footer>
 </body>
 </html>
@@ -285,9 +286,9 @@ function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page;
   const image = mapSize
     ? { file: `battles/${slug(b.title)}/${mapName(b)}`, alt: `The map of ${fought} in ${NAME}, a pixel art tactics game: Union and Confederate units on turn 1${places.length ? `, with ${places.slice(0, 3).join(', ')}` : ''}.`, ...mapSize }
     : undefined;
-  const led = (side: Side) =>
+  const led = (side: Side | 'neutral') =>
     b.characters
-      .filter((c) => c.side === side)
+      .filter((c) => c.side === side && c.id !== 'narrator')
       .map((c) => {
         const known = cast().get(c.id);
         const face = known && portraitCut(c.id);
@@ -300,8 +301,22 @@ function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page;
   const unitsOf = (side: Side) => {
     const first = b.units.filter((u) => u.side === side);
     const later = b.reinforcements.filter((r) => r.side === side);
-    const row = (u: UnitSpec) => `<li>${esc(u.name)}${u.leader ? ` <span class="when">(${esc(u.leader)})</span>` : ''}</li>`;
+    // the commanders over a unit: Buford over the two cavalry brigades that open Gettysburg. Not the unit's own leader a second time.
+    const over = (u: UnitSpec) =>
+      b.characters
+        .filter((c) => c.units?.includes(u.id) && !u.leader.includes(c.name.replace(/ "[^"]*"/, '').split(' ').at(-1)!))
+        .map((c) => (cast().has(c.id) ? `<a href="${top}${personLink(c.id)}">${esc(c.name)}</a>` : esc(c.name)));
+    const row = (u: UnitSpec) => {
+      const notes = [u.leader ? esc(u.leader) : '', over(u).length ? `under ${over(u).join(' and ')}` : ''].filter(Boolean);
+      return `<li>${esc(u.name)}${notes.length ? ` <span class="when">(${notes.join(', ')})</span>` : ''}</li>`;
+    };
+    // whoever is in the battle with no unit of their own: the general over the army, the staff, a visitor. Where they were is not known here, so it is not said.
+    const everyUnit = new Set([...b.units, ...b.reinforcements.flatMap((r) => r.units)].map((u) => u.id));
+    const apart = b.characters
+      .filter((c) => c.side === side && c.id !== 'narrator' && !(c.units ?? []).some((u) => everyUnit.has(u)))
+      .map((c) => `${cast().has(c.id) ? `<a href="${top}${personLink(c.id)}">${esc(c.name)}</a>` : esc(c.name)}${c.title ? ` (${esc(c.title)})` : ''}`);
     return (
+      (apart.length ? `<p>With no unit of their own on the map: ${apart.join(', ')}.</p>\n` : '') +
       `<p>On the field at the start: ${forces(first)}.</p>\n<ul>\n${first.map(row).join('\n')}\n</ul>` +
       later.map((r) => `\n<p>Arriving on turn ${r.turn}: ${forces(r.units)}.</p>\n<ul>\n${r.units.map(row).join('\n')}\n</ul>`).join('')
     );
@@ -332,13 +347,14 @@ ${image ? `<figure><img src="${mapName(b)}" width="${image.width}" height="${ima
 <h2>The commanders</h2>
 <div class="sides">
 ${SIDES.map((s) => `<section><h3>${SIDE_NAME[s]}</h3>\n<ul class="faces">\n${led(s)}\n</ul></section>`).join('\n')}
+${led('neutral') ? `<section><h3>Others</h3>\n<ul class="faces">\n${led('neutral')}\n</ul></section>` : ''}
 </div>
 <h2>Your orders</h2>
 <div class="sides">
 ${playable.map((s) => `<section><h3>As the ${SIDE_NAME[s]}</h3>\n${orders(s)}</section>`).join('\n')}
 </div>
 <h2>The armies on the map</h2>
-<p>Each unit is a brigade, a regiment, a group of cannon or a ship of the real battle, under the officer who led it. What each kind of unit can do is on the page of <a href="${top}units/">the units</a>.</p>
+<p>Each unit is a brigade, a regiment, a group of cannon or a ship of the real battle, with the officer who led it and the commander it was under. What each kind of unit can do is on the page of <a href="${top}units/">the units</a>.</p>
 <div class="sides">
 ${SIDES.map((s) => `<section><h3>${SIDE_NAME[s]}</h3>\n${unitsOf(s)}</section>`).join('\n')}
 </div>
@@ -692,8 +708,28 @@ ${markdown(body, link, 1)}`,
   return { file, html, listed: true };
 }
 
-/** Every page, and the pictures that go with them. `rules` is RULES.md. */
-export function sitePages(sizeOf: SizeOf, rules: string): { pages: Page[]; copies: Copy[]; cuts: Cut[] } {
+/** What changed in each version, the latest first. `changes` is CHANGES.md, without its first lines, which say where the list is kept. */
+export function changesPage(changes: string): Page {
+  const file = 'changes/index.html';
+  const body = changes.replace(/\r\n/g, '\n').split(/\n(?=## )/).slice(1).join('\n');
+  const versions = [...body.matchAll(/^## (.*)$/gm)].map((m) => m[1].trim());
+  const html = page(
+    {
+      file,
+      title: `What is new in ${NAME}: the changes, version by version`,
+      description: `Every major change to ${NAME}, the free tactics game of the American Civil War, from version ${versions[0]} back to the first: new battles, rules and units, and what the computer does differently.`,
+      crumbs: [['Changes', file]],
+    },
+    `<h1>What is new in ${NAME}</h1>
+<p>The major changes to how the game plays, by version, the latest first. The latest is ${esc(versions[0])}. The game shows the same list on its main menu, under Changes.</p>
+<p><a class="play" href="../">Play the game</a></p>
+${markdown(body, (href) => (/^https?:/.test(href) ? href : null))}`,
+  );
+  return { file, html, listed: true };
+}
+
+/** Every page, and the pictures that go with them. `rules` is RULES.md, `changes` CHANGES.md. */
+export function sitePages(sizeOf: SizeOf, rules: string, changes: string): { pages: Page[]; copies: Copy[]; cuts: Cut[] } {
   const people = peoplePages();
   const places = placesPage();
   const units = unitsPage();
@@ -718,12 +754,12 @@ ${battleList('../', 'h2')}`,
     `<h1>Nothing at this address</h1>
 <p>There is no page here. The game is on the first page of the site, and the battles have pages of their own.</p>
 <p><a class="play" href="/">Play the game</a></p>
-<p><a href="/battles/">The battles</a> · <a href="/commanders/">The commanders</a> · <a href="/places/">The places</a> · <a href="/units/">The units</a> · <a href="/rules/">How to play</a></p>`,
+<p><a href="/battles/">The battles</a> · <a href="/commanders/">The commanders</a> · <a href="/places/">The places</a> · <a href="/units/">The units</a> · <a href="/rules/">How to play</a> · <a href="/changes/">Changes</a></p>`,
   )
     // the 404 page is shown at any address, so everything on it is linked from the top of the site
     .replace(/(href|src)="\.\//g, '$1="/');
   return {
-    pages: [{ file: 'battles/index.html', html: index, listed: true }, ...made.map((m) => m.page), ...people.pages, places.page, units.page, rulesPage(rules), { file: '404.html', html: lost, listed: false }],
+    pages: [{ file: 'battles/index.html', html: index, listed: true }, ...made.map((m) => m.page), ...people.pages, places.page, units.page, rulesPage(rules), changesPage(changes), { file: '404.html', html: lost, listed: false }],
     copies: [...made.flatMap((m) => m.copies), ...places.copies],
     cuts: [...people.cuts, ...units.cuts],
   };
@@ -771,7 +807,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const dist = join(root, 'dist');
   if (!existsSync(join(dist, 'index.html'))) throw new Error('dist/index.html is not there: build the game first');
   const today = new Date().toISOString().slice(0, 10);
-  const { pages, copies, cuts } = sitePages((file) => jpegSize(join(root, file)), readFileSync(join(root, 'RULES.md'), 'utf8'));
+  const { pages, copies, cuts } = sitePages((file) => jpegSize(join(root, file)), readFileSync(join(root, 'RULES.md'), 'utf8'), readFileSync(join(root, 'CHANGES.md'), 'utf8'));
   const write = (file: string, text: string) => {
     mkdirSync(dirname(join(dist, file)), { recursive: true });
     writeFileSync(join(dist, file), text);

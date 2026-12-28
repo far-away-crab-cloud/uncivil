@@ -14,7 +14,7 @@ import { everyone } from '../src/scenario/people';
 import { everyPlace } from '../src/scenario/places';
 import { UNIT_NOTES } from '../src/ui/unitNotes';
 
-const { pages, copies, cuts } = sitePages(jpegSize, readFileSync('RULES.md', 'utf8'));
+const { pages, copies, cuts } = sitePages(jpegSize, readFileSync('RULES.md', 'utf8'), readFileSync('CHANGES.md', 'utf8'));
 const home = readFileSync('index.html', 'utf8');
 const battles = openBattles();
 const pageOf = (file: string) => pages.find((p) => p.file === file)!;
@@ -68,6 +68,35 @@ describe('the pages of the battles', () => {
       expect(html.includes('<h3>As the Confederate</h3>'), b.id).toBe(b.onlySide !== 'union');
       expect(html, b.id).toContain('<strong>You win:</strong>');
     }
+  });
+
+  it('names beside each unit the commander it is under', () => {
+    const gettysburg = pageOf('battles/gettysburg/index.html').html;
+    expect(gettysburg).toContain('<li>1st Brigade (Gamble) <span class="when">(Col. William Gamble, under <a href="../../commanders/union/#buford">John Buford</a>');
+    for (const b of battles) {
+      const html = pageOf(`battles/${slug(b.title)}/index.html`).html;
+      const rows = one(html, /<li>([^\n]*<span class="when">[^\n]*)<\/li>/g);
+      for (const c of b.characters.filter((x) => x.units?.length)) {
+        for (const u of [...b.units, ...b.reinforcements.flatMap((r) => r.units)].filter((x) => c.units!.includes(x.id))) {
+          // both sides can have a unit of one name: the Second Corps Artillery of the Wilderness
+          const mine = rows.map((r) => r.replace(/&quot;/g, '"').replace(/&amp;/g, '&')).filter((r) => r.startsWith(`${u.name} `));
+          expect(mine.some((r) => r.includes(c.name.replace(/ "[^"]*"/, '').split(' ').at(-1)!)), `${b.title}: ${u.name} under ${c.name}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('names everyone who is in the battle, with or without a unit of their own', () => {
+    for (const b of battles) {
+      const html = pageOf(`battles/${slug(b.title)}/index.html`).html.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+      const armies = html.split('<h2>The armies on the map</h2>')[1].split('<h2')[0];
+      const units = new Set([...b.units, ...b.reinforcements.flatMap((r) => r.units)].map((u) => u.id));
+      for (const c of b.characters.filter((x) => x.id !== 'narrator')) {
+        expect(html.split('<h2>The commanders</h2>')[1].split('<h2>')[0], `${b.title}: ${c.name}`).toContain(`>${c.name}<`);
+        if (c.side !== 'neutral') expect(armies, `${b.title}: ${c.name} among the armies`).toContain(c.units?.some((u) => units.has(u)) ? c.name.replace(/ "[^"]*"/, '').split(' ').at(-1)! : `>${c.name}</a>`);
+      }
+    }
+    expect(pageOf('battles/gettysburg/index.html').html).toContain('<p>With no unit of their own on the map: <a href="../../commanders/union/#meade">George G. Meade</a> (Maj. Gen., Army of the Potomac).</p>');
   });
 
   it('sends the reader to the game with that battle open', () => {
@@ -282,6 +311,20 @@ describe('the page of the rules', () => {
   });
 });
 
+describe('the page of the changes', () => {
+  const html = pageOf('changes/index.html').html;
+
+  it('has every version of CHANGES.md, the latest first, and every change', () => {
+    const notes = readFileSync('CHANGES.md', 'utf8');
+    const versions = [...notes.matchAll(/^## (.*)$/gm)].map((m) => m[1].trim());
+    expect(versions.length).toBeGreaterThan(50);
+    expect(one(html, /<h2 id="[^"]*">([^<]*)<\/h2>/g)).toEqual(versions);
+    expect([...html.split('<h1>')[1].matchAll(/<li>/g)].length).toBe([...notes.matchAll(/^\s*- /gm)].length);
+    expect(html).toContain(`The latest is ${versions[0]}.`);
+    expect(html).not.toContain('**');
+  });
+});
+
 describe('the page for a wrong address', () => {
   const lost = pageOf('404.html');
 
@@ -300,7 +343,7 @@ describe('the sitemap', () => {
 
   it('lists the game and every page that is to be found, once, by its full address', () => {
     const urls = one(map, /<loc>([^<]*)<\/loc>/g);
-    expect(urls).toEqual([`${SITE}/`, `${SITE}/battles/`, ...battles.map((b) => `${SITE}/battles/${slug(b.title)}/`), `${SITE}/commanders/`, `${SITE}/commanders/union/`, `${SITE}/commanders/confederate/`, `${SITE}/places/`, `${SITE}/units/`, `${SITE}/rules/`]);
+    expect(urls).toEqual([`${SITE}/`, `${SITE}/battles/`, ...battles.map((b) => `${SITE}/battles/${slug(b.title)}/`), `${SITE}/commanders/`, `${SITE}/commanders/union/`, `${SITE}/commanders/confederate/`, `${SITE}/places/`, `${SITE}/units/`, `${SITE}/rules/`, `${SITE}/changes/`]);
     expect(one(map, /<lastmod>([^<]*)<\/lastmod>/g).every((d) => d === '2026-12-27')).toBe(true);
     expect(map).not.toContain('404');
   });
