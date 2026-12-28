@@ -555,6 +555,20 @@ export function makeScrollbar(
   return c;
 }
 
+/** A crown in outline, w wide and h high from (x, y): the mark of a unit whose army's commander is with it in person. */
+export function drawCrown(scene: Phaser.Scene, x: number, y: number, w: number, h: number): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics();
+  const band = h * 0.28;
+  // three points over a band, and a jewel on each point
+  const tips: [number, number][] = [[0, h * 0.2], [w * 0.5, 0], [w, h * 0.2]];
+  const shape: [number, number][] = [[0, h - band], tips[0], [w * 0.25, h * 0.55], tips[1], [w * 0.75, h * 0.55], tips[2], [w, h - band]];
+  const points = shape.map(([px, py]) => new Phaser.Math.Vector2(x + px, y + py));
+  g.fillStyle(0xe2b227, 1).fillPoints(points, true).fillRect(x, y + h - band, w, band);
+  g.lineStyle(2, 0x101c44, 1).strokePoints(points, false).strokeRect(x, y + h - band, w, band);
+  for (const [px, py] of tips) g.fillStyle(0xe2b227, 1).fillCircle(x + px, y + py, 3).lineStyle(1.5, 0x101c44, 1).strokeCircle(x + px, y + py, 3);
+  return g;
+}
+
 /** A gold edge on a button that is chosen, for one that keeps its own color. */
 export const markButton = (g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number) =>
   g.lineStyle(5, 0xffd21f, 1).strokePoints(leaning(x, y, w, h, 2), true, true).lineStyle(2, EDGE, 1).strokePoints(leaning(x, y, w, h, 6), true, true);

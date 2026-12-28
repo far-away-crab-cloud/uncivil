@@ -58,6 +58,8 @@ import { openLabelBox, type LabelKinds } from './labelBox';
 import { labelKinds } from './labelKinds';
 import { ADVANCED_RULES, CAMPAIGN_RULES, FIXED_RULES, LOOSE_RULES, type AdvancedRule } from '../engine/rules';
 import { STYLE_NAMES } from '@setting/ui/armySets';
+import { BATTLES } from '@setting/scenario';
+import { hasHistory } from '../engine/history';
 import { openArmyStyle } from './armyStyle';
 import { openTerrainStyle } from './terrainStyle';
 import { TERRAIN_NAMES } from './terrainStyles';
@@ -255,6 +257,10 @@ function tickBox(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, cx: n
   return { draw };
 }
 
+/** Why Historical mode can't be used here, if it can't: the battle being played, or every battle of the war, has no record of where its units really went. */
+const noHistory = (battle?: BattleHooks): string | undefined =>
+  (battle ? battle.history : hasHistory(undefined, BATTLES)) ? undefined : battle ? 'Not in this battle: nobody wrote down where each of its units went.' : 'Not in this game: nobody wrote down where the units of its battles went.';
+
 const ANNIHILATION_HELP =
   "Win only by destroying every enemy unit: no objectives, turn limit or routs. Once the battle's usual turn limit has passed, computer units stop guarding places and come after you.";
 
@@ -357,6 +363,8 @@ export interface FixedRules {
 
 /** In a battle: the rules it started with, and a way to redraw it after the look of things changed. */
 export interface BattleHooks extends FixedRules {
+  /** Whether the battle has a record of where its units really went: without one, Historical mode is greyed out. */
+  history: boolean;
   refresh: () => void;
   /** Ends the battle, once the player has said so again. */
   end: () => void;
@@ -412,8 +420,8 @@ const INFO_X = 212;
 /** The kinds of row in the options and their submenus, for a panel `w` wide whose left edge is at x. */
 function optionRows(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, help: ReturnType<typeof makeHelp>, x: number, w: number) {
   const right = x + w;
-  const label = (cy: number, text: string) => {
-    if (HELP[text]) help.info(x + INFO_X, cy, HELP[text], 'left', INFO_X + 10);
+  const label = (cy: number, text: string, note = HELP[text]) => {
+    if (note) help.info(x + INFO_X, cy, note, 'left', INFO_X + 10);
     const t = scene.add.text(x + 28, cy, text, { ...lettering(15, 'bold'), color: INK }).setOrigin(0, 0.5);
     if (t.width > INFO_X - 38) t.setFontSize(13).setWordWrapWidth(INFO_X - 38); // on two lines
     return t;
@@ -428,7 +436,8 @@ function optionRows(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, he
   };
 
   /** A labelled on/off switch. */
-  const addSwitch = (py: number, name: string, get: () => boolean, set: (on: boolean) => void) => {
+  /** A switch. With `without`, the reason it can't be used here, it is greyed out and its note says why. */
+  const addSwitch = (py: number, name: string, get: () => boolean, set: (on: boolean) => void, without?: string) => {
     const px = x + SLIDER_X;
     const state = valueText(py);
     const pill = scene.add.graphics();
@@ -446,7 +455,14 @@ function optionRows(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, he
       pill.lineStyle(1.5, 0x101c44, 1).strokeCircle(px + (on ? 32 : 10), py, 8);
     };
     draw();
-    const parts = [label(py, name), pill, ...(box && ticked ? [box, ticked] : []), state];
+    const parts = [label(py, name, without ?? HELP[name]), pill, ...(box && ticked ? [box, ticked] : []), state];
+    if (without) {
+      ticked?.setVisible(false);
+      state.setText('none');
+      for (const p of parts) p.setAlpha(0.45);
+      layer.add(parts);
+      return;
+    }
     const zone = scene.add.zone(x + w / 2, py, w - 52, 30).setInteractive({ useHandCursor: true });
     zone.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
       ev.stopPropagation();
@@ -628,8 +644,8 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
     });
   });
   submenu(at.history, 'Historical', 2, (rows, row) => {
-    rows.addSwitch(row(0), 'Historical mode', getHistorical, setHistorical);
-    rows.addSwitch(row(1), 'Skip historical notes', getSkipNotes, setSkipNotes);
+    rows.addSwitch(row(0), 'Historical mode', getHistorical, setHistorical, noHistory(battle));
+    rows.addSwitch(row(1), 'Skip historical notes', getSkipNotes, setSkipNotes, noHistory(battle));
   });
   submenu(at.colors, 'Colors and UI assistance', 4, (rows, row, sub, subX) => {
     rows.addSwitch(row(1), LETTERS, getSideLetters, letters);
@@ -789,11 +805,16 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
     label(cy, name);
     pickWords(scene, place(control - 20, cy, K), 0, 0, Math.floor((right - control + 20) / K / options.length), options, get, set, 44);
   };
-  const flip = (cy: number, name: string, get: () => boolean, set: (on: boolean) => void) => {
-    label(cy, name);
+  const flip = (cy: number, name: string, get: () => boolean, set: (on: boolean) => void, without?: string) => {
+    label(cy, name, without ?? HELP[name], left, 290, without ? 0.45 : 1);
     const state = value(cy);
-    const write = () => state.setText(get() ? 'on' : 'off');
+    const write = () => state.setText(without ? 'none' : get() ? 'on' : 'off');
     write();
+    if (without) {
+      state.setAlpha(0.45);
+      tickBox(scene, place(control + 22, cy, K), 0, 0, () => false, () => {}, true);
+      return;
+    }
     // the whole of the row's right half is the switch
     const tick = tickBox(scene, place(control + 22, cy, K), 0, 0, get, () => {
       set(!get());
@@ -875,8 +896,8 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
       write();
       words(row(2), 'Dialog style', DIALOG_STYLES, getTypeDialog, setTypeDialog);
       flip(row(3), 'Skip dialog', getSkipDialog, setSkipDialog);
-      flip(row(4), 'Historical mode', getHistorical, setHistorical);
-      flip(row(5), 'Skip historical notes', getSkipNotes, setSkipNotes);
+      flip(row(4), 'Historical mode', getHistorical, setHistorical, noHistory(battle));
+      flip(row(5), 'Skip historical notes', getSkipNotes, setSkipNotes, noHistory(battle));
     },
     Game: () => {
       words(row(0), 'Difficulty', DIFFICULTIES.map((d) => [d, difficultyName(d)] as [Difficulty, string]), getDifficulty, setDifficulty);

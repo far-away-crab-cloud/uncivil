@@ -9,6 +9,7 @@ import { TERRAIN } from '@core/engine/data';
 import { ADVANCED_RULES, attack, attackRange, canFireAt, createGame, endTurn, getUnit, key, manhattan, moveUnit, parseMap, reachableTiles, STANDARD_RULES, targetsFrom } from '@core/engine/rules';
 import type { Scenario } from '@core/engine/types';
 import { soundings, takesOf } from '@core/audio/soundList';
+import { hasHistory, inPersonWith } from '@core/engine/history';
 import { divide, menFielded, menLost, recordLoss } from '@core/engine/casualties';
 import { SIDES } from '@core/engine/sides';
 import { annihilationVersion } from '@core/war/annihilation';
@@ -169,5 +170,32 @@ describe('the Sound screen', () => {
     const attack = all.find((s) => s.id === 'pike')!.sounds.find((h) => h.label === 'Attacks')!;
     expect(attack.clip).toBe('clash');
     expect(takesOf(attack.clip)).toBeGreaterThan(1);
+  });
+});
+
+describe('a commander in person', () => {
+  it('is with a unit of his own side that is in the battle', () => {
+    for (const battle of BATTLES)
+      for (const c of battle.characters.filter((c) => c.inPerson)) {
+        const unit = battle.units.find((u) => u.id === c.units?.[0]);
+        expect(unit?.side, `${battle.id}: ${c.name}`).toBe(c.side);
+        expect(inPersonWith(battle, unit!)?.id).toBe(c.id);
+      }
+  });
+  it('Alexander rides with the Royal Squadron and Darius with his Kinsmen, and nobody with the phalanx', () => {
+    const [battle] = BATTLES;
+    const unit = (id: string) => battle.units.find((u) => u.id === id)!;
+    expect(inPersonWith(battle, unit('m_royal'))?.name).toBe('Alexander');
+    expect(inPersonWith(battle, unit('p_kinsmen'))?.name).toBe('Darius');
+    expect(inPersonWith(battle, unit('p_apple'))).toBeUndefined();
+    expect(inPersonWith(battle, unit('m_coenus'))).toBeUndefined();
+  });
+});
+
+describe('Historical mode', () => {
+  it('has nothing to show where no battle has a record of what its units did', () => {
+    expect(hasHistory(BATTLES[0], [])).toBe(!!BATTLES[0].history);
+    expect(hasHistory(undefined, BATTLES)).toBe(BATTLES.some((b) => b.history));
+    expect(hasHistory(undefined, [])).toBe(false);
   });
 });

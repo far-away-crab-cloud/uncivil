@@ -4,7 +4,7 @@ import type { UnitAction } from './actions';
 import { distanceField } from './ai';
 import { activeUnits, canCapture, forecast, inBounds, key, mineRisk, neighbors, reachableTiles, stepCost, targetsFrom } from './rules';
 import { workTiles } from './works';
-import type { GameResult, GameState, HistoricalStep, Point, Unit } from './types';
+import type { Character, GameResult, GameState, HistoricalStep, Point, Scenario, Unit } from './types';
 import { can } from './kinds';
 
 export interface HistoricalMove {
@@ -87,6 +87,13 @@ export function historicalEnding(state: GameState): GameResult | null {
   if (!e || state.scenario.annihilation || state.turn < e.turn || state.active === state.scenario.firstSide) return null;
   return { winner: e.winner, reason: 'objective', detail: e.detail };
 }
+
+/** Whether there is a record of where this battle's units really went, which Historical mode shows: of any of these battles, when no battle is being played. */
+export const hasHistory = (battle: Scenario | undefined, all: readonly Scenario[]): boolean => (battle ? !!battle.history : all.some((b) => b.history));
+
+/** The army's commander who is on the field in person with this unit (Character.inPerson), while it is on the field. */
+export const inPersonWith = (scenario: Scenario, unit: Pick<Unit, 'id' | 'side'>): Character | undefined =>
+  scenario.characters.find((c) => c.inPerson && c.side === unit.side && c.units?.[0] === unit.id);
 
 export function historicalMove(state: GameState, unit: Unit): HistoricalMove | null {
   const history = state.scenario.history;
