@@ -6,6 +6,7 @@ import { beginErrand, marchErrands } from './errand';
 import { angleDamage, angleOf, faceAll, faceAtFirst, guardsFace, meetAttack } from './facing';
 import { noLosses, recordLoss } from './casualties';
 import { hazeNow, isBlinding, isHarsh, mire, openSky, turnWeather, wetPowder } from './weather';
+import { timeOf } from './clock';
 import { setTerrain } from './works';
 import { ablazeAt, BURN_ROUNDS, burnDown, catchFire, scorch, shutByFire, type Scorched } from './wildfire';
 import { blazeSpreads, blazeTurn, blazing, hotShot, powderLeft, usesPowder } from './blaze';
@@ -1102,13 +1103,18 @@ export const withPoints = (places: readonly Objective[], join: 'and' | 'or'): st
   return each.length > 2 ? `${each.slice(0, -1).join(', ')} ${join} ${each[each.length - 1]}` : each.join(` ${join} `);
 };
 
+/** The parts of the day at which a battle that ends can be said to end with nightfall. */
+const DUSK = ['evening', 'late evening', 'night'];
+
 /** Why the battle went to the side that wins on time, when its last turn is over. Empty where no objective says it. */
 function whyTimeWon(state: GameState): string {
   const sc = state.scenario;
   const kept = stillKept(state, sc.turnLimitWinner);
   if (!kept.length) return '';
   const whose = sc.turnLimitWinner === 'union' ? "the Union's" : "the Confederates'";
-  const when = sc.clock ? 'Time runs out' : 'Night falls';
+  // night falls only where the last turn is in the evening: Seven Pines ends at half past eleven in the morning, Appomattox at half past ten
+  const part = timeOf({ ...state, turn: sc.turnLimit })?.part;
+  const when = sc.clock || (part && !DUSK.includes(part)) ? 'Time runs out' : 'Night falls';
   if (kept.length > 1) return `${when}, and ${withPoints(kept, 'and')} are still ${whose}.`;
   const [o] = kept;
   const left = o.capturePoints >= CAPTURE_POINTS ? `all ${CAPTURE_POINTS} of its capture points` : `${o.capturePoints} of its ${CAPTURE_POINTS} capture points`;

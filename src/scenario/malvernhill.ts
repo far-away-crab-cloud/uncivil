@@ -200,6 +200,8 @@ export const MALVERN_HILL: Scenario = {
       'You are General Robert E. Lee. The Union army has one more hill to stand on, and behind it there is only the James River.',
       'Take the crest, where the Quaker Road crosses it, and be standing on it at nightfall.',
       "In the real battle the Confederate brigades charged up the hill one at a time, each when it heard another one yell, and were shot down one at a time. You need not do that. Gather them in the woods first, and go together.",
+      'The Union cannon on the hill fire up to 4 tiles, and the gunboats on the river reach the fields in front of the crest. Until you go, keep your brigades in the top four rows of the map, 5 tiles or more from the hill.',
+      'Only a brigade beside the crest can attack the Union unit on it. Drive off the units on both sides of the crest first, so that more than one of yours can reach it.',
       "The brigades of Brig. Gen. William Mahone and Brig. Gen. Howell Cobb come on turn 4, the rest of Maj. Gen. John Magruder's men on turns 6 and 8, and Maj. Gen. Stonewall Jackson's on turn 9. They have all been looking for the Quaker Road, and there are two roads of that name.",
       'VICTORY: If your men hold the crest at nightfall, after turn 12, or you break the Union army (reduce it below 20% strength), then you have won.',
       'DEFEAT: If your men are not on the crest at nightfall, or you fall below 20% strength, then the Union army will get away and you will lose.',

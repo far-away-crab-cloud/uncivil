@@ -4,7 +4,7 @@ import { howItEnded, lookBack } from '../src/ui/ending';
 import { BATTLES } from '../src/scenario/index';
 import { PAPERS } from '../src/scenario/papers';
 import { field, u } from './field';
-import { endTurn } from '../src/engine/rules';
+import { createGame, endTurn } from '../src/engine/rules';
 import { performAction } from '../src/engine/actions';
 import { LAST_TURNS, lastTurns } from '../src/engine/why';
 
@@ -110,5 +110,21 @@ describe('a battle that is won when the turns run out', () => {
     endTurn(bare);
     endTurn(bare);
     expect(bare.result?.detail).toBe('The day ends with the field in Confederate hands.');
+  });
+});
+
+describe('a battle that nobody won before its last turn', () => {
+  // nobody moves: the side that has to keep its place keeps it
+  const detail = (id: string) => {
+    const s = createGame(BATTLES.find((b) => b.id === id)!, 1);
+    while (!s.result) endTurn(s);
+    expect(s.result.reason, id).toBe('turnLimit');
+    return s.result.detail;
+  };
+
+  it('ends with nightfall only where its last turn is in the evening', () => {
+    for (const id of ['petersburg-1864', 'five-forks-1865', 'cold-harbor-1864']) expect(detail(id), id).toMatch(/^Night falls, and /);
+    // half past eleven in the morning, a quarter past one, five in the afternoon in July
+    for (const id of ['seven-pines-1862', 'crater-1864', 'bull-run-1861']) expect(detail(id), id).toMatch(/^Time runs out, and /);
   });
 });
