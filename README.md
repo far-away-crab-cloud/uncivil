@@ -655,6 +655,7 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 - **Confederates** win by holding both through turn 18, or by breaking the Union army (below 20%).
 - It opens on December 11: two crews of Union engineers build bridges to the town (the dashed squares) while Mississippi riflemen shoot at them from the houses. The computer's riflemen leave on turn 4.
 - Franklin's wing crosses south of the town on turn 4, and more Union men come up on turns 9 and 11. The Union army cannot be broken before turn 11.
+- The computer's Union goes at the brigades that stand on Marye's Heights and Prospect Hill before anyone beside them (`assault` in the scenario).
 
 #### Chancellorsville
 
@@ -857,6 +858,7 @@ Nobody won the real battle, so here either side can win by taking a place.
 - Ferrero's two brigades of U.S. Colored Troops arrive on turn 3 and Turner's men on turn 5. Mahone's brigades come for the Confederates on turns 4, 5 and 7.
 - Ledlie's two brigades go down into the crater whoever leads the Union (`errand` with `after: 'mine'` in the scenario): from the moment the mine goes off, Ledlie's 2nd Brigade (Marshall) and Ledlie's 1st Brigade (Bartlett) take no other orders on that turn and the next two, and each time the Union turn ends they march by themselves toward the crater. One that is down in it is free again. The briefing of either side says so beforehand. Not in historical mode, and not in a replay from before 0.24.1.
 - Confederate Coehorn mortars stand behind the place where the mine goes off.
+- The computer's Union goes at whoever stands on Blandford Church before anyone beside him (`assault` in the scenario).
 - Both sides have ambulances.
 
 #### Five Forks

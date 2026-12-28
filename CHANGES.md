@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.45
+
+- **Fredericksburg and the Crater: the computer's Union attacks whoever holds the hill.** At Fredericksburg it fought every brigade around Marye's Heights and Prospect Hill, and left the ones standing on them alone until turn 15 or for the whole battle. At the Crater it came to the brigade on Blandford Church last, on turn 9 or on the last turn. Now it goes at them first when it can reach them: from turns 11 to 14 at Fredericksburg, and from turns 7 to 10 at the Crater. A player who leads the Confederates there has to keep those brigades alive, and bring others up behind them.
+
 ## 0.24.44
 
 - **Five Forks: the computer's Confederates attack on the first day**, as General Pickett did on March 31, when he drove the Union cavalry back on Dinwiddie Court House. Three brigades of infantry and three of cavalry come out of the breastworks against the Union cavalry on turns 1 and 2, and go back to Five Forks on turn 3. Before, they stayed in their works, and a player who led the Union had nothing to do until turn 5, though the orders said to keep the horsemen alive. A player who leads the Confederates is not held to it.

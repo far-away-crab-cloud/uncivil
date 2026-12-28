@@ -1,4 +1,5 @@
 // The bridges at Fredericksburg: built under fire from the town, by the computer and as it was, before the main attack.
+// And whom the computer's Union goes at when it reaches a hill.
 import { expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
@@ -38,4 +39,24 @@ it('as it was, they are shot at and done on the evening of December 11', () => {
     const u = s.units.find((v) => v.id === id)!;
     expect(u.hp, id).toBeLessThan(u.start!);
   }
+});
+
+it("the computer's Union goes at the brigade on Marye's Heights, and not at a weaker one beside it", () => {
+  // Ransom's brigade stands on the Heights at full strength, Kershaw's in the sunken road with 6 health, and Kimball's brigade can reach both
+  const choice = (assault?: number) => {
+    const s = createGame({ ...findBattle(ID)!, advanced: [...STANDARD_RULES], assault }, 1);
+    s.units = s.units.filter((u) => ['c_ransom', 'c_kershaw', 'u_kimball'].includes(u.id));
+    const unit = (id: string) => s.units.find((u) => u.id === id)!;
+    Object.assign(unit('c_kershaw'), { x: 8, y: 4, hp: 60 });
+    Object.assign(unit('u_kimball'), { x: 7, y: 4 });
+    s.turn = 12;
+    s.active = 'union';
+    return nextAIAction(s);
+  };
+  expect(findBattle(ID)!.assault).toBe(8);
+  expect(choice(8)).toMatchObject({ then: 'attack', targetId: 'c_ransom' });
+  // without it the weaker brigade is the better fight, and the Heights are never taken
+  expect(choice(undefined)).toMatchObject({ then: 'attack', targetId: 'c_kershaw' });
+  // the same at the Crater, for whoever stands on Blandford Church
+  expect(findBattle('crater-1864')!.assault).toBe(8);
 });
