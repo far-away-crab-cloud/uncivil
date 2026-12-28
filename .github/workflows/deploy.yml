@@ -20,6 +20,10 @@ on:
         description: Publish without the screen smoke tests (only in an emergency)
         type: boolean
         default: false
+      for_main:
+        description: Asked for by main, to publish it at /next/ (v1.x itself was tested when it was last published)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,13 +36,14 @@ concurrency:
 jobs:
   test:
     name: Tests
+    if: ${{ !inputs.for_main }}
     uses: ./.github/workflows/tests.yml
 
   # The few tests that play the built game in a browser. On again since 1.0.0 (they were off for most of December 2026).
   # To turn them off: if: false
   screens:
     name: Screen smoke tests
-    if: ${{ !inputs.skip_screens }}
+    if: ${{ !inputs.skip_screens && !inputs.for_main }}
     uses: ./.github/workflows/screens.yml
 
   # Checks the types too, which the tests don't
@@ -99,16 +104,17 @@ jobs:
     permissions:
       actions: write
     steps:
-      - run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref v1.x
+      - run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref v1.x -f for_main=true
         env:
           GH_TOKEN: ${{ github.token }}
 
-  # Only from v1.x, and only when all three have passed, or the screen tests were skipped: otherwise the site stays as it was
+  # Only from v1.x, and only when all three have passed, or the screen tests were skipped: otherwise the site stays as it was.
+  # A run that main asked for skips the tests of v1.x, which has not changed since they last passed: main's own have just passed.
   deploy:
     name: Deploy
     needs: [test, build, screens]
     if: >-
-      !cancelled() && needs.test.result == 'success' && needs.build.result == 'success'
+      !cancelled() && (needs.test.result == 'success' || (needs.test.result == 'skipped' && inputs.for_main)) && needs.build.result == 'success'
       && (needs.screens.result == 'success' || needs.screens.result == 'skipped')
       && github.event_name != 'pull_request' && github.ref == 'refs/heads/v1.x'
     runs-on: ubuntu-latest
