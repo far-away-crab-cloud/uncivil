@@ -23,7 +23,8 @@ const keep = async (key, response) => {
 const kept = async (key) => (await caches.open(CACHE)).match(key);
 
 async function openPage(event) {
-  const fresh = fetch(PAGE, { cache: 'no-cache' }).then((r) => (r.ok && !r.redirected ? keep(PAGE, r) : r));
+  // as it was asked for, with what follows the "?": the game asks for a new version by an address the servers have no copy of
+  const fresh = fetch(event.request.url.split('#')[0], { cache: 'no-cache' }).then((r) => (r.ok && !r.redirected ? keep(PAGE, r) : r));
   event.waitUntil(fresh.catch(() => {}));
   const old = await kept(PAGE);
   if (!old) return fresh;
