@@ -644,6 +644,14 @@ How likely each kind of weather is on an average turn, from the days of rain and
 
 Only for whoever presses Get crabby. While it lives the war waits: the armies cannot attack each other, objectives cannot be taken, and its turns do not count toward the last one. It has 1000 health, and it is not small, it is just simply far away.
 
+## 16. Rules that no unit of this war uses
+
+The engine under this game is made for other wars too, and three of its rules are for kinds of unit that the Civil War does not have. A war says which of its kinds each belongs to.
+
+1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
+2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.
+3. **Frightened horses.** A kind on horses has 2 less Nerve while an enemy that frightens horses stands beside it. When such an enemy is itself routed, it runs through the units of its own side that stood beside it: each loses 1.5 health, but is never destroyed by it.
+
 ## Changing a rule
 
 For whoever makes the game follow this file:

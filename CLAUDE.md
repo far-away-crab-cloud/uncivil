@@ -8,7 +8,7 @@ Before you start on anything, read these:
 - [TESTING.md](TESTING.md): what to run here, what is left to GitHub, and the rules for tests.
 - [TODO.md](TODO.md): what is planned, and what was decided against. Keep it current.
 
-Work goes to `main`, which is the next version. The site is published from `v1.x`. Both change only by pull requests: README.md, Branches and releases, says how a fix or a release gets there.
+Upstream first: work goes to `main`, which is the next version, and is carried back from there to `v1.x` or an older release's branch if it is needed, never the other way. A change that goes into an old branch alone is an exception, for what `main` has no use for, and is noted as one: otherwise the next version loses it. The site is published from `v1.x`. Both change only by pull requests: README.md, Branches and releases, says how a fix or a release gets there.
 
 What belongs to the American Civil War goes into `uncivil/`, and nothing new that names it goes into `src/`: README.md, One engine, more than one war. `tests/setting.test.ts` fails otherwise. A side is never spelled out in `src/`: ask `src/engine/sides.ts` (`SIDES`, `otherSide`, `forBoth`, `SIDE[side].name`). A kind of unit is never named in `src/engine`: ask `src/engine/kinds.ts` what it can do (`can(unit.type, 'sails')`), and give a new ability to the kinds that have it in `uncivil/src/units.ts`.
 

@@ -125,6 +125,8 @@ export interface Unit {
   routed?: boolean;
   /** It has been attacked in this turn, and turned to face that attack: it does not turn again before the turn ends (facing.ts). */
   faced?: boolean;
+  /** It has made its one charge (a kind that can `oneCharge`, kinds.ts): what it does from now on is a fraction of it. */
+  charged?: boolean;
   /** It was routed in this turn, and has got away for now: only cavalry can attack it before the turn ends (morale.ts). */
   fled?: boolean;
   /** Ticks it has left on fire, from a crab's fire breath: one each time another unit moves or acts. */

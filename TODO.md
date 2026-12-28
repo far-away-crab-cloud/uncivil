@@ -32,10 +32,8 @@ Everything of the American Civil War is to be in `uncivil/`, so that another war
 - [ ] **The site and the game's name:** `index.html`, `public/`, `scripts/site.ts`, the address, and the keys in the browser's storage (`uncivil.options`) are this game's, not the engine's.
 - [ ] **One way in.** A war hands the engine everything through one file (`uncivil/src/index.ts`), and choosing a war is one line. Today `src/` reaches into `uncivil/src/scenario` in about 200 places.
 - [ ] **The notes.** RULES.md, LEVELS.md, BALANCE.md, HUMOR.md and CHANGES.md are partly the engine's and partly this war's.
-- [ ] **Three rules that a war of pikes, chariots and elephants needs.** They go into the engine as things a kind can do (`Trait` in `src/engine/kinds.ts`) and name no war; a war only says which of its kinds have them. Each goes into RULES.md and gets its tests. No kind of the Civil War has any of them, so its battles play as before.
-  - **Strong to its front:** a kind that is harder to hurt from the front than others, and weak at its sides. The facing rule gives more damage from the side and from behind, but makes no kind stronger in front.
-  - **Spent after one charge:** a kind that charges once, straight ahead, and can do little after it; and that does little against a line that opens to let it through.
-  - **Frightens horses:** mounted kinds near it are less steady, and when it is hit hard it may run back through its own line.
+- [x] **Three rules that a war of pikes, chariots and elephants needs.** They are things a kind can do (`Trait` in `src/engine/kinds.ts`: `frontStrong`, `oneCharge`, `frightensHorses`, and `horses` for who is afraid) and name no war; RULES.md chapter 16 has them, `tests/traits.test.ts` tests them by lending them to this war's kinds. No kind of the Civil War has any of them.
+  - Not built: a line that opens to let a charge through unharmed. The one charge does a quarter of its damage when it is spent, and that is all.
 - [ ] **A second war: Macedon.** Alexander against Persia, with Gaugamela as its first battle. [macedon/TODO.md](macedon/TODO.md) has what it needs made and written, with rough counts.
 - [ ] **To decide: the crab.** It is in the engine (`src/engine/crab.ts`) and its pictures went to `uncivil/` with the soldiers'. If it is to walk into other wars, its pictures come back to `src/assets`.
 
