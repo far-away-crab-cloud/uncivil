@@ -78,7 +78,7 @@ describe('the pages of the battles', () => {
     for (const b of battles) {
       const { html } = pageOf(`battles/${slug(b.title)}/index.html`);
       expect(existsSync(shotOf(b)), `${shotOf(b)}: take it with scripts/site-shots.ts`).toBe(true);
-      expect(html, b.id).toMatch(/<img src="map\.jpg" width="1280" height="720" alt="The map of [^"]+"/);
+      expect(html, b.id).toMatch(new RegExp(`<img src="${slug(b.title)}-map\\.jpg" width="1280" height="720" alt="The map of [^"]+"`));
     }
     expect(home).not.toMatch(/<img(?![^>]*\balt="[^"]+")/);
     for (const p of pages) expect(p.html, p.file).not.toMatch(/<img(?![^>]*\balt="[^"]+")/);
@@ -130,12 +130,12 @@ describe('the pages of the commanders', () => {
     for (const id of ids) {
       const p = real.get(id)!;
       const entry = new RegExp(`<section class="entry" id="${id}">([\\s\\S]*?)</section>`).exec(sideOf(p.character.side))?.[1] ?? '';
-      expect(entry, id).toContain(`<img src="../${p.character.side === 'neutral' ? '' : '../'}commanders/${id}.png"`);
+      expect(entry, id).toContain(`<img src="../${p.character.side === 'neutral' ? '' : '../'}commanders/${slug(p.character.name)}.png"`);
       expect(entry.replace(/&quot;/g, '"').replace(/&amp;/g, '&'), id).toContain(p.story!.note);
       expect(entry, id).toContain(`href="${p.wikipedia}"`);
       for (const b of battles.filter((x) => x.characters.some((c) => c.id === id))) expect(entry, `${id} at ${b.title}`).toContain(`battles/${slug(b.title)}/"`);
     }
-    expect(cuts.map((c) => c.to).filter((to) => to.startsWith('commanders/')).sort()).toEqual([...ids].map((id) => `commanders/${id}.png`).sort());
+    expect(cuts.map((c) => c.to).filter((to) => to.startsWith('commanders/')).sort()).toEqual([...ids].map((id) => `commanders/${slug(real.get(id)!.character.name)}.png`).sort());
   });
 
   it('names nobody from a battle that is put away, and nobody twice', () => {
@@ -222,6 +222,18 @@ describe('the page of the units', () => {
   it('names no battle that is put away', () => {
     const seen = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
     for (const b of BATTLES.filter((x) => !battles.includes(x))) expect(seen, b.title).not.toContain(b.title);
+  });
+});
+
+describe('every picture', () => {
+  it('has a file of its own on the site, named for what it shows', () => {
+    const made = [...copies.map((c) => c.to), ...cuts.map((c) => c.to)];
+    const once = new Set(made);
+    // a place is on the list of places and on the pages of its battles, with the one picture
+    expect(made.filter((to, i) => made.indexOf(to) !== i && !to.startsWith('places/'))).toEqual([]);
+    for (const to of once) expect(to, to).toMatch(/^[a-z0-9/-]+\.(png|jpg)$/);
+    for (const b of battles) expect(once.has(`battles/${slug(b.title)}/${slug(b.title)}-map.jpg`), b.title).toBe(true);
+    expect(once.has('commanders/robert-e-lee.png')).toBe(true);
   });
 });
 
@@ -337,7 +349,7 @@ describe("the game's own page", () => {
     for (const b of battles) expect(built, b.id).toContain(`<a href="./battles/${slug(b.title)}/">`);
     expect(built).toContain('"softwareVersion": "1.2.3"');
     expect(built).toContain('"dateModified": "2026-12-27"');
-    expect(built).toContain('<img src="battles/gettysburg/map.jpg" width="1280" height="720"');
+    expect(built).toContain('<img src="battles/gettysburg/gettysburg-map.jpg" width="1280" height="720"');
     expect(built).not.toContain('<!-- site:');
     expect(dataOf(built).length).toBe(dataOf(home).length);
     expect(() => finishHome('<html></html>', '1.2.3', '2026-12-27', jpegSize)).toThrow(/site:picture/);

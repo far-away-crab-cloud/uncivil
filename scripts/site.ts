@@ -94,6 +94,9 @@ const up = (file: string): string => '../'.repeat(file.split('/').length - 1) ||
 
 const battleFile = (b: Scenario): string => `battles/${slug(b.title)}/index.html`;
 
+/** The name of the picture of a battle's map on the site. A search engine reads the name of a picture too, so it says what is on it. */
+const mapName = (b: Scenario): string => `${slug(b.title)}-map.jpg`;
+
 /** The picture of a battle's map as the game draws it, kept in the repository (scripts/site-shots.ts takes them). */
 export const shotOf = (b: Scenario): string => `site/shots/${slug(b.title)}.jpg`;
 
@@ -162,6 +165,9 @@ blockquote { margin: 0 0 8px; padding-left: 12px; border-left: 3px solid #ffd84a
 .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px 16px; padding: 0; list-style: none; font-size: 15px; }
 .thumbs img { display: block; width: 100%; height: auto; margin-bottom: 4px; border: 1px solid #33406b; image-rendering: pixelated; }
 .thumbs .when { display: block; margin: 0; font-size: 14px; }
+.faces { padding: 0; list-style: none; }
+.faces li { display: grid; grid-template-columns: 49px 1fr; gap: 10px; align-items: center; margin: 0 0 8px; }
+.faces img { border: 1px solid #33406b; image-rendering: pixelated; }
 .unit { display: flex; gap: 10px; margin: 0 0 8px; }
 .unit figure { margin: 0; }
 .unit img { width: 96px; height: 96px; border: 1px solid #33406b; background: #7fa650; image-rendering: pixelated; }
@@ -277,12 +283,16 @@ function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page;
   const mapSize = sizeOf(shotOf(b));
   const places = [...new Set((b.labels ?? []).map((l) => l.text))];
   const image = mapSize
-    ? { file: `battles/${slug(b.title)}/map.jpg`, alt: `The map of ${fought} in ${NAME}, a pixel art tactics game: Union and Confederate units on turn 1${places.length ? `, with ${places.slice(0, 3).join(', ')}` : ''}.`, ...mapSize }
+    ? { file: `battles/${slug(b.title)}/${mapName(b)}`, alt: `The map of ${fought} in ${NAME}, a pixel art tactics game: Union and Confederate units on turn 1${places.length ? `, with ${places.slice(0, 3).join(', ')}` : ''}.`, ...mapSize }
     : undefined;
   const led = (side: Side) =>
     b.characters
       .filter((c) => c.side === side)
-      .map((c) => `<li>${cast().has(c.id) ? `<a href="${top}${personLink(c.id)}">${esc(c.name)}</a>` : esc(c.name)}${c.title ? `, ${esc(c.title)}` : ''}</li>`)
+      .map((c) => {
+        const known = cast().get(c.id);
+        const face = known && portraitCut(c.id);
+        return `<li>${face ? `<img src="${top}${face.to}" width="49" height="63" loading="lazy" alt="${esc(`${known.person.character.name}: pixel art portrait`)}">` : '<span></span>'}<span>${known ? `<a href="${top}${personLink(c.id)}">${esc(c.name)}</a>` : esc(c.name)}${c.title ? `, ${esc(c.title)}` : ''}</span></li>`;
+      })
       .join('\n');
   const here = placesOf(b);
   const shown = new Set(here.flatMap((p) => p.battles.find((x) => x.id === b.id)!.labels));
@@ -318,17 +328,17 @@ function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page;
 <p>In ${NAME} you fight ${esc(fought)} on a map of ${b.width} by ${b.height} tiles, in ${b.turnLimit} turns${b.onlySide ? `, as the ${SIDE_NAME[b.onlySide]} side` : ', from either side'}: against the computer${b.onlySide ? '' : ', against a friend on the same screen'}, or watching the computer fight itself.</p>
 <p><a class="play" href="${top}${battleLink(b.title)}">Play ${esc(b.title)} now</a></p>
 <p>The game opens on this battle, and asks ${b.onlySide ? 'how you want to play it' : 'which side you command'}.${plansWith(b).length ? ` Or meet it in a campaign: ${plansWith(b).map((p) => `${esc(p.name)} (${SIDE_NAME[p.side!]})`).join(', ')}.` : ''}</p>
-${image ? `<figure><img src="map.jpg" width="${image.width}" height="${image.height}" alt="${esc(image.alt)}"><figcaption>${esc(b.title)} as the game opens: turn 1 of ${b.turnLimit}.</figcaption></figure>` : ''}
+${image ? `<figure><img src="${mapName(b)}" width="${image.width}" height="${image.height}" alt="${esc(image.alt)}"><figcaption>${esc(b.title)} as the game opens: turn 1 of ${b.turnLimit}.</figcaption></figure>` : ''}
 <h2>The commanders</h2>
 <div class="sides">
-${SIDES.map((s) => `<section><h3>${SIDE_NAME[s]}</h3>\n<ul>\n${led(s)}\n</ul></section>`).join('\n')}
+${SIDES.map((s) => `<section><h3>${SIDE_NAME[s]}</h3>\n<ul class="faces">\n${led(s)}\n</ul></section>`).join('\n')}
 </div>
 <h2>Your orders</h2>
 <div class="sides">
 ${playable.map((s) => `<section><h3>As the ${SIDE_NAME[s]}</h3>\n${orders(s)}</section>`).join('\n')}
 </div>
 <h2>The armies on the map</h2>
-<p>Each unit is a brigade, a regiment, a group of cannon or a ship of the real battle, under the officer who led it.</p>
+<p>Each unit is a brigade, a regiment, a group of cannon or a ship of the real battle, under the officer who led it. What each kind of unit can do is on the page of <a href="${top}units/">the units</a>.</p>
 <div class="sides">
 ${SIDES.map((s) => `<section><h3>${SIDE_NAME[s]}</h3>\n${unitsOf(s)}</section>`).join('\n')}
 </div>
@@ -408,6 +418,9 @@ const PEOPLE_FILE: Record<Side | 'neutral', string> = { union: 'commanders/union
 /** From the top of the site to someone's entry: "commanders/union/#grant". */
 const personLink = (id: string): string => `${PEOPLE_FILE[cast().get(id)!.side].replace(/index\.html$/, '')}#${id}`;
 
+/** Where someone's portrait is on the site, by their name: "commanders/joshua-l-chamberlain.png". */
+const portraitFile = (id: string): string => `commanders/${slug(cast().get(id)!.person.character.name)}.png`;
+
 /** A portrait as wide as this, or nearly: each pixel of the sheet becomes 2, 3 or 4. */
 const PORTRAIT_WIDTH = 196;
 
@@ -415,7 +428,7 @@ const PORTRAIT_WIDTH = 196;
 function portraitCut(id: string): Cut | null {
   const at = portraitOf(id);
   if (!at) return null;
-  return { from: `src/assets/portraits/${at.url.split('/').pop()!}`, x: at.x, y: at.y, w: at.w, h: at.h, scale: Math.max(1, Math.round(PORTRAIT_WIDTH / at.w)), to: `commanders/${id}.png` };
+  return { from: `src/assets/portraits/${at.url.split('/').pop()!}`, x: at.x, y: at.y, w: at.w, h: at.h, scale: Math.max(1, Math.round(PORTRAIT_WIDTH / at.w)), to: portraitFile(id) };
 }
 
 /** "Union officer", "President of the United States" would need more than the game knows: the side says enough. */
@@ -463,7 +476,7 @@ function peoplePages(): { pages: Page[]; cuts: Cut[] } {
       itemListElement: mine.map((c, i) => ({
         '@type': 'ListItem',
         position: i + 1,
-        item: { '@type': 'Person', name: c.person.character.name, url: `${addressOf(file)}#${c.person.character.id}`, sameAs: c.person.wikipedia, ...(portraitCut(c.person.character.id) ? { image: `${SITE}/commanders/${c.person.character.id}.png` } : {}) },
+        item: { '@type': 'Person', name: c.person.character.name, url: `${addressOf(file)}#${c.person.character.id}`, sameAs: c.person.wikipedia, ...(portraitCut(c.person.character.id) ? { image: `${SITE}/${portraitFile(c.person.character.id)}` } : {}) },
       })),
     };
     const html = page(
@@ -732,7 +745,7 @@ export function finishHome(html: string, version: string, today: string, sizeOf:
   const shown = openBattles().find((b) => b.id === SHOWN);
   const size = shown && sizeOf(shotOf(shown));
   const picture = shown && size
-    ? `<figure><img src="battles/${slug(shown.title)}/map.jpg" width="${size.width}" height="${size.height}" loading="lazy" alt="${NAME}, a pixel art tactics game of the American Civil War: the map of ${esc(battleOf(shown))} on turn 1, with Union and Confederate units, the objective and the side panel."><figcaption>${esc(shown.title)}, ${esc(dates(shown.date))}, as the game opens it.</figcaption></figure>`
+    ? `<figure><img src="battles/${slug(shown.title)}/${mapName(shown)}" width="${size.width}" height="${size.height}" loading="lazy" alt="${NAME}, a pixel art tactics game of the American Civil War: the map of ${esc(battleOf(shown))} on turn 1, with Union and Confederate units, the objective and the side panel."><figcaption>${esc(shown.title)}, ${esc(dates(shown.date))}, as the game opens it.</figcaption></figure>`
     : '';
   return html
     .replace('<!-- site:picture -->', picture)
