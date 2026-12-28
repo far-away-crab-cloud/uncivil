@@ -1,4 +1,4 @@
-// Every screen opens from the menus, shows what belongs on it, and goes back to the main menu.
+// Every screen opens from the menus, shows what belongs on it, and goes back to where it was opened from.
 import { expect, test, type Game } from './game';
 
 const SCREENS: [scene: string, way: string[], shows: string | RegExp][] = [
@@ -18,8 +18,19 @@ const everyScreen = async (game: Game) => {
     for (const step of way) await game.press(step);
     await game.at(scene);
     await game.sees(shows);
-    await game.press(/^(Main menu|Menu|button back)$/); // in words, or the arrow that a phone has
+    // one opened from a second column goes back to that column, and one opened from the main menu to the main menu.
+    // In words, or the arrow that a phone has
+    const [column, item] = way.length > 1 ? way : [null, null];
+    await game.press(column ? /^(Back|Menu|button back)$/ : /^(Main menu|Menu|button back)$/);
     await game.at('title');
+    if (column) {
+      await game.sees(item!);
+      expect(await game.shows(column)).toBe(false);
+      // the pointer is still where the screen's Back was, on a link of the bar at the foot, whose note may lie over the column's Back
+      await game.pointAt(900, 300);
+      await game.press('Back');
+    }
+    await game.sees('Play game');
   }
 };
 

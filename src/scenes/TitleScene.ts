@@ -1,3 +1,4 @@
+import type { Column } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
@@ -96,7 +97,7 @@ export class TitleScene extends Phaser.Scene {
   /** Whether it is asking about the battle in progress. */
   private asking = false;
 
-  create() {
+  create(data?: { menu?: Column }) {
     this.asking = false;
     sendVisit(getPlayRecords()); // once for each time the page is loaded
     const phone = (this.phone = phoneScreen(this));
@@ -128,7 +129,11 @@ export class TitleScene extends Phaser.Scene {
       else tellRuleNews(hold, free);
     });
     onAction(this, 'back', () => !this.asking && this.menu !== 'main' && this.showMenu('main'));
-    this.showMenu('main');
+    // a screen that was opened from one of the second columns comes back to it (src/ui/wayOut.ts).
+    // Asked for once: a scene started with nothing is handed what it was started with the last time
+    const column = data?.menu;
+    if (data) delete data.menu;
+    this.showMenu(column ?? 'main');
     // Get crabby turned on here: the crab shows itself and growls a warning
     const stopCrabby = watchCrabby(() => {
       if (this.menu === 'main') this.showMenu('main'); // from now on it has a button of its own
