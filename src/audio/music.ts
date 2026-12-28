@@ -12,6 +12,7 @@ import { loneBugle, parlor } from './parlor';
 import { Players } from './players';
 import { stringBand } from './stringBand';
 import type { Tape } from './tape';
+import type { Side } from '../engine/sides';
 import { CAMPAIGN_TUNE, CAMPAIGN_TUNES, COSTLY_TUNE, DEFEAT_TUNE, IDLE_TUNE, MARCHES, MENU_TUNES, TITLE_TUNE, VALLEY_TUNE } from '@setting/audio/tunes';
 import type { TuneDef } from './tune';
 
@@ -19,7 +20,7 @@ import type { TuneDef } from './tune';
 type Playlist = GameList | 'chosen';
 /** 'defeat' and 'costly' follow the end of a battle. 'idle' is for the main menu, when nobody has touched it for a while. */
 export type GameList = 'title' | 'idle' | 'campaign' | 'battle' | 'crab' | 'defeat' | 'costly';
-export type Side = 'union' | 'confederate';
+export type { Side };
 
 /** Every tune in the game. */
 export const ALL_TUNES: TuneDef[] = [TITLE_TUNE, ...MENU_TUNES, IDLE_TUNE, CAMPAIGN_TUNE, ...CAMPAIGN_TUNES, VALLEY_TUNE, ...MARCHES, DEFEAT_TUNE, COSTLY_TUNE, BREVET_TUNE, CRAB_TUNE];

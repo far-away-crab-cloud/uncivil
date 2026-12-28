@@ -9,6 +9,7 @@ import { angleNerve, faceAtFirst } from './facing';
 import { dugIn, fights, hasRule, isBoat, manhattan, neighbors, objectiveAt, pitAt, pitsCount, rand, reachableTiles, stepCost, terrainAt, unitAt } from './rules';
 import type { GameState, Objective, Point, Unit, UnitType } from './types';
 import { lineageOf, veteranStars } from './veterans';
+import { KNOWN } from '@setting/scenario/knownBrigades';
 
 /** A hit has to take this share of the health a unit had to make it test at all. */
 export const MORALE_LEAST = 0.2;
@@ -52,25 +53,7 @@ export function keeps(state: GameState, u: Unit): Objective | null {
   return o && o.owner === u.side && o.capturedBy !== u.side ? o : null;
 }
 
-/** Brigades with a Nerve of their own, by their lineage (veterans.ts). */
-export const KNOWN: Record<string, number> = {
-  'union:Iron Brigade': 8,
-  'union:The Iron Brigade': 8,
-  'union:Black Hat Brigade': 8,
-  'union:Irish Brigade': 8,
-  'union:Vermont Brigade': 8,
-  'union:U.S. Regulars': 8,
-  'union:The Regulars': 8,
-  'union:Lightning Brigade': 8,
-  'confederate:Stonewall Brigade': 8,
-  'confederate:Texas Brigade': 8,
-  'confederate:Orphan Brigade': 8,
-  'confederate:The Orphan Brigade': 8,
-  'confederate:Louisiana Tigers': 8,
-  'confederate:VMI Cadets': 7,
-  'confederate:Georgia Militia': 3,
-  'confederate:N.C. Junior Reserves': 3,
-};
+export { KNOWN };
 
 /** Whether units test their nerve in this battle. Not in a lesson, where every step is set, nor where history is shown as it went. */
 export const hasMorale = (state: GameState): boolean => hasRule(state, 'morale') && !state.scenario.tutorial && !state.scenario.asItWas;

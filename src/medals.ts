@@ -8,6 +8,7 @@ import { wholePercent } from './engine/rules';
 import type { Side } from './engine/types';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 import { GOALS } from '@setting/scenario/medalGoals';
+import { SIDES, otherSide, forBoth } from './engine/sides';
 
 /** The best win from one side of a battle. */
 export interface Win {
@@ -53,7 +54,6 @@ export function wonOrLost(c: Campaign, battle: string): string {
 }
 
 const KEY = 'uncivil.medals';
-const SIDES: Side[] = ['union', 'confederate'];
 const medals: Record<string, Medal> = {};
 
 /** Take in saved medals, skipping anything damaged. */
@@ -85,7 +85,7 @@ const honors: Partial<Record<Side, Honor>> = {};
 function readHonors(saved: Partial<Record<Side, Honor>> | null) {
   for (const side of SIDES) {
     const h = saved?.[side];
-    if (h && typeof h.union === 'number' && typeof h.confederate === 'number') honors[side] = { union: h.union, confederate: h.confederate };
+    if (h && SIDES.every((s) => typeof h[s] === 'number')) honors[side] = forBoth((s) => h[s]);
   }
 }
 try {
@@ -101,13 +101,12 @@ export const honorFor = (side: Side): Honor | null => honors[side] ?? null;
 /** Points for the war medal, from all the campaigns of a side's armies. Null until all are won. */
 function medalPoints(side: Side): Honor | null {
   const needed = PLANS.filter((p) => p.side === side).map((p) => campaignOf(p.id));
-  const sum: Honor = { union: 0, confederate: 0 };
+  const sum: Honor = forBoth(() => 0);
   for (const one of needed) {
     if (!one || one.side !== side || nextBattle(one)) return null;
     const { points, winner } = standing(one);
     if (winner !== side) return null;
-    sum.union += points.union;
-    sum.confederate += points.confederate;
+    for (const s of SIDES) sum[s] += points[s];
   }
   return sum;
 }
@@ -121,7 +120,7 @@ export function awardCampaign(c: Campaign): Side | null {
   const points = side && medalPoints(side);
   if (!side || !points) return null;
   const best = honors[side];
-  const margin = (h: Honor) => h[side] - h[side === 'union' ? 'confederate' : 'union'];
+  const margin = (h: Honor) => h[side] - h[otherSide(side)];
   if (best && margin(best) >= margin(points)) return null;
   honors[side] = { ...points };
   try {

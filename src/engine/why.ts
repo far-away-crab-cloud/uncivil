@@ -5,16 +5,16 @@ import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import type { End } from './lookahead';
 import { armyLeft, hasFallen, holdOut, holdsAll, namesOf, stillKept, withPoints, neverBreaks, pendingReinforcements, shielded, shielding, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
 import { otherSide, type GameResult, type GameState, type Objective, type Side } from './types';
+import { SIDES, SIDE, FIRST, SECOND, forBoth, oneOrMany } from './sides';
 
-const SIDES: Side[] = ['union', 'confederate'];
-const ARMY: Record<Side, string> = { union: 'Union', confederate: 'Confederate' };
-const THEY: Record<Side, string> = { union: 'the Union', confederate: 'the Confederates' };
+const ARMY = forBoth((s) => SIDE[s].name);
+const THEY = forBoth((s) => SIDE[s].they);
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 /** How the battles played on went, for the side that won most of them. */
 function played(ends: End[]): string {
   const wins = (s: Side) => ends.filter((e) => e.winner === s);
-  const lead: Side = wins('union').length >= wins('confederate').length ? 'union' : 'confederate';
+  const lead: Side = wins(FIRST).length >= wins(SECOND).length ? FIRST : SECOND;
   const won = wins(lead);
   const share = won.length === ends.length ? 'every time' : `${won.length} times`;
   const ways = new Map<string, number[]>();
@@ -32,7 +32,7 @@ function pressed(state: GameState): string[] {
     .filter((o) => o.owner !== o.capturedBy || hasFallen(state, o))
     .flatMap((o) => {
       if (o.owner === o.capturedBy) return [`${o.name} has fallen.`];
-      if (o.capturePoints < 20) return [`${o.name}: ${THEY[o.capturedBy]} ${o.capturedBy === 'union' ? 'has' : 'have'} taken ${Math.round((1 - o.capturePoints / 20) * 100)}% of it.`];
+      if (o.capturePoints < 20) return [`${o.name}: ${THEY[o.capturedBy]} ${oneOrMany(o.capturedBy, 'has', 'have')} taken ${Math.round((1 - o.capturePoints / 20) * 100)}% of it.`];
       return near(o.capturedBy, o, true) > near(o.owner, o, false) ? [`${o.name}: more ${ARMY[o.capturedBy]} than ${ARMY[o.owner]} troops are near it.`] : [];
     })
     .slice(0, 2);
@@ -93,7 +93,7 @@ export function why(state: GameState, ends: readonly End[] | null): string[] {
   }
   if (!sc.annihilation) {
     const holder = sc.contest ? contestHolder(state) : null;
-    const does = (s: Side) => `${THEY[s]} ${s === 'union' ? 'does' : 'do'}`;
+    const does = (s: Side) => `${THEY[s]} ${oneOrMany(s, 'does', 'do')}`;
     out.push(sc.contest ? `Whoever holds ${sc.contest.name} after turn ${sc.turnLimit} wins. ${holder ? `Now ${does(holder)}.` : 'Now nobody does.'}` : `If nobody has won by the end of turn ${sc.turnLimit}, ${does(sc.turnLimitWinner)}.`);
   }
   return out;
@@ -111,7 +111,7 @@ export function lastTurns(state: GameState, me: Side | null): string | null {
   if (!h || state.result || h.left < 1 || h.left > LAST_TURNS || holdsAll(state)) return null;
   const sc = state.scenario;
   const when = h.left === 1 ? 'Last turn' : `${h.left} turns left`;
-  const wins = h.winner === 'union' ? 'the Union wins' : 'the Confederates win';
+  const wins = `${THEY[h.winner]} ${oneOrMany(h.winner, 'wins', 'win')}`;
   if (sc.contest) {
     const place = sc.contest.name.replace(/^The /, 'the ');
     if (!me) return `${when}: whoever holds ${place} at the end wins`;

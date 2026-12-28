@@ -1,4 +1,3 @@
-import type { Side } from '../engine/types';
 
 export const GAME_W = 1280;
 export const GAME_H = 720;
@@ -17,10 +16,8 @@ export function lettering(size: number, style = ''): { fontFamily: string; fontS
   return { fontFamily: PIXEL, fontSize: `${Math.round(size * (bold ? 1.25 : 1.15))}px`, fontStyle: bold ? 'bold' : '' };
 }
 
-export const SIDE_COLORS: Record<Side, { main: number; dark: number; light: number; css: string; name: string; trim: number }> = {
-  union: { main: 0x2358c4, dark: 0x12337d, light: 0xa9c8ff, css: '#1d4aa8', name: 'Union', trim: 0xf2dc9a },
-  confederate: { main: 0xc23a2e, dark: 0x7c1d16, light: 0xf3c9b8, css: '#a32a20', name: 'Confederate', trim: 0xf2dc9a },
-};
+// (the sides' colors are the war's own)
+export { SIDE_COLORS } from '@setting/sides';
 
 export const PAPER = 0xfffdf0;
 export const PAPER_DARK = 0xc9d5f2;

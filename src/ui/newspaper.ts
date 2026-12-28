@@ -20,6 +20,7 @@ import { makeButton, plaque } from './widgets';
 import { wanted as onPhone } from './phoneSize';
 import { largest } from './screenSize';
 import { onAction } from './controls';
+import { SIDES } from '../engine/sides';
 
 const W = 860;
 const H = 614;
@@ -58,7 +59,7 @@ export async function loadPictures(scene: Phaser.Scene, battle: string) {
 /** The extra edition that opens a campaign: the leader's side's paper, or both when the computer plays both sides. */
 async function openingPages(scene: Phaser.Scene, side: Side | null, last: string): Promise<FrontPage[]> {
   await loadPicture(scene, SUMTER_PRINT);
-  const sides: Side[] = side ? [side] : ['union', 'confederate'];
+  const sides: Side[] = side ? [side] : [...SIDES];
   return sides.map((s, i) => ({ ...CAMPAIGN_OPENING[s], battle: findBattle('fort-sumter-1861'), banner: 'EXTRA', picture: SUMTER_PRINT, next: i < sides.length - 1 ? 'In the South' : last, back: 'In the North' }));
 }
 

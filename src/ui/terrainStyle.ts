@@ -10,6 +10,7 @@ import { addMap } from './mapart';
 import { getTerrainStyle, setTerrainStyle } from './settings';
 import { TERRAIN_NAMES, TERRAIN_NOTES, TERRAIN_STYLES } from './terrainStyles';
 import { TILE } from './theme';
+import { FIRST, SECOND } from '../engine/sides';
 
 /** Hills, woods, a creek with a bridge, roads, a village around its courthouse, corn, a trench and a beach. */
 export const SAMPLE_MAP = [
@@ -22,12 +23,12 @@ export const SAMPLE_MAP = [
   'ff.=.hh..~..fff..=.wwwww',
 ];
 const SAMPLE_UNITS: readonly [Side, UnitType, number, number][] = [
-  ['confederate', 'infantry', 5, 2],
-  ['confederate', 'cavalry', 4, 4],
-  ['confederate', 'artillery', 8, 2],
-  ['union', 'infantry', 11, 4],
-  ['union', 'artillery', 15, 4],
-  ['union', 'infantry', 20, 1],
+  [SECOND, 'infantry', 5, 2],
+  [SECOND, 'cavalry', 4, 4],
+  [SECOND, 'artillery', 8, 2],
+  [FIRST, 'infantry', 11, 4],
+  [FIRST, 'artillery', 15, 4],
+  [FIRST, 'infantry', 20, 1],
 ];
 
 const sample = {

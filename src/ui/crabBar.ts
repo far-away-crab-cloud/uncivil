@@ -8,6 +8,7 @@ import type { GameState } from '../engine/types';
 import { CRAB_KEY, CRAB_POSE } from './crab';
 import { getSideLetters } from './settings';
 import { lettering, SIDE_COLORS } from './theme';
+import { FIRST, SECOND } from '../engine/sides';
 
 /** Barnacles and seaweed: eight cells of 32 pixels, four of barnacles, two of hanging weed, then two of growing weed. */
 const GROWTHS = 'crab-growths';
@@ -28,7 +29,7 @@ const CRAB_WEIGHT = 2;
 /** The armies' share against the crabs, both armies together against every crab. */
 export function crabShare(state: GameState): number {
   const crabs = liveCrabs(state).reduce((s, c) => s + c.hp, 0) * CRAB_WEIGHT;
-  const armies = strength(state, 'union') + strength(state, 'confederate');
+  const armies = strength(state, FIRST) + strength(state, SECOND);
   return armies + crabs > 0 ? armies / (armies + crabs) : 0.5;
 }
 
@@ -99,8 +100,8 @@ export function makeCrabBar(scene: Phaser.Scene, state: () => GameState, w: numb
     const rest = w - split;
     back.clear().fillStyle(0x101c44, 1).fillRect(-3, -2, w + 6, h + 4);
     // everyone else: a band for each army
-    back.fillStyle(SIDE_COLORS.union.main, 1).fillRect(split, 0, rest, h / 2);
-    back.fillStyle(SIDE_COLORS.confederate.main, 1).fillRect(split, h / 2, rest, h / 2);
+    back.fillStyle(SIDE_COLORS[FIRST].main, 1).fillRect(split, 0, rest, h / 2);
+    back.fillStyle(SIDE_COLORS[SECOND].main, 1).fillRect(split, h / 2, rest, h / 2);
     back.fillStyle(0xffffff, 0.16).fillRect(split, 0, rest, 5);
     shell.setCrop(0, 0, split, h).setVisible(split > 0);
     front.clear().fillStyle(0xffffff, 0.14).fillRect(0, 0, split, 4).fillStyle(0x000000, 0.22).fillRect(0, h - 5, w, 5);

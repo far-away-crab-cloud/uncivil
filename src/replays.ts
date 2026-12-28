@@ -5,6 +5,7 @@ import { ruleList } from './engine/rules';
 import { own } from './profiles';
 import { WORKS, type Replay } from './replay';
 import { findBattle } from '@setting/scenario/index';
+import { SIDES, isSide } from './engine/sides';
 
 const KEY = 'uncivil.replays';
 /** The oldest go when there are more. */
@@ -16,7 +17,6 @@ const CODE = 'MU1:';
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
 const ints = (v: unknown): v is number[] => Array.isArray(v) && v.every(isInt);
-const isSide = (v: unknown) => v === 'union' || v === 'confederate';
 const isLevel = (v: unknown) => v === 'easy' || v === 'normal' || v === 'hard';
 
 /** Whether a replay from outside is whole, and of a battle this game has. */
@@ -38,7 +38,7 @@ export function replayOk(r: unknown): r is Replay {
   const labelOk = (l: unknown) => isObj(l) && typeof l.x === 'number' && typeof l.y === 'number' && typeof l.text === 'string';
   return (
     Array.isArray(steps) && steps.length < 20000 && steps.every(stepOk) &&
-    ['union', 'confederate', 'hotseat', 'watch'].includes(r.mode as string) &&
+    [...SIDES, 'hotseat', 'watch'].includes(r.mode as string) &&
     isInt(r.seed) && isInt(r.turnLimit) && isInt(r.turn) && isInt(r.when) && typeof r.build === 'string' && isLevel(r.difficulty) &&
     typeof r.annihilation === 'boolean' && Array.isArray(r.advanced) && ruleList(r.advanced).length === r.advanced.length &&
     (r.computer === undefined || isSide(r.computer)) && (r.campaign === undefined || typeof r.campaign === 'string') &&
@@ -46,7 +46,7 @@ export function replayOk(r: unknown): r is Replay {
     (r.extra === undefined || (Array.isArray(r.extra) && r.extra.every(specOk))) &&
     (r.veterans === undefined || (isObj(r.veterans) && Object.values(r.veterans).every((n) => isInt(n)))) &&
     (r.careers === undefined || (isObj(r.careers) && Object.values(r.careers).every((c) => c === 'promoted' || c === 'relieved'))) &&
-    isObj(r.fielded) && typeof r.fielded.union === 'number' && typeof r.fielded.confederate === 'number' &&
+    isObj(r.fielded) && SIDES.every((s) => typeof (r.fielded as Record<string, unknown>)[s] === 'number') &&
     Array.isArray(r.objectives) && r.objectives.every(placeOk) && Array.isArray(r.labels) && r.labels.every(labelOk) &&
     (r.result === null || (isObj(r.result) && isSide(r.result.winner) && typeof r.result.reason === 'string' && typeof r.result.detail === 'string'))
   );

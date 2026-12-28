@@ -10,6 +10,7 @@ import type { Side } from '../engine/types';
 import { sfx } from '../audio/sfx';
 import { GAME_W, INK, INK_NUM, lettering, PAPER, SIDE_COLORS } from './theme';
 import { onTap, touching } from './touch';
+import { SIDE } from '../engine/sides';
 
 /** The months shown, from January 1861: until the middle of 1865. */
 const MONTHS = 54;
@@ -123,8 +124,8 @@ export function drawTimeline(scene: Phaser.Scene, x: number, y: number, w: numbe
     const cy = rowY(row) + rowH / 2;
     // whose army it is, by a shape as well as a color: square for the Union, round for the Confederacy
     const dot = 11 * k;
-    if (row.side === 'union') box.add(scene.add.rectangle(x + 6 * k, cy, dot, dot, SIDE_COLORS.union.main).setOrigin(0, 0.5).setStrokeStyle(1.5, INK_NUM));
-    else if (row.side) box.add(scene.add.circle(x + 6 * k + dot / 2, cy, dot / 2 + 0.5, SIDE_COLORS.confederate.main).setStrokeStyle(1.5, INK_NUM));
+    if (row.side && SIDE[row.side].square) box.add(scene.add.rectangle(x + 6 * k, cy, dot, dot, SIDE_COLORS[row.side].main).setOrigin(0, 0.5).setStrokeStyle(1.5, INK_NUM));
+    else if (row.side) box.add(scene.add.circle(x + 6 * k + dot / 2, cy, dot / 2 + 0.5, SIDE_COLORS[row.side].main).setStrokeStyle(1.5, INK_NUM));
     const nx = x + 6 * k + (row.side ? dot + 6 * k : 0);
     const t = text(nx, cy, row.army, 15, INK, 'bold').setOrigin(0, 0.5);
     t.setScale(Math.min(1, (x + names - 6 * k - nx) / t.width));

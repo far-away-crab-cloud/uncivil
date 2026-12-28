@@ -5,12 +5,14 @@ import type { GameState, Side } from '../engine/types';
 import { chainOver, leaderOf, type Command } from '@setting/scenario/command';
 import { inkOn, labelColor } from './labelColors';
 import { lettering } from './theme';
+import { SIDES } from '../engine/sides';
+import { SECOND } from '../engine/sides';
 
 /** Bright, and far apart in lightness as well as hue, so they read on both sides' tiles. */
 export const CORPS_COLORS = [0xffd84a, 0x4fc25c, 0xf6f2e6, 0xf08a2c, 0xb07ae0, 0x3fd0e0, 0xf27bb0, 0x9a6a3a];
 
 /** The standard color of a side's corps, by its place in the battle's list. The two sides start at different ones, so that no two first corps look alike. */
-export const corpsColor = (side: Side, n: number) => CORPS_COLORS[(n + (side === 'confederate' ? 4 : 0)) % CORPS_COLORS.length];
+export const corpsColor = (side: Side, n: number) => CORPS_COLORS[(n + (side === SECOND ? 4 : 0)) % CORPS_COLORS.length];
 
 export interface CorpsEntry {
   side: Side;
@@ -66,7 +68,7 @@ export function corpsOf(state: GameState) {
   }
   // numbered corps show their Roman numeral; the rest (cavalry, wings, lone divisions) the first letter of
   // their name, or two when that letter is taken, so that no flag claims a number it does not have
-  for (const side of ['union', 'confederate'] as Side[]) {
+  for (const side of SIDES) {
     const mine = list.filter((e) => e.side === side);
     for (const e of mine) e.mark = ownNumeral(e.command.name) ?? '';
     const used = new Set(mine.map((e) => e.mark));

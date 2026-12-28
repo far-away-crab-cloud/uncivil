@@ -448,8 +448,9 @@ the network for the page first, so an installed game updates in the same way. Th
 ### Branches and releases
 
 - **`main`** is the next version, 1.1.0 for now. Everything is done here first.
-- **`v1.x`** is what is released, and what the site serves. Nothing is pushed to it directly: a change reaches it by a pull
-  request against it, which is tested like any other.
+- **`v1.x`** is what is released, and what the site serves.
+- **Neither is pushed to directly.** A change reaches either by a pull request against it, which is tested like any other:
+  a branch on a fork, the tests green, the history in one line. GitHub refuses a push to either.
 - **A fix for the released game** is made on `main`, then picked onto a branch cut from `v1.x` (`git cherry-pick`), with the
   next number of the released line (1.0.1, 1.0.2) in `package.json` and its line in `CHANGES.md` under that number, and put
   up as a pull request against `v1.x`. `main` gets the same line in `CHANGES.md`, under the same number.
@@ -1120,7 +1121,9 @@ The rules, the computer's play and the screens are meant to serve other wars too
 
 Code in one tree imports code of the other by two names only, `@setting/...` for `uncivil/src/...` and `@core/...` for `src/...` (`tsconfig.json`, `vite.config.ts`, `vitest.config.ts`). A picture or a sound is reached by its path, because the build follows only paths there.
 
-The move is not finished. The battles, the pictures and the sounds are in `uncivil/`, but much of `src/` still names the two sides, the kinds of unit and the war itself. `tests/setting.test.ts` counts those places file by file in `tests/settingLeft.json`, lets the count only fall, and fails when code crosses between the trees by a path. [TODO.md](TODO.md) has what is left, in order.
+**The two sides** are the war's own. `uncivil/src/sides.ts` says which two they are (`union` and `confederate`, the words the battles, the save files and the replays have), what each is called in a sentence, its colors, its letter and its shape. Nothing in `src/` spells a side out: it asks `src/engine/sides.ts`, which has `SIDES`, `FIRST` and `SECOND`, `otherSide`, `forBoth` and the words (`SIDE[side].name`, `They(side)`, `oneOrMany(side, 'has', 'have')`). The first side is the one the score of a battle is counted for and the one that stands in where none is given. A build has one war: `@setting` points at its tree.
+
+The move is not finished. The battles, the pictures, the sounds and the sides are in `uncivil/`, but `src/` still lists the kinds of unit, and has screens and sentences that are this war's. `tests/setting.test.ts` counts those places file by file in `tests/settingLeft.json`, lets the count only fall, and fails when code crosses between the trees by a path. [TODO.md](TODO.md) has what is left, in order.
 
 ## Project layout
 
@@ -1128,6 +1131,7 @@ The move is not finished. The battles, the pictures and the sounds are in `unciv
 src/
   engine/        Pure TypeScript rules (no Phaser). Runs in the browser and in Node.
     types.ts       Core data types
+    sides.ts       The two sides, asked of the war that is played: never spelled out in src/
     data.ts        Unit stats, damage table, terrain, global balance knobs
     rules.ts       Movement, combat, capture, turns, victory, scripted events, advanced rules
     actions.ts     One entry point to apply a unit action (UI, AI and sim share it)
@@ -1153,6 +1157,7 @@ src/
   ui/              Drawing (map tiles, counters, figures, portraits, the campaign maps and timeline), theme, buttons, settings
   assets/          What belongs to no war: the ground's tiles, fire and smoke, the fonts
 uncivil/           The American Civil War (see above)
+  src/sides.ts     Its two sides: their words, names, colors, letters and shapes
   src/scenario/
     index.ts       List of battles, and the campaign's story
     campaigns.ts   The campaigns: their battles, order and endings
@@ -1170,10 +1175,13 @@ uncivil/           The American Civil War (see above)
     people.ts, stories.ts  Everyone on the People screen, with their quotes and stories
     places.ts     The places, with what happened there
     realLosses.ts  What each real battle cost, to set beside the game's
+    knownBrigades.ts  The brigades with a Nerve of their own
+    before.ts      The battles as they were at older levels of the rules, for old replays and saved battles
     medalGoals.ts  What the medals' second and third star ask for, battle by battle
     paperFiles.ts  The newspapers' pictures
   src/audio/tunes.ts  Its tunes, as ABC notation
   src/ui/regions.ts   The maps of its campaigns, and what part of the country each shows
+  src/ui/capitals.ts, trains.ts  The capitals on that map, and the pictures of the two sides' trains
   src/assets/      Its pictures and sounds: portraits, soldiers, places, newspapers, story scenes, campaign maps, the menu, medals, flags, recorded sounds
   art/             Where those pictures came from: prompts and sheets as PixelLab made them
   site/shots/      The map of each battle on offer as the game draws it, for its page on the site

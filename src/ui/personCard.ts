@@ -18,6 +18,7 @@ import { clipped, endOf } from './clipped';
 import { linkFormations, linkWords } from './links';
 import { canShowUnits, showUnits } from './showUnits';
 import { makeButton, panel } from './widgets';
+import { isSide } from '../engine/sides';
 
 const FAINT = '#55607f';
 /** The middle of the card, from the top of the screen. */
@@ -92,7 +93,7 @@ export function personCard(scene: Phaser.Scene, p: Person, on: CardActions): Pha
   const tw = w - 268 - 30;
   const side = ch.side === 'neutral' ? null : SIDE_COLORS[ch.side];
   const crab = ch.id === CRAB_SPEAKER;
-  const commander = p.tab === 'union' || p.tab === 'confederate';
+  const commander = isSide(p.tab);
   const text = (ty: number, s: string, size: number, color: string, style = '') =>
     scene.add.text(tx, ty, s, { ...lettering(size, style), color, lineSpacing: 2 }).setWordWrapWidth(tw);
   const name = text(y + 26, ch.name, 30, side?.css ?? INK, 'bold');

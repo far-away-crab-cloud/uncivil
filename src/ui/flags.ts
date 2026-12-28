@@ -7,6 +7,8 @@ import { inkOn, labelColor } from './labelColors';
 import { keepApart } from './sheets';
 import { getSideLetters } from './settings';
 import { MAP_Y, SIDE_COLORS, TILE } from './theme';
+import { SIDES, SIDE } from '../engine/sides';
+import { FIRST } from '../engine/sides';
 
 const SHEET = 'flags';
 const SHEET_URL = new URL('../../uncivil/src/assets/flags/flags.png', import.meta.url).href;
@@ -32,7 +34,7 @@ function enlarged(scene: Phaser.Scene): boolean {
   canvas.context.imageSmoothingEnabled = false;
   canvas.context.drawImage(source, 0, 0, source.width * STEPS, source.height * STEPS);
   canvas.refresh();
-  (['union', 'confederate'] as Side[]).forEach((side, row) => {
+  SIDES.forEach((side, row) => {
     for (let i = 0; i < WAVES; i++) canvas.add(`${side}${i}`, 0, i * FLAG.w * STEPS, row * FLAG.h * STEPS, FLAG.w * STEPS, FLAG.h * STEPS);
   });
   canvas.add('pole', 0, POLE.x * STEPS, 0, POLE.w * STEPS, POLE.h * STEPS);
@@ -46,9 +48,9 @@ export function makeSideFlag(scene: Phaser.Scene, side: Side, x: number, y: numb
     // the picture failed to load: the side's letter on its color, square for the Union and round for the Confederacy
     const g = scene.add.graphics();
     g.fillStyle(SIDE_COLORS[side].dark, 1);
-    if (side === 'union') g.fillRect(3, 1, 23, 23);
+    if (SIDE[side].square) g.fillRect(3, 1, 23, 23);
     else g.fillCircle(14.5, 12.5, 12.5);
-    const t = scene.add.text(14.5, 12.5, side === 'union' ? 'U' : 'C', { fontFamily: 'Arial, sans-serif', fontSize: '15px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5);
+    const t = scene.add.text(14.5, 12.5, SIDE[side].letter, { fontFamily: 'Arial, sans-serif', fontSize: '15px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5);
     return scene.add.container(x, y, [g, t]);
   }
   let wave = 0;
@@ -87,11 +89,11 @@ function makeBadges(scene: Phaser.Scene): (flags: ShownFlag[]) => void {
       const own = f.owner ? labelColor(f.owner, 'side', SIDE_COLORS[f.owner].dark) : 0xffd21f;
       for (const [r, color] of [[11, 0x101c44], [9.5, 0xffd21f], [7, own]]) {
         g.fillStyle(color, 1);
-        if (f.owner === 'union') g.fillRect(x - r, y - r, r * 2, r * 2);
+        if (f.owner && SIDE[f.owner].square) g.fillRect(x - r, y - r, r * 2, r * 2);
         else g.fillCircle(x, y, r + 0.5);
       }
       letters[i] ??= scene.add.text(0, 0, '', { fontFamily: 'Arial, sans-serif', fontSize: '12px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5).setDepth(BADGE_DEPTH);
-      letters[i].setText(!f.owner || !getSideLetters() ? '★' : f.owner === 'union' ? 'U' : 'C').setColor(inkOn(own)).setPosition(x, y);
+      letters[i].setText(!f.owner || !getSideLetters() ? '★' : SIDE[f.owner].letter).setColor(inkOn(own)).setPosition(x, y);
     });
   };
 }
@@ -129,8 +131,8 @@ export function makeFlags(scene: Phaser.Scene): (flags: ShownFlag[]) => void {
       drawObjectiveBox(g, f.x, f.y, f.owner);
       const v = (views[i] ??= {
         pole: scene.add.image(0, 0, BIG, 'pole').setOrigin(0.5, 1).setScale(SCALE),
-        cloth: scene.add.image(0, 0, BIG, `${f.owner ?? 'union'}0`).setScale(SCALE),
-        owner: f.owner ?? 'union',
+        cloth: scene.add.image(0, 0, BIG, `${f.owner ?? FIRST}0`).setScale(SCALE),
+        owner: f.owner ?? FIRST,
       });
       if (!v.pole.parentContainer) layer.add([v.pole, v.cloth]);
       v.cloth.setVisible(!!f.owner);

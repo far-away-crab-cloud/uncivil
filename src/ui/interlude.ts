@@ -17,6 +17,7 @@ import { SCENE_H, SCENE_W } from './storyScene';
 import { GAME_H, GAME_W, INK, INK_NUM, lettering } from './theme';
 import { makeButton, panel } from './widgets';
 import { onAction } from './controls';
+import { SIDES, SIDE, FIRST, SECOND } from '../engine/sides';
 
 const PLACES: Place[] = ['camp', 'road', 'river', 'bluff', 'mountains', 'burning', 'winter', 'trenches', 'harbor', 'valley', 'prairie', 'richmond'];
 const PICTURES = import.meta.glob<string>('../../uncivil/src/assets/scenes/story-*.png', { eager: true, query: '?url', import: 'default' });
@@ -119,7 +120,7 @@ function gunTeam(scene: Phaser.Scene, side: string): string | null {
     beam(52, axle - 1, 138, axle - 9, '#3a2a1c', 1);
     // the trail, hooked to the limber, and the gun pointing back the way it came
     beam(16, axle - 3, 38, axle + 3, '#5d6b4a', 3);
-    beam(3, axle - 7, 25, axle - 8, side === 'union' ? '#c9963a' : '#b07c34', 4);
+    beam(3, axle - 7, 25, axle - 8, side === FIRST ? '#c9963a' : '#b07c34', 4);
     dot(3, axle - 7, '#f0c468', 21);
     dot(1, axle - 9, '#0b1433', 3, 8);
     dot(2, axle - 8, '#c9963a', 1, 6);
@@ -159,7 +160,7 @@ interface Walker {
 const MAN = 12;
 
 function makeWalker(scene: Phaser.Scene, who: Exclude<Extra, null>, i: number): Walker | null {
-  const side = who.startsWith('union') ? 'union' : 'confederate';
+  const side = SIDES.find((s) => who.startsWith(s)) ?? SECOND;
   const kind = who.slice(side.length + 1);
   /** A figure whose row `foot` is on the line. */
   const figure = (key: string, h: number, foot: number) => {
@@ -190,7 +191,7 @@ function makeWalker(scene: Phaser.Scene, who: Exclude<Extra, null>, i: number): 
   const count = Math.floor(texture.getSourceImage().width / 32);
   for (let n = 0; n < count; n++) if (!texture.has(`p${n}`)) texture.add(`p${n}`, 0, n * 32, 0, 32, 32);
   const image = scene.add.image(0, 0, key, `p${type === 'ambulance' ? 0 : i % count}`).setOrigin(0.5, 1).setScale(K);
-  return { image, frames: 0, faces: side === 'union' ? -1 : 1, boat: type === 'ironclad' || type === 'gunboat', long: MAN, funnels: [] };
+  return { image, frames: 0, faces: SIDE[side].facesLeft ? -1 : 1, boat: type === 'ironclad' || type === 'gunboat', long: MAN, funnels: [] };
 }
 
 /** Play the opening of a campaign, after the scene `before` it if there is one. Resolves when the player has seen it, or skipped it. */

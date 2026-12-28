@@ -20,6 +20,8 @@ import { watchReplay } from './resume';
 import { onAction, type Heard } from '../ui/controls';
 import { Finder } from '../ui/finder';
 import { findReplays, foughtUnder, outcome, played, titleOf, whenOf } from '../ui/replayWords';
+import { SIDE } from '../engine/sides';
+import { SIDES, FIRST, SECOND } from '../engine/sides';
 
 const LIST = { x: 30, y: 80, w: 380, h: 560 };
 const BOX = { x: 424, y: 80, w: 826, h: 560 };
@@ -286,7 +288,7 @@ export class ReplaysScene extends Phaser.Scene {
         const s = Math.max(5, TILE * k * 0.32);
         g.fillStyle(SIDE_COLORS[side].main, 1);
         // the Union square and the Confederates round, as on the units
-        if (side === 'union') g.fillRect(cx - s, cy - s, 2 * s, 2 * s).strokeRect(cx - s, cy - s, 2 * s, 2 * s);
+        if (SIDE[side].square) g.fillRect(cx - s, cy - s, 2 * s, 2 * s).strokeRect(cx - s, cy - s, 2 * s, 2 * s);
         else g.fillCircle(cx, cy, s).strokeCircle(cx, cy, s);
       };
       for (const u of end.units) mark(u.side, tx + (u.x + 0.5) * TILE * k, top + (u.y + 0.5) * TILE * k);
@@ -294,10 +296,10 @@ export class ReplaysScene extends Phaser.Scene {
       const key = { ...lettering(phone ? 19 : 16), color: FAINT };
       if (!phone || tall || !this.says) { // a phone has room for one line there
         const a = this.add.text(tx, ky, 'At the end:', key).setOrigin(0, 0.5);
-        mark('union', tx + a.width + 18, ky);
-        const b = this.add.text(tx + a.width + 32, ky, 'Union', key).setOrigin(0, 0.5);
-        mark('confederate', b.x + b.width + 18, ky);
-        this.add.text(b.x + b.width + 32, ky, 'Confederate', key).setOrigin(0, 0.5);
+        mark(FIRST, tx + a.width + 18, ky);
+        const b = this.add.text(tx + a.width + 32, ky, SIDE[FIRST].name, key).setOrigin(0, 0.5);
+        mark(SECOND, b.x + b.width + 18, ky);
+        this.add.text(b.x + b.width + 32, ky, SIDE[SECOND].name, key).setOrigin(0, 0.5);
       }
       // a phone has the rules under the map if they fit there, which leaves the other words large
       if (tall) [tx, tw, from] = [x + 24, (w - 72) / 2, ky + 24];
@@ -321,7 +323,7 @@ export class ReplaysScene extends Phaser.Scene {
     text(r.result ? `${SIDE_COLORS[r.result.winner].name} victory on turn ${r.turn}. ${inTime(r.result.detail)}` : `It stopped on turn ${r.turn}.`, plain);
     if (end) {
       const left = (s: Side) => `${SIDE_COLORS[s].name}: ${wholePercent(shareLeft(end, s))}% still standing`;
-      text(`${left('union')}\n${left('confederate')}`, plain);
+      text(SIDES.map(left).join('\n'), plain);
     }
     text(`${played(r)}.`, plain);
     if (!told) text(under, small);

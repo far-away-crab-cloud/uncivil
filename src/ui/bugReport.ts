@@ -14,6 +14,8 @@ import { music } from '../audio/music';
 import { speechState } from '../audio/speech';
 import { getDifficulty } from '../engine/difficulty';
 import { getDialogVoice } from './settings';
+import { SIDES } from '../engine/sides';
+import { type Side, SIDE } from '../engine/sides';
 
 /** The commit the live site was built from, set by vite.config.ts; 'dev' when run locally. */
 declare const __BUILD__: string;
@@ -85,15 +87,15 @@ export function watchErrors(): void {
 function records(id: string): string[] {
   const results = campaigns().flatMap((c) => (c.results[id] ? [`${planOf(c.plan).name}: led ${c.side ?? 'neither'}, ${c.results[id].winner} won`] : []));
   const medal = medalFor(id);
-  const medals = (['union', 'confederate'] as const).flatMap((side) => (medal?.[side] ? [`${side} ${medal[side].stars} stars, ${medal[side].left ?? '?'}% left`] : []));
+  const medals = SIDES.flatMap((side) => (medal?.[side] ? [`${side} ${medal[side].stars} stars, ${medal[side].left ?? '?'}% left`] : []));
   return [`In the campaigns: ${results.join('; ') || 'no result'}`, `Medals: ${medals.join('; ') || 'none'}`];
 }
 
 function details() {
   const s = lastBattle;
-  const left = (side: 'union' | 'confederate') => (s ? wholePercent(shareLeft(s, side)) : 0);
+  const left = (side: Side) => (s ? wholePercent(shareLeft(s, side)) : 0);
   const about = s
-    ? [`Left: Union ${left('union')}%, Confederate ${left('confederate')}%`, `Crab: ${s.crabbed ? 'yes' : 'no'}`, ...records(s.scenario.id), `Also happened: ${facts.join('; ') || 'nothing'}`, `Battles before it: ${earlier.join('; ') || 'none'}`]
+    ? [`Left: ${SIDES.map((x) => `${SIDE[x].name} ${left(x)}%`).join(', ')}`, `Crab: ${s.crabbed ? 'yes' : 'no'}`, ...records(s.scenario.id), `Also happened: ${facts.join('; ') || 'nothing'}`, `Battles before it: ${earlier.join('; ') || 'none'}`]
     : [];
   const head = [`Difficulty: ${getDifficulty()}`, `Sound: ${music.context?.state ?? 'not started'}, dialog voice ${getDialogVoice()}, ${speechState()}`, `Other tabs with the game: ${otherTabs()}`, ...about, ...(errors.length ? ['Errors:', ...errors] : ['No errors seen.'])].join('\n').slice(0, 1400);
   const moves = s ? s.log.slice(-25).join('\n') : '';

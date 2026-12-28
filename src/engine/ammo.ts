@@ -7,6 +7,7 @@
 
 import type { GameState, Point, Scenario, Side, Terrain, Unit, UnitSpec, UnitType } from './types';
 import { TERRAIN } from './data';
+import { SIDES, otherSide } from './sides';
 
 /** Attacks a unit can make before it runs out. The kinds that are missing here never do: ships carry their own magazine. */
 export const VOLLEYS: Partial<Record<UnitType, number>> = { infantry: 4, cavalry: 4, dismounted: 4, sharpshooter: 4, engineer: 4, artillery: 3, horse: 3 };
@@ -72,9 +73,9 @@ export function withOrdnance(sc: Scenario, terrain: Terrain[][]): Scenario {
   const men = (units: readonly UnitSpec[], side: Side) => units.filter((u) => u.side === side && VOLLEYS[u.type] !== undefined && terrain[u.y]?.[u.x] !== undefined);
   const units = [...sc.units];
   const reinforcements = sc.reinforcements.map((r) => ({ ...r, units: [...r.units] }));
-  for (const side of ['union', 'confederate'] as const) {
+  for (const side of SIDES) {
     const mine = men(sc.units, side);
-    const foes = men(sc.units, side === 'union' ? 'confederate' : 'union');
+    const foes = men(sc.units, otherSide(side));
     let made = 0;
     if (mine.length >= TOO_FEW && foes.length) {
       const wagons = Math.min(MOST, Math.ceil(mine.length / PER_WAGON));

@@ -10,6 +10,7 @@ import { addSideTag, counterImage, drawUnitTile, makeUnitFigure } from './figure
 import { addMap } from './mapart';
 import { getUnitStyle } from './settings';
 import { lettering, MAP_X, MAP_Y, SIDE_COLORS, TILE } from './theme';
+import { SIDE } from '../engine/sides';
 
 export const tileX = (x: number) => MAP_X + x * TILE;
 export const tileY = (y: number) => MAP_Y + y * TILE;
@@ -51,11 +52,11 @@ export function drawObjectiveFlag(g: Phaser.GameObjects.Graphics, x: number, y: 
   const W = 25;
   const H = 15;
   const fy = top + 5 + (foot - 5 - H - (top + 5)) * (1 - Phaser.Math.Clamp(height, 0, 1));
-  const tail = owner === 'confederate' ? W - 7 : W;
+  const tail = SIDE[owner].square ? W : W - 7;
   const flag = [[2, 0], [W, 0], [tail, H / 2], [W, H], [2, H]].map(([dx, dy]) => new Phaser.Math.Vector2(px + way * dx, fy + dy));
   g.fillStyle(SIDE_COLORS[owner].main, 1).fillPoints(flag, true);
   g.fillStyle(SIDE_COLORS[owner].trim, 1);
-  if (owner === 'union') g.fillPoints(starPoints(px + (way * (W + 2)) / 2, fy + H / 2 + 0.5, 5), true);
+  if (SIDE[owner].square) g.fillPoints(starPoints(px + (way * (W + 2)) / 2, fy + H / 2 + 0.5, 5), true);
   else g.fillRect(Math.min(px + way * 4, px + way * 17), fy + H / 2 - 1.5, 13, 3);
   g.lineStyle(2, 0x2b2419, 1).strokePoints(flag, true);
 }
@@ -71,7 +72,7 @@ export function makeGhostUnit(scene: Phaser.Scene, u: Unit): Phaser.GameObjects.
   const g = scene.add.graphics();
   for (const [width, color] of [[5, 0x1a1a1a], [2.5, 0xffffff]]) {
     g.lineStyle(width, color, 1);
-    if (u.side === 'union') {
+    if (SIDE[u.side].square) {
       const r = 21;
       for (const d of [-21, -6.5, 8]) {
         g.lineBetween(d, -r, d + 13 * 0.7, -r).lineBetween(-d, r, -d - 13 * 0.7, r);
@@ -99,7 +100,7 @@ export function makeArrivalArrow(scene: Phaser.Scene, x: number, y: number, a: A
     const half = 12 + grow * 1.6;
     g.fillStyle(color, 1);
     g.fillTriangle(bx + dx * tip, by + dy * tip, bx + dx * 8 - dy * half, by + dy * 8 - dx * half, bx + dx * 8 + dy * half, by + dy * 8 + dx * half);
-    if (a.side === 'union') g.fillRoundedRect(bx - r, by - r, r * 2, r * 2, 5);
+    if (SIDE[a.side].square) g.fillRoundedRect(bx - r, by - r, r * 2, r * 2, 5);
     else g.fillCircle(bx, by, r);
   };
   shape(3.5, 0x1a1a1a);
@@ -243,7 +244,7 @@ export function drawUnitBoxes(scene: Phaser.Scene, units: Unit[]): Phaser.GameOb
 /** A small picture of what a unit is, on its side's color, for the side panel: a soldier, a horse, a gun, a ship. */
 export function makeUnitIcon(scene: Phaser.Scene, u: Unit, x: number, y: number, size: number): Phaser.GameObjects.Container {
   const g = scene.add.graphics();
-  const pale = u.side === 'union' ? 0xdceaff : 0xffe9d6;
+  const pale = SIDE[u.side].pale;
   // a small one has one thin frame, and the room goes to the figure
   const small = size < 24;
   if (small) g.fillStyle(SIDE_COLORS[u.side].main, 1).fillRect(-24, -24, 48, 48).fillStyle(pale, 1).fillRect(-21, -21, 42, 42);

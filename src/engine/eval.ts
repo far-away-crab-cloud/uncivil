@@ -6,8 +6,9 @@
 import { UNIT_STATS } from './data';
 import { armyLeft, shielded, awayCount, hasFallen, contestHolder, dueTurn, fights, inLine, manhattan, pendingReinforcements, scattered, strength } from './rules';
 import type { GameState, Side } from './types';
+import { FIRST, SECOND, forBoth } from './sides';
 
-const sign = (s: Side): number => (s === 'union' ? 1 : -1);
+const sign = (s: Side): number => (s === FIRST ? 1 : -1);
 
 /** Men still to come for a side: reinforcements not yet on the map. */
 function coming(state: GameState, side: Side): number {
@@ -37,14 +38,12 @@ function margin(state: GameState, side: Side): number {
  * outnumbers its defenders within 3 tiles of it. Positive when the Union is pressing a Confederate objective.
  */
 function objectiveThreat(state: GameState): number {
-  let union = 0;
-  let confederate = 0;
+  const threat = forBoth(() => 0);
   for (const o of state.objectives) {
     if (o.owner === o.capturedBy) {
       // it has fallen, and there is one turn to win it back
       if (hasFallen(state, o)) {
-        if (o.capturedBy === 'union') union = 1;
-        else confederate = 1;
+        threat[o.capturedBy] = 1;
       }
       continue;
     }
@@ -54,11 +53,9 @@ function objectiveThreat(state: GameState): number {
     const attackers = near(o.capturedBy, true);
     const guards = near(o.owner, false);
     const pressure = attackers > guards ? (attackers - guards) / (attackers + guards) : 0;
-    const threat = Math.min(1, taken + pressure);
-    if (o.capturedBy === 'union') union = Math.max(union, threat);
-    else confederate = Math.max(confederate, threat);
+    threat[o.capturedBy] = Math.max(threat[o.capturedBy], Math.min(1, taken + pressure));
   }
-  return union - confederate;
+  return threat[FIRST] - threat[SECOND];
 }
 
 /** Who wins if night falls now, +1 or -1, and how much of the day is gone, 0-1. */
@@ -83,17 +80,17 @@ function special(state: GameState): number {
   return v;
 }
 
-/** The measures the score is made of, each positive when it favours the Union. */
+/** The measures the score is made of, each positive when it favours the first side. */
 export function evalFeatures(state: GameState): number[] {
-  const u = strength(state, 'union') + coming(state, 'union');
-  const c = strength(state, 'confederate') + coming(state, 'confederate');
+  const u = strength(state, FIRST) + coming(state, FIRST);
+  const c = strength(state, SECOND) + coming(state, SECOND);
   const annihilation = !!state.scenario.annihilation;
   return [
     u + c > 0 ? (u - c) / (u + c) : 0,
     annihilation ? 0 : objectiveThreat(state),
     annihilation ? 0 : nightfall(state),
     special(state),
-    danger(margin(state, 'confederate')) - danger(margin(state, 'union')),
+    danger(margin(state, SECOND)) - danger(margin(state, FIRST)),
   ];
 }
 
@@ -111,5 +108,5 @@ export function evaluate(state: GameState): number {
   if (state.result) return sign(state.result.winner);
   const f = evalFeatures(state);
   const z = f.reduce((n, v, i) => n + v * EVAL_WEIGHTS[i], 0);
-  return Math.tanh(z / 2); // = 2p - 1, for p the chance of a Union win from a logistic fit of z
+  return Math.tanh(z / 2); // = 2p - 1, for p the chance of a win for the first side from a logistic fit of z
 }

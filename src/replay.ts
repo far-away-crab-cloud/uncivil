@@ -9,13 +9,10 @@ import { createGame, endTurn, type AdvancedRule } from './engine/rules';
 import { faceAll, FACINGS } from './engine/facing';
 import type { GameResult, GameState, Scenario, Side, Unit, UnitSpec } from './engine/types';
 import { annihilationVersion } from '@setting/scenario/annihilation';
-import { brandyStationBefore, brandyStationBreaking } from '@setting/scenario/brandystation';
-import { chantillyBefore } from '@setting/scenario/chantilly';
-import { gettysburgBefore } from '@setting/scenario/gettysburg';
-import { chancellorsvilleBefore } from '@setting/scenario/chancellorsville';
-import { wildernessBefore } from '@setting/scenario/wilderness';
-import { sevenPinesBefore } from '@setting/scenario/sevenpines';
+import { battleBefore, waitingBefore } from '@setting/scenario/before';
 import { findBattle } from '@setting/scenario/index';
+
+export { battleBefore };
 import { withClimate } from '@setting/scenario/climate';
 import { beforeWeather, isRandomBattle } from '@setting/scenario/random';
 
@@ -45,7 +42,7 @@ export interface Replay {
   when: number;
   build: string;
   battle: string;
-  mode: 'union' | 'confederate' | 'hotseat' | 'watch';
+  mode: Side | 'hotseat' | 'watch';
   /** Fought since cover blocks a shot, and guns can stun and start fires (December 24, 2026). One without it is played without any of that. 2: muskets start fires too. 3: nothing catches fire in the rain, and random battles have weather. 4: night falls in the longer battles. 5: random battles start at any time of day, and Chickamauga and Atlanta stay dark to the end. 6: rain puts fires out, and random battles can start with one. 7: the weather changes. 8: an ambulance's supplies go by the size of its army. 9: men in stumps and wire are hit harder. 10: the weather on turns 5 to 7 at Fort Sumter is what it was. 11: a fire in the barracks there spreads at the end of the fort's turn, and not in the rain. 12: a train brings Kirby Smith's men at First Bull Run. 13: Fredericksburg begins on December 11, with the bridges still to build. 14: Jackson's men throw rocks at Second Bull Run. 15: bayonet charges. 16: the cannonade and the charges at Gettysburg. 17: those at Spotsylvania, and Lee's guns on the road. 18: infantry digs in at Cold Harbor. 19: nobody in command at Five Forks. 20: an army cannot break while every objective it has to keep is at 20/20. 21: at Chancellorsville the Confederates cannot break before Jackson is up. 22: nor at Gettysburg before Pickett is, nor at Antietam before A. P. Hill is. 23: units that are not ready for an attack do not fire back (Chancellorsville). 24: rifle pits dug before the battle (Chancellorsville). 25: units sent away by an order nobody can countermand (Chickamauga). 26: Sailor's Creek and Appomattox Court House can be won by getting men away as they are now. 27: firing back takes nerve after the first time in a turn. 28: rifle pits and walls count for Nerve, a unit falls back through a friend, and a place is not taken in the turn its holder was driven off. 29: an army with most of its men still to come is not wiped out. 30: a commander counts for the Nerve of their units, and units that do not fight have one. 33: at Brandy Station Gregg's wing comes onto the map three turns later, and two Confederate detachments are units of their own. 34: Gettysburg has four more Union brigades. 35: at Chantilly a Union regiment starts at 7/10. 36: Seven Pines has three more Confederate brigades. 37: at Seven Pines the Confederates have to take the crossroads and Fair Oaks Station, not Savage's Station. 38: a unit gets away in the turn it is routed, from all but cavalry. 39: a unit turns to face the first attack on it in a turn. 40: at Gaines's Mill the Union army cannot break. 41: at Second Bull Run the Union wins when time runs out, and can break while it holds Henry Hill. 42: at Antietam the Confederate brigades are small. 43: at Chancellorsville the Union army can break while it holds the crossroads, and General Reynolds's two brigades do not come. 44: at Brandy Station neither side can break, and six Union cavalry brigades are small. 45: guns fire over earthworks, trenches and fort walls. 46: at the Wilderness the Union can break at 20/20, Burnside is late, and Longstreet's flank attack is a charge. 47: cavalry on horseback does twice the extra damage at a side and from behind. 48: at Appomattox Court House six units must get away, not five. 49: at Sailor's Creek seven, not six. 50: a unit is tended by one ambulance a turn. */
   fires?: boolean | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35 | 36 | 37 | 38 | 39 | 40 | 41 | 42 | 43 | 44 | 45 | 46 | 47 | 48 | 49 | 50;
   /** Fought since a unit that got away counts as still in its army. */
@@ -214,31 +211,6 @@ export function turnOver(turns: number[], steps: number, at: number, by: 1 | -1)
   return turns.filter((t) => t < at - 2).at(-1) ?? 0;
 }
 
-/** The battle as it was at a level of the rules, with the units and the objectives it had then. */
-export function battleBefore(sc: Scenario, rules: number): Scenario {
-  if (rules < 46 && sc.id === 'wilderness-1864') sc = wildernessBefore(sc);
-  if (rules < 44 && sc.id === 'brandy-station-1863') sc = brandyStationBreaking(sc);
-  if (rules < 33 && sc.id === 'brandy-station-1863') sc = brandyStationBefore(sc);
-  if (rules < 34 && sc.id === 'gettysburg-1863') sc = gettysburgBefore(sc);
-  if (rules < 35 && sc.id === 'chantilly-1862') sc = chantillyBefore(sc);
-  if (rules < 37 && sc.id === 'seven-pines-1862') sc = sevenPinesBefore(sc, rules);
-  if (rules < 40 && sc.id === 'gaines-mill-1862') sc = { ...sc, routThreshold: { ...sc.routThreshold, union: 0.2 } };
-  if (rules < 41 && sc.id === 'second-bull-run-1862') sc = { ...sc, turnLimitWinner: 'confederate', breaksAnyway: undefined };
-  if (rules < 43 && sc.id === 'chancellorsville-1863') sc = chancellorsvilleBefore(sc);
-  if (rules < 42 && sc.id === 'antietam-1862') {
-    // the Confederate brigades at 10 of 10, the four smallest at 7.5
-    const full = (u: UnitSpec): UnitSpec => {
-      if (u.side !== 'confederate' || u.type !== 'infantry') return u;
-      const { hp, ...rest } = u;
-      return hp === 65 ? { ...rest, hp: 75 } : rest;
-    };
-    const won = sc.edge?.confederate;
-    const edge = sc.edge && won ? { ...sc.edge, confederate: { ...won, unit: full(won.unit) } } : sc.edge;
-    sc = { ...sc, under: undefined, edge, units: sc.units.map(full), reinforcements: sc.reinforcements.map((r) => ({ ...r, units: r.units.map(full) })) };
-  }
-  return sc;
-}
-
 /**
  * The battle a saved one goes on as: as it was when it began, by the level of its replay so far. One without a replay is from
  * before there were replays, unless its objectives are those the battle has today.
@@ -282,9 +254,7 @@ export class Player {
     if (rules < 25 || (rules < 31 && sc.id === 'crater-1864') || (rules < 32 && sc.id === 'gettysburg-1863')) sc = { ...sc, errand: undefined };
     if (rules < 24) sc = { ...sc, pits: undefined };
     if (rules < 23) sc = { ...sc, unready: undefined };
-    if (rules < 22 && sc.id === 'gettysburg-1863') sc = { ...sc, noRoutWhileWaiting: ['union'], noRoutBefore: undefined };
-    if (rules < 22 && sc.id === 'antietam-1862') sc = { ...sc, noRoutWhileWaiting: undefined };
-    if (rules < 21 && sc.id === 'chancellorsville-1863') sc = { ...sc, noRoutWhileWaiting: undefined };
+    sc = waitingBefore(sc, rules);
     if (rules < 19) sc = { ...sc, leaderless: undefined };
     if (rules < 18) sc = { ...sc, allDig: undefined };
     if (rules < 17) sc = { ...sc, hitched: undefined, charges: sc.id === 'spotsylvania-1864' ? undefined : sc.charges };

@@ -5,13 +5,15 @@ import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { expect, test } from 'vitest';
+import { SIDES } from '@setting/sides';
 
 /** Where it is written down how often each file outside uncivil/ still names the Civil War. `UPDATE_LEFT=1 npx vitest run tests/setting.test.ts` writes it again. */
 const LEFT = 'tests/settingLeft.json';
 /** The two sides and the war by name. A file that has none of these may still lean on the war in other ways: this is a floor, not a proof. */
 const WAR = /\b(union|confedera\w*|rebels?|yankees?|civil war)\b/gi;
 
-const files = (where: string) => execSync(`git ls-files -- ${where}`, { encoding: 'utf8' }).split('\n').filter((f) => /\.(ts|mts|mjs)$/.test(f));
+// (with the files git does not know yet: a new one counts before it is committed, not after)
+const files = (where: string) => execSync(`git ls-files --cached --others --exclude-standard -- ${where}`, { encoding: 'utf8' }).split('\n').filter((f) => /\.(ts|mts|mjs)$/.test(f) && existsSync(f));
 const outside = files('src tests e2e scripts');
 const read = (f: string) => readFileSync(f, 'utf8');
 
@@ -26,6 +28,19 @@ test('code in one tree imports code of the other by @setting and @core, never by
     }
   }
   expect(wrong).toEqual([]);
+});
+
+test('no file of src/ spells a side out: it asks src/engine/sides.ts', () => {
+  // as a word in quotes, as the key of a list, or as what is read from one
+  const words = SIDES.join('|');
+  const spelled = new RegExp(`'(${words})'|\\b(${words}):|\\.(${words})\\b`);
+  const found: string[] = [];
+  for (const f of files('src')) {
+    read(f).split('\n').forEach((line, i) => {
+      if (!/^\s*(\/\/|\/?\*)/.test(line) && spelled.test(line.replace(/\/\/.*$/, ''))) found.push(`${f}:${i + 1}`);
+    });
+  }
+  expect(found).toEqual([]);
 });
 
 test('every picture and sound the code names by its path is there', () => {

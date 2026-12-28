@@ -8,6 +8,7 @@ import { aboutBattle } from './battleSearch';
 import { search } from './search';
 import { getTimeFormat } from './settings';
 import { SIDE_COLORS } from './theme';
+import { isSide, They } from '../engine/sides';
 
 export const titleOf = (r: Replay) => findBattle(r.battle)?.title ?? r.battle;
 
@@ -16,8 +17,8 @@ export const whenOf = (r: Replay) => new Date(r.when).toLocaleString('en-US', { 
 /** How it came out, in a few words: for the player if there was one. */
 export function outcome(r: Replay): string {
   if (!r.result) return r.crab ? 'The crab won' : 'Not finished';
-  if (r.mode === 'union' || r.mode === 'confederate') return r.result.winner === r.mode ? 'Victory' : 'Defeat';
-  return r.result.winner === 'union' ? 'The Union won' : 'The Confederates won';
+  if (isSide(r.mode)) return r.result.winner === r.mode ? 'Victory' : 'Defeat';
+  return `${They(r.result.winner)} won`;
 }
 
 export const played = (r: Replay): string =>

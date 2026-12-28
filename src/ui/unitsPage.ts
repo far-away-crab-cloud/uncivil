@@ -14,8 +14,9 @@ import { makePortrait } from './portraits';
 import { INK, lettering, SIDE_COLORS } from './theme';
 import { sideBadge } from './warMap';
 import { makeButton, makeScrollbar, pointIn } from './widgets';
+import { SIDE } from '../engine/sides';
+import { SIDES, FIRST } from '../engine/sides';
 
-const SIDES: Side[] = ['union', 'confederate'];
 const GRAY = '#55607f';
 
 interface Placed {
@@ -133,13 +134,13 @@ export function drawUnits(scene: Phaser.Scene, into: Phaser.GameObjects.Containe
       const wide = (w - 16) / 2;
       SIDES.forEach((s, n) => {
         const bx = x + n * (wide + 16);
-        page.add(makeButton(scene, bx, y, wide, 54, titleOf(s), () => s !== side && scene.time.delayedCall(0, () => page.active && turnTo(s)), { fontSize: 22, look: s === side ? (s === 'union' ? 'blue' : 'red') : 'cream' }));
+        page.add(makeButton(scene, bx, y, wide, 54, titleOf(s), () => s !== side && scene.time.delayedCall(0, () => page.active && turnTo(s)), { fontSize: 22, look: s === side ? (SIDE[s].look) : 'cream' }));
         // a line in the one that is open, for those who can't tell the colors apart
         if (s === side) page.add(scene.add.rectangle(bx + 30, y + 45, wide - 60, 3, 0xffd84a).setOrigin(0));
       });
       army(page, side, x, y + 64, w, h - 64, false, () => true);
     };
-    turnTo('union');
+    turnTo(FIRST);
     return;
   }
   const gap = 24;

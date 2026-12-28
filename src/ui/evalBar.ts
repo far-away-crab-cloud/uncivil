@@ -6,6 +6,8 @@ import { makeHelp } from './help';
 import { lettering, SIDE_COLORS } from './theme';
 import type { Outlook } from './outlook';
 import { onPoint, touching } from './touch';
+import { otherSide } from '../engine/sides';
+import { SIDE, FIRST } from '../engine/sides';
 
 const W = 8;
 
@@ -17,7 +19,7 @@ const W = 8;
  * While a giant crab is up it steps aside for the crab's own, much larger one (crabBar.ts).
  */
 export function makeEvalBar(scene: Phaser.Scene, state: () => GameState, outlook: Outlook, x: number, y: number, h: number, bottom: Side, depth: number) {
-  const top: Side = bottom === 'union' ? 'confederate' : 'union';
+  const top: Side = otherSide(bottom);
   const g = scene.add.graphics().setDepth(depth);
   const label = scene.add.text(x + W + 4, 0, '', { ...lettering(13, 'bold'), color: '#fff8e0' }).setStroke('#101c44', 4).setDepth(depth);
   let shown = 0.5; // the bottom side's share, as drawn
@@ -43,7 +45,7 @@ export function makeEvalBar(scene: Phaser.Scene, state: () => GameState, outlook
     const ahead = shown >= 0.5; // the foot of the bar leads
     const pct = Math.round(Math.max(shown, 1 - shown) * 100);
     const lead = ahead ? bottom : top;
-    label.setText(hover ? `${SIDE_COLORS[lead].name} ${pct}% to win` : `${pct}%`).setColor(lead === 'union' ? '#bcd3ff' : '#ffc2b8');
+    label.setText(hover ? `${SIDE_COLORS[lead].name} ${pct}% to win` : `${pct}%`).setColor(SIDE[lead].inkOnDark);
     label.setY(ahead ? y + h - label.height - 4 : y + 4);
   };
 
@@ -62,7 +64,7 @@ export function makeEvalBar(scene: Phaser.Scene, state: () => GameState, outlook
     if (crabs) return draw(); // hidden: nothing to work out
     outlook.look();
     const v = outlook.value();
-    const target = (bottom === 'union' ? v + 1 : 1 - v) / 2;
+    const target = (bottom === FIRST ? v + 1 : 1 - v) / 2;
     scene.tweens.killTweensOf(proxy);
     scene.tweens.add({ targets: proxy, share: target, duration: 450, ease: 'Sine.easeInOut', onUpdate: () => ((shown = proxy.share), draw()) });
   };

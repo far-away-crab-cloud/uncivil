@@ -21,6 +21,8 @@ import { onAction, type Heard } from '../ui/controls';
 import { aboutBattle } from '../ui/battleSearch';
 import { Finder } from '../ui/finder';
 import { search } from '../ui/search';
+import { SIDE, otherSide } from '../engine/sides';
+import { SIDES, FIRST } from '../engine/sides';
 
 const LIST = { x: 30, y: 80, w: 324, h: 560 };
 const BOX = { x: 366, y: 80, w: 884, h: 560 };
@@ -35,7 +37,6 @@ interface Whole {
   plan: Plan;
   side: Side;
 }
-const SIDES: Side[] = ['union', 'confederate'];
 const only = (whose: Whose): Side | undefined => (whose === 'all' ? undefined : whose);
 
 /** Whether a medal can be won there by that side. */
@@ -171,7 +172,7 @@ export class AchievementsScene extends Phaser.Scene {
     (['all', ...SIDES] as Whose[]).forEach((side, i) => {
       const each = widths[i];
       const at = x + 17 + widths.slice(0, i).reduce((n, v) => n + v + gap, 0);
-      makeButton(this, at, y + 15, each, tabH, side === 'all' ? 'All' : SIDE_COLORS[side].name, () => this.go({ side }), { look: side === 'all' ? undefined : side === 'union' ? 'blue' : 'red', fontSize: phone ? 24 : 15 });
+      makeButton(this, at, y + 15, each, tabH, side === 'all' ? 'All' : SIDE_COLORS[side].name, () => this.go({ side }), { look: side === 'all' ? undefined : SIDE[side].look, fontSize: phone ? 24 : 15 });
       if (side === this.side) markButton(this.add.graphics(), at, y + 15, each, tabH);
     });
     const plans = listFor(this.side);
@@ -291,13 +292,13 @@ export class AchievementsScene extends Phaser.Scene {
     layer.add(makeMedalBox(this, x + 150, y + 150, 4));
     layer.add(this.add.text(x + 150, y + 290, 'War medals', { ...lettering(24, 'bold'), color: INK }).setOrigin(0.5));
     layer.add(this.add.text(x + 150, y + 320, "Win the whole war, or every campaign of your side's armies, to earn its medal.", { ...lettering(17), color: INK, align: 'center' }).setOrigin(0.5, 0).setWordWrapWidth(260));
-    (['union', 'confederate'] as Side[]).forEach((side, k) => {
+    SIDES.forEach((side, k) => {
       const cx = x + 450 + k * 330;
       const honor = honorFor(side);
       const name = SIDE_COLORS[side].name;
       layer.add(makeWarMedal(this, side, !!honor, cx, y + 160, 3));
-      layer.add(plaque(this, cx, y + 300, `${name} war medal`, side === 'union' ? 'blue' : 'red', { size: 17, centred: true }));
-      const them = side === 'union' ? 'confederate' : 'union';
+      layer.add(plaque(this, cx, y + 300, `${name} war medal`, SIDE[side].look, { size: 17, centred: true }));
+      const them = otherSide(side);
       const says = honor ? `Won with ${honor[side]} points to ${honor[them]}.` : `Not won yet. Lead the ${name} side through the whole war, or through every campaign of its armies, and finish ahead on points.`;
       layer.add(this.add.text(cx, y + 330, says, { ...lettering(17), color: honor ? INK : FAINT, align: 'center' }).setOrigin(0.5, 0).setWordWrapWidth(290));
     });
@@ -335,7 +336,7 @@ export class AchievementsScene extends Phaser.Scene {
     if (whole) {
       const battles = battlesFor(c.plan.id, c.side);
       const won = battles.filter((b) => starsFor(b.id, c.side)).length;
-      layer.add(plaque(this, tx, y + 122, SIDE_COLORS[c.side].name, c.side === 'union' ? 'blue' : 'red', { size: 16 }));
+      layer.add(plaque(this, tx, y + 122, SIDE_COLORS[c.side].name, SIDE[c.side].look, { size: 16 }));
       text(y + 152, state!.finished ? 'You have fought this campaign to its end.' : 'Fight this campaign to its end to earn its medal.', 19, INK);
       text(y + 200, `Battle medals won leading the ${SIDE_COLORS[c.side].name} side: ${won} of ${battles.length}, ${averageStars(state!.average)} stars on average.`, 18, INK);
       text(y + 262, 'The medal has the average of the stars, always rounded down: for three, win every battle with three. A battle you have not won counts as none. Win one again with more stars and this medal gets better too.', 16, FAINT);
@@ -346,7 +347,7 @@ export class AchievementsScene extends Phaser.Scene {
         const ty = y + 108 + k * 100;
         const win = medal?.[side];
         const goals = goalsFor(c.id, side)!;
-        layer.add(plaque(this, tx, ty + 14, SIDE_COLORS[side].name, side === 'union' ? 'blue' : 'red', { size: 16 }).setAlpha(win ? 1 : 0.4));
+        layer.add(plaque(this, tx, ty + 14, SIDE_COLORS[side].name, SIDE[side].look, { size: 16 }).setAlpha(win ? 1 : 0.4));
         layer.add(makeStars(this, win?.stars ?? 0, tx + 220, ty + 14, 2));
         text(ty + 36, win ? (win.left === undefined ? 'Won.' : `Best win: ${win.left}% of your army left.`) : `Not won leading the ${SIDE_COLORS[side].name} side yet.`, 20, win ? INK : FAINT);
         text(ty + 64, `Two stars for keeping ${goals[0]}%, three for ${goals[1]}%.`, 18, FAINT);
@@ -359,7 +360,7 @@ export class AchievementsScene extends Phaser.Scene {
     layer.add([
       makeButton(this, x + 30, by, 120, 48, 'Previous', () => move(-1)),
       makeButton(this, x + 162, by, 120, 48, 'Next', () => move(1)),
-      makeButton(this, x + 294, by, 364, 48, whole ? 'Go to the campaigns' : lesson ? 'Play the tutorial' : 'Go to this battle', () => (whole ? this.scene.start('campaigns', { plan: c.plan.id, side: c.side }) : lesson ? startOrAsk(this, { battle: c.id, mode: 'union' }, this.phone, (open) => (this.asking = open)) : this.scene.start('select', { battle: c.id })), { look: 'gold', fontSize: 18 }),
+      makeButton(this, x + 294, by, 364, 48, whole ? 'Go to the campaigns' : lesson ? 'Play the tutorial' : 'Go to this battle', () => (whole ? this.scene.start('campaigns', { plan: c.plan.id, side: c.side }) : lesson ? startOrAsk(this, { battle: c.id, mode: FIRST }, this.phone, (open) => (this.asking = open)) : this.scene.start('select', { battle: c.id })), { look: 'gold', fontSize: 18 }),
       makeButton(this, x + w - 150, by, 120, 48, 'Close', () => this.closeDetail()),
     ]);
     if (this.phone) enlarge(layer, 1.48, y + h / 2);

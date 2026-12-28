@@ -7,9 +7,11 @@
 
 import { CRAB_FACE } from './crab';
 import * as Phaser from 'phaser';
+import { COATS } from '@setting/sides';
 import type { Character } from '../engine/types';
 import { CELL, CROP, SHEETS } from './portraitSheets';
 import { SIDE_COLORS } from './theme';
+import { FIRST, SECOND } from '../engine/sides';
 
 export { CROP };
 
@@ -554,12 +556,6 @@ const GOLD = 0xd9a520;
 const [FRAME, FRAME_LINE] = [0x101c44, 0xfffdf0];
 const BLACK = 0x1c1a18;
 
-const COATS = {
-  union: { coat: 0x2c4780, shade: 0x1d3160, collar: 0x1d3160 },
-  confederate: { coat: 0x9c978b, shade: 0x77726a, collar: 0xd8c48a },
-  neutral: { coat: 0x6e5238, shade: 0x523b27, collar: 0x523b27 },
-};
-
 type G = Phaser.GameObjects.Graphics;
 type Pt = [number, number];
 
@@ -616,14 +612,14 @@ function drawUniform(g: G, ch: Character, look: Look) {
   shape(g, [[-9, 8], [9, 8], [10, 26], [-10, 26]], skinOf(look)[1], { sharp: true, line: 0.8 });
   shape(g, [[-11, 18], [0, 24], [11, 18], [12, 24], [-12, 24]], 0xf4eedc, { sharp: true, line: 0.8 });
   shape(g, [[-13, 21], [0, 28], [13, 21], [14, 32], [0, 37], [-14, 32]], pal.collar, { sharp: true });
-  if (side === 'union') {
+  if (side === FIRST) {
     // gold-edged shoulder straps
     for (const s of [-1, 1]) {
       const strap: Pt[] = [[s * 22, 33], [s * 39, 40], [s * 37, 45], [s * 20, 38]];
       g.fillStyle(BLACK, 1).fillPoints(vec(strap), true);
       g.lineStyle(1.8, GOLD, 1).strokePoints(vec(strap), true, true);
     }
-  } else if (side === 'confederate') {
+  } else if (side === SECOND) {
     // collar stars
     for (const s of [-1, 1]) g.fillStyle(0xa8740c, 1).fillCircle(s * 6, 30, 1.7).fillCircle(s * 10.5, 28, 1.7);
   }

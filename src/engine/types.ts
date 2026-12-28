@@ -8,9 +8,11 @@ import type { Facing } from './facing';
 import type { AdvancedRule } from './rules';
 import type { WorkKind } from './works';
 
-export type Side = 'union' | 'confederate';
+import { otherSide, type Side } from './sides';
 
-export const otherSide = (s: Side): Side => (s === 'union' ? 'confederate' : 'union');
+// (the two sides are the war's own: sides.ts asks it)
+export { otherSide };
+export type { Side };
 
 /** Every kind of unit. A new one also goes on the Unit types screen, with its notes in ui/unitNotes.ts, even if it cannot fight. */
 export type UnitType = 'infantry' | 'cavalry' | 'dismounted' | 'artillery' | 'horse' | 'sharpshooter' | 'civilian' | 'wagon' | 'engineer' | 'signal' | 'ambulance' | 'ordnance' | 'ironclad' | 'gunboat' | 'mortar';

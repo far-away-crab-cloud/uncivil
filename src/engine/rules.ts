@@ -33,6 +33,7 @@ import {
   type UnitSpec,
   type UnitType,
 } from './types';
+import { SIDES, SIDE, FIRST, SECOND, forBoth, oneOrMany, They } from './sides';
 
 // ---------------------------------------------------------------------------
 // Setup
@@ -86,7 +87,7 @@ export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[]
     ...(scenario.startFires ? { ablaze: scenario.startFires.map((p) => ({ ...p, turns: BURN_ROUNDS, side: scenario.firstSide })) } : {}),
     turn: 1,
     active: scenario.firstSide,
-    fielded: { union: 0, confederate: 0 },
+    fielded: forBoth(() => 0),
     firedEvents: new Set(),
     escaped: [],
     losses: noLosses(),
@@ -994,7 +995,7 @@ export function capture(state: GameState, unit: Unit, outright = false): { done:
     obj.owner = unit.side;
     done = true;
     state.log.push(`${unit.name} seizes ${obj.name}!`);
-    if (holdsAll(state) === unit.side && !state.scenario.tutorial) state.log.push(`The ${unit.side === 'union' ? 'Confederates have' : 'Union has'} one turn to win it back.`);
+    if (holdsAll(state) === unit.side && !state.scenario.tutorial) state.log.push(`${They(otherSide(unit.side))} ${oneOrMany(otherSide(unit.side), 'has', 'have')} one turn to win it back.`);
   } else {
     state.log.push(`${unit.name} is taking ${obj.name} (${obj.capturePoints} left)`);
   }
@@ -1032,7 +1033,7 @@ export const hasFallen = (state: GameState, o: Objective): boolean => o.owner ==
 
 /** The side that holds every place it needs, and wins unless the other wins one back by the end of its next turn. */
 export function holdsAll(state: GameState): Side | null {
-  for (const side of ['union', 'confederate'] as Side[]) {
+  for (const side of SIDES) {
     const wanted = state.objectives.filter((o) => o.capturedBy === side);
     const held = wanted.filter((o) => hasFallen(state, o)).length;
     if (held && (held === wanted.length || !state.scenario.needsAll?.includes(side))) return side;
@@ -1118,7 +1119,7 @@ function whyTimeWon(state: GameState): string {
   const sc = state.scenario;
   const kept = stillKept(state, sc.turnLimitWinner);
   if (!kept.length) return '';
-  const whose = sc.turnLimitWinner === 'union' ? "the Union's" : "the Confederates'";
+  const whose = SIDE[sc.turnLimitWinner].theirs;
   // night falls only where the last turn is in the evening: Seven Pines ends at half past eleven in the morning, Appomattox at half past ten
   const part = timeOf({ ...state, turn: sc.turnLimit })?.part;
   const when = sc.clock || (part && !DUSK.includes(part)) ? 'Time runs out' : 'Night falls';
@@ -1190,7 +1191,7 @@ export function endTurn(state: GameState): TurnStartInfo {
       state.result ??= {
         winner: sc.turnLimitWinner,
         reason: 'turnLimit',
-        detail: [timeUp, sc.exit && !sc.nightfall ? `${sc.clock ? 'Time ran out' : 'Night fell'} before ${sc.exit.what.replace(/^The /, 'the ')} could get away.` : sc.nightfall ?? (sc.protect ? (sc.protect.wagons ? 'The wagons got through.' : 'The civilians are safe.') : (timeUp ? '' : `The day ends with the field in ${sc.turnLimitWinner === 'union' ? 'Union' : 'Confederate'} hands.`))].filter(Boolean).join(' '),
+        detail: [timeUp, sc.exit && !sc.nightfall ? `${sc.clock ? 'Time ran out' : 'Night fell'} before ${sc.exit.what.replace(/^The /, 'the ')} could get away.` : sc.nightfall ?? (sc.protect ? (sc.protect.wagons ? 'The wagons got through.' : 'The civilians are safe.') : (timeUp ? '' : `The day ends with the field in ${SIDE[sc.turnLimitWinner].name} hands.`))].filter(Boolean).join(' '),
         ...(sc.contest ? atNightfall(state) : {}),
       };
       return { arrived: [], events: [] };
@@ -1308,9 +1309,9 @@ export function contestHolder(state: GameState): Side | null {
   const on = unitAt(state, c.x, c.y);
   if (on && fights(on)) return on.side;
   const near = (s: Side) => state.units.filter((u) => u.side === s && fights(u) && manhattan(u, c) <= 2).reduce((n, u) => n + u.hp, 0);
-  const u = near('union');
-  const k = near('confederate');
-  return u > k ? 'union' : k > u ? 'confederate' : null;
+  const u = near(FIRST);
+  const k = near(SECOND);
+  return u > k ? FIRST : k > u ? SECOND : null;
 }
 
 /** The result at nightfall in a battle for a contested place. */
@@ -1319,7 +1320,7 @@ function atNightfall(state: GameState): { winner: Side; detail: string } {
   const holder = contestHolder(state);
   const winner = holder ?? state.scenario.turnLimitWinner;
   const when = state.scenario.clock ? 'the end' : 'nightfall';
-  return { winner, detail: holder ? `${c.name} is in ${holder === 'union' ? 'Union' : 'Confederate'} hands at ${when}.` : `Neither side holds ${c.name.replace(/^The /, 'the ')} at ${when}.` };
+  return { winner, detail: holder ? `${c.name} is in ${SIDE[holder].name} hands at ${when}.` : `Neither side holds ${c.name.replace(/^The /, 'the ')} at ${when}.` };
 }
 
 /** Whether the ferry is at its landing, and not on the way over or back. */
@@ -1526,7 +1527,7 @@ export const namesOf = (places: readonly { name: string }[]): string => {
 const breakNews = (state: GameState, o: Objective, side: Side, before: boolean): void => {
   const now = shielded(state, side);
   if (now === before) return;
-  const army = `The ${side === 'union' ? 'Union' : 'Confederate'} army`;
+  const army = `The ${SIDE[side].name} army`;
   state.log.push(now ? `${army} cannot break: ${o.name} is back at ${CAPTURE_POINTS}/${CAPTURE_POINTS}.` : `${army} can break now: ${o.name} is below ${CAPTURE_POINTS}/${CAPTURE_POINTS}.`);
 };
 
@@ -1559,11 +1560,11 @@ export function checkVictory(state: GameState): void {
     state.result = { winner: otherSide(sc.barracks.side), reason: 'objective', detail: sc.barracks.lost };
     return;
   }
-  for (const side of ['union', 'confederate'] as Side[]) {
+  for (const side of SIDES) {
     const left = strength(state, side);
     // wiped out: that is the end, whoever was still on the way, but not for a side that has yet to come at all
     if (left <= 0 && mainBodyToCome(state, side)) {
-      const name = side === 'union' ? 'Union' : 'Confederate';
+      const name = SIDE[side].name;
       const line = `Every ${name} unit on the map is destroyed, but most of the ${name} army has yet to arrive. The battle goes on.`;
       if (!state.log.includes(line)) state.log.push(line);
       continue;
@@ -1572,7 +1573,7 @@ export function checkVictory(state: GameState): void {
       state.result = {
         winner: otherSide(side),
         reason: 'annihilation',
-        detail: `The ${side === 'union' ? 'Union' : 'Confederate'} army has been destroyed.`,
+        detail: `The ${SIDE[side].name} army has been destroyed.`,
       };
       return;
     }
@@ -1581,7 +1582,7 @@ export function checkVictory(state: GameState): void {
       state.result = {
         winner: otherSide(side),
         reason: 'rout',
-        detail: sc.broken?.[side] ?? `The ${side === 'union' ? 'Union' : 'Confederate'} army breaks and flees the field.`,
+        detail: sc.broken?.[side] ?? `The ${SIDE[side].name} army breaks and flees the field.`,
       };
       return;
     }
