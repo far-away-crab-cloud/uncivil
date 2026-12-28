@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.0.1
+
+- **A unit turns to face only an enemy beside it.** Before, the first attack of a turn turned it from any distance, so one shot from a battery three tiles off used up its turn and the cavalry beside it rode into its back. Now fire from 2 or more tiles away turns nobody: it takes one unit beside the enemy to turn him, and a second to strike his side or rear.
+- **A pinned unit does not turn.** A unit whose nerve fails under fire from a distance is pinned: it cannot move on its next turn, and until that turn is over it is taken as it stands. Guns and sharpshooters that pin a unit open it to a charge.
+- **Cavalry charges.** Cavalry on horseback that attacks 3 tiles or more from where it began its turn does 25% more damage at the enemy's side, from behind, or on a unit that is pinned, stunned or routed. At the front of a unit that faces it, it gets nothing.
+- **Friends beside a place help to take it.** Each friendly unit beside an objective that could take it itself takes 2 capture points more off it each turn. A place still cannot be taken in one turn.
+
 ## 1.0.0
 
 - **The first full release.** Six campaigns are open: Army of the Potomac I, II and III as the Union, and Army of Northern Virginia I, II and III as the Confederates. They have 21 battles between them, from Fort Sumter in April 1861 to Appomattox in April 1865. Nothing in how the game plays changes from 0.24.47.

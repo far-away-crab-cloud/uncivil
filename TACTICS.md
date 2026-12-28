@@ -31,6 +31,7 @@ in strength: a full unit is worth its `value` in `UNIT_STATS`.
 - the damage, and the chance to destroy the target;
 - the danger that the target is to our units, more for guns, which hurt without being hurt back;
 - the chance to stun it, when others can then attack it for nothing;
+- the forecast it reckons with has the charge of cavalry that has ridden 3 tiles ([facing](RULES.md#facing)), and that fire from a distance no longer turns its target. So that the charge finds a side or a back, cavalry on horseback acts after the guns and after the others who fight (`rank` in `chooseAction`); it does not yet plan who turns a target for whom;
 - nothing for a routed unit's danger, as it cannot fight, and all of what is left of it, as any attack destroys it;
 - where the attack comes from ([facing](RULES.md#facing)): at the side or from behind it does more damage, from behind nothing is fired back, and the target's nerve fails sooner, all of which the forecast it reckons with already has. A target turns to face the first attack on it in a turn, so only the attacks after the first get any of that; the computer does not yet choose which of its units strikes first for the sake of it. **A place it has to keep** (`postAUnit`, `sendToward`, `threatened` in `src/engine/ai.ts`). A place is in danger when an enemy that can capture is within its own move and 2 tiles more of it. Then, before anything else in its turn:
 

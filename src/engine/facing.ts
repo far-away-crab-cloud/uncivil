@@ -59,11 +59,18 @@ export type Angle = 'side' | 'rear' | 'far rear';
 const hasRear = (state: GameState, u: Unit): boolean => !!u.facing && hasFacing(state) && faces(u) && !u.routed && !dugIn(state, u);
 
 /**
- * Whether the unit will turn to face whoever attacks it next: it does so once in a turn, at the first attack, whatever
- * that does to it. Not while it is stunned, or not ready for an attack (Scenario.unready): those are taken as they stand.
+ * Whether the unit will turn to face an attack from `from`: it does so once in a turn, at the first attack by an enemy beside it,
+ * whatever that does to it. Fire from farther off turns nobody, and does not use the turn up. Not while it is stunned, pinned, or
+ * not ready for an attack (Scenario.unready): those are taken as they stand. With no `from`, whether it would turn to an enemy beside it.
  */
-export const turnsToFace = (state: GameState, u: Unit): boolean =>
-  hasRear(state, u) && !state.scenario.oldFront && !u.faced && !u.stunned && !u.shaken && !isUnready(state, u);
+export const turnsToFace = (state: GameState, u: Unit, from?: Point): boolean =>
+  hasRear(state, u) &&
+  !state.scenario.oldFront &&
+  !u.faced &&
+  !u.stunned &&
+  !u.shaken &&
+  !isUnready(state, u) &&
+  (state.scenario.oldPivot || (!u.pinned && (!from || manhattan(from, u) === 1)));
 
 /** How an attack from `from` would come at the defender if it stood as it stands now, and did not turn. */
 export function angleAsItStands(state: GameState, from: Point, defender: Unit): Angle | null {
@@ -75,16 +82,16 @@ export function angleAsItStands(state: GameState, from: Point, defender: Unit): 
 
 /**
  * How an attack from `from` comes at the defender, where that matters: at its side or from behind, by an enemy beside
- * it, or from behind at a distance. Null from the front, for a unit that will turn to face it (turnsToFace), and for
+ * it, or from behind at a distance. Null from the front, for a unit that will turn to face it (turnsToFace: an enemy beside it), and for
  * those with no rear to turn: ships, those who do not fight, troops in a fort, earthworks or a sunken road, and the routed.
  */
 export function angleOf(state: GameState, from: Point, defender: Unit): Angle | null {
-  return turnsToFace(state, defender) ? null : angleAsItStands(state, from, defender);
+  return turnsToFace(state, defender, from) ? null : angleAsItStands(state, from, defender);
 }
 
 /** An attack from `from` is about to fall on the unit: if it still can this turn, it turns to face it. True if it did. */
 export function meetAttack(state: GameState, from: Point, defender: Unit): boolean {
-  if (!turnsToFace(state, defender)) return false;
+  if (!turnsToFace(state, defender, from)) return false;
   defender.facing = toward(defender, from, defender.facing) ?? defender.facing;
   defender.faced = true;
   return true;
