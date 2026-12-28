@@ -8,9 +8,8 @@ import { planOf } from '../war/campaigns';
 import { BATTLES, findBattle } from '@setting/scenario/index';
 import { MEANWHILE } from '@setting/scenario/meanwhile';
 import { CAMPAIGN_OPENING, OPENING, PAPERS, realPicture, type PaperPicture } from '@setting/scenario/papers';
-import { SIDE_COLORS } from './theme';
-import { SIDES, otherSide } from '../engine/sides';
-import { SIDE, oneOrMany } from '../engine/sides';
+import { SIDES, otherSide, sideIn, oneOrManyIn } from '../engine/sides';
+import { SIDE } from '../engine/sides';
 
 export interface FrontPage {
   /** The battle it is about, which says who a family name stands for. */
@@ -51,7 +50,7 @@ export function frontPages(sc: Scenario, r: BattleRecord, last: string): FrontPa
   const pages: FrontPage[] = [];
   const report = reason === 'lesson' ? undefined : (reason === 'turnLimit' && papers.onTime?.[winner]) || papers.won?.[winner];
   if (report) {
-    const name = SIDE_COLORS[loser].name;
+    const name = sideIn(sc, loser).name;
     const percent = (s: Side) => `${wholePercent(left?.[s] ?? 0)}%`;
     const taken = r.detail?.endsWith(' has fallen.') ? r.detail.replace(' has fallen.', '') : 'the objective';
     const struck = sc.flagship && r.detail === sc.flagship.lost;
@@ -74,7 +73,7 @@ export function frontPages(sc: Scenario, r: BattleRecord, last: string): FrontPa
       headline: report.headline,
       deck: report.deck,
       text: text.join('\n\n'),
-      box: left ? `STILL STANDING\n${SIDES.map((s) => `${SIDE[s].name} ${percent(s)}`).join('  ·  ')}` : `${SIDE_COLORS[winner].name.toUpperCase()} VICTORY`,
+      box: left ? `STILL STANDING\n${SIDES.map((s) => `${sideIn(sc, s).name} ${percent(s)}`).join('  ·  ')}` : `${sideIn(sc, winner).name.toUpperCase()} VICTORY`,
       picture: papers.pictures[winner],
       next: asReal ? last : REALLY,
     });
@@ -110,7 +109,7 @@ export function archive(): ArchiveRow[] {
     for (const winner of SIDES) {
       const report = PAPERS[b.id].won?.[winner];
       // as a battle that ended so, of which nothing else is known
-      if (report) papers.push({ caption: `If ${SIDE[winner].they} ${oneOrMany(winner, 'wins', 'win')}`, page: { ...frontPages(b, { winner }, close)[0], next: close } });
+      if (report) papers.push({ caption: `If ${sideIn(b, winner).they} ${oneOrManyIn(b, winner, 'wins', 'win')}`, page: { ...frontPages(b, { winner }, close)[0], next: close } });
     }
     const { headline, deck, text, losses } = PAPERS[b.id].history;
     papers.push({

@@ -2,7 +2,7 @@
 
 import type { GameResult, Scenario, Side } from '../engine/types';
 import { PAPERS } from '@setting/scenario/papers';
-import { SIDE } from '../engine/sides';
+import { sideIn } from '../engine/sides';
 
 /** What decided it: "objective captured", "army broken". */
 export function decidedBy({ reason, detail }: Pick<GameResult, 'reason' | 'detail'>): string {
@@ -20,12 +20,12 @@ export const howItEnded = (res: GameResult, turn: number, side: string): string 
  * What the campaign says of the battle before: whether it was won, and, if the real one ended otherwise, who won that and what
  * happened. `side` is the player's, null when the computer leads both.
  */
-export function lookBack(battle: Pick<Scenario, 'id' | 'title'>, side: Side | null, winner: Side): string {
+export function lookBack(battle: Pick<Scenario, 'id' | 'title' | 'sides'>, side: Side | null, winner: Side): string {
   const says = !side
-    ? `The ${SIDE[winner].name} army won at ${battle.title}.`
+    ? `The ${sideIn(battle, winner).name} army won at ${battle.title}.`
     : winner === side ? `${battle.title} was a victory.` : `${battle.title} was a defeat, but the war is not over.`;
   const papers = PAPERS[battle.id];
   if (!papers || papers.realWinner === winner) return says;
-  const real = papers.realWinner === 'neither' ? 'where neither side clearly won' : `where ${SIDE[papers.realWinner].they} won`;
+  const real = papers.realWinner === 'neither' ? 'where neither side clearly won' : `where ${sideIn(battle, papers.realWinner).they} won`;
   return `${says} It went differently in the real war, ${real}. What really happened: ${papers.history.deck}`;
 }

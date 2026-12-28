@@ -7,7 +7,7 @@ import { nextAIAction } from './ai';
 import { getDifficulty } from './difficulty';
 import { endTurn } from './rules';
 import type { GameState, Side } from './types';
-import { SIDE, FIRST, otherSide, forBoth } from './sides';
+import { FIRST, otherSide, forBoth, sideIn } from './sides';
 
 /** The battle without what a worker cannot be sent, the conversations and what sets them off, and playing on does not need. */
 export function toPlayOn(state: GameState): GameState {
@@ -30,7 +30,7 @@ export const unionShare = (end: End | null): number => (!end ? 0.5 : end.winner 
 function endOf(s: GameState): End | null {
   if (!s.result) return null;
   const { winner, reason, detail } = s.result;
-  const loser = SIDE[otherSide(winner)].name;
+  const loser = sideIn(s.scenario, otherSide(winner)).name;
   const how = reason === 'rout' ? `the ${loser} army broke.` : reason === 'annihilation' ? `the ${loser} army was destroyed.` : reason === 'turnLimit' ? 'time ran out.' : detail;
   return { winner, turn: s.turn, how };
 }

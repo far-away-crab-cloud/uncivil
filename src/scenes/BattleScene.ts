@@ -196,8 +196,8 @@ import { strikeTip } from '../ui/strikeTip';
 import { keyFor, onAction, type Place as PadPlace } from '../ui/controls';
 import { makeStamp } from '../ui/stamp';
 import type { Grid } from '../ui/gamepad';
-import { SIDE, SIDES } from '../engine/sides';
-import { FIRST, SECOND, isSide, forBoth, oneOrMany, They, bareSide, sidesWith } from '../engine/sides';
+import { SIDE, SIDES, sideIn, TheyIn, oneOrManyIn, bareSideIn } from '../engine/sides';
+import { FIRST, SECOND, isSide, forBoth, sidesWith } from '../engine/sides';
 import { can } from '../engine/kinds';
 import { COST_KINDS, COST_SHIP, UNIT_LOOKS } from '@setting/ui/unitLooks';
 import { CAPTURE_HELP, captureHelpers, CHARGE_SPENT, chargeSpent, RIDE_BONUS, RIDE_RUN, ridesHome } from '../engine/rules';
@@ -1153,7 +1153,7 @@ export class BattleScene extends Phaser.Scene {
       if (v) this.tweens.add({ targets: v, scale: { from: 1.6, to: 1 }, duration: 500, ease: 'Back.Out' });
     }
     if (arrived.length) {
-      const who = arrived.length > 2 ? `${arrived.length} ${SIDE_COLORS[arrived[0].side].name} units` : arrived.map((u) => u.name).join(' and ');
+      const who = arrived.length > 2 ? `${arrived.length} ${sideIn(this.state.scenario, arrived[0].side).name} units` : arrived.map((u) => u.name).join(' and ');
       this.state.log.push(`${who} arrive${arrived.length === 1 ? 's' : ''} on the field.`);
       this.refreshPanel();
     }
@@ -1551,7 +1551,7 @@ export class BattleScene extends Phaser.Scene {
     const y = (GAME_H - h) / 2;
     layer.add(dialogPanel(this, x - w / 2, y, w, h));
     layer.add(plaque(this, x, y, scenario.title, 'brown', { size: 40, centred: true, max: w - 40 }));
-    const led = isSide(replay.mode) ? `Fought as the ${SIDE_COLORS[replay.mode].name}` : replay.mode === 'hotseat' ? 'Fought by two players' : 'Fought by the computer';
+    const led = isSide(replay.mode) ? `Fought as the ${sideIn(this.state.scenario, replay.mode).name}` : replay.mode === 'hotseat' ? 'Fought by two players' : 'Fought by the computer';
     const turns = film.options.from > 1 ? `\nFrom turn ${film.options.from}` : '';
     layer.add(this.add.text(x, y + h / 2 + 12, `${scenario.date}\n${led}${turns}`, { ...lettering(26), color: INK, align: 'center', lineSpacing: 6 }).setOrigin(0.5));
     await this.wait(3500);
@@ -1646,9 +1646,9 @@ export class BattleScene extends Phaser.Scene {
     const x = middle - w / 2;
     const y = (GAME_H - h) / 2;
     layer.add(dialogPanel(this, x, y, w, h));
-    const headline = res ? `${SIDE_COLORS[res.winner].name.toUpperCase()} VICTORY` : replay.crab ? 'CRAB VICTORY' : 'END OF THE REPLAY';
+    const headline = res ? `${sideIn(this.state.scenario, res.winner).name.toUpperCase()} VICTORY` : replay.crab ? 'CRAB VICTORY' : 'END OF THE REPLAY';
     layer.add(plaque(this, middle, y, headline, res ? (SIDE[res.winner].look) : 'brown', { size: 32, centred: true }));
-    const says = res ? `${SIDE_COLORS[res.winner].name} victory on turn ${replay.turn}. ${inTime(res.detail)}` : replay.crab ? `The giant crab beat everybody on turn ${replay.turn}.` : `The battle was not over yet on turn ${replay.turn}.`;
+    const says = res ? `${sideIn(this.state.scenario, res.winner).name} victory on turn ${replay.turn}. ${inTime(res.detail)}` : replay.crab ? `The giant crab beat everybody on turn ${replay.turn}.` : `The battle was not over yet on turn ${replay.turn}.`;
     layer.add(this.add.text(middle, y + 48, says, { ...lettering(20), color: INK, align: 'center', lineSpacing: 3 }).setOrigin(0.5, 0).setWordWrapWidth(w - 70));
     if (this.film) {
       const { film } = this;
@@ -1996,7 +1996,7 @@ export class BattleScene extends Phaser.Scene {
     const why = lost && !crabbed && res.reason !== 'lesson' ? inTime(lossLine(res, this.state.turn, this.state.scenario.routThreshold[human[0]])) : undefined;
     await showPapers(this, frontPages(this.state.scenario, record, 'Continue'), undefined, () => showSummary(this, this.state, true, veterans), why);
 
-    let headline = `${SIDE_COLORS[res.winner].name.toUpperCase()} VICTORY`;
+    let headline = `${sideIn(this.state.scenario, res.winner).name.toUpperCase()} VICTORY`;
     if (human.length === 1) headline = lost ? 'DEFEAT' : 'VICTORY';
     if (res.reason === 'lesson') headline = 'LESSON COMPLETE';
     noteFact(`shown ${headline}, ${award ? `medal with ${award.win.stars} stars` : 'no medal'}`);
@@ -2018,7 +2018,7 @@ export class BattleScene extends Phaser.Scene {
     if (award) this.showAward(layer, award, res.winner, rx, y + 124, rw);
     if (res.reason !== 'lesson' && !crabbed) this.showCost(layer, rx, y + 36 + SCENE_H * 2, rw);
     layer.add(plaque(this, GAME_W / 2, y, headline, SIDE[res.winner].look, { size: 36, centred: true }));
-    let sub = res.reason === 'lesson' ? res.detail : `${SIDE_COLORS[res.winner].name} victory on turn ${this.state.turn}. ${inTime(res.detail)}`;
+    let sub = res.reason === 'lesson' ? res.detail : `${sideIn(this.state.scenario, res.winner).name} victory on turn ${this.state.turn}. ${inTime(res.detail)}`;
     if (crabbed) sub += `\n\nThe giant crab came up in this battle, so it does not count: ${lost ? 'no harm done.' : human.length === 1 ? 'you won, but there is no medal for it.' : 'nothing is won or lost by it.'}${this.campaign ? ' The campaign goes on as if it had not been fought, so you can fight it again.' : ''}`;
     const said = this.add.text(rx, y + 40, sub, { ...lettering(award ? 18 : 22), color: INK, lineSpacing: 3 }).setWordWrapWidth(rw);
     // above a medal there is room for three lines: a longer account is written smaller, and never runs into the medal
@@ -2053,7 +2053,7 @@ export class BattleScene extends Phaser.Scene {
     this.pace(false);
     this.tallyText?.setText(this.tallyLabel());
     const res = record;
-    this.popText(GAME_W / 2 - 160, MAP_Y + 40, `${SIDE_COLORS[res.winner].name} victory on turn ${this.state.turn}`, '#ffd84a');
+    this.popText(GAME_W / 2 - 160, MAP_Y + 40, `${sideIn(this.state.scenario, res.winner).name} victory on turn ${this.state.turn}`, '#ffd84a');
     await this.wait(900); // long enough to see how it ended
     if (this.scene.isActive()) this.scene.restart({ battle: this.battleId, mode: this.playMode, campaign: false, annihilation: this.annihilation, advanced: this.advanced } satisfies BattleOptions);
   }
@@ -2138,7 +2138,7 @@ export class BattleScene extends Phaser.Scene {
     layer.add(this.add.rectangle(x, top - 10, w, 2, 0x8a97bd).setOrigin(0));
     SIDES.forEach((s, i) => {
       const right = x + w - (1 - i) * 125;
-      layer.add(this.add.text(right, top, SIDE_COLORS[s].name, { ...lettering(size - 1, 'bold'), color: SIDE[s].ink }).setOrigin(1, 0));
+      layer.add(this.add.text(right, top, sideIn(this.state.scenario, s).name, { ...lettering(size - 1, 'bold'), color: SIDE[s].ink }).setOrigin(1, 0));
       rows.forEach(([, of], r) => layer.add(this.add.text(right, top + line * (r + 1), of(s).toLocaleString('en-US'), { ...lettering(size), color: INK }).setOrigin(1, 0)));
     });
     rows.forEach(([label], r) => layer.add(this.add.text(x, top + line * (r + 1), label, { ...lettering(size), color: INK })));
@@ -2376,8 +2376,8 @@ export class BattleScene extends Phaser.Scene {
         const over = this.state.result;
         const s = over?.winner ?? this.state.active;
         const wagons = (this.state.scenario.protect || this.state.scenario.exit) && this.objText.text.split('\n')[1];
-        const goal = over ? over.detail : this.objRows.length && !liveCrabs(this.state).length ? [...(wagons ? [wagons] : []), ...this.objRows.map((r, i) => heldBy(r.text.replace(FLAG_GAP, ' '), this.state.objectives[i].owner, getSideLetters())), ...(this.holdText?.text ? [this.holdText.text] : [])].join('   ') : this.objText.text.split('\n★').slice(this.objText.text.includes('\n★') ? 1 : 0).map((t, i, all) => (all.length > 1 || i ? `★${t}` : t)).join('   ');
-        return { title: `${this.turnLabel()}  ·  ${over ? `${SIDE_COLORS[s].name} victory` : mine() ? `${SIDE_COLORS[s].name} to move` : `${They(s)} ${oneOrMany(s, 'is', 'are')} moving`}`, color: SIDE[s].inkOnBar, goal, time: timeOf(this.state), state: this.state };
+        const goal = over ? over.detail : this.objRows.length && !liveCrabs(this.state).length ? [...(wagons ? [wagons] : []), ...this.objRows.map((r, i) => heldBy(r.text.replace(FLAG_GAP, ' '), this.state.objectives[i].owner, getSideLetters(), this.state.scenario)), ...(this.holdText?.text ? [this.holdText.text] : [])].join('   ') : this.objText.text.split('\n★').slice(this.objText.text.includes('\n★') ? 1 : 0).map((t, i, all) => (all.length > 1 || i ? `★${t}` : t)).join('   ');
+        return { title: `${this.turnLabel()}  ·  ${over ? `${sideIn(this.state.scenario, s).name} victory` : mine() ? `${sideIn(this.state.scenario, s).name} to move` : `${TheyIn(this.state.scenario, s)} ${oneOrManyIn(this.state.scenario, s, 'is', 'are')} moving`}`, color: SIDE[s].inkOnBar, goal, time: timeOf(this.state), state: this.state };
       },
       canEndTurn: () => this.canEndTurn(),
       canGoBack: () => this.canGoBack,
@@ -3940,10 +3940,10 @@ export class BattleScene extends Phaser.Scene {
 
   private async banner() {
     const s = this.state.active;
-    const who = this.controllers[s] === 'human' ? (this.playMode === 'hotseat' ? `${SIDE_COLORS[s].name} player` : 'Your move') : 'Enemy move';
+    const who = this.controllers[s] === 'human' ? (this.playMode === 'hotseat' ? `${sideIn(this.state.scenario, s).name} player` : 'Your move') : 'Enemy move';
     // in the last turns, who wins when they run out: nobody should find that out from the end of the battle
     const more = [this.skyNews, this.lesson ? null : lastTurns(this.state, this.onlyHuman())].filter(Boolean);
-    const label = `${this.turnLabel()}${isNight(this.state) ? ', night' : ''}  ·  ${SIDE_COLORS[s].name}${this.film ? '' : `  ·  ${this.player ? 'Replay' : who}`}${more.map((m) => `\n${m}`).join('')}`;
+    const label = `${this.turnLabel()}${isNight(this.state) ? ', night' : ''}  ·  ${sideIn(this.state.scenario, s).name}${this.film ? '' : `  ·  ${this.player ? 'Replay' : who}`}${more.map((m) => `\n${m}`).join('')}`;
     const mapW = this.state.scenario.width * TILE;
     const cy = MAP_Y + (this.state.scenario.height * TILE) / 2;
     const high = 70 + 32 * more.length;
@@ -4180,7 +4180,7 @@ export class BattleScene extends Phaser.Scene {
     const h = holdOut(this.state);
     if (!h) return null;
     const alone = isSide(this.playMode) || (this.player && this.player.replay.mode !== 'watch' && this.player.replay.mode !== 'hotseat');
-    const who = alone && h.winner === this.ownSide ? 'Hold out: you win' : `${bareSide(h.winner)} ${oneOrMany(h.winner, 'wins', 'win')}`;
+    const who = alone && h.winner === this.ownSide ? 'Hold out: you win' : `${bareSideIn(this.state.scenario, h.winner)} ${oneOrManyIn(this.state.scenario, h.winner, 'wins', 'win')}`;
     return `★ ${who} in ${h.left}/${h.of} turns`;
   }
 
@@ -4387,15 +4387,15 @@ export class BattleScene extends Phaser.Scene {
         g.fillStyle(0x1a1a1a, 1).fillTriangle(gx - 5, y - 4, gx + 5, y - 4, gx, y + tall + 2);
         g.fillStyle(0xf2c230, 1).fillTriangle(gx - 3, y - 3, gx + 3, y - 3, gx, y + tall - 1);
       });
-      lines.push(`${SIDE_COLORS[side].name} ${wholePercent(frac)}%`);
+      lines.push(`${sideIn(this.state.scenario, side).name} ${wholePercent(frac)}%`);
     });
     this.barText.setText(lines.join('\n'));
     this.tellBreak?.();
     // which army cannot break, and the objectives that keep it from breaking, by their names
-    const held = safe ? `${SIDE[safe as Side].heads} cannot break while ${whileFull(shielding(this.state, safe))}.` : '';
+    const held = safe ? `${sideIn(this.state.scenario, safe).heads} cannot break while ${whileFull(shielding(this.state, safe))}.` : '';
     // and the army that cannot break at all, which has no mark on its bar
     const never = SIDES.filter((s) => neverBreaks(this.state, s));
-    const unbroken = never.length > 1 ? 'Neither army can break in this battle.' : never.length ? `${SIDE[never[0]].heads} cannot break in this battle.` : '';
+    const unbroken = never.length > 1 ? 'Neither army can break in this battle.' : never.length ? `${sideIn(this.state.scenario, never[0]).heads} cannot break in this battle.` : '';
     this.routText.setFontSize(12).setText(held || unbroken || (marks ? 'Below its black mark, an army loses.' : ''));
     // it has two lines over the objectives: a little smaller first, if it is longer
     for (let size = 11; size >= 10 && this.routText.getWrappedText().length > 2; size--) this.routText.setFontSize(size);
@@ -4403,8 +4403,8 @@ export class BattleScene extends Phaser.Scene {
 
     const lessons = this.state.scenario.tutorial?.steps.length;
     const all = this.state.scenario.needsAll?.[0];
-    const heading = lessons ? `Lessons: ${Math.min(this.step, lessons)} of ${lessons} done` : this.film ? 'Objectives' : all ? `${SIDE_COLORS[all].name} must hold all ${inWords('(point to find)')}` : inWords('Objectives (point at one to find it)');
-    const count = (sd: Side) => `★ ${SIDE_COLORS[sd].name} units left: ${this.state.units.filter((u) => u.side === sd).length}${pendingReinforcements(this.state, sd) ? ', more coming' : ''}`;
+    const heading = lessons ? `Lessons: ${Math.min(this.step, lessons)} of ${lessons} done` : this.film ? 'Objectives' : all ? `${sideIn(this.state.scenario, all).name} must hold all ${inWords('(point to find)')}` : inWords('Objectives (point at one to find it)');
+    const count = (sd: Side) => `★ ${sideIn(this.state.scenario, sd).name} units left: ${this.state.units.filter((u) => u.side === sd).length}${pendingReinforcements(this.state, sd) ? ', more coming' : ''}`;
     const sc = this.state.scenario;
     const until = sc.clock ? `until turn ${sc.turnLimit} is over` : `until night after turn ${sc.turnLimit}`;
     if (sc.annihilation) this.objText.setText(`Annihilation: destroy every enemy unit\n${SIDES.map((s) => count(s)).join('\n')}`);
@@ -4412,14 +4412,14 @@ export class BattleScene extends Phaser.Scene {
       // the places to hold are listed under this
       const { side, lose } = sc.protect;
       const gone = scattered(this.state, side);
-      this.objText.setText(`Objectives, ${until}\n★ ${sc.protect.wagons ? 'Wagons burned' : 'Civilians scattered'}: ${gone} of ${lose} (${SIDE_COLORS[otherSide(side)].name} wins)`);
+      this.objText.setText(`Objectives, ${until}\n★ ${sc.protect.wagons ? 'Wagons burned' : 'Civilians scattered'}: ${gone} of ${lose} (${sideIn(this.state.scenario, otherSide(side)).name} wins)`);
     } else if (sc.protect) {
       // no place to hold: the civilians are the objective
       const { side, lose } = sc.protect;
       const left = this.state.units.filter((u) => u.side === side && inCare(u)).length;
       const gone = scattered(this.state, side);
       this.objText.setText(
-        `Objective, ${until}\n★ ${SIDE_COLORS[side].name} ${sc.protect.wagons ? 'wagons' : 'civilians'}: ${left} of ${left + gone} safe\n★ ${sideDoes(side, 'lose')} if ${lose} are ${sc.protect.wagons ? 'taken' : 'scattered'}`,
+        `Objective, ${until}\n★ ${sideIn(this.state.scenario, side).name} ${sc.protect.wagons ? 'wagons' : 'civilians'}: ${left} of ${left + gone} safe\n★ ${sideDoes(side, 'lose', this.state.scenario)} if ${lose} are ${sc.protect.wagons ? 'taken' : 'scattered'}`,
       );
     } else if (sc.exit && sc.objectives.length) {
       // a place to capture as well: it is listed under this
@@ -4433,14 +4433,14 @@ export class BattleScene extends Phaser.Scene {
     } else if (sc.flagship) {
       const { side, unit, name } = sc.flagship;
       const ship = getUnit(this.state, unit);
-      this.objText.setText(`Objective, until turn ${sc.turnLimit} is over\n★ ${name}: ${ship ? `health ${displayHp(ship)}/10` : 'lost'}\n★ ${flagshipGoal(side, isSide(this.playMode) ? this.playMode : null, !ship || isBoat(ship))}`);
+      this.objText.setText(`Objective, until turn ${sc.turnLimit} is over\n★ ${name}: ${ship ? `health ${displayHp(ship)}/10` : 'lost'}\n★ ${flagshipGoal(side, isSide(this.playMode) ? this.playMode : null, !ship || isBoat(ship), this.state.scenario)}`);
     } else if (sc.barracks) {
       const { side, lose } = sc.barracks;
       const powder = powderLeft(this.state);
-      this.objText.setText(`Objective, until turn ${sc.turnLimit} is over\n★ Barracks on fire: ${blazing(this.state).length} (${sideDoes(side, 'lose')} at ${lose})${powder === null ? '' : `\n★ Powder in the fort: ${powder} shots`}`);
+      this.objText.setText(`Objective, until turn ${sc.turnLimit} is over\n★ Barracks on fire: ${blazing(this.state).length} (${sideDoes(side, 'lose', this.state.scenario)} at ${lose})${powder === null ? '' : `\n★ Powder in the fort: ${powder} shots`}`);
     } else if (sc.contest) {
       const h = contestHolder(this.state);
-      this.objText.setText(`Objective, ${sc.clock ? `when turn ${sc.turnLimit} is over` : `at night after turn ${sc.turnLimit}`}\n★ ${atStart(sc.contest.name)}: ${h ? `${sideDoes(h, 'hold')} it` : 'nobody holds it'}\n★ Whoever holds it ${sc.clock ? 'then' : 'at night'} wins`);
+      this.objText.setText(`Objective, ${sc.clock ? `when turn ${sc.turnLimit} is over` : `at night after turn ${sc.turnLimit}`}\n★ ${atStart(sc.contest.name)}: ${h ? `${sideDoes(h, 'hold', this.state.scenario)} it` : 'nobody holds it'}\n★ Whoever holds it ${sc.clock ? 'then' : 'at night'} wins`);
     } else if (!sc.objectives.length && !sc.tutorial) this.objText.setText(`Objective, ${until}\n★ Break the enemy army`);
     else this.objText.setText(inWords(heading));
     const hold = this.state.result ? null : this.holdLine();
@@ -4642,7 +4642,7 @@ export class BattleScene extends Phaser.Scene {
     const coming = this.hoveredArrival();
     if (coming && !ghost) {
       const n = coming.units.length;
-      out.push(`${SIDE_COLORS[coming.side].name} reinforcements: ${n} unit${n > 1 ? 's' : ''} due ${this.dueIn(coming)}, near the ghost units. ${this.pinned ? 'Click one for its details.' : 'Click to keep them on the map.'}`, '');
+      out.push(`${sideIn(this.state.scenario, coming.side).name} reinforcements: ${n} unit${n > 1 ? 's' : ''} due ${this.dueIn(coming)}, near the ghost units. ${this.pinned ? 'Click one for its details.' : 'Click to keep them on the map.'}`, '');
     }
     // a far tile under the pointer: how long the selected unit would take to march there
     const plan = h && !focus && !crab && this.mode === 'selected' ? this.marchPlan(h) : null;
@@ -4685,10 +4685,10 @@ export class BattleScene extends Phaser.Scene {
       else if (fire) out.push(`On fire, for ${fire.turns} more ${fire.turns === 1 ? 'round' : 'rounds'}. Nobody can go in, and a unit that ends its turn here loses ${BURN_HURT / 10} health.`);
       else if (info.note && !focus) out.push(info.note);
       const laid = this.state.scenario.torpedoes;
-      if (t === 'mines') out.push(`${laid ? SIDE_COLORS[otherSide(laid)].name : 'Enemy'} ships that stop here have 1 chance in ${Math.round(1 / MINE_CHANCE)} of striking one (-${MINE_DAMAGE}%).`);
+      if (t === 'mines') out.push(`${laid ? sideIn(this.state.scenario, otherSide(laid)).name : 'Enemy'} ships that stop here have 1 chance in ${Math.round(1 / MINE_CHANCE)} of striking one (-${MINE_DAMAGE}%).`);
     } else if (!focus && !crab) {
       const waiting = this.state.ferried === undefined && this.state.scenario.reinforcements.find((r) => r.ferry);
-      if (waiting) out.push(`The ${SIDE_COLORS[waiting.side].name} army can't cross the river until one of its gunboats is at ${waiting.ferry!.place}.`, '');
+      if (waiting) out.push(`The ${sideIn(this.state.scenario, waiting.side).name} army can't cross the river until one of its gunboats is at ${waiting.ferry!.place}.`, '');
       const [u] = this.pointed;
       if (u && this.pointedWhat) {
         const ready = this.pointed.filter((v) => !this.hasActed(v)).length;
@@ -4789,7 +4789,7 @@ export class BattleScene extends Phaser.Scene {
         const x = PANEL_X + 16;
         const tw = PANEL_W - 32 - 50 - (crowned ? 40 : 0);
         const name = this.add.text(x + 50, y + 2, u.name, { ...lettering(16, 'bold'), color: INK });
-        const kind = this.add.text(x + 50, y + 23, `${SIDE_COLORS[u.side].name} ${UNIT_STATS[u.type].label}`, { ...lettering(14), color: INK });
+        const kind = this.add.text(x + 50, y + 23, `${sideIn(this.state.scenario, u.side).name} ${UNIT_STATS[u.type].label}`, { ...lettering(14), color: INK });
         for (const t of [name, kind]) t.setScale(Math.min(1, tw / t.width));
         this.unitHead.add([makeUnitIcon(this, u, x + 21, y + 21, 42), name, kind]);
         // routed, pinned, stunned or out of ammunition: stamped across its picture, where nobody can miss it
@@ -4942,7 +4942,7 @@ export class BattleScene extends Phaser.Scene {
         if (this.lesson) return; // the list of units waits until the lessons are over
         const chosen = listed.side === side && listed.corps === corps;
         const row = this.add.zone(cx - 3, cy, w - 4, h).setOrigin(0).setInteractive({ useHandCursor: true });
-        onPoint(row, () => (text.setColor('#b4500a'), this.pointedAt(this.listOf({ side, corps }), corps ? corpsLabel(this.state, corps) : `The ${SIDE_COLORS[side].name} army`)), () => (text.setColor(color), this.pointedAt([])));
+        onPoint(row, () => (text.setColor('#b4500a'), this.pointedAt(this.listOf({ side, corps }), corps ? corpsLabel(this.state, corps) : `The ${sideIn(this.state.scenario, side).name} army`)), () => (text.setColor(color), this.pointedAt([])));
         row.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
           ev.stopPropagation();
           sfx.play((so, t) => so.beep(t));
@@ -5703,12 +5703,12 @@ export class BattleScene extends Phaser.Scene {
       // the button is on the lower edge of the box, as the title is on the upper one: more room for what there is to read
       const less = 54;
       layer.add(dialogPanel(this, x, y, w, h));
-      const heading = tutorial ? `Tutorial: ${this.state.scenario.title}` : `Orders: ${SIDE_COLORS[side].name} Army`;
+      const heading = tutorial ? `Tutorial: ${this.state.scenario.title}` : `Orders: ${sideIn(this.state.scenario, side).name} Army`;
       layer.add(plaque(this, GAME_W / 2, y, heading, SIDE[side].look, { size: 28, centred: true }));
       const orderPage = (page: Phaser.GameObjects.Container) => {
         const text = withChoices(withNights(this.state.scenario, side).map((l) => `•  ${this.forPhone(l)}`).join('\n\n'), this.state.scenario, { side });
         const other = otherSide(side);
-        const vs = this.controllers[other] === 'ai' && !tutorial ? 'The computer commands the ' + SIDE_COLORS[other].name + ' army.' : '';
+        const vs = this.controllers[other] === 'ai' && !tutorial ? 'The computer commands the ' + sideIn(this.state.scenario, other).name + ' army.' : '';
         const top = y + 50;
         const room = h - 158 + less; // down to the button
         const orders = this.add.text(x + 34, top, text, { ...lettering(20), color: INK, lineSpacing: 2 }).setWordWrapWidth(w - 68);
@@ -6065,8 +6065,8 @@ export class BattleScene extends Phaser.Scene {
         .filter((c) => c.side === side && !c.face)
         .sort((a, b) => (b.units?.length ?? 0) - (a.units?.length ?? 0))
         .map((c) => surname(c.name));
-    const who = beaten.map((side) => generals(side)[0] ?? `the ${SIDE_COLORS[side].name} army`);
-    const armies = beaten.map((s) => `the ${SIDE_COLORS[s].name} army`).join(' or ');
+    const who = beaten.map((side) => generals(side)[0] ?? `the ${sideIn(this.state.scenario, side).name} army`);
+    const armies = beaten.map((s) => `the ${sideIn(this.state.scenario, s).name} army`).join(' or ');
     const percent = (s: Side) => `${wholePercent(shareLeft(this.state, s))}%`;
     const papers = PAPERS[sc.id];
     await Promise.all([loadPicture(this, CRAB_PRINT), loadPictures(this, sc.id)]);

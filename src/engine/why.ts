@@ -4,15 +4,13 @@
 import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import type { End } from './lookahead';
 import { armyLeft, hasFallen, holdOut, holdsAll, namesOf, stillKept, withPoints, neverBreaks, pendingReinforcements, shielded, shielding, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
-import { otherSide, type GameResult, type GameState, type Objective, type Side } from './types';
-import { SIDES, SIDE, FIRST, SECOND, forBoth, oneOrMany } from './sides';
+import { otherSide, type GameResult, type GameState, type Objective, type Scenario, type Side } from './types';
+import { SIDES, FIRST, SECOND, sideIn, oneOrManyIn } from './sides';
 
-const ARMY = forBoth((s) => SIDE[s].name);
-const THEY = forBoth((s) => SIDE[s].they);
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 /** How the battles played on went, for the side that won most of them. */
-function played(ends: End[]): string {
+function played(ends: End[], sc: Scenario): string {
   const wins = (s: Side) => ends.filter((e) => e.winner === s);
   const lead: Side = wins(FIRST).length >= wins(SECOND).length ? FIRST : SECOND;
   const won = wins(lead);
@@ -21,7 +19,7 @@ function played(ends: End[]): string {
   for (const e of won) ways.set(e.how, [...(ways.get(e.how) ?? []), e.turn]);
   const usual = [...ways].sort((a, b) => b[1].length - a[1].length)[0];
   const how = usual ? ` Usually this decided it, about turn ${usual[1].sort((a, b) => a - b)[Math.floor(usual[1].length / 2)]}: ${usual[0]}` : '';
-  return `The computer has played this battle on from here ${ends.length} times, for both sides. ${cap(THEY[lead])} won ${share}.${how}`;
+  return `The computer has played this battle on from here ${ends.length} times, for both sides. ${cap(sideIn(sc, lead).they)} won ${share}.${how}`;
 }
 
 /** The objectives that are being taken, or whose defenders are outnumbered, as eval.ts sees them. */
@@ -32,8 +30,8 @@ function pressed(state: GameState): string[] {
     .filter((o) => o.owner !== o.capturedBy || hasFallen(state, o))
     .flatMap((o) => {
       if (o.owner === o.capturedBy) return [`${o.name} has fallen.`];
-      if (o.capturePoints < 20) return [`${o.name}: ${THEY[o.capturedBy]} ${oneOrMany(o.capturedBy, 'has', 'have')} taken ${Math.round((1 - o.capturePoints / 20) * 100)}% of it.`];
-      return near(o.capturedBy, o, true) > near(o.owner, o, false) ? [`${o.name}: more ${ARMY[o.capturedBy]} than ${ARMY[o.owner]} troops are near it.`] : [];
+      if (o.capturePoints < 20) return [`${o.name}: ${sideIn(state.scenario, o.capturedBy).they} ${oneOrManyIn(state.scenario, o.capturedBy, 'has', 'have')} taken ${Math.round((1 - o.capturePoints / 20) * 100)}% of it.`];
+      return near(o.capturedBy, o, true) > near(o.owner, o, false) ? [`${o.name}: more ${sideIn(state.scenario, o.capturedBy).name} than ${sideIn(state.scenario, o.owner).name} troops are near it.`] : [];
     })
     .slice(0, 2);
 }
@@ -75,12 +73,12 @@ export const whileFull = (kept: readonly Objective[], at = 'at'): string => `${n
 /** `ends`: of the battles played on, or null while there are none. */
 export function why(state: GameState, ends: readonly End[] | null): string[] {
   const sc = state.scenario;
-  const out = [`${ends?.length ? played([...ends]) : 'So far this goes only by what is on the field.'}\n`];
+  const out = [`${ends?.length ? played([...ends], sc) : 'So far this goes only by what is on the field.'}\n`];
   out.push(
     SIDES.map((s) => {
       const left = wholePercent(shareLeft(state, s));
       const breaks = neverBreaks(state, s) ? 'cannot break in this battle' : shielded(state, s) ? `cannot break while ${whileFull(shielding(state, s))}` : `breaks below ${Math.round(sc.routThreshold[s] * 100)}%`;
-      return `${ARMY[s]} army: ${left}% left${sc.annihilation ? '' : `, ${breaks}`}.`;
+      return `${sideIn(sc, s).name} army: ${left}% left${sc.annihilation ? '' : `, ${breaks}`}.`;
     }).join('\n'),
   );
   if (!sc.annihilation) out.push(...pressed(state));
@@ -89,11 +87,11 @@ export function why(state: GameState, ends: readonly End[] | null): string[] {
     const coming = comingArrivals(state).filter((a) => a.side === s);
     const n = coming.reduce((k, a) => k + a.units.length, 0);
     const turns = Math.min(...coming.map((a) => a.turns));
-    if (n) out.push(`${n} more ${ARMY[s]} unit${n === 1 ? '' : 's'} on the way, ${turns < 1 ? 'due this turn' : `the first in ${turns} turn${turns === 1 ? '' : 's'}`}.`);
+    if (n) out.push(`${n} more ${sideIn(sc, s).name} unit${n === 1 ? '' : 's'} on the way, ${turns < 1 ? 'due this turn' : `the first in ${turns} turn${turns === 1 ? '' : 's'}`}.`);
   }
   if (!sc.annihilation) {
     const holder = sc.contest ? contestHolder(state) : null;
-    const does = (s: Side) => `${THEY[s]} ${oneOrMany(s, 'does', 'do')}`;
+    const does = (s: Side) => `${sideIn(sc, s).they} ${oneOrManyIn(sc, s, 'does', 'do')}`;
     out.push(sc.contest ? `Whoever holds ${sc.contest.name} after turn ${sc.turnLimit} wins. ${holder ? `Now ${does(holder)}.` : 'Now nobody does.'}` : `If nobody has won by the end of turn ${sc.turnLimit}, ${does(sc.turnLimitWinner)}.`);
   }
   return out;
@@ -111,7 +109,7 @@ export function lastTurns(state: GameState, me: Side | null): string | null {
   if (!h || state.result || h.left < 1 || h.left > LAST_TURNS || holdsAll(state)) return null;
   const sc = state.scenario;
   const when = h.left === 1 ? 'Last turn' : `${h.left} turns left`;
-  const wins = `${THEY[h.winner]} ${oneOrMany(h.winner, 'wins', 'win')}`;
+  const wins = `${sideIn(sc, h.winner).they} ${oneOrManyIn(sc, h.winner, 'wins', 'win')}`;
   if (sc.contest) {
     const place = sc.contest.name.replace(/^The /, 'the ');
     if (!me) return `${when}: whoever holds ${place} at the end wins`;

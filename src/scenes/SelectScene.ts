@@ -31,7 +31,7 @@ import { Finder } from '../ui/finder';
 import type { BattleOptions } from './BattleScene';
 import { startOrAsk } from '../ui/giveUp';
 import { onAction } from '../ui/controls';
-import { SIDES, SIDE, FIRST, SECOND, forBoth } from '../engine/sides';
+import { SIDES, SIDE, FIRST, SECOND, sideIn } from '../engine/sides';
 
 /** The panel with the list of battles, and the rows in it. The list scrolls, so it can grow as long as it likes. */
 const LIST = { x: 30, y: 80, w: 350, h: 560 };
@@ -48,7 +48,8 @@ const DETAIL = { x: 424, y: 144, right: 1226, bottom: 462 };
 const TABS = { map: 'The map', armies: 'Armies and commanders' } as const;
 /** The chain of command: where its rows start, how high they are, and how many fit. */
 /** The buttons that begin a battle as one side. */
-const COMMAND = forBoth((s) => ({ label: `Command the ${SIDE[s].cause}`, look: SIDE[s].look }));
+/** The button that starts a battle as one of its sides, by what that battle calls it. */
+const command = (battle: Scenario | undefined, s: Side) => ({ label: `Command the ${sideIn(battle, s).cause}`, look: SIDE[s].look });
 const CHAIN = { y: 246, row: 36, rows: 6 };
 const PRESENCE: Record<Officer['presence'], string> = { present: '#2f6b2a', coming: '#8a5a12', offsite: '#6c7696' };
 
@@ -297,12 +298,12 @@ export class SelectScene extends Phaser.Scene {
       const large = (w - 2 * small - 3 * gap) / 2;
       const start = this.starter(battle.id);
       if (battle.onlySide) {
-        makeButton(this, x, by, w - small - gap, 70, COMMAND[battle.onlySide].label, () => start(battle.onlySide!), { look: COMMAND[battle.onlySide].look, fontSize: 25 });
+        makeButton(this, x, by, w - small - gap, 70, command(battle, battle.onlySide).label, () => start(battle.onlySide!), { look: command(battle, battle.onlySide).look, fontSize: 25 });
         makeButton(this, x + w - small, by, small, 70, 'Watch', () => start('watch'), { fontSize: 23 });
         return;
       }
-      makeButton(this, x, by, large, 70, COMMAND[FIRST].label, () => start(FIRST), { look: COMMAND[FIRST].look, fontSize: 25 });
-      makeButton(this, x + large + gap, by, large, 70, COMMAND[SECOND].label, () => start(SECOND), { look: COMMAND[SECOND].look, fontSize: 25 });
+      makeButton(this, x, by, large, 70, command(battle, FIRST).label, () => start(FIRST), { look: command(battle, FIRST).look, fontSize: 25 });
+      makeButton(this, x + large + gap, by, large, 70, command(battle, SECOND).label, () => start(SECOND), { look: command(battle, SECOND).look, fontSize: 25 });
       makeButton(this, x + 2 * (large + gap), by, small, 70, 'Two players', () => start('hotseat'), { fontSize: 23 });
       makeButton(this, x + 2 * (large + gap) + small + gap, by, small, 70, 'Watch', () => start('watch'), { fontSize: 23 });
     });
@@ -552,7 +553,7 @@ export class SelectScene extends Phaser.Scene {
       const side = sides[n];
       const left = x + n * (w + gap);
       const later = army.later ? `, ${army.later} of them on the way` : '';
-      const head = this.add.text(left, y, `${SIDE_COLORS[side].name}: ${army.units} units${later}`, { ...lettering(16, 'bold'), color: SIDE_COLORS[side].css });
+      const head = this.add.text(left, y, `${sideIn(game.scenario, side).name}: ${army.units} units${later}`, { ...lettering(16, 'bold'), color: SIDE_COLORS[side].css });
       layer.add(head.setScale(Math.min(1, w / head.width)));
       // a picture of each kind, with how many there are
       const step = Math.min(56, w / army.kinds.length);
@@ -626,12 +627,12 @@ export class SelectScene extends Phaser.Scene {
     const right = x + bw + 16;
     const only = findBattle(id)?.onlySide;
     if (only) {
-      layer.add(makeButton(this, x, 484, 2 * bw + 16, 64, COMMAND[only].label, () => start(only), { look: COMMAND[only].look, fontSize: 20 }));
+      layer.add(makeButton(this, x, 484, 2 * bw + 16, 64, command(findBattle(id), only).label, () => start(only), { look: command(findBattle(id), only).look, fontSize: 20 }));
       layer.add(makeButton(this, x, 562, 2 * bw + 16, 52, 'Watch the computer play', () => start('watch')));
       return;
     }
-    layer.add(makeButton(this, x, 484, bw, 64, COMMAND[FIRST].label, () => start(FIRST), { look: COMMAND[FIRST].look, fontSize: 20 }));
-    layer.add(makeButton(this, right, 484, bw, 64, COMMAND[SECOND].label, () => start(SECOND), { look: COMMAND[SECOND].look, fontSize: 20 }));
+    layer.add(makeButton(this, x, 484, bw, 64, command(findBattle(id), FIRST).label, () => start(FIRST), { look: command(findBattle(id), FIRST).look, fontSize: 20 }));
+    layer.add(makeButton(this, right, 484, bw, 64, command(findBattle(id), SECOND).label, () => start(SECOND), { look: command(findBattle(id), SECOND).look, fontSize: 20 }));
     layer.add(makeButton(this, x, 562, bw, 52, 'Two players (same screen)', () => start('hotseat')));
     layer.add(makeButton(this, right, 562, bw, 52, 'Watch the computer play', () => start('watch')));
   }

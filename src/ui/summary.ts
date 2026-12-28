@@ -21,7 +21,7 @@ import { clipped } from './clipped';
 import { linkWords } from './links';
 import { openPage } from './newspaper';
 import { PAPERS } from '@setting/scenario/papers';
-import { SIDES, FIRST, forBoth } from '../engine/sides';
+import { SIDES, FIRST, forBoth, sideIn } from '../engine/sides';
 
 const n = (x: number) => x.toLocaleString('en-US');
 
@@ -92,7 +92,7 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
       const colW = (inner - 48 - names) / 2;
       const col = (i: number) => x + 24 + names + i * colW;
       let top = y + 44;
-      SIDES.forEach((s, i) => text(col(i), top, SIDE_COLORS[s].name, 26, SIDE_COLORS[s].css));
+      SIDES.forEach((s, i) => text(col(i), top, sideIn(sc, s).name, 26, SIDE_COLORS[s].css));
 
       // a row: a label at the left, then a value for each side
       const row = (label: string, values: Record<Side, string>, size = 19) => {
@@ -108,7 +108,7 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
       const res = state.result;
       if (res && res.reason !== 'lesson') {
         text(x + 24, top, 'Result');
-        top += Math.max(20, text(col(0), top, inTime(howItEnded(res, state.turn, SIDE_COLORS[res.winner].name)), 19, INK, inner - 48 - names).height) + 7 * g;
+        top += Math.max(20, text(col(0), top, inTime(howItEnded(res, state.turn, sideIn(sc, res.winner).name)), 19, INK, inner - 48 - names).height) + 7 * g;
       }
       // of the strength that came onto the field: what was lost, beside what is still standing
       const share = (s: Side) => `${100 - wholePercent(1 - state.losses[s].hp / Math.max(1, state.losses[s].hp + armyLeft(state, s).left))}%`;
