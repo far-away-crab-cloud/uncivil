@@ -1,17 +1,11 @@
-// The kinds of units as silhouettes, for the list in the side panel. The picture is made by uncivil/art/pixellab/build_silhouettes.py.
+// The kinds of units as silhouettes, for the list in the side panel. The war brings the sheet (@setting/ui/unitPictures).
 
 import type * as Phaser from 'phaser';
 import type { UnitType } from '../engine/types';
+import { SILHOUETTE_SHEET } from '@setting/ui/unitPictures';
 
-const URL_ = new URL('../../uncivil/src/assets/units/silhouettes.png', import.meta.url).href;
 const KEY = 'unit-silhouettes';
-const W = 64;
-/** As high as the tallest, and the width of each, in the order of the sheet. */
-export const SILHOUETTE_H = 32;
-export const SILHOUETTES: Record<UnitType, number> = {
-  infantry: 26, cavalry: 36, dismounted: 58, artillery: 48, horse: 54, mortar: 36, sharpshooter: 40, civilian: 22,
-  wagon: 40, engineer: 30, signal: 25, ambulance: 40, ordnance: 40, ironclad: 54, gunboat: 48,
-};
+const { url: URL_, cell: W, height: SILHOUETTE_H, widths: SILHOUETTES } = SILHOUETTE_SHEET;
 
 export function loadSilhouettes(scene: Phaser.Scene) {
   if (!scene.textures.exists(KEY)) scene.load.spritesheet(KEY, URL_, { frameWidth: W, frameHeight: SILHOUETTE_H });

@@ -12,7 +12,7 @@ import { BATTLES } from '@setting/scenario/index';
 import { OFFERED } from '@setting/scenario/openPlans';
 import { everyone } from '@setting/scenario/people';
 import { everyPlace } from '@setting/scenario/places';
-import { UNIT_NOTES } from '../src/ui/unitNotes';
+import { UNIT_NOTES } from '@setting/ui/unitNotes';
 
 const { pages, copies, cuts } = sitePages(jpegSize, readFileSync('RULES.md', 'utf8'), readFileSync('CHANGES.md', 'utf8'));
 const home = readFileSync('index.html', 'utf8');

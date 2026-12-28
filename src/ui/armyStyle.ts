@@ -6,7 +6,7 @@ import type * as Phaser from 'phaser';
 import { UNIT_STATS } from '../engine/data';
 import type { Unit, UnitType } from '../engine/types';
 import { wanted as onPhone } from './phoneSize';
-import { STYLE_NAMES, STYLE_NOTES, UNIT_STYLES } from './armySets';
+import { STYLE_NAMES, STYLE_NOTES, UNIT_STYLES } from '@setting/ui/armySets';
 import { makeUnitCounter } from './draw';
 import { getUnitMotion, getUnitStyle, setUnitMotion, setUnitStyle } from './settings';
 import { lettering } from './theme';

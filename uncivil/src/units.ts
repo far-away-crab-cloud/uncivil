@@ -4,7 +4,7 @@
 import type { TerrainInfo, UnitStats } from '@core/engine/data';
 import type { Terrain } from '@core/engine/types';
 
-/** Every kind of unit. A new one also goes on the Unit types screen, with its notes in src/ui/unitNotes.ts, even if it cannot fight. */
+/** Every kind of unit. A new one also goes on the Unit types screen, with its notes in ui/unitNotes.ts, how it sounds in ui/unitLooks.ts and its pictures in ui/unitPictures.ts, even if it cannot fight. */
 export type UnitType = 'infantry' | 'cavalry' | 'dismounted' | 'artillery' | 'horse' | 'sharpshooter' | 'civilian' | 'wagon' | 'engineer' | 'signal' | 'ambulance' | 'ordnance' | 'ironclad' | 'gunboat' | 'mortar';
 
 /** The kind that stands for men on foot: the computer measures the way to a place as they would walk it, and it is the line that presses an attack home. */

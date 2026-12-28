@@ -3,14 +3,14 @@
 
 import type * as Phaser from 'phaser';
 import { MAP_LEGEND } from '../engine/data';
-import type { GameState, Side, Unit, UnitType } from '../engine/types';
+import type { GameState, Unit } from '../engine/types';
 import { styleWindow } from './armyStyle';
 import { makeUnitCounter } from './draw';
 import { addMap } from './mapart';
 import { getTerrainStyle, setTerrainStyle } from './settings';
 import { TERRAIN_NAMES, TERRAIN_NOTES, TERRAIN_STYLES } from './terrainStyles';
 import { TILE } from './theme';
-import { FIRST, SECOND } from '../engine/sides';
+import { STYLE_SAMPLE } from '@setting/ui/unitLooks';
 
 /** Hills, woods, a creek with a bridge, roads, a village around its courthouse, corn, a trench and a beach. */
 export const SAMPLE_MAP = [
@@ -22,15 +22,6 @@ export const SAMPLE_MAP = [
   '...=.h..~...ff...=..wwww',
   'ff.=.hh..~..fff..=.wwwww',
 ];
-const SAMPLE_UNITS: readonly [Side, UnitType, number, number][] = [
-  [SECOND, 'infantry', 5, 2],
-  [SECOND, 'cavalry', 4, 4],
-  [SECOND, 'artillery', 8, 2],
-  [FIRST, 'infantry', 11, 4],
-  [FIRST, 'artillery', 15, 4],
-  [FIRST, 'infantry', 20, 1],
-];
-
 const sample = {
   scenario: { id: 'terrain-sample', width: SAMPLE_MAP[0].length, height: SAMPLE_MAP.length, map: SAMPLE_MAP, date: 'June 1' },
   terrain: SAMPLE_MAP.map((row) => [...row].map((c) => MAP_LEGEND[c])),
@@ -43,7 +34,7 @@ export const openTerrainStyle = (scene: Phaser.Scene, to: Phaser.GameObjects.Con
     const x = box.x + (box.w - SAMPLE_MAP[0].length * TILE) / 2;
     const y = box.y + (box.h - SAMPLE_MAP.length * TILE) / 2;
     page.add(addMap(scene, sample).setPosition(x, y));
-    SAMPLE_UNITS.forEach(([side, type, tx, ty]) => {
+    STYLE_SAMPLE.forEach(([side, type, tx, ty]) => {
       const unit = { id: `sample-${tx}`, side, type, x: tx, y: ty, hp: 100, acted: false } as Unit;
       page.add(makeUnitCounter(scene, unit).setPosition(x + (tx + 0.5) * TILE, y + (ty + 0.5) * TILE));
     });

@@ -1,7 +1,7 @@
 // The sets of unit pictures to choose from in the options (Army style). Within a set, everything is drawn to one scale.
-// uncivil/art/pixellab/build_sets.py makes the sheets; the first and the last of the list have their art elsewhere (figures.ts).
+// uncivil/art/pixellab/build_sets.py makes the sheets; the first and the last of the list have their art elsewhere (unitPictures.ts, and src/ui/figures.ts shows them).
 
-import type { UnitType } from '../engine/types';
+import type { UnitType } from '@core/engine/types';
 
 export const ARMY_SETS = ['realistic', 'giants', 'comic', 'contrast', 'board', 'handheld', 'storybook', 'newspaper', 'skeletons', 'cats', 'crabs'] as const;
 export type ArmySet = (typeof ARMY_SETS)[number];

@@ -11,7 +11,7 @@ import { phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, together, type PhoneScr
 import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
 import { lettering, GAME_H, GAME_W, INK, SIDE_COLORS } from '../ui/theme';
 import { drawSkulls, skullsWidth } from '../ui/skulls';
-import { UNIT_GROUPS, UNIT_NOTES } from '../ui/unitNotes';
+import { UNIT_GROUPS, UNIT_NOTES } from '@setting/ui/unitNotes';
 import { makeButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
 import { onTap } from '../ui/touch';
 import { onAction } from '../ui/controls';
@@ -50,8 +50,8 @@ const yesNo = (b: boolean) => (b ? 'Yes' : 'No');
 
 /** The battles a kind of unit is in. */
 function seenIn(type: UnitType): string {
-  if (type === 'dismounted') return 'Wherever there is cavalry, unless the rule Dismounted cavalry is off';
-  if (type === 'ordnance') return 'The tutorial, and nearly every battle fought by the Ammunition rule';
+  const seen = UNIT_NOTES[type].seen;
+  if (seen) return seen;
   const battles = offeredBattles(); // those on the list of battles for now
   const names = battles.filter((b) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)].some((u) => u.type === type)).map((b) => b.title);
   if (!names.length) return 'The tutorial, and some random battles';

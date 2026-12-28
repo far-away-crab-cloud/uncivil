@@ -50,7 +50,7 @@ Most changes need nothing: the pages are built from the data. `tests/site.test.t
 | A campaign comes back, or a battle is added to those on offer | Take the maps of its battles the same way. The test fails until each has one in `uncivil/site/shots/`. |
 | A new person in a battle on offer | They need a portrait in a sheet (`src/ui/portraitSheets.ts`) and an entry with a Wikipedia article in `uncivil/src/scenario/people.ts`. Made-up people are left off the site. |
 | A new place on a map | It needs its picture in `uncivil/src/assets/places/`, as the Places screen does. |
-| A new kind of unit | Its notes in `src/ui/unitNotes.ts`, as the Unit types screen needs. It is on `/units/` once a battle on offer has one. |
+| A new kind of unit | Its notes in `uncivil/src/ui/unitNotes.ts`, as the Unit types screen needs. It is on `/units/` once a battle on offer has one. |
 | The usual Army style | `UNIT_SHEET` and `UNIT_FRAMES` in `scripts/site.ts` name the set that `/units/` is cut from. |
 | `index.html` | Keep the marks that the build fills: `<!-- site:picture -->`, `<!-- site:battles -->`, `"softwareVersion": ""`, `"dateModified": ""`. Keep the `google-site-verification` tag. Say nothing in the description or the text under the game that is not on offer. |
 | A battle's title | Its address changes with it (`slug` in `src/battleLink.ts`). The old address then answers 404, and what search engines knew of the page is lost: avoid it for a battle that is already found. |

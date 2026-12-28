@@ -2,10 +2,13 @@
 //
 // Every kind of unit belongs here, the ones that cannot fight included: civilians, wagons, and whatever comes next.
 // The table is keyed by UnitType, so the build fails until a new kind has its notes, and with them its place in the
-// list. Keep the tips to what the rules really do (engine/data.ts, engine/rules.ts, engine/works.ts).
+// list. Keep the tips to what the rules really do (src/engine/data.ts, rules.ts, works.ts).
 
-import { AID_SHARE } from '../engine/data';
-import type { UnitType } from '../engine/types';
+import { AID_SHARE, AID_STRENGTH, PLUNGING } from '@core/engine/data';
+import { SIGNAL_REACH, SPOTTED_BONUS } from '@core/engine/rules';
+import type { UnitType } from '@core/engine/types';
+
+const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 /** The headings in the list, in order. */
 export const UNIT_GROUPS = ['Field arms', 'Special troops', 'Ships', 'Not there to fight'] as const;
@@ -16,6 +19,12 @@ export interface UnitNotes {
   tips: string[];
   /** A sentence more for its description, on the Unit types screen only. The two together have room for three lines. */
   also?: string;
+  /** The one thing to know about it that the columns of a unit's card do not say. */
+  card?: string;
+  /** Why a unit of this kind, small or weak by nature, starts below full strength when it has no reason of its own. */
+  small?: string;
+  /** Where it is seen, for a kind that is in no battle's list of units. */
+  seen?: string;
 }
 
 export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
@@ -38,6 +47,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   dismounted: {
     group: 'Field arms',
+    seen: 'Wherever there is cavalry, unless the rule Dismounted cavalry is off',
     also: 'Not when the rule Dismounted cavalry is turned off.',
     tips: [
       'Ride to an objective ahead of the infantry and dismount there. Next turn you can start taking it.',
@@ -47,6 +57,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   artillery: {
     group: 'Field arms',
+    card: '+1 range on a hill or in a fort',
     tips: [
       'Put it on a hill, behind infantry, and leave it there.',
       'From 3 tiles away, hardly anything can fire back at it.',
@@ -55,6 +66,8 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   horse: {
     group: 'Field arms',
+    card: '+1 range on a hill or in a fort',
+    small: 'only a few light guns',
     tips: [
       'Move, fire, and be somewhere else next turn.',
       'Its guns are lighter than a field battery, and reach only 2 tiles, or 3 from a hill.',
@@ -63,6 +76,8 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   mortar: {
     group: 'Field arms',
+    card: `Cover counts ${PLUNGING} ★ less`,
+    small: 'only a few mortars',
     also: 'Siege guns, for forts and trenches.',
     tips: [
       'Use it on whoever is behind walls or earthworks: they are hardly safer there than in a field.',
@@ -73,6 +88,8 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   sharpshooter: {
     group: 'Field arms',
+    card: 'Never fires back. +1 ★ cover in woods, farms and towns',
+    small: 'a small unit',
     tips: [
       'Aim at gun crews. Against a line of battle they are a nuisance.',
       'Hide them in woods, farms or towns, where they get an extra star of cover.',
@@ -81,6 +98,8 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   engineer: {
     group: 'Special troops',
+    card: 'Bridges and earthworks',
+    small: 'a small party of engineers',
     also: 'At the Crater they have a mine under the enemy line, and can fire it once from its mouth.',
     tips: [
       'If they have not moved, they can work: lay a bridge, burn one, dig in, or set spiked logs.',
@@ -92,6 +111,8 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   signal: {
     group: 'Special troops',
+    card: `On a hill: guns +${pct(SPOTTED_BONUS - 1)} within ${SIGNAL_REACH} tiles`,
+    small: 'only a few signalmen',
     tips: [
       'Post them on a hill or in a fort. Anywhere else, they are only waving.',
       'Your guns hit anything within 4 tiles of them 15% harder.',
@@ -101,6 +122,8 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   ambulance: {
     group: 'Special troops',
+    card: `Tends a unit beside it: up to +${AID_STRENGTH / 10} health`,
+    small: 'only a few wagons',
     tips: [
       'Move beside a unit that has not attacked this turn, and choose Tend wounded.',
       'That unit rests for the turn. Pull it out of the line first.',
@@ -111,6 +134,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   ordnance: {
     group: 'Special troops',
+    seen: 'The tutorial, and nearly every battle fought by the Ammunition rule',
     also: 'That rule is off until you choose it in the options.',
     tips: [
       'A unit that starts its turn beside them gets all its volleys back.',
@@ -122,6 +146,8 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   ironclad: {
     group: 'Ships',
+    card: 'Deep water only',
+    small: 'iron armor on only part of the ship',
     tips: [
       'Rifles do little to it. Guns on land, and other ironclads, do.',
       'Slow: 3 tiles a turn. Plan where it will be, not where it is.',
@@ -131,6 +157,8 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   gunboat: {
     group: 'Ships',
+    card: 'Deep water only',
+    small: 'a ship without iron armor',
     also: 'Cottonclads, at Galveston and Memphis, are river steamers armored with bales of cotton for want of iron.',
     tips: [
       'Shell the shore from 3 tiles out, where rifles cannot reach.',
@@ -150,6 +178,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   wagon: {
     group: 'Not there to fight',
+    small: 'only a few wagons',
     tips: [
       'Keep it behind the line and on the road: woods and hills slow it down.',
       'In a raid, one side is there to take the wagons and the other to keep them.',
