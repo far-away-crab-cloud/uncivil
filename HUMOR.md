@@ -87,7 +87,7 @@ until it runs into something absurd.
 - **"For a few Yankees, that is a lot of Yankees."** *How it works:* he keeps to the official count and lets it
   collapse under its own weight. Nobody is called a liar. Cheatham says it to Bragg at Perryville, Sigel says it of
   the rebels to Pope at Second Bull Run, and anywhere else an outnumbered Confederate may say it once a battle at
-  most (`src/scenario/remarks.ts`). All made up.
+  most (`uncivil/src/scenario/remarks.ts`). All made up.
 - **The crab is not waiting, he is looming.** *How it works:* he corrects one word, to keep his dignity, and
   loses a little more of it.
 

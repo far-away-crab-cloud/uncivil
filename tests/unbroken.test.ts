@@ -4,7 +4,7 @@ import { CAPTURE_POINTS } from '../src/engine/data';
 import { attack, canRout, capture, endTurn, shielded, shielding } from '../src/engine/rules';
 import type { Scenario } from '../src/engine/types';
 import { breakingPoint, why } from '../src/engine/why';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 import { field, the, u } from './field';
 
 const open = (w: number, h = 3) => Array.from({ length: h }, () => '.'.repeat(w));

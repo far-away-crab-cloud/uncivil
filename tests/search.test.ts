@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { everyone } from '../src/scenario/people';
+import { everyone } from '@setting/scenario/people';
 import { search } from '../src/ui/search';
-import { battleOffered, offeredBattles, offeredPlans } from '../src/scenario/campaigns';
-import { BATTLES } from '../src/scenario/index';
-import { OFFERED } from '../src/scenario/openPlans';
+import { battleOffered, offeredBattles, offeredPlans } from '@setting/scenario/campaigns';
+import { BATTLES } from '@setting/scenario/index';
+import { OFFERED } from '@setting/scenario/openPlans';
 import { findBattles } from '../src/ui/battleSearch';
 
 const people = everyone();

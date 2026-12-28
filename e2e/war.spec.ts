@@ -1,6 +1,6 @@
 // The whole war, made of one side's campaigns, and the question before a battle in progress is given up.
 import { expect, test, type Game } from './game';
-import { notOffered } from '../src/scenario/openPlans';
+import { notOffered } from '@setting/scenario/openPlans';
 
 /** Put campaigns in the player's save, each with all of its battles won, and open the game again. */
 async function finished(game: Game, campaigns: Record<string, string[]>) {

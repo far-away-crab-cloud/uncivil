@@ -1,5 +1,5 @@
 // How often the Union wins each battle when the computer plays both sides, many battles at a time, with a report on the way.
-//   npm run balance                       -> 200 games of every battle in a campaign on offer (src/scenario/openPlans.ts)
+//   npm run balance                       -> 200 games of every battle in a campaign on offer (uncivil/src/scenario/openPlans.ts)
 //   npm run balance -- 200 all            -> of every battle in the game
 //   npm run balance -- 60 shiloh,corinth  -> 60 games of these, by the start of their ids
 //   --jobs=3      processes at a time, at low priority
@@ -14,10 +14,10 @@ import { fileURLToPath } from 'node:url';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
 import { createGame, endTurn, fireEvents, STANDARD_RULES } from '../src/engine/rules';
-import { withClimate } from '../src/scenario/climate';
-import { battlesIn } from '../src/scenario/campaigns';
-import { BATTLES } from '../src/scenario/index';
-import { OFFERED } from '../src/scenario/openPlans';
+import { withClimate } from '@setting/scenario/climate';
+import { battlesIn } from '@setting/scenario/campaigns';
+import { BATTLES } from '@setting/scenario/index';
+import { OFFERED } from '@setting/scenario/openPlans';
 
 const CHUNK = 20;
 /** Fair is a battle that the Union wins this often, in percent. */

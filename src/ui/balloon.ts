@@ -1,12 +1,12 @@
 // Professor Lowe's balloon at Seven Pines: it floats in over the map with him in the basket, hangs there while he
-// reports what he sees, and floats away. Made by art/pixellab/build_balloon.py.
+// reports what he sees, and floats away. Made by uncivil/art/pixellab/build_balloon.py.
 
 import * as Phaser from 'phaser';
 import type { DialogLine, Point } from '../engine/types';
 import { MAP_X, MAP_Y, TILE } from './theme';
 
 const KEY = 'balloon';
-const URL_ = new URL('../assets/scenes/balloon.png', import.meta.url).href;
+const URL_ = new URL('../../uncivil/src/assets/scenes/balloon.png', import.meta.url).href;
 const W = 128;
 const H = 192;
 /** The balloon's middle, a little left of the picture's. */

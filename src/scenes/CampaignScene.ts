@@ -6,12 +6,12 @@ import { battlesOf, calendarNote, campaignEdge, campaignOf, campaignRule, career
 import { lineageName, STAR_GIVES } from '../engine/veterans';
 import { changesGame, OPEN_RULES, wholePercent } from '../engine/rules';
 import type { Scenario, Side, WinReason } from '../engine/types';
-import { planOf, WAR, WAR_ORDER } from '../scenario/campaigns';
-import { notOffered } from '../scenario/openPlans';
-import { conditions } from '../scenario/conditions';
-import { CAMPAIGN_STORY } from '../scenario/index';
-import { PAPERS } from '../scenario/papers';
-import { faceOf } from '../scenario/places';
+import { planOf, WAR, WAR_ORDER } from '@setting/scenario/campaigns';
+import { notOffered } from '@setting/scenario/openPlans';
+import { conditions } from '@setting/scenario/conditions';
+import { CAMPAIGN_STORY } from '@setting/scenario/index';
+import { PAPERS } from '@setting/scenario/papers';
+import { faceOf } from '@setting/scenario/places';
 import { lookBack } from '../ui/ending';
 import { playOpening } from '../ui/interlude';
 import { drawBackdrop, drawHeading } from '../ui/menu';
@@ -26,7 +26,7 @@ import { awardCampaign, campaignMedal, MAX_STARS, starsIn, wonOrLost } from '../
 import { averageStars, makeCampaignMedal, makeStars, makeWarMedal } from '../ui/medal';
 import { makeMoment, SCENE_H, SCENE_W } from '../ui/storyScene';
 import { lettering, GAME_H, GAME_W, INK, SIDE_COLORS } from '../ui/theme';
-import { withChoices } from '../scenario/formationNames';
+import { withChoices } from '@setting/scenario/formationNames';
 import { linkNames, linkWords } from '../ui/links';
 import { flowAround } from '../ui/flow';
 import { PICTURE, placePicture } from '../ui/placePictures';

@@ -1,14 +1,14 @@
-// The flag of an army, a corps, a division, a brigade or a unit, for the Units screen. src/scenario/flags.ts knows which; the
-// pictures are made in art/pixellab, and the badges of the Union corps are drawn on them here.
+// The flag of an army, a corps, a division, a brigade or a unit, for the Units screen. uncivil/src/scenario/flags.ts knows which; the
+// pictures are made in uncivil/art/pixellab, and the badges of the Union corps are drawn on them here.
 
 import * as Phaser from 'phaser';
 import type { Scenario } from '../engine/types';
-import { FRAMES, flagOf, type Tint } from '../scenario/flags';
-import { badgeOf, type Badge } from '../scenario/formationFacts';
-import type { Formation } from '../scenario/orderOfBattle';
+import { FRAMES, flagOf, type Tint } from '@setting/scenario/flags';
+import { badgeOf, type Badge } from '@setting/scenario/formationFacts';
+import type { Formation } from '@setting/scenario/orderOfBattle';
 
 const KEY = 'standards';
-const URL_ = new URL('../assets/flags/standards.png', import.meta.url).href;
+const URL_ = new URL('../../uncivil/src/assets/flags/standards.png', import.meta.url).href;
 const ACROSS = 10;
 const GAP = 2; // clear round each picture, or the next one shows at the edge of a flag drawn small
 export const STANDARD = { w: 128, h: 96 };

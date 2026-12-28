@@ -4,7 +4,7 @@ import { fallBackTile, keeps, moraleForecast, moraleMods, moraleNeeds, steadiedB
 import { attack, canCapture, endTurn, forecast, waitsToCapture } from '../src/engine/rules';
 import { TERRAIN } from '../src/engine/data';
 import { standsFirm } from '../src/engine/bonus';
-import { findBattle } from '../src/scenario/index';
+import { findBattle } from '@setting/scenario/index';
 import type { GameState, Scenario, Terrain } from '../src/engine/types';
 import { objectiveStatus } from '../src/ui/goalLine';
 import { unitRow } from '../src/ui/unitRow';

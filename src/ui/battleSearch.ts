@@ -2,9 +2,9 @@
 
 import { UNIT_STATS } from '../engine/data';
 import type { Scenario } from '../engine/types';
-import { battleOffered } from '../scenario/campaigns';
-import { BATTLES } from '../scenario/index';
-import { whereFought } from '../scenario/states';
+import { battleOffered } from '@setting/scenario/campaigns';
+import { BATTLES } from '@setting/scenario/index';
+import { whereFought } from '@setting/scenario/states';
 import { search } from './search';
 
 const about = new Map<string, string>();

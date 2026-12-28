@@ -1,6 +1,6 @@
 """Dismounted cavalry: a foot soldier in front of a cavalry horse, put together from the figures we have.
 
-    python scripts/build_dismounted.py   -> src/assets/units/{union,confederate}-dismounted-poses.png
+    python scripts/build_dismounted.py   -> uncivil/src/assets/units/{union,confederate}-dismounted-poses.png
 """
 import os
 

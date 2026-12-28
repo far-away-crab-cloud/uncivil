@@ -5,7 +5,7 @@ import { attack, awaitsOrders, canCounter, capture, checkVictory, computeDamage,
 import { TERRAIN, trapped, UNIT_STATS } from '../src/engine/data';
 import { nextAIAction } from '../src/engine/ai';
 import { guardTarget } from '../src/engine/targets';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 import type { Scenario, Terrain, UnitSpec, UnitType } from '../src/engine/types';
 import { lineageOf } from '../src/engine/veterans';
 import { unitRow } from '../src/ui/unitRow';

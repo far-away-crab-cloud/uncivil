@@ -1,8 +1,8 @@
 // The player's own colors for the labels on units (src/ui/labelColors.ts).
 import { beforeEach, describe, expect, it } from 'vitest';
-import { BATTLES } from '../src/scenario';
+import { BATTLES } from '@setting/scenario';
 import { createGame } from '../src/engine/rules';
-import { chainOver } from '../src/scenario/command';
+import { chainOver } from '@setting/scenario/command';
 import { corpsColor, corpsOf } from '../src/ui/corps';
 import { chooseColor, chosenColor, GROUPS, inkOn, labelColor, labelVersion, lightness, readLabels, resetLabels, setOwnSide } from '../src/ui/labelColors';
 

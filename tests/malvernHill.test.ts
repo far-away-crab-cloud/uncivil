@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { UNIT_STATS } from '../src/engine/data';
 import { createGame, manhattan, terrainAt } from '../src/engine/rules';
-import { MALVERN_HILL } from '../src/scenario/malvernhill';
+import { MALVERN_HILL } from '@setting/scenario/malvernhill';
 
 describe('Malvern Hill', () => {
   it('starts the sharpshooters fresh, in a farmhouse, where nobody can charge them on the first turn', () => {

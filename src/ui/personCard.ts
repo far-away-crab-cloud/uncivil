@@ -3,13 +3,13 @@
 
 import * as Phaser from 'phaser';
 import { BONUS_EFFECT, bonusOfCharacter, leadBase } from '../engine/bonus';
-import { commandsOf } from '../scenario/commands';
-import { leadsInBattle } from '../scenario/forces';
-import { withChoices } from '../scenario/formationNames';
-import { BATTLES } from '../scenario';
-import type { Person } from '../scenario/people';
-import type { Page } from '../scenario/placeNames';
-import type { Story } from '../scenario/stories';
+import { commandsOf } from '@setting/scenario/commands';
+import { leadsInBattle } from '@setting/scenario/forces';
+import { withChoices } from '@setting/scenario/formationNames';
+import { BATTLES } from '@setting/scenario';
+import type { Person } from '@setting/scenario/people';
+import type { Page } from '@setting/scenario/placeNames';
+import type { Story } from '@setting/scenario/stories';
 import { CRAB_BIOS, CRAB_FACE, CRAB_HEARTS, CRAB_SAYINGS, CRAB_SPEAKER } from './crab';
 import { openPage } from './newspaper';
 import { isDrawn, makePortrait } from './portraits';

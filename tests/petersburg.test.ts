@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { TERRAIN } from '../src/engine/data';
 import { createGame, parseMap, reachableTiles, STANDARD_RULES } from '../src/engine/rules';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 
 const PETERSBURG = BATTLES.find((b) => b.id === 'petersburg-1864')!;
 const ground = parseMap(PETERSBURG);

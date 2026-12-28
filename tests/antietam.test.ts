@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createGame, STANDARD_RULES } from '../src/engine/rules';
 import type { Scenario, UnitSpec } from '../src/engine/types';
 import { battleBefore } from '../src/replay';
-import { findBattle } from '../src/scenario/index';
+import { findBattle } from '@setting/scenario/index';
 import { unitRow } from '../src/ui/unitRow';
 
 const battle = () => findBattle('antietam-1862')!;

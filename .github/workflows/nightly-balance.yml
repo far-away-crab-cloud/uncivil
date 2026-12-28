@@ -1,4 +1,4 @@
-# Balance: 200 games of every battle in a campaign on offer (src/scenario/openPlans.ts), the computer against itself, every night. It only reports:
+# Balance: 200 games of every battle in a campaign on offer (uncivil/src/scenario/openPlans.ts), the computer against itself, every night. It only reports:
 # with --check it would fail when a battle is not fair, but the balance is being done over (BALANCE.md). The run's page has a table of all the battles.
 name: Nightly balance
 

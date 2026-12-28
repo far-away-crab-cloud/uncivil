@@ -1,6 +1,6 @@
 // The chins that flap while a giant crab is about.
 import { describe, expect, it } from 'vitest';
-import { BATTLES } from '../src/scenario';
+import { BATTLES } from '@setting/scenario';
 import { CHINS, hasChin, talkingAt } from '../src/ui/chins';
 
 describe('the chins', () => {

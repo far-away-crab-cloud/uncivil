@@ -2,7 +2,7 @@ import { GameObjects, Math as PhaserMath, type Scene } from 'phaser';
 import { onDial, type Moment } from '../engine/clock';
 import { drawMoon } from './moon';
 
-// made by art/pixellab/build_time_dial.py
+// made by uncivil/art/pixellab/build_time_dial.py
 const URL_ = new URL('../assets/effects/time-dial.png', import.meta.url).href;
 const KEY = 'time-dial';
 const [W, H] = [88, 48];

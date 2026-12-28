@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { kindOf, lanesOf, reigns, rowsOf, shortName, sizeOf, wallOf } from '../src/scenario/armyChart';
-import { BATTLES } from '../src/scenario/index';
-import { daysOf, formations, type Post } from '../src/scenario/orderOfBattle';
+import { kindOf, lanesOf, reigns, rowsOf, shortName, sizeOf, wallOf } from '@setting/scenario/armyChart';
+import { BATTLES } from '@setting/scenario/index';
+import { daysOf, formations, type Post } from '@setting/scenario/orderOfBattle';
 
 const army = (name: string, side: 'union' | 'confederate') => formations().find((f) => f.level === 'Armies' && f.name === name && f.side === side)!;
 const dayAt = (name: string, side: 'union' | 'confederate', battle: string) => daysOf(army(name, side)).find((d) => d.battle.id === battle)!;

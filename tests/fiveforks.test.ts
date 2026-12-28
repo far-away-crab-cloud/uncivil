@@ -4,7 +4,7 @@ import { bonusFor, moveOf } from '../src/engine/bonus';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
 import { createGame, endTurn, fireEvents, STANDARD_RULES } from '../src/engine/rules';
-import { findBattle } from '../src/scenario/index';
+import { findBattle } from '@setting/scenario/index';
 import { the } from './field';
 
 it('the Confederates are slower without their generals, and as before when they are back', () => {

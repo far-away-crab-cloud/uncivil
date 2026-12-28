@@ -10,7 +10,7 @@ import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
 import { EVAL_WEIGHTS, evalFeatures } from '../src/engine/eval';
 import { createGame, endTurn, fireEvents, STANDARD_RULES } from '../src/engine/rules';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 
 const games = Number(process.argv[2] ?? 12);
 type Sample = { f: number[]; y: number; at: number; battle: string };

@@ -4,7 +4,7 @@ import { UNIT_STATS } from './engine/data';
 import { ruleList } from './engine/rules';
 import { own } from './profiles';
 import { WORKS, type Replay } from './replay';
-import { findBattle } from './scenario/index';
+import { findBattle } from '@setting/scenario/index';
 
 const KEY = 'uncivil.replays';
 /** The oldest go when there are more. */

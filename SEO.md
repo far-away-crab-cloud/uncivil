@@ -47,9 +47,9 @@ Most changes need nothing: the pages are built from the data. `tests/site.test.t
 | A major change, in `CHANGES.md` | Nothing. `/changes/` is that file. |
 | A battle's text, units, commanders or objectives | Nothing. |
 | A battle's map | Take its picture again: `npm run build`, then `npx tsx scripts/site-shots.ts gettysburg`. |
-| A campaign comes back, or a battle is added to those on offer | Take the maps of its battles the same way. The test fails until each has one in `site/shots/`. |
-| A new person in a battle on offer | They need a portrait in a sheet (`src/ui/portraitSheets.ts`) and an entry with a Wikipedia article in `src/scenario/people.ts`. Made-up people are left off the site. |
-| A new place on a map | It needs its picture in `src/assets/places/`, as the Places screen does. |
+| A campaign comes back, or a battle is added to those on offer | Take the maps of its battles the same way. The test fails until each has one in `uncivil/site/shots/`. |
+| A new person in a battle on offer | They need a portrait in a sheet (`src/ui/portraitSheets.ts`) and an entry with a Wikipedia article in `uncivil/src/scenario/people.ts`. Made-up people are left off the site. |
+| A new place on a map | It needs its picture in `uncivil/src/assets/places/`, as the Places screen does. |
 | A new kind of unit | Its notes in `src/ui/unitNotes.ts`, as the Unit types screen needs. It is on `/units/` once a battle on offer has one. |
 | The usual Army style | `UNIT_SHEET` and `UNIT_FRAMES` in `scripts/site.ts` name the set that `/units/` is cut from. |
 | `index.html` | Keep the marks that the build fills: `<!-- site:picture -->`, `<!-- site:battles -->`, `"softwareVersion": ""`, `"dateModified": ""`. Keep the `google-site-verification` tag. Say nothing in the description or the text under the game that is not on offer. |

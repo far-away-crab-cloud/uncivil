@@ -15,48 +15,48 @@ import { SIDE_COLORS } from './theme';
 // Units that have a pixel art figure (see assets/units/CREDITS.md). The drawings below stand in if one does not load.
 // Each one faces the way its side does: Union figures left, Confederate ones right.
 const SPRITES: Record<string, string> = {
-  'union-infantry': new URL('../assets/units/union-infantry.png', import.meta.url).href,
-  'union-cavalry': new URL('../assets/units/union-cavalry.png', import.meta.url).href,
-  'union-artillery': new URL('../assets/units/union-artillery.png', import.meta.url).href,
-  'confederate-infantry': new URL('../assets/units/confederate-infantry.png', import.meta.url).href,
-  'confederate-cavalry': new URL('../assets/units/confederate-cavalry.png', import.meta.url).href,
-  'confederate-artillery': new URL('../assets/units/confederate-artillery.png', import.meta.url).href,
+  'union-infantry': new URL('../../uncivil/src/assets/units/union-infantry.png', import.meta.url).href,
+  'union-cavalry': new URL('../../uncivil/src/assets/units/union-cavalry.png', import.meta.url).href,
+  'union-artillery': new URL('../../uncivil/src/assets/units/union-artillery.png', import.meta.url).href,
+  'confederate-infantry': new URL('../../uncivil/src/assets/units/confederate-infantry.png', import.meta.url).href,
+  'confederate-cavalry': new URL('../../uncivil/src/assets/units/confederate-cavalry.png', import.meta.url).href,
+  'confederate-artillery': new URL('../../uncivil/src/assets/units/confederate-artillery.png', import.meta.url).href,
 };
 /** Rows of poses for each kind of unit; every unit keeps one of them. The plain figures above stand in if a row does not load. */
 const POSES: Record<string, string> = {
-  'union-infantry': new URL('../assets/units/union-infantry-poses.png', import.meta.url).href,
-  'union-cavalry': new URL('../assets/units/union-cavalry-poses.png', import.meta.url).href,
-  'union-dismounted': new URL('../assets/units/union-dismounted-poses.png', import.meta.url).href,
-  'confederate-dismounted': new URL('../assets/units/confederate-dismounted-poses.png', import.meta.url).href,
-  'union-artillery': new URL('../assets/units/union-artillery-poses.png', import.meta.url).href,
-  'confederate-infantry': new URL('../assets/units/confederate-infantry-poses.png', import.meta.url).href,
-  'confederate-cavalry': new URL('../assets/units/confederate-cavalry-poses.png', import.meta.url).href,
-  'confederate-artillery': new URL('../assets/units/confederate-artillery-poses.png', import.meta.url).href,
-  'union-horse': new URL('../assets/units/union-horse-poses.png', import.meta.url).href,
-  'confederate-horse': new URL('../assets/units/confederate-horse-poses.png', import.meta.url).href,
-  'union-sharpshooter': new URL('../assets/units/union-sharpshooter-poses.png', import.meta.url).href,
-  'confederate-sharpshooter': new URL('../assets/units/confederate-sharpshooter-poses.png', import.meta.url).href,
-  'union-civilian': new URL('../assets/units/union-civilian-poses.png', import.meta.url).href,
-  'confederate-civilian': new URL('../assets/units/confederate-civilian-poses.png', import.meta.url).href,
-  'union-engineer': new URL('../assets/units/union-engineer-poses.png', import.meta.url).href,
-  'confederate-engineer': new URL('../assets/units/confederate-engineer-poses.png', import.meta.url).href,
-  'union-signal': new URL('../assets/units/union-signal-poses.png', import.meta.url).href,
-  'confederate-signal': new URL('../assets/units/confederate-signal-poses.png', import.meta.url).href,
-  'union-ambulance': new URL('../assets/units/union-ambulance-poses.png', import.meta.url).href,
-  'confederate-ambulance': new URL('../assets/units/confederate-ambulance-poses.png', import.meta.url).href,
-  'union-ordnance': new URL('../assets/units/union-ordnance-poses.png', import.meta.url).href,
-  'confederate-ordnance': new URL('../assets/units/confederate-ordnance-poses.png', import.meta.url).href,
-  'union-ironclad': new URL('../assets/units/union-ironclad-poses.png', import.meta.url).href,
-  'confederate-ironclad': new URL('../assets/units/confederate-ironclad-poses.png', import.meta.url).href,
-  'union-gunboat': new URL('../assets/units/union-gunboat-poses.png', import.meta.url).href,
-  'confederate-gunboat': new URL('../assets/units/confederate-gunboat-poses.png', import.meta.url).href,
-  'union-mortar': new URL('../assets/units/union-mortar-poses.png', import.meta.url).href,
-  'confederate-mortar': new URL('../assets/units/confederate-mortar-poses.png', import.meta.url).href,
-  'union-wagon': new URL('../assets/units/union-wagon-poses.png', import.meta.url).href,
-  'confederate-wagon': new URL('../assets/units/confederate-wagon-poses.png', import.meta.url).href,
+  'union-infantry': new URL('../../uncivil/src/assets/units/union-infantry-poses.png', import.meta.url).href,
+  'union-cavalry': new URL('../../uncivil/src/assets/units/union-cavalry-poses.png', import.meta.url).href,
+  'union-dismounted': new URL('../../uncivil/src/assets/units/union-dismounted-poses.png', import.meta.url).href,
+  'confederate-dismounted': new URL('../../uncivil/src/assets/units/confederate-dismounted-poses.png', import.meta.url).href,
+  'union-artillery': new URL('../../uncivil/src/assets/units/union-artillery-poses.png', import.meta.url).href,
+  'confederate-infantry': new URL('../../uncivil/src/assets/units/confederate-infantry-poses.png', import.meta.url).href,
+  'confederate-cavalry': new URL('../../uncivil/src/assets/units/confederate-cavalry-poses.png', import.meta.url).href,
+  'confederate-artillery': new URL('../../uncivil/src/assets/units/confederate-artillery-poses.png', import.meta.url).href,
+  'union-horse': new URL('../../uncivil/src/assets/units/union-horse-poses.png', import.meta.url).href,
+  'confederate-horse': new URL('../../uncivil/src/assets/units/confederate-horse-poses.png', import.meta.url).href,
+  'union-sharpshooter': new URL('../../uncivil/src/assets/units/union-sharpshooter-poses.png', import.meta.url).href,
+  'confederate-sharpshooter': new URL('../../uncivil/src/assets/units/confederate-sharpshooter-poses.png', import.meta.url).href,
+  'union-civilian': new URL('../../uncivil/src/assets/units/union-civilian-poses.png', import.meta.url).href,
+  'confederate-civilian': new URL('../../uncivil/src/assets/units/confederate-civilian-poses.png', import.meta.url).href,
+  'union-engineer': new URL('../../uncivil/src/assets/units/union-engineer-poses.png', import.meta.url).href,
+  'confederate-engineer': new URL('../../uncivil/src/assets/units/confederate-engineer-poses.png', import.meta.url).href,
+  'union-signal': new URL('../../uncivil/src/assets/units/union-signal-poses.png', import.meta.url).href,
+  'confederate-signal': new URL('../../uncivil/src/assets/units/confederate-signal-poses.png', import.meta.url).href,
+  'union-ambulance': new URL('../../uncivil/src/assets/units/union-ambulance-poses.png', import.meta.url).href,
+  'confederate-ambulance': new URL('../../uncivil/src/assets/units/confederate-ambulance-poses.png', import.meta.url).href,
+  'union-ordnance': new URL('../../uncivil/src/assets/units/union-ordnance-poses.png', import.meta.url).href,
+  'confederate-ordnance': new URL('../../uncivil/src/assets/units/confederate-ordnance-poses.png', import.meta.url).href,
+  'union-ironclad': new URL('../../uncivil/src/assets/units/union-ironclad-poses.png', import.meta.url).href,
+  'confederate-ironclad': new URL('../../uncivil/src/assets/units/confederate-ironclad-poses.png', import.meta.url).href,
+  'union-gunboat': new URL('../../uncivil/src/assets/units/union-gunboat-poses.png', import.meta.url).href,
+  'confederate-gunboat': new URL('../../uncivil/src/assets/units/confederate-gunboat-poses.png', import.meta.url).href,
+  'union-mortar': new URL('../../uncivil/src/assets/units/union-mortar-poses.png', import.meta.url).href,
+  'confederate-mortar': new URL('../../uncivil/src/assets/units/confederate-mortar-poses.png', import.meta.url).href,
+  'union-wagon': new URL('../../uncivil/src/assets/units/union-wagon-poses.png', import.meta.url).href,
+  'confederate-wagon': new URL('../../uncivil/src/assets/units/confederate-wagon-poses.png', import.meta.url).href,
 };
 /** The Traditional style's counters, 56x56 each: Union then Confederate, in the order of COUNTER_TYPES. */
-const COUNTERS_URL = new URL('../assets/units/counters.png', import.meta.url).href;
+const COUNTERS_URL = new URL('../../uncivil/src/assets/units/counters.png', import.meta.url).href;
 const COUNTERS = 'unit-counters';
 const COUNTER_SIZE = 56;
 const COUNTER_TYPES: UnitType[] = ['infantry', 'cavalry', 'artillery', 'horse', 'sharpshooter', 'civilian', 'wagon'];
@@ -101,7 +101,7 @@ function loadSet(game: Phaser.Game, set: ArmySet): Promise<boolean> {
 
 async function readSet(game: Phaser.Game, set: ArmySet): Promise<boolean> {
   const image = new Image();
-  image.src = new URL(`../assets/units/sets/${set}.png`, import.meta.url).href;
+  image.src = new URL(`../../uncivil/src/assets/units/sets/${set}.png`, import.meta.url).href;
   await image.decode();
   const px = SET_CELL * SET_STEPS;
   const rows = image.height / SET_CELL;

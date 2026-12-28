@@ -11,7 +11,7 @@ import { evaluate } from '../src/engine/eval';
 import { playOn, toPlayOn, unionShare } from '../src/engine/lookahead';
 import { createGame, endTurn, fireEvents, STANDARD_RULES } from '../src/engine/rules';
 import type { GameState } from '../src/engine/types';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 
 const [games = 2, ahead = 16, part = 0, parts = 1, seed = 70000] = process.argv.slice(2, 7).map(Number);
 const file = process.argv[7];

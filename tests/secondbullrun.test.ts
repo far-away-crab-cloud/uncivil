@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { throwsRocks } from '../src/engine/ammo';
 import { attackRange, forecast } from '../src/engine/rules';
-import { findBattle } from '../src/scenario/index';
+import { findBattle } from '@setting/scenario/index';
 import { field, the, u } from './field';
 
 it('men who throw rocks hit half as hard and only up close, on their turns and no others', () => {

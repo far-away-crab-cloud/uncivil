@@ -13,8 +13,8 @@ import { medalCount, replaceMedals, starsFor } from '../src/medals';
 import { battleAsSaved, endOf, Player, Recorder, type Replay } from '../src/replay';
 import { readReplay, replayCode } from '../src/replays';
 import { readSave } from '../src/saves';
-import { findBattle } from '../src/scenario/index';
-import { randomBattle, randomBattleId } from '../src/scenario/random';
+import { findBattle } from '@setting/scenario/index';
+import { randomBattle, randomBattleId } from '@setting/scenario/random';
 import { playOut, start } from './playOut';
 
 const old = (name: string) => readFileSync(new URL(`./old/${name}`, import.meta.url), 'utf8');

@@ -1,7 +1,7 @@
 // What stands on the maps only to be looked at.
 import { expect, it } from 'vitest';
 import { createGame, objectiveAt, terrainAt } from '../src/engine/rules';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 
 const camps = BATTLES.filter((b) => b.scenery?.some((s) => s.kind === 'tents'));
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { commandsOf } from '../src/scenario/commands';
-import { badgeOf, FACT_KEYS, factKeysOf, factsOf, honorsOf } from '../src/scenario/formationFacts';
-import { PAGE_KEYS, pageOf } from '../src/scenario/formationPages';
-import { BATTLES } from '../src/scenario/index';
-import { below, corpsName, formations, inOrder, leadersOf, LEVELS, numberOf, ofLevel, strengthOf, type Formation } from '../src/scenario/orderOfBattle';
+import { commandsOf } from '@setting/scenario/commands';
+import { badgeOf, FACT_KEYS, factKeysOf, factsOf, honorsOf } from '@setting/scenario/formationFacts';
+import { PAGE_KEYS, pageOf } from '@setting/scenario/formationPages';
+import { BATTLES } from '@setting/scenario/index';
+import { below, corpsName, formations, inOrder, leadersOf, LEVELS, numberOf, ofLevel, strengthOf, type Formation } from '@setting/scenario/orderOfBattle';
 
 const the = (full: string, side: 'union' | 'confederate', army?: string): Formation => {
   const found = formations().filter((f) => f.full === full && f.side === side && (!army || f.army === army));

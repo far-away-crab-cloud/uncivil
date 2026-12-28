@@ -3,9 +3,9 @@
 
 import * as Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
-import { withChoices } from '../scenario/formationNames';
-import { isFormation, isPerson, type Page } from '../scenario/placeNames';
-import { OPENINGS, type Column, type Extra, type Place, type Shot } from '../scenario/openings';
+import { withChoices } from '@setting/scenario/formationNames';
+import { isFormation, isPerson, type Page } from '@setting/scenario/placeNames';
+import { OPENINGS, type Column, type Extra, type Place, type Shot } from '@setting/scenario/openings';
 import { hasEffects } from './effects';
 import { formationCard } from './formationCard';
 import { linkNames } from './links';
@@ -19,8 +19,8 @@ import { makeButton, panel } from './widgets';
 import { onAction } from './controls';
 
 const PLACES: Place[] = ['camp', 'road', 'river', 'bluff', 'mountains', 'burning', 'winter', 'trenches', 'harbor', 'valley', 'prairie', 'richmond'];
-const PICTURES = import.meta.glob<string>('../assets/scenes/story-*.png', { eager: true, query: '?url', import: 'default' });
-const WALKS = import.meta.glob<string>('../assets/scenes/{*-march,*-colors,intro-*}.png', { eager: true, query: '?url', import: 'default' });
+const PICTURES = import.meta.glob<string>('../../uncivil/src/assets/scenes/story-*.png', { eager: true, query: '?url', import: 'default' });
+const WALKS = import.meta.glob<string>('../../uncivil/src/assets/scenes/{*-march,*-colors,intro-*}.png', { eager: true, query: '?url', import: 'default' });
 /** The pictures are shown this many times as large. */
 const K = 3;
 const LAND_Y = 184;
@@ -34,7 +34,7 @@ const GUNS: Partial<Record<Place, [number, number][]>> = { bluff: [[166, 80], [2
 /**
  * Those larger than a man, in pixels of the picture: the size of a frame, the row they stand on, how much of the road
  * they take, and how far one round of their steps carries them. On the map everything fits one tile, and enlarging
- * that art looked bad beside the soldiers, so these are drawn for the scenes (art/pixellab/build_intro.py).
+ * that art looked bad beside the soldiers, so these are drawn for the scenes (uncivil/art/pixellab/build_intro.py).
  */
 const BIG: Partial<Record<string, { w: number; h: number; ground: number; long: number; stride?: number }>> = {
   rider: { w: 64, h: 64, ground: 62, long: 50, stride: 50 },
@@ -60,7 +60,7 @@ const nameOf = (path: string) => path.replace(/^.*\/|\.png$/g, '');
 export function loadInterlude(scene: Phaser.Scene, shots: Shot[]) {
   const places = new Set(shots.map((s) => s.place));
   for (const place of PLACES) {
-    const url = PICTURES[`../assets/scenes/story-${place}.png`];
+    const url = PICTURES[`../../uncivil/src/assets/scenes/story-${place}.png`];
     if (places.has(place) && url && !scene.textures.exists(`story-${place}`)) scene.load.image(`story-${place}`, url);
   }
   for (const [path, url] of Object.entries(WALKS)) {

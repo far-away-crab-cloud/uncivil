@@ -1,7 +1,7 @@
 // Units that are not ready for an attack do not fire back on the enemy's turns a battle names (Scenario.unready).
 import { describe, expect, it } from 'vitest';
 import { attack, canCounter, endTurn, forecast, isUnready, takesNoOrders } from '../src/engine/rules';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 import { unitRow } from '../src/ui/unitRow';
 import { field, the, u } from './field';
 

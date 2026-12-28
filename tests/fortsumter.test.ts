@@ -2,9 +2,9 @@
 import { expect, it } from 'vitest';
 import { fireChance } from '../src/engine/blaze';
 import { attackRange, createGame, endingOf, endTurn, fireEvents } from '../src/engine/rules';
-import { battlesFor, PLANS, WAR } from '../src/scenario/campaigns';
-import { withClimate } from '../src/scenario/climate';
-import { FORT_SUMTER } from '../src/scenario/fortsumter';
+import { battlesFor, PLANS, WAR } from '@setting/scenario/campaigns';
+import { withClimate } from '@setting/scenario/climate';
+import { FORT_SUMTER } from '@setting/scenario/fortsumter';
 
 const said = (...targets: string[]) => {
   const s = createGame(FORT_SUMTER);

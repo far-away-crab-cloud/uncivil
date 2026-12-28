@@ -1,8 +1,8 @@
 // The address that opens the game on one battle: "/?battle=gettysburg". The pages of the site send their readers to the
 // game with it (scripts/site.ts), and the title screen follows it to Select battle.
 
-import { battleOffered } from './scenario/campaigns';
-import { BATTLES } from './scenario/index';
+import { battleOffered } from '@setting/scenario/campaigns';
+import { BATTLES } from '@setting/scenario/index';
 
 /** "Gaines's Mill" as "gaines-mill", for an address. */
 export const slug = (title: string): string =>

@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { capture, createGame, endTurn, holdsAll, shielded, STANDARD_RULES } from '../src/engine/rules';
 import type { GameState } from '../src/engine/types';
 import { battleAsSaved, Player, Recorder, type Replay } from '../src/replay';
-import { COMMANDS, everyUnit } from '../src/scenario/command';
-import { findBattle } from '../src/scenario/index';
-import { menOf } from '../src/scenario/men';
-import { SEVEN_PINES_HISTORY } from '../src/scenario/sevenpinesHistory';
+import { COMMANDS, everyUnit } from '@setting/scenario/command';
+import { findBattle } from '@setting/scenario/index';
+import { menOf } from '@setting/scenario/men';
+import { SEVEN_PINES_HISTORY } from '@setting/scenario/sevenpinesHistory';
 import { start } from './playOut';
 
 const battle = findBattle('seven-pines-1862')!;

@@ -4,11 +4,11 @@ import { attackRange, computeDamage, createGame, endTurn, spotter, stepCost } fr
 import type { GameState, Scenario, Weather } from '../src/engine/types';
 import { chances, drift, effects, firstWeather, hourOf, isDamp, NEXT, temperature, turnWeather, warmth, WEATHER, WEATHERS } from '../src/engine/weather';
 import { canBurn } from '../src/engine/wildfire';
-import { climateOf, STATIONS, withClimate, type StationId } from '../src/scenario/climate';
-import { conditions } from '../src/scenario/conditions';
-import { BATTLES, TUTORIAL } from '../src/scenario/index';
-import { DRY_CHANCE, randomBattle } from '../src/scenario/random';
-import { REAL_WEATHER } from '../src/scenario/realWeather';
+import { climateOf, STATIONS, withClimate, type StationId } from '@setting/scenario/climate';
+import { conditions } from '@setting/scenario/conditions';
+import { BATTLES, TUTORIAL } from '@setting/scenario/index';
+import { DRY_CHANCE, randomBattle } from '@setting/scenario/random';
+import { REAL_WEATHER } from '@setting/scenario/realWeather';
 
 const battle = (id: string) => withClimate(BATTLES.find((b) => b.id === id)!);
 const dice = (seed: number) => {

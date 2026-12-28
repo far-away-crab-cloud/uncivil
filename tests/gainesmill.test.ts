@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { checkVictory, createGame, neverBreaks, STANDARD_RULES } from '../src/engine/rules';
 import { breakingPoint, why } from '../src/engine/why';
 import { battleBefore } from '../src/replay';
-import { findBattle } from '../src/scenario/index';
+import { findBattle } from '@setting/scenario/index';
 
 const battle = () => findBattle('gaines-mill-1862')!;
 const begin = (sc = battle()) => createGame({ ...sc, advanced: [...STANDARD_RULES] }, 7);

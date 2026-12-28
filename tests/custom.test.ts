@@ -3,10 +3,10 @@ import { timeOf } from '../src/engine/clock';
 import { createGame } from '../src/engine/rules';
 import type { Scenario, Side } from '../src/engine/types';
 import { Player, Recorder } from '../src/replay';
-import { STATIONS, type StationId } from '../src/scenario/climate';
-import { isDamp, possible, randomBattleId, readRandomId, SETTINGS, type Custom } from '../src/scenario/custom';
-import { findBattle } from '../src/scenario/index';
-import { randomBattle } from '../src/scenario/random';
+import { STATIONS, type StationId } from '@setting/scenario/climate';
+import { isDamp, possible, randomBattleId, readRandomId, SETTINGS, type Custom } from '@setting/scenario/custom';
+import { findBattle } from '@setting/scenario/index';
+import { randomBattle } from '@setting/scenario/random';
 import { gist, playOut, start } from './playOut';
 
 const ALL = SETTINGS.flatMap((g) => g.settings);

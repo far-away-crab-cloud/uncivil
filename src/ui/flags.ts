@@ -9,7 +9,7 @@ import { getSideLetters } from './settings';
 import { MAP_Y, SIDE_COLORS, TILE } from './theme';
 
 const SHEET = 'flags';
-const SHEET_URL = new URL('../assets/flags/flags.png', import.meta.url).href;
+const SHEET_URL = new URL('../../uncivil/src/assets/flags/flags.png', import.meta.url).href;
 const FLAG = { w: 24, h: 20 };
 const POLE = { x: 98, w: 13, h: 44 };
 const WAVES = 4;

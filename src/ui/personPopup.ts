@@ -3,9 +3,9 @@
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
-import type { Person } from '../scenario/people';
-import { isFormation, isPerson, type Page } from '../scenario/placeNames';
-import type { Place } from '../scenario/places';
+import type { Person } from '@setting/scenario/people';
+import { isFormation, isPerson, type Page } from '@setting/scenario/placeNames';
+import type { Place } from '@setting/scenario/places';
 import { brevetSong } from './brevetSong';
 import { holdActions, onAction } from './controls';
 import { formationCard } from './formationCard';

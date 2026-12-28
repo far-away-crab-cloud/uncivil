@@ -1,10 +1,10 @@
 // Which formations the names in a text stand for, for the links to their details.
 import { describe, expect, it } from 'vitest';
-import { BATTLES, findBattle } from '../src/scenario';
-import { commandsOf } from '../src/scenario/commands';
-import { formationsNamedIn, withChoices, type About } from '../src/scenario/formationNames';
-import { formations } from '../src/scenario/orderOfBattle';
-import { linksIn } from '../src/scenario/placeNames';
+import { BATTLES, findBattle } from '@setting/scenario';
+import { commandsOf } from '@setting/scenario/commands';
+import { formationsNamedIn, withChoices, type About } from '@setting/scenario/formationNames';
+import { formations } from '@setting/scenario/orderOfBattle';
+import { linksIn } from '@setting/scenario/placeNames';
 
 const named = (text: string, battle?: string, about?: About) => formationsNamedIn(text, battle ? findBattle(battle)! : null, about).map((n) => [text.slice(n.from, n.to), `${n.formation.side}: ${n.formation.full}`]);
 

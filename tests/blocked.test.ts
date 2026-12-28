@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { blockedShots, canFireAt, clearShot, createGame, inTheWay, OVER_WALLS, STANDARD_RULES, targetsFrom, terrainAt } from '../src/engine/rules';
 import { setTerrain } from '../src/engine/works';
-import { MALVERN_HILL } from '../src/scenario/malvernhill';
-import { SEVEN_PINES } from '../src/scenario/sevenpines';
+import { MALVERN_HILL } from '@setting/scenario/malvernhill';
+import { SEVEN_PINES } from '@setting/scenario/sevenpines';
 
 const battle = () => {
   const s = createGame(MALVERN_HILL, 1);

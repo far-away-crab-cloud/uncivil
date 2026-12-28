@@ -8,16 +8,16 @@ import { crabTurn, liveCrabs, spawnCrab } from './engine/crab';
 import { createGame, endTurn, type AdvancedRule } from './engine/rules';
 import { faceAll, FACINGS } from './engine/facing';
 import type { GameResult, GameState, Scenario, Side, Unit, UnitSpec } from './engine/types';
-import { annihilationVersion } from './scenario/annihilation';
-import { brandyStationBefore, brandyStationBreaking } from './scenario/brandystation';
-import { chantillyBefore } from './scenario/chantilly';
-import { gettysburgBefore } from './scenario/gettysburg';
-import { chancellorsvilleBefore } from './scenario/chancellorsville';
-import { wildernessBefore } from './scenario/wilderness';
-import { sevenPinesBefore } from './scenario/sevenpines';
-import { findBattle } from './scenario/index';
-import { withClimate } from './scenario/climate';
-import { beforeWeather, isRandomBattle } from './scenario/random';
+import { annihilationVersion } from '@setting/scenario/annihilation';
+import { brandyStationBefore, brandyStationBreaking } from '@setting/scenario/brandystation';
+import { chantillyBefore } from '@setting/scenario/chantilly';
+import { gettysburgBefore } from '@setting/scenario/gettysburg';
+import { chancellorsvilleBefore } from '@setting/scenario/chancellorsville';
+import { wildernessBefore } from '@setting/scenario/wilderness';
+import { sevenPinesBefore } from '@setting/scenario/sevenpines';
+import { findBattle } from '@setting/scenario/index';
+import { withClimate } from '@setting/scenario/climate';
+import { beforeWeather, isRandomBattle } from '@setting/scenario/random';
 
 /** The nights of 0.3.6, where they were changed since. */
 const NIGHTS_BEFORE: Record<string, number[]> = { 'chickamauga-1863': [7, 14], 'atlanta-1864': [14] };

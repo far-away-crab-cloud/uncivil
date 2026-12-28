@@ -1,5 +1,5 @@
 // The looks of the ground to choose from in the options (Terrain style). Each is one sheet with the tiles of terrain.png in the same
-// places and Fort Sumter under them, and a list of colors for what mapart.ts draws itself. art/pixellab/build_terrain_styles.py makes both.
+// places and Fort Sumter under them, and a list of colors for what mapart.ts draws itself. uncivil/art/pixellab/build_terrain_styles.py makes both.
 
 import COLORS from '../assets/tiles/styles/colors.json';
 

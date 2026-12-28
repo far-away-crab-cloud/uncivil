@@ -9,8 +9,8 @@ import { attack, createGame, endTurn, reachableTiles } from '../src/engine/rules
 import type { GameState, Scenario, Terrain, UnitType } from '../src/engine/types';
 import { WEATHER } from '../src/engine/weather';
 import { BURN_ROUNDS, burnDown, canBurn, FIRE_CHANCE, chanceOfFire, RAIN_OUT, shutByFire } from '../src/engine/wildfire';
-import { BATTLES, findBattle } from '../src/scenario/index';
-import { ABLAZE_CHANCE, DRY_ABLAZE_CHANCE, randomBattle } from '../src/scenario/random';
+import { BATTLES, findBattle } from '@setting/scenario/index';
+import { ABLAZE_CHANCE, DRY_ABLAZE_CHANCE, randomBattle } from '@setting/scenario/random';
 import { FLAME_FRAMES, FLAME_IN_FRONT, FLAME_ROWS, flameSize, flamesOn } from '../src/ui/flames';
 import { field, the, u } from './field';
 

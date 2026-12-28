@@ -6,7 +6,7 @@ import { nextAIAction } from '../src/engine/ai';
 import { nextHistoricalAction } from '../src/engine/history';
 import { createGame, endTurn, STANDARD_RULES, toBridge } from '../src/engine/rules';
 import type { GameState } from '../src/engine/types';
-import { findBattle } from '../src/scenario/index';
+import { findBattle } from '@setting/scenario/index';
 
 const ID = 'fredericksburg-1862';
 const start = (asItWas?: boolean) => createGame({ ...findBattle(ID)!, advanced: [...STANDARD_RULES], asItWas }, 1);

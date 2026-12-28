@@ -389,10 +389,10 @@ const LOOKS: Record<string, Look> = {
   wejones: { face: 'gaunt', hair: GREY, style: 'receding', beard: 'long', moustache: 'thick', hat: 'slouch', brow: 'stern', lined: true },
   whflee: { face: 'round', hair: DARK, style: 'wavy', beard: 'full', moustache: 'thick', hat: 'slouch', brow: 'calm' },
   hbmcclellan: { face: 'oval', hair: DARK, style: 'short', beard: 'short', moustache: 'thick', brow: 'worried' },
-  // the surgeons, until they are on a sheet (art/pixellab/ambulance-prompts.md)
+  // the surgeons, until they are on a sheet (uncivil/art/pixellab/ambulance-prompts.md)
   letterman: { face: 'gaunt', hair: DARK, style: 'wavy', beard: 'goatee', moustache: 'droop', brow: 'calm' },
   hmcguire: { face: 'gaunt', hair: DARK, style: 'receding', moustache: 'droop', brow: 'calm' },
-  // Galveston and Mobile Bay, and Myer in the tutorial, until portraits-9 is made (art/pixellab/portraits-9-prompts.md)
+  // Galveston and Mobile Bay, and Myer in the tutorial, until portraits-9 is made (uncivil/art/pixellab/portraits-9-prompts.md)
   myer: { face: 'gaunt', hair: DARK, style: 'short', beard: 'goatee', moustache: 'thick', brow: 'calm' },
   burrell: { face: 'round', hair: BROWN, style: 'short', beard: 'full', moustache: 'thick', hat: 'kepi', brow: 'worried' },
   renshaw: { face: 'gaunt', hair: GREY, style: 'wavy', beard: 'sideburns', hat: 'kepi', brow: 'stern' },
@@ -420,7 +420,7 @@ export const isDrawn = (ch: Character): boolean => ch.face !== CRAB_FACE && !SHE
 
 // The narrator speaks through the newspapers: small front pages, four to a row.
 const PAPERS_KEY = 'newspapers';
-const PAPERS_URL = new URL('../assets/portraits/newspapers.png', import.meta.url).href;
+const PAPERS_URL = new URL('../../uncivil/src/assets/portraits/newspapers.png', import.meta.url).href;
 const PAPER_W = 66;
 const PAPER_H = 48;
 const PAPER = { officer: 0, skirmish: 2, horsemen: 4, flag: 5, infantry: 6, train: 7, ironclad: 8, gun: 9, camp: 10, general: 11, charge: 13, fort: 14, cavalry: 15 };

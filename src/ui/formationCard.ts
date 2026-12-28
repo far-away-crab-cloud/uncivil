@@ -2,8 +2,8 @@
 
 import type * as Phaser from 'phaser';
 import type { Scenario } from '../engine/types';
-import type { Formation } from '../scenario/orderOfBattle';
-import type { Page } from '../scenario/placeNames';
+import type { Formation } from '@setting/scenario/orderOfBattle';
+import type { Page } from '@setting/scenario/placeNames';
 import { formationDetails } from './formationDetails';
 import { CARD_MIDDLE } from './personCard';
 import { canShowUnits, showUnits } from './showUnits';

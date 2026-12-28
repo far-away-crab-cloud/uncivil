@@ -3,10 +3,10 @@
 import type { BattleRecord } from '../campaign';
 import { wholePercent } from '../engine/rules';
 import type { Scenario, Side } from '../engine/types';
-import { planOf } from '../scenario/campaigns';
-import { BATTLES, findBattle } from '../scenario/index';
-import { MEANWHILE } from '../scenario/meanwhile';
-import { CAMPAIGN_OPENING, PAPERS, realPicture, SUMTER_PRINT, type PaperPicture } from '../scenario/papers';
+import { planOf } from '@setting/scenario/campaigns';
+import { BATTLES, findBattle } from '@setting/scenario/index';
+import { MEANWHILE } from '@setting/scenario/meanwhile';
+import { CAMPAIGN_OPENING, PAPERS, realPicture, SUMTER_PRINT, type PaperPicture } from '@setting/scenario/papers';
 import { SIDE_COLORS } from './theme';
 
 export interface FrontPage {

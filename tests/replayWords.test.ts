@@ -2,7 +2,7 @@
 import { expect, it, vi } from 'vitest';
 import { createGame, STANDARD_RULES } from '../src/engine/rules';
 import { Recorder, type HowFought } from '../src/replay';
-import { findBattle } from '../src/scenario/index';
+import { findBattle } from '@setting/scenario/index';
 
 vi.mock('phaser', () => ({}));
 const { findReplays, foughtUnder, outcome } = await import('../src/ui/replayWords');

@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { forecast, attack } from '../src/engine/rules';
 import { restoreWorks } from '../src/engine/works';
 import { createGame } from '../src/engine/rules';
-import { findBattle } from '../src/scenario/index';
+import { findBattle } from '@setting/scenario/index';
 import { field, the, u } from './field';
 
 it('hides whoever is in it from the first hit, and is gone for the second', () => {

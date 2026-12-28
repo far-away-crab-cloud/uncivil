@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { moveOf } from '../src/engine/bonus';
 import { performAction } from '../src/engine/actions';
 import { attack, attackRange, endTurn, forecast, inCannonade, targetsFrom } from '../src/engine/rules';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 import { field, the, u } from './field';
 
 const start = () => field(['......', '......'], [u('texans', 'union', 1, 0), u('others', 'union', 1, 1), u('foe', 'confederate', 2, 0), u('foe2', 'confederate', 2, 1)], { charges: [{ from: 1, until: 2, units: ['texans'], more: 0.25 }] });

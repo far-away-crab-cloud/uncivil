@@ -1,5 +1,5 @@
 // The window where the player sets what a random battle is like (scenario/custom.ts). The ground stays random.
-import { possible, SETTINGS, type Custom, type Setting } from '../scenario/custom';
+import { possible, SETTINGS, type Custom, type Setting } from '@setting/scenario/custom';
 import { add, openBox } from './pageBox';
 
 /** Ask for the settings, starting from those of the battle on offer. `done` gets them, unless the player thinks better of it. */

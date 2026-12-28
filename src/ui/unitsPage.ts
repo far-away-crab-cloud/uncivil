@@ -4,8 +4,8 @@
 import * as Phaser from 'phaser';
 import type { VeteranNews } from '../campaign';
 import type { GameState, Side, Unit } from '../engine/types';
-import { armyTree, type TreeRow } from '../scenario/armyTree';
-import { everyone, type Person } from '../scenario/people';
+import { armyTree, type TreeRow } from '@setting/scenario/armyTree';
+import { everyone, type Person } from '@setting/scenario/people';
 import { corpsOf, makeCorpsFlag } from './corps';
 import { makeUnitIcon } from './draw';
 import { linkWords } from './links';

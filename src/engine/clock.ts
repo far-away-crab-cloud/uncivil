@@ -2,7 +2,7 @@
 // screen. Where there is none it is worked out: an hour a turn after the last one known, and in a random battle it goes
 // by the hour that the battle starts at.
 
-import { BATTLE_PLACES } from '../scenario/where';
+import { BATTLE_PLACES } from '@setting/scenario/where';
 import { moonAt } from './moon';
 import { isNight } from './rules';
 import type { GameState } from './types';

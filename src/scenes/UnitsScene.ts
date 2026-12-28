@@ -4,7 +4,7 @@ import { sfx } from '../audio/sfx';
 import { BASE_DAMAGE, CAPTURE_POINTS, DAMAGE_SCALE, PLUNGING, TERRAIN, UNIT_STATS } from '../engine/data';
 import { gainsHeight, isBoat } from '../engine/rules';
 import type { Side, Terrain, UnitType } from '../engine/types';
-import { offeredBattles } from '../scenario/campaigns';
+import { offeredBattles } from '@setting/scenario/campaigns';
 import { addSideTag, makeUnitFigure } from '../ui/figures';
 import { drawBackdrop, drawHeading } from '../ui/menu';
 import { phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, together, type PhoneScreen } from '../ui/phoneMenu';

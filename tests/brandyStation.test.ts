@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { checkVictory, createGame, endTurn, neverBreaks, STANDARD_RULES } from '../src/engine/rules';
 import type { GameState } from '../src/engine/types';
 import { Player, Recorder, type Replay } from '../src/replay';
-import { BRANDY_STATION_HISTORY } from '../src/scenario/brandystationHistory';
-import { findBattle } from '../src/scenario/index';
+import { BRANDY_STATION_HISTORY } from '@setting/scenario/brandystationHistory';
+import { findBattle } from '@setting/scenario/index';
 import { start } from './playOut';
 
 const battle = findBattle('brandy-station-1863')!;

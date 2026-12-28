@@ -2,8 +2,8 @@
 
 import type * as Phaser from 'phaser';
 import type { Scenario } from '../engine/types';
-import type { About } from '../scenario/formationNames';
-import { isFormation, isPerson, linksIn, type Page } from '../scenario/placeNames';
+import type { About } from '@setting/scenario/formationNames';
+import { isFormation, isPerson, linksIn, type Page } from '@setting/scenario/placeNames';
 import { onTap } from './touch';
 
 export const LINK = '#1f4a8a';

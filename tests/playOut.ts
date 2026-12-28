@@ -9,8 +9,8 @@ import { ADVANCED_RULES, createGame, endTurn, fireEvents, STANDARD_RULES, type A
 import type { GameState, Scenario, ScenarioEvent } from '../src/engine/types';
 import { endOf, Recorder } from '../src/replay';
 import { replayOk } from '../src/replays';
-import { withClimate } from '../src/scenario/climate';
-import { annihilationVersion } from '../src/scenario/annihilation';
+import { withClimate } from '@setting/scenario/climate';
+import { annihilationVersion } from '@setting/scenario/annihilation';
 
 export type Kind = 'standard' | 'every rule' | 'annihilation';
 export const KINDS: Kind[] = ['standard', 'every rule', 'annihilation'];

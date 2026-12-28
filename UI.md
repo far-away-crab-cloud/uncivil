@@ -9,7 +9,7 @@ here changes, change it here in the same commit.
 - **Bright and bold, like a handheld game.** Everything has a thick navy edge (`EDGE`) and a hard shadow. Buttons are plates that lean to the
   right, with a darker lip at the foot (`drawPlate`); panels are cream with round corners (`panel`), dialog boxes have a blue frame, and headings sit on plaques.
   Quiet blue and red stripes are behind the menus (`drawBackdrop`); the main menu has the bright ones, with the two generals, Grant and Lee. The colors are in
-  `src/ui/theme.ts` and `LOOKS` in `src/ui/widgets.ts`, and `art/build_interface.py` makes the pieces. No brown, no wood.
+  `src/ui/theme.ts` and `LOOKS` in `src/ui/widgets.ts`, and `uncivil/art/build_interface.py` makes the pieces. No brown, no wood.
 - **One pixel lettering** everywhere, through `lettering(size)`. Only newspaper headlines have a face of their own.
 - The screen is 1280 by 720 in the game's own measure, whatever the window. The map is on the left, with the side panel to
   its right.
@@ -78,7 +78,7 @@ here changes, change it here in the same commit.
 - **Names are links.** Anybody on the People screen, any place on the Places screen and any formation on the Units screen named in any text is blue and underlined, and a click opens the page over the screen.
   The letters of the text itself are colored (`linkWords`): never lay a second copy of them on top, which is hard to read.
   Closing it goes back to the same line of the same text (`linkNames`). A name that may be two people or two places stays plain. A place or a formation is a link only the first time a text names it, so that the text is not all links.
-  A formation is the one of that battle and of the side that speaks. Where that doesn't settle it, numbers after the name are the links, "First Corps ([1] or [2])": lay out `withChoices(text, battle)` before `linkNames` (`src/scenario/formationNames.ts`).
+  A formation is the one of that battle and of the side that speaks. Where that doesn't settle it, numbers after the name are the links, "First Corps ([1] or [2])": lay out `withChoices(text, battle)` before `linkNames` (`uncivil/src/scenario/formationNames.ts`).
 - On a phone the buttons of a newspaper are beside it, and on a tablet in a row under it: whichever lets the page be larger.
 - After a battle the player lost, a plate across the top edge of each front page says why: the turn, and what ended it. The paper is the winner's.
 - A newspaper comes in the first time like in an old film, in one of four ways at random (`src/ui/paperEntrances.ts`), in a second or two, with **Read more on Wikipedia** and the button onward under it. Pages come back without it.

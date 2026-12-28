@@ -7,7 +7,7 @@ import { arrived, errandFor } from '../src/engine/errand';
 import { awaitsOrders, endTurn, takesNoOrders, terrainAt } from '../src/engine/rules';
 import type { GameState, Scenario } from '../src/engine/types';
 import { Player, Recorder } from '../src/replay';
-import { BATTLES, findBattle } from '../src/scenario/index';
+import { BATTLES, findBattle } from '@setting/scenario/index';
 import { unitRow } from '../src/ui/unitRow';
 import { field, the, u } from './field';
 import { start } from './playOut';

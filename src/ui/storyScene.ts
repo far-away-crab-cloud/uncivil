@@ -6,10 +6,10 @@ import { INK_NUM } from './theme';
 export type Moment = 'union-victory' | 'confederate-victory' | 'defeat' | 'surrender';
 
 const URLS: Record<Moment, string> = {
-  'union-victory': new URL('../assets/scenes/union-victory.png', import.meta.url).href,
-  'confederate-victory': new URL('../assets/scenes/confederate-victory.png', import.meta.url).href,
-  defeat: new URL('../assets/scenes/defeat.png', import.meta.url).href,
-  surrender: new URL('../assets/scenes/surrender.png', import.meta.url).href,
+  'union-victory': new URL('../../uncivil/src/assets/scenes/union-victory.png', import.meta.url).href,
+  'confederate-victory': new URL('../../uncivil/src/assets/scenes/confederate-victory.png', import.meta.url).href,
+  defeat: new URL('../../uncivil/src/assets/scenes/defeat.png', import.meta.url).href,
+  surrender: new URL('../../uncivil/src/assets/scenes/surrender.png', import.meta.url).href,
 };
 export const SCENE_W = 344;
 export const SCENE_H = 192;

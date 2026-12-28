@@ -1,8 +1,8 @@
 // Where a speaker's portrait stands on the map (src/ui/bubble.ts).
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../src/engine/rules';
-import { BATTLES } from '../src/scenario/index';
-import { COMMANDS } from '../src/scenario/command';
+import { BATTLES } from '@setting/scenario/index';
+import { COMMANDS } from '@setting/scenario/command';
 import { marksFor } from '../src/ui/chainMarks';
 import { behindLines, headPlace, whereabouts, type Box } from '../src/ui/bubble';
 

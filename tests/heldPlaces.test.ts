@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../src/engine/rules';
-import { MALVERN_HILL } from '../src/scenario/malvernhill';
-import { BATTLES } from '../src/scenario/index';
+import { MALVERN_HILL } from '@setting/scenario/malvernhill';
+import { BATTLES } from '@setting/scenario/index';
 import { heldPlaces } from '../src/ui/heldPlaces';
 
 describe('a place that a battle is fought over until dark', () => {

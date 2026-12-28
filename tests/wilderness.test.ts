@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { canRout, checkVictory, createGame, shielded, STANDARD_RULES } from '../src/engine/rules';
 import { battleBefore } from '../src/replay';
-import { findBattle } from '../src/scenario/index';
+import { findBattle } from '@setting/scenario/index';
 
 const battle = () => findBattle('wilderness-1864')!;
 const comes = (sc: ReturnType<typeof battle>, id: string) => sc.reinforcements.find((r) => r.units.some((u) => u.id === id))?.turn;

@@ -1,8 +1,8 @@
 // The turns left, in the list of objectives.
 import { describe, expect, it } from 'vitest';
 import { createGame, endTurn, holdOut } from '../src/engine/rules';
-import { annihilationVersion } from '../src/scenario/annihilation';
-import { BATTLES, TUTORIAL } from '../src/scenario';
+import { annihilationVersion } from '@setting/scenario/annihilation';
+import { BATTLES, TUTORIAL } from '@setting/scenario';
 
 describe('holding out', () => {
   it.each(BATTLES.map((b) => [b.id, b] as const))('%s: counts down to the last turn, and names whoever wins then', (_, b) => {

@@ -8,10 +8,10 @@ import { addressOf, datesOf, finishHome, jpegSize, openBattles, shotOf, SITE, si
 import { askedBattle, battleLink } from '../src/battleLink';
 import { UNIT_STATS } from '../src/engine/data';
 import { cut, pngSize, readPng, writePng } from '../scripts/png';
-import { BATTLES } from '../src/scenario/index';
-import { OFFERED } from '../src/scenario/openPlans';
-import { everyone } from '../src/scenario/people';
-import { everyPlace } from '../src/scenario/places';
+import { BATTLES } from '@setting/scenario/index';
+import { OFFERED } from '@setting/scenario/openPlans';
+import { everyone } from '@setting/scenario/people';
+import { everyPlace } from '@setting/scenario/places';
 import { UNIT_NOTES } from '../src/ui/unitNotes';
 
 const { pages, copies, cuts } = sitePages(jpegSize, readFileSync('RULES.md', 'utf8'), readFileSync('CHANGES.md', 'utf8'));
@@ -215,7 +215,7 @@ describe('the places', () => {
   it('are each on the page of their battles with picture and story, and on the list of places with the way there', () => {
     expect(places.length).toBeGreaterThan(100);
     for (const p of places) {
-      expect(existsSync(`src/assets/places/${p.id}.png`), p.id).toBe(true);
+      expect(existsSync(`uncivil/src/assets/places/${p.id}.png`), p.id).toBe(true);
       expect(hub, p.id).toContain(`<li id="${p.id}"><img src="../places/${p.id}.png"`);
       for (const b of battles.filter((x) => p.battles.some((y) => y.id === x.id))) {
         const html = pageOf(`battles/${slug(b.title)}/index.html`).html;

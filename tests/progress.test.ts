@@ -7,10 +7,10 @@ import { awardCampaign, awardMedal, campaignMedal, goalsFor, honorFor, medalCoun
 import { addProfile, badName, currentProfile, putBattleAside, removeProfile, setProfile } from '../src/profiles';
 import { reloadCampaign } from '../src/campaign';
 import { reloadMedals } from '../src/medals';
-import { battlesIn, PLANS, plansFor, WAR, WAR_ORDER, whenFought } from '../src/scenario/campaigns';
-import { notOffered, OFFERED } from '../src/scenario/openPlans';
-import { HANDOVERS, OPENINGS } from '../src/scenario/openings';
-import { BATTLES } from '../src/scenario/index';
+import { battlesIn, PLANS, plansFor, WAR, WAR_ORDER, whenFought } from '@setting/scenario/campaigns';
+import { notOffered, OFFERED } from '@setting/scenario/openPlans';
+import { HANDOVERS, OPENINGS } from '@setting/scenario/openings';
+import { BATTLES } from '@setting/scenario/index';
 import { ADVANCED_RULES } from '../src/engine/rules';
 import * as options from '../src/ui/settings';
 import { asideBattle, deleteProfile, newProfile, playAs, readSave } from '../src/saves';

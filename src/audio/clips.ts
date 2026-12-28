@@ -1,7 +1,7 @@
-// Recorded sound effects: the files in src/assets/sounds, made by scripts/make-sounds.ts. `name-1.mp3`, `name-2.mp3`
+// Recorded sound effects: the files in uncivil/src/assets/sounds, made by scripts/make-sounds.ts. `name-1.mp3`, `name-2.mp3`
 // are takes of one sound, and a random one plays. A sound without a file is synthesized in sfx.ts instead.
 
-const FILES = import.meta.glob<string>('../assets/sounds/*.mp3', { query: '?url', import: 'default', eager: true });
+const FILES = import.meta.glob<string>('../../uncivil/src/assets/sounds/*.mp3', { query: '?url', import: 'default', eager: true });
 
 /** Every clip is brought to this peak, so that `vol` means the same for all of them. */
 const PEAK = 0.9;

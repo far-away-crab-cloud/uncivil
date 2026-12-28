@@ -7,7 +7,7 @@ import type { GameState } from '../src/engine/types';
 import { lossLine, starGoals } from '../src/engine/why';
 import { doWork, WORK_HELP, WORK_LABEL, workOptions, worksStamp, workTiles } from '../src/engine/works';
 import { WORKS } from '../src/replay';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 import { field, the, u } from './field';
 
 /** Fields, woods (f), a road (=) and a hill (h) in the top row; the Confederates far to the right. */

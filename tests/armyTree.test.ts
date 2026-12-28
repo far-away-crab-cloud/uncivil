@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../src/engine/rules';
 import { lineageOf } from '../src/engine/veterans';
-import { armyTree } from '../src/scenario/armyTree';
-import { BATTLES } from '../src/scenario/index';
-import { randomBattleById, randomBattleId } from '../src/scenario/random';
+import { armyTree } from '@setting/scenario/armyTree';
+import { BATTLES } from '@setting/scenario/index';
+import { randomBattleById, randomBattleId } from '@setting/scenario/random';
 
 const battle = (id: string) => createGame(BATTLES.find((b) => b.id === id)!, 1);
 const unitsOf = (rows: ReturnType<typeof armyTree>) => rows.flatMap((r) => (r.kind === 'unit' ? [r] : []));

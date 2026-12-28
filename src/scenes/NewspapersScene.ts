@@ -13,7 +13,7 @@ import { phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from
 import { GAME_H, INK, lettering } from '../ui/theme';
 import { onTap } from '../ui/touch';
 import { makeButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
-import { BATTLES } from '../scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 
 const FAINT = '#55607f';
 /** The size of a front page as it is printed (ui/newspaper.ts). */

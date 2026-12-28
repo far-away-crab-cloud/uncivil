@@ -1,8 +1,8 @@
 // The Newspapers screen: every front page in the game is on it, except the crab's.
 import { describe, expect, it } from 'vitest';
-import { BATTLES } from '../src/scenario';
-import { MEANWHILE } from '../src/scenario/meanwhile';
-import { PAPERS, realPicture } from '../src/scenario/papers';
+import { BATTLES } from '@setting/scenario';
+import { MEANWHILE } from '@setting/scenario/meanwhile';
+import { PAPERS, realPicture } from '@setting/scenario/papers';
 import { archive } from '../src/ui/frontPages';
 
 const rows = archive();

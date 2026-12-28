@@ -7,7 +7,7 @@ import { onTap } from './touch';
 import { makeButton, picture, type Picture } from './widgets';
 
 const KEY = 'tabs';
-const URL_ = new URL('../assets/menu/tabs.png', import.meta.url).href;
+const URL_ = new URL('../../uncivil/src/assets/menu/tabs.png', import.meta.url).href;
 /** One tab in the picture: the open one, with the closed one under it. */
 const TAB = { w: 128, h: 40 };
 const LAP = 6; // how far they reach into the box, over its frame

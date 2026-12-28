@@ -6,7 +6,7 @@ import { campaigns } from '../campaign';
 import { shareLeft, wholePercent } from '../engine/rules';
 import type { GameState } from '../engine/types';
 import { medalFor } from '../medals';
-import { planOf } from '../scenario/campaigns';
+import { planOf } from '@setting/scenario/campaigns';
 import type { Replay } from '../replay';
 import { replayCode } from '../replays';
 import { otherTabs } from '../tabs';

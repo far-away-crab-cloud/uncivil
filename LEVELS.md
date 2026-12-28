@@ -15,7 +15,7 @@ balanced is in [BALANCE.md](BALANCE.md).
 
 **Easy is the default** (December 2026: not Normal yet).
 
-**Until further notice (December 27, 2026), only the battles of the campaigns on offer are balanced or measured** (`OFFERED` in `src/scenario/openPlans.ts`). The others are put away, and are looked at again when their campaign comes back.
+**Until further notice (December 27, 2026), only the battles of the campaigns on offer are balanced or measured** (`OFFERED` in `uncivil/src/scenario/openPlans.ts`). The others are put away, and are looked at again when their campaign comes back.
 
 - The wins are averages over every battle, from both sides. They come from computer-vs-computer games,
   and are older than some of the later changes to the battles. A person who plays better than the

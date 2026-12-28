@@ -3,7 +3,7 @@
 import { difficultyName } from '../engine/difficulty';
 import { ADVANCED_RULES, FIXED_RULES, LOOSE_RULES, STANDARD_RULES, VIEW_RULES } from '../engine/rules';
 import type { Replay } from '../replay';
-import { findBattle } from '../scenario/index';
+import { findBattle } from '@setting/scenario/index';
 import { aboutBattle } from './battleSearch';
 import { search } from './search';
 import { getTimeFormat } from './settings';

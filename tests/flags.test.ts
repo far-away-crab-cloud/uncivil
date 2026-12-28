@@ -1,19 +1,19 @@
 // The flags of the Units screen: which formation had which, and on which day.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { findBattle } from '../src/scenario';
-import { flagOf, FRAMES } from '../src/scenario/flags';
-import { formations, type Formation } from '../src/scenario/orderOfBattle';
+import { findBattle } from '@setting/scenario';
+import { flagOf, FRAMES } from '@setting/scenario/flags';
+import { formations, type Formation } from '@setting/scenario/orderOfBattle';
 
 const the = (full: string, side: Formation['side'], army?: string) => formations().find((f) => f.full === full && f.side === side && (!army || f.army === army))!;
 const at = (f: Formation, id: string) => flagOf(f, findBattle(id)).frame;
 
 describe('flags', () => {
   it('are on the sheet in the order that it was put together, with room for all', () => {
-    const script = readFileSync('art/pixellab/build_standards.py', 'utf8');
+    const script = readFileSync('uncivil/art/pixellab/build_standards.py', 'utf8');
     const names = [.../names = \[([^\]]+)\]/.exec(script)![1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
     expect(names).toEqual([...FRAMES]);
-    const png = readFileSync('src/assets/flags/standards.png');
+    const png = readFileSync('uncivil/src/assets/flags/standards.png');
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1320, 100 * Math.ceil(FRAMES.length / 10)]); // 128x96 each, with a clear edge of 2 round it
   });
 

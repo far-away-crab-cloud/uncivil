@@ -1,4 +1,4 @@
-// Makes the game's sound effects with ElevenLabs and saves them in src/assets/sounds. It costs ElevenLabs credits.
+// Makes the game's sound effects with ElevenLabs and saves them in uncivil/src/assets/sounds. It costs ElevenLabs credits.
 //
 //   npx tsx scripts/make-sounds.ts                 list the sounds and which are missing (free)
 //   npx tsx scripts/make-sounds.ts --make          make the missing ones
@@ -10,7 +10,7 @@ import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js';
 import { existsSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const OUT = fileURLToPath(new URL('../src/assets/sounds/', import.meta.url));
+const OUT = fileURLToPath(new URL('../uncivil/src/assets/sounds', import.meta.url));
 const FIELD = 'American Civil War, 1860s, outdoors, realistic, no music, no voices.';
 const BUGLE = 'Solo army bugle, 1860s, played outdoors, bright and clear, no drums, no other instruments, no voices.';
 const DRUM = 'Solo rope-tension military snare drum, 1860s, outdoors, no other instruments, no voices.';

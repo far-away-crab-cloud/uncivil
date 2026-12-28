@@ -1,8 +1,8 @@
 // The names in the scenes that open a campaign, which open pages of the People screen.
 import { describe, expect, it } from 'vitest';
-import { mentions, NAMES } from '../src/scenario/mentions';
-import { HANDOVERS, OPENINGS } from '../src/scenario/openings';
-import { everyone } from '../src/scenario/people';
+import { mentions, NAMES } from '@setting/scenario/mentions';
+import { HANDOVERS, OPENINGS } from '@setting/scenario/openings';
+import { everyone } from '@setting/scenario/people';
 
 const people = everyone();
 const texts = [...Object.values(OPENINGS).flat(), ...Object.values(HANDOVERS)].flatMap((s) => (s ? [s.text] : []));

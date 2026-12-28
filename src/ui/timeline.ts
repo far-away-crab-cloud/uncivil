@@ -4,7 +4,7 @@
 
 import * as Phaser from 'phaser';
 import { battlesOf, campaignOf, lockedBy, nextBattle, warSoFar } from '../campaign';
-import { battlesIn, WAR, whenFought, type Plan } from '../scenario/campaigns';
+import { battlesIn, WAR, whenFought, type Plan } from '@setting/scenario/campaigns';
 import { battlesOnTimeline, nameLines, plansOnTimeline } from './timelineNames';
 import type { Side } from '../engine/types';
 import { sfx } from '../audio/sfx';

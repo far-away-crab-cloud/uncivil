@@ -5,7 +5,7 @@ a note, the log, a rule in [RULES.md](RULES.md), the Changes box. The jokes have
 [HUMOR.md](HUMOR.md). Both apply to every line.
 
 **The reader has never heard of the battle.** These rules come from going through Fort Sumter and First Bull Run line by line in
-December 2026. `src/scenario/fortsumter.ts` and `src/scenario/bullrun.ts` are the examples to follow.
+December 2026. `uncivil/src/scenario/fortsumter.ts` and `uncivil/src/scenario/bullrun.ts` are the examples to follow.
 
 ## Say what you mean
 
@@ -46,9 +46,9 @@ December 2026. `src/scenario/fortsumter.ts` and `src/scenario/bullrun.ts` are th
 
 - **Wherever a text names somebody who is on the People screen, or a place on the Places screen, the name is a link that opens the page over the screen:** orders,
   dialog, narration, notes, newspapers, descriptions. A new place that shows text calls `linkNames` (`src/ui/links.ts`).
-- The links find the names by themselves (`src/scenario/named.ts`). Write a rank or a first name where a family name could be
+- The links find the names by themselves (`uncivil/src/scenario/named.ts`). Write a rank or a first name where a family name could be
   a word, a place or two people: "General Hill" is nobody for sure where both A. P. and D. H. Hill fight.
-- Places are found by `src/scenario/placeNames.ts`: by the name or the `aka` on the battle's own map, and elsewhere only if the whole
+- Places are found by `uncivil/src/scenario/placeNames.ts`: by the name or the `aka` on the battle's own map, and elsewhere only if the whole
   war has one place of that name. "The hill" and "the river" stay plain. Write the name once where it helps.
 
 ## What is said is true in the game

@@ -1,5 +1,5 @@
 // Paints a battle map from 32x32 pixel tiles cut out of sheets made with PixelLab (see
-// art/pixellab). What the sheets lack is drawn here in their colors: fords, river banks and
+// uncivil/art/pixellab). What the sheets lack is drawn here in their colors: fords, river banks and
 // diagonal creeks. Beaches and cliffs are bent out of straight strips.
 
 import * as Phaser from 'phaser';
@@ -28,7 +28,7 @@ const T = 16;
 /** A map is painted this many times larger than its pixels, with hard edges, and then reduced smoothly. */
 const ZOOM = 4;
 
-// Tiles by number, in the order of art/pixellab/build_terrain.py. Pieces that join come in one tile for each
+// Tiles by number, in the order of uncivil/art/pixellab/build_terrain.py. Pieces that join come in one tile for each
 // shape, named by its open sides (north 1, east 2, south 4, west 8), and are turned to fit.
 type Pieces = Partial<Record<number, number>>;
 const ROAD: Pieces = { 5: 8, 6: 9, 7: 10, 15: 11, 4: 12 };

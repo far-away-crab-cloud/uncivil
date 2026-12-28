@@ -6,8 +6,8 @@ import { nextHistoricalAction } from '../src/engine/history';
 import { packState, unpackState } from '../src/engine/keep';
 import { awayCount, checkVictory, createGame, endTurn, escape, fireEvents, landingLeft, leavesMap, mayLeave, raftIn, STANDARD_RULES, terrainAt, toBridge } from '../src/engine/rules';
 import type { AIOrder, GameState, Scenario } from '../src/engine/types';
-import { withClimate } from '../src/scenario/climate';
-import { BATTLES } from '../src/scenario/index';
+import { withClimate } from '@setting/scenario/climate';
+import { BATTLES } from '@setting/scenario/index';
 import { field, the, u } from './field';
 
 const exit: Scenario['exit'] = { side: 'union', x: 0, need: 9, what: 'The army' };

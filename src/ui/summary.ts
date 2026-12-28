@@ -17,7 +17,7 @@ import { drawUnits } from './unitsPage';
 import { onAction } from './controls';
 import { linkWords } from './links';
 import { openPage } from './newspaper';
-import { PAPERS } from '../scenario/papers';
+import { PAPERS } from '@setting/scenario/papers';
 
 const n = (x: number) => x.toLocaleString('en-US');
 const SIDES: Side[] = ['union', 'confederate'];

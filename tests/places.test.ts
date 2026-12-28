@@ -1,9 +1,9 @@
 // The Places screen: what they say about the maps is so, and each has its picture.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BATTLES, TUTORIAL } from '../src/scenario';
-import { planOf } from '../src/scenario/campaigns';
-import { captionOf, everyPlace, faceOf } from '../src/scenario/places';
+import { BATTLES, TUTORIAL } from '@setting/scenario';
+import { planOf } from '@setting/scenario/campaigns';
+import { captionOf, everyPlace, faceOf } from '@setting/scenario/places';
 
 const places = everyPlace();
 const battles = [TUTORIAL, ...BATTLES];
@@ -43,10 +43,10 @@ describe('Places', () => {
   });
 
   it('each have a picture of the right size, and there are no pictures of anything else', () => {
-    const files = readdirSync('src/assets/places').filter((f) => f.endsWith('.png'));
+    const files = readdirSync('uncivil/src/assets/places').filter((f) => f.endsWith('.png'));
     expect(files.sort()).toEqual(places.map((p) => `${p.id}.png`).sort());
     for (const f of files) {
-      const head = readFileSync(`src/assets/places/${f}`);
+      const head = readFileSync(`uncivil/src/assets/places/${f}`);
       expect([head.readUInt32BE(16), head.readUInt32BE(20)], f).toEqual([192, 144]);
     }
   });

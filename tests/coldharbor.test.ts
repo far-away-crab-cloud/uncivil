@@ -4,7 +4,7 @@ import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
 import { createGame, endTurn, fireEvents, parseMap, STANDARD_RULES } from '../src/engine/rules';
 import { workTiles } from '../src/engine/works';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 import { field, the, u } from './field';
 
 const start = () => field(['.....', '.....'], [u('a', 'union', 0, 0), u('guns', 'union', 0, 1, 'artillery'), u('foe', 'confederate', 4, 0)], { allDig: 2 });

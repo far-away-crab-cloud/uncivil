@@ -10,6 +10,8 @@ Before you start on anything, read these:
 
 Work goes to `main`, which is the next version. The site is published from `v1.x`, which changes only by pull requests against it: README.md, Branches and releases, says how a fix or a release gets there.
 
+What belongs to the American Civil War goes into `uncivil/`, and nothing new that names it goes into `src/`: README.md, One engine, more than one war. `tests/setting.test.ts` fails otherwise.
+
 And when it concerns them:
 
 - [RULES.md](RULES.md): the rules of play, as for a tabletop game. The rules may be changed there first, and the code follows: when it was edited, or its test fails, do what its last section says. Changing a rule in the code changes it there, in the same commit.

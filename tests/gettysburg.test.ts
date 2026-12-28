@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { createGame, endTurn, STANDARD_RULES } from '../src/engine/rules';
 import type { GameState } from '../src/engine/types';
 import { Player, Recorder, type Replay } from '../src/replay';
-import { GETTYSBURG_HISTORY } from '../src/scenario/gettysburgHistory';
-import { findBattle } from '../src/scenario/index';
-import { menOf } from '../src/scenario/men';
+import { GETTYSBURG_HISTORY } from '@setting/scenario/gettysburgHistory';
+import { findBattle } from '@setting/scenario/index';
+import { menOf } from '@setting/scenario/men';
 import { start } from './playOut';
 
 const battle = findBattle('gettysburg-1863')!;

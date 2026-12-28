@@ -6,7 +6,7 @@ import { moraleNeeds } from '../src/engine/morale';
 import { canCounter, computeDamage, endTurn, FIXED_RULES, forecast, STANDARD_RULES } from '../src/engine/rules';
 import type { GameState, Scenario, UnitSpec } from '../src/engine/types';
 import { Player, Recorder } from '../src/replay';
-import { findBattle } from '../src/scenario/index';
+import { findBattle } from '@setting/scenario/index';
 import { menuCells, menuOrder } from '../src/ui/orderMenu';
 import { unitRow } from '../src/ui/unitRow';
 import { field, the, u } from './field';

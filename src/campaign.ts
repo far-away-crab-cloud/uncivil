@@ -5,9 +5,9 @@ import { commanderOf } from './engine/bonus';
 import { dueTurn, fights, FIXED_RULES, GAME_NEWS, RULE_NEWS, ruleList, type AdvancedRule } from './engine/rules';
 import type { Career, GameState, Scenario, Side, Unit, UnitSpec, WinReason } from './engine/types';
 import { lineageOf, MAX_STARS, STAR_DAMAGE } from './engine/veterans';
-import { BATTLES } from './scenario/index';
-import { battlesFor, planOf, PLANS, WAR, WAR_ORDER, whenFought } from './scenario/campaigns';
-import { notOffered } from './scenario/openPlans';
+import { BATTLES } from '@setting/scenario/index';
+import { battlesFor, planOf, PLANS, WAR, WAR_ORDER, whenFought } from '@setting/scenario/campaigns';
+import { notOffered } from '@setting/scenario/openPlans';
 import { getAdvanced, getHistorical } from './ui/settings';
 
 /** How a battle ended. Campaigns saved by older versions only know the winner. */

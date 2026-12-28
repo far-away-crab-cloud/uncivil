@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../src/engine/rules';
 import type { UnitSpec } from '../src/engine/types';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 import { unitRow, whyUnder } from '../src/ui/unitRow';
 import { field, the, u } from './field';
 

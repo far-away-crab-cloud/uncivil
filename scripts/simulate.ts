@@ -15,7 +15,7 @@ import { nextAIAction } from '../src/engine/ai';
 import { evaluate } from '../src/engine/eval';
 import { ADVANCED_RULES, createGame, endTurn, fireEvents, ruleList, STANDARD_RULES, strength } from '../src/engine/rules';
 import type { GameState, Side } from '../src/engine/types';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 
 const games = Number(process.argv[2] ?? 200);
 const verbose = process.argv.includes('-v');

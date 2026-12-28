@@ -1,10 +1,10 @@
 // The page of a place: its picture, where it is, the battles it was in, and what happened there.
 
 import type * as Phaser from 'phaser';
-import { withChoices } from '../scenario/formationNames';
-import { findBattle } from '../scenario';
-import type { Page } from '../scenario/placeNames';
-import type { Place } from '../scenario/places';
+import { withChoices } from '@setting/scenario/formationNames';
+import { findBattle } from '@setting/scenario';
+import type { Page } from '@setting/scenario/placeNames';
+import type { Place } from '@setting/scenario/places';
 import { clipped, endOf } from './clipped';
 import { linkFormations, linkWords } from './links';
 import { openPage } from './newspaper';

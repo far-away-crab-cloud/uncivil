@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { GameResult } from '../src/engine/types';
 import { howItEnded, lookBack } from '../src/ui/ending';
-import { BATTLES } from '../src/scenario/index';
-import { PAPERS } from '../src/scenario/papers';
+import { BATTLES } from '@setting/scenario/index';
+import { PAPERS } from '@setting/scenario/papers';
 import { field, u } from './field';
 import { createGame, endTurn } from '../src/engine/rules';
 import { performAction } from '../src/engine/actions';

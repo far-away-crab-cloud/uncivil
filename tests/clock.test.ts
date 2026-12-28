@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { momentInWords, timeOf, partOfDay, onDial, to24, clockAt } from '../src/engine/clock';
 import { moonAt } from '../src/engine/moon';
-import { BATTLE_PLACES } from '../src/scenario/where';
+import { BATTLE_PLACES } from '@setting/scenario/where';
 import { createGame, isNight } from '../src/engine/rules';
-import { BATTLES, findBattle } from '../src/scenario/index';
-import { randomBattle, STARTS } from '../src/scenario/random';
+import { BATTLES, findBattle } from '@setting/scenario/index';
+import { randomBattle, STARTS } from '@setting/scenario/random';
 
 const at = (id: string, turn: number) => ({ ...createGame(findBattle(id)!, 1), turn });
 

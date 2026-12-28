@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../src/engine/rules';
 import type { UnitType } from '../src/engine/types';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 import { whyNot } from '../src/ui/whyNot';
 
 const state = createGame(BATTLES.find((b) => b.id === 'antietam-1862')!, 1);

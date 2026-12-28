@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { playOn, toPlayOn, unionShare, type End } from '../src/engine/lookahead';
 import { createGame } from '../src/engine/rules';
 import { breakingPoint, why } from '../src/engine/why';
-import { BATTLES, findBattle } from '../src/scenario/index';
-import { remark } from '../src/scenario/remarks';
+import { BATTLES, findBattle } from '@setting/scenario/index';
+import { remark } from '@setting/scenario/remarks';
 
 const start = (id: string) => createGame(findBattle(id)!);
 const BULL_RUN = BATTLES.find((b) => b.title === 'Second Bull Run')!.id;

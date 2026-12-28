@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import * as camp from '../src/scenario/camp';
+import * as camp from '@setting/scenario/camp';
 import { phoneWords, tapWords } from '../src/ui/tapWords';
 
 /** Every string in a value, however deep. */

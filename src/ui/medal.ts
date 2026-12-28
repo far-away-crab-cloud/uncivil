@@ -2,18 +2,18 @@
 
 import * as Phaser from 'phaser';
 import type { Side } from '../engine/types';
-import { WAR } from '../scenario/campaigns';
-import { TUTORIAL } from '../scenario/index';
+import { WAR } from '@setting/scenario/campaigns';
+import { TUTORIAL } from '@setting/scenario/index';
 import { makeSideFlag } from './flags';
 import { getSideLetters } from './settings';
 import { lettering, SIDE_COLORS } from './theme';
 
-const SHEET = new URL('../assets/medals/medals.png', import.meta.url).href;
+const SHEET = new URL('../../uncivil/src/assets/medals/medals.png', import.meta.url).href;
 const KEY = 'medals';
 const FRAME = { frameWidth: 44, frameHeight: 64 };
 /**
  * The battle on each column of the sheet, and the gray medal after them. Bronze, silver and gold are the rows.
- * A battle added later goes at the end, whatever its date, as in EXTRA in art/pixellab/build_medals.py.
+ * A battle added later goes at the end, whatever its date, as in EXTRA in uncivil/art/pixellab/build_medals.py.
  */
 const ORDER = [
   TUTORIAL.id, 'bull-run-1861', 'wilsons-creek-1861', 'fort-donelson-1862', 'shiloh-1862', 'gaines-mill-1862', 'second-bull-run-1862', 'antietam-1862',
@@ -23,9 +23,9 @@ const ORDER = [
 ];
 const COLUMNS = ORDER.length + 1;
 
-const HONORS = new URL('../assets/medals/honors.png', import.meta.url).href;
-const CAMPAIGNS = new URL('../assets/medals/campaigns.png', import.meta.url).href;
-/** The campaign on each column of its sheet, as in CAMPAIGNS in art/pixellab/build_medals.py. */
+const HONORS = new URL('../../uncivil/src/assets/medals/honors.png', import.meta.url).href;
+const CAMPAIGNS = new URL('../../uncivil/src/assets/medals/campaigns.png', import.meta.url).href;
+/** The campaign on each column of its sheet, as in CAMPAIGNS in uncivil/art/pixellab/build_medals.py. */
 const CAMPAIGN_ORDER = [
   'potomac-1', 'tennessee-1', 'potomac-2', 'tennessee-2', 'cumberland', 'sherman', 'potomac-3', 'valley', 'navy', 'far-west', 'virginia-1', 'confederate-tennessee-1',
   'mississippi-1', 'virginia-2', 'mississippi-2', 'confederate-tennessee-2', 'confederate-tennessee-3', 'virginia-3', 'confederate-valley', 'confederate-coast', 'confederate-far-west', 'war:union', 'war:confederate',
@@ -96,7 +96,7 @@ export function makeMedal(scene: Phaser.Scene, battle: string, stars: number, x:
 }
 
 /** Gold and gray stars, from the medal sheets. Each row has them 46, 26 and 20 pixels wide, side by side. */
-const STARS = new URL('../assets/medals/stars.png', import.meta.url).href;
+const STARS = new URL('../../uncivil/src/assets/medals/stars.png', import.meta.url).href;
 const STAR_SIZES = [46, 26, 20];
 
 export function loadStars(scene: Phaser.Scene) {

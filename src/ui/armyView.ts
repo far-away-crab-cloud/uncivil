@@ -1,13 +1,13 @@
 // The Units screen's two large pictures: the wall of armies, and one army on the day of a battle, with a line of its
-// battles and commanders below. src/scenario/armyChart.ts says what goes where.
+// battles and commanders below. uncivil/src/scenario/armyChart.ts says what goes where.
 
 import * as Phaser from 'phaser';
 import type { Side, Unit } from '../engine/types';
 import type { Scenario } from '../engine/types';
-import { kindOf, lanesOf, reigns, rowsOf, said, shortName, sizeOf } from '../scenario/armyChart';
-import { menShort } from '../scenario/men';
-import { leadersOf, type Day, type Formation, type Post } from '../scenario/orderOfBattle';
-import { personNamed } from '../scenario/people';
+import { kindOf, lanesOf, reigns, rowsOf, said, shortName, sizeOf } from '@setting/scenario/armyChart';
+import { menShort } from '@setting/scenario/men';
+import { leadersOf, type Day, type Formation, type Post } from '@setting/scenario/orderOfBattle';
+import { personNamed } from '@setting/scenario/people';
 import { makeUnitIcon } from './draw';
 import { makePortrait } from './portraits';
 import { makeStandard, STANDARD } from './standards';

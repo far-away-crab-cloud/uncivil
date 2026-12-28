@@ -1,0 +1,43 @@
+import { CAPTURE_POINTS, NIGHT_CUT } from '@core/engine/data';
+import { namesOf, shieldingAtStart } from '@core/engine/rules';
+import { otherSide, type Scenario, type Side } from '@core/engine/types';
+
+/** Turn numbers in words: "turn 7", "turns 8 and 9", "turns 7, 9 and 16 to 18". */
+export function turnsInWords(turns: number[]): string {
+  const runs: number[][] = [];
+  for (const t of turns) {
+    const last = runs.at(-1);
+    if (last && last.at(-1) === t - 1) last.push(t);
+    else runs.push([t]);
+  }
+  const words = runs.flatMap((r) => (r.length > 2 ? [`${r[0]} to ${r.at(-1)}`] : r.map(String)));
+  return `turn${turns.length > 1 ? 's' : ''} ${words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0]}`;
+}
+
+/**
+ * The line of the orders on the army that cannot break while its objectives are untouched (rules.ts `shielding`): to that army, and to the
+ * one that has to take them, which otherwise reads "break the enemy" and wonders why an army at 15% fights on. Null where neither side
+ * is kept so, and where the orders say it in their own words already.
+ */
+export function shieldLine(b: Scenario, side: Side): string | null {
+  const full = `${CAPTURE_POINTS}/${CAPTURE_POINTS}`;
+  if (b.briefing[side].some((l) => l.includes(full))) return null;
+  const at = (names: string[]) => `${namesOf(names.map((name) => ({ name })))} ${names.length > 1 ? 'are' : 'is'} at ${full}`;
+  const mine = shieldingAtStart(b, side);
+  if (mine.length) return `Your army cannot break while ${at(mine)}.`;
+  const theirs = shieldingAtStart(b, otherSide(side));
+  if (!theirs.length) return null;
+  return `The ${otherSide(side) === 'union' ? 'Union' : 'Confederate'} army cannot break while ${at(theirs)}: begin to take ${theirs.length > 1 ? 'one' : 'it'}, and it can.`;
+}
+
+/**
+ * The orders to a side, with a line on the army that cannot break yet, after how to win and lose, and a line on when night falls.
+ * That one comes last, so that how to win stays in view.
+ */
+export function withNights(b: Scenario, side: Side): string[] {
+  const lines = [...b.briefing[side]];
+  const shield = shieldLine(b, side);
+  if (shield) lines.splice(lines.map((l) => /^(VICTORY|DEFEAT):/.test(l)).lastIndexOf(true) + 1 || lines.length, 0, shield);
+  if (!b.nights?.length) return lines;
+  return [...lines, `It is night on ${turnsInWords(b.nights)}: fire from more than one tile away does ${NIGHT_CUT * 100}% less damage.`];
+}

@@ -1,8 +1,8 @@
 // The README lists the battles by campaign, in the order in which they are fought.
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { battlesIn, PLANS } from '../src/scenario/campaigns';
-import { BATTLES } from '../src/scenario/index';
+import { battlesIn, PLANS } from '@setting/scenario/campaigns';
+import { BATTLES } from '@setting/scenario/index';
 
 const text = readFileSync('README.md', 'utf8').replace(/\r\n/g, '\n');
 const part = (title: string) => text.split(`\n## ${title}\n`)[1].split('\n## ')[0];

@@ -2,7 +2,7 @@
 // army is destroyed. They are shared out over files, for only files are run side by side: battles-1 to battles-6.
 
 import { describe, it } from 'vitest';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 import { KINDS, tryBattle } from './playOut';
 
 const PARTS = 6;

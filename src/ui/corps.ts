@@ -2,7 +2,7 @@
 
 import * as Phaser from 'phaser';
 import type { GameState, Side } from '../engine/types';
-import { chainOver, leaderOf, type Command } from '../scenario/command';
+import { chainOver, leaderOf, type Command } from '@setting/scenario/command';
 import { inkOn, labelColor } from './labelColors';
 import { lettering } from './theme';
 

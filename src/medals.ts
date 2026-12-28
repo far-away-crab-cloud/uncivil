@@ -3,10 +3,10 @@
 import { own } from './profiles';
 import type { BattleRecord } from './campaign';
 import { campaignOf, campaigns, finishedAs, nextBattle, standing, type Campaign } from './campaign';
-import { battlesFor, PLANS } from './scenario/campaigns';
+import { battlesFor, PLANS } from '@setting/scenario/campaigns';
 import { wholePercent } from './engine/rules';
 import type { Side } from './engine/types';
-import { BATTLES, TUTORIAL } from './scenario/index';
+import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 
 /** The best win from one side of a battle. */
 export interface Win {

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { createGame } from '../src/engine/rules';
-import { CHANTILLY } from '../src/scenario/chantilly';
+import { CHANTILLY } from '@setting/scenario/chantilly';
 import { acrossMap, armyTiles, inStrip, leastMove, mostOf, uncovering, wholeMap } from '../src/ui/turnView';
 
 test('a unit with an enemy beside it draws the view more than two that stand idle', () => {

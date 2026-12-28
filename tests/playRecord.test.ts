@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { createGame } from '../src/engine/rules';
 import { countryOf, LOG_MAX, playId, playRecord, sendPlayRecord, sendVisit, visitRecord, type Played, type Where } from '../src/playRecord';
-import { BATTLES } from '../src/scenario/index';
+import { BATTLES } from '@setting/scenario/index';
 import { getPlayRecords, reloadOptions, setPlayRecords } from '../src/ui/settings';
 
 const where: Where = { profile: 'Sam', id: '0123456789', zone: 'Europe/Berlin', language: 'de-DE', browser: 'a browser', version: '1.2.3 abc' };

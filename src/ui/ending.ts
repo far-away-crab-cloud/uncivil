@@ -1,7 +1,7 @@
 // How a battle was decided, in a few words and then in full. No Phaser here, so that the tests can read it.
 
 import type { GameResult, Scenario, Side } from '../engine/types';
-import { PAPERS } from '../scenario/papers';
+import { PAPERS } from '@setting/scenario/papers';
 
 /** What decided it: "objective captured", "army broken". */
 export function decidedBy({ reason, detail }: Pick<GameResult, 'reason' | 'detail'>): string {

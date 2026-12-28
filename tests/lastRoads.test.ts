@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { awayCount, createGame, escape, leavesMap, mayLeave, STANDARD_RULES } from '../src/engine/rules';
 import type { GameState } from '../src/engine/types';
 import { Player, Recorder, type Replay } from '../src/replay';
-import { findBattle } from '../src/scenario/index';
+import { findBattle } from '@setting/scenario/index';
 import { start } from './playOut';
 
 const game = (id: string): GameState => createGame({ ...findBattle(id)!, advanced: [...STANDARD_RULES] }, 1);

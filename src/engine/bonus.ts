@@ -1,6 +1,6 @@
 // Famous commanders lend the units they lead one small advantage each.
 
-import { COMMANDS, leaderOf, seatOf, successors, type Command } from '../scenario/command';
+import { COMMANDS, leaderOf, seatOf, successors, type Command } from '@setting/scenario/command';
 import { UNIT_STATS } from './data';
 import type { Character, GameState, Side, Unit } from './types';
 

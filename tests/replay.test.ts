@@ -5,8 +5,8 @@ import { crabTurn, liveCrabs, spawnCrab } from '../src/engine/crab';
 import { createGame, endTurn } from '../src/engine/rules';
 import type { GameState } from '../src/engine/types';
 import { endOf, Player, Recorder, turnAt, turnOver, turnsOf, type Replay } from '../src/replay';
-import { withClimate } from '../src/scenario/climate';
-import { findBattle } from '../src/scenario/index';
+import { withClimate } from '@setting/scenario/climate';
+import { findBattle } from '@setting/scenario/index';
 
 /** Glorieta fought by the computer to the end, with a crab that comes up in turn 3 if asked for. */
 function fought(crab = false): Replay {

@@ -6,7 +6,7 @@
 - A test changes only when the behavior was meant to change, and the commit says so. If something could not be tested, say that too.
 - **No flaky tests, and no retries.** One that fails now and then is mended at its cause. A test waits for something to be true in the game, never for a length of time.
 - Files in `tests/old` are never made anew: they prove that old saves and replays still work.
-- **Until further notice (December 27, 2026), no battle outside the campaigns on offer is tested or balanced**: not played through, not measured, not tuned, and no new tests are written for it. The campaigns on offer are in `OFFERED` in `src/scenario/openPlans.ts`. The tests those battles already have keep running, because they guard the engine all battles share, and a browser test may still use one of them as its ground (Glorieta Pass, Shiloh).
+- **Until further notice (December 27, 2026), no battle outside the campaigns on offer is tested or balanced**: not played through, not measured, not tuned, and no new tests are written for it. The campaigns on offer are in `OFFERED` in `uncivil/src/scenario/openPlans.ts`. The tests those battles already have keep running, because they guard the engine all battles share, and a browser test may still use one of them as its ground (Glorieta Pass, Shiloh).
 
 ## What runs where
 
@@ -44,6 +44,7 @@ In `tests/`, with [Vitest](https://vitest.dev), without a browser.
 - `rules.test.ts`: moving, fighting, capturing, winning, engineers, ambulances and undo, on small maps made for each test (`field.ts`).
 - `rulebook.test.ts`: the tables and numbers of RULES.md are those of the code (`rulebook.ts` makes them from it).
 - `readme.test.ts`: the README lists the battles as the campaigns have them.
+- `setting.test.ts`: the Civil War stays in its tree, `uncivil/` (README.md, One engine, more than one war). Code crosses between the trees by `@setting` and `@core` only, and no file outside `uncivil/` may name the two sides or the war more often than `tests/settingLeft.json` says. When a file names them less often, write the list again: `UPDATE_LEFT=1 npx vitest run tests/setting.test.ts`.
 - `progress.test.ts`: campaigns, medals, profiles and save files.
 - `battleLink.test.ts`: the address that opens the game on one battle (`/?battle=gettysburg`): every battle on offer is found by the name in its link and by its id, and one that is put away or unknown opens nothing.
 - `site.test.ts`: the plain pages of the site that search engines read (`scripts/site.ts`): a page for every battle on offer and for no other, titles and descriptions of their own, no link that leads nowhere or to a spot that is not on the page, the commanders with portrait and story on the page of their side and nobody from a battle that is put away, the portraits cut from their sheets (`scripts/png.ts`), every place with its picture, every kind of unit, each unit beside the commander it is under, every version of the changes, the rule book chapter by chapter (`scripts/markdown.ts`), the sitemap and that a page gets a new day in it only when it changed, and what the game's own page says about itself.

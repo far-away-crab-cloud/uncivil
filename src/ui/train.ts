@@ -7,8 +7,8 @@ import { MAP_X, MAP_Y, TILE } from './theme';
 
 /** The Union's faces west and the Confederates' east. Phaser misplaces a flipped picture that is cropped, so neither is turned around here. */
 const PICTURES: Record<Side, string> = {
-  union: new URL('../assets/units/union-train.png', import.meta.url).href,
-  confederate: new URL('../assets/units/confederate-train.png', import.meta.url).href,
+  union: new URL('../../uncivil/src/assets/units/union-train.png', import.meta.url).href,
+  confederate: new URL('../../uncivil/src/assets/units/confederate-train.png', import.meta.url).href,
 };
 const keyOf = (side: Side) => `${side}-train`;
 /** Where the smoke comes out, from the front and the top of the picture. */

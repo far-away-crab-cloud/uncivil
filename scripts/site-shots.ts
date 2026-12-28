@@ -1,6 +1,6 @@
 // Takes the picture of each battle's map that its page on the site shows (scripts/site.ts): the game as it stands on turn 1.
 //
-//   npm run build && npx tsx scripts/site-shots.ts            -> all the battles on offer, into site/shots/<name>.jpg
+//   npm run build && npx tsx scripts/site-shots.ts            -> all the battles on offer, into uncivil/site/shots/<name>.jpg
 //   npx tsx scripts/site-shots.ts gettysburg cold-harbor      -> only these, by the names of their pages
 //
 // It plays the built game in a browser that nobody sees, as the browser tests do (e2e/game.ts). Run it again when a map or

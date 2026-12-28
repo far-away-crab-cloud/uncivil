@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { NIGHT_CUT } from '../src/engine/data';
 import { computeDamage, createGame, isDark, isNight, neverBreaks, shielded } from '../src/engine/rules';
-import { BATTLES } from '../src/scenario/index';
-import { shieldLine, turnsInWords, withNights } from '../src/scenario/nights';
+import { BATTLES } from '@setting/scenario/index';
+import { shieldLine, turnsInWords, withNights } from '@setting/scenario/nights';
 import { field, the, u } from './field';
 
 describe('a night', () => {

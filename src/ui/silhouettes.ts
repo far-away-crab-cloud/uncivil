@@ -1,9 +1,9 @@
-// The kinds of units as silhouettes, for the list in the side panel. The picture is made by art/pixellab/build_silhouettes.py.
+// The kinds of units as silhouettes, for the list in the side panel. The picture is made by uncivil/art/pixellab/build_silhouettes.py.
 
 import type * as Phaser from 'phaser';
 import type { UnitType } from '../engine/types';
 
-const URL_ = new URL('../assets/units/silhouettes.png', import.meta.url).href;
+const URL_ = new URL('../../uncivil/src/assets/units/silhouettes.png', import.meta.url).href;
 const KEY = 'unit-silhouettes';
 const W = 64;
 /** As high as the tallest, and the width of each, in the order of the sheet. */

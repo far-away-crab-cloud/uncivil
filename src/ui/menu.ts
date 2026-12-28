@@ -7,10 +7,10 @@ import { lettering, GAME_H, GAME_W } from './theme';
 /** The quiet stripes behind every menu screen, the bright ones and the two generals of the main menu, and the game's name. */
 const ART = { backdrop: 'menu-backdrop', stripes: 'menu-stripes', generals: 'menu-generals', logo: 'menu-logo' };
 const URLS: Record<keyof typeof ART, string> = {
-  backdrop: new URL('../assets/menu/backdrop.png', import.meta.url).href,
-  stripes: new URL('../assets/menu/stripes.png', import.meta.url).href,
-  generals: new URL('../assets/menu/generals.png', import.meta.url).href,
-  logo: new URL('../assets/menu/logo.png', import.meta.url).href,
+  backdrop: new URL('../../uncivil/src/assets/menu/backdrop.png', import.meta.url).href,
+  stripes: new URL('../../uncivil/src/assets/menu/stripes.png', import.meta.url).href,
+  generals: new URL('../../uncivil/src/assets/menu/generals.png', import.meta.url).href,
+  logo: new URL('../../uncivil/src/assets/menu/logo.png', import.meta.url).href,
 };
 
 export function loadBackdrop(scene: Phaser.Scene) {

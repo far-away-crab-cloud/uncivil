@@ -1,7 +1,7 @@
 // The real battle's figures in the battle summary.
 import { describe, expect, it } from 'vitest';
 import { REAL, realShare, sourcesOf } from '../src/engine/casualties';
-import { PAPERS } from '../src/scenario/papers';
+import { PAPERS } from '@setting/scenario/papers';
 
 const SIDES = ['union', 'confederate'] as const;
 

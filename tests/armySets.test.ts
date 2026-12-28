@@ -22,12 +22,12 @@ describe('the sets of Army style', () => {
   });
 
   it.each(ARMY_SETS)('%s has a sheet with every column, and as many frames for each side', (set) => {
-    const { w, h } = size(`src/assets/units/sets/${set}.png`);
+    const { w, h } = size(`uncivil/src/assets/units/sets/${set}.png`);
     expect(w).toBe(SET_COLUMNS * SET_CELL);
     expect([1, 8]).toContain(h / SET_CELL / 2);
     // the notes say which of them move, and so do their sources
     expect(STYLE_NOTES[set].endsWith('They move.')).toBe(h / SET_CELL / 2 > 1);
-    for (const side of ['union', 'confederate']) expect(existsSync(`art/pixellab/sets/${set}-${side}-moving.png`)).toBe(h / SET_CELL / 2 > 1);
+    for (const side of ['union', 'confederate']) expect(existsSync(`uncivil/art/pixellab/sets/${set}-${side}-moving.png`)).toBe(h / SET_CELL / 2 > 1);
   });
 
   it('have a picture of their own for every kind of unit', () => {

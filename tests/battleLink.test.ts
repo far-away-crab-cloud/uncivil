@@ -2,8 +2,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { askedBattle, battleLink, slug } from '../src/battleLink';
-import { battleOffered } from '../src/scenario/campaigns';
-import { BATTLES } from '../src/scenario/index';
+import { battleOffered } from '@setting/scenario/campaigns';
+import { BATTLES } from '@setting/scenario/index';
 
 const offered = BATTLES.filter((b) => battleOffered(b.id));
 const away = BATTLES.filter((b) => !battleOffered(b.id));

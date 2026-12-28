@@ -1,8 +1,8 @@
 // Whom the names in a battle mean, for the links from the side panel to the People screen.
 import { describe, expect, it } from 'vitest';
-import { commandLine } from '../src/scenario/command';
-import { personNamed } from '../src/scenario/people';
-import { BATTLES } from '../src/scenario';
+import { commandLine } from '@setting/scenario/command';
+import { personNamed } from '@setting/scenario/people';
+import { BATTLES } from '@setting/scenario';
 import { createGame } from '../src/engine/rules';
 
 const who = (battle: string, side: 'union' | 'confederate', name: string) => personNamed(BATTLES.find((b) => b.id === battle)!, side, name)?.character.name ?? null;

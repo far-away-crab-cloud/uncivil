@@ -4,8 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { canRout, checkVictory, createGame, endingOf, shielded, STANDARD_RULES } from '../src/engine/rules';
 import { battleBefore } from '../src/replay';
-import { findBattle } from '../src/scenario/index';
-import { PAPERS } from '../src/scenario/papers';
+import { findBattle } from '@setting/scenario/index';
+import { PAPERS } from '@setting/scenario/papers';
 import { frontPages } from '../src/ui/frontPages';
 
 const battle = () => findBattle('second-bull-run-1862')!;

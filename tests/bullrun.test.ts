@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createGame, endingOf, endTurn, fireEvents } from '../src/engine/rules';
 import { unitsSpokenOf } from '../src/ui/spokenOf';
 import { trainAt } from '../src/engine/trains';
-import { BATTLES, findBattle } from '../src/scenario/index';
+import { BATTLES, findBattle } from '@setting/scenario/index';
 
 const bullRun = findBattle('bull-run-1861')!;
 

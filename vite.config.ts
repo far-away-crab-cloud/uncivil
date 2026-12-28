@@ -1,6 +1,18 @@
 import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+
+/**
+ * The engine and its screens are in src/; everything that belongs to one war is in a tree of its own beside it, uncivil/ for
+ * the American Civil War. Code reaches the other tree by these two names (tsconfig.json and vitest.config.ts have the same pair).
+ * A picture or a sound is reached by its path: the build looks no names up in new URL(..., import.meta.url), and a list from
+ * import.meta.glob is asked by the path it was written with.
+ */
+const TREES = {
+  '@setting': fileURLToPath(new URL('./uncivil/src', import.meta.url)),
+  '@core': fileURLToPath(new URL('./src', import.meta.url)),
+};
 
 // `npm run build` makes a normal multi-file build in dist/.
 // `npm run build:single` makes one self-contained index.html (handy for sharing).
@@ -32,6 +44,7 @@ const fileList: Plugin = {
 
 export default defineConfig(({ mode }) => ({
   base: './',
+  resolve: { alias: TREES },
   plugins: mode === 'single' ? [viteSingleFile()] : [versionFile, fileList],
   // the commit the site was built from, for bug reports (GitHub Actions sets GITHUB_SHA)
   define: { __VERSION__: JSON.stringify(process.env.npm_package_version ?? ''), __BUILD__: JSON.stringify(`${commit} ${new Date().toISOString().slice(0, 10)}`) },

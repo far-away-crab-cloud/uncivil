@@ -4,7 +4,7 @@
 //   npm run build   -> writes them into dist/ after the game is built (the last step of the build)
 //
 // Everything is made from the game's own data, so a page cannot say what the game does not have:
-//   battles/                 the battles that can be played for now, by campaign (src/scenario/openPlans.ts)
+//   battles/                 the battles that can be played for now, by campaign (uncivil/src/scenario/openPlans.ts)
 //   battles/<name>/          one page for each: what it is, who fights, how it is won, what really happened
 //   commanders/              the people of those battles, a page for each side: portrait, years, a story, and where they fight
 //   places/                  the places named on those maps, with their pictures; what happened at each is on the battle's page
@@ -22,12 +22,12 @@ import { fileURLToPath } from 'node:url';
 import { battleLink, slug } from '../src/battleLink';
 import { UNIT_STATS } from '../src/engine/data';
 import type { Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
-import { battlesIn, PLANS, type Plan } from '../src/scenario/campaigns';
-import { BATTLES } from '../src/scenario/index';
-import { notOffered } from '../src/scenario/openPlans';
-import { PAPERS, realPicture } from '../src/scenario/papers';
-import { everyone, type Person } from '../src/scenario/people';
-import { everyPlace, type Place } from '../src/scenario/places';
+import { battlesIn, PLANS, type Plan } from '@setting/scenario/campaigns';
+import { BATTLES } from '@setting/scenario/index';
+import { notOffered } from '@setting/scenario/openPlans';
+import { PAPERS, realPicture } from '@setting/scenario/papers';
+import { everyone, type Person } from '@setting/scenario/people';
+import { everyPlace, type Place } from '@setting/scenario/places';
 import { setColumn, SET_CELL } from '../src/ui/armySets';
 import { portraitOf } from '../src/ui/portraitSheets';
 import { UNIT_GROUPS, UNIT_NOTES } from '../src/ui/unitNotes';
@@ -51,7 +51,7 @@ export interface Page {
   listed: boolean;
 }
 
-/** A file copied beside the pages: a period picture from src/assets/papers. */
+/** A file copied beside the pages: a period picture from uncivil/src/assets/papers. */
 export interface Copy {
   from: string;
   to: string;
@@ -99,7 +99,7 @@ const battleFile = (b: Scenario): string => `battles/${slug(b.title)}/index.html
 const mapName = (b: Scenario): string => `${slug(b.title)}-map.jpg`;
 
 /** The picture of a battle's map as the game draws it, kept in the repository (scripts/site-shots.ts takes them). */
-export const shotOf = (b: Scenario): string => `site/shots/${slug(b.title)}.jpg`;
+export const shotOf = (b: Scenario): string => `uncivil/site/shots/${slug(b.title)}.jpg`;
 
 /** "July 1-3, 1863" as "July 1–3, 1863". */
 const dates = (d: string): string => d.replace(/(\d) ?- ?(\d)/g, '$1–$2').replace(/ - /g, ' – ');
@@ -278,7 +278,7 @@ function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page;
   const where = paper?.place ?? '';
   // the period picture that the game's newspaper prints with what really happened
   const shot = paper && realPicture(paper);
-  const shotSize = shot ? sizeOf(`src/assets/papers/${shot.file}.jpg`) : null;
+  const shotSize = shot ? sizeOf(`uncivil/src/assets/papers/${shot.file}.jpg`) : null;
   const photo = shot && shotSize ? { file: `battles/${slug(b.title)}/${shot.file}.jpg`, alt: shot.caption, ...shotSize } : undefined;
   // the map as the game draws it
   const mapSize = sizeOf(shotOf(b));
@@ -399,7 +399,7 @@ ${others.length ? `${here.length ? '' : '<h2 id="places">Places on the map</h2>\
 </nav>`;
   const data = paper ? [{ '@type': 'Thing', '@id': `${addressOf(file)}#battle`, name: named, sameAs: paper.wikipedia }] : [];
   const html = page({ file, title, description, crumbs: [['The battles', 'battles/index.html'], [b.title, file]], image, data }, body);
-  const copies = [...(photo ? [{ from: `src/assets/papers/${shot!.file}.jpg`, to: photo.file }] : []), ...(image ? [{ from: shotOf(b), to: image.file }] : [])];
+  const copies = [...(photo ? [{ from: `uncivil/src/assets/papers/${shot!.file}.jpg`, to: photo.file }] : []), ...(image ? [{ from: shotOf(b), to: image.file }] : [])];
   return { page: { file, html, listed: true }, copies };
 }
 
@@ -444,7 +444,7 @@ const PORTRAIT_WIDTH = 196;
 function portraitCut(id: string): Cut | null {
   const at = portraitOf(id);
   if (!at) return null;
-  return { from: `src/assets/portraits/${at.url.split('/').pop()!}`, x: at.x, y: at.y, w: at.w, h: at.h, scale: Math.max(1, Math.round(PORTRAIT_WIDTH / at.w)), to: portraitFile(id) };
+  return { from: `uncivil/src/assets/portraits/${at.url.split('/').pop()!}`, x: at.x, y: at.y, w: at.w, h: at.h, scale: Math.max(1, Math.round(PORTRAIT_WIDTH / at.w)), to: portraitFile(id) };
 }
 
 /** "Union officer", "President of the United States" would need more than the game knows: the side says enough. */
@@ -562,7 +562,7 @@ ${all
   .join('\n')}
 </ul>`,
   );
-  return { page: { file, html, listed: true }, copies: all.map((p) => ({ from: `src/assets/places/${p.id}.png`, to: placePicture(p) })) };
+  return { page: { file, html, listed: true }, copies: all.map((p) => ({ from: `uncivil/src/assets/places/${p.id}.png`, to: placePicture(p) })) };
 }
 
 /** The list of battles by campaign, as HTML: on the battles page, and under the game on the home page (`top` is the way from there to the site's top). */
@@ -583,7 +583,7 @@ export function battleList(top: string, heading: 'h2' | 'h3'): string {
 }
 
 /** The set of unit pictures that the game shows unless another is chosen (USUAL_STYLE in src/ui/settings.ts), and its rows of frames for each side. */
-const UNIT_SHEET = 'src/assets/units/sets/giants.png';
+const UNIT_SHEET = 'uncivil/src/assets/units/sets/giants.png';
 const UNIT_FRAMES = 8;
 
 const unitPicture = (side: Side, type: UnitType): Cut => ({ from: UNIT_SHEET, x: setColumn(type) * SET_CELL, y: (side === 'union' ? 0 : UNIT_FRAMES) * SET_CELL, w: SET_CELL, h: SET_CELL, scale: 3, to: `units/${side}-${type}.png` });
