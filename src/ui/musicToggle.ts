@@ -21,12 +21,15 @@ import {
   getSideLetters,
   getNextUnit,
   setNextUnit,
+  getBannerTime,
   getTurnSpeed,
   getTimeFormat,
   setScreenShake,
   setSideLetters,
+  setBannerTime,
   setTurnSpeed,
   setTimeFormat,
+  type BannerTime,
   type TurnSpeed,
   type TimeFormat,
   setBalanceTest,
@@ -181,6 +184,7 @@ const TURN_CHOICES: [TurnSpeed, string][] = [['normal', 'Normal'], ['fast', 'Fas
 const TIME_CHOICES: [TimeFormat, string][] = [['24', '24H'], ['12', '12H']];
 
 /** Whether dialog is typed out, and what that is called. */
+const BANNER_CHOICES: [BannerTime, string][] = [['normal', 'Normal'], ['long', 'Long'], ['click', 'Click']];
 const DIALOG_STYLES: [boolean, string][] = [[true, 'Typewriter'], [false, 'Instant']];
 
 /** An iPhone mutes a page's spoken voice with its ringer, and nothing else of the game's: said where Speech is chosen, or it looks broken. */
@@ -201,6 +205,7 @@ const HELP: Record<string, string> = {
   'Auto dialog': 'Dialog moves on by itself, without a click. A bar under the dialog box shows when the next line comes.',
   'Dialog speed': 'How long each line of dialog stays up when Auto dialog is on: 3 to 7 seconds.',
   'Dialog style': 'Typewriter: each line appears one letter at a time, and a click shows the rest of it. Instant: the whole line appears at once.',
+  'Turn banner': 'How long the banner that opens each turn stays up. Normal: three quarters of a second. Long: 2 seconds. Click: until you click or press Space. A click or the space bar always sends it away at once.',
   'Skip dialog': 'Leaves out the conversations between commanders. Orders, turn banners and the battle log still appear.',
   'Historical mode': 'Click one of your units to see a gold line to where it really went next, with a note on what it was doing.',
   'Skip historical notes': 'In historical mode, keeps the gold lines but leaves out the notes that explain them.',
@@ -599,7 +604,7 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
         }), { fontSize: 14 }),
     );
 
-  submenu(at.dialog, 'Dialog', 5, (rows, row, sub, subX) => {
+  submenu(at.dialog, 'Dialog', 6, (rows, row, sub, subX) => {
     const seconds = rows.valueText(row(1));
     const writeSeconds = () => seconds.setText(`${getDialogSeconds()}s`);
     const range = DIALOG_SECONDS.max - DIALOG_SECONDS.min;
@@ -625,6 +630,7 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
       sampleSpeech();
       battle?.refresh();
     });
+    rows.pickRow(row(5), 'Turn banner', BANNER_CHOICES, getBannerTime, setBannerTime);
   });
   submenu(at.history, 'Historical', 2, (rows, row) => {
     rows.addSwitch(row(0), 'Historical mode', getHistorical, setHistorical);
@@ -876,6 +882,7 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
       flip(row(3), 'Skip dialog', getSkipDialog, setSkipDialog);
       flip(row(4), 'Historical mode', getHistorical, setHistorical);
       flip(row(5), 'Skip historical notes', getSkipNotes, setSkipNotes);
+      words(row(6), 'Turn banner', BANNER_CHOICES, getBannerTime, setBannerTime);
     },
     Game: () => {
       words(row(0), 'Difficulty', DIFFICULTIES.map((d) => [d, difficultyName(d)] as [Difficulty, string]), getDifficulty, setDifficulty);

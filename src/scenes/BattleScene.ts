@@ -142,7 +142,7 @@ import { hasChin, talkingAt } from '../ui/chins';
 import { cutOutMouth } from '../ui/cutoutMouth';
 import { CROP, makeNewspaper, makePortrait } from '../ui/portraits';
 import { shake } from '../ui/shake';
-import { getBalanceTest, getPlayRecords, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
+import { getBalanceTest, getPlayRecords, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
 import { commandLine } from '../scenario/command';
 import { bonusFor, BONUS_EFFECT, commanderOf, PROMOTION_BONUS, standsFirm, chargeOf, isLeaderless } from '../engine/bonus';
 import { corpsLabel, corpsOf, makeCorpsFlag, type CorpsEntry } from '../ui/corps';
@@ -3932,7 +3932,10 @@ export class BattleScene extends Phaser.Scene {
     const s = this.state.active;
     const who = this.controllers[s] === 'human' ? (this.playMode === 'hotseat' ? `${SIDE_COLORS[s].name} player` : 'Your move') : 'Enemy move';
     // in the last turns, who wins when they run out: nobody should find that out from the end of the battle
-    const more = [this.skyNews, this.lesson ? null : lastTurns(this.state, this.onlyHuman())].filter(Boolean);
+    // how long it stays is the player's choice (Options, Turn banner): a click or the space bar ends it sooner, or at all
+    const watching = this.controllers[s] !== 'human' || !!this.player || !!this.film;
+    const waits = !isFinite(bannerMs(watching));
+    const more = [this.skyNews, this.lesson ? null : lastTurns(this.state, this.onlyHuman()), waits ? (touching() ? 'Tap to go on' : 'Click or press Space to go on') : null].filter(Boolean);
     const label = `${this.turnLabel()}${isNight(this.state) ? ', night' : ''}  ·  ${SIDE_COLORS[s].name}${this.film ? '' : `  ·  ${this.player ? 'Replay' : who}`}${more.map((m) => `\n${m}`).join('')}`;
     const mapW = this.state.scenario.width * TILE;
     const cy = MAP_Y + (this.state.scenario.height * TILE) / 2;
@@ -3947,7 +3950,7 @@ export class BattleScene extends Phaser.Scene {
     const words = parts[1] as Phaser.GameObjects.Text;
     if (!this.phone.active && words.width > mapW - 40) words.setScale((mapW - 40) / words.width);
     await this.tween({ targets: parts, alpha: { from: 0, to: 1 }, duration: 220 });
-    await this.wait(this.playMode === 'watch' ? 450 : 750);
+    await this.waitOrGoOn(bannerMs(watching, 1 + more.length));
     await this.tween({ targets: parts, alpha: 0, duration: 220 });
     for (const o of parts) o.destroy();
   }
@@ -6435,6 +6438,22 @@ export class BattleScene extends Phaser.Scene {
 
   private wait(ms: number): Promise<void> {
     return new Promise((r) => this.time.delayedCall(ms, () => r()));
+  }
+
+  /** Wait this long, or until a click, a tap or the space bar: for what the player may have read already. Without an end, it waits for one of those. */
+  private waitOrGoOn(ms: number): Promise<void> {
+    return new Promise((r) => {
+      const keys = this.input.keyboard;
+      const timer = isFinite(ms) ? this.time.delayedCall(ms, () => end()) : null;
+      const end = () => {
+        timer?.remove();
+        this.input.off('pointerdown', end);
+        keys?.off('keydown-SPACE', end);
+        r();
+      };
+      this.input.on('pointerdown', end);
+      keys?.on('keydown-SPACE', end);
+    });
   }
 
   private tween(cfg: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {
