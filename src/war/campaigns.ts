@@ -1,6 +1,7 @@
 // The campaigns of a war (@setting/scenario/plans): each follows one army for a few battles. The last of the list may be the whole war,
 // which leads through all of a side's campaigns (WAR_ORDER).
 
+import { yearName, yearOf } from '../engine/clock';
 import type { Scenario, Side } from '../engine/types';
 import { BATTLES } from '@setting/scenario/index';
 import { notOffered } from '@setting/scenario/openPlans';
@@ -44,12 +45,12 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export function whenFought(b: Scenario): number {
   const month = Math.max(0, MONTHS.indexOf(b.date.slice(0, 3)));
   const day = Number(b.date.match(/\d+/)?.[0] ?? 1);
-  const year = Number(b.date.match(/\d{4}/)?.[0] ?? YEAR_ONE) - (month === 11 && b.date.includes('Jan') ? 1 : 0);
+  const year = (yearOf(b.date) ?? YEAR_ONE) - (month === 11 && b.date.includes('Jan') ? 1 : 0);
   return (year - YEAR_ONE) * 12 + month + (Math.min(day, 31) - 1) / 31;
 }
 
 /** The month and the year, for a number of months after the start of the first year. */
-const monthName = (when: number): string => `${MONTHS[Math.floor(when) % 12]} ${YEAR_ONE + Math.floor(when / 12)}`;
+const monthName = (when: number): string => `${MONTHS[Math.floor(when) % 12]} ${yearName(YEAR_ONE + Math.floor(when / 12))}`;
 
 /** From its first month to its last, for a campaign. */
 export function spanOf(id: string): string {

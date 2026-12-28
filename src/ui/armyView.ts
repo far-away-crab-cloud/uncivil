@@ -1,6 +1,7 @@
 // The Units screen's two large pictures: the wall of armies, and one army on the day of a battle, with a line of its
 // battles and commanders below. uncivil/src/scenario/armyChart.ts says what goes where.
 
+import { briefYear, yearName, yearOf } from '../engine/clock';
 import * as Phaser from 'phaser';
 import type { Side, Unit } from '../engine/types';
 import type { Scenario } from '../engine/types';
@@ -91,8 +92,9 @@ export function drawWall(pen: Pen, box: Box, armies: Formation[], days: (f: Form
       write(pen, cards, tx, ty, first, size, SIDE_COLORS[f.side].css, most, 'bold');
       for (const line of more) write(pen, cards, tx, (ty += big ? 22 : 16), line, less, SIDE_COLORS[f.side].css, most);
       const its = days(f);
-      const years = [its[0], its.at(-1)!].map((d) => d.battle.id.slice(-4));
-      const when = `${kindOf(f) === 'Army' ? '' : `${kindOf(f)}, `}${years[0]}${years[1] !== years[0] ? `-${years[1].slice(2)}` : ''}`;
+      const years = [its[0], its.at(-1)!].map((d) => yearOf(d.battle.date)).filter((y) => y !== undefined);
+      const span = !years.length ? '' : years[0] === years[1] ? yearName(years[0]) : years[0] >= 1000 ? `${years[0]}-${String(years[1]).slice(2)}` : `${yearName(years[0])} to ${yearName(years[1])}`;
+      const when = `${kindOf(f) === 'Army' ? '' : `${kindOf(f)}, `}${span}`;
       const where = its.length > 1 ? `${its.length} battles` : its[0].battle.title;
       // in one line where it fits, which leaves room for the faces
       const both = `${when} · ${where}`;
@@ -116,8 +118,8 @@ export function drawWall(pen: Pen, box: Box, armies: Formation[], days: (f: Form
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-/** "Jul 63", of "July 1-3, 1863". */
-export const monthOf = (b: Pick<Scenario, 'date' | 'id'>): string => `${MONTHS.map((m) => m.slice(0, 3)).filter((m) => b.date.includes(m)).sort((m, n) => b.date.indexOf(m) - b.date.indexOf(n))[0] ?? ''} ${b.id.slice(-2)}`.trim();
+/** "Jul 63", of "July 1-3, 1863", and "Oct 331 BC". */
+export const monthOf = (b: Pick<Scenario, 'date' | 'id'>): string => `${MONTHS.map((m) => m.slice(0, 3)).filter((m) => b.date.includes(m)).sort((m, n) => b.date.indexOf(m) - b.date.indexOf(n))[0] ?? ''} ${briefYear(b.date)}`.trim();
 
 export interface Chart {
   army: Formation;

@@ -22,7 +22,11 @@
 //
 // To add a tune: paste its ABC (single melody line), give it a tempo, done.
 
+import { BREVET_TUNE } from '@core/audio/brevet';
 import type { TuneDef } from '@core/audio/tune';
+
+/** The songs somebody of this war sings from their page, for the Music screen: Chamberlain's. */
+export const SUNG: TuneDef[] = [BREVET_TUNE];
 
 export const TITLE_TUNE: TuneDef = {
   id: 'minstrel',

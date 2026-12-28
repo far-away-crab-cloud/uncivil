@@ -163,6 +163,14 @@ export const GAUGAMELA: Scenario = {
     { id: 'bessus', name: 'Bessus', title: 'Satrap of Bactria, commanding the left wing', side: 'persia', face: 'bessus', units: ['p_bactrians', 'p_vanguard', 'p_scythians', 'p_dahae', 'p_arachosians'], bonus: { kind: 'attack', name: 'The best cavalry of the empire' } },
     { id: 'mazaeus', name: 'Mazaeus', title: 'Satrap of Syria, commanding the right wing', side: 'persia', face: 'mazaeus', units: ['p_syrians', 'p_medes', 'p_armenians', 'p_cappadocians', 'p_parthians', 'p_hyrcanians'], bonus: { kind: 'attack', name: 'Knows this ground' } },
     { id: 'patron', name: 'Patron', title: 'of Phocis, commander of the Greek mercenaries', side: 'persia', face: 'patron', units: ['p_greeks1', 'p_greeks2'] },
+    // Arrian 3.12.3 and 3.14.1: Aretes led the Scouts, and Menidas the mercenary horse that opened the fight on the right
+    { id: 'aretes', name: 'Aretes', title: 'Commander of the Scouts', side: 'macedon', face: 'aretes', units: ['m_prodromoi'] },
+    { id: 'menidas', name: 'Menidas', title: 'Commander of the mercenary horse', side: 'macedon', face: 'menidas', units: ['m_menidas'] },
+    // Diodorus 17.61.3 and Arrian 3.15.2: Hephaestion was wounded in the battle. Diodorus calls him the commander of the bodyguards.
+    { id: 'hephaestion', name: 'Hephaestion', title: "One of the king's Companions", side: 'macedon', face: 'hephaestion' },
+    // nobody's names are known: the two who read out the news after the battle
+    { id: 'herald', name: 'Herald of the Macedonians', title: '', side: 'macedon', face: 'herald' },
+    { id: 'persian-herald', name: 'Herald of the Great King', title: '', side: 'persia', face: 'persian-herald' },
     { id: 'narrator', name: '331 BC', title: '', side: 'neutral' },
   ],
 

@@ -6,14 +6,25 @@ import { TERRAIN } from '@core/engine/data';
 import { ADVANCED_RULES, attackRange, canFireAt, createGame, getUnit, manhattan, parseMap, STANDARD_RULES } from '@core/engine/rules';
 import type { Scenario } from '@core/engine/types';
 import { annihilationVersion } from '@core/war/annihilation';
+import { spanOf, whenFought } from '@core/war/campaigns';
 import { COMMANDS, everyUnit } from '@core/war/command';
+import { linksIn } from '@core/war/placeNames';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
+import { OFFERED } from '@setting/scenario/openPlans';
 import { KINDS, tryBattle } from '../../tests/playOut';
 
 function versions(sc: Scenario): [string, Scenario][] {
   const usual: [string, Scenario][] = [['standard', { ...sc, advanced: [...STANDARD_RULES] }], ['every rule', { ...sc, advanced: ADVANCED_RULES.map((r) => r.id) }]];
   return sc.tutorial ? usual : [...usual, ['annihilation', annihilationVersion(sc)]];
 }
+
+it('places its battles in time by their dates, years before Christ included', () => {
+  for (const sc of BATTLES) {
+    expect(whenFought(sc), sc.id).toBeGreaterThanOrEqual(0);
+    expect(whenFought(sc), sc.id).toBeLessThan(12 * 20);
+  }
+  for (const id of OFFERED) expect(spanOf(id), id).toMatch(/BC/);
+});
 
 const twice = (list: string[]) => list.filter((v, i) => list.indexOf(v) !== i);
 
@@ -22,6 +33,18 @@ describe.each(BATTLES.map((sc) => [sc.id, sc] as const))('%s', (_, sc) => {
 });
 
 describe.each([TUTORIAL, ...BATTLES].map((sc) => [sc.id, sc] as const))('%s', (_, sc) => {
+  it('has no text that the links to people and places choke on', () => {
+    // the lesson names no place: a list of no names once found the empty word everywhere, and the orders never got past their first line
+    const texts: string[] = [];
+    const gather = (v: unknown): void => {
+      if (typeof v === 'string') texts.push(v);
+      else if (v && typeof v === 'object') Object.values(v).forEach(gather);
+    };
+    gather([sc.blurb, sc.briefing, sc.outro, sc.events, sc.tutorial]);
+    expect(texts.length).toBeGreaterThan(0);
+    for (const text of texts) for (const link of linksIn(text, sc)) expect(link.who, text).toBeDefined();
+  });
+
   it('has a map that fits the board', () => {
     expect(() => parseMap(sc)).not.toThrow();
     expect(sc.width).toBeLessThanOrEqual(22);

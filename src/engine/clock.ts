@@ -99,12 +99,27 @@ export function onDial(hour: number, night: boolean): number {
   return Math.max(0, Math.min(1, since / 12));
 }
 
+/** The year a date names, with those before Christ below zero: 1863 of "July 1-3, 1863", -331 of "October 1, 331 BC". The first, where a date names two. */
+export function yearOf(date: string): number | undefined {
+  const [, short, era, long] = /\b(\d+) (BC|AD)\b|\b(\d{4})\b/.exec(date) ?? [];
+  if (long) return Number(long);
+  return short ? (era === 'BC' ? -Number(short) : Number(short)) : undefined;
+}
+/** As a date writes it: "1863", "331 BC", "9 AD". */
+export const yearName = (year: number): string => (year < 0 ? `${-year} BC` : year < 1000 ? `${year} AD` : String(year));
+/** For a line of battles: a year of four figures by its last two, "63", and any other whole, "331 BC". */
+export const briefYear = (date: string): string => {
+  const year = yearOf(date);
+  return year === undefined ? '' : year >= 1000 ? String(year).slice(-2) : yearName(year);
+};
+
 /** The date so many days on: "April 12, 1861" and 1 is "April 13, 1861". A date that isn't one day stays as it is. */
 function later(date: string, days: number): string {
-  const [, name, day, year] = /^([A-Z][a-z]+) (\d+), (\d{4})$/.exec(date) ?? [];
+  const [, name, day] = /^([A-Z][a-z]+) (\d+), (\d{4}|\d+ (?:BC|AD))$/.exec(date) ?? [];
   if (!days || !name) return date;
-  const on = new Date(Date.UTC(Number(year), MONTHS.indexOf(name), Number(day) + days));
-  return `${MONTHS[on.getUTCMonth()]} ${on.getUTCDate()}, ${on.getUTCFullYear()}`;
+  // any year but 0 to 99, which a Date takes for 1900 to 1999, and no year of this war is one of those
+  const on = new Date(Date.UTC(yearOf(date)!, MONTHS.indexOf(name), Number(day) + days));
+  return `${MONTHS[on.getUTCMonth()]} ${on.getUTCDate()}, ${yearName(on.getUTCFullYear())}`;
 }
 
 /** The date and the time of day of this turn, or null when nobody can say. */
@@ -173,6 +188,6 @@ const ending = (n: number) => (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st
 /** The time and the date of this turn: "Around 5:30 PM late in the afternoon" and "May 2nd 1863". The time is empty when nobody can say. */
 export function momentInWords(state: GameState): [time: string, date: string] {
   const m = timeOf(state);
-  const date = (m?.date ?? state.scenario.date).replace(/^([A-Z][a-z]+) (\d+), (\d{4})$/, (_, month: string, day: string, year: string) => `${month} ${day}${ending(Number(day))} ${year}`);
+  const date = (m?.date ?? state.scenario.date).replace(/^([A-Z][a-z]+) (\d+), (\d{4}|\d+ (?:BC|AD))$/, (_, month: string, day: string, year: string) => `${month} ${day}${ending(Number(day))} ${year}`);
   return [m?.clock ? `Around ${m.clock} ${PHASES[m.part]}` : '', date];
 }

@@ -2,8 +2,8 @@
 import type { Side } from '@core/engine/types';
 import { WAR, type Plan } from '@core/war/campaignShape';
 
-/** The year its battles are placed in time from. Years before Christ are not read from a battle's date yet: one battle needs no order. */
-export const YEAR_ONE = 0;
+/** The year its battles are placed in time from: 331 BC. */
+export const YEAR_ONE = -331;
 
 const ENDING =
   'However your battle went, this is how the real one ended. The Great King fled the field, and his army broke up behind him. Babylon and Susa opened their gates to King Alexander within weeks, and Persepolis was burned in the spring. Darius was murdered by his own satrap Bessus the next summer. Alexander marched on as far as India, and died in Babylon eight years after Gaugamela, at thirty-two.';

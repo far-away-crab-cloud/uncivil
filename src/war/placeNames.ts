@@ -52,7 +52,8 @@ function namesFor(battle: Scenario | null): Names {
     }
   }
   const list = [...of.keys()].sort((a, b) => b.length - a.length);
-  const names = { of, pattern: new RegExp(`(?<![\\w-])(?:${list.map(quote).join('|')})(?![\\w-])`, 'g') };
+  // with no name to look for, a pattern that finds nothing: an empty list of choices would find the empty word everywhere
+  const names = { of, pattern: list.length ? new RegExp(`(?<![\\w-])(?:${list.map(quote).join('|')})(?![\\w-])`, 'g') : /(?!)/g };
   known.set(key, names);
   return names;
 }

@@ -8,6 +8,9 @@
 
 import type { TuneDef } from '@core/audio/tune';
 
+/** The songs somebody of this war sings from their page, for the Music screen: nobody here sings. */
+export const SUNG: TuneDef[] = [];
+
 const NEW = 'Written for this game. No tune of the time survives.';
 
 export const TITLE_TUNE: TuneDef = {

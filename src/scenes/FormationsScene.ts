@@ -1,3 +1,4 @@
+import { toColumn, wayOut } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
@@ -86,9 +87,9 @@ export class FormationsScene extends Phaser.Scene {
     music.play('title');
     const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, GAME_W - 40, GAME_H - 52, () => sfx.speak('Form line of battle!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 }), undefined, { size: MENU_OPTIONS, button: !phone });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => sfx.hush());
-    const home = () => this.scene.start('title');
+    const home = () => toColumn(this, 'intel');
     if (phone) phoneEnds(this, phone, home, () => options.toggle(0, 0));
-    else makeButton(this, 30, GAME_H - 64, 160, 46, 'Main menu', home);
+    else wayOut(this);
     this.tabs = this.add.container(0, 0);
     const bar = this.topBar();
     this.finder = new Finder(this, {
@@ -462,7 +463,8 @@ export class FormationsScene extends Phaser.Scene {
     const place = !this.chart && !big ? this.placeOf(f) : null;
     if (place) c.add(makeButton(this, 320, GAME_H - 64, 250, 46, 'See it in its army', () => this.open(place.army, place.at, f), { fontSize: 18 }));
     const backW = 110;
-    if (back) c.add(makeButton(this, big ? x + w - 20 - backW : 200, big ? y + 18 : GAME_H - 64, backW, big ? 56 : 46, 'Back', () => this.later(() => back()), { fontSize: big ? 21 : 18 }));
+    // on a desk the Back at the bottom left does it (wayOut)
+    if (back && big) c.add(makeButton(this, x + w - 20 - backW, y + 18, backW, 56, 'Back', () => this.later(() => back()), { fontSize: 21 }));
     const now = this.chart && days(this.chart.army)[this.chart.at];
     formationDetails(this, c, { x, y, w, h }, f, {
       big,

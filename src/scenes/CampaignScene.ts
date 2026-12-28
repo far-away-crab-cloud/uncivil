@@ -155,12 +155,13 @@ export class CampaignScene extends Phaser.Scene {
     this.openOptions = () => options.toggle(0, 0);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => sfx.hush());
     if (!phone) {
-      makeButton(this, 30, GAME_H - 64, 160, 46, 'Main menu', () => this.scene.start('title'));
-      makeButton(this, 202, GAME_H - 64, 160, 46, 'Campaigns', () => this.scene.start('campaigns'));
+      // back first, to the list it was opened from, by its name
+      makeButton(this, 30, GAME_H - 64, 160, 46, 'Campaigns', () => this.scene.start('campaigns'));
+      makeButton(this, 202, GAME_H - 64, 160, 46, 'Main menu', () => this.scene.start('title'));
       makeButton(this, 374, GAME_H - 64, 176, 46, 'How it began', () => void this.replayOpening());
     }
     const listed = !!data?.results && !!nextBattle(c);
-    onAction(this, 'back', () => this.reading || (listed ? this.scene.restart({ pick: data?.pick }) : this.scene.start('title')));
+    onAction(this, 'back', () => this.reading || (listed ? this.scene.restart({ pick: data?.pick }) : this.scene.start('campaigns')));
 
     if (listed) this.showResults(c, data?.pick);
     else this.showProgress(c, data?.pick);

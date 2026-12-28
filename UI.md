@@ -39,6 +39,7 @@ here changes, change it here in the same commit.
   what it does. Every item needs such a note.
 - **Play game** and **Archives** open a second column with **Back** at the end. Archives is what there is to read: Units (the order of battle), Unit types, People, Places,
   Music, Newspapers, Replays.
+- **A screen opened from a second column has Back before Main menu**, at the bottom left: Back goes to where the player came from, a step at a time, as Esc does, and ends at that column of the main menu (`wayOut` in `src/ui/wayOut.ts`). A screen opened from the main menu itself has Main menu alone. On a phone the one arrow at the top left is Back.
 - On a menu screen, **Main menu** is at the bottom left, **Options** as large at the top right (`MENU_OPTIONS`), and the name of the screen at the top left, with its tabs and
   the magnifying glass after it.
 - Options are grouped in submenus and work at once, with no OK button. Each profile keeps its own, but for the sound, the colors and the keys, which all share. The advanced rules are there too.

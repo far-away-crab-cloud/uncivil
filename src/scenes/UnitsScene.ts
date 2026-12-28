@@ -1,3 +1,4 @@
+import { toColumn, wayOut } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
@@ -88,7 +89,7 @@ export class UnitsScene extends Phaser.Scene {
     const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, MENU_OPTIONS.x - 16, 18, () => sfx.speak('Fix bayonets!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 }), undefined, { size: MENU_OPTIONS, button: !phone });
     panel(this, LIST.x, LIST.y, LIST.w, LIST.h);
     if (phone) {
-      phoneBar(this, phone, 'Unit types', { label: 'Menu', w: 196, picture: 'back', go: () => this.scene.start('title') }, [{ label: 'Options', w: 232, picture: 'gear', go: () => options.toggle(0, 0) }]);
+      phoneBar(this, phone, 'Unit types', { label: 'Menu', w: 196, picture: 'back', go: () => toColumn(this, 'intel') }, [{ label: 'Options', w: 232, picture: 'gear', go: () => options.toggle(0, 0) }]);
     } else panel(this, PAGE.x, TOP, PAGE.w, HEIGHT);
     // it shows only once the list is too long for its panel
     this.bar = makeScrollbar(this, LIST.x + LIST.w - (phone ? 50 : 42), LIST.y + 14, LIST.h - 28, {
@@ -100,7 +101,7 @@ export class UnitsScene extends Phaser.Scene {
         this.showList();
       },
     });
-    if (!phone) makeButton(this, 30, GAME_H - 64, 160, 46, 'Main menu', () => this.scene.start('title'));
+    if (!phone) wayOut(this);
     this.add
       .text(GAME_W / 2 + 152, GAME_H - 41, 'Every unit starts with 100 health, shown as 10. Damage shrinks as it loses health, and each star of cover cuts it further.', { ...lettering(16), color: '#fff8e0' })
       .setOrigin(0.5)
@@ -109,7 +110,7 @@ export class UnitsScene extends Phaser.Scene {
     const step = (by: number) => this.choose(TYPES[(TYPES.indexOf(this.chosen) + by + TYPES.length) % TYPES.length]);
     onAction(this, 'up', () => step(-1));
     onAction(this, 'down', () => step(1));
-    onAction(this, 'back', () => this.scene.start('title'));
+    onAction(this, 'back', () => toColumn(this, 'intel'));
     this.choose(this.chosen);
   }
 
