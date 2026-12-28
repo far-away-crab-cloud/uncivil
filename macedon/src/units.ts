@@ -1,0 +1,227 @@
+// The kinds of unit of this war: what each is called and can do, what it does to each of the others, and what ground costs it.
+// The rules (src/engine) ask for what a kind can do, never for a kind by its name.
+
+import type { TerrainInfo, UnitStats } from '@core/engine/data';
+import type { Terrain } from '@core/engine/types';
+
+/** Every kind of unit. A new one also needs its notes (ui/unitNotes.ts), how it sounds (ui/unitLooks.ts) and its pictures (ui/unitPictures.ts). */
+export type UnitType = 'pike' | 'guard' | 'hoplite' | 'levy' | 'lancer' | 'lighthorse' | 'horsearcher' | 'javelin' | 'archer' | 'chariot' | 'elephant';
+
+/** The kind that stands for men on foot: the computer measures the way to a place as they would walk it. */
+export const FOOT: UnitType = 'hoplite';
+
+export const UNIT_STATS: Record<UnitType, UnitStats> = {
+  pike: {
+    label: 'Phalanx',
+    move: 3,
+    minRange: 1,
+    maxRange: 1,
+    indirect: false,
+    guns: false,
+    canCapture: true,
+    value: 12,
+    nerve: 7,
+    can: ['frontStrong'],
+    description: 'Men in deep ranks with pikes twice the length of a spear. Nothing breaks it from the front. Its sides and its back are another matter.',
+  },
+  guard: {
+    label: 'Guards',
+    move: 3,
+    minRange: 1,
+    maxRange: 1,
+    indirect: false,
+    guns: false,
+    canCapture: true,
+    value: 12,
+    nerve: 8,
+    description: 'The picked men on foot: the shield bearers of Alexander, the apple bearers of the Great King. Steadier than anyone, and quicker to turn than a phalanx.',
+  },
+  hoplite: {
+    label: 'Hoplites',
+    move: 3,
+    minRange: 1,
+    maxRange: 1,
+    indirect: false,
+    guns: false,
+    canCapture: true,
+    value: 10,
+    nerve: 6,
+    description: 'Greek heavy infantry with spear and great round shield. Both armies have them: allies with Alexander, hired men with Darius.',
+  },
+  levy: {
+    label: 'Levies',
+    move: 3,
+    minRange: 1,
+    maxRange: 1,
+    indirect: false,
+    guns: false,
+    canCapture: true,
+    value: 6,
+    nerve: 4,
+    description: 'Men called up from the provinces of the empire, with little armor and less training. There are a great many of them.',
+  },
+  lancer: {
+    label: 'Heavy cavalry',
+    move: 6,
+    minRange: 1,
+    maxRange: 1,
+    indirect: false,
+    guns: false,
+    canCapture: false,
+    value: 13,
+    nerve: 7,
+    can: ['rides'],
+    description: 'Armored horsemen who charge home with the lance: the Companions and the Thessalians, the Bactrians and the Great King\'s kinsmen. They decide the battle on the wings.',
+  },
+  lighthorse: {
+    label: 'Light cavalry',
+    move: 7,
+    minRange: 1,
+    maxRange: 1,
+    indirect: false,
+    guns: false,
+    canCapture: false,
+    value: 9,
+    nerve: 5,
+    can: ['rides'],
+    description: 'Scouts and lancers without armor. Fast enough to get around a flank, and to get away again.',
+  },
+  horsearcher: {
+    label: 'Horse archers',
+    move: 7,
+    minRange: 1,
+    maxRange: 2,
+    indirect: false,
+    guns: false,
+    canCapture: false,
+    value: 10,
+    nerve: 5,
+    description: 'Riders of the steppe who shoot from the saddle, close in when a line wavers, and are gone when it turns on them.',
+  },
+  javelin: {
+    label: 'Javelin men',
+    move: 4,
+    minRange: 1,
+    maxRange: 2,
+    indirect: false,
+    guns: false,
+    canCapture: false,
+    value: 8,
+    nerve: 5,
+    description: 'Light men on foot who throw and fall back. They are the answer to chariots and elephants, whose drivers they bring down.',
+  },
+  archer: {
+    label: 'Archers',
+    move: 3,
+    minRange: 1,
+    maxRange: 2,
+    indirect: true,
+    guns: false,
+    canCapture: false,
+    value: 8,
+    nerve: 5,
+    description: 'Bowmen. They wear a line down from a distance, and do not stand when it reaches them.',
+  },
+  chariot: {
+    label: 'Scythed chariots',
+    move: 6,
+    minRange: 1,
+    maxRange: 1,
+    indirect: false,
+    guns: false,
+    canCapture: false,
+    value: 8,
+    nerve: 0,
+    can: ['oneCharge'],
+    description: 'Four horses and blades on the wheels. One charge, straight ahead, and then they are spent. A line that opens lets them through unharmed.',
+  },
+  elephant: {
+    label: 'Elephants',
+    move: 3,
+    minRange: 1,
+    maxRange: 1,
+    indirect: false,
+    guns: false,
+    canCapture: false,
+    value: 14,
+    nerve: 6,
+    can: ['frightensHorses'],
+    description: 'Horses that have never met one will not go near it. Hit hard, it may turn and run through its own side.',
+  },
+};
+
+const row = (pike: number, guard: number, hoplite: number, levy: number, lancer: number, lighthorse: number, horsearcher: number, javelin: number, archer: number, chariot: number, elephant: number): Record<UnitType, number> => ({ pike, guard, hoplite, levy, lancer, lighthorse, horsearcher, javelin, archer, chariot, elephant });
+
+/**
+ * Base damage (% of a full-strength defender) a full-strength attacker deals on open ground, before what each kind can do
+ * is counted. Rows are attackers, columns are defenders, in the order of UnitType.
+ */
+export const BASE_DAMAGE: Record<UnitType, Record<UnitType, number>> = {
+  pike: row(40, 40, 42, 55, 40, 40, 30, 40, 50, 45, 25),
+  guard: row(38, 40, 42, 55, 38, 42, 32, 45, 52, 45, 25),
+  hoplite: row(34, 36, 40, 52, 34, 38, 28, 42, 50, 40, 22),
+  levy: row(18, 18, 22, 35, 18, 22, 15, 28, 35, 25, 10),
+  // a charge of lances breaks light troops, and does little to a hedge of pikes
+  lancer: row(25, 35, 36, 60, 40, 50, 50, 60, 65, 50, 15),
+  lighthorse: row(15, 20, 22, 40, 28, 38, 42, 50, 55, 45, 10),
+  horsearcher: row(15, 15, 18, 28, 20, 25, 25, 25, 28, 30, 25),
+  // javelins bring down the drivers of chariots and elephants
+  javelin: row(18, 18, 20, 30, 22, 26, 22, 28, 30, 50, 40),
+  archer: row(18, 18, 20, 32, 22, 26, 24, 28, 30, 45, 35),
+  chariot: row(30, 35, 40, 60, 25, 25, 20, 20, 30, 30, 10),
+  elephant: row(35, 35, 40, 55, 50, 50, 30, 25, 30, 40, 35),
+};
+
+const I = Infinity;
+/** What a tile costs men on foot, horses, chariots and elephants. */
+const cost = (foot: number, horse: number, wheels: number, elephant: number): Record<UnitType, number> => ({ pike: foot, guard: foot, hoplite: foot, levy: foot, javelin: foot, archer: foot, lancer: horse, lighthorse: horse, horsearcher: horse, chariot: wheels, elephant });
+const NONE = cost(I, I, I, I);
+
+// (the engine lists every kind of ground it knows; the ones this war has no use for cost what the nearest of its own does)
+export const TERRAIN: Record<Terrain, TerrainInfo> = {
+  plain: { label: 'Plain', defense: 0, cost: cost(1, 1, 1, 1) },
+  road: { label: 'Road', defense: 0, cost: cost(1, 1, 1, 1) },
+  rail: { label: 'Track', defense: 0, cost: cost(1, 1, 1, 1) },
+  woods: { label: 'Woods', burns: 'burnt', defense: 2, cost: cost(1, 2, I, 2) },
+  hill: { label: 'Hill', defense: 2, cost: cost(2, 2, 3, 2) },
+  river: { label: 'Stream', defense: 0, cost: NONE },
+  water: { label: 'Deep water', defense: 0, cost: NONE },
+  mines: { label: 'Deep water', defense: 0, cost: NONE },
+  chain: { label: 'Deep water', defense: 0, cost: NONE },
+  ford: { label: 'Ford', defense: 0, cost: cost(2, 2, 3, 2) },
+  bridge: { label: 'Bridge', defense: 0, cost: cost(1, 1, 1, 1) },
+  house: { label: 'Farm', burns: 'ruins', defense: 2, steadies: 1, cost: cost(1, 1, 2, 1) },
+  town: { label: 'Village', burns: 'ruins', defense: 3, steadies: 1, cost: cost(1, 1, 2, 1) },
+  lane: { label: 'Sunken road', defense: 2, cost: cost(1, 1, 2, 1) },
+  fort: { label: 'Wall', defense: 3, cost: cost(1, 2, I, I) },
+  works: { label: 'Camp wall', note: 'The ditch and the stakes around a camp.', defense: 2, steadies: 1, cost: cost(1, 2, I, 2) },
+  crater: { label: 'Pit', trap: 3, defense: 0, cost: cost(3, I, I, I) },
+  ditch: { label: 'Ditch', trap: 3, defense: 0, cost: cost(2, I, I, I) },
+  corn: { label: 'Standing grain', defense: 1, cost: cost(1, 1, 2, 1) },
+  stubble: { label: 'Trampled grain', defense: 0, cost: cost(1, 1, 1, 1) },
+  burnt: { label: 'Burnt woods', defense: 0, cost: cost(1, 1, 2, 1) },
+  ruins: { label: 'Ruins', defense: 0, cost: cost(1, 1, 2, 1) },
+  // Curtius has Darius sow the ground with iron spikes against the cavalry; Arrian does not
+  spikes: { label: 'Iron spikes', trap: 2, note: 'Spikes sown in the ground against horses. Men on foot pick their way through slowly, and are hit 20% harder from outside. Horses, chariots and elephants cannot cross.', defense: 0, cost: cost(2, I, I, I) },
+  wire: { label: 'Stakes', trap: 1, defense: 0, cost: cost(2, I, I, I) },
+  mud: { label: 'Soft ground', defense: 0, cost: cost(2, 3, I, 3) },
+  objective: { label: 'Objective', defense: 0, cost: cost(1, 1, 1, 1) },
+};
+
+/** Attacks a unit can make before it runs out. Nobody runs out in this war: the Ammunition rule is not in it. */
+export const VOLLEYS: Partial<Record<UnitType, number>> = {};
+
+/** The wagons the Ammunition rule gives each part of a line that has none. This war has neither. */
+export const SUPPLY_WAGON: { type: UnitType; id: string; name: string; leader: string } | null = null;
+
+/** Roughly how many men one unit at full strength stands for, by kind. A battle scales them to the army's real size. */
+export const MEN: Record<UnitType, number> = { pike: 1500, guard: 1000, hoplite: 1500, levy: 3000, lancer: 600, lighthorse: 600, horsearcher: 800, javelin: 500, archer: 500, chariot: 150, elephant: 60 };
+
+/** The chance that an attack by each kind of unit starts a fire. None does. */
+export const FIRE_CHANCE: Partial<Record<UnitType, number>> = {};
+
+/** What each kind of unit takes off the crab at full strength. */
+export const CRAB_HURTS: Record<UnitType, number> = { pike: 44, guard: 40, hoplite: 38, levy: 20, lancer: 40, lighthorse: 28, horsearcher: 24, javelin: 26, archer: 24, chariot: 36, elephant: 60 };
+
+/** The order of the kinds in a list of an army's units: the few that are easily lost come before the many. */
+export const ROSTER_ORDER: UnitType[] = ['elephant', 'chariot', 'lancer', 'lighthorse', 'horsearcher', 'guard', 'javelin', 'archer', 'pike', 'hoplite', 'levy'];

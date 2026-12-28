@@ -97,14 +97,25 @@ export function meetAttack(state: GameState, from: Point, defender: Unit): boole
  */
 export const CAVALRY_ANGLE = 2;
 
+/**
+ * A kind that is strong to its front, a hedge of pikes, takes this much less from an attack out of the tile before it. It cannot
+ * turn its pikes, so an attack at its side or from behind gets the bonus once more.
+ */
+export const FRONT_CUT = 0.3;
+
 /** How much more damage an attack by this unit does at a side, or from behind: 0.15 is 15% more. */
-export const angleBonus = (state: GameState, attacker: Pick<Unit, 'type'>, angle: 'side' | 'rear'): number =>
-  (angle === 'rear' ? REAR_DAMAGE : SIDE_DAMAGE) * (can(attacker.type, 'rides') && !state.scenario.oldRide ? CAVALRY_ANGLE : 1);
+export const angleBonus = (state: GameState, attacker: Pick<Unit, 'type'>, angle: 'side' | 'rear', defender?: Pick<Unit, 'type'>): number =>
+  (angle === 'rear' ? REAR_DAMAGE : SIDE_DAMAGE) * ((can(attacker.type, 'rides') && !state.scenario.oldRide ? CAVALRY_ANGLE : 1) + (defender && can(defender.type, 'frontStrong') ? 1 : 0));
+
+/** Whether an attack from `from` meets the front of a kind that is strong there: it has a front, and the attacker stands in the tile before it. */
+export const meetsPikes = (state: GameState, from: Point, defender: Unit): boolean =>
+  can(defender.type, 'frontStrong') && hasRear(state, defender) && manhattan(from, defender) === 1 && quarter(defender, defender.facing!, from) === 'front';
 
 /** What an attack by `attacker`, from where it stands, does more: damage, as a factor. */
 export function angleDamage(state: GameState, attacker: Point & Pick<Unit, 'type'>, defender: Unit): number {
   const a = angleOf(state, attacker, defender);
-  return a === 'rear' || a === 'side' ? 1 + angleBonus(state, attacker, a) : 1;
+  if (a === 'rear' || a === 'side') return 1 + angleBonus(state, attacker, a, defender);
+  return meetsPikes(state, attacker, defender) ? 1 - FRONT_CUT : 1;
 }
 
 /** What it takes off the defender's Nerve, and what to call it. */

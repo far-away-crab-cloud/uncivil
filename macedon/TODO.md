@@ -6,6 +6,12 @@ Nothing is built yet. This file is the list of what one battle needs, so that th
 
 Before any of it: the engine has to take a second war at all. [../TODO.md](../TODO.md), "Another war on the same engine", has what is left of that, in order.
 
+## Decided for now
+
+- **One art style only: the big heads.** Every unit is one big cartoon figure with a big head, like the Civil War's Army style Big heads (`uncivil/art/pixellab/sets/giants-*.png`), and the portraits and menu pictures are cartoons to match. No counters, no small figures, no other Army styles. Others may be chosen later.
+- **Where it is played:** `https://uncivil.zaptillion.net/macedon/`, a folder of the Civil War game's site, until it has a name and a place of its own. Nothing is published there yet: the site is built from `v1.x`, and that build must also make this folder, or the next release wipes it.
+- **The sheets** of both armies are in `macedon/art/pixellab/sets/` (`giants-macedon.png`, `giants-persia.png`): 256 by 256, sixteen cells of 64, all facing right.
+
 ## What Gaugamela needs made
 
 About 50 to 60 finished pictures and sounds. With the tries that are thrown away, plan on 100 to 120 generations. The counts are rough, and for one style of art only.

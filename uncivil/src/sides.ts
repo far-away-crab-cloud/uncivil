@@ -2,6 +2,8 @@
 // file what it is called, how it is drawn and which of the two comes first. Another war has a file like this one, with its
 // own two words.
 
+import type { SideFacts } from '@core/engine/sideFacts';
+
 /** The word for each side, as the battles, the save files and the replays have it. */
 export type Side = 'union' | 'confederate';
 
@@ -11,43 +13,7 @@ export type Side = 'union' | 'confederate';
  */
 export const SIDES: readonly [Side, Side] = ['union', 'confederate'];
 
-/** How a side is spoken of and marked. Its shape and its letter are there so that the two are never told apart by color alone. */
-export interface SideFacts {
-  /** Before a noun, and alone on a button, a tab or a table: "Union army", "Confederate". */
-  name: string;
-  /** Inside a sentence, as the one who acts: "the Union", "the Confederates". */
-  they: string;
-  /** Whether `they` are many: "the Confederates have", "the Union has". */
-  many: boolean;
-  /** As the owner: "the Union's". */
-  theirs: string;
-  /** At the head of a short line, where there is little room: "The Union", "Confederates". */
-  heads: string;
-  /** What it fights for, and what wins or loses a campaign: "the Union", "the Confederacy". Written here without "the". */
-  cause: string;
-  /** Its name where there is the least room. */
-  brief: string;
-  /** Its letter, for those who have the letters on in the options. */
-  letter: string;
-  /** Its mark is a square. If not, it is round. */
-  square: boolean;
-  /** Its buttons and nameplates (the looks of src/ui/widgets.ts). */
-  look: 'blue' | 'red';
-  /** Its soldiers face left on the board and in the lists: the other side's face right. */
-  facesLeft: boolean;
-  /** Where its newspapers are read. */
-  home: string;
-  /** The pale ground under one of its units in a list. */
-  pale: number;
-  /** Its ink for a line of lettering on paper, and on the dark panel. */
-  ink: string;
-  inkOnDark: string;
-  /** The same on the bar over the board, where the turn is told. */
-  inkOnBar: string;
-  /** On the map of the war: a battle it won, and the name of its capital. */
-  onMap: number;
-  inkOnMap: string;
-}
+export type { SideFacts };
 
 export const SIDE: Record<Side, SideFacts> = {
   union: { name: 'Union', they: 'the Union', many: false, theirs: "the Union's", heads: 'The Union', cause: 'Union', brief: 'Union', letter: 'U', square: true, look: 'blue', facesLeft: true, home: 'In the North', pale: 0xdceaff, ink: '#1d4aa8', inkOnDark: '#bcd3ff', inkOnBar: '#a9c8ff', onMap: 0x2f4e8c, inkOnMap: '#1f3f7d' },

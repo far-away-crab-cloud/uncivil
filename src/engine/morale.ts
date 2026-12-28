@@ -3,6 +3,7 @@
 // known for standing, or for not standing. Nothing here knows which war it is.
 
 import { isLeaderless, leadOf, ledBefore, standsFirm, surname } from './bonus';
+import { recordLoss } from './casualties';
 import { crabOn } from './crab';
 import { PITS_STEADY, TERRAIN, UNIT_STATS } from './data';
 import { angleNerve, faceAtFirst } from './facing';
@@ -11,6 +12,7 @@ import type { GameState, Objective, Point, Unit, UnitType } from './types';
 import { lineageOf, veteranStars } from './veterans';
 import { KNOWN } from '@setting/scenario/knownBrigades';
 import { kindsThat } from './kinds';
+import { can } from './kinds';
 
 /** A hit has to take this share of the health a unit had to make it test at all. */
 export const MORALE_LEAST = 0.2;
@@ -123,6 +125,7 @@ export function moraleMods(state: GameState, defender: Unit, share: number, from
     ...(!old && isLeaderless(state, defender.side) ? [{ n: -1, why: 'nobody in command' }] : []),
     ...(share >= MORALE_HARD ? [{ n: -1, why: 'a heavy blow' }] : []),
     ...(angle ? [angle] : []),
+    ...(can(defender.type, 'horses') && beside.some((u) => u.side !== defender.side && can(u.type, 'frightensHorses')) ? [{ n: -HORSES_FEAR, why: 'its horses are frightened' }] : []),
     ...(beside.filter((u) => u.side !== defender.side).length >= 2 ? [{ n: -1, why: 'enemies on two sides' }] : []),
     ...(beside.some((u) => u.side === defender.side) ? [{ n: 1, why: 'with a friendly unit beside it' }] : []),
     ...(steady ? [steady] : []),
@@ -171,6 +174,11 @@ export type MoraleResult = 'held' | 'pinned' | 'back' | 'cornered' | 'routed';
 export const failsAs = (attackerAt: Point, defender: Point, left: number): 'pinned' | 'back' | 'routed' =>
   left <= ROUT_AT ? 'routed' : manhattan(attackerAt, defender) === 1 ? 'back' : 'pinned';
 
+/** What a kind on horses loses of its Nerve with an enemy beside it that frightens them. */
+export const HORSES_FEAR = 2;
+/** What a routed beast that frightens horses takes off each unit of its own side that stood beside it, as it runs through them. */
+export const STAMPEDE = 15;
+
 /** A test that was made: the Nerve it was made with, and what came of it. */
 export interface MoraleOutcome {
   needs: number;
@@ -182,6 +190,8 @@ export interface MoraleOutcome {
   loss?: number;
   /** The objective it had to keep, and was driven off or ran from. */
   off?: string;
+  /** Its own side's units that it ran through as it was routed, and what each lost. */
+  trampled?: { id: string; loss: number }[];
 }
 
 const foes = (state: GameState, u: Unit): Unit[] => state.units.filter((e) => e.side !== u.side && fights(e) && !e.routed);
@@ -261,9 +271,18 @@ export function testMorale(state: GameState, attacker: Unit, defender: Unit, dam
     return { off: place.name };
   };
   if (kind === 'routed') {
+    // a beast that frightens horses runs through whoever of its own side stood beside it
+    const trampled = can(defender.type, 'frightensHorses')
+      ? neighbors(state, from.x, from.y).map((p) => unitAt(state, p.x, p.y)).filter((u): u is Unit => !!u && u.side === defender.side && u.hp > 0).map((u) => {
+          const loss = Math.min(u.hp - 1, STAMPEDE);
+          u.hp -= loss;
+          recordLoss(state, u.side, u.type, loss, false);
+          return { id: u.id, loss };
+        })
+      : [];
     const to = rout(state, defender);
     if (!state.scenario.oldRout) defender.fled = true;
-    return { needs, result: 'routed', from, to, ...left() };
+    return { needs, result: 'routed', from, to, ...left(), ...(trampled.length ? { trampled } : {}) };
   }
   if (kind === 'pinned') {
     defender.pinned = true;

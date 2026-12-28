@@ -5,10 +5,10 @@ import { ATTACK_BONUS, BONUS_EFFECT, BONUSES, DEFEND_BONUS, LEAD, LEAD_MOST, PRO
 import { AID_SHARE, AID_STRENGTH, BASE_DAMAGE, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, CAPTURE_POINTS, DAMAGE_SCALE, MINE_CHANCE, MINE_DAMAGE, MORTAR_RANGE, NIGHT_CUT, PITS_STEADY, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from '../src/engine/data';
 import { DIFFICULTIES, difficultyName, HITS } from '../src/engine/difficulty';
 import { CONTACT } from '../src/engine/march';
-import { CAVALRY_ANGLE, FAR_REAR_NERVE, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
-import { CORNERED, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, RIDES_DOWN, ROUT_AT } from '../src/engine/morale';
+import { CAVALRY_ANGLE, FAR_REAR_NERVE, FRONT_CUT, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
+import { CORNERED, holdChance, HORSES_FEAR, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, RIDES_DOWN, ROUT_AT, STAMPEDE } from '../src/engine/morale';
 import { PICKETS_SEE, RIDERS_SEE } from '../src/engine/plans';
-import { DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
+import { CHARGE_SPENT, DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
 import type { Scenario, Side, Terrain, UnitType } from '../src/engine/types';
 import { lineageName, MAX_STARS, STAR_DAMAGE, VETERAN_BONUS, VETERAN_COVER, VETERAN_REPLY } from '../src/engine/veterans';
 import { LOSS_POINTS, MERIT_MAX, MIN_READY, PROMOTED_AT, WEAR, WIN_POINTS } from '../src/campaign';
@@ -201,6 +201,11 @@ export const FACTS: string[] = [
   `**beside the unit behind it** does ${pct(REAR_DAMAGE)} more damage, and the unit does not fire back`,
   `**Cavalry on horseback does twice as much more**: ${pct(SIDE_DAMAGE * CAVALRY_ANGLE)} at the side and ${pct(REAR_DAMAGE * CAVALRY_ANGLE)} from behind`,
   `toward the nearest enemy that can fight within ${SIGHT} tiles`,
+  `takes ${pct(FRONT_CUT)} less damage from an attack by an enemy in the tile before it`,
+  `does the bonus of the Facing rule once more, ${pct(SIDE_DAMAGE * 2)} at the side and ${pct(REAR_DAMAGE * 2)} from behind, and for cavalry on horseback ${pct(SIDE_DAMAGE * (CAVALRY_ANGLE + 1))} and ${pct(REAR_DAMAGE * (CAVALRY_ANGLE + 1))}`,
+  `whenever it answers an attack, it does ${pct(CHARGE_SPENT)} of it`,
+  `has ${HORSES_FEAR} less Nerve while an enemy that frightens horses stands beside it`,
+  `each loses ${STAMPEDE / 10} health, but is never destroyed by it`,
   'On the enemy\'s turn a unit turns once: **to face the first enemy that attacks it in that turn**',
   'A unit that is stunned, or not ready for an attack, does not turn: it is taken as it stands',
   `or within ${SIGHT} tiles if that is more`,

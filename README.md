@@ -447,7 +447,8 @@ the network for the page first, so an installed game updates in the same way. Th
 
 ### Branches and releases
 
-- **`main`** is the next version, 1.1.0 for now. Everything is done here first.
+- **Upstream first.** Every change goes into `main`. From there it is carried back, if it is needed, to `v1.x` or to an older branch of a release. A change is made on a release's branch alone only as an exception, where `main` has no use for it (the code it mends is gone there, say), and the pull request says that it is one: anything else made there would be lost in the next version.
+- **`main`** is the next version, 1.1.0 for now.
 - **`v1.x`** is what is released, and what the site serves.
 - **Neither is pushed to directly.** A change reaches either by a pull request against it, which is tested like any other:
   a branch on a fork, the tests green, the history in one line. GitHub refuses a push to either.

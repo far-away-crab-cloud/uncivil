@@ -669,6 +669,12 @@ const trapIn = (state: GameState, t: Terrain): number => (t === 'wire' && state.
  * Damage in strength points (0-100).
  * damage% = (base + luck) * (attacker HP / 10) * (100 - defenseStars * defender HP) / 100
  */
+/** What a kind that has one charge in it does after that charge, and whenever it is the one attacked: this share of its damage. */
+export const CHARGE_SPENT = 0.25;
+
+/** Whether this is not its charge: it has made it already, or it is answering an attack. */
+export const chargeSpent = (state: GameState, u: Unit): boolean => can(u.type, 'oneCharge') && (!!u.charged || u.side !== state.active);
+
 export function computeDamage(
   state: GameState,
   attacker: Unit,
@@ -699,6 +705,7 @@ export function computeDamage(
     (attacker.side === state.active ? angleDamage(state, attacker, defender) : 1) * // an attack, not the fire that answers one
     veteranFactor(state, attacker, defender) *
     (isOut(state, attacker) ? BAYONET : 1) *
+    (chargeSpent(state, attacker) ? CHARGE_SPENT : 1) *
     (manhattan(attacker, defender) === 1 ? 1 + (chargeOf(state, attacker)?.more ?? 0) : 1) *
     careerFactor(state, attacker) *
     (UNIT_STATS[attacker.type].guns && spotter(state, attacker.side, defender) ? SPOTTED_BONUS : 1);
@@ -953,10 +960,12 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   state.log.push(
     `${attacker.name} attacks ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
   );
+  for (const t of morale?.trampled ?? []) state.log.push(`${defender.name} runs through ${state.units.find((u) => u.id === t.id)?.name ?? 'its own side'}: -${t.loss}`);
   if (morale?.off) state.log.push(`${defender.name} is ${morale.result === 'routed' ? 'routed from' : 'driven off'} ${morale.off}.${state.scenario.oldNerve ? '' : ' Nobody can take it before the turn ends.'}`);
   attacker.acted = true;
   attacker.moved = true;
   attacker.fired = true;
+  if (can(attacker.type, 'oneCharge')) attacker.charged = true;
   const cut = trample(state, [...(damage ? [at] : []), ...(counter ? [{ x: attacker.x, y: attacker.y }] : [])]);
   if (cut.length) result.cut = cut;
   result.lit = hotShot(state, attacker, at) ?? catchFire(state, attacker, at) ?? undefined;

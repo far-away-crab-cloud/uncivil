@@ -113,7 +113,7 @@ import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
 import { gotAway, moraleForecast, nerveReplies } from '../engine/morale';
 import { errandTurns } from '../engine/errand';
-import { angleAsItStands, angleBonus, angleOf, faces, FACING_EDGE, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, turnsToFace } from '../engine/facing';
+import { angleAsItStands, angleBonus, angleOf, FRONT_CUT, meetsPikes, faces, FACING_EDGE, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, turnsToFace } from '../engine/facing';
 import { awardMedal, goalsFor, MAX_STARS, type Award } from '../medals';
 import { annihilationVersion } from '@setting/scenario/annihilation';
 import { BATTLES, battleById, type PlayMode } from '@setting/scenario/index';
@@ -200,6 +200,7 @@ import { SIDE, SIDES } from '../engine/sides';
 import { FIRST, SECOND, isSide, forBoth, oneOrMany, They, bareSide, sidesWith } from '../engine/sides';
 import { can } from '../engine/kinds';
 import { COST_KINDS, COST_SHIP, UNIT_LOOKS } from '@setting/ui/unitLooks';
+import { CHARGE_SPENT, chargeSpent } from '../engine/rules';
 
 const canStillAct = (count: number) => `${count} unit${count === 1 ? '' : 's'} can still act`;
 
@@ -4505,14 +4506,16 @@ export class BattleScene extends Phaser.Scene {
         if (this.lesson) out.push('ATTACK FORECAST', this.selected.name, `  vs ${target.name}`);
         else out.push(`${this.selected.name} attacks`);
         out.push(`Damage: ${f.minDamage}–${f.maxDamage}% (target has ${target.hp}%)`);
+        if (chargeSpent(this.state, this.selected)) out.push(`Its charge is made: ${Math.round(CHARGE_SPENT * 100)}% of the damage`);
         if (isOut(this.state, { ...this.selected, ...this.dest })) out.push(`${throwsRocks(this.state, this.selected) ? 'Rocks' : 'Bayonets'} only: half damage`);
         const flank = Math.min(FLANK_MAX, flankers(this.state, this.selected, target).length);
         if (flank && FLANK_BONUS) out.push(`Flanked by ${flank} unit${flank > 1 ? 's' : ''}: +${Math.round(flank * FLANK_BONUS * 100)}%`);
         out.push(f.canCounter ? `Counterattack: up to ${f.counterMax}%${f.counterChance < 1 ? `, ${Math.round(f.counterChance * 10)} times in 10` : ''}${hasRule(this.state, 'reprisal') && !nerveReplies(this.state) && standsFirm(this.state, target) ? ' (stands firm)' : ''}` : chargeOf(this.state, this.selected) && manhattan(this.dest, target) === 1 ? 'No counterattack: bayonet charge' : target.stunned || target.shaken ? 'No counterattack: it is stunned' : spent(this.state, target) ? 'No counterattack: it has fired back already' : angleOf(this.state, this.dest, target) === 'rear' ? 'No counterattack: you are behind it' : 'No counterattack');
         const angle = angleOf(this.state, this.dest, target);
-        if (angle === 'rear') out.push(`From behind: +${Math.round(angleBonus(this.state, this.selected, 'rear') * 100)}% damage, and its Nerve is ${REAR_NERVE} less`);
-        else if (angle === 'side') out.push(`At its side: +${Math.round(angleBonus(this.state, this.selected, 'side') * 100)}% damage, and its Nerve is ${SIDE_NERVE} less`);
+        if (angle === 'rear') out.push(`From behind: +${Math.round(angleBonus(this.state, this.selected, 'rear', target) * 100)}% damage, and its Nerve is ${REAR_NERVE} less`);
+        else if (angle === 'side') out.push(`At its side: +${Math.round(angleBonus(this.state, this.selected, 'side', target) * 100)}% damage, and its Nerve is ${SIDE_NERVE} less`);
         else if (angle === 'far rear') out.push(`From behind: its Nerve is ${FAR_REAR_NERVE} less`);
+        else if (meetsPikes(this.state, this.dest, target)) out.push(`Into its pikes: -${Math.round(FRONT_CUT * 100)}% damage`);
         else if (turnsToFace(this.state, target) && angleAsItStands(this.state, this.dest, target)) out.push('It turns to face this attack, once a turn');
         const probe = { ...this.selected, ...this.dest };
         const [least, most] = [f.minDamage, f.maxDamage].map((d) => Math.round(stunChance(probe, target, d, inCannonade(this.state, probe)) * 100));
