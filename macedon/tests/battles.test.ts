@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { TERRAIN } from '@core/engine/data';
-import { ADVANCED_RULES, attack, attackRange, canFireAt, createGame, endTurn, getUnit, key, manhattan, moveUnit, parseMap, reachableTiles, STANDARD_RULES } from '@core/engine/rules';
+import { ADVANCED_RULES, attack, attackRange, canFireAt, createGame, endTurn, getUnit, key, manhattan, moveUnit, parseMap, reachableTiles, STANDARD_RULES, targetsFrom } from '@core/engine/rules';
 import type { Scenario } from '@core/engine/types';
 import { annihilationVersion } from '@core/war/annihilation';
 import { spanOf, whenFought } from '@core/war/campaigns';
@@ -99,16 +99,24 @@ describe('the lesson', () => {
       } else {
         const turn = state.turn;
         endTurn(state);
+        expect(enemy[turn]?.length, `${title}, turn ${turn}: the other side does something for the player to watch`).toBeTruthy();
         for (const order of enemy[turn] ?? []) {
           const unit = getUnit(state, order.unitId);
           if (!unit) continue;
-          if (order.to) moveUnit(state, unit, order.to.x, order.to.y);
-          const target = order.targetId && getUnit(state, order.targetId);
-          if (target) attack(state, unit, target);
+          // as the battle screen does it: an order that can't be carried out is passed over, and the player watches nothing happen
+          expect(reachableTiles(state, unit).has(key(order.to.x, order.to.y)), `turn ${turn}: ${unit.name} reaches ${order.to.x},${order.to.y}`).toBe(true);
+          moveUnit(state, unit, order.to.x, order.to.y);
+          if (!order.targetId) continue;
+          const target = targetsFrom(state, unit, unit).find((t) => t.id === order.targetId);
+          expect(target, `turn ${turn}: ${unit.name} can attack ${order.targetId}`).toBeDefined();
+          attack(state, unit, target!);
         }
         if (!state.result) endTurn(state);
       }
     }
+    // and then it is over: nobody is left ending turns with nothing to do
+    expect(state.result).toBeTruthy();
+    expect(TUTORIAL.turnLimit).toBe(steps.filter(({ task }) => 'endTurn' in task).length);
   });
   const shots = steps.flatMap(({ title, task }) => ('unit' in task && task.target ? [[title, task.unit, task.to, task.target] as const] : []));
 
