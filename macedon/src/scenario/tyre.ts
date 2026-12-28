@@ -94,6 +94,7 @@ export const TYRE: Scenario = {
   ],
   // 20 all round; where the wall faces the mole it is the highest, and on the south side the rams have already shaken it (Arrian 2.21.4, 2.22.7)
   walls: {
+    side: 'persia',
     strength: 20,
     parts: [
       { name: 'the south wall', area: [8, 2, 17, 2], strength: 12 },
@@ -174,7 +175,7 @@ export const TYRE: Scenario = {
     macedon: [
       'You are Alexander. Tyre is the island in the middle of the map, with a wall all round it. The shore and your mole are on the left. South is at the top of the map.',
       'Nobody but the wall guards of Tyre can stand on a city wall, and nobody can cross one. It has to be battered down. Point at a tile of wall to see its strength: 20 for most of it, 30 where it faces the mole, and 12 along the south wall, at the top, which your rams shook three days ago.',
-      'Your two siege ships, at the top left, batter a wall they are next to: up to 5 off its strength each turn, less when the ship is hurt. So do the engines at the end of the mole. At 0 that tile of wall is a breach, and men on foot can climb it.',
+      'Your two siege ships, at the top left, batter a wall they are next to: up to 5 off its strength each turn, less when the ship is hurt. The engines at the end of the mole do the same to any wall within 3 tiles. Choose the ship or the engines and click the wall. At 0 that tile of wall is a breach, and men on foot can climb it.',
       'Your three troop ships at the top left carry the Hypaspists and the brigade of Coenus, and one with each fleet, on the right, carries its marines. Next to a breach, or to the quay inside a harbor, a ship can put its troops ashore. If a troop ship is sunk the troops are lost with it, so keep them out of reach of the wall until there is a way in.',
       'The men on the wall reach 2 tiles and are hard to hurt. Tyrian galleys are in the mouth of each harbor. Your own galleys, at the top and at the bottom, can sink them, and then that harbor is a way in too.',
       'VICTORY: If your infantry captures the temple of Melqart in the middle of the city (it takes two or more turns), or if you reduce the Tyrians below 20% of their strength, then you have won.',
@@ -183,7 +184,7 @@ export const TYRE: Scenario = {
     persia: [
       'You command the Tyrians. Your city is the island in the middle of the map, with a wall all round it. Alexander has built a mole from the shore, on the left, and has a fleet all round you. South is at the top of the map.',
       'Only your wall guards can stand on the wall. There they have 3 stars of cover and reach 2 tiles, which is every ship that lies under the wall. Point at a tile of wall to see its strength: 20 for most of it, 30 where it faces the mole, and 12 along the south wall, at the top.',
-      'His siege ships, at the top left, and the engines on the mole batter a wall they are next to: up to 5 off its strength each turn, less when they are hurt. Hurt them. When a tile of wall reaches 0 it is a breach, and his troop ships will come to it.',
+      'His siege ships, at the top left, and the engines on the mole, which reach 3 tiles, batter a wall: up to 5 off its strength each turn, less when they are hurt. Hurt them. When a tile of wall reaches 0 it is a breach, and his troop ships will come to it.',
       'A troop ship that is sunk takes its troops down with it. Your wall guards hit siege ships and troop ships harder than anything else they can reach.',
       'Your galleys are in the mouths of the two harbors. While they are there no ship can get in to the quays. His fleet is bigger than yours, so keep them where the wall can help them.',
       'VICTORY: If you still hold the temple of Melqart at the end of turn 14, or if you reduce the Macedonian army below 20% of its strength, then you have won. His galleys and siege ships do not count. The troops aboard his troop ships do.',

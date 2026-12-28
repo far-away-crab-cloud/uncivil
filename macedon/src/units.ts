@@ -211,7 +211,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     value: 12,
     nerve: 6,
     can: ['batters', 'overWalls', 'lobs'],
-    description: 'Stone throwers and a ram under a shed of hides, pushed forward a few paces at a time. They throw over a wall at the men on it, and batter the wall itself when they reach it.',
+    description: 'Stone throwers and a ram under a shed of hides, pushed forward a few paces at a time. They throw over a wall at the men on it, and at the wall itself, to batter it.',
   },
 };
 

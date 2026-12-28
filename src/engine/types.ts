@@ -407,9 +407,9 @@ export interface Scenario {
   startFires?: Point[];
   /**
    * A city's walls: the strength of each tile of wall, and the stretches that are weaker or stronger than the rest.
-   * A tile falls to 0 under battering (works.ts) and is a breach from then on.
+   * A tile falls to 0 under battering (works.ts) and is a breach from then on. `side` is whose wall it is: its bars are in that side's color.
    */
-  walls?: { strength: number; parts?: { name?: string; area: [x0: number, y0: number, x1: number, y1: number]; strength: number }[] };
+  walls?: { side?: Side; strength: number; parts?: { name?: string; area: [x0: number, y0: number, x1: number, y1: number]; strength: number }[] };
   /** Banks of the wide water that are cliffs and not beaches: the land tiles from (x0, y0) to (x1, y1). Only for looks. */
   cliffs?: { kind: 'rock' | 'clay' | 'boulders' | 'snow'; area: [x0: number, y0: number, x1: number, y1: number] }[];
   /** Things to look at that change nothing in the battle. */

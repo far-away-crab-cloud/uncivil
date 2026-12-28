@@ -87,6 +87,13 @@ describe('battering', () => {
     unpackState(again, packState(s));
     expect([wallLeft(again, { x: 2, y: 2 }), terrainAt(again, 1, 2), wallLeft(again, { x: 3, y: 2 })]).toEqual([10 - BATTER, 'breach', 10]);
   });
+  it('is done from a distance by a kind that throws, but not after it has moved if it cannot move and fire', () => {
+    const s = small([unit('eng', 'macedon', 'engine', 2, 0), unit('ram', 'macedon', 'ramship', 4, 0)], { map: ['......', '......', 'wMMMMw', 'M.tt.M'] });
+    expect(workTiles(s, the(s, 'eng'), { x: 2, y: 0 }, 'batter').map((p) => `${p.x},${p.y}`).sort()).toEqual(['1,2', '2,2', '3,2']);
+    expect(workTiles(s, the(s, 'eng'), { x: 2, y: 1 }, 'batter')).toEqual([{ x: 2, y: 2 }]);
+    expect(workTiles(s, the(s, 'ram'), { x: 4, y: 0 }, 'batter')).toEqual([]);
+    expect(doWork(s, the(s, 'eng'), 'batter', { x: 3, y: 2 })).toMatchObject({ terrain: 'wall', wall: 10 - BATTER });
+  });
   it('is not offered where the battle has no walls to fall', () => {
     const s = small([unit('ram', 'macedon', 'ramship', 2, 1)], { walls: undefined });
     expect(workTiles(s, the(s, 'ram'), { x: 2, y: 1 }, 'batter')).toEqual([]);
@@ -184,7 +191,11 @@ describe('Tyre', () => {
     const s = game();
     expect([wallFull(s, { x: 8, y: 6 }), wallFull(s, { x: 10, y: 2 }), wallFull(s, { x: 10, y: 11 }), wallFull(s, { x: 17, y: 6 })]).toEqual([30, 12, 20, 20]);
     const engines = s.units.find((u) => u.id === 'm_engines')!;
-    expect(workTiles(s, engines, engines, 'batter')).toEqual([{ x: 8, y: 6 }]);
+    // the engines throw stones at any wall within their range, from where they stand, and the wall is the Tyrians'
+    const inReach = workTiles(s, engines, engines, 'batter');
+    expect(inReach[0]).toEqual({ x: 8, y: 6 });
+    expect(inReach.map((p) => `${p.x},${p.y}`).sort()).toEqual(['8,4', '8,5', '8,6', '8,7', '8,8']);
+    expect(TYRE.walls?.side).toBe('persia');
     for (const side of ['macedon', 'persia'] as const) for (const n of ['20', '30', '12']) expect(TYRE.briefing[side].join(' ')).toContain(n);
   });
   it('puts every unit where its kind can be, the wall guards on the wall and a Tyrian galley in each tile of the harbor mouths', () => {

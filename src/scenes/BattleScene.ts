@@ -3,7 +3,7 @@ import { crabIdOf, crabTarget, performAction, type UnitAction } from '../engine/
 import { ablazeAt, BURN_HURT, chanceOfFire, inHistory, type Scorched } from '../engine/wildfire';
 import { blazing, fireChance, powderLeft, usesPowder } from '../engine/blaze';
 import { backTo, momentOf, packState, unpackState, type Moment, type SavedState } from '../engine/keep';
-import { WORK_HELP, WORK_LABEL, wallFull, wallLeft, workOptions, type WorkKind } from '../engine/works';
+import { WORK_HELP, WORK_LABEL, wallFull, wallLeft, workOptions, workTiles, type WorkKind } from '../engine/works';
 import { mapTexture } from '../ui/mapart';
 import { pitBank } from '../ui/pitBank';
 import { MAX_CRABS, canHitCrab, crabAlive, crabAt, crabById, crabDistance, crabMiddle, crabsInReach, crabTiles, crabTurn, inSmash, liveCrabs, spawnCrab, CRAB_HIT, CRAB_HIT_LUCK, CRAB_HP, CRAB_MISSILE, CRAB_MOVE, CRAB_SIZE, CRAB_SMASH, CRAB_SMASH_LUCK, FIRE_DAMAGE, LASER_DAMAGE, type Burn, type Crab, type CrabHit, type CrabTurn } from '../engine/crab';
@@ -1877,7 +1877,7 @@ export class BattleScene extends Phaser.Scene {
       sfx.play((s, t) => (outcome.captured ? s.captured(t) : s.capturing(t)));
       this.popText(centerX(attacker.x), centerY(attacker.y) - 10, outcome.captured ? 'Captured!' : 'Capturing…', '#f2d98c');
     }
-    if (outcome.work) await (action.work === 'mine' ? this.showMine(outcome.work.blast ?? []) : this.showWork(outcome.work.x, outcome.work.y, action.work!, outcome.work.healed));
+    if (outcome.work) await (action.work === 'mine' ? this.showMine(outcome.work.blast ?? []) : this.showWork(outcome.work.x, outcome.work.y, action.work!, outcome.work.healed, action.to));
     if (outcome.escaped) this.popText(centerX(attacker.x), centerY(attacker.y) - 10, this.state.scenario.exit?.did ? 'Past!' : 'Got away!', '#f2d98c');
     if (outcome.burns?.length) await this.showBurns(outcome.burns);
     this.rebuildUnits();
@@ -1912,7 +1912,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Paint the changed ground into the map, with a little show of the work. */
-  private async showWork(x: number, y: number, kind: WorkKind, healed = 0) {
+  private async showWork(x: number, y: number, kind: WorkKind, healed = 0, from?: Point) {
     const cx = centerX(x);
     const cy = centerY(y);
     if (kind === 'tend') {
@@ -1940,6 +1940,12 @@ export class BattleScene extends Phaser.Scene {
       return this.wait(500);
     }
     if (kind === 'batter') {
+      // from a distance it is a stone, and the wall waits for it
+      if (from && manhattan(from, { x, y }) > 1) {
+        sfx.play((s, t) => s.strike(t, 'stone', 1));
+        this.throwStone(centerX(from.x), centerY(from.y), cx, cy, false);
+        await this.wait(560);
+      }
       const left = wallLeft(this.state, { x, y });
       playEffect(this, left ? 'dirt' : 'explosion', cx, cy, { scale: left ? 1 : 0.8 });
       sfx.play((s, t) => s.capturing(t));
@@ -2561,6 +2567,9 @@ export class BattleScene extends Phaser.Scene {
         // a click on an enemy within reach is enough: it goes to the best place for that, and the next click attacks
         const spot = other && !this.lesson && !goal && !this.via.length && this.strikeSpots().get(other.id);
         if (spot) return void this.chooseDestination(spot, other);
+        // a click on a wall it can batter does the same: it goes where it can reach that wall, and the next click batters
+        const ram = !other && !this.lesson && !goal && !this.via.length && this.batterSpots().get(key(t.x, t.y));
+        if (ram) return void this.chooseDestination(ram, undefined, t);
         const wall = other && this.blocked().find((b) => b.target === other)?.by[0];
         if (wall) {
           // say why, and keep the unit chosen
@@ -2684,7 +2693,17 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** `strike`: the enemy it goes there to attack. */
-  private async chooseDestination(t: Point, strike?: Unit) {
+  /** The walls the chosen unit could batter this turn, each with the nearest place to do it from: where it stands, if it can. */
+  private batterSpots(): Map<string, Point> {
+    const spots = new Map<string, Point>();
+    const u = this.selected;
+    if (!u || !this.reach || !can(u.type, 'batters') || !this.state.scenario.walls) return spots;
+    const from = [{ x: u.x, y: u.y, cost: -1 }, ...this.reach.values()].sort((a, b) => a.cost - b.cost);
+    for (const p of from) for (const w of workTiles(this.state, u, p, 'batter')) if (!spots.has(key(w.x, w.y))) spots.set(key(w.x, w.y), { x: p.x, y: p.y });
+    return spots;
+  }
+
+  private async chooseDestination(t: Point, strike?: Unit, wall?: Point) {
     if (!this.selected) return;
     this.mode = 'busy';
     this.clearToll();
@@ -2701,8 +2720,10 @@ export class BattleScene extends Phaser.Scene {
     const near = (v: number, max: number) => [Math.max(0, v - 2), Math.min(max - 1, v + 2)];
     const [xs, ys] = [near(t.x, width), near(t.y, height)];
     this.phone.revealChoice([{ x: xs[0], y: ys[0] }, { x: xs[1], y: ys[1] }]);
-    if (!strike) return;
     const u = this.selected;
+    // it was sent at a wall: that wall is marked, and a click on it batters
+    if (wall) return this.startWorking('batter', workTiles(this.state, u, t, 'batter'));
+    if (!strike) return;
     this.startTargeting(targetsFrom(this.state, { ...u, ...t, moved: u.moved || t.x !== u.x || t.y !== u.y }, t));
     if (!this.aim) this.takeAim(strike);
   }
@@ -3670,6 +3691,11 @@ export class BattleScene extends Phaser.Scene {
       if (at.size) for (const n of this.reach.values()) if (at.has(key(n.x, n.y))) g.lineBetween(tileX(n.x) + TILE - 6, tileY(n.y) + 6, tileX(n.x) + 6, tileY(n.y) + TILE - 6);
       // the enemies that a click would strike
       if (!this.lesson) for (const id of this.strikeSpots().keys()) this.boxEnemy(getUnit(this.state, id)!);
+      // and the walls that a click would batter, in the brown of the work to be done on them
+      for (const k of this.batterSpots().keys()) {
+        const [x, y] = k.split(',').map(Number);
+        g.fillStyle(0xc89a4a, 0.3).fillRect(tileX(x) + 1, tileY(y) + 1, TILE - 2, TILE - 2).lineStyle(3, 0x6b4a1c, 1).strokeRect(tileX(x) + 2.5, tileY(y) + 2.5, TILE - 5, TILE - 5);
+      }
       // guns that haven't moved show their firing range
       const u = this.selected;
       if (UNIT_STATS[u.type].indirect && !u.moved) {
@@ -6313,12 +6339,15 @@ export class BattleScene extends Phaser.Scene {
     if (!hit.size) return;
     const bars = (this.wallBars = this.add.container(0, 0).setDepth(46));
     const [w, h] = [TILE - 10, 5];
+    // in the color of whoever holds the wall, like the bar of a unit; the cracks tell it without color
+    const owner = this.state.scenario.walls?.side;
+    const [full, empty] = owner ? [SIDE_COLORS[owner].main, SIDE_COLORS[owner].light] : [0xe8dcb8, 0x4a4032];
     for (const p of hit.values()) {
       const share = wallLeft(this.state, p) / wallFull(this.state, p);
       const [x, y] = [centerX(p.x) - w / 2, centerY(p.y) - TILE / 2 + 2];
       bars.add(this.add.rectangle(x - 1, y - 1, w + 2, h + 2, 0x101c44, 1).setOrigin(0));
-      bars.add(this.add.rectangle(x, y, w, h, 0x4a4032, 1).setOrigin(0));
-      bars.add(this.add.rectangle(x, y, Math.max(1, Math.round(w * share)), h, 0xe8dcb8, 1).setOrigin(0));
+      bars.add(this.add.rectangle(x, y, w, h, empty, 1).setOrigin(0));
+      bars.add(this.add.rectangle(x, y, Math.max(1, Math.round(w * share)), h, full, 1).setOrigin(0));
     }
   }
 
