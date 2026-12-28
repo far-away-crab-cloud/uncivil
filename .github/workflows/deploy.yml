@@ -1,11 +1,13 @@
-# Tests and builds the game, and publishes it to GitHub Pages, on every push to main that can change the site.
-# A pull request is tested and built, but not published.
-# One-time setup: in the repo on GitHub, Settings > Pages > Source: "GitHub Actions".
+# Tests and builds the game on every push to main or v1.x that can change the site, and publishes it to GitHub Pages
+# from v1.x alone: the branch of what is released. main is the next version, tested and built but not published.
+# A pull request is tested and built too. Changes reach v1.x by pull requests against it (README.md, Branches).
+# One-time setup: in the repo on GitHub, Settings > Pages > Source: "GitHub Actions", and Settings > Environments >
+# github-pages > Deployment branches: v1.x.
 name: Test and deploy
 
 on:
   push:
-    branches: [main]
+    branches: [main, v1.x]
     # notes, their pictures and picture sources are not part of the site, but the list of changes is
     paths: ['**', '!**.md', '!art/**', '!docs/**', 'CHANGES.md']
   pull_request:
@@ -20,9 +22,9 @@ on:
 permissions:
   contents: read
 
-# a newer push takes the place of one still on its way; pull requests don't get in the way of the site
+# a newer push to a branch takes the place of one still on its way there; pull requests and main don't get in the way of the site
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
+  group: ${{ github.event_name == 'pull_request' && github.ref || format('pages-{0}', github.ref_name) }}
   cancel-in-progress: true
 
 jobs:
@@ -49,7 +51,7 @@ jobs:
           cache: npm
       - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npm run build
-      - if: github.event_name != 'pull_request'
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/v1.x'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -67,14 +69,14 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npm run lint -- --format=github
 
-  # Only when all three have passed, or the screen tests were skipped: otherwise the site stays as it was
+  # Only from v1.x, and only when all three have passed, or the screen tests were skipped: otherwise the site stays as it was
   deploy:
     name: Deploy
     needs: [test, build, screens]
     if: >-
       !cancelled() && needs.test.result == 'success' && needs.build.result == 'success'
       && (needs.screens.result == 'success' || needs.screens.result == 'skipped')
-      && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      && github.event_name != 'pull_request' && github.ref == 'refs/heads/v1.x'
     runs-on: ubuntu-latest
     permissions:
       pages: write
