@@ -283,6 +283,9 @@ export const SUPPLY_WAGON: { type: UnitType; id: string; name: string; leader: s
  * brigade, a battalion of guns. Only the proportions matter in a real battle, where they are scaled to
  * the army's real size; a random battle uses them as they are.
  */
+/** The same in a sentence, for the battle summary of a battle with no real one beside it. */
+export const MEN_NOTE = 'an infantry brigade is about 1,500 men, a cavalry brigade 900 and a battalion of guns 300.';
+
 export const MEN: Record<UnitType, number> = {
   infantry: 1500,
   cavalry: 900,

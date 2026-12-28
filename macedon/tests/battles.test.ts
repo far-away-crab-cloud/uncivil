@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { TERRAIN } from '@core/engine/data';
 import { ADVANCED_RULES, attack, attackRange, canFireAt, createGame, endTurn, getUnit, key, manhattan, moveUnit, parseMap, reachableTiles, STANDARD_RULES, targetsFrom } from '@core/engine/rules';
 import type { Scenario } from '@core/engine/types';
+import { divide, menFielded, menLost, recordLoss } from '@core/engine/casualties';
+import { SIDES } from '@core/engine/sides';
 import { annihilationVersion } from '@core/war/annihilation';
 import { spanOf, whenFought } from '@core/war/campaigns';
 import { COMMANDS, everyUnit } from '@core/war/command';
@@ -126,5 +128,19 @@ describe('the lesson', () => {
     const places = [{ x: target.x, y: target.y }, ...Object.values(enemy).flat().filter((a) => a.unitId === targetId).map((a) => a.to)];
     const { min, max } = attackRange(state, unit, to);
     expect(places.some((p) => manhattan(to, p) >= min && manhattan(to, p) <= max && canFireAt(state, unit, to, p))).toBe(true);
+  });
+});
+
+describe('the battle summary', () => {
+  it.each([TUTORIAL, ...BATTLES].map((sc) => [sc.id, sc] as const))('%s: every number of men is a number', (_, sc) => {
+    const state = createGame(sc, 1);
+    recordLoss(state, state.units[0].side, state.units[0].type, 40, false);
+    for (const side of SIDES) {
+      const lost = menLost(state, side);
+      expect(Number.isFinite(lost)).toBe(true);
+      expect(Number.isFinite(menFielded(sc, side))).toBe(true);
+      // how the losses divide is left out where nobody knows, and never made of nothing
+      for (const part of Object.values(divide(sc, side, lost) ?? {})) expect(Number.isFinite(part)).toBe(true);
+    }
   });
 });

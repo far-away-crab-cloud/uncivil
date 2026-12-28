@@ -1,7 +1,8 @@
 // The battle summary: what the battle cost each side in the game, put into men, beside the real battle's losses.
 
 import * as Phaser from 'phaser';
-import { divide, HIT_SHARE, menFielded, menLost, realShare, sourcesOf, type RealLoss } from '../engine/casualties';
+import { divide, HIT_SHARE, menFielded, menLost, realShare, sourcesOf, howDivided, type RealLoss } from '../engine/casualties';
+import { MEN_NOTE } from '@setting/units';
 import { REAL } from '@setting/scenario/realLosses';
 import { armyLeft, wholePercent } from '../engine/rules';
 import type { VeteranNews } from '../campaign';
@@ -90,9 +91,9 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
       row('Men lost (estimate)', forBoth((s) => `${n(lost(s))} of ${n(menFielded(sc, s))}`));
       const parts = (s: Side) => {
         const d = divide(sc, s, lost(s));
-        return `${n(d.killed)} killed, ${n(d.wounded)} wounded, ${n(d.missing)} missing or captured`;
+        return d ? `${n(d.killed)} killed, ${n(d.wounded)} wounded, ${n(d.missing)} missing or captured` : '';
       };
-      row('Of whom, about', forBoth(parts));
+      if (parts(SIDES[0])) row('Of whom, about', forBoth(parts));
 
       }
       // --- the real battle
@@ -134,8 +135,8 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
       if (part === 'real') return top;
       // --- how the estimate is made
       const how = real
-        ? `How the estimate is made: your armies are set at the real armies' size. About ${Math.round(HIT_SHARE * 100)}% of lost health counts as men hit or missing; the rest is men scattered or shaken, since a real brigade broke long before it was all gone. The losses are divided ${divide(sc, FIRST, 100).how}. Many of these battles are only part of the real fighting, but the real casualties are for the whole battle, and its health lost is their share of the army.`
-        : `How the estimate is made: an infantry brigade is about 1,500 men, a cavalry brigade 900 and a battalion of guns 300. About ${Math.round(HIT_SHARE * 100)}% of lost health counts as men hit or missing; the rest is men scattered or shaken. The losses are divided as a typical Civil War battle's were.`;
+        ? `How the estimate is made: your armies are set at the real armies' size. About ${Math.round(HIT_SHARE * 100)}% of lost health counts as men hit or missing; the rest is men scattered or shaken, since a real brigade broke long before it was all gone.${howDivided(sc, FIRST)} Many of these battles are only part of the real fighting, but the real casualties are for the whole battle, and its health lost is their share of the army.`
+        : `How the estimate is made: ${MEN_NOTE} About ${Math.round(HIT_SHARE * 100)}% of lost health counts as men hit or missing; the rest is men scattered or shaken.${howDivided(sc, FIRST)}`;
       const foot = text(x + 24, button ? top : Math.min(top, y + h - 90), how, 16, '#55607f', w - 48);
       return foot.y + foot.height;
     };
