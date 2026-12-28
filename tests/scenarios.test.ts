@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { TERRAIN } from '../src/engine/data';
 import { ADVANCED_RULES, attackRange, canFireAt, createGame, endTurn, getUnit, manhattan, parseMap, STANDARD_RULES } from '../src/engine/rules';
 import type { Scenario } from '../src/engine/types';
-import { annihilationVersion } from '@setting/scenario/annihilation';
-import { COMMANDS, everyUnit } from '@setting/scenario/command';
+import { annihilationVersion } from '../src/war/annihilation';
+import { COMMANDS, everyUnit } from '../src/war/command';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 
 /** The battle by the standard rules, by all of them, and until one army is destroyed. */

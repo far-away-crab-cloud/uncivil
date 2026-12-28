@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../src/engine/rules';
 import { BATTLES } from '@setting/scenario/index';
-import { COMMANDS } from '@setting/scenario/command';
+import { COMMANDS } from '../src/war/command';
 import { marksFor } from '../src/ui/chainMarks';
 import { behindLines, headPlace, whereabouts, type Box } from '../src/ui/bubble';
 

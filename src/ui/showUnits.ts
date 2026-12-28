@@ -1,7 +1,7 @@
 // From the page of a person or a place to their units on the Units screen.
 
 import type * as Phaser from 'phaser';
-import type { UnitsShown } from '@setting/scenario/commands';
+import type { UnitsShown } from '../war/commands';
 
 /** Only from the screens under Archives: a battle, or a choice half made, would be lost. */
 export const canShowUnits = (scene: Phaser.Scene): boolean => ['people', 'places', 'formations'].includes(scene.scene.key);

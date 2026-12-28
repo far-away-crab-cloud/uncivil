@@ -1,17 +1,16 @@
 // Annihilation: an optional way to win any battle. No objectives, no clock and
 // no routs. The first side to destroy every enemy unit wins.
 
-import type { DialogLine, Scenario, Side, UnitSpec } from '@core/engine/types';
-
-const NAME: Record<Side, string> = { union: 'Union', confederate: 'Confederate' };
+import type { DialogLine, Scenario, Side, UnitSpec } from '../engine/types';
+import { SIDE, otherSide, forBoth } from '../engine/sides';
 
 const orders = (enemy: Side) => [
-  `VICTORY: Destroy every ${NAME[enemy]} unit. There is no turn limit and nothing to capture.`,
+  `VICTORY: Destroy every ${SIDE[enemy].name} unit. There is no turn limit and nothing to capture.`,
   'DEFEAT: Lose every unit of your own.',
 ];
 
 const ending = (title: string, loser: Side): DialogLine[] => [
-  { speaker: 'narrator', text: `The last ${NAME[loser]} flag is down. Of the whole ${NAME[loser]} army at ${title}, not one regiment is left.` },
+  { speaker: 'narrator', text: `The last ${SIDE[loser].name} flag is down. Of the whole ${SIDE[loser].name} army at ${title}, not one unit is left.` },
 ];
 
 /** The battle fought to the end. */
@@ -38,8 +37,8 @@ export function annihilationVersion(s: Scenario): Scenario {
     // moored, they could be left facing forts out of their reach for good
     aground: s.aground?.filter((id) => !s.mortars?.includes(id)),
     turnLimit: Infinity,
-    routThreshold: { union: 0, confederate: 0 },
-    briefing: { union: brief('union', 'confederate'), confederate: brief('confederate', 'union') },
-    outro: { union: ending(s.title, 'confederate'), confederate: ending(s.title, 'union') },
+    routThreshold: forBoth(() => 0),
+    briefing: forBoth((side) => brief(side, otherSide(side))),
+    outro: forBoth((side) => ending(s.title, otherSide(side))),
   };
 }

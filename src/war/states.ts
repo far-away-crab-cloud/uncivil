@@ -1,6 +1,6 @@
 // The state or territory where each battle was fought, from the place its newspapers name.
 
-import { PAPERS } from './papers';
+import { PAPERS } from '@setting/scenario/papers';
 
 /** The postal abbreviations, which are a hundred years younger than the war. The territories are there for battles to come. */
 const SHORT: Record<string, string> = {

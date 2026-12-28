@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../src/engine/rules';
 import { lineageOf } from '../src/engine/veterans';
-import { armyTree } from '@setting/scenario/armyTree';
+import { armyTree } from '../src/war/armyTree';
 import { BATTLES } from '@setting/scenario/index';
 import { randomBattleById, randomBattleId } from '@setting/scenario/random';
 

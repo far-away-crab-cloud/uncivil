@@ -1,9 +1,10 @@
 // What each side brings to a battle, for the screen where one is picked: its units by kind, and who commands whom.
 
-import type { Character, GameState, Side, UnitSpec, UnitType } from '@core/engine/types';
+import type { Character, GameState, Side, UnitSpec, UnitType } from '../engine/types';
 import { COMMANDS, everyUnit, leaderOf, seatOf, successors, type Command, type Stars } from './command';
-import { BATTLES } from './index';
-import { personOf } from './leaders';
+import { BATTLES } from '@setting/scenario/index';
+import { personOf } from '@setting/scenario/leaders';
+import { SIDES } from '../engine/sides';
 
 export interface Officer {
   name: string;
@@ -81,7 +82,7 @@ export function leadsInBattle(id: string): boolean {
   if (leading) return leading.has(id);
   leading = new Set();
   for (const sc of BATTLES) {
-    for (const side of ['union', 'confederate'] as const) {
+    for (const side of SIDES) {
       const mine = new Set([...sc.units.filter((u) => u.side === side), ...sc.reinforcements.filter((r) => r.side === side).flatMap((r) => r.units)].map((u) => u.id));
       const walk = (list: Command[]) => {
         for (const c of list) {

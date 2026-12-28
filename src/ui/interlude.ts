@@ -4,7 +4,7 @@
 import * as Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import { withChoices } from '@setting/scenario/formationNames';
-import { isFormation, isPerson, type Page } from '@setting/scenario/placeNames';
+import { isFormation, isPerson, type Page } from '../war/placeNames';
 import { OPENINGS, type Column, type Extra, type Place, type Shot } from '@setting/scenario/openings';
 import { hasEffects } from './effects';
 import { formationCard } from './formationCard';

@@ -1,7 +1,7 @@
 // The way back from a person or a place to the Units screen: what somebody led, and the armies that met at a battle.
 
-import { formations, LEVELS, type Formation } from './orderOfBattle';
-import { personNamed } from './people';
+import { formations, LEVELS, type Formation } from '@setting/scenario/orderOfBattle';
+import { personNamed } from '@setting/scenario/people';
 
 let led: Map<string, Formation[]> | null = null;
 

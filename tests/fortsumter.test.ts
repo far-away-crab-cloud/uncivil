@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { fireChance } from '../src/engine/blaze';
 import { attackRange, createGame, endingOf, endTurn, fireEvents } from '../src/engine/rules';
-import { battlesFor, PLANS, WAR } from '@setting/scenario/campaigns';
+import { battlesFor, PLANS, WAR } from '../src/war/campaigns';
 import { withClimate } from '@setting/scenario/climate';
 import { FORT_SUMTER } from '@setting/scenario/fortsumter';
 

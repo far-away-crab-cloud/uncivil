@@ -3,7 +3,7 @@ import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { takeAskedBattle } from '../battleLink';
 import { getCampaign, inMarch, marching, nextBattle, warStep } from '../campaign';
-import { planOf, WAR } from '@setting/scenario/campaigns';
+import { planOf, WAR } from '../war/campaigns';
 import { notOffered } from '@setting/scenario/openPlans';
 import { currentProfile } from '../profiles';
 import { unfinishedBattle } from '../saves';

@@ -4,7 +4,7 @@
 
 import type { Climate, Scenario } from '@core/engine/types';
 import { REAL_WEATHER } from './realWeather';
-import { whereFought } from './states';
+import { whereFought } from '@core/war/states';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 

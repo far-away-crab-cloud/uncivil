@@ -1,7 +1,7 @@
 // What is on the timeline of the war, worked out apart from the drawing of it (timeline.ts): which campaigns it has rows for,
 // every battle of them once, and which line of names each battle's name goes on.
 
-import { battlesIn, plansFor, WAR, whenFought, type Plan } from '@setting/scenario/campaigns';
+import { battlesIn, plansFor, WAR, whenFought, type Plan } from '../war/campaigns';
 import type { Scenario, Side } from '../engine/types';
 import { otherSide } from '../engine/sides';
 

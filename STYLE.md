@@ -48,7 +48,7 @@ December 2026. `uncivil/src/scenario/fortsumter.ts` and `uncivil/src/scenario/bu
   dialog, narration, notes, newspapers, descriptions. A new place that shows text calls `linkNames` (`src/ui/links.ts`).
 - The links find the names by themselves (`uncivil/src/scenario/named.ts`). Write a rank or a first name where a family name could be
   a word, a place or two people: "General Hill" is nobody for sure where both A. P. and D. H. Hill fight.
-- Places are found by `uncivil/src/scenario/placeNames.ts`: by the name or the `aka` on the battle's own map, and elsewhere only if the whole
+- Places are found by `src/war/placeNames.ts`: by the name or the `aka` on the battle's own map, and elsewhere only if the whole
   war has one place of that name. "The hill" and "the river" stay plain. Write the name once where it helps.
 
 ## What is said is true in the game

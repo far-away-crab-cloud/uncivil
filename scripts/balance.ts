@@ -15,7 +15,7 @@ import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
 import { createGame, endTurn, fireEvents, STANDARD_RULES } from '../src/engine/rules';
 import { withClimate } from '@setting/scenario/climate';
-import { battlesIn } from '@setting/scenario/campaigns';
+import { battlesIn } from '../src/war/campaigns';
 import { BATTLES } from '@setting/scenario/index';
 import { OFFERED } from '@setting/scenario/openPlans';
 

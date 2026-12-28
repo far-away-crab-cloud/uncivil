@@ -6,9 +6,9 @@ import { battlesOf, calendarNote, campaignEdge, campaignOf, campaignRule, career
 import { lineageName, STAR_GIVES } from '../engine/veterans';
 import { changesGame, OPEN_RULES, wholePercent } from '../engine/rules';
 import type { Scenario, Side, WinReason } from '../engine/types';
-import { planOf, WAR, WAR_ORDER } from '@setting/scenario/campaigns';
+import { planOf, WAR, WAR_ORDER } from '../war/campaigns';
 import { notOffered } from '@setting/scenario/openPlans';
-import { conditions } from '@setting/scenario/conditions';
+import { conditions } from '../war/conditions';
 import { CAMPAIGN_STORY } from '@setting/scenario/index';
 import { PAPERS } from '@setting/scenario/papers';
 import { faceOf } from '@setting/scenario/places';

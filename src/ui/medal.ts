@@ -2,7 +2,7 @@
 
 import * as Phaser from 'phaser';
 import type { Side } from '../engine/types';
-import { WAR } from '@setting/scenario/campaigns';
+import { WAR } from '../war/campaigns';
 import { TUTORIAL } from '@setting/scenario/index';
 import { makeSideFlag } from './flags';
 import { getSideLetters } from './settings';

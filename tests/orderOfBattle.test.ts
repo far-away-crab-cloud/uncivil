@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commandsOf } from '@setting/scenario/commands';
+import { commandsOf } from '../src/war/commands';
 import { badgeOf, FACT_KEYS, factKeysOf, factsOf, honorsOf } from '@setting/scenario/formationFacts';
 import { PAGE_KEYS, pageOf } from '@setting/scenario/formationPages';
 import { BATTLES } from '@setting/scenario/index';

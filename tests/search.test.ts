@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { everyone } from '@setting/scenario/people';
 import { search } from '../src/ui/search';
-import { battleOffered, offeredBattles, offeredPlans } from '@setting/scenario/campaigns';
+import { battleOffered, offeredBattles, offeredPlans } from '../src/war/campaigns';
 import { BATTLES } from '@setting/scenario/index';
 import { OFFERED } from '@setting/scenario/openPlans';
 import { findBattles } from '../src/ui/battleSearch';

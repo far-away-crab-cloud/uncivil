@@ -9,8 +9,10 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
  * A picture or a sound is reached by its path: the build looks no names up in new URL(..., import.meta.url), and a list from
  * import.meta.glob is asked by the path it was written with.
  */
+/** Which war is built: the name of its tree. `SETTING=macedon npx vite build` builds the other one (tsconfig.macedon.json checks its types). */
+const SETTING = process.env.SETTING || 'uncivil';
 const TREES = {
-  '@setting': fileURLToPath(new URL('./uncivil/src', import.meta.url)),
+  '@setting': fileURLToPath(new URL(`./${SETTING}/src`, import.meta.url)),
   '@core': fileURLToPath(new URL('./src', import.meta.url)),
 };
 
@@ -49,7 +51,7 @@ export default defineConfig(({ mode }) => ({
   // the commit the site was built from, for bug reports (GitHub Actions sets GITHUB_SHA)
   define: { __VERSION__: JSON.stringify(process.env.npm_package_version ?? ''), __BUILD__: JSON.stringify(`${commit} ${new Date().toISOString().slice(0, 10)}`) },
   build: {
-    outDir: mode === 'single' ? 'dist-single' : 'dist',
+    outDir: mode === 'single' ? 'dist-single' : SETTING === 'uncivil' ? 'dist' : `dist-${SETTING}`,
     chunkSizeWarningLimit: 2000,
   },
 }));

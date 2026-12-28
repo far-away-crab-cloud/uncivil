@@ -6,7 +6,7 @@ import { dueTurn, fights, FIXED_RULES, GAME_NEWS, RULE_NEWS, ruleList, type Adva
 import type { Career, GameState, Scenario, Side, Unit, UnitSpec, WinReason } from './engine/types';
 import { lineageOf, MAX_STARS, STAR_DAMAGE } from './engine/veterans';
 import { BATTLES } from '@setting/scenario/index';
-import { battlesFor, planOf, PLANS, WAR, WAR_ORDER, whenFought } from '@setting/scenario/campaigns';
+import { battlesFor, planOf, PLANS, WAR, WAR_ORDER, whenFought } from './war/campaigns';
 import { notOffered } from '@setting/scenario/openPlans';
 import { getAdvanced, getHistorical } from './ui/settings';
 import { SIDES, FIRST, SECOND, isSide, forBoth } from './engine/sides';

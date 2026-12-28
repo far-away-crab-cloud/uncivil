@@ -5,7 +5,7 @@ import type { GameState, Scenario, Weather } from '../src/engine/types';
 import { chances, drift, effects, firstWeather, hourOf, isDamp, NEXT, temperature, turnWeather, warmth, WEATHER, WEATHERS } from '../src/engine/weather';
 import { canBurn } from '../src/engine/wildfire';
 import { climateOf, STATIONS, withClimate, type StationId } from '@setting/scenario/climate';
-import { conditions } from '@setting/scenario/conditions';
+import { conditions } from '../src/war/conditions';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 import { DRY_CHANCE, randomBattle } from '@setting/scenario/random';
 import { REAL_WEATHER } from '@setting/scenario/realWeather';

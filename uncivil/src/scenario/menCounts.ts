@@ -22,7 +22,8 @@
 //     https://civilwartalk.com/threads/confederate-unit-strengths-in-the-overland-campaign-army-corps-division-and-or-brigade.155605/
 //   The Crater: Earl J. Hess, Into the Crater. Appomattox: the paroles in the Official Records, vol. 46
 
-import type { Side, UnitSpec } from '@core/engine/types';
+import type { Side } from '@core/engine/types';
+import type { Men } from '@core/war/men';
 
 const MEN: Record<string, { u: string; c: string }> = {
   'fort-sumter-1861': { u: 'foster 43~, pawnee 180~, lane 100~', c: '' },
@@ -166,16 +167,6 @@ const TOTALS: Record<string, [union: [number, number], confederate: [number, num
   'sailors-creek-1865': [[25000, 26000], [18500, 18500]],
   'appomattox-1865': [[63285, 63285], [26000, 26000]],
 };
-export const TOTAL_IN = Object.keys(TOTALS);
-
-export interface Men {
-  /** The middle, where it is a range. */
-  men: number;
-  least: number;
-  most: number;
-  /** Not a count, only about right. */
-  rough: boolean;
-}
 
 const read = (list: string, side: 'u' | 'c'): [string, Men][] =>
   list
@@ -190,30 +181,8 @@ const read = (list: string, side: 'u' | 'c'): [string, Men][] =>
 /** Of every unit with a figure, by battle and by unit. */
 export const MEN_IN: Record<string, Map<string, Men>> = Object.fromEntries(Object.entries(MEN).map(([id, { u, c }]) => [id, new Map([...read(u, 'u'), ...read(c, 'c')])]));
 
-export const menOf = (battle: string, unit: Pick<UnitSpec, 'id'>): Men | null => MEN_IN[battle]?.get(unit.id) ?? null;
+/** The battles with a figure for each whole side. */
+export const TOTAL_IN = Object.keys(TOTALS);
 
-/** No count of men was ever right to the last one. */
-const about = (n: number) => (n >= 10000 ? Math.round(n / 100) * 100 : n >= 100 ? Math.round(n / 10) * 10 : Math.round(n)).toLocaleString('en-US');
-const between = (least: number, most: number) => (about(least) === about(most) ? about(least) : `${about(least)} to ${about(most)}`);
-
-/** "(approx 1,100 men)", "(perhaps 1,500 men)" for an estimate, "(1,200 to 1,300 men)" where the sources differ, or "(unknown)". `left`: the share of the unit that came through the battle, for "(approx 550 of 1,100 men)". */
-export function menSaid(battle: string, unit: Pick<UnitSpec, 'id'>, left?: number): string {
-  const n = menOf(battle, unit);
-  if (!n) return '(unknown)';
-  const word = n.rough ? 'perhaps' : 'approx';
-  if (left !== undefined) return `(${word} ${about(n.men * left)} of ${about(n.men)} men)`;
-  return n.least < n.most ? `(${between(n.least, n.most)} men)` : `(${word} ${about(n.men)} men)`;
-}
-
-/** The same for a chart, where there is little room: "971", "1,200-1,300" or "1,500?", or null. */
-export function menShort(battle: string, unit: Pick<UnitSpec, 'id'>): string | null {
-  const n = menOf(battle, unit);
-  if (!n) return null;
-  return n.least < n.most ? `${about(n.least)}-${about(n.most)}` : `${n.men.toLocaleString('en-US')}${n.rough ? '?' : ''}`;
-}
-
-/** What a whole side had at a battle, "93,500 to 104,300 men", or null where nothing sure is said about it. */
-export function totalSaid(battle: string, side: Side): string | null {
-  const t = TOTALS[battle]?.[side === 'union' ? 0 : 1];
-  return t ? `${between(...t)} men` : null;
-}
+/** What a side is said to have had at a battle: the least and the most. */
+export const totalOf = (battle: string, side: Side): [number, number] | undefined => TOTALS[battle]?.[side === 'union' ? 0 : 1];

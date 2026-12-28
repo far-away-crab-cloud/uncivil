@@ -3,7 +3,7 @@
 
 import { sameMan } from '../engine/bonus';
 import type { Character, GameState, Point, Side, Unit } from '../engine/types';
-import { chainOver, leaderOf, seatOf, type Command } from '@setting/scenario/command';
+import { chainOver, leaderOf, seatOf, type Command } from '../war/command';
 import { whereabouts } from './bubble';
 import { TILE } from './theme';
 

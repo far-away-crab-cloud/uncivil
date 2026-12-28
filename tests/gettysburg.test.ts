@@ -5,7 +5,7 @@ import type { GameState } from '../src/engine/types';
 import { Player, Recorder, type Replay } from '../src/replay';
 import { GETTYSBURG_HISTORY } from '@setting/scenario/gettysburgHistory';
 import { findBattle } from '@setting/scenario/index';
-import { menOf } from '@setting/scenario/men';
+import { menOf } from '../src/war/men';
 import { start } from './playOut';
 
 const battle = findBattle('gettysburg-1863')!;

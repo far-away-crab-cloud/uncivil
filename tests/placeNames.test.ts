@@ -1,7 +1,7 @@
 // Which places the names in a text stand for, for the links to their pages on the Places screen.
 import { describe, expect, it } from 'vitest';
 import { BATTLES, findBattle } from '@setting/scenario';
-import { isFormation, isPerson, linksIn, placesNamedIn } from '@setting/scenario/placeNames';
+import { isFormation, isPerson, linksIn, placesNamedIn } from '../src/war/placeNames';
 import { everyPlace } from '@setting/scenario/places';
 
 const ids = (text: string, battle?: string) => placesNamedIn(text, battle ? findBattle(battle) : null).map((n) => [text.slice(n.from, n.to), n.place.id]);
