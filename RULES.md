@@ -314,7 +314,7 @@ On a hill or in a fort they direct the guns ([damage](#damage)). They cannot fig
 
 ### Ambulances
 
-An ambulance may move and then tend a unit beside it, which gives back up to 2 health, never above what the unit began the battle with. Over the battle its supplies can give back 15% of the health its army has brought to the field so far, reinforcements included as they arrive. The unit must not have attacked this turn, and both are then done. Ships, and units that do not fight, cannot be tended.
+An ambulance may move and then tend a unit beside it, which gives back up to 2 health, never above what the unit began the battle with. Over the battle its supplies can give back 15% of the health its army has brought to the field so far, reinforcements included as they arrive. The unit must not have attacked this turn, nor been tended in it by another ambulance, and both are then done. Ships, and units that do not fight, cannot be tended.
 
 ### Ships
 

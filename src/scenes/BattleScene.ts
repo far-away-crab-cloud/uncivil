@@ -27,6 +27,7 @@ import {
   canFireFrom,
   CAMPAIGN_RULES,
   canCapture,
+  waitsToCapture,
   fights,
   coverAt,
   pitsCount,
@@ -2823,6 +2824,10 @@ export class BattleScene extends Phaser.Scene {
         fn: () => this.finishHumanAction({ unitId: u.id, to: d, then: 'capture' }),
         help: `Start taking this objective. Each turn here takes the unit's health from 20 capture points, and it goes on by itself until you give it another order. ${hasRule(this.state, 'contested') ? 'If the unit leaves, the enemy has to win them back.' : 'Moving off resets the count.'}`,
       });
+    } else {
+      // no Capture in the menu, on the very place it came for: say why
+      const held = waitsToCapture(this.state, probe);
+      if (held) this.sayOver(d, `Capture ${held.name} next turn: its defenders were only just driven off`);
     }
     if (!task || task.work) {
       for (const o of workOptions(this.state, probe, d)) {

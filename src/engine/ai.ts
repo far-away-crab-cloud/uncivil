@@ -1034,6 +1034,7 @@ export function settlePlans(state: GameState): void {
     if (u.side !== side) continue;
     u.moved = u.acted = !!u.stunned || !!u.routed || takesNoOrders(copy, u);
     delete u.fired;
+    delete u.nursed;
   }
   const list: UnitPlan[] = [];
   for (let i = 0; i < 200 && !copy.result; i++) {

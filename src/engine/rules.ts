@@ -970,6 +970,13 @@ export function canCapture(state: GameState, unit: Unit): boolean {
   return !!obj && obj.owner !== unit.side && obj.capturedBy === unit.side && !obj.driven;
 }
 
+/** The objective a unit stands on and could begin to capture, had its defenders not been driven off it on this very turn: canCapture says no, and this says why. */
+export function waitsToCapture(state: GameState, unit: Unit): Objective | undefined {
+  if (!UNIT_STATS[unit.type].canCapture || unit.routed || crabAlive(state)) return undefined;
+  const obj = objectiveAt(state, unit.x, unit.y);
+  return obj && obj.owner !== unit.side && obj.capturedBy === unit.side && obj.driven ? obj : undefined;
+}
+
 /** Whether a unit goes on taking the place it stands on by itself. */
 export const keepsTaking = (state: GameState, u: Unit): boolean => !!u.taking && canCapture(state, u);
 
@@ -1210,6 +1217,7 @@ export function endTurn(state: GameState): TurnStartInfo {
       u.moved = u.acted = !!u.stunned || takesNoOrders(state, u);
       resupply(state, u);
       delete u.fired;
+      delete u.nursed;
     } else {
       delete u.stunned;
       delete u.pinned; // it has sat its turn out

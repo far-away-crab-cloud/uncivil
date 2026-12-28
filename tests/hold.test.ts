@@ -1,7 +1,7 @@
 // What steadies a unit, where it falls back to, and what happens when it is driven off a place its side has to keep.
 import { describe, expect, it } from 'vitest';
 import { fallBackTile, keeps, moraleForecast, moraleMods, moraleNeeds, steadiedBy } from '../src/engine/morale';
-import { attack, canCapture, endTurn, forecast } from '../src/engine/rules';
+import { attack, canCapture, endTurn, forecast, waitsToCapture } from '../src/engine/rules';
 import { TERRAIN } from '../src/engine/data';
 import { standsFirm } from '../src/engine/bonus';
 import { findBattle } from '../src/scenario/index';
@@ -100,9 +100,11 @@ describe('A unit on a place its side has to keep', () => {
     const b = the(s, 'b');
     Object.assign(b, { x: 3, y: 1 });
     expect(canCapture(s, b)).toBe(false);
+    expect(waitsToCapture(s, b)?.name).toBe('Henry House Hill'); // and the game says so over the tile
     endTurn(s);
     expect(s.objectives[0].driven).toBeUndefined();
     expect(canCapture(s, b)).toBe(true);
+    expect(waitsToCapture(s, b)).toBeUndefined();
     expect(objectiveStatus(s.objectives[0], true, true)).toBe('enemy on it 20/20');
   });
 

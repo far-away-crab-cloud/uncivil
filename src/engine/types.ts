@@ -98,6 +98,8 @@ export interface Unit {
   under?: string;
   /** It has attacked on this turn of its side's, so its wounded cannot be tended until the next. */
   fired?: boolean;
+  /** An ambulance has tended it on this turn of its side's: a second one cannot. */
+  nursed?: boolean;
   /** An ambulance: the strength (0-100 for a whole unit) it has brought back to the wounded so far. */
   tended?: number;
   /** Under the Ammunition rule: the attacks it can still make. Missing when it has all it can carry (ammo.ts). */
@@ -345,6 +347,8 @@ export interface Scenario {
   fireRules?: 0 | 1 | 2 | 3;
   /** A replay from before ambulances had supplies by the size of their army (0.5.2): 1 health each time they tend. */
   oldAid?: boolean;
+  /** A replay from before a unit could be tended by one ambulance a turn only (0.24.43). */
+  oldTend?: boolean;
   /** For replays from when a unit that got away no longer counted toward its army. */
   oldAway?: boolean;
   /** A replay from before an army could not break with every objective it has to keep at 20/20 (0.18.0). */

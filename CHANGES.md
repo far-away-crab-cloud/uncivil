@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.43
+
+- **A unit is tended by one ambulance a turn.** Before, two ambulances could tend the same unit on one turn, for 4 health together: at Gettysburg a Union brigade driven off Cemetery Hill with 3 health stood at 9 a turn later. Only the Union at Gettysburg and at Fredericksburg has two ambulances.
+- **A place that cannot be captured yet says why.** When its defenders were driven off on this turn, a unit that walks onto it finds no Capture among its orders. A note over the tile now says to capture it next turn.
+
 ## 0.24.41
 
 - **The orders say when an army cannot break.** Where one side wins by keeping a place, its army cannot break while that place is at 20/20. The orders of both sides now say so, with the name of the place, in the ten battles where it holds. Before, only the side panel did.

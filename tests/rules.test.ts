@@ -659,6 +659,20 @@ describe('engineers and ambulances', () => {
     expect([the(s, 'hurt').hp, aidLeft(s, the(s, 'amb'))]).toEqual([80, 5]); // 15% of 80, in whole health, less the 5 given
   });
 
+  it('is tended by one ambulance a turn, and by another on the next', () => {
+    const s = field(open(4), [u('amb', 'union', 0, 0, 'ambulance'), u('two', 'union', 2, 0, 'ambulance'), u('hurt', 'union', 1, 0), u('foe', 'confederate', 3, 2)]);
+    const [two, hurt] = [the(s, 'two'), the(s, 'hurt')];
+    hurt.hp = 30;
+    s.fielded.union = 1000;
+    performAction(s, { unitId: 'amb', to: { x: 0, y: 0 }, then: 'work', work: 'tend', at: { x: 1, y: 0 } });
+    expect([hurt.hp, aidFor(s, two, hurt), workOptions(s, two, two).length]).toEqual([50, 0, 0]);
+    // a replay from before the rule plays as it was played: both wagons, 4 health in a turn
+    expect(aidFor({ ...s, scenario: { ...s.scenario, oldTend: true } }, two, hurt)).toBe(20);
+    endTurn(s);
+    endTurn(s);
+    expect(aidFor(s, two, hurt)).toBe(20);
+  });
+
   it('has supplies by the size of the army, that grow with its reinforcements and run out', () => {
     const s = field(open(4), [u('amb', 'union', 0, 0, 'ambulance'), u('hurt', 'union', 1, 0), u('foe', 'confederate', 3, 2)]);
     const [amb, hurt] = [the(s, 'amb'), the(s, 'hurt')];
