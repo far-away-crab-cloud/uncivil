@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { NIGHT_CUT } from '../src/engine/data';
-import { computeDamage, createGame, isDark, isNight } from '../src/engine/rules';
+import { computeDamage, createGame, isDark, isNight, neverBreaks, shielded } from '../src/engine/rules';
 import { BATTLES } from '../src/scenario/index';
-import { turnsInWords, withNights } from '../src/scenario/nights';
+import { shieldLine, turnsInWords, withNights } from '../src/scenario/nights';
 import { field, the, u } from './field';
 
 describe('a night', () => {
@@ -42,7 +42,7 @@ describe('the nights of the battles', () => {
     for (const b of nights) {
       for (const side of ['union', 'confederate'] as const) {
         const lines = withNights(b, side);
-        expect(lines.slice(0, -1), b.title).toEqual(b.briefing[side]);
+        expect(lines.slice(0, -1).filter((l) => l !== shieldLine(b, side)), b.title).toEqual(b.briefing[side]);
         expect(lines.at(-1), b.title).toMatch(/^It is night on turn/);
       }
     }
@@ -57,4 +57,43 @@ describe('the nights of the battles', () => {
 
 it('turns are named in few words', () => {
   expect([[7], [8, 9], [7, 9, 16, 17], [8, 9, 10, 11]].map(turnsInWords)).toEqual(['turn 7', 'turns 8 and 9', 'turns 7, 9, 16 and 17', 'turns 8 to 11']);
+});
+
+describe('the line of the orders on an army that cannot break yet', () => {
+  const battle = (id: string) => BATTLES.find((b) => b.id === id)!;
+
+  it('tells the side that has to take the place, and the side that keeps it', () => {
+    const forks = battle('five-forks-1865');
+    expect(shieldLine(forks, 'union')).toBe('The Confederate army cannot break while Five Forks is at 20/20: begin to take it, and it can.');
+    expect(shieldLine(forks, 'confederate')).toBe('Your army cannot break while Five Forks is at 20/20.');
+    expect(shieldLine(battle('bull-run-1861'), 'union')).toBe('The Confederate army cannot break while Henry House Hill and Manassas Junction are at 20/20: begin to take one, and it can.');
+    expect(shieldLine(battle('appomattox-1865'), 'union')).toBe('Your army cannot break while the crossroads is at 20/20.');
+  });
+
+  it('comes after how to win and lose, and before the night', () => {
+    const lines = withNights(battle('five-forks-1865'), 'union');
+    const at = lines.indexOf(shieldLine(battle('five-forks-1865'), 'union')!);
+    expect(lines[at - 1]).toMatch(/^DEFEAT:/);
+    expect(lines[at + 1]).toMatch(/^It is night/);
+  });
+
+  it('is left out where no army is kept so, where one cannot break at all, and where the orders say it themselves', () => {
+    for (const side of ['union', 'confederate'] as const) {
+      expect(shieldLine(battle('sailors-creek-1865'), side), 'no place to keep').toBeNull();
+      expect(shieldLine(battle('gaines-mill-1862'), side), 'the Union corps never breaks').toBeNull();
+      expect(shieldLine(battle('chancellorsville-1863'), side), 'the Union army breaks anyway').toBeNull();
+      expect(shieldLine(battle('seven-pines-1862'), side), 'said in its own words').toBeNull();
+      expect(withNights(battle('seven-pines-1862'), side).filter((l) => l.includes('20/20'))).toHaveLength(1);
+    }
+  });
+
+  it('is in the orders of every battle where the rule holds', () => {
+    for (const b of BATTLES) {
+      const state = createGame(b);
+      for (const side of ['union', 'confederate'] as const) {
+        const kept = shielded(state, side) && !neverBreaks(state, side);
+        if (kept) for (const reader of ['union', 'confederate'] as const) expect(withNights(b, reader).some((l) => l.includes('20/20')), `${b.title}, to the ${reader} side`).toBe(true);
+      }
+    }
+  });
 });

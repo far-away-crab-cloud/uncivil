@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.41
+
+- **The orders say when an army cannot break.** Where one side wins by keeping a place, its army cannot break while that place is at 20/20. The orders of both sides now say so, with the name of the place, in the ten battles where it holds. Before, only the side panel did.
+- **Sailor's Creek:** the Union orders name the three places where Little Sailor's Creek can be crossed, and say that a unit just west of a crossing stops everyone behind it.
+
 ## 0.24.40
 
 - **Sailor's Creek: seven Confederate units must get away, not six.** With six, exactly six got away on turn 9 in most games, and a Union player could not stop it. With seven the Union wins if it fights for the two crossings, and a Confederate who marches straight for them still gets seven away in 9 games of 12.

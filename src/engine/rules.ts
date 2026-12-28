@@ -1362,7 +1362,7 @@ export function escape(state: GameState, u: Unit): void {
     state.fielded[u.side] = Math.max(0, state.fielded[u.side] - u.hp);
     if (!state.scenario.oldAway) state.away = { ...state.away, [u.side]: (state.away?.[u.side] ?? 0) + u.hp };
   }
-  state.log.push(state.scenario.exit?.did ? `${u.name} ${state.scenario.exit.did}.` : `${u.name} gets away.`);
+  state.log.push(state.scenario.exit?.did ? `${u.name} ${state.scenario.exit.did}.` : `${u.name} got away.`);
   checkVictory(state);
 }
 
@@ -1474,10 +1474,15 @@ export function previewArrival(state: GameState, specs: UnitSpec[]): Unit[] {
  * side, for a side with no such place, for one whose battle says it breaks anyway, and in a replay from before that rule.
  */
 export function shielding(state: GameState, side: Side): Objective[] {
-  const sc = state.scenario;
-  if (sc.oldBreak || sc.tutorial || sc.annihilation || sc.contest || sc.turnLimitWinner !== side || sc.breaksAnyway?.includes(side)) return [];
-  return state.objectives.filter((o) => o.capturedBy !== side);
+  return shieldedSide(state.scenario, side) ? state.objectives.filter((o) => o.capturedBy !== side) : [];
 }
+
+const shieldedSide = (sc: Scenario, side: Side): boolean =>
+  !(sc.oldBreak || sc.tutorial || sc.annihilation || sc.contest || sc.turnLimitWinner !== side || sc.breaksAnyway?.includes(side));
+
+/** The names of those objectives as a battle begins, from the scenario alone: for its orders. None for an army that cannot break at all. */
+export const shieldingAtStart = (sc: Scenario, side: Side): string[] =>
+  shieldedSide(sc, side) && sc.routThreshold[side] ? sc.objectives.filter((o) => o.capturedBy !== side).map((o) => o.name) : [];
 
 /** Whether an army cannot break now, because the enemy has not begun to take any objective it has to keep. */
 export function shielded(state: GameState, side: Side): boolean {
@@ -1498,7 +1503,7 @@ export function canRout(state: GameState, side: Side): boolean {
 }
 
 /** "Marye's Heights and Prospect Hill", as a sentence names the objectives that keep an army from breaking. */
-export const namesOf = (places: readonly Objective[]): string => {
+export const namesOf = (places: readonly { name: string }[]): string => {
   const names = places.map((o) => o.name);
   return names.length > 2 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join(' and ');
 };

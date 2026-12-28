@@ -184,9 +184,10 @@ export const SAILORS_CREEK: Scenario = {
   briefing: {
     union: [
       "You are Maj. Gen. Philip Sheridan. General Lee's army is marching west, to the left edge of the map, and a gap has opened in the middle of it. You command everyone who can reach that gap: your cavalry now, and two corps of infantry before evening.",
-      "Maj. Gen. George Crook's horsemen are on Pride's Church Road, at the bottom of the map. Maj. Gen. George Custer comes up by Marshall's Crossroads on turn 2, and Brig. Gen. Thomas Devin's men on turn 3. They have to hold the crossroads until the infantry comes.",
+      "Maj. Gen. George Crook's horsemen are on Pride's Church Road, at the bottom of the map. Maj. Gen. George Custer comes up by Marshall's Crossroads on turn 2, and Brig. Gen. Thomas Devin's men on turn 3. They have to keep the Confederates east of Little Sailor's Creek until the infantry comes.",
       'The Sixth Corps comes down the road from Deatonville, and the Second Corps north of it, on turns 5 and 6.',
-      "The Confederates can leave anywhere on the west edge of the map. Most will try Marshall's Crossroads, but Maj. Gen. John Gordon's men may take the double bridges in the north.",
+      "The Confederates can leave anywhere on the west edge of the map, but first they must cross Little Sailor's Creek, and it can be crossed in three places only: where the Jamestown Road crosses it at the top of the map, and at the two fords below. A unit of yours on the road just west of a crossing stops everyone behind it.",
+      'The first of them will be over the creek before your cavalry can be there. Seven must get away for them to win, so stop the rest.',
       "VICTORY: If no more than six Confederate units have left by the west edge when it is dark (the end of turn 12), or you break Lee's rear guard (reduce it below 20% strength, counting those who got away), then you have won.",
       'DEFEAT: If seven of them get away, or you fall below 20% strength, then you will lose.',
     ],
