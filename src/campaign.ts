@@ -9,6 +9,7 @@ import { BATTLES } from '@setting/scenario/index';
 import { battlesFor, planOf, PLANS, WAR, WAR_ORDER, whenFought } from '@setting/scenario/campaigns';
 import { notOffered } from '@setting/scenario/openPlans';
 import { getAdvanced, getHistorical } from './ui/settings';
+import { SIDES, FIRST, SECOND, isSide, forBoth } from './engine/sides';
 
 /** How a battle ended. Campaigns saved by older versions only know the winner. */
 export interface BattleRecord {
@@ -60,7 +61,7 @@ export interface CareerNews {
 }
 
 export interface VeteranNews {
-  /** Lineage, e.g. "union:Iron Brigade". */
+  /** Lineage: the side, a colon and the brigade's name. */
   lineage: string;
   /** Stars now; 0 when the brigade was destroyed and lost the ones it had. */
   stars: number;
@@ -75,7 +76,6 @@ export const PROMOTED_AT = 3;
 export const MERIT_MAX = 4;
 
 const KEY = 'uncivil.campaign';
-const isSide = (s: unknown): s is Side => s === 'union' || s === 'confederate';
 /** Every campaign begun, by plan, the one being played, and the plans that have been finished at least once. */
 let all: Record<string, Campaign> = {};
 let current = WAR;
@@ -160,7 +160,7 @@ export function lockedBy(plan: string): string | null {
 export const finishedAs = (plan: string, side: Side): boolean => (plan === WAR ? WAR_ORDER[side].every((id) => done.includes(id)) : planOf(plan).side === side && done.includes(plan));
 
 /** The side whose campaigns a campaign belongs with. The whole war goes with the side led in it. */
-export const planSide = (c: Campaign | null): Side => (c && (planOf(c.plan).side ?? c.side)) || 'union';
+export const planSide = (c: Campaign | null): Side => (c && (planOf(c.plan).side ?? c.side)) || FIRST;
 
 /** The next campaign in a side's story that has not been finished, among those that are open. */
 export const nextPlan = (side: Side): string | null => PLANS.find((p) => p.side === side && !p.aside && !done.includes(p.id) && !lockedBy(p.id) && !notOffered(p.id))?.id ?? null;
@@ -533,7 +533,7 @@ export function readiness(c: Campaign, battle: Scenario): { ready: Record<Side, 
   const left = after && c.results[after.id].left;
   if (!after || !left) return null;
   const ready = (s: Side) => Math.max(MIN_READY, 1 - WEAR * (1 - left[s]));
-  return { ready: { union: ready('union'), confederate: ready('confederate') }, after };
+  return { ready: forBoth(ready), after };
 }
 
 /** The battle as a campaign fights it: with Losses carry over, the units there at the start are worn down. */
@@ -567,16 +567,16 @@ export interface Standing {
 
 export function standing(c: Campaign): Standing {
   const results = battlesOf(c).map((b) => c.results[b.id]).filter((r) => !!r);
-  const points = { union: 0, confederate: 0 };
-  const sum = { union: 0, confederate: 0 };
-  for (const side of ['union', 'confederate'] as Side[])
+  const points = forBoth(() => 0);
+  const sum = forBoth(() => 0);
+  for (const side of SIDES)
     for (const r of results) {
       points[side] += pointsFor(r, side);
       sum[side] += r.left?.[side] ?? 0;
     }
   const n = results.length;
-  const left = n && results.every((r) => r.left) ? { union: sum.union / n, confederate: sum.confederate / n } : null;
-  const ahead = (v: Record<Side, number>): Side | null => (v.union > v.confederate ? 'union' : v.confederate > v.union ? 'confederate' : null);
+  const left = n && results.every((r) => r.left) ? forBoth((s) => sum[s] / n) : null;
+  const ahead = (v: Record<Side, number>): Side | null => (v[FIRST] > v[SECOND] ? FIRST : v[SECOND] > v[FIRST] ? SECOND : null);
   const onPoints = ahead(points);
   const winner = onPoints ?? (left && ahead(left));
   return { points, left, winner, tieBroken: !onPoints && !!winner };

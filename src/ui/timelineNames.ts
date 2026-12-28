@@ -3,6 +3,7 @@
 
 import { battlesIn, plansFor, WAR, whenFought, type Plan } from '@setting/scenario/campaigns';
 import type { Scenario, Side } from '../engine/types';
+import { otherSide } from '../engine/sides';
 
 /** A battle on the timeline: when it was fought, and in which campaigns shown. */
 export interface Fought {
@@ -41,6 +42,6 @@ export function nameLines(names: { at: number; wide: number }[], lines: number, 
 /** The campaigns on the timeline: a side's own first, then the other side's. */
 export function plansOnTimeline(side: Side): { plan: Plan; own: boolean }[] {
   const mine = plansFor(side);
-  const theirs = plansFor(side === 'union' ? 'confederate' : 'union').filter((p) => !mine.includes(p));
+  const theirs = plansFor(otherSide(side)).filter((p) => !mine.includes(p));
   return [...mine.map((plan) => ({ plan, own: true })), ...theirs.map((plan) => ({ plan, own: false }))];
 }

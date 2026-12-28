@@ -19,9 +19,9 @@ import { onAction } from './controls';
 import { linkWords } from './links';
 import { openPage } from './newspaper';
 import { PAPERS } from '@setting/scenario/papers';
+import { SIDES, FIRST, forBoth } from '../engine/sides';
 
 const n = (x: number) => x.toLocaleString('en-US');
-const SIDES: Side[] = ['union', 'confederate'];
 
 /** Show the summary over everything until it is closed. `veterans`: the stars that the battle won and cost in a campaign. */
 export function showSummary(scene: Phaser.Scene, state: GameState, button = true, veterans: VeteranNews[] = []): Promise<void> {
@@ -84,15 +84,15 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
       }
       // of the strength that came onto the field: what was lost, beside what is still standing
       const share = (s: Side) => `${100 - wholePercent(1 - state.losses[s].hp / Math.max(1, state.losses[s].hp + armyLeft(state, s).left))}%`;
-      row('Health lost', { union: share('union'), confederate: share('confederate') });
-      row('Units destroyed', { union: n(state.losses.union.units), confederate: n(state.losses.confederate.units) });
+      row('Health lost', forBoth(share));
+      row('Units destroyed', forBoth((s) => n(state.losses[s].units)));
       const lost = (s: Side) => menLost(state, s);
-      row('Men lost (estimate)', { union: `${n(lost('union'))} of ${n(menFielded(sc, 'union'))}`, confederate: `${n(lost('confederate'))} of ${n(menFielded(sc, 'confederate'))}` });
+      row('Men lost (estimate)', forBoth((s) => `${n(lost(s))} of ${n(menFielded(sc, s))}`));
       const parts = (s: Side) => {
         const d = divide(sc, s, lost(s));
         return `${n(d.killed)} killed, ${n(d.wounded)} wounded, ${n(d.missing)} missing or captured`;
       };
-      row('Of whom, about', { union: parts('union'), confederate: parts('confederate') });
+      row('Of whom, about', forBoth(parts));
 
       }
       // --- the real battle
@@ -109,17 +109,17 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
           const r = realShare(sc.id, s);
           return r === null ? 'not known' : r > 0 && r < 0.01 ? 'under 1%' : `${typeof real.losses[s].total === 'number' ? '' : 'about '}${Math.round(r * 100)}%`;
         };
-        row('Health lost', { union: share('union'), confederate: share('confederate') });
-        row('Army', { union: real.strength.union.text, confederate: real.strength.confederate.text });
+        row('Health lost', forBoth(share));
+        row('Army', forBoth((s) => real.strength[s].text));
         const total = (l: RealLoss) => (typeof l.total === 'number' ? n(l.total) : l.total);
-        row('Casualties', { union: total(real.losses.union), confederate: total(real.losses.confederate) });
+        row('Casualties', forBoth((s) => total(real.losses[s])));
         const split = (l: RealLoss) =>
           l.killed !== undefined && l.wounded !== undefined
             ? `${n(l.killed)} killed, ${n(l.wounded)} wounded${l.missing !== undefined ? `, ${n(l.missing)} missing or captured` : ''}`
             : l.missing !== undefined
               ? `${n(l.missing)} missing or captured`
               : 'no breakdown known';
-        row('Of whom', { union: split(real.losses.union), confederate: split(real.losses.confederate) });
+        row('Of whom', forBoth((s) => split(real.losses[s])));
         top += 4;
         const note = text(x + 24, top, real.note, 17, '#3a466e', w - 48);
         for (const { at, length, url } of sourcesOf(sc.id, PAPERS[sc.id]?.wikipedia)) linkWords(scene, page, note, at, length, `source ${url}`, () => openPage(url));
@@ -134,7 +134,7 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
       if (part === 'real') return top;
       // --- how the estimate is made
       const how = real
-        ? `How the estimate is made: your armies are set at the real armies' size. About ${Math.round(HIT_SHARE * 100)}% of lost health counts as men hit or missing; the rest is men scattered or shaken, since a real brigade broke long before it was all gone. The losses are divided ${divide(sc, 'union', 100).how}. Many of these battles are only part of the real fighting, but the real casualties are for the whole battle, and its health lost is their share of the army.`
+        ? `How the estimate is made: your armies are set at the real armies' size. About ${Math.round(HIT_SHARE * 100)}% of lost health counts as men hit or missing; the rest is men scattered or shaken, since a real brigade broke long before it was all gone. The losses are divided ${divide(sc, FIRST, 100).how}. Many of these battles are only part of the real fighting, but the real casualties are for the whole battle, and its health lost is their share of the army.`
         : `How the estimate is made: an infantry brigade is about 1,500 men, a cavalry brigade 900 and a battalion of guns 300. About ${Math.round(HIT_SHARE * 100)}% of lost health counts as men hit or missing; the rest is men scattered or shaken. The losses are divided as a typical Civil War battle's were.`;
       const foot = text(x + 24, button ? top : Math.min(top, y + h - 90), how, 16, '#55607f', w - 48);
       return foot.y + foot.height;

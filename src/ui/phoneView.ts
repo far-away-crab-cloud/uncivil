@@ -25,6 +25,7 @@ import { menuCells } from './orderMenu';
 import { acrossMap, inStrip, leastMove, mostOf, uncovering, wholeMap, type Pane } from './turnView';
 import { inWords } from './touch';
 import { makeButton, makeScrollbar, markButton, panel, picture, type Picture } from './widgets';
+import { SIDES } from '../engine/sides';
 
 /** The size of the screen in the game's pixels, which goes by the phone's shape (phoneSize.ts). */
 let H = GAME_H;
@@ -1192,7 +1193,7 @@ export class PhoneView {
     const each = KEY + GAP;
     const head = 40;
     const most = Math.max(1, Math.floor((foot - this.top - head - 2 * GAP) / each));
-    const sides = (['union', 'confederate'] as Side[]).map((side) => corps.filter((c) => c.side === side)).filter((l) => l.length);
+    const sides = SIDES.map((side) => corps.filter((c) => c.side === side)).filter((l) => l.length);
     const columns = sides.flatMap((l) => Array.from({ length: Math.ceil(l.length / most) }, (_, i) => l.slice(i * most, (i + 1) * most)));
     const { goals } = this.cards;
     const w = Math.min(250, (right - (goals.x + goals.from.w * goals.zoom + 3 * GAP)) / columns.length - GAP);

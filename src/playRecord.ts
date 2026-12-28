@@ -12,6 +12,7 @@ import { shareLeft, wholePercent } from './engine/rules';
 import type { GameState, WinReason } from './engine/types';
 import { battleAside, currentProfile, profiles } from './profiles';
 import { ZONES } from './zones';
+import { SIDE, SIDES, forBoth, isSide, type Side } from './engine/sides';
 
 declare const __BUILD__: string;
 declare const __VERSION__: string;
@@ -52,7 +53,7 @@ export interface PlayRecord {
 /** A battle, and how it is being played. */
 export interface Played {
   state: GameState;
-  /** Who leads: 'union', 'confederate', 'hotseat' for two players, 'watch' for the computer on both sides. */
+  /** Who leads: a side, 'hotseat' for two players, 'watch' for the computer on both sides. */
   mode: string;
   /** The campaign's name, if the battle is part of one. */
   campaign?: string;
@@ -124,7 +125,7 @@ function here(): Where {
   };
 }
 
-const SIDES: Record<string, string> = { union: 'Union', confederate: 'Confederate', hotseat: 'two players', watch: 'watching' };
+const LED: Record<string, string> = { ...forBoth((s) => SIDE[s].name), hotseat: 'two players', watch: 'watching' };
 const ENDED: Record<WinReason, string> = { objective: 'objective taken', turnLimit: 'time ran out', rout: 'an army broke', annihilation: 'an army wiped out', lesson: 'lesson done' };
 
 /** How the battle went, from the side of whoever led one army against the computer. */
@@ -133,7 +134,7 @@ function resultOf({ state, mode }: Played): string {
   const crab = state.crabbed ? ', with a crab' : '';
   if (!state.result) return `left on ${turn}${crab}`;
   const { winner, reason } = state.result;
-  const who = mode === 'union' || mode === 'confederate' ? (winner === mode ? 'won' : 'lost') : `${SIDES[winner]} won`;
+  const who = isSide(mode) ? (winner === mode ? 'won' : 'lost') : `${LED[winner]} won`;
   return `${who}: ${ENDED[reason]}, ${turn}${crab}`;
 }
 
@@ -155,12 +156,12 @@ function logOf({ state, replay }: Played): string {
 export function playRecord(kind: RecordKind, played: Played, where: Where = here()): PlayRecord {
   const { state, mode, campaign = '', how = '' } = played;
   const { scenario } = state;
-  const left = (side: 'union' | 'confederate') => wholePercent(shareLeft(state, side));
+  const left = (side: Side) => wholePercent(shareLeft(state, side));
   const details = [
     `Started as: ${how || mode}`,
     `Difficulty: ${getDifficulty()}`,
     `Turn: ${state.turn} of ${scenario.turnLimit}`,
-    `Left: Union ${left('union')}%, Confederate ${left('confederate')}%`,
+    `Left: ${SIDES.map((s) => `${SIDE[s].name} ${left(s)}%`).join(', ')}`,
     `Objectives: ${state.objectives.map((o) => `${o.name} held by ${o.owner} (${o.capturePoints}/20)`).join('; ') || 'none'}`,
     `Time zone: ${where.zone || 'unknown'}; language: ${where.language || 'unknown'}`,
     `Browser: ${where.browser}`,
@@ -172,7 +173,7 @@ export function playRecord(kind: RecordKind, played: Played, where: Where = here
     version: where.version,
     campaign,
     battle: `${scenario.title} (${scenario.id})`,
-    side: SIDES[mode] ?? mode,
+    side: LED[mode] ?? mode,
     result: kind === 'end' ? resultOf(played) : kind === 'resume' ? `resumed on turn ${state.turn} of ${scenario.turnLimit}` : 'started',
     details,
     log: kind === 'end' ? logOf(played) : '',

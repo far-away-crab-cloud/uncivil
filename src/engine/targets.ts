@@ -10,6 +10,7 @@ import { getDifficulty } from './difficulty';
 import { moraleForecast } from './morale';
 import { attackRange, canCounter, computeDamage, fights, hasFallen, shareLeft, shielded, forecast, inCannonade, key, manhattan, neighbors, stunChance, targetsFrom, terrainAt, type Forecast } from './rules';
 import type { GameState, Objective, Point, Side, Unit } from './types';
+import { otherSide } from './sides';
 
 /** Whether the side to move plans its attacks together and looks at what comes after them: the computer does, but not against a player on Easy. */
 export const isSharp = (state: GameState): boolean => !state.quick && (state.active !== state.computer || (state.difficulty ?? getDifficulty()) !== 'easy');
@@ -129,7 +130,7 @@ export const outlook = (state: GameState, u: Unit): Outlook => ({
   friends: state.units.filter((v) => v.side === u.side && v.id !== u.id && fights(v)),
   hits: new Map(),
   care: chasing(state, u.side) ? 1 : 1 + CARE * strain(state, u.side) + (state.scenario.turnLimitWinner === u.side ? WAITING : 0),
-  press: 1 + PRESS_HOME * strain(state, u.side === 'union' ? 'confederate' : 'union'),
+  press: 1 + PRESS_HOME * strain(state, otherSide(u.side)),
 });
 
 function hitsOf(o: Outlook, u: Unit): Set<string> {

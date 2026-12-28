@@ -5,6 +5,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { expect, test } from 'vitest';
+import { SIDES } from '@setting/sides';
 
 /** Where it is written down how often each file outside uncivil/ still names the Civil War. `UPDATE_LEFT=1 npx vitest run tests/setting.test.ts` writes it again. */
 const LEFT = 'tests/settingLeft.json';
@@ -26,6 +27,19 @@ test('code in one tree imports code of the other by @setting and @core, never by
     }
   }
   expect(wrong).toEqual([]);
+});
+
+test('no file of src/ spells a side out: it asks src/engine/sides.ts', () => {
+  // as a word in quotes, as the key of a list, or as what is read from one
+  const words = SIDES.join('|');
+  const spelled = new RegExp(`'(${words})'|\\b(${words}):|\\.(${words})\\b`);
+  const found: string[] = [];
+  for (const f of files('src')) {
+    read(f).split('\n').forEach((line, i) => {
+      if (!/^\s*(\/\/|\/?\*)/.test(line) && spelled.test(line.replace(/\/\/.*$/, ''))) found.push(`${f}:${i + 1}`);
+    });
+  }
+  expect(found).toEqual([]);
 });
 
 test('every picture and sound the code names by its path is there', () => {

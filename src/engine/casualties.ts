@@ -2,6 +2,7 @@
 
 import { PAGES, REAL } from '@setting/scenario/realLosses';
 import type { GameState, Scenario, Side, UnitType } from './types';
+import { forBoth } from './sides';
 
 /**
  * Roughly how many men one unit at full strength stands for, by kind: an infantry brigade, a cavalry
@@ -92,7 +93,7 @@ export interface Losses {
   units: number;
 }
 
-export const noLosses = (): Record<Side, Losses> => ({ union: { hp: 0, men: 0, units: 0 }, confederate: { hp: 0, men: 0, units: 0 } });
+export const noLosses = (): Record<Side, Losses> => forBoth(() => ({ hp: 0, men: 0, units: 0 }));
 
 /** Count a hit: `hp` points off a unit of this kind, and whether it was destroyed. */
 export function recordLoss(state: GameState, s: Side, type: UnitType, hp: number, destroyed: boolean): void {

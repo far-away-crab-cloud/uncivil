@@ -10,7 +10,7 @@ Before you start on anything, read these:
 
 Work goes to `main`, which is the next version. The site is published from `v1.x`, which changes only by pull requests against it: README.md, Branches and releases, says how a fix or a release gets there.
 
-What belongs to the American Civil War goes into `uncivil/`, and nothing new that names it goes into `src/`: README.md, One engine, more than one war. `tests/setting.test.ts` fails otherwise.
+What belongs to the American Civil War goes into `uncivil/`, and nothing new that names it goes into `src/`: README.md, One engine, more than one war. `tests/setting.test.ts` fails otherwise. A side is never spelled out in `src/`: ask `src/engine/sides.ts` (`SIDES`, `otherSide`, `forBoth`, `SIDE[side].name`).
 
 And when it concerns them:
 

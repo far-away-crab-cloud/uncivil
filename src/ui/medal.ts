@@ -7,6 +7,8 @@ import { TUTORIAL } from '@setting/scenario/index';
 import { makeSideFlag } from './flags';
 import { getSideLetters } from './settings';
 import { lettering, SIDE_COLORS } from './theme';
+import { SIDE } from '../engine/sides';
+import { SIDES, forBoth } from '../engine/sides';
 
 const SHEET = new URL('../../uncivil/src/assets/medals/medals.png', import.meta.url).href;
 const KEY = 'medals';
@@ -31,7 +33,7 @@ const CAMPAIGN_ORDER = [
   'mississippi-1', 'virginia-2', 'mississippi-2', 'confederate-tennessee-2', 'confederate-tennessee-3', 'virginia-3', 'confederate-valley', 'confederate-coast', 'confederate-far-west', 'war:union', 'war:confederate',
 ];
 /** Frames of the honors sheet. */
-const CAMPAIGN_MEDAL = { union: 0, confederate: 1 };
+const CAMPAIGN_MEDAL = forBoth((s) => SIDES.indexOf(s));
 const WREATH = 2;
 const BOX = 3;
 
@@ -49,7 +51,7 @@ function honor(scene: Phaser.Scene, frame: number, x: number, y: number, scale: 
 }
 
 /** The medal for winning the war as `side`, centred on (x, y). One not won yet is a dark shape. */
-export function makeWarMedal(scene: Phaser.Scene, side: 'union' | 'confederate', won: boolean, x: number, y: number, scale: number): Phaser.GameObjects.Container {
+export function makeWarMedal(scene: Phaser.Scene, side: Side, won: boolean, x: number, y: number, scale: number): Phaser.GameObjects.Container {
   const c = scene.add.container(Math.round(x), Math.round(y));
   if (won) c.add(honor(scene, WREATH, 0, 13 * scale, scale + 1));
   const medal = honor(scene, CAMPAIGN_MEDAL[side], 0, 0, scale);
@@ -75,9 +77,9 @@ export function makeCampaignMedal(scene: Phaser.Scene, plan: string, side: Side,
 export function makeSideMark(scene: Phaser.Scene, side: Side, x: number, y: number): Phaser.GameObjects.Container {
   if (!getSideLetters()) return scene.add.container(Math.round(x), Math.round(y), [makeSideFlag(scene, side, 0, 0)]);
   const g = scene.add.graphics().fillStyle(SIDE_COLORS[side].main, 1).lineStyle(2, 0x1b1712, 1);
-  if (side === 'union') g.fillRect(6, 28, 18, 18).strokeRect(6, 28, 18, 18);
+  if (SIDE[side].square) g.fillRect(6, 28, 18, 18).strokeRect(6, 28, 18, 18);
   else g.fillCircle(15, 37, 10).strokeCircle(15, 37, 10);
-  const letter = scene.add.text(15, 37, side === 'union' ? 'U' : 'C', { ...lettering(16, 'bold'), color: '#ffffff' }).setOrigin(0.5);
+  const letter = scene.add.text(15, 37, SIDE[side].letter, { ...lettering(16, 'bold'), color: '#ffffff' }).setOrigin(0.5);
   return scene.add.container(Math.round(x), Math.round(y), [makeSideFlag(scene, side, 0, 0), g, letter]);
 }
 

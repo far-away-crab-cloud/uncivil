@@ -71,6 +71,7 @@ import { dialogPanel, drawPlate, icon, LOOKS, makeButton, makeSlider, plaque } f
 import { ACTIONS } from './actions';
 import { onAction } from './controls';
 import { openControlsBox } from './controlsBox';
+import { SIDES, SIDE } from '../engine/sides';
 
 export const BTN_W = 118;
 const BTN_H = 28;
@@ -188,7 +189,7 @@ const RINGER = 'On an iPhone or iPad, Speech is heard only with the ringer on. W
 let toldRinger = false;
 
 /** What each option does, shown when the pointer is over its (i) icon. */
-const LETTERS = 'Label units with Union(U) or Confederate(C)';
+const LETTERS = `Label units with ${SIDES.map((s) => `${SIDE[s].name}(${SIDE[s].letter})`).join(' or ')}`;
 const RECORDS = 'Send play records';
 const NEXT = 'Go to the next unit';
 const HELP: Record<string, string> = {
@@ -207,7 +208,7 @@ const HELP: Record<string, string> = {
   'Phone layout': 'Shows the menus and battles in the way made for phones: large buttons, a map that fills the screen, to drag and pinch, and details that slide up from the bottom. Off shows everything as on a computer.',
   'Color filter': 'For colorblind players: changes the colors of the whole game so that they are easier to tell apart, the two sides above all. Try them out with the list open. If a filter is too much, lower its strength. Videos of replays are made without it.',
   Controls: 'Your own keys for everything that has one.',
-  [LETTERS]: 'Puts a letter on every unit, flagpole and badge: U for the Union, C for the Confederacy. It helps if you find the two sides hard to tell apart.',
+  [LETTERS]: `Puts a letter on every unit, flagpole and badge: ${SIDES.map((s) => `${SIDE[s].letter} for the ${SIDE[s].cause}`).join(', ')}. It helps if you find the two sides hard to tell apart.`,
   [NEXT]: 'When an order ends a unit\'s turn, the nearest of your units that still waits for an order is selected, so you need not click it.',
   'Label colors': 'Your own colors for the labels that tell units apart: the badge of the side, and the flags of the corps, for your units and for the enemy.',
   Difficulty: 'How hard the units hit. Easy: the computer\'s do 5% less damage and yours 2% more. Normal: all do the same. Hard: the computer\'s do 3% more. On Normal and Hard the computer also has its units attack together, and thinks of what you could do next. It counts from the next hit, and not in the tutorial, with two players or when the computer plays itself.',

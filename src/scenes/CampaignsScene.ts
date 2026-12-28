@@ -25,6 +25,8 @@ import { onTap } from '../ui/touch';
 import { drawWarMap, loadMaps, MAP_H, MAP_W, MARKER_FRAME, MARKERS_KEY, MARKERS_URL, type MapMarker, type MarkerState } from '../ui/warMap';
 import { makeButton, markButton, panel } from '../ui/widgets';
 import { onAction, type Heard } from '../ui/controls';
+import { SIDES, SIDE, otherSide } from '../engine/sides';
+import { FIRST, forBoth, sidesWith } from '../engine/sides';
 
 const GREY = '#55607f';
 /** Whether a campaign can't be begun: not offered for now, or waiting for an earlier one. */
@@ -64,7 +66,7 @@ function stateOf(plan: Plan, side: Side): string {
 export class CampaignsScene extends Phaser.Scene {
   private picked = WAR;
   /** Whose campaigns are listed. */
-  private side: Side = 'union';
+  private side: Side = FIRST;
   private tab: Tab = 'map';
   private page: Phaser.GameObjects.GameObject[] = [];
   private lens: Phaser.Cameras.Scene2D.Camera | null = null;
@@ -160,9 +162,9 @@ export class CampaignsScene extends Phaser.Scene {
   private sideTabs(phone: PhoneScreen | null, x: number, y: number, w: number, h: number) {
     const gap = phone ? 20 : 8;
     const each = (w - gap) / 2;
-    (['union', 'confederate'] as const).forEach((side, i) => {
+    SIDES.forEach((side, i) => {
       const at = x + i * (each + gap);
-      makeButton(this, at, y, each, h, SIDE_COLORS[side].name, () => this.turnTo(phone, side), { look: side === 'union' ? 'blue' : 'red', fontSize: phone ? 26 : 15 });
+      makeButton(this, at, y, each, h, SIDE_COLORS[side].name, () => this.turnTo(phone, side), { look: SIDE[side].look, fontSize: phone ? 26 : 15 });
       if (side === this.side) markButton(this.add.graphics(), at, y, each, h);
     });
   }
@@ -239,7 +241,7 @@ export class CampaignsScene extends Phaser.Scene {
     const { points } = standing(c);
     const fought = mine.filter((b) => c.results[b.id]).length;
     out.push(!fought ? 'None fought yet' : `${fought} fought${c.side ? `: ${victories(c, c.side)} won,\u00a0${fought - victories(c, c.side)}\u00a0lost` : ''}`);
-    if (fought) out.push(`Points: Union ${points.union}, Confederate ${points.confederate}`);
+    if (fought) out.push(`Points: ${sidesWith((s) => points[s])}`);
     const next = nextBattle(c);
     if (this.picked !== WAR && next && openBattles(c).length === 1) out.push(`Next: ${next.title}`);
     return out;
@@ -264,8 +266,7 @@ export class CampaignsScene extends Phaser.Scene {
         },
       ];
     return [
-      ...(planOf(this.picked).side !== 'confederate' ? [{ label: 'Lead the Union', look: 'blue' as const, go: () => void this.begin('union') }] : []),
-      ...(planOf(this.picked).side !== 'union' ? [{ label: 'Lead the Confederacy', look: 'red' as const, go: () => void this.begin('confederate') }] : []),
+      ...SIDES.filter((s) => planOf(this.picked).side !== otherSide(s)).map((s) => ({ label: `Lead the ${SIDE[s].cause}`, look: SIDE[s].look, go: () => void this.begin(s) })),
       { label: 'Watch the computer', go: () => void this.begin(null) },
     ];
   }
@@ -301,7 +302,7 @@ export class CampaignsScene extends Phaser.Scene {
         }]
       : begun
         ? [lead('Continue the war', 'gold', marching()?.side === side ? marching()!.lead : true)]
-        : [lead(side === 'union' ? 'Lead the Union' : 'Lead the Confederacy', side === 'union' ? 'blue' : 'red', true), lead('Watch the computer', undefined, false)];
+        : [lead(`Lead the ${SIDE[side].cause}`, SIDE[side].look, true), lead('Watch the computer', undefined, false)];
   }
 
   /** The whole war goes on, with the campaign that it has come to. */
@@ -370,10 +371,10 @@ export class CampaignsScene extends Phaser.Scene {
     const step = warStep(this.side);
     const war = warSoFar(this.side);
     const finished = order.filter((id) => campaignOf(id) && !nextBattle(campaignOf(id)!)).length;
-    const { points, winner } = war ? standing(war) : { points: { union: 0, confederate: 0 }, winner: null };
+    const { points, winner } = war ? standing(war) : { points: forBoth(() => 0), winner: null };
     const top = step
-      ? `${finished} of ${order.length} campaigns finished${war ? `.  Points: Union ${points.union}, Confederate ${points.confederate}` : ''}`
-      : `${winner ? `The ${winner === 'union' ? 'Union' : 'Confederacy'} wins the war` : 'The war is a draw'}.  Points: Union ${points.union}, Confederate ${points.confederate}`;
+      ? `${finished} of ${order.length} campaigns finished${war ? `.  Points: ${sidesWith((s) => points[s])}` : ''}`
+      : `${winner ? `The ${SIDE[winner].cause} wins the war` : 'The war is a draw'}.  Points: ${sidesWith((s) => points[s])}`;
     this.text(x + 4, y, top, size * 1.1, INK, 'bold');
     const head = size * 2;
     const rowH = (h - head) / order.length;
@@ -397,7 +398,7 @@ export class CampaignsScene extends Phaser.Scene {
       let says = here && !c ? '▶ Next' : (here ? '▶ ' : '') + campaignState({ lockedAfter: lockedBy(id) && '', begun: !!c });
       if (over) {
         const end = standing(c);
-        const score = `${end.points[this.side]} to ${end.points[this.side === 'union' ? 'confederate' : 'union']}`;
+        const score = `${end.points[this.side]} to ${end.points[otherSide(this.side)]}`;
         says = !end.winner ? `Draw, ${score}` : `${end.winner === this.side ? '★ Won' : '✕ Lost'}, ${score}`;
       }
       const faint = here || c ? INK : GREY;
@@ -432,7 +433,7 @@ export class CampaignsScene extends Phaser.Scene {
         const t = this.text(left + at * colW, top + rowH / 2 - 1, words, small, color, style).setOrigin(0, 0.5);
         t.setScale(Math.min(1, (room * colW) / Math.max(1, t.width)));
       };
-      const mark = !winner ? (next ? '▶' : '') : winner === (c.side ?? 'union') ? '★' : '✕';
+      const mark = !winner ? (next ? '▶' : '') : winner === (c.side ?? FIRST) ? '★' : '✕';
       if (cols > 1) {
         cell(0.02, `${i + 1}`, 0.08);
         cell(0.11, b.title, 0.76, 'bold');

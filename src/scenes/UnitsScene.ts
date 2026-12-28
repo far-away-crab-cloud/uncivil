@@ -3,7 +3,7 @@ import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { BASE_DAMAGE, CAPTURE_POINTS, DAMAGE_SCALE, PLUNGING, TERRAIN, UNIT_STATS } from '../engine/data';
 import { gainsHeight, isBoat } from '../engine/rules';
-import type { Side, Terrain, UnitType } from '../engine/types';
+import type { Terrain, UnitType } from '../engine/types';
 import { offeredBattles } from '@setting/scenario/campaigns';
 import { addSideTag, makeUnitFigure } from '../ui/figures';
 import { drawBackdrop, drawHeading } from '../ui/menu';
@@ -15,6 +15,8 @@ import { UNIT_GROUPS, UNIT_NOTES } from '../ui/unitNotes';
 import { makeButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
 import { onTap } from '../ui/touch';
 import { onAction } from '../ui/controls';
+import { SIDES } from '../engine/sides';
+import { FIRST } from '../engine/sides';
 
 /** The list: a heading for each group, then its units. */
 const ROWS: (string | { type: UnitType })[] = UNIT_GROUPS.flatMap((group) => [
@@ -142,7 +144,7 @@ export class UnitsScene extends Phaser.Scene {
         sfx.play((s, t) => s.beep(t));
         this.choose(r.type);
       });
-      const fig = makeUnitFigure(this, r.type, 'union', undefined, { boxed: true }).setPosition(x + (big ? 38 : 26), y + LIST.row / 2).setScale(big ? 1.2 : 0.72);
+      const fig = makeUnitFigure(this, r.type, FIRST, undefined, { boxed: true }).setPosition(x + (big ? 38 : 26), y + LIST.row / 2).setScale(big ? 1.2 : 0.72);
       c.add([back, fig, this.text(x + (big ? 82 : 54), y + LIST.row / 2, UNIT_STATS[r.type].label, big ? 24 : 18, INK, on ? 'bold' : '').setOrigin(0, 0.5)]);
     });
   }
@@ -164,7 +166,7 @@ export class UnitsScene extends Phaser.Scene {
       return t;
     };
     const y0 = PHONE_TOP + 14;
-    (['union', 'confederate'] as Side[]).forEach((side, k) => {
+    SIDES.forEach((side, k) => {
       const fig = this.add.container(left + 50 + k * 112, y0 + 92, [makeUnitFigure(this, type, side, undefined, { moves: true })]);
       addSideTag(this, fig, side);
       c.add(fig.setScale(2.1));
@@ -295,7 +297,7 @@ export class UnitsScene extends Phaser.Scene {
       c.add(this.add.rectangle(x, y + 23, w, 1, RULE).setOrigin(0));
     };
 
-    (['union', 'confederate'] as Side[]).forEach((side, k) => {
+    SIDES.forEach((side, k) => {
       const fig = this.add.container(left + 54 + k * 112, TOP + 94, [makeUnitFigure(this, type, side, undefined, { moves: true })]);
       addSideTag(this, fig, side);
       c.add(fig.setScale(2));

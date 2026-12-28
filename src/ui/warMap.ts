@@ -1,6 +1,7 @@
 // The campaign's map of the war: the eastern United States in 1861-65, with a marker for every battle.
 
 import * as Phaser from 'phaser';
+import { CAPITALS } from '@setting/ui/capitals';
 import type { Side } from '../engine/types';
 import { BATTLE_PLACES } from '@setting/scenario/where';
 import { getSideLetters } from './settings';
@@ -8,6 +9,8 @@ import { lettering, INK } from './theme';
 import { makeButton } from './widgets';
 import { COUNTRY, REGIONS, type RegionId } from '@setting/ui/regions';
 import { inWords, onPoint, onTap, touching } from './touch';
+import { SIDE } from '../engine/sides';
+import { SIDES, isSide, forBoth } from '../engine/sides';
 
 export type Theater = 'East' | 'West';
 
@@ -53,7 +56,7 @@ const LANDS: [name: string, lat: number, lon: number, from: number, to: number, 
 export const MARKERS_KEY = 'battle-markers';
 export const MARKERS_URL = new URL('../../uncivil/src/assets/campaign/battle-markers.png', import.meta.url).href;
 export const MARKER_FRAME = 48;
-const FRAME: Record<MarkerState, number> = { next: 0, open: 0, closed: 1, union: 2, confederate: 3 };
+const FRAME: Record<MarkerState, number> = { next: 0, open: 0, closed: 1, ...forBoth((s) => 2 + SIDES.indexOf(s)) };
 
 const SEA = 0x5b8b9d;
 const EDGE = 0x101c44;
@@ -62,14 +65,14 @@ const EDGE = 0x101c44;
 export function sideBadge(scene: Phaser.Scene, x: number, y: number, side: Side, size = 15): Phaser.GameObjects.Container {
   const g = scene.add.graphics().fillStyle(FILL[side], 1).lineStyle(1.5, 0xfff8e0, 1);
   const h = size / 2;
-  if (side === 'union') g.fillRect(-h, -h, size, size).strokeRect(-h, -h, size, size);
+  if (SIDE[side].square) g.fillRect(-h, -h, size, size).strokeRect(-h, -h, size, size);
   else g.fillCircle(0, 0, h + 0.5).strokeCircle(0, 0, h + 0.5);
   if (!getSideLetters()) return scene.add.container(x, y, [g]);
-  const letter = scene.add.text(0, 0, side === 'union' ? 'U' : 'C', { ...lettering(Math.max(10, size - 3), 'bold'), color: '#fff8e0' }).setOrigin(0.5);
+  const letter = scene.add.text(0, 0, SIDE[side].letter, { ...lettering(Math.max(10, size - 3), 'bold'), color: '#fff8e0' }).setOrigin(0.5);
   return scene.add.container(x, y, [g, letter]);
 }
 
-export type MarkerState = 'next' | 'open' | 'closed' | 'union' | 'confederate';
+export type MarkerState = 'next' | 'open' | 'closed' | Side;
 
 export interface MapMarker {
   id: string;
@@ -85,7 +88,7 @@ export interface MapMarker {
   onClick?: () => void;
 }
 
-const FILL: Record<MarkerState, number> = { next: 0xffc21a, open: 0xffc21a, closed: 0xa5abbd, union: 0x2f4e8c, confederate: 0x9a2f22 };
+const FILL: Record<MarkerState, number> = { next: 0xffc21a, open: 0xffc21a, closed: 0xa5abbd, ...forBoth((s) => SIDE[s].onMap) };
 
 /** Where the map is looking, kept between visits to the campaign screen. Centre in whole-map units. */
 const view = { zoom: 1, cx: MAP_W / 2, cy: MAP_H / 2 };
@@ -124,12 +127,6 @@ function star(x: number, y: number, outer: number, inner: number): Phaser.Math.V
     return new Phaser.Math.Vector2(x + r * Math.cos(a), y + r * Math.sin(a));
   });
 }
-
-/** The two capitals: a star on a blue square for the Union's, and on a red disc for the Confederacy's, so that color isn't all that tells them apart. */
-const CAPITALS: { name: string; at: LatLon; side: 'union' | 'confederate'; about: string }[] = [
-  { name: 'Washington', at: [38.9, -77.04], side: 'union', about: 'Washington, D.C.\nCapital of the United States' },
-  { name: 'Richmond', at: [37.54, -77.44], side: 'confederate', about: 'Richmond, Virginia\nCapital of the Confederacy from May 1861' },
-];
 
 /**
  * Draw the map, MAP_W by `high`, with its top left corner at x, y, and the battles' markers. The wheel zooms, a drag
@@ -273,7 +270,7 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
     const capitals = CAPITALS.map((c) => ({ ...c, p: onScreen(base(c.at)) })).filter((c) => inside(c.p, 10) && !covered(c.p, 10));
     const kept: { p: Phaser.Math.Vector2; r: number }[] = [];
     const names = capitals.map((c) => {
-      const t = scene.add.text(0, c.p.y, c.name, { ...lettering(13, 'bold'), color: c.side === 'union' ? '#1f3f7d' : '#8e2323' }).setStroke('#fffdf0', 4);
+      const t = scene.add.text(0, c.p.y, c.name, { ...lettering(13, 'bold'), color: SIDE[c.side].inkOnMap }).setStroke('#fffdf0', 4);
       const end = c.p.x + 11 + t.width;
       const right = end < left + MAP_W - 4 && !(small.visible && end > corner.x - 2 && c.p.y < corner.y + 10); // nor under the small map
       t.setOrigin(right ? 0 : 1, 0.5).setX(c.p.x + (right ? 11 : -11)).setDepth(1);
@@ -414,7 +411,7 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
       const g = scene.add.graphics();
       const { x: cx, y: cy } = c.p;
       g.fillStyle(FILL[c.side], 1).lineStyle(2, 0x101c44, 1);
-      if (c.side === 'union') g.fillRect(cx - 8, cy - 8, 16, 16).strokeRect(cx - 8, cy - 8, 16, 16);
+      if (SIDE[c.side].square) g.fillRect(cx - 8, cy - 8, 16, 16).strokeRect(cx - 8, cy - 8, 16, 16);
       else g.fillCircle(cx, cy, 9).strokeCircle(cx, cy, 9);
       g.fillStyle(0xfff8e0, 1).fillPoints(star(cx, cy, 6.5, 2.8), true);
       layer.push(g, names[i]);
@@ -428,7 +425,7 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
         const disc = scene.add.graphics();
         disc.fillStyle(0x101c44, 1).fillCircle(p.x, p.y, R + 5);
         let from = -Math.PI / 2;
-        for (const s of ['union', 'confederate', 'closed'] as const) {
+        for (const s of [...SIDES, 'closed'] as const) {
           const to = from + (count(s) / set.length) * 2 * Math.PI;
           if (to > from) disc.fillStyle(FILL[s], 1).slice(p.x, p.y, R + 3, from, to).fillPath();
           from = to;
@@ -437,8 +434,7 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
         const n = scene.add.text(p.x, p.y, `${set.length}`, { ...lettering(16, 'bold'), color: INK }).setOrigin(0.5);
         layer.push(disc, n);
         const parts = [
-          [count('union'), 'won by the Union'],
-          [count('confederate'), 'won by the Confederates'],
+          ...SIDES.map((s): [number, string] => [count(s), `won by ${SIDE[s].they}`]),
           [count('closed'), 'to come'],
         ].filter(([c]) => c);
         hoverable(p, R + 4, `${set.length} battles close together\n${parts.map(([c, t]) => `${c} ${t}`).join('\n')}\nClick to zoom in`, false, () => {
@@ -474,7 +470,7 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
         g = d;
       }
       layer.push(g);
-      if (m.state === 'union' || m.state === 'confederate') layer.push(sideBadge(scene, p.x + r, p.y + r - 3, m.state));
+      if (isSide(m.state)) layer.push(sideBadge(scene, p.x + r, p.y + r - 3, m.state));
       if (m.stars) {
         const row = scene.add.graphics().setName(`stars ${m.stars} ${m.id}`);
         for (let i = 0; i < 3; i++) {

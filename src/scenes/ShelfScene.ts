@@ -23,6 +23,7 @@ import { search } from '../ui/search';
 import { buttonEnds, makeButton, markButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
 import { onTap } from '../ui/touch';
 import { onAction } from '../ui/controls';
+import { SIDES, SIDE, isSide } from '../engine/sides';
 
 const FAINT = '#55607f';
 
@@ -59,8 +60,7 @@ const WHERE = { menus: 'Menus', idle: 'Main menu', campaign: 'Campaign map', bat
 type Shelf = Tab | 'all' | 'places' | 'music';
 const TABS: [Tab | 'all', string][] = [
   ['all', 'All'],
-  ['union', 'Union'],
-  ['confederate', 'Confederate'],
+  ...SIDES.map((s): [Tab, string] => [s, SIDE[s].name]),
   ['politicians', 'Politicians'],
   ['people', 'Others'],
 ];
@@ -218,7 +218,7 @@ class ShelfScene extends Phaser.Scene {
       makeButton(this, tabs[i].x, bar.y, tabs[i].w, bar.h, tabs[i].label, () => {
         mark(i);
         this.fromTheTop();
-      }, { look: tab === 'union' ? 'blue' : tab === 'confederate' ? 'red' : 'cream', fontSize: size });
+      }, { look: isSide(tab) ? SIDE[tab].look : 'cream', fontSize: size });
     });
     // in the place of the heading, or on a phone over the tabs
     this.finderAt = phone ? { x: bar.x, y: bar.y + 6, w: bar.w - 10, h: bar.h - 12 } : { x: 32, y: bar.y, w: 176, h: bar.h };

@@ -4,6 +4,7 @@
 // toward the enemy at Bull Run.
 
 import * as Phaser from 'phaser';
+import { UNIFORMS } from '@setting/sides';
 import type { Side, UnitType } from '../engine/types';
 import { turnGray } from './gray';
 import { keepApart } from './sheets';
@@ -11,6 +12,8 @@ import { inkOn, labelColor } from './labelColors';
 import { isArmySet, SET_CELL, SET_COLUMNS, setColumn, type ArmySet } from './armySets';
 import { getSideLetters, getUnitMotion, getUnitStyle } from './settings';
 import { SIDE_COLORS } from './theme';
+import { SIDE } from '../engine/sides';
+import { SIDES } from '../engine/sides';
 
 // Units that have a pixel art figure (see assets/units/CREDITS.md). The drawings below stand in if one does not load.
 // Each one faces the way its side does: Union figures left, Confederate ones right.
@@ -135,7 +138,7 @@ function setFigure(scene: Phaser.Scene, set: ArmySet, type: UnitType, side: Side
   const pick = id === undefined ? 1 : poseOf(id, 997);
   const column = setColumn(type, pick);
   const rows = scene.textures.get(setKey(set)).getSourceImage().height / (SET_CELL * SET_STEPS);
-  const across = side === 'union' ? 0 : 1;
+  const across = SIDES.indexOf(side);
   const size = how.boxed ? 42 : setSize(set);
   const y = how.boxed ? -1 : 15 - (SET_GROUND / SET_CELL - 0.5) * size;
   const sprite = scene.add.sprite(0, y, setKey(set), column + ((across * rows) / 2) * SET_COLUMNS).setDisplaySize(size, size);
@@ -178,7 +181,7 @@ export function counterImage(scene: Phaser.Scene, type: UnitType, side: Side, si
     for (let n = 0; n < count; n++) texture?.add(n, 0, n * px, 0, px, px);
     if (texture) keepApart(texture, 0.5);
   }
-  const frame = (side === 'union' ? 0 : COUNTER_TYPES.length) + i;
+  const frame = SIDES.indexOf(side) * COUNTER_TYPES.length + i;
   return scene.add.image(0, 0, big, frame).setDisplaySize(size, size);
 }
 
@@ -214,18 +217,8 @@ function spriteFigure(scene: Phaser.Scene, type: UnitType, side: Side, id?: stri
   return scene.add.image(0, -1, big, id === undefined ? 0 : poseOf(id, count)).setDisplaySize(40, 40);
 }
 
-interface Palette {
-  coat: number;
-  coatShade: number;
-  trousers: number;
-  cap: number;
-  blanket: number;
-}
-
-const PALETTES: Record<Side, Palette> = {
-  union: { coat: 0x2554b8, coatShade: 0x183a86, trousers: 0x7fabef, cap: 0x1d4596, blanket: 0x2358c4 },
-  confederate: { coat: 0xa3a8b2, coatShade: 0x7d838e, trousers: 0xb98a4c, cap: 0x8b919d, blanket: 0xc23a2e },
-};
+type Palette = (typeof UNIFORMS)[Side];
+const PALETTES = UNIFORMS;
 
 const SKIN = 0xe3b78f;
 const BLACK = 0x1a1a1a;
@@ -399,7 +392,7 @@ function drawArtillery(g: Phaser.GameObjects.Graphics, pal: Palette) {
 export function drawUnitTile(g: Phaser.GameObjects.Graphics, side: Side, face: number) {
   const layer = (color: number, alpha: number, half: number, dx = 0, dy = 0) => {
     g.fillStyle(color, alpha);
-    if (side === 'union') g.fillRoundedRect(dx - half, dy - half, half * 2, half * 2, 5);
+    if (SIDE[side].square) g.fillRoundedRect(dx - half, dy - half, half * 2, half * 2, 5);
     else g.fillCircle(dx, dy, half + 0.5);
   };
   layer(0x000000, 0.3, 20.5, 2, 3);
@@ -416,7 +409,7 @@ export function addSideTag(scene: Phaser.Scene, c: Phaser.GameObjects.Container,
   g.fillStyle(0xffffff, 1).fillRoundedRect(-22, 8, 14, 14, 3);
   g.fillStyle(color, 1).fillRoundedRect(-21, 9, 12, 12, 2);
   const letter = scene.add
-    .text(-15, 15, side === 'union' ? 'U' : 'C', { fontFamily: 'Arial, sans-serif', fontSize: '11px', color: inkOn(color), fontStyle: 'bold' })
+    .text(-15, 15, SIDE[side].letter, { fontFamily: 'Arial, sans-serif', fontSize: '11px', color: inkOn(color), fontStyle: 'bold' })
     .setOrigin(0.5);
   c.add([g, letter]);
 }
@@ -459,7 +452,7 @@ export function makeUnitFigure(scene: Phaser.Scene, type: UnitType, side: Side, 
 
   // the drawn figures, for when the art did not load, keep the side's tile
   const tile = scene.add.graphics();
-  drawUnitTile(tile, side, side === 'union' ? 0xdceaff : 0xffe9d6);
+  drawUnitTile(tile, side, SIDE[side].pale);
   c.add(tile);
 
   const g = scene.add.graphics();
@@ -471,7 +464,7 @@ export function makeUnitFigure(scene: Phaser.Scene, type: UnitType, side: Side, 
   else if (type === 'mortar') drawMortar(g, pal);
   else drawArtillery(g, pal);
   const k = type === 'cavalry' ? 0.81 : 1.03;
-  g.setScale(side === 'union' ? -k : k, k).setY(-1);
+  g.setScale(SIDE[side].facesLeft ? -k : k, k).setY(-1);
   c.add(g);
   if (how.gray) for (const part of [tile, g]) part.setAlpha(0.65);
   return c;

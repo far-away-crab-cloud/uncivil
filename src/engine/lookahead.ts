@@ -7,11 +7,12 @@ import { nextAIAction } from './ai';
 import { getDifficulty } from './difficulty';
 import { endTurn } from './rules';
 import type { GameState, Side } from './types';
+import { SIDE, FIRST, otherSide, forBoth } from './sides';
 
 /** The battle without what a worker cannot be sent, the conversations and what sets them off, and playing on does not need. */
 export function toPlayOn(state: GameState): GameState {
   const { scenario, ...rest } = state;
-  const bare = { ...scenario, events: [], intro: [], outro: { union: [], confederate: [] } } as unknown as GameState['scenario'];
+  const bare = { ...scenario, events: [], intro: [], outro: forBoth(() => []) } as unknown as GameState['scenario'];
   return { ...rest, scenario: bare, log: [], difficulty: state.difficulty ?? getDifficulty() };
 }
 
@@ -23,13 +24,13 @@ export interface End {
   how: string;
 }
 
-/** The chance of a Union win that an end stands for: even when there was none. */
-export const unionShare = (end: End | null): number => (!end ? 0.5 : end.winner === 'union' ? 1 : 0);
+/** The chance of a win for the first side that an end stands for: even when there was none. */
+export const unionShare = (end: End | null): number => (!end ? 0.5 : end.winner === FIRST ? 1 : 0);
 
 function endOf(s: GameState): End | null {
   if (!s.result) return null;
   const { winner, reason, detail } = s.result;
-  const loser = winner === 'union' ? 'Confederate' : 'Union';
+  const loser = SIDE[otherSide(winner)].name;
   const how = reason === 'rout' ? `the ${loser} army broke.` : reason === 'annihilation' ? `the ${loser} army was destroyed.` : reason === 'turnLimit' ? 'time ran out.' : detail;
   return { winner, turn: s.turn, how };
 }

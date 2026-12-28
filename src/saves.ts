@@ -4,7 +4,6 @@
 import type * as Phaser from 'phaser';
 import { TERRAIN, UNIT_STATS } from './engine/data';
 import { ruleList } from './engine/rules';
-import type { Side } from './engine/types';
 import { battlesOf, campaigns, getCampaign, readCampaigns, reloadCampaign, replaceCampaign, savedCampaign } from './campaign';
 import { planOf } from '@setting/scenario/campaigns';
 import { medalCount, reloadMedals, replaceMedals, savedMedals } from './medals';
@@ -15,6 +14,7 @@ import { findBattle } from '@setting/scenario/index';
 import type { BattleScene, SavedBattle } from './scenes/BattleScene';
 import { dropBattle, resumeBattle, startBattle, waitingBattle } from './scenes/resume';
 import { reloadOptions } from './ui/settings';
+import { SIDES, isSide } from './engine/sides';
 
 const GAME = 'most-uncivil';
 const VERSION = 2; // 2: several campaigns
@@ -79,7 +79,6 @@ export function pickFile(accept = '.json,application/json'): Promise<string | nu
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
-const isSide = (v: unknown): v is Side => v === 'union' || v === 'confederate';
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
 const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((s) => typeof s === 'string');
 
@@ -87,7 +86,7 @@ const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((s)
 function battleOk(b: unknown): b is SavedBattle {
   if (!isObj(b) || !isObj(b.state)) return false;
   const now = typeof b.battle === 'string' ? findBattle(b.battle) : undefined;
-  if (!now || !['union', 'confederate', 'hotseat', 'watch'].includes(b.mode as string)) return false;
+  if (!now || ![...SIDES, 'hotseat', 'watch'].includes(b.mode as string)) return false;
   // it has to fit the battle as it was when it began
   const sc = battleAsSaved(now, { state: b.state, replay: b.replay });
   const s = b.state;
@@ -102,7 +101,7 @@ function battleOk(b: unknown): b is SavedBattle {
   return (
     Array.isArray(s.units) && s.units.every(unitOk) &&
     Array.isArray(s.objectives) && s.objectives.length === sc.objectives.length && s.objectives.every(objOk) &&
-    isInt(s.turn) && s.turn >= 1 && isSide(s.active) && isObj(s.fielded) && typeof s.fielded.union === 'number' && typeof s.fielded.confederate === 'number' &&
+    isInt(s.turn) && s.turn >= 1 && isSide(s.active) && isObj(s.fielded) && SIDES.every((k) => typeof (s.fielded as Record<string, unknown>)[k] === 'number') &&
     typeof s.rngState === 'number' && isInt(s.nextUnitSerial) && isStrings(s.log) && isStrings(s.firedEvents) && isStrings(b.notesSeen ?? []) &&
     (s.dealt === undefined || (isObj(s.dealt) && Object.values(s.dealt).every((n) => typeof n === 'number'))) &&
     (s.works === undefined || (Array.isArray(s.works) && s.works.every(workOk)))

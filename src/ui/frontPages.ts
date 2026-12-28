@@ -8,6 +8,8 @@ import { BATTLES, findBattle } from '@setting/scenario/index';
 import { MEANWHILE } from '@setting/scenario/meanwhile';
 import { CAMPAIGN_OPENING, PAPERS, realPicture, SUMTER_PRINT, type PaperPicture } from '@setting/scenario/papers';
 import { SIDE_COLORS } from './theme';
+import { SIDES, otherSide } from '../engine/sides';
+import { SIDE, oneOrMany } from '../engine/sides';
 
 export interface FrontPage {
   /** The battle it is about, which says who a family name stands for. */
@@ -42,7 +44,7 @@ export function frontPages(sc: Scenario, r: BattleRecord, last: string): FrontPa
   if (!papers) return [];
   const { winner, reason, turn, left } = r;
   const asReal = winner === papers.realWinner && reason !== 'annihilation';
-  const loser: Side = winner === 'union' ? 'confederate' : 'union';
+  const loser: Side = otherSide(winner);
   const real = papers.history.picture ?? (papers.realWinner === 'neither' ? loser : papers.realWinner);
   const common = { battle: sc, dateline: `${papers.place}, ${sc.date}`, wikipedia: papers.wikipedia };
   const pages: FrontPage[] = [];
@@ -71,7 +73,7 @@ export function frontPages(sc: Scenario, r: BattleRecord, last: string): FrontPa
       headline: report.headline,
       deck: report.deck,
       text: text.join('\n\n'),
-      box: left ? `STILL STANDING\nUnion ${percent('union')}  ·  Confederate ${percent('confederate')}` : `${SIDE_COLORS[winner].name.toUpperCase()} VICTORY`,
+      box: left ? `STILL STANDING\n${SIDES.map((s) => `${SIDE[s].name} ${percent(s)}`).join('  ·  ')}` : `${SIDE_COLORS[winner].name.toUpperCase()} VICTORY`,
       picture: papers.pictures[winner],
       next: asReal ? last : REALLY,
     });
@@ -97,17 +99,17 @@ export function archive(): ArchiveRow[] {
   const before: ArchiveRow = {
     title: 'Before the war',
     date: 'April 11, 1861',
-    papers: (['union', 'confederate'] as const).map((s) => ({
-      caption: s === 'union' ? 'In the North' : 'In the South',
+    papers: SIDES.map((s) => ({
+      caption: SIDE[s].home,
       page: { ...CAMPAIGN_OPENING[s], battle: findBattle('fort-sumter-1861'), banner: 'EXTRA', picture: SUMTER_PRINT, next: close },
     })),
   };
   const battles = BATTLES.filter((b) => PAPERS[b.id]).map((b): ArchiveRow => {
     const papers: ArchiveRow['papers'] = [];
-    for (const winner of ['union', 'confederate'] as const) {
+    for (const winner of SIDES) {
       const report = PAPERS[b.id].won?.[winner];
       // as a battle that ended so, of which nothing else is known
-      if (report) papers.push({ caption: winner === 'union' ? 'If the Union wins' : 'If the Confederates win', page: { ...frontPages(b, { winner }, close)[0], next: close } });
+      if (report) papers.push({ caption: `If ${SIDE[winner].they} ${oneOrMany(winner, 'wins', 'win')}`, page: { ...frontPages(b, { winner }, close)[0], next: close } });
     }
     const { headline, deck, text, losses } = PAPERS[b.id].history;
     papers.push({

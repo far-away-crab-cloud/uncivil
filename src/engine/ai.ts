@@ -48,6 +48,7 @@ import type { AIOrder, GameState, Objective, Point, Side, Terrain, Unit, UnitPla
 import { attackWorth, chasing, decides, exposure, isSharp, MATE, outlook, relief, strikes, together, whim } from './targets';
 import { ablazeAt } from './wildfire';
 import { aidFor, aidLeft, mineReady, workTiles } from './works';
+import { otherSide } from './sides';
 
 // --- distance fields --------------------------------------------------------
 
@@ -1021,7 +1022,7 @@ function chooseAction(state: GameState): UnitAction | null {
  */
 export function settlePlans(state: GameState): void {
   delete state.plans;
-  const side: Side = state.active === 'union' ? 'confederate' : 'union';
+  const side: Side = otherSide(state.active);
   if (!hasRule(state, 'scouts') || crabAlive(state) || state.result) return;
   const { scenario, ...rest } = state;
   // other luck than the real turn will have, or the plans would know how the shots fall

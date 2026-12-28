@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import { keepApart } from './sheets';
-import { lettering, INK, PAPER, PAPER_DARK, SIDE_COLORS } from './theme';
+import { lettering, INK, PAPER, PAPER_DARK } from './theme';
 import { onTap, TAP_SLOP, touching } from './touch';
 
 const SHEET = 'interface';
@@ -132,7 +132,7 @@ export function icon(scene: Phaser.Scene, name: keyof typeof ICONS, x: number, y
   return hasArt(scene) ? scene.add.image(Math.round(x), Math.round(y), SHEET, name) : null;
 }
 
-const PLAQUES = { blue: SIDE_COLORS.union.main, red: SIDE_COLORS.confederate.main, gold: 0xffd21f, brown: 0x2f4f9e };
+const PLAQUES = { blue: 0x2358c4, red: 0xc23a2e, gold: 0xffd21f, brown: 0x2f4f9e };
 export type PlaqueLook = keyof typeof PLAQUES;
 
 /** The name of whoever is speaking, or the heading of a box, on a plate fixed across the box's top edge. `x` is its left side, or its middle if `centred`. `under` is a second line, in small. */

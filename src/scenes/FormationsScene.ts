@@ -21,10 +21,11 @@ import { onTap } from '../ui/touch';
 import { sideBadge } from '../ui/warMap';
 import { makeButton, makeScrollbar, panel, pointIn, type Scrollbar } from '../ui/widgets';
 import { plainName, tell, tellName, wrapName } from '../ui/wrapName';
+import { SIDES, SIDE } from '../engine/sides';
 
 const FAINT = '#55607f';
 const HEAD = '#1d4aa8';
-const SIDES: [Side | null, string][] = [[null, 'All'], ['union', 'Union'], ['confederate', 'Confederate']];
+const TABS: [Side | null, string][] = [[null, 'All'], ...SIDES.map((s): [Side, string] => [s, SIDE[s].name])];
 
 /** The days of each army, found once. */
 const found = new Map<Formation, Day[]>();
@@ -162,7 +163,7 @@ export class FormationsScene extends Phaser.Scene {
     const [sx, sw] = p ? [p.left + PHONE_END, 280] : [30, 250];
     this.tabs.add(makeButton(this, sx, this.topBar().y, sw, this.topBar().h, `${this.level}  ▼`, () => (this.menu ? this.closeMenu() : this.openMenu(sx, sw)), { fontSize: size }));
     const bar = this.topBar();
-    const tabs = SIDES.map(([side, name]) => {
+    const tabs = TABS.map(([side, name]) => {
       const n = this.level === 'Armies' ? wallOf(days).filter((f) => !side || f.side === side).length : ofLevel(this.level, side).length;
       return { side, label: p ? `${name} ${n}` : `${name} (${n})` };
     });

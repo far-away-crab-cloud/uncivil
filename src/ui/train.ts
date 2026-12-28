@@ -4,18 +4,15 @@ import * as Phaser from 'phaser';
 import { trainAt } from '../engine/trains';
 import type { GameState, Side, Train } from '../engine/types';
 import { MAP_X, MAP_Y, TILE } from './theme';
+import { TRAIN_PICTURES } from '@setting/ui/trains';
+import { SIDES } from '../engine/sides';
 
-/** The Union's faces west and the Confederates' east. Phaser misplaces a flipped picture that is cropped, so neither is turned around here. */
-const PICTURES: Record<Side, string> = {
-  union: new URL('../../uncivil/src/assets/units/union-train.png', import.meta.url).href,
-  confederate: new URL('../../uncivil/src/assets/units/confederate-train.png', import.meta.url).href,
-};
 const keyOf = (side: Side) => `${side}-train`;
 /** Where the smoke comes out, from the front and the top of the picture. */
 const STACK = { back: 15, down: 2 };
 
 export function loadTrains(scene: Phaser.Scene) {
-  for (const side of ['union', 'confederate'] as const) if (!scene.textures.exists(keyOf(side))) scene.load.image(keyOf(side), PICTURES[side]);
+  for (const side of SIDES) if (!scene.textures.exists(keyOf(side))) scene.load.image(keyOf(side), TRAIN_PICTURES[side]);
 }
 
 /** Where on the screen the edge of the map is that a train comes in over. */

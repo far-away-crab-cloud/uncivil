@@ -4,13 +4,14 @@
 
 import type * as Phaser from 'phaser';
 import { UNIT_STATS } from '../engine/data';
-import type { Side, Unit, UnitType } from '../engine/types';
+import type { Unit, UnitType } from '../engine/types';
 import { wanted as onPhone } from './phoneSize';
 import { STYLE_NAMES, STYLE_NOTES, UNIT_STYLES } from './armySets';
 import { makeUnitCounter } from './draw';
 import { getUnitMotion, getUnitStyle, setUnitMotion, setUnitStyle } from './settings';
 import { lettering } from './theme';
 import { dialogPanel, makeButton, plaque } from './widgets';
+import { SIDES, SIDE } from '../engine/sides';
 
 const W = 1120;
 const H = 596;
@@ -89,7 +90,7 @@ export const openArmyStyle = (scene: Phaser.Scene, to: Phaser.GameObjects.Contai
       const cx = box.x + ((i % COLUMNS) + 0.5) * wide;
       const cy = box.y + 50 + Math.floor(i / COLUMNS) * 107;
       // facing each other, as in battle
-      (['confederate', 'union'] as Side[]).forEach((side, k) => {
+      [...SIDES].sort((a, b) => Number(SIDE[a].facesLeft) - Number(SIDE[b].facesLeft)).forEach((side, k) => {
         const unit = { id: `style-${type}`, side, type, x: 0, y: 0, hp: 100, acted: false } as Unit;
         page.add(makeUnitCounter(scene, unit).setPosition(cx + (k ? 48 : -48), cy).setScale(1.35));
       });

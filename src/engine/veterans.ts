@@ -21,7 +21,7 @@ const GENERIC = /^\d+(st|nd|rd|th) (Brigade|Division|Corps|Demi-Brigade)$/;
 
 /**
  * The same brigade in every battle it fights: its side and name without its commander, e.g.
- * "union:Iron Brigade" for both "Iron Brigade (Meredith)" and "Iron Brigade (Gibbon)". Null for a unit that
+ * the side, a colon and "Iron Brigade" for both "Iron Brigade (Meredith)" and "Iron Brigade (Gibbon)". Null for a unit that
  * can't be a veteran.
  */
 export function lineageOf(u: { side: Side; name: string; type: UnitType }): string | null {
