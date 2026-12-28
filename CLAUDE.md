@@ -8,7 +8,7 @@ Before you start on anything, read these:
 - [TESTING.md](TESTING.md): what to run here, what is left to GitHub, and the rules for tests.
 - [TODO.md](TODO.md): what is planned, and what was decided against. Keep it current.
 
-Work goes to `main`, which is the next version. The site is published from `v1.x`, which changes only by pull requests against it: README.md, Branches and releases, says how a fix or a release gets there.
+Work goes to `main`, which is the next version. The site is published from `v1.x`. Both change only by pull requests: README.md, Branches and releases, says how a fix or a release gets there.
 
 What belongs to the American Civil War goes into `uncivil/`, and nothing new that names it goes into `src/`: README.md, One engine, more than one war. `tests/setting.test.ts` fails otherwise. A side is never spelled out in `src/`: ask `src/engine/sides.ts` (`SIDES`, `otherSide`, `forBoth`, `SIDE[side].name`).
 

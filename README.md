@@ -448,8 +448,9 @@ the network for the page first, so an installed game updates in the same way. Th
 ### Branches and releases
 
 - **`main`** is the next version, 1.1.0 for now. Everything is done here first.
-- **`v1.x`** is what is released, and what the site serves. Nothing is pushed to it directly: a change reaches it by a pull
-  request against it, which is tested like any other.
+- **`v1.x`** is what is released, and what the site serves.
+- **Neither is pushed to directly.** A change reaches either by a pull request against it, which is tested like any other:
+  a branch on a fork, the tests green, the history in one line. GitHub refuses a push to either.
 - **A fix for the released game** is made on `main`, then picked onto a branch cut from `v1.x` (`git cherry-pick`), with the
   next number of the released line (1.0.1, 1.0.2) in `package.json` and its line in `CHANGES.md` under that number, and put
   up as a pull request against `v1.x`. `main` gets the same line in `CHANGES.md`, under the same number.
