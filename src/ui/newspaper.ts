@@ -1,11 +1,12 @@
 // The newspaper that comes onto the screen after a battle.
 
+import { PAPER_LOOK } from '@setting/ui/paperLook';
 import * as Phaser from 'phaser';
 import type { Side } from '../engine/types';
 import { battlesIn } from '../war/campaigns';
 import { findBattle } from '@setting/scenario/index';
 import { MEANWHILE } from '@setting/scenario/meanwhile';
-import { CAMPAIGN_OPENING, PAPERS, SUMTER_PRINT, type PaperPicture } from '@setting/scenario/papers';
+import { CAMPAIGN_OPENING, OPENING, PAPERS, type PaperPicture } from '@setting/scenario/papers';
 import { PAPER_FILES } from '@setting/scenario/paperFiles';
 import { REALLY, type FrontPage } from './frontPages';
 import { engraving, sheet, type } from './paperArt';
@@ -20,7 +21,7 @@ import { makeButton, plaque } from './widgets';
 import { wanted as onPhone } from './phoneSize';
 import { largest } from './screenSize';
 import { onAction } from './controls';
-import { SIDES } from '../engine/sides';
+import { SIDE, SIDES } from '../engine/sides';
 
 const W = 860;
 const H = 614;
@@ -58,14 +59,14 @@ export async function loadPictures(scene: Phaser.Scene, battle: string) {
 
 /** The extra edition that opens a campaign: the leader's side's paper, or both when the computer plays both sides. */
 async function openingPages(scene: Phaser.Scene, side: Side | null, last: string): Promise<FrontPage[]> {
-  await loadPicture(scene, SUMTER_PRINT);
+  await loadPicture(scene, OPENING.picture);
   const sides: Side[] = side ? [side] : [...SIDES];
-  return sides.map((s, i) => ({ ...CAMPAIGN_OPENING[s], battle: findBattle('fort-sumter-1861'), banner: 'EXTRA', picture: SUMTER_PRINT, next: i < sides.length - 1 ? 'In the South' : last, back: 'In the North' }));
+  return sides.map((s, i) => ({ ...CAMPAIGN_OPENING[s], battle: findBattle(OPENING.battle), banner: OPENING.banner, picture: OPENING.picture, next: i < sides.length - 1 ? SIDE[sides[i + 1]].home : last, back: SIDE[sides[0]].home }));
 }
 
 /** The page at the start of a campaign: the extra edition if it begins at Fort Sumter, otherwise what the other armies have been doing. Null if it has none. */
 export async function campaignPages(scene: Phaser.Scene, plan: string, side: Side | null, last: string): Promise<FrontPage[] | null> {
-  if (battlesIn(plan)[0].id === 'fort-sumter-1861') return openingPages(scene, side, last);
+  if (battlesIn(plan)[0].id === OPENING.battle) return openingPages(scene, side, last);
   const page = MEANWHILE[plan];
   if (!page) return null;
   await loadPicture(scene, page.picture);
@@ -92,13 +93,22 @@ function print(scene: Phaser.Scene, page: FrontPage, links = true, at = MIDDLE):
   const L = -W / 2 + PAD;
   const R = W / 2 - PAD;
   const top = -H / 2;
+  const scroll = PAPER_LOOK.sheet === 'scroll';
   c.add([
-    sheet(scene, W, H).setPosition(9, 11).setTint(0x000000).setAlpha(0.35),
-    sheet(scene, W, H).setPosition(5, 5).setFlip(true, true).setTint(0xcdbd95), // the pages behind
-    sheet(scene, W, H),
+    sheet(scene, W, H, PAPER_LOOK.sheet).setPosition(9, 11).setTint(0x000000).setAlpha(0.35),
+    ...(scroll ? [] : [sheet(scene, W, H).setPosition(5, 5).setFlip(true, true).setTint(0xcdbd95)]), // the pages behind
+    sheet(scene, W, H, PAPER_LOOK.sheet),
   ]);
   const g = scene.add.graphics();
   c.add(g);
+  if (scroll) {
+    // rolled up on a rod at each end, with a knob on both sides
+    for (const y of [-H / 2 - 9, H / 2 - 9]) {
+      g.fillStyle(0x000000, 0.3).fillRect(-W / 2 - 4, y + 6, W + 16, 18);
+      g.fillStyle(0xd8c592, 1).fillRect(-W / 2 - 6, y, W + 12, 18).fillStyle(0xb9a06a, 1).fillRect(-W / 2 - 6, y + 12, W + 12, 6).fillStyle(0xefe2b8, 1).fillRect(-W / 2 - 6, y + 2, W + 12, 3);
+      for (const x of [-W / 2 - 26, W / 2 + 6]) g.fillStyle(0x4a2e14, 1).fillRect(x, y - 3, 20, 24).fillStyle(0x7a5228, 1).fillRect(x + 2, y - 1, 16, 6);
+    }
+  }
   const rule = (y: number, thick = 2) => g.fillStyle(0x26211a, 1).fillRect(L, y, R - L, thick);
   /** A frame, drawn as four bars so that its corners are square. */
   const frame = (x: number, y: number, w: number, h: number, thick = 2) => g.fillStyle(0x26211a, 1).fillRect(x, y, w, thick).fillRect(x, y + h - thick, w, thick).fillRect(x, y, thick, h).fillRect(x + w - thick, y, thick, h);
@@ -108,7 +118,7 @@ function print(scene: Phaser.Scene, page: FrontPage, links = true, at = MIDDLE):
     return t;
   };
 
-  const name = type(scene, 'The Camp Courier', 42, R - L, INK).setOrigin(0.5, 0).setPosition(0, top + 9);
+  const name = type(scene, PAPER_LOOK.name, 42, R - L, INK).setOrigin(0.5, 0).setPosition(0, top + 9);
   c.add(name);
   rule(top + 66, 4);
   if (page.banner) g.fillStyle(0x26211a, 1).fillRect(L, top + 66, R - L, 32);
@@ -116,7 +126,7 @@ function print(scene: Phaser.Scene, page: FrontPage, links = true, at = MIDDLE):
   const edge = page.banner ? 10 : 0;
   text(L + edge, top + 82, page.dateline, 14, '', strip).setOrigin(0, 0.5);
   if (page.banner) text(R - edge, top + 82, page.banner, 18, 'bold', strip).setOrigin(1, 0.5);
-  else text(R, top + 82, 'Late edition  ·  Price two cents', 14).setOrigin(1, 0.5);
+  else if (PAPER_LOOK.edition) text(R, top + 82, PAPER_LOOK.edition, 14).setOrigin(1, 0.5);
   rule(top + 96);
 
   const headline = type(scene, page.headline, 48, R - L, INK).setOrigin(0.5, 0).setPosition(0, top + 104);
@@ -247,7 +257,7 @@ function showPaper(scene: Phaser.Scene, page: FrontPage, { back, leave, skip, fr
       if (extra) layer.add(scene.add.text(GAME_W / 2, 707, extra.note, { ...lettering(14), color: '#fff8e0' }).setOrigin(0.5));
     };
     // it always ends up lying straight, or its pixels would blur
-    if (fresh) enter({ scene, layer, paper, w: W, h: H, headline: 130, wide, copy: () => print(scene, page, false, at), landed });
+    if (fresh) enter(PAPER_LOOK.sheet, { scene, layer, paper, w: W, h: H, headline: 130, wide, copy: () => print(scene, page, false, at), landed });
     else landed();
   });
 }

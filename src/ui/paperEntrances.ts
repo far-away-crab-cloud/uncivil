@@ -116,11 +116,19 @@ function iris({ scene, layer, paper, h, headline, wide, landed }: Stage) {
   });
 }
 
+/** A scroll is unrolled, from the top down, without a sound: nothing of it is from a film. */
+function unroll({ scene, paper, h, landed }: Stage) {
+  const y = paper.y;
+  paper.setScale(1, 0.03).setY(y - h / 2);
+  scene.tweens.add({ targets: paper, scaleY: 1, y, duration: 800, ease: 'Sine.Out', onComplete: landed });
+}
+
 const ENTRANCES = [spin, press, dark, iris];
 let last = -1;
 
-/** Bring a page in, in one of the ways picked at random, but never the same one twice running. */
-export function enter(stage: Stage) {
+/** Bring a page in: a newspaper in one of the ways picked at random, but never the same one twice running, and a scroll in its own. */
+export function enter(sheet: 'newsprint' | 'scroll', stage: Stage) {
+  if (sheet === 'scroll') return unroll(stage);
   const others = ENTRANCES.map((_, i) => i).filter((i) => i !== last);
   last = others[Math.floor(Math.random() * others.length)];
   ENTRANCES[last](stage);

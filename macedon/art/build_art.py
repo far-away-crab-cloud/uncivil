@@ -416,7 +416,22 @@ def generated():
     save(sheet, 'flags', 'standards.png')
 
 
+# ---- the buildings on the map -----------------------------------------------------------------------------------------------
+# A sheet of the shape of the engine's src/assets/tiles/terrain.png, 8 tiles of 32 to a row, empty but for the tiles this war draws
+# itself (src/ui/mapart.ts lays them over the engine's). By the numbers in mapart.ts: farms 33 and 34, village 35 to 37, an
+# objective 38, and what fire leaves of a house 145 and of a barn 149. The pictures are from one PixelLab sheet of 64.
+BUILDINGS = {33: 'farmhouse', 34: 'sheepfold', 35: 'houses', 36: 'three-houses', 37: 'shrine', 38: 'command-tent', 145: 'burnt-house', 149: 'burnt-hut'}
+
+
+def own_tiles():
+    sheet = Image.new('RGBA', (256, 608), (0, 0, 0, 0))
+    for at, name in BUILDINGS.items():
+        sheet.paste(raw('buildings', name + '.png'), ((at % 8) * 32, (at // 8) * 32))
+    save(sheet, 'tiles', 'own.png')
+
+
 if __name__ == '__main__':
+    own_tiles()
     generated()
     army_set()
     print('silhouette widths:', silhouettes())

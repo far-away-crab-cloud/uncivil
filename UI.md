@@ -82,6 +82,7 @@ here changes, change it here in the same commit.
   A formation is the one of that battle and of the side that speaks. Where that doesn't settle it, numbers after the name are the links, "First Corps ([1] or [2])": lay out `withChoices(text, battle)` before `linkNames` (`uncivil/src/scenario/formationNames.ts`).
 - On a phone the buttons of a newspaper are beside it, and on a tablet in a row under it: whichever lets the page be larger.
 - After a battle the player lost, a plate across the top edge of each front page says why: the turn, and what ended it. The paper is the winner's.
+- **How a war's news looks and what it is called is the war's own** (`<war>/src/ui/paperLook.ts`): a newspaper, or a scroll between two rods that a herald reads out, which is unrolled from the top and has no edition or price. No screen names a newspaper itself.
 - A newspaper comes in the first time like in an old film, in one of four ways at random (`src/ui/paperEntrances.ts`), in a second or two, with **Read more on Wikipedia** and the button onward under it. Pages come back without it.
 - Nothing flashes or flickers: some people cannot stand it, and some get ill from it. Light changes slowly and evenly, and lightning
   is only a sky that grows lighter. What should catch the eye uses `breathe` (`src/ui/breathe.ts`), which never goes fully dark.
