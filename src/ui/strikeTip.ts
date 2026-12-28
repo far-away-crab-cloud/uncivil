@@ -10,6 +10,8 @@ export interface Blow {
   /** The most that the attacker can lose, or null if the target cannot fire back, and why. */
   back: number | null;
   why?: string;
+  /** The chance, 0-1, that it lands on the target, if that is not certain. */
+  chance?: number;
   /** What a click does. */
   click: string;
 }
@@ -44,7 +46,7 @@ export function strikeTip(scene: Phaser.Scene, x: number, y: number, tile: numbe
     .container(left, Math.max(room.top + 4, Math.min(room.bottom - H - 8, y - H / 2)), [
       g,
       line(8, `Hits ${least === most ? most : `${least}–${most}`} of its ${health}%`, 16, INK, true),
-      line(47, back === null ? (blow.why ?? 'Cannot hit back') : `Hits back: up to ${back}%`, 14),
+      line(47, blow.chance !== undefined && blow.chance < 1 ? `Chance to hit: ${Math.round(blow.chance * 100)}%` : back === null ? (blow.why ?? 'Cannot hit back') : `Hits back: up to ${back}%`, 14),
       line(66, blow.click, 13, '#7a4f00', true),
     ])
     .setName('strike tip');

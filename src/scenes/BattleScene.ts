@@ -1831,13 +1831,17 @@ export class BattleScene extends Phaser.Scene {
     }
     const attacker = { x: action.to.x, y: action.to.y };
     const target = action.targetId ? getUnit(this.state, action.targetId) : undefined;
-    const targetPos = target ? { x: target.x, y: target.y } : null;
+    const aimedAt = target ? { x: target.x, y: target.y } : null;
+    const stood = this.state.units.map((u) => ({ ...u }));
     // strengths before the exchange: both sides fire at full voice
     const shooter: Shooter = { type: unit.type, power: unit.hp / 100, rocks: throwsRocks(this.state, unit) };
-    const defender = target ? { type: target.type, power: target.hp / 100, rocks: throwsRocks(this.state, target) } : shooter;
     const struck = crabIdOf(action.targetId);
     const crabBefore = struck !== null ? crabById(this.state, struck) ?? null : null;
     const outcome = this.doStep('a', () => performAction(this.state, action), action);
+    // a shot that strayed comes down on somebody else, or on nobody
+    const targetPos = outcome.stray ?? aimedAt;
+    const hit = (outcome.attack && stood.find((u) => u.id === outcome.attack!.defenderId)) ?? target;
+    const defender = hit ? { type: hit.type, power: hit.hp / 100, rocks: throwsRocks(this.state, hit) } : shooter;
     if (outcome.mine) {
       const [mx, my] = [centerX(attacker.x), centerY(attacker.y)];
       playEffect(this, 'explosion', mx, my, { scale: 1 });
@@ -1860,6 +1864,7 @@ export class BattleScene extends Phaser.Scene {
       const nerve = outcome.attack.morale;
       const failed = nerve && nerve.result !== 'held' ? nerve : null;
       const said: [string, string][] = [];
+      if (outcome.stray) said.push(['Off target!', '#ffd9a0']);
       if (outcome.attack.stunned) said.push(['Stunned!', '#fff2a8']);
       if (outcome.attack.charge) said.push(['Charge!', '#ffe08a']);
       if (outcome.attack.quiet && !outcome.attack.defenderDestroyed) said.push(['No fire back!', '#ffd9a0']);
@@ -1868,11 +1873,19 @@ export class BattleScene extends Phaser.Scene {
       const at = failed?.to ?? targetPos;
       said.forEach(([text, color], i) => this.popText(centerX(at.x), centerY(at.y) - 30 - (said.length - 1 - i) * 20, text, color));
       // a place its side has to keep: said where nobody can miss it, for it is theirs to win back
-      if (failed?.off && target) this.popText(GAME_W / 2 - 160, MAP_Y + 40, `${target.name} is ${failed.result === 'routed' ? 'routed from' : 'driven off'} ${failed.off}!`, '#ffd84a');
+      if (failed?.off && hit) this.popText(GAME_W / 2 - 160, MAP_Y + 40, `${hit.name} is ${failed.result === 'routed' ? 'routed from' : 'driven off'} ${failed.off}!`, '#ffd84a');
       if (outcome.attack.defenderDestroyed || outcome.attack.attackerDestroyed) sfx.play((s, t) => s.destroyed(t));
       if (outcome.attack.defenderDestroyed) playEffect(this, 'wreck', centerX(targetPos.x), centerY(targetPos.y));
       if (outcome.attack.attackerDestroyed) playEffect(this, 'wreck', centerX(attacker.x), centerY(attacker.y));
     }
+    if (outcome.stray && !outcome.attack) {
+      this.showFire(shooter, attacker, outcome.stray);
+      sfx.play((s, t) => s.strike(t, UNIT_LOOKS[shooter.type].strikes, shooter.power, UNIT_LOOKS[shooter.type].over));
+      await this.wait(550);
+      this.popText(centerX(outcome.stray.x), centerY(outcome.stray.y) - 12, 'Missed!', '#ffd9a0');
+      await this.wait(300);
+    }
+    if (outcome.wall) await this.showWork(outcome.wall.x, outcome.wall.y, 'batter');
     if (action.then === 'capture') {
       sfx.play((s, t) => (outcome.captured ? s.captured(t) : s.capturing(t)));
       this.popText(centerX(attacker.x), centerY(attacker.y) - 10, outcome.captured ? 'Captured!' : 'Capturing…', '#f2d98c');
@@ -1940,8 +1953,9 @@ export class BattleScene extends Phaser.Scene {
       return this.wait(500);
     }
     if (kind === 'batter') {
-      // from a distance it is a stone, and the wall waits for it
-      if (from && manhattan(from, { x, y }) > 1) {
+      // from a distance it is a stone, and the wall waits for it; a ram at a corner of its tile throws nothing
+      const by = from && unitAt(this.state, from.x, from.y);
+      if (from && by && UNIT_STATS[by.type].maxRange > 1 && manhattan(from, { x, y }) > 1) {
         sfx.play((s, t) => s.strike(t, 'stone', 1));
         this.throwStone(centerX(from.x), centerY(from.y), cx, cy, false);
         await this.wait(560);
@@ -2844,7 +2858,7 @@ export class BattleScene extends Phaser.Scene {
     const f = forecast(this.state, u, enemy, from);
     const here = this.mode !== 'selected' || (from.x === u.x && from.y === u.y);
     this.blowTip = strikeTip(this, centerX(h.x), centerY(h.y), TILE, {
-      health: enemy.hp, least: Math.min(enemy.hp, f.minDamage), most: Math.min(enemy.hp, f.maxDamage), back: f.canCounter ? f.counterMax : null,
+      health: enemy.hp, least: Math.min(enemy.hp, f.minDamage), most: Math.min(enemy.hp, f.maxDamage), back: f.canCounter ? f.counterMax : null, chance: f.onTarget,
       click: this.mode === 'targeting' ? 'Click to attack' : here ? 'Click to take aim' : 'Click to go there and aim',
     }, this.zoom.inView(), { x: centerX(from.x), y: centerY(from.y) }).setDepth(49);
   }
@@ -4620,6 +4634,7 @@ export class BattleScene extends Phaser.Scene {
         if (this.lesson) out.push('ATTACK FORECAST', this.selected.name, `  vs ${target.name}`);
         else out.push(`${this.selected.name} attacks`);
         out.push(`Damage: ${f.minDamage}–${f.maxDamage}% (target has ${target.hp}%)`);
+        if (f.onTarget < 1) out.push(`Chance to hit: ${Math.round(f.onTarget * 100)}%. If not, it lands on a tile around it, and hits whoever is there, your own men too`);
         if (chargeSpent(this.state, this.selected)) out.push(`Its charge is made: ${Math.round(CHARGE_SPENT * 100)}% of the damage`);
         if (isOut(this.state, { ...this.selected, ...this.dest })) out.push(`${throwsRocks(this.state, this.selected) ? 'Rocks' : 'Bayonets'} only: half damage`);
         const flank = Math.min(FLANK_MAX, flankers(this.state, this.selected, target).length);

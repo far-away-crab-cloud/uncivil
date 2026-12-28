@@ -7,6 +7,7 @@ import { FRONT_CUT } from '@core/engine/facing';
 import { HERO_STEADIES, HORSES_FEAR, STAMPEDE } from '@core/engine/morale';
 import { CHARGE_SPENT } from '@core/engine/rules';
 import type { UnitType } from '@core/engine/types';
+import { ON_TARGET } from '@core/engine/rules';
 import { BATTER } from '@core/engine/works';
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
@@ -140,7 +141,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     group: 'Sieges',
     card: `Batters a wall: up to ${BATTER} a turn`,
     tips: [
-      `Click a city wall it can reach and it goes there and batters: up to ${BATTER} off the wall each turn, less when the ship is hurt.`,
+      `Click a city wall it can reach and it goes there and batters, diagonally too: up to ${BATTER} off the wall each turn, less when the ship is hurt.`,
       'Two on the same tile of wall bring it down in half the time. A weak stretch of wall is worth the longer way round.',
       'The men on the wall hit it every turn it lies there, and a galley sinks it. Guard it.',
     ],
@@ -167,8 +168,9 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     group: 'Sieges',
     card: `Batters a wall: up to ${BATTER} a turn`,
     tips: [
-      'It throws stones 2 to 3 tiles, over a wall too, and cannot move and throw in the same turn.',
-      `Click a city wall within 3 tiles and its stones batter it: up to ${BATTER} a turn. It moves 1 tile a turn, so it needs a road or a mole laid for it.`,
+      'It throws stones 2 to 6 tiles, over a wall too, and cannot move and throw in the same turn. Keep it back: the men on a wall reach 2.',
+      `A stone thrown at a unit does huge damage, but only ${ON_TARGET * 100}% come down on it. The rest land on a tile around it, and hit whoever is there, your own men too.`,
+      `Click a city wall within 6 tiles and its stones batter it: up to ${BATTER} a turn. A stone thrown at a unit batters the wall it comes down on too. It moves 1 tile a turn, so it needs a road or a mole laid for it.`,
       'It cannot fight hand to hand. Keep men on foot beside it.',
     ],
   },

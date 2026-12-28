@@ -64,7 +64,7 @@ more his do. A side that wins when time runs out minds its losses more from the 
 because every objective it has to keep is at 20/20, is not near breaking however few men it has (`shielded`): to break it, an objective
 has to be begun first.
 
-**Sieges** (`planSiege`): in a battle with a city wall, a unit that batters does that before anything else. It batters the weakest wall it can reach this turn, and otherwise goes toward the weakest it can get to. A ship with troops aboard never attacks: it lands them where they can walk to their objective by the shortest way, and until there is such a place it waits two tiles behind the battering ships. Other ships go for the enemy's ships first.
+**Sieges** (`planSiege`): in a battle with a city wall, a unit that batters does that before anything else. It batters the weakest wall it can reach this turn, and otherwise goes toward the weakest it can get to. What throws stones stays where it is and throws at the weakest wall in range, the nearest of several; it moves only when it has none in range. An attack that may stray is worth its chance to hit, plus what the tiles around the target are worth: the enemies on them, less its own side's men. A ship with troops aboard never attacks: it lands them where they can walk to their objective by the shortest way, and until there is such a place it waits two tiles behind the battering ships. Other ships go for the enemy's ships first.
 
 **Rifle pits** (`pitsNow`): infantry of an army that has an objective of its own to keep digs them when it means to wait where it stands and the
 enemy is within 7 tiles. An army with none to keep does not: it has an objective to get to, or an enemy to catch. Cover is counted with the pits in it (`coverAt`), so a

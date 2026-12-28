@@ -783,6 +783,8 @@ export interface Forecast {
   canCounter: boolean;
   /** The chance, 0-1, that it fires back if it can: 1 unless it has fired back this turn already, and needs its nerve for more. */
   counterChance: number;
+  /** The chance, 0-1, that it lands on the target at all: 1 but for a kind that scatters. */
+  onTarget: number;
 }
 
 /** Behind these, men load and fire back at one attacker after another more readily, and their nerve is not tested when they are hit. */
@@ -846,6 +848,32 @@ export function canCounter(state: GameState, _attacker: Unit, attackerPos: Point
   return d >= min && d <= max && canFireAt(state, defender, defender, attackerPos);
 }
 
+/** How often a kind that scatters hits the tile it aims at. Otherwise its shot comes down on one of the tiles around it, each as likely. */
+export const ON_TARGET = 0.4;
+export const onTarget = (type: UnitType): number => (can(type, 'scatters') ? ON_TARGET : 1);
+
+/** The tiles around `aim`, corners too, that a shot from `from` may stray to: not off the map, nor onto the unit that sent it. */
+export function strayTiles(state: GameState, from: Point, aim: Point): Point[] {
+  const tiles: Point[] = [];
+  for (let y = aim.y - 1; y <= aim.y + 1; y++)
+    for (let x = aim.x - 1; x <= aim.x + 1; x++)
+      if ((x !== aim.x || y !== aim.y) && (x !== from.x || y !== from.y) && x >= 0 && y >= 0 && x < state.scenario.width && y < state.scenario.height) tiles.push({ x, y });
+  return tiles;
+}
+
+/** Where a shot at `aim` comes down, if not there. Luck is drawn only for a kind that scatters. */
+export function strayTile(state: GameState, attacker: Unit, aim: Point): Point | null {
+  if (!can(attacker.type, 'scatters') || rand(state) < ON_TARGET) return null;
+  const tiles = strayTiles(state, attacker, aim);
+  return tiles[Math.floor(rand(state) * tiles.length)];
+}
+
+/** A shot that came down where nobody was. */
+export function missed(state: GameState, attacker: Unit, aimedAt: Unit): void {
+  state.log.push(`${attacker.name} misses ${aimedAt.name}.`);
+  attacker.acted = attacker.moved = attacker.fired = true;
+}
+
 /** Predict an attack as if the attacker stood at `from`. */
 export function forecast(state: GameState, attacker: Unit, defender: Unit, from: Point): Forecast {
   const moved = { ...attacker, x: from.x, y: from.y };
@@ -857,7 +885,7 @@ export function forecast(state: GameState, attacker: Unit, defender: Unit, from:
     const left = defender.hp - minDamage;
     counterMax = computeDamage(state, defender, returnFireHp(state, defender, defender.hp, left), moved, attacker.hp, 9);
   }
-  return { minDamage, maxDamage, counterMax, canCounter: counterOk, counterChance: counterOk ? replyChance(state, defender, from) : 0 };
+  return { minDamage, maxDamage, counterMax, canCounter: counterOk, counterChance: counterOk ? replyChance(state, defender, from) : 0, onTarget: onTarget(attacker.type) };
 }
 
 // ---------------------------------------------------------------------------
@@ -932,22 +960,24 @@ function trample(state: GameState, hits: Point[]): Point[] {
 /** What the log says of a unit whose nerve failed. */
 const MORALE_NEWS = { pinned: 'pinned', back: 'driven back', cornered: 'nowhere to fall back to', routed: 'routed' } as const;
 
-export function attack(state: GameState, attacker: Unit, defender: Unit, outright = false): AttackResult {
+/** `stray`: the shot was meant for somebody else. It does all it would do to anybody, and the defender may be of the attacker's own side. */
+export function attack(state: GameState, attacker: Unit, defender: Unit, outright = false, stray = false): AttackResult {
+  const own = attacker.side === defender.side;
   const luck = Math.floor(rand(state) * 10);
   const before = defender.hp;
   const at = { x: defender.x, y: defender.y };
   if (usesPowder(state, attacker)) state.shotsFired = (state.shotsFired ?? 0) + 1;
   // the first attack on it in a turn by an enemy beside it finds it turned to face it
-  const turned = !outright && meetAttack(state, attacker, defender);
+  const turned = !outright && !stray && meetAttack(state, attacker, defender);
   const charge = !outright && ridesHome(state, attacker, defender);
   const damage = outright ? defender.hp : Math.min(defender.hp, computeDamage(state, attacker, attacker.hp, defender, defender.hp, luck));
   const stun = state.scenario.fireRules === 0 ? 0 : stunChance(attacker, defender, damage, inCannonade(state, attacker));
   defender.hp -= damage;
-  state.dealt[attacker.id] = (state.dealt[attacker.id] ?? 0) + damage;
+  if (!own) state.dealt[attacker.id] = (state.dealt[attacker.id] ?? 0) + damage;
   recordLoss(state, defender.side, defender.type, damage, defender.hp <= 0);
   let counter = 0;
   // it fires back at the first for sure, and at whoever comes after that if its nerve holds: luck is drawn only when there is a check
-  const again = defender.hp > 0 && canCounter(state, attacker, attacker, defender) ? replyChance(state, defender, attacker) : 0;
+  const again = !own && defender.hp > 0 && canCounter(state, attacker, attacker, defender) ? replyChance(state, defender, attacker) : 0;
   const quiet = again > 0 && again < 1 && rand(state) >= again;
   if (quiet) defender.silent = true;
   if (again > 0 && !quiet) {
@@ -979,7 +1009,7 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
     ...(morale ? { morale } : {}),
   };
   state.log.push(
-    `${attacker.name} ${charge ? 'charges' : 'attacks'} ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
+    `${attacker.name} ${stray ? 'misses, and hits' : charge ? 'charges' : 'attacks'} ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
   );
   for (const t of morale?.trampled ?? []) state.log.push(`${defender.name} runs through ${state.units.find((u) => u.id === t.id)?.name ?? 'its own side'}: -${t.loss}`);
   if (morale?.off) state.log.push(`${defender.name} is ${morale.result === 'routed' ? 'routed from' : 'driven off'} ${morale.off}.${state.scenario.oldNerve ? '' : ' Nobody can take it before the turn ends.'}`);

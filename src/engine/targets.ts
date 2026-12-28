@@ -8,7 +8,7 @@ import { moveOf } from './bonus';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
 import { getDifficulty } from './difficulty';
 import { moraleForecast } from './morale';
-import { attackRange, canCounter, computeDamage, fights, hasFallen, isHeart, shareLeft, shielded, forecast, inCannonade, key, manhattan, neighbors, stunChance, targetsFrom, terrainAt, type Forecast } from './rules';
+import { attackRange, canCounter, computeDamage, fights, hasFallen, isHeart, shareLeft, shielded, forecast, inCannonade, key, manhattan, neighbors, onTarget, strayTiles, stunChance, targetsFrom, terrainAt, unitAt, type Forecast } from './rules';
 import type { GameState, Objective, Point, Side, Unit } from './types';
 import { otherSide } from './sides';
 
@@ -78,7 +78,7 @@ export function strikes(state: GameState, u: Unit): Set<string> {
 /** The damage to expect if `a` came and hit `d` where it stands. */
 function blow(state: GameState, a: Unit, d: Unit): number {
   const near = UNIT_STATS[a.type].maxRange > 1 || manhattan(a, d) <= 1 ? a : { ...a, x: d.x, y: d.y };
-  return computeDamage(state, near, a.hp, d, d.hp, LUCK);
+  return computeDamage(state, near, a.hp, d, d.hp, LUCK) * onTarget(a.type);
 }
 
 /** How near an army is to breaking: 0 for a whole one, 1 for one that breaks. An army that never breaks is never near it. */
@@ -168,6 +168,18 @@ function helpersFor(o: Outlook, t: Unit): number[] {
 /** The chance that an attack destroys its target: the luck is spread evenly between the least and the most. */
 const killChance = (f: Forecast, hp: number): number => (f.minDamage >= hp ? 1 : f.maxDamage < hp ? 0 : (f.maxDamage - hp + 1) / (f.maxDamage - f.minDamage + 1));
 
+/** What a shot at `t` that strays is worth: it may come down on another enemy, or on one of ours. */
+function strays(o: Outlook, t: Unit, from: Point): number {
+  const tiles = strayTiles(o.state, from, t);
+  const worth = tiles.map((p) => {
+    const v = unitAt(o.state, p.x, p.y);
+    if (!v || v.id === o.u.id) return 0;
+    const f = forecast(o.state, o.u, v, from);
+    return ((Math.min(v.hp, (f.minDamage + f.maxDamage) / 2) / 100) * UNIT_STATS[v.type].value * 1.6 + killChance(f, v.hp) * UNIT_STATS[v.type].value * 0.8) * (v.side === o.u.side ? -1 : 1);
+  });
+  return worth.reduce((a, b) => a + b, 0) / tiles.length;
+}
+
 /** What an attack on `t` from `from` is worth, whoever plans it. `overdue`: never mind what it costs. */
 /** How many times its strength the unit an army cannot fight on without counts for: the enemy's as a target, ours for what comes back at it. */
 export const HEART = 3;
@@ -203,8 +215,9 @@ export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): 
       if (place && place.capturedBy !== t.side) worth += fails * (decides(state, place) ? MATE / 2 : theirs * 0.3);
     }
   }
+  if (f.onTarget < 1) worth = worth * f.onTarget + strays(o, t, from) * (1 - f.onTarget);
   if (!overdue) worth -= f.counterChance * (f.counterMax / 100) * mine * (f.counterMax >= u.hp ? 2.2 : 1.1) * o.care * dear;
-  return { worth, damage, kill, runs };
+  return { worth, damage: damage * f.onTarget, kill: kill * f.onTarget, runs: runs * f.onTarget };
 }
 
 /** What it adds that others still to act could finish what this attack begins. Nothing, if they could not. */

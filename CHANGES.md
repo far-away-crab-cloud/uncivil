@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.8.3
+
+- **Siege engines throw 6 tiles instead of 3,** farther than the men on a wall, who reach 2. At Tyre they start back on the mole, out of reach of the wall, and the computer's engines stay back and throw.
+- **A stone from an engine does huge damage to a unit, but often misses.** It hits the tile you aim at 40% of the time. Otherwise it lands on one of the tiles around it, and hits whoever is there, your own men too. A stone that lands on a wall batters it. Throwing at the wall itself never misses.
+- **Siege ships batter a wall diagonally too,** from a tile that touches it only at a corner, so that more ships can work on the same tile of wall at once.
+
 ## 1.8.0
 
 - **Rather Ancient: heroes.** Alexander and Darius are on the map themselves, each as one unit with his guard: the king on his horse with the Royal Squadron, the Great King in his chariot with the Kinsmen. A hero moves as heavy cavalry does, hits harder and is hurt less, and can fight a unit of infantry alone. Friendly units next to him have 2 more Nerve, where any other friend gives 1.

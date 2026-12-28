@@ -19,13 +19,15 @@ import { openBattles, shotOf } from './site';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const only = process.argv.slice(2);
-const server = await preview({ root, preview: { port: 4191, strictPort: true } });
+// the next free port, so that the pictures of both wars can be taken at the same time
+const server = await preview({ root, preview: { port: 4191 } });
+const baseURL = server.resolvedUrls!.local[0];
 const browser = await chromium.launch();
 try {
   for (const b of openBattles()) {
     const file = shotOf(b);
     if (only.length && !only.some((name) => file.endsWith(`/${name}.jpg`))) continue;
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, baseURL: 'http://localhost:4191/' });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, baseURL });
     await page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
     // tsx names the functions it compiles with a helper of its own, which the page does not have
     await page.addInitScript('window.__name = (f) => f');

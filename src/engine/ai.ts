@@ -48,7 +48,7 @@ import { planOf, scout, tellsPlans } from './plans';
 import type { AIOrder, GameState, Objective, Point, Side, Terrain, Unit, UnitPlan, UnitType } from './types';
 import { attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, outlook, relief, strikes, together, whim } from './targets';
 import { ablazeAt } from './wildfire';
-import { aidFor, aidLeft, mineReady, wallLeft, workTiles } from './works';
+import { aidFor, aidLeft, mineReady, ramTiles, tilesWithin, wallLeft, workTiles } from './works';
 import { otherSide } from './sides';
 import { can } from './kinds';
 import { FOOT } from './kinds';
@@ -674,20 +674,23 @@ function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAc
     return { action: { unitId: u.id, to: next ? { x: next.x, y: next.y } : { x: u.x, y: u.y }, then: 'wait' } };
   }
   if (!can(u.type, 'batters') || !state.scenario.walls) return null;
+  // what throws stones stays where it is and throws: moving would cost it the throw, and take it up to the men on the wall
+  const { maxRange, indirect } = UNIT_STATS[u.type];
   let hit: { from: Point; at: Point; left: number } | null = null;
-  for (const from of stands)
+  for (const from of indirect ? [{ x: u.x, y: u.y }] : stands)
     for (const at of workTiles(state, u, from, 'batter')) {
       const left = wallLeft(state, at);
-      if (!hit || left < hit.left) hit = { from, at, left };
+      if (!hit || left < hit.left || (indirect && left === hit.left && manhattan(from, at) < manhattan(from, hit.at))) hit = { from, at, left };
     }
   if (hit) return { action: { unitId: u.id, to: { x: hit.from.x, y: hit.from.y }, then: 'work', work: 'batter', at: hit.at } };
-  // the walls it could come next to at all, and of those the weakest
+  // the walls it could come next to at all, or within a throw of, and of those the weakest
   const beside: { p: Point; left: number }[] = [];
   for (let y = 0; y < state.scenario.height; y++)
     for (let x = 0; x < state.scenario.width; x++) {
       const left = wallLeft(state, { x, y });
       if (!left) continue;
-      for (const p of neighbors(state, x, y)) if (isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[u.type])) beside.push({ p, left });
+      const from = indirect ? tilesWithin(state, { x, y }, maxRange) : ramTiles(state, u.type, { x, y });
+      for (const p of from) if (isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[u.type])) beside.push({ p, left });
     }
   // only those it can get to count: a wall across the water is no use to an engine on land
   const reach = distanceField(state, u.type, [{ x: u.x, y: u.y }]);
@@ -1030,7 +1033,10 @@ function finisher(state: GameState, plan: UnitAction, mine: Unit[]): UnitAction 
   if (plan.then !== 'attack') return null;
   const target = state.units.find((e) => e.id === plan.targetId);
   const first = mine.find((v) => v.id === plan.unitId)!;
-  const kills = (a: UnitAction, u: Unit) => forecast(state, u, target!, a.to).minDamage >= target!.hp;
+  const kills = (a: UnitAction, u: Unit) => {
+    const f = forecast(state, u, target!, a.to);
+    return f.onTarget === 1 && f.minDamage >= target!.hp;
+  };
   if (!target || !kills(plan, first)) return null;
   const worth = (u: Unit) => UNIT_STATS[u.type].value * u.hp;
   for (const u of mine.filter((v) => worth(v) < worth(first) && fights(v) && strikes(state, v).has(key(target.x, target.y))).sort((a, b) => worth(a) - worth(b))) {
