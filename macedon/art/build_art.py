@@ -1,0 +1,431 @@
+"""Makes this war's pictures in macedon/src/assets from the sheets in macedon/art/pixellab and from what is drawn here.
+
+Run from the repo root: python macedon/art/build_art.py
+Needs Pillow. What it writes, and from what, is in macedon/src/assets/CREDITS.md.
+"""
+import math, os, random
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, '..', 'src', 'assets')
+RAW = os.path.join(HERE, 'pixellab')
+
+
+def save(im, *path):
+    p = os.path.join(OUT, *path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    im.save(p, optimize=True)
+
+
+def raw(*path):
+    return Image.open(os.path.join(RAW, *path)).convert('RGBA')
+
+
+# ---- the units: the Army style Big heads --------------------------------------------------------------------------------------
+# Both sheets are 4 by 4 cells of 64, all facing right. KINDS is the order of the columns, as in macedon/src/ui/armySets.ts.
+KINDS = 'pike guard hoplite levy lancer lighthorse horsearcher javelin archer chariot elephant colors'.split()
+CELLS = {
+    'macedon': dict(pike=(0, 0), guard=(0, 1), hoplite=(0, 2), levy=(0, 1), lancer=(0, 3), lighthorse=(1, 0), horsearcher=(1, 1), javelin=(1, 2), archer=(1, 3),
+                    chariot=(2, 0), elephant=(2, 1), colors=(2, 3)),
+    'persia': dict(pike=(0, 0), guard=(0, 1), hoplite=(0, 2), levy=(0, 0), lancer=(0, 3), lighthorse=(1, 0), horsearcher=(1, 1), javelin=(1, 2), archer=(1, 3),
+                   chariot=(2, 0), elephant=(2, 1), colors=(2, 3)),
+}
+# What else is on the sheets: the king, mounted or in his chariot, a wagon or a camel, a tent, a trumpeter, a man at rest.
+EXTRA = dict(king=(2, 2), baggage=(3, 0), tent=(3, 1), herald=(3, 2), rest=(3, 3))
+SHEETS = {side: raw('sets', f'giants-{side}.png') for side in CELLS}
+GROUND = 62  # the row under a figure's feet, as SET_GROUND in src/ui/figures.ts
+
+
+def cell(side, at):
+    r, c = at
+    return SHEETS[side].crop((c * 64, r * 64, c * 64 + 64, r * 64 + 64))
+
+
+def standing(im):
+    """The figure with its feet on the row the game expects them on."""
+    box = im.getbbox()
+    up = max(min(box[3] - GROUND, box[1]), 0)
+    out = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    out.paste(im, (0, -up))
+    return out
+
+
+def army_set():
+    sheet = Image.new('RGBA', (64 * len(KINDS), 128), (0, 0, 0, 0))
+    for row, side in enumerate(CELLS):
+        for col, kind in enumerate(KINDS):
+            im = standing(cell(side, CELLS[side][kind]))
+            # the Persians face left, as their side does (macedon/src/sides.ts)
+            if side == 'persia':
+                im = im.transpose(Image.FLIP_LEFT_RIGHT)
+            sheet.paste(im, (col * 64, row * 64))
+    save(sheet, 'units', 'sets', 'giants.png')
+
+
+def silhouettes():
+    """White shapes for the list in the side panel: a row of 64x32 cells in the order of KINDS without the colors, each at the bottom left."""
+    kinds = KINDS[:-1]
+    sheet = Image.new('RGBA', (64 * len(kinds), 32), (0, 0, 0, 0))
+    widths = {}
+    for i, kind in enumerate(kinds):
+        side = 'persia' if kind in ('levy', 'chariot', 'horsearcher') else 'macedon'
+        a = cell(side, CELLS[side][kind]).getchannel('A').point(lambda v: 255 if v > 127 else 0)
+        a = a.crop(a.getbbox())
+        k = min(31 / a.height, 60 / a.width)
+        a = a.resize((max(1, round(a.width * k)), max(1, round(a.height * k))), Image.NEAREST)
+        white = Image.new('RGBA', a.size, (255, 255, 255, 255))
+        sheet.paste(white, (i * 64, 32 - a.height), a)
+        widths[kind] = a.width
+    save(sheet, 'units', 'silhouettes.png')
+    return widths
+
+
+# ---- the narrator's pictures -----------------------------------------------------------------------------------------------
+# Sixteen small notices on papyrus, 66x48, four to a row, in the order of PAPER in macedon/src/ui/frontPictures.ts.
+NOTICES = [('macedon', 'herald'), ('macedon', 'tent'), ('macedon', 'colors'), ('macedon', 'king'), ('macedon', 'pike'), ('macedon', 'lancer'), ('macedon', 'javelin'), ('macedon', 'rest'),
+           ('persia', 'herald'), ('persia', 'tent'), ('persia', 'colors'), ('persia', 'king'), ('persia', 'chariot'), ('persia', 'elephant'), ('persia', 'lancer'), ('persia', 'baggage')]
+PAPYRUS, PAPYRUS_DARK, INK = (226, 205, 152, 255), (196, 170, 112, 255), (58, 40, 26, 255)
+
+
+def notices():
+    rnd = random.Random(331)
+    sheet = Image.new('RGBA', (264, 192), (0, 0, 0, 0))
+    for i, (side, what) in enumerate(NOTICES):
+        tile = Image.new('RGBA', (66, 48), (0, 0, 0, 0))
+        d = ImageDraw.Draw(tile)
+        d.rectangle((1, 1, 64, 46), fill=PAPYRUS, outline=INK)
+        # the fibers of the sheet, and a worn edge
+        for y in range(4, 45, 3):
+            d.line((3, y, 62, y), fill=PAPYRUS_DARK if rnd.random() < 0.5 else PAPYRUS)
+        for _ in range(5):
+            d.point((rnd.choice((1, 64)), rnd.randint(3, 44)), fill=(0, 0, 0, 0))
+        at = (EXTRA | CELLS[side])[what]
+        fig = cell(side, at)
+        fig = fig.crop(fig.getbbox())
+        # the big head and what is under it, as much as the sheet has room for
+        fig = fig.crop((0, 0, fig.width, min(fig.height, 43)))
+        if fig.width > 60:
+            fig = fig.crop(((fig.width - 60) // 2, 0, (fig.width - 60) // 2 + 60, fig.height))
+        tile.alpha_composite(fig, ((66 - fig.width) // 2, 46 - fig.height))
+        d.line((1, 46, 64, 46), fill=INK)
+        sheet.paste(tile, ((i % 4) * 66, (i // 4) * 48))
+    save(sheet, 'portraits', 'notices.png')
+
+
+# ---- the flags over an objective ----------------------------------------------------------------------------------------------
+# As src/ui/flags.ts reads them: four frames of 24x20 for each side, one side to a row, and the pole from x = 98, 13 wide and 44 high.
+GOLD, GOLD_DARK = (240, 196, 60, 255), (168, 120, 28, 255)
+CLOTH = {'macedon': ((176, 36, 44, 255), (128, 22, 34, 255)), 'persia': ((38, 70, 150, 255), (24, 44, 104, 255))}
+OUTLINE = (16, 28, 68, 255)
+
+
+def emblem(d, side, cx, cy):
+    if side == 'macedon':
+        for k in range(8):
+            a = k * math.pi / 4
+            d.line((cx, cy, cx + round(4 * math.cos(a)), cy + round(4 * math.sin(a))), fill=GOLD)
+        d.rectangle((cx - 1, cy - 1, cx + 1, cy + 1), fill=GOLD)
+    else:
+        # an eagle with its wings spread
+        d.line((cx - 5, cy - 2, cx - 1, cy + 1), fill=GOLD)
+        d.line((cx + 5, cy - 2, cx + 1, cy + 1), fill=GOLD)
+        d.rectangle((cx - 1, cy - 2, cx + 1, cy + 3), fill=GOLD)
+        d.point((cx, cy + 4), fill=GOLD)
+
+
+def flags():
+    sheet = Image.new('RGBA', (111, 44), (0, 0, 0, 0))
+    for row, side in enumerate(CLOTH):
+        main, dark = CLOTH[side]
+        flat = Image.new('RGBA', (22, 13), main)
+        d = ImageDraw.Draw(flat)
+        d.rectangle((0, 0, 21, 12), outline=OUTLINE)
+        emblem(d, side, 11, 6)
+        for f in range(4):
+            frame = Image.new('RGBA', (24, 20), (0, 0, 0, 0))
+            for x in range(22):
+                wave = math.sin((x / 22) * math.pi * 2 - f * math.pi / 2)
+                dy = 3 + round(wave * 1.6 * (x / 22 + 0.3))
+                col = flat.crop((x, 0, x + 1, 13))
+                if wave < -0.4:
+                    col = Image.eval(col, lambda v: v).copy()
+                    px = col.load()
+                    for y in range(1, 12):
+                        if px[0, y] == main:
+                            px[0, y] = dark
+                frame.paste(col, (x + 1, dy))
+            sheet.paste(frame, (f * 24, row * 20))
+    d = ImageDraw.Draw(sheet)
+    # the pole: a knob of gold, wood, and the grass it stands in
+    d.rectangle((103, 4, 105, 41), fill=(122, 82, 44, 255), outline=(58, 40, 26, 255))
+    d.ellipse((102, 0, 106, 4), fill=GOLD, outline=GOLD_DARK)
+    d.polygon([(99, 43), (101, 39), (104, 42), (107, 38), (110, 43)], fill=(78, 126, 52, 255))
+    save(sheet, 'flags', 'flags.png')
+
+
+# ---- the medals -----------------------------------------------------------------------------------------------------------
+# As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle to a column and a gray one after them.
+METALS = [((190, 120, 62), (126, 72, 34), (232, 168, 108)), ((186, 192, 204), (112, 120, 136), (238, 242, 248)), ((238, 190, 56), (160, 112, 24), (255, 232, 140))]
+GRAY = ((150, 150, 150), (96, 96, 96), (196, 196, 196))
+RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
+           'macedon': ((176, 36, 44), (240, 196, 60)), 'persia': ((38, 70, 150), (240, 196, 60))}
+
+
+def medal(what, metal, size=(44, 64), big=1):
+    main, dark, light = metal
+    w, h = size
+    im = Image.new('RGBA', size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    a, b = RIBBONS[what]
+    cx = w // 2
+    rw = 9 * big
+    d.polygon([(cx - rw, 2), (cx + rw, 2), (cx + rw - 3 * big, 26 * big), (cx - rw + 3 * big, 26 * big)], fill=a + (255,), outline=OUTLINE)
+    d.polygon([(cx - 3 * big, 3), (cx + 3 * big, 3), (cx + 2 * big, 25 * big), (cx - 2 * big, 25 * big)], fill=b + (255,))
+    d.rectangle((cx - rw - 1, 1, cx + rw + 1, 4), fill=dark + (255,), outline=OUTLINE)
+    r = 15 * big
+    cy = h - r - 3
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=main + (255,), outline=OUTLINE)
+    d.arc((cx - r + 2, cy - r + 2, cx + r - 2, cy + r - 2), 200, 320, fill=light + (255,))
+    d.arc((cx - r + 2, cy - r + 2, cx + r - 2, cy + r - 2), 20, 140, fill=dark + (255,))
+    if what in ('gaugamela', 'macedon'):
+        # the sun of the Macedonian kings
+        for k in range(16):
+            ang = k * math.pi / 8
+            long = (r - 4) if k % 2 == 0 else (r - 7)
+            d.line((cx, cy, cx + round(long * math.cos(ang)), cy + round(long * math.sin(ang))), fill=dark + (255,))
+        d.ellipse((cx - 3 * big, cy - 3 * big, cx + 3 * big, cy + 3 * big), fill=light + (255,), outline=dark + (255,))
+    elif what == 'persia':
+        # the eagle of the Great King's standard
+        d.polygon([(cx - r + 4, cy - 4), (cx - 2, cy + 1), (cx - 2, cy - 5)], fill=dark + (255,))
+        d.polygon([(cx + r - 4, cy - 4), (cx + 2, cy + 1), (cx + 2, cy - 5)], fill=dark + (255,))
+        d.rectangle((cx - 2, cy - 6, cx + 2, cy + 6), fill=dark + (255,))
+        d.polygon([(cx - 4, cy + 6), (cx + 4, cy + 6), (cx, cy + 10)], fill=dark + (255,))
+    elif what == 'scouts':
+        # a horse's head
+        d.polygon([(cx - 6, cy + 8), (cx - 3, cy - 3), (cx + 1, cy - 9), (cx + 3, cy - 5), (cx + 8, cy + 1), (cx + 6, cy + 4), (cx + 1, cy + 1), (cx + 3, cy + 8)], fill=dark + (255,))
+        d.point((cx + 2, cy - 3), fill=light + (255,))
+    return im
+
+
+def medals():
+    battles = ['scouts', 'gaugamela', 'gray']
+    sheet = Image.new('RGBA', (44 * len(battles), 192), (0, 0, 0, 0))
+    for row, metal in enumerate(METALS):
+        for col, what in enumerate(battles):
+            sheet.paste(medal(what, GRAY if what == 'gray' else metal), (col * 44, row * 64))
+    save(sheet, 'medals', 'medals.png')
+    # the campaigns' medals: each side's campaign, then the whole war for each side
+    plans = ['macedon', 'persia', 'macedon', 'persia']
+    sheet = Image.new('RGBA', (44 * len(plans), 192), (0, 0, 0, 0))
+    for row, metal in enumerate(METALS):
+        for col, what in enumerate(plans):
+            sheet.paste(medal(what, metal), (col * 44, row * 64))
+    save(sheet, 'medals', 'campaigns.png')
+    # the honors: each side's medal, the wreath round a medal won on the hardest level, and the box they are kept in
+    sheet = Image.new('RGBA', (256, 64), (0, 0, 0, 0))
+    for col, side in enumerate(('macedon', 'persia')):
+        sheet.paste(medal(side, METALS[2], (64, 64)), (col * 64, 0))
+    d = ImageDraw.Draw(sheet)
+    cx, cy = 128 + 32, 34
+    for k in range(-9, 10):
+        if abs(k) < 2:
+            continue
+        ang = math.pi / 2 + k * math.pi / 11
+        x, y = cx + 24 * math.cos(ang), cy + 24 * math.sin(ang)
+        tx, ty = -math.sin(ang) * (1 if k > 0 else -1), math.cos(ang) * (1 if k > 0 else -1)
+        d.polygon([(x - tx * 5, y - ty * 5), (x + math.cos(ang) * 4, y + math.sin(ang) * 4), (x + tx * 5, y + ty * 5), (x - math.cos(ang) * 3, y - math.sin(ang) * 3)], fill=GOLD, outline=GOLD_DARK)
+    d.rectangle((192 + 8, 26, 192 + 55, 56), fill=(86, 44, 30, 255), outline=OUTLINE)
+    d.polygon([(192 + 8, 26), (192 + 14, 8), (192 + 49, 8), (192 + 55, 26)], fill=(110, 26, 40, 255), outline=OUTLINE)
+    d.rectangle((192 + 12, 30, 192 + 51, 52), fill=(140, 30, 48, 255))
+    d.rectangle((192 + 29, 24, 192 + 34, 29), fill=GOLD, outline=GOLD_DARK)
+    save(sheet, 'medals', 'honors.png')
+
+
+# ---- the menus ---------------------------------------------------------------------------------------------------------------
+def stripes(colors_left, colors_right, name):
+    """Slanting bands, the Macedonians' reds from the left and the Persians' blues from the right."""
+    im = Image.new('RGBA', (320, 180))
+    px = im.load()
+    for y in range(180):
+        for x in range(320):
+            band = (x + y) // 26
+            right = x + y > 330
+            pal = colors_right if right else colors_left
+            px[x, y] = pal[band % len(pal)] + (255,)
+    save(im, 'menu', name)
+
+
+# The game's name in letters of 5 by 7, for the title picture. The name is a working one: see macedon/TODO.md.
+GLYPHS = {
+    'G': ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.###.'], 'A': ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+    'U': ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], 'M': ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+    'E': ['#####', '#....', '#....', '####.', '#....', '#....', '#####'], 'L': ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+    '3': ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'], '1': ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+    'B': ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'], 'C': ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'], ' ': ['.....'] * 7,
+}
+
+
+def word(text, k, top, bottom, edge):
+    w = len(text) * 6 * k + 4
+    im = Image.new('RGBA', (w, 7 * k + 8), (0, 0, 0, 0))
+    mask = Image.new('L', im.size, 0)
+    d = ImageDraw.Draw(mask)
+    for i, ch in enumerate(text):
+        for y, line in enumerate(GLYPHS[ch]):
+            for x, c in enumerate(line):
+                if c == '#':
+                    d.rectangle((2 + (i * 6 + x) * k, 3 + y * k, 2 + (i * 6 + x) * k + k - 1, 3 + y * k + k - 1), fill=255)
+    # a dark edge all round, and under it a little more, like a shadow
+    grown = Image.new('L', im.size, 0)
+    for dx in range(-2, 3):
+        for dy in range(-2, 5):
+            grown.paste(255, (dx, dy), mask)
+    im.paste(Image.new('RGBA', im.size, edge), (0, 0), grown)
+    fill = Image.new('RGBA', im.size)
+    fp = fill.load()
+    for y in range(im.height):
+        t = min(max((y - 3) / (7 * k), 0), 1)
+        for x in range(im.width):
+            fp[x, y] = tuple(round(top[c] + (bottom[c] - top[c]) * (1 if t > 0.55 else 0)) for c in range(3)) + (255,)
+    im.paste(fill, (0, 0), mask)
+    return im
+
+
+def logo():
+    im = Image.new('RGBA', (305, 159), (0, 0, 0, 0))
+    name = word('GAUGAMELA', 5, (255, 224, 92), (244, 150, 30), (22, 30, 84, 255))
+    year = word('331 BC', 3, (250, 244, 228), (214, 204, 178), (22, 30, 84, 255))
+    # the sun behind the name
+    d = ImageDraw.Draw(im)
+    cx, cy = 152, 60
+    for k in range(16):
+        ang = k * math.pi / 8
+        r = 58 if k % 2 == 0 else 44
+        d.polygon([(cx + 14 * math.cos(ang - 0.16), cy + 14 * math.sin(ang - 0.16)), (cx + r * math.cos(ang), cy + r * math.sin(ang)), (cx + 14 * math.cos(ang + 0.16), cy + 14 * math.sin(ang + 0.16))],
+                  fill=(232, 176, 40, 255), outline=(150, 96, 20, 255))
+    d.ellipse((cx - 18, cy - 18, cx + 18, cy + 18), fill=(250, 208, 70, 255), outline=(150, 96, 20, 255))
+    im.alpha_composite(name, ((305 - name.width) // 2, 62))
+    im.alpha_composite(year, ((305 - year.width) // 2, 116))
+    save(im, 'menu', 'logo.png')
+
+
+# ---- the maps -------------------------------------------------------------------------------------------------------------
+# Drawn from the towns on the rivers, roughly: nobody is to find their way by it. (latitude, longitude) throughout.
+PW, PH = 344, 192
+ASSYRIA = dict(west=37.5, east=49.5, south=32.27, north=37.73)
+TIGRIS = [(37.95, 40.2), (37.7, 41.2), (37.33, 42.19), (36.8, 42.6), (36.34, 43.13), (35.99, 43.34), (35.46, 43.26), (34.6, 43.68), (34.2, 43.87), (33.34, 44.4), (33.09, 44.58), (32.5, 45.82), (32.1, 46.8)]
+EUPHRATES = [(37.6, 38.0), (37.02, 37.98), (36.4, 38.2), (35.95, 39.01), (35.34, 40.14), (34.45, 40.92), (34.37, 41.98), (33.64, 42.83), (33.42, 43.3), (33.35, 43.78), (32.54, 44.42), (32.0, 44.9)]
+SMALLER = [
+    [(37.4, 44.3), (36.9, 44.0), (36.55, 43.85), (36.2, 43.6), (35.99, 43.34)],  # the Great Zab
+    [(36.75, 43.25), (36.5, 43.5), (36.3, 43.45), (36.12, 43.5)],  # the Khazir, with the Gomel, which the ancients called the Bumodus
+    [(36.2, 45.3), (35.95, 44.8), (35.6, 44.2), (35.24, 43.42)],  # the Little Zab
+    [(35.1, 46.2), (34.6, 45.5), (34.1, 45.0), (33.22, 44.5)],  # the Diyala
+    [(36.85, 40.07), (36.5, 40.75), (35.6, 40.75), (35.16, 40.43)],  # the Khabur
+]
+WATER, WATER_DARK = (72, 132, 176), (48, 98, 142)
+
+
+def to_px(box, w, h, lat, lon):
+    return ((lon - box['west']) / (box['east'] - box['west']) * w, (box['north'] - lat) / (box['north'] - box['south']) * h)
+
+
+def region():
+    rnd = random.Random(331)
+    im = Image.new('RGB', (PW, PH))
+    px = im.load()
+    for y in range(PH):
+        for x in range(PW):
+            lon = ASSYRIA['west'] + x / PW * (ASSYRIA['east'] - ASSYRIA['west'])
+            lat = ASSYRIA['north'] - y / PH * (ASSYRIA['north'] - ASSYRIA['south'])
+            # how far into the mountains of the north and east, and how far into the desert of the south-west
+            zagros = (lon - 43.2) * 0.62 + (lat - 35.6) * 0.78
+            taurus = lat - 37.0 + max(0, 41 - lon) * 0.15
+            high = max(zagros - 0.9, taurus * 1.6, 0)
+            desert = max(0, (34.6 - lat) * 0.5 + (42.2 - lon) * 0.36)
+            n = rnd.random()
+            if high > 0:
+                t = min(high / 2.6, 1)
+                ridge = math.sin((lon * 0.62 - lat * 0.78) * 9 + math.sin(lat * 5) * 1.4)
+                base = (168 - 46 * t + 22 * ridge * min(t * 3, 1), 150 - 50 * t + 18 * ridge * min(t * 3, 1), 96 - 30 * t + 10 * ridge * min(t * 3, 1))
+            else:
+                t = min(desert / 1.6, 1)
+                base = (176 + 38 * t, 172 + 14 * t, 104 + 26 * t)
+            j = (n - 0.5) * 10
+            px[x, y] = tuple(max(0, min(255, round(c + j))) for c in base)
+    d = ImageDraw.Draw(im)
+
+    def river(points, width):
+        line = [to_px(ASSYRIA, PW, PH, la, lo) for la, lo in points]
+        # a little wandering between the towns
+        out = [line[0]]
+        for a, b in zip(line, line[1:]):
+            for k in range(1, 5):
+                t = k / 4
+                out.append((a[0] + (b[0] - a[0]) * t + (rnd.random() - 0.5) * 2.4 * (k < 4), a[1] + (b[1] - a[1]) * t + (rnd.random() - 0.5) * 2.4 * (k < 4)))
+        d.line(out, fill=WATER_DARK, width=width + 1)
+        d.line(out, fill=WATER, width=width)
+
+    # green by the rivers first, then the water
+    for pts in [TIGRIS, EUPHRATES] + SMALLER:
+        for la, lo in pts:
+            x, y = to_px(ASSYRIA, PW, PH, la, lo)
+            for _ in range(26):
+                gx, gy = round(x + rnd.gauss(0, 6)), round(y + rnd.gauss(0, 6))
+                if 0 <= gx < PW and 0 <= gy < PH:
+                    r, g, b = px[gx, gy]
+                    px[gx, gy] = (round(r * 0.72), round(g * 0.93), round(b * 0.66))
+    for pts in SMALLER:
+        river(pts, 1)
+    river(TIGRIS, 2)
+    river(EUPHRATES, 2)
+    save(im, 'campaign', 'map-assyria.png')
+
+
+# The small map in the corner: from Greece to India, which was the Great King's country. Water as rough shapes.
+WORLD = dict(west=16.0, east=76.0, south=18.0, north=46.0)
+SEAS = [
+    [(46, 16), (40, 16), (40.5, 19.3), (38, 21), (36.5, 22.5), (38, 24), (40.6, 23), (40.8, 26), (37, 27.3), (36.7, 30.5), (36, 33), (36.8, 36), (33, 35.2), (31.2, 34), (31.3, 30), (32.8, 22), (30.3, 19.5), (32.5, 16), (18, 16), (18, 16), (33, 16)],  # the Mediterranean and the Aegean
+    [(46, 30), (45, 37), (42, 41.6), (41, 38), (42, 35), (41.2, 31), (41.5, 28.5), (43.5, 28)],  # the Black Sea
+    [(46, 48), (46, 53), (42, 52.5), (40, 53.5), (37, 54), (36.7, 51), (38.5, 49), (41, 49.5), (43, 47.5)],  # the Caspian
+    [(30, 48.5), (29, 50.5), (27, 52), (26.5, 55), (25, 57), (22, 60), (25, 61), (25.3, 66.5), (22, 69.5), (18, 73), (18, 52), (22, 59.5), (24, 53), (24, 51.5), (26, 50), (28.5, 48)],  # the Gulf and the sea beyond it
+    [(29.5, 32.6), (27.5, 34), (24, 36), (20, 38), (18, 39), (18, 41.5), (21, 39), (25, 36.5), (28, 34.8), (29.5, 35)],  # the Red Sea
+]
+
+
+def world():
+    im = Image.new('RGB', (80, 44), (190, 176, 118))
+    d = ImageDraw.Draw(im)
+    for sea in SEAS:
+        d.polygon([to_px(WORLD, 80, 44, la, lo) for la, lo in sea], fill=WATER)
+    for pts in (TIGRIS, EUPHRATES):
+        d.line([to_px(WORLD, 80, 44, la, lo) for la, lo in pts] + [to_px(WORLD, 80, 44, 30.5, 47.8)], fill=WATER_DARK)
+    d.line([to_px(WORLD, 80, 44, la, lo) for la, lo in [(31.2, 30.5), (27, 31), (24, 32.9), (18, 31)]], fill=WATER_DARK)  # the Nile
+    save(im, 'campaign', 'country.png')
+
+
+def generated():
+    """What PixelLab drew, as it came: the portraits, the two kings, the scenes, a place, and the two standards side by side as src/ui/standards.ts cuts them."""
+    save(raw('raw', 'portraits.png'), 'portraits', 'portraits-1.png')
+    save(raw('raw', 'generals.png'), 'menu', 'generals.png')
+    for name in ('macedon-victory', 'persia-victory', 'defeat'):
+        save(raw('raw', name + '.png'), 'scenes', name + '.png')
+    save(raw('raw', 'place-gaugamela.png'), 'places', 'gaugamela.png')
+    sheet = Image.new('RGBA', (2 * 132, 100), (0, 0, 0, 0))
+    for i, side in enumerate(CELLS):
+        sheet.paste(raw('raw', f'standard-{side}.png'), (i * 132 + 2, 2))
+    save(sheet, 'flags', 'standards.png')
+
+
+if __name__ == '__main__':
+    generated()
+    army_set()
+    print('silhouette widths:', silhouettes())
+    notices()
+    flags()
+    medals()
+    stripes([(132, 26, 40), (150, 32, 46)], [(30, 56, 124), (36, 66, 140)], 'backdrop.png')
+    stripes([(196, 44, 52), (224, 150, 40), (150, 30, 44)], [(40, 78, 170), (236, 190, 60), (26, 50, 118)], 'stripes.png')
+    logo()
+    region()
+    world()
+    print('edges of the map:', ASSYRIA, 'and of the small one:', WORLD)

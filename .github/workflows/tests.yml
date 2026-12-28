@@ -24,6 +24,11 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       # verbose lists every test by name; github-actions marks the failures; json is for the report
       - run: npm test -- --reporter=verbose --reporter=github-actions --reporter=json --outputFile.json=test-results.json
+      # The second war against the same engine: its types, then its own tests (macedon/tests)
+      - run: npx tsc --noEmit -p tsconfig.macedon.json
+      - run: npx vitest run --reporter=verbose --reporter=github-actions
+        env:
+          SETTING: macedon
       # A table of every test on the run's summary page, also when some have failed, with how much slower or faster each was
       # than in the last few runs on main. Their times are kept in GitHub's cache, a new entry for every run.
       - if: ${{ !cancelled() && hashFiles('test-results.json') != '' }}

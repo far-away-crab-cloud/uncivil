@@ -1,0 +1,13 @@
+// The small pictures the narrator speaks through: notices on papyrus, in the order of NOTICES in macedon/art/build_art.py.
+
+export const PAPER = {
+  herald: 0, tent: 1, standard: 2, king: 3, pike: 4, lancer: 5, javelin: 6, rest: 7,
+  persianHerald: 8, persianTent: 9, persianStandard: 10, greatKing: 11, chariot: 12, elephant: 13, persianLancer: 14, camel: 15,
+};
+
+/** The pictures of each battle, one a turn, round and round. */
+export const FRONT_PAGES: Record<string, (keyof typeof PAPER)[]> = {
+  'scouts-331bc': ['herald', 'lancer', 'tent'],
+  'gaugamela-331bc': ['herald', 'greatKing', 'pike', 'chariot', 'king', 'elephant', 'lancer', 'persianLancer', 'javelin', 'persianStandard', 'standard', 'camel', 'persianHerald', 'rest'],
+};
+export const FRONT_ANY: (keyof typeof PAPER)[] = ['herald'];

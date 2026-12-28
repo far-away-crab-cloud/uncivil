@@ -1,0 +1,70 @@
+// The battles of this war, fought by the computer from both sides: with the usual rules, with every rule there is, and until
+// one army is destroyed. After every order the battle is checked for anything impossible (tests/playOut.ts).
+
+import { describe, expect, it } from 'vitest';
+import { TERRAIN } from '@core/engine/data';
+import { ADVANCED_RULES, attackRange, canFireAt, createGame, getUnit, manhattan, parseMap, STANDARD_RULES } from '@core/engine/rules';
+import type { Scenario } from '@core/engine/types';
+import { annihilationVersion } from '@core/war/annihilation';
+import { COMMANDS, everyUnit } from '@core/war/command';
+import { BATTLES, TUTORIAL } from '@setting/scenario/index';
+import { KINDS, tryBattle } from '../../tests/playOut';
+
+function versions(sc: Scenario): [string, Scenario][] {
+  const usual: [string, Scenario][] = [['standard', { ...sc, advanced: [...STANDARD_RULES] }], ['every rule', { ...sc, advanced: ADVANCED_RULES.map((r) => r.id) }]];
+  return sc.tutorial ? usual : [...usual, ['annihilation', annihilationVersion(sc)]];
+}
+
+const twice = (list: string[]) => list.filter((v, i) => list.indexOf(v) !== i);
+
+describe.each(BATTLES.map((sc) => [sc.id, sc] as const))('%s', (_, sc) => {
+  for (const kind of KINDS) it(`is fought to its end: ${kind}`, () => tryBattle(sc, kind, 331));
+});
+
+describe.each([TUTORIAL, ...BATTLES].map((sc) => [sc.id, sc] as const))('%s', (_, sc) => {
+  it('has a map that fits the board', () => {
+    expect(() => parseMap(sc)).not.toThrow();
+    expect(sc.width).toBeLessThanOrEqual(22);
+    expect(sc.height).toBeLessThanOrEqual(15);
+  });
+
+  it('starts every unit on ground it can stand on, on a tile of its own, at no more than full strength', () => {
+    const wrong = new Set<string>();
+    for (const [name, v] of versions(sc)) {
+      const ground = parseMap(v);
+      for (const u of twice(v.units.map((u) => `${u.x},${u.y}`))) wrong.add(`${name}: two units at ${u}`);
+      for (const u of v.units) if (!isFinite(TERRAIN[ground[u.y][u.x]].cost[u.type])) wrong.add(`${name}: ${u.id} in ${ground[u.y][u.x]}`);
+      for (const u of [...v.units, ...v.reinforcements.flatMap((r) => r.units)]) if (!((u.hp ?? 100) > 0 && (u.hp ?? 100) <= 100)) wrong.add(`${name}: ${u.id} at strength ${u.hp}`);
+    }
+    expect([...wrong]).toEqual([]);
+  });
+
+  it('names units, people and objectives that are there', () => {
+    const units = [...sc.units.map((u) => u.id), ...sc.reinforcements.flatMap((r) => r.units.map((u) => u.id))];
+    expect(twice(units)).toEqual([]);
+    expect(twice(sc.events.map((e) => e.id))).toEqual([]);
+    expect(twice(sc.characters.map((c) => c.id))).toEqual([]);
+    const named = [...sc.characters.flatMap((c) => c.units ?? []), ...Object.values(sc.heart ?? {}).map((h) => h.unit)];
+    expect(named.filter((id) => !units.includes(id))).toEqual([]);
+    for (const o of sc.objectives) expect(sc.map[o.y]?.[o.x], o.name).toBeDefined();
+  });
+
+  it('has a commander for every unit', () => {
+    const units = [...sc.units, ...sc.reinforcements.flatMap((r) => r.units)].map((u) => u.id);
+    const led = COMMANDS[sc.id].flatMap(everyUnit);
+    expect(units.filter((id) => !led.includes(id)), 'under nobody').toEqual([]);
+  });
+});
+
+describe('the lesson', () => {
+  const { steps, enemy } = TUTORIAL.tutorial!;
+  const shots = steps.flatMap(({ title, task }) => ('unit' in task && task.target ? [[title, task.unit, task.to, task.target] as const] : []));
+
+  it.each(shots)('%s: the target can be hit from there', (_title, id, to, targetId) => {
+    const state = createGame({ ...TUTORIAL, units: [...TUTORIAL.units, ...TUTORIAL.reinforcements.flatMap((r) => r.units)] }, 1);
+    const [unit, target] = [getUnit(state, id)!, getUnit(state, targetId)!];
+    const places = [{ x: target.x, y: target.y }, ...Object.values(enemy).flat().filter((a) => a.unitId === targetId).map((a) => a.to)];
+    const { min, max } = attackRange(state, unit, to);
+    expect(places.some((p) => manhattan(to, p) >= min && manhattan(to, p) <= max && canFireAt(state, unit, to, p))).toBe(true);
+  });
+});

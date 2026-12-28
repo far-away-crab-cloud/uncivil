@@ -1,0 +1,18 @@
+// A quote or an anecdote about somebody, for the People screen. Each note says who tells it: none of these writers was there, and
+// the nearest of them wrote three hundred years afterwards.
+export interface Story {
+  /** In their own words, unless the note says otherwise. Without quote marks. */
+  quote?: string;
+  note: string;
+}
+
+export const STORIES: Record<string, Story> = {
+  alexander: { quote: 'I will not steal my victory.', note: 'To Parmenion, who advised attacking the Persians by night. Plutarch, Life of Alexander 31.' },
+  parmenion: { note: 'When Darius offered half his empire, Parmenion said that he would accept if he were Alexander. "So would I," said Alexander, "if I were Parmenion." Plutarch, Life of Alexander 29; Arrian 2.25.' },
+  cleitus: { note: 'He had saved Alexander\'s life at the Granicus, by cutting off the arm that was about to kill him. Six years later, at a drunken dinner in Samarkand, Alexander killed him with a spear. Arrian 1.15 and 4.8.' },
+  philotas: { note: 'Parmenion\'s son. A year after Gaugamela he was accused of knowing of a plot against Alexander and not reporting it, and was executed. Riders on racing camels were sent to kill his father before the news could reach him. Arrian 3.26.' },
+  craterus: { note: 'Alexander is said to have told the two men he trusted most apart: Hephaestion loved Alexander, and Craterus loved the king. Plutarch, Life of Alexander 47.' },
+  darius: { note: 'When he heard how Alexander had treated his captured mother, wife and daughters, he is said to have prayed that if he could not keep his throne, nobody but Alexander should sit on it. Plutarch, Life of Alexander 30; Arrian 4.20.' },
+  bessus: { note: 'After the battle he arrested Darius, stabbed him when Alexander\'s pursuit came near, and called himself King Artaxerxes. Alexander caught him two years later and had him tried as a murderer of his king. Arrian 3.21, 3.25 and 4.7.' },
+  mazaeus: { note: 'He nearly broke Parmenion\'s wing at Gaugamela, and three weeks later surrendered Babylon without a fight. Alexander made him its governor: the first Persian he gave a province to. Arrian 3.16; Curtius 5.1.' },
+};

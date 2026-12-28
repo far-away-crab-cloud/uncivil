@@ -70,7 +70,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     canCapture: false,
     value: 13,
     nerve: 7,
-    can: ['rides'],
+    can: ['rides', 'horses'],
     description: 'Armored horsemen who charge home with the lance: the Companions and the Thessalians, the Bactrians and the Great King\'s kinsmen. They decide the battle on the wings.',
   },
   lighthorse: {
@@ -83,7 +83,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     canCapture: false,
     value: 9,
     nerve: 5,
-    can: ['rides'],
+    can: ['rides', 'horses'],
     description: 'Scouts and lancers without armor. Fast enough to get around a flank, and to get away again.',
   },
   horsearcher: {
@@ -96,6 +96,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     canCapture: false,
     value: 10,
     nerve: 5,
+    can: ['horses'],
     description: 'Riders of the steppe who shoot from the saddle, close in when a line wavers, and are gone when it turns on them.',
   },
   javelin: {
@@ -132,7 +133,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     canCapture: false,
     value: 8,
     nerve: 0,
-    can: ['oneCharge'],
+    can: ['oneCharge', 'horses'],
     description: 'Four horses and blades on the wheels. One charge, straight ahead, and then they are spent. A line that opens lets them through unharmed.',
   },
   elephant: {
@@ -150,7 +151,17 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
 };
 
-const row = (pike: number, guard: number, hoplite: number, levy: number, lancer: number, lighthorse: number, horsearcher: number, javelin: number, archer: number, chariot: number, elephant: number): Record<UnitType, number> => ({ pike, guard, hoplite, levy, lancer, lighthorse, horsearcher, javelin, archer, chariot, elephant });
+/**
+ * What every number in the table below is multiplied by. Men with shields, fighting hand to hand, wear each other down more slowly
+ * than the table's first numbers had it: with those, half of both armies was gone in four turns. With half of them a battle lasts the day.
+ */
+export const HAND_TO_HAND = 0.5;
+
+const row = (pike: number, guard: number, hoplite: number, levy: number, lancer: number, lighthorse: number, horsearcher: number, javelin: number, archer: number, chariot: number, elephant: number): Record<UnitType, number> => {
+  const all = { pike, guard, hoplite, levy, lancer, lighthorse, horsearcher, javelin, archer, chariot, elephant };
+  for (const k of Object.keys(all) as UnitType[]) all[k] = Math.round(all[k] * HAND_TO_HAND);
+  return all;
+};
 
 /**
  * Base damage (% of a full-strength defender) a full-strength attacker deals on open ground, before what each kind can do

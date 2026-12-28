@@ -1,0 +1,60 @@
+// Everyone on the People screen: the commanders of the battles, with their years and a page to read more.
+import type { Character, Scenario, Side } from '@core/engine/types';
+import { BATTLES, TUTORIAL } from './index';
+import { STORIES, type Story } from './stories';
+
+export type Tab = Side | 'politicians' | 'people';
+
+export interface Person {
+  character: Character;
+  tab: Tab;
+  years: string;
+  wikipedia: string | null;
+  /** What to say about them. For a commander, their battles in date order and their place in each. */
+  about: string[];
+  /** A quote or an anecdote. */
+  story: Story | null;
+  /** They have a portrait, but are in no battle yet. */
+  waiting?: boolean;
+}
+
+/** Wikipedia page and years, by character id. Years of birth are uncertain for nearly all of them. */
+const LIVES: Record<string, [page: string, years: string]> = {
+  alexander: ['Alexander_the_Great', '356–323 BC'],
+  parmenion: ['Parmenion', 'c. 400–330 BC'],
+  philotas: ['Philotas', 'c. 365–330 BC'],
+  cleitus: ['Cleitus_the_Black', 'c. 375–328 BC'],
+  nicanor: ['Nicanor_(son_of_Parmenion)', 'died 330 BC'],
+  craterus: ['Craterus', 'c. 370–321 BC'],
+  coenus: ['Coenus_(general)', 'died 326 BC'],
+  darius: ['Darius_III', 'c. 380–330 BC'],
+  bessus: ['Bessus', 'died 329 BC'],
+  mazaeus: ['Mazaeus', 'c. 385–328 BC'],
+  patron: ['Patron_(general)', 'fourth century BC'],
+};
+
+/** A name as it is sorted and matched: these people have one. */
+export const surname = (name: string): string => name.replace(/,.*$/, '').replace(/ the Black$/, '').trim();
+
+let all: Person[] | null = null;
+
+export function everyone(): Person[] {
+  if (all) return all;
+  const people = new Map<string, Person>();
+  for (const battle of [TUTORIAL, ...BATTLES]) {
+    for (const ch of battle.characters) {
+      if (ch.id === 'narrator') continue;
+      const life = LIVES[ch.id];
+      const p = people.get(ch.id) ?? { character: ch, tab: ch.side === 'neutral' ? 'people' : ch.side, years: life?.[1] ?? '', wikipedia: life ? `https://en.wikipedia.org/wiki/${life[0]}` : null, about: [], story: STORIES[ch.id] ?? null };
+      p.about.push(`${battle.title}: ${ch.title}`);
+      people.set(ch.id, p);
+    }
+  }
+  return (all = [...people.values()].sort((a, b) => a.character.name.localeCompare(b.character.name)));
+}
+
+/** Who a unit's leader, as a battle spells it, is on the People screen. */
+export function personNamed(battle: Scenario, side: Side, name: string): Person | null {
+  const found = everyone().filter((p) => p.character.side === side && surname(p.character.name) === surname(name));
+  return found.length === 1 && battle ? found[0] : null;
+}

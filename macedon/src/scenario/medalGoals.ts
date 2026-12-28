@@ -1,0 +1,8 @@
+// What a side must keep of its army for the silver and the gold medal of a battle, in percent of what it began with.
+// Alexander lost a few hundred of 47,000 (Arrian says 100, Curtius 300, Diodorus 500), so his goals are high. A Persian
+// victory at any cost would have been wonder enough: theirs are low.
+import type { Side } from '@core/engine/types';
+
+export const GOALS: Record<string, Record<Side, [number, number]>> = {
+  'gaugamela-331bc': { macedon: [70, 85], persia: [45, 60] },
+};

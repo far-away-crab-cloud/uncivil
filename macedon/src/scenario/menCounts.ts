@@ -1,0 +1,18 @@
+// How many men each unit really had, about (src/war/men.ts says how they are told). Arrian gives the Macedonian army as about
+// 7,000 horse and 40,000 foot (3.12.5) and counts no unit of it at Gaugamela. The figures here are the usual modern estimates of
+// each unit's establishment, and every one is marked as an estimate. For the Persians nothing better than a guess is to be had:
+// the ancient totals (Arrian: a million foot) are impossible, and modern ones run from 50,000 to 120,000.
+import type { Side } from '@core/engine/types';
+import type { Men } from '@core/war/men';
+
+const rough = (men: number): Men => ({ men, least: men, most: men, rough: true });
+
+const MACEDON: Record<string, number> = {
+  m_royal: 300, m_companions: 1500, m_hypaspists: 3000, m_coenus: 1500, m_perdiccas: 1500, m_meleager: 1500, m_polyperchon: 1500, m_simmias: 1500, m_craterus: 1500,
+  m_thessalians: 1800, m_allied: 600, m_agrianians: 1000, m_archers: 500, m_prodromoi: 600, m_paeonians: 200, m_menidas: 400, m_thracians: 1000, m_balacrus: 1000,
+};
+export const MEN_IN: Record<string, Map<string, Men>> = { 'gaugamela-331bc': new Map(Object.entries(MACEDON).map(([id, n]) => [id, rough(n)])) };
+
+const TOTALS: Record<string, Record<Side, [number, number]>> = { 'gaugamela-331bc': { macedon: [47000, 47000], persia: [50000, 120000] } };
+export const TOTAL_IN = Object.keys(TOTALS);
+export const totalOf = (battle: string, side: Side): [number, number] | undefined => TOTALS[battle]?.[side];
