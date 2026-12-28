@@ -18,6 +18,7 @@ import { GAME_H, GAME_W, INK, INK_NUM, lettering } from './theme';
 import { makeButton, panel } from './widgets';
 import { onAction } from './controls';
 import { SIDES, SIDE, FIRST, SECOND } from '../engine/sides';
+import { can } from '../engine/kinds';
 
 const PLACES: Place[] = ['camp', 'road', 'river', 'bluff', 'mountains', 'burning', 'winter', 'trenches', 'harbor', 'valley', 'prairie', 'richmond'];
 const PICTURES = import.meta.glob<string>('../../uncivil/src/assets/scenes/story-*.png', { eager: true, query: '?url', import: 'default' });
@@ -191,7 +192,7 @@ function makeWalker(scene: Phaser.Scene, who: Exclude<Extra, null>, i: number): 
   const count = Math.floor(texture.getSourceImage().width / 32);
   for (let n = 0; n < count; n++) if (!texture.has(`p${n}`)) texture.add(`p${n}`, 0, n * 32, 0, 32, 32);
   const image = scene.add.image(0, 0, key, `p${type === 'ambulance' ? 0 : i % count}`).setOrigin(0.5, 1).setScale(K);
-  return { image, frames: 0, faces: SIDE[side].facesLeft ? -1 : 1, boat: type === 'ironclad' || type === 'gunboat', long: MAN, funnels: [] };
+  return { image, frames: 0, faces: SIDE[side].facesLeft ? -1 : 1, boat: can(type, 'sails'), long: MAN, funnels: [] };
 }
 
 /** Play the opening of a campaign, after the scene `before` it if there is one. Resolves when the player has seen it, or skipped it. */

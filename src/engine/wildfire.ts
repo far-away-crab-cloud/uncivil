@@ -8,15 +8,13 @@ import { recordLoss } from './casualties';
 import { isOut } from './ammo';
 import { TERRAIN } from './data';
 import { ARTILLERY, isStorm, neighbors, rand, terrainAt } from './rules';
-import type { AblazeTile, GameState, Point, Unit, UnitType } from './types';
+import type { AblazeTile, GameState, Point, Unit } from './types';
 import { isDamp } from './weather';
 import { setTerrain, underLogs } from './works';
+import { FIRE_CHANCE } from '@setting/units';
 
-/** The chance that an attack by each kind of unit starts a fire: shells, ships' guns, muskets, and the carbines of men on horses. */
-const [SHELL, SHIP, MUSKET, CARBINE] = [0.35, 0.1, 0.05, 0.03];
-export const FIRE_CHANCE: Partial<Record<UnitType, number>> = {
-  artillery: SHELL, horse: SHELL, mortar: SHELL, ironclad: SHIP, gunboat: SHIP, infantry: MUSKET, sharpshooter: MUSKET, engineer: MUSKET, dismounted: MUSKET, cavalry: CARBINE,
-};
+export { FIRE_CHANCE };
+
 export const BURN_ROUNDS = 3;
 /** The chance, each round, that a fire spreads to a tile next to it that can burn: usually, and where the woods are dry. */
 export const SPREAD_CHANCE = 0.25;

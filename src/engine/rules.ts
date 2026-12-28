@@ -34,6 +34,8 @@ import {
   type UnitType,
 } from './types';
 import { SIDES, SIDE, FIRST, SECOND, forBoth, oneOrMany, They } from './sides';
+import { can } from './kinds';
+import { canAny, kindsThat, FOOT } from './kinds';
 
 // ---------------------------------------------------------------------------
 // Setup
@@ -521,7 +523,7 @@ function fullReach(state: GameState, unit: Unit): Map<string, ReachNode> {
 export const isHigh = (t: Terrain): boolean => t === 'hill' || t === 'fort';
 
 /** Guns that reach further from high ground. A mortar throws its shells up steeply anyway, and gains nothing. */
-export const gainsHeight = (type: UnitType): boolean => UNIT_STATS[type].guns && type !== 'mortar';
+export const gainsHeight = (type: UnitType): boolean => UNIT_STATS[type].guns && !can(type, 'lobs');
 
 /** How far a Signal Corps unit on high ground can see. */
 export const SIGNAL_REACH = 4;
@@ -531,7 +533,7 @@ export const SPOTTED_BONUS = 1.15;
 /** A Signal Corps unit of `side` on a hill or fort within SIGNAL_REACH of `at`, which can see it. */
 export function spotter(state: GameState, side: Side, at: Point): Unit | undefined {
   if (isBlinding(state)) return undefined;
-  return state.units.find((s) => s.side === side && s.type === 'signal' && !s.routed && isHigh(terrainAt(state, s.x, s.y)) && manhattan(s, at) <= SIGNAL_REACH);
+  return state.units.find((s) => s.side === side && can(s.type, 'signals') && !s.routed && isHigh(terrainAt(state, s.x, s.y)) && manhattan(s, at) <= SIGNAL_REACH);
 }
 
 /** A boat with a mortar: it reaches far, but cannot hit a ship under way. */
@@ -563,7 +565,7 @@ export const BLOCKS_FIRE: Terrain[] = ['woods', 'hill', 'house', 'town', 'fort']
  * The guns that fire over a wall: earthworks, a trench or the wall of a fort is low, and a cannon's shot goes over it. Rifles are
  * stopped by it. (Mortars fire over everything.)
  */
-export const OVER_WALLS: UnitType[] = ['artillery', 'horse', 'ironclad', 'gunboat'];
+export const OVER_WALLS: UnitType[] = kindsThat('overWalls');
 
 /** Whether this unit's fire goes over a wall in its way. Not in a replay from before it did (Scenario.oldWalls). */
 export const firesOverWalls = (state: GameState, by?: { type: UnitType }): boolean => !!by && !state.scenario.oldWalls && OVER_WALLS.includes(by.type);
@@ -612,7 +614,7 @@ export function clearShot(state: GameState, from: Point, to: Point, by?: { type:
 
 /** Whether nothing stands in the way of this unit's fire. Mortars throw theirs over everything, and so do guns that fire over a hill (Scenario.blindFire). */
 export const canFireAt = (state: GameState, unit: Unit, from: Point, to: Point): boolean =>
-  state.scenario.fireRules === 0 || unit.type === 'mortar' || isMortar(state, unit) || !!blindFire(state, unit) || clearShot(state, from, to, unit);
+  state.scenario.fireRules === 0 || can(unit.type, 'lobs') || isMortar(state, unit) || !!blindFire(state, unit) || clearShot(state, from, to, unit);
 
 /** `blind`: also as far as it can fire without seeing its target. */
 export function attackRange(state: GameState, unit: Unit, from: Point, blind = true): { min: number; max: number } {
@@ -682,7 +684,7 @@ export function computeDamage(
   const dHp = Math.ceil(defenderHp / 10);
   const ground = terrainAt(state, defender.x, defender.y);
   const cover = coverAt(state, defender.x, defender.y) + (hidesIn(defender, ground) ? 1 : 0);
-  const stars = attacker.type === 'mortar' ? Math.max(0, cover - PLUNGING) : cover;
+  const stars = can(attacker.type, 'lobs') ? Math.max(0, cover - PLUNGING) : cover;
   const lead =
     (hasBonus(state, attacker, 'attack') ? ATTACK_BONUS : 1) *
     (hasBonus(state, defender, 'defend') ? DEFEND_BONUS : 1) *
@@ -740,7 +742,7 @@ export function flankFactor(state: GameState, attacker: Unit, defender: Unit): n
 
 /** Sharpshooters are harder to hit among trees and buildings. */
 export const HIDING: Terrain[] = ['woods', 'corn', 'house', 'town'];
-export const hidesIn = (u: Unit, t: Terrain): boolean => u.type === 'sharpshooter' && HIDING.includes(t);
+export const hidesIn = (u: Unit, t: Terrain): boolean => can(u.type, 'hides') && HIDING.includes(t);
 
 /** Strength a defender fires back with, blending pre- and post-hit strength. */
 function returnFireHp(state: GameState, defender: Unit, before: number, after: number): number {
@@ -789,11 +791,11 @@ export function isUnready(state: GameState, u: Pick<Unit, 'id' | 'side'>): boole
 /** Whether these guns are part of a great cannonade now (Scenario.cannonade). */
 export function inCannonade(state: GameState, u: Pick<Unit, 'side' | 'type'>): boolean {
   const c = state.scenario.cannonade;
-  return !!c && c.side === u.side && state.active === u.side && state.turn >= c.from && state.turn <= c.until && (u.type === 'artillery' || u.type === 'horse');
+  return !!c && c.side === u.side && state.active === u.side && state.turn >= c.from && state.turn <= c.until && can(u.type, 'cannonade');
 }
 
 /** The guns on land, whose hits can stun. */
-export const ARTILLERY: UnitType[] = ['artillery', 'horse', 'mortar'];
+export const ARTILLERY: UnitType[] = kindsThat('battery');
 
 /** A hit by artillery has to take this share of the health a unit has left to stun it at all. */
 export const STUN_LEAST = 0.2;
@@ -1265,10 +1267,10 @@ export function endTurn(state: GameState): TurnStartInfo {
 // ---------------------------------------------------------------------------
 
 /** Kinds of unit that cannot fight and do not count toward an army's strength. */
-const NONCOMBATANTS = ['civilian', 'wagon', 'ambulance', 'ordnance'];
+const NONCOMBATANTS: string[] = kindsThat('noncombatant');
 
 /** Civilians and supply wagons: what some battles are about keeping safe, or getting away. */
-export const inCare = (u: { type: string }): boolean => u.type === 'civilian' || u.type === 'wagon';
+export const inCare = (u: { type: string }): boolean => can(u.type, 'inCare');
 
 /** Soldiers with rifles, as against civilians, wagons and ambulances. */
 export const fights = (u: { type: string }): boolean => !NONCOMBATANTS.includes(u.type);
@@ -1279,9 +1281,9 @@ export const fights = (u: { type: string }): boolean => !NONCOMBATANTS.includes(
  * Boats only count in a battle of ships.
  */
 export const inLine = (u: { type: string }, sc: { naval?: boolean }): boolean =>
-  fights(u) && !['engineer', 'signal'].includes(u.type) && (!!sc.naval || !isBoat(u));
+  fights(u) && !canAny(u.type, 'builds', 'signals') && (!!sc.naval || !isBoat(u));
 
-export const isBoat = (u: { type: string }): boolean => u.type === 'ironclad' || u.type === 'gunboat';
+export const isBoat = (u: { type: string }): boolean => can(u.type, 'sails');
 
 export function strength(state: GameState, side: Side): number {
   return state.units.filter((u) => u.side === side && inLine(u, state.scenario)).reduce((s, u) => s + u.hp, 0);
@@ -1331,28 +1333,28 @@ export const raftIn = (state: GameState): boolean => {
 };
 /** What is still to be bridged before anybody can get on the ferry: nothing once its own tile is, whichever way that was reached. */
 export const landingLeft = (state: GameState): Point[] => {
-  const wet = (p: Point) => !isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost.infantry);
+  const wet = (p: Point) => !isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[FOOT]);
   const { raft } = state.scenario;
   return raft && wet(raft.at) ? raft.landing.filter(wet) : [];
 };
 /** The water still to be bridged, for the ferry and at the place meant for a bridge: outlined on the map. */
-export const toBridge = (state: GameState): Point[] => [...landingLeft(state), ...(state.scenario.bridgeSite ?? []).filter((p) => !isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost.infantry))];
+export const toBridge = (state: GameState): Point[] => [...landingLeft(state), ...(state.scenario.bridgeSite ?? []).filter((p) => !isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[FOOT]))];
 const onRaft = (state: GameState, u: Unit): boolean => {
   const at = state.scenario.raft?.at;
-  return !!at && u.x === at.x && u.y === at.y && raftIn(state) && u.type !== 'engineer';
+  return !!at && u.x === at.x && u.y === at.y && raftIn(state) && !can(u.type, 'builds');
 };
 
 /** Whether a unit standing where it is leaves the map now. */
 export function leavesMap(state: GameState, u: Unit): boolean {
   const e = state.scenario.exit;
-  if (e && u.side === e.side && u.type !== 'ordnance' && onRaft(state, u)) return true;
-  return !!e && u.side === e.side && u.x === e.x && (!e.rows || (u.y >= e.rows[0] && u.y <= e.rows[1])) && (!e.civilians || inCare(u)) && u.type !== 'ordnance';
+  if (e && u.side === e.side && !can(u.type, 'supplies') && onRaft(state, u)) return true;
+  return !!e && u.side === e.side && u.x === e.x && (!e.rows || (u.y >= e.rows[0] && u.y <= e.rows[1])) && (!e.civilians || inCare(u)) && !can(u.type, 'supplies');
 }
 
 /** Whether a unit counts toward getting away, wherever it stands. */
 export const mayLeave = (state: GameState, u: Unit): boolean => {
   const e = state.scenario.exit;
-  return !!e && u.side === e.side && (!e.civilians || inCare(u)) && (!e.units || e.units.includes(u.id)) && u.type !== 'ordnance' && !state.scenario.aground?.includes(u.id);
+  return !!e && u.side === e.side && (!e.civilians || inCare(u)) && (!e.units || e.units.includes(u.id)) && !can(u.type, 'supplies') && !state.scenario.aground?.includes(u.id);
 };
 
 /** Whether the objective is about this unit: it has to get away, or be kept safe. It gets a star on the map. */

@@ -5,6 +5,7 @@
 
 import { dugIn, fights, hasRule, isBoat, isUnready, manhattan, attackRange } from './rules';
 import type { GameState, Point, Unit } from './types';
+import { can } from './kinds';
 
 export type Facing = 'n' | 'e' | 's' | 'w';
 export const FACINGS: readonly Facing[] = ['n', 'e', 's', 'w'];
@@ -98,7 +99,7 @@ export const CAVALRY_ANGLE = 2;
 
 /** How much more damage an attack by this unit does at a side, or from behind: 0.15 is 15% more. */
 export const angleBonus = (state: GameState, attacker: Pick<Unit, 'type'>, angle: 'side' | 'rear'): number =>
-  (angle === 'rear' ? REAR_DAMAGE : SIDE_DAMAGE) * (attacker.type === 'cavalry' && !state.scenario.oldRide ? CAVALRY_ANGLE : 1);
+  (angle === 'rear' ? REAR_DAMAGE : SIDE_DAMAGE) * (can(attacker.type, 'rides') && !state.scenario.oldRide ? CAVALRY_ANGLE : 1);
 
 /** What an attack by `attacker`, from where it stands, does more: damage, as a factor. */
 export function angleDamage(state: GameState, attacker: Point & Pick<Unit, 'type'>, defender: Unit): number {

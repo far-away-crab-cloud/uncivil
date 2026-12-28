@@ -8,6 +8,7 @@ import { NIGHT_CUT } from './data';
 import { isBoat, rand } from './rules';
 import type { Climate, GameState, Scenario, Sky, Terrain, UnitType, Weather } from './types';
 import { SIDE } from './sides';
+import { can } from './kinds';
 
 export const WEATHERS: readonly Weather[] = ['clear', 'cloudy', 'fog', 'rain', 'storm', 'downpour', 'snow'];
 
@@ -235,7 +236,7 @@ export function effects(state: GameState): string[] {
   if (haze) out.push(`Hard to see: -${pct(haze)} damage from more than 1 tile away`);
   if (isHarsh(state)) out.push(`Everybody sees and shoots 1 tile less far${state.scenario.asItWas ? '' : ', and fields cost 1 more to cross'}`);
   // only where there is one, and whose it is: it is easily missed among the soldiers
-  const stations = new Set(state.units.flatMap((u) => (u.type === 'signal' ? [u.side] : [])));
+  const stations = new Set(state.units.flatMap((u) => (can(u.type, 'signals') ? [u.side] : [])));
   if (isBlinding(state) && stations.size) out.push(stations.size > 1 ? 'Signal Corps units see nothing' : `The ${SIDE[[...stations][0]].name} Signal Corps unit sees nothing`);
   if (isDamp(state)) out.push(infoNow(state).wet ? 'Nothing catches fire, and fires go out' : 'Nothing catches fire');
   return out;

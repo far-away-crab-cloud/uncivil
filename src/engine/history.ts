@@ -5,6 +5,7 @@ import { distanceField } from './ai';
 import { activeUnits, canCapture, forecast, inBounds, key, mineRisk, neighbors, reachableTiles, stepCost, targetsFrom } from './rules';
 import { workTiles } from './works';
 import type { GameResult, GameState, HistoricalStep, Point, Unit } from './types';
+import { can } from './kinds';
 
 export interface HistoricalMove {
   step: HistoricalStep;
@@ -43,7 +44,7 @@ export function nextHistoricalAction(state: GameState): UnitAction | null {
   let best: { unit: Unit; to: Point; left: number } | null = null;
   // ambulances last, so that those they tend have already done what they did
   const active = activeUnits(state);
-  const soldiers = active.filter((u) => u.type !== 'ambulance');
+  const soldiers = active.filter((u) => !can(u.type, 'heals'));
   for (const unit of soldiers.length ? soldiers : active) {
     const step = historicalStep(state, unit) ?? unit;
     const field = distanceField(state, unit.type, [{ x: step.x, y: step.y }]);

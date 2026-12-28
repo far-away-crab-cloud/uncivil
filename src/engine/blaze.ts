@@ -5,6 +5,7 @@ import { rand } from './rules';
 import { isDamp } from './weather';
 import { inHistory } from './wildfire';
 import type { GameState, Point, Unit } from './types';
+import { can } from './kinds';
 
 const same = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
 const steps = (a: Point, b: Point) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -65,10 +66,10 @@ export function blazeTurn(state: GameState): void {
 
 /** The burning tiles a unit could put out from `from`: any of the fort's men on foot, on the tile or next to it. */
 export function fireNear(state: GameState, u: Unit, from: Point): Point[] {
-  if (u.acted || state.scenario.barracks?.side !== u.side || (u.type !== 'infantry' && u.type !== 'engineer')) return [];
+  if (u.acted || state.scenario.barracks?.side !== u.side || !can(u.type, 'burns')) return [];
   return blazing(state).filter((t) => steps(t, from) <= 1);
 }
 
 /** Cartridges the fort's guns have left, or null where powder is no worry. A unit it applies to uses one a shot. */
 export const powderLeft = (state: GameState): number | null => (state.scenario.powder ? Math.max(0, state.scenario.powder.shots - (state.shotsFired ?? 0)) : null);
-export const usesPowder = (state: GameState, u: Unit): boolean => state.scenario.powder?.side === u.side && u.type === 'artillery';
+export const usesPowder = (state: GameState, u: Unit): boolean => state.scenario.powder?.side === u.side && can(u.type, 'powder');

@@ -8,6 +8,7 @@ import { UNIT_STATS } from './data';
 import { attackRange, getUnit, isBoat, manhattan, reachableTiles, spotter, targetsFrom, unitAt } from './rules';
 import type { GameState, Point, Side, Unit, UnitPlan } from './types';
 import { isHarsh } from './weather';
+import { can } from './kinds';
 
 /** How far cavalry and everybody else can make out what an enemy is up to. A Signal Corps unit has SIGNAL_REACH. */
 export const RIDERS_SEE = 5;
@@ -15,7 +16,7 @@ export const PICKETS_SEE = 2;
 
 /** Whether `side` has somebody who can tell what is going on at this tile. */
 export const scouted = (state: GameState, side: Side, at: Point): boolean =>
-  !!spotter(state, side, at) || state.units.some((u) => u.side === side && manhattan(u, at) <= (UNIT_STATS[u.type] === UNIT_STATS.cavalry ? RIDERS_SEE : PICKETS_SEE) - (isHarsh(state) ? 1 : 0));
+  !!spotter(state, side, at) || state.units.some((u) => u.side === side && manhattan(u, at) <= (can(u.type, 'rides') ? RIDERS_SEE : PICKETS_SEE) - (isHarsh(state) ? 1 : 0));
 
 /** Note every plan that the other side's scouts can see now. Once seen, a plan stays seen. */
 export function scout(state: GameState): void {
@@ -58,4 +59,4 @@ function fullyReachable(state: GameState, u: Unit, to: Point): boolean {
 }
 
 /** Units whose plans are worth telling: those that fight, on land or water, but not the engineers and signalmen. */
-export const tellsPlans = (u: Unit): boolean => u.type !== 'engineer' && u.type !== 'signal' && u.type !== 'ambulance' && u.type !== 'ordnance' && (isBoat(u) || UNIT_STATS[u.type].maxRange > 0);
+export const tellsPlans = (u: Unit): boolean => !can(u.type, 'builds') && !can(u.type, 'signals') && !can(u.type, 'heals') && !can(u.type, 'supplies') && (isBoat(u) || UNIT_STATS[u.type].maxRange > 0);

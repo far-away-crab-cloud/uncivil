@@ -10,7 +10,7 @@ Before you start on anything, read these:
 
 Work goes to `main`, which is the next version. The site is published from `v1.x`. Both change only by pull requests: README.md, Branches and releases, says how a fix or a release gets there.
 
-What belongs to the American Civil War goes into `uncivil/`, and nothing new that names it goes into `src/`: README.md, One engine, more than one war. `tests/setting.test.ts` fails otherwise. A side is never spelled out in `src/`: ask `src/engine/sides.ts` (`SIDES`, `otherSide`, `forBoth`, `SIDE[side].name`).
+What belongs to the American Civil War goes into `uncivil/`, and nothing new that names it goes into `src/`: README.md, One engine, more than one war. `tests/setting.test.ts` fails otherwise. A side is never spelled out in `src/`: ask `src/engine/sides.ts` (`SIDES`, `otherSide`, `forBoth`, `SIDE[side].name`). A kind of unit is never named in `src/engine`: ask `src/engine/kinds.ts` what it can do (`can(unit.type, 'sails')`), and give a new ability to the kinds that have it in `uncivil/src/units.ts`.
 
 And when it concerns them:
 
