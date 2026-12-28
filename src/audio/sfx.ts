@@ -81,6 +81,11 @@ export class SfxSynth {
     return this.clips?.play(name, at, vol, this.out, dur) ?? false;
   }
 
+  /** One recording of the war by itself, for listening to it (the Sound screen). */
+  recording(at: number, name: string, vol: number) {
+    this.clip(name, at, vol);
+  }
+
   // ---- interface ----------------------------------------------------------
 
   /** A crab's laser eyes: a buzzing beam sweeping down in pitch. */
@@ -175,8 +180,11 @@ export class SfxSynth {
   /**
    * Close attack or return fire: a charge of horsemen, a light gun, one aimed shot, or without any of these a volley. Where no powder
    * is burned: a clash of spears and shields, horsemen riding in with them, or a flight of arrows or javelins. `power` (0-1) is the strength of the firing unit.
+   * `over` are recordings played at the same time, whatever the attack sounds like.
    */
-  strike(at: number, how: StrikeSound | undefined, power: number) {
+  strike(at: number, how: StrikeSound | undefined, power: number, over: readonly string[] = []) {
+    // what the kind adds of its own (UnitLook.over), a little after the first blow and under it
+    for (const name of over) this.clip(name, at + rand(0.02, 0.3), 0.3 + power * 0.2);
     if (how === 'charge') {
       if (this.clip('charge', at, 0.3 + power * 0.25)) return;
       this.gallop(at, 0.24, 0.4);

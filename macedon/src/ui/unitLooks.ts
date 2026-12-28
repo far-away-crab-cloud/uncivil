@@ -8,13 +8,13 @@ export const UNIT_LOOKS: Record<UnitType, UnitLook> = {
   guard: { strikes: 'clash' },
   hoplite: { strikes: 'clash' },
   levy: { strikes: 'clash' },
-  lancer: { moves: 'gallop', strikes: 'ride', dust: 0.55 },
-  lighthorse: { moves: 'gallop', strikes: 'ride', dust: 0.55 },
-  horsearcher: { moves: 'gallop', strikes: 'arrows', dust: 0.55 },
+  lancer: { moves: 'gallop', strikes: 'ride', over: ['horses'], dust: 0.55 },
+  lighthorse: { moves: 'gallop', strikes: 'ride', over: ['horses'], dust: 0.55 },
+  horsearcher: { moves: 'gallop', strikes: 'arrows', over: ['horses'], dust: 0.55 },
   javelin: { strikes: 'arrows' },
   archer: { strikes: 'arrows' },
-  chariot: { moves: 'gallop', strikes: 'ride', dust: 0.7 },
-  elephant: { strikes: 'clash', dust: 0.5 },
+  chariot: { moves: 'gallop', strikes: 'ride', over: ['horses'], dust: 0.7 },
+  elephant: { strikes: 'clash', over: ['trumpet'], dust: 0.5 },
 };
 
 /** What happens in other wars' battles and is never heard in this one (src/audio/soundList.ts): no trains, no shells, no guns beyond the hills, no thrown rocks, and a scroll is unrolled without a sound. */

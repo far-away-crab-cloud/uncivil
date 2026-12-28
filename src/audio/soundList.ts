@@ -33,11 +33,13 @@ export const takesOf = (clip: string | undefined, files: Record<string, string> 
 
 /** The sounds of one kind of unit: how it moves, and how it attacks if it can. */
 function ofKind(type: UnitType): Heard[] {
-  const { moves, strikes } = UNIT_LOOKS[type];
+  const { moves, strikes, over = [] } = UNIT_LOOKS[type];
   const heard: Heard[] = [{ label: 'Moves', clip: moves, play: (s, at) => s.move(at, moves, 1.4, 4, [], true) }];
   if (can(type, 'noncombatant')) return heard;
   if (UNIT_STATS[type].guns) heard.push({ label: 'Fires', clip: 'cannon', play: (s, at) => s.cannon(at, 0.8) });
-  else heard.push({ label: 'Attacks', clip: strikes === 'gun' ? 'cannon' : (strikes ?? 'volley'), play: (s, at) => s.strike(at, strikes, 1) });
+  else heard.push({ label: 'Attacks', clip: strikes === 'gun' ? 'cannon' : (strikes ?? 'volley'), play: (s, at) => s.strike(at, strikes, 1, over) });
+  // what is laid over its attack, each by itself
+  for (const name of over) heard.push({ label: `Over its attack: ${name}`, clip: name, play: (s, at) => s.recording(at, name, 0.5) });
   return heard;
 }
 

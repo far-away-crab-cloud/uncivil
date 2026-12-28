@@ -3853,7 +3853,7 @@ export class BattleScene extends Phaser.Scene {
       sfx.play((s, t) => s.explosion(t));
       playEffect(this, 'explosion', ex, ey);
     } else {
-      sfx.play((s, t) => (attacker.rocks ? s.rocks(t) : s.strike(t, UNIT_LOOKS[attacker.type].strikes, attacker.power)));
+      sfx.play((s, t) => (attacker.rocks ? s.rocks(t) : s.strike(t, UNIT_LOOKS[attacker.type].strikes, attacker.power, UNIT_LOOKS[attacker.type].over)));
       if (!art) g.lineStyle(3, 0xfff1b0, 0.9).lineBetween(centerX(from.x), centerY(from.y), centerX(to.x), centerY(to.y));
       await this.wait(120);
     }
@@ -3870,7 +3870,7 @@ export class BattleScene extends Phaser.Scene {
     this.shake(120, 0.003);
     await this.wait(300);
     if (counter > 0) {
-      sfx.play((s, t) => (defender.rocks ? s.rocks(t) : s.strike(t, UNIT_LOOKS[defender.type].strikes, defender.power)));
+      sfx.play((s, t) => (defender.rocks ? s.rocks(t) : s.strike(t, UNIT_LOOKS[defender.type].strikes, defender.power, UNIT_LOOKS[defender.type].over)));
       g.clear();
       this.showFire(defender, to, from);
       if (!art) g.lineStyle(3, 0xfff1b0, 0.9).lineBetween(centerX(to.x), centerY(to.y), centerX(from.x), centerY(from.y));
@@ -5891,7 +5891,7 @@ export class BattleScene extends Phaser.Scene {
   private async animateCrabHit(from: Point, c: Crab, hit: CrabHit, type: UnitType) {
     const spot = crabTiles(c).reduce((a, b) => (manhattan(b, from) < manhattan(a, from) ? b : a));
     this.showFire({ type, power: 1 }, from, spot);
-    sfx.play((so, t) => (UNIT_STATS[type].guns ? so.cannon(t, 0.2) : so.strike(t, UNIT_LOOKS[type].strikes, 1)));
+    sfx.play((so, t) => (UNIT_STATS[type].guns ? so.cannon(t, 0.2) : so.strike(t, UNIT_LOOKS[type].strikes, 1, UNIT_LOOKS[type].over)));
     await this.wait(150);
     this.crabPose(c, CRAB_POSE.hurt, 350);
     this.popText(centerX(spot.x), centerY(spot.y) - 12, `-${hit.damage}`, '#ff6b5a');

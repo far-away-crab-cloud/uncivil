@@ -9,6 +9,7 @@ import { TERRAIN } from '@core/engine/data';
 import { ADVANCED_RULES, attack, attackRange, canFireAt, createGame, endTurn, getUnit, key, manhattan, moveUnit, parseMap, reachableTiles, STANDARD_RULES, targetsFrom } from '@core/engine/rules';
 import type { Scenario } from '@core/engine/types';
 import { soundings, takesOf } from '@core/audio/soundList';
+import { UNIT_LOOKS } from '@setting/ui/unitLooks';
 import { hasHistory, inPersonWith } from '@core/engine/history';
 import { divide, menFielded, menLost, recordLoss } from '@core/engine/casualties';
 import { SIDES } from '@core/engine/sides';
@@ -197,5 +198,15 @@ describe('Historical mode', () => {
     expect(hasHistory(BATTLES[0], [])).toBe(!!BATTLES[0].history);
     expect(hasHistory(undefined, BATTLES)).toBe(BATTLES.some((b) => b.history));
     expect(hasHistory(undefined, [])).toBe(false);
+  });
+});
+
+describe('what is laid over an attack', () => {
+  it('is a recording the war has, and is listed on the Sound screen: an elephant trumpets, horses scream', () => {
+    for (const [type, look] of Object.entries(UNIT_LOOKS)) for (const name of look.over ?? []) expect(takesOf(name), `${type}: ${name}`).toBeGreaterThan(1);
+    const labels = (id: string) => soundings().find((s) => s.id === id)!.sounds.map((h) => h.label);
+    expect(labels('elephant')).toContain('Over its attack: trumpet');
+    expect(labels('lancer')).toContain('Over its attack: horses');
+    expect(labels('pike')).toEqual(['Moves', 'Attacks']);
   });
 });

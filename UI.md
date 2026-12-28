@@ -41,7 +41,7 @@ here changes, change it here in the same commit.
   Sound, Newspapers, Replays.
 - A unit whose army's commander is with it in person (`inPerson` on the character) has a crown at the end of the head of its panel, and a line "In person:" with his name where the unit's own leader is somebody else.
 - An option that has nothing to act on is greyed out, reads "none", and its note says why: Historical mode in a battle with no record of where its units went.
-- **Sound** has two tabs after its name, Music and Sound effects. The effects are listed by what makes them, the war's kinds of units first and then what happens in a battle, with only what that war has (`src/audio/soundList.ts`); a recording with several takes has a button for each beside Play.
+- **Sound** has two tabs after its name, Music and Sound effects. The effects are listed by what makes them, the war's kinds of units first and then what happens in a battle, with only what that war has (`src/audio/soundList.ts`); a recording with several takes has a button for each beside Play, and what a kind lays over its attack (`over` in its look) is a row of its own.
 - **A screen opened from a second column has Back before Main menu**, at the bottom left: Back goes to where the player came from, a step at a time, as Esc does, and ends at that column of the main menu (`wayOut` in `src/ui/wayOut.ts`). A screen opened from the main menu itself has Main menu alone. On a phone the one arrow at the top left is Back.
 - On a menu screen, **Main menu** is at the bottom left, **Options** as large at the top right (`MENU_OPTIONS`), and the name of the screen at the top left, with its tabs and
   the magnifying glass after it.
