@@ -40,8 +40,8 @@ export interface OpeningPaper extends PaperStory {
 /** The crab's picture. Ernst Haeckel's plate is in the public domain. This war has no file of it yet: a paper whose picture does not arrive is printed without one. */
 export const CRAB_PRINT: PaperPicture = { file: 'crab', caption: 'Not the crab in question, but a close relation. Ernst Haeckel, 1904.' };
 
-/** The picture on the page that opens the campaign. The engine still asks for it by the name of the Civil War's first battle. */
-export const SUMTER_PRINT: PaperPicture = CRAB_PRINT;
+/** Where the page that opens the war belongs: its first battle, when, the word in its banner (none: nothing is printed), and its picture, of which there is none yet. */
+export const OPENING = { battle: 'gaugamela-331bc', date: 'September, 331 BC', banner: '', picture: CRAB_PRINT };
 
 /** What is read out as the campaign opens, to each side. */
 export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {

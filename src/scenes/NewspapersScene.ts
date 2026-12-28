@@ -1,3 +1,4 @@
+import { PAPER_LOOK } from '@setting/ui/paperLook';
 import { toColumn, wayOut } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
@@ -48,7 +49,7 @@ export class NewspapersScene extends Phaser.Scene {
     const phone = (this.phone = phoneScreen(this));
     this.box = phone ? { x: phone.left + 10, y: PHONE_TOP, w: phone.w - 20, h: PHONE_BOTTOM - PHONE_TOP } : { x: 30, y: 76, w: 1220, h: 568 };
     drawBackdrop(this, phone);
-    let heading: Phaser.GameObjects.Text | null = phone ? null : drawHeading(this, 'Newspapers');
+    let heading: Phaser.GameObjects.Text | null = phone ? null : drawHeading(this, PAPER_LOOK.shelf);
     music.play('title');
     const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, MENU_OPTIONS.x - 16, 18, () => sfx.speak('Read all about it!', { pitch: 150, size: 0.9, speed: 1.1, rough: 0.2, seed: 0 }), undefined, { size: MENU_OPTIONS, button: !phone });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => sfx.hush());
@@ -61,7 +62,7 @@ export class NewspapersScene extends Phaser.Scene {
     const back = () => toColumn(this, 'intel');
     panel(this, this.box.x, this.box.y, this.box.w, this.box.h);
     if (phone) {
-      heading = phoneBar(this, phone, 'Newspapers', { label: 'Menu', w: 196, picture: 'back', go: back }, [
+      heading = phoneBar(this, phone, PAPER_LOOK.shelf, { label: 'Menu', w: 196, picture: 'back', go: back }, [
         { label: '', w: 78, picture: 'magnifier', go: () => this.finder.toggle() },
         { label: 'Options', w: 232, picture: 'gear', go: () => options.toggle(0, 0) },
       ]);
@@ -118,7 +119,7 @@ export class NewspapersScene extends Phaser.Scene {
     const mine = ++this.drawn;
     const { x, y, w, h } = this.box;
     if (!this.rows.length) {
-      c.add(this.add.text(x + w / 2, y + h / 2, 'No newspaper fits that.', { ...lettering(18), color: FAINT }).setOrigin(0.5));
+      c.add(this.add.text(x + w / 2, y + h / 2, PAPER_LOOK.none, { ...lettering(18), color: FAINT }).setOrigin(0.5));
       return;
     }
     const big = !!this.phone;

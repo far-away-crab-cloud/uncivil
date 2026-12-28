@@ -1,3 +1,4 @@
+import { PAPER_LOOK } from '@setting/ui/paperLook';
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
@@ -623,12 +624,12 @@ export class CampaignScene extends Phaser.Scene {
       const fight = c.side ? 'Fight it again' : 'Watch it again';
       if (phone) {
         // the names are too long for a finger's letters side by side
-        makeButton(this, x, PHONE_BOTTOM - 196, w, 84, 'What the papers said', papers, { fontSize: 24 });
+        makeButton(this, x, PHONE_BOTTOM - 196, w, 84, PAPER_LOOK.said, papers, { fontSize: 24 });
         makeButton(this, x, PHONE_BOTTOM - 102, half, 84, fight, again, { fontSize: 21 });
         makeButton(this, x + half + 12, PHONE_BOTTOM - 102, half, 84, 'Next battle', onward, { fontSize: 21, look: 'gold' });
         return;
       }
-      makeButton(this, x, 504, half, 50, 'What the papers said', papers, { fontSize: 18 });
+      makeButton(this, x, 504, half, 50, PAPER_LOOK.said, papers, { fontSize: 18 });
       makeButton(this, x + half + 12, 504, half, 50, fight, again, { fontSize: 18 });
       makeButton(this, x, 564, w, 52, `Next: ${next.title}`, onward, { fontSize: 21, look: 'gold' });
       this.startOverButton(GAME_W - 270, 240);
@@ -783,7 +784,7 @@ export class CampaignScene extends Phaser.Scene {
     if (c.side && battles.length) this.text(starX, y, `${battles.reduce((n, b) => n + (starsIn(c, b.id) ?? 0), 0)} of ${battles.length * MAX_STARS}`, 18, INK, 'bold').setOrigin(0.5);
     row(y, ['Total', sidesWith((s) => victories(c, s)), '', '', ...SIDES.map((s) => percent(left?.[s])), ...SIDES.map((s) => String(points[s]))], 18, INK, 'bold');
 
-    const notes = [battles.length ? inWords('Click a battle to read its newspaper or fight it again.') : 'Battles are listed here once they have been fought.', `${WIN_POINTS} points for a win, ${LOSS_POINTS} for a loss.`];
+    const notes = [battles.length ? inWords(PAPER_LOOK.readOne) : 'Battles are listed here once they have been fought.', `${WIN_POINTS} points for a win, ${LOSS_POINTS} for a loss.`];
     if (tieBroken && !soFar) notes.push(`The points are level, so the side with more of its army left on average wins.`);
     const to = mine.length - battles.length;
     if (c.side && soFar && battles.length) notes.push(`You lead the ${SIDE_COLORS[c.side].name} side, and have won ${victories(c, c.side)} of ${battles.length} so far, with ${to} still to come.`);

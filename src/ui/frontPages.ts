@@ -1,12 +1,13 @@
 // What stands on the front pages, without drawing them: newspaper.ts prints them.
 
+import { PAPER_LOOK } from '@setting/ui/paperLook';
 import type { BattleRecord } from '../campaign';
 import { wholePercent } from '../engine/rules';
 import type { Scenario, Side } from '../engine/types';
 import { planOf } from '../war/campaigns';
 import { BATTLES, findBattle } from '@setting/scenario/index';
 import { MEANWHILE } from '@setting/scenario/meanwhile';
-import { CAMPAIGN_OPENING, PAPERS, realPicture, SUMTER_PRINT, type PaperPicture } from '@setting/scenario/papers';
+import { CAMPAIGN_OPENING, OPENING, PAPERS, realPicture, type PaperPicture } from '@setting/scenario/papers';
 import { SIDE_COLORS } from './theme';
 import { SIDES, otherSide } from '../engine/sides';
 import { SIDE, oneOrMany } from '../engine/sides';
@@ -95,13 +96,13 @@ export interface ArchiveRow {
 
 /** Every newspaper in the game, in the order of the war. The one about the crab is not told of. */
 export function archive(): ArchiveRow[] {
-  const close = 'Back to the newspapers';
+  const close = PAPER_LOOK.back;
   const before: ArchiveRow = {
     title: 'Before the war',
-    date: 'April 11, 1861',
+    date: OPENING.date,
     papers: SIDES.map((s) => ({
       caption: SIDE[s].home,
-      page: { ...CAMPAIGN_OPENING[s], battle: findBattle('fort-sumter-1861'), banner: 'EXTRA', picture: SUMTER_PRINT, next: close },
+      page: { ...CAMPAIGN_OPENING[s], battle: findBattle(OPENING.battle), banner: OPENING.banner, picture: OPENING.picture, next: close },
     })),
   };
   const battles = BATTLES.filter((b) => PAPERS[b.id]).map((b): ArchiveRow => {

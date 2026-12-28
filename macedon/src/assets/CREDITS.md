@@ -1,6 +1,6 @@
 # Credits for Macedon's pictures and sounds
 
-- **Soldiers, portraits, the two kings of the main menu, the victory and defeat pictures, the standards and the picture of Gaugamela** were made with PixelLab for this game. The raw pictures are in `macedon/art/pixellab/`, and `macedon/art/build_art.py` cuts them into the sheets here.
+- **Soldiers, portraits, the two kings of the main menu, the victory and defeat pictures, the standards, the buildings on the map and the picture of Gaugamela** were made with PixelLab for this game. The raw pictures are in `macedon/art/pixellab/`, and `macedon/art/build_art.py` cuts them into the sheets here.
 - **Nobody knows what most of these people looked like.** Alexander is drawn after the ancient portraits of him in a general way; the others are invented faces.
 - **The flags, the medals, the map, the logo, the stripes and the narrator's notices** are drawn by `macedon/art/build_art.py`.
 - **The music** is written out as notes in `macedon/src/audio/tunes.ts`. The menu's tune follows the Song of Seikilos, the oldest complete tune that survives, which is some 400 years younger than the battle. The others were written for this game.

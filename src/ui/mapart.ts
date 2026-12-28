@@ -10,10 +10,13 @@ import { laidBridge, worksStamp } from '../engine/works';
 import { getTerrainStyle, watchTerrain } from './settings';
 import { channels, colorsOf, GROUND_PATTERNS, toneOf, type TerrainSheet, type TerrainStyle } from './terrainStyles';
 import { MAP_X, MAP_Y, TILE } from './theme';
+import { OWN_TILES } from '@setting/ui/ownTiles';
 
 const SHEET = 'map-tiles';
 const SHEET_URL = new URL('../assets/tiles/terrain.png', import.meta.url).href;
 /** Fort Sumter, 5 by 4 tiles. It sticks out above and below them. To its right is a piece of brick wall for a single tile. */
+/** A war's own tiles: a sheet of the same shape, of which every tile with something on it takes the place of the engine's (`<war>/src/ui/ownTiles.ts`). */
+const OWN = 'map-tiles-own';
 const FORT = 'fort-sumter';
 const FORT_URL = new URL('../assets/tiles/fort-sumter.png', import.meta.url).href;
 const FORT_SIZE = { w: 160, h: 145, above: 5 };
@@ -100,6 +103,7 @@ const DIAGONALS = [[1, -1], [1, 1], [-1, 1], [-1, -1]] as const;
 export function loadMapTiles(scene: Phaser.Scene) {
   if (!scene.textures.exists(SHEET)) scene.load.image(SHEET, SHEET_URL);
   if (!scene.textures.exists(FORT)) scene.load.image(FORT, FORT_URL);
+  if (OWN_TILES && !scene.textures.exists(OWN)) scene.load.image(OWN, OWN_TILES);
   const style = getTerrainStyle();
   if (style !== 'original') void loadStyle(style);
 }
@@ -155,9 +159,36 @@ export function mapTexture(scene: Phaser.Scene, state: GameState): string {
   return key;
 }
 
+/** The sheets with the war's own tiles laid over the engine's, each made once. In every terrain style they are the same pictures. */
+const ownSheets = new Map<TerrainStyle, HTMLCanvasElement>();
+function withOwn(scene: Phaser.Scene, sheet: HTMLImageElement, style: TerrainStyle): HTMLImageElement | HTMLCanvasElement {
+  if (!OWN_TILES || !scene.textures.exists(OWN)) return sheet;
+  const made = ownSheets.get(style);
+  if (made) return made;
+  const own = scene.textures.get(OWN).getSourceImage() as HTMLImageElement;
+  const canvas = document.createElement('canvas');
+  canvas.width = sheet.width;
+  canvas.height = sheet.height;
+  const c = canvas.getContext('2d', { willReadFrequently: true })!;
+  c.drawImage(own, 0, 0);
+  const theirs = c.getImageData(0, 0, canvas.width, canvas.height).data;
+  c.clearRect(0, 0, canvas.width, canvas.height);
+  c.drawImage(sheet, 0, 0);
+  for (let y = 0; y + S <= Math.min(own.height, canvas.height); y += S)
+    for (let x = 0; x + S <= Math.min(own.width, canvas.width); x += S) {
+      let drawn = false;
+      for (let j = y; j < y + S && !drawn; j++) for (let i = x; i < x + S && !drawn; i++) drawn = theirs[(j * canvas.width + i) * 4 + 3] > 0;
+      if (!drawn) continue;
+      c.clearRect(x, y, S, S);
+      c.drawImage(own, x, y, S, S, x, y, S, S);
+    }
+  ownSheets.set(style, canvas);
+  return canvas;
+}
+
 /** The sheets with everything green gone dry, each made once. */
 const drySheets = new Map<TerrainStyle, HTMLCanvasElement>();
-function dried(sheet: HTMLImageElement, style: TerrainStyle): HTMLCanvasElement {
+function dried(sheet: HTMLImageElement | HTMLCanvasElement, style: TerrainStyle): HTMLCanvasElement {
   const made = drySheets.get(style);
   if (made) return made;
   const tint = style === 'original' ? DRY_TINT : channels(colorsOf(style).dry).map((v, i) => v / channels(colorsOf(style).ground)[i]);
@@ -180,7 +211,8 @@ function dried(sheet: HTMLImageElement, style: TerrainStyle): HTMLCanvasElement 
 function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameState, style: TerrainStyle) {
   const { width, height, terrainNames, sandbar, dryWoods } = state.scenario;
   const styled = style === 'original' ? undefined : styleSheets.get(style);
-  const green = styled ?? (scene.textures.exists(SHEET) ? (scene.textures.get(SHEET).getSourceImage() as HTMLImageElement) : null);
+  const engines = styled ?? (scene.textures.exists(SHEET) ? (scene.textures.get(SHEET).getSourceImage() as HTMLImageElement) : null);
+  const green = engines && withOwn(scene, engines, style);
   const sheet = green && dryWoods ? dried(green, style) : green;
   const tone = (color: string) => toneOf(style, color);
   const at = (x: number, y: number): Terrain | null => {

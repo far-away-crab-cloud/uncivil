@@ -48,22 +48,27 @@ function canvas(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c
 /** Size of the paper's pixels. */
 const GRAIN = 3;
 
-/** A sheet of old newsprint about `w` by `h`: foxed, browned and nibbled at the edges, and folded once across the middle. */
-export function sheet(scene: Phaser.Scene, w: number, h: number): Phaser.GameObjects.Image {
+/**
+ * A sheet of old newsprint about `w` by `h`: foxed, browned and nibbled at the edges, and folded once across the middle.
+ * Or a scroll of papyrus: yellower, with the fibers of its strips across and down, whole at its edges and never folded.
+ */
+export function sheet(scene: Phaser.Scene, w: number, h: number, kind: 'newsprint' | 'scroll' = 'newsprint'): Phaser.GameObjects.Image {
   const cw = Math.round(w / GRAIN);
   const ch = Math.round(h / GRAIN);
-  const key = `newsprint-${cw}x${ch}`;
+  const key = `${kind}-${cw}x${ch}`;
+  const scroll = kind === 'scroll';
   if (!scene.textures.exists(key)) {
-    const shades = [0xf4ecd6, 0xf1e8d0, 0xe9dec1, 0xdccfab, 0xc7b78d];
+    const shades = scroll ? [0xf3e6b8, 0xeddca6, 0xe3cf93, 0xd4bc7c, 0xbfa465] : [0xf4ecd6, 0xf1e8d0, 0xe9dec1, 0xdccfab, 0xc7b78d];
     canvas(scene, key, cw, ch, (ctx) => {
       const fold = Math.round(ch / 2);
       for (let y = 0; y < ch; y++)
         for (let x = 0; x < cw; x++) {
           const edge = Math.min(x, y, cw - 1 - x, ch - 1 - y);
           // a bite out of the edge here and there
-          if (edge < 2 && cloud(x + 900, y, 5) + grain(x, y) * 0.25 > (edge ? 0.98 : 0.72)) continue;
+          if (!scroll && edge < 2 && cloud(x + 900, y, 5) + grain(x, y) * 0.25 > (edge ? 0.98 : 0.72)) continue;
           let dark = 1 + (cloud(x, y, 34) - 0.5) * 1.5 + Math.max(0, 7 - edge) * 0.3;
-          if (y === fold) dark += 1.1;
+          if (scroll) dark += (grain(0, y) > 0.72 ? 0.7 : 0) + (grain(x, 7) > 0.8 ? 0.5 : 0); // fibers
+          else if (y === fold) dark += 1.1;
           else if (y === fold + 1) dark -= 0.9;
           else if (Math.abs(y - fold) < 4) dark += 0.3;
           const shade = Math.floor(dark + (BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16 - 0.25);

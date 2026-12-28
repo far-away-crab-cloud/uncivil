@@ -1,3 +1,4 @@
+import { PAPER_LOOK } from '@setting/ui/paperLook';
 import type { Column } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
@@ -368,7 +369,7 @@ export class TitleScene extends Phaser.Scene {
           go: () => this.showMenu('play'),
           look: items.length ? undefined : 'gold',
         },
-        { label: 'Archives', picture: 'kepi', hint: 'The units, the people, the places, the music and the newspapers of the game, and replays of your battles.', go: () => this.showMenu('intel') },
+        { label: 'Archives', picture: 'kepi', hint: `The units, the people, the places, the music and the ${PAPER_LOOK.many} of the game, and replays of your battles.`, go: () => this.showMenu('intel') },
         { label: 'Achievements', picture: 'medal', hint: 'A medal for every battle won, with up to three stars, and one for every campaign.', go: () => start('achievements') },
         {
           label: 'Options',
@@ -384,7 +385,7 @@ export class TitleScene extends Phaser.Scene {
         { label: 'People', picture: 'portrait', hint: 'Everybody in the game: the commanders of both sides, politicians and others, with a page about each.', go: () => start('people') },
         { label: 'Places', picture: 'map', hint: 'The places on the battle maps, each with a picture, and what happened there.', go: () => start('places') },
         { label: 'Music', picture: 'bugle', hint: 'Every tune in the game, to listen to.', go: () => start('music') },
-        { label: 'Newspapers', picture: 'quill', hint: 'Every front page in the game: how each battle is reported if either side wins it, and what really happened.', go: () => start('newspapers') },
+        { label: PAPER_LOOK.shelf, picture: 'quill', hint: PAPER_LOOK.shelfHint, go: () => start('newspapers') },
         { label: 'Replays', picture: 'spyglass', hint: 'Your latest battles, kept to be watched again from the first shot to the last. You can save one to a file, or load one from a friend.', go: () => start('replays') },
         { label: 'Back', picture: 'back', hint: 'Back to the main menu. {back} does the same.', go: () => this.showMenu('main') },
       );

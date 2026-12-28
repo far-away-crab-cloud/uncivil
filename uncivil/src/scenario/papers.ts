@@ -51,6 +51,9 @@ export const CRAB_PRINT: PaperPicture = { file: 'crab', caption: 'Not the crab i
 /** Fort Sumter before the battle, on both papers. */
 export const SUMTER_PRINT: PaperPicture = { file: 'fort-sumter-before', caption: "Fort Sumter in Charleston Harbor. Harper's Weekly, January 26, 1861." };
 
+/** Where the page that opens the war belongs: its first battle, the day before it, the word in its banner, and its picture. */
+export const OPENING = { battle: 'fort-sumter-1861', date: 'April 11, 1861', banner: 'EXTRA', picture: SUMTER_PRINT };
+
 /**
  * The extra edition that opens a campaign, from each side's point of view, on the eve of Fort Sumter. The facts follow
  * Wikipedia's "Battle of Fort Sumter": Lincoln's notice to Governor Pickens, the relief expedition and Beauregard's
