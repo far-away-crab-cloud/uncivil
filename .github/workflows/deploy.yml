@@ -28,10 +28,12 @@ on:
 permissions:
   contents: read
 
-# a newer push to a branch takes the place of one still on its way there; pull requests and main don't get in the way of the site
+# A run for main or v1.x that has begun is finished: stopping it for a newer one, when changes come close together, kept
+# all of them from the site until the last. A newer one waits its turn, and only the newest of those waiting is kept.
+# A pull request's run does give way to a newer push to it. Pull requests and main don't get in the way of the site.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && github.ref || format('pages-{0}', github.ref_name) }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
