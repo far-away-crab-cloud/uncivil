@@ -7,8 +7,7 @@ import { findBattle } from '@setting/scenario/index';
 import { aboutBattle } from './battleSearch';
 import { search } from './search';
 import { getTimeFormat } from './settings';
-import { SIDE_COLORS } from './theme';
-import { isSide, They } from '../engine/sides';
+import { isSide, sideIn, TheyIn } from '../engine/sides';
 
 export const titleOf = (r: Replay) => findBattle(r.battle)?.title ?? r.battle;
 
@@ -18,11 +17,11 @@ export const whenOf = (r: Replay) => new Date(r.when).toLocaleString('en-US', { 
 export function outcome(r: Replay): string {
   if (!r.result) return r.crab ? 'The crab won' : 'Not finished';
   if (isSide(r.mode)) return r.result.winner === r.mode ? 'Victory' : 'Defeat';
-  return `${They(r.result.winner)} won`;
+  return `${TheyIn(findBattle(r.battle), r.result.winner)} won`;
 }
 
 export const played = (r: Replay): string =>
-  r.mode === 'hotseat' ? 'Two players' : r.mode === 'watch' ? 'The computer played both sides' : `You led the ${SIDE_COLORS[r.mode].name}, against the computer on ${difficultyName(r.changed?.at(-1)?.[1] ?? r.difficulty)}`;
+  r.mode === 'hotseat' ? 'Two players' : r.mode === 'watch' ? 'The computer played both sides' : `You led the ${sideIn(findBattle(r.battle), r.mode).name}, against the computer on ${difficultyName(r.changed?.at(-1)?.[1] ?? r.difficulty)}`;
 
 /** What it was fought under, a line each: its campaign, a unit won in the battle before, and the rules that were not the usual ones. */
 export function foughtUnder(r: Replay): string[] {
@@ -32,7 +31,7 @@ export function foughtUnder(r: Replay): string[] {
   const off = names(STANDARD_RULES.filter((id) => !r.advanced.includes(id) && !FIXED_RULES.includes(id)));
   // a rule with no switch is missing only from a battle fought before there was one
   const before = r.historical ? '' : names(FIXED_RULES.filter((id) => !r.advanced.includes(id)));
-  const bonus = (r.extra ?? []).map((u) => `${u.name} (${SIDE_COLORS[u.side].name})`);
+  const bonus = (r.extra ?? []).map((u) => `${u.name} (${sideIn(findBattle(r.battle), u.side).name})`);
   return [
     r.campaign ? `Campaign: ${r.campaign}` : 'A single battle, not in a campaign',
     bonus.length ? `Bonus unit${bonus.length > 1 ? 's' : ''}: ${bonus.join(', ')}` : r.campaign ? 'No bonus unit' : '',

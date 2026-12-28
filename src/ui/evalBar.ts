@@ -7,7 +7,7 @@ import { lettering, SIDE_COLORS } from './theme';
 import type { Outlook } from './outlook';
 import { onPoint, touching } from './touch';
 import { otherSide } from '../engine/sides';
-import { SIDE, FIRST } from '../engine/sides';
+import { SIDE, FIRST, sideIn } from '../engine/sides';
 
 const W = 8;
 
@@ -45,7 +45,7 @@ export function makeEvalBar(scene: Phaser.Scene, state: () => GameState, outlook
     const ahead = shown >= 0.5; // the foot of the bar leads
     const pct = Math.round(Math.max(shown, 1 - shown) * 100);
     const lead = ahead ? bottom : top;
-    label.setText(hover ? `${SIDE_COLORS[lead].name} ${pct}% to win` : `${pct}%`).setColor(SIDE[lead].inkOnDark);
+    label.setText(hover ? `${sideIn(state().scenario, lead).name} ${pct}% to win` : `${pct}%`).setColor(SIDE[lead].inkOnDark);
     label.setY(ahead ? y + h - label.height - 4 : y + 4);
   };
 

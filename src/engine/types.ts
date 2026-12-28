@@ -8,7 +8,7 @@ import type { Facing } from './facing';
 import type { AdvancedRule } from './rules';
 import type { WorkKind } from './works';
 
-import { otherSide, type Side } from './sides';
+import { otherSide, type Side, type SideWords } from './sides';
 import type { UnitType } from '@setting/units';
 
 // (the two sides are the war's own: sides.ts asks it)
@@ -417,6 +417,8 @@ export interface Scenario {
   /** The side named here wins when this many full turns have passed without a decision. */
   turnLimit: number;
   turnLimitWinner: Side;
+  /** What this battle calls its sides, where they are not the war's own two: `sideIn` in sides.ts. */
+  sides?: Partial<Record<Side, Partial<SideWords>>>;
   /** How much more the computer's attackers care to hit whoever stands on an objective they can take: for battles where they reach it and then fight everyone but the unit that holds it. */
   assault?: number;
   /** Sides that cannot be routed while they still have reinforcements on the way. */

@@ -610,7 +610,7 @@ export class PhoneView {
     const room = end - 18 - x;
     if (this.goalSaid !== `${goal} ${room}`) {
       this.goalSaid = `${goal} ${room}`;
-      if (this.aim.setText(goal).width > room) this.aim.setText(shortGoal(goal, getSideLetters()));
+      if (this.aim.setText(goal).width > room) this.aim.setText(shortGoal(goal, getSideLetters(), state.scenario));
     }
     for (const t of [this.title, this.aim]) t.setX(x).setScale(Math.min(1, room / Math.max(1, t.width)));
 

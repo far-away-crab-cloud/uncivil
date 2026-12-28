@@ -2,22 +2,22 @@
 // no routs. The first side to destroy every enemy unit wins.
 
 import type { DialogLine, Scenario, Side, UnitSpec } from '../engine/types';
-import { SIDE, otherSide, forBoth } from '../engine/sides';
+import { otherSide, forBoth, sideIn } from '../engine/sides';
 
-const orders = (enemy: Side) => [
-  `VICTORY: Destroy every ${SIDE[enemy].name} unit. There is no turn limit and nothing to capture.`,
+const orders = (s: Scenario, enemy: Side) => [
+  `VICTORY: Destroy every ${sideIn(s, enemy).name} unit. There is no turn limit and nothing to capture.`,
   'DEFEAT: Lose every unit of your own.',
 ];
 
-const ending = (title: string, loser: Side): DialogLine[] => [
-  { speaker: 'narrator', text: `The last ${SIDE[loser].name} flag is down. Of the whole ${SIDE[loser].name} army at ${title}, not one unit is left.` },
+const ending = (s: Scenario, loser: Side): DialogLine[] => [
+  { speaker: 'narrator', text: `The last ${sideIn(s, loser).name} flag is down. Of the whole ${sideIn(s, loser).name} army at ${s.title}, not one unit is left.` },
 ];
 
 /** The battle fought to the end. */
 export function annihilationVersion(s: Scenario): Scenario {
   // men stranded across the water could never be destroyed, so they start where the fighting is
   const place = (u: UnitSpec): UnitSpec => ({ ...u, ...(s.cutOff?.[u.id] ? { ...s.cutOff[u.id], order: undefined } : {}) });
-  const brief = (side: Side, enemy: Side) => [...s.briefing[side].filter((l) => !/^(VICTORY|DEFEAT):/.test(l) && !(s.barracks && /barracks|Powder for/.test(l))), ...(s.mortars ? ['In this kind of battle the mortar boats can move, and hit ships as well.'] : []), ...orders(enemy)];
+  const brief = (side: Side, enemy: Side) => [...s.briefing[side].filter((l) => !/^(VICTORY|DEFEAT):/.test(l) && !(s.barracks && /barracks|Powder for/.test(l))), ...(s.mortars ? ['In this kind of battle the mortar boats can move, and hit ships as well.'] : []), ...orders(s, enemy)];
   return {
     ...s,
     annihilation: { ordersEnd: s.turnLimit },
@@ -39,6 +39,6 @@ export function annihilationVersion(s: Scenario): Scenario {
     turnLimit: Infinity,
     routThreshold: forBoth(() => 0),
     briefing: forBoth((side) => brief(side, otherSide(side))),
-    outro: forBoth((side) => ending(s.title, otherSide(side))),
+    outro: forBoth((side) => ending(s, otherSide(side))),
   };
 }
