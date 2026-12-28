@@ -146,7 +146,7 @@ Other commands:
 
 The main menu is a column of buttons beside two generals, Grant and Lee: **Continue campaign** (when a campaign is in progress), **Play game** (then called **Custom battle**), **Archives**, **Achievements** and **Options**.
 The bar at the foot has **Profile**, **Full screen**, **Install**, **Share**, **Report a bug**, **Feedback** (it goes to the same Google Form, marked `[FEEDBACK]`), **Changes**, **Get Crabby** (once the crab has been called) and, in the installed game, **Quit**. **Resume battle** is on top when a battle was left unfinished.
-**Play game** opens a second column with **Tutorial**, **Campaigns** and **Select battle**, and **Archives** one with **Units**, **Unit types**, **People**, **Places**, **Music**, **Newspapers** and **Replays**;
+**Play game** opens a second column with **Tutorial**, **Campaigns** and **Select battle**, and **Archives** one with **Units**, **Unit types**, **People**, **Places**, **Sound**, **Newspapers** and **Replays**;
 **Back** or Esc returns. Point at a button to see what it does: it grows longer, and a note appears beside it.
 
 **Full screen** does what the device allows (`src/ui/fullscreen.ts`). On computers, Android and iPads it hides the browser, and on
@@ -1062,7 +1062,7 @@ The string band (`src/audio/stringBand.ts`) is a guitar, a banjo and a fiddle, w
 **People** opens on **All**, with a tab for each group after it. **Places** has the places named on the battle maps, each with a picture, where it is and what happened there (`src/scenario/places.ts`). Where a battle is chosen, the picture of its place is there too, and opens that page. A person or a place named in orders, dialog, a description or a newspaper is a link to that page (`src/ui/links.ts`). The magnifying glass on these screens opens a box to search: people by name or, if nobody is called that, by what is said about them, such as a battle they were in; places by name or what is told of them; tunes by title or note (`src/ui/search.ts`).
 The same glass is on **Select battle**, **Achievements** and **Replays** (`src/ui/finder.ts`). It finds battles by name or, if none is called that, by state, date, commander or kind of unit; replays also by outcome, side and the day they were played.
 
-**Music** lists every tune with a button to play it. Joshua Chamberlain sings The Brevet Major General on his own page under People, with his chin cut out of the portrait to flap along (`src/ui/cutoutMouth.ts`). The crab's joins them once Get crabby has been pressed.
+**Sound** has two tabs. **Music** lists every tune with a button to play it. **Sound effects** lists what makes a sound, each kind of unit and then what happens in a battle (a turn beginning, an objective taken, thunder), and beside it that thing's sounds with a **Play** button each; where a sound is a recording with several takes, numbered buttons play each take by itself (`src/audio/soundList.ts`). Joshua Chamberlain sings The Brevet Major General on his own page under People, with his chin cut out of the portrait to flap along (`src/ui/cutoutMouth.ts`). The crab's joins them once Get crabby has been pressed.
 
 Battle tunes play in shuffled order, but the songs of the side you lead come first and the enemy's last. When a side is
 well ahead (a 60% chance of winning or more, as the eval bar would show it), the next tune is usually one of that side's.

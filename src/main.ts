@@ -8,6 +8,7 @@ import { BattleScene } from './scenes/BattleScene';
 import { CampaignScene } from './scenes/CampaignScene';
 import { CampaignsScene } from './scenes/CampaignsScene';
 import { MusicScene, PeopleScene, PlacesScene } from './scenes/ShelfScene';
+import { SoundsScene } from './scenes/SoundsScene';
 import { SelectScene } from './scenes/SelectScene';
 import { TitleScene } from './scenes/TitleScene';
 import './ui/actions'; // first: the screens' texts name the keys
@@ -56,7 +57,7 @@ void Promise.all([updateAtStart(), loadFonts()]).then(([reloading]) => {
     // index.html centers it; if Phaser did as well, it would be pushed too far
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.NO_CENTER },
     input: { activePointers: 2 }, // two fingers, to zoom the campaign map
-    scene: [TitleScene, SelectScene, CampaignScene, CampaignsScene, PeopleScene, PlacesScene, MusicScene, AchievementsScene, FormationsScene, UnitsScene, NewspapersScene, ReplaysScene, BattleScene],
+    scene: [TitleScene, SelectScene, CampaignScene, CampaignsScene, PeopleScene, PlacesScene, MusicScene, SoundsScene, AchievementsScene, FormationsScene, UnitsScene, NewspapersScene, ReplaysScene, BattleScene],
   });
   // Phaser also hears presses beside its canvas, and gives them to whatever is there in the game: a press on a web page
   // window over the game would work the button behind it. (It still hears the mouse let go, so nothing stays pressed.)
