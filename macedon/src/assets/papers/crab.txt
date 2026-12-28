@@ -1,0 +1,10 @@
+The crab
+========
+
+Shows:  A crab, from plate 86 (Decapoda) of Kunstformen der Natur.
+Used:   on the scroll that opens the war, and wherever the crab is in the news
+By:     Ernst Haeckel, 1904
+Rights: Public domain
+From:   https://commons.wikimedia.org/wiki/File:Haeckel_Decapoda.jpg
+
+The same file as the Civil War's (uncivil/src/assets/papers/crab.jpg). Cropped, reduced and turned gray for the game.

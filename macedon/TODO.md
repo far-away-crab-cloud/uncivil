@@ -30,7 +30,6 @@ PixelLab: 46 generations for all of it.
 - [ ] **A page of its own.** The page's title and the text under the game come from `macedon/page.json` (`warPage` in `vite.config.ts`); the icons, the description for links and the rest of `index.html` are still the Civil War's (TODO.md, "The site and the game's name").
 - [x] **Publishing:** the deploy builds this war from `main` into `/macedon/` each time it runs on `v1.x`, with saves of its own, and asks search engines to leave it alone.
 - [ ] **More recorded sounds:** chariots, an elephant, horns.
-- [ ] **A picture for the papers.** The herald's reports have none (`macedon/src/scenario/papers.ts`).
 - [ ] **A line that opens** to let the chariots through unharmed. The chariots have one charge, and do a quarter of their damage after it: that is all.
 - [ ] **The balance.** The computer against itself, 16 games by the standard rules: the Macedonians won 7 with every number at 0.6 of the first table and 13 at 0.45. It stands at 0.5, not measured further. Battles end around turn 7 of 14.
 - [ ] **The jokes** have not been read against HUMOR.md.

@@ -4,5 +4,6 @@
 - **Nobody knows what most of these people looked like.** Alexander is drawn after the ancient portraits of him in a general way; the others are invented faces.
 - **The flags, the medals, the map, the logo, the stripes and the narrator's notices** are drawn by `macedon/art/build_art.py`.
 - **The sounds of an attack** (the clash of spears and shields, cavalry riding into a line, a flight of arrows) were made with ElevenLabs for this game: `macedon/art/sounds.ts` has the words they were asked for with. Every other sound is made by the engine as it plays.
+- **The pictures on the scrolls** are details of the Alexander Mosaic of Pompeii and Ernst Haeckel's crab, all in the public domain: `papers/CREDITS.md` has each one's source.
 - **The music** is written out as notes in `macedon/src/audio/tunes.ts`. The menu's tune follows the Song of Seikilos, the oldest complete tune that survives, which is some 400 years younger than the battle. The others were written for this game.
 - **The interface** (buttons, tabs, markers) and the recorded instrument notes are the engine's: `src/assets/ui`, `src/assets/notes` and its `CREDITS.md`.

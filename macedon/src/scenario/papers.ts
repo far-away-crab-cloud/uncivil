@@ -37,10 +37,10 @@ export interface OpeningPaper extends PaperStory {
   wikipedia: string;
 }
 
-/** The crab's picture. Ernst Haeckel's plate is in the public domain. This war has no file of it yet: a paper whose picture does not arrive is printed without one. */
+/** The crab's picture. Ernst Haeckel's plate is in the public domain. */
 export const CRAB_PRINT: PaperPicture = { file: 'crab', caption: 'Not the crab in question, but a close relation. Ernst Haeckel, 1904.' };
 
-/** Where the page that opens the war belongs: its first battle, when, the word in its banner (none: nothing is printed), and its picture, of which there is none yet. */
+/** Where the page that opens the war belongs: its first battle, when, the word in its banner (none: nothing is printed), and its picture. */
 export const OPENING = { battle: 'gaugamela-331bc', date: 'September, 331 BC', banner: '', picture: CRAB_PRINT };
 
 /** What is read out as the campaign opens, to each side. */
@@ -74,7 +74,7 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'Four days after crossing the Tigris, King Alexander\'s scouts reported Persian cavalry ahead. He rode at them himself with the Royal Squadron and the Paeonian scouts. Most got away. Those who did not told him that Darius was at Gaugamela with a great army. Alexander rested his men for four days. (Arrian 3.7 to 3.9.)',
       losses: 'A few Persian horsemen were killed, and some captured with their horses.',
     },
-    pictures: {},
+    pictures: { macedon: { file: 'scouts-macedon', caption: 'Alexander rides at Darius. From the Alexander Mosaic of Pompeii, made about 100 BC after a Greek painting. It may show Issus, two years earlier.' } },
   },
   'gaugamela-331bc': {
     place: 'Gaugamela, Assyria',
@@ -105,6 +105,9 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'Alexander led his right wing sideways until the Persian left followed and a gap opened in their line. He rode into it with the Companions, straight at Darius, who fled. The scythed chariots did little: the javelin men killed the drivers, and the ranks opened to let the rest through. On the other wing Mazaeus nearly broke Parmenion, and Persian and Indian horse rode through to the Macedonian camp, until Alexander turned back. Babylon surrendered three weeks later.',
       losses: 'Arrian says that 100 Macedonians died, Curtius 300 and Diodorus 500. For the Persians Curtius gives 40,000 and Diodorus 90,000. No two ancient writers agree, and none of them was there.',
     },
-    pictures: {},
+    pictures: {
+      macedon: { file: 'gaugamela-macedon', caption: 'Alexander. From the Alexander Mosaic of Pompeii, made about 100 BC after a Greek painting. It may show Issus, two years earlier.' },
+      persia: { file: 'gaugamela-persia', caption: 'Darius in his chariot. From the Alexander Mosaic of Pompeii, made about 100 BC after a Greek painting. It may show Issus, two years earlier.' },
+    },
   },
 };
