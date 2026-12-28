@@ -195,9 +195,9 @@ describe('Tyre', () => {
     // a unit below full strength says why
     for (const u of TYRE.units) if (u.hp) expect(u.under, u.id).toBeTruthy();
   });
-  it('has troops aboard the three troop ships, Alexander with the first, and names the Tyrians as its second side', () => {
+  it('has troops aboard the troop ships, Alexander with the first, and names the Tyrians as its second side', () => {
     const s = game();
-    expect(s.units.filter((u) => u.carries).map((u) => [u.id, u.carries])).toEqual([['m_royal', 'guard'], ['m_admetus', 'guard'], ['m_coenus', 'pike']]);
+    expect(s.units.filter((u) => u.carries).map((u) => [u.id, u.carries])).toEqual([['m_royal', 'guard'], ['m_admetus', 'guard'], ['m_coenus', 'pike'], ['m_marines_s', 'hoplite'], ['m_marines_n', 'hoplite']]);
     // the panel says which troops a ship has aboard, and stops saying it once they have landed
     const coenus = s.units.find((u) => u.id === 'm_coenus')!;
     expect(unitRow(s, coenus).notes.join(' · ')).toContain(`Aboard: ${UNIT_STATS.pike.label}`);
