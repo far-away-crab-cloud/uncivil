@@ -183,7 +183,12 @@ export class SfxSynth {
       this.musketry(at + 0.04, 2 + Math.round(power * 2), 0.2, 0.3); // pistols and carbines
       for (let i = 0; i < 2 + Math.round(power * 3); i++) this.saber(at + 0.08 + i * rand(0.07, 0.11), 0.13);
     } else if (how === 'clash' || how === 'ride') {
-      if (this.clip(how, at, 0.3 + power * 0.25)) return;
+      if (this.clip(how, at, 0.3 + power * 0.25)) {
+        // horsemen are many blades, not one: the same recording again and again, close together, more of them for a stronger unit.
+        // Each is played a little faster or slower (src/audio/clips.ts), so no two are alike. Their horses are heard as they move.
+        if (how === 'ride') for (let i = 1; i <= 2 + Math.round(power * 2); i++) this.clip(how, at + i * rand(0.07, 0.12), 0.2 + power * 0.15);
+        return;
+      }
       if (how === 'ride') this.gallop(at, 0.24, 0.4);
       // two lines pressing on each other: a low roar under it all, and no ring of sabers, which made it tinkle
       this.noise(at, 0.7, 0.14 + power * 0.08, { type: 'lowpass', freq: 500, endFreq: 220 });
