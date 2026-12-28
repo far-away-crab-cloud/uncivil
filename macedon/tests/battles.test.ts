@@ -8,6 +8,7 @@ import { OPENING, PAPERS } from '@setting/scenario/papers';
 import { TERRAIN } from '@core/engine/data';
 import { ADVANCED_RULES, attack, attackRange, canFireAt, createGame, endTurn, getUnit, key, manhattan, moveUnit, parseMap, reachableTiles, STANDARD_RULES, targetsFrom } from '@core/engine/rules';
 import type { Scenario } from '@core/engine/types';
+import { soundings, takesOf } from '@core/audio/soundList';
 import { divide, menFielded, menLost, recordLoss } from '@core/engine/casualties';
 import { SIDES } from '@core/engine/sides';
 import { annihilationVersion } from '@core/war/annihilation';
@@ -156,5 +157,17 @@ describe('the pictures on the scrolls', () => {
     expect(files.length).toBeGreaterThan(3);
     const lacking = files.filter((f) => !existsSync(`${at}/${f}.jpg`) || !/^From: +https:/m.test(existsSync(`${at}/${f}.txt`) ? readFileSync(`${at}/${f}.txt`, 'utf8') : '') || !credits.includes(`\`${f}.jpg\``) || !PAPER_FILES[f]);
     expect(lacking).toEqual([]);
+  });
+});
+
+describe('the Sound screen', () => {
+  it('lists this war alone: its kinds, its recordings, and no trains or shells', () => {
+    const all = soundings();
+    expect(all.filter((s) => s.unit).map((s) => s.name)).toContain('Phalanx');
+    expect(all.map((s) => s.id)).not.toContain('train');
+    expect(all.map((s) => s.id)).not.toContain('shell');
+    const attack = all.find((s) => s.id === 'pike')!.sounds.find((h) => h.label === 'Attacks')!;
+    expect(attack.clip).toBe('clash');
+    expect(takesOf(attack.clip)).toBeGreaterThan(1);
   });
 });

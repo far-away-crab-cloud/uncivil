@@ -184,9 +184,13 @@ export class SfxSynth {
       for (let i = 0; i < 2 + Math.round(power * 3); i++) this.saber(at + 0.08 + i * rand(0.07, 0.11), 0.13);
     } else if (how === 'clash' || how === 'ride') {
       if (this.clip(how, at, 0.3 + power * 0.25)) {
-        // horsemen are many blades, not one: the same recording again and again, close together, more of them for a stronger unit.
+        // horsemen are many blades, not one: over the recording more blades (or the recording again), close together, more of them for a stronger unit.
         // Each is played a little faster or slower (src/audio/clips.ts), so no two are alike. Their horses are heard as they move.
-        if (how === 'ride') for (let i = 1; i <= 2 + Math.round(power * 2); i++) this.clip(how, at + i * rand(0.07, 0.12), 0.2 + power * 0.15);
+        if (how === 'ride')
+          for (let i = 1; i <= 2 + Math.round(power * 2); i++) {
+            const [t, vol] = [at + i * rand(0.07, 0.12), 0.2 + power * 0.15];
+            if (!this.clip('blades', t, vol)) this.clip(how, t, vol);
+          }
         // and over men on foot a few blades of their own, where the war has a recording of them, quieter than the clash itself
         else for (let i = 0; i < 2 + Math.round(power); i++) this.clip('blades', at + 0.05 + i * rand(0.15, 0.28), 0.14 + power * 0.1);
         return;

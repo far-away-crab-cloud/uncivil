@@ -23,6 +23,9 @@ export const UNIT_LOOKS: Record<UnitType, UnitLook> = {
   gunboat: { moves: 'steamer' },
 };
 
+/** What happens in other wars' battles and is never heard in this one (src/audio/soundList.ts): nothing. */
+export const NOT_HEARD: readonly string[] = [];
+
 /** The kinds whose cost to cross a tile is shown when the tile is pointed at, each with its short word, and the ship that stands for all ships. */
 export const COST_KINDS: readonly (readonly [string, UnitType])[] = [['inf', 'infantry'], ['cav', 'cavalry'], ['art', 'artillery']];
 export const COST_SHIP: UnitType = 'gunboat';
