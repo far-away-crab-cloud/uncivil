@@ -46,10 +46,11 @@ export type { UnitStyle } from '@setting/ui/armySets';
 
 /**
  * The names that the two styles are kept under. A new name brings everybody to the default once, whatever they had before;
- * what they choose after that is kept. Both were changed when Big heads and Cartoon became the defaults.
+ * what they choose after that is kept. Both were changed when Big heads and Cartoon became the defaults, and the ground's again
+ * when Realistic did.
  */
 const ARMY_KEPT = 'armyLook';
-const GROUND_KEPT = 'groundLook';
+const GROUND_KEPT = 'groundStyle';
 
 const USUAL_STYLE: UnitStyle = 'giants';
 let unitStyle: UnitStyle = USUAL_STYLE;
@@ -92,7 +93,7 @@ export function setNextUnit(on: boolean) {
 /** All that the look of the units on the map depends on. */
 export const unitLook = (): string => `${unitStyle} ${unitMotion} ${sideLetters}`;
 
-const USUAL_GROUND: TerrainStyle = 'cartoon';
+const USUAL_GROUND: TerrainStyle = 'realistic';
 let terrainStyle: TerrainStyle = USUAL_GROUND;
 const terrainWatchers = new Set<() => void>();
 

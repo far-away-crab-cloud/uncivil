@@ -355,6 +355,11 @@ export const RULE_NEWS: readonly { id: string; rules: readonly AdvancedRule[] }[
 /** Other changes that whoever has played before is told once, in the same box; there is nothing to answer. */
 export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = [
   {
+    id: 'realistic-ground-2026-12-28',
+    name: 'The ground looks realistic',
+    text: 'The battlefields are now drawn in muted colors, with dusty roads. The bright cartoon ground and thirteen more looks are under Terrain style in the Options.',
+  },
+  {
     id: 'easy-2026-12-23',
     name: 'The computer has been set to Easy',
     text: 'It is currently being set to Easy as the game is still being balanced. You can choose Normal or Hard under Difficulty in the Options if you wish to make the game more difficult.',
@@ -438,11 +443,6 @@ export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = 
     id: 'big-heads-2026-12-26',
     name: 'New looks for the armies',
     text: 'The armies now have big heads, so that every unit is easy to see. The original figures and ten more sets, from realistic to comical, are under Army style in the Options.',
-  },
-  {
-    id: 'cartoon-ground-2026-12-26',
-    name: 'New looks for the ground',
-    text: 'The battlefields are now drawn as a bright cartoon, to go with the big heads. The original ground and thirteen more looks, from realistic to candy, are under Terrain style in the Options.',
   },
 ];
 
