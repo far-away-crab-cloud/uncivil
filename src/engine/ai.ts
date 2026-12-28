@@ -42,6 +42,7 @@ import { coverAt,
   pendingReinforcements,
   mayLeave,
   isHeart,
+  captureRate,
 } from './rules';
 import { besideOrdnance, volleysLeft, VOLLEYS } from './ammo';
 import { planOf, scout, tellsPlans } from './plans';
@@ -915,7 +916,7 @@ function changePlaces(state: GameState): UnitAction | null {
       if (first) return first;
       continue;
     }
-    if (u.side !== state.active || u.acted || !canCapture(state, u) || displayHp(u) >= o.capturePoints) continue;
+    if (u.side !== state.active || u.acted || !canCapture(state, u) || captureRate(state, u) >= o.capturePoints) continue;
     if (!bestCapturer({ ...state, units: state.units.filter((v) => v !== u) }, o, displayHp(u) + RELIEF)) continue;
     const aside = planUnit(state, u, o);
     if (aside.to.x !== o.x || aside.to.y !== o.y) return aside; // it may have nowhere to go
@@ -1003,14 +1004,15 @@ function chooseAction(state: GameState): UnitAction | null {
   if (post) return post;
   const nearestEnemy = (u: Unit) => (crabs ? nearestCrab(state, u) : enemies.reduce((m, e) => Math.min(m, manhattan(u, e)), 99));
   // Guns fire first (before friends block lines or targets move), then units
-  // nearest the fight, so the front line acts before the reserves. Ambulances go last: by then it is known who has
+  // nearest the fight, so the front line acts before the reserves. Cavalry on horseback rides after the others who fight: by then the
+  // guns have pinned whom they can and the infantry has made its man turn, and a charge finds a side or a back. Ambulances go last: by then it is known who has
   // not attacked, and tending them costs nothing.
   // While an enemy stands on a place the side has to keep, the unit nearest to it that could hold it acts after the
   // others: if they drive him off, it is still free to step on.
   const lost = crabs ? undefined : state.objectives.find((o) => o.owner === state.active && o.capturedBy !== state.active && enemies.some((e) => e.x === o.x && e.y === o.y));
   const reserve = lost && mine.filter((v) => canHold(v) && manhattan(v, lost) <= UNIT_STATS[v.type].move).sort((a, b) => manhattan(a, lost) - manhattan(b, lost) || b.hp - a.hp)[0];
   mine.sort((a, b) => {
-    const rank = (u: Unit) => (can(u.type, 'heals') || can(u.type, 'supplies') ? 2 : u === reserve ? 1.5 : UNIT_STATS[u.type].indirect ? 0 : 1);
+    const rank = (u: Unit) => (can(u.type, 'heals') || can(u.type, 'supplies') ? 2 : u === reserve ? 1.5 : UNIT_STATS[u.type].indirect ? 0 : can(u.type, 'rides') ? 1.2 : 1);
     const ga = rank(a);
     const gb = rank(b);
     if (ga !== gb) return ga - gb;

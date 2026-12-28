@@ -138,7 +138,7 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
    - as many more as its commander's number, from 1 to 3, while the commander is on the field ([commanders](#8-commanders));
    - 1 less while nobody commands its side.
 4. A unit that fails the check, and has more than 3 health left, is
-   - **pinned**, if the attacker is 2 or more tiles away: on its side's next turn it may act where it stands, but not move;
+   - **pinned**, if the attacker is 2 or more tiles away: on its side's next turn it may act where it stands, but not move, and until that turn is over it does not turn to face an attack ([facing](#facing));
    - **driven back**, if the attacker is beside it: it goes one tile away from the attacker, to a free tile that it can stand on, out of the enemy's reach if it can be. If its own men stand in the way, it passes through one of them to the free tile straight behind him. If there is neither, it stays and loses 1 more health.
 5. A unit that fails the check, if it has 3 health or less left, is **routed**: it runs as far from the enemy as its move takes it, and its orders are forgotten.
    - At the start of each of its side's turns it rallies, and can act at once, if no enemy that can fight is within 3 tiles. If one is, it runs on and does nothing else.
@@ -181,17 +181,19 @@ A brigade goes by its name without its commander's, so the Iron Brigade is the s
 3. An attack by an enemy **beside the unit at its side** does 15% more damage.
 4. An attack by an enemy **beside the unit behind it** does 30% more damage, and the unit does not fire back.
    - **Cavalry on horseback does twice as much more**: 30% at the side and 60% from behind. On foot it does what the others do.
+   - **A charge.** Cavalry on horseback that attacks an enemy beside it, 3 tiles or more from where it began its turn, does 25% more damage on top of that, if it comes at the enemy's side or from behind, or if the enemy is pinned, stunned or routed. At the front of a unit that stands and faces it, a charge gets nothing. The tiles are counted in a straight line from where the turn began, not along the way ridden.
 5. Both shake its nerve, and so does fire from behind it at a distance ([morale](#morale)).
 6. A unit turns on its own side's turn:
    - toward the enemy it attacks;
    - the way the player says, with **Face**: it stays where it has moved to, without firing, and is done for the turn;
    - by itself, when it has done anything else it was told: toward the nearest enemy that can fight within 3 tiles, and with none so near, the way it came. A unit that is given no order keeps its facing.
    - A unit on guard turns toward the nearest enemy in its range, or within 3 tiles if that is more, each time its side ends the turn.
-7. On the enemy's turn a unit turns once: **to face the first enemy that attacks it in that turn**, beside it or at a distance, before the attack is worked out. So the first attack always meets its front: it does no more damage, takes nothing from its Nerve, and is fired back at. The unit does not turn again before the turn ends, and every attack after the first finds it as the first left it. It takes two to get at a unit's side or rear: one to turn it, and one to strike.
-   - A unit that is stunned, or not ready for an attack, does not turn: it is taken as it stands.
+7. On the enemy's turn a unit turns once: **to face the first enemy beside it that attacks it in that turn**, before the attack is worked out. So that attack always meets its front: it does no more damage, takes nothing from its Nerve, and is fired back at. The unit does not turn again before the turn ends, and every attack after it finds the unit as that one left it. It takes two beside a unit to get at its side or rear: one to turn it, and one to strike.
+   - **Fire from 2 or more tiles away turns nobody.** The unit stays as it stands, and still has its turn for the first enemy beside it.
+   - A unit that is stunned, **pinned**, or not ready for an attack, does not turn: it is taken as it stands. So guns and sharpshooters that pin a unit open its sides and rear to whoever comes next, for as long as it is pinned.
 8. A unit that comes onto the field, or rallies, faces the nearest enemy.
 9. Troops in a fort, earthworks or a sunken road have no side and no rear, and neither have the routed.
-10. There is no facing in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it, and in a replay from before units turned to face an attack they stand as they stood.
+10. There is no facing in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it, and in a replay from before units turned to face an attack they stand as they stood. In a replay from before 1.0.1 a unit turns to face the first attack of a turn from any distance, and when it is pinned.
 
 ### Fire
 
@@ -245,6 +247,7 @@ What else applies, multiplied together:
 - The commanders of both units (see 8), the veteran stars of both (see 12), and the difficulty (see 13).
 - Flanking, and lack of ammunition, under those optional rules (see 11). Jackson's men at the Deep Cut run out of cartridges at Second Bull Run without that rule too.
 - A bayonet charge, in [some battles](#conditions-of-single-battles).
+- A cavalry charge of 3 tiles or more ([facing](#facing)).
 - The [weather](#weather).
 - Darkness, night, the storms that belong to a battle, and a ship's extra armor, in [some battles](#conditions-of-single-battles).
 
@@ -275,7 +278,8 @@ Civilians, wagons, signal corps, ambulances and ordnance wagons do not attack.
 
 1. Some battles have places to take, each by one side only. Infantry can take them, and cavalry only while it is dismounted: on horseback it cannot. Dismounting ends its turn, so it can start on the place on its next one.
 2. An objective has 20 capture points. A unit on it that captures takes off its health in points. At 0 the place is taken. It goes on capturing at the end of each of its side's turns, until the place is taken or it gets another order.
-3. So a unit at full health needs two turns, if nobody drives it off.
+   - **Friends beside it help.** Each friendly unit on one of the 4 tiles beside the place that could take it itself takes off 2 points more. Guns, cavalry on horseback, and units that are routed or stunned do not help. In a replay from before 1.0.1 nobody does.
+3. So a unit at full health needs two turns, if nobody drives it off, and no place is taken in one: 10 and four helpers make 18.
 4. **Contested ground** (a standard rule): a place that is part taken stays so when the attackers leave. At the end of its owner's turn, a unit of theirs on it that can fight wins back its health in points, and with nobody on it, it gets back 2. It gets back none while an attacker stands on it.
 5. Without that rule, a place is back at full points as soon as the attackers leave it.
 
