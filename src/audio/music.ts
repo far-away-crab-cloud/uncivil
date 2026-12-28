@@ -15,6 +15,7 @@ import type { Tape } from './tape';
 import type { Side } from '../engine/sides';
 import { CAMPAIGN_TUNE, CAMPAIGN_TUNES, COSTLY_TUNE, DEFEAT_TUNE, IDLE_TUNE, MARCHES, MENU_TUNES, TITLE_TUNE, VALLEY_TUNE } from '@setting/audio/tunes';
 import type { TuneDef } from './tune';
+import { store } from '../store';
 
 /** 'crab' is the giant crab's boss music, looping without a gap while it lives. 'chosen' is a tune picked on the Music screen, and the rest after it. */
 type Playlist = GameList | 'chosen';
@@ -69,7 +70,7 @@ class MusicPlayer {
 
   constructor() {
     try {
-      const v = localStorage.getItem(STORAGE_KEY);
+      const v = store.getItem(STORAGE_KEY);
       if (v === 'off') this.enabled = false;
     } catch {
       /* storage unavailable */
@@ -141,7 +142,7 @@ class MusicPlayer {
   setEnabled(on: boolean) {
     this.enabled = on;
     try {
-      localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off');
+      store.setItem(STORAGE_KEY, on ? 'on' : 'off');
     } catch {
       /* ignore */
     }

@@ -2,6 +2,7 @@
 // the ones in many games do: each moves the difference that its players can't see into colors that they can.
 
 import type * as Phaser from 'phaser';
+import { store } from '../store';
 
 export type ColorFilter = 'off' | 'deutan' | 'protan' | 'tritan' | 'mono';
 
@@ -36,9 +37,9 @@ let filter: ColorFilter = 'off';
 let strength = 1;
 
 try {
-  const f = localStorage.getItem(KEY);
+  const f = store.getItem(KEY);
   filter = COLOR_FILTERS.find((x) => x.id === f)?.id ?? 'off';
-  const s = parseFloat(localStorage.getItem(STRENGTH_KEY) ?? '');
+  const s = parseFloat(store.getItem(STRENGTH_KEY) ?? '');
   if (s >= 0 && s <= 1) strength = s;
 } catch {
   // no storage: off
@@ -46,7 +47,7 @@ try {
 
 const keep = (key: string, value: string) => {
   try {
-    localStorage.setItem(key, value);
+    store.setItem(key, value);
   } catch {
     // not remembered, but it still works until the game is closed
   }

@@ -12,6 +12,7 @@ import { music } from './music';
 import { getDialogVoice, loudness } from '../ui/settings';
 import { say, stopSaying } from './speech';
 import type { Tape } from './tape';
+import { store } from '../store';
 
 const STORAGE_KEY = 'uncivil.sfx';
 const VOLUME = 0.6;
@@ -700,7 +701,7 @@ class SfxPlayer {
 
   constructor() {
     try {
-      if (localStorage.getItem(STORAGE_KEY) === 'off') this.enabled = false;
+      if (store.getItem(STORAGE_KEY) === 'off') this.enabled = false;
     } catch {
       /* storage unavailable */
     }
@@ -719,7 +720,7 @@ class SfxPlayer {
     this.enabled = on;
     if (!on) this.hush();
     try {
-      localStorage.setItem(STORAGE_KEY, this.enabled ? 'on' : 'off');
+      store.setItem(STORAGE_KEY, this.enabled ? 'on' : 'off');
     } catch {
       /* ignore */
     }

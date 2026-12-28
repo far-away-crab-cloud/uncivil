@@ -7,8 +7,10 @@
 //  - Files in assets/ have a hash of what is in them in their names, so a kept copy is always right.
 //  - version.json and files.json are never kept: they are how the game learns about new versions.
 
-const CACHE = 'uncivil-files';
 const PAGE = new URL('./', self.location).href;
+// the game at the top of a site keeps the name it always had; one in a folder, such as /next/, has a cache of its own (src/store.ts)
+const FOLDER = new URL(PAGE).pathname;
+const CACHE = FOLDER === '/' ? 'uncivil-files' : `uncivil-files${FOLDER}`;
 const ASSETS = new URL('assets/', self.location).href;
 const ALWAYS_ASK = ['version.json', 'files.json'].map((f) => new URL(f, self.location).href);
 /** How long to wait for the page before opening the kept copy, in ms. */

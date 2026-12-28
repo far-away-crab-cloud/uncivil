@@ -11,6 +11,11 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
  */
 /** Which war is built: the name of its tree. `SETTING=macedon npx vite build` builds the other one (tsconfig.macedon.json checks its types). */
 const SETTING = process.env.SETTING || 'uncivil';
+/**
+ * The room this build keeps its saves in (src/store.ts): none for the released game. `ROOM=uncivil-next` is the next version
+ * at /next/, and another war has its folder's name. A build with a room also asks search engines to leave it alone.
+ */
+const ROOM = process.env.ROOM ?? (SETTING === 'uncivil' ? '' : SETTING);
 const TREES = {
   '@setting': fileURLToPath(new URL(`./${SETTING}/src`, import.meta.url)),
   '@core': fileURLToPath(new URL('./src', import.meta.url)),
@@ -44,12 +49,18 @@ const fileList: Plugin = {
   },
 };
 
+/** A build for trying out is not for search engines: the released game's page is the one to find. */
+const notForSearch: Plugin = {
+  name: 'not-for-search',
+  transformIndexHtml: (html) => html.replace(/<meta name="robots" content="[^"]*" \/>/, '<meta name="robots" content="noindex, nofollow" />'),
+};
+
 export default defineConfig(({ mode }) => ({
   base: './',
   resolve: { alias: TREES },
-  plugins: mode === 'single' ? [viteSingleFile()] : [versionFile, fileList],
+  plugins: [...(ROOM ? [notForSearch] : []), ...(mode === 'single' ? [viteSingleFile()] : [versionFile, fileList])],
   // the commit the site was built from, for bug reports (GitHub Actions sets GITHUB_SHA)
-  define: { __VERSION__: JSON.stringify(process.env.npm_package_version ?? ''), __BUILD__: JSON.stringify(`${commit} ${new Date().toISOString().slice(0, 10)}`) },
+  define: { __ROOM__: JSON.stringify(ROOM), __VERSION__: JSON.stringify(process.env.npm_package_version ?? ''), __BUILD__: JSON.stringify(`${commit} ${new Date().toISOString().slice(0, 10)}`) },
   build: {
     outDir: mode === 'single' ? 'dist-single' : SETTING === 'uncivil' ? 'dist' : `dist-${SETTING}`,
     chunkSizeWarningLimit: 2000,

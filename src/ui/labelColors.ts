@@ -1,3 +1,4 @@
+import { store } from '../store';
 // The colors of the labels that tell units apart: the badge with a side's letter, and the flags of the groups (here the
 // corps) that its units belong to. A player can give each of them a color of their own, for their own units and for the
 // enemy's, whichever side they lead. Knows nothing about a particular war: what the groups are is up to the game.
@@ -26,7 +27,7 @@ export function readLabels(stored: string | null): [string, number][] {
 }
 
 try {
-  for (const [k, v] of readLabels(localStorage.getItem(KEY))) chosen.set(k, v);
+  for (const [k, v] of readLabels(store.getItem(KEY))) chosen.set(k, v);
 } catch {
   // no storage: the standard colors
 }
@@ -38,8 +39,8 @@ export const labelVersion = () => version;
 function changed() {
   version++;
   try {
-    if (chosen.size) localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(chosen)));
-    else localStorage.removeItem(KEY);
+    if (chosen.size) store.setItem(KEY, JSON.stringify(Object.fromEntries(chosen)));
+    else store.removeItem(KEY);
   } catch {
     // not remembered, but it still works until the game is closed
   }

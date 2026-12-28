@@ -3,6 +3,7 @@
 // particular game: actions.ts has the list of this one's.
 
 import type * as Phaser from 'phaser';
+import { store as kept } from '../store';
 
 /** Where an action works. Two actions can share a key if there is no place where both do. */
 export type Place = 'menus' | 'battle' | 'replay' | 'facing';
@@ -43,7 +44,7 @@ export function readKeys(stored: string | null, list: readonly Action[]): Map<st
 export function defineActions(list: readonly Action[]) {
   actions = list;
   try {
-    own = readKeys(localStorage.getItem(KEY), list);
+    own = readKeys(kept.getItem(KEY), list);
   } catch {
     own = new Map(); // no storage: the standard keys
   }
@@ -63,8 +64,8 @@ export function keysOf(id: string): string[] {
 
 function store() {
   try {
-    if (own.size) localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(own)));
-    else localStorage.removeItem(KEY);
+    if (own.size) kept.setItem(KEY, JSON.stringify(Object.fromEntries(own)));
+    else kept.removeItem(KEY);
   } catch {
     // not remembered, but it still works until the game is closed
   }

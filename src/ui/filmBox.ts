@@ -5,6 +5,7 @@ import type { Replay } from '../replay';
 import { add, openBox } from './pageBox';
 import type { FilmNews, FilmOptions } from './film';
 import { DIALOG_SECONDS, getDialogSeconds, getVolume } from './settings';
+import { store } from '../store';
 
 const KEY = 'uncivil.video';
 
@@ -28,7 +29,7 @@ const usual = (r: Replay): FilmOptions => ({
 function remembered(r: Replay): FilmOptions {
   const o = usual(r);
   try {
-    const kept = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<FilmOptions>;
+    const kept = JSON.parse(store.getItem(KEY) ?? '{}') as Partial<FilmOptions>;
     for (const k of Object.keys(o) as (keyof FilmOptions)[]) if (typeof kept[k] === typeof o[k] && k !== 'from' && k !== 'to') Object.assign(o, { [k]: k === 'levels' ? { ...o.levels, ...kept.levels } : kept[k] });
   } catch {
     /* the usual ones, then */
@@ -47,7 +48,7 @@ export function askFilm(replay: Replay, title: string): Promise<FilmOptions | nu
       ui.close();
       if (go) {
         try {
-          localStorage.setItem(KEY, JSON.stringify(o));
+          store.setItem(KEY, JSON.stringify(o));
         } catch {
           /* not remembered, then */
         }

@@ -9,6 +9,7 @@ import type { Side } from './engine/types';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 import { GOALS } from '@setting/scenario/medalGoals';
 import { SIDES, otherSide, forBoth } from './engine/sides';
+import { store } from './store';
 
 /** The best win from one side of a battle. */
 export interface Win {
@@ -68,7 +69,7 @@ function readMedals(saved: Record<string, Medal> | null) {
 }
 
 try {
-  readMedals(JSON.parse(localStorage.getItem(own(KEY)) ?? '{}') as Record<string, Medal> | null);
+  readMedals(JSON.parse(store.getItem(own(KEY)) ?? '{}') as Record<string, Medal> | null);
 } catch {
   /* storage unavailable or damaged: no medals yet */
 }
@@ -89,7 +90,7 @@ function readHonors(saved: Partial<Record<Side, Honor>> | null) {
   }
 }
 try {
-  readHonors(JSON.parse(localStorage.getItem(own(HONOR_KEY)) ?? '{}') as Partial<Record<Side, Honor>> | null);
+  readHonors(JSON.parse(store.getItem(own(HONOR_KEY)) ?? '{}') as Partial<Record<Side, Honor>> | null);
 } catch {
   /* storage unavailable or damaged */
 }
@@ -124,7 +125,7 @@ export function awardCampaign(c: Campaign): Side | null {
   if (best && margin(best) >= margin(points)) return null;
   honors[side] = { ...points };
   try {
-    localStorage.setItem(own(HONOR_KEY), JSON.stringify(honors));
+    store.setItem(own(HONOR_KEY), JSON.stringify(honors));
   } catch {
     /* ignore */
   }
@@ -133,7 +134,7 @@ export function awardCampaign(c: Campaign): Side | null {
 
 function save() {
   try {
-    localStorage.setItem(own(KEY), JSON.stringify(medals));
+    store.setItem(own(KEY), JSON.stringify(medals));
   } catch {
     /* ignore */
   }
@@ -151,7 +152,7 @@ export function replaceMedals(saved: { medals?: unknown; honors?: unknown } | nu
   readHonors(object(saved?.honors));
   save();
   try {
-    localStorage.setItem(own(HONOR_KEY), JSON.stringify(honors));
+    store.setItem(own(HONOR_KEY), JSON.stringify(honors));
   } catch {
     /* ignore */
   }
@@ -161,7 +162,7 @@ export function replaceMedals(saved: { medals?: unknown; honors?: unknown } | nu
 export function reloadMedals() {
   const read = (key: string): unknown => {
     try {
-      return JSON.parse(localStorage.getItem(own(key)) ?? 'null');
+      return JSON.parse(store.getItem(own(key)) ?? 'null');
     } catch {
       return null;
     }
