@@ -5,7 +5,7 @@ import type * as Phaser from 'phaser';
 import { TERRAIN, UNIT_STATS } from './engine/data';
 import { ruleList } from './engine/rules';
 import { battlesOf, campaigns, getCampaign, readCampaigns, reloadCampaign, replaceCampaign, savedCampaign } from './campaign';
-import { planOf } from '@setting/scenario/campaigns';
+import { planOf } from './war/campaigns';
 import { medalCount, reloadMedals, replaceMedals, savedMedals } from './medals';
 import { addProfile, battleAside, currentProfile, passOn, profiles, putBattleAside, removeProfile, setProfile, wipe } from './profiles';
 import { battleAsSaved } from './replay';

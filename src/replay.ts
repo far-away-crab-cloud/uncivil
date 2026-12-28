@@ -8,7 +8,7 @@ import { crabTurn, liveCrabs, spawnCrab } from './engine/crab';
 import { createGame, endTurn, type AdvancedRule } from './engine/rules';
 import { faceAll, FACINGS } from './engine/facing';
 import type { GameResult, GameState, Scenario, Side, Unit, UnitSpec } from './engine/types';
-import { annihilationVersion } from '@setting/scenario/annihilation';
+import { annihilationVersion } from './war/annihilation';
 import { battleBefore, waitingBefore } from '@setting/scenario/before';
 import { findBattle } from '@setting/scenario/index';
 

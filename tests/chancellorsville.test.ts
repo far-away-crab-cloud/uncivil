@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { canRout, checkVictory, createGame, shielded, STANDARD_RULES } from '../src/engine/rules';
 import { battleBefore } from '../src/replay';
-import { COMMANDS } from '@setting/scenario/command';
+import { COMMANDS } from '../src/war/command';
 import { findBattle } from '@setting/scenario/index';
 
 const battle = () => findBattle('chancellorsville-1863')!;

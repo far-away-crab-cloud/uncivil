@@ -7,7 +7,7 @@ import { awardCampaign, awardMedal, campaignMedal, goalsFor, honorFor, medalCoun
 import { addProfile, badName, currentProfile, putBattleAside, removeProfile, setProfile } from '../src/profiles';
 import { reloadCampaign } from '../src/campaign';
 import { reloadMedals } from '../src/medals';
-import { battlesIn, PLANS, plansFor, WAR, WAR_ORDER, whenFought } from '@setting/scenario/campaigns';
+import { battlesIn, PLANS, plansFor, WAR, WAR_ORDER, whenFought } from '../src/war/campaigns';
 import { notOffered, OFFERED } from '@setting/scenario/openPlans';
 import { HANDOVERS, OPENINGS } from '@setting/scenario/openings';
 import { BATTLES } from '@setting/scenario/index';

@@ -14,9 +14,9 @@ import { lineageName, MAX_STARS, STAR_DAMAGE, VETERAN_BONUS, VETERAN_COVER, VETE
 import { LOSS_POINTS, MERIT_MAX, MIN_READY, PROMOTED_AT, WEAR, WIN_POINTS } from '../src/campaign';
 import { CHANGE, NEXT, WEATHER, WEATHERS } from '../src/engine/weather';
 import { STATIONS, withClimate } from '@setting/scenario/climate';
-import { outlookOf } from '@setting/scenario/conditions';
+import { outlookOf } from '../src/war/conditions';
 import { BATTLES } from '@setting/scenario/index';
-import { turnsInWords } from '@setting/scenario/nights';
+import { turnsInWords } from '../src/war/nights';
 import { everyone } from '@setting/scenario/people';
 
 const TYPES = Object.keys(UNIT_STATS) as UnitType[];

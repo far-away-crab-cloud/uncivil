@@ -10,7 +10,7 @@ import type { GameState, Scenario, ScenarioEvent } from '../src/engine/types';
 import { endOf, Recorder } from '../src/replay';
 import { replayOk } from '../src/replays';
 import { withClimate } from '@setting/scenario/climate';
-import { annihilationVersion } from '@setting/scenario/annihilation';
+import { annihilationVersion } from '../src/war/annihilation';
 
 export type Kind = 'standard' | 'every rule' | 'annihilation';
 export const KINDS: Kind[] = ['standard', 'every rule', 'annihilation'];

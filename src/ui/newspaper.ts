@@ -2,7 +2,7 @@
 
 import * as Phaser from 'phaser';
 import type { Side } from '../engine/types';
-import { battlesIn } from '@setting/scenario/campaigns';
+import { battlesIn } from '../war/campaigns';
 import { findBattle } from '@setting/scenario/index';
 import { MEANWHILE } from '@setting/scenario/meanwhile';
 import { CAMPAIGN_OPENING, PAPERS, SUMTER_PRINT, type PaperPicture } from '@setting/scenario/papers';

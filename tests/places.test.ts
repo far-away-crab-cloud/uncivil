@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BATTLES, TUTORIAL } from '@setting/scenario';
-import { planOf } from '@setting/scenario/campaigns';
+import { planOf } from '../src/war/campaigns';
 import { captionOf, everyPlace, faceOf } from '@setting/scenario/places';
 
 const places = everyPlace();

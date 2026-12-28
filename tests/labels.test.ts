@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BATTLES } from '@setting/scenario';
 import { createGame } from '../src/engine/rules';
-import { chainOver } from '@setting/scenario/command';
+import { chainOver } from '../src/war/command';
 import { corpsColor, corpsOf } from '../src/ui/corps';
 import { chooseColor, chosenColor, GROUPS, inkOn, labelColor, labelVersion, lightness, readLabels, resetLabels, setOwnSide } from '../src/ui/labelColors';
 

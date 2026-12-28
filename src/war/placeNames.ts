@@ -1,12 +1,12 @@
 // Which places on the Places screen are named in a text, so that a click on the name can open their page. In a text about a
 // battle a name means the place on that battle's map. Anywhere else only a name that means one place in the whole war counts.
 
-import type { Scenario } from '@core/engine/types';
-import { formationsNamedIn, type About } from './formationNames';
-import { namedIn } from './named';
-import type { Formation } from './orderOfBattle';
-import type { Person } from './people';
-import { everyPlace, type Place } from './places';
+import type { Scenario } from '../engine/types';
+import { formationsNamedIn, type About } from '@setting/scenario/formationNames';
+import { namedIn } from '@setting/scenario/named';
+import type { Formation } from '@setting/scenario/orderOfBattle';
+import type { Person } from '@setting/scenario/people';
+import { everyPlace, type Place } from '@setting/scenario/places';
 
 /** Names on a map that are ordinary words. */
 const WORDS = new Set(['Canal', 'Crossroads', 'Lunette', 'Railroad', 'Torpedoes']);

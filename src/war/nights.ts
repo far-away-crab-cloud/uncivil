@@ -1,6 +1,7 @@
-import { CAPTURE_POINTS, NIGHT_CUT } from '@core/engine/data';
-import { namesOf, shieldingAtStart } from '@core/engine/rules';
-import { otherSide, type Scenario, type Side } from '@core/engine/types';
+import { CAPTURE_POINTS, NIGHT_CUT } from '../engine/data';
+import { namesOf, shieldingAtStart } from '../engine/rules';
+import { otherSide, type Scenario, type Side } from '../engine/types';
+import { SIDE } from '../engine/sides';
 
 /** Turn numbers in words: "turn 7", "turns 8 and 9", "turns 7, 9 and 16 to 18". */
 export function turnsInWords(turns: number[]): string {
@@ -27,7 +28,7 @@ export function shieldLine(b: Scenario, side: Side): string | null {
   if (mine.length) return `Your army cannot break while ${at(mine)}.`;
   const theirs = shieldingAtStart(b, otherSide(side));
   if (!theirs.length) return null;
-  return `The ${otherSide(side) === 'union' ? 'Union' : 'Confederate'} army cannot break while ${at(theirs)}: begin to take ${theirs.length > 1 ? 'one' : 'it'}, and it can.`;
+  return `The ${SIDE[otherSide(side)].name} army cannot break while ${at(theirs)}: begin to take ${theirs.length > 1 ? 'one' : 'it'}, and it can.`;
 }
 
 /**

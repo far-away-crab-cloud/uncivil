@@ -4,8 +4,8 @@
 import * as Phaser from 'phaser';
 import type { Side, Unit } from '../engine/types';
 import type { Scenario } from '../engine/types';
-import { kindOf, lanesOf, reigns, rowsOf, said, shortName, sizeOf } from '@setting/scenario/armyChart';
-import { menShort } from '@setting/scenario/men';
+import { kindOf, lanesOf, reigns, rowsOf, said, shortName, sizeOf } from '../war/armyChart';
+import { menShort } from '../war/men';
 import { leadersOf, type Day, type Formation, type Post } from '@setting/scenario/orderOfBattle';
 import { personNamed } from '@setting/scenario/people';
 import { makeUnitIcon } from './draw';

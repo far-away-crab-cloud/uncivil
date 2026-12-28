@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { battleLink, slug } from '../src/battleLink';
 import { UNIT_STATS } from '../src/engine/data';
 import type { Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
-import { battlesIn, PLANS, type Plan } from '@setting/scenario/campaigns';
+import { battlesIn, PLANS, type Plan } from '../src/war/campaigns';
 import { BATTLES } from '@setting/scenario/index';
 import { notOffered } from '@setting/scenario/openPlans';
 import { PAPERS, realPicture } from '@setting/scenario/papers';

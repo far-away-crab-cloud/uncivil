@@ -3,7 +3,7 @@
 import { own } from './profiles';
 import type { BattleRecord } from './campaign';
 import { campaignOf, campaigns, finishedAs, nextBattle, standing, type Campaign } from './campaign';
-import { battlesFor, PLANS } from '@setting/scenario/campaigns';
+import { battlesFor, PLANS } from './war/campaigns';
 import { wholePercent } from './engine/rules';
 import type { Side } from './engine/types';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';

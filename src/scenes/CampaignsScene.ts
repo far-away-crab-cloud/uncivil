@@ -6,7 +6,7 @@ import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { campaignOf, chooseCampaign, getCampaign, lockedBy, LOSS_POINTS, marching, nextBattle, nextPlan, openBattles, openIn, planSide, restartWar, standing, startCampaign, takeUpWar, theaterOf, victories, warSoFar, warStep, WIN_POINTS, type Campaign } from '../campaign';
 import type { Side } from '../engine/types';
-import { battlesIn, planOf, plansFor, spanOf, WAR, WAR_ORDER, type Plan } from '@setting/scenario/campaigns';
+import { battlesIn, planOf, plansFor, spanOf, WAR, WAR_ORDER, type Plan } from '../war/campaigns';
 import { HANDOVERS } from '@setting/scenario/openings';
 import { notOffered } from '@setting/scenario/openPlans';
 import { starsIn, wonOrLost } from '../medals';

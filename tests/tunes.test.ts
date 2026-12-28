@@ -8,7 +8,7 @@ import { ALL_TUNES, listOf, perform, tuneOf } from '../src/audio/music';
 import type { Players } from '../src/audio/players';
 import { CAMPAIGN_TUNE, IDLE_TUNE, MARCHES } from '@setting/audio/tunes';
 import { BATTLES } from '@setting/scenario';
-import { PLANS } from '@setting/scenario/campaigns';
+import { PLANS } from '../src/war/campaigns';
 
 /** Those written as a melody. The crab's and Chamberlain's are arranged in code. */
 const WRITTEN = ALL_TUNES.filter((t) => t.abc && t.style !== 'patter' && t.id !== 'crab');

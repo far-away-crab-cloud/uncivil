@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { capture, createGame, endTurn, holdsAll, shielded, STANDARD_RULES } from '../src/engine/rules';
 import type { GameState } from '../src/engine/types';
 import { battleAsSaved, Player, Recorder, type Replay } from '../src/replay';
-import { COMMANDS, everyUnit } from '@setting/scenario/command';
+import { COMMANDS, everyUnit } from '../src/war/command';
 import { findBattle } from '@setting/scenario/index';
-import { menOf } from '@setting/scenario/men';
+import { menOf } from '../src/war/men';
 import { SEVEN_PINES_HISTORY } from '@setting/scenario/sevenpinesHistory';
 import { start } from './playOut';
 

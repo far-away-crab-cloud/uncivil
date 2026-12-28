@@ -1,36 +1,10 @@
-// The campaigns. Each follows one army for a few battles, then the story goes to another army, and a later campaign
-// takes the first one up again. They are listed in the order in which the story tells them. The whole war is the last: it leads through all of a side's campaigns (WAR_ORDER).
-// Each army's campaign belongs to its side: the Union's are listed first, then the Confederacy's.
+// The campaigns of this war, and the order they are led in when the whole of it is played (src/war/campaigns.ts has what is asked of them).
 
-import type { Scenario, Side } from '@core/engine/types';
-import type { RegionId } from '../ui/regions';
-import { BATTLES } from './index';
-import { notOffered } from './openPlans';
+import type { Side } from '@core/engine/types';
+import { WAR, type Plan } from '@core/war/campaignShape';
 
-export interface Plan {
-  id: string;
-  name: string;
-  /** Its row on the timeline, shared by the campaigns of one army, and its number among them. */
-  army: string;
-  numeral: string;
-  /** Whose army it is, the only side that can be led. Null for the whole war, where it can be either. */
-  side: Side | null;
-  /** Battle ids. Null for all of them. */
-  battles: string[] | null;
-  /** The map of the country it is fought in. */
-  map: RegionId;
-  /** The campaign that has to be finished before this one opens. */
-  after?: string;
-  /** Beside the main story: it can be played at any time. */
-  aside?: boolean;
-  about: string;
-  /** What the real war had come to at its end. */
-  ending: string;
-  /** It ends with Lee's surrender. */
-  surrender?: boolean;
-}
-
-export const WAR = 'war';
+/** The year the war began: battles are placed in time by the months since its start. */
+export const YEAR_ONE = 1861;
 
 const SURRENDER =
   'However your campaign went, this is how the real one ended. General Lee surrendered his army to General Grant, who let the men go home. The other Confederate armies soon gave up too. The Union was saved, and slavery was abolished.';
@@ -308,47 +282,3 @@ export const WAR_ORDER: Record<Side, string[]> = {
   confederate: ['virginia-1', 'confederate-far-west', 'mississippi-1', 'confederate-tennessee-1', 'confederate-coast', 'confederate-valley', 'virginia-2', 'mississippi-2', 'confederate-tennessee-2', 'confederate-tennessee-3', 'virginia-3'],
 };
 
-export const planOf = (id: string): Plan => PLANS.find((p) => p.id === id) ?? PLANS[PLANS.length - 1];
-
-/** The campaigns that are offered for now, in the order of the list. */
-export const offeredPlans = (): Plan[] => PLANS.filter((p) => !notOffered(p.id));
-
-/**
- * Whether a battle can be picked from the list of battles for now: it is in a campaign that is offered. The others are in the game
- * and not on the list, until a campaign that has them is opened: a saved one, a replay, the papers and the people are as before.
- */
-export const battleOffered = (id: string): boolean => offeredPlans().some((p) => !p.battles || p.battles.includes(id));
-
-/** The battles on the list, in the order of the list. */
-export const offeredBattles = (): Scenario[] => BATTLES.filter((b) => battleOffered(b.id));
-
-/** The campaigns that a side can lead: its armies', and the whole war. Those that are not offered are left out. */
-export const plansFor = (side: Side): Plan[] => offeredPlans().filter((p) => !p.side || p.side === side);
-
-/** The battles of a campaign that a side can lead: without Fort Sumter for the Confederates. All of them when nobody leads. */
-export const battlesFor = (id: string, side: Side | null | undefined): Scenario[] => battlesIn(id).filter((b) => !b.onlySide || !side || b.onlySide === side);
-
-/** The battles of a campaign by date, without any that are not in the game yet. */
-export const battlesIn = (id: string): Scenario[] => {
-  const { battles } = planOf(id);
-  return battles ? BATTLES.filter((b) => battles.includes(b.id)) : BATTLES;
-};
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** When a battle began, in months after the start of 1861. */
-export function whenFought(b: Scenario): number {
-  const month = Math.max(0, MONTHS.indexOf(b.date.slice(0, 3)));
-  const day = Number(b.date.match(/\d+/)?.[0] ?? 1);
-  const year = Number(b.date.match(/\d{4}/)?.[0] ?? 1861) - (month === 11 && b.date.includes('Jan') ? 1 : 0);
-  return (year - 1861) * 12 + month + (Math.min(day, 31) - 1) / 31;
-}
-
-/** "Apr 1861" for a number of months after the start of 1861. */
-const monthName = (when: number): string => `${MONTHS[Math.floor(when) % 12]} ${1861 + Math.floor(when / 12)}`;
-
-/** "Apr 1861 to Sep 1862", for a campaign. */
-export function spanOf(id: string): string {
-  const all = battlesIn(id);
-  return `${monthName(whenFought(all[0]))} to ${monthName(whenFought(all[all.length - 1]))}`;
-}

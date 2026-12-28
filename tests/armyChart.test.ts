@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kindOf, lanesOf, reigns, rowsOf, shortName, sizeOf, wallOf } from '@setting/scenario/armyChart';
+import { kindOf, lanesOf, reigns, rowsOf, shortName, sizeOf, wallOf } from '../src/war/armyChart';
 import { BATTLES } from '@setting/scenario/index';
 import { daysOf, formations, type Post } from '@setting/scenario/orderOfBattle';
 

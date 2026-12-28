@@ -3,7 +3,7 @@
 import type { BattleRecord } from '../campaign';
 import { wholePercent } from '../engine/rules';
 import type { Scenario, Side } from '../engine/types';
-import { planOf } from '@setting/scenario/campaigns';
+import { planOf } from '../war/campaigns';
 import { BATTLES, findBattle } from '@setting/scenario/index';
 import { MEANWHILE } from '@setting/scenario/meanwhile';
 import { CAMPAIGN_OPENING, PAPERS, realPicture, SUMTER_PRINT, type PaperPicture } from '@setting/scenario/papers';

@@ -184,7 +184,7 @@ There are no objectives to capture, no turn limit and no routs: the first side t
 every enemy unit on the field wins, even if reinforcements are still on the way. Once the battle's normal turn limit has
 passed, computer units stop guarding their positions and come after you. A watched battle in
 historical mode follows the real movements first, then the computer fights it to the end.
-The larger army has the advantage. The tutorial is not affected. The code is in `uncivil/src/scenario/annihilation.ts`.
+The larger army has the advantage. The tutorial is not affected. The code is in `src/war/annihilation.ts`.
 
 ## Advanced rules
 
@@ -1122,6 +1122,8 @@ The rules, the computer's play and the screens are meant to serve other wars too
 
 Code in one tree imports code of the other by two names only, `@setting/...` for `uncivil/src/...` and `@core/...` for `src/...` (`tsconfig.json`, `vite.config.ts`, `vitest.config.ts`). A picture or a sound is reached by its path, because the build follows only paths there.
 
+**What is asked of a war** is in `src/war/`: what a campaign and a command are (`campaignShape.ts`, `commandShape.ts`), and everything that is worked out the same way for any war from its own lists: which campaigns and battles are offered (`campaigns.ts`), who leads whom (`command.ts`, `forces.ts`, `armyTree.ts`, `armyChart.ts`, `commands.ts`), how many men a unit had (`men.ts`), the weather forecast, the nights, the places named in a text, a battle to the last unit. The lists themselves stay with the war: `uncivil/src/scenario/plans.ts`, `chains.ts`, `menCounts.ts`. A second war is built with `SETTING=<its folder>` (`vite.config.ts`, `vitest.config.ts`), and `tsconfig.macedon.json` checks the engine against Macedon's tree.
+
 **The two sides** are the war's own. `uncivil/src/sides.ts` says which two they are (`union` and `confederate`, the words the battles, the save files and the replays have), what each is called in a sentence, its colors, its letter and its shape. Nothing in `src/` spells a side out: it asks `src/engine/sides.ts`, which has `SIDES`, `FIRST` and `SECOND`, `otherSide`, `forBoth` and the words (`SIDE[side].name`, `They(side)`, `oneOrMany(side, 'has', 'have')`). The first side is the one the score of a battle is counted for and the one that stands in where none is given. A build has one war: `@setting` points at its tree.
 
 **The kinds of unit** are the war's own too. `uncivil/src/units.ts` lists them (`UnitType`), with what each is called, how far it moves and fires, what it does to each of the others, what every kind of ground costs it, and what it can do that not every kind can: `can: ['builds', 'burns']` for engineers, `['sails', 'overWalls', 'armored']` for an ironclad, and the kind cavalry becomes on foot (`afoot`). The rules name no kind. They ask `src/engine/kinds.ts`: `can(unit.type, 'sails')`, `kindsThat('battery')`, and `FOOT` for the kind that stands for men on foot. `Trait` there lists everything that can be asked, with what each means. A new war gives its own kinds the ones that fit, and a rule that needs something new adds it to that list.
@@ -1207,7 +1209,7 @@ scripts/
 
 Copy `uncivil/src/scenario/bullrun.ts` and add it to `BATTLES` and `CAMPAIGN_STORY` in
 `uncivil/src/scenario/index.ts`. It then appears on the battle selection screen and in the
-campaign. Put it in its campaigns in `uncivil/src/scenario/campaigns.ts`, and in the same place in this file, under The battles and Victory conditions (`tests/readme.test.ts` checks that). `edge` is the unit a side gets for winning the battle before it. Maps are arrays of strings using this legend:
+campaign. Put it in its campaigns in `uncivil/src/scenario/plans.ts`, and in the same place in this file, under The battles and Victory conditions (`tests/readme.test.ts` checks that). `edge` is the unit a side gets for winning the battle before it. Maps are arrays of strings using this legend:
 `.` fields, `=` road, `#` railroad, `f` woods, `h` hill, `~` river, `F` ford,
 `B` bridge, `o` farmhouse, `t` village, `*` objective, `w` deep water,
 `s` sunken road, `W` fort wall, `d` ditch, `x` stumps and wire, `u` deep mud, `r` standing corn. Units get AI standing orders

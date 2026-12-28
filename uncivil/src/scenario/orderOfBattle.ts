@@ -3,9 +3,9 @@
 
 import type { Scenario, Side, UnitSpec } from '@core/engine/types';
 import { lineageOf } from '@core/engine/veterans';
-import { COMMANDS, everyUnit, type Command } from './command';
+import { COMMANDS, everyUnit, type Command } from '@core/war/command';
 import { BATTLES } from './index';
-import { menOf } from './men';
+import { menOf } from '@core/war/men';
 
 /** From the largest to the smallest, as the select box lists them. */
 export const LEVELS = ['Armies', 'Corps', 'Divisions', 'Brigades', 'Battalions', 'Regiments', 'Batteries', 'Fleets and ships', 'Others'] as const;

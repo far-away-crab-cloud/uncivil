@@ -3,7 +3,7 @@
 import type * as Phaser from 'phaser';
 import { withChoices } from '@setting/scenario/formationNames';
 import { findBattle } from '@setting/scenario';
-import type { Page } from '@setting/scenario/placeNames';
+import type { Page } from '../war/placeNames';
 import type { Place } from '@setting/scenario/places';
 import { clipped, endOf } from './clipped';
 import { linkFormations, linkWords } from './links';

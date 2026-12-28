@@ -1,10 +1,10 @@
 // What a battle's description says of the time of day, the weather to expect and the state of the ground, and for a random
 // battle everything else that the dice made of it.
 
-import { timeOf } from '@core/engine/clock';
-import type { GameState, Scenario } from '@core/engine/types';
-import { chances, hourOf, WEATHER, WEATHERS, warmth } from '@core/engine/weather';
-import { withClimate } from './climate';
+import { timeOf } from '../engine/clock';
+import type { GameState, Scenario } from '../engine/types';
+import { chances, hourOf, WEATHER, WEATHERS, warmth } from '../engine/weather';
+import { withClimate } from '@setting/scenario/climate';
 
 const at = (sc: Scenario, turn: number) => ({ scenario: sc, turn }) as GameState;
 const list = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words.join());

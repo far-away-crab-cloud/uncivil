@@ -2,7 +2,7 @@
 // brigades beside them. Only the arrangement is here; src/ui/armyView.ts draws it.
 
 import { menOf } from './men';
-import { aloneIn, formations, levelOfUnit, type Day, type Formation, type Post } from './orderOfBattle';
+import { aloneIn, formations, levelOfUnit, type Day, type Formation, type Post } from '@setting/scenario/orderOfBattle';
 
 export interface Group {
   /** The division, or null for what is directly under the corps. */

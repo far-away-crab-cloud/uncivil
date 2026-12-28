@@ -3,7 +3,7 @@ import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import type { Side } from '../engine/types';
 import { ANNIHILATION_GOALS, campaignMedal, goalsFor, honorFor, MAX_STARS, medalFor, MEDAL_BATTLES, starsFor } from '../medals';
-import { battleOffered, battlesFor, battlesIn, PLANS, WAR, type Plan } from '@setting/scenario/campaigns';
+import { battleOffered, battlesFor, battlesIn, PLANS, WAR, type Plan } from '../war/campaigns';
 import { notOffered } from '@setting/scenario/openPlans';
 import { TUTORIAL } from '@setting/scenario/index';
 import { averageStars, makeCampaignMedal, makeMedal, makeMedalBox, makeSideMark, makeStars, makeWarMedal } from '../ui/medal';

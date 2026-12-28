@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { askedBattle, battleLink, slug } from '../src/battleLink';
-import { battleOffered } from '@setting/scenario/campaigns';
+import { battleOffered } from '../src/war/campaigns';
 import { BATTLES } from '@setting/scenario/index';
 
 const offered = BATTLES.filter((b) => battleOffered(b.id));

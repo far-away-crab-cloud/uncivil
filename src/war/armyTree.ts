@@ -1,16 +1,16 @@
 // Both armies as a tree, for the Units tab: every commander, by rank, over the units that are his.
 
-import { displayHp, dueTurn, hasRule } from '@core/engine/rules';
-import { standsFirm } from '@core/engine/bonus';
-import { FIRM, nerveReplies } from '@core/engine/morale';
-import type { Character, GameState, Side, UnitSpec } from '@core/engine/types';
-import type { VeteranNews } from '@core/campaign';
+import { displayHp, dueTurn, hasRule } from '../engine/rules';
+import { standsFirm } from '../engine/bonus';
+import { FIRM, nerveReplies } from '../engine/morale';
+import type { Character, GameState, Side, UnitSpec } from '../engine/types';
+import type { VeteranNews } from '../campaign';
 import { menSaid } from './men';
-import { lineageOf, STAR_GIVES, veteranStars } from '@core/engine/veterans';
-import { whyUnder } from '@core/ui/unitRow';
+import { lineageOf, STAR_GIVES, veteranStars } from '../engine/veterans';
+import { whyUnder } from '../ui/unitRow';
 import { COMMANDS, everyUnit, leaderOf, type Command } from './command';
-import { personOf } from './leaders';
-import { personNamed } from './people';
+import { personOf } from '@setting/scenario/leaders';
+import { personNamed } from '@setting/scenario/people';
 
 export type TreeRow =
   | { kind: 'command'; depth: number; name: string; post: string; stars: number; person: Character; command: Command | null }

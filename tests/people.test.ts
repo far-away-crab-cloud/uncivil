@@ -1,6 +1,6 @@
 // Whom the names in a battle mean, for the links from the side panel to the People screen.
 import { describe, expect, it } from 'vitest';
-import { commandLine } from '@setting/scenario/command';
+import { commandLine } from '../src/war/command';
 import { personNamed } from '@setting/scenario/people';
 import { BATTLES } from '@setting/scenario';
 import { createGame } from '../src/engine/rules';

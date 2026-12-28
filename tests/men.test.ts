@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { battlesIn } from '@setting/scenario/campaigns';
+import { battlesIn } from '../src/war/campaigns';
 import { BATTLES } from '@setting/scenario/index';
-import { MEN_IN, menSaid, menShort, TOTAL_IN, totalSaid } from '@setting/scenario/men';
+import { MEN_IN, menSaid, menShort, TOTAL_IN, totalSaid } from '../src/war/men';
 
 const PMC = ['potomac-1', 'potomac-2', 'potomac-3'].flatMap((p) => battlesIn(p));
 

@@ -1,7 +1,7 @@
 // The turns left, in the list of objectives.
 import { describe, expect, it } from 'vitest';
 import { createGame, endTurn, holdOut } from '../src/engine/rules';
-import { annihilationVersion } from '@setting/scenario/annihilation';
+import { annihilationVersion } from '../src/war/annihilation';
 import { BATTLES, TUTORIAL } from '@setting/scenario';
 
 describe('holding out', () => {
