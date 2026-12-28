@@ -167,7 +167,7 @@ def flags():
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle to a column and a gray one after them.
 METALS = [((190, 120, 62), (126, 72, 34), (232, 168, 108)), ((186, 192, 204), (112, 120, 136), (238, 242, 248)), ((238, 190, 56), (160, 112, 24), (255, 232, 140))]
 GRAY = ((150, 150, 150), (96, 96, 96), (196, 196, 196))
-RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
+RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'issus': ((70, 60, 130), (240, 196, 60)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
            'macedon': ((176, 36, 44), (240, 196, 60)), 'persia': ((38, 70, 150), (240, 196, 60))}
 
 
@@ -204,6 +204,13 @@ def medal(what, metal, size=(44, 64), big=1):
         # a river
         for dy in (-5, 0, 5):
             d.line([(cx - r + 5 + k * 2, cy + dy + round(2 * math.sin(k * 0.9))) for k in range(r - 4)], fill=dark + (255,), width=2)
+    elif what == 'issus':
+        # the wheel of the chariot that the Great King left behind
+        d.ellipse((cx - 9, cy - 9, cx + 9, cy + 9), outline=dark + (255,), width=2)
+        for k in range(4):
+            a = k * math.pi / 4
+            d.line([(cx - round(8 * math.cos(a)), cy - round(8 * math.sin(a))), (cx + round(8 * math.cos(a)), cy + round(8 * math.sin(a)))], fill=dark + (255,))
+        d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=dark + (255,))
     elif what == 'scouts':
         # a horse's head
         d.polygon([(cx - 6, cy + 8), (cx - 3, cy - 3), (cx + 1, cy - 9), (cx + 3, cy - 5), (cx + 8, cy + 1), (cx + 6, cy + 4), (cx + 1, cy + 1), (cx + 3, cy + 8)], fill=dark + (255,))
@@ -212,7 +219,7 @@ def medal(what, metal, size=(44, 64), big=1):
 
 
 def medals():
-    battles = ['scouts', 'granicus', 'gaugamela', 'gray']
+    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gray']
     sheet = Image.new('RGBA', (44 * len(battles), 192), (0, 0, 0, 0))
     for row, metal in enumerate(METALS):
         for col, what in enumerate(battles):
@@ -449,6 +456,8 @@ def generated():
     save(raw('raw', 'portraits.png'), 'portraits', 'portraits-1.png')
     save(raw('raw', 'portraits-2.png'), 'portraits', 'portraits-2.png')
     save(raw('raw', 'place-granicus.png').convert('RGB'), 'places', 'granicus.png')
+    save(raw('raw', 'portraits-3.png'), 'portraits', 'portraits-3.png')
+    save(raw('raw', 'place-issus.png').convert('RGB'), 'places', 'pinarus.png')
     save(raw('raw', 'generals.png'), 'menu', 'generals.png')
     for name in ('macedon-victory', 'persia-victory', 'defeat'):
         save(raw('raw', name + '.png'), 'scenes', name + '.png')

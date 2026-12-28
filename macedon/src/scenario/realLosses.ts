@@ -13,6 +13,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Arrian\'s Macedonian figure is believed to be low. Eight Persian commanders were killed, among them Spithridates, Mithridates and Niphates.',
   },
+  'issus-333bc': {
+    strength: {
+      macedon: { text: '30,000 to 40,000 by modern estimates: no ancient writer counts it on the day', men: 35000 },
+      persia: { text: '50,000 to 100,000 by modern estimates (Arrian and Plutarch: 600,000; Diodorus and Justin: 500,000; Curtius: 312,000)', men: 75000 },
+    },
+    losses: {
+      macedon: { total: '450 (Diodorus: 300 foot and 150 horse) or 182 (Curtius), with 504 wounded' },
+      persia: { total: 'about 100,000, of them 10,000 horsemen, in every ancient account: more than may have been on the field' },
+    },
+    note: 'Arrian says that 120 Macedonians of note fell in the gap in the phalanx alone, among them Ptolemy, son of Seleucus. The Persian dead included Arsames, Rheomithres and Atizyes, who had got away from the Granicus, and Sabaces, Satrap of Egypt.',
+  },
   'gaugamela-331bc': {
     strength: {
       macedon: { text: 'about 47,000 (Arrian: 7,000 horse and 40,000 foot)', men: 47000 },

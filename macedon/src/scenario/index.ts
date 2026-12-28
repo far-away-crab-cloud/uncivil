@@ -2,6 +2,7 @@
 import type { Scenario, Side } from '@core/engine/types';
 import { GAUGAMELA } from './gaugamela';
 import { GRANICUS } from './granicus';
+import { ISSUS } from './issus';
 import { isRandomBattle, randomBattleById } from './random';
 import { DRILL } from './drill';
 
@@ -9,7 +10,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [GRANICUS, GAUGAMELA];
+export const BATTLES: Scenario[] = [GRANICUS, ISSUS, GAUGAMELA];
 
 export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -21,6 +22,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'King Philip of Macedon spent twenty years building an army to invade Asia with, and was murdered before he could use it. His son Alexander is twenty-one. He has put down two revolts at home, borrowed the money for the crossing, and landed near Troy with thirty-seven thousand men and food for a month. The satraps of the western provinces are three days ahead, behind a river.',
     persia:
       'The Great King has not come himself: a young king of Macedon with an empty treasury is a matter for the satraps of the coast. They have met at Zeleia with their cavalry and the Greeks in their pay. Memnon of Rhodes has advised them to burn the country and fall back. Arsites, whose country it is, has refused, and the others have agreed with him. They have drawn up behind the river Granicus.',
+  },
+  [ISSUS.id]: {
+    macedon:
+      'In a year and a half King Alexander has taken the coast of Asia Minor city by city, so that the Persian fleet has nowhere to land. Memnon of Rhodes, who was carrying the war to Greece by sea, has died of a fever. The Great King has raised an army at Babylon and come west with it himself. King Alexander marched down the coast into Syria to meet him, and has just been told that the Great King is behind him. He did not believe it until he had sent a ship to look.',
+    persia:
+      'The satraps lost the coast, and Memnon of Rhodes, who might have won it back, is dead. So the Great King has come himself, with the largest army that anybody has seen. He waited for the Macedonian on a wide plain at Sochi, in Syria, and the Macedonian did not come. The Great King has crossed the mountains to look for him, and has come out on the coast at Issus, behind him and across his road home. The plain there is a mile and a half wide.',
   },
   [GAUGAMELA.id]: {
     macedon:

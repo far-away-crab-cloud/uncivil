@@ -30,6 +30,31 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Battle_of_the_Granicus', own: false,
   },
   {
+    id: 'pinarus', name: 'Pinarus', where: 'Cilicia, now the province of Hatay in southern Turkey', on: 'issus-333bc',
+    about: 'A stream that runs from the Amanus mountains into the Gulf of Issus. It is either the Payas or the Deli Çay, seven miles apart: the width of the plain as the ancient writers give it fits the Payas better. In November it can be waded anywhere, but its north bank is steep in places.',
+    page: 'Battle_of_Issus', own: false,
+  },
+  {
+    id: 'issus', name: 'Issus', where: 'At the head of the Gulf of Issus, Cilicia', on: 'issus-333bc',
+    about: 'A town on the coast road. King Alexander left his sick there when he marched south into Syria. The Great King came down on it from the mountains behind him, and had them killed.',
+    page: 'Issus_(Cilicia)', own: true,
+  },
+  {
+    id: 'gulf-of-issus', name: 'The sea', where: 'The Gulf of Issus, now the Gulf of İskenderun', on: 'issus-333bc',
+    about: 'The north-eastern corner of the Mediterranean. King Alexander ordered General Parmenion to keep the left of the line touching the water, so that nothing could ride round it.',
+    page: 'Battle_of_Issus', own: false,
+  },
+  {
+    id: 'stockade', name: 'The stockade', where: 'The north bank of the Pinarus', on: 'issus-333bc',
+    about: 'Where his bank was not steep enough, the Great King had it fenced with stakes. Arrian says that the Macedonians took this as proof that he was already beaten in his own mind.',
+    page: 'Battle_of_Issus', own: false,
+  },
+  {
+    id: 'mountainside', name: 'The mountainside', where: 'The foot of the Amanus mountains, south of the Pinarus', on: 'issus-333bc',
+    about: 'The mountains curve round the plain like a bay. The Great King sent men along them who came out behind the Macedonian right wing, and were chased up the slope by archers.',
+    page: 'Battle_of_Issus', own: false,
+  },
+  {
     id: 'gaugamela', name: 'Gaugamela', where: 'Assyria, now northern Iraq', on: 'gaugamela-331bc',
     about: 'A village whose name is said to mean "the camel\'s house". The battle was fought on the plain some miles from it, and the ancient writers often name the battle after the city of Arbela instead, which is seventy miles away and easier to say. The field has not been found for sure: Tel Gomel, north-east of Mosul, is the place most often proposed.',
     page: 'Battle_of_Gaugamela', own: false,
@@ -57,7 +82,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'granicus-334bc': 'granicus', 'gaugamela-331bc': 'gaugamela' };
+const FACE: Record<string, string> = { 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

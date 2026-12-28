@@ -1119,7 +1119,7 @@ The rules, the computer's play and the screens are meant to serve other wars too
 
 - **`src/`** is the engine and its screens. It should know of no war in particular.
 - **`uncivil/`** is the American Civil War: its battles, people, places and texts (`uncivil/src/scenario`), its pictures and sounds (`uncivil/src/assets`), the sources of its art (`uncivil/art`) and the pictures of its site (`uncivil/site`). It has the same folders as the project has, so a thing is found where it would be in `src/`. Another war gets a tree of its own beside it.
-- **`macedon/`** is the second war: Alexander against Persia, with two battles so far, the Granicus and Gaugamela, and a campaign of them for each side (`macedon/TODO.md` has the plan for the rest). `npm run dev --setting=macedon` runs it, `SETTING=macedon npm run build` builds it into `dist-macedon`, and `SETTING=macedon npx vitest run` runs its tests (`macedon/tests`). [macedon/TODO.md](macedon/TODO.md) has where it stands. It is not published.
+- **`macedon/`** is the second war: Alexander against Persia, with three battles so far, the Granicus, Issus and Gaugamela, and a campaign of them for each side (`macedon/TODO.md` has the plan for the rest). `npm run dev --setting=macedon` runs it, `SETTING=macedon npm run build` builds it into `dist-macedon`, and `SETTING=macedon npx vitest run` runs its tests (`macedon/tests`). [macedon/TODO.md](macedon/TODO.md) has where it stands. It is not published.
 
 Code in one tree imports code of the other by two names only, `@setting/...` for `uncivil/src/...` and `@core/...` for `src/...` (`tsconfig.json`, `vite.config.ts`, `vitest.config.ts`). A picture or a sound is reached by its path, because the build follows only paths there.
 

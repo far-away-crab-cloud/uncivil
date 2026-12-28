@@ -9,6 +9,7 @@ export const PAPER = {
 export const FRONT_PAGES: Record<string, (keyof typeof PAPER)[]> = {
   'scouts-331bc': ['herald', 'lancer', 'tent'],
   'granicus-334bc': ['herald', 'king', 'lancer', 'pike', 'persianLancer', 'javelin', 'persianStandard', 'standard', 'persianHerald', 'rest'],
+  'issus-333bc': ['herald', 'greatKing', 'king', 'lancer', 'pike', 'persianLancer', 'javelin', 'persianStandard', 'standard', 'persianHerald', 'rest'],
   'gaugamela-331bc': ['herald', 'greatKing', 'pike', 'chariot', 'king', 'elephant', 'lancer', 'persianLancer', 'javelin', 'persianStandard', 'standard', 'camel', 'persianHerald', 'rest'],
 };
 export const FRONT_ANY: (keyof typeof PAPER)[] = ['herald'];

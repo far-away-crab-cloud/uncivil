@@ -2,7 +2,7 @@
 //
 // Gaugamela was fought on a dry, dusty day (Curtius 4.15 on the dust). The figures are today's averages for Mosul, the nearest
 // city that has them, rounded: nobody measured the weather of 331 BC, and they are here so that an October day in Assyria is
-// warm and almost never wet.
+// warm and almost never wet. The Granicus has those of Çanakkale and Issus those of İskenderun, from memory and roughly.
 import type { Climate, Scenario } from '@core/engine/types';
 
 interface Station {
@@ -24,6 +24,22 @@ export const STATIONS = {
     snow: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     sun: [50, 55, 60, 65, 75, 90, 95, 95, 90, 80, 65, 50],
   },
+  canakkale: {
+    city: 'Çanakkale',
+    high: [49, 50, 55, 63, 73, 82, 87, 87, 80, 69, 59, 52],
+    low: [38, 38, 41, 47, 55, 63, 68, 68, 61, 54, 47, 41],
+    wet: [12, 11, 10, 9, 6, 4, 2, 2, 4, 7, 10, 13],
+    snow: [2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    sun: [35, 40, 50, 60, 70, 80, 88, 88, 78, 62, 45, 35],
+  },
+  iskenderun: {
+    city: 'İskenderun',
+    high: [59, 61, 66, 73, 79, 84, 88, 89, 87, 81, 71, 62],
+    low: [47, 49, 53, 60, 66, 73, 78, 79, 74, 66, 57, 50],
+    wet: [11, 11, 10, 9, 6, 3, 2, 2, 4, 7, 8, 11],
+    snow: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    sun: [45, 50, 55, 62, 70, 78, 80, 80, 75, 68, 58, 45],
+  },
 } satisfies Record<string, Station>;
 export type StationId = keyof typeof STATIONS;
 
@@ -35,9 +51,12 @@ export function climateOf(id: StationId, month: number): Climate {
   return { city: s.city, month, high: s.high[month], low: s.low[month], wetDays: s.wet[month], snowDays: s.snow[month], sun: s.sun[month] / 100 };
 }
 
+/** The city whose weather a battle has, where it is not Mosul's. */
+const NEAREST: Record<string, StationId> = { 'granicus-334bc': 'canakkale', 'issus-333bc': 'iskenderun' };
+
 /** The battle with weather that changes. A lesson goes as planned. */
 export function withClimate(sc: Scenario): Scenario {
   if (sc.climate || sc.tutorial) return sc;
   const month = MONTHS.findIndex((m) => sc.date.startsWith(m));
-  return month < 0 ? sc : { ...sc, climate: climateOf('mosul', month) };
+  return month < 0 ? sc : { ...sc, climate: climateOf(NEAREST[sc.id] ?? 'mosul', month) };
 }
