@@ -2,7 +2,7 @@
 //
 // Gaugamela was fought on a dry, dusty day (Curtius 4.15 on the dust). The figures are today's averages for Mosul, the nearest
 // city that has them, rounded: nobody measured the weather of 331 BC, and they are here so that an October day in Assyria is
-// warm and almost never wet. The Granicus has those of Çanakkale and Issus those of İskenderun, from memory and roughly.
+// warm and almost never wet. The Granicus has those of Çanakkale and Issus those of İskenderun and the Persian Gates those of Yasuj, from memory and roughly.
 import type { Climate, Scenario } from '@core/engine/types';
 
 interface Station {
@@ -40,6 +40,14 @@ export const STATIONS = {
     snow: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     sun: [45, 50, 55, 62, 70, 78, 80, 80, 75, 68, 58, 45],
   },
+  yasuj: {
+    city: 'Yasuj',
+    high: [45, 49, 57, 66, 77, 89, 95, 94, 87, 75, 61, 50],
+    low: [24, 27, 33, 40, 47, 54, 61, 59, 51, 42, 34, 28],
+    wet: [10, 9, 10, 8, 3, 0, 0, 0, 0, 2, 5, 8],
+    snow: [5, 4, 2, 0, 0, 0, 0, 0, 0, 0, 1, 3],
+    sun: [55, 58, 60, 65, 78, 90, 90, 90, 88, 80, 68, 58],
+  },
 } satisfies Record<string, Station>;
 export type StationId = keyof typeof STATIONS;
 
@@ -52,7 +60,7 @@ export function climateOf(id: StationId, month: number): Climate {
 }
 
 /** The city whose weather a battle has, where it is not Mosul's. */
-const NEAREST: Record<string, StationId> = { 'granicus-334bc': 'canakkale', 'issus-333bc': 'iskenderun' };
+const NEAREST: Record<string, StationId> = { 'granicus-334bc': 'canakkale', 'issus-333bc': 'iskenderun', 'gates-330bc': 'yasuj' };
 
 /** The battle with weather that changes. A lesson goes as planned. */
 export function withClimate(sc: Scenario): Scenario {

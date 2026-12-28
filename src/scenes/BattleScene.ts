@@ -5437,6 +5437,8 @@ export class BattleScene extends Phaser.Scene {
     }
     // keep the end of a note's route in view too
     const spots: Point[] = this.note ? [...own, this.note.move.step] : [...about.speaker, ...about.listener, ...about.places, ...about.places, ...about.markers.map((m) => m.spot)];
+    // whoever speaks is on the field with these units: the box must not cover them, whatever else the line is about
+    if (!this.note) for (let i = 0; i < 8; i++) spots.push(...about.speaker);
     // the crab's lines must not cover the crab
     const speaker = this.speakingCrab ?? liveCrabs(this.state)[0];
     if (!this.note && line.speaker === CRAB_SPEAKER && speaker) spots.push(...crabTiles(speaker), ...crabTiles(speaker));

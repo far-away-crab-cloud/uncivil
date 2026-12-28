@@ -625,6 +625,22 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         }
         break;
       }
+      case 'rock': {
+        // grey rock in ledges, lit from the upper left, with a dark foot where it meets open ground
+        const same = (dx: number, dy: number) => at(x + dx, y + dy) === 'rock';
+        px(x, y, 0, 0, T, T, snow ? '#8f96a0' : '#7d766c');
+        for (let i = 0; i < 5; i++) {
+          const [a, b, w] = [Math.floor(hash(x, y, i + 30) * 10), 1 + i * 3 + Math.floor(hash(x, y, i + 40) * 2), 4 + Math.floor(hash(x, y, i + 50) * 6)];
+          px(x, y, a, b, Math.min(w, T - a), 1, snow ? '#f2f5f8' : '#a39a8c');
+          px(x, y, a + 1, b + 1, Math.min(w, T - a - 1), 1, '#575149');
+        }
+        for (let i = 0; i < 3; i++) px(x, y, Math.floor(hash(x, y, i + 60) * 14), Math.floor(hash(x, y, i + 70) * 14), 1, 2, '#3f3a34');
+        if (!same(0, 1)) px(x, y, 0, T - 2, T, 2, '#3f3a34');
+        if (!same(1, 0)) px(x, y, T - 1, 0, 1, T, '#575149');
+        if (!same(-1, 0)) px(x, y, 0, 0, 1, T, '#a39a8c');
+        if (!same(0, -1)) px(x, y, 0, 0, T, 1, snow ? '#f2f5f8' : '#b8afa0');
+        break;
+      }
       case 'corn':
         // rows of stalks higher than a man, ripe at the top
         for (let row = 0; row < 5; row++) {

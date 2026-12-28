@@ -62,13 +62,13 @@ describe('a battle that is won when the turns run out', () => {
     const s = hill();
     expect(lastTurns(until(s, 6 - LAST_TURNS), 'union')).toBeNull();
     until(s, 4);
-    expect(lastTurns(s, 'confederate')).toBe('3 turns left: keep The hill (20/20) and you win');
-    expect(lastTurns(s, 'union')).toBe('3 turns left: capture The hill (20/20), or you lose');
-    expect(lastTurns(s, null)).toBe('3 turns left: the Confederates win unless The hill (20/20) is captured');
+    expect(lastTurns(s, 'confederate')).toBe('3 turns left: keep the hill (20/20) and you win');
+    expect(lastTurns(s, 'union')).toBe('3 turns left: capture the hill (20/20), or you lose');
+    expect(lastTurns(s, null)).toBe('3 turns left: the Confederates win unless the hill (20/20) is captured');
     until(s, 6);
     s.objectives[0].capturePoints = 4;
-    expect(lastTurns(s, 'confederate')).toBe('Last turn: keep The hill (4/20) and you win');
-    expect(lastTurns(s, 'union')).toBe('Last turn: capture The hill (4/20), or you lose');
+    expect(lastTurns(s, 'confederate')).toBe('Last turn: keep the hill (4/20) and you win');
+    expect(lastTurns(s, 'union')).toBe('Last turn: capture the hill (4/20), or you lose');
   });
 
   it('names every objective: one is enough for the side that takes them, unless its battle says it needs them all', () => {
@@ -77,11 +77,11 @@ describe('a battle that is won when the turns run out', () => {
       { id: 'mill', name: 'The mill', x: 5, y: 0, owner: 'confederate' as const, capturedBy: 'union' as const },
     ];
     const any = until(hill({ objectives: two }), 6);
-    expect(lastTurns(any, 'union')).toBe('Last turn: capture The hill (20/20) or The mill (20/20), or you lose');
-    expect(lastTurns(any, 'confederate')).toBe('Last turn: keep The hill (20/20) and The mill (20/20) and you win');
+    expect(lastTurns(any, 'union')).toBe('Last turn: capture the hill (20/20) or the mill (20/20), or you lose');
+    expect(lastTurns(any, 'confederate')).toBe('Last turn: keep the hill (20/20) and the mill (20/20) and you win');
     const all = until(hill({ objectives: two, needsAll: ['union'] }), 6);
-    expect(lastTurns(all, 'union')).toBe('Last turn: capture The hill (20/20) and The mill (20/20), or you lose');
-    expect(lastTurns(all, 'confederate')).toBe('Last turn: keep The hill (20/20) or The mill (20/20) and you win');
+    expect(lastTurns(all, 'union')).toBe('Last turn: capture the hill (20/20) and the mill (20/20), or you lose');
+    expect(lastTurns(all, 'confederate')).toBe('Last turn: keep the hill (20/20) or the mill (20/20) and you win');
   });
 
   it('says so where no objective decides it, and nothing in a battle without a last turn or one that is over', () => {
@@ -101,11 +101,11 @@ describe('a battle that is won when the turns run out', () => {
     s.objectives[0].capturePoints = 4;
     endTurn(s);
     endTurn(s);
-    expect(s.result).toEqual({ winner: 'confederate', reason: 'turnLimit', detail: "Night falls, and The hill is still the Confederates': 4 of its 20 capture points are left." });
+    expect(s.result).toEqual({ winner: 'confederate', reason: 'turnLimit', detail: "Night falls, and the hill is still the Confederates': 4 of its 20 capture points are left." });
     const full = until(hill({ clock: true, nightfall: 'The flag is still up.' }), 6);
     endTurn(full);
     endTurn(full);
-    expect(full.result?.detail).toBe("Time runs out, and The hill is still the Confederates': all 20 of its capture points are left. The flag is still up.");
+    expect(full.result?.detail).toBe("Time runs out, and the hill is still the Confederates': all 20 of its capture points are left. The flag is still up.");
     const bare = until(hill({ objectives: [] }), 6);
     endTurn(bare);
     endTurn(bare);

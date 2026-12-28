@@ -1,6 +1,7 @@
 // The battles of this war, in the order they were fought.
 import type { Scenario, Side } from '@core/engine/types';
 import { GAUGAMELA } from './gaugamela';
+import { GATES } from './gates';
 import { GRANICUS } from './granicus';
 import { ISSUS } from './issus';
 import { isRandomBattle, randomBattleById } from './random';
@@ -10,7 +11,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [GRANICUS, ISSUS, GAUGAMELA];
+export const BATTLES: Scenario[] = [GRANICUS, ISSUS, GAUGAMELA, GATES];
 
 export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -34,5 +35,11 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'Three years ago King Alexander crossed into Asia with an army his father had built and a treasury his father had emptied. He has beaten the Great King once already, at Issus, and taken his family, his coast and Egypt. The Great King has written to offer him everything west of the river Euphrates. General Parmenion said that he would accept, if he were Alexander. Alexander said that so would he, if he were Parmenion.',
     persia:
       'Two years ago, at Issus, the Great King met the Macedonian in a narrow place where numbers did not count, and lost his family and his tent. He has written twice to offer peace, and the western half of the empire with it. The Macedonian has answered that Asia cannot have two kings. So the Great King has called up the eastern half, found the widest plain in Assyria, and had it levelled.',
+  },
+  [GATES.id]: {
+    macedon:
+      'After Gaugamela, Babylon opened its gates, and then Susa, with fifty thousand talents of silver in it. The Great King is in Media, raising another army. Between King Alexander and Persepolis, the capital of the Persians themselves, are the mountains, in winter. He has sent General Parmenion round by the road with the baggage, and taken the Macedonians the short way, through a gorge called the Persian Gates. There is a wall across it. He has attacked the wall once, and been thrown back.',
+    persia:
+      'The Great King lost the battle at Gaugamela, and Babylon and Susa after it without a fight. He is in Media, raising another army. Persepolis is still his, with the treasure of two hundred years in it, and the short road to it runs through a gorge that Ariobarzanes, Satrap of Persis, has walled. The Macedonian attacked the wall some days ago and left his dead under it. He has not been seen to leave, and his fires burn every night.',
   },
 };

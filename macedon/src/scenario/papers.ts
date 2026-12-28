@@ -142,6 +142,38 @@ export const PAPERS: Record<string, BattlePapers> = {
       persia: { file: 'gaugamela-persia', caption: 'Darius in his chariot. From the Alexander Mosaic of Pompeii, made about 100 BC after a Greek painting. It is thought to show this battle.' },
     },
   },
+  'gates-330bc': {
+    place: 'The Persian Gates, Persis',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Persian_Gate',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'The Persian Gates Are Open',
+        deck: 'The king went over the mountain in the night, and came down behind the wall.',
+        text: 'The herald of the Macedonians announces: King Alexander has taken the camp of Ariobarzanes, Satrap of Persis, from behind, having marched round the Persian Gates in one night by a shepherd\'s path. General Craterus took the wall from the front at the same hour. The shepherd has been paid thirty talents. The army marches for Persepolis tonight.',
+      },
+      persia: {
+        headline: 'The Gates Hold a Second Time',
+        deck: 'The Macedonian came over the mountain, and was beaten behind the wall as he was in front of it.',
+        text: 'The herald of the Great King announces: Ariobarzanes, Satrap of Persis, was attacked at dawn from the mountain behind his camp and from the gorge in front of his wall, and has beaten both attacks. The treasure of Persepolis is where it has been for two hundred years.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Noon Finds the Satrap in His Camp',
+        deck: 'The Macedonian\'s night march has brought him to the wrong side of a wall.',
+        text: 'The herald of the Great King announces: the Macedonian Alexander came down from the mountain at dawn with men who had marched all night, and at noon Ariobarzanes, Satrap of Persis, still held his camp and his wall. The Macedonian has a cliff on each side of him and his supper on the far side of the Gates.',
+      },
+    },
+    history: {
+      headline: 'Alexander Turns the Persian Gates',
+      deck: 'A wall that could not be taken from the front is taken from behind.',
+      text: 'Ariobarzanes had walled the gorge on the short road to Persepolis, and beat off Alexander\'s first attack with boulders rolled from the heights. Alexander then left Craterus in front of the wall with orders to keep the campfires burning, and took the rest over the mountain by night, by a path that a shepherd or some prisoners showed him. At dawn he fell on the Persian camp; Craterus attacked the wall when he heard the trumpets. The Persians were caught between them. Alexander reached Persepolis before its treasury could be emptied.',
+      losses: 'Nobody gives figures for the day. Arrian says that most of the Persians were cut down or fell from the cliffs as they ran.',
+    },
+    // no picture yet: the scroll is printed without one
+    pictures: {},
+  },
   'gaugamela-331bc': {
     place: 'Gaugamela, Assyria',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Gaugamela',

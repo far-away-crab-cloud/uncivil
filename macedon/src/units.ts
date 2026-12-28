@@ -216,6 +216,7 @@ export const TERRAIN: Record<Terrain, TerrainInfo> = {
   spikes: { label: 'Iron spikes', trap: 2, note: 'Spikes sown in the ground against horses. Men on foot pick their way through slowly, and are hit 20% harder from outside. Horses, chariots and elephants cannot cross.', defense: 0, cost: cost(2, I, I, I) },
   wire: { label: 'Stakes', trap: 1, defense: 0, cost: cost(2, I, I, I) },
   mud: { label: 'Soft ground', defense: 0, cost: cost(2, 3, I, 3) },
+  rock: { label: 'Cliff', note: 'Rock too steep to climb. Nobody can cross it.', defense: 0, cost: NONE },
   objective: { label: 'Objective', defense: 0, cost: cost(1, 1, 1, 1) },
 };
 

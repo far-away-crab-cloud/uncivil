@@ -17,6 +17,13 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Hired Greeks', 'Omares', 'p_greeks1 p_greeks2 p_greeks3 p_greeks4'),
     ]),
   ],
+  // Arrian 3.18.4 to 3.18.9
+  'gates-330bc': [
+    army('Army of Macedon', 'Alexander', 'm_royal m_troop m_hypaspists m_perdiccas m_agrianians m_archers m_ptolemy', [
+      corps('In Front of the Wall', 'Craterus', 'm_craterus m_meleager m_campArchers m_campHorse'),
+    ]),
+    army('Army of Persis', 'Ariobarzanes', 'p_horse p_camp1 p_camp2 p_camp3 p_camp4 p_outpost p_wall1 p_wall2 p_wall3 p_north1 p_north2 p_south1 p_south2'),
+  ],
   // Arrian 2.8 to 2.9 for the Macedonians; Curtius 3.9 for who commanded what under the Great King
   'issus-333bc': [
     army('Army of Macedon', 'Alexander', 'm_royal m_mercs', [

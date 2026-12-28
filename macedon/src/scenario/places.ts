@@ -55,6 +55,26 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Battle_of_Issus', own: false,
   },
   {
+    id: 'the-wall', name: 'The wall', where: 'Across the gorge of the Persian Gates, Persis, now south-western Iran', on: 'gates-330bc',
+    about: 'Ariobarzanes walled the gorge where it was narrowest. King Alexander attacked it from the front, lost men to stones rolled from above, and could not even carry off his dead. It was never taken from that side.',
+    page: 'Battle_of_the_Persian_Gate', own: false,
+  },
+  {
+    id: 'the-gorge', name: 'The gorge', where: 'The Persian Gates, in the Zagros mountains', on: 'gates-330bc',
+    about: 'The short road from Susa to Persepolis ran through it. Which gorge it was is argued over: several north-west of Persepolis fit what Arrian and Curtius say.',
+    page: 'Persian_Gates', own: true,
+  },
+  {
+    id: 'the-heights', name: 'The heights', where: 'Above the gorge of the Persian Gates', on: 'gates-330bc',
+    about: 'The slopes on both sides of the gorge, from which the Persians rolled boulders and shot down into it. Curtius says that the Macedonians were caught like animals in a pit.',
+    page: 'Battle_of_the_Persian_Gate', own: false,
+  },
+  {
+    id: 'the-path', name: 'The path', where: 'Over the mountain north of the Persian Gates', on: 'gates-330bc',
+    about: 'A track of about twelve miles, in snow, shown to King Alexander by prisoners, according to Arrian, or by a Lycian shepherd, according to everybody else. He marched it in one night and came down behind the Persian camp at dawn.',
+    page: 'Battle_of_the_Persian_Gate', own: false,
+  },
+  {
     id: 'gaugamela', name: 'Gaugamela', where: 'Assyria, now northern Iraq', on: 'gaugamela-331bc',
     about: 'A village whose name is said to mean "the camel\'s house". The battle was fought on the plain some miles from it, and the ancient writers often name the battle after the city of Arbela instead, which is seventy miles away and easier to say. The field has not been found for sure: Tel Gomel, north-east of Mosul, is the place most often proposed.',
     page: 'Battle_of_Gaugamela', own: false,
@@ -82,7 +102,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela' };
+const FACE: Record<string, string> = { 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;
