@@ -1,0 +1,32 @@
+// How each kind of unit of this war sounds, what it stirs up, and a few lists of kinds that the screens show.
+
+import type { Side, UnitType } from '@core/engine/types';
+import type { UnitLook } from '@core/ui/unitLook';
+
+export const UNIT_LOOKS: Record<UnitType, UnitLook> = {
+  pike: { strikes: 'clash' },
+  guard: { strikes: 'clash' },
+  hoplite: { strikes: 'clash' },
+  levy: { strikes: 'clash' },
+  lancer: { moves: 'gallop', strikes: 'ride', dust: 0.55 },
+  lighthorse: { moves: 'gallop', strikes: 'ride', dust: 0.55 },
+  horsearcher: { moves: 'gallop', strikes: 'arrows', dust: 0.55 },
+  javelin: { strikes: 'arrows' },
+  archer: { strikes: 'arrows' },
+  chariot: { moves: 'gallop', strikes: 'ride', dust: 0.7 },
+  elephant: { strikes: 'clash', dust: 0.5 },
+};
+
+/** The kinds whose cost to cross a tile is shown when the tile is pointed at, each with its short word. No kind sails. */
+export const COST_KINDS: readonly (readonly [string, UnitType])[] = [['foot', 'hoplite'], ['horse', 'lancer'], ['chariot', 'chariot']];
+export const COST_SHIP: UnitType | null = null;
+
+/** The units on the small map that shows a Terrain style in the options: side, kind, and where. */
+export const STYLE_SAMPLE: readonly [Side, UnitType, number, number][] = [
+  ['macedon', 'pike', 5, 2],
+  ['macedon', 'lancer', 4, 4],
+  ['macedon', 'javelin', 8, 2],
+  ['persia', 'levy', 11, 4],
+  ['persia', 'chariot', 15, 4],
+  ['persia', 'lancer', 20, 1],
+];

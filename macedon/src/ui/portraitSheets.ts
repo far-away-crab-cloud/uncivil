@@ -1,0 +1,28 @@
+// The sheets of portraits, and who is where in them. Kept apart from what draws them (src/ui/portraits.ts), so that the pages of
+// a site can cut the same portraits out: nothing here needs the game to be running.
+
+/** Size of one portrait in a sheet, and the part of it that fills a card at twice its size. */
+export const CELL = 64;
+export const CROP = { x: 9, y: 1, w: 49, h: 63 };
+
+/** Everyone's portrait, in the order of the sheet, four to a row. Nobody knows what any of them but Alexander looked like. */
+export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: number; h: number } }[] = [
+  {
+    key: 'portraits-1',
+    url: new URL('../assets/portraits/portraits-1.png', import.meta.url).href,
+    who: [
+      'alexander', 'parmenion', 'philotas', 'cleitus',
+      'nicanor', 'craterus', 'coenus', 'hephaestion',
+      'darius', 'bessus', 'mazaeus', 'patron',
+      'herald', 'persian-herald', 'menidas', 'aretes',
+    ],
+  },
+];
+
+/** Where someone's portrait is: the sheet's file, and the part of it to cut out. Null for someone who is drawn in code. */
+export function portraitOf(id: string): { url: string; x: number; y: number; w: number; h: number } | null {
+  const sheet = SHEETS.find((s) => s.who.includes(id));
+  if (!sheet) return null;
+  const i = sheet.who.indexOf(id);
+  return { url: sheet.url, x: (i % 4) * CELL + CROP.x, y: Math.floor(i / 4) * CELL + CROP.y, w: CROP.w, h: CROP.h };
+}

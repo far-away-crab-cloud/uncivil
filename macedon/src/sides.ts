@@ -12,8 +12,8 @@ export const SIDES: readonly [Side, Side] = ['macedon', 'persia'];
 export type { SideFacts };
 
 export const SIDE: Record<Side, SideFacts> = {
-  macedon: { name: 'Macedonian', they: 'the Macedonians', many: true, theirs: "the Macedonians'", heads: 'Macedonians', cause: 'Macedon', brief: 'Maced.', letter: 'M', square: true, look: 'red', facesLeft: false, home: 'In Pella', pale: 0xffe9d6, ink: '#a32a1c', inkOnDark: '#ffc2b8', inkOnBar: '#ffb3a6', onMap: 0x9a2f22, inkOnMap: '#8e2323' },
-  persia: { name: 'Persian', they: 'the Persians', many: true, theirs: "the Persians'", heads: 'Persians', cause: 'Persia', brief: 'Persia', letter: 'P', square: false, look: 'blue', facesLeft: true, home: 'In Babylon', pale: 0xdceaff, ink: '#1d4aa8', inkOnDark: '#bcd3ff', inkOnBar: '#a9c8ff', onMap: 0x2f4e8c, inkOnMap: '#1f3f7d' },
+  macedon: { name: 'Macedonian', they: 'the Macedonians', many: true, theirs: "the Macedonians'", heads: 'Macedonians', cause: 'Macedonian army', brief: 'Maced.', letter: 'M', square: true, look: 'red', facesLeft: false, home: 'In Pella', pale: 0xffe9d6, ink: '#a32a1c', inkOnDark: '#ffc2b8', inkOnBar: '#ffb3a6', onMap: 0x9a2f22, inkOnMap: '#8e2323' },
+  persia: { name: 'Persian', they: 'the Persians', many: true, theirs: "the Persians'", heads: 'Persians', cause: 'Persian army', brief: 'Persia', letter: 'P', square: false, look: 'blue', facesLeft: true, home: 'In Babylon', pale: 0xdceaff, ink: '#1d4aa8', inkOnDark: '#bcd3ff', inkOnBar: '#a9c8ff', onMap: 0x2f4e8c, inkOnMap: '#1f3f7d' },
 };
 
 /** Its colors on the board and the screens: crimson for Macedon, the blue of the Great King's guard for Persia. */
