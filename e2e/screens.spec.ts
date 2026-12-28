@@ -73,7 +73,7 @@ test('the options are still as the player left them after the page is loaded aga
   await expect.poll(async () => (await cameo()).up, { message: 'the crab is there' }).toBe(true);
   expect((await cameo()).shakes).toBe(false);
   const kept = await game.page.evaluate(() => JSON.parse(localStorage.getItem('uncivil.options@t')!) as unknown);
-  expect(kept).toEqual({ screenShake: false, difficulty: 'hard' });
+  expect(kept).toMatchObject({ screenShake: false, difficulty: 'hard' }); // and whatever the tests themselves set before the game began (game.ts)
 });
 
 test.describe('the first time', () => {

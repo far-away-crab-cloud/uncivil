@@ -46,18 +46,22 @@ for (const id of ['fort-donelson-1862', 'fort-sumter-1861', 'mobile-bay-1864']) 
     await game.page.evaluate((battle) => window.__game!.scene.getScene('title').scene.start('battle', { battle, mode: 'union' }), id);
     await game.press('To battle');
     await game.ready();
+    // in every weather, and not only in the one that this battle happened to begin with: the worst adds four lines
     const over = await game.battle((b) => {
       const s = b as unknown as { hover: object | null; refreshInfo(): void; infoText: Phaser.GameObjects.Text; lossText: Phaser.GameObjects.Text };
-      return b.state.units.filter((u) => {
-        s.hover = { x: u.x, y: u.y };
-        s.refreshInfo();
-        const end = s.infoText.y + s.infoText.height;
-        return end > s.lossText.y + (s.lossText.visible ? 0 : 19); // the log is that much lower
-      }).map((u) => {
-        s.hover = { x: u.x, y: u.y };
-        s.refreshInfo();
-        return `${u.id} ends at ${Math.round(s.infoText.y + s.infoText.height)}: ${s.infoText.getWrappedText(s.infoText.text).join(' / ')}`;
-      });
+      const sky = (b.state as unknown as { sky: { weather: string } }).sky;
+      const out: string[] = [];
+      for (const weather of ['clear', 'cloudy', 'fog', 'rain', 'storm', 'downpour', 'snow']) {
+        sky.weather = weather;
+        for (const u of b.state.units) {
+          s.hover = { x: u.x, y: u.y };
+          s.refreshInfo();
+          const end = s.infoText.y + s.infoText.height;
+          if (end <= s.lossText.y + (s.lossText.visible ? 0 : 19)) continue; // the log is that much lower
+          out.push(`${u.id} in ${weather} ends at ${Math.round(end)}: ${s.infoText.getWrappedText(s.infoText.text).join(' / ')}`);
+        }
+      }
+      return out;
     });
     expect(over).toEqual([]);
   });

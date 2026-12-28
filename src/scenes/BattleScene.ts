@@ -4574,9 +4574,14 @@ export class BattleScene extends Phaser.Scene {
       }
       const volleys = volleysLeft(this.state, focus);
       const silent = volleys === 0 && UNIT_STATS[focus.type].guns; // guns without ammunition: how well they would shoot does not matter
-      if (!silent && isStorm(this.state)) out.push(`Wet powder: -${Math.round(wetPowder(this.state) * 100)}% damage beyond the next tile, and when firing back`);
-      else if (!silent && hazeNow(this.state)) out.push(`Hard to see: -${Math.round(hazeNow(this.state) * 100)}% damage beyond the next tile`);
-      if (isHarsh(this.state)) out.push('Torrential rain: shoots 1 tile less far, and fields cost 1 more');
+      const wet = !silent && isStorm(this.state) ? Math.round(wetPowder(this.state) * 100) : 0;
+      // torrential rain is a storm too: both in one note of two lines, since four lines of weather ran over the log on a full card
+      if (wet && isHarsh(this.state)) out.push(`Torrential rain: -${wet}% damage beyond the next tile and when firing back, range 1 less, fields cost 1 more`);
+      else {
+        if (wet) out.push(`Wet powder: -${wet}% damage beyond the next tile, and when firing back`);
+        else if (!silent && hazeNow(this.state)) out.push(`Hard to see: -${Math.round(hazeNow(this.state) * 100)}% damage beyond the next tile`);
+        if (isHarsh(this.state)) out.push('Torrential rain: shoots 1 tile less far, and fields cost 1 more');
+      }
       const charge = chargeOf(this.state, focus);
       if (charge) out.push(`Bayonet charge to turn ${charge.until}: 1 tile farther, +${Math.round(charge.more * 100)}% damage to the next tile, and no counterattack from there`);
       if (isLeaderless(this.state, focus.side)) out.push(`Nobody is in command, to turn ${this.state.scenario.leaderless!.until}: 1 tile less`);
