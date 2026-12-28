@@ -1,3 +1,4 @@
+import { AFTER_WAY_OUT, toColumn, wayOut } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
@@ -64,7 +65,7 @@ export class ReplaysScene extends Phaser.Scene {
       heading: () => heading,
       changed: () => this.refind(),
     });
-    const back = () => this.scene.start('title');
+    const back = () => toColumn(this, 'intel');
     onAction(this, 'back', () => (this.finder.open ? this.finder.close() : back()));
     onAction(this, 'next', () => this.watch());
     const turn = (by: number) => (ev: Heard) => {
@@ -81,8 +82,8 @@ export class ReplaysScene extends Phaser.Scene {
       ]);
     } else {
       this.finder.button(LIST.x + LIST.w - 44, 18, 44, 44);
-      makeButton(this, 30, GAME_H - 64, 160, 46, 'Main menu', back);
-      makeButton(this, 204, GAME_H - 64, 206, 46, 'Load from a file', () => void this.loadFile(), { look: 'blue' });
+      wayOut(this);
+      makeButton(this, 30 + AFTER_WAY_OUT, GAME_H - 64, 206, 46, 'Load from a file', () => void this.loadFile(), { look: 'blue' });
     }
     this.draw();
   }

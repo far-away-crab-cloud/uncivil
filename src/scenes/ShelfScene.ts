@@ -1,3 +1,4 @@
+import { toColumn, wayOut } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { ALL_TUNES, music, tuneLength } from '../audio/music';
 import { BREVET_TUNE } from '../audio/brevet';
@@ -138,7 +139,7 @@ class ShelfScene extends Phaser.Scene {
     });
     if (this.kind === 'people') this.drawTabs(phone, options);
     else {
-      const back = () => this.scene.start('title');
+      const back = () => toColumn(this, 'intel');
       if (phone) {
         this.finderAt = { x: phone.left + 220, y: 13, w: phone.w - 220 - 10 - 232 - 78 - 2 * 12, h: 58 };
         this.heading = phoneBar(this, phone, this.kind === 'places' ? 'Places' : 'Music', { label: 'Menu', w: 196, picture: 'back', go: back }, [
@@ -148,7 +149,7 @@ class ShelfScene extends Phaser.Scene {
       } else {
         this.finderAt = { x: 32, y: 18, w: 210, h: 44 };
         this.finder.button(256, 18, 44, 44);
-        makeButton(this, 30, GAME_H - 64, 160, 46, 'Main menu', back);
+        wayOut(this);
       }
     }
     if (phone) panel(this, phone.left + 10, PHONE_TOP, phone.w - 20, PHONE_BOTTOM - PHONE_TOP);
@@ -179,7 +180,7 @@ class ShelfScene extends Phaser.Scene {
     onAction(this, 'right', () => step(1, this.at.rows));
     onAction(this, 'up', () => step(-1, -1));
     onAction(this, 'down', () => step(1, 1));
-    onAction(this, 'back', () => (this.song ? this.closeSong() : this.detail ? this.closeDetail() : this.finder.open ? this.finder.close() : this.scene.start('title')));
+    onAction(this, 'back', () => (this.song ? this.closeSong() : this.detail ? this.closeDetail() : this.finder.open ? this.finder.close() : toColumn(this, 'intel')));
     this.fromTheTop();
   }
 
@@ -207,7 +208,7 @@ class ShelfScene extends Phaser.Scene {
       if (size <= 9 || tabs.every((t, i) => words[i] <= t.w - buttonEnds(t.w, bar.h))) break;
     }
     ruler.destroy();
-    if (phone) phoneEnds(this, phone, () => this.scene.start('title'), () => options.toggle(0, 0));
+    if (phone) phoneEnds(this, phone, () => toColumn(this, 'intel'), () => options.toggle(0, 0));
 
     const marks = this.add.graphics().setDepth(1);
     const mark = (i: number) => {
@@ -224,7 +225,7 @@ class ShelfScene extends Phaser.Scene {
     this.finderAt = phone ? { x: bar.x, y: bar.y + 6, w: bar.w - 10, h: bar.h - 12 } : { x: 32, y: bar.y, w: 176, h: bar.h };
     const gx = bar.x + bar.w;
     this.finder.button(gx, bar.y, glass - 8, bar.h, phone ? 2 : 1);
-    if (!phone) makeButton(this, 30, GAME_H - 64, 160, 46, 'Main menu', () => this.scene.start('title'));
+    if (!phone) wayOut(this);
 
     mark(0);
   }

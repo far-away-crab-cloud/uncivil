@@ -1,3 +1,4 @@
+import { toColumn, wayOut } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { withChoices } from '../scenario/formationNames';
 import { linkNames, linkWords } from '../ui/links';
@@ -20,7 +21,7 @@ import { drawBackdrop, drawHeading } from '../ui/menu';
 import { phoneBar, phoneScreen, together, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
 import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
 import { getAdvanced, getAnnihilation } from '../ui/settings';
-import { lettering, GAME_H, GAME_W, INK, INK_NUM, MAP_X, MAP_Y, SIDE_COLORS, TILE } from '../ui/theme';
+import { lettering, GAME_W, INK, INK_NUM, MAP_X, MAP_Y, SIDE_COLORS, TILE } from '../ui/theme';
 import { makePortrait } from '../ui/portraits';
 import { onTap } from '../ui/touch';
 import { openCustomBox } from '../ui/customBox';
@@ -138,7 +139,7 @@ export class SelectScene extends Phaser.Scene {
       },
     });
     if (phone) {
-      onAction(this, 'back', () => this.asking || (this.opened ? this.showPhoneList(phone) : this.finder.open ? this.finder.close() : this.scene.start('title')));
+      onAction(this, 'back', () => this.asking || (this.opened ? this.showPhoneList(phone) : this.finder.open ? this.finder.close() : toColumn(this, 'play')));
       this.phoneOptions = () => options.toggle(0, 0);
       // asked for one battle, or back from it: straight to its page
       if (data?.battle && data.open !== false) this.showPhoneBattle(phone);
@@ -153,8 +154,8 @@ export class SelectScene extends Phaser.Scene {
     const under = ROW_Y + ROWS * ROW_H + 12;
     if (OFFERS_RANDOM) makeButton(this, ROW_X, under, LIST.w - 32, 44, 'Random battle', () => this.pick(BATTLES.length), { look: 'blue' });
     this.randomMark = this.add.rectangle(ROW_X, under, LIST.w - 32, 44).setOrigin(0).setStrokeStyle(4, 0xffc21a);
-    makeButton(this, LIST.x, GAME_H - 64, 160, 46, 'Main menu', () => this.scene.start('title'));
-    onAction(this, 'back', () => this.asking || (this.finder.open ? this.finder.close() : this.scene.start('title')));
+    wayOut(this, LIST.x);
+    onAction(this, 'back', () => this.asking || (this.finder.open ? this.finder.close() : toColumn(this, 'play')));
 
     panel(this, 400, 80, 850, 560);
     this.tip = this.add.text(0, 0, '', { ...lettering(14, 'bold'), color: INK, backgroundColor: '#ffd84a', padding: { x: 10, y: 6 } }).setDepth(50).setOrigin(0, 0.5).setVisible(false);
@@ -175,7 +176,7 @@ export class SelectScene extends Phaser.Scene {
   private showPhoneList(phone: PhoneScreen) {
     this.opened = false;
     this.phonePage(() => {
-      this.heading = phoneBar(this, phone, 'Select battle', { label: 'Menu', w: 196, picture: 'back', go: () => this.scene.start('title') }, [
+      this.heading = phoneBar(this, phone, 'Select battle', { label: 'Menu', w: 196, picture: 'back', go: () => toColumn(this, 'play') }, [
         { label: '', w: 78, picture: 'magnifier', go: () => this.finder.toggle() },
         ...(OFFERS_RANDOM ? [{ label: 'Random battle', w: 250, look: 'blue' as const, go: () => this.pickPhone(BATTLES.length, phone) }] : []),
         { label: 'Options', w: 232, picture: 'gear', go: () => this.phoneOptions() },
