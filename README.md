@@ -1123,7 +1123,9 @@ Code in one tree imports code of the other by two names only, `@setting/...` for
 
 **The two sides** are the war's own. `uncivil/src/sides.ts` says which two they are (`union` and `confederate`, the words the battles, the save files and the replays have), what each is called in a sentence, its colors, its letter and its shape. Nothing in `src/` spells a side out: it asks `src/engine/sides.ts`, which has `SIDES`, `FIRST` and `SECOND`, `otherSide`, `forBoth` and the words (`SIDE[side].name`, `They(side)`, `oneOrMany(side, 'has', 'have')`). The first side is the one the score of a battle is counted for and the one that stands in where none is given. A build has one war: `@setting` points at its tree.
 
-The move is not finished. The battles, the pictures, the sounds and the sides are in `uncivil/`, but `src/` still lists the kinds of unit, and has screens and sentences that are this war's. `tests/setting.test.ts` counts those places file by file in `tests/settingLeft.json`, lets the count only fall, and fails when code crosses between the trees by a path. [TODO.md](TODO.md) has what is left, in order.
+**The kinds of unit** are the war's own too. `uncivil/src/units.ts` lists them (`UnitType`), with what each is called, how far it moves and fires, what it does to each of the others, what every kind of ground costs it, and what it can do that not every kind can: `can: ['builds', 'burns']` for engineers, `['sails', 'overWalls', 'armored']` for an ironclad, and the kind cavalry becomes on foot (`afoot`). The rules name no kind. They ask `src/engine/kinds.ts`: `can(unit.type, 'sails')`, `kindsThat('battery')`, and `FOOT` for the kind that stands for men on foot. `Trait` there lists everything that can be asked, with what each means. A new war gives its own kinds the ones that fit, and a rule that needs something new adds it to that list.
+
+The move is not finished. The battles, the pictures, the sounds, the sides and the kinds of unit are in `uncivil/`, but `src/` still has screens, sentences, pictures and sounds that are this war's. `tests/setting.test.ts` counts those places file by file (`tests/settingLeft.json` for the war's words, `tests/kindsLeft.json` for a kind of unit named by the screens), lets the counts only fall, and fails when code crosses between the trees by a path. [TODO.md](TODO.md) has what is left, in order.
 
 ## Project layout
 
@@ -1132,7 +1134,8 @@ src/
   engine/        Pure TypeScript rules (no Phaser). Runs in the browser and in Node.
     types.ts       Core data types
     sides.ts       The two sides, asked of the war that is played: never spelled out in src/
-    data.ts        Unit stats, damage table, terrain, global balance knobs
+    kinds.ts       What a kind of unit can do, asked of the war that is played: the rules name no kind
+    data.ts        What a kind of unit and a kind of ground are made of, and the numbers every war shares
     rules.ts       Movement, combat, capture, turns, victory, scripted events, advanced rules
     actions.ts     One entry point to apply a unit action (UI, AI and sim share it)
     ai.ts, targets.ts  Computer opponent, and whom it attacks
@@ -1158,6 +1161,7 @@ src/
   assets/          What belongs to no war: the ground's tiles, fire and smoke, the fonts
 uncivil/           The American Civil War (see above)
   src/sides.ts     Its two sides: their words, names, colors, letters and shapes
+  src/units.ts     Its kinds of unit: stats, what each can do, the damage table, what ground costs, volleys, men
   src/scenario/
     index.ts       List of battles, and the campaign's story
     campaigns.ts   The campaigns: their battles, order and endings

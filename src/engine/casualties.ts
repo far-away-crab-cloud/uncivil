@@ -3,29 +3,8 @@
 import { PAGES, REAL } from '@setting/scenario/realLosses';
 import type { GameState, Scenario, Side, UnitType } from './types';
 import { forBoth } from './sides';
+import { MEN } from '@setting/units';
 
-/**
- * Roughly how many men one unit at full strength stands for, by kind: an infantry brigade, a cavalry
- * brigade, a battalion of guns. Only the proportions matter in a real battle, where they are scaled to
- * the army's real size; a random battle uses them as they are.
- */
-const MEN: Record<UnitType, number> = {
-  infantry: 1500,
-  cavalry: 900,
-  dismounted: 900,
-  artillery: 300,
-  horse: 250,
-  sharpshooter: 500,
-  civilian: 0,
-  wagon: 0,
-  ordnance: 0,
-  engineer: 600,
-  signal: 100,
-  ambulance: 0,
-  ironclad: 200,
-  gunboat: 150,
-  mortar: 250,
-};
 
 /** One side's losses in the real battle. A total can be a range, given as words. */
 export interface RealLoss {

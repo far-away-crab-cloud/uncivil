@@ -10,6 +10,7 @@ import { STAR_GIVES, veteranStars } from '../engine/veterans';
 import { leadOf, moveOf, standsFirm } from '../engine/bonus';
 import { angleOf, FACING_WORD, hasFacing, REAR_NERVE, SIDE_NERVE, toward, turnsToFace } from '../engine/facing';
 import { FIRM, hasMorale, keeps, nerveOf, nerveReplies, replyNerve, MORALE_LEAST, moraleMods, moraleNeeds } from '../engine/morale';
+import { can } from '../engine/kinds';
 
 export interface UnitRow {
   health: string;
@@ -84,7 +85,7 @@ export function whyUnder(state: GameState, unit: Pick<Unit, 'start' | 'under' | 
 }
 
 function supplyLeft(state: GameState, unit: Unit, fights: boolean): string {
-  if (unit.type === 'ambulance') return `${Math.ceil(aidLeft(state, unit) / 10)}/${aidTotal(state, unit) / 10}`;
+  if (can(unit.type, 'heals')) return `${Math.ceil(aidLeft(state, unit) / 10)}/${aidTotal(state, unit) / 10}`;
   if (usesPowder(state, unit)) return String(powderLeft(state));
   if (throwsRocks(state, unit)) return 'Rocks';
   const volleys = volleysLeft(state, unit);
@@ -158,7 +159,7 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   if (hasRule(state, 'reprisal') && standsFirm(state, unit) && !notes.some((n) => n.includes('stands firm')) && !(nerveReplies(state) && !state.scenario.oldLead)) notes.push(nerveReplies(state) ? `Stands firm: +${FIRM} Nerve` : 'Stands firm: fires back at all');
   if (nerveReplies(state) && spent(state, unit)) notes.push('No more fire back this turn');
   else if (unit.replies && nerveReplies(state)) notes.push(`Fired back ${unit.replies === 1 ? 'once' : `${unit.replies} times`}: again ${replyNerve(state, unit)} in 10`);
-  if (unit.type === 'ordnance' && hasRule(state, 'ammo')) always('Supplies units beside it');
+  if (can(unit.type, 'supplies') && hasRule(state, 'ammo')) always('Supplies units beside it');
   const kind = KIND[unit.type];
   if (kind) always(kind);
   if (!fights && volleysLeft(state, unit) !== 0) always(hasMorale(state) ? `Cannot fight: no fire back${nerve ? '' : ', no nerve checks'}` : 'Cannot fight'); // or the panel says why: it is out of ammunition
@@ -171,7 +172,7 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
     nerve: !nerve || (now === null && !isBoat(unit)) ? '–' : `${nerve}${led ? ` (+${led.n})` : ''}`,
     veteran: '★'.repeat(stars),
     supply: supplyLeft(state, unit, fights),
-    medical: unit.type === 'ambulance',
+    medical: can(unit.type, 'heals'),
     notes,
     standing,
   };

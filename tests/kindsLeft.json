@@ -1,0 +1,15 @@
+{
+ "src/audio/sfx.ts": 7,
+ "src/scenes/BattleScene.ts": 19,
+ "src/scenes/UnitsScene.ts": 2,
+ "src/ui/armySets.ts": 16,
+ "src/ui/draw.ts": 16,
+ "src/ui/figures.ts": 36,
+ "src/ui/interlude.ts": 9,
+ "src/ui/portraits.ts": 48,
+ "src/ui/silhouettes.ts": 15,
+ "src/ui/terrainStyle.ts": 6,
+ "src/ui/unitNotes.ts": 15,
+ "src/ui/unitRow.ts": 18,
+ "src/ui/widgets.ts": 1
+}

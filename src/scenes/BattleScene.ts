@@ -198,6 +198,7 @@ import { makeStamp } from '../ui/stamp';
 import type { Grid } from '../ui/gamepad';
 import { SIDE, SIDES } from '../engine/sides';
 import { FIRST, SECOND, isSide, forBoth, oneOrMany, They, bareSide, sidesWith } from '../engine/sides';
+import { can } from '../engine/kinds';
 
 const canStillAct = (count: number) => `${count} unit${count === 1 ? '' : 's'} can still act`;
 
@@ -2192,7 +2193,7 @@ export class BattleScene extends Phaser.Scene {
   /** The work the player can draw a line of now, by dragging over the map. */
   private get canDraw(): LineKind | null {
     const kind = this.mode === 'targeting' && !this.lesson && !this.dialogResolve ? this.working?.kind : undefined;
-    return this.selected?.type === 'engineer' && (kind === 'dig' || kind === 'spike' || kind === 'bridge') ? kind : null;
+    return this.selected && can(this.selected.type, 'builds') && (kind === 'dig' || kind === 'spike' || kind === 'bridge') ? kind : null;
   }
 
   private drawLine(t: Point, from?: Point) {
@@ -2834,13 +2835,13 @@ export class BattleScene extends Phaser.Scene {
         items.push({
           label: WORK_LABEL[o.kind],
           // one place it can be done is done at once; more, and the player picks
-          fn: () => (o.tiles.length === 1 && (this.lesson || u.type !== 'engineer' || (o.kind !== 'dig' && o.kind !== 'spike' && o.kind !== 'bridge')) ? this.finishHumanAction({ unitId: u.id, to: d, then: 'work', work: o.kind, at: o.tiles[0] }) : this.startWorking(o.kind, o.tiles)),
-          help: o.kind === 'dig' && u.type !== 'engineer' ? 'Dig earthworks where the unit stands: 3 stars of cover. It takes the whole turn.' : WORK_HELP[o.kind],
+          fn: () => (o.tiles.length === 1 && (this.lesson || !can(u.type, 'builds') || (o.kind !== 'dig' && o.kind !== 'spike' && o.kind !== 'bridge')) ? this.finishHumanAction({ unitId: u.id, to: d, then: 'work', work: o.kind, at: o.tiles[0] }) : this.startWorking(o.kind, o.tiles)),
+          help: o.kind === 'dig' && !can(u.type, 'builds') ? 'Dig earthworks where the unit stands: 3 stars of cover. It takes the whole turn.' : WORK_HELP[o.kind],
         });
       }
     }
     // engineers who have moved, or have nothing to work on beside them, can still be given a line to start on
-    if (!this.lesson && u.type === 'engineer' && !crabAlive(this.state)) {
+    if (!this.lesson && can(u.type, 'builds') && !crabAlive(this.state)) {
       for (const kind of ['bridge', 'dig', 'spike'] as const) {
         if (items.some((it) => it.label === WORK_LABEL[kind]) || (kind === 'bridge' && !waterNear(this.state, d))) continue;
         items.push({ label: WORK_LABEL[kind], fn: () => this.startWorking(kind, moved ? linePlaces(this.state, u, d, kind) : [], true), help: `${WORK_HELP[kind]} From here it starts next turn.` });
@@ -3777,7 +3778,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Water at a ford, or dust behind horses. `x` and `y` are where the unit is coming from. */
   private kickUp(type: UnitType, to: Point, x: number, y: number) {
-    if (terrainAt(this.state, to.x, to.y) === 'ford' || type === 'ironclad' || type === 'gunboat') playEffect(this, 'splash', centerX(to.x), centerY(to.y) + 8, { scale: 0.8, depth: 11 });
+    if (terrainAt(this.state, to.x, to.y) === 'ford' || can(type, 'sails')) playEffect(this, 'splash', centerX(to.x), centerY(to.y) + 8, { scale: 0.8, depth: 11 });
     else if (type !== 'infantry' && type !== 'dismounted' && type !== 'sharpshooter' && type !== 'engineer' && type !== 'signal' && !this.state.scenario.snow) playEffect(this, 'dust', x, y + 12, { scale: type === 'cavalry' ? 0.55 : 0.4, flip: centerX(to.x) < x, depth: 9, grow: 1.3 });
   }
 
@@ -3820,7 +3821,7 @@ export class BattleScene extends Phaser.Scene {
     this.showFire(attacker, from, to);
     if (indirect) {
       // shell arc: a mortar's goes up much higher, and takes longer over it
-      const lobbed = attacker.type === 'mortar';
+      const lobbed = can(attacker.type, 'lobs');
       const flight = SHELL_MS * (lobbed ? 1.6 : 1);
       sfx.play((s, t) => s.cannon(t, flight / 1000));
       const sx = centerX(from.x);
@@ -4554,9 +4555,9 @@ export class BattleScene extends Phaser.Scene {
         link(focus.leader, 0);
         out.push(focus.leader);
       }
-      if (!firing && hasRule(this.state, 'dismount') && (focus.type === 'cavalry' || focus.type === 'dismounted')) out.push(focus.type === 'cavalry' ? 'Mounted  ·  can dismount, to take objectives' : 'On foot  ·  takes objectives  ·  can mount up again');
+      if (!firing && hasRule(this.state, 'dismount') && (UNIT_STATS[focus.type].afoot || UNIT_STATS[focus.type].mounted)) out.push(UNIT_STATS[focus.type].afoot ? 'Mounted  ·  can dismount, to take objectives' : 'On foot  ·  takes objectives  ·  can mount up again');
       const armor = armorOf(this.state, focus);
-      if (armor) out.push(`${!isBoat(focus) ? this.state.scenario.armorName ?? 'Good cover' : focus.type === 'ironclad' ? 'Heavy armor' : isRam(this.state, focus) ? 'Thick timber sides' : 'Shallow water around her'}: -${Math.round(armor * 100)}% damage taken`);
+      if (armor) out.push(`${!isBoat(focus) ? this.state.scenario.armorName ?? 'Good cover' : can(focus.type, 'armored') ? 'Heavy armor' : isRam(this.state, focus) ? 'Thick timber sides' : 'Shallow water around her'}: -${Math.round(armor * 100)}% damage taken`);
       const blind = blindFire(this.state, focus);
       if (blind) out.push(`Fires over the hill: -${Math.round(blind.cut * 100)}% damage beyond ${attackRange(this.state, focus, focus, false).max} tiles, and no firing back that far`);
       const hot = Math.round(fireChance(this.state, focus) * 100);

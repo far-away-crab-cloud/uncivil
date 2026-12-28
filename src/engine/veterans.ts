@@ -3,6 +3,7 @@
 // keeps the stars (campaign.ts) and gives them to each battle as Scenario.veterans.
 
 import type { GameState, Side, UnitType } from './types';
+import { can } from './kinds';
 
 /** The first star: extra damage dealt. */
 export const VETERAN_BONUS = 0.05;
@@ -25,7 +26,7 @@ const GENERIC = /^\d+(st|nd|rd|th) (Brigade|Division|Corps|Demi-Brigade)$/;
  * can't be a veteran.
  */
 export function lineageOf(u: { side: Side; name: string; type: UnitType }): string | null {
-  if (u.type === 'civilian' || u.type === 'wagon' || u.type === 'ambulance' || u.type === 'ordnance') return null;
+  if (can(u.type, 'noncombatant')) return null;
   const name = u.name.replace(/\s*\([^)]*\)\s*$/, '').trim();
   return GENERIC.test(name) ? null : `${u.side}:${name}`;
 }

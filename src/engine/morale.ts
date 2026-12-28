@@ -10,6 +10,7 @@ import { dugIn, fights, hasRule, isBoat, manhattan, neighbors, objectiveAt, pitA
 import type { GameState, Objective, Point, Unit, UnitType } from './types';
 import { lineageOf, veteranStars } from './veterans';
 import { KNOWN } from '@setting/scenario/knownBrigades';
+import { kindsThat } from './kinds';
 
 /** A hit has to take this share of the health a unit had to make it test at all. */
 export const MORALE_LEAST = 0.2;
@@ -20,7 +21,7 @@ export const ROUT_AT = 30;
 /** Routed troops rally when no enemy that can fight is this near. */
 export const RALLY_REACH = 3;
 /** Who can still attack a unit in the turn it was routed: riders catch what men on foot cannot. */
-export const RIDES_DOWN: UnitType[] = ['cavalry'];
+export const RIDES_DOWN: UnitType[] = kindsThat('rides');
 /** What a unit loses (0-100) that has to fall back and has nowhere to go. */
 export const CORNERED = 10;
 /** What standing firm under its commander adds to a unit's Nerve. */
@@ -66,7 +67,7 @@ export const NERVE_MOST = 9;
 export const nerveReplies = (state: GameState): boolean => hasRule(state, 'reprisal') && hasMorale(state) && !state.scenario.oldReply;
 
 /** Those who follow an army and do not fight: they have a Nerve all the same, and can be pinned, driven back and routed. */
-const TRAIN: UnitType[] = ['wagon', 'signal', 'ambulance', 'ordnance'];
+const TRAIN: UnitType[] = kindsThat('train');
 /** Not in a battle whose goal is to protect them or to get them away: there they do as that goal says. Nor in a replay from before they had a Nerve. */
 const trainChecks = (state: GameState, side: Unit['side']): boolean => !state.scenario.oldLead && state.scenario.protect?.side !== side && state.scenario.exit?.side !== side;
 

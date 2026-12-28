@@ -9,13 +9,14 @@ import type { AdvancedRule } from './rules';
 import type { WorkKind } from './works';
 
 import { otherSide, type Side } from './sides';
+import type { UnitType } from '@setting/units';
 
 // (the two sides are the war's own: sides.ts asks it)
 export { otherSide };
 export type { Side };
 
-/** Every kind of unit. A new one also goes on the Unit types screen, with its notes in ui/unitNotes.ts, even if it cannot fight. */
-export type UnitType = 'infantry' | 'cavalry' | 'dismounted' | 'artillery' | 'horse' | 'sharpshooter' | 'civilian' | 'wagon' | 'engineer' | 'signal' | 'ambulance' | 'ordnance' | 'ironclad' | 'gunboat' | 'mortar';
+// (the kinds of unit are the war's own too)
+export type { UnitType };
 
 export type Terrain =
   | 'plain'

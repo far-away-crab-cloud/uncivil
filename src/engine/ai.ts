@@ -49,6 +49,12 @@ import { attackWorth, chasing, decides, exposure, isSharp, MATE, outlook, relief
 import { ablazeAt } from './wildfire';
 import { aidFor, aidLeft, mineReady, workTiles } from './works';
 import { otherSide } from './sides';
+import { can } from './kinds';
+import { FOOT } from './kinds';
+import { kindsThat } from './kinds';
+
+/** The kind that builds, for asking what ground its men can stand on. */
+const SAPPER = kindsThat('builds')[0] ?? FOOT;
 
 // --- distance fields --------------------------------------------------------
 
@@ -192,16 +198,16 @@ const waysOut = new WeakMap<GameState['terrain'], Map<string, number>>();
 /** Whether men on foot can walk from here to the way off the map, as the ground is now. */
 function wayOut(state: GameState, from: Point): boolean {
   let field = waysOut.get(state.terrain);
-  if (!field) waysOut.set(state.terrain, (field = distanceField(state, 'infantry', goalsFor(state, state.units[0], { kind: 'exit' }))));
+  if (!field) waysOut.set(state.terrain, (field = distanceField(state, FOOT, goalsFor(state, state.units[0], { kind: 'exit' }))));
   return field.has(key(from.x, from.y));
 }
 
 /** Whether this unit is one of those that should be at the ferry now, two loads of it: of those that count and may go, the nearest. */
 function nextOver(state: GameState, u: Unit): boolean {
   const { raft, exit } = state.scenario;
-  if (!raft || !isFinite(TERRAIN[terrainAt(state, raft.at.x, raft.at.y)].cost.infantry) || !mayLeave(state, u) || u.type === 'engineer') return false;
+  if (!raft || !isFinite(TERRAIN[terrainAt(state, raft.at.x, raft.at.y)].cost[FOOT]) || !mayLeave(state, u) || can(u.type, 'builds')) return false;
   const due = (v: Unit) => v.order.kind === 'exit' || (v.order.kind === 'defend' && v.order.then?.kind === 'exit' && state.turn >= (v.order.untilTurn ?? Infinity));
-  const queue = state.units.filter((v) => v.side === exit!.side && v.type !== 'engineer' && mayLeave(state, v) && due(v)).sort((a, b) => manhattan(a, raft.at) - manhattan(b, raft.at));
+  const queue = state.units.filter((v) => v.side === exit!.side && !can(v.type, 'builds') && mayLeave(state, v) && due(v)).sort((a, b) => manhattan(a, raft.at) - manhattan(b, raft.at));
   return queue.indexOf(u) >= 0 && queue.indexOf(u) < raft.carries * 2;
 }
 
@@ -209,9 +215,9 @@ function nextOver(state: GameState, u: Unit): boolean {
 function planLanding(state: GameState, u: Unit): { action?: UnitAction; goto?: Point } | null {
   const { raft, exit } = state.scenario;
   if (!raft || u.side !== exit?.side || wayOut(state, u)) return null;
-  const crews = state.units.filter((v) => v.side === u.side && v.type === 'engineer').sort((a, b) => manhattan(a.home, raft.at) - manhattan(b.home, raft.at));
+  const crews = state.units.filter((v) => v.side === u.side && can(v.type, 'builds')).sort((a, b) => manhattan(a.home, raft.at) - manhattan(b.home, raft.at));
   if (crews[0] !== u) return null;
-  const dry = (p: Point) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost.engineer);
+  const dry = (p: Point) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[SAPPER]);
   if (dry(raft.at)) {
     // off the landing and the way onto it
     let aside = u.home;
@@ -252,7 +258,7 @@ function goalsFor(state: GameState, u: Unit, order: AIOrder): Point[] {
   const objs = state.objectives.filter((o) => o.capturedBy === u.side && o.owner !== u.side);
   if (objs.length && UNIT_STATS[u.type].canCapture) return objs.map((o) => ({ x: o.x, y: o.y }));
   const enemies = enemiesOf(state, u.side);
-  if (u.type === 'cavalry' && hasRule(state, 'dismount')) {
+  if (UNIT_STATS[u.type].afoot && hasRule(state, 'dismount')) {
     // riders make for one that nobody is guarding, to get down there
     const open = objs.filter((o) => !state.units.some((v) => (v.side === u.side ? v !== u && UNIT_STATS[v.type].canCapture : fights(v)) && manhattan(v, o) <= 2));
     if (open.length) return open.map((o) => ({ x: o.x, y: o.y }));
@@ -341,7 +347,7 @@ function crossingGain(state: GameState, inf: Map<string, number>, b: Point, d: P
     if (k === 1 && !isWater(t)) return 0;
     if (isWater(t)) continue;
     const far = inf.get(key(x, y));
-    if (far === undefined || !isFinite(TERRAIN[t].cost.infantry)) return 0;
+    if (far === undefined || !isFinite(TERRAIN[t].cost[FOOT])) return 0;
     return from - (far + k);
   }
   return 0;
@@ -350,7 +356,7 @@ function crossingGain(state: GameState, inf: Map<string, number>, b: Point, d: P
 /** Whether the side has fighting men near this bank who have yet to cross: no one needs a bridge to an empty shore. */
 function wanted(state: GameState, inf: Map<string, number>, side: Side, b: Point): boolean {
   const here = inf.get(key(b.x, b.y)) ?? 99;
-  return state.units.some((f) => f.side === side && f.type !== 'engineer' && fights(f) && manhattan(f, b) <= 6 && (inf.get(key(f.x, f.y)) ?? 99) >= here - 2);
+  return state.units.some((f) => f.side === side && !can(f.type, 'builds') && fights(f) && manhattan(f, b) <= 6 && (inf.get(key(f.x, f.y)) ?? 99) >= here - 2);
 }
 
 /** Banks (or bridges part way over) worth bridging from, by what each saves. */
@@ -358,7 +364,7 @@ function crossings(state: GameState, inf: Map<string, number>, side: Side, cutOf
   const out: { at: Point; gain: number }[] = [];
   for (let y = 0; y < state.scenario.height; y++)
     for (let x = 0; x < state.scenario.width; x++) {
-      if (!isFinite(TERRAIN[terrainAt(state, x, y)].cost.infantry) || !wanted(state, inf, side, { x, y })) continue;
+      if (!isFinite(TERRAIN[terrainAt(state, x, y)].cost[FOOT]) || !wanted(state, inf, side, { x, y })) continue;
       const gain = Math.max(...DIRS.map((d) => crossingGain(state, inf, { x, y }, d, cutOff)));
       if (gain >= BRIDGE_WORTH) out.push({ at: { x, y }, gain });
     }
@@ -418,10 +424,10 @@ function planEngineer(state: GameState, u: Unit, order: AIOrder): { action?: Uni
       const left = toBridge(state).sort((a, b) => manhattan(a, u.home) - manhattan(b, u.home));
       const next = left.find((p) => spots.some((q) => q.x === p.x && q.y === p.y));
       if (next && next.y === left[0].y) return { action: work('bridge', next) };
-      const from = left[0] && neighbors(state, left[0].x, left[0].y).filter((p) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost.engineer)).sort((a, b) => manhattan(a, u.home) - manhattan(b, u.home))[0];
+      const from = left[0] && neighbors(state, left[0].x, left[0].y).filter((p) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[SAPPER])).sort((a, b) => manhattan(a, u.home) - manhattan(b, u.home))[0];
       if (from) return { goto: from };
     }
-    const inf = distanceField(state, 'infantry', goalsFor(state, { ...u, type: 'infantry' }, order));
+    const inf = distanceField(state, FOOT, goalsFor(state, { ...u, type: FOOT }, order));
     // the ferry's landing is not theirs to build on
     const clear = (p: Point) => !state.scenario.raft || state.scenario.exit?.side !== u.side || manhattan(p, state.scenario.raft.at) > 2;
     const best = spots
@@ -438,8 +444,8 @@ function planEngineer(state: GameState, u: Unit, order: AIOrder): { action?: Uni
   if (order.kind === 'hold' || order.kind === 'defend') {
     const anchor = order.kind === 'hold' ? u.home : { x: order.x, y: order.y };
     for (const b of workTiles(state, u, here, 'burn')) {
-      const before = distanceField(state, 'infantry', [anchor]);
-      const after = distanceField({ ...state, terrain: state.terrain.map((row, y) => (y === b.y ? row.map((t, x) => (x === b.x ? 'river' : t)) : row)) }, 'infantry', [anchor]);
+      const before = distanceField(state, FOOT, [anchor]);
+      const after = distanceField({ ...state, terrain: state.terrain.map((row, y) => (y === b.y ? row.map((t, x) => (x === b.x ? 'river' : t)) : row)) }, FOOT, [anchor]);
       const longer = (v: Unit) => (after.get(key(v.x, v.y)) ?? 99) - (before.get(key(v.x, v.y)) ?? 99);
       // burned before an enemy close by who would need it, stranding none of the side's own men
       const stopsEnemy = enemies.some((e) => manhattan(e, b) <= 8 && longer(e) >= BRIDGE_WORTH);
@@ -543,7 +549,7 @@ function planOrdnance(state: GameState, u: Unit): UnitAction {
   // no use where another wagon already stands
   const wants = (v: Unit) => {
     const left = volleysLeft(state, v);
-    const other = state.units.some((w) => w.id !== u.id && w.type === 'ordnance' && w.side === u.side && manhattan(w, v) === 1);
+    const other = state.units.some((w) => w.id !== u.id && can(w.type, 'supplies') && w.side === u.side && manhattan(w, v) === 1);
     return left === null || other ? 0 : VOLLEYS[v.type]! - left;
   };
   const short = mine.filter((v) => wants(v) >= 2);
@@ -595,13 +601,13 @@ export function planUnit(state: GameState, u: Unit, keepOff?: Point): UnitAction
  * on its horses once there is nothing left to do on foot.
  */
 function changeHorses(state: GameState, u: Unit): UnitAction | null {
-  if (!hasRule(state, 'dismount') || (u.type !== 'cavalry' && u.type !== 'dismounted')) return null;
+  if (!hasRule(state, 'dismount') || (!UNIT_STATS[u.type].afoot && !UNIT_STATS[u.type].mounted)) return null;
   const enemies = enemiesOf(state, u.side).filter(fights);
   const near = (p: Point) => enemies.reduce((m, e) => Math.min(m, manhattan(e, p)), 99);
   const wanted = state.objectives.filter((o) => o.owner !== u.side && o.capturedBy === u.side);
-  if (u.type === 'dismounted') {
+  if (UNIT_STATS[u.type].mounted) {
     const mine = objectiveAt(state, u.x, u.y);
-    const busy = near(u) <= 2 || wanted.some((o) => manhattan(o, u) <= UNIT_STATS.dismounted.move) || (!!mine && near(u) <= 6);
+    const busy = near(u) <= 2 || wanted.some((o) => manhattan(o, u) <= UNIT_STATS[u.type].move) || (!!mine && near(u) <= 6);
     return !busy && workTiles(state, u, u, 'mount').length ? { unitId: u.id, to: { x: u.x, y: u.y }, then: 'work', work: 'mount', at: { x: u.x, y: u.y } } : null;
   }
   const order = effectiveOrder(state, u);
@@ -629,8 +635,8 @@ const MINDS_HOLDING = 0.5;
 function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan, only?: Point): UnitAction | null {
   if (crabAlive(state)) return planVsCrab(state, u);
   const leaving = u.order.kind === 'exit' || (u.order.kind === 'defend' && effectiveOrder(state, u).kind === 'exit');
-  if (u.type === 'ambulance' && !(leaving && (wayOut(state, u) || nextOver(state, u)))) return planAmbulance(state, u);
-  if (u.type === 'ordnance') return planOrdnance(state, u);
+  if (can(u.type, 'heals') && !(leaving && (wayOut(state, u) || nextOver(state, u)))) return planAmbulance(state, u);
+  if (can(u.type, 'supplies')) return planOrdnance(state, u);
   const flames = fightFire(state, u);
   if (flames) return flames;
   const change = keepOff || plan || only ? null : changeHorses(state, u);
@@ -639,7 +645,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   const mortar = isMortar(state, u) ? attackRange(state, u, u) : null;
   const stats = state.scenario.unarmed?.includes(u.id) ? { ...UNIT_STATS[u.type], maxRange: 1 } : mortar ? { ...UNIT_STATS[u.type], minRange: mortar.min, maxRange: mortar.max } : UNIT_STATS[u.type];
   let goals = goalsFor(state, u, order);
-  if (u.type === 'engineer') {
+  if (can(u.type, 'builds')) {
     const task = (order.kind === 'exit' && planLanding(state, u)) || planEngineer(state, u, order);
     if (task.action) return task.action;
     if (task.goto) goals = [task.goto];
@@ -652,7 +658,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
         if (isFinite(TERRAIN[terrainAt(state, x, y)].cost[u.type]) && goals.some((g) => manhattan(g, { x, y }) <= stats.maxRange && canFireAt(state, u, { x, y }, g))) near.push({ x, y });
     if (near.length) goals = near;
   }
-  if (u.type === 'signal') {
+  if (can(u.type, 'signals')) {
     const post = signalPost(state, u);
     if (post && post.x === u.x && post.y === u.y) return { unitId: u.id, to: post, then: 'wait' };
     goals = [post ?? u.home];
@@ -724,7 +730,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     } else {
       const d = field.get(key(tile.x, tile.y)) ?? 99;
       // the way off counts for far more than a fight, and so may an objective
-      const press = order.kind === 'attack' && order.press && u.type === 'infantry' && state.objectives.some((o) => o.capturedBy === u.side && o.owner !== u.side) ? order.press : 1.5;
+      const press = order.kind === 'attack' && order.press && u.type === FOOT && state.objectives.some((o) => o.capturedBy === u.side && o.owner !== u.side) ? order.press : 1.5;
       pos += (here - d) * (order.kind === 'exit' ? (fights(u) ? 4 : 2.5) : press);
     }
 
@@ -740,12 +746,12 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       if (inRange) pos += 2;
       // two batteries side by side cannot hit each other, and would stand there for good
       if (overdue && enemies.some((e) => manhattan(e, tile) < stats.minRange)) pos -= 20;
-    } else if (sharp && u.type !== 'engineer' && u.type !== 'signal' && fights(u)) {
+    } else if (sharp && !can(u.type, 'builds') && !can(u.type, 'signals') && fights(u)) {
       if (!deciding.some((o) => o.x === tile.x && o.y === tile.y)) pos -= minds * exposure(view, tile);
     } else {
       // civilians keep well away from danger
       // civilians, and engineers, who are too few to fight a line of battle
-      pos -= threatAt(state, u, tile) * (u.type === 'engineer' ? 2 : u.type === 'signal' || !fights(u) ? 3 : 0.4) * (1 - stars / 4);
+      pos -= threatAt(state, u, tile) * (can(u.type, 'builds') ? 2 : can(u.type, 'signals') || !fights(u) ? 3 : 0.4) * (1 - stars / 4);
     }
 
     // Defenders: sit on threatened objectives so they cannot be captured.
@@ -817,7 +823,7 @@ export const threatened = (state: GameState, o: Objective): boolean =>
   state.units.some((e) => e.side === o.capturedBy && e.side !== o.owner && UNIT_STATS[e.type].canCapture && !e.routed && manhattan(e, o) <= UNIT_STATS[e.type].move + POST_ALARM);
 
 /** Units that can hold a place: those who fight on foot or on horseback. Not guns, ships, engineers or signalmen. */
-const canHold = (u: Unit): boolean => fights(u) && !isBoat(u) && !u.routed && !UNIT_STATS[u.type].guns && u.type !== 'engineer' && u.type !== 'signal';
+const canHold = (u: Unit): boolean => fights(u) && !isBoat(u) && !u.routed && !UNIT_STATS[u.type].guns && !can(u.type, 'builds') && !can(u.type, 'signals');
 
 /**
  * A place the side has to keep, that an enemy could soon walk onto, and nobody is standing on: one unit still to act
@@ -965,11 +971,11 @@ function finisher(state: GameState, plan: UnitAction, mine: Unit[]): UnitAction 
 
 /** Infantry that can dig, and means to stay and shoot at nobody, digs in when the enemy is near. */
 const digsNow = (state: GameState, u: Unit, plan: UnitAction, enemy: number): boolean =>
-  u.type === 'infantry' && plan.then === 'wait' && plan.to.x === u.x && plan.to.y === u.y && enemy <= 7 && workTiles(state, u, u, 'dig').length > 0;
+  can(u.type, 'digs') && plan.then === 'wait' && plan.to.x === u.x && plan.to.y === u.y && enemy <= 7 && workTiles(state, u, u, 'dig').length > 0;
 
 /** The same, with rifle pits, where it cannot dig earthworks: only by an army that has an objective of its own to keep, not one on its way to the enemy's or after an army that is getting away. */
 const pitsNow = (state: GameState, u: Unit, plan: UnitAction, enemy: number): boolean =>
-  u.type === 'infantry' && plan.then === 'wait' && plan.to.x === u.x && plan.to.y === u.y && enemy <= 7 && state.objectives.some((o) => o.owner === u.side && o.capturedBy !== u.side) && workTiles(state, u, u, 'pit').length > 0;
+  can(u.type, 'digs') && plan.then === 'wait' && plan.to.x === u.x && plan.to.y === u.y && enemy <= 7 && state.objectives.some((o) => o.owner === u.side && o.capturedBy !== u.side) && workTiles(state, u, u, 'pit').length > 0;
 
 /** Pick the next unit to act (or null when the side is done). */
 export function nextAIAction(state: GameState): UnitAction | null {
@@ -1001,7 +1007,7 @@ function chooseAction(state: GameState): UnitAction | null {
   const lost = crabs ? undefined : state.objectives.find((o) => o.owner === state.active && o.capturedBy !== state.active && enemies.some((e) => e.x === o.x && e.y === o.y));
   const reserve = lost && mine.filter((v) => canHold(v) && manhattan(v, lost) <= UNIT_STATS[v.type].move).sort((a, b) => manhattan(a, lost) - manhattan(b, lost) || b.hp - a.hp)[0];
   mine.sort((a, b) => {
-    const rank = (u: Unit) => (u.type === 'ambulance' || u.type === 'ordnance' ? 2 : u === reserve ? 1.5 : UNIT_STATS[u.type].indirect ? 0 : 1);
+    const rank = (u: Unit) => (can(u.type, 'heals') || can(u.type, 'supplies') ? 2 : u === reserve ? 1.5 : UNIT_STATS[u.type].indirect ? 0 : 1);
     const ga = rank(a);
     const gb = rank(b);
     if (ga !== gb) return ga - gb;

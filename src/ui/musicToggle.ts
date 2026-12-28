@@ -72,6 +72,7 @@ import { ACTIONS } from './actions';
 import { onAction } from './controls';
 import { openControlsBox } from './controlsBox';
 import { SIDES, SIDE } from '../engine/sides';
+import { FOOT } from '../engine/kinds';
 
 export const BTN_W = 118;
 const BTN_H = 28;
@@ -513,7 +514,7 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
   const isOn = (kind: VolumeKind) => (kind === 'music' ? music.isEnabled : sfx.isEnabled);
   const rows: [VolumeKind, string, number, () => void][] = [
     ['music', 'Music', at.music, () => {}],
-    ['sfx', 'Sounds', at.sounds, () => sfx.play((s, t) => s.strike(t, 'infantry', 0.5))],
+    ['sfx', 'Sounds', at.sounds, () => sfx.play((s, t) => s.strike(t, FOOT, 0.5))],
     ['speech', 'Speech', at.speech, sampleSpeech],
   ];
   const redraws = rows.map(([kind, name, cy, sample]) => {
@@ -841,7 +842,7 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
   const pages: Record<PhonePage, () => void> = {
     Sound: () => {
       volume(row(0), 'music', 'Music');
-      volume(row(1), 'sfx', 'Sounds', () => sfx.play((s, t) => s.strike(t, 'infantry', 0.5)));
+      volume(row(1), 'sfx', 'Sounds', () => sfx.play((s, t) => s.strike(t, FOOT, 0.5)));
       volume(row(2), 'speech', 'Speech', sampleSpeech);
       words(row(3), 'Dialog voices', voiceChoices(), getDialogVoice, (v) => {
         setDialogVoice(v);

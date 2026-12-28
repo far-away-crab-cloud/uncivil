@@ -5,12 +5,14 @@
 // Real infantry went in with 40 to 60 rounds a man, which could be shot away within the hour, and a division's ordnance
 // wagons waited a little behind the line with boxes of 1,000.
 
-import type { GameState, Point, Scenario, Side, Terrain, Unit, UnitSpec, UnitType } from './types';
+import type { GameState, Point, Scenario, Side, Terrain, Unit, UnitSpec } from './types';
 import { TERRAIN } from './data';
 import { SIDES, otherSide } from './sides';
+import { can } from './kinds';
+import { SUPPLY_WAGON, VOLLEYS } from '@setting/units';
 
-/** Attacks a unit can make before it runs out. The kinds that are missing here never do: ships carry their own magazine. */
-export const VOLLEYS: Partial<Record<UnitType, number>> = { infantry: 4, cavalry: 4, dismounted: 4, sharpshooter: 4, engineer: 4, artillery: 3, horse: 3 };
+export { VOLLEYS };
+
 
 /** What a unit without ammunition does to an enemy beside it, as a share of the usual. */
 export const BAYONET = 0.5;
@@ -41,7 +43,7 @@ export function spendVolley(state: GameState, u: Unit): void {
 const near = (a: Point, b: Point) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 
 /** Whether a friendly ordnance wagon stands beside this tile. */
-export const besideOrdnance = (state: GameState, side: Side, at: Point): boolean => state.units.some((w) => w.type === 'ordnance' && w.side === side && !w.routed && near(w, at) === 1);
+export const besideOrdnance = (state: GameState, side: Side, at: Point): boolean => state.units.some((w) => can(w.type, 'supplies') && w.side === side && !w.routed && near(w, at) === 1);
 
 /** At the start of its side's turn, before it is forgotten whether it attacked (`fired`): what the unit gets back. */
 export function resupply(state: GameState, u: Unit): void {
@@ -69,7 +71,7 @@ const MOST = 3;
  */
 export function withOrdnance(sc: Scenario, terrain: Terrain[][]): Scenario {
   if (!usesRule(sc)) return sc;
-  const spec = (side: Side, n: number, at: Point): UnitSpec => ({ id: `${side[0]}_ordnance${n}`, side, type: 'ordnance', name: 'Ordnance Wagons', leader: 'Ammunition for the line', x: at.x, y: at.y });
+  const spec = (side: Side, n: number, at: Point): UnitSpec => ({ id: `${side[0]}_${SUPPLY_WAGON.id}${n}`, side, type: SUPPLY_WAGON.type, name: SUPPLY_WAGON.name, leader: SUPPLY_WAGON.leader, x: at.x, y: at.y });
   const men = (units: readonly UnitSpec[], side: Side) => units.filter((u) => u.side === side && VOLLEYS[u.type] !== undefined && terrain[u.y]?.[u.x] !== undefined);
   const units = [...sc.units];
   const reinforcements = sc.reinforcements.map((r) => ({ ...r, units: [...r.units] }));
@@ -102,7 +104,7 @@ const middle = (us: readonly Point[]): Point => ({ x: us.reduce((s, u) => s + u.
 
 /** The free tile nearest to `want` from which a wagon can drive to these units, off the objectives and clear of the enemy. */
 function spot(sc: Scenario, terrain: Terrain[][], all: readonly UnitSpec[], part: readonly UnitSpec[], foes: readonly UnitSpec[], want: Point): Point | null {
-  const cost = (x: number, y: number) => TERRAIN[terrain[y]?.[x]]?.cost.ordnance ?? Infinity;
+  const cost = (x: number, y: number) => TERRAIN[terrain[y]?.[x]]?.cost[SUPPLY_WAGON.type] ?? Infinity;
   const seen = new Set<string>();
   const open: Point[] = part.filter((u) => isFinite(cost(u.x, u.y))).map((u) => ({ x: u.x, y: u.y }));
   for (const p of open) seen.add(`${p.x},${p.y}`);

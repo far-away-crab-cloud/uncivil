@@ -7,9 +7,10 @@ import { blazing, fireNear } from './blaze';
 import { crabAlive } from './crab';
 import { ablazeAt } from './wildfire';
 import { recordLoss } from './casualties';
-import { AID_SHARE, AID_STRENGTH, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, TERRAIN } from './data';
+import { AID_SHARE, AID_STRENGTH, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, TERRAIN, UNIT_STATS } from './data';
 import { checkVictory, coverAt, fights, hasRule, inBounds, isBoat, key, manhattan, MAX_COVER, neighbors, pitAt, terrainAt, unitAt } from './rules';
-import type { GameState, Point, Side, Terrain, Unit, Work } from './types';
+import type { GameState, Point, Side, Terrain, Unit, UnitType, Work } from './types';
+import { can } from './kinds';
 
 export type WorkKind = 'bridge' | 'burn' | 'dig' | 'pit' | 'mine' | 'tend' | 'douse' | 'dismount' | 'mount' | 'spike' | 'clear';
 
@@ -38,7 +39,7 @@ export const WORK_HELP: Record<WorkKind, string> = {
 
 /** Whether this unit can work this turn from `from`: engineers who have not moved and stay put. */
 export function canWorkFrom(state: GameState, u: Unit, from: Point): boolean {
-  return u.type === 'engineer' && !u.moved && !u.acted && from.x === u.x && from.y === u.y && !crabAlive(state);
+  return can(u.type, 'builds') && !u.moved && !u.acted && from.x === u.x && from.y === u.y && !crabAlive(state);
 }
 
 /** Strength an ambulance could bring back in the whole battle: it grows as its side's reinforcements arrive. In whole health, as the player counts. */
@@ -53,7 +54,7 @@ export const aidFor = (state: GameState, u: Unit, v: Unit): number =>
 
 /** The units an ambulance could tend from `from`: it can move first, unlike engineers. */
 function patients(state: GameState, u: Unit, from: Point): Point[] {
-  if (u.type !== 'ambulance' || u.acted || u.routed || !aidLeft(state, u) || crabAlive(state)) return [];
+  if (!can(u.type, 'heals') || u.acted || u.routed || !aidLeft(state, u) || crabAlive(state)) return [];
   return neighbors(state, from.x, from.y).filter((p) => {
     const v = unitAt(state, p.x, p.y);
     return !!v && v.side === u.side && aidFor(state, u, v) > 0;
@@ -61,19 +62,19 @@ function patients(state: GameState, u: Unit, from: Point): Point[] {
 }
 
 /** Whether this unit could get off its horses, or on them, at `at`: after moving too, and only where it can be both. */
-const canChange = (state: GameState, u: Unit, at: Point, from: 'cavalry' | 'dismounted'): boolean =>
-  u.type === from && !u.acted && hasRule(state, 'dismount') && !crabAlive(state) && (['cavalry', 'dismounted'] as const).every((t) => isFinite(TERRAIN[terrainAt(state, at.x, at.y)].cost[t]));
+const canChange = (state: GameState, u: Unit, at: Point, to: UnitType | undefined): boolean =>
+  !!to && !u.acted && hasRule(state, 'dismount') && !crabAlive(state) && [u.type, to].every((t) => isFinite(TERRAIN[terrainAt(state, at.x, at.y)].cost[t]));
 
 /** Whether this is infantry that can dig itself in without engineers (Scenario.allDig): it has to stay where it is, like them. */
 const digsItself = (state: GameState, u: Unit, from: Point): boolean =>
-  u.type === 'infantry' && state.turn >= (state.scenario.allDig ?? Infinity) && !u.moved && !u.acted && from.x === u.x && from.y === u.y && !crabAlive(state);
+  can(u.type, 'digs') && state.turn >= (state.scenario.allDig ?? Infinity) && !u.moved && !u.acted && from.x === u.x && from.y === u.y && !crabAlive(state);
 
 /**
  * Whether infantry could dig rifle pits where it stands: it must not have moved or acted, no enemy that can fight may be next to it,
  * and the ground must be such as a spade goes into, with no pits in it yet and less than 3 stars of cover.
  */
 function pitsHere(state: GameState, u: Unit, from: Point): boolean {
-  if (u.type !== 'infantry' || u.moved || u.acted || from.x !== u.x || from.y !== u.y || crabAlive(state)) return false;
+  if (!can(u.type, 'digs') || u.moved || u.acted || from.x !== u.x || from.y !== u.y || crabAlive(state)) return false;
   if (state.scenario.tutorial || digsItself(state, u, from)) return false;
   if (!DIGGABLE.includes(terrainAt(state, u.x, u.y)) || pitAt(state, u.x, u.y) || coverAt(state, u.x, u.y) >= MAX_COVER || ablazeAt(state, u)) return false;
   return !neighbors(state, u.x, u.y).some((p) => {
@@ -85,7 +86,7 @@ function pitsHere(state: GameState, u: Unit, from: Point): boolean {
 /** The tiles this unit could do this kind of work on from `from`. */
 export function workTiles(state: GameState, u: Unit, from: Point, kind: WorkKind): Point[] {
   if (kind === 'tend') return patients(state, u, from);
-  if (kind === 'dismount' || kind === 'mount') return canChange(state, u, from, kind === 'mount' ? 'dismounted' : 'cavalry') ? [from] : [];
+  if (kind === 'dismount' || kind === 'mount') return canChange(state, u, from, kind === 'mount' ? UNIT_STATS[u.type].mounted : UNIT_STATS[u.type].afoot) ? [from] : [];
   if (kind === 'douse') return crabAlive(state) ? [] : fireNear(state, u, from);
   if (kind === 'pit') return pitsHere(state, u, from) ? [{ x: from.x, y: from.y }] : [];
   if (kind === 'dig' && digsItself(state, u, from)) return worksHere(state, u, from, 'dig', from) ? [{ x: from.x, y: from.y }] : [];
@@ -189,7 +190,7 @@ export function doWork(state: GameState, u: Unit, kind: WorkKind, at: Point): Wo
   if (kind === 'mine') return fireMine(state, u);
   const was = terrainAt(state, at.x, at.y);
   if (kind === 'dismount' || kind === 'mount') {
-    u.type = kind === 'mount' ? 'cavalry' : 'dismounted';
+    u.type = (kind === 'mount' ? UNIT_STATS[u.type].mounted : UNIT_STATS[u.type].afoot) ?? u.type;
     u.acted = u.moved = true;
     state.log.push(`${u.name} ${kind === 'mount' ? 'mounts up' : 'dismounts'}.`);
     return { x: at.x, y: at.y, terrain: was, was };

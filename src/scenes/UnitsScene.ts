@@ -17,6 +17,7 @@ import { onTap } from '../ui/touch';
 import { onAction } from '../ui/controls';
 import { SIDES } from '../engine/sides';
 import { FIRST } from '../engine/sides';
+import { can } from '../engine/kinds';
 
 /** The list: a heading for each group, then its units. */
 const ROWS: (string | { type: UnitType })[] = UNIT_GROUPS.flatMap((group) => [
@@ -40,7 +41,7 @@ function damageRange(attacker: UnitType, defender: UnitType): string {
   if (!base) return '–';
   // on open ground: fields, or the water for a ship
   const stars = TERRAIN[isBoat({ type: defender }) ? 'water' : 'plain'].defense;
-  const cover = (100 - Math.max(0, stars - (attacker === 'mortar' ? PLUNGING : 0)) * 10) / 100;
+  const cover = (100 - Math.max(0, stars - (can(attacker, 'lobs') ? PLUNGING : 0)) * 10) / 100;
   const hit = (luck: number) => Math.floor((base + luck) * DAMAGE_SCALE * cover);
   return `${hit(0)}-${hit(9)}%`;
 }
