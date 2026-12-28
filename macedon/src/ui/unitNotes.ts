@@ -130,7 +130,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     group: 'Sieges',
     card: `Batters a wall: up to ${BATTER} a turn`,
     tips: [
-      `Move it next to a city wall and batter: up to ${BATTER} off the wall each turn, less when the ship is hurt.`,
+      `Click a city wall it can reach and it goes there and batters: up to ${BATTER} off the wall each turn, less when the ship is hurt.`,
       'Two on the same tile of wall bring it down in half the time. A weak stretch of wall is worth the longer way round.',
       'The men on the wall hit it every turn it lies there, and a galley sinks it. Guard it.',
     ],
@@ -158,7 +158,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     card: `Batters a wall: up to ${BATTER} a turn`,
     tips: [
       'It throws stones 2 to 3 tiles, over a wall too, and cannot move and throw in the same turn.',
-      `Next to a city wall it batters it: up to ${BATTER} a turn. It moves 1 tile a turn, so it needs a road or a mole laid for it.`,
+      `Click a city wall within 3 tiles and its stones batter it: up to ${BATTER} a turn. It moves 1 tile a turn, so it needs a road or a mole laid for it.`,
       'It cannot fight hand to hand. Keep men on foot beside it.',
     ],
   },

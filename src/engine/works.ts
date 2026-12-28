@@ -37,7 +37,7 @@ export const WORK_HELP: Record<WorkKind, string> = {
   spike: 'Set logs with sharpened stakes on a free tile of field or road next door. Men on foot push through slowly and are hit 20% harder there, and horses, guns and wagons cannot cross: not the enemy\'s, and not yours.',
   clear: 'Clear away spiked logs next door, or where the engineers stand, whoever set them. The ground is as it was before.',
   dismount: 'Dismount and fight on foot from next turn: 3 tiles a turn, and able to take objectives, but with weaker hits than infantry. The unit is done for this turn.',
-  batter: `Batter the city wall next to the unit: up to ${BATTER} off its strength, less if the unit is hurt. At 0 the wall is a breach that troops on foot can climb. The unit can move up to the wall first, and is done for this turn.`,
+  batter: `Batter a city wall next to the unit, or within its range if it throws stones: up to ${BATTER} off the wall's strength, less if the unit is hurt. At 0 the wall is a breach that troops on foot can climb. You can also click the wall itself. The unit is done for this turn.`,
   land: 'Put the troops aboard ashore on a free tile next to the ship: a breach, a quay or a beach. From then on the unit is those troops, and the ship is gone. They are done for this turn.',
   mount: 'Back on the horses: from next turn the unit rides as cavalry again, and can no longer take objectives. It is done for this turn.',
 };
@@ -59,10 +59,23 @@ export function wallLeft(state: GameState, at: Point): number {
 /** What this unit would knock off a wall now. */
 export const batterOf = (u: Pick<Unit, 'hp'>): number => Math.max(1, Math.round((BATTER * u.hp) / 100));
 
-/** The walls a ram could batter from `from`: it can move up to them first. Only where the battle's walls can fall. */
+/**
+ * The walls a ram could batter from `from`: those beside it, and it can move up to them first. A kind that throws from a distance
+ * also batters any wall within its range, from where it stands if it cannot move and fire. Only where the battle's walls can fall.
+ */
 function wallsNear(state: GameState, u: Unit, from: Point): Point[] {
   if (!can(u.type, 'batters') || u.acted || u.routed || !state.scenario.walls || crabAlive(state)) return [];
-  return neighbors(state, from.x, from.y).filter((p) => wallLeft(state, p) > 0);
+  const beside = neighbors(state, from.x, from.y).filter((p) => wallLeft(state, p) > 0);
+  const { minRange, maxRange, indirect } = UNIT_STATS[u.type];
+  if (maxRange < 2 || (indirect && (from.x !== u.x || from.y !== u.y))) return beside;
+  const far: Point[] = [];
+  for (let y = Math.max(0, from.y - maxRange); y <= Math.min(state.scenario.height - 1, from.y + maxRange); y++) {
+    for (let x = Math.max(0, from.x - maxRange); x <= Math.min(state.scenario.width - 1, from.x + maxRange); x++) {
+      const d = manhattan(from, { x, y });
+      if (d >= Math.max(2, minRange) && d <= maxRange && wallLeft(state, { x, y }) > 0) far.push({ x, y });
+    }
+  }
+  return [...beside, ...far];
 }
 
 /** Where a ship could put its troops ashore from `from`: a free tile next to it that they can stand on. It can move there first. */
