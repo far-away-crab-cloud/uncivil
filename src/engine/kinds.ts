@@ -16,6 +16,7 @@ export type { UnitType };
  * - powder: draws on a fort's powder
  * - overWalls: fires over walls and other cover in the way
  * - lobs: drops its shells from above: no clear shot needed, no reach gained from high ground, less stopped by cover
+ * - scatters: what it throws at a unit may come down on any tile around it instead, on whoever is there (rules.ts, strayTile)
  * - hides: is not seen in woods and the like
  * - builds: bridges, earthworks, spiked logs, rafts
  * - signals: sees far from high ground, and passes it on
@@ -33,7 +34,7 @@ export type { UnitType };
  * - inspires: a hero: a friendly unit beside it is steadier than beside anybody else (morale.ts)
  * - horses: it rides horses or is drawn by them, and so is afraid of what frightens them
  */
-export type Trait = 'digs' | 'burns' | 'rides' | 'battery' | 'cannonade' | 'powder' | 'overWalls' | 'lobs' | 'hides' | 'builds' | 'signals' | 'heals' | 'supplies' | 'sails' | 'armored' | 'noncombatant' | 'inCare' | 'train' | 'frontStrong' | 'oneCharge' | 'frightensHorses' | 'horses' | 'batters' | 'inspires';
+export type Trait = 'digs' | 'burns' | 'rides' | 'battery' | 'cannonade' | 'powder' | 'overWalls' | 'lobs' | 'hides' | 'builds' | 'signals' | 'heals' | 'supplies' | 'sails' | 'armored' | 'noncombatant' | 'inCare' | 'train' | 'frontStrong' | 'oneCharge' | 'frightensHorses' | 'horses' | 'batters' | 'inspires' | 'scatters';
 
 /** Whether a kind can do it. A kind the war does not have can do nothing. */
 export const can = (type: string, what: Trait): boolean => (UNIT_STATS as Record<string, { can?: Trait[] }>)[type]?.can?.includes(what) ?? false;

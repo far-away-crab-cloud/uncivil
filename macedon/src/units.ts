@@ -204,13 +204,13 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     label: 'Siege engines',
     move: 1,
     minRange: 2,
-    maxRange: 3,
+    maxRange: 6,
     indirect: true,
     guns: false,
     canCapture: false,
     value: 12,
     nerve: 6,
-    can: ['batters', 'overWalls', 'lobs'],
+    can: ['batters', 'overWalls', 'lobs', 'scatters'],
     description: 'Stone throwers and a ram under a shed of hides, pushed forward a few paces at a time. They throw over a wall at the men on it, and at the wall itself, to batter it.',
   },
   // one person, and the guard around him: Alexander with the Royal Squadron, the Great King with his Kinsmen
@@ -273,9 +273,9 @@ export const BASE_DAMAGE: Record<UnitType, Record<UnitType, number>> = {
   transport: row(8, 8, 8, 12, 8, 8, 8, 10, 12, 10, 5, 10, 10, 10),
   // arrows, stones and hot sand from the wall: worst for the ships that must lie under it, and least for armored men who have got up to them
   garrison: { ...row(14, 14, 16, 26, 24, 28, 24, 28, 30, 40, 25, 22, 30, 34), ramship: 15, transport: 15 },
-  // stones thrown over the wall
-  // most of all at the men on the wall, who cannot get out of the way
-  engine: row(28, 28, 30, 40, 26, 28, 26, 32, 34, 36, 30, 30, 50, 40),
+  // a stone of half a hundredweight: whoever it comes down on is as good as gone, but it seldom comes down where it was aimed
+  // (halved like the rest of the table, though this is no fighting hand to hand: about two thirds of a whole unit in the open)
+  engine: row(220, 220, 220, 230, 220, 230, 220, 230, 230, 220, 200, 210, 230, 220),
 };
 
 const I = Infinity;

@@ -37,7 +37,7 @@ export const WORK_HELP: Record<WorkKind, string> = {
   spike: 'Set logs with sharpened stakes on a free tile of field or road next door. Men on foot push through slowly and are hit 20% harder there, and horses, guns and wagons cannot cross: not the enemy\'s, and not yours.',
   clear: 'Clear away spiked logs next door, or where the engineers stand, whoever set them. The ground is as it was before.',
   dismount: 'Dismount and fight on foot from next turn: 3 tiles a turn, and able to take objectives, but with weaker hits than infantry. The unit is done for this turn.',
-  batter: `Batter a city wall next to the unit, or within its range if it throws stones: up to ${BATTER} off the wall's strength, less if the unit is hurt. At 0 the wall is a breach that troops on foot can climb. You can also click the wall itself. The unit is done for this turn.`,
+  batter: `Batter a city wall next to the unit, diagonally too for a ship, or within its range if it throws stones: up to ${BATTER} off the wall's strength, less if the unit is hurt. At 0 the wall is a breach that troops on foot can climb. You can also click the wall itself. The unit is done for this turn.`,
   land: 'Put the troops aboard ashore on a free tile next to the ship: a breach, a quay or a beach. From then on the unit is those troops, and the ship is gone. They are done for this turn.',
   mount: 'Back on the horses: from next turn the unit rides as cavalry again, and can no longer take objectives. It is done for this turn.',
 };
@@ -59,23 +59,42 @@ export function wallLeft(state: GameState, at: Point): number {
 /** What this unit would knock off a wall now. */
 export const batterOf = (u: Pick<Unit, 'hp'>): number => Math.max(1, Math.round((BATTER * u.hp) / 100));
 
+/** Every tile up to `range` tiles from `p`, itself too. */
+export function tilesWithin(state: GameState, p: Point, range: number): Point[] {
+  const tiles: Point[] = [];
+  for (let y = Math.max(0, p.y - range); y <= Math.min(state.scenario.height - 1, p.y + range); y++)
+    for (let x = Math.max(0, p.x - range); x <= Math.min(state.scenario.width - 1, p.x + range); x++) if (manhattan(p, { x, y }) <= range) tiles.push({ x, y });
+  return tiles;
+}
+
+/** The tiles around `p` that a kind which batters gets at without throwing: those beside it, and for a ship, which can lie across a corner, the diagonal ones. */
+export function ramTiles(state: GameState, type: UnitType, p: Point): Point[] {
+  const { width, height } = state.scenario;
+  const corners = can(type, 'sails') ? [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => ({ x: p.x + x, y: p.y + y })) : [];
+  return [...neighbors(state, p.x, p.y), ...corners.filter((c) => c.x >= 0 && c.y >= 0 && c.x < width && c.y < height)];
+}
+
 /**
- * The walls a ram could batter from `from`: those beside it, and it can move up to them first. A kind that throws from a distance
+ * The walls a ram could batter from `from`: those around it (`ramTiles`), and it can move up to them first. A kind that throws from a distance
  * also batters any wall within its range, from where it stands if it cannot move and fire. Only where the battle's walls can fall.
  */
 function wallsNear(state: GameState, u: Unit, from: Point): Point[] {
   if (!can(u.type, 'batters') || u.acted || u.routed || !state.scenario.walls || crabAlive(state)) return [];
-  const beside = neighbors(state, from.x, from.y).filter((p) => wallLeft(state, p) > 0);
+  const beside = ramTiles(state, u.type, from).filter((p) => wallLeft(state, p) > 0);
   const { minRange, maxRange, indirect } = UNIT_STATS[u.type];
   if (maxRange < 2 || (indirect && (from.x !== u.x || from.y !== u.y))) return beside;
-  const far: Point[] = [];
-  for (let y = Math.max(0, from.y - maxRange); y <= Math.min(state.scenario.height - 1, from.y + maxRange); y++) {
-    for (let x = Math.max(0, from.x - maxRange); x <= Math.min(state.scenario.width - 1, from.x + maxRange); x++) {
-      const d = manhattan(from, { x, y });
-      if (d >= Math.max(2, minRange) && d <= maxRange && wallLeft(state, { x, y }) > 0) far.push({ x, y });
-    }
-  }
-  return [...beside, ...far];
+  return [...beside, ...tilesWithin(state, from, maxRange).filter((p) => manhattan(from, p) >= Math.max(2, minRange) && wallLeft(state, p) > 0)];
+}
+
+/** This unit's blow at the wall at `at`, whether it was aimed there or came down there. */
+export function batterWall(state: GameState, u: Unit, at: Point): Work {
+  const left = Math.max(0, wallLeft(state, at) - batterOf(u));
+  // a wall that still stands is the same ground with less of it: the grid is replaced all the same, so that its picture is drawn again
+  const work: Work = left ? { x: at.x, y: at.y, terrain: 'wall', was: 'wall', wall: left } : { x: at.x, y: at.y, terrain: 'breach', was: 'wall' };
+  (state.works ??= []).push(work);
+  setTerrain(state, at, work.terrain);
+  state.log.push(left ? `${u.name} batters the wall: ${left} of ${wallFull(state, at)} left.` : `${u.name} breaks the wall!`);
+  return work;
 }
 
 /** Where a ship could put its troops ashore from `from`: a free tile next to it that they can stand on. It can move there first. */
@@ -254,14 +273,8 @@ export function doWork(state: GameState, u: Unit, kind: WorkKind, at: Point): Wo
   }
   if (kind === 'tend') return tend(state, u, unitAt(state, at.x, at.y)!, was);
   if (kind === 'batter') {
-    const left = Math.max(0, wallLeft(state, at) - batterOf(u));
     u.acted = u.moved = true;
-    // a wall that still stands is the same ground with less of it: the grid is replaced all the same, so that its picture is drawn again
-    const work: Work = left ? { x: at.x, y: at.y, terrain: 'wall', was: 'wall', wall: left } : { x: at.x, y: at.y, terrain: 'breach', was: 'wall' };
-    (state.works ??= []).push(work);
-    setTerrain(state, at, work.terrain);
-    state.log.push(left ? `${u.name} batters the wall: ${left} of ${wallFull(state, at)} left.` : `${u.name} breaks the wall!`);
-    return work;
+    return batterWall(state, u, at);
   }
   if (kind === 'land') {
     const troops = u.carries!;

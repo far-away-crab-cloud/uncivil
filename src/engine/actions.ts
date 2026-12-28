@@ -3,13 +3,14 @@
 // the same way everywhere.
 
 import { crabById, fireTick, strikeCrab, type Burn, type CrabHit } from './crab';
-import { attack, capture, checkVictory, escape, fireEvents, getUnit, leavesMap, moveUnit, strikeMine, wait } from './rules';
+import { can } from './kinds';
+import { attack, capture, checkVictory, escape, fireEvents, getUnit, leavesMap, missed, moveUnit, strayTile, strikeMine, unitAt, wait } from './rules';
 import { scout } from './plans';
 import { errandsAfterMine } from './errand';
 import { settleFacing, type Facing } from './facing';
 import { leadNews } from './morale';
 import type { ActionContext, AttackResult, GameState, MineHit, Point, ScenarioEvent, Work } from './types';
-import { doWork, type WorkKind } from './works';
+import { batterWall, doWork, wallLeft, type WorkKind } from './works';
 
 export interface UnitAction {
   unitId: string;
@@ -33,6 +34,10 @@ export interface UnitAction {
 export interface ActionOutcome {
   ok: boolean;
   attack?: AttackResult;
+  /** Where the shot came down, when not on the target: `attack` is then on whoever was there, and left out if nobody was. */
+  stray?: Point;
+  /** A wall that a stone thrown at a unit came down on, and battered. */
+  wall?: Work;
   /** A strike at the giant crab. */
   crab?: CrabHit;
   captured?: boolean;
@@ -89,9 +94,16 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
     const target = getUnit(state, action.targetId);
     if (target) {
       struck = { x: target.x, y: target.y };
-      const res = attack(state, unit, target, action.outright);
-      outcome.attack = res;
-      ctx = { kind: 'attack', unit, target, attackResult: res };
+      const stray = action.outright ? null : strayTile(state, unit, target);
+      const hit = stray ? unitAt(state, stray.x, stray.y) : target;
+      if (stray) outcome.stray = stray;
+      if (hit) {
+        const res = attack(state, unit, hit, action.outright, !!stray);
+        outcome.attack = res;
+        ctx = { kind: 'attack', unit, target: hit, attackResult: res };
+      } else missed(state, unit, target);
+      // a stone that comes down on a wall batters it, whoever it was thrown at
+      if (can(unit.type, 'scatters') && can(unit.type, 'batters') && wallLeft(state, stray ?? struck) > 0) outcome.wall = batterWall(state, unit, stray ?? struck);
     } else {
       wait(state, unit);
     }
