@@ -2,7 +2,7 @@
 
 A second war on the same engine: Alexander against Persia. `macedon/` is the project's name for its tree, as `uncivil/` is for the American Civil War's; a player never sees either.
 
-It has four battles, the Granicus (May, 334 BC), Issus (November, 333 BC), Gaugamela (October 1, 331 BC) and the Persian Gates (January, 330 BC), each led from either side, a campaign of them for each side, and a lesson (The Scouts). It is built and run with `npm run dev --setting=macedon`, or `SETTING=macedon` before any build or test.
+It has five battles, the Granicus (May, 334 BC), Issus (November, 333 BC), Gaugamela (October 1, 331 BC), the Persian Gates (January, 330 BC) and the Hydaspes (May, 326 BC), each led from either side, a campaign of them for each side, and a lesson (The Scouts). It is built and run with `npm run dev --setting=macedon`, or `SETTING=macedon` before any build or test.
 
 ## Decided for now
 
@@ -23,7 +23,7 @@ It has four battles, the Granicus (May, 334 BC), Issus (November, 333 BC), Gauga
 - The music (`macedon/src/audio/tunes.ts`): the menu's tune is written out from the Song of Seikilos, which is some 400 years younger than the battle. The rest was written for this game, as no tune of the time survives.
 - The sounds of an attack are recorded (`macedon/art/sounds.ts`, made with ElevenLabs): a clash of spears and shields, cavalry riding in, arrows. The rest is made by the engine as it plays (`src/audio/sfx.ts`).
 
-PixelLab: 46 generations for Gaugamela and the menus, 10 for the buildings, 20 for the Granicus (sixteen portraits and the river), 20 for Issus (sixteen portraits and the plain), 10 for the Persian Gates (the gorge).
+PixelLab: 46 generations for Gaugamela and the menus, 10 for the buildings, 20 for the Granicus (sixteen portraits and the river), 20 for Issus (sixteen portraits and the plain), 10 for the Persian Gates (the gorge), 10 for the Hydaspes (the river).
 
 ## The campaign
 
@@ -35,7 +35,7 @@ Seven battles are planned, built one at a time, in the order they were fought. T
 - [ ] Tyre, 332 BC: a siege, which needs rules for walls, towers and a mole. The Jaxartes (329 BC) stands in if they grow too large.
 - [x] Gaugamela, 331 BC.
 - [x] The Persian Gates, 330 BC.
-- [ ] The Hydaspes, 326 BC.
+- [x] The Hydaspes, 326 BC.
 
 After the maps:
 
@@ -51,7 +51,9 @@ After the maps:
 - [ ] **A battle that begins before sunrise shows no time of day**, in a year before Christ: the moon is worked out from a year of four figures (`timeOf` in `src/engine/clock.ts`). The Persian Gates begin at sunrise for that reason.
 - [ ] **Pages for search engines.** `/macedon/` is published as the game alone: the battle, people and place pages and the sitemap (`scripts/site.ts`) are not made for it, and its `index.html` has none of the marks that step fills in. Left until the campaign's maps are in and the title and the address are settled.
 - [x] **A battle names its sides** (`sides` on a battle, `sideIn` in `src/engine/sides.ts`): the rules, the battle screen, the summary, the scrolls and the list of battles use them.
-- [ ] **The campaign screens and the list of replays still say "Persian"** for a battle with sides of its own: its row in the campaign's table and on its map, and a replay's "Persian victory". To do with the first such battle, the Hydaspes. The second side's own name as a whole (its tab, its campaign) is "Persian" too, and wants a wider one once it leads Indians and Greeks.
+- [ ] **The second side has no name that fits all its battles.** A battle's own screens say "Indian" at the Hydaspes, the campaign's table and map and the list of replays too. The tabs of the Units, People and Achievements screens and the campaign of the second side still say "Persian" and "The Great King's Army", with an Indian battle in it: it wants a wider name once it leads Indians and Greeks.
+- [ ] **Indians look like Persians.** The Indian foot, horse and bowmen at the Hydaspes are drawn with the Persian figures, and Porus's chariots as scythed ones. Figures of their own would cost about 40 generations.
+- [ ] **The Hydaspes has no picture on its scroll**, like the Granicus and the Persian Gates.
 - [ ] **A battle of three sides, all against each other**, is wanted some day. The engine knows exactly two (`otherSide`, the first side). Candidates to look into, with what is history and what is not said plainly: Messana, 264 BC (Rome, Carthage and Syracuse around one city, though the last two joined against Rome for a while), and the wars of Alexander's successors.
 - [ ] **Issus is not balanced.** Ten games of the computer against itself: the Macedonians won four and the Great King six, every one on turn 9 or 10.
 - [ ] **Fifteen portraits wait for their battles**: the lower half of `portraits-2.png` (Porus, Philip, Azemilcus, a Scythian chief, Demosthenes) and most of `portraits-3.png` (the Great King's mother, Sitalces, a Cretan, Seleucus, Porus's son, Taxiles, an elephant driver, Theagenes, Chares, the engineer Diades).

@@ -21,7 +21,7 @@ import { watchReplay } from './resume';
 import { onAction, type Heard } from '../ui/controls';
 import { Finder } from '../ui/finder';
 import { findReplays, foughtUnder, outcome, played, titleOf, whenOf } from '../ui/replayWords';
-import { SIDE } from '../engine/sides';
+import { SIDE, sideIn } from '../engine/sides';
 import { SIDES, FIRST, SECOND } from '../engine/sides';
 
 const LIST = { x: 30, y: 80, w: 380, h: 560 };
@@ -298,9 +298,9 @@ export class ReplaysScene extends Phaser.Scene {
       if (!phone || tall || !this.says) { // a phone has room for one line there
         const a = this.add.text(tx, ky, 'At the end:', key).setOrigin(0, 0.5);
         mark(FIRST, tx + a.width + 18, ky);
-        const b = this.add.text(tx + a.width + 32, ky, SIDE[FIRST].name, key).setOrigin(0, 0.5);
+        const b = this.add.text(tx + a.width + 32, ky, sideIn(sc, FIRST).name, key).setOrigin(0, 0.5);
         mark(SECOND, b.x + b.width + 18, ky);
-        this.add.text(b.x + b.width + 32, ky, SIDE[SECOND].name, key).setOrigin(0, 0.5);
+        this.add.text(b.x + b.width + 32, ky, sideIn(sc, SECOND).name, key).setOrigin(0, 0.5);
       }
       // a phone has the rules under the map if they fit there, which leaves the other words large
       if (tall) [tx, tw, from] = [x + 24, (w - 72) / 2, ky + 24];
@@ -321,9 +321,9 @@ export class ReplaysScene extends Phaser.Scene {
     };
     const [large, plain, small] = phone ? [28, 21, 19] : [28, 20, 18];
     text(outcome(r), large, r.result ? SIDE_COLORS[r.result.winner].css : FAINT, 'bold', 4);
-    text(r.result ? `${SIDE_COLORS[r.result.winner].name} victory on turn ${r.turn}. ${inTime(r.result.detail)}` : `It stopped on turn ${r.turn}.`, plain);
+    text(r.result ? `${sideIn(sc, r.result.winner).name} victory on turn ${r.turn}. ${inTime(r.result.detail)}` : `It stopped on turn ${r.turn}.`, plain);
     if (end) {
-      const left = (s: Side) => `${SIDE_COLORS[s].name}: ${wholePercent(shareLeft(end, s))}% still standing`;
+      const left = (s: Side) => `${sideIn(sc, s).name}: ${wholePercent(shareLeft(end, s))}% still standing`;
       text(SIDES.map(left).join('\n'), plain);
     }
     text(`${played(r)}.`, plain);

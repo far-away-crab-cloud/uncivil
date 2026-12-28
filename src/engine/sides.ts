@@ -48,4 +48,6 @@ export const They = (s: Side): string => SIDE[s].they.replace(/^./, (c) => c.toU
 export const bareSide = (s: Side): string => SIDE[s].they.replace(/^the /, '');
 
 /** Something of each side after its name, as in a table's footer: the first side's name and its figure, a comma, the second's. */
+/** The same in a battle that names its own sides. */
+export const sidesWithIn = (battle: NamesSides, of: (s: Side) => string | number, between = ', '): string => SIDES.map((s) => `${sideIn(battle, s).name} ${of(s)}`).join(between);
 export const sidesWith = (of: (s: Side) => string | number, between = ', '): string => SIDES.map((s) => `${SIDE[s].name} ${of(s)}`).join(between);

@@ -26,9 +26,14 @@ const ISSUS: Record<string, number> = {
 const GATES: Record<string, number> = {
   m_royal: 300, m_troop: 200, m_hypaspists: 3000, m_perdiccas: 1500, m_agrianians: 1000, m_archers: 500, m_ptolemy: 3000, m_craterus: 1500, m_meleager: 1500, m_campArchers: 300, m_campHorse: 500,
 };
+// At the Hydaspes Arrian gives 5,000 horse and 6,000 foot for those who crossed (5.14.1), and 5,000 Indians with Craterus (5.11.3).
+const HYDASPES: Record<string, number> = {
+  m_royal: 300, m_coenus: 900, m_demetrius: 900, m_perdiccas: 900, m_hephaestion: 900, m_bactrians: 1000, m_dahae: 1000, m_hypaspists: 3000, m_cleitus: 1500, m_antigenes: 1500,
+  m_archers: 500, m_agrianians: 1000, m_craterus: 900, m_alcetas: 1500, m_polyperchon: 1500, m_taxila: 5000,
+};
 const roughly = (all: Record<string, number>) => new Map(Object.entries(all).map(([id, n]) => [id, rough(n)]));
-export const MEN_IN: Record<string, Map<string, Men>> = { 'granicus-334bc': roughly(GRANICUS), 'issus-333bc': roughly(ISSUS), 'gaugamela-331bc': roughly(MACEDON), 'gates-330bc': roughly(GATES) };
+export const MEN_IN: Record<string, Map<string, Men>> = { 'granicus-334bc': roughly(GRANICUS), 'issus-333bc': roughly(ISSUS), 'gaugamela-331bc': roughly(MACEDON), 'gates-330bc': roughly(GATES), 'hydaspes-326bc': roughly(HYDASPES) };
 
-const TOTALS: Record<string, Record<Side, [number, number]>> = { 'granicus-334bc': { macedon: [18000, 18000], persia: [15000, 40000] }, 'issus-333bc': { macedon: [30000, 40000], persia: [50000, 100000] }, 'gates-330bc': { macedon: [13000, 13000], persia: [5000, 40000] }, 'gaugamela-331bc': { macedon: [47000, 47000], persia: [50000, 120000] } };
+const TOTALS: Record<string, Record<Side, [number, number]>> = { 'granicus-334bc': { macedon: [18000, 18000], persia: [15000, 40000] }, 'issus-333bc': { macedon: [30000, 40000], persia: [50000, 100000] }, 'gates-330bc': { macedon: [13000, 13000], persia: [5000, 40000] }, 'hydaspes-326bc': { macedon: [11000, 20000], persia: [22000, 54000] }, 'gaugamela-331bc': { macedon: [47000, 47000], persia: [50000, 120000] } };
 export const TOTAL_IN = Object.keys(TOTALS);
 export const totalOf = (battle: string, side: Side): [number, number] | undefined => TOTALS[battle]?.[side];

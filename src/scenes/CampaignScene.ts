@@ -39,7 +39,7 @@ import { unfinishedBattle } from '../saves';
 import { dropBattle, startBattle } from './resume';
 import { onAction } from '../ui/controls';
 import { startOrAsk } from '../ui/giveUp';
-import { SIDE } from '../engine/sides';
+import { SIDE, sideIn, type NamesSides } from '../engine/sides';
 import { SIDES, FIRST, SECOND, isSide, bareSide, sidesWith } from '../engine/sides';
 
 /** Banner colour when no side is the player's. */
@@ -61,10 +61,10 @@ const campaignName = (c: Campaign): string => {
 };
 
 /** "(Historically: Union)" when the real battle ended differently, otherwise nothing. */
-const historyNote = (id: string, winner: Side): string => {
-  const real = PAPERS[id]?.realWinner;
+const historyNote = (b: NamesSides & { id: string }, winner: Side): string => {
+  const real = PAPERS[b.id]?.realWinner;
   if (real === 'neither') return '(Historically: a draw)';
-  return real && real !== winner ? `(Historically: ${SIDE_COLORS[real].name})` : '';
+  return real && real !== winner ? `(Historically: ${sideIn(b, real).name})` : '';
 };
 
 /**
@@ -468,9 +468,9 @@ export class CampaignScene extends Phaser.Scene {
     const markers: MapMarker[] = battlesOf(c).map((b) => {
       const winner = c.results[b.id]?.winner;
       const state: MarkerState = winner ?? (b === next ? 'next' : open.includes(b) ? 'open' : 'closed');
-      const note = winner ? historyNote(b.id, winner) : '';
+      const note = winner ? historyNote(b, winner) : '';
       const status = winner
-        ? `${c.side ? wonOrLost(c, b.id) : `★ ${SIDE_COLORS[winner].name} victory`}${note ? ` ${note}` : ''}${b === shown ? '' : '\nClick to read about it'}`
+        ? `${c.side ? wonOrLost(c, b.id) : `★ ${sideIn(b, winner).name} victory`}${note ? ` ${note}` : ''}${b === shown ? '' : '\nClick to read about it'}`
         : b === next
           ? past ? 'Next: click to go back to it' : 'Next'
           : open.includes(b)
@@ -561,7 +561,7 @@ export class CampaignScene extends Phaser.Scene {
     if (calendar) body.push(calendar);
     body.push(c.side ? CAMPAIGN_STORY[next.id][c.side] : next.blurb, `Conditions and Weather: ${conditions(next)}`); // how the battle before went is told on its own page
     const edge = campaignEdge(c, next);
-    if (edge) body.push(c.side ? `★ ${edge.text}` : `★ ${edge.unit.name} joins the ${SIDE_COLORS[edge.side].name} army, as a reward for winning the battle before.`);
+    if (edge) body.push(c.side ? `★ ${edge.text}` : `★ ${edge.unit.name} joins the ${sideIn(next, edge.side).name} army, as a reward for winning the battle before.`);
     const veterans = veteranNote(c, next);
     if (veterans) body.push(veterans);
     const careers = careerNote(c, next);
@@ -569,7 +569,7 @@ export class CampaignScene extends Phaser.Scene {
     const worn = readiness(c, next);
     if (worn && SIDES.some((s) => worn.ready[s] < 1)) {
       const pct = (s: Side) => `${Math.round(worn.ready[s] * 100)}%`;
-      body.push(`Worn by ${worn.after.title}, the ${SIDE[FIRST].name} army starts at ${pct(FIRST)} of its strength and the ${SIDE[SECOND].name} at ${pct(SECOND)}. Reinforcements come fresh.`);
+      body.push(`Worn by ${worn.after.title}, the ${sideIn(next, FIRST).name} army starts at ${pct(FIRST)} of its strength and the ${sideIn(next, SECOND).name} at ${pct(SECOND)}. Reinforcements come fresh.`);
     }
     if (last) {
       const { points } = standing(c);
@@ -746,8 +746,8 @@ export class CampaignScene extends Phaser.Scene {
       cells[0].setStyle(lettering(size, 'bold')).setText(b.title);
       cells[0].setScale(Math.min(1, (cols[1] - cols[0] - 8) / cells[0].width));
       cells[2].setScale(Math.min(1, ((c.side ? starX - 40 : cols[3] - 30) - cols[2]) / Math.max(1, cells[2].width)));
-      cells[1].setStyle({ ...lettering(size, 'bold'), color: SIDE_COLORS[r.winner].css }).setText(`★ ${SIDE_COLORS[r.winner].name}`);
-      const note = historyNote(b.id, r.winner);
+      cells[1].setStyle({ ...lettering(size, 'bold'), color: SIDE_COLORS[r.winner].css }).setText(`★ ${sideIn(b, r.winner).name}`);
+      const note = historyNote(b, r.winner);
       list!.add(cells);
       const stars = starsIn(c, b.id);
       if (stars !== null) list!.add(makeStars(this, stars, starX, y, 1.5));

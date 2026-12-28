@@ -167,7 +167,7 @@ def flags():
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle to a column and a gray one after them.
 METALS = [((190, 120, 62), (126, 72, 34), (232, 168, 108)), ((186, 192, 204), (112, 120, 136), (238, 242, 248)), ((238, 190, 56), (160, 112, 24), (255, 232, 140))]
 GRAY = ((150, 150, 150), (96, 96, 96), (196, 196, 196))
-RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'issus': ((70, 60, 130), (240, 196, 60)), 'gates': ((96, 96, 104), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
+RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'issus': ((70, 60, 130), (240, 196, 60)), 'gates': ((96, 96, 104), (232, 226, 210)), 'hydaspes': ((40, 120, 84), (240, 196, 60)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
            'macedon': ((176, 36, 44), (240, 196, 60)), 'persia': ((38, 70, 150), (240, 196, 60))}
 
 
@@ -216,6 +216,14 @@ def medal(what, metal, size=(44, 64), big=1):
         d.polygon([(cx - 10, cy + 8), (cx - 10, cy - 8), (cx - 4, cy - 3), (cx - 3, cy + 8)], fill=dark + (255,))
         d.polygon([(cx + 10, cy + 8), (cx + 10, cy - 8), (cx + 4, cy - 3), (cx + 3, cy + 8)], fill=dark + (255,))
         d.rectangle((cx - 3, cy + 3, cx + 3, cy + 5), fill=dark + (255,))
+    elif what == 'hydaspes':
+        # an elephant, from the side
+        d.ellipse((cx - 8, cy - 6, cx + 6, cy + 4), fill=dark + (255,))
+        d.ellipse((cx + 2, cy - 8, cx + 10, cy), fill=dark + (255,))
+        d.line([(cx + 9, cy - 3), (cx + 11, cy + 4), (cx + 9, cy + 7)], fill=dark + (255,), width=2)
+        d.rectangle((cx - 7, cy + 2, cx - 4, cy + 8), fill=dark + (255,))
+        d.rectangle((cx + 1, cy + 2, cx + 4, cy + 8), fill=dark + (255,))
+        d.line([(cx + 8, cy - 1), (cx + 12, cy)], fill=light + (255,))
     elif what == 'scouts':
         # a horse's head
         d.polygon([(cx - 6, cy + 8), (cx - 3, cy - 3), (cx + 1, cy - 9), (cx + 3, cy - 5), (cx + 8, cy + 1), (cx + 6, cy + 4), (cx + 1, cy + 1), (cx + 3, cy + 8)], fill=dark + (255,))
@@ -224,7 +232,7 @@ def medal(what, metal, size=(44, 64), big=1):
 
 
 def medals():
-    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'gray']
+    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'gray']
     sheet = Image.new('RGBA', (44 * len(battles), 192), (0, 0, 0, 0))
     for row, metal in enumerate(METALS):
         for col, what in enumerate(battles):
@@ -411,11 +419,46 @@ SEAS = [
 ]
 
 
-# From the Aegean to the Tigris, for a campaign that begins at the Hellespont. Land by how high it roughly is, the seas as the rough
+# From Greece to the Punjab, for a campaign that begins at the Hellespont and ends on the Hydaspes. Land by how high it roughly is, the seas as the rough
 # shapes of the small map, and the rivers that the battles are fought on or named after.
-ASIA = dict(west=24.0, east=54.0, south=28.28, north=41.93)
+ASIA = dict(west=20.0, east=76.0, south=20.5, north=45.98)
 HALYS = [(39.8, 37.9), (39.2, 35.6), (38.7, 34.9), (39.3, 33.6), (40.4, 34.1), (41.1, 34.5), (41.7, 35.95)]
 GRANICUS_RIVER = [(39.9, 27.1), (40.2, 27.25), (40.4, 27.3)]
+INDUS = [(35.5, 75.6), (35.8, 74.6), (34.0, 72.6), (33.0, 71.8), (30.5, 70.8), (28.4, 69.7), (26.0, 68.3), (24.2, 67.6)]
+HYDASPES_RIVER = [(34.2, 74.3), (34.3, 73.5), (33.0, 73.65), (32.6, 73.4), (31.2, 72.2), (29.3, 71.0)]
+OXUS = [(37.0, 71.5), (37.2, 68.0), (38.0, 64.5), (40.0, 62.5), (42.5, 59.8), (43.7, 59.0)]
+NILE = [(20.5, 30.6), (24.1, 32.9), (26.0, 32.6), (27.2, 31.1), (30.0, 31.2), (31.4, 31.0)]
+
+
+# The high ground and the sands, each as a line of (latitude, longitude), how far it reaches in degrees, and how much of it there is.
+RANGES = [
+    ([(39.0, 29.5), (38.8, 36.0), (39.5, 42.0), (38.6, 45.0)], 2.6, 0.75),  # Anatolia and Armenia
+    ([(43.4, 40.0), (41.3, 47.5)], 1.2, 1.0),  # the Caucasus
+    ([(38.0, 45.0), (34.0, 47.0), (30.5, 51.5), (27.5, 56.0)], 2.3, 1.0),  # the Zagros
+    ([(37.2, 49.0), (36.0, 52.0), (37.2, 58.0)], 1.2, 0.9),  # the Elburz
+    ([(34.5, 53.0), (32.0, 58.0), (31.0, 63.0)], 5.0, 0.36),  # the plateau of Iran
+    ([(35.0, 61.5), (35.4, 68.0), (36.4, 72.0), (35.2, 77.0)], 2.5, 1.0),  # the Hindu Kush
+    ([(33.2, 69.6), (29.5, 67.6), (26.2, 66.0)], 1.4, 0.7),  # the hills west of the Indus
+    ([(26.6, 58.0), (26.0, 64.0)], 1.1, 0.5),  # Gedrosia
+    ([(41.2, 20.8), (38.4, 22.2)], 1.6, 0.6),  # Greece
+]
+SANDS = [
+    ([(33.5, 39.0), (29.0, 42.5), (23.0, 46.0)], 6.0, 1.3),  # Syria and Arabia
+    ([(28.0, 21.0), (25.0, 28.5), (22.0, 30.0)], 6.0, 1.3),  # Libya and Egypt
+    ([(41.0, 57.0), (39.0, 63.0)], 4.0, 0.9),  # east of the Caspian
+    ([(27.5, 71.5), (25.0, 70.5)], 2.6, 0.9),  # east of the Indus
+]
+
+
+def near(lat, lon, line):
+    """How far a place is from a line of places, in degrees of latitude."""
+    best = 99.0
+    for (la1, lo1), (la2, lo2) in zip(line, line[1:]):
+        ax, ay, bx, by, x, y = lo1 * 0.82, la1, lo2 * 0.82, la2, lon * 0.82, lat
+        dx, dy = bx - ax, by - ay
+        t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.hypot(x - ax - t * dx, y - ay - t * dy))
+    return best
 
 
 def asia():
@@ -426,22 +469,19 @@ def asia():
         for x in range(PW):
             lon = ASIA['west'] + x / PW * (ASIA['east'] - ASIA['west'])
             lat = ASIA['north'] - y / PH * (ASIA['north'] - ASIA['south'])
-            # the plateau of Anatolia and Armenia, the Zagros, and the desert of Syria and Arabia
-            plateau = max(0, 1 - abs(lat - 38.8) / 2.6) * min(1, max(0, (lon - 28.5) / 3)) * (1 + max(0, (lon - 38) / 8))
-            zagros = max(0, ((lon - 43.5) * 0.62 + (lat - 35.6) * 0.78 - 0.9) / 2.6)
-            high = min(1, max(plateau * 0.7, zagros))
-            desert = min(1, max(0, (35.2 - lat) * 0.5 + min(0, lon - 36.5) * 0 + (0.4 if lon > 37 else 0)) / 1.6) if lat < 35.6 and lon > 36.2 else 0
+            high = max(h * max(0, 1 - near(lat, lon, line) / wide) for line, wide, h in RANGES)
+            desert = min(1, max(d * max(0, 1 - near(lat, lon, line) / wide) for line, wide, d in SANDS))
             ridge = math.sin((lon * 0.62 - lat * 0.78) * 7 + math.sin(lat * 4) * 1.4)
-            if high > 0.05:
-                base = (168 - 46 * high + 20 * ridge * min(high * 3, 1), 150 - 50 * high + 16 * ridge * min(high * 3, 1), 96 - 30 * high + 9 * ridge * min(high * 3, 1))
-            else:
-                base = (176 + 38 * desert, 172 + 14 * desert, 104 + 26 * desert)
+            hill = (168 - 46 * high + 20 * ridge * min(high * 3, 1), 150 - 50 * high + 16 * ridge * min(high * 3, 1), 96 - 30 * high + 9 * ridge * min(high * 3, 1))
+            low = (176 + 38 * desert, 172 + 14 * desert, 104 + 26 * desert)
+            t = min(1, high / 0.3)
+            base = tuple(lo + (hi - lo) * t for lo, hi in zip(low, hill))
             j = (rnd.random() - 0.5) * 10
             px[x, y] = tuple(max(0, min(255, round(c + j))) for c in base)
     d = ImageDraw.Draw(im)
     for sea in SEAS:
         d.polygon([to_px(ASIA, PW, PH, la, lo) for la, lo in sea], fill=WATER, outline=WATER_DARK)
-    for pts, width in ((TIGRIS, 2), (EUPHRATES, 2), (HALYS, 1), (GRANICUS_RIVER, 1)):
+    for pts, width in ((TIGRIS, 1), (EUPHRATES, 1), (HALYS, 1), (GRANICUS_RIVER, 1), (INDUS, 1), (HYDASPES_RIVER, 1), (OXUS, 1), (NILE, 1)):
         line = [to_px(ASIA, PW, PH, la, lo) for la, lo in pts]
         d.line(line, fill=WATER_DARK, width=width + 1)
         d.line(line, fill=WATER, width=width)
@@ -467,6 +507,7 @@ def generated():
     save(raw('raw', 'portraits-3.png'), 'portraits', 'portraits-3.png')
     save(raw('raw', 'place-issus.png').convert('RGB'), 'places', 'pinarus.png')
     save(raw('raw', 'place-gates.png').convert('RGB'), 'places', 'the-gorge.png')
+    save(raw('raw', 'place-hydaspes.png').convert('RGB'), 'places', 'the-hydaspes.png')
     save(raw('raw', 'generals.png'), 'menu', 'generals.png')
     for name in ('macedon-victory', 'persia-victory', 'defeat'):
         save(raw('raw', name + '.png'), 'scenes', name + '.png')

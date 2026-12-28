@@ -3,6 +3,7 @@ import type { Scenario, Side } from '@core/engine/types';
 import { GAUGAMELA } from './gaugamela';
 import { GATES } from './gates';
 import { GRANICUS } from './granicus';
+import { HYDASPES } from './hydaspes';
 import { ISSUS } from './issus';
 import { isRandomBattle, randomBattleById } from './random';
 import { DRILL } from './drill';
@@ -11,7 +12,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [GRANICUS, ISSUS, GAUGAMELA, GATES];
+export const BATTLES: Scenario[] = [GRANICUS, ISSUS, GAUGAMELA, GATES, HYDASPES];
 
 export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -35,6 +36,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'Three years ago King Alexander crossed into Asia with an army his father had built and a treasury his father had emptied. He has beaten the Great King once already, at Issus, and taken his family, his coast and Egypt. The Great King has written to offer him everything west of the river Euphrates. General Parmenion said that he would accept, if he were Alexander. Alexander said that so would he, if he were Parmenion.',
     persia:
       'Two years ago, at Issus, the Great King met the Macedonian in a narrow place where numbers did not count, and lost his family and his tent. He has written twice to offer peace, and the western half of the empire with it. The Macedonian has answered that Asia cannot have two kings. So the Great King has called up the eastern half, found the widest plain in Assyria, and had it levelled.',
+  },
+  [HYDASPES.id]: {
+    macedon:
+      'Darius is dead, murdered by his own satrap, and King Alexander is Great King in his place. He has spent three years in the far north-east of the empire, and has now come down through the mountains into India, which the Persians once claimed. The king of Taxila has joined him. Porus, whose country is across the next river, has been asked to submit, and has replied that he will meet King Alexander at the Hydaspes, under arms. He is there, with two hundred elephants, and the river is in flood.',
+    persia:
+      'A king from the west has come over the mountains with the army that took Persia. The king of Taxila, who is no friend of King Porus, has opened his city to him and joined him. He has asked King Porus to submit and pay tribute. King Porus has brought his army to the Hydaspes, and has watched the far bank for weeks while the Macedonians marched up and down it every night, making noise. Last night it rained, and they crossed.',
   },
   [GATES.id]: {
     macedon:

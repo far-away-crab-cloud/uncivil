@@ -15,9 +15,9 @@ export const PLANS: Plan[] = [
     army: 'The Army of Macedon',
     numeral: '',
     side: 'macedon',
-    battles: ['granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc'],
+    battles: ['granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc'],
     map: 'asia',
-    about: 'From the Hellespont to Persepolis, 334 to 330 BC. Lead King Alexander across the Granicus against the satraps of the coast, twice against the Great King himself, and through the mountains to his capital.',
+    about: 'From the Hellespont to India, 334 to 326 BC. Lead King Alexander across the Granicus against the satraps of the coast, twice against the Great King himself, through the mountains to his capital, and against the elephants of King Porus.',
     ending: ENDING,
   },
   {
@@ -26,9 +26,9 @@ export const PLANS: Plan[] = [
     army: "The Great King's Army",
     numeral: '',
     side: 'persia',
-    battles: ['granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc'],
+    battles: ['granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc'],
     map: 'asia',
-    about: 'From the Hellespont to Persepolis, 334 to 330 BC. Lead the satraps of the coast, and then Darius, the Great King, twice, and the Satrap of Persis at the gates of Persepolis, against a man who has not lost a battle yet.',
+    about: 'From the Hellespont to India, 334 to 326 BC. Lead the satraps of the coast, then Darius, the Great King, twice, the Satrap of Persis at the gates of Persepolis, and King Porus of India, against a man who has not lost a battle yet.',
     ending: ENDING,
   },
   {

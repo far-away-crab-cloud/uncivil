@@ -55,6 +55,26 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Battle_of_Issus', own: false,
   },
   {
+    id: 'the-hydaspes', name: 'The Hydaspes', where: 'The river Jhelum, in the Punjab, now Pakistan', on: 'hydaspes-326bc',
+    about: 'The first of the five rivers of the Punjab. It was in flood, and Porus held the far bank with elephants that no horse would swim toward. King Alexander marched up and down his own bank at night for weeks, until Porus stopped answering, and then crossed seventeen miles upstream in a thunderstorm.',
+    page: 'Jhelum_River', own: true,
+  },
+  {
+    id: 'the-ford', name: 'The ford', where: 'On the Hydaspes, between the two camps', on: 'hydaspes-326bc',
+    about: 'General Craterus was left in the camp opposite Porus, with orders to cross only if the elephants were taken away from the bank in front of him. He crossed late in the battle, with fresh men, and took over the pursuit.',
+    page: 'Battle_of_the_Hydaspes', own: false,
+  },
+  {
+    id: 'the-soft-ground', name: 'The soft ground', where: 'The east bank of the Hydaspes', on: 'hydaspes-326bc',
+    about: 'It had rained all night. The chariots of Porus carried six men each, and sank in the mud of the river bank. Curtius says that some of them carried their own crews into the river.',
+    page: 'Battle_of_the_Hydaspes', own: false,
+  },
+  {
+    id: 'poruss-camp', name: "Porus's camp", where: 'The east bank of the Hydaspes', on: 'hydaspes-326bc',
+    about: 'Where the Indian army had watched the river for weeks. After the battle King Alexander founded two cities, one on each bank: Nicaea, for the victory, and Bucephala, for his horse.',
+    page: 'Alexandria_Bucephalous', own: false,
+  },
+  {
     id: 'the-wall', name: 'The wall', where: 'Across the gorge of the Persian Gates, Persis, now south-western Iran', on: 'gates-330bc',
     about: 'Ariobarzanes walled the gorge where it was narrowest. King Alexander attacked it from the front, lost men to stones rolled from above, and could not even carry off his dead. It was never taken from that side.',
     page: 'Battle_of_the_Persian_Gate', own: false,
@@ -102,7 +122,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge' };
+const FACE: Record<string, string> = { 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

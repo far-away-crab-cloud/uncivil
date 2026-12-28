@@ -197,7 +197,7 @@ import { keyFor, onAction, type Place as PadPlace } from '../ui/controls';
 import { makeStamp } from '../ui/stamp';
 import type { Grid } from '../ui/gamepad';
 import { SIDE, SIDES, sideIn, TheyIn, oneOrManyIn, bareSideIn } from '../engine/sides';
-import { FIRST, SECOND, isSide, forBoth, sidesWith } from '../engine/sides';
+import { FIRST, SECOND, isSide, forBoth, sidesWithIn } from '../engine/sides';
 import { can } from '../engine/kinds';
 import { COST_KINDS, COST_SHIP, UNIT_LOOKS } from '@setting/ui/unitLooks';
 import { CAPTURE_HELP, captureHelpers, CHARGE_SPENT, chargeSpent, RIDE_BONUS, RIDE_RUN, ridesHome } from '../engine/rules';
@@ -4472,7 +4472,7 @@ export class BattleScene extends Phaser.Scene {
 
     // casualties so far, in men: killed, wounded and missing together
     const lost = (sd: Side) => menLost(this.state, sd).toLocaleString('en-US');
-    this.lossText.setText(`Casualties: ${sidesWith((x) => lost(x), ' · ')}`);
+    this.lossText.setText(`Casualties: ${sidesWithIn(this.state.scenario, (x) => lost(x), ' · ')}`);
     this.lossText.setScale(Math.min(1, (PANEL_W - 32) / this.lossText.width));
     this.refreshLog();
     const humanTurn = this.controllers[s] === 'human' && (this.mode === 'idle' || this.mode === 'selected');
@@ -4953,8 +4953,8 @@ export class BattleScene extends Phaser.Scene {
         if (chosen) into.add(this.add.rectangle(cx - 3, cy, Math.min(w - 4, text.x + text.displayWidth - cx + 7), h).setOrigin(0).setStrokeStyle(1.5, 0x101c44));
         into.add(row);
       };
-      const { name, css } = SIDE_COLORS[side];
-      const title = this.add.text(cx + 28, y + 2, name, { ...lettering(13, 'bold'), color: css });
+      const { css } = SIDE_COLORS[side];
+      const title = this.add.text(cx + 28, y + 2, sideIn(this.state.scenario, side).name, { ...lettering(13, 'bold'), color: css });
       into.add([this.add.container(cx, y, [makeSideFlag(this, side, 0, 0)]).setScale(0.8), title]);
       line(null, y - 2, 22, title, css);
       rows.forEach((e, i) => {
@@ -6080,7 +6080,7 @@ export class BattleScene extends Phaser.Scene {
         headline: crabHeadline(who),
         deck: pick(CRAB_DECKS),
         text: crabStory(this.state.turn, armies, !!sc.tutorial),
-        box: `STILL STANDING\n${sidesWith((x) => percent(x), '  ·  ')}  ·  Crab 100%`,
+        box: `STILL STANDING\n${sidesWithIn(this.state.scenario, (x) => percent(x), '  ·  ')}  ·  Crab 100%`,
         picture: CRAB_PRINT,
         wikipedia: 'https://en.wikipedia.org/wiki/Crab',
         next: real ? REALLY : 'Continue',
