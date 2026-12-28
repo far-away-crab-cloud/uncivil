@@ -97,7 +97,9 @@ export function drawTimeline(scene: Phaser.Scene, x: number, y: number, w: numbe
       const label = scene.add.text(0, 0, f.battle.title, { ...lettering(12 * k, mine ? 'bold' : ''), color: mine ? INK : '#55607f' });
       return { f, mine, label };
     });
-    const lines = nameLines(labels.map(({ f, label }) => ({ at: at(f.when) + 4 * k, wide: label.width })), Math.floor((lane.h - 6 * k) / least));
+    // a name that would run past the right edge stands on the left of its line
+    const nameX = (f: { when: number }, label: Phaser.GameObjects.Text) => (at(f.when) + 4 * k + label.width > x + w - 2 ? at(f.when) - 4 * k - label.width : at(f.when) + 4 * k);
+    const lines = nameLines(labels.map(({ f, label }) => ({ at: nameX(f, label), wide: label.width })), Math.floor((lane.h - 6 * k) / least));
     // the lines of names as far apart as there is room for, up to half as far again, and in the middle of what is left
     const used = Math.max(...lines) + 1;
     const step = Math.min(least * 1.5, (lane.h - 6 * k) / Math.max(1, used));
@@ -111,7 +113,8 @@ export function drawTimeline(scene: Phaser.Scene, x: number, y: number, w: numbe
       }
       // (on paper of its own, so that the lines of later battles do not run through it)
       const ly = first + lines[i] * step + (step - label.height) / 2;
-      box.add([scene.add.rectangle(lx + 2 * k, ly - 1, label.width + 4 * k, label.height + 2, PAPER, 0.92).setOrigin(0), label.setPosition(lx + 4 * k, ly).setName(`battle ${f.battle.id}`)]);
+      const nx = nameX(f, label);
+      box.add([scene.add.rectangle(nx - 2 * k, ly - 1, label.width + 4 * k, label.height + 2, PAPER, 0.92).setOrigin(0), label.setPosition(nx, ly).setName(`battle ${f.battle.id}`)]);
     });
     const zone = scene.add.zone(left, lane.y, w - names, lane.h).setOrigin(0).setInteractive();
     const marks = fought.map((f) => ({ at: at(f.when), says: `${f.battle.title}, ${f.battle.date}` }));
