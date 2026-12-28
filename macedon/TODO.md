@@ -8,7 +8,7 @@ It has one battle, Gaugamela (October 1, 331 BC), which can be led from either s
 
 - **One art style only: the big heads.** Every unit is one big cartoon figure with a big head, like the Civil War's Army style Big heads, and the portraits and menu pictures are cartoons to match. No counters, no small figures, no other Army styles. Others may be chosen later.
 - **The title is a working one:** "Gaugamela, 331 BC" on the main menu (`macedon/src/title.ts`, and the logo drawn by `macedon/art/build_art.py`). The game's own name is not chosen.
-- **Where it is played:** `https://uncivil.zaptillion.net/macedon/`, a folder of the Civil War game's site, until it has a name and a place of its own. Nothing is published there yet: the site is built from `v1.x`, and that build must also make this folder, or the next release wipes it.
+- **Where it is played:** `https://uncivil.zaptillion.net/macedon/`, a folder of the Civil War game's site, until it has a name and a place of its own. The deploy on `v1.x` builds it there from `main`, as it builds `/next/`.
 - **The interface is the engine's:** buttons, tabs, sliders, markers, stars and the crab are in `src/assets/ui`, and the recorded notes of the instruments in `src/assets/notes`. Only what shows a war is made for it.
 - **Losing Alexander does not end the battle.** A rule for it exists (`heart` on a battle, RULES.md chapter 10), and Darius uses it: when the King's Kinsmen are destroyed or routed, the Persians have lost. With the same rule for the Royal Squadron the computer's Persians won 16 games of 16 by turn 5, by killing that one unit, so the Macedonians do not have it.
 - **Every number of damage is halved** (`HAND_TO_HAND` in `macedon/src/units.ts`). On a plain with no cover, half of both armies was gone in four turns without it.
@@ -27,8 +27,8 @@ PixelLab: 46 generations for all of it.
 
 ## Left to do
 
-- [ ] **A page of its own.** `index.html`, the page's title and what search engines are told are still the Civil War's (TODO.md, "The site and the game's name").
-- [ ] **Publishing:** a step in the deploy that builds this war into `/macedon/`.
+- [ ] **A page of its own.** The page's title and the text under the game come from `macedon/page.json` (`warPage` in `vite.config.ts`); the icons, the description for links and the rest of `index.html` are still the Civil War's (TODO.md, "The site and the game's name").
+- [x] **Publishing:** the deploy builds this war from `main` into `/macedon/` each time it runs on `v1.x`, with saves of its own, and asks search engines to leave it alone.
 - [ ] **Recorded sounds,** if the made ones do not do: spears and shields, arrows, chariots, an elephant, horns.
 - [ ] **A picture for the papers.** The herald's reports have none (`macedon/src/scenario/papers.ts`).
 - [ ] **A line that opens** to let the chariots through unharmed. The chariots have one charge, and do a quarter of their damage after it: that is all.

@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
@@ -58,10 +58,27 @@ const notForSearch: Plugin = {
   transformIndexHtml: (html) => html.replace(/<meta name="robots" content="[^"]*" \/>/, '<meta name="robots" content="noindex, nofollow" />'),
 };
 
+/**
+ * The page of a war that is not the Civil War: index.html is the Civil War's, so its title and the text under the game are
+ * taken from the war's own page.json (`title`, and `about` as HTML). Without that file the page is left as it is.
+ */
+const warPage: Plugin = {
+  name: 'war-page',
+  transformIndexHtml(html) {
+    const file = fileURLToPath(new URL(`./${SETTING}/page.json`, import.meta.url));
+    if (!existsSync(file)) return html;
+    const page = JSON.parse(readFileSync(file, 'utf8')) as { title: string; about: string };
+    return html
+      .replace(/<title>[^<]*<\/title>/, `<title>${page.title}</title>`)
+      .replace(/<main id="about">[\s\S]*?<\/main>/, `<main id="about">${page.about}</main>`)
+      .replace(/Most Uncivil needs JavaScript to play\./, 'This game needs JavaScript to play.');
+  },
+};
+
 export default defineConfig(({ mode }) => ({
   base: './',
   resolve: { alias: TREES },
-  plugins: [...(ROOM ? [notForSearch] : []), ...(mode === 'single' ? [viteSingleFile()] : [versionFile, fileList])],
+  plugins: [...(SETTING === 'uncivil' ? [] : [warPage]), ...(ROOM ? [notForSearch] : []), ...(mode === 'single' ? [viteSingleFile()] : [versionFile, fileList])],
   // the commit the site was built from, for bug reports (GitHub Actions sets GITHUB_SHA)
   define: { __ROOM__: JSON.stringify(ROOM), __VERSION__: JSON.stringify(process.env.npm_package_version ?? ''), __BUILD__: JSON.stringify(`${commit} ${new Date().toISOString().slice(0, 10)}`) },
   build: {

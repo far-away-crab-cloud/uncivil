@@ -1,6 +1,7 @@
 # Tests and builds the game on every push to main or v1.x that can change the site, and publishes it to GitHub Pages
 # from v1.x alone: the branch of what is released. main is the next version: the run on v1.x builds it too and puts it
 # beside the released game at /next/, with saves of its own (src/store.ts), and a push to main asks for such a run.
+# The same run builds the second war from main, at /macedon/.
 # A pull request is tested and built too. Changes reach v1.x by pull requests against it (README.md, Branches).
 # One-time setup: in the repo on GitHub, Settings > Pages > Source: "GitHub Actions", and Settings > Environments >
 # github-pages > Deployment branches: v1.x.
@@ -65,6 +66,12 @@ jobs:
         run: |
           npm ci --prefer-offline --no-audit --no-fund
           ROOM=uncivil-next GITHUB_SHA=$(git rev-parse HEAD) npx vite build --outDir ../dist/next
+      # The second war, from main too, at /macedon/, with saves of its own and not for search engines. If it does not build
+      # it is left out, and the rest is published all the same.
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/v1.x'
+        continue-on-error: true
+        working-directory: next-src
+        run: SETTING=macedon GITHUB_SHA=$(git rev-parse HEAD) npx vite build --outDir ../dist/macedon
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/v1.x'
         uses: actions/upload-pages-artifact@v5
         with:
