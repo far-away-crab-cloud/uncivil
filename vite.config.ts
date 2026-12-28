@@ -85,9 +85,14 @@ const warPage: Plugin = {
   writeBundle(options) {
     const file = fileURLToPath(new URL(`./${SETTING}/page.json`, import.meta.url));
     const manifest = `${options.dir}/manifest.webmanifest`;
-    if (!existsSync(file) || !existsSync(manifest)) return;
-    const page = JSON.parse(readFileSync(file, 'utf8')) as WarPage;
-    const was = JSON.parse(readFileSync(manifest, 'utf8')) as Record<string, unknown>;
+    let page: WarPage;
+    let was: Record<string, unknown>;
+    try {
+      page = JSON.parse(readFileSync(file, 'utf8')) as WarPage;
+      was = JSON.parse(readFileSync(manifest, 'utf8')) as Record<string, unknown>;
+    } catch {
+      return; // a war without a page of its own, or a build without the file
+    }
     writeFileSync(manifest, `${JSON.stringify({ ...was, id: './', name: page.name, short_name: page.name, description: page.description }, null, 2)}\n`);
   },
 };
