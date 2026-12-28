@@ -12,6 +12,7 @@ import type { Character } from '../engine/types';
 import { CELL, CROP, SHEETS } from './portraitSheets';
 import { SIDE_COLORS } from './theme';
 import { FIRST, SECOND } from '../engine/sides';
+import { FRONT_ANY, FRONT_PAGES, PAPER } from '@setting/ui/frontPictures';
 
 export { CROP };
 
@@ -425,77 +426,10 @@ const PAPERS_KEY = 'newspapers';
 const PAPERS_URL = new URL('../../uncivil/src/assets/portraits/newspapers.png', import.meta.url).href;
 const PAPER_W = 66;
 const PAPER_H = 48;
-const PAPER = { officer: 0, skirmish: 2, horsemen: 4, flag: 5, infantry: 6, train: 7, ironclad: 8, gun: 9, camp: 10, general: 11, charge: 13, fort: 14, cavalry: 15 };
-/** Front pages that suit each battle. They take turns. */
-const FRONT_PAGES: Record<string, (keyof typeof PAPER)[]> = {
-  'camp-1861': ['camp', 'infantry', 'general'],
-  'fort-sumter-1861': ['general', 'infantry', 'charge'],
-  'bull-run-1861': ['infantry', 'train', 'skirmish'],
-  'wilsons-creek-1861': ['skirmish', 'horsemen', 'gun'],
-  'fort-henry-1862': ['ironclad', 'fort', 'gun'],
-  'fort-donelson-1862': ['ironclad', 'fort', 'camp'],
-  'pea-ridge-1862': ['skirmish', 'camp', 'infantry'],
-  'hampton-roads-1862': ['ironclad', 'gun', 'flag'],
-  'glorieta-1862': ['skirmish', 'charge', 'horsemen'],
-  'island-10-1862': ['ironclad', 'fort', 'gun'],
-  'shiloh-1862': ['camp', 'charge', 'infantry'],
-  'new-orleans-1862': ['fort', 'gun', 'ironclad'],
-  'plum-point-1862': ['ironclad', 'gun', 'flag'],
-  'winchester-1862': ['charge', 'camp', 'skirmish'],
-  'seven-pines-1862': ['skirmish', 'train', 'infantry'],
-  'memphis-1862': ['ironclad', 'fort', 'flag'],
-  'gaines-mill-1862': ['charge', 'gun', 'infantry'],
-  'malvern-hill-1862': ['gun', 'charge', 'infantry'],
-  'second-bull-run-1862': ['train', 'infantry', 'charge'],
-  'chantilly-1862': ['skirmish', 'horsemen', 'charge'],
-  'antietam-1862': ['infantry', 'general', 'charge'],
-  'iuka-1862': ['gun', 'skirmish', 'camp'],
-  'corinth-1862': ['train', 'fort', 'charge'],
-  'perryville-1862': ['skirmish', 'gun', 'officer'],
-  'prairie-grove-1862': ['charge', 'gun', 'horsemen'],
-  'fredericksburg-1862': ['charge', 'gun', 'infantry'],
-  'stones-river-1862': ['gun', 'camp', 'charge'],
-  'galveston-1863': ['ironclad', 'gun', 'charge'],
-  'chancellorsville-1863': ['officer', 'infantry', 'cavalry'],
-  'champion-hill-1863': ['charge', 'ironclad', 'general'],
-  'vicksburg-1863': ['fort', 'charge', 'flag'],
-  'port-hudson-1863': ['fort', 'charge', 'gun'],
-  'brandy-station-1863': ['cavalry', 'horsemen', 'charge'],
-  'gettysburg-1863': ['cavalry', 'gun', 'charge'],
-  'williamsport-1863': ['camp', 'general', 'horsemen'],
-  'fort-wagner-1863': ['fort', 'charge', 'flag'],
-  'chickamauga-1863': ['train', 'skirmish', 'infantry'],
-  'chattanooga-1863': ['general', 'train', 'charge'],
-  'fort-sanders-1863': ['fort', 'charge', 'flag'],
-  'olustee-1864': ['skirmish', 'train', 'infantry'],
-  'wilderness-1864': ['general', 'skirmish', 'infantry'],
-  'spotsylvania-1864': ['infantry', 'general', 'charge'],
-  'new-market-1864': ['charge', 'gun', 'infantry'],
-  'resaca-1864': ['gun', 'charge', 'train'],
-  'cold-harbor-1864': ['cavalry', 'charge', 'gun'],
-  'petersburg-1864': ['cavalry', 'charge', 'gun'],
-  'kennesaw-1864': ['gun', 'charge', 'officer'],
-  'monocacy-1864': ['train', 'charge', 'officer'],
-  'atlanta-1864': ['train', 'infantry', 'gun'],
-  'crater-1864': ['fort', 'charge', 'flag'],
-  'mobile-bay-1864': ['ironclad', 'fort', 'gun'],
-  'jonesborough-1864': ['train', 'charge', 'officer'],
-  'third-winchester-1864': ['horsemen', 'charge', 'cavalry'],
-  'cedar-creek-1864': ['camp', 'cavalry', 'horsemen'],
-  'westport-1864': ['horsemen', 'cavalry', 'charge'],
-  'franklin-1864': ['charge', 'infantry', 'gun'],
-  'nashville-1864': ['fort', 'horsemen', 'charge'],
-  'fort-fisher-1865': ['ironclad', 'charge', 'gun'],
-  'bentonville-1865': ['general', 'charge', 'infantry'],
-  'five-forks-1865': ['cavalry', 'infantry', 'general'],
-  'sailors-creek-1865': ['cavalry', 'general', 'infantry'],
-  'appomattox-1865': ['general', 'infantry', 'camp'],
-};
-
 /** The narrator's newspaper, centred on (x, y): a different one from turn to turn. Null if the pictures did not load. */
 export function makeNewspaper(scene: Phaser.Scene, battleId: string, turn: number, x: number, y: number): Phaser.GameObjects.Container | null {
   if (!scene.textures.exists(PAPERS_KEY)) return null;
-  const pages = FRONT_PAGES[battleId] ?? ['infantry'];
+  const pages = FRONT_PAGES[battleId] ?? FRONT_ANY;
   const page = PAPER[pages[(turn - 1) % pages.length]];
   const key = `newspaper-${page}`;
   if (!scene.textures.exists(key)) {

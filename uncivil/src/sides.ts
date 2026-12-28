@@ -60,7 +60,7 @@ export const SIDE_COLORS: Record<Side, { main: number; dark: number; light: numb
   confederate: { main: 0xc23a2e, dark: 0x7c1d16, light: 0xf3c9b8, css: '#a32a20', name: 'Confederate', trim: 0xf2dc9a },
 };
 
-/** The colors of a soldier drawn by hand (src/ui/figures.ts), where there is no picture of him. */
+/** The colors of a soldier drawn by hand (ui/unitPictures.ts), where there is no picture of him. */
 export const UNIFORMS: Record<Side, { coat: number; coatShade: number; trousers: number; cap: number; blanket: number }> = {
   union: { coat: 0x2554b8, coatShade: 0x183a86, trousers: 0x7fabef, cap: 0x1d4596, blanket: 0x2358c4 },
   confederate: { coat: 0xa3a8b2, coatShade: 0x7d838e, trousers: 0xb98a4c, cap: 0x8b919d, blanket: 0xc23a2e },

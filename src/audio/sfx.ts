@@ -3,7 +3,9 @@
 // sounds on any audio context (so they can be rendered offline too); `sfx` is the
 // game's shared, mutable player.
 
-import type { UnitType } from '../engine/types';
+/** What a unit is heard as when it moves, when that is not footsteps; and when it strikes, when that is not a volley. The war says which of its kinds are which. */
+export type MoveSound = 'gallop' | 'steamer';
+export type StrikeSound = 'charge' | 'gun' | 'shot';
 import { setSinger, songTime, type SungLine } from './brevet';
 import { Clips } from './clips';
 import { music } from './music';
@@ -110,14 +112,14 @@ export class SfxSynth {
   // ---- movement -----------------------------------------------------------
 
   /**
-   * One unit moving over `tiles` tiles for `dur` seconds: a gallop for cavalry, an
-   * engine for boats, and a soft tap a tile for everybody else. `splashes` are offsets (s) when it enters a ford.
+   * One unit moving over `tiles` tiles for `dur` seconds: a gallop, a steamer's
+   * engine, or without either a soft tap a tile. `splashes` are offsets (s) when it enters a ford.
    * A `brief` sound ends when the unit does.
    */
-  move(at: number, type: UnitType, dur: number, tiles: number, splashes: number[] = [], brief = false) {
+  move(at: number, how: MoveSound | undefined, dur: number, tiles: number, splashes: number[] = [], brief = false) {
     for (const s of splashes) this.splash(at + s);
-    const boat = type === 'ironclad' || type === 'gunboat';
-    if (type !== 'cavalry' && !boat) {
+    const boat = how === 'steamer';
+    if (!how) {
       this.clips?.hush(at);
       // in a fast replay a tap a tile would be a buzz
       const n = Math.max(1, Math.min(tiles, Math.floor(dur / 0.045)));
@@ -125,7 +127,7 @@ export class SfxSynth {
       return;
     }
     if (boat ? this.clips?.move('steamer', at, 0.22, this.out, dur, brief) : this.clips?.move('gallop', at, 0.95, this.out, dur, brief)) return;
-    if (type === 'cavalry') {
+    if (how === 'gallop') {
       this.gallop(at, Math.max(dur, 0.4), 0.45);
     } else {
       // the beat of the engine and the churn of the paddlewheel
@@ -169,16 +171,16 @@ export class SfxSynth {
 
   // ---- combat -------------------------------------------------------------
 
-  /** Close attack or return fire. `power` (0-1) is the strength of the firing unit. */
-  strike(at: number, type: UnitType, power: number) {
-    if (type === 'cavalry') {
+  /** Close attack or return fire: a charge of horsemen, a light gun, one aimed shot, or without any of these a volley. `power` (0-1) is the strength of the firing unit. */
+  strike(at: number, how: StrikeSound | undefined, power: number) {
+    if (how === 'charge') {
       if (this.clip('charge', at, 0.3 + power * 0.25)) return;
       this.gallop(at, 0.24, 0.4);
       this.musketry(at + 0.04, 2 + Math.round(power * 2), 0.2, 0.3); // pistols and carbines
       for (let i = 0; i < 2 + Math.round(power * 3); i++) this.saber(at + 0.08 + i * rand(0.07, 0.11), 0.13);
-    } else if (type === 'horse') {
+    } else if (how === 'gun') {
       this.cannon(at, 0); // light guns, fired straight at the target
-    } else if (type === 'sharpshooter') {
+    } else if (how === 'shot') {
       // one aimed shot: several on top of each other were a cough
       if (!this.clip('shot', at, 0.55 + power * 0.2)) this.musketry(at, 1, 0, 0.45);
     } else if (!this.clip(power > 0.45 ? 'volley' : 'skirmish', at, 0.55 + power * 0.35)) {

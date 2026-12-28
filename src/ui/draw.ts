@@ -11,6 +11,8 @@ import { addMap } from './mapart';
 import { getUnitStyle } from './settings';
 import { lettering, MAP_X, MAP_Y, SIDE_COLORS, TILE } from './theme';
 import { SIDE } from '../engine/sides';
+import { drawCounterSymbol } from '@setting/ui/unitPictures';
+import { UNIT_STATS } from '../engine/data';
 
 export const tileX = (x: number) => MAP_X + x * TILE;
 export const tileY = (y: number) => MAP_Y + y * TILE;
@@ -183,8 +185,8 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
     g.lineStyle(2.5, 0xffffff, 1).strokeCircle(-15, -16, 5.5).lineBetween(-19, -20, -11, -12);
     c.add(g);
   }
-  if (u.type === 'dismounted') {
-    // a horseshoe on its left: not infantry, they have horses to go back to
+  if (UNIT_STATS[u.type].mounted) {
+    // a horseshoe on its left: men on foot who have horses to go back to
     const g = scene.add.graphics();
     for (const [width, color] of [[7, 0x1a1a1a], [3.5, 0xfff8e0]]) {
       g.lineStyle(width, color, 1).beginPath().arc(-16, -1, 5, Math.PI, 0).strokePath();
@@ -266,70 +268,7 @@ function drawCounter(g: Phaser.GameObjects.Graphics, u: Unit) {
   const fh = 15;
   g.fillStyle(0xf4eedc, 1).fillRect(fx, fy, fw, fh);
   g.lineStyle(1.5, 0x1a1a1a, 1).strokeRect(fx, fy, fw, fh);
-  if (u.type === 'infantry') {
-    g.lineBetween(fx, fy, fx + fw, fy + fh);
-    g.lineBetween(fx + fw, fy, fx, fy + fh);
-  } else if (u.type === 'cavalry') {
-    g.lineBetween(fx, fy + fh, fx + fw, fy);
-  } else if (u.type === 'dismounted') {
-    // cavalry's slash, standing on two feet
-    g.lineBetween(fx, fy + fh - 5, fx + fw, fy);
-    g.fillStyle(0x1a1a1a, 1).fillRect(fx + 5, fy + fh - 4, 4, 4).fillRect(fx + fw - 9, fy + fh - 4, 4, 4);
-  } else if (u.type === 'mortar') {
-    // the gun's dot with an arc over it: shells that come down from above
-    g.fillStyle(0x1a1a1a, 1).fillCircle(fx + fw / 2, fy + 10.5, 3);
-    g.beginPath();
-    g.arc(fx + fw / 2, fy + 11, 8, Math.PI, 0);
-    g.strokePath();
-  } else if (u.type === 'horse') {
-    // the gun's dot with cavalry's slash: artillery that rides
-    g.lineBetween(fx, fy + fh, fx + fw, fy);
-    g.fillStyle(0x1a1a1a, 1).fillCircle(fx + fw / 2, fy + fh / 2, 4);
-  } else if (u.type === 'civilian') {
-    // a house: people, not soldiers
-    g.strokeRect(fx + 6, fy + 6, 10, 7);
-    g.lineBetween(fx + 4, fy + 7, fx + 11, fy + 2);
-    g.lineBetween(fx + 11, fy + 2, fx + 18, fy + 7);
-  } else if (u.type === 'wagon') {
-    // two wheels and a load: supplies, not soldiers
-    g.strokeRect(fx + 5, fy + 4, 12, 6);
-    g.strokeCircle(fx + 8, fy + 12, 2.5);
-    g.strokeCircle(fx + 14, fy + 12, 2.5);
-  } else if (u.type === 'sharpshooter') {
-    // infantry's cross over a rifle's sight: riflemen who aim
-    g.lineBetween(fx, fy, fx + fw, fy + fh);
-    g.lineBetween(fx + fw, fy, fx, fy + fh);
-    g.strokeCircle(fx + fw / 2, fy + fh / 2, 4.5);
-  } else if (u.type === 'engineer') {
-    // the engineers' mark: a bridge's deck on two piers
-    g.lineBetween(fx + 4, fy + 5, fx + fw - 4, fy + 5);
-    g.lineBetween(fx + 4, fy + 5, fx + 4, fy + 11);
-    g.lineBetween(fx + fw / 2, fy + 5, fx + fw / 2, fy + 11);
-    g.lineBetween(fx + fw - 4, fy + 5, fx + fw - 4, fy + 11);
-  } else if (u.type === 'ironclad' || u.type === 'gunboat') {
-    // a hull on the water, with the gun's dot: guns afloat
-    g.lineBetween(fx + 3, fy + 9, fx + fw - 3, fy + 9);
-    g.lineBetween(fx + 3, fy + 9, fx + 6, fy + 13);
-    g.lineBetween(fx + fw - 3, fy + 9, fx + fw - 6, fy + 13);
-    g.lineBetween(fx + 6, fy + 13, fx + fw - 6, fy + 13);
-    g.fillStyle(0x1a1a1a, 1).fillCircle(fx + fw / 2, fy + 5, 2.5);
-    if (u.type === 'ironclad') g.fillRect(fx + 7, fy + 10, fw - 14, 2);
-  } else if (u.type === 'ambulance') {
-    // the medical mark: an upright cross from edge to edge
-    g.lineBetween(fx, fy + fh / 2, fx + fw, fy + fh / 2);
-    g.lineBetween(fx + fw / 2, fy, fx + fw / 2, fy + fh);
-  } else if (u.type === 'ordnance') {
-    // three cartridges side by side: ammunition
-    g.fillStyle(0x1a1a1a, 1);
-    for (const dx of [5, 10, 15]) g.fillRect(fx + dx - 1, fy + 5, 3, 7).fillTriangle(fx + dx - 1, fy + 5, fx + dx + 2, fy + 5, fx + dx + 0.5, fy + 2);
-  } else if (u.type === 'signal') {
-    // the signal mark: a flash of lightning across the box
-    g.lineBetween(fx + 2, fy + 10, fx + 9, fy + 4);
-    g.lineBetween(fx + 9, fy + 4, fx + 13, fy + 11);
-    g.lineBetween(fx + 13, fy + 11, fx + fw - 2, fy + 4);
-  } else {
-    g.fillStyle(0x1a1a1a, 1).fillCircle(fx + fw / 2, fy + fh / 2, 4);
-  }
+  drawCounterSymbol(g, u.type, fx, fy, fw, fh);
 }
 
 const FRONT = 'front';

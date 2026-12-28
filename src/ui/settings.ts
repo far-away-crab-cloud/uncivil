@@ -7,7 +7,7 @@ import { DIFFICULTIES, USUAL_DIFFICULTY, setDifficulty as playAt, type Difficult
 import { ADVANCED_RULES, FIXED_RULES, LOOSE_RULES, ruleList, STANDARD_RULES, type AdvancedRule } from '../engine/rules';
 
 import { own } from '../profiles';
-import { UNIT_STYLES, type UnitStyle } from './armySets';
+import { UNIT_STYLES, type UnitStyle } from '@setting/ui/armySets';
 import { TERRAIN_STYLES, type TerrainStyle } from './terrainStyles';
 
 export { DIFFICULTIES, difficultyName, getDifficulty, type Difficulty } from '../engine/difficulty';
@@ -41,7 +41,7 @@ export function setDifficulty(d: Difficulty) {
   keep('difficulty', d);
 }
 
-export type { UnitStyle } from './armySets';
+export type { UnitStyle } from '@setting/ui/armySets';
 
 /**
  * The names that the two styles are kept under. A new name brings everybody to the default once, whatever they had before;

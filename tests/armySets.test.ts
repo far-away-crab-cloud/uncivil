@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { UNIT_STATS } from '../src/engine/data';
 import type { UnitType } from '../src/engine/types';
-import { ARMY_SETS, isArmySet, SET_CELL, SET_COLUMNS, setColumn, STYLE_NAMES, STYLE_NOTES, UNIT_STYLES } from '../src/ui/armySets';
+import { ARMY_SETS, isArmySet, SET_CELL, SET_COLUMNS, setColumn, STYLE_NAMES, STYLE_NOTES, UNIT_STYLES } from '@setting/ui/armySets';
 import * as options from '../src/ui/settings';
 
 /** The size of a PNG picture, from its head. */

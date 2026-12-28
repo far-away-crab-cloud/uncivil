@@ -199,6 +199,7 @@ import type { Grid } from '../ui/gamepad';
 import { SIDE, SIDES } from '../engine/sides';
 import { FIRST, SECOND, isSide, forBoth, oneOrMany, They, bareSide, sidesWith } from '../engine/sides';
 import { can } from '../engine/kinds';
+import { COST_KINDS, COST_SHIP, UNIT_LOOKS } from '@setting/ui/unitLooks';
 
 const canStillAct = (count: number) => `${count} unit${count === 1 ? '' : 's'} can still act`;
 
@@ -1922,7 +1923,7 @@ export class BattleScene extends Phaser.Scene {
       return this.wait(500);
     }
     if (kind === 'dismount' || kind === 'mount') {
-      sfx.play((s, t) => (kind === 'mount' ? s.move(t, 'cavalry', 400, 2, [], true) : s.capturing(t)));
+      sfx.play((s, t) => (kind === 'mount' ? s.move(t, 'gallop', 400, 2, [], true) : s.capturing(t)));
       this.rebuildUnits();
       this.popText(cx, cy - 10, kind === 'mount' ? 'Mounted!' : 'On foot!', '#f2d98c');
       return this.wait(500);
@@ -3765,7 +3766,7 @@ export class BattleScene extends Phaser.Scene {
       const tile = MOVE_MS / this.tweens.timeScale / 1000; // a replay may run faster
       const splashes = path.flatMap((p, i) => (terrainAt(this.state, p.x, p.y) === 'ford' ? [i * tile] : []));
       const brief = this.controllers[this.state.active] !== 'human';
-      sfx.play((s, t) => s.move(t, unit.type, path.length * tile, path.length, splashes, brief));
+      sfx.play((s, t) => s.move(t, UNIT_LOOKS[unit.type].moves, path.length * tile, path.length, splashes, brief));
     }
     v.setDepth(10);
     clearFront(v); // the fire stays where it is
@@ -3779,7 +3780,7 @@ export class BattleScene extends Phaser.Scene {
   /** Water at a ford, or dust behind horses. `x` and `y` are where the unit is coming from. */
   private kickUp(type: UnitType, to: Point, x: number, y: number) {
     if (terrainAt(this.state, to.x, to.y) === 'ford' || can(type, 'sails')) playEffect(this, 'splash', centerX(to.x), centerY(to.y) + 8, { scale: 0.8, depth: 11 });
-    else if (type !== 'infantry' && type !== 'dismounted' && type !== 'sharpshooter' && type !== 'engineer' && type !== 'signal' && !this.state.scenario.snow) playEffect(this, 'dust', x, y + 12, { scale: type === 'cavalry' ? 0.55 : 0.4, flip: centerX(to.x) < x, depth: 9, grow: 1.3 });
+    else if (UNIT_LOOKS[type].dust && !this.state.scenario.snow) playEffect(this, 'dust', x, y + 12, { scale: UNIT_LOOKS[type].dust, flip: centerX(to.x) < x, depth: 9, grow: 1.3 });
   }
 
   /** The flash and smoke of one side's fire, and where it strikes. */
@@ -3788,9 +3789,9 @@ export class BattleScene extends Phaser.Scene {
     const angle = Math.atan2(by - ay, bx - ax);
     const ahead = (d: number): [number, number] => [ax + Math.cos(angle) * d, ay + Math.sin(angle) * d];
     if (rocks) return this.throwRocks(ax, ay, bx, by);
-    if (type === 'cavalry') return playEffect(this, 'sabers', (ax + bx) / 2, (ay + by) / 2, { grow: 1.25 });
+    if (UNIT_LOOKS[type].strikes === 'charge') return playEffect(this, 'sabers', (ax + bx) / 2, (ay + by) / 2, { grow: 1.25 });
     const guns = UNIT_STATS[type].guns;
-    playEffect(this, guns ? 'cannon' : 'volley', ...ahead(guns ? 38 : 30), { angle, scale: type === 'artillery' || type === 'mortar' ? 1 : type === 'sharpshooter' ? 0.55 : 0.85 });
+    playEffect(this, guns ? 'cannon' : 'volley', ...ahead(guns ? 38 : 30), { angle, scale: UNIT_LOOKS[type].flash ?? 0.85 });
     if (guns && UNIT_STATS[type].indirect) return; // its shell makes its own mark
     const wet = ['ford', 'river', 'water', 'mines', 'chain'].includes(terrainAt(this.state, to.x, to.y));
     this.time.delayedCall(90, () => playEffect(this, wet ? 'splash' : 'dirt', bx, by + 8, { scale: 0.9 }));
@@ -3842,7 +3843,7 @@ export class BattleScene extends Phaser.Scene {
       sfx.play((s, t) => s.explosion(t));
       playEffect(this, 'explosion', ex, ey);
     } else {
-      sfx.play((s, t) => (attacker.rocks ? s.rocks(t) : s.strike(t, attacker.type, attacker.power)));
+      sfx.play((s, t) => (attacker.rocks ? s.rocks(t) : s.strike(t, UNIT_LOOKS[attacker.type].strikes, attacker.power)));
       if (!art) g.lineStyle(3, 0xfff1b0, 0.9).lineBetween(centerX(from.x), centerY(from.y), centerX(to.x), centerY(to.y));
       await this.wait(120);
     }
@@ -3859,7 +3860,7 @@ export class BattleScene extends Phaser.Scene {
     this.shake(120, 0.003);
     await this.wait(300);
     if (counter > 0) {
-      sfx.play((s, t) => (defender.rocks ? s.rocks(t) : s.strike(t, defender.type, defender.power)));
+      sfx.play((s, t) => (defender.rocks ? s.rocks(t) : s.strike(t, UNIT_LOOKS[defender.type].strikes, defender.power)));
       g.clear();
       this.showFire(defender, to, from);
       if (!art) g.lineStyle(3, 0xfff1b0, 0.9).lineBetween(centerX(to.x), centerY(to.y), centerX(from.x), centerY(from.y));
@@ -4643,10 +4644,10 @@ export class BattleScene extends Phaser.Scene {
         out.push(`${name}${stars > info.defense ? ', rifle pits' : ''}  ${'★'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}`);
       }
       // torrential rain makes mud of the fields
-      const costs = ([['inf', 'infantry'], ['cav', 'cavalry'], ['art', 'artillery']] as const).map(([word, type]) => `${word} ${cost(info.cost[type] + mire(this.state, type, t))}`).join(' · ');
+      const costs = COST_KINDS.map(([word, type]) => `${word} ${cost(info.cost[type] + mire(this.state, type, t))}`).join(' · ');
       const wet = t === 'water' || t === 'mines' || t === 'chain';
-      if (wet && focus && !this.state.scenario.upstream) out[out.length - 1] += `  ships ${cost(info.cost.gunboat)}`;
-      else if (wet) out.push(`Move cost  ships ${cost(info.cost.gunboat)}${this.state.scenario.upstream ? ', 1 more against the current' : ''} · others –`);
+      if (wet && focus && !this.state.scenario.upstream) out[out.length - 1] += `  ships ${cost(info.cost[COST_SHIP])}`;
+      else if (wet) out.push(`Move cost  ships ${cost(info.cost[COST_SHIP])}${this.state.scenario.upstream ? ', 1 more against the current' : ''} · others –`);
       else if (focus && !firing) out[out.length - 1] += `  ${costs}`; // the unit needs the room
       else if (!firing) out.push(`Move cost  ${costs}`);
       const near = this.dangers().get(key(h.x, h.y)) ?? 0;
@@ -5864,7 +5865,7 @@ export class BattleScene extends Phaser.Scene {
   private async animateCrabHit(from: Point, c: Crab, hit: CrabHit, type: UnitType) {
     const spot = crabTiles(c).reduce((a, b) => (manhattan(b, from) < manhattan(a, from) ? b : a));
     this.showFire({ type, power: 1 }, from, spot);
-    sfx.play((so, t) => (UNIT_STATS[type].guns ? so.cannon(t, 0.2) : so.strike(t, type, 1)));
+    sfx.play((so, t) => (UNIT_STATS[type].guns ? so.cannon(t, 0.2) : so.strike(t, UNIT_LOOKS[type].strikes, 1)));
     await this.wait(150);
     this.crabPose(c, CRAB_POSE.hurt, 350);
     this.popText(centerX(spot.x), centerY(spot.y) - 12, `-${hit.damage}`, '#ff6b5a');
@@ -5872,7 +5873,7 @@ export class BattleScene extends Phaser.Scene {
     await this.wait(300);
     if (hit.counter) {
       this.crabPose(c, CRAB_POSE.strike, 400);
-      sfx.play((so, t) => so.strike(t, 'cavalry', 1));
+      sfx.play((so, t) => so.strike(t, 'charge', 1));
       this.popText(centerX(from.x), centerY(from.y) - 12, `-${hit.counter}%`, '#ff6b5a');
       await this.wait(300);
     }
@@ -6108,7 +6109,7 @@ export class BattleScene extends Phaser.Scene {
       for (const st of turn.strikes) {
         const at = was.get(st.unitId)!;
         this.crabPose(c, CRAB_POSE.strike, 450);
-        sfx.play((so, t) => so.strike(t, 'cavalry', 1));
+        sfx.play((so, t) => so.strike(t, 'charge', 1));
         this.shake(200, 0.008);
         this.popText(centerX(at.x), centerY(at.y) - 12, `-${st.damage}%`, '#ff6b5a');
         if (st.destroyed) playEffect(this, 'wreck', centerX(at.x), centerY(at.y));
