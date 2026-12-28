@@ -4,7 +4,7 @@
 
 import { parseAbc, type ParsedTune } from './abc';
 import type { Band } from './band';
-import type { TuneDef } from './tunes';
+import type { TuneDef } from './tune';
 
 export interface Cue {
   /** Seconds from the start of the tune. */

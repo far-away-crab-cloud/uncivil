@@ -4,7 +4,7 @@
 import { parseAbc } from './abc';
 import { harmonize } from './arrange';
 import type { Players } from './players';
-import type { TuneDef } from './tunes';
+import type { TuneDef } from './tune';
 
 export interface ParlorCue {
   at: number;

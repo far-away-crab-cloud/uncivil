@@ -1068,10 +1068,10 @@ Battle tunes play in shuffled order, but the songs of the side you lead come fir
 well ahead (a 60% chance of winning or more, as the eval bar would show it), the next tune is usually one of that side's.
 All melodies are public domain. The later songs come from the 1860s sheet music in Project Gutenberg's
 [The Good Old Songs We Used to Sing, '61 to '65](https://www.gutenberg.org/ebooks/21566) and the sources named in
-`src/audio/tunes.ts`. The other ABC transcriptions come from the music21 corpus: Jack Campin's tidied "Colonial and Civil War
+`uncivil/src/audio/tunes.ts`. The other ABC transcriptions come from the music21 corpus: Jack Campin's tidied "Colonial and Civil War
 American Fife Music" (2000, from period bandsmen's tunebooks), O'Neill's *Music of
 Ireland* (1903, transcribed by Henrik Norbeck), and Ryan's Mammoth Collection (1883).
-To add a tune, paste its ABC into `src/audio/tunes.ts`. `places` there names the campaigns and battles that open with it.
+To add a tune, paste its ABC into `uncivil/src/audio/tunes.ts`. `places` there names the campaigns and battles that open with it.
 
 ## Sound effects
 
@@ -1169,6 +1169,11 @@ uncivil/           The American Civil War (see above)
     meanwhile.ts   its front pages between campaigns, about the other armies
     people.ts, stories.ts  Everyone on the People screen, with their quotes and stories
     places.ts     The places, with what happened there
+    realLosses.ts  What each real battle cost, to set beside the game's
+    medalGoals.ts  What the medals' second and third star ask for, battle by battle
+    paperFiles.ts  The newspapers' pictures
+  src/audio/tunes.ts  Its tunes, as ABC notation
+  src/ui/regions.ts   The maps of its campaigns, and what part of the country each shows
   src/assets/      Its pictures and sounds: portraits, soldiers, places, newspapers, story scenes, campaign maps, the menu, medals, flags, recorded sounds
   art/             Where those pictures came from: prompts and sheets as PixelLab made them
   site/shots/      The map of each battle on offer as the game draws it, for its page on the site

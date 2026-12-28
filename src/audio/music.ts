@@ -12,7 +12,8 @@ import { loneBugle, parlor } from './parlor';
 import { Players } from './players';
 import { stringBand } from './stringBand';
 import type { Tape } from './tape';
-import { CAMPAIGN_TUNE, CAMPAIGN_TUNES, COSTLY_TUNE, DEFEAT_TUNE, IDLE_TUNE, MARCHES, MENU_TUNES, TITLE_TUNE, type TuneDef, VALLEY_TUNE } from './tunes';
+import { CAMPAIGN_TUNE, CAMPAIGN_TUNES, COSTLY_TUNE, DEFEAT_TUNE, IDLE_TUNE, MARCHES, MENU_TUNES, TITLE_TUNE, VALLEY_TUNE } from '@setting/audio/tunes';
+import type { TuneDef } from './tune';
 
 /** 'crab' is the giant crab's boss music, looping without a gap while it lives. 'chosen' is a tune picked on the Music screen, and the rest after it. */
 type Playlist = GameList | 'chosen';

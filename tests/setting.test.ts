@@ -2,7 +2,7 @@
 // in the tree uncivil/, and this test keeps it there: code in one tree imports code of the other by @setting and @core
 // alone, and the words of that war that are still in the code outside uncivil/ may only become fewer.
 import { execSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { expect, test } from 'vitest';
 
@@ -26,6 +26,17 @@ test('code in one tree imports code of the other by @setting and @core, never by
     }
   }
   expect(wrong).toEqual([]);
+});
+
+test('every picture and sound the code names by its path is there', () => {
+  // the build says nothing when one is not: the game is then without it
+  const gone: string[] = [];
+  for (const f of [...files('src'), ...files('uncivil/src')]) {
+    for (const [, path] of read(f).matchAll(/new URL\(\s*['"]([^'"\n]+)['"],\s*import\.meta\.url\)/g)) {
+      if (!existsSync(posix.join(posix.dirname(f), path))) gone.push(`${f}: ${path}`);
+    }
+  }
+  expect(gone).toEqual([]);
 });
 
 test('the Civil War is named outside uncivil/ no more often than before, file by file', () => {

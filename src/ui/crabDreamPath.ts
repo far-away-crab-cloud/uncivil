@@ -1,6 +1,6 @@
 // Where the crab of crabDream.ts walks, apart from Phaser so that the tests can follow it. Everything is in the logo's own pixels (logo.png).
 
-import { IDLE_TUNE } from '../audio/tunes';
+import { IDLE_TUNE } from '@setting/audio/tunes';
 
 /** How long the menu must be left alone. */
 export const QUIET_MS = 150_000;

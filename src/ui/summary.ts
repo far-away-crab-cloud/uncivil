@@ -1,7 +1,8 @@
 // The battle summary: what the battle cost each side in the game, put into men, beside the real battle's losses.
 
 import * as Phaser from 'phaser';
-import { divide, HIT_SHARE, menFielded, menLost, REAL, realShare, sourcesOf, type RealLoss } from '../engine/casualties';
+import { divide, HIT_SHARE, menFielded, menLost, realShare, sourcesOf, type RealLoss } from '../engine/casualties';
+import { REAL } from '@setting/scenario/realLosses';
 import { armyLeft, wholePercent } from '../engine/rules';
 import type { VeteranNews } from '../campaign';
 import type { GameState, Side } from '../engine/types';

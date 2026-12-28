@@ -3,7 +3,7 @@
 // It loops without a gap for as long as the crab lives. Original music, written for this game.
 
 import type { Cue, Performance } from './arrange';
-import type { TuneDef } from './tunes';
+import type { TuneDef } from './tune';
 
 const BPM = 168;
 const STEP = 60 / BPM / 4; // a sixteenth note

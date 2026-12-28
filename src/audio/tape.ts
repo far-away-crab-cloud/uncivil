@@ -9,7 +9,7 @@ import { crabPerformance, CRAB_TUNE } from './crabTune';
 import { bandRoom, chooseNext, GAP, listOf, perform, sampledLevel, type GameList, type Side } from './music';
 import { Players } from './players';
 import { sfxOutput, SfxSynth } from './sfx';
-import type { TuneDef } from './tunes';
+import type { TuneDef } from './tune';
 
 export const TAPE_RATE = 48000;
 /** Seconds played at a time, and how long the last sounds of each piece may ring on. */

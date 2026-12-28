@@ -5,7 +5,7 @@ import { PAPERS } from '@setting/scenario/papers';
 
 it('every newspaper picture has its file and its credit', () => {
   const credits = readFileSync('uncivil/src/assets/papers/CREDITS.md', 'utf8');
-  const loaded = readFileSync('src/ui/newspaper.ts', 'utf8');
+  const loaded = readFileSync('uncivil/src/scenario/paperFiles.ts', 'utf8');
   const files = Object.values(PAPERS).flatMap((p) => Object.values(p.pictures).map((x) => x.file));
   expect(files.length).toBeGreaterThan(100);
   const lacking = files.filter((f) => !existsSync(`uncivil/src/assets/papers/${f}.jpg`) || !existsSync(`uncivil/src/assets/papers/${f}.txt`) || !credits.includes(`\`${f}.jpg\``) || !loaded.includes(`papers/${f}.jpg`));

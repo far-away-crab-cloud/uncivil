@@ -6,7 +6,7 @@ import { BATTLE_PLACES } from '@setting/scenario/where';
 import { getSideLetters } from './settings';
 import { lettering, INK } from './theme';
 import { makeButton } from './widgets';
-import { COUNTRY, REGIONS, type RegionId } from './regions';
+import { COUNTRY, REGIONS, type RegionId } from '@setting/ui/regions';
 import { inWords, onPoint, onTap, touching } from './touch';
 
 export type Theater = 'East' | 'West';

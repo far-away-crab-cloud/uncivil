@@ -7,6 +7,7 @@ import { battlesFor, PLANS } from '@setting/scenario/campaigns';
 import { wholePercent } from './engine/rules';
 import type { Side } from './engine/types';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
+import { GOALS } from '@setting/scenario/medalGoals';
 
 /** The best win from one side of a battle. */
 export interface Win {
@@ -20,76 +21,6 @@ export type Medal = Partial<Record<Side, Win>>;
 /** Every battle there is a medal for, in date order. */
 export const MEDAL_BATTLES = [TUTORIAL, ...BATTLES];
 export const MAX_STARS = 3;
-
-/**
- * Percent of the army that has to be left for two and for three stars. Some
- * battles cost far more men than others, so each side of each has its own:
- * about what the computer keeps in a typical win against itself, and what it
- * keeps in one of its best.
- */
-const GOALS: Record<string, Record<Side, [number, number]>> = {
-  'fort-sumter-1861': { union: [38, 43], confederate: [60, 66] },
-  'bull-run-1861': { union: [40, 50], confederate: [25, 35] },
-  'wilsons-creek-1861': { union: [25, 35], confederate: [25, 35] },
-  'fort-henry-1862': { union: [55, 60], confederate: [20, 31] },
-  'fort-donelson-1862': { union: [25, 35], confederate: [20, 35] },
-  'pea-ridge-1862': { union: [17, 19], confederate: [20, 22] },
-  'hampton-roads-1862': { union: [40, 45], confederate: [30, 35] },
-  'glorieta-1862': { union: [42, 47], confederate: [33, 37] },
-  'island-10-1862': { union: [37, 41], confederate: [6, 10] },
-  'shiloh-1862': { union: [40, 50], confederate: [35, 45] },
-  'new-orleans-1862': { union: [35, 45], confederate: [40, 50] },
-  'plum-point-1862': { union: [60, 70], confederate: [60, 70] },
-  'winchester-1862': { union: [22, 25], confederate: [53, 56] },
-  'seven-pines-1862': { union: [30, 34], confederate: [70, 78] },
-  'memphis-1862': { union: [40, 45], confederate: [35, 40] },
-  'gaines-mill-1862': { union: [25, 35], confederate: [25, 35] },
-  'malvern-hill-1862': { union: [32, 34], confederate: [25, 28] },
-  'second-bull-run-1862': { union: [40, 55], confederate: [25, 35] },
-  'chantilly-1862': { union: [27, 30], confederate: [33, 36] },
-  'antietam-1862': { union: [25, 35], confederate: [15, 25] },
-  'iuka-1862': { union: [46, 49], confederate: [15, 17] },
-  'corinth-1862': { union: [21, 25], confederate: [22, 24] },
-  'perryville-1862': { union: [30, 40], confederate: [35, 45] },
-  'prairie-grove-1862': { union: [30, 34], confederate: [24, 30] },
-  'fredericksburg-1862': { union: [25, 35], confederate: [25, 35] },
-  'stones-river-1862': { union: [13, 16], confederate: [18, 25] },
-  'galveston-1863': { union: [40, 60], confederate: [40, 55] },
-  'chancellorsville-1863': { union: [15, 25], confederate: [20, 30] },
-  'champion-hill-1863': { union: [43, 46], confederate: [10, 15] },
-  'vicksburg-1863': { union: [35, 45], confederate: [35, 45] },
-  'port-hudson-1863': { union: [25, 35], confederate: [25, 30] },
-  'brandy-station-1863': { union: [30, 35], confederate: [20, 25] },
-  'gettysburg-1863': { union: [25, 35], confederate: [20, 35] },
-  'williamsport-1863': { union: [5, 11], confederate: [24, 30] },
-  'fort-wagner-1863': { union: [34, 37], confederate: [4, 7] },
-  'chickamauga-1863': { union: [13, 15], confederate: [14, 20] },
-  'chattanooga-1863': { union: [40, 50], confederate: [30, 40] },
-  'fort-sanders-1863': { union: [28, 31], confederate: [33, 36] },
-  'olustee-1864': { union: [20, 23], confederate: [23, 26] },
-  'wilderness-1864': { union: [20, 30], confederate: [50, 60] },
-  'spotsylvania-1864': { union: [20, 30], confederate: [40, 50] },
-  'new-market-1864': { union: [26, 30], confederate: [44, 48] },
-  'resaca-1864': { union: [64, 68], confederate: [42, 47] },
-  'cold-harbor-1864': { union: [25, 35], confederate: [30, 40] },
-  'petersburg-1864': { union: [46, 51], confederate: [22, 27] },
-  'kennesaw-1864': { union: [35, 45], confederate: [25, 30] },
-  'monocacy-1864': { union: [21, 24], confederate: [38, 43] },
-  'atlanta-1864': { union: [30, 40], confederate: [20, 30] },
-  'crater-1864': { union: [35, 45], confederate: [35, 45] },
-  'mobile-bay-1864': { union: [40, 45], confederate: [10, 25] },
-  'jonesborough-1864': { union: [70, 78], confederate: [38, 41] },
-  'third-winchester-1864': { union: [28, 32], confederate: [22, 28] },
-  'cedar-creek-1864': { union: [25, 35], confederate: [35, 45] },
-  'westport-1864': { union: [27, 31], confederate: [22, 27] },
-  'franklin-1864': { union: [35, 45], confederate: [25, 35] },
-  'nashville-1864': { union: [25, 35], confederate: [25, 35] },
-  'fort-fisher-1865': { union: [28, 32], confederate: [17, 20] },
-  'bentonville-1865': { union: [14, 17], confederate: [24, 27] },
-  'five-forks-1865': { union: [25, 35], confederate: [20, 30] },
-  'sailors-creek-1865': { union: [68, 70], confederate: [11, 14] },
-  'appomattox-1865': { union: [63, 65], confederate: [38, 43] },
-};
 
 /** The same for any battle fought until one army is destroyed, which leaves few men even on the winning side. */
 export const ANNIHILATION_GOALS: [number, number] = [10, 20];

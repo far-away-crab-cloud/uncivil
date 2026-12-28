@@ -3,7 +3,7 @@
 // Each army's campaign belongs to its side: the Union's are listed first, then the Confederacy's.
 
 import type { Scenario, Side } from '@core/engine/types';
-import type { RegionId } from '@core/ui/regions';
+import type { RegionId } from '../ui/regions';
 import { BATTLES } from './index';
 import { notOffered } from './openPlans';
 

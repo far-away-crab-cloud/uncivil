@@ -4,7 +4,7 @@
 import { parseAbc } from './abc';
 import { harmonize } from './arrange';
 import type { ParlorCue } from './parlor';
-import type { TuneDef } from './tunes';
+import type { TuneDef } from './tune';
 
 export function stringBand(def: TuneDef): { cues: ParlorCue[]; length: number } {
   const m = parseAbc(def.abc);

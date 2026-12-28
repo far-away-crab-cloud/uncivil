@@ -3,7 +3,7 @@ import { ALL_TUNES, music, tuneLength } from '../audio/music';
 import { BREVET_TUNE } from '../audio/brevet';
 import { CRAB_TUNE } from '../audio/crabTune';
 import { brevetSong } from '../ui/brevetSong';
-import type { TuneDef } from '../audio/tunes';
+import type { TuneDef } from '../audio/tune';
 import { sfx } from '../audio/sfx';
 import { everyone, type Person, type Tab } from '@setting/scenario/people';
 import { everyPlace, type Place, captionOf } from '@setting/scenario/places';

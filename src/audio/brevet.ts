@@ -10,7 +10,7 @@
 
 import { vowelOpen } from '../ui/chins';
 import type { ParlorCue } from './parlor';
-import type { TuneDef } from './tunes';
+import type { TuneDef } from './tune';
 
 /** An eighth note, which is one syllable. */
 const BPM = 156;

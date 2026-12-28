@@ -1,0 +1,31 @@
+// What a tune is, for whoever plays it. The tunes themselves belong to a war: uncivil/src/audio/tunes.ts has this one's.
+
+import type { Side } from '../engine/types';
+
+/** Who plays it: fife and drums (fieldMusic.ts), the parlor band, one bugle (both in parlor.ts), a string band (stringBand.ts), or Chamberlain and his men (brevet.ts). */
+export type Style = 'fife' | 'parlor' | 'bugle' | 'strings' | 'patter';
+
+/** When a tune is heard. */
+export type Where = 'menus' | 'idle' | 'campaign' | 'battle' | 'defeat' | 'costly';
+
+export interface TuneDef {
+  id: string;
+  title: string;
+  note: string;
+  /** Quarter-note beats per minute. */
+  bpm: number;
+  style: Style;
+  /** Left out, it is a battle march. */
+  where?: Where;
+  /** Whose song it is: it comes first when the player leads that side. Left out, both sides played it. */
+  side?: Side;
+  /** Campaigns and battles that open with it, by id. */
+  places?: string[];
+  /** Where the Music screen says it is heard, if `where` doesn't tell it all. */
+  heard?: string;
+  /** In the parlor, the fiddle has the tune from the beginning, and the flute only joins it. */
+  fiddle?: boolean;
+  abc: string;
+  /** Optional second fife part, same length as the melody. */
+  harmony?: string;
+}

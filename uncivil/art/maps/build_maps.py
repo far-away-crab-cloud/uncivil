@@ -3,7 +3,7 @@
 Run from the repo root: python uncivil/art/maps/build_maps.py [region ...]
 Reads east.json.gz (coasts, lakes, rivers and state lines, from Natural Earth) and dem.npz (heights, from the U.S. Geological Survey's 3DEP),
 both in the public domain. Writes uncivil/src/assets/campaign/map-<region>.png, 344x192, and country.png. The regions' edges are written into
-src/ui/regions.ts too, so that the game knows where in a picture a battle belongs.
+uncivil/src/ui/regions.ts too, so that the game knows where in a picture a battle belongs.
 """
 import gzip, json, sys
 import numpy as np
@@ -260,7 +260,7 @@ def table():
         key = f"'{name}'" if '-' in name else name
         rows += f"  {key}: {{ west: {w}, east: {e}, south: {s}, north: {n}, url: new URL('../assets/campaign/map-{name}.png', import.meta.url).href }},\n"
     w, e, s, n = COUNTRY
-    open('src/ui/regions.ts', 'w', encoding='utf-8', newline='\n').write(f'''// Written by uncivil/art/maps/build_maps.py: change that and run it again.
+    open('uncivil/src/ui/regions.ts', 'w', encoding='utf-8', newline='\n').write(f'''// Written by uncivil/art/maps/build_maps.py: change that and run it again.
 
 /** The maps, and what part of the country each shows, in degrees. */
 export const REGIONS = {{
