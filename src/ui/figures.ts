@@ -15,6 +15,7 @@ import { getSideLetters, getUnitMotion, getUnitStyle } from './settings';
 import { SIDE_COLORS } from './theme';
 import { SIDE } from '../engine/sides';
 import { SIDES } from '../engine/sides';
+import { setPicture } from '@setting/ui/pictures';
 
 const COUNTERS = 'unit-counters';
 const COUNTER_SIZE = 56;
@@ -26,7 +27,7 @@ export function loadSoldiers(scene: Phaser.Scene) {
   for (const key of Object.keys(SPRITES)) if (!scene.textures.exists(key)) scene.load.image(key, SPRITES[key]);
   // horse artillery has poses only
   for (const key of Object.keys(POSES)) if (!scene.textures.exists(`${key}-poses`)) scene.load.image(`${key}-poses`, POSES[key]);
-  if (!scene.textures.exists(COUNTERS)) scene.load.image(COUNTERS, COUNTERS_URL);
+  if (COUNTERS_URL && !scene.textures.exists(COUNTERS)) scene.load.image(COUNTERS, COUNTERS_URL);
   const style = getUnitStyle();
   if (isArmySet(style)) void loadSet(scene.game, style);
 }
@@ -56,7 +57,7 @@ function loadSet(game: Phaser.Game, set: ArmySet): Promise<boolean> {
 
 async function readSet(game: Phaser.Game, set: ArmySet): Promise<boolean> {
   const image = new Image();
-  image.src = new URL(`../../uncivil/src/assets/units/sets/${set}.png`, import.meta.url).href;
+  image.src = setPicture(set);
   await image.decode();
   const px = SET_CELL * SET_STEPS;
   const rows = image.height / SET_CELL;

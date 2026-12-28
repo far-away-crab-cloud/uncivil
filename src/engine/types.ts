@@ -503,6 +503,11 @@ export interface Scenario {
   startWeather?: Weather;
   /** A battle of ships: boats count toward an army's strength, and so toward whether it breaks. */
   naval?: boolean;
+  /**
+   * The unit an army cannot fight on without, by side: its king, its commander in person. The side loses once that unit is
+   * destroyed, and with `routs` once it is routed too: he is seen to run, and the army goes with him.
+   */
+  heart?: Partial<Record<Side, { unit: string; /** what the result says */ lost: string; routs?: boolean }>>;
   /** A ship whose loss ends the battle: `side` loses once `unit` is gone. */
   flagship?: { side: Side; unit: string; name: string; /** what the result says */ lost: string; /** how much less every hit on her does, 0-1 */ armor?: number };
   /** How much less every hit does to a ship with extra armor, 0-1, by unit id. A flagship can have its own above. */

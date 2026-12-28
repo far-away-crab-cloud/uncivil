@@ -1024,7 +1024,7 @@ Nobody won the real battle, so here either side can win by taking a place.
 The menu tunes are played on sampled instruments: a wooden flute opens it over a guitar, a fiddle
 takes it over with a cello underneath, and flute and fiddle finish it together. The game plays it
 note by note (`src/audio/parlor.ts`) from single notes made with [ElevenLabs](https://elevenlabs.io)
-(`uncivil/src/assets/notes`).
+(`src/assets/notes`).
 
 The marches (`src/audio/fieldMusic.ts`) are played the same way. The drums give two bars, a fife
 plays the tune over them, and a fiddle and a cello join in the second time round. If the notes can't
@@ -1115,10 +1115,11 @@ Read these before working on the game:
 
 ## One engine, more than one war
 
-The rules, the computer's play and the screens are meant to serve other wars too. So the repository has two trees:
+The rules, the computer's play and the screens are meant to serve other wars too. So the repository has a tree for the engine and one for each war:
 
 - **`src/`** is the engine and its screens. It should know of no war in particular.
 - **`uncivil/`** is the American Civil War: its battles, people, places and texts (`uncivil/src/scenario`), its pictures and sounds (`uncivil/src/assets`), the sources of its art (`uncivil/art`) and the pictures of its site (`uncivil/site`). It has the same folders as the project has, so a thing is found where it would be in `src/`. Another war gets a tree of its own beside it.
+- **`macedon/`** is the second war: Alexander against Persia, with one battle, Gaugamela. `npm run dev --setting=macedon` runs it, `SETTING=macedon npm run build` builds it into `dist-macedon`, and `SETTING=macedon npx vitest run` runs its tests (`macedon/tests`). [macedon/TODO.md](macedon/TODO.md) has where it stands. It is not published.
 
 Code in one tree imports code of the other by two names only, `@setting/...` for `uncivil/src/...` and `@core/...` for `src/...` (`tsconfig.json`, `vite.config.ts`, `vitest.config.ts`). A picture or a sound is reached by its path, because the build follows only paths there.
 

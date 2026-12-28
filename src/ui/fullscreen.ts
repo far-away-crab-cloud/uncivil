@@ -179,7 +179,7 @@ function installSteps(): Steps {
         "Tap <b>Share</b>, the square with an arrow pointing up. If you can't see it, look under the <b>•••</b> button.",
         'Choose <b>Add to Home Screen</b>. You may have to scroll down to it.',
         'If there is an <b>Open as Web App</b> switch, leave it on. Tap <b>Add</b>.',
-        'Open <b>Most Uncivil</b> from your home screen, and turn your device sideways.',
+        `Open <b>${TITLE.name}</b> from your home screen, and turn your device sideways.`,
       ],
       note: OWN_SAVES,
     };
@@ -191,27 +191,28 @@ function installSteps(): Steps {
         ...(/; wv\)|FBAN|FBAV|Instagram/.test(ua) ? ['Open this page in Chrome.'] : []),
         "Open the browser's menu, often <b>⋮</b>.",
         'Choose <b>Add to Home screen</b> or <b>Install app</b>.',
-        'Open <b>Most Uncivil</b> from your home screen.',
+        `Open <b>${TITLE.name}</b> from your home screen.`,
       ],
     };
   if (!/Chrome\//.test(ua))
     return {
       intro: 'The game can go in your Dock and open like an app.',
-      list: ["Open Safari's <b>File</b> menu.", 'Choose <b>Add to Dock</b>, and then <b>Add</b>.', 'Open <b>Most Uncivil</b> from the Dock.'],
+      list: ["Open Safari's <b>File</b> menu.", 'Choose <b>Add to Dock</b>, and then <b>Add</b>.', `Open <b>${TITLE.name}</b> from the Dock.`],
       note: OWN_SAVES,
     };
   return {
     intro: 'The game can have a window of its own, like an app. Your browser has to do it:',
     list: [
       'Look for a small <b>install</b> picture at the right end of the address bar, and click it.',
-      "If it isn't there, open the browser's menu and look for <b>Install Most Uncivil</b>. It may be under Save and share, Apps or More tools.",
+      `If it isn't there, open the browser's menu and look for <b>Install ${TITLE.name}</b>. It may be under Save and share, Apps or More tools.`,
     ],
-    note: 'If the browser offers to open Most Uncivil instead, it is already installed.',
+    note: `If the browser offers to open ${TITLE.name} instead, it is already installed.`,
   };
 }
 
 import { boxLook } from './boxLook';
 import { store } from '../store';
+import { TITLE } from '@setting/title';
 
 const CSS = `
 #fullscreen-steps { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;

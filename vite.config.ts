@@ -9,8 +9,11 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
  * A picture or a sound is reached by its path: the build looks no names up in new URL(..., import.meta.url), and a list from
  * import.meta.glob is asked by the path it was written with.
  */
-/** Which war is built: the name of its tree. `SETTING=macedon npx vite build` builds the other one (tsconfig.macedon.json checks its types). */
-const SETTING = process.env.SETTING || 'uncivil';
+/**
+ * Which war is built: the name of its tree. `SETTING=macedon npx vite build` builds the other one (tsconfig.macedon.json checks its
+ * types), and so does `npm run dev --setting=macedon`, which needs no way of setting a variable that only some shells have.
+ */
+const SETTING = process.env.SETTING || process.env.npm_config_setting || 'uncivil';
 /**
  * The room this build keeps its saves in (src/store.ts): none for the released game. `ROOM=uncivil-next` is the next version
  * at /next/, and another war has its folder's name. A build with a room also asks search engines to leave it alone.

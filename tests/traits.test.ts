@@ -5,7 +5,9 @@ import { UNIT_STATS } from '../src/engine/data';
 import { angleBonus, FRONT_CUT, meetsPikes, REAR_DAMAGE, SIDE_DAMAGE } from '../src/engine/facing';
 import type { Trait } from '../src/engine/kinds';
 import { HORSES_FEAR, moraleMods, STAMPEDE } from '../src/engine/morale';
-import { attack, CHARGE_SPENT, chargeSpent, computeDamage, endTurn } from '../src/engine/rules';
+import { evaluate } from '../src/engine/eval';
+import { attack, CHARGE_SPENT, chargeSpent, checkVictory, computeDamage, endTurn, isHeart } from '../src/engine/rules';
+import { attackWorth, outlook } from '../src/engine/targets';
 import type { GameState, Scenario, UnitType } from '../src/engine/types';
 import { FIRST as A, SECOND as B } from '../src/engine/sides';
 import { field, the, u } from './field';
@@ -145,5 +147,69 @@ describe('a kind that frightens horses', () => {
       expect(attack(s, the(s, 'a'), the(s, 'd')).morale?.trampled).toBeUndefined();
       expect(the(s, 'friend').hp).toBe(100);
     }
+  });
+});
+
+describe('the unit an army cannot fight on without', () => {
+  const MORALE: Partial<Scenario> = { advanced: ['morale'] };
+  const make = (routs: boolean, hp = 45) => () =>
+    field(open(9), [u('a', A, 2, 1, 'cavalry'), u('other', A, 0, 4), u('king', B, 3, 1, 'infantry', hp), u('far', B, 8, 1), u('far2', B, 8, 3)], { ...MORALE, heart: { [B]: { unit: 'king', lost: 'The king is gone.', routs } } });
+
+  it('loses the battle for its side when it is destroyed', () => {
+    const s = make(false)();
+    attack(s, the(s, 'a'), the(s, 'king'), true);
+    checkVictory(s);
+    expect(s.result).toMatchObject({ winner: A, reason: 'objective', detail: 'The king is gone.' });
+  });
+
+  it('loses it when it is routed, where the battle says so, and not otherwise', () => {
+    for (const routs of [true, false]) {
+      const seen = Array.from({ length: 300 }, (_, seed) => {
+        const s = make(routs)();
+        s.rngState = seed * 7919 + 1;
+        const out = attack(s, the(s, 'a'), the(s, 'king'));
+        checkVictory(s);
+        return { s, routed: out.morale?.result === 'routed' };
+      }).filter((o) => o.routed);
+      expect(seen.length).toBeGreaterThan(10);
+      for (const { s } of seen) expect(s.result?.winner).toBe(routs ? A : undefined);
+    }
+  });
+
+  it('is nothing in a battle to the last unit', () => {
+    const s = make(false)();
+    s.scenario.annihilation = { ordersEnd: 10 };
+    attack(s, the(s, 'a'), the(s, 'king'), true);
+    checkVictory(s);
+    expect(s.result).toBeFalsy();
+  });
+});
+
+describe('the computer and the unit an army cannot fight on without', () => {
+  const battle = (heart?: Scenario['heart']) => field(open(9), [u('a', A, 2, 1), u('other', A, 0, 4), u('king', B, 3, 1), u('far', B, 8, 1)], { heart });
+  const worth = (s: GameState, by: string, at: string) => attackWorth(outlook(s, the(s, by)), the(s, at), the(s, by)).worth;
+
+  it('would sooner attack it than another unit like it', () => {
+    expect(worth(battle({ [B]: { unit: 'king', lost: '' } }), 'a', 'king')).toBeGreaterThan(worth(battle(), 'a', 'king'));
+  });
+
+  it('minds what is fired back at its own', () => {
+    expect(worth(battle({ [A]: { unit: 'a', lost: '' } }), 'a', 'king')).toBeLessThan(worth(battle(), 'a', 'king'));
+  });
+
+  it('counts for nothing in a fight to the last unit', () => {
+    const s = battle({ [B]: { unit: 'king', lost: '' } });
+    s.scenario.annihilation = { ordersEnd: 0 };
+    expect(isHeart(s, the(s, 'king'))).toBe(false);
+    expect(worth(s, 'a', 'king')).toBe(worth(battle(), 'a', 'king'));
+  });
+
+  it('reckons a side worse off for every loss of its own', () => {
+    const [whole, hurt] = [battle({ [B]: { unit: 'king', lost: '' } }), battle({ [B]: { unit: 'king', lost: '' } })];
+    const [plain, plainHurt] = [battle(), battle()];
+    the(hurt, 'king').hp = 40;
+    the(plainHurt, 'king').hp = 40;
+    const swing = (a: GameState, b: GameState) => Math.abs(evaluate(a) - evaluate(b));
+    expect(swing(whole, hurt)).toBeGreaterThan(swing(plain, plainHurt));
   });
 });

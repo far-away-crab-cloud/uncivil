@@ -31,6 +31,7 @@ in strength: a full unit is worth its `value` in `UNIT_STATS`.
 - the damage, and the chance to destroy the target;
 - the danger that the target is to our units, more for guns, which hurt without being hurt back;
 - the chance to stun it, when others can then attack it for nothing;
+- three times as much for the unit the enemy cannot fight on without (`heart` on a battle, `HEART` in `src/engine/targets.ts`), and three times the return fire when the attacker is our own; that unit also keeps away from where it could be hit next turn, as those who cannot fight do;
 - nothing for a routed unit's danger, as it cannot fight, and all of what is left of it, as any attack destroys it;
 - where the attack comes from ([facing](RULES.md#facing)): at the side or from behind it does more damage, from behind nothing is fired back, and the target's nerve fails sooner, all of which the forecast it reckons with already has. A target turns to face the first attack on it in a turn, so only the attacks after the first get any of that; the computer does not yet choose which of its units strikes first for the sake of it. **A place it has to keep** (`postAUnit`, `sendToward`, `threatened` in `src/engine/ai.ts`). A place is in danger when an enemy that can capture is within its own move and 2 tiles more of it. Then, before anything else in its turn:
 

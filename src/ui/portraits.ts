@@ -9,10 +9,11 @@ import { CRAB_FACE } from './crab';
 import * as Phaser from 'phaser';
 import { COATS } from '@setting/sides';
 import type { Character } from '../engine/types';
-import { CELL, CROP, SHEETS } from './portraitSheets';
+import { CELL, CROP, SHEETS } from '@setting/ui/portraitSheets';
 import { SIDE_COLORS } from './theme';
 import { FIRST, SECOND } from '../engine/sides';
 import { FRONT_ANY, FRONT_PAGES, PAPER } from '@setting/ui/frontPictures';
+import { PICTURES } from '@setting/ui/pictures';
 
 export { CROP };
 
@@ -423,7 +424,7 @@ export const isDrawn = (ch: Character): boolean => ch.face !== CRAB_FACE && !SHE
 
 // The narrator speaks through the newspapers: small front pages, four to a row.
 const PAPERS_KEY = 'newspapers';
-const PAPERS_URL = new URL('../../uncivil/src/assets/portraits/newspapers.png', import.meta.url).href;
+const PAPERS_URL = PICTURES.narrator;
 const PAPER_W = 66;
 const PAPER_H = 48;
 /** The narrator's newspaper, centred on (x, y): a different one from turn to turn. Null if the pictures did not load. */

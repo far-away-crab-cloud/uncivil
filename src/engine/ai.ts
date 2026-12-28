@@ -41,11 +41,12 @@ import { coverAt,
   blindFire,
   pendingReinforcements,
   mayLeave,
+  isHeart,
 } from './rules';
 import { besideOrdnance, volleysLeft, VOLLEYS } from './ammo';
 import { planOf, scout, tellsPlans } from './plans';
 import type { AIOrder, GameState, Objective, Point, Side, Terrain, Unit, UnitPlan, UnitType } from './types';
-import { attackWorth, chasing, decides, exposure, isSharp, MATE, outlook, relief, strikes, together, whim } from './targets';
+import { attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, outlook, relief, strikes, together, whim } from './targets';
 import { ablazeAt } from './wildfire';
 import { aidFor, aidLeft, mineReady, workTiles } from './works';
 import { otherSide } from './sides';
@@ -753,6 +754,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       // civilians, and engineers, who are too few to fight a line of battle
       pos -= threatAt(state, u, tile) * (can(u.type, 'builds') ? 2 : can(u.type, 'signals') || !fights(u) ? 3 : 0.4) * (1 - stars / 4);
     }
+    // the unit its army cannot fight on without keeps out of what could be done to it next turn
+    if (isHeart(state, u)) pos -= threatAt(state, u, tile) * HEART * (1 - stars / 4);
 
     // Defenders: sit on threatened objectives so they cannot be captured.
     const obj = objectiveAt(state, tile.x, tile.y);

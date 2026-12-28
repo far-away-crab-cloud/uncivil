@@ -6,7 +6,7 @@
 import { UNIT_STATS } from './data';
 import { armyLeft, shielded, awayCount, hasFallen, contestHolder, dueTurn, fights, inLine, manhattan, pendingReinforcements, scattered, strength } from './rules';
 import type { GameState, Side } from './types';
-import { FIRST, SECOND, forBoth } from './sides';
+import { FIRST, SECOND, SIDES, forBoth } from './sides';
 
 const sign = (s: Side): number => (s === FIRST ? 1 : -1);
 
@@ -72,6 +72,15 @@ function special(state: GameState): number {
   if (sc.exit) v += sign(sc.exit.side) * Math.min(1, awayCount(state) / sc.exit.need);
   if (sc.protect) v -= sign(sc.protect.side) * Math.min(1, scattered(state, sc.protect.side) / sc.protect.lose);
   if (sc.barracks && !sc.annihilation) v -= (sign(sc.barracks.side) * (state.blaze?.length ?? 0)) / sc.barracks.lose;
+  // the unit an army cannot fight on without: what is left of each side's
+  if (!sc.annihilation)
+    for (const side of SIDES) {
+      const heart = sc.heart?.[side];
+      if (!heart) continue;
+      const full = sc.units.find((u) => u.id === heart.unit)?.hp ?? 100;
+      const unit = state.units.find((u) => u.id === heart.unit);
+      v -= sign(side) * (1 - Math.min(1, (unit && !(heart.routs && unit.routed) ? unit.hp : 0) / full));
+    }
   if (sc.flagship && !sc.annihilation) {
     const { side, unit } = sc.flagship;
     const full = sc.units.find((u) => u.id === unit)?.hp ?? 100;

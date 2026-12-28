@@ -1542,6 +1542,9 @@ const breakNews = (state: GameState, o: Objective, side: Side, before: boolean):
   state.log.push(now ? `${army} cannot break: ${o.name} is back at ${CAPTURE_POINTS}/${CAPTURE_POINTS}.` : `${army} can break now: ${o.name} is below ${CAPTURE_POINTS}/${CAPTURE_POINTS}.`);
 };
 
+/** Whether this is the unit its army cannot fight on without (`heart` on a battle). Not in a fight to the last unit. */
+export const isHeart = (state: GameState, u: Pick<Unit, 'id' | 'side'>): boolean => !state.scenario.annihilation && state.scenario.heart?.[u.side]?.unit === u.id;
+
 export function checkVictory(state: GameState): void {
   if (state.result) return;
   const sc = state.scenario;
@@ -1565,6 +1568,15 @@ export function checkVictory(state: GameState): void {
   }
   if (sc.flagship && !sc.annihilation && !getUnit(state, sc.flagship.unit)) {
     state.result = { winner: otherSide(sc.flagship.side), reason: 'objective', detail: sc.flagship.lost };
+    return;
+  }
+  // the side whose turn it is not is looked at first: what the mover has just done to it decides before anything that befell the mover
+  for (const side of [otherSide(state.active), state.active]) {
+    const heart = sc.annihilation ? undefined : sc.heart?.[side];
+    if (!heart) continue;
+    const unit = getUnit(state, heart.unit);
+    if (unit && !(heart.routs && unit.routed)) continue;
+    state.result = { winner: otherSide(side), reason: 'objective', detail: heart.lost };
     return;
   }
   if (sc.barracks && !sc.annihilation && blazing(state).length >= sc.barracks.lose) {

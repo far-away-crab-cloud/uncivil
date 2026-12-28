@@ -54,7 +54,7 @@ const LANDS: [name: string, lat: number, lon: number, from: number, to: number, 
 
 /** Crossed sabers for the battles, four frames of 48x48: gold, gray, blue and red. Stars are drawn if missing. */
 export const MARKERS_KEY = 'battle-markers';
-export const MARKERS_URL = new URL('../../uncivil/src/assets/campaign/battle-markers.png', import.meta.url).href;
+export const MARKERS_URL = new URL('../assets/ui/battle-markers.png', import.meta.url).href;
 export const MARKER_FRAME = 48;
 const FRAME: Record<MarkerState, number> = { next: 0, open: 0, closed: 1, ...forBoth((s) => 2 + SIDES.indexOf(s)) };
 

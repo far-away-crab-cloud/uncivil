@@ -1,4 +1,4 @@
-"""Make uncivil/src/assets/menu/tabs.png, the tabs on top of a box, from menu-tab.png: the open one, and under it a closed one in darker paper.
+"""Make src/assets/ui/tabs.png, the tabs on top of a box, from menu-tab.png: the open one, and under it a closed one in darker paper.
 
 Run from the project folder: python uncivil/art/pixellab/build_tabs.py. Needs Pillow.
 """

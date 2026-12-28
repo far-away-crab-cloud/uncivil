@@ -34,7 +34,8 @@ Everything of the American Civil War is to be in `uncivil/`, so that another war
 - [ ] **The notes.** RULES.md, LEVELS.md, BALANCE.md, HUMOR.md and CHANGES.md are partly the engine's and partly this war's.
 - [x] **Three rules that a war of pikes, chariots and elephants needs.** They are things a kind can do (`Trait` in `src/engine/kinds.ts`: `frontStrong`, `oneCharge`, `frightensHorses`, and `horses` for who is afraid) and name no war; RULES.md chapter 16 has them, `tests/traits.test.ts` tests them by lending them to this war's kinds. No kind of the Civil War has any of them.
   - Not built: a line that opens to let a charge through unharmed. The one charge does a quarter of its damage when it is spent, and that is all.
-- [ ] **A second war: Macedon.** Alexander against Persia, with Gaugamela as its first battle. [macedon/TODO.md](macedon/TODO.md) has what it needs made and written, with rough counts.
+- [x] **A second war: Macedon.** Alexander against Persia, with Gaugamela as its one battle, led from either side (`npm run dev --setting=macedon`). [macedon/TODO.md](macedon/TODO.md) has what is made, what is left and what is not decided. It is not published.
+- [x] **The interface's pictures and the instruments' notes are the engine's** (`src/assets/ui`, `src/assets/notes`), and a war names its own pictures, title and medals in one place each (`<war>/src/ui/pictures.ts`, `title.ts`).
 - [ ] **To decide: the crab.** It is in the engine (`src/engine/crab.ts`) and its pictures went to `uncivil/` with the soldiers'. If it is to walk into other wars, its pictures come back to `src/assets`.
 
 ## After 1.0.0

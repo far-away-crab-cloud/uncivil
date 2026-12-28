@@ -1,4 +1,4 @@
-"""Make uncivil/src/assets/menu/menu-icons.png, the small pictures on the phone menus' buttons, from the two PixelLab sheets.
+"""Make src/assets/ui/menu-icons.png, the small pictures on the phone menus' buttons, from the two PixelLab sheets.
 
 Run from the project folder: python uncivil/art/pixellab/build_menu_icons.py. Needs Pillow.
 The sheets have a magenta background. Each icon is cut out as one connected shape and centered in a cell of 32x32.

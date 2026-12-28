@@ -6,7 +6,7 @@ import { STAR_GIVES } from '../engine/veterans';
 import { notesThatFit, type UnitRow } from './unitRow';
 import { INK, INK_NUM, lettering } from './theme';
 
-const URL_ = new URL('../../uncivil/src/assets/units/attributes.png', import.meta.url).href;
+const URL_ = new URL('../assets/ui/attributes.png', import.meta.url).href;
 const KEY = 'unit-attributes';
 const ICON = { w: 56, h: 32 };
 const HEAD = 24;

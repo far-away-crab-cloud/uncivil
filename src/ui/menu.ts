@@ -3,15 +3,11 @@
 import * as Phaser from 'phaser';
 import { PHONE_H } from './phoneMenu';
 import { lettering, GAME_H, GAME_W } from './theme';
+import { PICTURES } from '@setting/ui/pictures';
 
 /** The quiet stripes behind every menu screen, the bright ones and the two generals of the main menu, and the game's name. */
 const ART = { backdrop: 'menu-backdrop', stripes: 'menu-stripes', generals: 'menu-generals', logo: 'menu-logo' };
-const URLS: Record<keyof typeof ART, string> = {
-  backdrop: new URL('../../uncivil/src/assets/menu/backdrop.png', import.meta.url).href,
-  stripes: new URL('../../uncivil/src/assets/menu/stripes.png', import.meta.url).href,
-  generals: new URL('../../uncivil/src/assets/menu/generals.png', import.meta.url).href,
-  logo: new URL('../../uncivil/src/assets/menu/logo.png', import.meta.url).href,
-};
+const URLS: Record<keyof typeof ART, string> = PICTURES.menu;
 
 export function loadBackdrop(scene: Phaser.Scene) {
   for (const [name, key] of Object.entries(ART)) if (!scene.textures.exists(key)) scene.load.image(key, URLS[name as keyof typeof ART]);
