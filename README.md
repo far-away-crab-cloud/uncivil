@@ -1,6 +1,6 @@
 # Most Uncivil
 
-[![Test and deploy](https://github.com/luck3y/uncivil/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/luck3y/uncivil/actions/workflows/deploy.yml)
+[![Test and deploy](https://github.com/luck3y/uncivil/actions/workflows/deploy.yml/badge.svg?branch=v1.x)](https://github.com/luck3y/uncivil/actions/workflows/deploy.yml)
 [![Nightly tests](https://github.com/luck3y/uncivil/actions/workflows/tests.yml/badge.svg?event=schedule)](https://github.com/luck3y/uncivil/actions/workflows/tests.yml)
 [![Nightly Screen Tests](https://github.com/luck3y/uncivil/actions/workflows/nightly-screens.yml/badge.svg)](https://github.com/luck3y/uncivil/actions/workflows/nightly-screens.yml)
 [![Nightly balance](https://github.com/luck3y/uncivil/actions/workflows/nightly-balance.yml/badge.svg)](https://github.com/luck3y/uncivil/actions/workflows/nightly-balance.yml)
@@ -433,15 +433,29 @@ newspaper.
 
 ## Publishing
 
-Pushing to `main` on GitHub tests and builds the game and, if the tests pass, deploys it to GitHub Pages
-(`.github/workflows/deploy.yml`), unless only notes (`.md`) or `art/` changed. The build writes its commit into
+The site is published from the branch `v1.x` alone. A push to it on GitHub tests and builds the game and, if the tests pass,
+deploys it to GitHub Pages (`.github/workflows/deploy.yml`), unless only notes (`.md`) or `art/` changed. A push to `main` is
+tested and built in the same way, but not published. The build writes its commit into
 `version.json`: a game that finds a newer one there when it starts reloads itself, and one left open offers
 **Get the new version** on the main menu (`src/ui/update.ts`). The build also lists its files
 in `files.json`. A service worker (`public/sw.js`, with `src/ui/offline.ts`) keeps them for playing without a network, but always asks
 the network for the page first, so an installed game updates in the same way. The dev server doesn't use it; `npm run build` and
 `npm run preview` do. One-time setup in the GitHub repo:
-**Settings > Pages > Source: GitHub Actions**. The game is then at
+**Settings > Pages > Source: GitHub Actions**, and **Settings > Environments > github-pages > Deployment branches: `v1.x`**
+(only the main branch may publish until it is added). The game is then at
 `https://<your-user>.github.io/<repo-name>/`.
+
+### Branches and releases
+
+- **`main`** is the next version, 1.1.0 for now. Everything is done here first.
+- **`v1.x`** is what is released, and what the site serves. Nothing is pushed to it directly: a change reaches it by a pull
+  request against it, which is tested like any other.
+- **A fix for the released game** is made on `main`, then picked onto a branch cut from `v1.x` (`git cherry-pick`), with the
+  next number of the released line (1.0.1, 1.0.2) in `package.json` and its line in `CHANGES.md` under that number, and put
+  up as a pull request against `v1.x`. `main` gets the same line in `CHANGES.md`, under the same number.
+- **A release** is a pull request from `main` against `v1.x`, and then a tag on `v1.x` (`v1.1.0`) with its GitHub release,
+  whose notes are that version's part of `CHANGES.md`.
+- **The nightly tests** run on `main` only.
 
 ## Found by search engines
 

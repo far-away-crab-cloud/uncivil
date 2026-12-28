@@ -1,6 +1,7 @@
 # The tests of the screens (e2e/): the built game, played in a real browser. All of them are slow, so a push or a
 # pull request gets only the few marked @smoke, as a job of deploy.yml: enough to know that the game can be played. The
-# nightly run (nightly-screens.yml) uses this too, for every one of them.
+# nightly run (nightly-screens.yml) uses this too, for every one of them, in three parts side by side: together they take
+# about 40 minutes of one machine, 20 seconds and more a test, and a part should stay well under its 20.
 name: Screen smoke tests
 
 on:
@@ -16,9 +17,13 @@ permissions:
 
 jobs:
   playwright:
-    name: Playwright
+    name: Playwright${{ inputs.all && format(' {0} of 3', matrix.part) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false # the other parts still say what they found
+      matrix:
+        part: ${{ fromJSON(inputs.all && '[1, 2, 3]' || '[1]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -28,24 +33,24 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npx playwright install --only-shell chromium # GitHub's machines have the libraries it needs; installing them took up to 3 minutes
       - run: npm run build
-      - run: npm run ${{ inputs.all && 'test:screens' || 'test:smoke' }}
+      - run: npm run ${{ inputs.all && 'test:screens' || 'test:smoke' }} -- --shard=${{ matrix.part }}/${{ inputs.all && 3 || 1 }}
       # a table of them on the run's summary page, like that of the other tests (tests.yml), with times of its own to compare
       - if: ${{ !cancelled() && hashFiles('screen-results.json') != '' }}
         uses: actions/cache/restore@v6
         with:
           path: screen-times.json
-          key: screen-times-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: screen-times-
+          key: screen-times-${{ inputs.all && format('{0}of3', matrix.part) || 'smoke' }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: screen-times-${{ inputs.all && format('{0}of3', matrix.part) || 'smoke' }}-
       - if: ${{ !cancelled() && hashFiles('screen-results.json') != '' }}
         run: npx tsx scripts/test-report.ts screen-results.json screen-times.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/cache/save@v6
         with:
           path: screen-times.json
-          key: screen-times-${{ github.run_id }}-${{ github.run_attempt }}
+          key: screen-times-${{ inputs.all && format('{0}of3', matrix.part) || 'smoke' }}-${{ github.run_id }}-${{ github.run_attempt }}
       # pictures of what was on the screen when a test failed
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: failed-screens
+          name: failed-screens${{ inputs.all && format('-{0}', matrix.part) || '' }}
           path: e2e-results
           if-no-files-found: ignore
