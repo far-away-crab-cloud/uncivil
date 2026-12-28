@@ -1,4 +1,5 @@
 import { toColumn, wayOut } from '../ui/wayOut';
+import { SOUND_TABS, soundTabs } from './SoundsScene';
 import * as Phaser from 'phaser';
 import { ALL_TUNES, music, tuneLength } from '../audio/music';
 import { BREVET_TUNE } from '../audio/brevet';
@@ -120,7 +121,7 @@ class ShelfScene extends Phaser.Scene {
     const phone = (this.phone = phoneScreen(this));
     this.at = phone ? phoneLayout(phone) : DESKTOP;
     drawBackdrop(this, phone);
-    this.heading = phone ? null : drawHeading(this, { people: 'People', places: 'Places', music: 'Music' }[this.kind]);
+    this.heading = phone ? null : drawHeading(this, { people: 'People', places: 'Places', music: 'Sound' }[this.kind]);
     music.play('title');
     const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, 206, GAME_H - 52, () => sfx.speak('Form line of battle!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 }), undefined, { size: MENU_OPTIONS, button: !phone });
     const off = music.onChange(() => {
@@ -141,14 +142,19 @@ class ShelfScene extends Phaser.Scene {
     else {
       const back = () => toColumn(this, 'intel');
       if (phone) {
-        this.finderAt = { x: phone.left + 220, y: 13, w: phone.w - 220 - 10 - 232 - 78 - 2 * 12, h: 58 };
-        this.heading = phoneBar(this, phone, this.kind === 'places' ? 'Places' : 'Music', { label: 'Menu', w: 196, picture: 'back', go: back }, [
+        // the Sound screen has a second tab, the sound effects, which is a screen of its own (SoundsScene)
+        const effects = this.kind === 'music' ? [{ label: 'Effects', w: 176, go: () => this.scene.start('sounds') }] : [];
+        this.finderAt = { x: phone.left + 220, y: 13, w: phone.w - 220 - 10 - 232 - 78 - 2 * 12 - (effects.length ? 188 : 0), h: 58 };
+        this.heading = phoneBar(this, phone, this.kind === 'places' ? 'Places' : 'Sound', { label: 'Menu', w: 196, picture: 'back', go: back }, [
+          ...effects,
           { label: '', w: 78, picture: 'magnifier', go: () => this.finder.toggle() },
           { label: 'Options', w: 232, picture: 'gear', go: () => options.toggle(0, 0) },
         ]);
       } else {
         this.finderAt = { x: 32, y: 18, w: 210, h: 44 };
-        this.finder.button(256, 18, 44, 44);
+        // on the Sound screen the two tabs come first, then the magnifying glass
+        if (this.kind === 'music') soundTabs(this, 'music');
+        this.finder.button(this.kind === 'music' ? SOUND_TABS.x + SOUND_TABS.music + SOUND_TABS.effects + 2 * SOUND_TABS.gap : 256, 18, 44, 44);
         wayOut(this);
       }
     }

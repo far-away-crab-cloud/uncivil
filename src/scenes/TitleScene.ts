@@ -384,7 +384,7 @@ export class TitleScene extends Phaser.Scene {
         { label: 'Unit types', picture: 'kepi', hint: 'Every kind of unit on both sides: what it is good at, and its base stats.', go: () => start('units') },
         { label: 'People', picture: 'portrait', hint: 'Everybody in the game: the commanders of both sides, politicians and others, with a page about each.', go: () => start('people') },
         { label: 'Places', picture: 'map', hint: 'The places on the battle maps, each with a picture, and what happened there.', go: () => start('places') },
-        { label: 'Music', picture: 'bugle', hint: 'Every tune in the game, to listen to.', go: () => start('music') },
+        { label: 'Sound', picture: 'bugle', hint: 'Every tune in the game and every sound effect, to listen to.', go: () => start('music') },
         { label: PAPER_LOOK.shelf, picture: 'quill', hint: PAPER_LOOK.shelfHint, go: () => start('newspapers') },
         { label: 'Replays', picture: 'spyglass', hint: 'Your latest battles, kept to be watched again from the first shot to the last. You can save one to a file, or load one from a friend.', go: () => start('replays') },
         { label: 'Back', picture: 'back', hint: 'Back to the main menu. {back} does the same.', go: () => this.showMenu('main') },

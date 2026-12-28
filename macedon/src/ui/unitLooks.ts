@@ -17,6 +17,9 @@ export const UNIT_LOOKS: Record<UnitType, UnitLook> = {
   elephant: { strikes: 'clash', dust: 0.5 },
 };
 
+/** What happens in other wars' battles and is never heard in this one (src/audio/soundList.ts): no trains, no shells, no guns beyond the hills, no thrown rocks, and a scroll is unrolled without a sound. */
+export const NOT_HEARD: readonly string[] = ['train', 'shell', 'rocks', 'far', 'news'];
+
 /** The kinds whose cost to cross a tile is shown when the tile is pointed at, each with its short word. No kind sails. */
 export const COST_KINDS: readonly (readonly [string, UnitType])[] = [['foot', 'hoplite'], ['horse', 'lancer'], ['chariot', 'chariot']];
 export const COST_SHIP: UnitType | null = null;
