@@ -6,5 +6,7 @@ import type { Side } from '@core/engine/types';
 export const GOALS: Record<string, Record<Side, [number, number]>> = {
   // Arrian counts 115 Macedonian dead at the Granicus (1.16.4); the satraps lost their army
   'granicus-334bc': { macedon: [70, 85], persia: [45, 60] },
+  // Diodorus counts 450 Macedonian dead at Issus (17.36.6), Curtius 182 (3.11.27)
+  'issus-333bc': { macedon: [70, 85], persia: [45, 60] },
   'gaugamela-331bc': { macedon: [70, 85], persia: [45, 60] },
 };

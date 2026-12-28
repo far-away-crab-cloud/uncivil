@@ -28,6 +28,17 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
       'amyntas', 'ptolemy', 'scythian-chief', 'demosthenes',
     ],
   },
+  {
+    // the people of Issus, and of the battles still to come: all but the first three wait for theirs
+    key: 'portraits-3',
+    url: new URL('../assets/portraits/portraits-3.png', import.meta.url).href,
+    who: [
+      'nabarzanes', 'oxathres', 'thymondas', 'sisygambis',
+      'perdiccas', 'meleager', 'sitalces', 'cretan',
+      'seleucus', 'porus-son', 'taxiles', 'mahout',
+      'theagenes', 'chares', 'shepherd', 'diades',
+    ],
+  },
 ];
 
 /** Where someone's portrait is: the sheet's file, and the part of it to cut out. Null for someone who is drawn in code. */

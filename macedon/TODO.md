@@ -2,7 +2,7 @@
 
 A second war on the same engine: Alexander against Persia. `macedon/` is the project's name for its tree, as `uncivil/` is for the American Civil War's; a player never sees either.
 
-It has two battles, the Granicus (May, 334 BC) and Gaugamela (October 1, 331 BC), each led from either side, a campaign of both for each side, and a lesson (The Scouts). It is built and run with `npm run dev --setting=macedon`, or `SETTING=macedon` before any build or test.
+It has three battles, the Granicus (May, 334 BC), Issus (November, 333 BC) and Gaugamela (October 1, 331 BC), each led from either side, a campaign of them for each side, and a lesson (The Scouts). It is built and run with `npm run dev --setting=macedon`, or `SETTING=macedon` before any build or test.
 
 ## Decided for now
 
@@ -23,7 +23,7 @@ It has two battles, the Granicus (May, 334 BC) and Gaugamela (October 1, 331 BC)
 - The music (`macedon/src/audio/tunes.ts`): the menu's tune is written out from the Song of Seikilos, which is some 400 years younger than the battle. The rest was written for this game, as no tune of the time survives.
 - The sounds of an attack are recorded (`macedon/art/sounds.ts`, made with ElevenLabs): a clash of spears and shields, cavalry riding in, arrows. The rest is made by the engine as it plays (`src/audio/sfx.ts`).
 
-PixelLab: 46 generations for Gaugamela and the menus, 10 for the buildings, 20 for the Granicus (sixteen portraits and the river).
+PixelLab: 46 generations for Gaugamela and the menus, 10 for the buildings, 20 for the Granicus (sixteen portraits and the river), 20 for Issus (sixteen portraits and the plain).
 
 ## The campaign
 
@@ -31,7 +31,7 @@ Seven battles are planned, built one at a time, in the order they were fought. T
 
 - [ ] Chaeronea, 338 BC: Alexander at eighteen, under his father Philip, against Athens and Thebes.
 - [x] The Granicus, 334 BC.
-- [ ] Issus, 333 BC.
+- [x] Issus, 333 BC.
 - [ ] Tyre, 332 BC: a siege, which needs rules for walls, towers and a mole. The Jaxartes (329 BC) stands in if they grow too large.
 - [x] Gaugamela, 331 BC.
 - [ ] The Persian Gates, 330 BC.
@@ -47,7 +47,8 @@ After the maps:
 - [ ] **The Granicus's scroll has no picture.** Charles Le Brun's painting of the crossing (1665) is in the public domain.
 - [ ] **The map of Asia** (`asia()` in `macedon/art/build_art.py`) is rough shapes: coasts from the small map, mountains by formula.
 - [ ] **The Granicus is not balanced.** Ten games of the computer against itself at ten turns: the Macedonians won all ten, on turns 7 to 9. It stands at nine turns, not measured again.
-- [ ] **Eight portraits wait for their battles** (the lower half of `portraits-2.png`): Porus, Philip, Ariobarzanes, Azemilcus, and four without a name yet.
+- [ ] **Issus is not balanced.** Ten games of the computer against itself: the Macedonians won four and the Great King six, every one on turn 9 or 10.
+- [ ] **Twenty portraits wait for their battles**: the lower half of `portraits-2.png` (Porus, Philip, Ariobarzanes, Azemilcus, Ptolemy, a Scythian chief, Demosthenes) and all of `portraits-3.png` but its first three (the Great King's mother, Perdiccas, Meleager, Sitalces, a Cretan, Seleucus, Porus's son, Taxiles, an elephant driver, Theagenes, Chares, a shepherd, the engineer Diades).
 
 - [ ] **A page of its own.** The page's title and the text under the game come from `macedon/page.json` (`warPage` in `vite.config.ts`); the icons, the description for links and the rest of `index.html` are still the Civil War's (TODO.md, "The site and the game's name").
 - [x] **Publishing:** the deploy builds this war from `main` into `/macedon/` each time it runs on `v1.x`, with saves of its own, and asks search engines to leave it alone.

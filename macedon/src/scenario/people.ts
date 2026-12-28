@@ -38,6 +38,10 @@ const LIVES: Record<string, [page: string, years: string]> = {
   arsames: ['Arsames_(satrap_of_Cilicia)', 'died 333 BC'],
   rheomithres: ['Rheomithres', 'died 333 BC'],
   calas: ['Calas_(general)', 'fourth century BC'],
+  nabarzanes: ['Nabarzanes', 'died c. 330 BC'],
+  oxathres: ['Oxyathres_of_Persia', 'fourth century BC'],
+  thymondas: ['Thymondas', 'fourth century BC'],
+  amyntas: ['Amyntas_(son_of_Antiochus)', 'died c. 332 BC'],
 };
 
 /** A name as it is sorted and matched: these people have one. */

@@ -17,6 +17,19 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Hired Greeks', 'Omares', 'p_greeks1 p_greeks2 p_greeks3 p_greeks4'),
     ]),
   ],
+  // Arrian 2.8 to 2.9 for the Macedonians; Curtius 3.9 for who commanded what under the Great King
+  'issus-333bc': [
+    army('Army of Macedon', 'Alexander', 'm_royal m_mercs', [
+      corps('Right Wing', 'Alexander', 'm_companions m_hypaspists m_archers m_prodromoi m_agrianians'),
+      corps('Phalanx', 'Craterus', 'm_craterus m_meleager m_ptolemy m_amyntas m_perdiccas m_coenus'),
+      corps('Left Wing', 'Parmenion', 'm_thessalians m_pharsalus m_allied m_cretans m_thracians'),
+    ]),
+    army("The Great King's Army", 'Darius', 'p_kinsmen p_apple p_oxathres p_cardaces1 p_cardaces2 p_cardaces3 p_hill1 p_hill2', [
+      corps('Cavalry by the Sea', 'Nabarzanes', 'p_nabarzanes p_persians p_armoured p_medes p_archers1'),
+      corps('Hired Greeks', 'Thymondas', 'p_greeks1 p_greeks2 p_greeks3 p_greeks4'),
+      corps('Left Wing', 'Aristomedes', 'p_archers2 p_aristomedes p_hyrcanians'),
+    ]),
+  ],
   'gaugamela-331bc': [
     army('Army of Macedon', 'Alexander', 'm_royal m_league1 m_league2 m_campguard', [
       corps('Right Wing', 'Alexander', 'm_companions m_hypaspists m_balacrus m_archers m_agrianians m_prodromoi m_menidas m_cleander'),

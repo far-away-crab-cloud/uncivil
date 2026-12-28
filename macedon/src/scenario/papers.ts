@@ -108,6 +108,40 @@ export const PAPERS: Record<string, BattlePapers> = {
     // no picture yet: the scroll is printed without one
     pictures: {},
   },
+  'issus-333bc': {
+    place: 'The river Pinarus, near Issus, Cilicia',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Issus',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'The Great King Has Fled from Issus',
+        deck: 'He left his chariot, his bow, his tent and his family.',
+        text: 'The herald of the Macedonians announces: at the river Pinarus, near Issus, King Alexander has beaten the Great King in person. The Persian left wing broke at the first charge, and the Great King left the field in his chariot, and then on a horse. His mother, his wife and his children are in the king\'s care, and are to be treated as they were before. General Parmenion has gone to Damascus for the treasure.',
+      },
+      persia: {
+        headline: 'The Macedonian Is Caught at Issus',
+        deck: 'The Great King came down behind him, and held the only road.',
+        text: 'The herald of the Great King announces: the Macedonian Alexander, who had marched into Syria to look for the Great King, found him behind him at Issus, between the mountains and the sea. He attacked across the river Pinarus and was thrown back from the stockade. The Great King did not leave his chariot.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Night Falls with the Great King across the Road',
+        deck: 'The Macedonian did not break through, and has nowhere else to go.',
+        text: 'The herald of the Great King announces: at dark the Great King still held the bank of the Pinarus, and the Macedonian Alexander was still on the wrong side of it. He has the sea on his left, the mountains on his right, and Syria behind him, where nobody is expecting him.',
+      },
+    },
+    history: {
+      headline: 'Alexander Beats Darius at Issus',
+      deck: 'The Great King chose a field too narrow for his army, and ran from it.',
+      text: 'Darius had come down behind Alexander and cut his road, but the plain by the Pinarus was a mile and a half wide, and most of the Persian army never reached the line. Alexander charged across the stream on the right with the Companions and broke the Persian left at once. In the middle the phalanx came apart on the steep bank, and the Greeks in Persian pay got into the gap, until Alexander turned on their side. By the sea the Persian cavalry crossed and pushed the Thessalians back. When Darius fled, it followed him. He left his family in the camp, and Alexander had them treated as royalty.',
+      losses: 'Diodorus counts 450 Macedonian dead and Curtius 182, with 504 wounded. Every ancient writer gives about 100,000 Persian dead, which is more than may have been there.',
+    },
+    pictures: {
+      macedon: { file: 'scouts-macedon', caption: 'Alexander rides at Darius. From the Alexander Mosaic of Pompeii, made about 100 BC after a Greek painting. It is thought to show this battle.' },
+      persia: { file: 'gaugamela-persia', caption: 'Darius in his chariot. From the Alexander Mosaic of Pompeii, made about 100 BC after a Greek painting. It is thought to show this battle.' },
+    },
+  },
   'gaugamela-331bc': {
     place: 'Gaugamela, Assyria',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Gaugamela',

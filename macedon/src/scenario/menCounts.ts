@@ -17,9 +17,14 @@ const GRANICUS: Record<string, number> = {
   m_royal: 300, m_companions: 1500, m_socrates: 200, m_prodromoi: 900, m_hypaspists: 3000, m_perdiccas: 1500, m_coenus: 1500, m_amyntas: 1500, m_philip: 1500, m_meleager: 1500, m_craterus: 1500,
   m_thessalians: 1800, m_allied: 600, m_thracians: 900, m_agrianians: 500, m_archers: 500,
 };
+// At Issus nobody counts the Macedonians on the day: the same establishments, and the mercenaries as a guess.
+const ISSUS: Record<string, number> = {
+  m_royal: 300, m_companions: 1500, m_hypaspists: 3000, m_craterus: 1500, m_meleager: 1500, m_ptolemy: 1500, m_amyntas: 1500, m_perdiccas: 1500, m_coenus: 1500,
+  m_thessalians: 900, m_pharsalus: 900, m_allied: 600, m_cretans: 500, m_thracians: 1000, m_agrianians: 500, m_archers: 500, m_prodromoi: 900, m_mercs: 5000,
+};
 const roughly = (all: Record<string, number>) => new Map(Object.entries(all).map(([id, n]) => [id, rough(n)]));
-export const MEN_IN: Record<string, Map<string, Men>> = { 'granicus-334bc': roughly(GRANICUS), 'gaugamela-331bc': roughly(MACEDON) };
+export const MEN_IN: Record<string, Map<string, Men>> = { 'granicus-334bc': roughly(GRANICUS), 'issus-333bc': roughly(ISSUS), 'gaugamela-331bc': roughly(MACEDON) };
 
-const TOTALS: Record<string, Record<Side, [number, number]>> = { 'granicus-334bc': { macedon: [18000, 18000], persia: [15000, 40000] }, 'gaugamela-331bc': { macedon: [47000, 47000], persia: [50000, 120000] } };
+const TOTALS: Record<string, Record<Side, [number, number]>> = { 'granicus-334bc': { macedon: [18000, 18000], persia: [15000, 40000] }, 'issus-333bc': { macedon: [30000, 40000], persia: [50000, 100000] }, 'gaugamela-331bc': { macedon: [47000, 47000], persia: [50000, 120000] } };
 export const TOTAL_IN = Object.keys(TOTALS);
 export const totalOf = (battle: string, side: Side): [number, number] | undefined => TOTALS[battle]?.[side];

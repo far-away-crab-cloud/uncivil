@@ -18,6 +18,10 @@ export const STORIES: Record<string, Story> = {
   spithridates: { note: 'Arrian has him behind Alexander with his sword raised when Cleitus cut his arm off at the shoulder (1.15.8). Diodorus calls him Spithrobates and has Alexander kill him with a spear, and gives the raised sword to his brother Rhoesaces (17.20).' },
   mithridates: { note: 'He rode ahead of the others at the head of a wedge of horsemen. Alexander rode out to meet him and struck him in the face with a lance. Arrian 1.15.7.' },
   calas: { note: 'After the battle Alexander made him satrap of Hellespontine Phrygia in place of Arsites, and told him to collect the same taxes as before. Arrian 1.17.1.' },
+  nabarzanes: { note: 'Three years after Issus he was one of the men who arrested the Great King and then killed him. He gave himself up to Alexander and was pardoned. Curtius 5.9 to 5.12 and 6.5.' },
+  oxathres: { note: 'He fought in front of his brother\'s chariot at Issus until the dead lay in a heap there. After the Great King\'s murder he joined Alexander\'s court, and Bessus, the murderer, was handed to him. Diodorus 17.34; Curtius 3.11 and 7.5.' },
+  thymondas: { note: 'The son of Mentor of Rhodes and the nephew of Memnon. He brought the hired Greeks from the fleet to the Great King before the battle, and took 8,000 of them away by ship after it. Arrian 2.2 and 2.13.' },
+  amyntas: { note: 'A Macedonian noble who fled to Persia when Alexander became king. He told the Great King to wait on the plain at Sochi, and was not listened to. After the battle he took 4,000 of the hired Greeks to Egypt, tried to seize it, and was killed there. Arrian 2.6 and 2.13; Curtius 4.1.' },
   bessus: { note: 'After the battle he arrested Darius, stabbed him when Alexander\'s pursuit came near, and called himself King Artaxerxes. Alexander caught him two years later and had him tried as a murderer of his king. Arrian 3.21, 3.25 and 4.7.' },
   mazaeus: { note: 'He nearly broke Parmenion\'s wing at Gaugamela, and three weeks later surrendered Babylon without a fight. Alexander made him its governor: the first Persian he gave a province to. Arrian 3.16; Curtius 5.1.' },
 };
