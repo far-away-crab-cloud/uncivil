@@ -30,11 +30,11 @@ jobs:
     name: Tests
     uses: ./.github/workflows/tests.yml
 
-  # The few tests that play the built game in a browser. Off for now (December 2026).
-  # To turn them back on: if: ${{ !inputs.skip_screens }}
+  # The few tests that play the built game in a browser. On again since 1.0.0 (they were off for most of December 2026).
+  # To turn them off: if: false
   screens:
     name: Screen smoke tests
-    if: false
+    if: ${{ !inputs.skip_screens }}
     uses: ./.github/workflows/screens.yml
 
   # Checks the types too, which the tests don't
