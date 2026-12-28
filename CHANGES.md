@@ -2,6 +2,51 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.4.1
+
+- **The ancient game is called Rather Ancient.** It was shown as "Gaugamela, 331 BC" while it had one battle. It is one game for several ancient wars, and Alexander's war against Persia is the first.
+
+## 1.4.0
+
+- **Rather Ancient: the Persian Gates, January 330 BC.** The fourth battle of Alexander's campaign, led as Alexander or as Ariobarzanes. The Persians hold a wall across a gorge, and the Macedonians have until the end of turn 6 to take the Persian camp behind it.
+- **Cliffs.** A new kind of ground that no unit can cross. The Persian Gates has it on both sides of the gorge.
+- **A commander who speaks is never under the dialog box.** The box goes to the other half of the map from the unit of whoever is speaking, and that unit is outlined in gold.
+- **A long battle summary scrolls.** Where it does not fit its box, it has a scrollbar, and Close stays in view.
+
+## 1.3.0
+
+- **Rather Ancient: Issus, November 333 BC.** The second battle of Alexander's campaign, led as Alexander or as Darius. The Persians stand behind the Pinarus with stockades on its bank, and lose when the King's Kinsmen are routed. The Macedonians have 10 turns.
+
+## 1.2.0
+
+- **Rather Ancient: the Granicus, May 334 BC.** The first battle of Alexander's campaign, led as Alexander or as the Persian satraps, across the fords of the river.
+- **Javelin men are Javelineers** everywhere they are named.
+- **A crown marks the unit a commander is with in person.** It is on the unit on the map, on its box in the list of units, and in its name: "Royal Squadron, with Alexander".
+
+## 1.1.11
+
+- **Historical mode is greyed out where a battle has no record of the real moves.** Gaugamela and the other battles of Rather Ancient have none yet.
+
+## 1.1.10
+
+- **The Archives' Music is now Sound.** It has a tab for the music, as before, and one for the sound effects: choose a unit or an event on the left and play each of its sounds on the right. Only the sounds of the war that is played are listed.
+
+## 1.1.4
+
+- **Rather Ancient: recorded sounds for attacks.** Men on foot clash metal on metal with shouting, cavalry attacks with many blades, and since 1.1.12 elephants trumpet and horses scream over an attack. Several takes of each are chosen from at random.
+
+## 1.1.1
+
+- **A screen opened from Play game or Archives has Back before Main menu.** Back returns to the screen the player came from, as Esc does.
+- **Rather Ancient: news comes on scrolls**, and its buildings are of mud brick.
+
+## 1.1.0
+
+- **A second game on the same engine: Rather Ancient**, at uncivil.zaptillion.net/macedon/. Its first battle is Gaugamela, October 331 BC, led as Alexander or as Darius, with a lesson before it and big-head cartoon art only.
+- **Eleven kinds of ancient unit, and three rules for them.** A phalanx takes 30% less damage from the tile in front of it, and more from its side and rear. Scythed chariots do full damage in their first attack and 25% of it afterwards. Horses fear elephants: 2 less Nerve for a mounted enemy beside one, and a routed elephant runs through its own side's units beside it. No unit of the Civil War has any of the three.
+- **A unit an army cannot fight on without.** A battle can name one for either side: the army loses at once when it is destroyed, and where the battle says so, when it is routed. The Persians at Gaugamela and Issus lose when the King's Kinsmen run, as they did when the Great King fled. No battle of the Civil War has one.
+- **One rain note on a unit's card** instead of two.
+
 ## 1.0.1
 
 - **A unit turns to face only an enemy beside it.** Before, the first attack of a turn turned it from any distance, so one shot from a battery three tiles off used up its turn and the cavalry beside it rode into its back. Now fire from 2 or more tiles away turns nobody: it takes one unit beside the enemy to turn him, and a second to strike his side or rear.

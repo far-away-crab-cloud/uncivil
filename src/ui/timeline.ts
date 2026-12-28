@@ -1,10 +1,10 @@
-// The timeline of the war: a row for each army of both sides, 1861 to 1865 from left to right, a bar for each campaign, and
+// The timeline of the war: a row for each army of both sides, its years from left to right, a bar for each campaign, and
 // between the two sides every battle with its name, so that it shows which campaigns were going on at the same time and
 // which battles each of them has.
 
 import * as Phaser from 'phaser';
 import { battlesOf, campaignOf, lockedBy, nextBattle, warSoFar } from '../campaign';
-import { battlesIn, WAR, whenFought, type Plan } from '../war/campaigns';
+import { battlesIn, timelineSpan, WAR, whenFought, type Plan } from '../war/campaigns';
 import { battlesOnTimeline, nameLines, plansOnTimeline } from './timelineNames';
 import type { Side } from '../engine/types';
 import { sfx } from '../audio/sfx';
@@ -12,9 +12,8 @@ import { GAME_W, INK, INK_NUM, lettering, PAPER, SIDE_COLORS } from './theme';
 import { onTap, touching } from './touch';
 import { SIDE } from '../engine/sides';
 
-/** The months shown, from January 1861: until the middle of 1865. */
-const MONTHS = 54;
-const YEARS = [1861, 1862, 1863, 1864, 1865];
+/** The months shown and the years named over them: the war's own. */
+const { months: MONTHS, years: YEARS } = timelineSpan();
 
 /** What a bar says of its campaign besides its number: finished, how far it has got, or locked. */
 function mark(plan: Plan, side: Side): string {
@@ -86,7 +85,7 @@ export function drawTimeline(scene: Phaser.Scene, x: number, y: number, w: numbe
   YEARS.forEach((year, i) => {
     const line = left + i * 12 * month;
     g.lineBetween(line, y, line, y + h - foot);
-    text(line + 5 * k, y + 2, `${year}`, 16, '#55607f', 'bold');
+    text(line + 5 * k, y + 2, year, 16, '#55607f', 'bold');
   });
 
   // every battle, between the two sides' rows: a line from the one to the other, and its name on the first line of names that has room
@@ -122,7 +121,7 @@ export function drawTimeline(scene: Phaser.Scene, x: number, y: number, w: numbe
 
   rows.forEach((row) => {
     const cy = rowY(row) + rowH / 2;
-    // whose army it is, by a shape as well as a color: square for the Union, round for the Confederacy
+    // whose army it is, by a shape as well as a color: each side has its own
     const dot = 11 * k;
     if (row.side && SIDE[row.side].square) box.add(scene.add.rectangle(x + 6 * k, cy, dot, dot, SIDE_COLORS[row.side].main).setOrigin(0, 0.5).setStrokeStyle(1.5, INK_NUM));
     else if (row.side) box.add(scene.add.circle(x + 6 * k + dot / 2, cy, dot / 2 + 0.5, SIDE_COLORS[row.side].main).setStrokeStyle(1.5, INK_NUM));
