@@ -44,7 +44,7 @@ export function sourcesOf(id: string, wikipedia: string | undefined): { at: numb
   return Object.entries(pages).flatMap(([words, url]) => (note.includes(words) ? [{ at: note.indexOf(words), length: words.length, url }] : []));
 }
 
-/** How the losses of the real battles divide, all of them together: what a Civil War battle usually cost. */
+/** How the losses of the real battles divide, all of them together: what a battle of this war usually cost. Null where no battle's losses are known so closely. */
 export const TYPICAL = (() => {
   let k = 0;
   let w = 0;
@@ -58,7 +58,7 @@ export const TYPICAL = (() => {
     }
   }
   const all = k + w + m;
-  return { killed: k / all, wounded: w / all, missing: m / all };
+  return all ? { killed: k / all, wounded: w / all, missing: m / all } : null;
 })();
 
 // --- the game's losses -----------------------------------------------------------
@@ -112,12 +112,23 @@ export function menFielded(sc: Scenario, s: Side): number {
   return Math.round(units.reduce((n, u) => n + ((u.hp ?? 100) / 100) * MEN[u.type], 0) * scale(sc, s));
 }
 
-/** A number of men lost, divided as the real battle's losses were, or as a typical battle's. */
-export function divide(sc: Scenario, s: Side, men: number): { killed: number; wounded: number; missing: number; how: string } {
+/** Whether the real battle's losses on this side are known as killed, wounded and missing. */
+function divided(sc: Scenario, s: Side): boolean {
   const l = REAL[sc.id]?.losses[s];
-  const known = l && l.killed !== undefined && l.wounded !== undefined && l.missing !== undefined && l.killed + l.wounded + l.missing > 0;
+  return !!l && l.killed !== undefined && l.wounded !== undefined && l.missing !== undefined && l.killed + l.wounded + l.missing > 0;
+}
+
+/** A sentence on how `divide` divides a side's losses, or none where it can't. */
+export const howDivided = (sc: Scenario, s: Side): string =>
+  divided(sc, s) ? ' The losses are divided as the real losses divided.' : TYPICAL ? ' The losses are divided as those of the real battles did, taken together.' : '';
+
+/** A number of men lost, divided as the real battle's losses were, or as a typical battle's. Null where neither is known. */
+export function divide(sc: Scenario, s: Side, men: number): { killed: number; wounded: number; missing: number } | null {
+  const l = REAL[sc.id]?.losses[s];
+  const known = divided(sc, s) && l;
   const mix = known ? { killed: l.killed! / (l.killed! + l.wounded! + l.missing!), wounded: l.wounded! / (l.killed! + l.wounded! + l.missing!) } : TYPICAL;
+  if (!mix) return null;
   const killed = Math.round(men * mix.killed);
   const wounded = Math.round(men * mix.wounded);
-  return { killed, wounded, missing: Math.max(0, men - killed - wounded), how: known ? 'as the real losses divided' : 'as a typical Civil War battle\'s did' };
+  return { killed, wounded, missing: Math.max(0, men - killed - wounded) };
 }
