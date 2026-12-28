@@ -2,5 +2,6 @@
 // Tel Gomel, north-east of Mosul, the site most often proposed (Stein 1942; Marsden, The Campaign of Gaugamela, 1964).
 // The Granicus is the Biga Çayı, in north-western Turkey: the field is put near the town of Biga.
 // The Pinarus of Issus is the Payas or the Deli Çay, both in the Turkish province of Hatay: the field is put on the Payas.
+// The Hydaspes is the Jhelum, in the Pakistani Punjab. Where on it they fought is not agreed: the field is put near the town of Jhelum.
 // Which gorge the Persian Gates were is argued over: the field is put near Yasuj, in the Zagros.
-export const BATTLE_PLACES: Record<string, [number, number]> = { 'granicus-334bc': [40.23, 27.24], 'issus-333bc': [36.76, 36.2], 'gaugamela-331bc': [36.56, 43.44], 'gates-330bc': [30.7, 51.6] };
+export const BATTLE_PLACES: Record<string, [number, number]> = { 'granicus-334bc': [40.23, 27.24], 'issus-333bc': [36.76, 36.2], 'gaugamela-331bc': [36.56, 43.44], 'gates-330bc': [30.7, 51.6], 'hydaspes-326bc': [32.83, 73.64] };

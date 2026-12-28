@@ -17,6 +17,16 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Hired Greeks', 'Omares', 'p_greeks1 p_greeks2 p_greeks3 p_greeks4'),
     ]),
   ],
+  // Arrian 5.12.2, 5.13.4, 5.16.3 and 5.11.3
+  'hydaspes-326bc': [
+    army('Army of Macedon', 'Alexander', 'm_royal', [
+      corps('Cavalry of the Right', 'Alexander', 'm_hephaestion m_perdiccas m_bactrians m_dahae'),
+      corps('Cavalry of the Left', 'Coenus', 'm_coenus m_demetrius'),
+      corps('Foot', 'Seleucus', 'm_hypaspists m_cleitus m_antigenes m_archers m_agrianians'),
+      corps('From the Camp', 'Craterus', 'm_craterus m_alcetas m_polyperchon m_taxila'),
+    ]),
+    army('Army of King Porus', 'Porus', 'p_porus p_elephants1 p_elephants2 p_elephants3 p_bank p_foot1 p_foot2 p_foot3 p_foot4 p_bows1 p_bows2 p_bows3 p_chariots1 p_chariots2 p_horse1 p_horse2 p_horse3 p_horse4'),
+  ],
   // Arrian 3.18.4 to 3.18.9
   'gates-330bc': [
     army('Army of Macedon', 'Alexander', 'm_royal m_troop m_hypaspists m_perdiccas m_agrianians m_archers m_ptolemy', [

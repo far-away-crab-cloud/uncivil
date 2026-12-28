@@ -5,14 +5,14 @@ import type { LabelKinds } from './labelBox';
 import { GROUPS } from './labelColors';
 import { getSideLetters } from './settings';
 import { SIDE_COLORS } from './theme';
-import { SIDE } from '../engine/sides';
+import { SIDE, sideIn } from '../engine/sides';
 import { FIRST } from '../engine/sides';
 import { oneOrMany } from '../engine/sides';
 
 /** With a battle, its own corps; without one, the first corps on a side's list, the second and so on. */
 export function labelKinds(own: Side = FIRST, state?: GameState): LabelKinds {
   const part = (side: Side, name: string): LabelKinds['sides']['own'] => ({
-    name: state ? `${name}: ${SIDE_COLORS[side].name}` : name,
+    name: state ? `${name}: ${sideIn(state.scenario, side).name}` : name,
     badge: { mark: !getSideLetters() ? '★' : SIDE[side].letter, round: !SIDE[side].square, color: SIDE_COLORS[side].dark },
     groups: state
       ? corpsOf(state).list.filter((e) => e.side === side).map((e, i) => ({ name: corpsLabel(state, e), mark: e.mark, color: corpsColor(side, i) }))

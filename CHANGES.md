@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.5.0
+
+- **Rather Ancient: the Hydaspes, May 326 BC.** The fifth battle of Alexander's campaign, led as Alexander or as King Porus of India. Porus has a line of elephants, which cavalry will not go near, and wins if he is still fighting at the end of turn 10. General Craterus crosses the river behind the Indian line on turn 6.
+- **A battle may name its own sides.** At the Hydaspes the second army is Indian, and the panel, the orders, the results and the campaign screens say so.
+- **The campaign map of Rather Ancient reaches from Greece to India.**
+
 ## 1.4.1
 
 - **The ancient game is called Rather Ancient.** It was shown as "Gaugamela, 331 BC" while it had one battle. It is one game for several ancient wars, and Alexander's war against Persia is the first.

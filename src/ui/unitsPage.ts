@@ -14,7 +14,7 @@ import { makePortrait } from './portraits';
 import { INK, lettering, SIDE_COLORS } from './theme';
 import { sideBadge } from './warMap';
 import { makeButton, makeScrollbar, pointIn } from './widgets';
-import { SIDE } from '../engine/sides';
+import { SIDE, sideIn } from '../engine/sides';
 import { SIDES, FIRST } from '../engine/sides';
 
 const GRAY = '#55607f';
@@ -122,7 +122,7 @@ export function drawUnits(scene: Phaser.Scene, into: Phaser.GameObjects.Containe
   const titleOf = (side: Side) => {
     const units = armyTree(state, side, ended).filter((r) => r.kind === 'unit');
     const lost = units.filter((r) => r.fate === 'lost').length;
-    return `${SIDE_COLORS[side].name}: ${units.length} unit${units.length === 1 ? '' : 's'}${ended ? `, ${lost || 'none'} eliminated` : ''}`;
+    return `${sideIn(state.scenario, side).name}: ${units.length} unit${units.length === 1 ? '' : 's'}${ended ? `, ${lost || 'none'} eliminated` : ''}`;
   };
 
   if (phone) {

@@ -174,6 +174,38 @@ export const PAPERS: Record<string, BattlePapers> = {
     // no picture yet: the scroll is printed without one
     pictures: {},
   },
+  'hydaspes-326bc': {
+    place: 'The Hydaspes, India',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Hydaspes',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Porus Is Beaten on the Hydaspes',
+        deck: 'The king crossed in a storm, and the elephants did the rest to their own side.',
+        text: 'The herald of the Macedonians announces: King Alexander crossed the Hydaspes by night and has beaten Porus, a king of the Indians, who had two hundred elephants. Porus fought until he was wounded, and has been given his kingdom back, having asked for it politely. The horses have been promised that there are no more elephants. The army does not believe it either.',
+      },
+      persia: {
+        headline: 'The Macedonian Is Thrown Back on the River',
+        deck: 'He crossed in the night with a third of his army, and found the elephants waiting.',
+        text: 'The herald of King Porus announces: the king from the west who crossed the Hydaspes in the storm has been beaten on the east bank by King Porus and his elephants. His horses would not face them, and his foot could not get round them. He has a river in flood behind him and the rest of his army on the other side of it.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Porus Still Holds the Field',
+        deck: 'The Macedonian has fought since morning with men who marched all night.',
+        text: 'The herald of King Porus announces: at the middle of the afternoon King Porus was still on his elephant in the middle of his line, and the king from the west had not moved him. The Macedonians have not slept since the night before last. The elephants slept very well.',
+      },
+    },
+    history: {
+      headline: 'Alexander Beats Porus on the Hydaspes',
+      deck: 'His last great battle, and the one his army remembered longest.',
+      text: 'Porus held the far bank of a river in flood with elephants that no horse would swim toward. Alexander left Craterus opposite him, crossed seventeen miles upstream in a thunderstorm, and beat the force that Porus\'s son brought against him. Porus then turned his whole line. Alexander broke the Indian cavalry on both wings and drove it in among the elephants, which the phalanx pressed until they trampled their own side. Porus fought to the end and was taken wounded. Alexander gave him his kingdom back. Two months later, on the Hyphasis, the army refused to go further east.',
+      losses: 'Arrian counts 310 Macedonian dead and nearly 23,000 Indians. Diodorus counts nearly 1,000 Macedonians, and 12,000 Indians killed with 9,000 taken.',
+    },
+    // no picture yet: the scroll is printed without one
+    pictures: {},
+  },
   'gaugamela-331bc': {
     place: 'Gaugamela, Assyria',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Gaugamela',

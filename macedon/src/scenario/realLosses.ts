@@ -35,6 +35,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Arrian says that Ariobarzanes got away into the mountains with a few horsemen. Curtius has him reach Persepolis with 40 horsemen and 5,000 foot, find the gates shut, and die fighting.',
   },
+  'hydaspes-326bc': {
+    strength: {
+      macedon: { text: '5,000 horse and 6,000 foot crossed in the night (Arrian); Craterus followed with the rest', men: 20000 },
+      persia: { text: '4,000 horse, 300 chariots, 200 elephants and 30,000 foot (Arrian); 50,000 foot and 130 elephants (Diodorus); 20,000 foot and 2,000 horse (Plutarch)', men: 34000 },
+    },
+    losses: {
+      macedon: { total: '310 (Arrian: 80 foot and 230 horse) or nearly 1,000 (Diodorus: 280 horse and more than 700 foot)' },
+      persia: { total: 'nearly 23,000, with all the chariots (Arrian); 12,000 dead and 9,000 taken, with 80 elephants (Diodorus)' },
+    },
+    note: 'The Indian dead included two sons of Porus and nearly all his commanders. Porus was wounded and taken, and was given his kingdom back. Bucephalus, the horse King Alexander had ridden since he was a boy, died after the battle.',
+  },
   'gaugamela-331bc': {
     strength: {
       macedon: { text: 'about 47,000 (Arrian: 7,000 horse and 40,000 foot)', men: 47000 },
