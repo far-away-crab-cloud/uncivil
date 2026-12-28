@@ -15,6 +15,26 @@ export interface Place {
 
 const PLACES: { id: string; name: string; where: string; about: string; page: string; own: boolean; on: string }[] = [
   {
+    id: 'chaeronea', name: 'Chaeronea', where: 'Boeotia, in central Greece', on: 'chaeronea-338bc',
+    about: 'A small town under a rocky hill, at the narrowest part of the plain on the road from the north into Boeotia. Plutarch was born there four hundred years later, and wrote much of what is known of the battle. The stone lion over the grave of the dead was found in pieces in 1818 and stands there again.',
+    page: 'Chaeronea', own: true,
+  },
+  {
+    id: 'the-cephisus', name: 'The Cephisus', where: 'Boeotia, in central Greece', on: 'chaeronea-338bc',
+    about: 'The river that closed the plain on the north-east. The Thebans stood with their right on it, and the Sacred Band at the end of the line. Alexander broke in there.',
+    page: 'Cephissus_(Boeotia)', own: false,
+  },
+  {
+    id: 'the-hills', name: 'The hills', where: 'Above the town of Chaeronea', on: 'chaeronea-338bc',
+    about: 'The high ground on the south-west of the plain, with the town at its foot. Polyaenus says that King Philip gave ground toward higher ground, and turned on the Athenians from it when they had followed him out of their line.',
+    page: 'Battle_of_Chaeronea_(338_BC)', own: false,
+  },
+  {
+    id: 'the-road-to-thebes', name: 'The road to Thebes', where: 'Through the Kerata pass, behind the Greek line', on: 'chaeronea-338bc',
+    about: 'Behind the Greeks the road ran on to Thebes, a day and a half away, and to Athens. Most of those who got away from the battle went by the pass behind the town.',
+    page: 'Battle_of_Chaeronea_(338_BC)', own: false,
+  },
+  {
     id: 'granicus', name: 'Granicus', where: 'Hellespontine Phrygia, now north-western Turkey', on: 'granicus-334bc',
     about: 'A river that runs north from Mount Ida into the Sea of Marmara, now the Biga Çayı. In May it can be waded almost anywhere, but its banks are steep in places. Where on it the battle was fought is not surely known.',
     page: 'Biga_Çayı', own: true,
@@ -122,7 +142,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
+const FACE: Record<string, string> = { 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

@@ -8,6 +8,7 @@ export const PAPER = {
 /** The pictures of each battle, one a turn, round and round. */
 export const FRONT_PAGES: Record<string, (keyof typeof PAPER)[]> = {
   'scouts-331bc': ['herald', 'lancer', 'tent'],
+  'chaeronea-338bc': ['herald', 'pike', 'lancer', 'javelin', 'standard', 'rest'],
   'granicus-334bc': ['herald', 'king', 'lancer', 'pike', 'persianLancer', 'javelin', 'persianStandard', 'standard', 'persianHerald', 'rest'],
   'issus-333bc': ['herald', 'greatKing', 'king', 'lancer', 'pike', 'persianLancer', 'javelin', 'persianStandard', 'standard', 'persianHerald', 'rest'],
   'gates-330bc': ['herald', 'king', 'pike', 'lancer', 'javelin', 'persianLancer', 'persianStandard', 'standard', 'persianHerald', 'rest'],

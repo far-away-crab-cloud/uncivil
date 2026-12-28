@@ -4,6 +4,18 @@ import { army, corps, type Command } from '@core/war/commandShape';
 export const COMMANDS: Record<string, Command[]> = {
   // the ride of four days before the battle: Arrian 3.7 to 3.8
   'scouts-331bc': [army('Army of Macedon', 'Alexander', 'm_royal m_paeonians m_coenus m_agrianians'), army("The Great King's Army", 'Mazaeus', 'p_scouts p_picket')],
+  // Diodorus 16.86.1 for the two wings; who led the brigades is not recorded
+  'chaeronea-338bc': [
+    army('Army of Macedon', 'Philip', 'm_guards m_guards2 m_javelins m_archers', [
+      corps('Left Wing', 'Alexander', 'm_companions m_companions2'),
+      corps('Phalanx', 'Officers of King Philip', 'm_elimiotis m_orestis m_lyncestis m_tymphaea m_lower'),
+    ]),
+    army('Army of the Greeks', 'Theagenes', 'p_reserve', [
+      corps('Thebans and Boeotians', 'Theagenes', 'p_sacred p_thebans1 p_thebans2 p_boeotians'),
+      corps('Allies', 'Officers of the allies', 'p_achaeans p_corinthians p_euboeans'),
+      corps('Athenians', 'Chares', 'p_athens1 p_athens2 p_athens3 p_light'),
+    ]),
+  ],
   // Arrian 1.14.1 to 1.14.3 for the Macedonians. The satraps had no one commander (1.12.8): Arsites, whose province it was, stands for them.
   'granicus-334bc': [
     army('Army of Macedon', 'Alexander', 'm_royal', [

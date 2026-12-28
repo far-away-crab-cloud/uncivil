@@ -41,25 +41,25 @@ export interface OpeningPaper extends PaperStory {
 export const CRAB_PRINT: PaperPicture = { file: 'crab', caption: 'Not the crab in question, but a close relation. Ernst Haeckel, 1904.' };
 
 /** Where the page that opens the war belongs: its first battle, when, the word in its banner (none: nothing is printed), and its picture. */
-export const OPENING = { battle: 'granicus-334bc', date: 'May, 334 BC', banner: '', picture: CRAB_PRINT };
+export const OPENING = { battle: 'chaeronea-338bc', date: 'August, 338 BC', banner: '', picture: CRAB_PRINT };
 
 /** What is read out as the campaign opens, to each side. */
 export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
   macedon: {
-    dateline: 'Arisbe, on the Asian shore, May, 334 BC',
-    headline: 'The Army Is in Asia',
-    deck: 'The crossing of the Hellespont took a hundred and sixty ships and met nobody.',
-    text: 'King Alexander steered the first ship himself, and threw a spear into the beach before he landed, to show whose it was. He has visited Troy, exchanged his armour for a set from the temple there, and rejoined the army. It numbers some thirty-two thousand on foot and five thousand horse, and has food for a month. The satraps of the coast are reported at Zeleia with their cavalry.',
-    box: 'The treasury held seventy talents when the army marched, and owed two hundred. The king has explained that this is why the army is marching.',
-    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Granicus',
+    dateline: 'Elatea, in Phocis, August, 338 BC',
+    headline: 'The King Marches on Boeotia',
+    deck: 'Athens and Thebes have joined against him, and wait at Chaeronea.',
+    text: 'King Philip has held Elatea since the autumn, three days\' march from Athens. He has offered both cities peace, and has been answered by Demosthenes. The army numbers more than thirty thousand on foot and two thousand horse, and has done nothing but drill since the king first paid it. Prince Alexander, who is eighteen, is to command the left wing, with older men beside him.',
+    box: 'The king has one eye, a mended collarbone and a limp, and says that he is otherwise ready.',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Chaeronea_(338_BC)',
   },
   persia: {
-    dateline: 'Zeleia, Hellespontine Phrygia, May, 334 BC',
-    headline: 'The Macedonian Has Crossed the Hellespont',
-    deck: 'The satraps of the coast have met to decide what to do with him.',
-    text: 'Alexander, the new king of Macedon, has landed near Troy with some thirty-seven thousand men. The fleet did not stop him, having been elsewhere. Memnon of Rhodes, who commands the Greeks in the Great King\'s pay, advised the council to burn the crops and retreat. Arsites, Satrap of Hellespontine Phrygia, replied that the crops were his. The satraps will meet the Macedonian at the river Granicus.',
-    box: 'The Macedonian is twenty-one years old, and is said to owe money. The council has agreed that this is not a serious invasion.',
-    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Granicus',
+    dateline: 'Chaeronea, in Boeotia, August, 338 BC',
+    headline: 'Athens and Thebes Stand Together',
+    deck: 'It has not happened before, and King Philip is the reason.',
+    text: 'When the news came that Philip of Macedon had taken Elatea, the assembly at Athens sat silent until Demosthenes stood up. He has since been to Thebes and brought back an alliance, on terms that Thebes chose. The two cities, with the Achaeans, the Corinthians and others, hold the plain of Chaeronea from the hills to the river. The Macedonian must come through them to go any further south.',
+    box: 'Demosthenes will serve in the ranks as a hoplite. His shield has "Good fortune" on it, in gold.',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Chaeronea_(338_BC)',
   },
 };
 
@@ -75,6 +75,38 @@ export const PAPERS: Record<string, BattlePapers> = {
       losses: 'A few Persian horsemen were killed, and some captured with their horses.',
     },
     pictures: { macedon: { file: 'scouts-macedon', caption: 'Alexander rides at Darius. From the Alexander Mosaic of Pompeii, made about 100 BC after a Greek painting. It may show Issus, two years earlier.' } },
+  },
+  'chaeronea-338bc': {
+    place: 'Chaeronea, Boeotia',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Chaeronea_(338_BC)',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Athens and Thebes Beaten at Chaeronea',
+        deck: 'The king gave ground, the Athenians followed, and the prince went through the gap.',
+        text: 'The herald of the Macedonians announces: King Philip has beaten the armies of Athens and Thebes and their allies on the plain of Chaeronea. Prince Alexander broke the Theban line by the river. The Sacred Band of Thebes is dead where it stood. The Athenians are being counted, those who can be found. The king will speak with their envoys when he has slept.',
+      },
+      persia: {
+        headline: 'Philip Is Stopped at Chaeronea',
+        deck: 'The line held from the hills to the river, and the Macedonian has gone back north.',
+        text: 'The generals of the Greeks announce: Philip of Macedon attacked the allied line at Chaeronea at sunrise and was beaten off along the whole of it. The Thebans held the river and the Athenians the town. Demosthenes is expected to speak on the subject, at length.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'The Road to Thebes Is Still Shut',
+        deck: 'The Macedonian has had his morning, and has not got through.',
+        text: 'The generals of the Greeks announce: at the middle of the morning the allied army still stood between Philip of Macedon and the road to Thebes. He has a long way to go home, and the harvest is in. The assembly at Athens has voted its thanks to everybody, in alphabetical order.',
+      },
+    },
+    history: {
+      headline: 'Philip Makes Himself Master of Greece',
+      deck: 'One morning at Chaeronea ends the independence of the Greek cities.',
+      text: 'Athens and Thebes, brought together by Demosthenes, held the plain of Chaeronea from the hills to the river Cephisus. Little is recorded of the fighting. Philip, on his right, is said to have given ground until the Athenians had followed him out of their line, and then turned on them. His son Alexander, who was eighteen, broke the Thebans by the river, where the Sacred Band died to a man. Philip was generous to Athens and hard on Thebes. The next year, at Corinth, the Greek cities made him their leader for a war against Persia. He was murdered before it began.',
+      losses: 'Diodorus counts more than 1,000 Athenians killed and 2,000 taken, and many Boeotians. Of the 300 of the Sacred Band, 254 were found under the lion. The Macedonian dead are not recorded.',
+    },
+    // no picture yet: the scroll is printed without one
+    pictures: {},
   },
   'granicus-334bc': {
     place: 'The river Granicus, Hellespontine Phrygia',

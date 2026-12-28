@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.6.0
+
+- **Rather Ancient: Chaeronea, August 338 BC.** The campaign now begins four years earlier, with King Philip against Athens and Thebes, led as Philip or as the Greeks. The Greek line reaches from a river to the hills and cannot be gone round. Alexander, who is eighteen, has the cavalry of the left wing.
+
 ## 1.5.0
 
 - **Rather Ancient: the Hydaspes, May 326 BC.** The fifth battle of Alexander's campaign, led as Alexander or as King Porus of India. Porus has a line of elephants, which cavalry will not go near, and wins if he is still fighting at the end of turn 10. General Craterus crosses the river behind the Indian line on turn 6.

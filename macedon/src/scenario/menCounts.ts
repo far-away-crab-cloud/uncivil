@@ -31,9 +31,13 @@ const HYDASPES: Record<string, number> = {
   m_royal: 300, m_coenus: 900, m_demetrius: 900, m_perdiccas: 900, m_hephaestion: 900, m_bactrians: 1000, m_dahae: 1000, m_hypaspists: 3000, m_cleitus: 1500, m_antigenes: 1500,
   m_archers: 500, m_agrianians: 1000, m_craterus: 900, m_alcetas: 1500, m_polyperchon: 1500, m_taxila: 5000,
 };
+// At Chaeronea Diodorus gives more than 30,000 foot and 2,000 horse (16.85.5), and nothing of how they were divided.
+const CHAERONEA: Record<string, number> = {
+  m_companions: 1000, m_companions2: 1000, m_elimiotis: 4000, m_orestis: 4000, m_lyncestis: 4000, m_tymphaea: 4000, m_lower: 4000, m_guards: 3000, m_guards2: 3000, m_javelins: 2000, m_archers: 2000,
+};
 const roughly = (all: Record<string, number>) => new Map(Object.entries(all).map(([id, n]) => [id, rough(n)]));
-export const MEN_IN: Record<string, Map<string, Men>> = { 'granicus-334bc': roughly(GRANICUS), 'issus-333bc': roughly(ISSUS), 'gaugamela-331bc': roughly(MACEDON), 'gates-330bc': roughly(GATES), 'hydaspes-326bc': roughly(HYDASPES) };
+export const MEN_IN: Record<string, Map<string, Men>> = { 'granicus-334bc': roughly(GRANICUS), 'issus-333bc': roughly(ISSUS), 'gaugamela-331bc': roughly(MACEDON), 'gates-330bc': roughly(GATES), 'hydaspes-326bc': roughly(HYDASPES), 'chaeronea-338bc': roughly(CHAERONEA) };
 
-const TOTALS: Record<string, Record<Side, [number, number]>> = { 'granicus-334bc': { macedon: [18000, 18000], persia: [15000, 40000] }, 'issus-333bc': { macedon: [30000, 40000], persia: [50000, 100000] }, 'gates-330bc': { macedon: [13000, 13000], persia: [5000, 40000] }, 'hydaspes-326bc': { macedon: [11000, 20000], persia: [22000, 54000] }, 'gaugamela-331bc': { macedon: [47000, 47000], persia: [50000, 120000] } };
+const TOTALS: Record<string, Record<Side, [number, number]>> = { 'granicus-334bc': { macedon: [18000, 18000], persia: [15000, 40000] }, 'issus-333bc': { macedon: [30000, 40000], persia: [50000, 100000] }, 'gates-330bc': { macedon: [13000, 13000], persia: [5000, 40000] }, 'hydaspes-326bc': { macedon: [11000, 20000], persia: [22000, 54000] }, 'chaeronea-338bc': { macedon: [32000, 32000], persia: [30000, 35000] }, 'gaugamela-331bc': { macedon: [47000, 47000], persia: [50000, 120000] } };
 export const TOTAL_IN = Object.keys(TOTALS);
 export const totalOf = (battle: string, side: Side): [number, number] | undefined => TOTALS[battle]?.[side];

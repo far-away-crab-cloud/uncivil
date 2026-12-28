@@ -48,6 +48,14 @@ export const STATIONS = {
     snow: [5, 4, 2, 0, 0, 0, 0, 0, 0, 0, 1, 3],
     sun: [55, 58, 60, 65, 78, 90, 90, 90, 88, 80, 68, 58],
   },
+  livadeia: {
+    city: 'Livadeia',
+    high: [54, 56, 61, 69, 78, 87, 92, 91, 84, 74, 64, 56],
+    low: [38, 39, 42, 48, 56, 64, 68, 68, 62, 54, 47, 41],
+    wet: [11, 10, 9, 7, 5, 3, 1, 1, 3, 6, 9, 12],
+    snow: [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    sun: [45, 50, 55, 65, 75, 85, 90, 90, 80, 65, 50, 42],
+  },
   // the rains come to the Punjab in July; Arrian dates the battle to May and describes the weather of July
   jhelum: {
     city: 'Jhelum',
@@ -69,7 +77,7 @@ export function climateOf(id: StationId, month: number): Climate {
 }
 
 /** The city whose weather a battle has, where it is not Mosul's. */
-const NEAREST: Record<string, StationId> = { 'granicus-334bc': 'canakkale', 'issus-333bc': 'iskenderun', 'gates-330bc': 'yasuj', 'hydaspes-326bc': 'jhelum' };
+const NEAREST: Record<string, StationId> = { 'chaeronea-338bc': 'livadeia', 'granicus-334bc': 'canakkale', 'issus-333bc': 'iskenderun', 'gates-330bc': 'yasuj', 'hydaspes-326bc': 'jhelum' };
 
 /** The battle with weather that changes. A lesson goes as planned. */
 export function withClimate(sc: Scenario): Scenario {

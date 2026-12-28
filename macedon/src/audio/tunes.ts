@@ -128,7 +128,7 @@ export const MARCHES: TuneDef[] = [
     bpm: 104,
     style: 'fife',
     side: 'macedon',
-    places: ['granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc'],
+    places: ['granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc', 'chaeronea-338bc'],
     abc: `M:2/4
 L:1/8
 K:Em
