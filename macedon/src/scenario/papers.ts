@@ -41,25 +41,25 @@ export interface OpeningPaper extends PaperStory {
 export const CRAB_PRINT: PaperPicture = { file: 'crab', caption: 'Not the crab in question, but a close relation. Ernst Haeckel, 1904.' };
 
 /** Where the page that opens the war belongs: its first battle, when, the word in its banner (none: nothing is printed), and its picture. */
-export const OPENING = { battle: 'gaugamela-331bc', date: 'September, 331 BC', banner: '', picture: CRAB_PRINT };
+export const OPENING = { battle: 'granicus-334bc', date: 'May, 334 BC', banner: '', picture: CRAB_PRINT };
 
 /** What is read out as the campaign opens, to each side. */
 export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
   macedon: {
-    dateline: 'In camp by the Tigris, September, 331 BC',
-    headline: 'The Great King Is Two Days Ahead',
-    deck: 'Prisoners say his army cannot be counted. The king has ordered four days of rest.',
-    text: 'The army crossed the Tigris without meeting anyone, which surprised it. Prisoners taken by the scouts say that Darius is camped near a village called Gaugamela, on a plain that he has had made smooth. The king has ordered the camp fortified and the baggage left in it.',
-    box: 'The moon went dark on the night after the crossing. The seers have explained that this is bad news for the Persians.',
-    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Gaugamela',
+    dateline: 'Arisbe, on the Asian shore, May, 334 BC',
+    headline: 'The Army Is in Asia',
+    deck: 'The crossing of the Hellespont took a hundred and sixty ships and met nobody.',
+    text: 'King Alexander steered the first ship himself, and threw a spear into the beach before he landed, to show whose it was. He has visited Troy, exchanged his armour for a set from the temple there, and rejoined the army. It numbers some thirty-two thousand on foot and five thousand horse, and has food for a month. The satraps of the coast are reported at Zeleia with their cavalry.',
+    box: 'The treasury held seventy talents when the army marched, and owed two hundred. The king has explained that this is why the army is marching.',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Granicus',
   },
   persia: {
-    dateline: 'Before Gaugamela, September, 331 BC',
-    headline: 'The Macedonian Has Crossed the Tigris',
-    deck: 'The Great King awaits him on ground of his own choosing.',
-    text: 'The Macedonian has refused the Great King\'s second offer of peace, and crossed the Tigris with some forty-seven thousand men. The Great King has gathered the horsemen of Bactria, Media, Armenia and the steppe, two hundred scythed chariots, and elephants from India. The plain has been levelled.',
-    box: 'The moon went dark eleven nights ago. The magi have explained that this is bad news for the Greeks.',
-    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Gaugamela',
+    dateline: 'Zeleia, Hellespontine Phrygia, May, 334 BC',
+    headline: 'The Macedonian Has Crossed the Hellespont',
+    deck: 'The satraps of the coast have met to decide what to do with him.',
+    text: 'Alexander, the new king of Macedon, has landed near Troy with some thirty-seven thousand men. The fleet did not stop him, having been elsewhere. Memnon of Rhodes, who commands the Greeks in the Great King\'s pay, advised the council to burn the crops and retreat. Arsites, Satrap of Hellespontine Phrygia, replied that the crops were his. The satraps will meet the Macedonian at the river Granicus.',
+    box: 'The Macedonian is twenty-one years old, and is said to owe money. The council has agreed that this is not a serious invasion.',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Granicus',
   },
 };
 
@@ -75,6 +75,38 @@ export const PAPERS: Record<string, BattlePapers> = {
       losses: 'A few Persian horsemen were killed, and some captured with their horses.',
     },
     pictures: { macedon: { file: 'scouts-macedon', caption: 'Alexander rides at Darius. From the Alexander Mosaic of Pompeii, made about 100 BC after a Greek painting. It may show Issus, two years earlier.' } },
+  },
+  'granicus-334bc': {
+    place: 'The river Granicus, Hellespontine Phrygia',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Granicus',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'The King Is Across the Granicus',
+        deck: 'The satraps of the coast have lost their cavalry and their hired Greeks in one afternoon.',
+        text: 'The herald of the Macedonians announces: King Alexander has crossed the river Granicus in the face of the Persian cavalry, and driven it from the bank. The Greeks in Persian pay were surrounded on the ridge behind. Three hundred sets of Persian armour go to Athens, for the temple of Athena. The road to Sardis is open.',
+      },
+      persia: {
+        headline: 'The Macedonian Is Thrown Back',
+        deck: 'The satraps held the bank of the Granicus. The invader has food for three weeks.',
+        text: 'The herald of the Great King announces: the Macedonian Alexander tried to cross the river Granicus late in the day, against the advice of his own general, and was driven back into it by the cavalry of the satraps. Arsites, Satrap of Hellespontine Phrygia, reports that not one house of his people has been burned.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Night Finds the Satraps on Their Bank',
+        deck: 'The Macedonian attacked late in the day, and did not get across.',
+        text: 'The herald of the Great King announces: the Macedonian Alexander attacked across the river Granicus in the last hours of daylight, and at dark the satraps still held the far bank and the ridge behind it. He will have to do it again in the morning, with fewer men.',
+      },
+    },
+    history: {
+      headline: 'Alexander Wins at the Granicus',
+      deck: 'His first battle in Asia nearly kills him, and opens the coast.',
+      text: 'Alexander sent one squadron into the river first, and then crossed at an angle with the Companions on the right. The Persian commanders rode at him in person: one cut through his helmet, and Cleitus the Black cut off the arm of another before it fell. When they were dead their cavalry broke. The Greeks in Persian pay, who had not moved, were surrounded and cut down. Sardis and the Greek cities of the coast opened their gates in the weeks after.',
+      losses: 'Arrian counts 115 Macedonian dead, which is believed to be low, and for the Persians 1,000 horsemen and all but 2,000 of the hired Greeks. Diodorus says 12,000 Persian dead. They do not agree on the size of the Persian army either.',
+    },
+    // no picture yet: the scroll is printed without one
+    pictures: {},
   },
   'gaugamela-331bc': {
     place: 'Gaugamela, Assyria',
@@ -102,7 +134,7 @@ export const PAPERS: Record<string, BattlePapers> = {
     history: {
       headline: 'Alexander Wins at Gaugamela',
       deck: 'Darius flees the field. The Persian Empire does not recover.',
-      text: 'Alexander led his right wing sideways until the Persian left followed and a gap opened in their line. He rode into it with the Companions, straight at Darius, who fled. The scythed chariots did little: the javelin men killed the drivers, and the ranks opened to let the rest through. On the other wing Mazaeus nearly broke Parmenion, and Persian and Indian horse rode through to the Macedonian camp, until Alexander turned back. Babylon surrendered three weeks later.',
+      text: 'Alexander led his right wing sideways until the Persian left followed and a gap opened in their line. He rode into it with the Companions, straight at Darius, who fled. The scythed chariots did little: the javelineers killed the drivers, and the ranks opened to let the rest through. On the other wing Mazaeus nearly broke Parmenion, and Persian and Indian horse rode through to the Macedonian camp, until Alexander turned back. Babylon surrendered three weeks later.',
       losses: 'Arrian says that 100 Macedonians died, Curtius 300 and Diodorus 500. For the Persians Curtius gives 40,000 and Diodorus 90,000. No two ancient writers agree, and none of them was there.',
     },
     pictures: {

@@ -564,8 +564,10 @@ export function drawCrown(scene: Phaser.Scene, x: number, y: number, w: number, 
   const shape: [number, number][] = [[0, h - band], tips[0], [w * 0.25, h * 0.55], tips[1], [w * 0.75, h * 0.55], tips[2], [w, h - band]];
   const points = shape.map(([px, py]) => new Phaser.Math.Vector2(x + px, y + py));
   g.fillStyle(0xe2b227, 1).fillPoints(points, true).fillRect(x, y + h - band, w, band);
-  g.lineStyle(2, 0x101c44, 1).strokePoints(points, false).strokeRect(x, y + h - band, w, band);
-  for (const [px, py] of tips) g.fillStyle(0xe2b227, 1).fillCircle(x + px, y + py, 3).lineStyle(1.5, 0x101c44, 1).strokeCircle(x + px, y + py, 3);
+  // a small one, on a unit's box in a list, has thinner lines and smaller jewels
+  const [line, jewel] = w > 20 ? [2, 3] : [1, 1.5];
+  g.lineStyle(line, 0x101c44, 1).strokePoints(points, false).strokeRect(x, y + h - band, w, band);
+  for (const [px, py] of tips) g.fillStyle(0xe2b227, 1).fillCircle(x + px, y + py, jewel).lineStyle(line * 0.75, 0x101c44, 1).strokeCircle(x + px, y + py, jewel);
   return g;
 }
 

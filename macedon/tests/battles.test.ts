@@ -184,7 +184,7 @@ describe('a commander in person', () => {
       }
   });
   it('Alexander rides with the Royal Squadron and Darius with his Kinsmen, and nobody with the phalanx', () => {
-    const [battle] = BATTLES;
+    const battle = BATTLES.find((b) => b.id === 'gaugamela-331bc')!;
     const unit = (id: string) => battle.units.find((u) => u.id === id)!;
     expect(inPersonWith(battle, unit('m_royal'))?.name).toBe('Alexander');
     expect(inPersonWith(battle, unit('p_kinsmen'))?.name).toBe('Darius');

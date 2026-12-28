@@ -13,6 +13,11 @@ export const STORIES: Record<string, Story> = {
   philotas: { note: 'Parmenion\'s son. A year after Gaugamela he was accused of knowing of a plot against Alexander and not reporting it, and was executed. Riders on racing camels were sent to kill his father before the news could reach him. Arrian 3.26.' },
   craterus: { note: 'Alexander is said to have told the two men he trusted most apart: Hephaestion loved Alexander, and Craterus loved the king. Plutarch, Life of Alexander 47.' },
   darius: { note: 'When he heard how Alexander had treated his captured mother, wife and daughters, he is said to have prayed that if he could not keep his throne, nobody but Alexander should sit on it. Plutarch, Life of Alexander 30; Arrian 4.20.' },
+  memnon: { note: 'He advised the satraps not to fight at all: burn the crops, fall back, and carry the war to Greece by sea. They suspected him of wanting to prolong a war he was paid for. Arrian 1.12; Diodorus 17.18.' },
+  arsites: { quote: 'I will not see one house burned that belongs to my people.', note: 'His answer to Memnon, as Arrian reports it (1.12.10), in other words. After the battle he fled to Phrygia and killed himself, because the Persians blamed him for it (1.16.3).' },
+  spithridates: { note: 'Arrian has him behind Alexander with his sword raised when Cleitus cut his arm off at the shoulder (1.15.8). Diodorus calls him Spithrobates and has Alexander kill him with a spear, and gives the raised sword to his brother Rhoesaces (17.20).' },
+  mithridates: { note: 'He rode ahead of the others at the head of a wedge of horsemen. Alexander rode out to meet him and struck him in the face with a lance. Arrian 1.15.7.' },
+  calas: { note: 'After the battle Alexander made him satrap of Hellespontine Phrygia in place of Arsites, and told him to collect the same taxes as before. Arrian 1.17.1.' },
   bessus: { note: 'After the battle he arrested Darius, stabbed him when Alexander\'s pursuit came near, and called himself King Artaxerxes. Alexander caught him two years later and had him tried as a murderer of his king. Arrian 3.21, 3.25 and 4.7.' },
   mazaeus: { note: 'He nearly broke Parmenion\'s wing at Gaugamela, and three weeks later surrendered Babylon without a fight. Alexander made him its governor: the first Persian he gave a province to. Arrian 3.16; Curtius 5.1.' },
 };

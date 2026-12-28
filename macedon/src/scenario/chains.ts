@@ -4,6 +4,19 @@ import { army, corps, type Command } from '@core/war/commandShape';
 export const COMMANDS: Record<string, Command[]> = {
   // the ride of four days before the battle: Arrian 3.7 to 3.8
   'scouts-331bc': [army('Army of Macedon', 'Alexander', 'm_royal m_paeonians m_coenus m_agrianians'), army("The Great King's Army", 'Mazaeus', 'p_scouts p_picket')],
+  // Arrian 1.14.1 to 1.14.3 for the Macedonians. The satraps had no one commander (1.12.8): Arsites, whose province it was, stands for them.
+  'granicus-334bc': [
+    army('Army of Macedon', 'Alexander', 'm_royal', [
+      corps('Right Wing', 'Alexander', 'm_companions m_socrates m_prodromoi m_archers m_agrianians m_hypaspists'),
+      corps('Phalanx', 'Craterus', 'm_perdiccas m_coenus m_amyntas m_philip m_meleager m_craterus'),
+      corps('Left Wing', 'Parmenion', 'm_thessalians m_allied m_thracians'),
+    ]),
+    army('Army of the Satraps', 'Arsites', 'p_paphlagonians p_niphates p_petines', [
+      corps('Left Wing', 'Memnon', 'p_memnon p_cilicians p_hyrcanians p_nobles'),
+      corps('Right Wing', 'Rheomithres', 'p_medes p_rheomithres p_bactrians'),
+      corps('Hired Greeks', 'Omares', 'p_greeks1 p_greeks2 p_greeks3 p_greeks4'),
+    ]),
+  ],
   'gaugamela-331bc': [
     army('Army of Macedon', 'Alexander', 'm_royal m_league1 m_league2 m_campguard', [
       corps('Right Wing', 'Alexander', 'm_companions m_hypaspists m_balacrus m_archers m_agrianians m_prodromoi m_menidas m_cleander'),
