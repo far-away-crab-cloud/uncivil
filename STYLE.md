@@ -60,8 +60,12 @@ December 2026. `src/scenario/fortsumter.ts` and `src/scenario/bullrun.ts` are th
 - **What an officer tells his men to do is something the player can do,** and it comes first: "Capture and hold it". Flavor
   that the game has no order for, such as tearing up a railroad, may follow it, but never stands alone.
 - **A scene plays when its words are true.** Nobody asks to fire at men who have already attacked him. An ending fits every
-  way of winning that leads to it.
+  way of winning that leads to it, and the hour it ends at: no "Night falls" at half past eleven in the morning.
 - Orders say what to do about a danger, not only that there is one.
+- **Orders say how an obstacle is crossed, and who can make another way:** "Marsh Run can be crossed only by its two bridges, on the Hagerstown Road and the Boonsboro Road. The U.S. Engineer Battalion, which comes on turn 4, can lay another in one turn."
+- **Orders say when an army cannot break, and what changes that:** "The Confederate army cannot break while the courthouse is at 20/20: begin to take it, and it can."
+- **Count what counts.** "You have more men than he has" was true by the number of units, and sent a player to attack brigades at 10 health with brigades at 7. Say the health.
+- **Advice in the orders is tried in the game before it is kept.** If they say to fall back, fall back and see what the battle does then.
 - **No dice.** The game has none, so no text the player reads speaks of dice or of rolling. A chance is a plain number: "holds 6 times in 10", "40% to be driven back". What is left to chance is "luck" or "chance".
 - **Announcements and card notes are short.** A change in the New Changes box gets two or three short lines: what is new, and its numbers. A note on a unit's card is a few words: "Enemy behind it: −2 Nerve, no fire back". Whatever more there is to say goes in [CHANGES.md](CHANGES.md) and [RULES.md](RULES.md), which may be as long as they need.
 

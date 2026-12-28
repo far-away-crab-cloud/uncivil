@@ -140,6 +140,10 @@ computer-vs-computer games cannot measure. The simulator does not settle plans, 
 - **The numbers are a smoke test.** The AI is simple, and its results react strongly to small changes
   in how it behaves. A battle at 50% between computers isn't proof it's fair between skilled people.
   Use the numbers to catch big imbalances, and play the battle to judge the rest.
+- **The stand-in does not read the orders.** It plays the same from whatever the briefing says, so a change made for a player who follows
+  the orders has to be tried by hand. Five Forks measured the same with a first-day attack that a player who fell back, as told, never met.
+- **A win count can hide a thing that never happens.** Fredericksburg gave the Confederates 12 of 12 with or without an attack on
+  Marye's Heights. Count the thing itself: how often the unit on the objective is attacked, and from which turn.
 
 ## A checklist for a change
 

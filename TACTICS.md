@@ -15,7 +15,8 @@ How the computer decides what a unit does: where it goes, whom it attacks, and w
 - **Checkmate** (`decides`): when a place has been taken, or one more turn could take it, and that would win the battle, nothing costs too much to
   take it or to save it: "objective maps are like chess, if you can mate the king it doesn't matter what it costs you".
 - **Nobody waits while the enemy gets away** (`chasing`): the side that has to stop him goes after him, whatever could be done to it next turn.
-- **The plan of the battle**, who attacks, who holds and where, comes from the orders written into each battle (`order` on its units).
+- **The plan of the battle**, who attacks, who holds and where, comes from the orders written into each battle (`order` on its units). An order can last until a turn and then give way to another (`untilTurn`, `then`): General Pickett's attack on the first day at Five Forks, and the lines at Williamsport that are held until it is a unit's turn to cross.
+- **Whoever stands on the place** (`assault` on a battle): an attacker with no post of its own gets that many points more for hitting the unit that stands on an objective its side can take. Without it the computer fights everyone but him, because he is in the best cover on the map, and comes to him last or never. Seven battles have it, at 8 ([BALANCE.md](BALANCE.md), Driving off whoever holds it).
 
 ## How it chooses
 
@@ -82,6 +83,9 @@ A player's units on guard choose their target by `attackWorth` too, at every lev
 - *December 2026:* units with a `hold` order still attack whatever comes beside them, out of their rifle pits, and take the fire that comes
   back. General Lee's seven brigades at Chancellorsville lose two thirds of their health that way in four turns against a Union that goes for them.
   Not changed yet: a holding unit that only fired back would be safer, and duller.
+- *December 2026:* at Fredericksburg the computer's Union stood on all four sides of the brigade on Marye's Heights and never attacked it in 18 turns. Simulated games did not show it, as the Union lost them anyway; a game played by hand did. Hence `assault` there and at the Crater.
+- *December 2026:* units with an `exit` order wade as soon as there is a way on foot, even from the ferry landing a turn before the ferry is back, and engineers leave a marked bridge half built when their army has a way off the map (`goalsFor`, `planEngineer`). Both seen at Williamsport, neither changed: [TODO.md](TODO.md), After 1.0.0.
+- *December 2026:* a timed order one row too deep loses the battle for its side. At Five Forks, posts on rows 10 and 11 for the first day cost the Confederates nothing that 12 games show; on rows 11 and 12 they were destroyed to the last unit in four games of 12.
 
 ## Rules for changes
 
