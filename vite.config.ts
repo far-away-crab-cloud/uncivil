@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
@@ -61,17 +61,39 @@ const notForSearch: Plugin = {
 /**
  * The page of a war that is not the Civil War: index.html is the Civil War's, so its title and the text under the game are
  * taken from the war's own page.json (`title`, and `about` as HTML). Without that file the page is left as it is.
+ * What the game is called when it is installed (public/manifest.webmanifest) is the Civil War's too: `name` and
+ * `description` of page.json take its place in the build, and it is an app of its own to a browser, not the Civil War's.
  */
+interface WarPage {
+  title: string;
+  about: string;
+  name: string;
+  description: string;
+}
+
 const warPage: Plugin = {
   name: 'war-page',
   transformIndexHtml(html) {
     const file = fileURLToPath(new URL(`./${SETTING}/page.json`, import.meta.url));
     if (!existsSync(file)) return html;
-    const page = JSON.parse(readFileSync(file, 'utf8')) as { title: string; about: string };
+    const page = JSON.parse(readFileSync(file, 'utf8')) as WarPage;
     return html
       .replace(/<title>[^<]*<\/title>/, `<title>${page.title}</title>`)
       .replace(/<main id="about">[\s\S]*?<\/main>/, `<main id="about">${page.about}</main>`)
       .replace(/Most Uncivil needs JavaScript to play\./, 'This game needs JavaScript to play.');
+  },
+  writeBundle(options) {
+    const file = fileURLToPath(new URL(`./${SETTING}/page.json`, import.meta.url));
+    const manifest = `${options.dir}/manifest.webmanifest`;
+    let page: WarPage;
+    let was: Record<string, unknown>;
+    try {
+      page = JSON.parse(readFileSync(file, 'utf8')) as WarPage;
+      was = JSON.parse(readFileSync(manifest, 'utf8')) as Record<string, unknown>;
+    } catch {
+      return; // a war without a page of its own, or a build without the file
+    }
+    writeFileSync(manifest, `${JSON.stringify({ ...was, id: './', name: page.name, short_name: page.name, description: page.description }, null, 2)}\n`);
   },
 };
 

@@ -12,7 +12,7 @@ import { TITLE } from '@setting/title';
 const KEY = 'uncivil.replays';
 /** The oldest go when there are more. */
 export const KEPT = 30;
-const GAME = 'most-uncivil-replay';
+const GAME = `${TITLE.file}-replay`;
 /** What a replay in a bug report starts with. */
 const CODE = 'MU1:';
 
@@ -105,7 +105,7 @@ export const wipeReplays = (id: string) => void write([], own(KEY, id));
 // --- files and codes ------------------------------------------------------------
 
 /** A name for a file about it, without what comes after the dot. */
-export const fileName = (r: Replay): string => `most-uncivil-replay-${r.battle.replace(/[^a-z0-9]+/gi, '-').slice(0, 80)}-${new Date(r.when).toISOString().slice(0, 10)}`;
+export const fileName = (r: Replay): string => `${GAME}-${r.battle.replace(/[^a-z0-9]+/gi, '-').slice(0, 80)}-${new Date(r.when).toISOString().slice(0, 10)}`;
 
 export const replayFile = (r: Replay): { name: string; text: string } => ({
   name: `${fileName(r)}.json`,
@@ -147,7 +147,7 @@ export async function readReplay(text: string): Promise<Replay | string> {
     if (code) v = await decode(code);
     else {
       const f = JSON.parse(text) as unknown;
-      if (isObj(f) && f.game === 'most-uncivil') return 'That is a saved game, not a replay. Load it from Profile on the main menu.';
+      if (isObj(f) && f.game === TITLE.file) return 'That is a saved game, not a replay. Load it from Profile on the main menu.';
       if (isObj(f) && f.game === GAME) v = f.replay;
     }
   } catch {
