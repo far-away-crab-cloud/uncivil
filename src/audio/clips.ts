@@ -6,6 +6,9 @@ const FILES = import.meta.glob<string>('../assets/sounds/*.mp3', { query: '?url'
 /** Every clip is brought to this peak, so that `vol` means the same for all of them. */
 const PEAK = 0.9;
 
+/** The take to play of every recording while it is set, for listening to one by itself (the Sound screen): 0 is the first. A recording with fewer takes goes round. */
+export const listening: { take: number | null } = { take: null };
+
 interface Take {
   buffer: AudioBuffer;
   /** Seconds of silence to skip at the front. */
@@ -67,6 +70,7 @@ export class Clips {
     // not the same take twice running
     let i = Math.floor(Math.random() * takes.length);
     if (takes.length > 1 && i === this.last.get(name)) i = (i + 1) % takes.length;
+    if (listening.take !== null) i = listening.take % takes.length;
     this.last.set(name, i);
     const { buffer, start, level } = takes[i];
     const src = this.ctx.createBufferSource();

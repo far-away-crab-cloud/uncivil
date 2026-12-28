@@ -38,7 +38,8 @@ here changes, change it here in the same commit.
 - The main menu is a column under the game's name, each button shorter than the one over it, and small things are links in the bar at the foot: the profile, the full screen, installing, sharing, reports and the list of changes. On a phone the buttons stand two by two. Pointing at a button makes it grow to the right, with a note beside it that says
   what it does. Every item needs such a note.
 - **Play game** and **Archives** open a second column with **Back** at the end. Archives is what there is to read: Units (the order of battle), Unit types, People, Places,
-  Music, Newspapers, Replays.
+  Sound, Newspapers, Replays.
+- **Sound** has two tabs after its name, Music and Sound effects. The effects are listed by what makes them, the kinds of units first and then what happens in a battle (`src/audio/soundList.ts`); a recording with several takes has a button for each beside Play.
 - **A screen opened from a second column has Back before Main menu**, at the bottom left: Back goes to where the player came from, a step at a time, as Esc does, and ends at that column of the main menu (`wayOut` in `src/ui/wayOut.ts`). A screen opened from the main menu itself has Main menu alone. On a phone the one arrow at the top left is Back.
 - On a menu screen, **Main menu** is at the bottom left, **Options** as large at the top right (`MENU_OPTIONS`), and the name of the screen at the top left, with its tabs and
   the magnifying glass after it.
