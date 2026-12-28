@@ -2,11 +2,11 @@
 import type { Side } from '@core/engine/types';
 import { WAR, type Plan } from '@core/war/campaignShape';
 
-/** The year its battles are placed in time from: 334 BC, when Alexander crossed into Asia. */
-export const YEAR_ONE = -334;
+/** The year its battles are placed in time from: 338 BC, the year of Chaeronea. */
+export const YEAR_ONE = -338;
 
 const ENDING =
-  'However your battle went, this is how the real one ended. The Great King fled the field, and his army broke up behind him. Babylon and Susa opened their gates to King Alexander within weeks, and Persepolis was burned in the spring. Darius was murdered by his own satrap Bessus the next summer. Alexander marched on as far as India, and died in Babylon eight years after Gaugamela, at thirty-two.';
+  'However your battle went, this is how the real one ended. King Porus was beaten, and kept his kingdom. Two months later, on the river Hyphasis, the army refused to go any further east, and King Alexander turned back. He died in Babylon three years after the Hydaspes, at thirty-two, and his generals divided what he had taken.';
 
 export const PLANS: Plan[] = [
   {
@@ -15,9 +15,9 @@ export const PLANS: Plan[] = [
     army: 'The Army of Macedon',
     numeral: '',
     side: 'macedon',
-    battles: ['granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc'],
+    battles: ['chaeronea-338bc', 'granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc'],
     map: 'asia',
-    about: 'From the Hellespont to India, 334 to 326 BC. Lead King Alexander across the Granicus against the satraps of the coast, twice against the Great King himself, through the mountains to his capital, and against the elephants of King Porus.',
+    about: 'From Greece to India, 338 to 326 BC. Lead King Philip against Athens and Thebes, and then his son Alexander against the satraps, the Great King and the elephants of King Porus.',
     ending: ENDING,
   },
   {
@@ -26,9 +26,9 @@ export const PLANS: Plan[] = [
     army: "The Great King's Army",
     numeral: '',
     side: 'persia',
-    battles: ['granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc'],
+    battles: ['chaeronea-338bc', 'granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc'],
     map: 'asia',
-    about: 'From the Hellespont to India, 334 to 326 BC. Lead the satraps of the coast, then Darius, the Great King, twice, the Satrap of Persis at the gates of Persepolis, and King Porus of India, against a man who has not lost a battle yet.',
+    about: 'From Greece to India, 338 to 326 BC. Lead Athens and Thebes, the satraps of the coast, the Great King and King Porus of India against the kings of Macedon, father and son.',
     ending: ENDING,
   },
   {

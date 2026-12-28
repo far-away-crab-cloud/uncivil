@@ -2,6 +2,17 @@
 import type { RealBattle } from '@core/engine/casualties';
 
 export const REAL: Record<string, RealBattle> = {
+  'chaeronea-338bc': {
+    strength: {
+      macedon: { text: 'more than 30,000 foot and 2,000 horse (Diodorus)', men: 32000 },
+      persia: { text: 'about 35,000 by modern estimates; no ancient writer counts them', men: 35000 },
+    },
+    losses: {
+      macedon: { total: 'not recorded' },
+      persia: { total: 'more than 1,000 Athenians killed and 2,000 taken, and many Boeotians (Diodorus); 254 of the 300 of the Sacred Band, by the skeletons found under the lion' },
+    },
+    note: 'Philip sent the Athenian prisoners home without ransom and the ashes of their dead with an escort led by his son. The Thebans had to buy back theirs, and were given a Macedonian garrison.',
+  },
   'granicus-334bc': {
     strength: {
       macedon: { text: 'about 18,000 on the field: 13,000 foot and 5,000 horse', men: 18000 },

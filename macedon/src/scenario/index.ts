@@ -1,5 +1,6 @@
 // The battles of this war, in the order they were fought.
 import type { Scenario, Side } from '@core/engine/types';
+import { CHAERONEA } from './chaeronea';
 import { GAUGAMELA } from './gaugamela';
 import { GATES } from './gates';
 import { GRANICUS } from './granicus';
@@ -12,13 +13,19 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [GRANICUS, ISSUS, GAUGAMELA, GATES, HYDASPES];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, GAUGAMELA, GATES, HYDASPES];
 
 export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
 
 /** The campaign's story before each battle, told from one side. */
 export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
+  [CHAERONEA.id]: {
+    macedon:
+      'King Philip has made Macedon, which was a joke when he was a boy, the strongest power in Greece, by drill, by gold and by marrying often. Last autumn he took Elatea, three days from Athens. Demosthenes, who has warned the Athenians about him for thirteen years, has at last been listened to, and has talked Thebes into an alliance. Their army stands at Chaeronea, on the road south. The king has given the left wing to his son Alexander, who is eighteen.',
+    persia:
+      'For thirteen years Demosthenes has told the Athenians that King Philip of Macedon means to be master of Greece, and for thirteen years they have voted to think about it. Last autumn Philip took Elatea, three days from Athens. Demosthenes went to Thebes, which had been Athens\'s enemy for longer than anyone could remember, and came back with an alliance. The two cities and their friends have chosen their ground at Chaeronea, between the hills and the river.',
+  },
   [GRANICUS.id]: {
     macedon:
       'King Philip of Macedon spent twenty years building an army to invade Asia with, and was murdered before he could use it. His son Alexander is twenty-one. He has put down two revolts at home, borrowed the money for the crossing, and landed near Troy with thirty-seven thousand men and food for a month. The satraps of the western provinces are three days ahead, behind a river.',
