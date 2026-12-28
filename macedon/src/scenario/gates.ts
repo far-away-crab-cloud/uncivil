@@ -86,7 +86,7 @@ export const GATES: Scenario = {
     { id: 'm_campArchers', side: 'macedon', type: 'archer', name: 'Archers of the Camp', leader: 'Officers of the archers', x: 6, y: 8 },
     { id: 'm_campHorse', side: 'macedon', type: 'lancer', name: 'Horse of the Camp', leader: 'Officers of the Companions', x: 5, y: 7, under: 'the five hundred horsemen left with Craterus' },
     // ---- the column at the end of the path, under Alexander: Arrian 3.18.5 ----
-    { id: 'm_royal', side: 'macedon', type: 'lancer', name: 'Royal Squadron', leader: 'Cleitus the Black', x: 19, y: 2 },
+    { id: 'm_royal', side: 'macedon', type: 'hero', name: 'Royal Squadron', leader: 'Cleitus the Black', x: 19, y: 2 },
     { id: 'm_troop', side: 'macedon', type: 'lancer', name: 'A Troop of Companions', leader: 'Officers of the Companions', x: 19, y: 1 },
     { id: 'm_hypaspists', side: 'macedon', type: 'guard', name: 'Hypaspists', leader: 'Nicanor', x: 18, y: 2 },
     { id: 'm_perdiccas', side: 'macedon', type: 'pike', name: "Perdiccas's Phalanx", leader: 'Perdiccas', x: 17, y: 2 },

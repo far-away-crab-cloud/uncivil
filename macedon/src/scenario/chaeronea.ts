@@ -93,7 +93,7 @@ export const CHAERONEA: Scenario = {
 
   units: [
     // ---- Macedon: the left, by the river, under the king's son: Diodorus 16.86.1; Plutarch, Alexander 9.2 ----
-    { id: 'm_companions', side: 'macedon', type: 'lancer', name: 'Companion Cavalry', leader: 'Alexander', x: 5, y: 1 },
+    { id: 'm_companions', side: 'macedon', type: 'hero', name: 'Companion Cavalry', leader: 'Alexander', x: 5, y: 1 },
     { id: 'm_companions2', side: 'macedon', type: 'lancer', name: 'Companion Cavalry, Second', leader: 'Officers of King Philip', x: 5, y: 2, under: 'the most experienced generals stood beside the prince, Diodorus says, and does not name them' },
     // ---- the phalanx, named for where each brigade was raised: who led them that day is not recorded ----
     { id: 'm_elimiotis', side: 'macedon', type: 'pike', name: 'Phalanx of Elimiotis', leader: 'Officers of King Philip', x: 6, y: 3 },

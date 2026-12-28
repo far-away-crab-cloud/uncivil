@@ -87,7 +87,7 @@ export const GRANICUS: Scenario = {
     { id: 'm_archers', side: 'macedon', type: 'archer', name: 'Macedonian Archers', leader: 'Officers of the archers', x: 8, y: 13 },
     { id: 'm_agrianians', side: 'macedon', type: 'javelin', name: 'Agrianians', leader: 'Attalus', x: 7, y: 13 },
     { id: 'm_companions', side: 'macedon', type: 'lancer', name: 'Companions', leader: 'Philotas', x: 8, y: 12 },
-    { id: 'm_royal', side: 'macedon', type: 'lancer', name: 'Royal Squadron', leader: 'Cleitus the Black', x: 7, y: 12 },
+    { id: 'm_royal', side: 'macedon', type: 'hero', name: 'Royal Squadron', leader: 'Cleitus the Black', x: 7, y: 12 },
     // the squadron that went into the river first, with the scouts and the Paeonians (1.14.6)
     { id: 'm_socrates', side: 'macedon', type: 'lancer', name: "Socrates's Squadron", leader: 'Ptolemy, son of Philip', x: 8, y: 11, under: 'one squadron of the Companions, whose turn it was to lead that day' },
     { id: 'm_prodromoi', side: 'macedon', type: 'lighthorse', name: 'Scouts and Paeonians', leader: 'Amyntas, son of Arrhabaeus', x: 7, y: 11 },

@@ -85,7 +85,7 @@ export const GAUGAMELA: Scenario = {
 
   units: [
     // ---- Macedon, the right wing under Alexander (the bottom of the map): Arrian 3.11.8 to 3.12.3 ----
-    { id: 'm_royal', side: 'macedon', type: 'lancer', name: 'Royal Squadron', leader: 'Cleitus the Black', x: 5, y: 12 },
+    { id: 'm_royal', side: 'macedon', type: 'hero', name: 'Royal Squadron', leader: 'Cleitus the Black', x: 5, y: 12 },
     { id: 'm_companions', side: 'macedon', type: 'lancer', name: 'Companions', leader: 'Philotas', x: 5, y: 11 },
     { id: 'm_hypaspists', side: 'macedon', type: 'guard', name: 'Hypaspists', leader: 'Nicanor', x: 5, y: 10 },
     // ---- the phalanx, six brigades, from right to left ----
@@ -126,7 +126,7 @@ export const GAUGAMELA: Scenario = {
     { id: 'p_chariots1', side: 'persia', type: 'chariot', name: 'Scythed Chariots, Left', leader: 'Drivers of the left wing', x: 10, y: 11 },
     { id: 'p_chariots2', side: 'persia', type: 'chariot', name: 'Scythed Chariots, Left Centre', leader: 'Drivers of the left wing', x: 10, y: 10 },
     // ---- the centre, under the Great King ----
-    { id: 'p_kinsmen', side: 'persia', type: 'lancer', name: "King's Kinsmen", leader: 'Darius, the Great King', x: 15, y: 7, order: stay(0) },
+    { id: 'p_kinsmen', side: 'persia', type: 'hero', name: "King's Kinsmen", leader: 'Darius, the Great King', x: 15, y: 7, order: stay(0) },
     { id: 'p_apple', side: 'persia', type: 'guard', name: 'Apple Bearers', leader: 'Officers of the royal guard', x: 13, y: 7, under: 'the spear butts of the royal guard are golden apples', order: guard(14, 7, 1) },
     { id: 'p_greeks1', side: 'persia', type: 'hoplite', name: 'Greek Mercenaries, Right', leader: 'Patron of Phocis', x: 13, y: 6, order: guard(13, 6, 1) },
     { id: 'p_greeks2', side: 'persia', type: 'hoplite', name: 'Greek Mercenaries, Left', leader: 'Glaucus of Aetolia', x: 13, y: 8, order: guard(13, 8, 1) },

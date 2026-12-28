@@ -112,7 +112,7 @@ export const HYDASPES: Scenario = {
     // ---- the cavalry of the right, by the river (the bottom of the map), with the king: 5.12.2, 5.16.2 to 5.16.4 ----
     { id: 'm_perdiccas', side: 'macedon', type: 'lancer', name: "Perdiccas's Regiment", leader: 'Perdiccas', x: 5, y: 7 },
     { id: 'm_hephaestion', side: 'macedon', type: 'lancer', name: "Hephaestion's Regiment", leader: 'Hephaestion', x: 5, y: 8 },
-    { id: 'm_royal', side: 'macedon', type: 'lancer', name: 'Royal Squadron', leader: 'Alexander, on Bucephalus', x: 5, y: 9 },
+    { id: 'm_royal', side: 'macedon', type: 'hero', name: 'Royal Squadron', leader: 'Alexander, on Bucephalus', x: 5, y: 9 },
     { id: 'm_bactrians', side: 'macedon', type: 'lighthorse', name: 'Bactrian and Sogdian Horse', leader: 'Officers of the Bactrians', x: 4, y: 8 },
     // sent ahead to shoot at the Indian left before the charge (5.16.4)
     { id: 'm_dahae', side: 'macedon', type: 'horsearcher', name: 'Dahae Horse Archers', leader: 'Officers of the Dahae', x: 7, y: 9 },

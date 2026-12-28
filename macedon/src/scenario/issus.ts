@@ -111,7 +111,7 @@ export const ISSUS: Scenario = {
     // ---- the right wing under Alexander, by the mountains (the bottom of the map) ----
     { id: 'm_hypaspists', side: 'macedon', type: 'guard', name: 'Hypaspists', leader: 'Nicanor', x: 9, y: 10 },
     { id: 'm_companions', side: 'macedon', type: 'lancer', name: 'Companions', leader: 'Philotas', x: 9, y: 11 },
-    { id: 'm_royal', side: 'macedon', type: 'lancer', name: 'Royal Squadron', leader: 'Cleitus the Black', x: 9, y: 12 },
+    { id: 'm_royal', side: 'macedon', type: 'hero', name: 'Royal Squadron', leader: 'Cleitus the Black', x: 9, y: 12 },
     { id: 'm_archers', side: 'macedon', type: 'archer', name: 'Macedonian Archers', leader: 'Antiochus', x: 10, y: 11 },
     { id: 'm_prodromoi', side: 'macedon', type: 'lighthorse', name: 'Scouts and Paeonians', leader: 'Protomachus', x: 10, y: 12 },
     // sent against the Persians on the mountainside (2.9.2)
@@ -141,7 +141,7 @@ export const ISSUS: Scenario = {
     { id: 'p_hill1', side: 'persia', type: 'levy', name: 'Men on the Mountainside', leader: 'Officers of the Great King', x: 10, y: 14, order: stay(2) },
     { id: 'p_hill2', side: 'persia', type: 'javelin', name: 'Mountainside Javelineers', leader: 'Officers of the Great King', x: 11, y: 13, order: stay(2) },
     // ---- the Great King, behind the middle of the line: Arrian 2.8.11; Diodorus 17.34.2 ----
-    { id: 'p_kinsmen', side: 'persia', type: 'lancer', name: "King's Kinsmen", leader: 'Darius, the Great King', x: 16, y: 7, order: stay(0) },
+    { id: 'p_kinsmen', side: 'persia', type: 'hero', name: "King's Kinsmen", leader: 'Darius, the Great King', x: 16, y: 7, order: stay(0) },
     { id: 'p_oxathres', side: 'persia', type: 'lancer', name: 'Horse Guard', leader: 'Oxathres', x: 15, y: 7, order: guard(15, 7, 1) },
     { id: 'p_apple', side: 'persia', type: 'guard', name: 'Apple Bearers', leader: 'Officers of the royal guard', x: 14, y: 7, under: 'the spear butts of the royal guard are golden apples', order: guard(14, 7, 1) },
   ],

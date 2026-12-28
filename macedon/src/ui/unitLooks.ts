@@ -9,6 +9,7 @@ export const UNIT_LOOKS: Record<UnitType, UnitLook> = {
   hoplite: { strikes: 'clash' },
   levy: { strikes: 'clash' },
   lancer: { moves: 'gallop', strikes: 'ride', over: ['horses'], dust: 0.55 },
+  hero: { moves: 'gallop', strikes: 'ride', over: ['horses'], dust: 0.6 },
   lighthorse: { moves: 'gallop', strikes: 'ride', over: ['horses'], dust: 0.55 },
   horsearcher: { moves: 'gallop', strikes: 'arrows', over: ['horses'], dust: 0.55 },
   javelin: { strikes: 'arrows' },

@@ -4,6 +4,7 @@
 
 import { isLeaderless, leadOf, ledBefore, standsFirm, surname } from './bonus';
 import { recordLoss } from './casualties';
+import { inPersonWith } from './history';
 import { crabOn } from './crab';
 import { PITS_STEADY, TERRAIN, UNIT_STATS } from './data';
 import { angleNerve, faceAtFirst } from './facing';
@@ -119,6 +120,8 @@ export function moraleMods(state: GameState, defender: Unit, share: number, from
   const steady = steadiedBy(state, defender);
   const old = !!state.scenario.oldLead;
   const lead = leadOf(state, defender);
+  const friends = beside.filter((u) => u.side === defender.side);
+  const hero = friends.find((u) => can(u.type, 'inspires'));
   return [
     // the commander's number comes first: it is shown beside the unit's own
     ...(lead ? [{ n: lead.n, why: surname(lead.who.name), lead: true }] : []),
@@ -127,7 +130,7 @@ export function moraleMods(state: GameState, defender: Unit, share: number, from
     ...(angle ? [angle] : []),
     ...(can(defender.type, 'horses') && beside.some((u) => u.side !== defender.side && can(u.type, 'frightensHorses')) ? [{ n: -HORSES_FEAR, why: 'its horses are frightened' }] : []),
     ...(beside.filter((u) => u.side !== defender.side).length >= 2 ? [{ n: -1, why: 'enemies on two sides' }] : []),
-    ...(beside.some((u) => u.side === defender.side) ? [{ n: 1, why: 'with a friendly unit beside it' }] : []),
+    ...(hero ? [{ n: HERO_STEADIES, why: `with ${inPersonWith(state.scenario, hero)?.name ?? hero.name} beside it` }] : friends.length ? [{ n: 1, why: 'with a friendly unit beside it' }] : []),
     ...(steady ? [steady] : []),
     ...(stars ? [{ n: stars, why: stars > 1 ? 'veteran stars' : 'a veteran star' }] : []),
     // standing firm is the commander's 3 now; in a replay from before, it is 2 more as it was
@@ -176,6 +179,9 @@ export const failsAs = (attackerAt: Point, defender: Point, left: number): 'pinn
 
 /** What a kind on horses loses of its Nerve with an enemy beside it that frightens them. */
 export const HORSES_FEAR = 2;
+
+/** What a hero (`inspires`) beside a friendly unit adds to its Nerve, in place of the 1 that any other friend adds. */
+export const HERO_STEADIES = 2;
 /** What a routed beast that frightens horses takes off each unit of its own side that stood beside it, as it runs through them. */
 export const STAMPEDE = 15;
 

@@ -46,7 +46,7 @@ export const DRILL: Scenario = {
   routThreshold: { macedon: 0, persia: 0 },
   objectives: [],
   units: [
-    { id: ROYAL, side: 'macedon', type: 'lancer', name: 'Royal Squadron', leader: 'Cleitus the Black', x: 8, y: 7 }, // six tiles from where it charges
+    { id: ROYAL, side: 'macedon', type: 'hero', name: 'Royal Squadron', leader: 'Cleitus the Black', x: 8, y: 7 }, // six tiles from where it charges
     { id: PAEONIANS, side: 'macedon', type: 'lighthorse', name: 'Paeonian Scouts', leader: 'Ariston', x: 7, y: 7 },
     { id: PIKES, side: 'macedon', type: 'pike', name: "Coenus's Phalanx", leader: 'Coenus', x: 8, y: 6 },
     { id: AGRIANIANS, side: 'macedon', type: 'javelin', name: 'Agrianians', leader: 'Attalus', x: 8, y: 8 },
@@ -55,7 +55,7 @@ export const DRILL: Scenario = {
   ],
   reinforcements: [],
   characters: [
-    { id: 'alexander', name: 'Alexander', title: 'King of Macedon', side: 'macedon', face: 'alexander', units: [ROYAL] },
+    { id: 'alexander', name: 'Alexander', title: 'King of Macedon', side: 'macedon', face: 'alexander', units: [ROYAL], inPerson: true },
     { id: 'cleitus', name: 'Cleitus the Black', title: 'Commander of the Royal Squadron', side: 'macedon', face: 'cleitus', units: [ROYAL] },
     { id: 'coenus', name: 'Coenus', title: 'Commander of a brigade of the phalanx', side: 'macedon', face: 'coenus', units: [PIKES] },
     { id: 'narrator', name: '331 BC', title: '', side: 'neutral' },
@@ -111,9 +111,10 @@ export const DRILL: Scenario = {
         task: { unit: PIKES, to: { x: 11, y: 6 }, target: SCOUTS },
       },
       {
-        title: 'Heavy cavalry: charge',
+        title: 'The king: charge',
         lines: [
           { speaker: 'alexander', text: 'The Royal Squadron will follow me.', to: 'cleitus' },
+          { speaker: 'narrator', text: 'Alexander rides with the Royal Squadron. The two are one unit, a hero: he moves as heavy cavalry does, hits harder, and friendly units next to him have 2 more Nerve. If he falls, the army loses his command.' },
           { speaker: 'narrator', text: 'Heavy cavalry moves 6 tiles and hits hardest of all at light troops. In a battle, cavalry that attacks at a side or from behind does twice the extra damage that others do. It is weakest against the front of a phalanx.' },
           { speaker: 'narrator', text: 'Horses are afraid of elephants: cavalry beside them has 2 less Nerve. And a scythed chariot has one charge in it: after its first attack it does a quarter of its damage.' },
           { speaker: 'narrator', text: 'A siege has units of its own: siege ships and engines that batter a city wall down, troop ships that land soldiers where it is down, and wall guards, who alone can stand on it. The Units screen tells of each.' },
