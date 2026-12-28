@@ -11,4 +11,7 @@ export const SOUNDS = {
   // blades from the first instant, for the attack is over quickly, and the men behind them; the horses are heard as the cavalry moves, which is another sound
   ride: { text: 'Starts instantly with many swords striking metal at once: a tight burst of sharp steel clashes on bronze armour and iron shield rims, several blades together, close and loud, with a crowd of men shouting and yelling in the background. No lead-in, no horses, no hooves, no bells, no music.', dur: 1.5, takes: 5 },
   arrows: { text: `A volley of many arrows loosed at once: bowstrings twang, a rushing whoosh through the air, then soft thuds into earth and wooden shields. ${FIELD}`, dur: 2, takes: 5 },
+  // laid over an attack by the kinds that have them (UnitLook.over), a take picked each time
+  trumpet: { text: 'An elephant trumpets once, loud and angry, close by: a single rising brass-like blast from the trunk, then a short rumble. Realistic animal recording, outdoors, no music, no people.', dur: 2, takes: 4 },
+  horses: { text: 'Starts instantly: war horses in a fight, a sharp whinny, a snort and a scream from two or three horses close by. Realistic animal recording, outdoors, no hooves, no music, no people.', dur: 1.5, takes: 4 },
 };

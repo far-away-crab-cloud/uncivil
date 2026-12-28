@@ -9,6 +9,8 @@ export interface UnitLook {
   moves?: MoveSound;
   /** What is heard, and seen, when it attacks from close by or fires back. Without one: a volley. */
   strikes?: StrikeSound;
+  /** Recordings of the war laid over its attack, a take of each picked anew every time: an elephant trumpeting, horses. */
+  over?: readonly string[];
   /** How large the dust behind it is when it moves. Without one it raises none. */
   dust?: number;
   /** How large the flash of its fire is. Without one: 0.85. */
