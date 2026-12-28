@@ -39,6 +39,8 @@ declare global {
   interface Window {
     /** The running game, for checks and screenshots from the browser console. Only in development (npm run dev) and in the tests of the screens. */
     __game?: Phaser.Game;
+    /** Set by the browser tests before the page loads: the luck every battle begins with, its opening weather included (e2e/game.ts). */
+    __seed?: number;
   }
 }
 

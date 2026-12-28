@@ -687,7 +687,8 @@ export class BattleScene extends Phaser.Scene {
     const asItWas = this.restore?.replay ? !!this.restore.replay.historical : replay;
     if (asItWas) scenario = { ...scenario, asItWas };
     const edge = campaign && campaignEdge(campaign, scenario);
-    this.state = createGame(scenario, Date.now(), edge ? [edge.unit] : []);
+    // a program that drives the browser may fix the luck, so that a test is the same battle every time, weather and all
+    this.state = createGame(scenario, (navigator.webdriver && window.__seed) || Date.now(), edge ? [edge.unit] : []);
     // the difficulty setting is for a battle against the computer, not for watching, two players or the tutorial
     const m = this.playMode;
     this.state.computer = scenario.tutorial ? undefined : m === 'union' ? 'confederate' : m === 'confederate' ? 'union' : undefined;
