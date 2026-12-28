@@ -275,6 +275,28 @@ export function setTurnSpeed(s: TurnSpeed) {
   keep('turnSpeed', s);
 }
 
+/** How long the banner that opens each turn stays up, in thousandths of a second. 'click': until a click or the space bar. */
+export type BannerTime = 'normal' | 'long' | 'click';
+export const BANNER_MS: Record<BannerTime, number> = { normal: 750, long: 2000, click: Infinity };
+let bannerTime: BannerTime = 'normal';
+
+export const getBannerTime = (): BannerTime => bannerTime;
+
+export function setBannerTime(t: BannerTime) {
+  bannerTime = t;
+  keep('bannerTime', t);
+}
+
+/**
+ * How long a turn's banner stays up. The computer's own turns, when it is only watched, go by more quickly, and never
+ * wait for a click; a banner with more to read than the turn stays that much longer.
+ */
+export const bannerMs = (watching: boolean, lines = 1): number => {
+  const ms = BANNER_MS[bannerTime];
+  if (!isFinite(ms)) return watching ? BANNER_MS.long : Infinity;
+  return (watching && bannerTime === 'normal' ? 450 : ms) + (lines - 1) * 400;
+};
+
 /** Whether times of day are told on the clock of 24 hours or of 12. */
 export type TimeFormat = '24' | '12';
 let timeFormat: TimeFormat = '24';
@@ -433,6 +455,7 @@ export function reloadOptions() {
   screenShake = flag('screenShake', true);
   dialogSeconds = typeof kept.dialogSeconds === 'number' ? halfSeconds(kept.dialogSeconds) : 4;
   turnSpeed = kept.turnSpeed === 'fast' || kept.turnSpeed === 'instant' ? kept.turnSpeed : 'normal';
+  bannerTime = kept.bannerTime === 'long' || kept.bannerTime === 'click' ? kept.bannerTime : 'normal';
   timeFormat = kept.timeFormat === '12' ? '12' : '24';
   const rules = ADVANCED_RULES.map((r) => r.id).filter((r) => !LOOSE_RULES.includes(r) && (FIXED_RULES.includes(r) || flag(RULE + r, ON_AT_FIRST.includes(r))));
   advanced = ruleList([...rules, ...looseRules()]);
