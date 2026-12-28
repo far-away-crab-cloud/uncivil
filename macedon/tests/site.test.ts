@@ -82,8 +82,10 @@ describe('the first page', () => {
   it('is about this game to a search engine and in a shared link, and may be found', () => {
     expect(one(home, /<link rel="canonical" href="([^"]*)"/g)).toEqual([`${SITE}/`]);
     expect(home).toContain('content="index, follow');
-    const seen = home.replace('a tactics game of the American Civil War', '').replace(/<style>[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '');
-    expect(seen).not.toMatch(/Civil War|Confedera|Gettysburg/);
+    // its title, every meta tag, the data and the text under the game: what a reader or a search engine is given
+    const said = [/<title>([^<]*)</g, /<meta [^>]*content="([^"]*)"/g, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, /<main id="about">([\s\S]*?)<\/main>/g].map((find) => one(home, find));
+    for (const part of said) expect(part.length).toBeGreaterThan(0);
+    expect(said.flat().join('\n').replace('a tactics game of the American Civil War', '')).not.toMatch(/Civil War|Confedera|Gettysburg/);
     expect(home).toContain('name="google-site-verification"');
     const data = JSON.parse(one(home, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)[0]) as { '@graph': { name?: string }[] };
     expect(data['@graph'].some((d) => d.name === 'Rather Ancient')).toBe(true);
