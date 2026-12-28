@@ -21,7 +21,7 @@ It has one battle, Gaugamela (October 1, 331 BC), which can be led from either s
 - Pictures for a victory of each side and for a defeat, the two standards, the flags, the medals, the map of Assyria and the picture of Gaugamela.
 - The narrator's notices on papyrus, drawn by script.
 - The music (`macedon/src/audio/tunes.ts`): the menu's tune is written out from the Song of Seikilos, which is some 400 years younger than the battle. The rest was written for this game, as no tune of the time survives.
-- The sounds are made by the engine as it plays (`src/audio/sfx.ts`): a clash of spears and shields, a charge with no gunfire, arrows.
+- The sounds of an attack are recorded (`macedon/art/sounds.ts`, made with ElevenLabs): a clash of spears and shields, cavalry riding in, arrows. The rest is made by the engine as it plays (`src/audio/sfx.ts`).
 
 PixelLab: 46 generations for all of it.
 
@@ -29,7 +29,7 @@ PixelLab: 46 generations for all of it.
 
 - [ ] **A page of its own.** The page's title and the text under the game come from `macedon/page.json` (`warPage` in `vite.config.ts`); the icons, the description for links and the rest of `index.html` are still the Civil War's (TODO.md, "The site and the game's name").
 - [x] **Publishing:** the deploy builds this war from `main` into `/macedon/` each time it runs on `v1.x`, with saves of its own, and asks search engines to leave it alone.
-- [ ] **Recorded sounds,** if the made ones do not do: spears and shields, arrows, chariots, an elephant, horns.
+- [ ] **More recorded sounds:** chariots, an elephant, horns.
 - [ ] **A picture for the papers.** The herald's reports have none (`macedon/src/scenario/papers.ts`).
 - [ ] **A line that opens** to let the chariots through unharmed. The chariots have one charge, and do a quarter of their damage after it: that is all.
 - [ ] **The balance.** The computer against itself, 16 games by the standard rules: the Macedonians won 7 with every number at 0.6 of the first table and 13 at 0.45. It stands at 0.5, not measured further. Battles end around turn 7 of 14.

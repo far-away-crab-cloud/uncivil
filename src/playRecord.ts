@@ -13,7 +13,7 @@ import type { GameState, WinReason } from './engine/types';
 import { battleAside, currentProfile, profiles } from './profiles';
 import { ZONES } from './zones';
 import { SIDE, SIDES, forBoth, isSide, type Side } from './engine/sides';
-import { ROOM, store } from './store';
+import { ROOM, store, WAR } from './store';
 
 declare const __BUILD__: string;
 declare const __VERSION__: string;
@@ -122,7 +122,7 @@ function here(): Where {
     zone,
     language: nav?.language ?? '',
     browser: `${nav?.userAgent ?? ''}${size}`,
-    version: `${typeof __VERSION__ === 'string' ? __VERSION__ : ''} ${typeof __BUILD__ === 'string' ? __BUILD__ : ''}`.trim(),
+    version: versionOf(ROOM, typeof __VERSION__ === 'string' ? __VERSION__ : '', typeof __BUILD__ === 'string' ? __BUILD__ : ''),
   };
 }
 
@@ -181,12 +181,18 @@ export function playRecord(kind: RecordKind, played: Played, where: Where = here
   };
 }
 
+/** Whether a build in this room is a published game: the released one, which has no room, or another war's, whose room is its folder. A build for trying out (/next/) has a room of another name. */
+export const published = (room: string, war: string): boolean => !room || room === war;
+
+/** The version as a record gives it: another war's begins with its folder, so that the rows of two wars can be told apart. */
+export const versionOf = (room: string, version: string, build: string): string => `${room} ${version} ${build}`.trim();
+
 /** Whether records go out from here: from the game as it is published, with a form to send them to. */
 export function recordsGoOut(): boolean {
   if (!FORM || Object.values(ENTRY).some((e) => !e)) return false;
   if (typeof navigator === 'undefined' || navigator.webdriver) return false; // the browser tests
   if (typeof location === 'undefined' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:') return false; // a copy on one's own computer
-  if (ROOM) return false; // a build for trying out, not the released game
+  if (!published(ROOM, WAR)) return false; // a build for trying out, not a published game
   return true;
 }
 

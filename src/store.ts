@@ -6,6 +6,9 @@ declare const __ROOM__: string;
 
 /** The room of this build: empty for the released game, whose keys are as they always were. `ROOM=...` at build time names another (vite.config.ts). */
 export const ROOM = typeof __ROOM__ === 'string' ? __ROOM__ : '';
+declare const __WAR__: string;
+/** The folder of the war this build is of: 'uncivil', or another war's. */
+export const WAR = typeof __WAR__ === 'string' ? __WAR__ : '';
 
 /** Every key the game stores under begins with this. */
 const OURS = 'uncivil.';
