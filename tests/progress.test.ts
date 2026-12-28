@@ -7,7 +7,7 @@ import { awardCampaign, awardMedal, campaignMedal, goalsFor, honorFor, medalCoun
 import { addProfile, badName, currentProfile, putBattleAside, removeProfile, setProfile } from '../src/profiles';
 import { reloadCampaign } from '../src/campaign';
 import { reloadMedals } from '../src/medals';
-import { battlesIn, PLANS, plansFor, WAR, WAR_ORDER, whenFought } from '../src/war/campaigns';
+import { battlesIn, PLANS, plansFor, timelineSpan, WAR, WAR_ORDER, whenFought } from '../src/war/campaigns';
 import { notOffered, OFFERED } from '@setting/scenario/openPlans';
 import { HANDOVERS, OPENINGS } from '@setting/scenario/openings';
 import { BATTLES } from '@setting/scenario/index';
@@ -444,5 +444,11 @@ describe('profiles', () => {
     expect(currentProfile()!.name).toBe('Bob');
     deleteProfile(menu);
     expect(currentProfile()).toBeNull();
+  });
+});
+
+describe('the timeline of the war', () => {
+  it('names the years of the war and has room for its last battle', () => {
+    expect(timelineSpan()).toEqual({ months: 54, years: ['1861', '1862', '1863', '1864', '1865'] });
   });
 });

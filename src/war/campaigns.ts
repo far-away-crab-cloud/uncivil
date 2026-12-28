@@ -49,6 +49,16 @@ export function whenFought(b: Scenario): number {
   return (year - YEAR_ONE) * 12 + month + (Math.min(day, 31) - 1) / 31;
 }
 
+/**
+ * What a timeline of the war shows: the months from the start of its first year until a little after its last battle, in
+ * half years, and the years that begin in them, each as it is written ("1863", "331 BC").
+ */
+export function timelineSpan(): { months: number; years: string[] } {
+  const last = Math.max(...BATTLES.map(whenFought));
+  const months = Math.ceil((last + 2) / 6) * 6;
+  return { months, years: Array.from({ length: Math.ceil(months / 12) }, (_, i) => yearName(YEAR_ONE + i)) };
+}
+
 /** The month and the year, for a number of months after the start of the first year. */
 const monthName = (when: number): string => `${MONTHS[Math.floor(when) % 12]} ${yearName(YEAR_ONE + Math.floor(when / 12))}`;
 
