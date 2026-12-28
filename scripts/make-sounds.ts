@@ -1,4 +1,5 @@
 // Makes the game's sound effects with ElevenLabs and saves them in uncivil/src/assets/sounds. It costs ElevenLabs credits.
+// Another war's are listed in its own folder, <war>/art/sounds.ts, and made with SETTING=<war> before the command.
 //
 //   npx tsx scripts/make-sounds.ts                 list the sounds and which are missing (free)
 //   npx tsx scripts/make-sounds.ts --make          make the missing ones
@@ -10,7 +11,8 @@ import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js';
 import { existsSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const OUT = fileURLToPath(new URL('../uncivil/src/assets/sounds', import.meta.url));
+const WAR = process.env.SETTING ?? 'uncivil';
+const OUT = fileURLToPath(new URL(`../${WAR}/src/assets/sounds/`, import.meta.url));
 const FIELD = 'American Civil War, 1860s, outdoors, realistic, no music, no voices.';
 const BUGLE = 'Solo army bugle, 1860s, played outdoors, bright and clear, no drums, no other instruments, no voices.';
 const DRUM = 'Solo rope-tension military snare drum, 1860s, outdoors, no other instruments, no voices.';
@@ -24,7 +26,7 @@ interface Sound {
   loop?: boolean;
 }
 
-const SOUNDS: Record<string, Sound> = {
+const OURS: Record<string, Sound> = {
   gallop: { text: 'A troop of horses at full gallop on turf, low rumbling thunder of hooves, deep and muffled. Dry close-up recording, no echo, no reverb, no room sound, no music, no voices.', dur: 4, loop: true },
   steamer: { text: 'A small steam paddle gunboat under way, slow engine beat, paddlewheel churning water, close. No music, no voices, no horn.', dur: 4, loop: true },
   train: { text: 'An 1860s wood-burning steam locomotive: one short whistle, then slow heavy chuffing as it rolls along, fading out. No music, no voices.', dur: 4 },
@@ -55,6 +57,8 @@ const SOUNDS: Record<string, Sound> = {
   victory: { text: 'A triumphant army bugle fanfare, rising to a long held high note, with a snare drum roll under the end, 1860s military, outdoors. No voices.', dur: 4 },
   defeat: { text: 'A slow, sad army bugle, three falling notes with a long last one, over slow muffled drum beats, 1860s military funeral, outdoors. No voices.', dur: 4 },
 };
+
+const SOUNDS: Record<string, Sound> = WAR === 'uncivil' ? OURS : (await import(`../${WAR}/art/sounds.ts`)).SOUNDS;
 
 const args = process.argv.slice(2);
 const make = args.includes('--make');

@@ -80,7 +80,7 @@ export default defineConfig(({ mode }) => ({
   resolve: { alias: TREES },
   plugins: [...(SETTING === 'uncivil' ? [] : [warPage]), ...(ROOM ? [notForSearch] : []), ...(mode === 'single' ? [viteSingleFile()] : [versionFile, fileList])],
   // the commit the site was built from, for bug reports (GitHub Actions sets GITHUB_SHA)
-  define: { __ROOM__: JSON.stringify(ROOM), __VERSION__: JSON.stringify(process.env.npm_package_version ?? ''), __BUILD__: JSON.stringify(`${commit} ${new Date().toISOString().slice(0, 10)}`) },
+  define: { __ROOM__: JSON.stringify(ROOM), __WAR__: JSON.stringify(SETTING), __VERSION__: JSON.stringify(process.env.npm_package_version ?? ''), __BUILD__: JSON.stringify(`${commit} ${new Date().toISOString().slice(0, 10)}`) },
   build: {
     outDir: mode === 'single' ? 'dist-single' : SETTING === 'uncivil' ? 'dist' : `dist-${SETTING}`,
     chunkSizeWarningLimit: 2000,

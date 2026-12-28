@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { createGame } from '../src/engine/rules';
+import { published, versionOf } from '../src/playRecord';
 import { countryOf, LOG_MAX, playId, playRecord, sendPlayRecord, sendVisit, visitRecord, type Played, type Where } from '../src/playRecord';
 import { BATTLES } from '@setting/scenario/index';
 import { getPlayRecords, reloadOptions, setPlayRecords } from '../src/ui/settings';
@@ -135,4 +136,16 @@ test('sending is on until the player turns it off, and that is remembered', () =
   setPlayRecords(false);
   reloadOptions();
   expect(getPlayRecords()).toBe(false);
+});
+
+test('the released game and another war\'s published game do, a build for trying out does not', () => {
+  expect(published('', 'uncivil')).toBe(true);
+  expect(published('macedon', 'macedon')).toBe(true);
+  expect(published('uncivil-next', 'uncivil')).toBe(false);
+  expect(published('macedon-next', 'macedon')).toBe(false);
+});
+
+test('another war\'s rows begin with its name', () => {
+  expect(versionOf('', '1.1.4', 'abc1234 2026-12-28')).toBe('1.1.4 abc1234 2026-12-28');
+  expect(versionOf('macedon', '1.1.4', 'abc1234 2026-12-28')).toBe('macedon 1.1.4 abc1234 2026-12-28');
 });

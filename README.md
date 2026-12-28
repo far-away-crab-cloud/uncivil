@@ -299,7 +299,7 @@ short record to a Google Form, as the bug reports are sent (`src/playRecord.ts`)
 the country the computer's clock is set for (found from its time zone in `src/zones.ts`, with no address looked up), the version, the
 campaign, the battle, the side led and how it went, the difficulty and rules, the browser, and at the end the game log and the replay. It shows
 which battles are played, which are left unfinished and how they end. Nothing is sent from a copy run on one's own computer or by the browser
-tests, nor from the balance test or while a replay is watched. It is not announced in the Changes box, nor listed in CHANGES.md: the option and its note say what is sent. The form must stay published to
+tests, nor from the balance test or while a replay is watched, nor from the next version at `/next/`. Another war's published game sends its records to the same form, with the war's folder before the version ("macedon 1.1.4 ..."). It is not announced in the Changes box, nor listed in CHANGES.md: the option and its note say what is sent. The form must stay published to
 anyone with the link; if a question of the form is changed, its `entry` number in `src/playRecord.ts` changes with it.
 
 **Time format** shows times of day as **24H** (17:30, the default) or **12H** (5:30 PM), everywhere but in what people say in words. The battles are written with AM and PM, and `inTime` in `src/ui/settings.ts` turns them into what the player chose.
