@@ -59,6 +59,19 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Left Wing', 'Aristomedes', 'p_archers2 p_aristomedes p_hyrcanians'),
     ]),
   ],
+  // Arrian 2.23.2 for the ships with gangways, 2.20.1 to 2.20.3 and 2.24.1 for the fleets; who had the mole is Curtius 4.3.1, of an earlier day
+  'tyre-332bc': [
+    army('Army of Macedon', 'Alexander', '', [
+      corps('The Assault', 'Alexander', 'm_royal m_admetus m_coenus m_rams1 m_rams2'),
+      corps('On the Mole', 'Craterus', 'm_craterus m_archers m_engines'),
+      corps('Phoenician Fleet', 'Gerostratus', 'm_aradus m_sidon'),
+      corps('Fleet of Cyprus', 'Pnytagoras', 'm_cyprus1 m_cyprus2'),
+    ]),
+    army('City of Tyre', 'Azemilcus', 'p_temple p_agenor p_citizens1', [
+      corps('On the Wall', 'Officers of the Tyrians', 'p_wall_s1 p_wall_s2 p_wall_e1 p_wall_e2 p_wall_n1 p_wall_n2 p_wall_w'),
+      corps('In the Harbors', 'Officers of the Tyrian fleet', 'p_galley1 p_galley2 p_galley3 p_galley4'),
+    ]),
+  ],
   'gaugamela-331bc': [
     army('Army of Macedon', 'Alexander', 'm_royal m_league1 m_league2 m_campguard', [
       corps('Right Wing', 'Alexander', 'm_companions m_hypaspists m_balacrus m_archers m_agrianians m_prodromoi m_menidas m_cleander'),

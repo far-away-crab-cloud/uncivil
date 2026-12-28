@@ -7,11 +7,12 @@ import { FRONT_CUT } from '@core/engine/facing';
 import { HORSES_FEAR, STAMPEDE } from '@core/engine/morale';
 import { CHARGE_SPENT } from '@core/engine/rules';
 import type { UnitType } from '@core/engine/types';
+import { BATTER } from '@core/engine/works';
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 /** The headings in the list, in order. */
-export const UNIT_GROUPS = ['Foot', 'Horse', 'Missiles', 'Terrors'] as const;
+export const UNIT_GROUPS = ['Foot', 'Horse', 'Missiles', 'Terrors', 'Sieges'] as const;
 
 export interface UnitNotes {
   group: (typeof UNIT_GROUPS)[number];
@@ -114,6 +115,51 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
       `Every enemy mounted unit next to it has ${HORSES_FEAR} less Nerve. Its own side's horses know it.`,
       `If it routs it runs through its own side: each unit beside it loses up to ${STAMPEDE}.`,
       'So keep it from being hit hard, and do not stand your best units beside it.',
+    ],
+  },
+  galley: {
+    group: 'Sieges',
+    card: 'Sinks other ships',
+    tips: [
+      'It does more to another ship than anything else does. Sink the siege ships and the troop ships first: they cannot hit back.',
+      'In a siege, keep yours between the enemy\'s galleys and the ships that carry your rams and your troops.',
+      'Its archers do a little to men on a wall or on the shore. It does not count toward the strength of an army.',
+    ],
+  },
+  ramship: {
+    group: 'Sieges',
+    card: `Batters a wall: up to ${BATTER} a turn`,
+    tips: [
+      `Move it next to a city wall and batter: up to ${BATTER} off the wall each turn, less when the ship is hurt.`,
+      'Two on the same tile of wall bring it down in half the time. A weak stretch of wall is worth the longer way round.',
+      'The men on the wall hit it every turn it lies there, and a galley sinks it. Guard it.',
+    ],
+  },
+  transport: {
+    group: 'Sieges',
+    card: 'Puts its troops ashore',
+    tips: [
+      'It carries the troops its card names. Next to a breach, a quay or a beach it lands them on a free tile, and from then on the unit is those troops.',
+      'It can move and land in the same turn. The troops fight from the next.',
+      'If it is sunk, the troops are lost with it. Keep it back until the wall is down.',
+    ],
+  },
+  garrison: {
+    group: 'Sieges',
+    card: 'Only they stand on a city wall',
+    tips: [
+      'On the wall it has 3 stars of cover, and it reaches 2 tiles: every ship under the wall is in reach.',
+      'It hits siege ships and troop ships hardest. Go where the rams are.',
+      'When the wall under it is battered down it stands in the breach, with 1 star. That is where the enemy will land.',
+    ],
+  },
+  engine: {
+    group: 'Sieges',
+    card: `Batters a wall: up to ${BATTER} a turn`,
+    tips: [
+      'It throws stones 2 to 3 tiles, over a wall too, and cannot move and throw in the same turn.',
+      `Next to a city wall it batters it: up to ${BATTER} a turn. It moves 1 tile a turn, so it needs a road or a mole laid for it.`,
+      'It cannot fight hand to hand. Keep men on foot beside it.',
     ],
   },
 };

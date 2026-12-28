@@ -23,12 +23,12 @@ def raw(*path):
 
 # ---- the units: the Army style Big heads --------------------------------------------------------------------------------------
 # Both sheets are 4 by 4 cells of 64, all facing right. KINDS is the order of the columns, as in macedon/src/ui/armySets.ts.
-KINDS = 'pike guard hoplite levy lancer lighthorse horsearcher javelin archer chariot elephant colors'.split()
+KINDS = 'pike guard hoplite levy lancer lighthorse horsearcher javelin archer chariot elephant galley ramship transport garrison engine colors'.split()
 CELLS = {
     'macedon': dict(pike=(0, 0), guard=(0, 1), hoplite=(0, 2), levy=(0, 1), lancer=(0, 3), lighthorse=(1, 0), horsearcher=(1, 1), javelin=(1, 2), archer=(1, 3),
-                    chariot=(2, 0), elephant=(2, 1), colors=(2, 3)),
+                    chariot=(2, 0), elephant=(2, 1), colors=(2, 3), galley='galley', ramship='ramship', transport='transport', garrison=(0, 2), engine='engine'),
     'persia': dict(pike=(0, 0), guard=(0, 1), hoplite=(0, 2), levy=(0, 0), lancer=(0, 3), lighthorse=(1, 0), horsearcher=(1, 1), javelin=(1, 2), archer=(1, 3),
-                   chariot=(2, 0), elephant=(2, 1), colors=(2, 3)),
+                   chariot=(2, 0), elephant=(2, 1), colors=(2, 3), galley='galley-tyre', ramship='ramship', transport='transport', garrison=(1, 3), engine='engine'),
 }
 # What else is on the sheets: the king, mounted or in his chariot, a wagon or a camel, a tent, a trumpeter, a man at rest.
 EXTRA = dict(king=(2, 2), baggage=(3, 0), tent=(3, 1), herald=(3, 2), rest=(3, 3))
@@ -37,6 +37,9 @@ GROUND = 62  # the row under a figure's feet, as SET_GROUND in src/ui/figures.ts
 
 
 def cell(side, at):
+    # a name is a picture of its own in pixellab/siege: the ships and the engines, drawn after the sheets were
+    if isinstance(at, str):
+        return raw('siege', at + '.png')
     r, c = at
     return SHEETS[side].crop((c * 64, r * 64, c * 64 + 64, r * 64 + 64))
 
@@ -167,7 +170,7 @@ def flags():
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle to a column and a gray one after them.
 METALS = [((190, 120, 62), (126, 72, 34), (232, 168, 108)), ((186, 192, 204), (112, 120, 136), (238, 242, 248)), ((238, 190, 56), (160, 112, 24), (255, 232, 140))]
 GRAY = ((150, 150, 150), (96, 96, 96), (196, 196, 196))
-RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'issus': ((70, 60, 130), (240, 196, 60)), 'gates': ((96, 96, 104), (232, 226, 210)), 'hydaspes': ((40, 120, 84), (240, 196, 60)), 'chaeronea': ((52, 96, 168), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
+RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'issus': ((70, 60, 130), (240, 196, 60)), 'gates': ((96, 96, 104), (232, 226, 210)), 'hydaspes': ((40, 120, 84), (240, 196, 60)), 'chaeronea': ((52, 96, 168), (232, 226, 210)), 'tyre': ((120, 40, 110), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
            'macedon': ((176, 36, 44), (240, 196, 60)), 'persia': ((38, 70, 150), (240, 196, 60))}
 
 
@@ -232,6 +235,14 @@ def medal(what, metal, size=(44, 64), big=1):
         d.ellipse((cx - 1, cy - 10, cx + 8, cy - 1), fill=dark + (255,))
         d.polygon([(cx + 6, cy - 6), (cx + 10, cy - 5), (cx + 7, cy - 2)], fill=dark + (255,))
         d.point((cx + 5, cy - 6), fill=light + (255,))
+    elif what == 'tyre':
+        # a wall with battlements, a breach in it, and the sea under it
+        d.rectangle((cx - 10, cy - 2, cx - 2, cy + 5), fill=dark + (255,))
+        d.rectangle((cx + 3, cy - 2, cx + 10, cy + 5), fill=dark + (255,))
+        for k in (-10, -6, 3, 7):
+            d.rectangle((cx + k, cy - 6, cx + k + 2, cy - 2), fill=dark + (255,))
+        d.polygon([(cx - 2, cy + 5), (cx - 2, cy + 1), (cx + 1, cy + 3), (cx + 3, cy + 2), (cx + 3, cy + 5)], fill=dark + (255,))
+        d.line([(cx - 10 + k * 2, cy + 8 + round(math.sin(k * 1.2))) for k in range(11)], fill=dark + (255,))
     elif what == 'scouts':
         # a horse's head
         d.polygon([(cx - 6, cy + 8), (cx - 3, cy - 3), (cx + 1, cy - 9), (cx + 3, cy - 5), (cx + 8, cy + 1), (cx + 6, cy + 4), (cx + 1, cy + 1), (cx + 3, cy + 8)], fill=dark + (255,))
@@ -240,7 +251,7 @@ def medal(what, metal, size=(44, 64), big=1):
 
 
 def medals():
-    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'chaeronea', 'gray']
+    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'chaeronea', 'tyre', 'gray']
     sheet = Image.new('RGBA', (44 * len(battles), 192), (0, 0, 0, 0))
     for row, metal in enumerate(METALS):
         for col, what in enumerate(battles):
@@ -517,6 +528,7 @@ def generated():
     save(raw('raw', 'place-gates.png').convert('RGB'), 'places', 'the-gorge.png')
     save(raw('raw', 'place-hydaspes.png').convert('RGB'), 'places', 'the-hydaspes.png')
     save(raw('raw', 'place-chaeronea.png').convert('RGB'), 'places', 'chaeronea.png')
+    save(raw('raw', 'place-tyre.png').convert('RGB'), 'places', 'the-mole.png')
     save(raw('raw', 'generals.png'), 'menu', 'generals.png')
     for name in ('macedon-victory', 'persia-victory', 'defeat'):
         save(raw('raw', name + '.png'), 'scenes', name + '.png')

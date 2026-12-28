@@ -116,6 +116,7 @@ export const DRILL: Scenario = {
           { speaker: 'alexander', text: 'The Royal Squadron will follow me.', to: 'cleitus' },
           { speaker: 'narrator', text: 'Heavy cavalry moves 6 tiles and hits hardest of all at light troops. In a battle, cavalry that attacks at a side or from behind does twice the extra damage that others do. It is weakest against the front of a phalanx.' },
           { speaker: 'narrator', text: 'Horses are afraid of elephants: cavalry beside them has 2 less Nerve. And a scythed chariot has one charge in it: after its first attack it does a quarter of its damage.' },
+          { speaker: 'narrator', text: 'A siege has units of its own: siege ships and engines that batter a city wall down, troop ships that land soldiers where it is down, and wall guards, who alone can stand on it. The Units screen tells of each.' },
         ],
         hint: 'Move the Royal Squadron to the gold tile, then click the Persian Picket to attack it.',
         task: { unit: ROYAL, to: { x: 12, y: 9 }, target: PICKET },

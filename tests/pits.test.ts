@@ -89,12 +89,13 @@ describe('Dig rifle pits', () => {
     expect(coverAt(pits, 0, 0)).toBe(3);
   });
 
-  it('is not in the tutorial, has its label and help, and is written last in a replay', () => {
+  it('is not in the tutorial, has its label and help, and keeps its place in a replay', () => {
     const lesson = ground({ tutorial: { steps: [] } });
     expect(offered(lesson, 'a')).toEqual([]);
     expect(WORK_LABEL.pit).toBe('Dig rifle pits');
     expect(WORK_HELP.pit).toMatch(/1 star of cover more/);
-    expect(WORKS[WORKS.length - 1]).toBe('pit');
+    // a replay names work by its place in the list: the two of a siege came after it
+    expect(WORKS.slice(-3)).toEqual(['pit', 'batter', 'land']);
   });
 });
 

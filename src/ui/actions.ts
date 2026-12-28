@@ -38,6 +38,8 @@ export const ACTIONS: readonly (Action & { group: string })[] = [
   { group: 'Orders', id: 'orderDouse', name: 'Put out fire', keys: ['O'], places: ['battle'] },
   { group: 'Orders', id: 'orderTend', name: 'Tend wounded', keys: ['R'], places: ['battle'] },
   { group: 'Orders', id: 'orderMine', name: 'Fire mine', keys: ['X'], places: ['battle'] },
+  { group: 'Orders', id: 'orderBatter', name: 'Batter wall', keys: ['J'], places: ['battle'] },
+  { group: 'Orders', id: 'orderLand', name: 'Land troops', keys: ['Z'], places: ['battle'] },
   // which way to face, once Face is chosen: nothing else has keys then, so they can be the arrows
   { group: 'Orders', id: 'faceNorth', name: 'Face north', keys: ['ArrowUp'], places: ['facing'] },
   { group: 'Orders', id: 'faceEast', name: 'Face east', keys: ['ArrowRight'], places: ['facing'] },

@@ -43,6 +43,8 @@ const LIVES: Record<string, [page: string, years: string]> = {
   demosthenes: ['Demosthenes', '384–322 BC'],
   chares: ['Chares_of_Athens', 'fourth century BC'],
   theagenes: ['Battle_of_Chaeronea_(338_BC)', 'died 338 BC'],
+  azemilcus: ['Azemilcus,_King_of_Tyre', 'king about 349 to 332 BC'],
+  diades: ['Diades_of_Pella', 'fourth century BC'],
   porus: ['Porus', 'died between 321 and 315 BC'],
   taxiles: ['Taxiles', 'fourth century BC'],
   seleucus: ['Seleucus_I_Nicator', 'c. 358–281 BC'],

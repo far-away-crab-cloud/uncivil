@@ -69,6 +69,7 @@ function makeUnit(spec: UnitSpec): Unit {
     hp: spec.hp ?? 100,
     start: spec.hp ?? 100,
     ...(spec.under && { under: spec.under }),
+    ...(spec.carries && { carries: spec.carries }),
     moved: false,
     acted: false,
     order: spec.order ?? { kind: 'attack' },
@@ -521,7 +522,7 @@ function fullReach(state: GameState, unit: Unit): Map<string, ReachNode> {
 }
 
 /** Guns on high ground reach one tile further. */
-export const isHigh = (t: Terrain): boolean => t === 'hill' || t === 'fort';
+export const isHigh = (t: Terrain): boolean => t === 'hill' || t === 'fort' || t === 'wall';
 
 /** Guns that reach further from high ground. A mortar throws its shells up steeply anyway, and gains nothing. */
 export const gainsHeight = (type: UnitType): boolean => UNIT_STATS[type].guns && !can(type, 'lobs');
@@ -560,7 +561,7 @@ export const isStorm = (state: GameState): boolean => wetPowder(state) > 0;
 export const blindFire = (state: GameState, u: { id: string }) => (state.scenario.blindFire?.units.includes(u.id) ? state.scenario.blindFire : undefined);
 
 /** What a shot cannot pass through on its way to something further off. */
-export const BLOCKS_FIRE: Terrain[] = ['woods', 'hill', 'house', 'town', 'fort'];
+export const BLOCKS_FIRE: Terrain[] = ['woods', 'hill', 'house', 'town', 'fort', 'wall'];
 
 /**
  * The guns that fire over a wall: earthworks, a trench or the wall of a fort is low, and a cannon's shot goes over it. Rifles are
@@ -1325,10 +1326,10 @@ export const fights = (u: { type: string }): boolean => !NONCOMBATANTS.includes(
 /**
  * Units that count toward an army's strength, and so toward whether it breaks: its fighting men, but not engineers
  * or signal corps, who are too few to hold a line, and whose safety behind it should not keep an army from breaking.
- * Boats only count in a battle of ships.
+ * Boats only count in a battle of ships, and when they have troops aboard: those are the army.
  */
-export const inLine = (u: { type: string }, sc: { naval?: boolean }): boolean =>
-  fights(u) && !canAny(u.type, 'builds', 'signals') && (!!sc.naval || !isBoat(u));
+export const inLine = (u: { type: string; carries?: string }, sc: { naval?: boolean }): boolean =>
+  fights(u) && !canAny(u.type, 'builds', 'signals') && (!!sc.naval || !isBoat(u) || !!u.carries);
 
 export const isBoat = (u: { type: string }): boolean => can(u.type, 'sails');
 

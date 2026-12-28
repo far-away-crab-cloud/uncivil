@@ -8,11 +8,11 @@ import { crabAlive } from './crab';
 import { ablazeAt } from './wildfire';
 import { recordLoss } from './casualties';
 import { AID_SHARE, AID_STRENGTH, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, TERRAIN, UNIT_STATS } from './data';
-import { checkVictory, coverAt, fights, hasRule, inBounds, isBoat, key, manhattan, MAX_COVER, neighbors, pitAt, terrainAt, unitAt } from './rules';
+import { checkVictory, coverAt, fights, hasRule, inBounds, inLine, isBoat, key, manhattan, MAX_COVER, neighbors, pitAt, terrainAt, unitAt } from './rules';
 import type { GameState, Point, Side, Terrain, Unit, UnitType, Work } from './types';
 import { can } from './kinds';
 
-export type WorkKind = 'bridge' | 'burn' | 'dig' | 'pit' | 'mine' | 'tend' | 'douse' | 'dismount' | 'mount' | 'spike' | 'clear';
+export type WorkKind = 'bridge' | 'burn' | 'dig' | 'pit' | 'mine' | 'tend' | 'douse' | 'dismount' | 'mount' | 'spike' | 'clear' | 'batter' | 'land';
 
 /** Water a bridge can be laid over. */
 const BRIDGEABLE: Terrain[] = ['river', 'water'];
@@ -21,7 +21,10 @@ const DIGGABLE: Terrain[] = ['plain', 'woods', 'corn', 'stubble', 'road'];
 /** Open ground that spiked logs can be set on. */
 const SPIKABLE: Terrain[] = ['plain', 'road'];
 
-export const WORK_LABEL: Record<WorkKind, string> = { bridge: 'Lay bridge', burn: 'Burn bridge', dig: 'Dig in', pit: 'Dig rifle pits', mine: 'Fire mine', tend: 'Tend wounded', douse: 'Put out fire', dismount: 'Dismount', mount: 'Mount up', spike: 'Spiked Logs', clear: 'Clear logs' };
+/** What a ram at full strength knocks off a wall in a turn. One at half strength does half of it, and never less than 1. */
+export const BATTER = 5;
+
+export const WORK_LABEL: Record<WorkKind, string> = { bridge: 'Lay bridge', burn: 'Burn bridge', dig: 'Dig in', pit: 'Dig rifle pits', mine: 'Fire mine', tend: 'Tend wounded', douse: 'Put out fire', dismount: 'Dismount', mount: 'Mount up', spike: 'Spiked Logs', clear: 'Clear logs', batter: 'Batter wall', land: 'Land troops' };
 
 export const WORK_HELP: Record<WorkKind, string> = {
   bridge: 'Lay a pontoon bridge on the creek or deep water next to the engineers. Anyone can cross it from next turn. Wide water takes a bridge a tile at a time: drag over all of it, and they build it by themselves.',
@@ -34,8 +37,40 @@ export const WORK_HELP: Record<WorkKind, string> = {
   spike: 'Set logs with sharpened stakes on a free tile of field or road next door. Men on foot push through slowly and are hit 20% harder there, and horses, guns and wagons cannot cross: not the enemy\'s, and not yours.',
   clear: 'Clear away spiked logs next door, or where the engineers stand, whoever set them. The ground is as it was before.',
   dismount: 'Dismount and fight on foot from next turn: 3 tiles a turn, and able to take objectives, but with weaker hits than infantry. The unit is done for this turn.',
+  batter: `Batter the city wall next to the unit: up to ${BATTER} off its strength, less if the unit is hurt. At 0 the wall is a breach that troops on foot can climb. The unit can move up to the wall first, and is done for this turn.`,
+  land: 'Put the troops aboard ashore on a free tile next to the ship: a breach, a quay or a beach. From then on the unit is those troops, and the ship is gone. They are done for this turn.',
   mount: 'Back on the horses: from next turn the unit rides as cavalry again, and can no longer take objectives. It is done for this turn.',
 };
+
+/** The strength a tile of city wall starts with: the battle's, or that of the stretch it belongs to. 0 where there is no wall. */
+export function wallFull(state: GameState, at: Point): number {
+  const walls = state.scenario.walls;
+  if (!walls) return 0;
+  const part = walls.parts?.find(({ area: [x0, y0, x1, y1] }) => at.x >= x0 && at.x <= x1 && at.y >= y0 && at.y <= y1);
+  return part?.strength ?? walls.strength;
+}
+
+/** The strength a tile of city wall has left. 0 where no wall stands. */
+export function wallLeft(state: GameState, at: Point): number {
+  if (terrainAt(state, at.x, at.y) !== 'wall') return 0;
+  return state.works?.filter((w) => w.x === at.x && w.y === at.y && w.wall !== undefined).pop()?.wall ?? wallFull(state, at);
+}
+
+/** What this unit would knock off a wall now. */
+export const batterOf = (u: Pick<Unit, 'hp'>): number => Math.max(1, Math.round((BATTER * u.hp) / 100));
+
+/** The walls a ram could batter from `from`: it can move up to them first. Only where the battle's walls can fall. */
+function wallsNear(state: GameState, u: Unit, from: Point): Point[] {
+  if (!can(u.type, 'batters') || u.acted || u.routed || !state.scenario.walls || crabAlive(state)) return [];
+  return neighbors(state, from.x, from.y).filter((p) => wallLeft(state, p) > 0);
+}
+
+/** Where a ship could put its troops ashore from `from`: a free tile next to it that they can stand on. It can move there first. */
+function landings(state: GameState, u: Unit, from: Point): Point[] {
+  const troops = u.carries;
+  if (!troops || u.acted || u.routed || crabAlive(state)) return [];
+  return neighbors(state, from.x, from.y).filter((p) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[troops]) && !unitAt(state, p.x, p.y) && !ablazeAt(state, p));
+}
 
 /** Whether this unit can work this turn from `from`: engineers who have not moved and stay put. */
 export function canWorkFrom(state: GameState, u: Unit, from: Point): boolean {
@@ -86,6 +121,8 @@ function pitsHere(state: GameState, u: Unit, from: Point): boolean {
 /** The tiles this unit could do this kind of work on from `from`. */
 export function workTiles(state: GameState, u: Unit, from: Point, kind: WorkKind): Point[] {
   if (kind === 'tend') return patients(state, u, from);
+  if (kind === 'batter') return wallsNear(state, u, from);
+  if (kind === 'land') return landings(state, u, from);
   if (kind === 'dismount' || kind === 'mount') return canChange(state, u, from, kind === 'mount' ? UNIT_STATS[u.type].mounted : UNIT_STATS[u.type].afoot) ? [from] : [];
   if (kind === 'douse') return crabAlive(state) ? [] : fireNear(state, u, from);
   if (kind === 'pit') return pitsHere(state, u, from) ? [{ x: from.x, y: from.y }] : [];
@@ -152,7 +189,7 @@ function fireMine(state: GameState, u: Unit): Work {
 
 /** Every kind of work the unit could do from `from`, with its tiles. */
 export function workOptions(state: GameState, u: Unit, from: Point): { kind: WorkKind; tiles: Point[] }[] {
-  return (['douse', 'tend', 'mine', 'bridge', 'burn', 'dig', 'pit', 'spike', 'clear', 'dismount', 'mount'] as WorkKind[]).map((kind) => ({ kind, tiles: workTiles(state, u, from, kind) })).filter((o) => o.tiles.length);
+  return (['douse', 'tend', 'mine', 'batter', 'land', 'bridge', 'burn', 'dig', 'pit', 'spike', 'clear', 'dismount', 'mount'] as WorkKind[]).map((kind) => ({ kind, tiles: workTiles(state, u, from, kind) })).filter((o) => o.tiles.length);
 }
 
 /** What a burned bridge leaves: deep water if it was laid on it or stands in it, else a creek. */
@@ -203,6 +240,29 @@ export function doWork(state: GameState, u: Unit, kind: WorkKind, at: Point): Wo
     return { x: at.x, y: at.y, terrain: was, was };
   }
   if (kind === 'tend') return tend(state, u, unitAt(state, at.x, at.y)!, was);
+  if (kind === 'batter') {
+    const left = Math.max(0, wallLeft(state, at) - batterOf(u));
+    u.acted = u.moved = true;
+    // a wall that still stands is the same ground with less of it: the grid is replaced all the same, so that its picture is drawn again
+    const work: Work = left ? { x: at.x, y: at.y, terrain: 'wall', was: 'wall', wall: left } : { x: at.x, y: at.y, terrain: 'breach', was: 'wall' };
+    (state.works ??= []).push(work);
+    setTerrain(state, at, work.terrain);
+    state.log.push(left ? `${u.name} batters the wall: ${left} of ${wallFull(state, at)} left.` : `${u.name} breaks the wall!`);
+    return work;
+  }
+  if (kind === 'land') {
+    const troops = u.carries!;
+    const counted = inLine(u, state.scenario);
+    u.type = troops;
+    delete u.carries;
+    u.x = at.x;
+    u.y = at.y;
+    u.acted = u.moved = true;
+    // men who were cargo are in the line from now on
+    if (!counted && inLine(u, state.scenario)) state.fielded[u.side] += u.hp;
+    state.log.push(`${u.name}: ashore.`);
+    return { x: at.x, y: at.y, terrain: was, was };
+  }
   if (kind === 'pit') {
     // the ground is what it was, with pits in it: the grid is replaced all the same, so that the cover is worked out again
     const pit: Work = { x: at.x, y: at.y, terrain: was, was, pit: true };
