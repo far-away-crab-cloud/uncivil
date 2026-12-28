@@ -867,8 +867,8 @@ Nobody won the real battle, so here either side can win by taking a place.
 
 #### Sailor's Creek
 
-- **Union** wins by keeping six Confederate units from leaving by the west edge of the map until the end of turn 12, or by breaking the Confederate force (below 20%).
-- **Confederates** win by moving six units off the west edge by then, or by breaking the Union force (below 20%).
+- **Union** wins by keeping seven Confederate units from leaving by the west edge of the map until the end of turn 12, or by breaking the Confederate force (below 20%).
+- **Confederates** win by moving seven units off the west edge by then, or by breaking the Union force (below 20%).
 - Union reinforcements arrive on turns 2, 3, 5 and 6, and Confederate ones on turns 2 to 4.
 
 #### Appomattox Court House

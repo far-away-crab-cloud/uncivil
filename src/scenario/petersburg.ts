@@ -188,6 +188,7 @@ export const PETERSBURG: Scenario = {
       "The ditch in front of the trenches slows infantry, and stops cavalry and cannon. It has four gaps, where the two roads and the two railroads go through. Keep men and cannon at those.",
       "You can not hold the trenches all day. Make every hour cost something. Harrison's Creek is the next place to stand, and after that there is only the city.",
       "Maj. Gen. Robert Hoke's division is coming from the north, one brigade at a time: by train on turn 6, and on foot on turns 7 and 8.",
+      "The courthouse is all that you have to keep. Archer's Militia (50 health) and the Men from the Hospitals (40 health) do not hold it for long, so put Hagood's South Carolinians, the brigade that comes by train on turn 6, on the courthouse itself.",
       'VICTORY: If you hold the courthouse in Petersburg until midnight (the end of turn 12), or break the Union army (reduce it below 20% strength), then you have won.',
       'DEFEAT: If the Union captures the courthouse, or you fall below 20% strength once all of your men have come, then the city is lost and you will lose.',
     ],

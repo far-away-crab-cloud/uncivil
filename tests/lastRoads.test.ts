@@ -1,4 +1,4 @@
-// The last two battles of Lee's army can be won by getting men away: six units at Sailor's Creek, and at Appomattox Court House six by the
+// The last two battles of Lee's army can be won by getting men away: seven units at Sailor's Creek, and at Appomattox Court House six by the
 // Lynchburg Road, as most of Fitz Lee's cavalry really did, and two more.
 import { describe, expect, it } from 'vitest';
 import { awayCount, createGame, escape, leavesMap, mayLeave, STANDARD_RULES } from '../src/engine/rules';
@@ -39,15 +39,15 @@ describe('Appomattox Court House', () => {
 });
 
 describe("Sailor's Creek", () => {
-  it('is won by the Confederates when six units have left by the west edge', () => {
+  it('is won by the Confederates when seven units have left by the west edge, and not by six', () => {
     const s = game('sailors-creek-1865');
-    leave(s, 5);
+    leave(s, 6);
     expect(s.result).toBeNull();
     leave(s, 1);
     expect(s.result).toMatchObject({ winner: 'confederate', reason: 'objective' });
     const told = findBattle('sailors-creek-1865')!.briefing;
-    expect(told.confederate.join(' ')).toMatch(/any six of your units/);
-    expect(told.union.join(' ')).toMatch(/no more than five Confederate units/);
+    expect(told.confederate.join(' ')).toMatch(/any seven of your units/);
+    expect(told.union.join(' ')).toMatch(/no more than six Confederate units/);
   });
 });
 
@@ -55,8 +55,8 @@ describe('a replay of the last two battles from before 0.20.2', () => {
   const record = (id: string) => new Recorder(start(findBattle(id)!, 'standard', 1), { battle: id, mode: 'watch', annihilation: false, advanced: [], build: 'test' }).finish(null, 1);
   const then = (id: string, fires: number) => new Player({ ...record(id), fires: fires as Replay['fires'] }).begin()!.scenario.exit;
 
-  it('has eight to get away at Sailor\'s Creek, and no way out at Appomattox, and from before 0.24.39 five to get away there', () => {
-    expect([then('sailors-creek-1865', 25)?.need, then('sailors-creek-1865', 26)?.need]).toEqual([8, 6]);
+  it('has eight to get away at Sailor\'s Creek and then six, and no way out at Appomattox and then five', () => {
+    expect([25, 26, 48, 49].map((level) => then('sailors-creek-1865', level)?.need)).toEqual([8, 6, 6, 7]);
     expect([then('appomattox-1865', 25), then('appomattox-1865', 26)?.need, then('appomattox-1865', 47)?.need, then('appomattox-1865', 48)?.need]).toEqual([undefined, 5, 5, 6]);
   });
 });

@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 0.24.40
+
+- **Sailor's Creek: seven Confederate units must get away, not six.** With six, exactly six got away on turn 9 in most games, and a Union player could not stop it. With seven the Union wins if it fights for the two crossings, and a Confederate who marches straight for them still gets seven away in 9 games of 12.
+- **Petersburg:** the Confederate orders say to put Hagood's South Carolinians, who come by train on turn 6, on the courthouse.
+
 ## 0.24.39
 
 - **Appomattox Court House: six Confederate units must get away, not five.** The four cavalry brigades ride round the Union's flank and are off the map by turn 3 whatever the Union does, so with five the Union lost as soon as any one of the other eight got through. Now it is the cavalry and two more. Both sets of orders say so, and the Union's say to keep a unit on the crossroads and put the infantry across the Lynchburg Road.
