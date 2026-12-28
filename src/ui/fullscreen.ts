@@ -79,14 +79,14 @@ export function fillScreenWhenInstalled(): void {
   if (!installed || apple || android || !allowed() || matchMedia('(display-mode: fullscreen)').matches) return;
   let windowed = false;
   try {
-    windowed = localStorage.getItem(WINDOW_KEY) === '1';
+    windowed = store.getItem(WINDOW_KEY) === '1';
   } catch {
     // no storage: fill the screen every time
   }
   watchScreen(() => {
     try {
-      if (isFullscreen()) localStorage.removeItem(WINDOW_KEY);
-      else localStorage.setItem(WINDOW_KEY, '1');
+      if (isFullscreen()) store.removeItem(WINDOW_KEY);
+      else store.setItem(WINDOW_KEY, '1');
     } catch {
       // not remembered, then
     }
@@ -211,6 +211,7 @@ function installSteps(): Steps {
 }
 
 import { boxLook } from './boxLook';
+import { store } from '../store';
 
 const CSS = `
 #fullscreen-steps { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;

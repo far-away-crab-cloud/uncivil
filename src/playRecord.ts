@@ -13,6 +13,7 @@ import type { GameState, WinReason } from './engine/types';
 import { battleAside, currentProfile, profiles } from './profiles';
 import { ZONES } from './zones';
 import { SIDE, SIDES, forBoth, isSide, type Side } from './engine/sides';
+import { ROOM, store } from './store';
 
 declare const __BUILD__: string;
 declare const __VERSION__: string;
@@ -96,10 +97,10 @@ const ID_KEY = 'uncivil.playId';
 /** A number made up for this browser, the same for all its profiles: it tells two players of one name apart, and says nothing else. */
 export function playId(): string {
   try {
-    const kept = localStorage.getItem(ID_KEY);
+    const kept = store.getItem(ID_KEY);
     if (kept && /^[0-9a-f]{10}$/.test(kept)) return kept;
     const id = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => b.toString(16).padStart(2, '0')).join('');
-    localStorage.setItem(ID_KEY, id);
+    store.setItem(ID_KEY, id);
     return id;
   } catch {
     return 'none';
@@ -185,6 +186,7 @@ export function recordsGoOut(): boolean {
   if (!FORM || Object.values(ENTRY).some((e) => !e)) return false;
   if (typeof navigator === 'undefined' || navigator.webdriver) return false; // the browser tests
   if (typeof location === 'undefined' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:') return false; // a copy on one's own computer
+  if (ROOM) return false; // a build for trying out, not the released game
   return true;
 }
 

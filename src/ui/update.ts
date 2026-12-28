@@ -3,6 +3,7 @@
 // version.json, and the game asks for that file, past every cache, and compares.
 
 import { COMMIT } from './bugReport';
+import { session } from '../store';
 
 /** The version this tab has already reloaded for, so that it never reloads twice for the same one. */
 const TRIED_KEY = 'uncivil.updateTried';
@@ -48,8 +49,8 @@ export async function updateAtStart(): Promise<boolean> {
   const newer = await Promise.race([ask(), new Promise<boolean>((done) => setTimeout(() => done(false), PATIENCE))]);
   if (!newer || !newest) return false;
   try {
-    if (sessionStorage.getItem(TRIED_KEY) === newest) return false; // it did not help: the main menu still offers it
-    sessionStorage.setItem(TRIED_KEY, newest);
+    if (session.getItem(TRIED_KEY) === newest) return false; // it did not help: the main menu still offers it
+    session.setItem(TRIED_KEY, newest);
   } catch {
     return false; // without a memory it could reload forever
   }

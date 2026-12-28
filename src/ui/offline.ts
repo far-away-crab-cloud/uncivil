@@ -4,10 +4,11 @@
 // phone's home screen, also gets all of the others, about 15 MB, in the background: a visitor to the web page
 // should not have to pay for a download that they never asked for.
 
+import { cacheName } from '../store';
 import { installed } from './fullscreen';
 
 /** The same name as in public/sw.js. */
-const CACHE = 'uncivil-files';
+const CACHE = cacheName(new URL('./', document.baseURI).pathname);
 /** Downloads at the same time. */
 const LANES = 4;
 /** Wait this long, so as not to compete with the game for the network while it starts. */

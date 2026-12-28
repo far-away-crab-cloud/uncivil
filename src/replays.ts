@@ -6,6 +6,7 @@ import { own } from './profiles';
 import { WORKS, type Replay } from './replay';
 import { findBattle } from '@setting/scenario/index';
 import { SIDES, isSide } from './engine/sides';
+import { store } from './store';
 
 const KEY = 'uncivil.replays';
 /** The oldest go when there are more. */
@@ -57,7 +58,7 @@ export function replayOk(r: unknown): r is Replay {
 /** In the order in which they were kept. */
 function read(key = own(KEY)): Replay[] {
   try {
-    const v = JSON.parse(localStorage.getItem(key) ?? '[]') as unknown;
+    const v = JSON.parse(store.getItem(key) ?? '[]') as unknown;
     return Array.isArray(v) ? v.filter(replayOk) : [];
   } catch {
     return [];
@@ -68,14 +69,14 @@ function write(list: Replay[], key = own(KEY)): boolean {
   // when the browser has no more room, the oldest make some
   for (let l = list.slice(-KEPT); l.length; l = l.slice(1)) {
     try {
-      localStorage.setItem(key, JSON.stringify(l));
+      store.setItem(key, JSON.stringify(l));
       return true;
     } catch {
       /* try with fewer */
     }
   }
   try {
-    localStorage.removeItem(key);
+    store.removeItem(key);
   } catch {
     /* ignore */
   }

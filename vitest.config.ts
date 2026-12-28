@@ -7,7 +7,7 @@ const TREES = { '@setting': fileURLToPath(new URL(`./${SETTING}/src`, import.met
 
 // The tests run without a browser: the rules, the campaigns and the saves don't draw anything.
 export default defineConfig({
-  define: { __VERSION__: '"test"', __BUILD__: '"test"' },
+  define: { __ROOM__: JSON.stringify(SETTING === 'uncivil' ? '' : SETTING), __VERSION__: '"test"', __BUILD__: '"test"' },
   resolve: { alias: TREES },
   test: { include: SETTING === 'uncivil' ? ['tests/**/*.test.ts', 'uncivil/tests/**/*.test.ts'] : [`${SETTING}/tests/**/*.test.ts`], setupFiles: ['tests/setup.ts'], testTimeout: 60_000 },
 });

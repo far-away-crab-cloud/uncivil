@@ -9,6 +9,7 @@ import { ADVANCED_RULES, FIXED_RULES, LOOSE_RULES, ruleList, STANDARD_RULES, typ
 import { own } from '../profiles';
 import { UNIT_STYLES, type UnitStyle } from '@setting/ui/armySets';
 import { TERRAIN_STYLES, type TerrainStyle } from './terrainStyles';
+import { store } from '../store';
 
 export { DIFFICULTIES, difficultyName, getDifficulty, type Difficulty } from '../engine/difficulty';
 
@@ -21,7 +22,7 @@ type Kept = Record<string, unknown>;
 
 function readKept(): Kept {
   try {
-    const v = JSON.parse(localStorage.getItem(own(OPTIONS_KEY)) ?? 'null') as unknown;
+    const v = JSON.parse(store.getItem(own(OPTIONS_KEY)) ?? 'null') as unknown;
     return v && typeof v === 'object' && !Array.isArray(v) ? (v as Kept) : {};
   } catch {
     return {};
@@ -30,7 +31,7 @@ function readKept(): Kept {
 
 function keep(name: string, value: unknown) {
   try {
-    localStorage.setItem(own(OPTIONS_KEY), JSON.stringify({ ...readKept(), [name]: value }));
+    store.setItem(own(OPTIONS_KEY), JSON.stringify({ ...readKept(), [name]: value }));
   } catch {
     // not remembered, but it still works until the game is closed
   }
@@ -137,7 +138,7 @@ let advanced: AdvancedRule[] = [];
 const LOOSE_KEY = 'uncivil.rule.';
 function looseRules(): AdvancedRule[] {
   try {
-    return LOOSE_RULES.filter((r) => localStorage.getItem(LOOSE_KEY + r) === 'on');
+    return LOOSE_RULES.filter((r) => store.getItem(LOOSE_KEY + r) === 'on');
   } catch {
     return []; // no storage: off
   }
@@ -155,7 +156,7 @@ export function setRule(rule: AdvancedRule, on: boolean) {
   advanced = ruleList([...(on ? [...advanced, rule] : advanced.filter((r) => r !== rule)), ...FIXED_RULES]);
   if (LOOSE_RULES.includes(rule)) {
     try {
-      localStorage.setItem(LOOSE_KEY + rule, on ? 'on' : 'off');
+      store.setItem(LOOSE_KEY + rule, on ? 'on' : 'off');
     } catch {
       // not remembered, but it still works until the game is closed
     }
@@ -324,7 +325,7 @@ let phone: boolean | null = null;
 const phoneWatchers = new Set<() => void>();
 
 try {
-  const v = localStorage.getItem(PHONE_KEY);
+  const v = store.getItem(PHONE_KEY);
   if (v) phone = v === 'on';
 } catch {
   /* storage unavailable: go by the device */
@@ -336,7 +337,7 @@ export const usePhoneLayout = (isPhone: boolean): boolean => phone ?? isPhone;
 export function setPhoneLayout(on: boolean) {
   phone = on;
   try {
-    localStorage.setItem(PHONE_KEY, on ? 'on' : 'off');
+    store.setItem(PHONE_KEY, on ? 'on' : 'off');
   } catch {
     /* ignore */
   }
@@ -357,7 +358,7 @@ const volumes: Record<VolumeKind, number> = { music: 0.5, sfx: 1, speech: 1 };
 
 try {
   for (const kind of Object.keys(volumes) as VolumeKind[]) {
-    const v = parseFloat(localStorage.getItem(VOLUME_KEY + kind) ?? '');
+    const v = parseFloat(store.getItem(VOLUME_KEY + kind) ?? '');
     if (v >= 0 && v <= 1) volumes[kind] = v;
   }
 } catch {
@@ -372,7 +373,7 @@ export const loudness = (kind: VolumeKind): number => volumes[kind] ** 2;
 export function setVolume(kind: VolumeKind, v: number) {
   volumes[kind] = Math.min(1, Math.max(0, v));
   try {
-    localStorage.setItem(VOLUME_KEY + kind, String(volumes[kind]));
+    store.setItem(VOLUME_KEY + kind, String(volumes[kind]));
   } catch {
     /* ignore */
   }
@@ -385,7 +386,7 @@ const VOICE_KEY = 'uncivil.dialogVoice';
 let dialogVoice: DialogVoice = 'mumble';
 
 try {
-  const kept = localStorage.getItem(VOICE_KEY);
+  const kept = store.getItem(VOICE_KEY);
   if (kept === 'speech' || kept === 'off') dialogVoice = kept;
 } catch {
   /* storage unavailable: keep default */
@@ -406,7 +407,7 @@ export function nextVoice(): DialogVoice {
 export function setDialogVoice(v: DialogVoice) {
   dialogVoice = v;
   try {
-    localStorage.setItem(VOICE_KEY, v);
+    store.setItem(VOICE_KEY, v);
   } catch {
     /* ignore */
   }

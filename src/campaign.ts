@@ -10,6 +10,7 @@ import { battlesFor, planOf, PLANS, WAR, WAR_ORDER, whenFought } from './war/cam
 import { notOffered } from '@setting/scenario/openPlans';
 import { getAdvanced, getHistorical } from './ui/settings';
 import { SIDES, FIRST, SECOND, isSide, forBoth } from './engine/sides';
+import { store } from './store';
 
 /** How a battle ended. Campaigns saved by older versions only know the winner. */
 export interface BattleRecord {
@@ -132,8 +133,8 @@ const saving = () => ({ current, done, all, ...(march ? { march } : {}) });
 
 function save() {
   try {
-    if (Object.keys(all).length || done.length) localStorage.setItem(own(KEY), JSON.stringify(saving()));
-    else localStorage.removeItem(own(KEY));
+    if (Object.keys(all).length || done.length) store.setItem(own(KEY), JSON.stringify(saving()));
+    else store.removeItem(own(KEY));
   } catch {
     /* ignore */
   }
@@ -231,7 +232,7 @@ export function replaceCampaign(saved: unknown) {
 export function reloadCampaign() {
   let saved: unknown = null;
   try {
-    saved = JSON.parse(localStorage.getItem(own(KEY)) ?? 'null');
+    saved = JSON.parse(store.getItem(own(KEY)) ?? 'null');
   } catch {
     /* damaged: no campaign */
   }
@@ -268,7 +269,7 @@ const TOLD_KEY = 'uncivil.told';
 /** Which of RULE_NEWS and GAME_NEWS whoever is playing has been told about. */
 function told(): string[] {
   try {
-    const v = JSON.parse(localStorage.getItem(own(TOLD_KEY)) ?? '[]') as unknown;
+    const v = JSON.parse(store.getItem(own(TOLD_KEY)) ?? '[]') as unknown;
     return Array.isArray(v) ? v.filter((id) => typeof id === 'string') : [];
   } catch {
     return [];
@@ -287,7 +288,7 @@ const underWay = () => campaigns().filter((c) => nextBattle(c));
 /** Everything there is to tell has been told. */
 function allTold() {
   try {
-    localStorage.setItem(own(TOLD_KEY), JSON.stringify([...RULE_NEWS, ...GAME_NEWS].map((n) => n.id)));
+    store.setItem(own(TOLD_KEY), JSON.stringify([...RULE_NEWS, ...GAME_NEWS].map((n) => n.id)));
   } catch {
     /* ignore */
   }
@@ -622,7 +623,7 @@ export function campaignEdge(c: Campaign, battle: Scenario): { side: Side; text:
 
 // last, since it needs what is above
 try {
-  loadAll(JSON.parse(localStorage.getItem(own(KEY)) ?? 'null'));
+  loadAll(JSON.parse(store.getItem(own(KEY)) ?? 'null'));
 } catch {
   all = {}; // storage unavailable or damaged: no campaign
 }
