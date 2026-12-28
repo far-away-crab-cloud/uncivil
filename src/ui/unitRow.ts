@@ -146,7 +146,7 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
     if (angles.includes('rear')) notes.push(`Enemy behind it: −${REAR_NERVE} Nerve, no fire back`);
     else if (angles.includes('side')) notes.push(`Enemy at its side: −${SIDE_NERVE} Nerve`);
     // it turns to face the first that attacks it, and the others then find its side or its rear
-    else if (turnsToFace(state, unit) && new Set(beside.map((v) => toward(unit, v))).size > 1) notes.push('Enemies on two sides: it turns to face only the first');
+    else if (turnsToFace(state, unit) && new Set(beside.map((v) => toward(unit, v))).size > 1) notes.push('Enemies on two sides: it turns to face only the first that attacks');
     const place = keeps(state, unit);
     if (place) notes.push(`Holds ${place.name}: can be driven off`);
   }

@@ -237,10 +237,32 @@ describe('a unit that is attacked', () => {
     expect([the(t, 'd').facing, angleOf(t, the(t, 'rear'), the(t, 'd'))]).toEqual(['e', 'rear']);
   });
 
-  it('turns toward guns that fire on it from a distance too', () => {
+  it('does not turn toward guns that fire on it from a distance, and keeps its turn for an enemy beside it', () => {
     const s = both();
-    expect(hit(s, 'gun').turned).toBe(true);
-    expect([the(s, 'd').facing, angleOf(s, the(s, 'front'), the(s, 'd'))]).toEqual(['w', 'rear']);
+    const d = the(s, 'd');
+    expect([turnsToFace(s, d, the(s, 'gun')), angleOf(s, the(s, 'gun'), d)]).toEqual([false, 'far rear']);
+    expect(hit(s, 'gun').turned).toBeUndefined();
+    expect([d.facing, d.faced]).toEqual(['e', undefined]);
+    // the first enemy beside it is still met
+    if (d.pinned) delete d.pinned;
+    delete d.shaken;
+    expect(turnsToFace(s, d, the(s, 'rear'))).toBe(true);
+    // as the rule was: it turned to the guns, and whoever stood before it was then behind it
+    const old = both({ ...RULE, oldPivot: true });
+    expect(hit(old, 'gun').turned).toBe(true);
+    expect([the(old, 'd').facing, angleOf(old, the(old, 'front'), the(old, 'd'))]).toEqual(['w', 'rear']);
+  });
+
+  it('does not turn while it is pinned: it is taken as it stands', () => {
+    const s = both();
+    const d = the(s, 'd');
+    d.pinned = true;
+    expect([turnsToFace(s, d), turnsToFace(s, d, the(s, 'rear')), angleOf(s, the(s, 'rear'), d), angleOf(s, the(s, 'side'), d)]).toEqual([false, false, 'rear', 'side']);
+    expect(hit(s, 'rear').turned).toBeUndefined();
+    expect(d.facing).toBe('e');
+    const old = both({ ...RULE, oldPivot: true });
+    the(old, 'd').pinned = true;
+    expect(angleOf(old, the(old, 'rear'), the(old, 'd'))).toBeNull();
   });
 
   it('can turn again on the next turn', () => {
