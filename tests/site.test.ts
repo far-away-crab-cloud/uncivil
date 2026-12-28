@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { anchorOf, markdown } from '../scripts/markdown';
 import { addressOf, datesOf, finishHome, jpegSize, openBattles, shotOf, SITE, siteMap, sitePages, slug } from '../scripts/site';
+import { askedBattle, battleLink } from '../src/battleLink';
 import { UNIT_STATS } from '../src/engine/data';
 import { cut, pngSize, readPng, writePng } from '../scripts/png';
 import { BATTLES } from '../src/scenario/index';
@@ -69,6 +70,10 @@ describe('the pages of the battles', () => {
     }
   });
 
+  it('sends the reader to the game with that battle open', () => {
+    for (const b of battles) expect(pageOf(`battles/${slug(b.title)}/index.html`).html, b.title).toContain(`<a class="play" href="../../${battleLink(b.title)}">Play ${b.title.replace(/'/g, "'")} now</a>`);
+  });
+
   it('shows the map as the game draws it, with words for those who cannot see it', () => {
     for (const b of battles) {
       const { html } = pageOf(`battles/${slug(b.title)}/index.html`);
@@ -87,7 +92,10 @@ describe('the pages of the battles', () => {
       const folder = p.file.split('/').slice(0, -1);
       for (const link of [...one(p.html, /href="([^"]*)"/g), ...one(p.html, /src="([^"]*)"/g)]) {
         if (/^https?:/.test(link)) continue;
-        const [path, place] = link.split('#');
+        const [whole, place] = link.split('#');
+        const [path, asks] = whole.split('?');
+        // a link that opens the game on a battle has to name one that the game will open
+        if (asks !== undefined) expect(askedBattle(`?${asks.replace(/&amp;/g, '&')}`), `${p.file} links to ${link}`).not.toBeNull();
         const parts = link.startsWith('/') ? [] : [...folder];
         for (const step of path.split('/')) if (step === '..') parts.pop(); else if (step && step !== '.') parts.push(step);
         const to = parts.join('/');

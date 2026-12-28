@@ -76,7 +76,6 @@ Questions that came up during the work, with what was chosen meanwhile. Nothing 
 
 How the site is made for them is in the README, under Found by search engines.
 
-- [ ] **A link that opens a battle:** a battle's page can only send the reader to the main menu. An address such as `/?battle=gettysburg-1863` that opens Select battle on that battle would save them three clicks.
 - [ ] **When a campaign comes back,** take the maps of its battles (`npx tsx scripts/site-shots.ts`): `tests/site.test.ts` fails until each has one.
 - [ ] **More pages to read:** the formations (corps and divisions), the newspapers.
 - [ ] **A page for each commander,** once the pages by side grow too long: all the campaigns together have several hundred people.

@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
+import { takeAskedBattle } from '../battleLink';
 import { getCampaign, inMarch, marching, nextBattle, warStep } from '../campaign';
 import { planOf, WAR } from '../scenario/campaigns';
 import { notOffered } from '../scenario/openPlans';
@@ -119,6 +120,9 @@ export class TitleScene extends Phaser.Scene {
     const panel = takeRequest();
     const known = currentProfile()?.id;
     void askWho(this, hold, free).then(() => {
+      // the address asked for a battle (a link from its page on the site): on to Select battle, with that battle open
+      const asked = takeAskedBattle();
+      if (asked) return this.scene.start('select', { battle: asked, open: true });
       if (currentProfile()?.id !== known) this.showMenu('main'); // with the name on it
       if (panel && known) openSaveMenu(this);
       else tellRuleNews(hold, free);

@@ -18,6 +18,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { battleLink, slug } from '../src/battleLink';
 import { UNIT_STATS } from '../src/engine/data';
 import type { Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
 import { battlesIn, PLANS, type Plan } from '../src/scenario/campaigns';
@@ -74,9 +75,7 @@ const SIDE_NAME: Record<Side, string> = { union: 'Union', confederate: 'Confeder
 /** "as the Union or the Confederacy". */
 const AS: Record<Side, string> = { union: 'the Union', confederate: 'the Confederacy' };
 
-/** "Gaines's Mill" as "gaines-mill", for an address. */
-export const slug = (title: string): string =>
-  title.toLowerCase().replace(/s['’]s\b/g, 's').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export { slug };
 
 /** The campaigns on offer, in the order of the story. */
 export const openPlans = (): Plan[] => PLANS.filter((p) => !notOffered(p.id) && p.battles);
@@ -317,8 +316,8 @@ function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page;
 <p class="when">${esc(dates(b.date))}${where ? ` · ${esc(where)}` : ''}</p>
 <p>${esc(b.blurb)}</p>
 <p>In ${NAME} you fight ${esc(fought)} on a map of ${b.width} by ${b.height} tiles, in ${b.turnLimit} turns${b.onlySide ? `, as the ${SIDE_NAME[b.onlySide]} side` : ', from either side'}: against the computer${b.onlySide ? '' : ', against a friend on the same screen'}, or watching the computer fight itself.</p>
-<p><a class="play" href="${top}">Play ${esc(b.title)} now</a></p>
-<p>The game opens on its main menu. Choose <strong>Play game</strong>, then <strong>Select battle</strong> and ${esc(b.title)}${plansWith(b).length ? `, or meet it in a campaign: ${plansWith(b).map((p) => `${esc(p.name)} (${SIDE_NAME[p.side!]})`).join(', ')}` : ''}.</p>
+<p><a class="play" href="${top}${battleLink(b.title)}">Play ${esc(b.title)} now</a></p>
+<p>The game opens on this battle, and asks ${b.onlySide ? 'how you want to play it' : 'which side you command'}.${plansWith(b).length ? ` Or meet it in a campaign: ${plansWith(b).map((p) => `${esc(p.name)} (${SIDE_NAME[p.side!]})`).join(', ')}.` : ''}</p>
 ${image ? `<figure><img src="map.jpg" width="${image.width}" height="${image.height}" alt="${esc(image.alt)}"><figcaption>${esc(b.title)} as the game opens: turn 1 of ${b.turnLimit}.</figcaption></figure>` : ''}
 <h2>The commanders</h2>
 <div class="sides">
