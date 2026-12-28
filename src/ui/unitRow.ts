@@ -134,6 +134,8 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   else if (unit.replies && nerveReplies(state)) notes.push(`Fired back ${unit.replies === 1 ? 'once' : `${unit.replies} times`}: again ${replyNerve(state, unit)} in 10`);
   if (can(unit.type, 'supplies') && hasRule(state, 'ammo')) always('Supplies units beside it');
   const kind = UNIT_NOTES[unit.type].card;
+  // a ship with troops aboard says which: they are what lands
+  if (unit.carries) always(`Aboard: ${UNIT_STATS[unit.carries].label}`);
   if (kind) always(kind);
   if (!fights && volleysLeft(state, unit) !== 0) always(hasMorale(state) ? `Cannot fight: no fire back${nerve ? '' : ', no nerve checks'}` : 'Cannot fight'); // or the panel says why: it is out of ammunition
   return {

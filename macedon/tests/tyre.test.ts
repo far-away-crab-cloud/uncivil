@@ -14,6 +14,7 @@ import type { GameState, Scenario, UnitSpec } from '@core/engine/types';
 import { BATTER, batterOf, doWork, wallFull, wallLeft, WORK_HELP, WORK_LABEL, workOptions, workTiles } from '@core/engine/works';
 import { WORKS } from '@core/replay';
 import { TYRE } from '@setting/scenario/tyre';
+import { unitRow } from '@core/ui/unitRow';
 import { UNIT_NOTES } from '@setting/ui/unitNotes';
 
 const unit = (id: string, side: 'macedon' | 'persia', type: UnitSpec['type'], x: number, y: number, more: Partial<UnitSpec> = {}): UnitSpec => ({ id, side, type, x, y, name: id, leader: '', ...more });
@@ -194,6 +195,10 @@ describe('Tyre', () => {
   it('has troops aboard the three troop ships, Alexander with the first, and names the Tyrians as its second side', () => {
     const s = game();
     expect(s.units.filter((u) => u.carries).map((u) => [u.id, u.carries])).toEqual([['m_royal', 'guard'], ['m_admetus', 'guard'], ['m_coenus', 'pike']]);
+    // the panel says which troops a ship has aboard, and stops saying it once they have landed
+    const coenus = s.units.find((u) => u.id === 'm_coenus')!;
+    expect(unitRow(s, coenus).notes.join(' · ')).toContain(`Aboard: ${UNIT_STATS.pike.label}`);
+    expect(unitRow(s, { ...coenus, type: 'pike', carries: undefined }).notes.join(' · ')).not.toContain('Aboard');
     expect(inPersonWith(TYRE, s.units.find((u) => u.id === 'm_royal')!)?.name).toBe('Alexander');
     expect(inPersonWith(TYRE, s.units.find((u) => u.id === 'p_temple')!)?.name).toBe('Azemilcus');
     expect(sideIn(TYRE, 'persia').name).toBe('Tyrian');

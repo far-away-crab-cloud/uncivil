@@ -169,6 +169,7 @@ import { formationCard } from '../ui/formationCard';
 import { linkNames, linkWords } from '../ui/links';
 import { FACE_ACTIONS, menuOrder, ORDER_ACTIONS, orderAction } from '../ui/orderMenu';
 import { armyTiles } from '../ui/turnView';
+import { makeSilhouette } from '../ui/silhouettes';
 import { stampFor, unitRow } from '../ui/unitRow';
 import { drawUnitTable, NOTE_LINES } from '../ui/unitTable';
 import { drawUnits } from '../ui/unitsPage';
@@ -3424,6 +3425,13 @@ export class BattleScene extends Phaser.Scene {
       const v = makeUnitCounter(this, u, mine, corpsOf(this.state).byUnit.get(u.id), commands && awaitsOrders(this.state, u), veteranStars(this.state, u), isKeyUnit(this.state, u), spent(this.state, u), hasRule(this.state, 'reprisal') && standsFirm(this.state, u), volleysLeft(this.state, u));
       // its army's commander is with it in person: a crown over its head
       if (inPersonWith(this.state.scenario, u)) v.add(drawCrown(this, -2, -TILE * 0.5 - 14, 24, 17));
+      // troops aboard: their kind on a small plate at the ship's stern, so a full ship is told from any other at a glance
+      const aboard = u.carries && makeSilhouette(this, u.carries, 13, 0x1c2340);
+      if (aboard) {
+        const w = Math.ceil(aboard.shownWidth) + 4;
+        const plate = this.add.graphics().fillStyle(0xfdf9e8, 1).fillRect(-TILE * 0.5 + 1, 1, w, 16).lineStyle(1, 0x1c2340, 1).strokeRect(-TILE * 0.5 + 1.5, 1.5, w - 1, 15);
+        v.add([plate, aboard.setPosition(-TILE * 0.5 + 3, 2.5)]);
+      }
       this.unitLayer.add(v);
       this.followMarks.push(liftMarks(v, this.markLayer, () => ({ pin: u !== this.selected, corps: !!this.listed?.corps && corpsOf(this.state).byUnit.get(u.id) === this.listed.corps })));
       this.views.set(u.id, v);
