@@ -17,7 +17,7 @@ import { reloadOptions } from './ui/settings';
 import { SIDES, isSide } from './engine/sides';
 import { TITLE } from '@setting/title';
 
-const GAME = 'most-uncivil';
+const GAME = TITLE.file;
 const VERSION = 2; // 2: several campaigns
 
 export interface SaveFile {
@@ -45,7 +45,7 @@ export function makeSave(scene: Phaser.Scene): SaveFile {
 /** Offer the save as a file to download. Returns its name. */
 export function downloadSave(scene: Phaser.Scene): string {
   const who = currentProfile()?.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'save';
-  const name = `most-uncivil-${who}-${new Date().toISOString().slice(0, 10)}.json`;
+  const name = `${GAME}-${who}-${new Date().toISOString().slice(0, 10)}.json`;
   download(name, JSON.stringify(makeSave(scene), null, 2));
   return name;
 }
