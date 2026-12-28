@@ -52,17 +52,17 @@ it('with the computer leading both armies, the Fifth Corps is still forming up w
 });
 
 // March 31: Pickett came out against Sheridan's cavalry, and went back to Five Forks in the night
-const OUT: Record<string, [number, number]> = { c_steuart: [10, 8], c_corse: [7, 8], c_mayo: [8, 8], c_beale: [7, 9], c_barringer: [6, 9], c_munford: [9, 8] };
+const OUT: Record<string, [number, number]> = { c_steuart: [10, 10], c_corse: [7, 10], c_mayo: [8, 10], c_beale: [7, 11], c_barringer: [6, 11], c_munford: [10, 11] };
 
-it("the computer's Confederates have orders to stand in front of the Union cavalry until turn 3, and then to go to their posts of the second day", () => {
+it("the computer's Confederates have orders to go after the Union cavalry until turn 4, and then to go to their posts of the second day", () => {
   for (const [id, [x, y]] of Object.entries(OUT)) {
-    expect(FIVE_FORKS.units.find((v) => v.id === id)!.order, id).toMatchObject({ kind: 'defend', x, y, radius: 2, untilTurn: 3, then: { kind: 'defend' } });
+    expect(FIVE_FORKS.units.find((v) => v.id === id)!.order, id).toMatchObject({ kind: 'defend', x, y, radius: 3, untilTurn: 4, then: { kind: 'defend' } });
   }
   // the three brigades of infantry go back into the breastworks, on row 5
   for (const id of ['c_steuart', 'c_corse', 'c_mayo']) expect(FIVE_FORKS.units.find((v) => v.id === id)!.order, id).toMatchObject({ then: { y: 5, radius: 1 } });
 });
 
-it('with the computer leading both armies, they are out of the breastworks on the first day, the cavalry is hurt, and the infantry is back when turn 5 begins', () => {
+it('with the computer leading both armies, they are out of the breastworks on the first day, the cavalry is hurt, and the infantry is back when turn 7 begins', () => {
   const s = createGame({ ...FIVE_FORKS, advanced: [...STANDARD_RULES] }, 1);
   fireEvents(s, 'start');
   const until = (turn: number) => {
@@ -79,7 +79,7 @@ it('with the computer leading both armies, they are out of the breastworks on th
   const fresh = horsemen();
   expect(until(3).filter((v) => v.y >= 7).length, 'south of the breastworks when turn 3 begins').toBeGreaterThanOrEqual(4);
   expect(horsemen(), 'the health of the Union cavalry').toBeLessThan(fresh);
-  const back = until(5).filter((v) => v.type === 'infantry');
+  const back = until(7).filter((v) => v.type === 'infantry');
   expect(back.length).toBeGreaterThan(0);
-  expect(back.filter((v) => v.y > 6).map((v) => v.id), 'infantry still out when turn 5 begins').toEqual([]);
+  expect(back.filter((v) => v.y > 6).map((v) => v.id), 'infantry still out when turn 7 begins').toEqual([]);
 });
