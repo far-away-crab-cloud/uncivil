@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | Types and lint (`npm run typecheck`, `npm run lint`) | Before every push | Every push and pull request |
 | Unit tests (`npm test`) | Before every push | Every push to `main` or `v1.x`, every pull request, and every night. The site is only published if they pass |
-| Screen smoke tests (`npm run test:smoke`) | Only one that failed on GitHub, by itself | Every push to `main` or `v1.x` and every pull request, and the site is only published if they pass |
+| Screen smoke tests (`npm run test:smoke`) | Only one that failed on GitHub, by itself | Every push to `v1.x` and every pull request against it, and the site is only published if they pass. Not on `main` for now |
 | Nightly Screen Tests (`npm run test:screens`): all of them | Only one that is new, changed or failed, by itself | Every night, or by hand: Actions, Nightly Screen Tests, Run workflow |
 | Nightly balance (`npm run balance`): 200 games of every battle in a campaign on offer (the Army of the Potomac's for now; `npm run balance -- 200 all` for every battle) | Only when a balance check is asked for; a push does not wait for it | Every night, or by hand: Actions, Nightly balance, Run workflow. Red when the Union wins fewer than 30% or more than 70% of a battle's games |
 
@@ -29,7 +29,7 @@ The first time, `npx playwright install --only-shell chromium` as well. Pictures
 
 **Keep the load light**: the computer is also used for playing the game. Run one kind of test at a time, never both at once, with few workers (`npx vitest run --maxWorkers=2`), and say so before anything heavier, such as repeated browser tests or `npm run sim` with many battles.
 
-The smoke tests are on again since 1.0.0. They were off for most of December 2026, when only the nightly run played the game in a browser and a broken screen could be live until then. The line that turns them off is in `deploy.yml`.
+The smoke tests are on again since 1.0.0. They were off for most of December 2026, when only the nightly run played the game in a browser and a broken screen could be live until then. The line that turns them off is in `deploy.yml`. Since 1.1.2 `main` does without them, so that the next version reaches `/next/` sooner: they come back there when it nears a release. The nightly run still plays every browser test on `main`.
 
 The site is published from the branch `v1.x` alone, which changes only by pull requests against it; `main` is the next version (README.md, Branches and releases). So a pull request against `v1.x` is where the tests gate what players get.
 
