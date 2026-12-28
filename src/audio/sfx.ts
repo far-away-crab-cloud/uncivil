@@ -187,6 +187,8 @@ export class SfxSynth {
         // horsemen are many blades, not one: the same recording again and again, close together, more of them for a stronger unit.
         // Each is played a little faster or slower (src/audio/clips.ts), so no two are alike. Their horses are heard as they move.
         if (how === 'ride') for (let i = 1; i <= 2 + Math.round(power * 2); i++) this.clip(how, at + i * rand(0.07, 0.12), 0.2 + power * 0.15);
+        // and over men on foot a few blades of their own, where the war has a recording of them, quieter than the clash itself
+        else for (let i = 0; i < 2 + Math.round(power); i++) this.clip('blades', at + 0.05 + i * rand(0.15, 0.28), 0.14 + power * 0.1);
         return;
       }
       if (how === 'ride') this.gallop(at, 0.24, 0.4);
