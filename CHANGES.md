@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.0.0
+
+- **The first full release.** Six campaigns are open: Army of the Potomac I, II and III as the Union, and Army of Northern Virginia I, II and III as the Confederates. They have 21 battles between them, from Fort Sumter in April 1861 to Appomattox in April 1865. Nothing in how the game plays changes from 0.24.47.
+
 ## 0.24.47
 
 - **Five Forks: the first-day attack follows the Union cavalry.** The computer's Confederates came out three tiles in front of their breastworks and went home on turn 3, so a player who pulled the cavalry back on turn 1, as the orders advise, never met them. Now they come as far as Dinwiddie Court House, until turn 4, and are back in their breastworks on turn 6 or 7.
