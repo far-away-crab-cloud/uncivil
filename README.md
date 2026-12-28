@@ -446,7 +446,7 @@ the network for the page first, so an installed game updates in the same way. Th
 ## Found by search engines
 
 The game is drawn on a canvas, which a search engine cannot read. So the site also has plain pages, and the build writes them
-(`scripts/site.ts`, the last step of `npm run build`), all from the game's own data:
+(`scripts/site.ts`, the last step of `npm run build`), all from the game's own data. [SEO.md](SEO.md) has the rules they follow and why, what to do when the game changes, and what was decided against. The pages:
 
 - **A link that opens the game on a battle:** `/?battle=gettysburg` (the name in the address of the battle's page, or the battle's id) goes past the main menu to Select battle with that battle open, once the player has a name (`src/battleLink.ts`, followed by the title screen). The address then loses the question mark and what follows, so loading the page again opens the menu. A battle that is put away opens the menu too. Every battle's page sends its reader to the game this way.
 - **One page for each battle that can be played for now**, at `/battles/<name>/`: what it is, the commanders with their portraits, each side's orders and how it wins, every unit with its leader and the commander it is under, the places on its map, and what really happened, with the period picture from the game's newspaper and the map as the game draws it. `/battles/` lists them by campaign. A battle that is put away has no page, and gets one by itself when its campaign is offered again (`src/scenario/openPlans.ts`).
@@ -1091,6 +1091,7 @@ Read these before working on the game:
 - [UI.md](UI.md): how the interface looks and behaves, for new screens, boxes and lists to match.
 - [STYLE.md](STYLE.md): how orders, narration and dialog are written, so that somebody who has never heard of the battle can follow them.
 - [HUMOR.md](HUMOR.md): the game's jokes, and how they are made.
+- [SEO.md](SEO.md): how the site is made to be found by search engines, and what it needs when the game changes.
 - [CLAUDE.md](CLAUDE.md): what a Claude Code session is told at its start: to read these.
 
 ## Project layout

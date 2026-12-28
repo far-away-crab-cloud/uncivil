@@ -17,3 +17,4 @@ And when it concerns them:
 - [UI.md](UI.md): before adding or changing a screen, a box, a list or a button.
 - [STYLE.md](STYLE.md): before writing or changing orders, narration or dialog.
 - [HUMOR.md](HUMOR.md): the same, for the jokes.
+- [SEO.md](SEO.md): before adding or changing a page of the site, or what `index.html` tells search engines; and when a battle, a person or a place is added, for what the site then needs.

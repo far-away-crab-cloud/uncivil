@@ -74,7 +74,7 @@ Questions that came up during the work, with what was chosen meanwhile. Nothing 
 
 ## The site and search engines
 
-How the site is made for them is in the README, under Found by search engines.
+How the site is made for them is in the README, under Found by search engines, and why in [SEO.md](SEO.md).
 
 - [ ] **When a campaign comes back,** take the maps of its battles (`npx tsx scripts/site-shots.ts`): `tests/site.test.ts` fails until each has one.
 - [ ] **More pages to read:** the formations (corps and divisions), the newspapers.
