@@ -31,14 +31,35 @@ async function ask(): Promise<boolean> {
   return newest !== null;
 }
 
-/** Fetch the page anew, past the browser's copy of it, and start over. */
+/** The word in the address that names the version asked for. */
+const ASKED = 'v';
+
+/**
+ * The page's address with the version asked for in it. The site's servers keep a copy of the page for ten minutes after a
+ * new one is out, and hand it to anyone who asks for the same address: an address they have not seen gets the new page.
+ */
+export function freshAddress(href: string, version: string): string {
+  const to = new URL(href);
+  to.searchParams.set(ASKED, version);
+  return to.href;
+}
+
+/** The address without that word, as the player should see it and keep it. */
+export function plainAddress(href: string): string {
+  const to = new URL(href);
+  to.searchParams.delete(ASKED);
+  return to.href;
+}
+
+/** Fetch the page anew, past the browser's copy of it and the servers', and start over. */
 export async function getNewVersion(): Promise<void> {
+  const to = freshAddress(location.href, newest ?? String(Date.now()));
   try {
-    await fetch(location.href, { cache: 'reload' });
+    await fetch(to, { cache: 'reload' });
   } catch {
-    // the reload below asks the server by itself in most browsers
+    // the page is asked for again below
   }
-  location.reload();
+  location.replace(to);
 }
 
 /**
@@ -46,6 +67,8 @@ export async function getNewVersion(): Promise<void> {
  * True if the page is about to be reloaded, so the game should not start.
  */
 export async function updateAtStart(): Promise<boolean> {
+  // the address is plain again once the new page has come
+  if (location.search.includes(`${ASKED}=`)) history.replaceState(history.state, '', plainAddress(location.href));
   const newer = await Promise.race([ask(), new Promise<boolean>((done) => setTimeout(() => done(false), PATIENCE))]);
   if (!newer || !newest) return false;
   try {
