@@ -44,6 +44,7 @@ export type Terrain =
   | 'spikes' // chevaux-de-frise: logs with sharpened stakes through them, set by engineers
   | 'wire' // telegraph wire strung between stumps, at the height of a knee
   | 'mud' // a plowed field after days of rain: slow going, and nowhere to hide
+  | 'rock' // a cliff or a mountainside too steep to climb: nobody crosses it, and nobody stands on it
   | 'objective';
 
 export interface Point {

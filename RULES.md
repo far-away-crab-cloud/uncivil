@@ -86,6 +86,7 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 | Spiked logs | -💀💀 | – | 2 | – | – | – | 2 | – | 1 | – | – |
 | Stumps and wire | -💀 | – | 2 | 3 | – | – | 2 | – | 1 | – | – |
 | Deep mud | – | – | 2 | 3 | 3 | 3 | 2 | – | 2 | – | – |
+| Cliff | – | – | – | – | – | – | – | – | – | – | – |
 | Objective | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
 
 Each ★ is a star of cover ([damage](#damage)). [Rifle pits](#rifle-pits) add one to the tile they are dug in, up to ★★★. Each 💀 after a minus is the opposite: a unit there is hit 10% harder. – under a unit means that it cannot go there. The letters are those of the [damage table](#damage-table).

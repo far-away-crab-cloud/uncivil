@@ -17,6 +17,7 @@ import { popPerson, popupOpen } from './personPopup';
 import { makeTabs } from './tabs';
 import { drawUnits } from './unitsPage';
 import { onAction } from './controls';
+import { clipped } from './clipped';
 import { linkWords } from './links';
 import { openPage } from './newspaper';
 import { PAPERS } from '@setting/scenario/papers';
@@ -48,8 +49,34 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
       if (!button) return void drawPage(page, part, 1);
       for (const g of [1.3, 1.25, 1.2, 1.15, 1.1, 1.05, 1]) {
         page.removeAll(true);
-        if (drawPage(page, part, g) <= y + h - 32) break;
+        if (drawPage(page, part, g) <= y + h - 52) return;
       }
+      // too long for the box even in the smallest letters: it scrolls, clear of the button under it, with room for the bar
+      page.removeAll(true);
+      inner = w - 44;
+      linked = false;
+      drawPage(page, part, 1);
+      inner = w;
+      linked = true;
+      const [top, bottom] = [y + 40, y + h - 56];
+      const links = scene.add.container(0, 0);
+      const body = [...page.list];
+      // the links of the note are there while all of it can be seen
+      const link = () => {
+        links.removeAll(true);
+        if (note?.active && note.y >= top && note.y + note.height <= bottom) linkNote(links);
+      };
+      const bar = clipped(scene, body, top, bottom, x + w - 40, w - 80, link);
+      page.add(links);
+      if (bar) page.add(bar);
+      else link();
+    };
+    /** How wide the page is written, whether the note's sources are links as it is drawn, and the note. */
+    let inner = w;
+    let linked = true;
+    let note: Phaser.GameObjects.Text | null = null;
+    const linkNote = (into: Phaser.GameObjects.Container) => {
+      if (note) for (const { at, length, url } of sourcesOf(sc.id, PAPERS[sc.id]?.wikipedia)) linkWords(scene, into, note, at, length, `source ${url}`, () => openPage(url));
     };
     /** `g`: how much larger than usual. Returns where it ends. */
     const drawPage = (page: Phaser.GameObjects.Container, part: Part, g: number): number => {
@@ -59,10 +86,10 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
         page.add(t);
         return t;
       };
-      const rule = (ry: number) => page.add(scene.add.rectangle(x + 24, ry, w - 48, 2, 0x8a97bd).setOrigin(0));
+      const rule = (ry: number) => page.add(scene.add.rectangle(x + 24, ry, inner - 48, 2, 0x8a97bd).setOrigin(0));
 
       const names = 230 * Math.min(g, 1.2); // the labels' column
-      const colW = (w - 48 - names) / 2;
+      const colW = (inner - 48 - names) / 2;
       const col = (i: number) => x + 24 + names + i * colW;
       let top = y + 44;
       SIDES.forEach((s, i) => text(col(i), top, SIDE_COLORS[s].name, 26, SIDE_COLORS[s].css));
@@ -81,7 +108,7 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
       const res = state.result;
       if (res && res.reason !== 'lesson') {
         text(x + 24, top, 'Result');
-        top += Math.max(20, text(col(0), top, inTime(howItEnded(res, state.turn, SIDE_COLORS[res.winner].name)), 19, INK, w - 48 - names).height) + 7 * g;
+        top += Math.max(20, text(col(0), top, inTime(howItEnded(res, state.turn, SIDE_COLORS[res.winner].name)), 19, INK, inner - 48 - names).height) + 7 * g;
       }
       // of the strength that came onto the field: what was lost, beside what is still standing
       const share = (s: Side) => `${100 - wholePercent(1 - state.losses[s].hp / Math.max(1, state.losses[s].hp + armyLeft(state, s).left))}%`;
@@ -122,13 +149,13 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
               : 'no breakdown known';
         row('Of whom', forBoth((s) => split(real.losses[s])));
         top += 4;
-        const note = text(x + 24, top, real.note, 17, '#3a466e', w - 48);
-        for (const { at, length, url } of sourcesOf(sc.id, PAPERS[sc.id]?.wikipedia)) linkWords(scene, page, note, at, length, `source ${url}`, () => openPage(url));
+        note = text(x + 24, top, real.note, 17, '#3a466e', inner - 48);
+        if (linked) linkNote(page);
         top += note.height + 10;
       } else {
         text(x + 24, top, 'A random battle', 23, '#1d4aa8');
         top += 32 * g;
-        text(x + 24, top, 'There is no real battle to compare this one with.', 19, INK, w - 48);
+        text(x + 24, top, 'There is no real battle to compare this one with.', 19, INK, inner - 48);
         top += 30;
       }
 
@@ -137,7 +164,7 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
       const how = real
         ? `How the estimate is made: your armies are set at the real armies' size. About ${Math.round(HIT_SHARE * 100)}% of lost health counts as men hit or missing; the rest is men scattered or shaken, since a real brigade broke long before it was all gone.${howDivided(sc, FIRST)} Many of these battles are only part of the real fighting, but the real casualties are for the whole battle, and its health lost is their share of the army.`
         : `How the estimate is made: ${MEN_NOTE} About ${Math.round(HIT_SHARE * 100)}% of lost health counts as men hit or missing; the rest is men scattered or shaken.${howDivided(sc, FIRST)}`;
-      const foot = text(x + 24, button ? top : Math.min(top, y + h - 90), how, 16, '#55607f', w - 48);
+      const foot = text(x + 24, button ? top : Math.min(top, y + h - 90), how, 16, '#55607f', inner - 48);
       return foot.y + foot.height;
     };
     // the video shows only the numbers

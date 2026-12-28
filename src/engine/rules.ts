@@ -1151,8 +1151,11 @@ export function stillKept(state: GameState, winner: Side): Objective[] {
 }
 
 /** "Turkey Hill (4/20)", "A (20/20) or B (12/20)": objectives with their capture points, as the side panel has them. */
+/** A place's name as it stands inside a sentence: "The ridge" is "the ridge" there. */
+export const inSentence = (name: string): string => name.replace(/^The /, 'the ');
+
 export const withPoints = (places: readonly Objective[], join: 'and' | 'or'): string => {
-  const each = places.map((o) => `${o.name} (${o.capturePoints}/${CAPTURE_POINTS})`);
+  const each = places.map((o) => `${inSentence(o.name)} (${o.capturePoints}/${CAPTURE_POINTS})`);
   return each.length > 2 ? `${each.slice(0, -1).join(', ')} ${join} ${each[each.length - 1]}` : each.join(` ${join} `);
 };
 
@@ -1171,7 +1174,7 @@ function whyTimeWon(state: GameState): string {
   if (kept.length > 1) return `${when}, and ${withPoints(kept, 'and')} are still ${whose}.`;
   const [o] = kept;
   const left = o.capturePoints >= CAPTURE_POINTS ? `all ${CAPTURE_POINTS} of its capture points` : `${o.capturePoints} of its ${CAPTURE_POINTS} capture points`;
-  return `${when}, and ${o.name} is still ${whose}: ${left} are left.`;
+  return `${when}, and ${inSentence(o.name)} is still ${whose}: ${left} are left.`;
 }
 
 /** Who wins if the battle lasts to its last turn, as it stands, and how many turns are left, this one included. Null for a battle without a last turn, and for a lesson. */
@@ -1565,7 +1568,7 @@ export function canRout(state: GameState, side: Side): boolean {
 
 /** "Marye's Heights and Prospect Hill", as a sentence names the objectives that keep an army from breaking. */
 export const namesOf = (places: readonly { name: string }[]): string => {
-  const names = places.map((o) => o.name);
+  const names = places.map((o) => inSentence(o.name));
   return names.length > 2 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join(' and ');
 };
 

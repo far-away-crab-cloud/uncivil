@@ -24,6 +24,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Arrian says that 120 Macedonians of note fell in the gap in the phalanx alone, among them Ptolemy, son of Seleucus. The Persian dead included Arsames, Rheomithres and Atizyes, who had got away from the Granicus, and Sabaces, Satrap of Egypt.',
   },
+  'gates-330bc': {
+    strength: {
+      macedon: { text: 'not counted by any ancient writer: about 13,000 by the units Arrian names', men: 13000 },
+      persia: { text: '40,000 foot and 700 horse (Arrian); 25,000 foot (Curtius, Diodorus); far fewer by modern estimates', men: 12000 },
+    },
+    losses: {
+      macedon: { total: 'not recorded for this day; the first attack on the wall, some days before, was costly' },
+      persia: { total: 'nearly all, between the two attacks or over the cliffs as they ran (Arrian)' },
+    },
+    note: 'Arrian says that Ariobarzanes got away into the mountains with a few horsemen. Curtius has him reach Persepolis with 40 horsemen and 5,000 foot, find the gates shut, and die fighting.',
+  },
   'gaugamela-331bc': {
     strength: {
       macedon: { text: 'about 47,000 (Arrian: 7,000 horse and 40,000 foot)', men: 47000 },

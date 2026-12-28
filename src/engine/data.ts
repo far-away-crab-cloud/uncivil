@@ -75,6 +75,7 @@ export const MAP_LEGEND: Record<string, Terrain> = {
   x: 'wire',
   k: 'spikes',
   u: 'mud',
+  R: 'rock',
   r: 'corn',
   B: 'bridge',
   o: 'house',

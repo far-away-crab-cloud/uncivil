@@ -167,7 +167,7 @@ def flags():
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle to a column and a gray one after them.
 METALS = [((190, 120, 62), (126, 72, 34), (232, 168, 108)), ((186, 192, 204), (112, 120, 136), (238, 242, 248)), ((238, 190, 56), (160, 112, 24), (255, 232, 140))]
 GRAY = ((150, 150, 150), (96, 96, 96), (196, 196, 196))
-RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'issus': ((70, 60, 130), (240, 196, 60)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
+RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'issus': ((70, 60, 130), (240, 196, 60)), 'gates': ((96, 96, 104), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
            'macedon': ((176, 36, 44), (240, 196, 60)), 'persia': ((38, 70, 150), (240, 196, 60))}
 
 
@@ -211,6 +211,11 @@ def medal(what, metal, size=(44, 64), big=1):
             a = k * math.pi / 4
             d.line([(cx - round(8 * math.cos(a)), cy - round(8 * math.sin(a))), (cx + round(8 * math.cos(a)), cy + round(8 * math.sin(a)))], fill=dark + (255,))
         d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=dark + (255,))
+    elif what == 'gates':
+        # two cliffs, and the wall between them
+        d.polygon([(cx - 10, cy + 8), (cx - 10, cy - 8), (cx - 4, cy - 3), (cx - 3, cy + 8)], fill=dark + (255,))
+        d.polygon([(cx + 10, cy + 8), (cx + 10, cy - 8), (cx + 4, cy - 3), (cx + 3, cy + 8)], fill=dark + (255,))
+        d.rectangle((cx - 3, cy + 3, cx + 3, cy + 5), fill=dark + (255,))
     elif what == 'scouts':
         # a horse's head
         d.polygon([(cx - 6, cy + 8), (cx - 3, cy - 3), (cx + 1, cy - 9), (cx + 3, cy - 5), (cx + 8, cy + 1), (cx + 6, cy + 4), (cx + 1, cy + 1), (cx + 3, cy + 8)], fill=dark + (255,))
@@ -219,7 +224,7 @@ def medal(what, metal, size=(44, 64), big=1):
 
 
 def medals():
-    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gray']
+    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'gray']
     sheet = Image.new('RGBA', (44 * len(battles), 192), (0, 0, 0, 0))
     for row, metal in enumerate(METALS):
         for col, what in enumerate(battles):
@@ -405,7 +410,7 @@ SEAS = [
 
 # From the Aegean to the Tigris, for a campaign that begins at the Hellespont. Land by how high it roughly is, the seas as the rough
 # shapes of the small map, and the rivers that the battles are fought on or named after.
-ASIA = dict(west=24.0, east=50.0, south=30.1, north=41.93)
+ASIA = dict(west=24.0, east=54.0, south=28.28, north=41.93)
 HALYS = [(39.8, 37.9), (39.2, 35.6), (38.7, 34.9), (39.3, 33.6), (40.4, 34.1), (41.1, 34.5), (41.7, 35.95)]
 GRANICUS_RIVER = [(39.9, 27.1), (40.2, 27.25), (40.4, 27.3)]
 
@@ -458,6 +463,7 @@ def generated():
     save(raw('raw', 'place-granicus.png').convert('RGB'), 'places', 'granicus.png')
     save(raw('raw', 'portraits-3.png'), 'portraits', 'portraits-3.png')
     save(raw('raw', 'place-issus.png').convert('RGB'), 'places', 'pinarus.png')
+    save(raw('raw', 'place-gates.png').convert('RGB'), 'places', 'the-gorge.png')
     save(raw('raw', 'generals.png'), 'menu', 'generals.png')
     for name in ('macedon-victory', 'persia-victory', 'defeat'):
         save(raw('raw', name + '.png'), 'scenes', name + '.png')

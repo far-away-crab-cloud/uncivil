@@ -1,6 +1,6 @@
 # Credits for Macedon's pictures and sounds
 
-- **Soldiers, portraits, the two kings of the main menu, the victory and defeat pictures, the standards, the buildings on the map and the pictures of Gaugamela, the Granicus and Issus** were made with PixelLab for this game. The raw pictures are in `macedon/art/pixellab/`, and `macedon/art/build_art.py` cuts them into the sheets here.
+- **Soldiers, portraits, the two kings of the main menu, the victory and defeat pictures, the standards, the buildings on the map and the pictures of Gaugamela, the Granicus, Issus and the Persian Gates** were made with PixelLab for this game. The raw pictures are in `macedon/art/pixellab/`, and `macedon/art/build_art.py` cuts them into the sheets here.
 - **Nobody knows what most of these people looked like.** Alexander is drawn after the ancient portraits of him in a general way; the others are invented faces.
 - **The flags, the medals, the map, the logo, the stripes and the narrator's notices** are drawn by `macedon/art/build_art.py`.
 - **The sounds of an attack** (the clash of spears and shields, cavalry riding into a line, a flight of arrows) were made with ElevenLabs for this game: `macedon/art/sounds.ts` has the words they were asked for with. Every other sound is made by the engine as it plays.

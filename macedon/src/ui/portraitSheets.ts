@@ -29,7 +29,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
     ],
   },
   {
-    // the people of Issus, and of the battles still to come: all but the first three wait for theirs
+    // the people of Issus, and of the battles still to come: some still wait for theirs
     key: 'portraits-3',
     url: new URL('../assets/portraits/portraits-3.png', import.meta.url).href,
     who: [
