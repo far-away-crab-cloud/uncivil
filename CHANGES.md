@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.8.0
+
+- **Rather Ancient: heroes.** Alexander and Darius are on the map themselves, each as one unit with his guard: the king on his horse with the Royal Squadron, the Great King in his chariot with the Kinsmen. A hero moves as heavy cavalry does, hits harder and is hurt less, and can fight a unit of infantry alone. Friendly units next to him have 2 more Nerve, where any other friend gives 1.
+- **When a hero falls** his army loses his command, and the battle goes on. Darius is the exception, as before: when he is destroyed or routed, the Persians have lost.
+- **Siege ships and siege engines batter the wall you click.** Engines reach any wall within 3 tiles. If an enemy stands on that wall, you are asked whether to attack him or batter the wall.
+
 ## 1.7.0
 
 - **Rather Ancient: Tyre, July 332 BC.** The siege of the island city, on its last day, led as Alexander or as the Tyrians. It comes between Issus and Gaugamela, and the campaign now has all seven of its battles. The Macedonians have until the end of turn 14 to take the temple of Melqart.

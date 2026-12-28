@@ -4,7 +4,7 @@
 // its place in the list. Keep the tips to what the rules really do (src/engine/facing.ts, rules.ts, morale.ts).
 
 import { FRONT_CUT } from '@core/engine/facing';
-import { HORSES_FEAR, STAMPEDE } from '@core/engine/morale';
+import { HERO_STEADIES, HORSES_FEAR, STAMPEDE } from '@core/engine/morale';
 import { CHARGE_SPENT } from '@core/engine/rules';
 import type { UnitType } from '@core/engine/types';
 import { BATTER } from '@core/engine/works';
@@ -12,7 +12,7 @@ import { BATTER } from '@core/engine/works';
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 /** The headings in the list, in order. */
-export const UNIT_GROUPS = ['Foot', 'Horse', 'Missiles', 'Terrors', 'Sieges'] as const;
+export const UNIT_GROUPS = ['Heroes', 'Foot', 'Horse', 'Missiles', 'Terrors', 'Sieges'] as const;
 
 export interface UnitNotes {
   group: (typeof UNIT_GROUPS)[number];
@@ -29,6 +29,16 @@ export interface UnitNotes {
 }
 
 export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
+  hero: {
+    group: 'Heroes',
+    card: `Friends beside him: +${HERO_STEADIES} Nerve`,
+    tips: [
+      `Every friendly unit next to him has ${HERO_STEADIES} more Nerve, where any other friend gives 1. Ride him to where the line is giving way.`,
+      'He rides down a side or a back as cavalry does, and is hurt less than cavalry is. A phalanx from the front still stops him.',
+      'He commands the army while he is on the field. If he falls, his units lose what he gave their Nerve.',
+      `Horses are horses: next to an enemy elephant he has ${HORSES_FEAR} less Nerve.`,
+    ],
+  },
   pike: {
     group: 'Foot',
     card: `-${pct(FRONT_CUT)} damage from its front`,

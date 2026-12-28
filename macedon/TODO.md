@@ -39,7 +39,9 @@ Seven battles are planned, built one at a time, in the order they were fought. T
 
 After the maps:
 
-- [ ] **A hero**, as a kind of unit of the engine: one person and his guard, shown as one figure, who can fight a unit of infantry alone. Alexander first; an Achilles in another war. What his fall does to the battle is to be settled: with the Royal Squadron as the army's heart, the computer's Persians won every game by killing it.
+- [x] **A hero** (`hero` in `macedon/src/units.ts`, the trait `inspires`): one person and his guard, shown as one figure, who can fight a unit of infantry alone. Alexander and Darius, in the six battles they rode in. Alexander's fall costs his army his command and does not end the battle; Darius's does. The units keep the names of their guards, which the orders and the history use.
+- [ ] **Heroes on foot.** The kind rides, so Philip at Chaeronea is still with the Royal Guards, and Alexander at Tyre with the Hypaspists: a hero on foot needs a figure and a kind of his own. Porus has his elephant.
+- [ ] **Issus is harder for the Macedonians with heroes.** Eight games of the computer against itself: they won one, and four with both kings as plain heavy cavalry. Darius is harder to rout.
 - [ ] **Slingers.** They would be Javelineers as the kind stands, but they outranged javelins: either a reach of their own or the archers' kind.
 
 ## Left to do

@@ -23,12 +23,12 @@ def raw(*path):
 
 # ---- the units: the Army style Big heads --------------------------------------------------------------------------------------
 # Both sheets are 4 by 4 cells of 64, all facing right. KINDS is the order of the columns, as in macedon/src/ui/armySets.ts.
-KINDS = 'pike guard hoplite levy lancer lighthorse horsearcher javelin archer chariot elephant galley ramship transport garrison engine colors'.split()
+KINDS = 'pike guard hoplite levy lancer lighthorse horsearcher javelin archer chariot elephant galley ramship transport garrison engine hero colors'.split()
 CELLS = {
     'macedon': dict(pike=(0, 0), guard=(0, 1), hoplite=(0, 2), levy=(0, 1), lancer=(0, 3), lighthorse=(1, 0), horsearcher=(1, 1), javelin=(1, 2), archer=(1, 3),
-                    chariot=(2, 0), elephant=(2, 1), colors=(2, 3), galley='galley', ramship='ramship', transport='transport', garrison=(0, 2), engine='engine'),
+                    chariot=(2, 0), elephant=(2, 1), colors=(2, 3), galley='galley', ramship='ramship', transport='transport', garrison=(0, 2), engine='engine', hero=(2, 2)),
     'persia': dict(pike=(0, 0), guard=(0, 1), hoplite=(0, 2), levy=(0, 0), lancer=(0, 3), lighthorse=(1, 0), horsearcher=(1, 1), javelin=(1, 2), archer=(1, 3),
-                   chariot=(2, 0), elephant=(2, 1), colors=(2, 3), galley='galley-tyre', ramship='ramship', transport='transport', garrison=(1, 3), engine='engine'),
+                   chariot=(2, 0), elephant=(2, 1), colors=(2, 3), galley='galley-tyre', ramship='ramship', transport='transport', garrison=(1, 3), engine='engine', hero=(2, 2)),
 }
 # What else is on the sheets: the king, mounted or in his chariot, a wagon or a camel, a tent, a trumpeter, a man at rest.
 EXTRA = dict(king=(2, 2), baggage=(3, 0), tent=(3, 1), herald=(3, 2), rest=(3, 3))
