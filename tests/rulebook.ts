@@ -226,7 +226,7 @@ const weather = (): string =>
     }),
   ]);
 
-export const TABLES: Record<string, () => string> = { 'The units': units, 'The factors': factors, 'Damage, armor and toughness': hits, 'Damage table: melee': () => damage(false), 'Damage table: ranged': () => damage(true), 'Worked examples': examples, 'Terrain table': terrain, 'Famous commanders': commanders, 'Brigades known for their nerve': brigades, Difficulty: difficulty, 'The battles': battles, 'Conditions of single battles': conditions, Weather: kinds, 'Weather of the battles': weather };
+export const TABLES: Record<string, () => string> = { 'The brigades, guns and ships': units, 'The factors': factors, 'Damage, armor and toughness': hits, 'Damage table: melee': () => damage(false), 'Damage table: ranged': () => damage(true), 'Worked examples': examples, 'Terrain table': terrain, 'Famous commanders': commanders, 'Brigades known for their nerve': brigades, Difficulty: difficulty, 'The battles': battles, 'Conditions of single battles': conditions, Weather: kinds, 'Weather of the battles': weather };
 
 /** Every number in the text that is a constant in the code, in the words it has there. */
 export const FACTS: string[] = [

@@ -1,6 +1,6 @@
 # Most Uncivil
 
-[![Test and deploy](https://github.com/luck3y/uncivil/actions/workflows/deploy.yml/badge.svg?branch=v1.x)](https://github.com/luck3y/uncivil/actions/workflows/deploy.yml)
+[![Test and deploy](https://github.com/luck3y/uncivil/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/luck3y/uncivil/actions/workflows/deploy.yml)
 [![Nightly tests](https://github.com/luck3y/uncivil/actions/workflows/tests.yml/badge.svg?event=schedule)](https://github.com/luck3y/uncivil/actions/workflows/tests.yml)
 [![Nightly Screen Tests](https://github.com/luck3y/uncivil/actions/workflows/nightly-screens.yml/badge.svg)](https://github.com/luck3y/uncivil/actions/workflows/nightly-screens.yml)
 [![Nightly balance](https://github.com/luck3y/uncivil/actions/workflows/nightly-balance.yml/badge.svg)](https://github.com/luck3y/uncivil/actions/workflows/nightly-balance.yml)
@@ -440,31 +440,33 @@ newspaper.
 
 ## Publishing
 
-The site is published from the branch `v1.x` alone. A push to it on GitHub tests and builds the game and, if the tests pass,
-deploys it to GitHub Pages (`.github/workflows/deploy.yml`), unless only notes (`.md`) or `art/` changed. A push to `main` is
-tested and built in the same way, but not published. The build writes its commit into
+The site has the last release at its top and `main` at `/next/` ([Branches and releases](#branches-and-releases)). Publishing a
+release on GitHub, or a push to `main`, tests and builds the game and, if the tests pass, deploys the whole site to GitHub Pages
+(`.github/workflows/deploy.yml`), unless only notes (`.md`, but for the rules and the list of changes) or `art/` changed. The build
+writes its commit into
 `version.json`: a game that finds a newer one there when it starts reloads itself, and one left open offers
 **Get the new version** on the main menu (`src/ui/update.ts`). The page is then asked for with the version after a `?`, because
 the site's servers hand out their copy of the plain address for ten minutes after a new one is out. The build also lists its files
 in `files.json`. A service worker (`public/sw.js`, with `src/ui/offline.ts`) keeps them for playing without a network, but always asks
 the network for the page first, so an installed game updates in the same way. The dev server doesn't use it; `npm run build` and
 `npm run preview` do. One-time setup in the GitHub repo:
-**Settings > Pages > Source: GitHub Actions**, and **Settings > Environments > github-pages > Deployment branches: `v1.x`**
-(only the main branch may publish until it is added). The game is then at
+**Settings > Pages > Source: GitHub Actions**, and **Settings > Environments > github-pages > Deployment branches: `main`**,
+and `v1.x` until 2.0.0 is out. The game is then at
 `https://<your-user>.github.io/<repo-name>/`.
 
 ### Branches and releases
 
 - **Upstream first.** Every change goes into `main`. From there it is carried back, if it is needed, to `v1.x` or to an older branch of a release. A change is made on a release's branch alone only as an exception, where `main` has no use for it (the code it mends is gone there, say), and the pull request says that it is one: anything else made there would be lost in the next version.
-- **`main`** is the next version (its number is in `package.json`). It can be tried at `/next/` on the site: each time `main` passes its tests, the site is published again with `main` built into that folder (`.github/workflows/deploy.yml`). It keeps its saves, options and offline files apart from the released game's (`src/store.ts`, `ROOM`), sends no play records, and asks search engines to leave it alone. The same run builds the second war from `main` into `/macedon/`.
-- **`v1.x`** is what is released, and what the site serves.
-- **Neither is pushed to directly.** A change reaches either by a pull request against it, which is tested like any other:
-  a branch on a fork, the tests green, the history in one line. GitHub refuses a push to either.
-- **A fix for the released game** is made on `main`, then picked onto a branch cut from `v1.x` (`git cherry-pick`), with the
-  next number of the released line (1.0.1, 1.0.2) in `package.json` and its line in `CHANGES.md` under that number, and put
-  up as a pull request against `v1.x`. `main` gets the same line in `CHANGES.md`, under the same number.
-- **A release** is a pull request from `main` against `v1.x`, and then a tag on `v1.x` (`v1.1.0`) with its GitHub release,
-  whose notes are that version's part of `CHANGES.md`.
+- **`main`** is the next version (its number is in `package.json`). Each time a pull request is merged and `main` passes its tests, the site is published again with `main` in the folder `/next/`, for trying out. The released game beside it does not change. `/next/` keeps its saves, options and offline files apart from the released game's (`src/store.ts`, `ROOM`), sends no play records, and asks search engines to leave it alone. The second game, at `/macedon/`, is published from `main` too.
+- **The released game**, at the top of the site, is the GitHub release marked **Latest**, built from its tag. Until there is one from 2.0.0 on, it is the branch `v1.x`.
+- **Nothing is pushed to `main` or `v1.x` directly.** A change reaches either by a pull request against it, which is tested like any other: a branch on a fork, the tests green, the history in one line. GitHub refuses a push to either.
+- **A release:**
+  1. A pull request against `main` that raises the version in `package.json` to that of the release (2.0.0), with its part of `CHANGES.md`.
+  2. On GitHub, **Releases > Draft a new release**: a new tag `v2.0.0` on `main`, that part of `CHANGES.md` as the notes, **Set as the latest release**, and **Publish**. A tag alone publishes nothing.
+  3. The tests and the screen smoke tests run on the tag. If they pass, and the tag has the number of `package.json`, the site is published with it.
+- **A fix for the released game** is made on `main` first. If it cannot wait for the next release, it is picked (`git cherry-pick`) onto a branch for that line (`v2.x`, cut from the tag), with the next number (2.0.1) in `package.json` and its line in `CHANGES.md`, and released from there with the tag `v2.0.1`. `main` gets the same line in `CHANGES.md`, under the same number.
+- **To go back to an older release**, mark that one **Latest** on GitHub (its page, **Edit**), and run **Test and deploy** on `main` by hand (Actions, Run workflow).
+- **`v1.x`** still publishes the site when it changes, by its own copy of the workflow. Once 2.0.0 is out it has to be taken from the branches that may (**Settings > Environments > github-pages > Deployment branches**), or a change to it would put 1.x back.
 - **The nightly tests** run on `main` only.
 
 ## Found by search engines
@@ -480,7 +482,7 @@ The game is drawn on a canvas, which a search engine cannot read. So the site al
 - **The music**, at `/music/`: every tune the game plays on instruments, with who plays it and a player of the browser's own. A battle that opens with a tune of its own has it on its page too. The recordings are in `uncivil/site/music/`, made by `npx tsx scripts/site-music.ts`, which records the tunes that are new or have changed.
 - **The units**, at `/units/`: each kind of unit that fights in a battle on offer, with its picture for both sides (cut from the set that the game shows unless another is chosen), the description and tips of the Unit types screen, and the battles it is in.
 - **Changes**, at `/changes/`: [CHANGES.md](CHANGES.md) as a page, version by version, made at every build.
-- **How to play**, at `/rules/`: the first steps in six lines, and then the rule book, made from chapters 1 to 13 of [RULES.md](RULES.md) at every build (`scripts/markdown.ts` turns the notes into HTML). A rule changed there is changed on the page with the next push. The tables of single battles, and what is only for whoever changes the game, are left out.
+- **How to play**, at `/rules/`: the first steps in six lines, and then the rule book, made from the part for both games and the Civil War's part of [RULES.md](RULES.md) at every build (`scripts/markdown.ts` turns the notes into HTML). A rule changed there is changed on the page with the next push. The tables of single battles, and what is only for whoever changes the game, are left out.
 - **`/macedon/`**, the second game, has the same pages of its own, made with its build: SEO.md, Another war's pages.
 - **`sitemap.xml`** lists every page with the day it last changed, and `public/robots.txt` points to it. A search engine goes by those days only while they are true, so a page that did not change keeps its day: the build that is published reads `site-pages.json` from the site, which the build before it wrote there with a fingerprint and a day for each page, and gives today's date only to pages that differ (`datesOf` in `scripts/site.ts`). A build on a desk does not ask, and dates everything today. **`404.html`** is shown for an address that is not there, and is kept out of the index.
 - **The maps on the pages** are screenshots, kept in `uncivil/site/shots/`. `npx tsx scripts/site-shots.ts` takes them again from the built game (all of them, or those named: `npx tsx scripts/site-shots.ts gettysburg`), in a browser that nobody sees. Take them again when a map or the battle screen has changed enough to matter, and for every battle that comes back: `tests/site.test.ts` asks for each.
@@ -922,7 +924,7 @@ Nobody won the real battle, so here either side can win by taking a place.
 - **Confederates** win by capturing Bushong's Hill with infantry by the end of turn 12, or by breaking the Union army (below 20%) after turn 9.
 - **Union** wins by holding the hill until then, or by breaking the Confederates (below 20%).
 - A cliff (`rock` terrain, `R` on a map) can be crossed by nobody and stood on by nobody. The Persian Gates of the second war are made of it.
-- A city wall (`wall` terrain, `M` on a map; a battle's `walls` gives its strength) is stood on only by the kinds made for it, until a kind that `batters` has brought a tile of it down to a breach (`breach`, `b`). A unit that `carries` another kind is a ship with those troops aboard, and lands them (`src/engine/works.ts`). RULES.md, 16, has the rules, and Tyre and Syracuse of the second war are built on them. A kind that batters leaves the walls of its own side (`walls.side`) alone.
+- A city wall (`wall` terrain, `M` on a map; a battle's `walls` gives its strength) is stood on only by the kinds made for it, until a kind that `batters` has brought a tile of it down to a breach (`breach`, `b`). A unit that `carries` another kind is a ship with those troops aboard, and lands them (`src/engine/works.ts`). RULES.md, 7, has the rules, and Tyre and Syracuse of the second war are built on them. A kind that batters leaves the walls of its own side (`walls.side`) alone.
 - Deep mud (`mud` terrain) takes foot soldiers 2 moves and horses and guns 3, and gives no cover. A storm from turn 5 on cuts fire from beyond the next tile, and fire back at an attacker, by 20%.
 - A Union Signal Corps unit stands on Bushong's Hill.
 

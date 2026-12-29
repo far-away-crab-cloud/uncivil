@@ -1,36 +1,37 @@
-# Tests and builds the game on every push to main or v1.x that can change the site, and publishes it to GitHub Pages
-# from v1.x alone: the branch of what is released. main is the next version: the run on v1.x builds it too and puts it
-# beside the released game at /next/, with saves of its own (src/store.ts), and a push to main asks for such a run.
-# The same run builds the second war from main, at /macedon/.
-# A pull request is tested and built too. Changes reach v1.x by pull requests against it (README.md, Branches).
-# One-time setup: in the repo on GitHub, Settings > Pages > Source: "GitHub Actions", and Settings > Environments >
-# github-pages > Deployment branches: v1.x.
+# Tests and builds the game, and publishes the site on GitHub Pages:
+#   /          the last release: the one that GitHub marks Latest, from its tag
+#   /next/     main, the next version, with saves of its own (src/store.ts)
+#   /macedon/  the second game, from main, with saves of its own
+# A push to main tests it and publishes the site again: /next/ and /macedon/ are new, and the released game is the same as before.
+# Publishing a release on GitHub plays the screen tests on its tag, and then has the site published with it.
+# A pull request is tested and built, and publishes nothing.
+# Until there is a release from 2.0.0 on, the released game is the branch v1.x, whose own copy of this file publishes the site too.
+# Settings on GitHub: Settings > Pages > Source: "GitHub Actions", and Settings > Environments > github-pages > Deployment
+# branches: main, and v1.x until 2.0.0 is out.
 name: Test and deploy
 
 on:
   push:
-    branches: [main, v1.x]
-    # notes, their pictures and picture sources are not part of the site, but the list of changes is
-    paths: ['**', '!**.md', '!uncivil/art/**', '!docs/**', 'CHANGES.md']
+    branches: [main]
+    # notes, their pictures and picture sources are not part of the site, but the list of changes and the rules are
+    paths: ['**', '!**.md', '!uncivil/art/**', '!docs/**', 'CHANGES.md', 'RULES.md']
   pull_request:
-    paths: ['**', '!**.md', '!uncivil/art/**', '!docs/**', 'CHANGES.md']
+    paths: ['**', '!**.md', '!uncivil/art/**', '!docs/**', 'CHANGES.md', 'RULES.md']
+  release:
+    types: [released]
   workflow_dispatch:
     inputs:
-      skip_screens:
-        description: Publish without the screen smoke tests (only in an emergency)
-        type: boolean
-        default: false
-      for_main:
-        description: Asked for by main, to publish it at /next/ (v1.x itself was tested when it was last published)
+      skip_tests:
+        description: Publish without running the tests (a release asks for this, for its own have just passed; by hand only in an emergency)
         type: boolean
         default: false
 
 permissions:
   contents: read
 
-# A run for main or v1.x that has begun is finished: stopping it for a newer one, when changes come close together, kept
+# A run for main or a release that has begun is finished: stopping it for a newer one, when changes come close together, kept
 # all of them from the site until the last. A newer one waits its turn, and only the newest of those waiting is kept.
-# A pull request's run does give way to a newer push to it. Pull requests and main don't get in the way of the site.
+# A pull request's run does give way to a newer push to it.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && github.ref || format('pages-{0}', github.ref_name) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -38,15 +39,14 @@ concurrency:
 jobs:
   test:
     name: Tests
-    if: ${{ !inputs.for_main }}
+    if: ${{ !inputs.skip_tests }}
     uses: ./.github/workflows/tests.yml
 
-  # The few tests that play the built game in a browser. On again since 1.0.0 (they were off for most of December 2026).
-  # Only for v1.x, what is released: a push to it or a pull request against it. main does without them until it nears a
-  # release (the nightly run still plays all of them on main): to have them there again, take the last condition out.
+  # The few tests that play the built game in a browser: for a release, and for a pull request against the branch of one
+  # (v2.x). main does without them; the nightly run plays all of them there.
   screens:
     name: Screen smoke tests
-    if: ${{ !inputs.skip_screens && !inputs.for_main && (github.ref == 'refs/heads/v1.x' || github.base_ref == 'v1.x') }}
+    if: ${{ github.event_name == 'release' || startsWith(github.base_ref, 'v') }}
     uses: ./.github/workflows/screens.yml
 
   # Checks the types too, which the tests don't
@@ -61,29 +61,6 @@ jobs:
           cache: npm
       - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npm run build
-      # The next version, from main, for trying out at /next/: the game alone, without the site's pages, and not for search
-      # engines. A main that does not build leaves /next/ out, and the released game is published all the same.
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/v1.x'
-        uses: actions/checkout@v7
-        with:
-          ref: main
-          path: next-src
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/v1.x'
-        continue-on-error: true
-        working-directory: next-src
-        run: |
-          npm ci --prefer-offline --no-audit --no-fund
-          ROOM=uncivil-next GITHUB_SHA=$(git rev-parse HEAD) npx vite build --outDir ../dist/next
-      # The second war, from main too, at /macedon/, with saves of its own, and with its own pages for search engines (vite.config.ts). If it does not build
-      # it is left out, and the rest is published all the same.
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/v1.x'
-        continue-on-error: true
-        working-directory: next-src
-        run: SETTING=macedon GITHUB_SHA=$(git rev-parse HEAD) npx vite build --outDir ../dist/macedon
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/v1.x'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
 
   # Looks for mistakes in the code itself (oxlint, .oxlintrc.json), such as a forgotten await. The site doesn't wait for it
   lint:
@@ -98,28 +75,77 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npm run lint -- --format=github
 
-  # main is published by the run on v1.x, at /next/: when main has passed, ask for one
-  next:
-    name: Ask for /next/
-    needs: [test, build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  # A tag may not publish the site, only main: so when a release has passed, main is asked to
+  release:
+    name: Ask for the release
+    needs: [test, screens, build]
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       actions: write
     steps:
-      - run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref v1.x -f for_main=true
+      - uses: actions/checkout@v7
+      # The menu shows the number in package.json: a release that forgot to raise it is not published
+      - run: test "v$(jq -r .version package.json)" = "$GITHUB_REF_NAME" || { echo "::error::package.json says $(jq -r .version package.json), and the tag is $GITHUB_REF_NAME"; exit 1; }
+      - run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main -f skip_tests=true
         env:
           GH_TOKEN: ${{ github.token }}
 
-  # Only from v1.x, and only when all three have passed, or the screen tests were skipped: otherwise the site stays as it was.
-  # A run that main asked for skips the tests of v1.x, which has not changed since they last passed: main's own have just passed.
+  # The whole site in one folder: the released game with its pages, and main's two games in folders of it
+  site:
+    name: Build the site
+    needs: [test, build]
+    if: >-
+      !cancelled() && (needs.test.result == 'success' || (needs.test.result == 'skipped' && inputs.skip_tests)) && needs.build.result == 'success'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      # A release from before 2.0.0 is not looked at: v1.x has had fixes since its tag
+      - id: released
+        run: |
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          case "$tag" in
+            '') echo 'There is no release'; exit 1 ;;
+            v0.*|v1.*) ref=v1.x ;;
+            *) ref="refs/tags/$tag" ;;
+          esac
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "The released game is $ref" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.released.outputs.ref }}
+          path: released
+      - uses: actions/checkout@v7
+        with:
+          path: next
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - working-directory: released
+        run: |
+          npm ci --prefer-offline --no-audit --no-fund
+          GITHUB_SHA=$(git rev-parse HEAD) npm run build
+      # The game alone, without the site's pages, and not for search engines
+      - working-directory: next
+        run: |
+          npm ci --prefer-offline --no-audit --no-fund
+          ROOM=uncivil-next npx vite build --outDir ../released/dist/next
+      # With its own pages for search engines (vite.config.ts)
+      - working-directory: next
+        run: SETTING=macedon npx vite build --outDir ../released/dist/macedon
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: released/dist
+
   deploy:
     name: Deploy
-    needs: [test, build, screens]
-    if: >-
-      !cancelled() && (needs.test.result == 'success' || (needs.test.result == 'skipped' && inputs.for_main)) && needs.build.result == 'success'
-      && (needs.screens.result == 'success' || needs.screens.result == 'skipped')
-      && github.event_name != 'pull_request' && github.ref == 'refs/heads/v1.x'
+    needs: site
+    if: ${{ !cancelled() && needs.site.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

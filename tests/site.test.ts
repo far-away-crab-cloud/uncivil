@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { anchorOf, markdown } from '../scripts/markdown';
-import { addressOf, datesOf, finishHome, jpegSize, madeFrom, openBattles, shotOf, SITE, siteMap, sitePages, slug, tuneLink, tuneSource } from '../scripts/site';
+import { addressOf, BOTH, datesOf, finishHome, jpegSize, madeFrom, openBattles, shotOf, SITE, siteMap, sitePages, slug, tuneLink, tuneSource } from '../scripts/site';
 import { PLAYED_TUNES } from '../src/audio/allTunes';
 import { SITE_WORDS } from '@setting/site';
 import { askedBattle, battleLink } from '../src/battleLink';
@@ -317,10 +317,15 @@ describe('the page of the rules', () => {
   const seen = rules.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
 
   it('is the rule book as it stands, chapter by chapter', () => {
-    const chapters = [...readFileSync('RULES.md', 'utf8').matchAll(/^## (\d+\. .*)$/gm)].map((m) => m[1].trim()).filter((c) => !/The battles|crab/.test(c));
+    // the part for both games and this one's own
+    const parts = readFileSync('RULES.md', 'utf8').split(/^# (.*)$/m);
+    const chaptersOf = (part: string) => [...parts[parts.findIndex((p) => p.trim() === part) + 1].matchAll(/^## (\d+\. .*)$/gm)].map((m) => m[1].trim());
+    const chapters = [...chaptersOf(BOTH), ...chaptersOf(SITE_WORDS.rules.part)].filter((c) => !/The battles/.test(c));
     expect(chapters.length).toBeGreaterThan(10);
     for (const c of chapters) expect(seen, c).toContain(`<h3 id="${anchorOf(c)}">${c}</h3>`);
     expect(seen).toContain('<th scope="row">Infantry</th>');
+    // and nothing of the other game's part
+    expect(seen).not.toContain('id="19-');
   });
 
   it('leaves out what is for whoever changes the game, the battles that are put away, and what is not to be given away', () => {

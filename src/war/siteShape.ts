@@ -73,10 +73,10 @@ export interface SiteWords {
   /** The words for the picture under the game. */
   homePicture: (fought: string) => string;
   /**
-   * How to play. `chapters` are those of RULES.md that the page has: all but the ones about the game's making, or only the rules that
-   * this war has and the first did not (chapter 16), with a line about the rest.
+   * How to play. `part` is this war's part of RULES.md. `chapters` says what goes before it on the page: all the chapters that both games
+   * share, or only the one of what some units alone can do, with a line about the rest.
    */
-  rules: PageWords & { steps: string[]; tutorial: string; chapters: 'all' | { heading: string; intro: string } };
+  rules: PageWords & { steps: string[]; tutorial: string; part: string; chapters: 'all' | { heading: string; intro: string } };
   /** What changed in each version, for the war that the versions are counted by. */
   changes?: (latest: string) => PageWords;
   /** The page for a wrong address, which the whole website has one of: `description` and nothing for a war in a folder of it. */
