@@ -14,6 +14,7 @@ import { stringBand } from './stringBand';
 import type { Tape } from './tape';
 import type { Side } from '../engine/sides';
 import { CAMPAIGN_TUNE, CAMPAIGN_TUNES, COSTLY_TUNE, DEFEAT_TUNE, IDLE_TUNE, MARCHES, MENU_TUNES, SUNG, TITLE_TUNE } from '@setting/audio/tunes';
+import { ownBand } from '@setting/audio/ownBand';
 import { PLAYED_TUNES } from './allTunes';
 import type { TuneDef } from './tune';
 import { store } from '../store';
@@ -27,7 +28,7 @@ export type { Side };
 /** Every tune in the game. */
 export const ALL_TUNES: TuneDef[] = [...PLAYED_TUNES, ...SUNG, CRAB_TUNE];
 
-export const perform = (def: TuneDef) => (def.style === 'patter' ? patter() : def.style === 'bugle' ? loneBugle(def) : def.style === 'parlor' ? parlor(def) : def.style === 'strings' ? stringBand(def) : fieldMusic(def));
+export const perform = (def: TuneDef) => (def.style === 'own' ? ownBand(def) : def.style === 'patter' ? patter() : def.style === 'bugle' ? loneBugle(def) : def.style === 'parlor' ? parlor(def) : def.style === 'strings' ? stringBand(def) : fieldMusic(def));
 
 /** Seconds a tune lasts as the game plays it. For the crab's, one time round. */
 export const tuneLength = (def: TuneDef) => (def === CRAB_TUNE ? crabPerformance() : perform(def)).length;
@@ -42,6 +43,7 @@ const STORAGE_KEY = 'uncivil.music';
 const PARLOR_LEVEL = 0.55;
 const FIELD_LEVEL = 0.88;
 const STRINGS_LEVEL = 0.42;
+const OWN_LEVEL = 0.7;
 /** Seconds to wait for the sampled notes before the synthesized band plays instead. */
 const PATIENCE = 4;
 
@@ -312,7 +314,7 @@ export function bandRoom(ctx: BaseAudioContext, from: AudioNode, to: AudioNode) 
 }
 
 /** How loud the sampled players are, to match the synthesized band. */
-export const sampledLevel = (def: TuneDef): number => (def.style === 'fife' ? FIELD_LEVEL : def.style === 'strings' ? STRINGS_LEVEL : PARLOR_LEVEL);
+export const sampledLevel = (def: TuneDef): number => (def.style === 'own' ? OWN_LEVEL : def.style === 'fife' ? FIELD_LEVEL : def.style === 'strings' ? STRINGS_LEVEL : PARLOR_LEVEL);
 
 /** The tune that a campaign or a battle opens with, if it has one of its own. */
 export const tuneOf = (place: string | null): TuneDef | undefined => (place ? ALL_TUNES.find((t) => t.places?.includes(place)) : undefined);

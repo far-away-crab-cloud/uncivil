@@ -4,7 +4,9 @@ The rules of Most Uncivil, set out as for a tabletop game.
 
 **This is the place to change a rule.** Edit it here, then ask a Claude Code session to bring the game in line: an edit does not change the game by itself. `npx vitest run tests/rulebook.test.ts` compares every table, and the numbers in the text, with the code, and names whatever differs. A rule changed in the code is changed here in the same commit. How that works is at [the end](#changing-a-rule).
 
-Contents: [1. The basics](#1-the-basics) · [2. The turn](#2-the-turn) · [3. The units](#3-the-units) · [4. Movement](#4-movement) · [5. Combat](#5-combat) · [6. Objectives](#6-objectives) · [7. Special units](#7-special-units) · [8. Commanders](#8-commanders) · [9. Reinforcements](#9-reinforcements) · [10. Winning](#10-winning) · [11. Optional rules](#11-optional-rules) · [12. Campaigns](#12-campaigns) · [13. Difficulty](#13-difficulty) · [14. The battles](#14-the-battles) · [15. The giant enemy crab](#15-the-giant-enemy-crab)
+Contents: [1. The basics](#1-the-basics) · [2. The turn](#2-the-turn) · [3. The units](#3-the-units) · [4. Movement](#4-movement) · [5. Combat](#5-combat) · [6. Objectives](#6-objectives) · [7. Special units](#7-special-units) · [8. Commanders](#8-commanders) · [9. Reinforcements](#9-reinforcements) · [10. Winning](#10-winning) · [11. Optional rules](#11-optional-rules) · [12. Campaigns](#12-campaigns) · [13. Difficulty](#13-difficulty) · [14. The battles](#14-the-battles) · [15. The giant enemy crab](#15-the-giant-enemy-crab) · [16. Rules that no unit of this war uses](#16-rules-that-no-unit-of-this-war-uses)
+
+The units, the ground and the battles in these tables are the Civil War's. Those of the ancient game are in [macedon/RULES.md](macedon/RULES.md).
 
 ## 1. The basics
 
@@ -654,7 +656,7 @@ Only for whoever presses Get crabby. While it lives the war waits: the armies ca
 
 ## 16. Rules that no unit of this war uses
 
-The engine under this game is made for other wars too, and eight of its rules are for kinds of unit, and of ground, that the Civil War does not have. A war says which of its kinds each belongs to.
+The engine under this game is made for other wars too, and eight of its rules are for kinds of unit, and of ground, that the Civil War does not have. A war says which of its kinds each belongs to: for the ancient game, Rather Ancient, [macedon/RULES.md](macedon/RULES.md) has the units, their damage and the battles.
 
 1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
 2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.

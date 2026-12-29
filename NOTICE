@@ -38,7 +38,7 @@ applies to what.
      https://creativecommons.org/licenses/by-sa/4.0/
 
    - Recorded sound clips and instrument notes, the .mp3 files in
-     uncivil/src/assets/sounds and uncivil/src/assets/notes. They were made with ElevenLabs
+     uncivil/src/assets/sounds and src/assets/notes (and the same folders of macedon/). They were made with ElevenLabs
      (https://elevenlabs.io) and stay under its terms, which do not allow them
      to be licensed or distributed on their own. They are here as part of the
      game only, and neither license above covers them.

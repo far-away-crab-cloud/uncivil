@@ -20,7 +20,8 @@ It has six battles, Chaeronea (August, 338 BC), the Granicus (May, 334 BC), Issu
 - The main menu: the two kings, the backdrop, the stripes and the logo.
 - Pictures for a victory of each side and for a defeat, the two standards, the flags, the medals, the map of Assyria and the picture of Gaugamela.
 - The narrator's notices on papyrus, drawn by script.
-- The music (`macedon/src/audio/tunes.ts`): the menu's tune is written out from the Song of Seikilos, which is some 400 years younger than the battle. The rest was written for this game, as no tune of the time survives.
+- The music (`macedon/src/audio/tunes.ts`): the menu's tune is written out from the Song of Seikilos, which is some 400 years younger than the battle. The rest was written for this game, as hardly a tune of the time survives. They are played by a band of its own (`ownBand.ts`, `instruments.ts`): a lyre, reed pipes, pan pipes, low horns and a frame drum, single notes made with ElevenLabs (`macedon/art/notes.ts`), with the engine's flute and bugle. All the battles share them.
+- [ ] Notes still to make, when there are ElevenLabs credits: a high natural trumpet, finger taps on the rim of a drum (`trumpet-E4`, `-A4`, `-D5`, `flute-F5`, `tak-3`, `tak-4` and `dum-3` in `macedon/art/notes.ts`), and a carnyx that growls, for Caesar's Gauls.
 - The sounds of an attack are recorded (`macedon/art/sounds.ts`, made with ElevenLabs): a clash of spears and shields, cavalry riding in, arrows. The rest is made by the engine as it plays (`src/audio/sfx.ts`).
 
 PixelLab: 46 generations for Gaugamela and the menus, 10 for the buildings, 20 for the Granicus (sixteen portraits and the river), 20 for Issus (sixteen portraits and the plain), 10 for the Persian Gates (the gorge), 10 for the Hydaspes (the river), 10 for Chaeronea (the plain).

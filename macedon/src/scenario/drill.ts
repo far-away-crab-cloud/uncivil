@@ -55,7 +55,7 @@ export const DRILL: Scenario = {
   ],
   reinforcements: [],
   characters: [
-    { id: 'alexander', name: 'Alexander', title: 'King of Macedon', side: 'macedon', face: 'alexander', units: [ROYAL], inPerson: true },
+    { id: 'alexander', name: 'Alexander', title: 'King of Macedon', side: 'macedon', nerve: 2, face: 'alexander', units: [ROYAL], inPerson: true },
     { id: 'cleitus', name: 'Cleitus the Black', title: 'Commander of the Royal Squadron', side: 'macedon', face: 'cleitus', units: [ROYAL] },
     { id: 'coenus', name: 'Coenus', title: 'Commander of a brigade of the phalanx', side: 'macedon', face: 'coenus', units: [PIKES] },
     { id: 'narrator', name: '331 BC', title: '', side: 'neutral' },

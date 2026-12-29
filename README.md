@@ -449,7 +449,7 @@ the network for the page first, so an installed game updates in the same way. Th
 ### Branches and releases
 
 - **Upstream first.** Every change goes into `main`. From there it is carried back, if it is needed, to `v1.x` or to an older branch of a release. A change is made on a release's branch alone only as an exception, where `main` has no use for it (the code it mends is gone there, say), and the pull request says that it is one: anything else made there would be lost in the next version.
-- **`main`** is the next version, 1.1.0 for now. It can be tried at `/next/` on the site: each time `main` passes its tests, the site is published again with `main` built into that folder (`.github/workflows/deploy.yml`). It keeps its saves, options and offline files apart from the released game's (`src/store.ts`, `ROOM`), sends no play records, and asks search engines to leave it alone. The same run builds the second war from `main` into `/macedon/`.
+- **`main`** is the next version (its number is in `package.json`). It can be tried at `/next/` on the site: each time `main` passes its tests, the site is published again with `main` built into that folder (`.github/workflows/deploy.yml`). It keeps its saves, options and offline files apart from the released game's (`src/store.ts`, `ROOM`), sends no play records, and asks search engines to leave it alone. The same run builds the second war from `main` into `/macedon/`.
 - **`v1.x`** is what is released, and what the site serves.
 - **Neither is pushed to directly.** A change reaches either by a pull request against it, which is tested like any other:
   a branch on a fork, the tests green, the history in one line. GitHub refuses a push to either.
@@ -915,7 +915,7 @@ Nobody won the real battle, so here either side can win by taking a place.
 - **Confederates** win by capturing Bushong's Hill with infantry by the end of turn 12, or by breaking the Union army (below 20%) after turn 9.
 - **Union** wins by holding the hill until then, or by breaking the Confederates (below 20%).
 - A cliff (`rock` terrain, `R` on a map) can be crossed by nobody and stood on by nobody. The Persian Gates of the second war are made of it.
-- A city wall (`wall` terrain, `M` on a map; a battle's `walls` gives its strength) is stood on only by the kinds made for it, until a kind that `batters` has brought a tile of it down to a breach (`breach`, `b`). A unit that `carries` another kind is a ship with those troops aboard, and lands them (`src/engine/works.ts`). RULES.md, 16, has the rules, and Tyre of the second war is built on them.
+- A city wall (`wall` terrain, `M` on a map; a battle's `walls` gives its strength) is stood on only by the kinds made for it, until a kind that `batters` has brought a tile of it down to a breach (`breach`, `b`). A unit that `carries` another kind is a ship with those troops aboard, and lands them (`src/engine/works.ts`). RULES.md, 16, has the rules, and Tyre and Syracuse of the second war are built on them. A kind that batters leaves the walls of its own side (`walls.side`) alone.
 - Deep mud (`mud` terrain) takes foot soldiers 2 moves and horses and guns 3, and gives no cover. A storm from turn 5 on cuts fire from beyond the next tile, and fire back at an attacker, by 20%.
 - A Union Signal Corps unit stands on Bushong's Hill.
 
@@ -1038,6 +1038,8 @@ be loaded, a synthesized band plays instead. The chords are worked out from the 
 remembered in your browser. Browsers only start audio after a click or key press.
 
 The string band (`src/audio/stringBand.ts`) is a guitar, a banjo and a fiddle, which has the tune first; the second time the banjo picks it.
+
+**Another war can bring a band of its own.** `src/audio/instruments.ts` of its tree lists its instruments (single notes, with the pitch that was measured in each, and how they are played) and which of the engine's it borrows, and `ownBand.ts` arranges the tunes whose `style` is `own`. Rather Ancient has a lyre, reed pipes, pan pipes, low horns and a frame drum, with the engine's wooden flute and bugle. The notes are made with `SETTING=macedon npx tsx scripts/make-sounds.ts --notes --make` from `macedon/art/notes.ts`; those that were made and not used are in `macedon/art/notes-unused`. All of its battles share the same tunes.
 
 | Where | Tune | Notes |
 | --- | --- | --- |
