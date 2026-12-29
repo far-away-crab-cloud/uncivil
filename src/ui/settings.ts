@@ -276,26 +276,34 @@ export function setTurnSpeed(s: TurnSpeed) {
   keep('turnSpeed', s);
 }
 
-/** How long the banner that opens each turn stays up, in thousandths of a second. 'click': until a click or the space bar. */
-export type BannerTime = 'normal' | 'long' | 'click';
-export const BANNER_MS: Record<BannerTime, number> = { normal: 750, long: 2000, click: Infinity };
-let bannerTime: BannerTime = 'normal';
+/** How many seconds the banner that opens each turn stays up. 'click': until a click or the space bar. */
+export type BannerTime = number | 'click';
+export const BANNER_SECONDS = { min: 2, max: 7 };
+let bannerTime: BannerTime = BANNER_SECONDS.min;
+
+const asBannerTime = (t: unknown): BannerTime =>
+  t === 'click' ? t : typeof t === 'number' && isFinite(t) ? Math.min(BANNER_SECONDS.max, Math.max(BANNER_SECONDS.min, Math.round(t))) : BANNER_SECONDS.min;
 
 export const getBannerTime = (): BannerTime => bannerTime;
 
 export function setBannerTime(t: BannerTime) {
-  bannerTime = t;
-  keep('bannerTime', t);
+  bannerTime = asBannerTime(t);
+  keep('bannerTime', bannerTime);
 }
 
+/** The same on a slider from 0 to 1: a stop for each second, and Click at the far end. */
+const BANNER_STOPS = BANNER_SECONDS.max - BANNER_SECONDS.min + 1;
+export const bannerOnSlider = (): number => (bannerTime === 'click' ? 1 : (bannerTime - BANNER_SECONDS.min) / BANNER_STOPS);
+export const slideBanner = (v: number) => setBannerTime(Math.round(v * BANNER_STOPS) >= BANNER_STOPS ? 'click' : BANNER_SECONDS.min + Math.round(v * BANNER_STOPS));
+
 /**
- * How long a turn's banner stays up. The computer's own turns, when it is only watched, go by more quickly, and never
- * wait for a click; a banner with more to read than the turn stays that much longer.
+ * How long a turn's banner stays up, in thousandths of a second. The computer's own turns, when it is only watched, go by more
+ * quickly, and never wait for a click; a banner with more to read than the turn stays that much longer.
  */
 export const bannerMs = (watching: boolean, lines = 1): number => {
-  const ms = BANNER_MS[bannerTime];
-  if (!isFinite(ms)) return watching ? BANNER_MS.long : Infinity;
-  return (watching && bannerTime === 'normal' ? 450 : ms) + (lines - 1) * 400;
+  if (bannerTime === 'click' && !watching) return Infinity;
+  const ms = !watching ? Number(bannerTime) * 1000 : bannerTime === BANNER_SECONDS.min ? 450 : 2000;
+  return ms + (lines - 1) * 400;
 };
 
 /** Whether times of day are told on the clock of 24 hours or of 12. */
@@ -456,7 +464,7 @@ export function reloadOptions() {
   screenShake = flag('screenShake', true);
   dialogSeconds = typeof kept.dialogSeconds === 'number' ? halfSeconds(kept.dialogSeconds) : 4;
   turnSpeed = kept.turnSpeed === 'fast' || kept.turnSpeed === 'instant' ? kept.turnSpeed : 'normal';
-  bannerTime = kept.bannerTime === 'long' || kept.bannerTime === 'click' ? kept.bannerTime : 'normal';
+  bannerTime = asBannerTime(kept.bannerTime);
   timeFormat = kept.timeFormat === '12' ? '12' : '24';
   const rules = ADVANCED_RULES.map((r) => r.id).filter((r) => !LOOSE_RULES.includes(r) && (FIXED_RULES.includes(r) || flag(RULE + r, ON_AT_FIRST.includes(r))));
   advanced = ruleList([...rules, ...looseRules()]);

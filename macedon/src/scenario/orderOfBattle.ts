@@ -1,5 +1,6 @@
 // The Units screen: every army, wing and unit of the battles, built from the chains of command (chains.ts).
 import type { Scenario, Side, UnitSpec } from '@core/engine/types';
+import { eraOf } from '@core/war/eras';
 import { menOf } from '@core/war/men';
 import type { Command } from '@core/war/commandShape';
 import { COMMANDS } from './chains';
@@ -67,7 +68,7 @@ export function formations(): Formation[] {
       const own = c.units.flatMap((id) => specs.get(id) ?? []);
       const below = c.under.map((u) => walk(u, side, army));
       const single = own.map((u): Post => {
-        const uf = get(`${side}:unit:${u.name}`, { side, level: 'Units', name: u.name, full: u.name, army, unit: u });
+        const uf = get(`${side}:${eraOf(battle.id)}:unit:${u.name}`, { side, level: 'Units', name: u.name, full: u.name, army, unit: u });
         uf.outings.push({ battle, leader: u.leader, units: [u] });
         if (!f.under.includes(uf)) f.under.push(uf);
         return { formation: uf, battle, leader: u.leader, units: [u], under: [] };

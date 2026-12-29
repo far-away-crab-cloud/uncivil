@@ -1,0 +1,7 @@
+// The names and eras that the Archives are divided by: whose story it is and when, each with everybody it was fought against.
+// `id` is what the campaigns of its battles have in Plan.of (plans.ts). A battle of no campaign, such as the lesson, is in the first.
+
+export const ERAS: readonly { id: string; name: string }[] = [
+  { id: 'asia', name: 'Macedon - Alexander' },
+  { id: 'hannibal', name: 'Rome - Republic' },
+];

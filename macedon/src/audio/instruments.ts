@@ -8,12 +8,13 @@ const url = (file: string) => FILES[`../assets/notes/${file}.mp3`];
 const note = (file: string, midi: number, from: number, to: number) => ({ file: url(file), midi, from, to });
 
 export const VOICES: Record<string, Voice> = {
+  // two of them pulsed as they rang, and were rebuilt to fade evenly: macedon/art/steady_note.py
   lyre: {
     plucked: true,
     tone: 5000,
     notes: [
-      note('lyre-A2', 45.15, 0, 2.3), note('lyre-D3', 50.4, 0, 2.3), note('lyre-E4', 52.3, 0, 2.3), note('lyre-A3', 57.2, 0, 2.3), note('lyre-C4', 60.1, 0, 2.3),
-      note('lyre-D5', 62.2, 0, 2.3), note('lyre-F4', 65.1, 0, 2.3), note('lyre-B4', 71.1, 0, 2.3),
+      note('lyre-A2', 45.15, 0, 2.3), note('lyre-D3', 50.4, 0, 2.3), note('lyre-E4', 52.3, 0, 2.3), note('lyre-A3', 57.2, 0, 2.3), note('lyre-C4-steady', 60.1, 0, 2.3),
+      note('lyre-D5', 62.2, 0, 2.3), note('lyre-F4', 65.1, 0, 2.3), note('lyre-B4-steady', 71.1, 0, 2.3),
     ],
   },
   // the reed is buzzing and shrill as it was recorded: the tone is turned well down

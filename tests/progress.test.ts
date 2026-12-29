@@ -385,14 +385,18 @@ describe('profiles', () => {
   });
 
   it('have a turn banner that stays as long as they chose, and never waits for a click on a turn that is only watched', () => {
-    options.setBannerTime('normal');
-    expect([options.bannerMs(false), options.bannerMs(true), options.bannerMs(false, 2)]).toEqual([750, 450, 1150]);
-    options.setBannerTime('long');
-    expect(options.bannerMs(false)).toBe(2000);
+    options.slideBanner(0);
+    expect([options.bannerMs(false), options.bannerMs(true), options.bannerMs(false, 2)]).toEqual([2000, 450, 2400]);
+    // a stop for each second from 2 to 7, and Click at the far end
+    const stops = Array.from({ length: 7 }, (_, i) => (options.slideBanner(i / 6), options.getBannerTime()));
+    expect(stops).toEqual([2, 3, 4, 5, 6, 7, 'click']);
+    options.setBannerTime(5);
+    expect(options.bannerMs(false)).toBe(5000);
+    expect(options.bannerOnSlider()).toBe(0.5);
     options.setBannerTime('click');
     expect(options.bannerMs(false)).toBe(Infinity);
     expect(options.bannerMs(true)).toBe(2000);
-    options.setBannerTime('normal');
+    options.setBannerTime(2);
   });
 
   it('keep their own options, and only those they chose themselves', () => {
@@ -411,13 +415,13 @@ describe('profiles', () => {
     options.setTypeDialog(false);
     options.setSkipDialog(true);
     options.setTurnSpeed('instant');
-    options.setBannerTime('long');
+    options.setBannerTime(4);
     options.setTimeFormat('12');
     options.setScreenShake(false);
     options.setRule('zoc', true);
     options.setRule('contested', false);
     const hers = all();
-    expect(hers.slice(0, -1)).toEqual(['hard', 'traditional', true, true, true, true, 6.5, false, true, 'instant', 'long', '12', false]);
+    expect(hers.slice(0, -1)).toEqual(['hard', 'traditional', true, true, true, true, 6.5, false, true, 'instant', 4, '12', false]);
     expect(options.getAdvanced()).toContain('zoc');
     expect(options.getAdvanced()).not.toContain('contested');
     // the rules she never touched are not written down, so that she gets new defaults for them
