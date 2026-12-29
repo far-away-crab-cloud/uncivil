@@ -68,6 +68,10 @@ has to be begun first.
 
 **Lines that change places** (`relieveTheWorn`): once a unit that fights in lines has done what it could this turn, stands beside an enemy and is at 60 health or less, the freshest unit of such a kind that can get next to it, has at least 25 more health and has no enemy beside it takes its place. The worst hurt are relieved first.
 
+**Giving ground** (`giveWay`): the computer does it only where the battle's orders say so (`give` on a hold or defend order, until the turn it names), and only once an enemy could reach the unit on his next turn. So Hannibal's middle bends at Cannae, and warriors elsewhere stand and fight.
+
+**Heroes, pikes, elephants and chariots** have no rule of their own here. What they do to damage and to Nerve is in the forecast that every attack is weighed by, so the computer goes for the side of a phalanx, and keeps horses from elephants only as far as a likely rout costs it. It does not place a hero for the sake of the units beside him.
+
 **Rifle pits** (`pitsNow`): infantry of an army that has an objective of its own to keep digs them when it means to wait where it stands and the
 enemy is within 7 tiles. An army with none to keep does not: it has an objective to get to, or an enemy to catch. Cover is counted with the pits in it (`coverAt`), so a
 unit keeps to pits as it keeps to woods.

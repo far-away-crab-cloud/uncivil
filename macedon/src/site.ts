@@ -55,7 +55,7 @@ export const SITE_WORDS: SiteWords = {
   }),
   unitsEnd: '',
   unitRows: 1,
-  players: { fife: 'Pipes and drums.', parlor: 'Flute, fiddle, cello and guitar, for want of an aulos and a lyre.', strings: 'Fiddle, banjo and guitar.', bugle: 'One trumpet.' },
+  players: { own: 'Lyre, flute, reed pipes, pan pipes, horns and a frame drum.', bugle: 'One trumpet.' },
   music: (n) => ({
     title: `The music of ${NAME}: the Song of Seikilos and ${n - 1} new tunes`,
     description: `Listen to the ${n} tunes of ${NAME}, a free tactics game of ancient battles: the Song of Seikilos, the oldest complete tune that survives, and ${n - 1} written for the game in the old Greek scales.`,
@@ -87,7 +87,7 @@ export const SITE_WORDS: SiteWords = {
     tutorial: 'The game\'s own tutorial teaches the same on a small map: choose <strong>Play game</strong>, then <strong>Tutorial</strong>. What each battle asks of you is on <a href="../battles/">its page</a>, and what each kind of unit can do on the page of <a href="../units/">the units</a>.',
     chapters: {
       heading: 'The rules of ancient battles',
-      intro: `These are the rules that Most Uncivil, the first game on this engine, has no units for. Everything else is the same in both: moving, cover, damage, Nerve, facing and capturing are in <a href="${FIRST_GAME}/rules/">its rule book</a>.`,
+      intro: `These are the rules that Most Uncivil, the first game on this engine, has no units for. Everything else is the same in both: moving, cover, damage, Nerve, facing and capturing are in <a href="${FIRST_GAME}/rules/">its rule book</a>. After them come the units, how a siege goes, who hurts whom, and what the ground costs.`,
     },
   },
 };

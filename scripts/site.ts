@@ -675,7 +675,7 @@ export const tuneSource = (t: TuneDef): string => `${W.tree}/site/music/${slug(t
 const tuneLink = (t: TuneDef): string => `music/${slug(t.title)}.m4a`;
 
 /** What a recording was made from. When it differs from what made.json says, the tune has changed since, and has to be recorded again. */
-export const madeFrom = (t: TuneDef): string => createHash('sha256').update(JSON.stringify([t.bpm, t.style, t.fiddle ?? false, t.abc, t.harmony ?? ''])).digest('hex').slice(0, 16);
+export const madeFrom = (t: TuneDef): string => createHash('sha256').update(JSON.stringify([t.bpm, t.style, t.fiddle ?? false, t.abc, t.harmony ?? '', ...(t.band ? [t.band] : [])])).digest('hex').slice(0, 16);
 
 /** The tunes that a battle opens with. */
 const tunesOf = (b: Scenario): TuneDef[] => PLAYED_TUNES.filter((t) => t.places?.includes(b.id));
@@ -751,7 +751,10 @@ export function rulesPage(rules: string): Page {
   // of the chapter of the rules that only some wars use, its list: what it opens with is for readers of the first war's rules
   const extra = own && parts.find((p) => /^## \d+\. Rules that no unit of this war uses/.test(p))?.replace(/^[\s\S]*?\n(?=1\. )/, '');
   if (own && !extra) throw new Error('RULES.md has no chapter of the rules that only some wars use');
-  const body = extra || kept.join('\n');
+  // and the war's own book: its units, ground and damage, without what is there for whoever changes them, and without the battles, which have pages
+  const tree = own && join(fileURLToPath(new URL('..', import.meta.url)), W.tree, 'RULES.md');
+  const book = tree && existsSync(tree) ? readFileSync(tree, 'utf8').replace(/\r\n/g, '\n').split(/\n(?=## )/).slice(1).filter((p) => !/^## \d+\. (The battles|What each can do)/.test(p)).map((p) => p.replace(/^## \d+\. /, '## ')) : [];
+  const body = extra ? [extra, ...book].join('\n') : kept.join('\n');
   const here = new Set([...body.matchAll(/^#{2,5} (.*)$/gm)].map((m) => anchorOf(m[1])));
   const link = (href: string): string | null => (href.startsWith('#') ? (here.has(href.slice(1)) ? href : null) : /^https?:/.test(href) ? href : /^[A-Z]+\.md$/.test(href) ? SOURCE + href : null);
   const chapters = kept.map((p) => /^## (.*)$/m.exec(p)![1]);

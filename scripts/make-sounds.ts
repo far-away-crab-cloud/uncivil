@@ -5,14 +5,18 @@
 //   npx tsx scripts/make-sounds.ts --make          make the missing ones
 //   npx tsx scripts/make-sounds.ts --make cannon   make these again, replacing the old takes
 //
+//   npx tsx scripts/make-sounds.ts --notes         the same for the single notes of a war's instruments: <war>/art/notes.ts, saved in <war>/src/assets/notes
+//
 // The key is ELEVENLABS_API_KEY in .env, which git ignores. It is only used here: the game itself plays the saved files.
 
 import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const WAR = process.env.SETTING ?? 'uncivil';
-const OUT = fileURLToPath(new URL(`../${WAR}/src/assets/sounds/`, import.meta.url));
+const ONE_NOTE = process.argv.includes('--notes');
+const OUT = fileURLToPath(new URL(`../${WAR}/src/assets/${ONE_NOTE ? 'notes' : 'sounds'}/`, import.meta.url));
+mkdirSync(OUT, { recursive: true });
 const FIELD = 'American Civil War, 1860s, outdoors, realistic, no music, no voices.';
 const BUGLE = 'Solo army bugle, 1860s, played outdoors, bright and clear, no drums, no other instruments, no voices.';
 const DRUM = 'Solo rope-tension military snare drum, 1860s, outdoors, no other instruments, no voices.';
@@ -58,7 +62,7 @@ const OURS: Record<string, Sound> = {
   defeat: { text: 'A slow, sad army bugle, three falling notes with a long last one, over slow muffled drum beats, 1860s military funeral, outdoors. No voices.', dur: 4 },
 };
 
-const SOUNDS: Record<string, Sound> = WAR === 'uncivil' ? OURS : (await import(`../${WAR}/art/sounds.ts`)).SOUNDS;
+const SOUNDS: Record<string, Sound> = ONE_NOTE ? (await import(`../${WAR}/art/notes.ts`)).NOTES : WAR === 'uncivil' ? OURS : (await import(`../${WAR}/art/sounds.ts`)).SOUNDS;
 
 const args = process.argv.slice(2);
 const make = args.includes('--make');
@@ -67,7 +71,7 @@ const unknown = again.filter((n) => !SOUNDS[n]);
 if (unknown.length) throw new Error(`No such sound: ${unknown.join(', ')}`);
 
 const jobs = Object.entries(SOUNDS).flatMap(([name, s]) =>
-  Array.from({ length: s.takes ?? 1 }, (_, i) => ({ name, s, file: `${name}-${i + 1}.mp3` })),
+  Array.from({ length: s.takes ?? 1 }, (_, i) => ({ name, s, file: ONE_NOTE ? `${name}.mp3` : `${name}-${i + 1}.mp3` })),
 ).filter((j) => (again.length ? again.includes(j.name) : !existsSync(OUT + j.file)));
 
 console.log(`${jobs.length} to make, ${jobs.reduce((a, j) => a + j.s.dur, 0)} seconds in all:`);
@@ -81,7 +85,7 @@ if (make && jobs.length) {
       text: s.text,
       modelId: 'eleven_text_to_sound_v3',
       durationSeconds: s.dur,
-      promptInfluence: 0.5,
+      promptInfluence: ONE_NOTE ? 0.8 : 0.5,
       loop: s.loop ?? false,
       outputFormat: 'mp3_44100_64',
     });

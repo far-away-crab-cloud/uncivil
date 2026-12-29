@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.16.0
+
+- **Rather Ancient has a band of its own.** A lyre, reed pipes, pan pipes, a flute, low horns and a frame drum play in place of the Civil War's fifes, fiddles and banjos, and nine new tunes are written for them. All the ancient battles share them. The menu still opens with the Song of Seikilos, the oldest complete tune there is.
+- **The rules of the ancient units are written down**: what each can do, how hard it hits every other, and how a siege goes. They are on the site's How to play page.
+- **Rather Ancient's New Changes box no longer tells the news of the Civil War game.**
+
 ## 1.15.0
 
 - **Rather Ancient: Syracuse, 213 BC.** A second siege. Marcellus attacks the sea wall with his fleet while Appius Claudius attacks the gate, and Archimedes throws stones at both from inside the city. Storm the walls as Marcellus, or hold the market for 14 turns with Archimedes. It completes the two campaigns of the war with Hannibal: seven battles, from the Trebia to Zama.

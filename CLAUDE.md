@@ -15,6 +15,7 @@ What belongs to the American Civil War goes into `uncivil/`, and nothing new tha
 And when it concerns them:
 
 - [RULES.md](RULES.md): the rules of play, as for a tabletop game. The rules may be changed there first, and the code follows: when it was edited, or its test fails, do what its last section says. Changing a rule in the code changes it there, in the same commit.
+- [macedon/RULES.md](macedon/RULES.md): the units, ground, damage and battles of the ancient game, and how its sieges go. The same goes for it: its tables are the code's, and a test compares them.
 - [CHANGES.md](CHANGES.md): add major gameplay changes, at the top, under the version that brings them. No jokes, no small fixes.
 - [TACTICS.md](TACTICS.md): before changing how the computer chooses its moves.
 - [LEVELS.md](LEVELS.md): before touching the balance or the difficulty.

@@ -54,6 +54,12 @@ describe('the pages', () => {
     expect(pageOf('battles/tyre/index.html')).toContain('<h3>As the Tyrian</h3>');
   });
 
+  it('has the units, the damage and the ground of its own rule book on the page of the rules', () => {
+    const page = pageOf('rules/index.html');
+    for (const h of ['The units', 'Sieges', 'Damage table', 'Terrain table', 'Famous commanders']) expect(page, h).toContain(`>${h}</h`);
+    expect(page).not.toContain('UPDATE_RULES');
+    expect(page).not.toContain('](');
+  });
   it('has every kind of unit, and the rules that only this war uses', () => {
     const kinds = new Set(BATTLES.flatMap((b) => b.units.map((u) => u.type)));
     for (const t of kinds) expect(plain(pageOf('units/index.html')), t).toContain(`<h3>${UNIT_STATS[t].label}</h3>`);

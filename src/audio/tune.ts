@@ -2,8 +2,8 @@
 
 import type { Side } from '../engine/types';
 
-/** Who plays it: fife and drums (fieldMusic.ts), the parlor band, one bugle (both in parlor.ts), a string band (stringBand.ts), or Chamberlain and his men (brevet.ts). */
-export type Style = 'fife' | 'parlor' | 'bugle' | 'strings' | 'patter';
+/** Who plays it: fife and drums (fieldMusic.ts), the parlor band, one bugle (both in parlor.ts), a string band (stringBand.ts), Chamberlain and his men (brevet.ts), or a band that a war brings itself (its audio/ownBand.ts). */
+export type Style = 'fife' | 'parlor' | 'bugle' | 'strings' | 'patter' | 'own';
 
 /** When a tune is heard. */
 export type Where = 'menus' | 'idle' | 'campaign' | 'battle' | 'defeat' | 'costly';
@@ -15,6 +15,8 @@ export interface TuneDef {
   /** Quarter-note beats per minute. */
   bpm: number;
   style: Style;
+  /** For the war's own band: which way it plays this one. */
+  band?: string;
   /** Left out, it is a battle march. */
   where?: Where;
   /** Whose song it is: it comes first when the player leads that side. Left out, both sides played it. */

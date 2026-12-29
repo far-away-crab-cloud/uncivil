@@ -116,7 +116,7 @@ B>c d>c|d3 B|A>B A>F|A3 A|DF/F/ FA/A/|Af f/e/d/B/|Ad e>d|d3||`,
 ];
 
 /** The campaigns in the Shenandoah Valley open with this one. */
-export const VALLEY_TUNE: TuneDef = {
+export const VALLEY_TUNE: TuneDef | null = {
   id: 'shenandoah',
   title: 'Shenandoah',
   note: 'American river song, older than its first print of 1882. The river in it is the Missouri, but the name is the Valley\'s.',
