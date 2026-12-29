@@ -15,8 +15,9 @@ function aim(g: Phaser.GameObjects.Graphics, a: Point, b: Point): void {
   const [ux, uy] = [(bx - ax) / d, (by - ay) / d];
   const [from, tip] = [TILE * 0.2, d - TILE * 0.15];
   const at = (along: number, off: number): [number, number] => [ax + ux * along - uy * off, ay + uy * along + ux * off];
-  for (const [width, color] of [[7, 0x101c44], [4, 0xff5a3c]]) {
-    g.lineStyle(width, color, 0.9);
+  // (so that a unit under it can still be made out)
+  for (const [width, color, alpha] of [[7, 0x101c44, 0.35], [4, 0xff5a3c, 0.6]]) {
+    g.lineStyle(width, color, alpha);
     g.lineBetween(...at(from, 0), ...at(tip, 0));
     for (const side of [-1, 1]) g.lineBetween(...at(tip, 0), ...at(tip - 12, side * 9));
   }

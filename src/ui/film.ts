@@ -22,6 +22,8 @@ export interface FilmOptions {
   title: boolean;
   panel: boolean;
   evalBar: boolean;
+  /** What the computer's commander ordered, on the map. */
+  orders: boolean;
   summary: boolean;
   address: boolean;
   levels: Levels;

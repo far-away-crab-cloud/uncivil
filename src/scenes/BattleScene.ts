@@ -109,7 +109,7 @@ import { isSaying, onVoicesChanged } from '../audio/speech';
 import { planOf as campaignPlan, WAR } from '../war/campaigns';
 import { campaignEdge, chooseCampaign, getCampaign, nextBattle, recordBattle, veteransIn, type BattleRecord } from '../campaign';
 import { putBattleAside } from '../profiles';
-import { battleAsSaved, Player, Recorder, turnsOf, type Replay, type StepKind } from '../replay';
+import { battleAsSaved, ordersAt, Player, Recorder, turnsOf, type Replay, type StepKind } from '../replay';
 import { keepReplay, replayCode, replayOk } from '../replays';
 import { sendPlayRecord, type Played } from '../playRecord';
 import { watchReplay } from './resume';
@@ -370,6 +370,8 @@ export class BattleScene extends Phaser.Scene {
   private speed = 1;
   /** Whether a replay has the dialog too. Off until the player turns it on, and then for the next one as well. */
   private replayTalk = false;
+  /** What the computer's commander ordered, on the map of a replay: as in a battle (Show commander orders) until its own button is pressed. */
+  private replayOrders: boolean | null = null;
   /** The video being made of the replay. */
   private film: Film | null = null;
   private annihilation = false;
@@ -1541,9 +1543,10 @@ export class BattleScene extends Phaser.Scene {
 
   /** The replay is being made into a video: nothing but the video's own settings counts, and nobody can touch it. */
   private startFilm(film: Film) {
-    const before = { speed: this.speed, talk: this.replayTalk };
+    const before = { speed: this.speed, talk: this.replayTalk, orders: this.replayOrders };
     this.speed = film.options.speed;
     this.replayTalk = film.options.dialog;
+    this.replayOrders = film.options.orders;
     // the engine measures tweens by the real clock, but a video has its own
     const tweens = this.tweens as unknown as { getDelta?: () => number };
     tweens.getDelta = () => film.step;
@@ -1553,6 +1556,7 @@ export class BattleScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.speed = before.speed;
       this.replayTalk = before.talk;
+      this.replayOrders = before.orders;
       delete tweens.getDelta;
       this.input.enabled = true;
       if (this.input.keyboard) this.input.keyboard.enabled = true;
@@ -1586,6 +1590,7 @@ export class BattleScene extends Phaser.Scene {
     for (;;) {
       if (this.ended() || this.film?.over) return;
       if (this.paused) await new Promise<void>((go) => (this.goOn = go));
+      this.showOrders(); // as he gave them for the move that comes now
       const { next, action, at } = player;
       if (!next) return this.replayOver();
       if (next === 'c') {
@@ -1635,6 +1640,15 @@ export class BattleScene extends Phaser.Scene {
     this.replayTalk = !this.replayTalk;
   }
 
+  private ordersOn = () => this.replayOrders ?? getCommanderOrders();
+
+  /** The Orders button of a replay, if there are any in it. */
+  private toggleOrders() {
+    this.replayOrders = !this.ordersOn();
+    this.showOrders();
+    this.showReplayButtons();
+  }
+
   private leaveReplay() {
     this.scene.start(this.from.scene, this.from.data);
   }
@@ -1643,10 +1657,14 @@ export class BattleScene extends Phaser.Scene {
   private replayButtons: Button[] = [];
   private showReplayButtons() {
     for (const b of this.replayButtons) b.destroy();
-    const w = (PANEL_W - 28 - 16) / 3;
-    const button = (i: number, label: string, go: () => void) => makeButton(this, PANEL_X + 14 + i * (w + 8), GAME_H - 70, w, 46, label, go, { fontSize: 16 });
+    const orders = !!this.player?.replay.orders;
+    // the speed needs the least room
+    const all = PANEL_W - 28;
+    const wide = orders ? [66, 40, 66, 66] : [1, 1, 1].map(() => (all - 16) / 3);
+    const k = (all - 8 * (wide.length - 1)) / wide.reduce((a, b) => a + b);
+    const button = (i: number, label: string, go: () => void, look?: 'gold') => makeButton(this, PANEL_X + 14 + wide.slice(0, i).reduce((a, b) => a + b * k + 8, 0), GAME_H - 70, wide[i] * k, 46, label, go, { fontSize: 16, look });
     if (this.film) return;
-    this.replayButtons = [button(0, this.paused ? 'Play' : 'Pause', () => this.togglePause()), button(1, `${this.speed}x`, () => this.faster()), button(2, 'Leave', () => this.leaveReplay())];
+    this.replayButtons = [button(0, this.paused ? 'Play' : 'Pause', () => this.togglePause()), button(1, `${this.speed}x`, () => this.faster()), ...(orders ? [button(2, 'Orders', () => this.toggleOrders(), this.ordersOn() ? 'gold' : undefined)] : []), button(orders ? 3 : 2, 'Leave', () => this.leaveReplay())];
   }
 
   /** The end of a replay: how it came out, and what next. */
@@ -2524,7 +2542,7 @@ export class BattleScene extends Phaser.Scene {
       },
       options: (right, top) => this.showOptions(right, top),
       played: () => (this.player && !this.film ? this.played() : null),
-      replay: () => (this.player ? { button: this.paused ? 'Play' : 'Pause', speed: `Speed: ${this.speed}x`, faster: () => this.faster(), dialog: `Dialog: ${this.replayTalk ? 'on' : 'off'}`, talk: () => this.toggleTalk() } : null),
+      replay: () => (this.player ? { button: this.paused ? 'Play' : 'Pause', speed: `Speed: ${this.speed}x`, faster: () => this.faster(), dialog: `Dialog: ${this.replayTalk ? 'on' : 'off'}`, talk: () => this.toggleTalk(), orders: this.player.replay.orders ? `Orders: ${this.ordersOn() ? 'on' : 'off'}` : null, command: () => this.toggleOrders() } : null),
       leave: () => this.askToLeave(),
       log: () => this.state.log,
     });
@@ -4076,8 +4094,10 @@ export class BattleScene extends Phaser.Scene {
 
   private showOrders() {
     const { active } = this.state;
-    const side = [active, otherSide(active)].find((s) => this.controllers[s] === 'ai');
-    if (getCommanderOrders() && side && !this.player && !crabAlive(this.state) && !this.state.result) drawOrders(this, this.orderMarks, this.state, side);
+    // in a replay, those written down as they were given
+    const designs = this.player ? ordersAt(this.player.replay, this.player.at) : this.state.designs;
+    const side = [active, otherSide(active)].find((s) => (this.player ? designs?.[s] : this.controllers[s] === 'ai'));
+    if ((this.player ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result) drawOrders(this, this.orderMarks, { ...this.state, designs }, side);
     else if (this.orderMarks.length) this.orderMarks.removeAll(true);
   }
 
