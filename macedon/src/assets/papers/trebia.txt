@@ -1,0 +1,11 @@
+Trebia: picture on the scroll
+=============================
+
+Shows:  Hannibal on an elephant in the Alps, a caricature.
+Battle: the Trebia, December 218 BC (the picture is of the crossing of the Alps, some weeks before)
+Used:   on the scroll after the battle, whichever side wins, and on the one of the real battle
+By:     John Leech, for The Comic History of Rome by Gilbert Abbott a Beckett, about 1850, p. 173
+Rights: Public domain
+From:   https://commons.wikimedia.org/wiki/File:Comic_History_of_Rome_p_173_Hannibal_crossing_the_Alps.jpg
+
+A historical picture, not pixel art. Cropped, reduced and turned gray for the game.

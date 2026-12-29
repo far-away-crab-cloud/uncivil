@@ -1,0 +1,11 @@
+Zama: picture on the scroll
+===========================
+
+Shows:  The elephants of Hannibal among the Romans.
+Battle: Zama, 202 BC
+Used:   on the scroll after the battle, whichever side wins, and on the one of the real battle
+By:     Cornelis Cort, after Giulio Romano, 1550 to 1578; Metropolitan Museum of Art
+Rights: CC0
+From:   https://commons.wikimedia.org/wiki/File:The_Battle_Between_Scipio_and_Hannibal_at_Zama_MET_DP874322.jpg
+
+A historical picture, not pixel art. Cropped, reduced and turned gray for the game.

@@ -6,5 +6,13 @@ export const PAPER_FILES: Record<string, string> = {
   'gaugamela-macedon': new URL('../assets/papers/gaugamela-macedon.jpg', import.meta.url).href,
   'gaugamela-persia': new URL('../assets/papers/gaugamela-persia.jpg', import.meta.url).href,
   'scouts-macedon': new URL('../assets/papers/scouts-macedon.jpg', import.meta.url).href,
+  trebia: new URL('../assets/papers/trebia.jpg', import.meta.url).href,
+  trasimene: new URL('../assets/papers/trasimene.jpg', import.meta.url).href,
+  'cannae-carthage': new URL('../assets/papers/cannae-carthage.jpg', import.meta.url).href,
+  'cannae-rome': new URL('../assets/papers/cannae-rome.jpg', import.meta.url).href,
+  syracuse: new URL('../assets/papers/syracuse.jpg', import.meta.url).href,
+  metaurus: new URL('../assets/papers/metaurus.jpg', import.meta.url).href,
+  ilipa: new URL('../assets/papers/ilipa.jpg', import.meta.url).href,
+  zama: new URL('../assets/papers/zama.jpg', import.meta.url).href,
   crab: new URL('../assets/papers/crab.jpg', import.meta.url).href,
 };

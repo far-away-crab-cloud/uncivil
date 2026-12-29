@@ -83,7 +83,7 @@ A second war in this game, 218 to 202 BC, with a campaign for Rome and one for C
 - [x] **Lake Trasimene, 217 BC**: the column on the shore road, in the mist. Rome wins if it still stands when the mist lifts, and loses if Flaminius is killed. The computer against itself, 16 games: 8 each, with 8 turns and the Romans at full strength. At 90 they won 3. The objective box names the one unit an army cannot lose (`preciousUnit`).
 - [x] **The Metaurus, 207 BC**: Nero goes round behind the Roman army. The computer against itself, 16 games: 8 each, with Hasdrubal's foot at 95. At 85, with one Roman unit more and one of Ligurians less, Rome won all 16.
 - [x] **Syracuse, 213 BC**: the assault that Archimedes beat off. The computer against itself, 16 games: Syracuse 9, Rome 7. With a third set of engines and a wall of 25 Rome won none.
-- [ ] A picture for the scrolls of the Trebia, Lake Trasimene, Cannae, Syracuse, the Metaurus, Ilipa and Zama.
+- [x] **Pictures on the scrolls** of all seven battles, old prints and paintings in the public domain (`macedon/src/assets/papers/CREDITS.md`). A test sees to it that a battle of this war has one whichever side wins.
 - [ ] **Units that move.** Every big head here is one still picture. Some of the Civil War's sets have eight pictures for each unit, the frames of its motion (`uncivil/src/assets/units/sets/sets.txt`): the ancient units can have the same later.
 - [ ] Appian on Zama has not been read directly, only Polybius and Livy.
 
