@@ -66,6 +66,15 @@ export const COMMANDS: Record<string, Command[]> = {
     ]),
   ],
   // Polybius 11.20 to 11.24, and Livy 28.13 to 28.15 for Silanus and the slingers
+  // Polybius 8.3 and Livy 24.33
+  'syracuse-213bc': [
+    army('Roman Army in Sicily', 'Marcellus', 'm_landing1 m_landing2 m_landing3 m_harps1 m_harps2 m_fleet1 m_fleet2', [
+      corps('At the Gate', 'Appius Claudius', 'm_engines m_velites m_appius1 m_appius2 m_appius3'),
+    ]),
+    army('Syracuse', 'Epicydes', 'p_epicydes p_hired p_citizens1 p_citizens2 p_gate1 p_gate2 p_sea1 p_sea2', [
+      corps('The Engines', 'Archimedes', 'p_engines1 p_engines2'),
+    ]),
+  ],
   // Livy 27.48
   'metaurus-207bc': [
     army('Army of the Two Consuls', 'Livius', 'm_horse m_livius1 m_livius2 m_livius3 m_livius4', [

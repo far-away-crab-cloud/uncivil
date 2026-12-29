@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.15.0
+
+- **Rather Ancient: Syracuse, 213 BC.** A second siege. Marcellus attacks the sea wall with his fleet while Appius Claudius attacks the gate, and Archimedes throws stones at both from inside the city. Storm the walls as Marcellus, or hold the market for 14 turns with Archimedes. It completes the two campaigns of the war with Hannibal: seven battles, from the Trebia to Zama.
+- **The engines of a city no longer batter its own wall.** They throw at whoever comes. A stone that goes wide can still come down on the wall.
+
 ## 1.14.0
 
 - **Rather Ancient: the Metaurus, June 22, 207 BC.** Hannibal's brother Hasdrubal has brought a second army over the Alps, and Consul Nero has marched the length of Italy to stop him. The Romans have ten turns to take Hasdrubal's camp. Nero stands in front of a hill that he cannot climb, and can take his men round behind the army to the other end of the line. It comes after Cannae in both campaigns of the war with Hannibal.

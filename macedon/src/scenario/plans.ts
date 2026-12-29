@@ -48,9 +48,9 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: 'macedon',
     sides: HANNIBAL_SIDES,
-    battles: ['trebia-218bc', 'trasimene-217bc', 'cannae-216bc', 'metaurus-207bc', 'ilipa-206bc', 'zama-202bc'],
+    battles: ['trebia-218bc', 'trasimene-217bc', 'cannae-216bc', 'syracuse-213bc', 'metaurus-207bc', 'ilipa-206bc', 'zama-202bc'],
     map: 'west',
-    about: 'The war with Hannibal, 218 to 202 BC. Get the legions of Consul Sempronius away from Hannibal at the Trebia, hold the shore of Lake Trasimene with Consul Flaminius, lead Consul Varro against him at Cannae, march with Consul Nero to the Metaurus, then lead General Scipio against the last army of Carthage in Spain, at Ilipa, and against Hannibal at Zama. More battles are to come.',
+    about: 'The war with Hannibal, 218 to 202 BC. Get the legions of Consul Sempronius away from Hannibal at the Trebia, hold the shore of Lake Trasimene with Consul Flaminius, lead Consul Varro against him at Cannae, storm the walls of Syracuse with Marcellus, march with Consul Nero to the Metaurus, then lead General Scipio against the last army of Carthage in Spain, at Ilipa, and against Hannibal at Zama.',
     ending: HANNIBAL_ENDING,
   },
   {
@@ -61,9 +61,9 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: 'persia',
     sides: HANNIBAL_SIDES,
-    battles: ['trebia-218bc', 'trasimene-217bc', 'cannae-216bc', 'metaurus-207bc', 'ilipa-206bc', 'zama-202bc'],
+    battles: ['trebia-218bc', 'trasimene-217bc', 'cannae-216bc', 'syracuse-213bc', 'metaurus-207bc', 'ilipa-206bc', 'zama-202bc'],
     map: 'west',
-    about: 'The war with Rome, 218 to 202 BC. Lead Hannibal in the snow at the Trebia, in the mist at Lake Trasimene and against eight legions at Cannae, his brother Hasdrubal against two consuls at the Metaurus, then Hasdrubal son of Gesco against General Scipio at Ilipa, in Spain, and Hannibal against him at Zama. More battles are to come.',
+    about: 'The war with Rome, 218 to 202 BC. Lead Hannibal in the snow at the Trebia, in the mist at Lake Trasimene and against eight legions at Cannae, hold Syracuse with the engines of Archimedes, lead his brother Hasdrubal against two consuls at the Metaurus, then Hasdrubal son of Gesco against General Scipio at Ilipa, in Spain, and Hannibal against him at Zama.',
     ending: HANNIBAL_ENDING,
   },
   {

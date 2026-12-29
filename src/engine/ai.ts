@@ -673,7 +673,7 @@ function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAc
     const next = way && (shores.length && !safe.length ? stands : safe).sort((a, b) => (way.get(key(a.x, a.y)) ?? 99) - (way.get(key(b.x, b.y)) ?? 99))[0];
     return { action: { unitId: u.id, to: next ? { x: next.x, y: next.y } : { x: u.x, y: u.y }, then: 'wait' } };
   }
-  if (!can(u.type, 'batters') || !state.scenario.walls) return null;
+  if (!can(u.type, 'batters') || !state.scenario.walls || state.scenario.walls.side === u.side) return null; // the engines of a city throw at whoever comes
   // what throws stones stays where it is and throws: moving would cost it the throw, and take it up to the men on the wall
   const { maxRange, indirect } = UNIT_STATS[u.type];
   let hit: { from: Point; at: Point; left: number } | null = null;

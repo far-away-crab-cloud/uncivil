@@ -365,6 +365,38 @@ export const PAPERS: Record<string, BattlePapers> = {
     // no picture yet: the scroll is printed without one
     pictures: {},
   },
+  'syracuse-213bc': {
+    place: 'Syracuse, in Sicily',
+    wikipedia: 'https://en.wikipedia.org/wiki/Siege_of_Syracuse',
+    realWinner: 'persia',
+    won: {
+      macedon: {
+        headline: 'Syracuse Is Taken in a Day',
+        deck: 'The engines were very good, but there were not enough of them.',
+        text: 'The herald of the Romans announces: Marcellus has broken into Syracuse by land and by sea, and the city is Roman again. Anybody who finds an old man drawing in the sand is to be polite to him and to call an officer. The Harps that are left will be taken apart, and will be warships again.',
+      },
+      persia: {
+        headline: 'One Old Man Beats a Fleet and an Army',
+        deck: 'He would like to get back to his work now.',
+        text: 'The herald of the Syracusans announces: the Romans came with sixty warships and a whole army, and have gone away again. Some of the warships were lifted out of the water first. General Epicydes thanks the citizens, the wall guards and Archimedes, and asks for the loan of any timber, rope and lead that people have at home.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'The Walls Have Held',
+        deck: 'Marcellus has begun to dig a ditch.',
+        text: 'The herald of the Syracusans announces: the Romans have stopped for the night, and a good many of them have stopped altogether. They have been seen to run from a piece of rope. The market is open as usual tomorrow.',
+      },
+    },
+    history: {
+      headline: 'Archimedes Drives the Romans From Syracuse',
+      deck: 'After this they tried hunger, and it took more than a year.',
+      text: 'Appius Claudius attacked the gate called the Hexapylon by land, and Marcellus the sea wall of Achradina with sixty quinqueremes, some of them lashed together in pairs with ladders on them. Archimedes had engines for every distance. They threw stones and lead at the ships far off and close in, and iron hands swung out over the wall, lifted ships by the prow and dropped them. The Romans gave up, and shut the city in. In 212 BC they climbed a low piece of the wall at night, during a feast, and took the rest of it piece by piece. Archimedes was killed by a soldier, against orders.',
+      losses: 'Nobody gives a number for the assault. The siege after it cost both sides far more: the army that Carthage sent to help was destroyed by a plague in its camp.',
+    },
+    // no picture yet: the scroll is printed without one
+    pictures: {},
+  },
   'metaurus-207bc': {
     place: 'The river Metaurus, in Umbria',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Metaurus',
