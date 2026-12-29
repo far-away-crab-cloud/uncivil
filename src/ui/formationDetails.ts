@@ -3,6 +3,7 @@
 
 import type * as Phaser from 'phaser';
 import { UNIT_STATS } from '../engine/data';
+import { damageSaid, hitOf } from '../engine/hits';
 import { sideIn } from '../engine/sides';
 import type { Scenario, Side } from '../engine/types';
 import { lineageOf } from '../engine/veterans';
@@ -70,8 +71,9 @@ function linesOf(f: Formation, now?: Scenario): Line[] {
   const { unit } = f;
   if (unit) {
     const s = UNIT_STATS[unit.type];
+    const hit = hitOf(unit.type);
     const range = s.maxRange > 1 ? `${s.minRange}-${s.maxRange}` : `${s.maxRange}`;
-    out.push({ text: 'In the game', head: true }, { text: `${s.label}: moves ${s.move}, range ${s.maxRange ? range : 'none'}. ${s.description}` });
+    out.push({ text: 'In the game', head: true }, { text: `${s.label}: moves ${s.move}, range ${s.maxRange ? range : 'none'}${hit ? `, ${damageSaid(hit)}, armor ${hit.armor}, toughness ${hit.toughness}` : ''}. ${s.description}` });
     if (lineageOf(unit) && f.outings.length > 1) out.push({ text: 'It fights in more than one battle, so it can earn veteran stars in a campaign.' });
   } else {
     const most = [...f.outings].sort((a, b) => b.units.length - a.units.length)[0];

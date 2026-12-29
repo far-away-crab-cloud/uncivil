@@ -9,6 +9,7 @@ import { CHARGE_SPENT } from '@core/engine/rules';
 import type { UnitType } from '@core/engine/types';
 import { ON_TARGET } from '@core/engine/rules';
 import { BATTER } from '@core/engine/works';
+import { HITS } from '../units';
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
@@ -75,8 +76,8 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     group: 'Foot',
     card: 'Changes places with a worn unit',
     tips: [
-      'Keep a second line behind the first. When a unit in front is worn, attack with it, then choose Relieve with a fresher one next to it: the two change places.',
-      'The fresh one is done for the turn, but it is now the one the enemy has to fight.',
+      `Throw its javelins from 2 tiles away, ${HITS.legion.far!.throws} times in a battle: most units cannot answer. Its card counts them under the javelins.`,
+      'Keep a second line behind the first. When a unit in front is worn, attack with it, then choose Relieve with a fresher one next to it: the two change places, and the fresh one is done for the turn.',
       'It hurts elephants more than other heavy infantry does. It can take an objective.',
     ],
   },
@@ -116,7 +117,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   horsearcher: {
     group: 'Horse',
     tips: [
-      'Shoot from 2 tiles away: only a unit that shoots as far can answer.',
+      'Shoot from 2 tiles away: only javelineers, elephants, wall guards and other horse archers can answer.',
       'Stay out of reach of lancers. It has no armor, and its Nerve is low.',
     ],
   },
@@ -130,19 +131,19 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   archer: {
     group: 'Missiles',
-    card: 'Shoots 2 tiles, over its own men',
+    card: 'Shoots 3 tiles, over its own men',
     tips: [
-      'It shoots over the units in front of it. Keep it in the second rank.',
-      'It does little to men behind big shields, more to levies, and most to chariots and elephants.',
+      'It reaches 3 tiles, one more than javelineers, and shoots over the units in front of it. Keep it in the second rank: hand to hand it does little.',
+      'It does little to men behind big shields, and most to chariots. Elephants are as easy to hurt as light troops are.',
     ],
   },
   slinger: {
     group: 'Missiles',
     card: 'Slings 3 tiles, over its own men',
     tips: [
-      'It reaches 3 tiles, one more than archers and javelineers. Whoever it hits from there cannot answer.',
+      'It reaches 3 tiles, one more than javelineers. Of all men on foot only wall guards can answer from there.',
       'It does little to men behind big shields. Aim at light troops and horsemen.',
-      'Keep it behind the line. Like the archers, it cannot move and throw in the same turn.',
+      'Keep it behind the line: hand to hand it does little. Like the archers, it cannot move and throw in the same turn.',
     ],
   },
   chariot: {
@@ -161,7 +162,8 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     tips: [
       `Every enemy mounted unit next to it has ${HORSES_FEAR} less Nerve. Its own side's horses know it.`,
       `If it routs it runs through its own side: each unit beside it loses ${STAMPEDE} of its 100 health, though that never destroys one.`,
-      'So keep it from being hit hard, and do not stand your best units beside it.',
+      'Its riders shoot 2 tiles, though not hard. It can move and shoot in the same turn.',
+      'Keep it from being hit hard, and do not stand your best units beside it.',
     ],
   },
   galley: {
@@ -195,7 +197,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     group: 'Sieges',
     card: 'Only they stand on a city wall',
     tips: [
-      'On the wall it has 3 stars of cover, and it reaches 2 tiles: every ship under the wall is in reach.',
+      'On the wall it has 3 stars of cover, and it reaches 3 tiles: it can hit a ship on its way to the wall.',
       'It hits siege ships and troop ships hardest. Go where the rams are.',
       'When the wall under it is battered down it stands in the breach, with 1 star. That is where the enemy will land.',
     ],
@@ -204,7 +206,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     group: 'Sieges',
     card: `Batters a wall: up to -${BATTER} strength a turn`,
     tips: [
-      'It throws stones 2 to 6 tiles, over a wall too, and cannot move and throw in the same turn. Keep it back: the men on a wall reach 2.',
+      'It throws stones 2 to 6 tiles, over a wall too, and cannot move and throw in the same turn. Keep it back: the men on a wall reach 3.',
       `A stone thrown at a unit that is not on a wall does huge damage, but only ${ON_TARGET * 100}% come down on it. The rest land on a tile around it, and hit whoever is there, your own men too.`,
       `A stone thrown at a city wall never misses: up to ${BATTER} off the wall's strength, and huge damage to whoever stands on that part of it. It moves 1 tile a turn, so it needs a road or a mole laid for it.`,
       'It cannot fight hand to hand. Keep men on foot beside it.',

@@ -10,10 +10,10 @@ const room = (n: number) => (notes: string[]) => notes.length <= n;
 
 describe("the notes on a unit's card", () => {
   it('drops what is always true of the unit first, from the last of it, and then the news from its end', () => {
-    const row = { notes: ['Started at 6/10: a small unit', 'Pinned: cannot move next turn', 'Nerve holds 8 in 10', 'Faces west', 'Never fires back'], standing: ['Started at 6/10: a small unit', 'Faces west', 'Never fires back'] };
+    const row = { notes: ['Started at 6/10: a small unit', 'Pinned: cannot move next turn', 'Enemy at its side: −1 Nerve', 'Faces west', 'Never fires back'], standing: ['Started at 6/10: a small unit', 'Faces west', 'Never fires back'] };
     expect(notesThatFit(row, () => true)).toEqual(row.notes);
     expect(notesThatFit(row, room(4))).toEqual(row.notes.slice(0, 4));
-    expect(notesThatFit(row, room(2))).toEqual(['Pinned: cannot move next turn', 'Nerve holds 8 in 10']);
+    expect(notesThatFit(row, room(2))).toEqual(['Pinned: cannot move next turn', 'Enemy at its side: −1 Nerve']);
     expect(notesThatFit(row, room(1))).toEqual(['Pinned: cannot move next turn']);
     // one always stays
     expect(notesThatFit(row, () => false)).toEqual(['Pinned: cannot move next turn']);
@@ -25,8 +25,9 @@ describe("the notes on a unit's card", () => {
     the(s, 'a').start = 60;
     const row = unitRow(s, the(s, 'a'));
     expect(row.standing).toEqual([row.notes[0], expect.stringMatching(/^Faces /), '+1 range on a hill or in a fort']);
-    expect(row.notes.find((n) => n.startsWith('Nerve holds'))).toBeDefined();
-    expect(row.standing.join()).not.toContain('Nerve holds');
+    // what its Nerve comes to is said when Nerve is pointed at, and takes no room among the notes
+    expect(row.nerveNow).toBeDefined();
+    expect(row.notes.join()).not.toMatch(/in 10/);
     // once it has turned to face an attack, that is news
     the(s, 'a').faced = true;
     expect(unitRow(s, the(s, 'a')).standing.join()).not.toContain('Faces');
@@ -66,12 +67,12 @@ describe("the stamp across a unit's picture on its card", () => {
   });
 });
 
-describe('the note on what a unit\'s nerve holds by', () => {
+describe('what is said of a unit\'s nerve where it stands', () => {
   it('says that the 1 more is for a friendly unit beside it, on the card of a unit that does not fight too', () => {
     const s = field(open(7), [u('a', 'union', 2, 2, 'signal'), u('b', 'union', 3, 2), u('d', 'confederate', 5, 5)], { advanced: ['morale'] });
-    const note = unitRow(s, the(s, 'a')).notes.find((n) => n.startsWith('Nerve holds'));
-    expect(note).toMatch(/^Nerve holds \d+ in 10: \+1 with a friendly unit beside it$/);
+    const note = unitRow(s, the(s, 'a')).nerveNow;
+    expect(note).toMatch(/^Hit hard where it stands now, it would hold \d+ times in 10: \+1 with a friendly unit beside it$/);
     const alone = field(open(7), [u('a', 'union', 2, 2, 'signal'), u('d', 'confederate', 5, 5)], { advanced: ['morale'] });
-    expect(unitRow(alone, the(alone, 'a')).notes.find((n) => n.startsWith('Nerve holds'))).toMatch(/^Nerve holds \d+ in 10$/);
+    expect(unitRow(alone, the(alone, 'a')).nerveNow).toMatch(/^Hit hard where it stands now, it would hold \d+ times in 10$/);
   });
 });

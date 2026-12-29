@@ -10,6 +10,8 @@ export interface UnitStats {
   move: number;
   minRange: number;
   maxRange: number;
+  /** The most it was in a replay from before HITS (Scenario.oldHits), for a kind that fires back: with more reach it would answer what it did not. */
+  rangeBefore?: number;
   /** Indirect units cannot move and fire in the same turn, and never counterattack. */
   indirect: boolean;
   /** Cannon: they reach a tile further from high ground, and look and sound like guns. */

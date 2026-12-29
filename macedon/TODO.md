@@ -63,6 +63,8 @@ After the maps:
 
 - [ ] **A page of its own.** The page's title and the text under the game come from `macedon/page.json` (`warPage` in `vite.config.ts`); the icons, the description for links and the rest of `index.html` are still the Civil War's (TODO.md, "The site and the game's name").
 - [x] **Publishing:** the deploy builds this war from `main` into `/macedon/` each time it runs on `v1.x`, with saves of its own, and asks search engines to leave it alone.
+- [ ] **A charge bonus:** more melee damage for a unit that moves in and attacks in the same turn, for heavy cavalry and the Gauls above all. Scythed chariots have a charge rule already. Show the numbers in a table first.
+- [ ] **Indian chariots as a unit of their own.** Porus's carried two archers and drivers who threw javelins (Curtius 8.14.2 to 8.14.3), and had no scythes: a ranged attack at 2 tiles, and no single charge. They need figures.
 - [ ] **More recorded sounds:** chariots, an elephant, horns.
 - [ ] **A line that opens** to let the chariots through unharmed. The chariots have one charge, and do a quarter of their damage after it: that is all.
 - [ ] **The balance.** The computer against itself, 16 games by the standard rules: the Macedonians won 7 with every number at 0.6 of the first table and 13 at 0.45. It stands at 0.5, not measured further. Battles end around turn 7 of 14.

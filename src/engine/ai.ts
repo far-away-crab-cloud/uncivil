@@ -7,6 +7,7 @@ import { standsFirm } from './bonus';
 import { keeps, nerveReplies, steadies } from './morale';
 import { safestFacing } from './facing';
 import { crabTarget, performAction, type UnitAction } from './actions';
+import { isShooter, throwsLeft } from './hits';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
 import { coverAt,
@@ -713,7 +714,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   if (change) return change;
   const order = effectiveOrder(state, u);
   const mortar = isMortar(state, u) ? attackRange(state, u, u) : null;
-  const stats = state.scenario.unarmed?.includes(u.id) ? { ...UNIT_STATS[u.type], maxRange: 1 } : mortar ? { ...UNIT_STATS[u.type], minRange: mortar.min, maxRange: mortar.max } : UNIT_STATS[u.type];
+  const stats = state.scenario.unarmed?.includes(u.id) ? { ...UNIT_STATS[u.type], maxRange: 1 } : mortar ? { ...UNIT_STATS[u.type], minRange: mortar.min, maxRange: mortar.max } : throwsLeft(state, u) === 0 ? { ...UNIT_STATS[u.type], maxRange: 1 } : UNIT_STATS[u.type];
+  const shooter = stats.maxRange > 1 && isShooter(u.type);
   let goals = goalsFor(state, u, order);
   if (can(u.type, 'builds')) {
     const task = (order.kind === 'exit' && planLanding(state, u)) || planEngineer(state, u, order);
@@ -807,7 +809,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       pos += (here - d) * (order.kind === 'exit' ? (fights(u) ? 4 : 2.5) : press);
     }
 
-    if (stats.maxRange > 1) {
+    if (shooter) {
       // Guns and sharpshooters stay out of reach of enemy infantry and want targets next turn.
       const adjEnemies = enemies.filter((e) => !UNIT_STATS[e.type].indirect && manhattan(e, tile) <= UNIT_STATS[e.type].move).length;
       // but not in a fight to the end that has gone on far too long: a battery that fled out of reach of ships would never come back
@@ -857,7 +859,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       const on = objectiveAt(state, t.x, t.y);
       const { worth, damage, runs } = attackWorth(view, t, tile, overdue || (!!on && deciding.includes(on)));
       let s = worth;
-      if (sharp) s += together(view, t, damage) * (1 - runs) + whim(state, u, t) + (stats.maxRange > 1 ? 0 : minds * relief(view, t, tile, damage));
+      if (sharp) s += together(view, t, damage) * (1 - runs) + whim(state, u, t) + (shooter ? 0 : minds * relief(view, t, tile, damage));
       // civilians the other side must protect are what this battle is about
       if (!fights(t) && (state.scenario.protect?.side === t.side || (state.scenario.exit?.civilians && state.scenario.exit.side === t.side))) s += 12;
       // and so is anyone trying to get away

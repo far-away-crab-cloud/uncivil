@@ -2,7 +2,8 @@
 // UPDATE_RULES=1 the test puts the code's tables into the file.
 
 import { BONUS_EFFECT } from '@core/engine/bonus';
-import { BASE_DAMAGE, TERRAIN, UNIT_STATS } from '@core/engine/data';
+import { TERRAIN, UNIT_STATS } from '@core/engine/data';
+import { hitOf, openHit, versusSaid } from '@core/engine/hits';
 import { parseMap } from '@core/engine/rules';
 import { sideIn } from '@core/engine/sides';
 import type { Scenario, Side, Terrain, UnitType } from '@core/engine/types';
@@ -30,12 +31,15 @@ function units(): string {
       const special = (can ?? []).flatMap((c) => SAYS[c] ?? []);
       if (t === 'garrison') special.push('Stands on a city wall');
       if (t === 'transport') special.push('Lands troops');
-      return [`${label} (${SHORT[t]})`, move, minRange === maxRange ? minRange : `${minRange}–${maxRange}`, indirect ? 'no' : 'yes', canCapture ? 'yes' : 'no', nerve || '–', special.join(', ') || '–'];
+      return [`${label} (${SHORT[t]})`, move, minRange === maxRange ? minRange : `${minRange}–${maxRange}`, move && !indirect ? 'yes' : 'no', canCapture ? 'yes' : 'no', nerve || '–', special.join(', ') || '–'];
     }),
   ]);
 }
 
-const damage = (): string => table([['Attacker', ...TYPES.map((t) => SHORT[t])], ...TYPES.map((a) => [UNIT_STATS[a].label, ...TYPES.map((d) => BASE_DAMAGE[a][d] || '–')])]);
+const hits = (): string => table([['Unit', 'Class', 'Melee', 'Ranged', 'Armor', 'Toughness', 'Its damage to others'], ...TYPES.map((t) => { const h = hitOf(t)!; return [UNIT_STATS[t].label, h.class, h.damage || '–', h.far ? `${h.far.damage}${h.far.throws ? `, ${h.far.throws} times a battle` : ''}` : '–', h.armor, h.toughness, versusSaid(t).join(', ') || '–']; })]);
+
+/** With average luck. */
+const damage = (attackers: UnitType[], far: boolean): string => table([['Attacker', ...TYPES.map((t) => SHORT[t])], ...attackers.map((a) => [UNIT_STATS[a].label, ...TYPES.map((d) => Math.round(openHit(a, d, 4.5, { far })) || '–')])]);
 
 function terrain(): string {
   // the ground that the battles have, not all that the engine knows
@@ -85,4 +89,4 @@ const battles = (): string =>
     }),
   ]);
 
-export const TABLES: Record<string, () => string> = { 'The units': units, 'Damage table': damage, 'Terrain table': terrain, 'Famous commanders': commanders, 'The battles': battles };
+export const TABLES: Record<string, () => string> = { 'The units': units, 'Damage, armor and toughness': hits, 'Damage table: melee': () => damage(TYPES.filter((t) => hitOf(t)!.damage), false), 'Damage table: ranged': () => damage(TYPES.filter((t) => hitOf(t)!.far), true), 'Terrain table': terrain, 'Famous commanders': commanders, 'The battles': battles };

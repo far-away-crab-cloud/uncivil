@@ -38,7 +38,7 @@ describe('Cover that men dug or built', () => {
 
   it('is said on the card, and counts for nothing in a replay from before it did', () => {
     const s = at('house');
-    expect(unitRow(s, the(s, 'd')).notes.join(' ')).toContain('+1 farmhouse');
+    expect(unitRow(s, the(s, 'd')).nerveNow).toContain('+1 farmhouse');
     const old = at('house', { oldNerve: true });
     expect(moraleNeeds(old, the(old, 'd'), 25, 100)).toBe(6);
   });

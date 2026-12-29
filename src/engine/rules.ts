@@ -13,7 +13,8 @@ import { ablazeAt, BURN_ROUNDS, burnDown, catchFire, scorch, shutByFire, type Sc
 import { blazeSpreads, blazeTurn, blazing, hotShot, powderLeft, usesPowder } from './blaze';
 import { crabAlive, crabOn } from './crab';
 import { difficultyFactor } from './difficulty';
-import { BASE_DAMAGE, CAPTURE_POINTS, DAMAGE_SCALE, MAP_LEGEND, MORTAR_RANGE, MINE_CHANCE, MINE_DAMAGE, NIGHT_CUT, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from './data';
+import { hitOf, openHit, throwsLeft, wholeHit } from './hits';
+import { CAPTURE_POINTS, MAP_LEGEND, MORTAR_RANGE, MINE_CHANCE, MINE_DAMAGE, NIGHT_CUT, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from './data';
 import {
   otherSide,
   type ActionContext,
@@ -37,6 +38,7 @@ import {
 import { SIDES, FIRST, SECOND, forBoth, sideIn, TheyIn, oneOrManyIn } from './sides';
 import { can } from './kinds';
 import { canAny, kindsThat, FOOT } from './kinds';
+import { WET } from '@setting/units';
 
 // ---------------------------------------------------------------------------
 // Setup
@@ -537,10 +539,12 @@ export function attackRange(state: GameState, unit: Unit, from: Point, blind = t
   // in torrential rain nobody sees as far
   const less = isHarsh(state) ? 1 : 0;
   if (isMortar(state, unit)) return { ...MORTAR_RANGE, max: MORTAR_RANGE.max - less };
-  let max = s.maxRange;
+  let max = (state.scenario.oldHits && s.rangeBefore) || s.maxRange;
   if (gainsHeight(unit.type) && isHigh(terrainAt(state, from.x, from.y))) max += 1;
   if (hasBonus(state, unit, 'guns')) max += 1;
   if (inCannonade(state, unit)) max += 1;
+  // its javelins are thrown: the sword
+  if (throwsLeft(state, unit) === 0) return { min: 1, max: 1 };
   // out of ammunition: the bayonet, for those who have one
   if (isOut(state, { ...unit, x: from.x, y: from.y })) return { min: 1, max: s.guns ? 0 : 1 };
   if (blind) max = Math.max(max, blindFire(state, unit)?.range ?? 0);
@@ -580,7 +584,7 @@ const trapIn = (state: GameState, t: Terrain): number => (t === 'wire' && state.
 
 /**
  * Damage in strength points (0-100).
- * damage% = (base + luck) * (attacker HP / 10) * (100 - defenseStars * defender HP) / 100
+ * damage% = what the kinds do to each other (hits.ts) * (attacker HP / 10) * (100 - defenseStars * defender HP) / 100
  */
 /** What a kind that has one charge in it does after that charge, and whenever it is the one attacked: this share of its damage. */
 export const CHARGE_SPENT = 0.25;
@@ -612,8 +616,9 @@ export function computeDamage(
   defenderHp: number,
   luck: number,
 ): number {
-  const base = BASE_DAMAGE[attacker.type][defender.type];
-  if (base <= 0) return 0;
+  const { oldHits } = state.scenario;
+  const open = openHit(attacker.type, defender.type, luck, { old: oldHits, far: manhattan(attacker, defender) > 1 });
+  if (open <= 0) return 0;
   if (defender.routed) return defenderHp; // they are ridden down, or give themselves up
   const aHp = Math.ceil(attackerHp / 10);
   const dHp = Math.ceil(defenderHp / 10);
@@ -626,7 +631,7 @@ export function computeDamage(
     (1 - armorOf(state, defender)) *
     ramFactor(state, attacker, defender) *
     (manhattan(attacker, defender) > 1 ? 1 - darkness(state) : 1) *
-    (manhattan(attacker, defender) > 1 || attacker.side !== state.active ? 1 - wetPowder(state) : 1) *
+    (manhattan(attacker, defender) > 1 || (attacker.side !== state.active && (WET.close || oldHits)) ? 1 - wetPowder(state) : 1) *
     (blindFire(state, attacker) && manhattan(attacker, defender) > attackRange(state, attacker, attacker, false).max ? 1 - blindFire(state, attacker)!.cut : 1) *
     (trapIn(state, terrainAt(state, attacker.x, attacker.y)) ? 1 : 1 + trapIn(state, ground)) *
     difficultyFactor(state, attacker.side, defender.side) *
@@ -640,9 +645,9 @@ export function computeDamage(
     (manhattan(attacker, defender) === 1 ? 1 + (chargeOf(state, attacker)?.more ?? 0) : 1) *
     careerFactor(state, attacker) *
     (UNIT_STATS[attacker.type].guns && spotter(state, attacker.side, defender) ? SPOTTED_BONUS : 1);
-  const raw = (base + luck) * DAMAGE_SCALE * lead * (aHp / 10) * ((100 - stars * dHp) / 100);
+  const raw = open * lead * (aHp / 10) * ((100 - stars * dHp) / 100);
   // with no clock to end it, two wrecks must still be able to finish each other
-  return Math.max(state.scenario.annihilation ? 1 : 0, Math.floor(raw));
+  return Math.max(state.scenario.annihilation ? 1 : 0, wholeHit(raw, oldHits));
 }
 
 
@@ -754,9 +759,13 @@ export function stunChance(attacker: Unit, defender: Unit, damage: number, sure 
 export function canCounter(state: GameState, _attacker: Unit, attackerPos: Point, defender: Unit): boolean {
   if (chargeOf(state, _attacker) && manhattan(attackerPos, defender) === 1) return false;
   const ds = UNIT_STATS[defender.type];
-  if (ds.indirect || defender.stunned || defender.shaken || defender.routed || isUnready(state, defender) || spent(state, defender) || outOfItsLine(state, defender, _attacker) || angleOf(state, attackerPos, defender) === 'rear') return false;
-  const { min, max } = attackRange(state, defender, defender, false);
   const d = manhattan(attackerPos, defender);
+  // one that has to stand still to shoot can still defend itself hand to hand, where the war has a number for that
+  const handToHand = d === 1 && !state.scenario.oldHits && !!hitOf(defender.type)?.damage;
+  if ((ds.indirect && !handToHand) || defender.stunned || defender.shaken || defender.routed || isUnready(state, defender) || spent(state, defender) || outOfItsLine(state, defender, _attacker) || angleOf(state, attackerPos, defender) === 'rear') return false;
+  // the few throws it has are for its own attacks
+  if (d > 1 && throwsLeft(state, defender) !== null) return false;
+  const { min, max } = attackRange(state, defender, defender, false);
   return d >= min && d <= max && canFireAt(state, defender, defender, attackerPos);
 }
 
@@ -937,6 +946,7 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   const cut = trample(state, [...(damage ? [at] : []), ...(counter ? [stood] : [])]);
   if (cut.length) result.cut = cut;
   result.lit = hotShot(state, attacker, at) ?? catchFire(state, attacker, at) ?? undefined;
+  if (!outright && throwsLeft(state, attacker) !== null && manhattan(stood, at) > 1) attacker.thrown = (attacker.thrown ?? 0) + 1;
   spendVolley(state, attacker); // the last one can start a fire too
   state.units = state.units.filter((u) => u.hp > 0);
   resetAbandonedCaptures(state);

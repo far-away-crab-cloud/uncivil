@@ -9,6 +9,7 @@ import { isBoat, rand } from './rules';
 import type { Climate, GameState, Scenario, Sky, Terrain, UnitType, Weather } from './types';
 import { SIDE } from './sides';
 import { can } from './kinds';
+import { WET } from '@setting/units';
 
 export const WEATHERS: readonly Weather[] = ['clear', 'cloudy', 'fog', 'rain', 'storm', 'downpour', 'snow'];
 
@@ -232,7 +233,7 @@ export function effects(state: GameState): string[] {
   const out: string[] = [];
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   const [wet, haze] = [wetPowder(state), hazeNow(state)];
-  if (wet) out.push(`Wet powder: -${pct(wet)} damage from more than 1 tile away, and when firing back`);
+  if (wet) out.push(`${WET.name}: -${pct(wet)} damage from more than 1 tile away${WET.close ? ', and when firing back' : ''}`);
   if (haze) out.push(`Hard to see: -${pct(haze)} damage from more than 1 tile away`);
   if (isHarsh(state)) out.push(`Everybody sees and shoots 1 tile less far${state.scenario.asItWas ? '' : ', and fields cost 1 more to cross'}`);
   // only where there is one, and whose it is: it is easily missed among the soldiers

@@ -151,7 +151,7 @@ export const SYRACUSE = dressed({
     persia: [
       'You are Epicydes, and you command in Syracuse. The city is on the right of the map, behind its walls. Marcellus is at the top with a fleet, in front of the sea wall, and Appius Claudius on the left with an army, in front of the gate called the Hexapylon.',
       'You have Archimedes. His engines stand inside the city and throw over the wall, 2 to 6 tiles far. A hit does huge damage, and most stones land on a tile beside the one that was aimed at, so aim where the Romans stand close together.',
-      'Only your wall guards can stand on the wall. There they have 3 stars of cover and reach 2 tiles, which is every ship that lies under it. Its strength is 20 for most of it, and 15 at the Hexapylon.',
+      'Only your wall guards can stand on the wall. There they have 3 stars of cover and reach 3 tiles, so they can hit ships before these are under it. Its strength is 20 for most of it, and 15 at the Hexapylon.',
       "The two Harps, warships lashed together in pairs, and Appius's Engines on the left batter the wall: up to 5 off its strength each turn, less when they are hurt. Whoever stands on that part of the wall is badly hurt by the same blow. Hurt them first.",
       'When a tile of wall reaches 0 it is a breach, and troop ships come to it. A troop ship that is sunk takes its troops down with it.',
       `VICTORY: If you still hold the market of Achradina at the end of turn ${LAST}, or if you reduce the Roman army below 20% of its strength, then you have won. Galleys and Harps do not count. The troops aboard the troop ships do.`,

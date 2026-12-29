@@ -1,0 +1,3 @@
+The headings of the second row of a unit's table: melee, ranged, armor, toughness, javelins for
+ammunition, and a fist for Nerve, which every game has.
+Drawn by macedon/art/build_hits.py.

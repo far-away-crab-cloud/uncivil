@@ -56,7 +56,7 @@ describe('the pages', () => {
 
   it('has the units, the damage and the ground of its own rule book on the page of the rules', () => {
     const page = pageOf('rules/index.html');
-    for (const h of ['The units', 'Sieges', 'Damage table', 'Terrain table', 'Famous commanders']) expect(page, h).toContain(`>${h}</h`);
+    for (const h of ['The units', 'Sieges', 'Damage table: melee', 'Damage table: ranged', 'Terrain table', 'Famous commanders']) expect(page, h).toContain(`>${h}</h`);
     expect(page).not.toContain('UPDATE_RULES');
     expect(page).not.toContain('](');
   });
