@@ -37,3 +37,8 @@ test('on a phone Wait, Guard, Cancel and Go via here keep their places at the bo
 test('without a place to go by way of, Cancel stays at the left', () => {
   expect(menuCells([{ label: 'Cancel' }, { label: 'Wait' }, { label: 'Guard' }]).map((c) => [c.item.label, c.row, c.col])).toEqual([['Wait', 0, 0], ['Guard', 0, 1], ['Cancel', 1, 0]]);
 });
+
+test('for a place too far for one turn, March and Attack move stand side by side on a phone', () => {
+  const cells = menuCells(['Cancel', 'Attack move', 'Go via here', 'March'].map((label) => ({ label })));
+  expect(cells.map((c) => [c.item.label, c.row, c.col, c.wide])).toEqual([['March', 0, 0, false], ['Attack move', 0, 1, false], ['Go via here', 1, 1, false], ['Cancel', 1, 0, false]]);
+});

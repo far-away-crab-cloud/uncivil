@@ -1,6 +1,6 @@
 // Marching orders: a player's unit told to go somewhere too far to reach in one turn. It goes as far as it can
 // now, and at the end of each later turn of its side it marches on by itself, until it gets there, the way is
-// blocked, the enemy comes near, or the player gives it other orders.
+// blocked, or the player gives it other orders. It takes no notice of the enemy: an attack move does (attackMove.ts).
 
 import { moveOf } from './bonus';
 import { TERRAIN } from './data';
@@ -77,10 +77,10 @@ export function stopsLeft(path: Point[], at: number, stops: Point[]): Point[] {
 /** Whether the unit would have an objective to take at `p`. */
 export const takesAt = (state: GameState, unit: Unit, p: Point): boolean => canCapture(state, { ...unit, x: p.x, y: p.y });
 
-/** How near, in tiles, an enemy soldier may come before a marching unit halts. */
+/** How near, in tiles, an enemy soldier may come before engineers at work on a line stop moving (line.ts). */
 export const CONTACT = 3;
 
-/** An enemy soldier within CONTACT tiles of `p`, if any: one close enough to halt a march. */
+/** An enemy soldier within CONTACT tiles of `p`, if any: one close enough to stop engineers on their way. */
 export function enemyNear(state: GameState, unit: Unit, p: Point): Unit | undefined {
   return state.units.find((e) => e.side !== unit.side && fights(e) && manhattan(e, p) <= CONTACT);
 }

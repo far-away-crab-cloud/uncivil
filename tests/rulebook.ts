@@ -4,6 +4,7 @@ import { BAYONET, VOLLEYS } from '../src/engine/ammo';
 import { ATTACK_BONUS, BONUS_EFFECT, BONUSES, DEFEND_BONUS, LEAD, LEAD_MOST, PROMOTION_BONUS } from '../src/engine/bonus';
 import { AID_SHARE, AID_STRENGTH, BASE_DAMAGE, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, CAPTURE_POINTS, DAMAGE_SCALE, MINE_CHANCE, MINE_DAMAGE, MORTAR_RANGE, NIGHT_CUT, PITS_STEADY, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from '../src/engine/data';
 import { DIFFICULTIES, difficultyName, HITS } from '../src/engine/difficulty';
+import { EAGER } from '../src/engine/attackMove';
 import { CONTACT } from '../src/engine/march';
 import { CAVALRY_ANGLE, FAR_REAR_NERVE, FRONT_CUT, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
 import { GIVE_CUT, CORNERED, holdChance, HORSES_FEAR, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, RIDES_DOWN, ROUT_AT, STAMPEDE } from '../src/engine/morale';
@@ -217,7 +218,7 @@ export const FACTS: string[] = [
   `Guns hit a target ${pct(SPOTTED_BONUS - 1)} harder if it is within ${SIGNAL_REACH} tiles of a friendly`,
   `An objective has ${CAPTURE_POINTS} capture points`,
   `with nobody on it, it gets back ${DRIFT}`,
-  `halts if an enemy that can fight comes within ${CONTACT} tiles`,
+  `within its longest range and ${EAGER} tiles more`,
   `move no further with one within ${CONTACT} tiles`,
   `+${pct(ATTACK_BONUS - 1)} damage dealt, -${pct(1 - DEFEND_BONUS)} damage taken`,
   `gives back up to ${AID_STRENGTH / 10} health`,

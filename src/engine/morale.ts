@@ -273,6 +273,7 @@ function rout(state: GameState, u: Unit): Point {
   delete u.guard;
   delete u.yields;
   delete u.march;
+  delete u.hunts;
   delete u.via;
   delete u.line;
   delete u.taking;
