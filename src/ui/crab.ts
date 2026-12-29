@@ -157,6 +157,10 @@ export function crabCameo(scene: Phaser.Scene, logo?: { left: number; top: numbe
   cameoUp = true;
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (cameoUp = false)); // left the screen while it was up
   sfx.play((s, t) => s.explosion(t));
+  if (CRAB_METAL) {
+    sfx.play((s, t) => s.toll(t + 0.9));
+    sfx.play((s, t) => s.clang(t + 0.9, 1.7));
+  }
   const ballad = Math.random() < BALLAD_ODDS;
   const far = !ballad && scene.textures.exists(CRAB_KEY) && Math.random() < 0.5 ? logo : undefined;
   const pages = ballad ? CRAB_BALLAD : [far && (!toldThem || Math.random() < 0.35) ? FAR_AWAY : nextCameoLine()];
