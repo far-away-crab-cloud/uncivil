@@ -4,9 +4,9 @@
 /** Text as HTML. */
 export const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** A heading as the name of its place on the page, the way GitHub names it: "### Firing back" is "firing-back". */
+/** A heading as the name of its place on the page, the way GitHub names it: "### Firing back" is "firing-back". A version keeps its parts apart, or 1.1.10 and 1.11.0 would be one place. */
 export const anchorOf = (heading: string): string =>
-  heading.toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/ /g, '-');
+  heading.trim().replace(/^(\d+)\.(\d+)\.(\d+)$/, '$1-$2-$3').toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/ /g, '-');
 
 /** One line of text. `link` says where a link goes on the page that is being made, or null if it goes nowhere there: then only its words stay. */
 export function inline(text: string, link: (href: string) => string | null): string {

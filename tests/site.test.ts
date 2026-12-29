@@ -296,6 +296,10 @@ describe('every page', () => {
 describe('the notes as pages', () => {
   const html = (md: string) => markdown(md, (href) => (href.startsWith('#gone') ? null : href));
 
+  it('gives every version a place of its own', () => {
+    expect(html('## 1.1.10\n\n## 1.11.0')).toBe('<h2 id="1-1-10">1.1.10</h2>\n<h2 id="1-11-0">1.11.0</h2>');
+  });
+
   it('turns headings, lists, tables and what is in a line into HTML', () => {
     expect(html('## 5. Combat\n\nA **hit** by *luck*, see [damage](#damage) and [the battles](#gone), `x < 1`.')).toBe(
       '<h2 id="5-combat">5. Combat</h2>\n<p>A <strong>hit</strong> by <em>luck</em>, see <a href="#damage">damage</a> and the battles, <code>x &lt; 1</code>.</p>',
