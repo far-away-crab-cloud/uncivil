@@ -19,6 +19,8 @@ export interface UnitNotes {
   tips: string[];
   /** A sentence more for its description, on the Unit types screen only. The two together have room for three lines. */
   also?: string;
+  /** What its men fight with, hand to hand and from a distance, and what they wear. This war does not say yet. */
+  arms?: { melee?: string; ranged?: string; armor: string };
   /** The one thing to know about it that the columns of a unit's card do not say. */
   card?: string;
   /** Why a unit of this kind, small or weak by nature, starts below full strength when it has no reason of its own. */

@@ -23,7 +23,7 @@ def raw(*path):
 
 # ---- the units: the Army style Big heads --------------------------------------------------------------------------------------
 # The sheets are 4 by 4 cells of 64, all facing right. KINDS is the order of the columns, as in macedon/src/ui/armySets.ts.
-KINDS = 'pike guard hoplite levy lancer lighthorse horsearcher javelin archer chariot elephant galley ramship transport garrison engine hero legion triarii warband slinger colors'.split()
+KINDS = 'pike guard hoplite levy lancer lighthorse horsearcher javelin archer chariot elephant galley ramship transport garrison engine hero legion triarii warband slinger bowchariot colors'.split()
 CELLS = {
     'macedon': dict(pike=(0, 0), guard=(0, 1), hoplite=(0, 2), levy=(0, 1), lancer=(0, 3), lighthorse=(1, 0), horsearcher=(1, 1), javelin=(1, 2), archer=(1, 3),
                     chariot=(2, 0), elephant=(2, 1), colors=(2, 3), galley='galley', ramship='ramship', transport='transport', garrison=(0, 2), engine='engine', hero=(2, 2)),
@@ -40,6 +40,9 @@ CELLS = {
 # the kinds that only that war has, in the rows of the two peoples of Alexander's: no battle shows them so
 for side, other in (('macedon', 'rome'), ('persia', 'carthage')):
     CELLS[side].update({kind: (*CELLS[other][kind], other) for kind in ('legion', 'triarii', 'warband', 'slinger')})
+# the chariots of Porus: the driver's turban and the cloth are in the colors of the side
+for side in CELLS:
+    CELLS[side]['bowchariot'] = 'chariot-indian-red' if side in ('macedon', 'rome') else 'chariot-indian'
 FACES_LEFT = ('persia', 'carthage')
 # What else is on the sheets: the king, mounted or in his chariot, a wagon or a camel, a tent, a trumpeter, a man at rest.
 EXTRA = dict(king=(2, 2), baggage=(3, 0), tent=(3, 1), herald=(3, 2), rest=(3, 3))
@@ -86,7 +89,7 @@ def silhouettes():
     sheet = Image.new('RGBA', (64 * len(kinds), 32), (0, 0, 0, 0))
     widths = {}
     for i, kind in enumerate(kinds):
-        side = 'persia' if kind in ('levy', 'chariot', 'horsearcher', 'warband', 'slinger') else 'macedon'
+        side = 'persia' if kind in ('levy', 'chariot', 'horsearcher', 'warband', 'slinger', 'bowchariot') else 'macedon'
         a = cell(side, CELLS[side][kind]).getchannel('A').point(lambda v: 255 if v > 127 else 0)
         a = a.crop(a.getbbox())
         k = min(31 / a.height, 60 / a.width)

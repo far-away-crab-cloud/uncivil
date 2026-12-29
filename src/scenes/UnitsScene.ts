@@ -3,7 +3,7 @@ import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { CAPTURE_POINTS, PLUNGING, TERRAIN, UNIT_STATS } from '../engine/data';
-import { hitOf, isShooter, openHit, TOUGH, versusSaid, wholeHit } from '../engine/hits';
+import { hitOf, isShooter, openHit, versusSaid, wholeHit } from '../engine/hits';
 import { gainsHeight, isBoat } from '../engine/rules';
 import type { Terrain, UnitType } from '../engine/types';
 import { offeredBattles } from '../war/campaigns';
@@ -20,6 +20,8 @@ import { onTap } from '../ui/touch';
 import { EraBox, eraShown } from '../ui/eraBox';
 import { ERAS, eraOf } from '../war/eras';
 import { onAction } from '../ui/controls';
+import { drawUnitTable, headingPicture, headingsOf } from '../ui/unitTable';
+import { kindRow } from '../ui/unitRow';
 import { can } from '../engine/kinds';
 
 /** The list: a heading for each group, then its units. */
@@ -41,7 +43,7 @@ const TOP = 76;
 const HEIGHT = 568;
 const DESKTOP_LIST = { x: 30, y: TOP, w: 290, h: HEIGHT, row: 36, visible: 15 };
 /** What a phone shows of a unit at a time. */
-const PARTS = ['Base stats', 'Damage', 'Use', 'Ground'] as const;
+const PARTS = ['Base stats', 'Arms', 'Damage', 'Use', 'Ground'] as const;
 const PAGE = { x: 334, w: 916 };
 const FAINT = '#55607f';
 const RULE = 0x8a97bd;
@@ -226,28 +228,38 @@ export class UnitsScene extends Phaser.Scene {
     const tw = (w - 30) / PARTS.length;
     PARTS.forEach((part, i) =>
       c.add(
-        makeButton(this, left + i * (tw + 10), ty, tw, 72, part === 'Use' ? 'How to use it' : part, () => {
+        makeButton(this, left + i * (tw + 10), ty, tw, 72, part === 'Base stats' ? 'Numbers' : part === 'Use' ? 'How to use' : part, () => {
           this.part = part;
           this.time.delayedCall(0, () => this.showPage());
-        }, { look: part === this.part ? 'gold' : 'cream', fontSize: 23 }),
+        }, { look: part === this.part ? 'gold' : 'cream', fontSize: 21 }),
       ),
     );
     const top = ty + 92;
     const room = PHONE_BOTTOM - 14 - top;
     if (this.part === 'Base stats') {
+      this.showNumbers(c, left, top, w, room, 20);
+    } else if (this.part === 'Arms') {
       const half = w / 2 - 20;
-      const step = Math.min(64, room / this.facts(type).length);
-      this.facts(type).forEach(([name, value], i) => {
-        put(left, top + 6 + i * step, name, 22, FAINT);
-        put(left + half, top + 6 + i * step, value, 22, INK, 'bold').setOrigin(1, 0);
-      });
-      put(left + half + 40, top + 6, 'Where you meet it', 22, INK, 'bold');
-      const seen = put(left + half + 40, top + 46, seenIn(type, this.era), 24).setWordWrapWidth(half);
       const versus = versusSaid(type);
-      if (versus.length) {
-        put(left + half + 40, seen.y + seen.height + 20, 'Its damage to others', 22, INK, 'bold');
-        put(left + half + 40, seen.y + seen.height + 60, versus.join(', '), 24).setWordWrapWidth(half);
-      }
+      const columns: [string, string][][] = [this.arms(type), [...this.facts(type), ...(versus.length ? ([['Its damage to others', versus.join(', ')]] as [string, string][]) : []), ['Where you meet it', seenIn(type, this.era)]]];
+      // (where the war does not say what its men carry, the one column has the whole width)
+      columns.filter((all) => all.length).forEach((all, n, shown) => {
+        for (const size of [22, 21, 20, 19, 18, 17, 16, 15, 14]) {
+          const made: Phaser.GameObjects.Text[] = [];
+          const x = left + n * (half + 40);
+          let y = top + 4;
+          for (const [name, value] of all) {
+            const label = put(x, y, `${name}:`, size, FAINT);
+            const says = put(x + 12, y + label.height, value, size, INK, 'bold').setWordWrapWidth(shown.length > 1 ? half - 12 : w - 12);
+            made.push(label, says);
+            // a short one stands beside its name
+            if (label.width + 12 + says.width <= (shown.length > 1 ? half : w) && says.getWrappedText().length === 1) says.setPosition(x + label.width + 12, y);
+            y = says.y + says.height + 5;
+          }
+          if (y - 5 <= top + room || size === 14) break;
+          made.forEach((t) => t.destroy());
+        }
+      });
     } else if (this.part === 'Damage') {
       const rows = Math.ceil(this.types().length / 2);
       const rowH = (room - 34) / rows;
@@ -316,20 +328,50 @@ export class UnitsScene extends Phaser.Scene {
     }
   }
 
-  /** A unit's numbers, by name. */
+  /** What its men fight with and what they wear, where the war says so, and how often they can throw. */
+  private arms(type: UnitType): [string, string][] {
+    const arms = UNIT_NOTES[type].arms;
+    if (!arms) return [];
+    const throws = hitOf(type)?.far?.throws;
+    return [
+      ['Armed with, hand to hand', arms.melee ?? 'Nothing: it cannot fight hand to hand'],
+      ['Armed with, from a distance', arms.ranged ? `${arms.ranged}${throws ? '' : '. Does not run out'}` : 'Nothing: it fights hand to hand only'],
+      ...(throws ? ([['Ammunition', `Enough for ${throws} attacks from a distance in a battle, and then hand to hand only`]] as [string, string][]) : []),
+      ['Armor', arms.armor],
+    ];
+  }
+
+  /** Every number of a unit's card with its picture, and what it is. */
+  private showNumbers(c: Phaser.GameObjects.Container, left: number, top: number, w: number, room: number, size: number) {
+    const row = kindRow(this.chosen);
+    const all = headingsOf(row);
+    const step = Math.min(46, room / all.length);
+    all.forEach((h, i) => {
+      const y = top + (i + 0.5) * step;
+      const value = String(h.of in (row.hit ?? {}) ? row.hit![h.of as keyof NonNullable<typeof row.hit>] : row[h.of as 'move']);
+      const said = value === 'Y' ? 'Yes' : value === 'N' ? 'No' : value;
+      c.add(headingPicture(this, h, left + 18, y));
+      c.add(this.text(left + 44, y, h.name, size, INK, 'bold').setOrigin(0, 0.5));
+      const number = this.text(left + size * 13.2, y, said, size, INK, 'bold').setOrigin(0.5);
+      if (said === '∞') number.setFontFamily('sans-serif').setFontSize(size * 1.5); // the pixel letters have only a dot for it
+      c.add(number);
+      const x = left + size * 16;
+      const about = this.text(x, y, h.short, size - 2, FAINT).setOrigin(0, 0.5).setWordWrapWidth(left + w - x);
+      if (about.height > step) about.setFontSize(lettering(size - 4).fontSize).setLineSpacing(0);
+      c.add(about);
+    });
+  }
+
+  /** The rest of a unit's numbers, by name: what its card does not say. */
   private facts(type: UnitType): [string, string][] {
     const s = UNIT_STATS[type];
     const reach = s.minRange === s.maxRange ? `${s.maxRange}` : `${s.minRange}-${s.maxRange}`;
     const far = s.maxRange === 0 ? 'Cannot fire' : s.maxRange === 1 ? 'Next to it only' : gainsHeight(type) && !isBoat({ type }) ? `${reach}, ${s.maxRange + 1} on a hill` : `${reach} tiles`;
     const hit = hitOf(type);
     return [
-      ...(hit ? ([['Melee damage', hit.damage ? String(hit.damage) : 'None'], ...(hit.far ? [['Ranged damage', `${hit.far.damage}${hit.far.throws ? `, ${hit.far.throws} times a battle` : ''}`]] : []), ['Armor', hit.armor ? `${hit.armor}: -${hit.armor} a hit` : '0: none'], ['Toughness', `${hit.toughness}: -${Math.round(hit.toughness * TOUGH * 100)}% a hit`]] as [string, string][]) : []),
-      ['Movement', `${s.move} a turn`],
       ['Range', far],
-      ['Move and fire', s.maxRange ? yesNo(!s.indirect) : 'No'],
       ['Fires back', !s.maxRange ? 'No' : hit?.far?.throws || (s.indirect && hit?.damage) ? 'Hand to hand only' : yesNo(!s.indirect)],
       ['Takes objectives', s.canCapture ? `In ${CAPTURE_POINTS / 10} turns or more` : 'No'],
-      ['Nerve', s.nerve ? isBoat({ type }) ? `${s.nerve}, for firing back` : `${s.nerve}: holds ${s.nerve} in 10` : 'No nerve checks'],
     ];
   }
 
@@ -358,17 +400,19 @@ export class UnitsScene extends Phaser.Scene {
       c.add(fig.setScale(2));
       put(left + 54 + k * 112, TOP + 134, name, 13, FAINT).setOrigin(0.5, 0);
     });
-    put(left + 240, TOP + 22, s.label, 30, INK, 'bold');
+    const title = put(left + 240, TOP + 22, s.label, 30, INK, 'bold');
+    title.setScale(Math.min(1, (right - 366 - left - 240) / title.width));
     put(left + 240, TOP + 62, [s.description, UNIT_NOTES[type].also].filter(Boolean).join(' '), 17).setWordWrapWidth(right - left - 240);
 
     // --- one part of the rest at a time ---
     const ground = this.part === 'Ground';
-    ['In battle', 'Ground'].forEach((label, i) =>
+    const numbers = this.part === 'Base stats';
+    ([['Numbers', 'Base stats'], ['In battle', 'Damage'], ['Ground', 'Ground']] as const).forEach(([label, part], i) =>
       c.add(
-        makeButton(this, right - 300 + i * 154, TOP + 16, 146, 40, label, () => {
-          this.part = i ? 'Ground' : 'Base stats';
+        makeButton(this, right - 350 + i * 118, TOP + 16, 114, 40, label, () => {
+          this.part = part;
           this.time.delayedCall(0, () => this.showPage());
-        }, { look: ground === !!i ? 'gold' : 'cream', fontSize: 17 }),
+        }, { look: (part === 'Ground' ? ground : part === 'Base stats' ? numbers : !ground && !numbers) ? 'gold' : 'cream', fontSize: 16 }),
       ),
     );
     const y0 = TOP + 150;
@@ -377,8 +421,21 @@ export class UnitsScene extends Phaser.Scene {
       return this.showGround(c, left, y0 + 8, right - left, HEIGHT - 180);
     }
 
-    // --- its numbers ---
-    heading(left, y0, 270, 'Base stats');
+    // --- the table of its card, what it carries, and what each number is ---
+    if (numbers) {
+      heading(left, y0, 330, 'Its card in a battle');
+      let y = y0 + 34 + drawUnitTable(this, c, kindRow(type), left, y0 + 34, 330) + 16;
+      for (const [name, value] of this.arms(type)) {
+        heading(left, y, 330, name);
+        y += 30 + put(left, y + 28, value, 16).setWordWrapWidth(330).height + 12;
+      }
+      const x = left + 366;
+      heading(x, y0, right - x, 'What the numbers mean');
+      return this.showNumbers(c, x, y0 + 30, right - x, HEIGHT - 190, 16);
+    }
+
+    // --- the rest of what it can do ---
+    heading(left, y0, 270, 'What it can do');
     const facts = this.facts(type);
     const line = facts.length > 6 ? 21 : 26;
     facts.forEach(([name, value], i) => {
@@ -410,10 +467,16 @@ export class UnitsScene extends Phaser.Scene {
     // --- how to use it ---
     const tx = dx + 326;
     heading(tx, y0, right - tx, 'How to use it');
-    let ty = y0 + 32;
-    for (const tip of UNIT_NOTES[type].tips) {
-      put(tx, ty, '•', 16);
-      ty += put(tx + 14, ty, tip, 16).setWordWrapWidth(right - tx - 14).height + 9;
+    for (const size of [16, 15, 14, 13]) {
+      const made: Phaser.GameObjects.Text[] = [];
+      let ty = y0 + 32;
+      for (const tip of UNIT_NOTES[type].tips) {
+        const said = put(tx + 14, ty, tip, size).setWordWrapWidth(right - tx - 14);
+        made.push(put(tx, ty, '•', size), said);
+        ty += said.height + 9;
+      }
+      if (ty - 9 <= TOP + HEIGHT - 8 || size === 13) break;
+      made.forEach((t) => t.destroy());
     }
   }
 }

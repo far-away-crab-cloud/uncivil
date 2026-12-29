@@ -5,7 +5,7 @@
 
 import { FRONT_CUT } from '@core/engine/facing';
 import { GIVE_CUT, HERO_STEADIES, HORSES_FEAR, STAMPEDE } from '@core/engine/morale';
-import { CHARGE_SPENT } from '@core/engine/rules';
+import { CHARGE_RUN, CHARGE_SPENT } from '@core/engine/rules';
 import type { UnitType } from '@core/engine/types';
 import { ON_TARGET } from '@core/engine/rules';
 import { BATTER } from '@core/engine/works';
@@ -22,6 +22,8 @@ export interface UnitNotes {
   tips: string[];
   /** A sentence more for its description, on the Unit types screen only. The two together have room for three lines. */
   also?: string;
+  /** What its men fight with, hand to hand and from a distance, and what they wear. */
+  arms: { melee?: string; ranged?: string; armor: string };
   /** The one thing to know about it that the columns of a unit's card do not say. */
   card?: string;
   /** Why a unit of this kind, small or weak by nature, starts below full strength when it has no reason of its own. */
@@ -33,6 +35,7 @@ export interface UnitNotes {
 export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   hero: {
     group: 'Heroes',
+    arms: { melee: 'Lance and sword', armor: 'Bronze helmet, a body of metal or stiff linen, and a guard around him in the same' },
     card: `Friends beside him: +${HERO_STEADIES} Nerve`,
     tips: [
       `Every friendly unit next to him has ${HERO_STEADIES} more Nerve, where any other friend gives 1. Ride him to where the line is giving way.`,
@@ -43,6 +46,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   pike: {
     group: 'Foot',
+    arms: { melee: 'Sarissa: a pike of 5 meters or more, in both hands', armor: 'Helmet and a small shield hung from the shoulder. Many had a body of stiff linen' },
     card: `-${pct(FRONT_CUT)} damage from its front`,
     tips: [
       `Point it at the enemy and keep it pointed: an attack from its front does ${pct(FRONT_CUT)} less damage.`,
@@ -52,6 +56,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   guard: {
     group: 'Foot',
+    arms: { melee: 'Spear and sword', armor: 'Helmet, a large round shield and a body of linen or bronze' },
     tips: [
       'The steadiest unit of either army: put it where the line must not break.',
       'It can take an objective, and hold the gap between the phalanx and the cavalry.',
@@ -59,6 +64,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   hoplite: {
     group: 'Foot',
+    arms: { melee: 'Thrusting spear, and a short sword', armor: 'A great round shield faced with bronze, bronze helmet and greaves' },
     tips: [
       'A solid line of spears, with none of the phalanx\'s trouble at its sides.',
       'Alexander kept his in a second line, facing about when the Persians came round behind. It can take an objective.',
@@ -66,6 +72,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   levy: {
     group: 'Foot',
+    arms: { melee: 'Spear, and whatever they brought', armor: 'A shield of wicker or hide, and no more' },
     tips: [
       'It will not win a fight with anything in armor. It will make that fight take longer.',
       'Keep it shoulder to shoulder: with an enemy at its side it runs early.',
@@ -74,6 +81,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   legion: {
     group: 'Foot',
+    arms: { melee: 'Gladius: a short sword for thrusting', ranged: 'Pilum: a heavy javelin. Each man has two', armor: 'A tall curved shield, bronze helmet, and a chest plate or a shirt of mail' },
     card: 'Changes places with a worn unit',
     tips: [
       `Throw its javelins from 2 tiles away, ${HITS.legion.far!.throws} times in a battle: most units cannot answer. Its card counts them under the javelins.`,
@@ -83,6 +91,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   triarii: {
     group: 'Foot',
+    arms: { melee: 'Long spear and sword', armor: 'A tall curved shield, bronze helmet, and for most a shirt of mail' },
     card: 'Changes places with a worn unit',
     tips: [
       'The last line. Keep it back until the others are worn, and then relieve them with it.',
@@ -92,16 +101,20 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   warband: {
     group: 'Foot',
+    arms: { melee: 'Long sword and spear', armor: 'A long shield of wood. Otherwise none: a cloak and trousers, or less' },
     card: 'Can give ground',
     tips: [
       'It moves 4 tiles, where other heavy infantry moves 3, and it wins against levies and light troops.',
+      `Its rush does ${pct(HITS.warband.charge!)} more damage in the open, from ${CHARGE_RUN} tiles away or more.`,
       `Give ground: an attack on its front does ${Math.round(GIVE_CUT * 100)}% less, it steps back, and the attacker has to follow. Put it between two steadier units, and he follows it in between them.`,
       'Its Nerve is low. Put somebody steadier behind it.',
     ],
   },
   lancer: {
     group: 'Horse',
+    arms: { melee: 'Lance and curved sword', armor: 'Helmet and a metal or linen body. No shield' },
     tips: [
+      `Come from ${CHARGE_RUN} tiles away or more: a charge does ${pct(HITS.lancer.charge!)} more damage in the open.`,
       'Ride at a side or a back: horsemen do twice as much more there as men on foot do.',
       'Do not charge a phalanx from the front, or anything standing in woods.',
       `Keep away from the enemy's elephants: next to one its Nerve is ${HORSES_FEAR} lower.`,
@@ -109,6 +122,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   lighthorse: {
     group: 'Horse',
+    arms: { melee: 'Spear or light lance', armor: 'None' },
     tips: [
       'The fastest unit there is. Use it to get behind the line, and to finish what is already running.',
       'It loses to heavy cavalry face to face. Draw them off, and let somebody else charge.',
@@ -116,6 +130,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   horsearcher: {
     group: 'Horse',
+    arms: { melee: 'Knife or short axe', ranged: 'Bow, from the saddle', armor: 'None' },
     tips: [
       'Shoot from 2 tiles away: only javelineers, elephants, wall guards and other horse archers can answer.',
       'Stay out of reach of lancers. It has no armor, and its Nerve is low.',
@@ -123,6 +138,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   javelin: {
     group: 'Missiles',
+    arms: { melee: 'Knife or short sword', ranged: 'A bundle of javelins', armor: 'A small light shield at most' },
     card: 'Throws 2 tiles',
     tips: [
       'Throw at chariots and elephants before they arrive. That is what Alexander\'s did.',
@@ -131,6 +147,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   archer: {
     group: 'Missiles',
+    arms: { melee: 'Knife', ranged: 'Bow', armor: 'None' },
     card: 'Shoots 3 tiles, over its own men',
     tips: [
       'It reaches 3 tiles, one more than javelineers, and shoots over the units in front of it. Keep it in the second rank: hand to hand it does little.',
@@ -139,6 +156,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   slinger: {
     group: 'Missiles',
+    arms: { melee: 'Knife', ranged: 'Sling, with stones or bullets of lead', armor: 'None' },
     card: 'Slings 3 tiles, over its own men',
     tips: [
       'It reaches 3 tiles, one more than javelineers. Of all men on foot only wall guards can answer from there.',
@@ -148,6 +166,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   chariot: {
     group: 'Terrors',
+    arms: { melee: 'Blades on the wheels, and the horses', armor: 'None that helps: the horses are the target' },
     card: `One charge, then ${pct(CHARGE_SPENT)} of its damage`,
     tips: [
       `It has one charge. After it, and whenever it is attacked first, it does ${pct(CHARGE_SPENT)} of its damage.`,
@@ -155,8 +174,20 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
       'Against it: hit it first, with anything.',
     ],
   },
+  bowchariot: {
+    group: 'Terrors',
+    arms: { melee: "The shield bearers' weapons, and the horses", ranged: 'Two archers with tall bows, two drivers with javelins', armor: 'Two men with shields for six men and four horses' },
+    card: 'Shoots 2 tiles, and moves too',
+    tips: [
+      'Ride up to 2 tiles from the enemy and shoot: most units on foot cannot answer from there. Next turn, ride away.',
+      'It has no single charge, as scythed chariots do, and does not do well hand to hand.',
+      'Keep it on firm ground. It cannot cross soft ground or go into woods.',
+      'Against it: javelins and arrows, which bring down the drivers.',
+    ],
+  },
   elephant: {
     group: 'Terrors',
+    arms: { melee: 'Tusks and feet', ranged: "Its riders' javelins and bows", armor: 'None but its hide' },
     card: `Enemy horses beside it: -${HORSES_FEAR} Nerve`,
     small: 'Fifteen elephants, by Arrian\'s count.',
     tips: [
@@ -168,6 +199,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   galley: {
     group: 'Sieges',
+    arms: { melee: 'The ram at the bow', armor: 'None: a hull of planks' },
     card: 'Sinks other ships',
     tips: [
       'It does more to another ship than anything else does. Sink the siege ships and the troop ships first: they cannot hit back.',
@@ -177,6 +209,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   ramship: {
     group: 'Sieges',
+    arms: { melee: 'A battering ram on deck', armor: 'None: two hulls of planks lashed together' },
     card: `Batters a wall: up to -${BATTER} strength a turn`,
     tips: [
       `Click a city wall it can reach to attack it, diagonally too: up to ${BATTER} off the wall's strength each turn, less when the ship is hurt. Whoever stands on that part of the wall is badly hurt by the same attack.`,
@@ -186,6 +219,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   transport: {
     group: 'Sieges',
+    arms: { melee: 'The men on board', armor: 'None: a hull of planks' },
     card: 'Puts its troops ashore',
     tips: [
       'It carries the troops its card names. Next to a breach, a quay or a beach it lands them on a free tile, and from then on the unit is those troops.',
@@ -195,6 +229,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   garrison: {
     group: 'Sieges',
+    arms: { melee: 'Spear and sword', ranged: 'Bows, stones and hot sand', armor: 'Shield and helmet' },
     card: 'Only they stand on a city wall',
     tips: [
       'On the wall it has 3 stars of cover, and it reaches 3 tiles: it can hit a ship on its way to the wall.',
@@ -204,6 +239,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   engine: {
     group: 'Sieges',
+    arms: { ranged: 'Stones of 25 kilograms and more', armor: 'None: it is made of heavy beams' },
     card: `Batters a wall: up to -${BATTER} strength a turn`,
     tips: [
       'It throws stones 2 to 6 tiles, over a wall too, and cannot move and throw in the same turn. Keep it back: the men on a wall reach 3.',

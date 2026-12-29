@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.20.0
+
+- **Rather Ancient: charges.** Heavy cavalry and heroes do 30% more damage, Warriors 25% and light cavalry 15%, when they attack a unit beside them from 2 tiles away or more. Not against a unit in cover, and not against a phalanx that faces them. This takes the place of the cavalry charge of 3 tiles at a side or from behind.
+- **Rather Ancient: Indian chariots.** The chariots of Porus at the Hydaspes carry archers and javelins in place of scythes. They shoot 2 tiles away and can move in the same turn.
+- **Unit types shows every number of a unit's card, and says what each one means.** For the ancient units it also says what they are armed with, how often they can throw, and what armor they wear.
+
 ## 1.19.0
 
 - **Rather Ancient: base damage, armor and toughness.** Every kind of unit now has these numbers, on its card and on the Unit types screen, in place of a table of more than 400. Armor comes off every hit, and each point of toughness takes 10% off what is left. So legionaries beat Gauls who are tougher than they are but wear nothing, and arrows do little to men in bronze.

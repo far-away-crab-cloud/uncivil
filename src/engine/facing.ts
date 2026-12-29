@@ -114,9 +114,9 @@ export const FRONT_CUT = 0.3;
 export const angleBonus = (state: GameState, attacker: Pick<Unit, 'type'>, angle: 'side' | 'rear', defender?: Pick<Unit, 'type'>): number =>
   (angle === 'rear' ? REAR_DAMAGE : SIDE_DAMAGE) * ((can(attacker.type, 'rides') && !state.scenario.oldRide ? CAVALRY_ANGLE : 1) + (defender && can(defender.type, 'frontStrong') ? 1 : 0));
 
-/** Whether an attack from `from` meets the front of a kind that is strong there: it has a front, and the attacker stands in the tile before it. */
+/** Whether an attack from `from` meets the front of a kind that is strong there: it has a front, and the attacker stands in the tile before it, or will once it has turned to face him. */
 export const meetsPikes = (state: GameState, from: Point, defender: Unit): boolean =>
-  can(defender.type, 'frontStrong') && hasRear(state, defender) && manhattan(from, defender) === 1 && quarter(defender, defender.facing!, from) === 'front';
+  can(defender.type, 'frontStrong') && hasRear(state, defender) && manhattan(from, defender) === 1 && (turnsToFace(state, defender, from) || quarter(defender, defender.facing!, from) === 'front');
 
 /** What an attack by `attacker`, from where it stands, does more: damage, as a factor. */
 export function angleDamage(state: GameState, attacker: Point & Pick<Unit, 'type'>, defender: Unit): number {

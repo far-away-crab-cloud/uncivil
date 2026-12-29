@@ -22,6 +22,8 @@ export interface Hit {
   versus?: Record<string, number>;
   /** Neither armor nor toughness helps against it: stones. */
   crushes?: boolean;
+  /** How much more it does hand to hand when it has come far enough in the same turn (chargeBonus in rules.ts): 0.3 is 30% more. */
+  charge?: number;
   /** What it takes off a single kind, whatever that wears: what a ram does to the men on the wall. */
   exactly?: Partial<Record<UnitType, number>>;
 }
@@ -79,5 +81,5 @@ export const versusSaid = (type: UnitType): string[] => {
   const [near, far] = [words(hit.versus), hit.far ? words(hit.far.versus) : []];
   const both = hit.far ? near.filter((w) => far.includes(w)) : near;
   const only = (all: string[], way: string) => all.filter((w) => !both.includes(w)).map((w) => `${way}: ${w.replace(':', '')}`);
-  return [...both, ...only(near, 'melee'), ...only(far, 'ranged'), ...(hit.crushes ? ['ignores armor and toughness'] : [])];
+  return [...both, ...only(near, 'melee'), ...only(far, 'ranged'), ...(hit.charge ? [`a charge +${Math.round(hit.charge * 100)}%`] : []), ...(hit.crushes ? ['ignores armor and toughness'] : [])];
 };

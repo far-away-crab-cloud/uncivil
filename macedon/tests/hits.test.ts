@@ -3,12 +3,15 @@
 import { describe, expect, it } from 'vitest';
 import { damageSaid, hitOf, openHit, throwsLeft, versusSaid } from '@core/engine/hits';
 import { UNIT_STATS } from '@core/engine/data';
-import { attack, attackRange, canCounter, computeDamage, createGame, getUnit, STANDARD_RULES, targetsFrom } from '@core/engine/rules';
+import { attack, attackRange, canCounter, CHARGE_RUN, chargeBonus, computeDamage, createGame, getUnit, STANDARD_RULES, targetsFrom } from '@core/engine/rules';
 import type { Scenario, UnitType } from '@core/engine/types';
 import { GAUGAMELA } from '@setting/scenario/gaugamela';
 import { TYRE } from '@setting/scenario/tyre';
 import { BASE_DAMAGE, HITS } from '@setting/units';
-import { unitRow } from '@core/ui/unitRow';
+import { kindRow, unitRow } from '@core/ui/unitRow';
+import { UNIT_NOTES } from '@setting/ui/unitNotes';
+import { battleBefore } from '@setting/scenario/before';
+import { HYDASPES } from '@setting/scenario/hydaspes';
 
 const TYPES = Object.keys(HITS) as UnitType[];
 const LUCK = 4.5;
@@ -43,7 +46,7 @@ describe('base damage, armor and toughness', () => {
     expect(shot('engine', 'legion')).toBe(hitOf('engine')!.far!.damage);
     expect(hit('engine', 'legion'), 'one that goes wide, into the next tile').toBe(shot('engine', 'legion'));
     expect(hit('ramship', 'garrison')).toBe(HITS.ramship.exactly!.garrison);
-    expect(versusSaid('lancer')).toEqual(['elephants ×0.5', 'ships: none']);
+    expect(versusSaid('lancer')).toEqual(['elephants ×0.5', 'ships: none', 'a charge +30%']);
   });
 
   it('armor of 3 or more costs a tile of movement, on foot and on a horse, and only the phalanx is slower than that', () => {
@@ -79,6 +82,65 @@ describe('base damage, armor and toughness', () => {
     s.units = [a, d];
     return { s, a, d };
   };
+
+  /** The unit `type` beside a hoplite unit, having come `ran` tiles. */
+  const charging = (type: UnitType, ran: number, other: UnitType = 'hoplite', extra: Partial<Scenario> = {}) => {
+    const p = pair(other, 1, extra);
+    Object.assign(p.a, { type, began: { x: p.a.x - ran, y: p.a.y } });
+    p.s.active = 'macedon';
+    return { ...p, more: chargeBonus(p.s, p.a, p.d) };
+  };
+
+  it('a charge needs a run, and does what the kind says and no more', () => {
+    for (const t of ['lancer', 'hero', 'warband', 'lighthorse'] as const) expect([charging(t, CHARGE_RUN).more, charging(t, CHARGE_RUN - 1).more], t).toEqual([HITS[t].charge, 0]);
+    expect(charging('legion', 3).more).toBe(0);
+    const [run, stood] = [charging('lancer', 3), charging('lancer', 0)].map(({ s, a, d }) => computeDamage(s, a, 100, d, 100, 4));
+    expect(run / stood).toBeCloseTo(1.3, 1);
+    expect(attack(charging('lancer', 3).s, ...(({ a, d }) => [a, d] as const)(charging('lancer', 3))).charge).toBe(true);
+  });
+
+  it('there is no charge into cover, into pikes, by whoever is attacked, or in a replay from before', () => {
+    const woods = charging('lancer', 3);
+    woods.s.terrain[woods.d.y][woods.d.x] = 'woods';
+    expect(chargeBonus(woods.s, woods.a, woods.d)).toBe(0);
+    expect(charging('lancer', 3, 'pike').more).toBe(0);
+    const { s, a, d } = charging('lancer', 3, 'pike');
+    Object.assign(d, { facing: 'e', faced: true }); // it has turned to somebody else
+    expect(chargeBonus(s, a, d)).toBe(0.3);
+    s.active = 'persia';
+    expect(chargeBonus(s, a, d)).toBe(0);
+    expect(charging('lancer', 3, 'hoplite', { oldCharge: true }).more).toBe(0);
+  });
+
+  it('a phalanx that will turn to meet an attack is forecast with its pikes in front', () => {
+    const at = (facing: 'w' | 'n') => {
+      const { s, a, d } = charging('legion', 0, 'pike');
+      d.facing = facing;
+      return computeDamage(s, a, 100, d, 100, 4);
+    };
+    expect(at('n')).toBe(at('w'));
+  });
+
+  it('Indian chariots shoot and move, have no single charge, and a replay from before has the scythed ones', () => {
+    const types = (sc: Scenario) => new Set(sc.units.map((u) => u.type));
+    expect([types(HYDASPES).has('bowchariot'), types(HYDASPES).has('chariot')]).toEqual([true, false]);
+    expect([types(battleBefore(HYDASPES, 52)).has('bowchariot'), types(battleBefore(HYDASPES, 52)).has('chariot')]).toEqual([false, true]);
+    expect(battleBefore(HYDASPES, 53)).toBe(HYDASPES);
+    expect(kindRow('bowchariot')).toMatchObject({ both: 'Y', hit: { ranged: '14 (2)' } });
+  });
+
+  it('the row of a kind says what the card of a fresh unit says, and its arms fit its numbers', () => {
+    for (const t of TYPES) {
+      const { arms } = UNIT_NOTES[t];
+      expect([!!arms.melee, !!arms.ranged, !!arms.armor], t).toEqual([!!HITS[t].damage, !!HITS[t].far, true]);
+      const { s, a } = pair('hoplite', 2);
+      a.type = t;
+      s.units = [a];
+      const { hit, move, range, both, supply } = unitRow(s, a);
+      const kind = kindRow(t);
+      expect({ hit: kind.hit, move: kind.move, range: kind.range, both: kind.both, supply: kind.supply }, t).toEqual({ hit, move, range, both, supply });
+    }
+  });
 
   it('legionaries throw twice in a battle, the card counts it, and then they have the sword', () => {
     const { s, a, d } = pair('hoplite', 2);

@@ -14,6 +14,7 @@ import { guardTarget } from '../engine/targets';
 import { planHolds, planOf } from '../engine/plans';
 import { hasHistory, historicalEnding, historicalMove, historicalTime, inPersonWith, nextHistoricalAction, type HistoricalMove } from '../engine/history';
 import { MINE_CHANCE, MINE_DAMAGE, TERRAIN, trapped, UNIT_STATS } from '../engine/data';
+import { hitOf } from '../engine/hits';
 import {
   holdsAll,
   attackRange,
@@ -204,7 +205,7 @@ import { SIDE, SIDES, sideIn, TheyIn, oneOrManyIn, bareSideIn } from '../engine/
 import { FIRST, SECOND, isSide, forBoth, sidesWithIn } from '../engine/sides';
 import { can } from '../engine/kinds';
 import { COST_KINDS, COST_SHIP, UNIT_LOOKS } from '@setting/ui/unitLooks';
-import { CAPTURE_HELP, captureHelpers, CHARGE_SPENT, chargeSpent, RIDE_BONUS, RIDE_RUN, ridesHome } from '../engine/rules';
+import { CAPTURE_HELP, captureHelpers, CHARGE_RUN, CHARGE_SPENT, chargeBonus, chargeSpent, RIDE_RUN } from '../engine/rules';
 import { TITLE } from '@setting/title';
 import { WET } from '@setting/units';
 
@@ -4695,7 +4696,8 @@ export class BattleScene extends Phaser.Scene {
         const probe = { ...this.selected, ...this.dest };
         const gives = givesTo(this.state, this.dest, target);
         if (gives) out.push(`It gives ground: -${Math.round(GIVE_CUT * 100)}% damage, it steps back, and your unit follows it`);
-        if (ridesHome(this.state, probe, target)) out.push(`A charge of ${RIDE_RUN} tiles or more: +${Math.round(RIDE_BONUS * 100)}% damage`);
+        const charge = chargeBonus(this.state, probe, target);
+        if (charge) out.push(`A charge of ${hitOf(probe.type)?.charge ? CHARGE_RUN : RIDE_RUN} tiles or more: +${Math.round(charge * 100)}% damage`);
         const [least, most] = [f.minDamage, f.maxDamage].map((d) => Math.round(stunChance(probe, target, d, inCannonade(this.state, probe)) * 100));
         if (most && !target.shaken && !target.stunned) out.push(`Chance to stun: ${fromTo(least, most)}`);
         const nerve = target.routed || gives ? null : moraleForecast(this.state, this.dest, target, f.minDamage, f.maxDamage);

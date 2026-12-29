@@ -3,6 +3,12 @@
 Ideas and loose ends for later. Take an item off when it's done or dropped, and add new ones as
 they come up.
 
+## Next
+
+- [ ] **The combat of Rather Ancient for the Civil War, as its own version:** `HITS` in `uncivil/src/units.ts`, with melee and ranged damage, armor and toughness. Infantry has muskets from 2 tiles away and bayonets for the next tile; the guns keep their reach. Show the table of numbers before building it. It changes every battle, so First Bull Run is looked at first. The optional rule Ammunition goes with it: nobody runs out, and only a kind that carries a set number of shots has them counted on its card, as legionaries have their two throws; the table of numbers gets a column for it. That leaves the ordnance wagons without a job, and the wagon the rule adds to an army.
+- [ ] **Six fewer switches under Advanced rules**, with the same version. Each stays the way it is set by default now, for good: Contested ground, Dismounted cavalry, the eval bar and Veteran brigades on, Losses carry over and Generals' careers off.
+- [ ] **Show all campaign battles and Unlock all campaigns** move to the Testing section at the bottom of the options.
+
 ## Always
 
 - **A new kind of unit goes on the Unit types screen in the same commit**, the ones that cannot fight included: civilians, wagons, ambulances, whatever comes next. Its description is in `UNIT_STATS` (`src/engine/data.ts`), and its group and tips in `uncivil/src/ui/unitNotes.ts`, with how it sounds in `unitLooks.ts` beside it. The build fails without them. It goes in the tutorial too, and needs a figure for each side.

@@ -38,6 +38,7 @@ describe('the two sides', () => {
     expect(wearersOf(BATTLES, 'legion').map((w) => w.people)).toEqual(['rome']);
     expect(wearersOf(BATTLES, 'slinger').map((w) => w.people)).toEqual(['carthage']);
     expect(wearersOf(BATTLES, 'elephant').map((w) => w.people)).toEqual([undefined, undefined]);
+    expect(wearersOf(BATTLES, 'bowchariot').map((w) => w.name)).toEqual(['Indian']);
   });
 });
 
