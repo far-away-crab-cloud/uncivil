@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { anchorOf, markdown } from '../scripts/markdown';
-import { addressOf, datesOf, finishHome, jpegSize, madeFrom, openBattles, shotOf, SITE, siteMap, sitePages, slug, tuneSource } from '../scripts/site';
+import { addressOf, datesOf, finishHome, jpegSize, madeFrom, openBattles, shotOf, SITE, siteMap, sitePages, slug, tuneLink, tuneSource } from '../scripts/site';
 import { PLAYED_TUNES } from '../src/audio/allTunes';
 import { SITE_WORDS } from '@setting/site';
 import { askedBattle, battleLink } from '../src/battleLink';
@@ -125,8 +125,8 @@ describe('the pages of the battles', () => {
         if (/^https?:/.test(link)) continue;
         const [whole, place] = link.split('#');
         const [path, asks] = whole.split('?');
-        // a link that opens the game on a battle has to name one that the game will open
-        if (asks !== undefined) expect(askedBattle(`?${asks.replace(/&amp;/g, '&')}`), `${p.file} links to ${link}`).not.toBeNull();
+        // a link that opens the game on a battle has to name one that the game will open; a recording's says which version of it is meant
+        if (asks !== undefined && !path.endsWith('.m4a')) expect(askedBattle(`?${asks.replace(/&amp;/g, '&')}`), `${p.file} links to ${link}`).not.toBeNull();
         const parts = link.startsWith('/') ? [] : [...folder];
         for (const step of path.split('/')) if (step === '..') parts.pop(); else if (step && step !== '.') parts.push(step);
         const to = parts.join('/');
@@ -265,7 +265,8 @@ describe('the page of the music', () => {
     expect(Object.keys(made)).toEqual(PLAYED_TUNES.map((t) => t.id));
     for (const t of PLAYED_TUNES) {
       expect(made[t.id], `${t.id}: record it with scripts/site-music.ts`).toBe(madeFrom(t));
-      expect(html, t.id).toContain(`<audio controls preload="none" src="../music/${slug(t.title)}.m4a"`);
+      expect(html, t.id).toContain(`<audio controls preload="none" src="../${tuneLink(t)}"`);
+      expect(tuneLink(t), t.id).toMatch(new RegExp(`^music/${slug(t.title)}\\.m4a\\?v=[0-9a-f]{8}$`));
       expect(readFileSync(tuneSource(t)).subarray(4, 11).toString('latin1'), t.id).toBe('ftypM4A');
       expect(SITE_WORDS.players[t.style], t.style).toBeTruthy();
     }

@@ -8,7 +8,7 @@ import { PLAYED_TUNES } from '@core/audio/allTunes';
 import { SITE_WORDS } from '@setting/site';
 import { askedBattle, battleLink } from '@core/battleLink';
 import { BATTLES } from '@setting/scenario/index';
-import { addressOf, finishHome, jpegSize, madeFrom, openBattles, shotOf, SITE, sitePages, slug, tuneSource } from '../../scripts/site';
+import { addressOf, finishHome, jpegSize, madeFrom, openBattles, shotOf, SITE, sitePages, slug, tuneLink, tuneSource } from '../../scripts/site';
 import config from '../../vite.config';
 
 const { pages, copies, cuts } = sitePages(jpegSize, readFileSync('RULES.md', 'utf8'), readFileSync('CHANGES.md', 'utf8'));
@@ -91,7 +91,8 @@ describe('the page of the music', () => {
     expect(Object.keys(made)).toEqual(PLAYED_TUNES.map((t) => t.id));
     for (const t of PLAYED_TUNES) {
       expect(made[t.id], `${t.id}: record it with scripts/site-music.ts`).toBe(madeFrom(t));
-      expect(html, t.id).toContain(`<audio controls preload="none" src="../music/${slug(t.title)}.m4a"`);
+      expect(html, t.id).toContain(`<audio controls preload="none" src="../${tuneLink(t)}"`);
+      expect(tuneLink(t), t.id).toMatch(new RegExp(`^music/${slug(t.title)}\\.m4a\\?v=[0-9a-f]{8}$`));
       expect(readFileSync(tuneSource(t)).subarray(4, 11).toString('latin1'), t.id).toBe('ftypM4A');
       expect(SITE_WORDS.players[t.style], t.style).toBeTruthy();
     }
