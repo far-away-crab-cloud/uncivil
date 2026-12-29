@@ -105,8 +105,10 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'Athens and Thebes, brought together by Demosthenes, held the plain of Chaeronea from the hills to the river Cephisus. Little is recorded of the fighting. Philip, on his right, is said to have given ground until the Athenians had followed him out of their line, and then turned on them. His son Alexander, who was eighteen, broke the Thebans by the river, where the Sacred Band died to a man. Philip was generous to Athens and hard on Thebes. The next year, at Corinth, the Greek cities made him their leader for a war against Persia. He was murdered before it began.',
       losses: 'Diodorus counts more than 1,000 Athenians killed and 2,000 taken, and many Boeotians. Of the 300 of the Sacred Band, 254 were found under the lion. The Macedonian dead are not recorded.',
     },
-    // no picture yet: the scroll is printed without one
-    pictures: {},
+    pictures: {
+      macedon: { file: 'chaeronea-macedon', caption: 'The lion over the grave of the Sacred Band, as Etienne Rey found it in the 1840s. It has since been put together again.' },
+      persia: { file: 'chaeronea-greece', caption: 'Chaeronea, as a London history book of the 1880s imagined it.' },
+    },
   },
   'granicus-334bc': {
     place: 'The river Granicus, Hellespontine Phrygia',
@@ -137,8 +139,10 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'Alexander sent one squadron into the river first, and then crossed at an angle with the Companions on the right. The Persian commanders rode at him in person: one cut through his helmet, and Cleitus the Black cut off the arm of another before it fell. When they were dead their cavalry broke. The Greeks in Persian pay, who had not moved, were surrounded and cut down. Sardis and the Greek cities of the coast opened their gates in the weeks after.',
       losses: 'Arrian counts 115 Macedonian dead, which is believed to be low, and for the Persians 1,000 horsemen and all but 2,000 of the hired Greeks. Diodorus says 12,000 Persian dead. They do not agree on the size of the Persian army either.',
     },
-    // no picture yet: the scroll is printed without one
-    pictures: {},
+    pictures: {
+      macedon: { file: 'granicus', caption: 'Alexander at the Granicus, on the white horse. An engraving by Auguste Trichon, 1866.' },
+      persia: { file: 'granicus', caption: 'Alexander at the Granicus, on the white horse. An engraving by Auguste Trichon, 1866.' },
+    },
   },
   'tyre-332bc': {
     place: 'Tyre, Phoenicia',
@@ -169,7 +173,10 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'Tyre stood on an island half a mile from the shore and refused to let Alexander in. He built a causeway toward it, and the Tyrians burned the towers on it. Then the ports of Phoenicia and the kings of Cyprus, whose ships had been the Persian fleet, came over to him with some 200 of them, and Tyre was shut in. Rams on ships found a weak stretch of wall on the south side. On a calm day in July he broke it down, sent in the Hypaspists and the brigade of Coenus over gangways, and forced both harbors at once. The Tyrians made a last stand at the shrine of Agenor.',
       losses: 'Arrian counts 8,000 Tyrians killed and about 30,000 sold, and 400 Macedonian dead in the whole siege, which nobody believes. Diodorus and Curtius add that 2,000 men were crucified along the shore.',
     },
-    pictures: {},
+    pictures: {
+      macedon: { file: 'tyre-macedon', caption: 'Alexander and his siege works at Tyre. From a history of the world, 1881.' },
+      persia: { file: 'tyre-tyre', caption: 'The walls of Tyre, and a fight between ships below them. Andre Castaigne, about 1898.' },
+    },
   },
   'issus-333bc': {
     place: 'The river Pinarus, near Issus, Cilicia',
@@ -234,8 +241,10 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'Ariobarzanes had walled the gorge on the short road to Persepolis, and beat off Alexander\'s first attack with boulders rolled from the heights. Alexander then left Craterus in front of the wall with orders to keep the campfires burning, and took the rest over the mountain by night, by a path that a shepherd or some prisoners showed him. At dawn he fell on the Persian camp; Craterus attacked the wall when he heard the trumpets. The Persians were caught between them. Alexander reached Persepolis before its treasury could be emptied.',
       losses: 'Nobody gives figures for the day. Arrian says that most of the Persians were cut down or fell from the cliffs as they ran.',
     },
-    // no picture yet: the scroll is printed without one
-    pictures: {},
+    pictures: {
+      macedon: { file: 'gates', caption: 'What the Persians sent down into the pass. From a life of Alexander by Jacob Abbott.' },
+      persia: { file: 'gates', caption: 'What the Persians sent down into the pass. From a life of Alexander by Jacob Abbott.' },
+    },
   },
   'hydaspes-326bc': {
     place: 'The Hydaspes, India',
@@ -266,8 +275,10 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'Porus held the far bank of a river in flood with elephants that no horse would swim toward. Alexander left Craterus opposite him, crossed seventeen miles upstream in a thunderstorm, and beat the force that Porus\'s son brought against him. Porus then turned his whole line. Alexander broke the Indian cavalry on both wings and drove it in among the elephants, which the phalanx pressed until they trampled their own side. Porus fought to the end and was taken wounded. Alexander gave him his kingdom back. Two months later, on the Hyphasis, the army refused to go further east.',
       losses: 'Arrian counts 310 Macedonian dead and nearly 23,000 Indians. Diodorus counts nearly 1,000 Macedonians, and 12,000 Indians killed with 9,000 taken.',
     },
-    // no picture yet: the scroll is printed without one
-    pictures: {},
+    pictures: {
+      macedon: { file: 'hydaspes-macedon', caption: 'The phalanx meets the elephants of Porus. Andre Castaigne, 1899.' },
+      persia: { file: 'hydaspes-india', caption: 'One of the elephants of Porus, by an artist in Basel in 1550 who may never have seen one.' },
+    },
   },
   'trebia-218bc': {
     place: 'The Trebia, near Placentia',

@@ -48,7 +48,6 @@ After the maps:
 
 ## Left to do
 
-- [ ] **The Granicus's scroll has no picture.** Charles Le Brun's painting of the crossing (1665) is in the public domain.
 - [ ] **The map of Asia** (`asia()` in `macedon/art/build_art.py`) is rough shapes: coasts from the small map, mountains by formula.
 - [ ] **The Granicus is not balanced.** Ten games of the computer against itself at ten turns: the Macedonians won all ten, on turns 7 to 9. It stands at nine turns, not measured again.
 - [ ] **The Persian Gates are not balanced.** Ten games of the computer against itself at six turns: the Macedonians won eight, on turn 5 or 6. At eight turns they won all ten.
@@ -58,7 +57,6 @@ After the maps:
 - [x] **A battle names its sides** (`sides` on a battle, `sideIn` in `src/engine/sides.ts`): the rules, the battle screen, the summary, the scrolls and the list of battles use them.
 - [ ] **The second side has no name that fits all its battles.** A battle's own screens say "Indian" at the Hydaspes, the campaign's table and map and the list of replays too. The tabs of the Units, People and Achievements screens and the campaign of the second side still say "Persian" and "The Great King's Army", with an Indian battle in it: it wants a wider name once it leads Indians and Greeks.
 - [ ] **Indians look like Persians.** The Indian foot, horse and bowmen at the Hydaspes are drawn with the Persian figures, and Porus's chariots as scythed ones. Figures of their own would cost about 40 generations.
-- [ ] **The Hydaspes and Chaeronea have no picture on their scrolls**, like the Granicus and the Persian Gates.
 - [ ] **A battle of three sides, all against each other**, is wanted some day. The engine knows exactly two (`otherSide`, the first side). Candidates to look into, with what is history and what is not said plainly: Messana, 264 BC (Rome, Carthage and Syracuse around one city, though the last two joined against Rome for a while), and the wars of Alexander's successors.
 - [ ] **Issus is not balanced.** Ten games of the computer against itself: the Macedonians won four and the Great King six, every one on turn 9 or 10.
 - [ ] **Fifteen portraits wait for their battles**: the lower half of `portraits-2.png` (Porus, Philip, Azemilcus, a Scythian chief, Demosthenes) and most of `portraits-3.png` (the Great King's mother, Sitalces, a Cretan, Seleucus, Porus's son, Taxiles, an elephant driver, Theagenes, Chares, the engineer Diades).
@@ -83,7 +81,7 @@ A second war in this game, 218 to 202 BC, with a campaign for Rome and one for C
 - [x] **Lake Trasimene, 217 BC**: the column on the shore road, in the mist. Rome wins if it still stands when the mist lifts, and loses if Flaminius is killed. The computer against itself, 16 games: 8 each, with 8 turns and the Romans at full strength. At 90 they won 3. The objective box names the one unit an army cannot lose (`preciousUnit`).
 - [x] **The Metaurus, 207 BC**: Nero goes round behind the Roman army. The computer against itself, 16 games: 8 each, with Hasdrubal's foot at 95. At 85, with one Roman unit more and one of Ligurians less, Rome won all 16.
 - [x] **Syracuse, 213 BC**: the assault that Archimedes beat off. The computer against itself, 16 games: Syracuse 9, Rome 7. With a third set of engines and a wall of 25 Rome won none.
-- [x] **Pictures on the scrolls** of all seven battles, old prints and paintings in the public domain (`macedon/src/assets/papers/CREDITS.md`). A test sees to it that a battle of this war has one whichever side wins.
+- [x] **Pictures on the scrolls** of all seven battles, old prints and paintings in the public domain (`macedon/src/assets/papers/CREDITS.md`), and of Alexander's battles too. A test sees to it that every battle has one whichever side wins.
 - [ ] **Units that move.** Every big head here is one still picture. Some of the Civil War's sets have eight pictures for each unit, the frames of its motion (`uncivil/src/assets/units/sets/sets.txt`): the ancient units can have the same later.
 - [ ] Appian on Zama has not been read directly, only Polybius and Livy.
 

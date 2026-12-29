@@ -1,0 +1,11 @@
+Chaeronea: picture on the scroll
+================================
+
+Shows:  The stone lion over the grave of the Sacred Band, in pieces.
+Battle: Chaeronea, August 338 BC (the picture is of the monument there, as it lay in the 1840s)
+Used:   on the scroll after the battle, when the Macedonian side wins, and on the one of the real battle
+By:     Etienne Rey, for his Voyage pittoresque en Grece et dans le Levant, a journey of 1843 and 1844, Lyon, 1867
+Rights: Public domain
+From:   https://commons.wikimedia.org/wiki/File:Le_lion_de_Ch%C3%A9ron%C3%A9e_-_Rey_Etienne_-_1867.jpg
+
+A historical picture, not pixel art. Cropped, reduced and turned gray for the game.
