@@ -19,7 +19,7 @@
 // "Edward Ferrero", "Stephen Elliott Jr." and "Decatur Dorsey"; Richard Wayne Lykes, "Campaign for Petersburg"
 // (National Park Service, 1970); Henry Goddard Thomas, "The Colored Troops at Petersburg".
 //
-// Map legend:  .=fields  ==road  #=railroad  f=woods  h=hill  W=trench  o=house  t=Petersburg  *=Blandford Church
+// Map legend:  .=fields  ==road  #=railroad  f=woods  h=hill  W=trench  v=ravines  o=house  t=Petersburg  *=Blandford Church
 
 import type { AIOrder, GameState, Scenario } from '@core/engine/types';
 import { CRATER_HISTORY } from './craterHistory';
@@ -44,16 +44,16 @@ export const CRATER: Scenario = {
   map: [
     'tt.=..f..W....#..=..f.',
     't..=.f...W....#..=.f..',
-    '.f.=h..f.W...W.#.=....',
-    '..h=hh.f.W...W.#.=..f.',
-    'f.*=hh.f.W...W.#.=.f..',
-    '..h=hh..fW...W.#.=....',
-    'f..=h.....W..W.#.=...f',
-    '...=....W.W..W.#==.oo.',
-    '.f.=......W..W.#.=....',
-    '...=.o...W...W.#.=..f.',
-    'f..=.....W...W.#.=.f..',
-    '..==..f..W...W.#..=...',
+    '.f.=h..f.W...Wv#.=....',
+    '..h=hh.f.W...Wv#.=..f.',
+    'f.*=hh.v.W...Wv#.=.f..',
+    '..h=hh.vfW...Wv#.=....',
+    'f..=h..v..W..Wv#.=...f',
+    '...=...vW.W..Wv#==.oo.',
+    '.f.=......W..Wv#.=....',
+    '...=.o...W...Wv#.=..f.',
+    'f..=.....W...Wv#.=.f..',
+    '..==..f..W...Wv#..=...',
     '.f=..f...W...W.#..=.f.',
     '..=.f....W....#..=...f',
     'f.=..f...W....#..=..f.',

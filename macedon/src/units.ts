@@ -395,6 +395,8 @@ export const TERRAIN: Record<Terrain, TerrainInfo> = {
   rock: { label: 'Cliff', note: 'Rock too steep to climb. Nobody can cross it, but units can fire over it.', defense: 0, cost: NONE },
   mountain: { label: 'Mountain', note: 'Nobody can cross it or fire over it.', defense: 0, cost: NONE },
   boulders: { label: 'Boulders', note: 'Only units on foot can climb in among them.', defense: 2, cost: cost(2, I, I, I) },
+  ravine: { label: 'Ravine', note: 'Only units on foot can climb down into it and out again.', defense: 1, cost: cost(2, I, I, I) },
+  swamp: { label: 'Swamp', note: 'Units on foot wade through it slowly, without cover. Nobody else can cross.', defense: 0, cost: cost(3, I, I, I) },
   wall: { label: 'City wall', note: 'Only the wall guards of the city can stand on it. Rams batter it down, a tile at a time.', defense: 3, steadies: 1, cost: cost(I, I, I, I, I, 1) },
   breach: { label: 'Breach', note: 'A wall battered down to a slope of rubble. Men on foot can climb it. Horses, chariots and engines cannot.', defense: 1, cost: cost(2, I, I, I) },
   objective: { label: 'Objective', defense: 0, cost: cost(1, 1, 1, 1) },

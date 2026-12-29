@@ -387,7 +387,7 @@ export function laserLine(state: GameState, c: Crab, angle: number): Point[] {
 }
 
 /** Tiles that cannot burn: water. */
-const FIREPROOF = new Set(['river', 'water', 'ford']);
+const FIREPROOF = new Set(['river', 'water', 'ford', 'swamp']);
 
 /** The tiles a crab's breath fills going one way: a cone CRAB_BREATH_ANGLE wide out of that face, CRAB_BREATH_RANGE deep, on the map, off water and off other crabs. */
 export function breathCone(state: GameState, c: Crab, dir: Point): Point[] {

@@ -17,7 +17,7 @@
 // though not on the field. McClellan's last words here are from a letter to his wife, shortened. That Lowe filled one balloon
 // from another (the Intrepid, from the Constitution) through a camp kettle is true, and so is it that Huger was told Longstreet outranked him, which he did not.
 //
-// Map legend:  .=fields  ==road  #=railroad  f=woods  ~=Chickahominy and White Oak Swamp  B=bridge
+// Map legend:  .=fields  ==road  #=railroad  f=woods  ~=Chickahominy  S=White Oak Swamp, and the flooded ground in front of Casey's Redoubt  B=bridge
 //              W=earthworks  o=house  t=station  *=Savage's Station
 
 import { tents } from './scenery';
@@ -83,10 +83,10 @@ export const SEVEN_PINES: Scenario = {
     '..f.f..W.f===f...W..=.',
     '.f..ff.W.f.W=.o..W.f=.',
     '======================',
-    'f.f.f..W.ffW..o..W.f.f',
-    '..f.f.f..f.W.f..f..f..',
+    'f.f.fS.W.ffW..o..W.f.f',
+    '..f.fSS..f.W.f..f..f..',
     '=====f.f..f...f..f.f..',
-    'f.f.=.f.f~~~~~~~~~~~~~',
+    'f.f.=.f.fSSSSSSSSSSSSS',
   ],
   labels: [
     { text: 'Seven Pines', aka: ['the crossroads'], x: 13, y: 10, area: [[11, 9, 14, 12, 'Wo'], [13, 10, 13, 10]] },
@@ -96,7 +96,7 @@ export const SEVEN_PINES: Scenario = {
     { text: 'Third line', x: 17, y: 9.6, area: [[17, 8, 17, 11, 'W']] },
     { text: 'Grapevine Bridge', aka: ['the bridge'], x: 15, y: 1.6, area: [[15, 2, 15, 2]] },
     { text: 'Chickahominy River', aka: ['the river'], x: 18.5, y: 3.4, area: [[9, 0, 21, 4, '~']] },
-    { text: 'White Oak Swamp', x: 15, y: 13.6, area: [[9, 14, 21, 14, '~']] },
+    { text: 'White Oak Swamp', x: 15, y: 13.6, area: [[9, 14, 21, 14, 'S']] },
     { text: 'Nine Mile Road', x: 2.8, y: 1.6, area: [[0, 2, 7, 4, '=']] },
     { text: 'Williamsburg Road', x: 3, y: 9.6, area: [[0, 10, 21, 10, '=']] },
     { text: 'Charles City Road', x: 2.6, y: 12.6, area: [[0, 13, 4, 14, '=']] },

@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.1.0
+
+- **Ravines and swamps.** Only units on foot can cross them, slowly. Horses, guns and wagons have to go round, or use a road or a ford. A ravine is cover for whoever is down in it, and a swamp is not. Nobody's fire is blocked by either.
+- **They are on six maps:** Boatswain's Swamp at Gaines's Mill, White Oak Swamp and the flooded ground before Casey's Redoubt at Seven Pines, Wilderness Run, the ravines at Cold Harbor and the Crater, and the swamp along Sailor's Creek. Infantry can now wade through Wilderness Run, the ravine at Cold Harbor and part of Sailor's Creek away from the roads.
+
 ## 2.0.0
 
 - **What is new since 1.0.8** is in short here. The versions below have the details.

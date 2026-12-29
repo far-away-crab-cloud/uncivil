@@ -10,7 +10,7 @@
 //
 // Dialog is dramatized, with several lines adapted from what people wrote.
 //
-// Map legend:  .=fields  ==road  f=woods  h=hill  ~=river  F=ford  B=bridge  W=trench
+// Map legend:  .=fields  ==road  f=woods  h=hill  ~=river  v=ravine  S=swamp  W=trench
 //              *=Old Cold Harbor and New Cold Harbor
 
 import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
@@ -35,22 +35,22 @@ export const COLD_HARBOR: Scenario = {
     'General Grant has gone around General Lee\'s army twice more, and is ten miles from Richmond. The next crossroads is called Cold Harbor. It has no harbor, and the weather is hot. ' +
     "Whoever is quick may break through here before Lee's men finish digging. On June 3 it was too late for that, and Grant attacked anyway.",
   history: COLD_HARBOR_HISTORY,
-  terrainNames: { river: 'Swampy creek', ford: 'Ford', fort: 'Trench', hill: 'Turkey Hill', road: 'Road', bridge: 'Bridge' },
+  terrainNames: { river: 'Chickahominy River', ravine: 'Swampy ravine', fort: 'Trench', hill: 'Turkey Hill', road: 'Road' },
   width: 22,
   height: 15,
   map: [
     'f..f.=..W..f...f..f=..',
     '.f...=.fW.f..f.....=f.',
     '.....=..W......f.f.==.',
-    'f..f.==..W..f~.....f=.',
-    '......=..W.f.F..f...=.',
-    '.f..f.=.fW..f~.f..===.',
-    '......=..W...~.f..=.f.',
-    'f..===*======B====*===',
-    '.f..=...f.W..~..f.=.f.',
+    'f..f.==..W..fv.....f=.',
+    '......=..W.f.v..f...=.',
+    '.f..f.=.fW..fv.f..===.',
+    '......=..W...v.f..=.f.',
+    'f..===*===========*===',
+    '.f..=...f.W..v..f.=.f.',
     '....=.h...W...f...=...',
-    'f...=..f..W...f..f==.f',
-    '.f..=.f...W..h..f..=..',
+    'f...=..f..W...S..f==.f',
+    '.f..=.f...W..hSSf..=..',
     '....==..f..W.h...f.=.f',
     'f.f..=.....W.hf....=..',
     '~~~~.=.f..f....f..f=..',
