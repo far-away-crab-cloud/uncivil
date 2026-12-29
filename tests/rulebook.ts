@@ -1,18 +1,19 @@
 // The tables and the numbers of RULES.md, made from the code. rulebook.test.ts compares the two.
 
-import { BAYONET, VOLLEYS } from '../src/engine/ammo';
-import { ATTACK_BONUS, BONUS_EFFECT, BONUSES, DEFEND_BONUS, LEAD, LEAD_MOST, PROMOTION_BONUS } from '../src/engine/bonus';
-import { AID_SHARE, AID_STRENGTH, BASE_DAMAGE, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, CAPTURE_POINTS, DAMAGE_SCALE, MINE_CHANCE, MINE_DAMAGE, MORTAR_RANGE, NIGHT_CUT, PITS_STEADY, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from '../src/engine/data';
-import { DIFFICULTIES, difficultyName, HITS } from '../src/engine/difficulty';
+import { BAYONET } from '../src/engine/ammo';
+import { ATTACK_BONUS, BONUS_EFFECT, BONUSES, DEFEND_BONUS, LEAD, LEAD_MOST } from '../src/engine/bonus';
+import { AID_SHARE, AID_STRENGTH, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, CAPTURE_POINTS, MINE_CHANCE, MINE_DAMAGE, MORTAR_RANGE, NIGHT_CUT, PITS_STEADY, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from '../src/engine/data';
+import { DIFFICULTIES, difficultyName, HITS as DIFFICULTY } from '../src/engine/difficulty';
+import { HIT_LUCK, hitOf, openHit, powerOf, TOUGH, versusSaid } from '../src/engine/hits';
 import { EAGER } from '../src/engine/attackMove';
 import { CONTACT } from '../src/engine/march';
 import { CAVALRY_ANGLE, FAR_REAR_NERVE, FRONT_CUT, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
 import { GIVE_CUT, CORNERED, holdChance, HORSES_FEAR, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, RIDES_DOWN, ROUT_AT, STAMPEDE } from '../src/engine/morale';
 import { PICKETS_SEE, RIDERS_SEE } from '../src/engine/plans';
-import { CHARGE_SPENT, DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
+import { CHARGE_RUN, CHARGE_SPENT, DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
 import type { Scenario, Side, Terrain, UnitType } from '../src/engine/types';
 import { lineageName, MAX_STARS, STAR_DAMAGE, VETERAN_BONUS, VETERAN_COVER, VETERAN_REPLY } from '../src/engine/veterans';
-import { LOSS_POINTS, MERIT_MAX, MIN_READY, PROMOTED_AT, WEAR, WIN_POINTS } from '../src/campaign';
+import { LOSS_POINTS, WIN_POINTS } from '../src/campaign';
 import { CHANGE, NEXT, WEATHER, WEATHERS } from '../src/engine/weather';
 import { STATIONS, withClimate } from '@setting/scenario/climate';
 import { outlookOf } from '../src/war/conditions';
@@ -20,7 +21,8 @@ import { BATTLES } from '@setting/scenario/index';
 import { turnsInWords } from '../src/war/nights';
 import { everyone } from '@setting/scenario/people';
 
-const TYPES = Object.keys(UNIT_STATS) as UnitType[];
+/** Without the ordnance wagons, which are only there for old replays. */
+const TYPES = (Object.keys(UNIT_STATS) as UnitType[]).filter((t) => t !== 'ordnance');
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const table = (rows: (string | number)[][]): string => rows.flatMap((r, i) => [`| ${r.join(' | ')} |`, ...(i ? [] : [`|${' --- |'.repeat(r.length)}`])]).join('\n');
 const label = (t: UnitType) => UNIT_STATS[t].label;
@@ -31,11 +33,11 @@ function units(): string {
     return maxRange < minRange ? '–' : minRange === maxRange ? minRange : `${minRange}–${maxRange}`;
   };
   return table([
-    ['Unit', 'Move', 'Range', 'Moves and attacks', 'Fires back', 'Takes objectives', 'Volleys', 'Nerve'],
+    ['Unit', 'Move', 'Range', 'Moves and attacks', 'Takes objectives', 'Nerve'],
     ...TYPES.map((t) => {
       const s = UNIT_STATS[t];
       const armed = s.maxRange >= s.minRange;
-      return [s.label, s.move, reach(t), !armed ? '–' : s.indirect ? 'no' : 'yes', !armed ? '–' : s.indirect ? 'no' : 'yes', s.canCapture ? 'yes' : 'no', VOLLEYS[t] ?? '–', s.nerve || '–'];
+      return [s.label, s.move, reach(t), !armed ? '–' : s.indirect ? 'no' : 'yes', s.canCapture ? 'yes' : 'no', s.nerve || '–'];
     }),
   ]);
 }
@@ -45,18 +47,77 @@ const SHORT: Record<UnitType, string> = {
   infantry: 'Inf', cavalry: 'Cav', dismounted: 'Dis', artillery: 'Art', horse: 'HA', mortar: 'Mor', sharpshooter: 'SS', civilian: 'Civ', wagon: 'Wag', engineer: 'Eng', signal: 'Sig', ambulance: 'Amb', ordnance: 'Ord', ironclad: 'Iron', gunboat: 'Gun',
 };
 
-/** How far above or below the average of all attackers a hit on a unit is, to be marked good or poor against it. */
-const MARKED = 0.2;
+const hits = (): string =>
+  table([
+    ['Unit', 'Class', 'Melee', 'Ranged', 'Armor', 'Toughness', 'Its damage to others'],
+    ...TYPES.map((t) => {
+      const h = hitOf(t)!;
+      return [label(t), h.class, h.damage || '–', h.far?.damage ?? '–', h.armor, h.toughness, versusSaid(t).join(', ') || '–'];
+    }),
+  ]);
 
-function damage(): string {
-  const armed = TYPES.filter((a) => TYPES.some((d) => BASE_DAMAGE[a][d] > 0));
-  const mark = (a: UnitType, d: UnitType) => {
-    const average = armed.reduce((sum, t) => sum + BASE_DAMAGE[t][d], 0) / armed.length;
-    const share = BASE_DAMAGE[a][d] / average;
-    return share >= 1 + MARKED ? '🟢+' : share <= 1 - MARKED ? '🔴-' : '';
-  };
-  return table([['Attacker', ...TYPES.map((t) => SHORT[t])], ...armed.map((a) => [`${label(a)} (${SHORT[a]})`, ...TYPES.map((d) => `${BASE_DAMAGE[a][d]}${mark(a, d)}`)])]);
-}
+/** With average luck. */
+const damage = (far: boolean): string => {
+  const attackers = TYPES.filter((t) => (far ? hitOf(t)!.far : hitOf(t)!.damage));
+  return table([['Attacker', ...TYPES.map((t) => SHORT[t])], ...attackers.map((a) => [`${label(a)} (${SHORT[a]})`, ...TYPES.map((d) => Math.round(openHit(a, d, 4.5, { far })) || '–')])]);
+};
+
+const times = (n: number) => `× ${Math.round(n * 1000) / 1000}`;
+const less = (n?: number) => times(1 - (n ?? 0));
+
+/** Everything beside health, cover and luck that a hit is multiplied by, with its number. What only some ancient units have is in the book of that game. */
+const factors = (): string =>
+  table([
+    ['Factor', 'When', 'Number'],
+    ...TYPES.filter((t) => hitOf(t)!.charge).map((t) => ['Charge', `${label(t).toLowerCase()}, attacking the next tile from ${CHARGE_RUN} tiles or more away, at a target in the open`, times(1 + hitOf(t)!.charge!)]),
+    ['Charge', 'a bayonet charge that belongs to a battle ([conditions](#conditions-of-single-battles)), against the next tile', '× 1.25'],
+    ['Direction', 'cavalry on horseback, at the side of the target', times(1 + SIDE_DAMAGE * CAVALRY_ANGLE)],
+    ['Direction', 'the same, from behind it', times(1 + REAR_DAMAGE * CAVALRY_ANGLE)],
+    ['Direction', 'anyone else, at the side of the target', times(1 + SIDE_DAMAGE)],
+    ['Direction', 'anyone else, from behind it', times(1 + REAR_DAMAGE)],
+    ['Commanders', 'the attacker is led by one known for attack', times(ATTACK_BONUS)],
+    ['Commanders', 'the target is led by one known for defense', times(DEFEND_BONUS)],
+    ['Veteran stars', 'the attacker has 1 or more', times(1 + VETERAN_BONUS)],
+    ['Veteran stars', 'it has 2 or more, and is answering an attack', `${times(1 + VETERAN_REPLY)} more`],
+    ['Veteran stars', 'the target has 3', less(VETERAN_COVER)],
+    ['Weather', 'ranged, in rain or a thunderstorm', less(WEATHER.rain.wet)],
+    ['Weather', 'ranged, in torrential rain', less(WEATHER.downpour.wet)],
+    ['Weather', 'ranged, in fog or at night', less(NIGHT_CUT)],
+    ['Weather', 'ranged, in snowfall', less(WEATHER.snow.haze)],
+    ['Special rules', 'guns, at a target that a [Signal Corps](#signal-corps) unit watches', times(SPOTTED_BONUS)],
+    ['Special rules', 'the target is in ground with 💀, and the attacker is not', '× 1.1 for one 💀, × 1.2 for two, × 1.3 for three'],
+    ['Special rules', `the Flanking rule, if it is turned on: friends of the attacker beside the target, up to ${FLANK_MAX}`, `${times(1 + FLANK_BONUS)} for one, ${times(1 + FLANK_BONUS * 2)} for two, ${times(1 + FLANK_BONUS * 3)} for three`],
+    ['Special rules', 'a ram, on its own turn, at a ship right beside it', times(RAM_BONUS)],
+    ['Special rules', 'men who throw rocks, at Second Bull Run', times(BAYONET)],
+    ['Special rules', 'a ship with extra armor in [some battles](#conditions-of-single-battles)', 'as the battle says'],
+    ['Difficulty', 'Easy: hits by the computer, and hits on it', `${times(DIFFICULTY.easy.dealt)}, and ${times(DIFFICULTY.easy.taken)}`],
+    ['Difficulty', 'Hard: hits by the computer', times(DIFFICULTY.hard.dealt)],
+  ]);
+
+/** Attacks as they come in a battle: `hp` is out of 100, and `more` is whatever else counts. rulebook.test.ts has the game itself do each of them. */
+export const EXAMPLES: { a: UnitType; d: UnitType; far?: true; hp: number; on: Terrain; stars: number; more?: number; why: string }[] = [
+  { a: 'infantry', d: 'infantry', hp: 100, on: 'road', stars: 0, why: 'With the bayonet, on a road, without cover' },
+  { a: 'infantry', d: 'infantry', far: true, hp: 100, on: 'plain', stars: 1, why: 'With muskets, 2 tiles away, in open fields (1 star)' },
+  { a: 'infantry', d: 'infantry', far: true, hp: 55, on: 'woods', stars: 2, why: 'The attacker has 6 health left: 60% power. The target is in woods (2 stars)' },
+  { a: 'artillery', d: 'infantry', far: true, hp: 100, on: 'plain', stars: 1, why: 'In open fields (1 star)' },
+  { a: 'cavalry', d: 'artillery', hp: 100, on: 'plain', stars: 1, more: 1.25, why: 'A charge (+25%), in open fields (1 star)' },
+  { a: 'sharpshooter', d: 'artillery', far: true, hp: 100, on: 'hill', stars: 3, why: 'The guns are on a hill (3 stars)' },
+  { a: 'infantry', d: 'ironclad', far: true, hp: 100, on: 'river', stars: 0, why: 'Rifles against iron' },
+];
+const one = (n: number) => String(Math.round(n * 100) / 100);
+export const example = (e: (typeof EXAMPLES)[number]): number => openHit(e.a, e.d, 4.5, { far: e.far }) * powerOf({ scenario: {} }, e.hp) * (1 - e.stars / 10) * (e.more ?? 1);
+const examples = (): string =>
+  table([
+    ['Attack', 'What counts', 'Calculation', 'Damage'],
+    ...EXAMPLES.map((e) => {
+      const [by, on] = [hitOf(e.a)!, hitOf(e.d)!];
+      const { damage: base, versus } = e.far ? by.far! : by;
+      const cls = versus?.[on.class] ?? 1;
+      const power = powerOf({ scenario: {} }, e.hp);
+      const sum = [`(${base} - ${on.armor}) × (1 - ${on.toughness} / 10)`, ...(cls === 1 ? [] : [cls]), ...(power === 1 ? [] : [power]), ...(e.stars ? [`(1 - ${e.stars} / 10)`] : []), ...(e.more ? [e.more] : [])].join(' × ');
+      return [`${label(e.a)} on ${label(e.d).toLowerCase()}`, e.why, `${sum} = ${one(example(e))}`, Math.round(example(e))];
+    }),
+  ]);
 
 function terrain(): string {
   const kinds = Object.keys(TERRAIN) as Terrain[];
@@ -78,7 +139,7 @@ function commanders(): string {
 
 const brigades = (): string => table([['Brigade', 'Side', 'Nerve'], ...Object.entries(KNOWN).map(([k, n]) => [lineageName(k), k.startsWith('union:') ? 'Union' : 'Confederate', n])]);
 
-const difficulty = (): string => table([['Level', "The computer's hits", "The player's hits"], ...DIFFICULTIES.map((d) => [difficultyName(d), pct(HITS[d].dealt), pct(HITS[d].taken)])]);
+const difficulty = (): string => table([['Level', "The computer's hits", "The player's hits"], ...DIFFICULTIES.map((d) => [difficultyName(d), pct(DIFFICULTY[d].dealt), pct(DIFFICULTY[d].taken)])]);
 
 const NAME: Record<Side, string> = { union: 'Union', confederate: 'Confederates' };
 
@@ -109,7 +170,7 @@ function conditions(): string {
     const says: string[] = [];
     if (b.dark) says.push(b.dark.dusk ? `Dusk until turn ${b.dark.until}: fire from more than 1 tile away does ${pct(b.dark.cut)} less` : `${b.dark.fog ? 'Fog' : 'Dark'} until turn ${b.dark.until}: fire from more than 1 tile away does ${pct(b.dark.cut)} less`);
     if (b.nights) says.push(`Night on ${turnsInWords(b.nights)}: fire from more than 1 tile away does ${pct(NIGHT_CUT)} less`);
-    if (b.storm) says.push(`Rain from turn ${b.storm.from}: return fire, and fire from more than 1 tile away, does ${pct(b.storm.cut)} less`);
+    if (b.storm) says.push(`Rain from turn ${b.storm.from}: fire from more than 1 tile away does ${pct(b.storm.cut)} less`);
     if (b.rocks) says.push(`${b.rocks.units.length} ${b.units.find((u) => u.id === b.rocks!.units[0])!.side === 'union' ? 'Union' : 'Confederate'} units are out of cartridges on turns ${b.rocks.from} to ${b.rocks.until} and throw rocks: they fight only what is beside them, for ${pct(1 - BAYONET)} less`);
     if (b.leaderless) {
       const { side, people, from, until } = b.leaderless;
@@ -165,14 +226,14 @@ const weather = (): string =>
     }),
   ]);
 
-export const TABLES: Record<string, () => string> = { 'The units': units, 'Damage table': damage, 'Terrain table': terrain, 'Famous commanders': commanders, 'Brigades known for their nerve': brigades, Difficulty: difficulty, 'The battles': battles, 'Conditions of single battles': conditions, Weather: kinds, 'Weather of the battles': weather };
+export const TABLES: Record<string, () => string> = { 'The units': units, 'The factors': factors, 'Damage, armor and toughness': hits, 'Damage table: melee': () => damage(false), 'Damage table: ranged': () => damage(true), 'Worked examples': examples, 'Terrain table': terrain, 'Famous commanders': commanders, 'Brigades known for their nerve': brigades, Difficulty: difficulty, 'The battles': battles, 'Conditions of single battles': conditions, Weather: kinds, 'Weather of the battles': weather };
 
 /** Every number in the text that is a constant in the code, in the words it has there. */
 export const FACTS: string[] = [
   `Each round there is a ${pct(CHANGE)} chance for each change that the table allows`,
   `near one of the ${Object.keys(STATIONS).length} cities that the weather of the battles is taken from`,
-  `at least ${pct(MARKED)} more than the average`,
-  `(base + luck) × ${DAMAGE_SCALE}`,
+  `Each point of toughness takes ${pct(TOUGH)} off`,
+  `up to ${pct(HIT_LUCK)} more or less`,
   `fires back with ${pct(SIMULTANEOUS_FIRE)} of the health it had before the hit`,
   `takes at least ${pct(STUN_LEAST)} of the health the target had left can stun`,
   `Mortars ignore ${PLUNGING} stars of cover`,
@@ -210,7 +271,7 @@ export const FACTS: string[] = [
   `each loses ${STAMPEDE / 10} health, but is never destroyed by it`,
   'On the enemy\'s turn a unit turns once: **to face the first enemy beside it that attacks it in that turn**',
   '**Fire from 2 or more tiles away turns nobody.**',
-  'Cavalry on horseback that attacks an enemy beside it, 3 tiles or more from where it began its turn, does 25% more damage on top of that',
+  'Cavalry on horseback that attacks an enemy beside it, 2 tiles or more from where it began its turn, does 25% more damage on top of that',
   'Each friendly unit on one of the 4 tiles beside the place that could take it itself takes off 2 points more.',
   'A unit that is stunned, **pinned**, or not ready for an attack, does not turn: it is taken as it stands',
   `or within ${SIGHT} tiles if that is more`,
@@ -229,16 +290,10 @@ export const FACTS: string[] = [
   `A ram hits ${RAM_BONUS} times as hard`,
   `Mortar boats fire ${MORTAR_RANGE.min} to ${MORTAR_RANGE.max} tiles`,
   `adds ${pct(FLANK_BONUS)} to the damage, up to ${pct(FLANK_BONUS * FLANK_MAX)}`,
-  `for ${pct(BAYONET)} of the usual damage`,
   `Cavalry sees ${RIDERS_SEE} tiles, Signal Corps on a hill or in a fort ${SIGNAL_REACH}, any other unit ${PICKETS_SEE}`,
   `after taking ${STAR_DAMAGE / 10} health off the enemy, up to ${MAX_STARS} stars`,
   `★ it deals ${pct(VETERAN_BONUS)} more damage`,
   `★★ it also fires back ${pct(VETERAN_REPLY)} harder`,
   `★★★ it also takes ${pct(VETERAN_COVER)} less damage`,
-  `${pct(WEAR)} of what an army lost`,
-  `never below ${pct(MIN_READY)}`,
-  `from -${MERIT_MAX} to ${MERIT_MAX}`,
-  `At ${PROMOTED_AT} a general is promoted, and their units deal ${pct(PROMOTION_BONUS - 1)} more damage`,
-  `At -${PROMOTED_AT} a general is relieved`,
   `A win is worth ${WIN_POINTS} points and a defeat ${LOSS_POINTS}`,
 ];

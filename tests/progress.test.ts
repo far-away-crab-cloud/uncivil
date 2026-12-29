@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { nextPlan, answerRuleNews, campaignOf, finishedAs, getCampaign, inMarch, lockedBy, marching, nextBattle, openBattles, readCampaigns, recordBattle, replaceCampaign, restartWar, ruleNews, savedCampaign, standing, startCampaign, takeUpWar, warSoFar, warStep, type BattleRecord } from '../src/campaign';
+import { nextPlan, allTold, campaignOf, finishedAs, getCampaign, inMarch, lockedBy, marching, nextBattle, openBattles, readCampaigns, recordBattle, replaceCampaign, restartWar, gameNews, savedCampaign, standing, startCampaign, takeUpWar, warSoFar, warStep, type BattleRecord } from '../src/campaign';
 import { packState } from '../src/engine/keep';
-import { createGame, FIXED_RULES, STANDARD_RULES } from '../src/engine/rules';
+import { createGame, FIXED_RULES, GAME_NEWS, RETIRED_RULES } from '../src/engine/rules';
 import type { Side } from '../src/engine/types';
 import { awardCampaign, awardMedal, campaignMedal, goalsFor, honorFor, medalCount, medalFor, medalsSavedElsewhere, replaceMedals, savedMedals, starsFor, wonOrLost } from '../src/medals';
 import { addProfile, badName, currentProfile, putBattleAside, removeProfile, setProfile } from '../src/profiles';
@@ -296,21 +296,19 @@ describe('saved progress', () => {
     expect(readSave(text)).toContain(why);
   });
 
-  it('offers the rules that became standard to an old campaign once, and not to a new one', () => {
-    startCampaign('potomac-1', 'union', false, [...STANDARD_RULES]);
-    expect(ruleNews()?.rules ?? []).toEqual([]);
-    replaceCampaign({ current: 'potomac-1', all: { 'potomac-1': { side: 'union', results: { 'bull-run-1861': won('union') }, annihilation: false, advanced: [] } } });
-    expect(ruleNews()?.rules).toEqual(STANDARD_RULES.filter((r) => !FIXED_RULES.includes(r))); // a fixed rule is not offered: it is there
-    answerRuleNews(true);
-    expect(getCampaign()!.advanced).toEqual(expect.arrayContaining([...STANDARD_RULES]));
-    expect(ruleNews()?.rules ?? []).toEqual([]);
+  it('tells whoever has played before of the big changes once', () => {
+    startCampaign('potomac-1', 'union', false, []);
+    recordBattle('fort-sumter-1861', won('union'));
+    expect(gameNews().map((n) => n.id)).toEqual(GAME_NEWS.map((n) => n.id));
+    allTold();
+    expect(gameNews()).toEqual([]);
   });
 
-  it('offers a campaign only what became standard after it began', () => {
-    replaceCampaign({ current: 'potomac-1', all: { 'potomac-1': { side: 'union', results: { 'bull-run-1861': won('union') }, annihilation: false, advanced: ['reprisal'], news: '2026-12-23' } } });
-    expect(ruleNews()?.rules).toEqual(['dismount']); // Contested ground was turned off, or never wanted
-    answerRuleNews(true);
-    expect(getCampaign()!.advanced).toEqual(['reprisal', 'dismount', ...FIXED_RULES.filter((r) => r !== 'reprisal')]);
+  it('goes on without the rules that are gone, in a campaign begun with them', () => {
+    replaceCampaign({ current: 'potomac-1', all: { 'potomac-1': { side: 'union', results: { 'bull-run-1861': won('union') }, annihilation: false, advanced: ['zoc', ...RETIRED_RULES] } } });
+    expect([...getCampaign()!.advanced].sort()).toEqual(['zoc', ...FIXED_RULES].sort());
+    options.setRule('ammo', true);
+    expect(options.getAdvanced()).not.toContain('ammo');
   });
 
   it('fights by the fixed rules whatever was chosen, in a campaign old or new and in a single battle', () => {
@@ -420,14 +418,14 @@ describe('profiles', () => {
     options.setScreenShake(false);
     options.setUnitTextSeconds(3.5);
     options.setRule('zoc', true);
-    options.setRule('contested', false);
+    options.setRule('flanking', false);
     const hers = all();
     expect(hers.slice(0, -1)).toEqual(['hard', 'traditional', true, true, true, true, 6.5, false, true, 'instant', 4, '12', false, 3.5]);
     expect(options.getAdvanced()).toContain('zoc');
-    expect(options.getAdvanced()).not.toContain('contested');
+    expect(options.getAdvanced()).not.toContain('flanking');
     // the rules she never touched are not written down, so that she gets new defaults for them
     const kept = JSON.parse(localStorage.getItem(`uncivil.options@${ann}`)!) as Record<string, unknown>;
-    expect(ADVANCED_RULES.map((r) => r.id).filter((r) => `rule.${r}` in kept).sort()).toEqual(['contested', 'zoc']);
+    expect(ADVANCED_RULES.map((r) => r.id).filter((r) => `rule.${r}` in kept).sort()).toEqual(['flanking', 'zoc']);
 
     newProfile(menu, 'Bob');
     expect(all()).toEqual(usual);

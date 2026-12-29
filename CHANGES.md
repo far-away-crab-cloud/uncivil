@@ -2,6 +2,15 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.26.0
+
+- **Civil War: muskets and bayonets.** Infantry, dismounted cavalry and engineers now fire at an enemy 2 tiles away, and he fires back if he can. Against an enemy beside them they use the bayonet, which does more damage. Sharpshooters reach 3 tiles, and fight back when somebody gets to them.
+- **Civil War: base damage, armor and toughness**, as in Rather Ancient. Every kind of unit has these numbers on its card and on the Unit types screen, in place of a table of more than 200. Only ships have armor. A star of cover takes 10% off the damage whatever health the target has left, and attack power goes down in steps of 20%.
+- **Civil War: cavalry charges** do 25% more damage from 2 tiles away or more, from any side, at a target in the open.
+- **Both games have one set of combat rules**, in the rule book under How to play.
+- **Nobody runs out of ammunition.** The optional rule Ammunition is gone, and the ordnance wagons with it.
+- **Fewer switches under Advanced rules.** Contested ground, Dismounted cavalry, the eval bar and Veteran brigades are always on. Losses carry over and Generals' careers are gone. Show all campaign battles and Unlock all campaigns are under Testing, at the bottom of the list.
+
 ## 1.25.0
 
 - **Orders to several units at once.** Drag a box over your units with the mouse, or hold Shift and click them, and give them all one order: attack, attack from a distance, march, attack move, wait, guard and more. A unit that cannot carry it out ignores it, keeps its action, and can be given another. Marching units keep their places beside each other. Undo takes back the whole order.

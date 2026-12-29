@@ -107,7 +107,7 @@ import { marchLegs, marchStop, marchStops, routePath, stopsLeft, takesAt } from 
 import { sfx, type Voice } from '../audio/sfx';
 import { isSaying, onVoicesChanged } from '../audio/speech';
 import { planOf as campaignPlan, WAR } from '../war/campaigns';
-import { campaignEdge, careersIn, chooseCampaign, getCampaign, nextBattle, recordBattle, veteransIn, wornScenario, type BattleRecord } from '../campaign';
+import { campaignEdge, chooseCampaign, getCampaign, nextBattle, recordBattle, veteransIn, type BattleRecord } from '../campaign';
 import { putBattleAside } from '../profiles';
 import { battleAsSaved, Player, Recorder, turnsOf, type Replay, type StepKind } from '../replay';
 import { keepReplay, replayCode, replayOk } from '../replays';
@@ -705,11 +705,8 @@ export class BattleScene extends Phaser.Scene {
     // and a replay goes without those that would keep units from going where they really went, or change what it cost them
     const rules = this.advanced.filter((r) => (campaign || !CAMPAIGN_RULES.includes(r)) && !(replay && (r === 'zoc' || r === 'reprisal')));
     if (rules.length && !scenario.tutorial) scenario = { ...scenario, advanced: rules };
-    if (campaign && !scenario.tutorial) scenario = wornScenario(campaign, scenario);
     const veterans = campaign && !scenario.tutorial ? veteransIn(campaign, scenario) : {};
     if (Object.keys(veterans).length) scenario = { ...scenario, veterans };
-    const careers = campaign && !scenario.tutorial ? careersIn(campaign, scenario) : {};
-    if (Object.keys(careers).length) scenario = { ...scenario, careers };
     // a battle that was saved goes on by the rules it began with
     const asItWas = this.restore?.replay ? !!this.restore.replay.historical : replay;
     if (asItWas) scenario = { ...scenario, asItWas };
@@ -4303,7 +4300,7 @@ export class BattleScene extends Phaser.Scene {
     const ahead = (d: number): [number, number] => [ax + Math.cos(angle) * d, ay + Math.sin(angle) * d];
     if (rocks) return this.throwRocks(ax, ay, bx, by);
     const how = strikeOf(type, from, to);
-    if (how === 'charge' || how === 'clash' || how === 'ride') return playEffect(this, 'sabers', (ax + bx) / 2, (ay + by) / 2, { grow: 1.25 });
+    if (how === 'charge' || how === 'bayonet' || how === 'clash' || how === 'ride') return playEffect(this, 'sabers', (ax + bx) / 2, (ay + by) / 2, { grow: 1.25 });
     if (how === 'arrows') return this.throwRocks(ax, ay, bx, by, true);
     if (how === 'stone') return this.throwStone(ax, ay, bx, by, ['ford', 'river', 'water', 'mines', 'chain'].includes(terrainAt(this.state, to.x, to.y)));
     const guns = UNIT_STATS[type].guns;

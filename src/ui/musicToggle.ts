@@ -63,7 +63,7 @@ import {
 import { addColorChoice } from './colorChoice';
 import { openLabelBox, type LabelKinds } from './labelBox';
 import { labelKinds } from './labelKinds';
-import { ADVANCED_RULES, CAMPAIGN_RULES, FIXED_RULES, LOOSE_RULES, type AdvancedRule } from '../engine/rules';
+import { ADVANCED_RULES, FIXED_RULES, LOOSE_RULES, RETIRED_RULES, type AdvancedRule } from '../engine/rules';
 import { STYLE_NAMES } from '@setting/ui/armySets';
 import { BATTLES } from '@setting/scenario';
 import { hasHistory } from '../engine/history';
@@ -235,7 +235,7 @@ const HELP: Record<string, string> = {
   'End battle': 'Gives this battle up, without a result, and goes back to where you chose it: the campaign, or the list of battles.',
   'Giant enemy crab': 'For fun. A giant enemy crab bursts out of the ground somewhere on the map, hostile to everyone. Until it is dead the two armies cannot fight each other and must fight it, objectives cannot be taken, and the turn limit waits; then the battle goes on where it stopped. A battle the crab came up in does not count: no medal or campaign credit for a win, and no harm done by a defeat. Press it in a battle and the crab comes at once, cutting off any dialog, even while the computer moves. Press again for more, up to three at once; when one dies, another can be called. On the title screen it just says hello.',
   'Balance test': 'For testing how even a battle is. Battles run with no dialog, music or screen shake, the computer moves as fast as it can, and each battle starts again as soon as it ends. A count of the results shows at the top left. Not for campaigns or the tutorial. Takes effect in the next battle, and lasts until the page is closed.',
-  'Advanced rules': 'Optional extra rules, Annihilation, and rules for campaigns only. Choose which ones a new battle or campaign uses. A battle or campaign keeps the ones it began with.',
+  'Advanced rules': 'Optional extra rules and Annihilation, and at the bottom what is there for testing. Choose which ones a new battle or campaign uses. A battle or campaign keeps the ones it began with.',
 };
 
 /** A tick box centred on (cx, cy), in `layer`. Clicking it calls `toggle`, unless it is locked (greyed out). `reach` is how much of what lies from the box to its right counts as the box. */
@@ -286,32 +286,27 @@ interface RuleRow {
   loose?: boolean;
 }
 
-/** The rules in the list, then under a heading those for campaigns only. */
-function ruleSections(fixed?: FixedRules): { rows: RuleRow[]; campaign: RuleRow[] } {
+/** The rules in the list, then under the heading Testing what is there for trying the game out rather than playing it: that is never locked. */
+function ruleSections(fixed?: FixedRules): { rows: RuleRow[]; testing: RuleRow[] } {
   const row = (rule: (typeof ADVANCED_RULES)[number]): RuleRow => ({
     name: rule.name,
     help: rule.help,
     on: () => (fixed && !LOOSE_RULES.includes(rule.id) ? fixed.rules() : getAdvanced()).includes(rule.id),
-    loose: LOOSE_RULES.includes(rule.id) || !!fixed?.open?.rules.includes(rule.id),
-    set: (v: boolean) => (fixed?.open?.rules.includes(rule.id) ? fixed.open.set(rule.id, v) : setRule(rule.id, v)),
+    loose: LOOSE_RULES.includes(rule.id),
+    set: (v: boolean) => setRule(rule.id, v),
   });
+  const choices = ADVANCED_RULES.filter((r) => !FIXED_RULES.includes(r.id) && !RETIRED_RULES.includes(r.id));
   return {
     rows: [
-      ...ADVANCED_RULES.filter((r) => !CAMPAIGN_RULES.includes(r.id) && !FIXED_RULES.includes(r.id)).map(row), // a fixed rule has no switch
+      ...choices.filter((r) => !LOOSE_RULES.includes(r.id)).map(row),
       { name: 'Annihilation', help: ANNIHILATION_HELP, on: () => (fixed ? fixed.annihilation() : getAnnihilation()), set: setAnnihilation },
     ],
-    campaign: ADVANCED_RULES.filter((r) => CAMPAIGN_RULES.includes(r.id)).map(row),
+    testing: [
+      ...choices.filter((r) => LOOSE_RULES.includes(r.id)).map(row),
+      { name: 'Balance test', help: HELP['Balance test'], on: getBalanceTest, set: setBalanceTest, loose: true },
+    ],
   };
 }
-
-/** Last in the list, though not a rule: for testing the game rather than playing it. It is never locked, for it counts from the next battle. */
-const balanceRow = (): RuleRow => ({ name: 'Balance test', help: HELP['Balance test'], on: getBalanceTest, set: setBalanceTest, loose: true });
-
-/** Every rule in the list, for the summary in the options. */
-const ruleRows = (fixed?: FixedRules): RuleRow[] => {
-  const { rows, campaign } = ruleSections(fixed);
-  return [...rows, ...campaign];
-};
 
 /**
  * The list of advanced rules, each with a tick box and an (i), with its top right corner at (right, y). A battle or a
@@ -320,11 +315,11 @@ const ruleRows = (fixed?: FixedRules): RuleRow[] => {
  */
 function openRules(scene: Phaser.Scene, right: number, y: number, changed: () => void, fixed?: FixedRules) {
   const locked = !!fixed;
-  const { rows, campaign } = ruleSections(fixed);
+  const { rows, testing } = ruleSections(fixed);
   const w = 300;
   const headH = 34;
   // the groups after the first have a line and a heading above them
-  const groups = [{ head: '', list: rows }, { head: 'Campaign only', list: campaign }, { head: 'Testing', list: [balanceRow()] }].filter((g) => g.list.length);
+  const groups = [{ head: '', list: rows }, { head: 'Testing', list: testing }];
   const count = groups.reduce((n, g) => n + g.list.length, 0);
   const rest = 64 + (groups.length - 1) * headH + (locked ? 40 : 0);
   // closer together when there are too many for the screen
@@ -369,8 +364,6 @@ export interface FixedRules {
   annihilation: () => boolean;
   /** Why they are locked, shown under the list. */
   why: string;
-  /** Rules that can be changed all the same, and what changes them. */
-  open?: { rules: readonly AdvancedRule[]; set: (rule: AdvancedRule, on: boolean) => void };
 }
 
 /** In a battle: the rules it started with, and a way to redraw it after the look of things changed. */
@@ -728,7 +721,7 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
   // the advanced rules: a list of them beside the panel, each with its own tick box
   const rulesValue = valueText(at.rules);
   const writeRules = () => {
-    const rows = ruleRows(fixed);
+    const { rows } = ruleSections(fixed);
     const n = rows.filter((r) => r.on()).length;
     rulesValue.setText(n ? `${n} of ${rows.length} on` : 'off');
   };
@@ -774,9 +767,9 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
   const ROW = Math.min(76, Math.floor((H - y - 62) / 7));
   /** The rules of every battle in two columns, and those for campaigns in a third, with the test under them. */
   const ruleLists = (): (RuleRow | null)[][] => {
-    const { rows, campaign } = ruleSections(fixed);
+    const { rows, testing } = ruleSections(fixed);
     const half = Math.ceil(rows.length / 2);
-    return [rows.slice(0, half), rows.slice(half), [...campaign, ...(campaign.length ? [null] : []), balanceRow()]];
+    return [rows.slice(0, half), rows.slice(half), testing];
   };
   const ruleCount = () => Math.max(...ruleLists().map((list) => list.length));
   /** From one rule to the next: closer together once there are too many for the page. */
@@ -1012,14 +1005,11 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
       addColorChoice(scene, page, control, row(0) - 28, right - control, 56, 1.45); // last, for its list lies over the rest
     },
     Rules: () => {
-      const { campaign } = ruleSections(fixed);
       const wide = (right - left - 2 * 34) / 3;
       const step = ruleStep();
       const head = (n: number, text: string) => page.add(scene.add.text(left + n * (wide + 34), y + 40, text, { ...lettering(20, 'bold'), color: '#55607f' }).setOrigin(0, 0.5));
       head(0, 'Every battle');
-      if (campaign.length) head(2, 'Campaign only');
-      const testing = campaign.length ? campaign.length + 1 : 0; // under its own heading, below those for campaigns
-      page.add(scene.add.text(left + 2 * (wide + 34), testing ? y + 92 + (testing - 0.8) * step : y + 40, 'Testing', { ...lettering(20, 'bold'), color: '#55607f' }).setOrigin(0, 0.5));
+      head(2, 'Testing');
       ruleLists().forEach((list, n) =>
         list.forEach((r, i) => {
           if (!r) return;

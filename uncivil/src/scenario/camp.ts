@@ -30,7 +30,6 @@ const ENGINEERS = 'u_50ny';
 const SIGNAL = 'u_myer';
 const FLOTILLA = 'u_flotilla';
 const AMBULANCE = 'u_ambulance';
-const ORDNANCE = 'u_ordnance';
 const IRONCLAD = 'u_ironclad';
 const MORTAR = 'u_mortar';
 const PICKETS = 'c_pickets';
@@ -94,7 +93,6 @@ export const CAMP: Scenario = {
     { id: ENGINEERS, side: 'union', type: 'engineer', name: '50th New York Engineers', leader: 'Col. Charles B. Stuart', x: 4, y: 9 },
     { id: SIGNAL, side: 'union', type: 'signal', name: 'Signal Camp of Instruction', leader: 'Maj. Albert J. Myer', x: 9, y: 4 },
     { id: AMBULANCE, side: 'union', type: 'ambulance', name: 'Ambulances', leader: 'Surg. Charles S. Tripler', x: 8, y: 8 },
-    { id: ORDNANCE, side: 'union', type: 'ordnance', name: 'Ordnance Wagons', leader: 'Ammunition for the line', x: 6, y: 6 },
     { id: MORTAR, side: 'union', type: 'mortar', name: '4th Connecticut, with a Mortar', leader: 'Col. Robert O. Tyler', x: 12, y: 3 },
     { id: FLOTILLA, side: 'union', type: 'gunboat', name: 'Potomac Flotilla', leader: 'Cmdr. Thomas Craven', x: 21, y: 14 },
     { id: IRONCLAD, side: 'union', type: 'ironclad', name: 'Barge Marked "Ironclad"', leader: 'On loan from next year', x: 21, y: 11 },
@@ -160,7 +158,7 @@ export const CAMP: Scenario = {
         lines: [
           { speaker: 'berdan', text: 'My sharpshooters will take the woods, under the enemy battery on the hill.', to: 'mcclellan' },
           { speaker: 'narrator', text: 'Ground matters. Point at any tile to see its stars in the side panel: each star cuts the damage taken there. Woods give two, hills and villages three, roads none.' },
-          { speaker: 'narrator', text: 'Sharpshooters get an extra star in woods, farms and villages. They fire from 1 or 2 tiles away, never fire back, and cannot move and fire in the same turn.' },
+          { speaker: 'narrator', text: 'Sharpshooters get an extra star in woods, farms and villages. They fire from up to 3 tiles away, fire back only at an enemy beside them, and cannot move and fire in the same turn.' },
         ],
         hint: 'Move the 1st U.S. Sharpshooters into the gold tile in the woods. Then choose Wait.',
         task: { unit: BERDAN, to: { x: 15, y: 4 } },
@@ -298,7 +296,7 @@ export const CAMP: Scenario = {
         title: 'Infantry: move and attack',
         lines: [
           { speaker: 'hancock', text: 'The 5th Wisconsin will finish them. Into the village!' },
-          { speaker: 'narrator', text: 'Infantry and cavalry fight units right next to them, and can move and attack in the same turn. The enemy fires back if it survives, so attack from good cover.' },
+          { speaker: 'narrator', text: 'Infantry has muskets for an enemy 2 tiles away, and the bayonet for one right beside it, which does more damage. It can move and attack in the same turn. The enemy fights back if it survives, so attack from good cover.' },
           { speaker: 'narrator', text: 'Hancock is famous too: units he leads take less damage. A weakened unit hits less hard, so finish off what you can.' },
         ],
         hint: 'Move the 5th Wisconsin to the gold village tile, choose Attack, then click the Village Guard.',
@@ -308,7 +306,7 @@ export const CAMP: Scenario = {
         title: 'Gunboat: move and fire',
         lines: [
           { speaker: 'narrator', text: 'The pickets came down to the bank and fired on the ironclad. Look at its health: rifles hardly scratch it.' },
-          { speaker: 'narrator', text: 'Now the gunboat. Boats can move and fire in the same turn, from 1 to 3 tiles away. From 2 or 3, infantry cannot fire back.' },
+          { speaker: 'narrator', text: 'Now the gunboat. Boats can move and fire in the same turn, from 1 to 3 tiles away. Muskets reach 2, so from 3 infantry cannot fire back.' },
         ],
         hint: 'Move the Potomac Flotilla to the gold tile, choose Attack, then click the River Pickets.',
         task: { unit: FLOTILLA, to: { x: 20, y: 11 }, target: PICKETS },
@@ -343,7 +341,7 @@ export const CAMP: Scenario = {
       },
       {
         title: 'Cavalry: cross and charge',
-        lines: [{ speaker: 'narrator', text: 'Cavalry moves farthest of all, but woods slow it down. It is deadly against guns and other horsemen, and suffers charging infantry in cover.' }],
+        lines: [{ speaker: 'narrator', text: 'Cavalry moves farthest of all, but woods slow it down. It is deadly against guns and other horsemen, and suffers charging infantry in cover. It can only attack an enemy beside it. A charge from 2 tiles away or more, at an enemy in the open, does 25% more damage.' }],
         hint: 'Move the 5th U.S. Cavalry across the ford to the gold tile, choose Attack, then click the Raiders.',
         task: { unit: CAVALRY, to: { x: 4, y: 12 }, target: RAIDERS },
       },
@@ -366,15 +364,6 @@ export const CAMP: Scenario = {
         ],
         hint: 'Move the Ambulances to the gold tile, beside the 5th Wisconsin. Then choose Tend wounded.',
         task: { unit: AMBULANCE, to: { x: 11, y: 8 }, work: 'tend', at: { x: 12, y: 8 } },
-      },
-      {
-        title: 'Ordnance wagons: more powder',
-        lines: [
-          { speaker: 'narrator', text: "Captain Griffin's battery has been firing all morning, and would like to go on doing it." },
-          { speaker: 'narrator', text: 'In this lesson nobody runs out. With the advanced rule Ammunition, each attack uses up a volley, and a unit that starts its turn beside ordnance wagons gets all of its volleys back. The wagons cannot fight, so keep them behind the line.' },
-        ],
-        hint: "Move the Ordnance Wagons to the gold tile, beside Captain Griffin's battery, and choose Wait.",
-        task: { unit: ORDNANCE, to: { x: 7, y: 8 } },
       },
       {
         title: 'Infantry: start a capture',

@@ -91,7 +91,7 @@ export function stampFor(state: GameState, u: Unit): (typeof STAMPS)[number] | n
 export function kindRow(type: UnitType): UnitRow {
   const { move, minRange, maxRange, indirect, nerve } = UNIT_STATS[type];
   const hit = hitOf(type);
-  const from = Math.max(2, minRange);
+  const from = hit?.damage ? Math.max(2, minRange) : minRange; // one that has nothing for hand to hand fires at the next tile too
   return {
     ...(hit ? { hit: { melee: hit.damage ? String(hit.damage) : '–', ranged: hit.far ? `${hit.far.damage} (${maxRange > from ? `${from}–${maxRange}` : maxRange})` : '–', armor: hit.armor, toughness: hit.toughness } } : {}),
     health: '10/10',
@@ -182,7 +182,7 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   const left = (damage: number) => Math.round(damage * power);
   const weaker = (damage?: number) => (damage ? `${Math.round(power * 100)}% power at ${displayHp(unit)} health: ${left(damage)} of ${damage}` : undefined);
   return {
-    ...(hit ? { hit: { melee: hit.damage && fights ? String(left(hit.damage)) : '–', ranged: hit.far && max > 1 ? `${left(hit.far.damage)} (${max > 2 ? `${Math.max(2, min)}–${max}` : max})` : '–', armor: hit.armor, toughness: hit.toughness } } : {}),
+    ...(hit ? { hit: { melee: hit.damage && fights ? String(left(hit.damage)) : '–', ranged: hit.far && max > 1 ? `${left(hit.far.damage)} (${max > Math.max(hit.damage ? 2 : 1, min) ? `${Math.max(hit.damage ? 2 : 1, min)}–${max}` : max})` : '–', armor: hit.armor, toughness: hit.toughness } } : {}),
     ...(hit && power < 1 ? { powerNow: { melee: weaker(hit.damage), ranged: weaker(hit.far?.damage) } } : {}),
     health: `${displayHp(unit)}/10`,
     move: String(moveOf(state, unit)),

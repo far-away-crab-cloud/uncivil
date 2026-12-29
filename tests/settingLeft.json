@@ -92,7 +92,7 @@
  "tests/placeNames.test.ts": 2,
  "tests/playRecord.test.ts": 9,
  "tests/post.test.ts": 36,
- "tests/progress.test.ts": 128,
+ "tests/progress.test.ts": 127,
  "tests/readme.test.ts": 13,
  "tests/realBattle.test.ts": 6,
  "tests/replayWords.test.ts": 13,

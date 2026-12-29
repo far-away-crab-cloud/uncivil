@@ -5,6 +5,9 @@ import type { TerrainInfo, UnitStats } from '@core/engine/data';
 import type { Hit } from '@core/engine/hits';
 import type { Terrain } from '@core/engine/types';
 
+/** For replays from before HITS. */
+export { BASE_DAMAGE } from './oldDamage';
+
 /** Every kind of unit. A new one also goes on the Unit types screen, with its notes in ui/unitNotes.ts, how it sounds in ui/unitLooks.ts and its pictures in ui/unitPictures.ts, even if it cannot fight. */
 export type UnitType = 'infantry' | 'cavalry' | 'dismounted' | 'artillery' | 'horse' | 'sharpshooter' | 'civilian' | 'wagon' | 'engineer' | 'signal' | 'ambulance' | 'ordnance' | 'ironclad' | 'gunboat' | 'mortar';
 
@@ -16,14 +19,15 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     label: 'Infantry',
     move: 3,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
+    rangeBefore: 1,
     indirect: false,
     guns: false,
     canCapture: true,
     value: 10,
     nerve: 6,
     can: ['digs', 'burns'],
-    description: 'The backbone of the army. Slow, sturdy, and the arm that seizes objectives.',
+    description: 'The backbone of the army. Muskets for an enemy 2 tiles away, and the bayonet for one beside it. Slow, sturdy, and the arm that seizes objectives.',
   },
   cavalry: {
     label: 'Cavalry',
@@ -37,14 +41,15 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     nerve: 6,
     can: ['rides'],
     afoot: 'dismounted',
-    description: 'Fast, and deadly against guns. At the side of a unit and behind it, it does twice the extra damage that others do. Suffers charging formed infantry from the front.',
+    description: 'Fast, and deadly against guns. At the side of a unit and behind it, it does twice the extra damage that others do. From 2 tiles away or more it charges, for 25% more in the open.',
   },
   // cavalry on foot, under the Dismounted cavalry rule: one man in four is holding the horses
   dismounted: {
     label: 'Dismounted Cavalry',
     move: 3,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
+    rangeBefore: 1,
     indirect: false,
     guns: false,
     canCapture: true,
@@ -96,14 +101,15 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     label: 'Sharpshooters',
     move: 3,
     minRange: 1,
-    maxRange: 2,
+    maxRange: 3,
+    rangeBefore: 2,
     indirect: true,
     guns: false,
     canCapture: false,
     value: 9,
     nerve: 7,
     can: ['hides'],
-    description: 'Picked riflemen who pick off gun crews from 2 tiles, if no cover is in between. Cannot move and fire in one turn and never fire back. An extra star of cover in woods, farms and towns.',
+    description: 'Picked riflemen who pick off gun crews from 3 tiles, if no cover is in between. Cannot move and fire in one turn, and fire back only at an enemy beside them. An extra star of cover in woods, farms and towns.',
   },
   civilian: {
     label: 'Civilians',
@@ -135,7 +141,8 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     label: 'Engineers',
     move: 3,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
+    rangeBefore: 1,
     indirect: false,
     guns: false,
     canCapture: false,
@@ -211,42 +218,45 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
 };
 
-/** What rain does, in the words of the card, and whether it weakens an answer hand to hand too. */
-export const WET: { name: string; close: boolean } = { name: 'Wet powder', close: true };
+/** What rain does, in the words of the card, and whether it weakens an answer hand to hand too: a bayonet is as sharp wet. */
+export const WET: { name: string; close: boolean } = { name: 'Wet powder', close: false };
 /** Whether the units of a commander who falls make a nerve check (src/engine/fall.ts). */
 export const COMMANDER_FALLS: boolean = false;
 
-/** A damage, an armor and a toughness for each kind (src/engine/hits.ts). This war has the table below instead. */
-export const HITS: Record<UnitType, Hit> | null = null;
+const [SHIPS_LESS, SHIPS_MORE] = [{ ships: 0.6 }, { ships: 1.5 }];
+/** Round shot and shell are for men and ships. A gun is a small thing to hit. */
+const GUNS_AT = { guns: 0.8, ...SHIPS_MORE };
 
 /**
- * Base damage (% of a full-strength defender) a full-strength attacker deals
- * on open ground. Rows are attackers, columns are defenders.
+ * What each kind does and withstands (src/engine/hits.ts). `damage` is hand to hand, with bayonets, clubbed muskets and sabers, and `far`
+ * is with muskets, rifles and guns. Nobody wore armor but the ships. Toughness is how hard a unit is to beat apart from that: a brigade
+ * in line has 2, a crew at its guns or a few men on their own 1, and a ship 3 or 4.
  */
-export const BASE_DAMAGE: Record<UnitType, Record<UnitType, number>> = {
-  infantry: { infantry: 40, cavalry: 45, dismounted: 40, artillery: 55, horse: 55, sharpshooter: 45, civilian: 60, wagon: 60, ordnance: 60, engineer: 50, signal: 60, ambulance: 60, ironclad: 12, gunboat: 30, mortar: 55 },
-  cavalry: { infantry: 30, cavalry: 40, dismounted: 30, artillery: 60, horse: 60, sharpshooter: 60, civilian: 70, wagon: 70, ordnance: 70, engineer: 55, signal: 65, ambulance: 70, ironclad: 6, gunboat: 20, mortar: 60 },
+export const HITS: Record<UnitType, Hit> = {
+  infantry: { class: 'foot', damage: 35, far: { damage: 25 }, armor: 0, toughness: 2, versus: SHIPS_LESS },
+  // the saber: for guns whose crews have nothing to answer it with, for men on their own, and for wagons
+  cavalry: { class: 'horse', damage: 27, charge: 0.25, armor: 0, toughness: 2, versus: { horse: 1.25, guns: 1.5, 'light troops': 1.5, wagons: 1.5, ships: 0 } },
   // carbines, and a quarter of the men with the horses
-  dismounted: { infantry: 30, cavalry: 36, dismounted: 30, artillery: 42, horse: 42, sharpshooter: 36, civilian: 60, wagon: 60, ordnance: 60, engineer: 42, signal: 60, ambulance: 60, ironclad: 8, gunboat: 20, mortar: 42 },
-  artillery: { infantry: 45, cavalry: 45, dismounted: 45, artillery: 40, horse: 40, sharpshooter: 35, civilian: 60, wagon: 60, ordnance: 60, engineer: 50, signal: 60, ambulance: 60, ironclad: 30, gunboat: 55, mortar: 40 },
+  dismounted: { class: 'foot', damage: 24, far: { damage: 19 }, armor: 0, toughness: 2, versus: SHIPS_LESS },
+  artillery: { class: 'guns', damage: 0, far: { damage: 37, versus: GUNS_AT }, armor: 0, toughness: 1 },
   // lighter guns than the field batteries
-  horse: { infantry: 38, cavalry: 40, dismounted: 38, artillery: 35, horse: 35, sharpshooter: 35, civilian: 55, wagon: 55, ordnance: 55, engineer: 45, signal: 55, ambulance: 55, ironclad: 22, gunboat: 45, mortar: 35 },
+  horse: { class: 'guns', damage: 0, far: { damage: 32, versus: GUNS_AT }, armor: 0, toughness: 1 },
+  mortar: { class: 'guns', damage: 0, far: { damage: 32 }, armor: 0, toughness: 1 },
   // few rifles, but aimed: deadly to gun crews, a nuisance to a line of battle
-  sharpshooter: { infantry: 25, cavalry: 25, dismounted: 25, artillery: 55, horse: 55, sharpshooter: 30, civilian: 45, wagon: 45, ordnance: 45, engineer: 50, signal: 60, ambulance: 45, ironclad: 10, gunboat: 30, mortar: 55 },
-  // civilians cannot fight
-  civilian: { infantry: 0, cavalry: 0, dismounted: 0, artillery: 0, horse: 0, sharpshooter: 0, civilian: 0, wagon: 0, ordnance: 0, engineer: 0, signal: 0, ambulance: 0, ironclad: 0, gunboat: 0, mortar: 0 },
-  wagon: { infantry: 0, cavalry: 0, dismounted: 0, artillery: 0, horse: 0, sharpshooter: 0, civilian: 0, wagon: 0, ordnance: 0, engineer: 0, signal: 0, ambulance: 0, ironclad: 0, gunboat: 0, mortar: 0 },
-  signal: { infantry: 0, cavalry: 0, dismounted: 0, artillery: 0, horse: 0, sharpshooter: 0, civilian: 0, wagon: 0, ordnance: 0, engineer: 0, signal: 0, ambulance: 0, ironclad: 0, gunboat: 0, mortar: 0 },
-  ambulance: { infantry: 0, cavalry: 0, dismounted: 0, artillery: 0, horse: 0, sharpshooter: 0, civilian: 0, wagon: 0, ordnance: 0, engineer: 0, signal: 0, ambulance: 0, ironclad: 0, gunboat: 0, mortar: 0 },
-  ordnance: { infantry: 0, cavalry: 0, dismounted: 0, artillery: 0, horse: 0, sharpshooter: 0, civilian: 0, wagon: 0, ordnance: 0, engineer: 0, signal: 0, ambulance: 0, ironclad: 0, gunboat: 0, mortar: 0 },
-  // heavy naval guns
-  ironclad: { infantry: 36, cavalry: 36, dismounted: 36, artillery: 38, horse: 38, sharpshooter: 32, civilian: 60, wagon: 60, ordnance: 60, engineer: 45, signal: 55, ambulance: 60, ironclad: 25, gunboat: 45, mortar: 38 },
-  gunboat: { infantry: 28, cavalry: 28, dismounted: 28, artillery: 30, horse: 30, sharpshooter: 25, civilian: 50, wagon: 50, ordnance: 50, engineer: 36, signal: 45, ambulance: 50, ironclad: 12, gunboat: 32, mortar: 30 },
-  // heavy shells dropped from above; a ship under way is hard to hit with one
-  mortar: { infantry: 38, cavalry: 30, dismounted: 38, artillery: 45, horse: 40, sharpshooter: 35, civilian: 55, wagon: 55, ordnance: 55, engineer: 45, signal: 55, ambulance: 55, ironclad: 20, gunboat: 25, mortar: 42 },
+  sharpshooter: { class: 'light troops', damage: 12, far: { damage: 22, versus: { guns: 1.8 } }, armor: 0, toughness: 1, versus: SHIPS_LESS },
   // a few rifles among the shovels
-  engineer: { infantry: 20, cavalry: 22, dismounted: 20, artillery: 30, horse: 30, sharpshooter: 22, civilian: 40, wagon: 40, ordnance: 40, engineer: 25, signal: 35, ambulance: 40, ironclad: 6, gunboat: 15, mortar: 30 },
+  engineer: { class: 'light troops', damage: 18, far: { damage: 12 }, armor: 0, toughness: 1, versus: SHIPS_LESS },
+  ironclad: { class: 'ships', damage: 0, far: { damage: 30, versus: SHIPS_MORE }, armor: 10, toughness: 4 },
+  gunboat: { class: 'ships', damage: 0, far: { damage: 24, versus: SHIPS_MORE }, armor: 2, toughness: 3 },
+  // they cannot fight
+  civilian: { class: 'civilians', damage: 0, armor: 0, toughness: 1 },
+  wagon: { class: 'wagons', damage: 0, armor: 0, toughness: 1 },
+  ordnance: { class: 'wagons', damage: 0, armor: 0, toughness: 1 },
+  ambulance: { class: 'wagons', damage: 0, armor: 0, toughness: 1 },
+  signal: { class: 'light troops', damage: 0, armor: 0, toughness: 1 },
 };
+/** The rules number of a replay (`fires` in src/replay.ts) from which HITS counts here. */
+export const HITS_SINCE = 58;
 
 const I = Infinity;
 

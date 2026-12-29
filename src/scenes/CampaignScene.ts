@@ -3,9 +3,9 @@ import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { getAdvanced, watchRules } from '../ui/settings';
-import { battlesOf, calendarNote, campaignEdge, campaignOf, campaignRule, careersIn, endCampaign, getCampaign, inMarch, lastFought, lockedBy, marching, nextPlan, planSide, readiness, LOSS_POINTS, nextBattle, openBattles, pointsFor, setCampaignRule, theaterOf, standing, veteransIn, victories, warSoFar, warStep, WIN_POINTS, type Campaign } from '../campaign';
+import { battlesOf, calendarNote, campaignEdge, campaignOf, campaignRule, endCampaign, getCampaign, inMarch, lastFought, lockedBy, marching, nextPlan, planSide, LOSS_POINTS, nextBattle, openBattles, pointsFor, theaterOf, standing, veteransIn, victories, warSoFar, warStep, WIN_POINTS, type Campaign } from '../campaign';
 import { lineageName, STAR_GIVES } from '../engine/veterans';
-import { changesGame, OPEN_RULES, wholePercent } from '../engine/rules';
+import { changesGame, wholePercent } from '../engine/rules';
 import type { Scenario, Side, WinReason } from '../engine/types';
 import { planOf, WAR, WAR_ORDER } from '../war/campaigns';
 import { notOffered } from '@setting/scenario/openPlans';
@@ -85,30 +85,6 @@ function veteranNote(c: Campaign, next: Scenario): string {
   return parts.join(' ');
 }
 
-/**
- * Generals' careers, for the story before a battle: who was promoted or relieved in the battle before, and the
- * promoted and relieved who command in this one. Only the player's side, or both when the computer plays both.
- */
-function careerNote(c: Campaign, next: Scenario): string {
-  if (!campaignRule(c, 'generals')) return '';
-  const mine = (s: Side) => !c.side || s === c.side;
-  const who = (name: string, s: Side) => (c.side ? name : `${name} (${sideIn(planOf(c.plan), s).name})`);
-  const parts: string[] = [];
-  const said = c.careerNews.filter((n) => mine(n.side)).map((n) =>
-    n.career === 'promoted' ? `${who(n.name, n.side)} is promoted after ${n.battle}.` : n.career === 'relieved' ? `${who(n.name, n.side)} is relieved after ${n.battle}.` : `${who(n.name, n.side)} is back in ordinary standing.`,
-  );
-  if (said.length) parts.push(`Dispatches: ${said.join(' ')}`);
-  const here = Object.entries(careersIn(c, next))
-    .map(([id, career]) => ({ ch: next.characters.find((ch) => ch.id === id)!, career }))
-    .filter(({ ch }) => ch.side !== 'neutral' && mine(ch.side));
-  const list = (career: string) => here.filter((h) => h.career === career).map((h) => who(h.ch.name, h.ch.side as Side));
-  const up = list('promoted');
-  const down = list('relieved');
-  if (up.length) parts.push(`Promoted, their men deal 10% more damage: ${up.join(', ')}.`);
-  if (down.length) parts.push(`Relieved, without their bonus: ${down.join(', ')}.`);
-  return parts.join(' ');
-}
-
 /** The campaign that a finished one leads to: in the whole war the next that isn't finished, otherwise the next in its army's story. */
 const goesOnWith = (c: Campaign): string | null => (inMarch(c.plan) ? (warStep(marching()!.side)?.plan ?? null) : nextPlan(planSide(c)));
 
@@ -150,7 +126,7 @@ export class CampaignScene extends Phaser.Scene {
     if (!phone) drawHeading(this, 'Campaign');
     music.play('campaign', null, null, c.plan);
     // a campaign under way keeps the rules it began with
-    const fixed = { rules: () => c.advanced, annihilation: () => c.annihilation, why: 'Locked: a campaign keeps its other rules.\nChanges count from the next battle.', open: { rules: [...OPEN_RULES], set: setCampaignRule } };
+    const fixed = { rules: () => c.advanced, annihilation: () => c.annihilation, why: 'Locked: a campaign keeps its other rules.\nChanges count from the next battle.' };
     const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, MENU_OPTIONS.x - 16, 18, () => sfx.speak('Forward, march!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 }), undefined, { fixed, size: MENU_OPTIONS, button: !phone });
     this.optionsOpen = options;
     this.openOptions = () => options.toggle(0, 0);
@@ -396,7 +372,7 @@ export class CampaignScene extends Phaser.Scene {
 
   /** What fighting a finished battle again does to the campaign. */
   private againNote = (c: Campaign, b: Scenario): string =>
-    `The new result will replace this one in your campaign once the battle is over.${campaignRule(c, 'veterans') || campaignRule(c, 'generals') ? (c.order.at(-1) === b.id ? ' So will what it did to your brigades and generals.' : ' Your brigades and generals stay as they are.') : ''}`;
+    `The new result will replace this one in your campaign once the battle is over.${campaignRule(c, 'veterans') ? (c.order.at(-1) === b.id ? ' So will what it did to your brigades and generals.' : ' Your brigades and generals stay as they are.') : ''}`;
 
   private fightAgain(c: Campaign, b: Scenario, asking: (open: boolean) => void) {
     const data: BattleOptions = { battle: b.id, mode: c.side ?? 'watch', campaign: true, plan: c.plan, annihilation: c.annihilation, advanced: c.advanced };
@@ -564,13 +540,6 @@ export class CampaignScene extends Phaser.Scene {
     if (edge) body.push(c.side ? `★ ${edge.text}` : `★ ${edge.unit.name} joins the ${sideIn(next, edge.side).name} army, as a reward for winning the battle before.`);
     const veterans = veteranNote(c, next);
     if (veterans) body.push(veterans);
-    const careers = careerNote(c, next);
-    if (careers) body.push(careers);
-    const worn = readiness(c, next);
-    if (worn && SIDES.some((s) => worn.ready[s] < 1)) {
-      const pct = (s: Side) => `${Math.round(worn.ready[s] * 100)}%`;
-      body.push(`Worn by ${worn.after.title}, the ${sideIn(next, FIRST).name} army starts at ${pct(FIRST)} of its strength and the ${sideIn(next, SECOND).name} at ${pct(SECOND)}. Reinforcements come fresh.`);
-    }
     if (last) {
       const { points } = standing(c);
       body.push(`Campaign points: ${sidesWithIn(planOf(c.plan), (s) => points[s])}`);

@@ -92,7 +92,7 @@ seeds aren't fixed, so use the simulator for the numbers.
 4. **Reinforcement timing**: which turn and which edge.
 5. **Unit type**, and which units are there at all. **Unit strength** (`hp`) is not a knob: it is 100, or what history gives.
 
-Global knobs in `src/engine/data.ts` (`BASE_DAMAGE`, `DAMAGE_SCALE`, `SIMULTANEOUS_FIRE`, terrain
+Global knobs in `uncivil/src/units.ts` (`HITS`, terrain
 stars and move costs) change *every* battle. Don't touch them to fix one battle, and after touching
 them, run every battle again.
 

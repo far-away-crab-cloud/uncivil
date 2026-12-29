@@ -41,7 +41,9 @@ describe.each([['a battle', false], ['a battle with a crab', true]])('skipping i
   const turns = turnsOf(replay);
 
   it('gets to every turn as it began', () => {
-    expect(turns.length).toBe(replay.turn);
+    // a turn in which nobody did anything, because the battle was over as it began, is not one to go to
+    const none = replay.steps.at(-1)![0] === 'e' && replay.steps.filter(([kind]) => kind === 'e').length % 2 === 0;
+    expect(turns.length).toBe(replay.turn - (none ? 1 : 0));
     turns.forEach((step, i) => {
       const player = new Player(replay);
       const state = player.begin()!;

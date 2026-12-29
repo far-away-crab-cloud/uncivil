@@ -251,7 +251,8 @@ export function pathFromReach(
 /**
  * The optional advanced rules, each turned on or off by itself. To add one: give it an id and a line here, then
  * check `hasRule(state, id)` where it changes the game. The options list them in this order. Those in
- * VIEW_RULES only show something and leave the game itself alone.
+ * VIEW_RULES only show something and leave the game itself alone, those in FIXED_RULES have no switch and are always on, and those
+ * in RETIRED_RULES are no longer in the game: they are here for replays from when they were.
  */
 export const ADVANCED_RULES = [
   // campaign: only for campaigns, where they carry things from one battle to the next. A single battle ignores them.
@@ -290,7 +291,7 @@ export const ADVANCED_RULES = [
   {
     id: 'facing',
     name: 'Facing',
-    help: 'Every unit that fights on land has a front: the small arrow in the upper right corner of its tile points that way. A unit turns to face the first enemy beside it that attacks it in a turn, and not again that turn. Fire from 2 or more tiles away turns nobody, and a pinned unit does not turn at all. An enemy beside it at its side then does 15% more damage, and its Nerve counts 1 less. An enemy beside it behind it does 30% more, its Nerve counts 2 less, and it does not fire back. Cavalry on horseback does twice as much more: 30% at the side and 60% from behind. If it attacks 3 tiles or more from where it began its turn, it does 25% more again at a side, from behind, or on a unit that is pinned, stunned or routed. Fire from behind it from 2 or more tiles away costs it 1 Nerve. A unit turns toward whom it attacks. When it has done anything else, it turns by itself toward the nearest enemy within 3 tiles, or the way you say with Face. Ships, and troops in a fort, earthworks or a sunken road, have no side or rear.',
+    help: 'Every unit that fights on land has a front: the small arrow in the upper right corner of its tile points that way. A unit turns to face the first enemy beside it that attacks it in a turn, and not again that turn. Fire from 2 or more tiles away turns nobody, and a pinned unit does not turn at all. An enemy beside it at its side then does 15% more damage, and its Nerve counts 1 less. An enemy beside it behind it does 30% more, its Nerve counts 2 less, and it does not fire back. Cavalry on horseback does twice as much more: 30% at the side and 60% from behind. If it attacks 2 tiles or more from where it began its turn, it does 25% more again, from any side, but not at a unit in cover. Fire from behind it from 2 or more tiles away costs it 1 Nerve. A unit turns toward whom it attacks. When it has done anything else, it turns by itself toward the nearest enemy within 3 tiles, or the way you say with Face. Ships, and troops in a fort, earthworks or a sunken road, have no side or rear.',
   },
   { id: 'evalbar', name: 'Eval bar', help: "A bar down the map's left edge shows who is winning and by how much, like a chess engine's. Hover over it to see why." },
   {
@@ -338,29 +339,23 @@ export function ruleList(v: unknown): AdvancedRule[] {
   return RULE_IDS.filter((id) => v.includes(id)) as AdvancedRule[];
 }
 
-/** Rules that battles are meant to be fought by, and are balanced with. All but the fixed ones can be turned off. */
+/** The rules of a battle, which it is balanced with. */
 export const STANDARD_RULES: readonly AdvancedRule[] = ['contested', 'reprisal', 'dismount', 'morale', 'facing'];
 
 /**
  * Rules that are part of the game, with no switch: every new battle is fought by them, and so is the next battle of a
  * campaign under way. Only a replay or a saved battle from before such a rule goes without it, which is why it is still a rule in the list.
  */
-export const FIXED_RULES: readonly AdvancedRule[] = ['reprisal', 'morale', 'facing'];
+export const FIXED_RULES: readonly AdvancedRule[] = [...STANDARD_RULES, 'evalbar', 'veterans'];
 
-/**
- * Rules that became standard after the game was out, the latest last. Campaigns begun before that are offered them once
- * (ruleNews in src/campaign.ts). When a rule becomes standard, add a line with a new id.
- */
-export const RULE_NEWS: readonly { id: string; rules: readonly AdvancedRule[] }[] = [
-  { id: '2026-12-23', rules: ['contested', 'reprisal'] },
-  { id: '2026-12-24', rules: ['dismount'] },
-];
+/** Rules that are gone from the game. A replay of a battle that was fought by one still is. */
+export const RETIRED_RULES: readonly AdvancedRule[] = ['ammo', 'attrition', 'generals'];
 
-/** Other changes that whoever has played before is told once, in the same box: each game has its own (scenario/news.ts). There is nothing to answer. */
+/** What a new battle is fought by, given what was chosen: with every fixed rule, and none that is gone. */
+export const rulesNow = (chosen: readonly AdvancedRule[]): AdvancedRule[] => ruleList([...chosen, ...FIXED_RULES]).filter((r) => !RETIRED_RULES.includes(r));
+
+/** Changes that whoever has played before is told once, in the box New Changes: each game has its own (scenario/news.ts). There is nothing to answer. */
 export const GAME_NEWS: readonly { id: string; name: string; text: string }[] = NEWS;
-
-/** Rules that may be changed between the battles of a campaign. */
-export const OPEN_RULES: readonly AdvancedRule[] = ['contested', 'dismount'];
 
 /** Whether this battle uses one of the rules in the list. In the tutorial, only the standard ones. */
 export const hasRule = (state: GameState, rule: AdvancedRule): boolean => (!state.scenario.tutorial || STANDARD_RULES.includes(rule)) && !!state.scenario.advanced?.includes(rule);
@@ -622,7 +617,7 @@ export function chargeBonus(state: GameState, attacker: Unit, defender: Unit): n
   const more = hitOf(attacker.type)?.charge;
   if (!more || attacker.side !== state.active || manhattan(attacker, defender) !== 1) return 0;
   if (!attacker.began || manhattan(attacker.began, attacker) < CHARGE_RUN) return 0;
-  return coverAt(state, defender.x, defender.y) > 0 || meetsPikes(state, attacker, defender) ? 0 : more;
+  return coverAt(state, defender.x, defender.y) > TERRAIN.plain.defense || meetsPikes(state, attacker, defender) ? 0 : more;
 }
 
 export function computeDamage(

@@ -5,7 +5,7 @@
 
 /** What a unit is heard as when it moves, when that is not footsteps; and when it strikes, when that is not a volley. The war says which of its kinds are which. */
 export type MoveSound = 'gallop' | 'steamer';
-export type StrikeSound = 'charge' | 'gun' | 'shot' | 'clash' | 'ride' | 'arrows' | 'stone';
+export type StrikeSound = 'volley' | 'bayonet' | 'charge' | 'gun' | 'shot' | 'clash' | 'ride' | 'arrows' | 'stone';
 import { setSinger, songTime, type SungLine } from './brevet';
 import { Clips } from './clips';
 import { music } from './music';
@@ -204,7 +204,7 @@ export class SfxSynth {
   // ---- combat -------------------------------------------------------------
 
   /**
-   * Close attack or return fire: a charge of horsemen, a light gun, one aimed shot, or without any of these a volley. Where no powder
+   * Close attack or return fire: a charge of horsemen, a light gun, one aimed shot, the bayonet, or without any of these a volley. Where no powder
    * is burned: a clash of spears and shields, horsemen riding in with them, a flight of arrows or javelins, or one stone from an engine. `power` (0-1) is the strength of the firing unit.
    * `over` are recordings played at the same time, whatever the attack sounds like.
    */
@@ -216,6 +216,13 @@ export class SfxSynth {
       this.gallop(at, 0.24, 0.4);
       this.musketry(at + 0.04, 2 + Math.round(power * 2), 0.2, 0.3); // pistols and carbines
       for (let i = 0; i < 2 + Math.round(power * 3); i++) this.saber(at + 0.08 + i * rand(0.07, 0.11), 0.13);
+    } else if (how === 'bayonet') {
+      // a few shots at arm's length, and then steel
+      if (!this.clip('skirmish', at, 0.3 + power * 0.15)) this.musketry(at, 2 + Math.round(power * 2), 0.2, 0.25);
+      for (let i = 0; i < 2 + Math.round(power * 2); i++) {
+        const t = at + 0.08 + i * rand(0.1, 0.2);
+        if (!this.clip('blades', t, 0.2 + power * 0.15)) this.saber(t, 0.13);
+      }
     } else if (how === 'clash' || how === 'ride') {
       if (this.clip(how, at, 0.3 + power * 0.25)) {
         // horsemen are many blades, not one: over the recording more blades (or the recording again), close together, more of them for a stronger unit.

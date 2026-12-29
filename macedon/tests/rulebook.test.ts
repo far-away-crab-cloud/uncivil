@@ -7,7 +7,7 @@ import { TERRAIN, UNIT_STATS } from '@core/engine/data';
 import { SYRACUSE } from '@setting/scenario/syracuse';
 import { TYRE } from '@setting/scenario/tyre';
 import { HITS } from '@setting/units';
-import { HIT_LUCK, powerOf, TOUGH } from '@core/engine/hits';
+import { powerOf } from '@core/engine/hits';
 import { computeDamage, createGame, STANDARD_RULES } from '@core/engine/rules';
 import { lineageOf } from '@core/engine/veterans';
 import { GAUGAMELA } from '@setting/scenario/gaugamela';
@@ -111,8 +111,6 @@ describe('macedon/RULES.md and the game', () => {
       `wall guards on it reach ${UNIT_STATS.garrison.maxRange}`,
       `At Tyre the wall has a strength of ${TYRE.walls!.strength}`,
       `at Syracuse ${SYRACUSE.walls!.strength}, and ${SYRACUSE.walls!.parts![0].strength} at the gate`,
-      `Each point of toughness takes ${TOUGH * 100}% off`,
-      `up to ${HIT_LUCK * 100}% more or less`,
       `takes ${HITS.ramship.exactly!.garrison} off them`,
     ])
       expect(rules, fact).toContain(fact);

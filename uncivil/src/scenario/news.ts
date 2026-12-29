@@ -2,6 +2,11 @@
 
 export const NEWS: readonly { id: string; name: string; text: string }[] = [
   {
+    id: 'muskets-2026-12-29',
+    name: 'Muskets and bayonets',
+    text: 'Infantry now fires at an enemy 2 tiles away, and uses the bayonet on one beside it. Every unit has a damage, an armor and a toughness on its card.\nNobody runs out of ammunition any more.',
+  },
+  {
     id: 'realistic-ground-2026-12-28',
     name: 'The ground looks realistic',
     text: 'The battlefields are now drawn in muted colors, with dusty roads. The bright cartoon ground and thirteen more looks are under Terrain style in the Options.',

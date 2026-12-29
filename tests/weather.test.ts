@@ -150,14 +150,14 @@ describe('what the weather does', () => {
   const the = (s: GameState, id: string) => s.units.find((v) => v.id === id)!;
   const hit = (s: GameState, by: string, on = 'foe') => computeDamage(s, the(s, by), 100, the(s, on), 100, 5);
 
-  it('spoils fire from further off in the rain, the fog and the snow, and only wet powder spoils return fire', () => {
+  it('spoils fire from further off in the rain, the fog and the snow, and none of it spoils a fight hand to hand', () => {
     const fair = small('clear');
     for (const w of WEATHERS) {
       const s = small(w);
       const { wet = 0, haze = 0 } = WEATHER[w];
       expect(hit(s, 'gun') / hit(fair, 'gun'), w).toBeCloseTo(1 - (wet || haze), 1);
       expect(hit(s, 'near'), w).toBe(hit(fair, 'near'));
-      expect(hit(s, 'foe', 'near') / hit(fair, 'foe', 'near'), w).toBeCloseTo(1 - wet, 1);
+      expect(hit(s, 'foe', 'near') / hit(fair, 'foe', 'near'), w).toBe(1);
     }
   });
 
@@ -166,11 +166,11 @@ describe('what the weather does', () => {
     expect([cost('rain', 0), cost('downpour', 0), cost('downpour', 1)]).toEqual([1, 2, 1]);
   });
 
-  it('shortens every range by one in torrential rain, never below what it was at least', () => {
+  it('shortens every range by one in torrential rain', () => {
     const range = (w: Weather, id: string) => attackRange(small(w), the(small(w), id), { x: 0, y: 1 });
     const [gun, wetGun] = [range('clear', 'gun'), range('downpour', 'gun')];
     expect(wetGun).toEqual({ min: gun.min, max: gun.max - 1 });
-    expect(range('downpour', 'near')).toEqual(range('clear', 'near'));
+    expect([range('clear', 'near'), range('downpour', 'near')]).toEqual([{ min: 1, max: 2 }, { min: 1, max: 1 }]);
   });
 
   it('blinds the Signal Corps unit in fog and torrential rain', () => {

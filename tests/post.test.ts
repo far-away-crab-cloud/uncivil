@@ -105,7 +105,7 @@ describe('When an enemy who could take the place is on it or within 2 tiles', ()
     const s = set(HELP_REACH, HELP_ALARM);
     turn(s);
     expect(far(s, 'h')).toBeLessThan(HELP_REACH - 1);
-    // it comes up beside the place on its next turn, and attacks the enemy on the one after
+    // muskets reach 2 tiles: it is near enough to attack on its next turn
     const acts: string[] = [];
     for (let n = 0; n < 2; n++) {
       for (const x of s.units) x.moved = x.acted = false;
@@ -114,7 +114,7 @@ describe('When an enemy who could take the place is on it or within 2 tiles', ()
         performAction(s, a);
       }
     }
-    expect(acts).toEqual(['wait', 'attack']);
+    expect(acts).toEqual(['attack', 'attack']);
   });
 
   it('it stays at its post while the enemy is farther from the place than that', () => {

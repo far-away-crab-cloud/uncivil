@@ -9,7 +9,7 @@
 // road. Isaac Stevens, with a few regiments, attacked him to stop him, and then Philip Kearny came to help Stevens.
 //
 // A thunderstorm broke over the battle. The rain ruined the cartridges and the men used bayonets, so from turn 4 the game has a new
-// rule (`storm`): fire from a distance, and fire back at an attacker, does less damage.
+// rule (`storm`): fire from a distance does less damage.
 //
 // Real, or told by those who were there: Stevens's words to the color bearer's "For God's sake, General, don't take the colors!"
 // (he took them), "I can't attend to you now, Hazard. Corporal Thompson, see to my boy", and "Follow your General!"; Kearny's
@@ -190,7 +190,7 @@ export const CHANTILLY: Scenario = {
       'You are Brig. Gen. Isaac Stevens. You command what there is between Stonewall Jackson and the Warrenton Pike, the road at the bottom of the map: your own division, which has six small regiments and one battery.',
       "The whole of Pope's army is on the Warrenton Pike behind you, with its wagons. If Jackson gets there, that army will not reach Washington.",
       'Do not wait for Jackson to find out how few you are. Maj. Gen. Jesse Reno sends three more regiments on turn 2. Maj. Gen. Philip Kearny is coming too, with one brigade on turn 4 and the rest of his division on turn 7.',
-      'There is a thunderstorm coming, on turn 4. After that the powder is wet: guns do little at a distance, and men who are attacked can hardly fire back. Use the bayonet, and strike first.',
+      'There is a thunderstorm coming, on turn 4. After that the powder is wet: fire from a distance does little. Use the bayonet, and strike first.',
       'VICTORY: If the Confederates do not hold the Ox Road at dark (the end of turn 11), or you break their army (reduce it below 20% strength), then you have won.',
       'DEFEAT: If the Confederates hold the Ox Road at dark, or you fall below 20% strength, then Pope\'s army is cut off and you will lose.',
     ],
@@ -198,7 +198,7 @@ export const CHANTILLY: Scenario = {
       "You are Maj. Gen. Stonewall Jackson, and you command half of General Lee's army. Your men have marched for two days with little to eat but green corn, and have gone around General Pope's Union army without his noticing. He is noticing now.",
       "Hold the Ox Road tonight, and you will be on the Warrenton Pike in the morning, with Pope's army cut in two. There is not much in the way: a cornfield, a farm, and a small number of people who are about to attack you.",
       "Brig. Gen. Alexander Lawton's division is in the woods on the left, as your men see it, and Maj. Gen. A. P. Hill's on the right. More of Hill's brigades come on turns 2 and 3, your own old division on turn 5, and the first of Longstreet's on turn 8.",
-      'A thunderstorm breaks on turn 4. After that the powder is wet: guns do little at a distance, and men who are attacked can hardly fire back. Use the bayonet, and strike first.',
+      'A thunderstorm breaks on turn 4. After that the powder is wet: fire from a distance does little. Use the bayonet, and strike first.',
       'VICTORY: If you hold the Ox Road, by the farm fields, at dark (the end of turn 11), or break the Union army (reduce it below 20% strength), then you have won.',
       'DEFEAT: If the Union holds the Ox Road at dark, or nobody does, or you fall below 20% strength, then the Union army will get away and you will lose.',
     ],
