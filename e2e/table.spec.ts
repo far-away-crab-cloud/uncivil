@@ -48,7 +48,7 @@ for (const id of ['fort-donelson-1862', 'fort-sumter-1861', 'mobile-bay-1864']) 
     await game.ready();
     // in every weather, and not only in the one that this battle happened to begin with: the worst adds four lines
     const over = await game.battle((b) => {
-      const s = b as unknown as { hover: object | null; refreshInfo(): void; refreshLog(): void; infoText: Phaser.GameObjects.Text; lossText: Phaser.GameObjects.Text; logText: Phaser.GameObjects.Text; logRoom: number; logLineH: number };
+      const s = b as unknown as { hover: object | null; refreshInfo(): void; refreshLog(): void; infoText: Phaser.GameObjects.Text; lossText: Phaser.GameObjects.Text; logText: Phaser.GameObjects.Text; logLineH: number; logFoot: number };
       const sky = (b.state as unknown as { sky: { weather: string } }).sky;
       // a full log, so that there is something to write over
       for (let i = 0; i < 20; i++) b.state.log.push(`Line ${i} of the log.`);
@@ -63,7 +63,8 @@ for (const id of ['fort-donelson-1862', 'fort-sumter-1861', 'mobile-bay-1864']) 
           // the log leaves empty the rows that the details need, and no more than those
           const rows = s.logText.text.split('\n');
           const first = rows.findIndex((l) => l !== '');
-          const logFrom = s.logText.y + (first < 0 ? s.logRoom : first) * s.logLineH;
+          // (a log that is empty from top to bottom has given up all its room, whatever the height of a row on this computer)
+          const logFrom = first < 0 ? s.logFoot : s.logText.y + first * s.logLineH;
           const wasted = first > 0 && end <= logFrom - s.logLineH;
           if (!wasted && end <= (s.lossText.visible ? s.lossText.y : logFrom) + 1) continue;
           out.push(`${u.id} in ${weather} ends at ${Math.round(end)}: ${s.infoText.getWrappedText(s.infoText.text).join(' / ')}`);
