@@ -369,7 +369,7 @@ export class TitleScene extends Phaser.Scene {
           go: () => this.showMenu('play'),
           look: items.length ? undefined : 'gold',
         },
-        { label: 'Archives', picture: 'kepi', hint: `The units, the people, the places, the music and the ${PAPER_LOOK.many} of the game, and replays of your battles.`, go: () => this.showMenu('intel') },
+        { label: 'Archives', picture: 'soldier', hint: `The units, the people, the places, the music and the ${PAPER_LOOK.many} of the game, and replays of your battles.`, go: () => this.showMenu('intel') },
         { label: 'Achievements', picture: 'medal', hint: 'A medal for every battle won, with up to three stars, and one for every campaign.', go: () => start('achievements') },
         {
           label: 'Options',
@@ -381,7 +381,7 @@ export class TitleScene extends Phaser.Scene {
     } else if (which === 'intel') {
       items.push(
         { label: 'Units', picture: 'flag', hint: 'Every army, corps, division, brigade and battery in the game: what it was made up of, who led it and where it fought.', go: () => start('formations') },
-        { label: 'Unit types', picture: 'kepi', hint: 'Every kind of unit on both sides: what it is good at, and its base stats.', go: () => start('units') },
+        { label: 'Unit types', picture: 'soldier', hint: 'Every kind of unit on both sides: what it is good at, and its base stats.', go: () => start('units') },
         { label: 'People', picture: 'portrait', hint: 'Everybody in the game: the commanders of both sides, politicians and others, with a page about each.', go: () => start('people') },
         { label: 'Places', picture: 'map', hint: 'The places on the battle maps, each with a picture, and what happened there.', go: () => start('places') },
         { label: 'Sound', picture: 'bugle', hint: 'Every tune in the game and every sound effect, to listen to.', go: () => start('music') },

@@ -84,7 +84,6 @@ A second war in this game, 218 to 202 BC, with a campaign for Rome and one for C
 - [x] **The Metaurus, 207 BC**: Nero goes round behind the Roman army. The computer against itself, 16 games: 8 each, with Hasdrubal's foot at 95. At 85, with one Roman unit more and one of Ligurians less, Rome won all 16.
 - [x] **Syracuse, 213 BC**: the assault that Archimedes beat off. The computer against itself, 16 games: Syracuse 9, Rome 7. With a third set of engines and a wall of 25 Rome won none.
 - [ ] A picture for the scrolls of the Trebia, Lake Trasimene, Cannae, Syracuse, the Metaurus, Ilipa and Zama.
-- [ ] The buttons for the units still have a soldier's cap of 1861 on them (`kepi`, `PICTURE_NAMES` in `src/ui/widgets.ts`): this game needs a helmet there.
 - [ ] **Units that move.** Every big head here is one still picture. Some of the Civil War's sets have eight pictures for each unit, the frames of its motion (`uncivil/src/assets/units/sets/sets.txt`): the ancient units can have the same later.
 - [ ] Appian on Zama has not been read directly, only Polybius and Livy.
 

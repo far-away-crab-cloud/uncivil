@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { SOLDIER_URL } from '@setting/ui/soldierPicture';
 import { sfx } from '../audio/sfx';
 import { keepApart } from './sheets';
 import { lettering, INK, PAPER, PAPER_DARK } from './theme';
@@ -20,9 +21,11 @@ const SLIDER_URL = new URL('../assets/ui/slider.png', import.meta.url).href;
 // ---- the small pictures on the buttons ----
 const PICTURES = 'menu-icons';
 const PICTURES_URL = new URL('../assets/ui/menu-icons.png', import.meta.url).href;
-/** What each picture shows, from the left. */
-const PICTURE_NAMES = ['sabers', 'kepi', 'medal', 'portrait', 'gear', 'spyglass', 'crate', 'satchel', 'quill', 'bugle', 'map', 'flag', 'cannon', 'back', 'magnifier', 'capture', 'watch', 'shield', 'boots', 'signpost', 'spade', 'glasses', 'bridge', 'torch', 'bandage', 'horse', 'stakes', 'orders', 'telescope'] as const;
-export type Picture = (typeof PICTURE_NAMES)[number];
+/** What each picture shows, from the left. One place is empty. */
+const PICTURE_NAMES = ['sabers', null, 'medal', 'portrait', 'gear', 'spyglass', 'crate', 'satchel', 'quill', 'bugle', 'map', 'flag', 'cannon', 'back', 'magnifier', 'capture', 'watch', 'shield', 'boots', 'signpost', 'spade', 'glasses', 'bridge', 'torch', 'bandage', 'horse', 'stakes', 'orders', 'telescope'] as const;
+/** What a soldier of this war wears on his head: a file of its own, 32 pixels square like the others. */
+const SOLDIER = 'menu-soldier';
+export type Picture = NonNullable<(typeof PICTURE_NAMES)[number]> | 'soldier';
 
 /** The dark blue around everything in the interface, and in its shadows. */
 export const EDGE = 0x101c44;
@@ -64,11 +67,16 @@ export function drawPlate(g: Phaser.GameObjects.Graphics, x: number, y: number, 
 
 /** One of the menu's small pictures, centred on (x, y). Null if it isn't there. */
 export function picture(scene: Phaser.Scene, name: Picture, x: number, y: number, scale = 2): Phaser.GameObjects.Image | null {
+  if (name === 'soldier') {
+    if (!scene.textures.exists(SOLDIER)) return null;
+    scene.textures.get(SOLDIER).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    return scene.add.image(Math.round(x), Math.round(y), SOLDIER).setScale(scale);
+  }
   if (!scene.textures.exists(PICTURES)) return null;
   const texture = scene.textures.get(PICTURES);
   if (!texture.has(name)) {
     texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
-    PICTURE_NAMES.forEach((n, i) => texture.add(n, 0, i * 32, 0, 32, 32));
+    PICTURE_NAMES.forEach((n, i) => n && texture.add(n, 0, i * 32, 0, 32, 32));
     keepApart(texture, 0.05);
   }
   return scene.add.image(Math.round(x), Math.round(y), PICTURES, name).setScale(scale);
@@ -76,6 +84,7 @@ export function picture(scene: Phaser.Scene, name: Picture, x: number, y: number
 
 export function loadInterface(scene: Phaser.Scene) {
   if (!scene.textures.exists(PICTURES)) scene.load.image(PICTURES, PICTURES_URL);
+  if (!scene.textures.exists(SOLDIER)) scene.load.image(SOLDIER, SOLDIER_URL);
   if (!scene.textures.exists(SHEET)) scene.load.image(SHEET, SHEET_URL);
   if (!scene.textures.exists(BAR)) scene.load.image(BAR, BAR_URL);
   if (!scene.textures.exists(SLIDER)) scene.load.image(SLIDER, SLIDER_URL);
