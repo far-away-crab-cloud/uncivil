@@ -49,6 +49,7 @@ it("the computer's Union goes at the brigade on Marye's Heights, and not at a we
     const unit = (id: string) => s.units.find((u) => u.id === id)!;
     Object.assign(unit('c_kershaw'), { x: 8, y: 4, hp: 60 });
     Object.assign(unit('u_kimball'), { x: 7, y: 4 });
+    s.objectives = s.objectives.filter((o) => o.id === 'marye'); // nobody is left on the other hill, and he would walk there
     s.turn = 12;
     s.active = 'union';
     return nextAIAction(s);

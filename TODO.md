@@ -5,7 +5,7 @@ they come up.
 
 ## Next
 
-- [ ] **A commander for the computer's side, in both games:** at the start of its turn it weighs the objectives, picks a main one, gives it enough units, keeps some for what it holds, gathers them out of reach and sends them in together. The orders written into a battle still come first. A general can have a way of fighting that sets how it behaves.
+- [ ] **More for the computer's commander** (`src/engine/commander.ts`): ways of fighting for more generals, Alexander, Hannibal and Lee first; a feint, or a march round a flank, on purpose.
 - [ ] **One set of rules for both games:** a list of every difference between them first, then Civil War follows Rather Ancient wherever history does not say otherwise.
 
 ## Always

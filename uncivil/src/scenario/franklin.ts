@@ -61,6 +61,7 @@ export const FRANKLIN: Scenario = {
     { text: 'Hughes Ford', x: 18, y: 12 },
   ],
   firstSide: 'confederate',
+  chief: { confederate: 'hood' },
   turnLimit: 14,
   turnLimitWinner: 'union',
   nights: [8, 9, 10, 11, 12, 13, 14],

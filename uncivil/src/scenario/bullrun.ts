@@ -103,7 +103,7 @@ export const BULL_RUN: Scenario = {
   turnLimitWinner: 'confederate',
   routThreshold: { union: 0.2, confederate: 0.2 },
   objectives: [
-    { id: 'henry', name: 'Henry House Hill', x: HENRY.x, y: HENRY.y, owner: 'confederate', capturedBy: 'union' },
+    { id: 'henry', name: 'Henry House Hill', x: HENRY.x, y: HENRY.y, owner: 'confederate', capturedBy: 'union', worth: 5 },
     { id: 'manassas', name: 'Manassas Junction', x: MANASSAS.x, y: MANASSAS.y, owner: 'confederate', capturedBy: 'union' },
   ],
 

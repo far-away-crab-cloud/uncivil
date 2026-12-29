@@ -1,7 +1,7 @@
 // Orders to several units at once (engine/group.ts): each does what it can, and one that cannot keeps its action.
 import { expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
-import { attackOrder, formation, groupAttack, groupMarch, groupTargets, joins, marchOrder, unitsInBox } from '../src/engine/group';
+import { attackOrder, formation, groupAttack, groupMarch, groupMove, groupTargets, joins, marchOrder, unitsInBox } from '../src/engine/group';
 import { manhattan } from '../src/engine/rules';
 import { SIDES } from '../src/engine/sides';
 import type { UnitSpec } from '../src/engine/types';
@@ -84,4 +84,15 @@ it('one with too far to go for one turn marches on, and one that is there alread
   // an attack move goes for an enemy near the way
   Object.assign(the(s, 'foe'), { x: 3, y: 3 });
   expect(groupMarch(s, me, { x: 15, y: 3 }, true)!.action).toMatchObject({ then: 'attack', targetId: 'foe' });
+});
+
+it('move takes a unit as far as it gets this turn, past an enemy near the way, and leaves no march behind', () => {
+  const s = setOut(open(20), [...row(3), u('foe', THEY, 4, 6)]);
+  const me = the(s, 'm3');
+  const action = groupMove(s, me, { x: 15, y: 3 })!;
+  expect(action).toMatchObject({ unitId: 'm3', then: 'wait' });
+  performAction(s, action);
+  expect(me.x).toBeGreaterThan(1);
+  expect([me.march, me.acted]).toEqual([undefined, true]);
+  expect(groupMove(s, me, { x: 15, y: 3 })).toBeNull();
 });

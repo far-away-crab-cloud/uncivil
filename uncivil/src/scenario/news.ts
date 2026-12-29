@@ -2,6 +2,11 @@
 
 export const NEWS: readonly { id: string; name: string; text: string }[] = [
   {
+    id: 'commander-2026-12-29',
+    name: "The computer's commander",
+    text: 'The computer now chooses an objective, gathers its army and attacks together. It used to come one unit at a time.',
+  },
+  {
     id: 'muskets-2026-12-29',
     name: 'Muskets and bayonets',
     text: 'Infantry now fires at an enemy 2 tiles away, and uses the bayonet on one beside it. Every unit has a damage, an armor and a toughness on its card.\nNobody runs out of ammunition any more.',

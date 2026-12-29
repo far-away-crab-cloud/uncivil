@@ -18,6 +18,25 @@ How the computer decides what a unit does: where it goes, whom it attacks, and w
 - **The plan of the battle**, who attacks, who holds and where, comes from the orders written into each battle (`order` on its units). An order can last until a turn and then give way to another (`untilTurn`, `then`): General Pickett's attack on the first day at Five Forks, and the lines at Williamsport that are held until it is a unit's turn to cross.
 - **Whoever stands on the place** (`assault` on a battle): an attacker with no post of its own gets that many points more for hitting the unit that stands on an objective its side can take. Without it the computer fights everyone but him, because he is in the best cover on the map, and comes to him last or never. Seven battles have it, at 8 ([BALANCE.md](BALANCE.md), Driving off whoever holds it).
 
+## The commander
+
+`src/engine/commander.ts`. At the start of its turn, before any unit moves, the computer looks at the whole battle and settles a design, which it keeps until its next turn (`designs` on the battle, saved with it):
+
+1. **What to keep.** For each place of its own that an enemy could reach within 2 turns, it gives the nearest units the task to keep it, until they are as strong as those who are coming. Never more than a third of its free units.
+2. **Which place to take.** Each is rated by how many turns' march away it is for enough men, who holds it and who could be there next turn, how far it has been taken already, and whether there is time. `worth` on an objective, in turns of marching, says that the army came for this one: Henry House Hill at First Bull Run. The one chosen last turn counts for more, above all once the army has gone in.
+3. **Who goes.** The nearest, until they have the odds the general wants, 1.5 times those who hold the place. The rest take a second place if they are enough for it, or else join the main attack. A side that has to have all its places (`needsAll`) goes for them at the same time, every unit for the one nearest to it.
+4. **Now or later.** The army goes in when enough of it is together, one turn's march apart at most; when it has waited as long as the general has patience (2 turns, and never more than a sixth of the turns left); or when time is short. Until then its units stay off tiles that the enemy could hit.
+
+What each unit does is still scored tile by tile, below, with its task in mind: it makes for the place it was given, waits if the army does, and an attack on somebody who is farther from that place than itself, and more than 2 tiles away, is worth 3 points less. Guns, engineers and whoever has no task go along with the main attack.
+
+- **The orders written into a battle come first.** Only units with an `attack` order get a task. That is also the order of a unit that has none written down.
+- **It is nobody on the map.** The unit of a commander on the field gets its task like any other, and nothing changes here when he falls.
+- **A general's way of fighting** (`Manner`: odds, patience, losses, reserve) is in `scenario/manners.ts` of each war, and a battle names who leads in `chief`. So far McClellan at Antietam, and Hood at Atlanta, Jonesborough and Franklin.
+- Sieges, chases, fights to the end and crabs go without: they have ways of their own.
+- It does not yet look ahead, attack two places at once for the sake of splitting the enemy, or go round a flank on purpose.
+
+`setCommander(false)` turns it off, and `setCommander(side)` leaves it to one side, for measuring. The computer against itself: at First Bull Run the Union wins 84 of 120 games with it and 29 of 60 without, mostly by taking Manassas Junction; at Seven Pines the Confederates win 23 of 60 with it and 13 of 30 without.
+
 ## How it chooses
 
 One unit acts at a time, and everything is worked out again after each. Guns go first, then whoever is nearest to the enemy, ambulances last.
