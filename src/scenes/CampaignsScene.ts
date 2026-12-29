@@ -354,8 +354,11 @@ export class CampaignsScene extends Phaser.Scene {
     else drawTimeline(this, MAP.x, MAP.y, BOX.w - 34, MAP_H, this.side, this.picked, (id) => this.go(null, { plan: id }));
 
     const under = MAP.y + MAP_H + 9;
-    linkNames(this, this.add.container(0, 0), this.text(MAP.x, under, withChoices(plan.about, null), 16).setWordWrapWidth(BOX.w - 34), null, (p) => popPage(this, p));
     const y = BOX.y + BOX.h - 60;
+    const about = this.text(MAP.x, under, withChoices(plan.about, null), 16).setWordWrapWidth(BOX.w - 34);
+    // a long one in smaller letters, so that it ends above the buttons (tests/campaignText.test.ts has how long it may be)
+    for (const size of [15, 14, 13]) if (under + about.height > y - 2) about.setFontSize(lettering(size).fontSize);
+    linkNames(this, this.add.container(0, 0), about, null, (p) => popPage(this, p));
     const after = lockedBy(this.picked);
     const shut = after && `Locked: this opens once you have finished ${planOf(after).name}.`;
     if (shut) this.text(BOX.x + BOX.w / 2, y + 22, shut, 18, GREY, 'bold').setOrigin(0.5);
