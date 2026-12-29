@@ -26,7 +26,7 @@ export const SET_PEOPLES: readonly string[] = ['macedon', 'persia', 'rome', 'car
 export const wearsCrown = (type: UnitType, people: string): boolean => type === 'hero' && people === 'persia';
 
 /** The columns of the sheet, as KINDS in macedon/art/build_art.py: every kind, then the man with the standard. */
-const KINDS: readonly (UnitType | 'colors')[] = ['pike', 'guard', 'hoplite', 'levy', 'lancer', 'lighthorse', 'horsearcher', 'javelin', 'archer', 'chariot', 'elephant', 'galley', 'ramship', 'transport', 'garrison', 'engine', 'hero', 'legion', 'triarii', 'warband', 'slinger', 'colors'];
+const KINDS: readonly (UnitType | 'colors')[] = ['pike', 'guard', 'hoplite', 'levy', 'lancer', 'lighthorse', 'horsearcher', 'javelin', 'archer', 'chariot', 'elephant', 'galley', 'ramship', 'transport', 'garrison', 'engine', 'hero', 'legion', 'triarii', 'warband', 'slinger', 'bowchariot', 'colors'];
 export const SET_COLUMNS = KINDS.length;
 export const SET_CELL = 64;
 

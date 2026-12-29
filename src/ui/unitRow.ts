@@ -1,9 +1,9 @@
 // What a unit can do, as the row of the table in the side panel. Words only; src/ui/unitTable.ts draws it.
 
-import type { GameState, Unit } from '../engine/types';
+import type { GameState, Unit, UnitType } from '../engine/types';
 import { UNIT_STATS } from '../engine/data';
 import { hitOf, throwsLeft } from '../engine/hits';
-import { keepsTaking, attackRange, displayHp, fights as canFight, hasRule, isAground, isBoat, neighbors, spent, takesNoOrders, unitAt } from '../engine/rules';
+import { CHARGE_RUN, keepsTaking, attackRange, displayHp, fights as canFight, hasRule, isAground, isBoat, neighbors, spent, takesNoOrders, unitAt } from '../engine/rules';
 import { isOut, throwsRocks, VOLLEYS, volleysLeft } from '../engine/ammo';
 import { powderLeft, usesPowder } from '../engine/blaze';
 import { aidLeft, aidTotal } from '../engine/works';
@@ -84,6 +84,26 @@ export function stampFor(state: GameState, u: Unit): (typeof STAMPS)[number] | n
   return null;
 }
 
+/** The row of a kind of unit in no battle: at full health, with nothing about the ground, a commander or a campaign counted. */
+export function kindRow(type: UnitType): UnitRow {
+  const { move, minRange, maxRange, indirect, nerve } = UNIT_STATS[type];
+  const hit = hitOf(type);
+  const from = Math.max(2, minRange);
+  return {
+    ...(hit ? { hit: { melee: hit.damage ? String(hit.damage) : '–', ranged: hit.far ? `${hit.far.damage} (${maxRange > from ? `${from}–${maxRange}` : maxRange})` : '–', armor: hit.armor, toughness: hit.toughness } } : {}),
+    health: '10/10',
+    move: String(move),
+    range: !maxRange ? '–' : minRange === maxRange ? String(maxRange) : `${minRange}–${maxRange}`,
+    both: !maxRange || !move ? '–' : indirect ? 'N' : 'Y',
+    nerve: nerve ? String(nerve) : '–',
+    veteran: '–',
+    supply: hit?.far?.throws ? `${hit.far.throws}/${hit.far.throws}` : maxRange ? '∞' : '–',
+    medical: false,
+    notes: [],
+    standing: [],
+  };
+}
+
 export function unitRow(state: GameState, unit: Unit): UnitRow {
   const { min, max } = attackRange(state, unit, unit);
   const fights = max >= min;
@@ -133,6 +153,9 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
     const place = keeps(state, unit);
     if (place) notes.push(`Holds ${place.name}: can be driven off`);
   }
+  // before the way it faces, which goes first where there is no room
+  const charge = state.scenario.oldHits || state.scenario.oldCharge ? undefined : hitOf(unit.type)?.charge;
+  if (charge) always(`Charge: +${Math.round(charge * 100)}% from ${CHARGE_RUN} tiles away`);
   // the arrow on the map says the same: the words are for when it cannot turn again
   if (unit.facing && hasFacing(state) && !unit.routed) (unit.faced ? (n: string) => notes.push(n) : always)(`Faces ${FACING_WORD[unit.facing]}${unit.faced ? ': cannot turn again this turn' : ''}`);
   const stars = veteranStars(state, unit);

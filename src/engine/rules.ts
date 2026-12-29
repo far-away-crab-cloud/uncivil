@@ -4,7 +4,7 @@ import { ATTACK_BONUS, careerFactor, chargeOf, DEFEND_BONUS, hasBonus, moveOf, s
 import { veteranFactor } from './veterans';
 import { GIVE_CUT, giveGround, givesTo, gotAway, hasMorale, leadNews, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
 import { beginErrand, marchErrands } from './errand';
-import { angleDamage, angleOf, faceAll, faceAtFirst, guardsFace, meetAttack } from './facing';
+import { angleDamage, angleOf, faceAll, faceAtFirst, guardsFace, meetAttack, meetsPikes } from './facing';
 import { noLosses, recordLoss } from './casualties';
 import { hazeNow, isBlinding, isHarsh, mire, openSky, turnWeather, wetPowder } from './weather';
 import { timeOf } from './clock';
@@ -38,7 +38,7 @@ import {
 import { SIDES, FIRST, SECOND, forBoth, sideIn, TheyIn, oneOrManyIn } from './sides';
 import { can } from './kinds';
 import { canAny, kindsThat, FOOT } from './kinds';
-import { WET } from '@setting/units';
+import { HITS, WET } from '@setting/units';
 
 // ---------------------------------------------------------------------------
 // Setup
@@ -608,6 +608,22 @@ export function ridesHome(state: GameState, attacker: Unit, defender: Unit): boo
   return !!(defender.pinned || defender.stunned || defender.shaken || defender.routed || angleOf(state, attacker, defender));
 }
 
+/** Where the kinds have a charge of their own (Hit.charge): it takes this many tiles from where the turn began. */
+export const CHARGE_RUN = 2;
+
+/**
+ * How much more this attack does for being a charge: 0.3 is 30% more, 0 is none. Where the kinds have a charge of their own, theirs
+ * counts on open ground from any side, except against pikes that are pointed at it; it takes the place of ridesHome, and is not added to it.
+ */
+export function chargeBonus(state: GameState, attacker: Unit, defender: Unit): number {
+  const { oldHits, oldCharge } = state.scenario;
+  if (!HITS || oldHits || oldCharge) return ridesHome(state, attacker, defender) ? RIDE_BONUS : 0;
+  const more = hitOf(attacker.type)?.charge;
+  if (!more || attacker.side !== state.active || manhattan(attacker, defender) !== 1) return 0;
+  if (!attacker.began || manhattan(attacker.began, attacker) < CHARGE_RUN) return 0;
+  return coverAt(state, defender.x, defender.y) > 0 || meetsPikes(state, attacker, defender) ? 0 : more;
+}
+
 export function computeDamage(
   state: GameState,
   attacker: Unit,
@@ -641,7 +657,7 @@ export function computeDamage(
     veteranFactor(state, attacker, defender) *
     (isOut(state, attacker) ? BAYONET : 1) *
     (chargeSpent(state, attacker) ? CHARGE_SPENT : 1) *
-    (ridesHome(state, attacker, defender) ? 1 + RIDE_BONUS : 1) *
+    (1 + chargeBonus(state, attacker, defender)) *
     (manhattan(attacker, defender) === 1 ? 1 + (chargeOf(state, attacker)?.more ?? 0) : 1) *
     careerFactor(state, attacker) *
     (UNIT_STATS[attacker.type].guns && spotter(state, attacker.side, defender) ? SPOTTED_BONUS : 1);
@@ -890,7 +906,7 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   if (usesPowder(state, attacker)) state.shotsFired = (state.shotsFired ?? 0) + 1;
   // the first attack on it in a turn by an enemy beside it finds it turned to face it
   const turned = !outright && !stray && meetAttack(state, attacker, defender);
-  const charge = !outright && ridesHome(state, attacker, defender);
+  const charge = !outright && !stray && chargeBonus(state, attacker, defender) > 0;
   const back = outright || stray || own ? null : givesTo(state, attacker, defender);
   const damage = outright ? defender.hp : Math.min(defender.hp, computeDamage(state, attacker, attacker.hp, defender, defender.hp, luck));
   const stun = state.scenario.fireRules === 0 ? 0 : stunChance(attacker, defender, damage, inCannonade(state, attacker));

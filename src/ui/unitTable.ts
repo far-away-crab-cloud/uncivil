@@ -20,32 +20,46 @@ type Column = 'move' | 'health' | 'range' | 'both' | 'nerve' | 'veteran' | 'supp
 interface Heading {
   of: Column;
   letter: string;
+  /** Its name and what it is in a few words, for the list on the Unit types screen. */
+  name: string;
+  short: string;
   means: string;
   w: number;
   frame: number;
   hits?: true;
 }
 const COLUMNS: Heading[] = [
-  { of: 'move', letter: 'M', means: 'Movement: how far it can go in a turn. Rough ground costs more', w: 30, frame: 0 },
-  { of: 'health', letter: '+', means: 'Health, out of 10. With less of it, a unit also hits less hard', w: 40, frame: 1 },
-  { of: 'range', letter: 'R', means: 'Range: how many tiles away it can attack', w: 36, frame: 2 },
-  { of: 'both', letter: 'A+', means: 'Attack move: whether it can move and then attack in the same turn', w: 36, frame: 3 },
-  { of: 'nerve', letter: 'N', means: 'Nerve, from 1 to 9: how many times in 10 it holds when one attack takes a fifth of its health. The number in brackets is its commander\'s, and is lost when the commander leaves the field', w: 40, frame: 5, hits: true },
-  { of: 'veteran', letter: '★', means: `Veterans: stars earned in earlier battles of a campaign. ★ ${STAR_GIVES[0]}, ★★ also ${STAR_GIVES[1]}, ★★★ also ${STAR_GIVES[2]}`, w: 36, frame: 4 },
-  { of: 'supply', letter: 'A', means: 'Ammunition left. ∞ means it cannot run out in this battle', w: 38, frame: 5 },
+  { of: 'move', letter: 'M', name: 'Movement', short: 'tiles it can go in a turn on open ground', means: 'Movement: how far it can go in a turn. Rough ground costs more', w: 30, frame: 0 },
+  { of: 'health', letter: '+', name: 'Health', short: 'out of 10. A unit that has less hits less hard', means: 'Health, out of 10. With less of it, a unit also hits less hard', w: 40, frame: 1 },
+  { of: 'range', letter: 'R', name: 'Range', short: 'how many tiles away it can attack', means: 'Range: how many tiles away it can attack', w: 36, frame: 2 },
+  { of: 'both', letter: 'A+', name: 'Move and attack', short: 'whether it can do both in the same turn', means: 'Attack move: whether it can move and then attack in the same turn', w: 36, frame: 3 },
+  { of: 'nerve', letter: 'N', name: 'Nerve', short: 'times in 10 it holds when it is hit hard', means: 'Nerve, from 1 to 9: how many times in 10 it holds when one attack takes a fifth of its health. The number in brackets is its commander\'s, and is lost when the commander leaves the field', w: 40, frame: 5, hits: true },
+  { of: 'veteran', letter: '★', name: 'Veteran stars', short: 'earned in the battles of a campaign, 3 at most', means: `Veterans: stars earned in earlier battles of a campaign. ★ ${STAR_GIVES[0]}, ★★ also ${STAR_GIVES[1]}, ★★★ also ${STAR_GIVES[2]}`, w: 36, frame: 4 },
+  { of: 'supply', letter: 'A', name: 'Ammunition', short: 'how many times it can fire, where that is counted', means: 'Ammunition left. ∞ means it cannot run out in this battle', w: 38, frame: 5 },
 ];
 /** What a war with base damage, armor and toughness has besides. */
 const HITS: Heading[] = [
-  { of: 'melee', letter: 'Me', means: 'Melee: its damage, out of 100 health, to a unit in the next tile, before the armor and toughness of that unit count. Less when it is hurt itself', w: 0, frame: 0, hits: true },
-  { of: 'ranged', letter: 'Ra', means: 'Ranged: its damage, out of 100 health, from a distance, before the armor and toughness of its target count. The number in brackets is how many tiles away it can be', w: 0, frame: 1, hits: true },
-  { of: 'armor', letter: 'Ar', means: 'Armor: this much is taken off the base damage of every hit on it, melee or ranged', w: 0, frame: 2, hits: true },
-  { of: 'toughness', letter: 'To', means: `Toughness: each point takes ${Math.round(TOUGH * 100)}% off what gets through its armor, melee or ranged`, w: 0, frame: 3, hits: true },
+  { of: 'melee', letter: 'Me', name: 'Melee damage', short: 'what it takes off a unit in the next tile, of 100 health', means: 'Melee: its damage, out of 100 health, to a unit in the next tile, before the armor and toughness of that unit count. Less when it is hurt itself', w: 0, frame: 0, hits: true },
+  { of: 'ranged', letter: 'Ra', name: 'Ranged damage', short: 'the same from farther away. In brackets: how many tiles', means: 'Ranged: its damage, out of 100 health, from a distance, before the armor and toughness of its target count. The number in brackets is how many tiles away it can be', w: 0, frame: 1, hits: true },
+  { of: 'armor', letter: 'Ar', name: 'Armor', short: 'taken off every hit on it. 0 is none, 10 is full plate', means: 'Armor: this much is taken off the base damage of every hit on it, melee or ranged', w: 0, frame: 2, hits: true },
+  { of: 'toughness', letter: 'To', name: 'Toughness', short: `each point takes ${Math.round(TOUGH * 100)}% off what gets through the armor`, means: `Toughness: each point takes ${Math.round(TOUGH * 100)}% off what gets through its armor, melee or ranged`, w: 0, frame: 3, hits: true },
   // javelins, and not a cartridge
-  { of: 'supply', letter: 'A', means: 'Ammunition: how many times it can still throw in this battle, of how many. ∞ means it cannot run out, or that it fights hand to hand only', w: 0, frame: 4, hits: true },
+  { of: 'supply', letter: 'A', name: 'Ammunition', short: 'how many times it can throw in a battle. Most kinds never run out', means: 'Ammunition: how many times it can still throw in this battle, of how many. ∞ means it cannot run out, or that it fights hand to hand only', w: 0, frame: 4, hits: true },
 ];
 const heading = (of: Column): Heading => HITS.find((c) => c.of === of) ?? COLUMNS.find((c) => c.of === of)!;
 /** The columns such a war has, in two rows of as many: how far it reaches is in the box of its ranged damage. */
 const TWO_ROWS = ([['move', 'health', 'melee', 'ranged', 'nerve'], ['toughness', 'armor', 'both', 'supply', 'veteran']] as Column[][]).map((r) => r.map((of) => ({ ...heading(of), w: 256 / r.length })));
+/** The headings of a row's table, in their order. */
+export const headingsOf = (row: UnitRow): readonly Heading[] => (row.hit ? TWO_ROWS.flat() : COLUMNS);
+
+/** The picture of a heading, or its letter where the pictures did not load. */
+export const headingPicture = (scene: Phaser.Scene, c: Heading, x: number, y: number, scale = 0.62): Phaser.GameObjects.Image | Phaser.GameObjects.Text => {
+  const key = c.hits ? HITS_KEY : KEY;
+  return scene.textures.exists(key)
+    ? scene.add.image(x, y, key, c.frame).setScale(scale).setTint(INK_NUM)
+    : scene.add.text(x, y, c.letter, { ...lettering(14, 'bold'), color: INK }).setOrigin(0.5);
+};
+
 /** The pictures after those of the headings. */
 const FRAME = { medical: 6, Y: 7, N: 8 };
 const MEDICAL = 'Medical supplies: how much health it can still give back to units beside it. The more of your army is on the field, the more it carries';

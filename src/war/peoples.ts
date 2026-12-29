@@ -24,10 +24,10 @@ export interface Wearer {
 
 /**
  * Who a kind of unit is shown as where no battle is at hand (the Units screen, the site): both sides' own, and for a kind that only
- * other peoples have, those of the battles that have it.
+ * other peoples have, or a side only where a battle gives it another name, those of the battles that have it.
  */
 export function wearersOf(battles: Scenario[], type: UnitType): Wearer[] {
   const seen = battles.flatMap((b) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)].filter((u) => u.type === type).map((u): Wearer => ({ side: u.side, people: u.people, name: sideIn(b, u.side).name })));
-  if (!seen.length || seen.some((w) => !w.people)) return SIDES.map((side) => ({ side, name: SIDE[side].name }));
+  if (!seen.length || seen.some((w) => !w.people && w.name === SIDE[w.side].name)) return SIDES.map((side) => ({ side, name: SIDE[side].name }));
   return SIDES.flatMap((side) => seen.find((w) => w.side === side) ?? []);
 }

@@ -15,6 +15,7 @@ export const UNIT_LOOKS: Record<UnitType, UnitLook> = {
   javelin: { strikes: 'clash', far: 'arrows' },
   archer: { strikes: 'clash', far: 'arrows' },
   chariot: { moves: 'gallop', strikes: 'ride', over: ['horses'], dust: 0.7 },
+  bowchariot: { moves: 'gallop', strikes: 'ride', far: 'arrows', over: ['horses'], dust: 0.7 },
   elephant: { strikes: 'clash', far: 'arrows', over: ['trumpet'], dust: 0.5 },
   galley: { strikes: 'clash' },
   ramship: { strikes: 'clash' },

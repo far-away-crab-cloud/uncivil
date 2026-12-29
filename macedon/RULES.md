@@ -18,6 +18,7 @@ What is different in Rather Ancient. The two games on this engine share one book
 | Javelineers (Jav) | 4 | 1–2 | yes | no | 5 | – |
 | Archers (Arc) | 4 | 1–3 | no | no | 5 | – |
 | Scythed chariots (Cha) | 6 | 1 | yes | no | – | One charge |
+| Indian chariots (ICh) | 5 | 1–2 | yes | no | 5 | – |
 | Elephants (Ele) | 3 | 1–2 | yes | no | 6 | Frightens horses |
 | War galleys (Gal) | 5 | 1 | yes | no | 6 | – |
 | Siege ships (SSh) | 3 | 1 | yes | no | 6 | Batters walls |
@@ -41,6 +42,8 @@ The full wording of these rules is in [RULES.md, chapter 16](../RULES.md#16-rule
 
 - **Hedge of pikes:** a phalanx takes 30% less damage from an enemy in the tile in front of it, and more than others do from one at its side or behind it.
 - **One charge:** scythed chariots do full damage in their first attack. After that, and when they answer an attack, they do 25% of it.
+- **Charge:** heavy cavalry and heroes do 30% more damage hand to hand, warriors 25% and light cavalry 15%, when they attack 2 tiles or more from where they began the turn. The tiles are counted in a straight line. There is no charge against a unit in cover, or into the front of a phalanx. Here it takes the place of the charge in [RULES.md, facing](../RULES.md#facing).
+- **Indian chariots** have archers aboard and no scythes. They shoot 2 tiles, can move and shoot in one turn, and have no single charge.
 - **Frightens horses:** cavalry, chariots and heroes have 2 less Nerve beside an enemy elephant. An elephant that is routed runs through its own side's units beside it, and each loses 1.5 health.
 - **Hero:** a friendly unit beside him has 2 more Nerve. If he falls, his units lose his command, and the battle goes on unless [the battle](#6-the-battles) says otherwise.
 - **Two throws:** legionaries can throw their javelins at a unit 2 tiles away, twice in a battle. They throw only when they attack, not in answer. The ammunition column of their card counts the throws, and after the second they have the sword only.
@@ -69,7 +72,8 @@ Every kind of unit has a **melee** damage, which counts against a unit in the ne
 4. **Luck** makes a hit up to 10% more or less. The result is rounded to a whole number.
 5. The stones of siege engines ignore armor and toughness. A siege ship goes by its own rule against wall guards: the ram takes 75 off them.
 6. **Rain** weakens what is thrown and shot, by as much as *Wet powder* says in [RULES.md, the weather](../RULES.md#weather). It does nothing to a blow hand to hand.
-7. Everything else then counts as in [RULES.md](../RULES.md#damage): the health of the attacker, cover, facing, commanders and the rest. The base and the luck of its formula, and the 0.6, are not used here.
+7. **Armor goes from 0 to 10.** 0 is a tunic, 1 or 2 a light shield or padded linen, 3 mail or bronze, 4 the same with a great shield, and 10 would be a knight in full plate. No unit has more than 4 today.
+8. Everything else then counts as in [RULES.md](../RULES.md#damage): the health of the attacker, cover, facing, commanders and the rest. The base and the luck of its formula, and the 0.6, are not used here.
 
 *Example:* legionaries hit warriors, who have no armor: 21 - 0 = 21, less 30% is 15. The warriors hit back: 18 - 4 = 14, less 20% is 11.
 
@@ -81,12 +85,13 @@ Every kind of unit has a **melee** damage, which counts against a unit in the ne
 | Guards | foot | 21 | – | 3 | 2 | ships ×0.5 |
 | Hoplites | foot | 20 | – | 4 | 1 | ships ×0.5 |
 | Levies | foot | 14 | – | 1 | 1 | ships ×0.5 |
-| Heavy cavalry | horse | 22 | – | 3 | 2 | elephants ×0.5, ships: none |
-| Light cavalry | horse | 18 | – | 0 | 2 | foot ×0.75, elephants ×0.5, ships: none |
+| Heavy cavalry | horse | 22 | – | 3 | 2 | elephants ×0.5, ships: none, a charge +30% |
+| Light cavalry | horse | 18 | – | 0 | 2 | foot ×0.75, elephants ×0.5, ships: none, a charge +15% |
 | Horse archers | horse | 10 | 14 | 0 | 2 | ships: none |
 | Javelineers | light troops | 10 | 14 | 0 | 2 | ranged: elephants ×1.5, ranged: chariots ×1.5 |
 | Archers | light troops | 8 | 14 | 0 | 1 | ranged: elephants ×1.5, ranged: chariots ×1.5 |
 | Scythed chariots | chariots | 14 | – | 0 | 2 | foot ×1.5, ships: none |
+| Indian chariots | chariots | 10 | 14 | 0 | 3 | ships: none |
 | Elephants | elephants | 18 | 10 | 0 | 4 | ships: none, melee: horse ×1.5, melee: light troops ×0.75 |
 | War galleys | ships | 12 | – | 0 | 4 | ships ×2 |
 | Siege ships | ships | 8 | – | 0 | 4 | ships ×1.5 |
@@ -95,49 +100,51 @@ Every kind of unit has a **melee** damage, which counts against a unit in the ne
 | Siege engines | engines | – | 70 | 3 | 3 | ignores armor and toughness |
 | Legionaries | foot | 21 | 14, 2 times a battle | 4 | 2 | ships ×0.5, melee: elephants ×1.25 |
 | Triarii | foot | 21 | – | 4 | 1 | horse ×1.25, ships ×0.5 |
-| Warriors | foot | 18 | – | 0 | 3 | ships ×0.5 |
+| Warriors | foot | 18 | – | 0 | 3 | ships ×0.5, a charge +25% |
 | Slingers | light troops | 8 | 13 | 0 | 1 | – |
-| Hero | horse | 25 | – | 4 | 3 | elephants ×0.75, ships: none |
+| Hero | horse | 25 | – | 4 | 3 | elephants ×0.75, ships: none, a charge +30% |
 
 What that comes to for each pair, with average luck, both at full health and on open ground, before anything a unit can do is counted. Rows attack, columns are hit, and – is none at all.
 
 ### Damage table: melee
 
-| Attacker | Pha | Gua | Hop | Lev | HC | LC | HAr | Jav | Arc | Cha | Ele | Gal | SSh | TSh | WG | Eng | Leg | Tri | War | Sli | Hero |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Phalanx | 13 | 14 | 14 | 17 | 14 | 16 | 16 | 16 | 18 | 16 | 12 | 6 | 6 | 6 | 16 | 12 | 13 | 14 | 14 | 18 | 11 |
-| Guards | 13 | 14 | 15 | 18 | 14 | 17 | 17 | 17 | 19 | 17 | 13 | 6 | 6 | 6 | 17 | 13 | 14 | 15 | 15 | 19 | 12 |
-| Hoplites | 13 | 14 | 14 | 17 | 14 | 16 | 16 | 16 | 18 | 16 | 12 | 6 | 6 | 6 | 16 | 12 | 13 | 14 | 14 | 18 | 11 |
-| Levies | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 8 | 4 | 4 | 4 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Heavy cavalry | 14 | 15 | 16 | 19 | 15 | 18 | 18 | 18 | 20 | 18 | 7 | – | – | – | 18 | 13 | 14 | 16 | 15 | 20 | 13 |
-| Light cavalry | 8 | 9 | 9 | 11 | 12 | 14 | 14 | 14 | 16 | 14 | 5 | – | – | – | 11 | 11 | 8 | 9 | 9 | 16 | 10 |
-| Horse archers | 6 | 6 | 5 | 8 | 6 | 8 | 8 | 8 | 9 | 8 | 6 | – | – | – | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
-| Javelineers | 6 | 6 | 5 | 8 | 6 | 8 | 8 | 8 | 9 | 8 | 6 | 6 | 6 | 6 | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
-| Archers | 4 | 4 | 4 | 6 | 4 | 6 | 6 | 6 | 7 | 6 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 4 | 6 | 7 | 3 |
-| Scythed chariots | 13 | 13 | 14 | 18 | 9 | 11 | 11 | 11 | 13 | 11 | 8 | – | – | – | 16 | 8 | 12 | 14 | 15 | 13 | 7 |
-| Elephants | 11 | 12 | 13 | 15 | 18 | 22 | 22 | 11 | 12 | 14 | 11 | – | – | – | 14 | 11 | 11 | 13 | 13 | 12 | 15 |
-| War galleys | 7 | 7 | 7 | 10 | 7 | 10 | 10 | 10 | 11 | 10 | 7 | 14 | 14 | 14 | 9 | 6 | 6 | 7 | 8 | 11 | 6 |
-| Siege ships | 4 | 4 | 4 | 6 | 4 | 6 | 6 | 6 | 7 | 6 | 5 | 7 | 7 | 7 | 75 | 4 | 3 | 4 | 6 | 7 | 3 |
-| Troop ships | 5 | 5 | 5 | 7 | 5 | 7 | 7 | 7 | 8 | 7 | 5 | 5 | 5 | 5 | 6 | 4 | 4 | 5 | 6 | 8 | 4 |
-| Wall guards | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 8 | 13 | 13 | 13 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Legionaries | 13 | 14 | 15 | 18 | 14 | 17 | 17 | 17 | 19 | 17 | 16 | 6 | 6 | 6 | 17 | 13 | 14 | 15 | 15 | 19 | 12 |
-| Triarii | 13 | 14 | 15 | 18 | 18 | 21 | 21 | 17 | 19 | 17 | 13 | 6 | 6 | 6 | 17 | 13 | 14 | 15 | 15 | 19 | 15 |
-| Warriors | 11 | 12 | 13 | 15 | 12 | 14 | 14 | 14 | 16 | 14 | 11 | 5 | 5 | 5 | 14 | 11 | 11 | 13 | 13 | 16 | 10 |
-| Slingers | 4 | 4 | 4 | 6 | 4 | 6 | 6 | 6 | 7 | 6 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 4 | 6 | 7 | 3 |
-| Hero | 16 | 18 | 19 | 22 | 18 | 20 | 20 | 20 | 23 | 20 | 11 | – | – | – | 21 | 15 | 17 | 19 | 18 | 23 | 15 |
+| Attacker | Pha | Gua | Hop | Lev | HC | LC | HAr | Jav | Arc | Cha | ICh | Ele | Gal | SSh | TSh | WG | Eng | Leg | Tri | War | Sli | Hero |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Phalanx | 13 | 14 | 14 | 17 | 14 | 16 | 16 | 16 | 18 | 16 | 14 | 12 | 6 | 6 | 6 | 16 | 12 | 13 | 14 | 14 | 18 | 11 |
+| Guards | 13 | 14 | 15 | 18 | 14 | 17 | 17 | 17 | 19 | 17 | 15 | 13 | 6 | 6 | 6 | 17 | 13 | 14 | 15 | 15 | 19 | 12 |
+| Hoplites | 13 | 14 | 14 | 17 | 14 | 16 | 16 | 16 | 18 | 16 | 14 | 12 | 6 | 6 | 6 | 16 | 12 | 13 | 14 | 14 | 18 | 11 |
+| Levies | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 4 | 4 | 4 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Heavy cavalry | 14 | 15 | 16 | 19 | 15 | 18 | 18 | 18 | 20 | 18 | 15 | 7 | – | – | – | 18 | 13 | 14 | 16 | 15 | 20 | 13 |
+| Light cavalry | 8 | 9 | 9 | 11 | 12 | 14 | 14 | 14 | 16 | 14 | 13 | 5 | – | – | – | 11 | 11 | 8 | 9 | 9 | 16 | 10 |
+| Horse archers | 6 | 6 | 5 | 8 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | – | – | – | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
+| Javelineers | 6 | 6 | 5 | 8 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | 6 | 6 | 6 | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
+| Archers | 4 | 4 | 4 | 6 | 4 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 4 | 6 | 7 | 3 |
+| Scythed chariots | 13 | 13 | 14 | 18 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | – | – | – | 16 | 8 | 12 | 14 | 15 | 13 | 7 |
+| Indian chariots | 6 | 6 | 5 | 8 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | – | – | – | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
+| Elephants | 11 | 12 | 13 | 15 | 18 | 22 | 22 | 11 | 12 | 14 | 13 | 11 | – | – | – | 14 | 11 | 11 | 13 | 13 | 12 | 15 |
+| War galleys | 7 | 7 | 7 | 10 | 7 | 10 | 10 | 10 | 11 | 10 | 8 | 7 | 14 | 14 | 14 | 9 | 6 | 6 | 7 | 8 | 11 | 6 |
+| Siege ships | 4 | 4 | 4 | 6 | 4 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 7 | 7 | 7 | 75 | 4 | 3 | 4 | 6 | 7 | 3 |
+| Troop ships | 5 | 5 | 5 | 7 | 5 | 7 | 7 | 7 | 8 | 7 | 6 | 5 | 5 | 5 | 5 | 6 | 4 | 4 | 5 | 6 | 8 | 4 |
+| Wall guards | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 13 | 13 | 13 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Legionaries | 13 | 14 | 15 | 18 | 14 | 17 | 17 | 17 | 19 | 17 | 15 | 16 | 6 | 6 | 6 | 17 | 13 | 14 | 15 | 15 | 19 | 12 |
+| Triarii | 13 | 14 | 15 | 18 | 18 | 21 | 21 | 17 | 19 | 17 | 15 | 13 | 6 | 6 | 6 | 17 | 13 | 14 | 15 | 15 | 19 | 15 |
+| Warriors | 11 | 12 | 13 | 15 | 12 | 14 | 14 | 14 | 16 | 14 | 13 | 11 | 5 | 5 | 5 | 14 | 11 | 11 | 13 | 13 | 16 | 10 |
+| Slingers | 4 | 4 | 4 | 6 | 4 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 4 | 6 | 7 | 3 |
+| Hero | 16 | 18 | 19 | 22 | 18 | 20 | 20 | 20 | 23 | 20 | 18 | 11 | – | – | – | 21 | 15 | 17 | 19 | 18 | 23 | 15 |
 
 ### Damage table: ranged
 
-| Attacker | Pha | Gua | Hop | Lev | HC | LC | HAr | Jav | Arc | Cha | Ele | Gal | SSh | TSh | WG | Eng | Leg | Tri | War | Sli | Hero |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Horse archers | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 8 | – | – | – | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Javelineers | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 17 | 13 | 8 | 8 | 8 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Archers | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 17 | 13 | 8 | 8 | 8 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Elephants | 6 | 6 | 5 | 8 | 6 | 8 | 8 | 8 | 9 | 8 | 6 | – | – | – | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
-| Wall guards | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 8 | 13 | 13 | 13 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Siege engines | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 |
-| Legionaries | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 8 | 4 | 4 | 4 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Slingers | 8 | 8 | 8 | 11 | 8 | 10 | 10 | 10 | 12 | 10 | 8 | 8 | 8 | 8 | 10 | 7 | 7 | 8 | 9 | 12 | 6 |
+| Attacker | Pha | Gua | Hop | Lev | HC | LC | HAr | Jav | Arc | Cha | ICh | Ele | Gal | SSh | TSh | WG | Eng | Leg | Tri | War | Sli | Hero |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Horse archers | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | – | – | – | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Javelineers | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 17 | 15 | 13 | 8 | 8 | 8 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Archers | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 17 | 15 | 13 | 8 | 8 | 8 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Indian chariots | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | – | – | – | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Elephants | 6 | 6 | 5 | 8 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | – | – | – | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
+| Wall guards | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 13 | 13 | 13 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Siege engines | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 |
+| Legionaries | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 4 | 4 | 4 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Slingers | 8 | 8 | 8 | 11 | 8 | 10 | 10 | 10 | 12 | 10 | 9 | 8 | 8 | 8 | 8 | 10 | 7 | 7 | 8 | 9 | 12 | 6 |
 
 ## 5. Ground
 
@@ -145,7 +152,7 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 
 ### Terrain table
 
-| Terrain | Cover | Nerve | Pha, Gua, Hop, Lev, Jav, Arc, Leg, Tri, War, Sli | HC, LC, HAr, Hero | Cha, Eng | Ele | Gal, SSh, TSh | WG |
+| Terrain | Cover | Nerve | Pha, Gua, Hop, Lev, Jav, Arc, Leg, Tri, War, Sli | HC, LC, HAr, Hero | Cha, ICh, Eng | Ele | Gal, SSh, TSh | WG |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Plain | – | – | 1 | 1 | 1 | 1 | – | 1 |
 | Road | – | – | 1 | 1 | 1 | 1 | – | 1 |

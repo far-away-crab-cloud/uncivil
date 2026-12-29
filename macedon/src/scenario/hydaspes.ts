@@ -28,7 +28,7 @@
 //     Diodorus: 12,000 Indians killed and 9,000 taken, with 80 elephants, and nearly 1,000 Macedonians (17.89.1 to 17.89.3).
 //   - Bucephalus. He died of his wounds (Plutarch 61.1, as most said) or of old age, at thirty (Onesicritus, in the same place).
 //
-// The chariots are the kind the game has: Porus's carried six men each and had no scythes (Curtius 8.14.2 to 8.14.3). They
+// The chariots are a kind of their own: Porus's carried six men each and had no scythes (Curtius 8.14.2 to 8.14.3). They
 // stuck in the mud after the storm, which the soft ground here does to them.
 //
 // What ends it here: Porus's elephant, the unit his army cannot fight on without (`heart`). He does not run as Darius did, so
@@ -130,10 +130,10 @@ export const HYDASPES: Scenario = {
     { id: 'p_bows3', side: 'persia', type: 'archer', name: 'Indian Bowmen, Left', leader: 'Officers of King Porus', x: 14, y: 7, order: guard(14, 7, 1) },
     { id: 'p_foot4', side: 'persia', type: 'levy', name: 'Indian Foot, Fourth', leader: 'Officers of King Porus', x: 14, y: 8, order: guard(14, 8, 1) },
     // ---- the wings: cavalry, with the chariots in front of it: 5.15.7 ----
-    { id: 'p_chariots1', side: 'persia', type: 'chariot', name: 'War Chariots, Right', leader: 'Officers of King Porus', x: 13, y: 1, under: 'six men to a chariot: two with shields, two archers and two drivers who throw javelins, as Curtius counts them' },
+    { id: 'p_chariots1', side: 'persia', type: 'bowchariot', name: 'War Chariots, Right', leader: 'Officers of King Porus', x: 13, y: 1 },
     { id: 'p_horse1', side: 'persia', type: 'lighthorse', name: 'Indian Horse, Right', leader: 'Officers of King Porus', x: 14, y: 1, order: guard(14, 1, 2) },
     { id: 'p_horse2', side: 'persia', type: 'lighthorse', name: 'Indian Horse, Right Reserve', leader: 'Officers of King Porus', x: 15, y: 1, order: guard(15, 1, 2) },
-    { id: 'p_chariots2', side: 'persia', type: 'chariot', name: 'War Chariots, Left', leader: 'Officers of King Porus', x: 13, y: 9, under: 'six men to a chariot: two with shields, two archers and two drivers who throw javelins, as Curtius counts them' },
+    { id: 'p_chariots2', side: 'persia', type: 'bowchariot', name: 'War Chariots, Left', leader: 'Officers of King Porus', x: 13, y: 9 },
     { id: 'p_horse3', side: 'persia', type: 'lighthorse', name: 'Indian Horse, Left', leader: 'Officers of King Porus', x: 14, y: 9, order: guard(14, 9, 2) },
     { id: 'p_horse4', side: 'persia', type: 'lighthorse', name: 'Indian Horse, Left Reserve', leader: 'Officers of King Porus', x: 15, y: 9, order: guard(15, 9, 2) },
     // ---- Porus, on the largest elephant, behind the middle: 5.18.4 to 5.18.5; Plutarch 60.12 to 60.13 ----
@@ -186,7 +186,7 @@ export const HYDASPES: Scenario = {
       'You are Porus, king of the land beyond the Hydaspes. Alexander of Macedon crossed the river in the night, upstream, with part of his army. Your son went to stop him with the chariots, and has not come back. The river is along the bottom of the map.',
       'Your elephants stand in front of your foot. His horses will not come near them: cavalry beside an elephant has 2 less Nerve. Keep the elephants in front of the line and close to each other, and his horsemen have nowhere to charge.',
       'An elephant that is hit hard may rout, and a routed elephant runs through the units of its own side beside it. Do not crowd your foot against them.',
-      'It rained all night. Your chariots cannot cross soft ground at all, and do full damage only in their first attack. Use each of them once, on dry ground.',
+      'It rained all night. Your chariots cannot cross soft ground at all. They carry archers: ride up to 2 tiles from his men, shoot, and stay away from his spears.',
       'The rest of his army is in the camp across the river, under Craterus. It comes over the ford on turn 6, at the bottom right of the map, behind your line. The elephants you left on the bank are there to meet it.',
       "You are on your elephant behind the middle of the line. VICTORY: If you are still fighting at the end of turn 10, or if you reduce the Macedonian army below 20% of its strength, then you have won.",
       "DEFEAT: If Porus's Elephant is destroyed, your army gives up, and you have lost at once. You also lose if Macedonian infantry captures your standard, or if your army falls below 20% of its strength.",

@@ -404,6 +404,8 @@ export interface Scenario {
   oldPivot?: boolean;
   /** A replay from before 1.19.0, in a war whose kinds of unit had a table of damage in place of numbers of their own (hits.ts). */
   oldHits?: boolean;
+  /** A replay from before 1.20.0, when no kind of unit had a charge of its own (Hit.charge). */
+  oldCharge?: boolean;
   /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */
   oldRout?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */
