@@ -306,6 +306,23 @@ export const bannerMs = (watching: boolean, lines = 1): number => {
   return ms + (lines - 1) * 400;
 };
 
+/** How many seconds the words and numbers over units ("Charge!", "-19%") can be read before they fade. */
+export const UNIT_TEXT_SECONDS = { min: 1, max: 5 };
+const USUAL_UNIT_TEXT = 2;
+let unitTextSeconds = USUAL_UNIT_TEXT;
+const asUnitText = (s: unknown): number => (typeof s === 'number' && isFinite(s) ? Math.min(UNIT_TEXT_SECONDS.max, Math.max(UNIT_TEXT_SECONDS.min, Math.round(s * 2) / 2)) : USUAL_UNIT_TEXT);
+
+export const getUnitTextSeconds = (): number => unitTextSeconds;
+
+export function setUnitTextSeconds(s: number) {
+  unitTextSeconds = asUnitText(s);
+  keep('unitText', unitTextSeconds);
+}
+
+/** The same on a slider from 0 to 1, with a stop for each half second. */
+export const unitTextOnSlider = (): number => (unitTextSeconds - UNIT_TEXT_SECONDS.min) / (UNIT_TEXT_SECONDS.max - UNIT_TEXT_SECONDS.min);
+export const slideUnitText = (v: number) => setUnitTextSeconds(UNIT_TEXT_SECONDS.min + v * (UNIT_TEXT_SECONDS.max - UNIT_TEXT_SECONDS.min));
+
 /** Whether times of day are told on the clock of 24 hours or of 12. */
 export type TimeFormat = '24' | '12';
 let timeFormat: TimeFormat = '24';
@@ -465,6 +482,7 @@ export function reloadOptions() {
   dialogSeconds = typeof kept.dialogSeconds === 'number' ? halfSeconds(kept.dialogSeconds) : 4;
   turnSpeed = kept.turnSpeed === 'fast' || kept.turnSpeed === 'instant' ? kept.turnSpeed : 'normal';
   bannerTime = asBannerTime(kept.bannerTime);
+  unitTextSeconds = asUnitText(kept.unitText);
   timeFormat = kept.timeFormat === '12' ? '12' : '24';
   const rules = ADVANCED_RULES.map((r) => r.id).filter((r) => !LOOSE_RULES.includes(r) && (FIXED_RULES.includes(r) || flag(RULE + r, ON_AT_FIRST.includes(r))));
   advanced = ruleList([...rules, ...looseRules()]);

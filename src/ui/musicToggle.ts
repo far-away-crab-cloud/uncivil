@@ -24,6 +24,9 @@ import {
   setNextUnit,
   bannerOnSlider,
   getBannerTime,
+  getUnitTextSeconds,
+  slideUnitText,
+  unitTextOnSlider,
   getTurnSpeed,
   getTimeFormat,
   setScreenShake,
@@ -211,6 +214,7 @@ const HELP: Record<string, string> = {
   'Dialog speed': 'How long each line of dialog stays up when Auto dialog is on: 3 to 7 seconds.',
   'Dialog style': 'Typewriter: each line appears one letter at a time, and a click shows the rest of it. Instant: the whole line appears at once.',
   'Turn banner duration': 'How long the banner that opens each of your turns stays up: 2 to 7 seconds. At the far end, Click, it stays until you click or press Space. A click or the space bar always sends it away early.',
+  'Unit text duration': 'How long words and damage numbers over units stay up, such as Charge! and Driven back!: 1 to 5 seconds. The game does not wait for them. With computer turns set to Instant, they are not shown for its moves.',
   'Skip dialog': 'Leaves out the conversations between commanders. Orders, turn banners and the battle log still appear.',
   'Historical mode': 'Click one of your units to see a gold line to where it really went next, with a note on what it was doing.',
   'Skip historical notes': 'In historical mode, keeps the gold lines but leaves out the notes that explain them.',
@@ -498,7 +502,7 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
   // the rows top to bottom; '-' starts a new group, with a line above it
   const crabs = canDespawn(); // Despawn crab shows only while there is one
   const phone = hasTouch || phoneLayout(); // no use to a computer with a mouse
-  const order = ['music', 'sounds', 'speech', '-', 'dialog', 'history', 'colors', '-', 'style', 'terrain', 'time', 'shake', 'controls', ...(phone ? ['phone'] : []), 'computer', 'turns', 'banner', 'rules', 'records', '-', 'crabby', ...(crabs ? ['despawn'] : [])];
+  const order = ['music', 'sounds', 'speech', '-', 'dialog', 'history', 'colors', '-', 'style', 'terrain', 'time', 'shake', 'controls', ...(phone ? ['phone'] : []), 'computer', 'turns', 'banner', 'unitText', 'rules', 'records', '-', 'crabby', ...(crabs ? ['despawn'] : [])];
   const at: Record<string, number> = {};
   const lines: number[] = [];
   // rows close enough together that the whole panel, link and all, fits on the screen
@@ -702,6 +706,20 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
       set: (v) => {
         slideBanner(v);
         writeBanner();
+      },
+    }),
+  ]);
+  const unitTextValue = valueText(at.unitText);
+  const writeUnitText = () => unitTextValue.setText(`${getUnitTextSeconds()}s`);
+  writeUnitText();
+  layer.add([
+    label(at.unitText, 'Unit text duration'),
+    unitTextValue,
+    makeSlider(scene, x + sliderX, at.unitText, sliderW, {
+      get: unitTextOnSlider,
+      set: (v) => {
+        slideUnitText(v);
+        writeUnitText();
       },
     }),
   ]);
@@ -978,6 +996,19 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
       page.add(makeButton(scene, control, row(2) - 28, right - control, 56, 'Choose', () => openLabelBox(battle?.labels() ?? labelKinds(), () => battle?.refresh()), { fontSize: 19 }));
       flip(row(3), 'Screen shake', getScreenShake, setScreenShake);
       flip(row(4), NEXT, getNextUnit, setNextUnit);
+      label(row(5), 'Unit text duration');
+      const lasts = value(row(5));
+      const tell = () => lasts.setText(`${getUnitTextSeconds()}s`);
+      const unitText = makeSlider(scene, 0, 0, (right - control - 110) / K, {
+        get: unitTextOnSlider,
+        set: (v) => {
+          slideUnitText(v);
+          tell();
+        },
+        reach: 46,
+      });
+      place(control + 16, row(5), K).add(unitText);
+      tell();
       addColorChoice(scene, page, control, row(0) - 28, right - control, 56, 1.45); // last, for its list lies over the rest
     },
     Rules: () => {
