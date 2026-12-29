@@ -10,7 +10,7 @@ import { HITS } from '@setting/units';
 import { HIT_LUCK, TOUGH } from '@core/engine/hits';
 import { computeDamage, createGame, STANDARD_RULES } from '@core/engine/rules';
 import { GAUGAMELA } from '@setting/scenario/gaugamela';
-import { IN_BATTLE, inBattle, TABLES } from './rulebook';
+import { IN_BATTLE, inBattle, STEPS, stepped, TABLES } from './rulebook';
 
 const FILE = 'macedon/RULES.md';
 let rules = readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
@@ -47,6 +47,18 @@ describe('macedon/RULES.md and the game', () => {
     expect(least).toBeLessThanOrEqual(Math.round(inBattle(e)));
     expect(most).toBeGreaterThanOrEqual(Math.round(inBattle(e)));
     expect(most - least).toBeLessThanOrEqual(1);
+  });
+  it('agree on the attack that is shown step by step', () => {
+    const s = createGame({ ...GAUGAMELA, characters: [], advanced: [...STANDARD_RULES] }, 1);
+    s.terrain = s.terrain.map((row) => row.map(() => 'woods' as const));
+    const a = s.units.find((u) => u.side === 'macedon')!;
+    const d = s.units.find((u) => u.side === 'persia')!;
+    Object.assign(a, { type: STEPS.a, x: 11, y: 6, hp: STEPS.health * 10, facing: 'w', began: { x: 11, y: 6 } });
+    Object.assign(d, { type: STEPS.d, x: 10, y: 6, hp: 100, facing: 'n', faced: true });
+    s.units = [a, d];
+    s.active = 'macedon';
+    const shown = Math.round(stepped().at(-1)![2]);
+    expect([4, 5].map((luck) => computeDamage(s, a, a.hp, d, d.hp, luck))).toEqual([shown, shown]);
   });
   it('agree on the numbers in the text', () => {
     const { minRange, maxRange } = UNIT_STATS.engine;
