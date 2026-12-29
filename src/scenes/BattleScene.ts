@@ -136,6 +136,7 @@ import { addAudioControls, addToggle } from '../ui/musicToggle';
 import { BAR_H, drawBar, drawInfoPlate, PLATE_H, PLATE_Y, PLATES } from '../ui/topBar';
 import { getTally, recordTest, resetTally, tallyDetail, tallyLine } from '../ui/balanceTest';
 import { centerX, centerY, clearFront, drawTerrain, drawUnitBoxes, liftMarks, makeArrivalArrow, makeGhostUnit, makeUnitCounter, makeUnitIcon, putInFront, tileX, tileY } from '../ui/draw';
+import { headOf } from '../ui/figures';
 import { frontPages, REALLY, type FrontPage } from '../ui/frontPages';
 import { loadPicture, loadPictures, showPapers } from '../ui/newspaper';
 import { CRAB_PRINT, PAPERS, realPicture } from '@setting/scenario/papers';
@@ -3502,8 +3503,12 @@ export class BattleScene extends Phaser.Scene {
     for (const u of this.state.units) {
       const mine = u.side === this.state.active;
       const v = makeUnitCounter(this, u, mine, corpsOf(this.state).byUnit.get(u.id), commands && awaitsOrders(this.state, u), veteranStars(this.state, u), isKeyUnit(this.state, u), spent(this.state, u), hasRule(this.state, 'reprisal') && standsFirm(this.state, u), volleysLeft(this.state, u));
-      // its army's commander is with it in person: a crown over its head
-      if (inPersonWith(this.state.scenario, u)) v.add(drawCrown(this, -2, -TILE * 0.5 - 14, 24, 17));
+      // its army's commander is with it in person: a crown on top of its head, clear of the face
+      if (inPersonWith(this.state.scenario, u)) {
+        const figure = v.list[0];
+        const head = figure instanceof Phaser.GameObjects.Container ? headOf(figure) : { x: 0, y: -TILE * 0.5 };
+        v.add(drawCrown(this, head.x - 9, head.y - 10, 18, 13));
+      }
       // troops aboard: their kind on a small plate at the ship's stern, so a full ship is told from any other at a glance
       const aboard = u.carries && makeSilhouette(this, u.carries, 13, 0x1c2340);
       if (aboard) {
@@ -5625,18 +5630,20 @@ export class BattleScene extends Phaser.Scene {
     const plate = plaque(this, x + 148, y, ch.name, ch.side === 'neutral' ? 'brown' : SIDE[ch.side].look);
     this.dialogLayer.add(plate);
     const newspaper = ch.id === 'narrator' ? makeNewspaper(this, this.state.scenario.id, this.state.turn, x + 86, y + h / 2) : null;
+    // the narrator's picture is wider than a portrait
+    const left = x + (newspaper ? 168 : 156);
     const portrait = newspaper ?? makePortrait(this, ch, x + 87, y + h / 2, 132);
     this.dialogLayer.add(portrait);
     // with a crab about, nobody keeps their dignity
     const open = !newspaper && !this.note && crabAlive(this.state) ? cutOutMouth(this, portrait, ch.face ?? ch.id, CROP) : null;
     if (open) this.flapping = { open, text: line.text, ms: 0 };
     const small = this.phone.active ? 17 : 15;
-    if (ch.title) this.dialogLayer.add(this.add.text(x + 152, y + 26, ch.title, { ...lettering(small), color: '#55607f' }));
+    if (ch.title) this.dialogLayer.add(this.add.text(left, y + 26, ch.title, { ...lettering(small), color: '#55607f' }));
     const voice = { side: ch.side === 'neutral' ? undefined : ch.side };
     const said = this.film ? line.text : withChoices(line.text, this.state.scenario, voice);
     const body = this.add
-      .text(x + 152, y + (ch.title ? 50 : 34), said, { ...lettering(20), color: INK, lineSpacing: 1 })
-      .setWordWrapWidth(w - 177);
+      .text(left, y + (ch.title ? 50 : 34), said, { ...lettering(20), color: INK, lineSpacing: 1 })
+      .setWordWrapWidth(x + w - 25 - left);
     // long speeches in smaller letters
     for (const size of [23, 21, 20]) if (body.setFontSize(size).y + body.height + (line.aside ? 16 : 0) <= y + h - 38) break;
     this.dialogLayer.add(body);
@@ -5667,7 +5674,7 @@ export class BattleScene extends Phaser.Scene {
       };
     } else link();
     this.voiceLabel = this.add
-      .text(x + 152, y + h - 20, inWords(this.voiceLabelText()), { ...lettering(small), color: '#55607f' })
+      .text(left, y + h - 20, inWords(this.voiceLabelText()), { ...lettering(small), color: '#55607f' })
       .setOrigin(0, 1)
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.toggleDialogVoice())
