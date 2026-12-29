@@ -772,6 +772,8 @@ export interface Design {
   sent: number;
   /** By unit id. */
   tasks: Record<string, Task>;
+  /** Whom each unit goes for, or went for, this turn, by unit id. */
+  targets?: Record<string, string>;
 }
 
 /** A tile changed by engineers: a bridge laid or burned, or earthworks dug. */

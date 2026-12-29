@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.30.0
+
+- **The computer plans its attacks together,** on Normal and Hard, for either army and in both games. Before each attack its commander looks at everyone who has yet to act: which enemy two or more of them can destroy between them, who gives up the least to do it, and which of these gains the most. They then attack one after the other. After every attack he plans again. On Easy each unit still chooses for itself.
+- **Show commander orders** has a red arrow from each unit to the enemy it attacks.
+
 ## 1.29.0
 
 - **Both armies have a commander now,** in both games, the defenders too. He starts from the posts the battle gives his units, and each turn he looks at where the attackers really are. If they come another way than they did in history, units whose posts they have passed by leave them and help where the enemy is stronger, first at the places the army has to keep. At First Bull Run a march past Henry House Hill to Manassas Junction now draws men from the hill after it. When the danger is over they go back.

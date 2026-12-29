@@ -114,6 +114,12 @@ unit keeps to pits as it keeps to woods.
 
 ## On Normal and Hard only
 
+- **The plan of attack** (`planAttacks` in `src/engine/attacks.ts`, Normal and Hard): the commander's, before every action, for all the units of the side still to act.
+  1. For each unit, every enemy it could hit this turn, from its post if it has one, and what that attack is worth by itself (`attackWorth`). Those who still gather are left out.
+  2. For each enemy, the units that give up the least by going for him, until their average damage, less 15%, destroys him: 2 to 4 of them. The gain is 80% of his value, more if he stands on a place to win or keep, less what they give up.
+  3. The enemy with the most gain gets his group, and the rest are looked at again, until no group gains anything. Whoever is left goes for what is best alone.
+  4. In choosing its action a unit gets 2 points for the enemy its group goes for, and only 40% of the points for attacking together (below) for anybody else. It may still do something better, such as saving a place. Guns go first, then the groups in order.
+  - The computer against itself, with the plan for one side, both or none: no difference that 6 to 18 games a battle could show, in wins or in losses.
 - **Attacking together** (`together`): more points for an enemy that the units still to act can finish. The last blow goes to the least of them
   that is sure to do it.
 - **Looking ahead** (`exposure`): fewer points for a place where the enemy could hurt the unit badly next turn, so that it is not so easily
