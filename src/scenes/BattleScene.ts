@@ -101,7 +101,8 @@ import { breakingPoint, lastTurns, lossLine, starGoals, whileFull } from '../eng
 import { CRAB_BAR, makeCrabBar } from '../ui/crabBar';
 import { makeEvalBar } from '../ui/evalBar';
 import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, linePlaces, lineStep, waterNear, worksThere } from '../engine/line';
-import { enemyNear, marchLegs, marchStop, marchStops, routePath, stopsLeft, takesAt } from '../engine/march';
+import { EAGER, engage, engageReach } from '../engine/attackMove';
+import { marchLegs, marchStop, marchStops, routePath, stopsLeft, takesAt } from '../engine/march';
 import { sfx, type Voice } from '../audio/sfx';
 import { isSaying, onVoicesChanged } from '../audio/speech';
 import { planOf as campaignPlan, WAR } from '../war/campaigns';
@@ -259,7 +260,7 @@ const MOVE_MS = 90; // per tile
 const INFO_END = 482;
 /** The pictures of the orders in the menu beside a unit. */
 const DEED_PICTURE: Record<string, Picture> = {
-  Attack: 'sabers', Capture: 'capture', March: 'boots', Wait: 'watch', Guard: 'shield', Face: 'signpost', 'Go via here': 'signpost', Cancel: 'back', 'Strike crab': 'sabers', 'Take ferry': 'bridge',
+  Attack: 'sabers', Capture: 'capture', March: 'boots', 'Attack move': 'sabers', Wait: 'watch', Guard: 'shield', Face: 'signpost', 'Go via here': 'signpost', Cancel: 'back', 'Strike crab': 'sabers', 'Take ferry': 'bridge',
   [WORK_LABEL.bridge]: 'bridge', [WORK_LABEL.burn]: 'torch', [WORK_LABEL.dig]: 'spade', [WORK_LABEL.pit]: 'spade', [WORK_LABEL.mine]: 'torch', [WORK_LABEL.tend]: 'bandage', [WORK_LABEL.douse]: 'bandage',
   [WORK_LABEL.dismount]: 'boots', [WORK_LABEL.mount]: 'horse', [WORK_LABEL.spike]: 'stakes', [WORK_LABEL.clear]: 'spade', [WORK_LABEL.relieve]: 'shield', [WORK_LABEL.give]: 'boots',
 };
@@ -2978,7 +2979,7 @@ export class BattleScene extends Phaser.Scene {
           ? {
               label: 'March',
               fn: () => this.finishHumanAction({ unitId: u.id, to: d, then: 'wait' }),
-              help: 'Go this far now, then march on by itself each time you end the turn, along the dotted boxes, until it gets there. If that is an objective, infantry starts to capture it. It halts if the enemy comes within 3 tiles. Giving it other orders stops the march.',
+              help: 'Go this far now, then march on by itself each time you end the turn, along the dotted boxes, until it gets there. If that is an objective, infantry starts to capture it. It takes no notice of the enemy. Giving it other orders stops the march.',
             }
           : leavesMap(this.state, probe) && raftIn(this.state) && d.x === this.state.scenario.raft?.at.x
           ? {
@@ -2992,6 +2993,14 @@ export class BattleScene extends Phaser.Scene {
               help: 'Stay here without firing. The unit is done for this turn.',
             },
       );
+      const looks = this.pendingMarch && !this.lesson ? engageReach(this.state, u) : 0;
+      if (looks) {
+        items.push({
+          label: 'Attack move',
+          fn: () => this.attackMove(),
+          help: `Like March, but the unit goes for any enemy that can fight within ${looks} tiles of it or its way: its longest range and ${EAGER} more. It attacks him each turn if it can, and goes after him if it cannot. With nobody near, it marches on.`,
+        });
+      }
       if (!this.lesson && !this.pendingMarch && !leavesMap(this.state, probe)) {
         items.push({
           label: 'Guard',
@@ -3149,8 +3158,20 @@ export class BattleScene extends Phaser.Scene {
     if (touching() && targets.length + walls.length === 1) this.takeAim(targets[0] ?? walls[0]);
   }
 
-  /** `line`: works to go on with by itself. `walk`: the unit is still to be shown walking there. */
-  private finishHumanAction(action: UnitAction, line?: Unit['line'], walk = false) {
+  /** The selected unit marches, and goes for any enemy near its way: for one that is there already, at once. */
+  private attackMove() {
+    const [u, d] = [this.selected!, this.dest!];
+    const stops = [...this.via, this.pendingMarch!];
+    const act = engage(this.state, u, stops);
+    if (!act) return this.finishHumanAction({ unitId: u.id, to: d, then: 'wait' }, undefined, false, stops);
+    // it was shown where March would take it: it sets out again from where it stands
+    const there = act.to.x === d.x && act.to.y === d.y;
+    if (!there) this.rebuildUnits();
+    this.finishHumanAction(act, undefined, !there, stops, true);
+  }
+
+  /** `line`: works to go on with by itself. `hunts`: where an attack move goes, and `engaged` if it has an enemy to see to first. `walk`: the unit is still to be shown walking there. */
+  private finishHumanAction(action: UnitAction, line?: Unit['line'], walk = false, hunts?: Point[], engaged = false) {
     this.clearToll();
     this.turning = false;
     // new orders replace a march; marching on is only for a unit told to march that just waits
@@ -3161,11 +3182,11 @@ export class BattleScene extends Phaser.Scene {
     const far = this.pendingMarch;
     const stops = far && [...this.via, far];
     const path = unit && stops && action.then === 'wait' ? routePath(this.state, unit, stops) : null;
-    if (unit) this.setMarch(unit, path && stops ? stopsLeft(path, marchStop(this.state, unit, path, undefined, false, stops), stops) : []);
+    if (unit) this.setMarch(unit, engaged ? hunts! : path && stops ? stopsLeft(path, marchStop(this.state, unit, path, undefined, false, stops), stops) : [], !!hunts);
     if (unit) unit.line = line;
     // with an objective to take where it stops, it takes it and then marches on
-    if (unit && path && stops!.some((p) => p.x === action.to.x && p.y === action.to.y) && takesAt(this.state, unit, action.to)) {
-      this.setMarch(unit, [action.to, ...marchStops(unit)]);
+    if (unit && path && !engaged && stops!.some((p) => p.x === action.to.x && p.y === action.to.y) && takesAt(this.state, unit, action.to)) {
+      this.setMarch(unit, [action.to, ...marchStops(unit)], !!hunts);
       action = { ...action, then: 'capture' };
     }
     this.pendingMarch = null;
@@ -3297,10 +3318,11 @@ export class BattleScene extends Phaser.Scene {
     return { stop: path[at] ?? { x: u.x, y: u.y }, legs: marchLegs(this.state, u, path, at) };
   }
 
-  /** Gives a unit marching orders to each of `stops` in turn, or with none, takes them back. */
-  private setMarch(u: Unit, stops: Point[]) {
+  /** Gives a unit marching orders to each of `stops` in turn, or with none, takes them back. `hunts`: it is an attack move. */
+  private setMarch(u: Unit, stops: Point[], hunts = !!u.hunts) {
     u.march = stops.at(-1);
     u.via = stops.length > 1 ? stops.slice(0, -1) : undefined;
+    u.hunts = (hunts && stops.length > 0) || undefined;
   }
 
   /**
@@ -3442,11 +3464,6 @@ export class BattleScene extends Phaser.Scene {
         this.state.log.push(`${u.name} halts: ${why}.`);
         this.popText(centerX(u.x), centerY(u.y) - 10, 'Halt!', '#ffd84a');
       };
-      if (enemyNear(this.state, u, u)) {
-        halt('the enemy is near');
-        this.refreshPanel();
-        continue;
-      }
       let stops = marchStops(u);
       // still taking the objective it stopped for
       const here = stops[0].x === u.x && stops[0].y === u.y;
@@ -3462,8 +3479,16 @@ export class BattleScene extends Phaser.Scene {
         this.setMarch(u, []);
         continue;
       }
+      const act = u.hunts ? engage(this.state, u, stops) : null;
+      if (act) {
+        await this.execute(act, true);
+        if (this.ended()) return;
+        await this.wait(AI_PAUSE);
+        continue;
+      }
+      if (u.pinned) continue; // it goes on when it can move again
       const path = routePath(this.state, u, stops);
-      const at = path ? marchStop(this.state, u, path, undefined, true, stops) : -1;
+      const at = path ? marchStop(this.state, u, path, undefined, false, stops) : -1;
       const stop = path?.[at];
       if (!stop) {
         const held = unitAt(this.state, goal.x, goal.y)?.side === otherSide(u.side);
@@ -3477,7 +3502,6 @@ export class BattleScene extends Phaser.Scene {
       await this.execute({ unitId: u.id, to: stop, then: take ? 'capture' : 'wait' }, true);
       if (this.ended()) return;
       if (take && !takesAt(this.state, u, stop)) this.setMarch(u, left);
-      if (u.march && enemyNear(this.state, u, u)) halt('the enemy is in sight');
       await this.wait(AI_PAUSE);
     }
     await this.runCaptures();
@@ -5001,11 +5025,12 @@ export class BattleScene extends Phaser.Scene {
   private marchLeft(u: Unit): string | null {
     const path = u.march && u.side === this.state.active && routePath(this.state, u, marchStops(u));
     if (!path) return null;
-    if (!path.length) return 'Marching: stopped to take this place';
+    const what = u.hunts ? 'Attack move' : 'Marching';
+    if (!path.length) return `${what}: stopped to take this place`;
     // as on the map: the next day's march comes at the end of this turn, or of the next if it has moved already
     const days = marchLegs(this.state, u, path, -1).length - 1;
     const left = days - 1 + (u.acted ? 1 : 0);
-    return `Marching: ${left <= 0 ? 'there at the end of this turn' : `${left} turn${left > 1 ? 's' : ''} left, there on turn ${this.state.turn + left}`}`;
+    return `${what}: ${left <= 0 ? 'there at the end of this turn' : `${left} turn${left > 1 ? 's' : ''} left, there on turn ${this.state.turn + left}`}`;
   }
 
   /** A crab's commander, rank, corps and joke bonus, like a unit's commander plate. Returns the height used. */

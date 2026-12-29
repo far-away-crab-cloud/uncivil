@@ -25,6 +25,7 @@ export const ACTIONS: readonly (Action & { group: string })[] = [
   { group: 'Orders', id: 'orderCapture', name: 'Capture', keys: ['4', 'C'], places: ['battle'] },
   { group: 'Orders', id: 'orderFace', name: 'Face', keys: ['5', 'F'], places: ['battle'] },
   { group: 'Orders', id: 'orderMarch', name: 'March', keys: ['6'], places: ['battle'] },
+  { group: 'Orders', id: 'orderAttackMove', name: 'Attack move', keys: ['-'], places: ['battle'] },
   { group: 'Orders', id: 'orderVia', name: 'Go via here', keys: ['7'], places: ['battle'] },
   { group: 'Orders', id: 'orderFerry', name: 'Take ferry', keys: ['8'], places: ['battle'] },
   { group: 'Orders', id: 'orderRide', name: 'Dismount, mount up', keys: ['9', 'H'], places: ['battle'] },

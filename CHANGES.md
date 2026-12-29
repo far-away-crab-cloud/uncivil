@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.22.0
+
+- **Attack move**, a new order beside March for a place too far for one turn. The unit goes there, but attacks any enemy within its longest range and 2 tiles more, or goes after him, and then marches on.
+- **March never stops for the enemy.** It used to halt when one came within 3 tiles.
+
 ## 1.21.0
 
 - **Rather Ancient: an army feels it when its commander falls.** If the unit a commander is with is destroyed or routed, every unit they lead makes a nerve check at once. If a king or a hero falls, the whole army does. Those who fail within 3 tiles are routed, and those farther off are pinned. The card of a commander's unit says how many units would check.

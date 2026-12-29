@@ -135,6 +135,8 @@ export interface Unit {
   pinned?: boolean;
   /** It was pinned in its own side's turn, after it had moved: it stays pinned for the next one (fall.ts). */
   pinnedNext?: boolean;
+  /** Its march is an attack move: it goes for any enemy near its way (attackMove.ts). Means nothing without `march`. */
+  hunts?: true;
   /** It has broken and runs: it does nothing else until no enemy is near, and whoever attacks it destroys it (morale.ts). */
   routed?: boolean;
   /** It has been attacked in this turn, and turned to face that attack: it does not turn again before the turn ends (facing.ts). */
