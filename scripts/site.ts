@@ -672,7 +672,10 @@ ${UNIT_GROUPS.filter((g) => kinds.some((t) => UNIT_NOTES[t].group === g))
 
 /** Where a tune's recording is in the repository, and from the top of the site. */
 export const tuneSource = (t: TuneDef): string => `${W.tree}/site/music/${slug(t.title)}.m4a`;
-const tuneLink = (t: TuneDef): string => `music/${slug(t.title)}.m4a`;
+const tuneFile = (t: TuneDef): string => `music/${slug(t.title)}.m4a`;
+const root = fileURLToPath(new URL('..', import.meta.url));
+/** With a mark of what is in the recording, so that no browser goes on playing the one it kept after the tune was recorded again. */
+export const tuneLink = (t: TuneDef): string => `${tuneFile(t)}?v=${createHash('sha256').update(readFileSync(join(root, tuneSource(t)))).digest('hex').slice(0, 8)}`;
 
 /** What a recording was made from. When it differs from what made.json says, the tune has changed since, and has to be recorded again. */
 export const madeFrom = (t: TuneDef): string => createHash('sha256').update(JSON.stringify([t.bpm, t.style, t.fiddle ?? false, t.abc, t.harmony ?? '', ...(t.band ? [t.band] : [])])).digest('hex').slice(0, 16);
@@ -715,7 +718,7 @@ function musicPage(): { page: Page; copies: Copy[] } {
 <p><a class="play" href="${top}">Play the game</a></p>
 ${groups.map(([name, here]) => `<h2>${name}</h2>\n${PLAYED_TUNES.filter(here).map((t) => tuneEntry(t, top)).join('\n')}`).join('\n')}`,
   );
-  return { page: { file, html, listed: true }, copies: PLAYED_TUNES.map((t) => ({ from: tuneSource(t), to: tuneLink(t) })) };
+  return { page: { file, html, listed: true }, copies: PLAYED_TUNES.map((t) => ({ from: tuneSource(t), to: tuneFile(t) })) };
 }
 
 /** What a page was when it last changed: kept on the site itself (site-pages.json), so that the next build can tell. */
