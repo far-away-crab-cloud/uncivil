@@ -8,6 +8,7 @@ import { GRANICUS } from './granicus';
 import { HYDASPES } from './hydaspes';
 import { ILIPA } from './ilipa';
 import { ISSUS } from './issus';
+import { METAURUS } from './metaurus';
 import { TRASIMENE } from './trasimene';
 import { TREBIA } from './trebia';
 import { TYRE } from './tyre';
@@ -19,7 +20,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, ILIPA, ZAMA];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, METAURUS, ILIPA, ZAMA];
 
 export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -79,6 +80,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'Since Lake Trasimene Rome has followed him about at a safe distance, which was sensible, and which nobody could stand any longer. This year the Senate has raised eight legions at once, which it had never done before, and sent both consuls with them. Hannibal has taken the grain store at Cannae. The army of Rome has come to take it back.',
     persia:
       'Hannibal has been in Italy for two years, with no town of his own and no road home. He has won every battle, and the allies of Rome have still not left it. After Trasimene the Romans would not fight him. So he has taken their grain at Cannae, where the country is flat and his horsemen can ride, and has waited. Now they have come, all of them, with two consuls who do not agree about anything.',
+  },
+  [METAURUS.id]: {
+    macedon:
+      'It is nine years since Cannae. Rome has not asked for peace, has twenty-three legions in the field, and has kept Hannibal shut up in the south of Italy. Now his brother Hasdrubal has slipped out of Spain past Scipio, and has come down from the Alps with a second army. Four Gauls and two Numidians, with a letter from him to Hannibal, rode the whole length of Italy, got lost near Tarentum, and were brought to Consul Nero. It says that the brothers are to meet in Umbria.',
+    persia:
+      'Hannibal has been in Italy for eleven years, and what he needs is another army. His brother Hasdrubal has got one out of Spain and over the Alps, in much less time than Hannibal took, on roads that Hannibal had made, and has written to him to come and meet it in Umbria. There has been no answer. Hasdrubal supposes that the letter is late.',
   },
   [ILIPA.id]: {
     macedon:

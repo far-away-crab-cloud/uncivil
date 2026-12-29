@@ -66,6 +66,16 @@ export const COMMANDS: Record<string, Command[]> = {
     ]),
   ],
   // Polybius 11.20 to 11.24, and Livy 28.13 to 28.15 for Silanus and the slingers
+  // Livy 27.48
+  'metaurus-207bc': [
+    army('Army of the Two Consuls', 'Livius', 'm_horse m_livius1 m_livius2 m_livius3 m_livius4', [
+      corps('The Middle', 'Porcius Licinus', 'm_velites m_porcius1 m_porcius2'),
+      corps('The Men from the South', 'Nero', 'm_nero m_nero1 m_nero2 m_nerohorse'),
+    ]),
+    army('Army of Hasdrubal', 'Hasdrubal', 'p_hasdrubal p_horse p_spaniards1 p_spaniards2 p_spaniards3 p_libyans p_elephants1 p_elephants2 p_ligurians1 p_ligurians2 p_ligurians3 p_slingers p_sleepers', [
+      corps('Gauls', 'Celtic chief', 'p_gauls1 p_gauls2'),
+    ]),
+  ],
   'ilipa-206bc': [
     army('Roman Army in Spain', 'Scipio', 'm_scipio', [
       corps('Right Wing', 'Scipio', 'm_hastati2 m_allies2 m_principes2 m_triarii2 m_velites2 m_horse2'),

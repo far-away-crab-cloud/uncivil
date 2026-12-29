@@ -45,6 +45,21 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Tuoro_sul_Trasimeno', own: false,
   },
   {
+    id: 'metaurus', name: 'The river Metaurus', where: 'In the Marche; it comes to the Adriatic by Fano', on: 'metaurus-207bc',
+    about: 'It winds between steep banks, and Hasdrubal followed it all night and always came out at the same river. Nobody knows which bend the battle was at. The road along it through the mountains is the one that Consul Flaminius had built.',
+    page: 'Metauro', own: true,
+  },
+  {
+    id: 'the-hill-of-the-gauls', name: 'The hill of the Gauls', where: "On Hasdrubal's left", on: 'metaurus-207bc',
+    about: 'It was so steep that the Gauls on it and Nero in front of it could not get at each other. Hasdrubal had put them there because he trusted them least. When all was over they had hardly fought.',
+    page: 'Battle_of_the_Metaurus', own: false,
+  },
+  {
+    id: 'hasdrubals-camp-metaurus', name: "Hasdrubal's camp", where: 'On the bank of the Metaurus', on: 'metaurus-207bc',
+    about: 'He had meant to spend no more time here than it took to find a ford. The Romans found many of the Gauls asleep on their straw, and prisoners worth more than 300 talents.',
+    page: 'Battle_of_the_Metaurus', own: false,
+  },
+  {
     id: 'cannae', name: 'The plain of Cannae', where: 'By the river Ofanto in Apulia, not far from Barletta', on: 'cannae-216bc',
     about: 'Hannibal had taken the hill of Cannae for the grain that the Romans kept there. The plain below it is flat and without trees, which suited his horsemen. There is a museum on the hill now, and a column on the edge of it that looks out over the field.',
     page: 'Cannae', own: true,
@@ -247,7 +262,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
+const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

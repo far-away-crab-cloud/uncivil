@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.14.0
+
+- **Rather Ancient: the Metaurus, June 22, 207 BC.** Hannibal's brother Hasdrubal has brought a second army over the Alps, and Consul Nero has marched the length of Italy to stop him. The Romans have ten turns to take Hasdrubal's camp. Nero stands in front of a hill that he cannot climb, and can take his men round behind the army to the other end of the line. It comes after Cannae in both campaigns of the war with Hannibal.
+
 ## 1.13.0
 
 - **Rather Ancient: Lake Trasimene, June 21, 217 BC.** Consul Flaminius marches his army into a trap between the hills and the lake, in the mist. Lead Hannibal down from the hills onto the column, or lead the Romans and hold on until the mist lifts at the end of turn 8. If Flaminius is killed, his army runs. It is the second battle in both campaigns of the war with Hannibal.

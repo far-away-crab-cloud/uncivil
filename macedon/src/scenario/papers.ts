@@ -365,6 +365,38 @@ export const PAPERS: Record<string, BattlePapers> = {
     // no picture yet: the scroll is printed without one
     pictures: {},
   },
+  'metaurus-207bc': {
+    place: 'The river Metaurus, in Umbria',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Metaurus',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'The Second Hannibal Is Stopped',
+        deck: 'There were two consuls where there should have been one.',
+        text: 'The herald of the Romans announces: on the river Metaurus the consuls Livius and Nero have beaten the army that Hasdrubal brought over the Alps, and the two brothers will not meet. Nero has already gone back to his camp in the south, where, as far as Hannibal knows, he has been the whole time. The Senate asks everybody not to mention it.',
+      },
+      persia: {
+        headline: 'Hasdrubal Beats Two Consuls at Once',
+        deck: 'One of them was supposed to be somewhere else.',
+        text: 'The herald of Carthage announces: on the river Metaurus Hasdrubal, son of Hamilcar, has beaten Livius, whom he expected, and Nero, whom he did not. There is now nobody between him and his brother but some farmers, and a camp in the south with a great many fires in it and no consul.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Hasdrubal Still Has His Camp',
+        deck: 'Consul Nero has a long walk home.',
+        text: 'The herald of Carthage announces: the consuls attacked Hasdrubal on the Metaurus all day, and he is where he was this morning, except that he is awake. Consul Nero has to be back in the south before Hannibal misses him, and has been seen looking at the sun.',
+      },
+    },
+    history: {
+      headline: 'Nero Marches the Length of Italy and Beats Hasdrubal',
+      deck: 'Hannibal had been waiting for that army for eleven years.',
+      text: 'The Romans caught the letter that told Hannibal where to meet his brother. Consul Nero left his camp facing Hannibal by night with 7,000 men, marched some 250 miles in about a week, and joined Consul Livius without Hasdrubal seeing it. Hasdrubal heard two trumpets, understood, and tried to get away over the Metaurus in the dark. On the day Nero could not get at the Gauls in front of him, and took his men round behind the Roman army to the other end. That broke Hasdrubal\'s line. He rode into the Romans and was killed. Nero was back in the south six days later, and had his head thrown in front of Hannibal\'s outposts.',
+      losses: 'Hasdrubal lost 10,000 men killed and the Romans 2,000, says Polybius. Livy has 56,000 and 8,000, about as many as at Cannae the other way round, which is likely why.',
+    },
+    // no picture yet: the scroll is printed without one
+    pictures: {},
+  },
   'ilipa-206bc': {
     place: 'Ilipa, Spain',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Ilipa',

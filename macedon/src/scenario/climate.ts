@@ -2,7 +2,7 @@
 //
 // Gaugamela was fought on a dry, dusty day (Curtius 4.15 on the dust). The figures are today's averages for Mosul, the nearest
 // city that has them, rounded: nobody measured the weather of 331 BC, and they are here so that an October day in Assyria is
-// warm and almost never wet. The Granicus has those of Çanakkale and Issus those of İskenderun and the Persian Gates those of Yasuj, and Tyre its own, the Trebia those of Piacenza, Lake Trasimene those of Perugia, Cannae those of Barletta, Ilipa those of Seville and Zama those of El Kef, from memory and roughly.
+// warm and almost never wet. The Granicus has those of Çanakkale and Issus those of İskenderun and the Persian Gates those of Yasuj, and Tyre its own, the Trebia those of Piacenza, Lake Trasimene those of Perugia, Cannae those of Barletta, the Metaurus those of Pesaro, Ilipa those of Seville and Zama those of El Kef, from memory and roughly.
 import type { Climate, Scenario } from '@core/engine/types';
 
 interface Station {
@@ -89,6 +89,14 @@ export const STATIONS = {
     snow: [2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
     sun: [36, 40, 46, 50, 56, 62, 72, 70, 60, 50, 36, 32],
   },
+  pesaro: {
+    city: 'Pesaro',
+    high: [46, 49, 55, 62, 71, 78, 83, 83, 76, 66, 56, 48],
+    low: [33, 34, 38, 44, 52, 59, 63, 63, 57, 49, 41, 35],
+    wet: [7, 6, 7, 8, 7, 6, 5, 5, 6, 7, 9, 8],
+    snow: [2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    sun: [32, 38, 46, 52, 60, 64, 74, 70, 60, 48, 32, 28],
+  },
   barletta: {
     city: 'Barletta',
     high: [54, 55, 59, 65, 74, 82, 87, 87, 80, 71, 62, 56],
@@ -125,7 +133,7 @@ export function climateOf(id: StationId, month: number): Climate {
 }
 
 /** The city whose weather a battle has, where it is not Mosul's. */
-const NEAREST: Record<string, StationId> = { 'chaeronea-338bc': 'livadeia', 'granicus-334bc': 'canakkale', 'issus-333bc': 'iskenderun', 'gates-330bc': 'yasuj', 'hydaspes-326bc': 'jhelum', 'tyre-332bc': 'tyre', 'trebia-218bc': 'piacenza', 'trasimene-217bc': 'perugia', 'cannae-216bc': 'barletta', 'ilipa-206bc': 'seville', 'zama-202bc': 'kef' };
+const NEAREST: Record<string, StationId> = { 'chaeronea-338bc': 'livadeia', 'granicus-334bc': 'canakkale', 'issus-333bc': 'iskenderun', 'gates-330bc': 'yasuj', 'hydaspes-326bc': 'jhelum', 'tyre-332bc': 'tyre', 'trebia-218bc': 'piacenza', 'trasimene-217bc': 'perugia', 'cannae-216bc': 'barletta', 'metaurus-207bc': 'pesaro', 'ilipa-206bc': 'seville', 'zama-202bc': 'kef' };
 
 /** The battle with weather that changes. A lesson goes as planned. */
 export function withClimate(sc: Scenario): Scenario {
