@@ -44,14 +44,14 @@ describe("The computer's commander", () => {
   });
 
   const strung = () =>
-    battle(24, [u('first', US, 8, 3), u('second', US, 0, 2), u('third', US, 0, 3), u('fourth', US, 0, 4), guard('g1', 14, 3), guard('g2', 14, 2)], { objectives: [goal('hill', 14, 3)] });
+    battle(24, [u('first', US, 6, 3), u('second', US, 0, 2), u('third', US, 0, 3), u('fourth', US, 0, 4), guard('g1', 14, 3), guard('g2', 14, 2)], { objectives: [goal('hill', 14, 3)] });
 
   it('waits for the others out of reach of the enemy, and then goes in', () => {
     const s = strung();
     turn(s);
     expect(s.designs![US]!.go).toBe(false);
-    // the enemy moves 3 and shoots 2
-    expect(manhattan(the(s, 'first'), the(s, 'g1'))).toBeGreaterThan(5);
+    // the enemy moves 4 and shoots 2
+    expect(manhattan(the(s, 'first'), the(s, 'g1'))).toBeGreaterThan(6);
     endTurn(s);
     for (let n = 0; n < 200 && !s.result && !(s.active === US && s.designs![US]!.go); n++) {
       const a = nextAIAction(s);

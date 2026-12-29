@@ -16,10 +16,10 @@ it('is at its best on Normal and Hard, and when no player faces it, but not on E
 });
 
 it('knows how far a unit can strike, over the ground that it has to cross', () => {
-  const s = field(['.......', '~~~~~~~', '.......'], [u('a', 'union', 0, 0), u('guns', 'confederate', 6, 2, 'artillery')]);
+  const s = field(['........', '~~~~~~~~', '........'], [u('a', 'union', 0, 0), u('guns', 'confederate', 7, 2, 'artillery')]);
   const [foot, guns] = [strikes(s, the(s, 'a')), strikes(s, the(s, 'guns'))];
-  expect([foot.has('5,0'), foot.has('6,0'), foot.has('0,2')]).toEqual([true, false, true]); // a musket carries over the river
-  expect([guns.has('4,2'), guns.has('0,2')]).toEqual([true, false]);
+  expect([foot.has('6,0'), foot.has('7,0'), foot.has('0,2')]).toEqual([true, false, true]); // a musket carries over the river
+  expect([guns.has('5,2'), guns.has('0,2')]).toEqual([true, false]);
 });
 
 it('counts an attack that others can finish for more, and one that they cannot for no more', () => {
@@ -71,10 +71,10 @@ it('does the same in a battle that was put away and taken out again', () => {
 
 it('leaves the bait alone on Normal, and takes it on Easy', () => {
   const takes = (d: Difficulty) => {
-    // a worn-out unit in front of a whole line, and one brigade that holds its ground, with nobody to help it
+    // a unit that is hardly hurt in front of a whole line, and one brigade that holds its ground, with nobody to help it
     const s = field(open(11, 7), [
       { ...u('a', 'union', 1, 3), order: { kind: 'hold', radius: 4 } },
-      u('bait', 'confederate', 5, 3, 'infantry', 70),
+      u('bait', 'confederate', 5, 3, 'infantry', 90),
       ...[0, 1, 2, 4, 5, 6].map((y) => u(`line${y}`, 'confederate', 6, y)),
     ]);
     return nextAIAction(against(s, d))!.then === 'attack';

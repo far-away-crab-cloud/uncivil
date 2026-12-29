@@ -24,7 +24,7 @@ const SHORT: Record<UnitType, string> = {
 
 /** What a trait means to whoever plays. Those that are only for the code are left out. */
 const SAYS: Partial<Record<string, string>> = {
-  frontStrong: 'Hedge of pikes', oneCharge: 'One charge', frightensHorses: 'Frightens horses', inspires: 'Hero', batters: 'Batters walls', scatters: 'Stones scatter', overWalls: 'Throws over cover', relieves: 'Line relief', givesGround: 'Gives ground',
+  frontStrong: 'Hedge of pikes', oneCharge: 'One charge', frightensHorses: 'Frightens horses', inspires: 'Hero', batters: 'Batters walls', stuns: 'Stuns', scatters: 'Stones scatter', overWalls: 'Throws over cover', relieves: 'Line relief', givesGround: 'Gives ground',
 };
 
 function units(): string {

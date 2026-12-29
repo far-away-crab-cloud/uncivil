@@ -49,24 +49,24 @@ describe('a unit that the battle sends somewhere', () => {
   });
 
   it('marches as far as it can toward its place each time its side ends the turn, and is free once the turns are over', () => {
-    const s = line();
+    const s = line(order({ units: { a: { x: 11, y: 1 } } }));
     turns(s, 2);
     const a = the(s, 'a');
     const info = endTurn(s);
-    expect(info.marched).toEqual([{ id: 'a', path: [{ x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }] }]); // infantry goes 3 tiles of open field
-    expect([a.x, a.y]).toEqual([4, 1]);
+    expect(info.marched).toEqual([{ id: 'a', path: [{ x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }, { x: 5, y: 1 }] }]); // infantry goes 4 tiles of open field
+    expect([a.x, a.y]).toEqual([5, 1]);
     expect(a.errand).toBeUndefined(); // it is the enemy's turn
     expect(s.log.at(-1)).toBe('a marches off, as ordered.');
     endTurn(s);
     expect(s).toMatchObject({ turn: 3, active: 'union' });
-    expect(a).toMatchObject({ errand: { x: 9, y: 1 }, acted: true });
-    expect(endTurn(s).marched![0].path.at(-1)).toEqual({ x: 7, y: 1 });
+    expect(a).toMatchObject({ errand: { x: 11, y: 1 }, acted: true });
+    expect(endTurn(s).marched![0].path.at(-1)).toEqual({ x: 9, y: 1 });
     endTurn(s);
     expect(s).toMatchObject({ turn: 4, active: 'union' });
     expect(a).toMatchObject({ moved: false, acted: false }); // not there yet, but the order has run out
     expect(a.errand).toBeUndefined();
     expect(endTurn(s).marched).toBeUndefined();
-    expect([a.x, a.y]).toEqual([7, 1]);
+    expect([a.x, a.y]).toEqual([9, 1]);
   });
 
   it('is free as soon as it is there, and is not marched back if it leaves again', () => {
@@ -146,7 +146,7 @@ describe('Chickamauga', () => {
 
   it('is replayed without the order if it was fought before there was one', () => {
     const record = new Recorder(start(b, 'standard', 1), { battle: b.id, mode: 'watch', annihilation: false, advanced: [], build: 'test' }).finish(null, 1);
-    expect(record.fires).toBe(58);
+    expect(record.fires).toBe(59);
     expect(new Player(record).begin()!.scenario.errand).toEqual(b.errand);
     expect(new Player({ ...record, fires: 24 }).begin()!.scenario.errand).toBeUndefined();
   });

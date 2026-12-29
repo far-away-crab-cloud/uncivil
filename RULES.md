@@ -32,17 +32,17 @@ The units, the ground and the battles in these tables are the Civil War's. Those
 
 | Unit | Move | Range | Moves and attacks | Takes objectives | Nerve |
 | --- | --- | --- | --- | --- | --- |
-| Infantry | 3 | 1–2 | yes | yes | 6 |
-| Cavalry | 6 | 1 | yes | no | 6 |
-| Dismounted Cavalry | 3 | 1–2 | yes | yes | 6 |
+| Infantry | 4 | 1–2 | yes | yes | 6 |
+| Cavalry | 7 | 1 | yes | no | 6 |
+| Dismounted Cavalry | 4 | 1–2 | yes | yes | 6 |
 | Artillery | 4 | 2–3 | no | no | 7 |
 | Horse Artillery | 5 | 2 | yes | no | 7 |
 | Mortars | 2 | 3–5 | no | no | 7 |
-| Sharpshooters | 3 | 1–3 | no | no | 7 |
-| Civilians | 3 | – | – | no | – |
+| Sharpshooters | 4 | 1–3 | no | no | 7 |
+| Civilians | 4 | – | – | no | – |
 | Wagons | 4 | – | – | no | 5 |
-| Engineers | 3 | 1–2 | yes | no | 6 |
-| Signal Corps | 3 | – | – | no | 5 |
+| Engineers | 4 | 1–2 | yes | no | 6 |
+| Signal Corps | 4 | – | – | no | 5 |
 | Ambulances | 4 | – | – | no | 5 |
 | Ironclads | 3 | 1–3 | yes | no | 8 |
 | Gunboats | 5 | 1–3 | yes | no | 7 |
@@ -128,7 +128,7 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
 
 ### Stunning
 
-1. A hit by artillery, horse artillery or mortars that takes at least 20% of the health the target had left can stun it for the rest of the turn. It then makes a saving throw: the chance to fail, and be stunned, is the share it lost. Infantry at full health that loses 27 of its 100 is stunned 27% of the time, and one that loses 19 never is.
+1. A hit by artillery, horse artillery or mortars, and in Rather Ancient by siege engines and siege ships, that takes at least 20% of the health the target had left can stun it for the rest of the turn. It then makes a saving throw: the chance to fail, and be stunned, is the share it lost. Infantry at full health that loses 27 of its 100 is stunned 27% of the time, and one that loses 19 never is.
 2. The target still fires back at the guns that stunned it, if it can: the two volleys count as fired together.
 3. Only an attack stuns, not return fire. Ships do not stun and are not stunned, nor are artillery, mortars and sharpshooters.
 4. A unit stunned by artillery moves and attacks as usual on its own next turn.
@@ -458,6 +458,17 @@ Hot shot can set the barracks alight. Infantry and engineers of the fort can put
 | E. Porter Alexander | Confederate | Chief of artillery | +1 artillery range | – |
 | William Pegram | Confederate | Boy gunner | +1 artillery range | – |
 
+### When a commander falls
+
+If the unit a commander is with is destroyed or routed by an attack or by the answer to one, the units under that commander make a nerve check at once:
+
+1. The commander has to be on the map with a unit of their own, one that has their name as its leader. A commander who leads no unit in person cannot fall.
+2. The units that the commander leads make the check. For a king or a hero, whom only Rather Ancient has, it is the whole army.
+3. Each holds as many times in 10 as its own Nerve says. Nothing counts for or against it: no commander, no friend beside it, no wall.
+4. A unit that fails within 3 tiles of where the commander stood is **routed**. One farther off is **pinned** and does not move on its side's next turn, or for the rest of this one if it is its side's turn and it has not moved yet.
+5. A unit that is routed by this sets off no more checks, unless it has a commander of its own with it.
+6. Units that are running already and ships make no check. Where the fall of a commander ends the battle, it ends at once.
+
 ## 9. Reinforcements
 
 1. They arrive at the start of their side's turn, on the turn the battle sets, and may act at once.
@@ -726,7 +737,7 @@ Only for whoever presses Get crabby. While it lives the war waits: the armies ca
 
 ## 16. Rules that no unit of this war uses
 
-The engine under this game is made for other games too, and nine of its rules are for kinds of unit, and of ground, that the Civil War does not have. A game says which of its kinds each belongs to. For the ancient one, Rather Ancient, [macedon/RULES.md](macedon/RULES.md) has the units, their numbers and the battles, and everything in this file holds there too.
+The engine under this game is made for other games too, and eight of its rules are for kinds of unit, and of ground, that the Civil War does not have. A game says which of its kinds each belongs to. For the ancient one, Rather Ancient, [macedon/RULES.md](macedon/RULES.md) has the units, their numbers and the battles, and everything in this file holds there too.
 
 1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
 2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.
@@ -736,7 +747,6 @@ The engine under this game is made for other games too, and nine of its rules ar
 6. **Stones that scatter.** A kind that throws heavy stones does huge damage to a unit, but hits the tile it aims at only 40% of the time. Otherwise the stone comes down on one of the tiles around it, corners too, each as likely, but never off the map or on the thrower. Whoever is there takes the full damage and may lose their nerve, of either side; one's own men do not fire back. If the stone comes down on a city wall, aimed there or not, the wall is battered as well. A throw at a city wall never strays, whether somebody stands on it or not.
 7. **Line relief.** A kind that fights in lines can, after moving, **Relieve** a unit of its own side beside it that fights in lines too and has less health: the two change places. The relieved unit may already have moved and attacked this turn. Neither can be routed. Both are done for the turn, and nobody attacks them for changing places.
 8. **Giving ground.** A kind that can give way in good order can, after moving, **Give ground**. It is then done for the turn. Until its side's next turn, an attack by an enemy beside it that meets its front does 40% less damage, and calls for no nerve check. It fires back as usual, and then steps back one tile, chosen as for a unit that is driven back ([morale](#morale)). The attacker goes after it, onto the tile it left, if he can stand there. This happens at every such attack in the turn. An attack at its side, from behind or from a distance is like any other, also where the unit turns to face it: what counts is the way it stood before, and so is every attack while it is pinned or stunned, stands behind works, or has no free tile to go to. A place its side has to keep, when it steps back from one, cannot be captured before the turn ends.
-9. **A commander falls.** A war can say that its armies hang on their commanders. When the unit that a commander is with is destroyed or routed, every unit they lead makes a nerve check, and the whole army does for a king or a hero. Each holds as many times in 10 as its own Nerve says, with nothing counted for or against it. One that fails within 3 tiles of the commander is routed, and one farther off is pinned. A unit routed by this sets off no more checks, unless a commander is with it.
 
 ## Changing a rule
 

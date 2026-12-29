@@ -210,7 +210,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   ramship: {
     group: 'Sieges',
     arms: { melee: 'A battering ram on deck', armor: 'None: two hulls of planks lashed together' },
-    card: `Batters a wall: up to -${BATTER} strength a turn`,
+    card: `Batters a wall: up to -${BATTER} strength a turn. Stuns`,
     tips: [
       `Click a city wall it can reach to attack it, diagonally too: up to ${BATTER} off the wall's strength each turn, less when the ship is hurt. Whoever stands on that part of the wall is badly hurt by the same attack.`,
       'Two on the same tile of wall bring it down in half the time. A weak stretch of wall is worth the longer way round.',
@@ -240,7 +240,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   engine: {
     group: 'Sieges',
     arms: { ranged: 'Stones of 25 kilograms and more', armor: 'None: it is made of heavy beams' },
-    card: `Batters a wall: up to -${BATTER} strength a turn`,
+    card: `Batters a wall: up to -${BATTER} strength a turn. Stuns`,
     tips: [
       'It throws stones 2 to 6 tiles, over a wall too, and cannot move and throw in the same turn. Keep it back: the men on a wall reach 3.',
       `A stone thrown at a unit that is not on a wall does huge damage, but only ${ON_TARGET * 100}% come down on it. The rest land on a tile around it, and hit whoever is there, your own men too.`,

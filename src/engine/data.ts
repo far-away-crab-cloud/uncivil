@@ -8,6 +8,8 @@ export { BASE_DAMAGE, TERRAIN, UNIT_STATS };
 export interface UnitStats {
   label: string;
   move: number;
+  /** What it was in a replay from before 1.28.0 (Scenario.oldPace), if it was another. */
+  moveBefore?: number;
   minRange: number;
   maxRange: number;
   /** The most it was in a replay from before HITS (Scenario.oldHits), for a kind that fires back: with more reach it would answer what it did not. */

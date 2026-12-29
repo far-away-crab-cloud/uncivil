@@ -5120,7 +5120,7 @@ export class BattleScene extends Phaser.Scene {
         if (gives) out.push(`It gives ground: -${Math.round(GIVE_CUT * 100)}% damage, it steps back, and your unit follows it`);
         const charge = chargeBonus(this.state, probe, target);
         if (charge) out.push(`A charge of ${hitOf(probe.type)?.charge ? CHARGE_RUN : RIDE_RUN} tiles or more: +${Math.round(charge * 100)}% damage`);
-        const [least, most] = [f.minDamage, f.maxDamage].map((d) => Math.round(stunChance(probe, target, d, inCannonade(this.state, probe)) * 100));
+        const [least, most] = [f.minDamage, f.maxDamage].map((d) => Math.round(stunChance(this.state, probe, target, d, inCannonade(this.state, probe)) * 100));
         if (most && !target.shaken && !target.stunned) out.push(`Chance to stun: ${fromTo(least, most)}`);
         const nerve = target.routed || gives ? null : moraleForecast(this.state, this.dest, target, f.minDamage, f.maxDamage);
         if (target.routed) out.push('Routed: any attack destroys it');
@@ -5210,7 +5210,7 @@ export class BattleScene extends Phaser.Scene {
       if (!firing && spent(this.state, focus) && !nerveReplies(this.state)) out.push('Has fired back, and cannot again this turn');
       if (focus.fled && focus.side !== this.state.active) out.push('Routed this turn, and got away: only cavalry can attack it before the turn ends');
       if (focus.stunned) out.push('Stunned by the mine: cannot fire back or act');
-      else if (focus.shaken) out.push('Stunned by artillery: cannot fire back this turn');
+      else if (focus.shaken) out.push('Stunned: cannot fire back this turn');
       const gun = this.mode === 'selected' && !ghost && focus.side !== this.selected?.side ? this.selected : null;
       const far = gun ? attackRange(this.state, gun, gun) : null;
       if (gun && far && manhattan(gun, focus) >= far.min && manhattan(gun, focus) <= far.max && !canFireAt(this.state, gun, gun, focus)) out.push(`Cover in between: ${gun.name} cannot hit it from here`);

@@ -759,11 +759,11 @@ export const ARTILLERY: UnitType[] = kindsThat('battery');
 export const STUN_LEAST = 0.2;
 
 /**
- * The chance, 0-1, that a hit by artillery stuns whoever it hits: the share it takes of the health the unit had left, if that is STUN_LEAST or more.
+ * The chance, 0-1, that a hit by artillery, or by another kind that stuns, stuns whoever it hits: the share it takes of the health the unit had left, if that is STUN_LEAST or more.
  * Ships do not stun and are not stunned, and nor is a unit that never fires back anyway.
  */
-export function stunChance(attacker: Unit, defender: Unit, damage: number, sure = false): number {
-  if (!ARTILLERY.includes(attacker.type) || isBoat(defender) || UNIT_STATS[defender.type].indirect || defender.hp <= 0) return 0;
+export function stunChance(state: GameState, attacker: Unit, defender: Unit, damage: number, sure = false): number {
+  if (!(can(attacker.type, 'battery') || (can(attacker.type, 'stuns') && !state.scenario.oldPace)) || isBoat(defender) || UNIT_STATS[defender.type].indirect || defender.hp <= 0) return 0;
   if (sure && damage > 0) return 1;
   const share = Math.min(1, damage / defender.hp);
   return share >= STUN_LEAST ? share : 0;
@@ -909,7 +909,7 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   const charge = !outright && !stray && chargeBonus(state, attacker, defender) > 0;
   const back = outright || stray || own ? null : givesTo(state, attacker, defender);
   const damage = outright ? defender.hp : Math.min(defender.hp, computeDamage(state, attacker, attacker.hp, defender, defender.hp, luck));
-  const stun = state.scenario.fireRules === 0 ? 0 : stunChance(attacker, defender, damage, inCannonade(state, attacker));
+  const stun = state.scenario.fireRules === 0 ? 0 : stunChance(state, attacker, defender, damage, inCannonade(state, attacker));
   defender.hp -= damage;
   if (!own) state.dealt[attacker.id] = (state.dealt[attacker.id] ?? 0) + damage;
   recordLoss(state, defender.side, defender.type, damage, defender.hp <= 0);
