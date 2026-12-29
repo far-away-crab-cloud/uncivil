@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.10.0
+
+- **Rather Ancient: Ilipa, May 206 BC.** The last army of Carthage in Spain, led as Scipio or as Hasdrubal son of Gesco. Scipio's best men are on his wings, opposite Hasdrubal's weakest, and Hasdrubal's best are in the middle with nobody worth fighting. Hasdrubal wins if he still holds his camp when the storm breaks at the end of turn 10. It is in both campaigns, before Zama.
+- **Polybius and Livy tell the battles of Rome and Carthage,** and disagree about them.
+
 ## 1.9.0
 
 - **Rather Ancient: Zama, October 202 BC.** The first battle of a second war, between Rome and Hannibal, led as Scipio or as Hannibal. Hannibal has eighty elephants and three lines of foot. The horsemen of both sides have chased each other off the map, and Rome's come back behind Hannibal's line on turn 7. He wins if he still holds his camp at the end of turn 11.

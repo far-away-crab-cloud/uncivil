@@ -5,6 +5,7 @@ import { GAUGAMELA } from './gaugamela';
 import { GATES } from './gates';
 import { GRANICUS } from './granicus';
 import { HYDASPES } from './hydaspes';
+import { ILIPA } from './ilipa';
 import { ISSUS } from './issus';
 import { TYRE } from './tyre';
 import { ZAMA } from './zama';
@@ -15,7 +16,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, ZAMA];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, ILIPA, ZAMA];
 
 export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -57,6 +58,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'Darius is dead, murdered by his own satrap, and King Alexander is Great King in his place. He has spent three years in the far north-east of the empire, and has now come down through the mountains into India, which the Persians once claimed. The king of Taxila has joined him. Porus, whose country is across the next river, has been asked to submit, and has replied that he will meet King Alexander at the Hydaspes, under arms. He is there, with two hundred elephants, and the river is in flood.',
     persia:
       'A king from the west has come over the mountains with the army that took Persia. The king of Taxila, who is no friend of King Porus, has opened his city to him and joined him. He has asked King Porus to submit and pay tribute. King Porus has brought his army to the Hydaspes, and has watched the far bank for weeks while the Macedonians marched up and down it every night, making noise. Last night it rained, and they crossed.',
+  },
+  [ILIPA.id]: {
+    macedon:
+      'It is the thirteenth year of the war with Hannibal. While he marches about Italy, the war in Spain has gone back and forth. Two Scipios, father and uncle of this one, were killed there within a month of each other. Nobody of any standing wanted the command after them. Publius Scipio asked for it at twenty-four, took New Carthage in a day, and has made friends of half the Spanish chiefs. One Carthaginian army is left in the country, under Hasdrubal son of Gesco. It is camped near Ilipa.',
+    persia:
+      'Spain pays for the war: its silver hires the soldiers and its people are the soldiers. Hannibal set out from here twelve years ago. Since then a Roman hardly old enough to vote for has taken New Carthage, with the silver in it, and has been so polite to the Spanish chiefs that they are changing sides. Hasdrubal son of Gesco and Mago, the youngest of Hannibal\'s brothers, have raised one more army, the largest yet, and have come down to Ilipa to finish the matter.',
   },
   [ZAMA.id]: {
     macedon:

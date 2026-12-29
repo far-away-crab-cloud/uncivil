@@ -15,6 +15,21 @@ export interface Place {
 
 const PLACES: { id: string; name: string; where: string; about: string; page: string; own: boolean; on: string }[] = [
   {
+    id: 'ilipa', name: 'The plain of Ilipa', where: 'By the Guadalquivir, a little upstream of Seville', on: 'ilipa-206bc',
+    about: 'A town at the last ford of the river that the Romans called the Baetis. Ships came up as far as this. It is usually put at Alcalá del Río, and the field somewhere near it. Livy calls the place Silpia, and nobody else does.',
+    page: 'Alcalá_del_Río', own: true,
+  },
+  {
+    id: 'hasdrubals-camp', name: "Hasdrubal's camp", where: 'Under the hills at the edge of the plain', on: 'ilipa-206bc',
+    about: 'Hasdrubal son of Gesco put it there to have the hills at his back and level ground in front, for the elephants. The Romans were about to take it when the storm broke.',
+    page: 'Battle_of_Ilipa', own: false,
+  },
+  {
+    id: 'the-roman-camp', name: 'The Roman camp', where: 'On low hills across the plain', on: 'ilipa-206bc',
+    about: 'Mago and Masinissa rode against it with all their horse while it was still being dug. Scipio had expected them, and had his own horse waiting behind a hill.',
+    page: 'Battle_of_Ilipa', own: false,
+  },
+  {
     id: 'zama', name: 'The plain of Zama', where: 'Inland Tunisia, five days\' march west of Carthage', on: 'zama-202bc',
     about: 'Hannibal made his camp near a town called Zama, went on to meet Scipio, and fought him somewhere between the two camps. There were several towns of that name, and nobody has proved where the field was. A century and a half later a Zama was the capital of the last kings of Numidia, the descendants of Masinissa.',
     page: 'Zama_Regia', own: true,
@@ -187,7 +202,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
+const FACE: Record<string, string> = { 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

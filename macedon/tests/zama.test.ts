@@ -30,7 +30,8 @@ describe('the two sides', () => {
 
   it('are never called by the names of the other war in what the player reads', () => {
     const lines = [ZAMA.blurb, ZAMA.nightfall ?? '', orders, ...ZAMA.events.flatMap((e) => (Array.isArray(e.lines) ? e.lines.map((l) => l.text) : [])), ...Object.values(ZAMA.outro).flat().flatMap((l) => (typeof l === 'function' ? [] : [l.text]))];
-    for (const l of lines) expect(l).not.toMatch(/Macedon|Persian|Alexander|Great King/);
+    // but for the Macedonians whom only Livy has at Zama (30.33)
+    for (const l of lines.filter((x) => !x.includes('sent by King Philip') && !x.startsWith('Four thousand Macedonians'))) expect(l).not.toMatch(/Macedon|Persian|Alexander|Great King/);
   });
 
   it('show the kinds that only they have as theirs, and the rest as the first war has them', () => {
@@ -110,8 +111,8 @@ describe('the war with Hannibal', () => {
       const plan = planOf(id);
       expect(plan.side).toBe(side);
       expect(sideIn(plan, side).name).toBe(sideIn(ZAMA, side).name);
-      expect(spanOf(id)).toBe('Oct 202 BC');
-      expect(timelineSpan(plan.of).years).toEqual(['202 BC']);
+      expect(spanOf(id)).toBe('May 206 BC to Oct 202 BC');
+      expect(timelineSpan(plan.of).years).toEqual(['206 BC', '205 BC', '204 BC', '203 BC', '202 BC']);
     }
     expect(timelineSpan(planOf('alexander').of).years).not.toContain('202 BC');
   });

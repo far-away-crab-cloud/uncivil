@@ -269,6 +269,38 @@ export const PAPERS: Record<string, BattlePapers> = {
     // no picture yet: the scroll is printed without one
     pictures: {},
   },
+  'ilipa-206bc': {
+    place: 'Ilipa, Spain',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Ilipa',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Carthage Has Lost Spain',
+        deck: 'General Scipio moved his army about in the night and told nobody.',
+        text: 'The herald of the Romans announces: near Ilipa, in the south of Spain, Publius Cornelius Scipio has beaten the larger army of Hasdrubal son of Gesco. The Spanish allies in the middle of the line are praised for standing where they were told. The men had breakfast first. Other generals are asked to take note of it.',
+      },
+      persia: {
+        headline: 'The Romans Are Going Home From Spain',
+        deck: 'General Hasdrubal was ready for everything but the hour.',
+        text: 'The herald of Carthage announces: near Ilipa, in the south of Spain, Hasdrubal son of Gesco has broken the army of General Scipio, who had changed his line round in the night and is now said to wish he had left it alone. The silver of Spain will go on coming to Carthage. So will the Spaniards.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Rain Stops the Romans',
+        deck: 'The camp of General Hasdrubal is still his, and very wet.',
+        text: 'The herald of Carthage announces: the Romans came up to the camp of General Hasdrubal near Ilipa, and there it began to rain as nobody has seen it rain in Spain. They have gone back to their own camp. An offering will be made to the god concerned, as soon as it is known which one it was.',
+      },
+    },
+    history: {
+      headline: 'Scipio Beats Hasdrubal at Ilipa',
+      deck: 'The end of Carthage in Spain, twelve years after Hannibal set out from it.',
+      text: 'For days the two armies had lined up late in the morning, the best men of each in the middle, and gone home without fighting. Then Scipio fed his men before daylight, came out at sunrise, and had his Romans on the wings and his Spaniards in the middle. Hasdrubal\'s men had not eaten. Scipio\'s Spaniards came on slowly and stopped short of the Libyans, who could neither fight nor leave, while the Romans broke the Spanish allies on both of Hasdrubal\'s wings. The elephants ran among friend and foe. A great storm saved the camp. Hasdrubal\'s allies left him that night. He marched for the sea with the Romans after him, and got away by ship with few of his men.',
+      losses: 'Neither Polybius nor Livy gives any figure for the battle. Livy says that about 6,000 men, many of them without arms, were left with Hasdrubal at the end of the retreat.',
+    },
+    // no picture yet: the scroll is printed without one
+    pictures: {},
+  },
   'zama-202bc': {
     place: 'Zama, Africa',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Zama',

@@ -48,9 +48,9 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: 'macedon',
     sides: HANNIBAL_SIDES,
-    battles: ['zama-202bc'],
+    battles: ['ilipa-206bc', 'zama-202bc'],
     map: 'west',
-    about: 'The war with Hannibal, 218 to 202 BC. It has its last battle so far: lead General Scipio against Hannibal at Zama. More battles are to come.',
+    about: 'The war with Hannibal, 218 to 202 BC. Lead General Scipio against the last army of Carthage in Spain, at Ilipa, and then against Hannibal at Zama. The battles before these are still to come.',
     ending: HANNIBAL_ENDING,
   },
   {
@@ -61,9 +61,9 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: 'persia',
     sides: HANNIBAL_SIDES,
-    battles: ['zama-202bc'],
+    battles: ['ilipa-206bc', 'zama-202bc'],
     map: 'west',
-    about: 'The war with Rome, 218 to 202 BC. It has its last battle so far: lead Hannibal against General Scipio at Zama. More battles are to come.',
+    about: 'The war with Rome, 218 to 202 BC. Lead Hasdrubal son of Gesco against General Scipio at Ilipa, in Spain, and then Hannibal against him at Zama. The battles before these are still to come.',
     ending: HANNIBAL_ENDING,
   },
   {

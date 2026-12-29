@@ -40,7 +40,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
     ],
   },
   {
-    // the people of the war with Hannibal. The last row waits for its battles.
+    // the people of the war with Hannibal. Some of the last row wait for their battles.
     key: 'portraits-4',
     url: new URL('../assets/portraits/portraits-4.png', import.meta.url).href,
     who: [
@@ -48,6 +48,17 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
       'hannibal', 'carthage-horse', 'tychaeus', 'celtic-chief',
       'roman-herald', 'carthage-herald', 'elephant-driver', 'libyan-captain',
       'hasdrubal', 'mago', 'marcellus', 'archimedes',
+    ],
+  },
+  {
+    // the two historians who tell that war's battles, and more of its people. Most wait for their battles.
+    key: 'portraits-5',
+    url: new URL('../assets/portraits/portraits-5.png', import.meta.url).href,
+    who: [
+      'polybius', 'livy', 'hasdrubal-gesco', 'spanish-chief',
+      'marcius', 'silanus', 'paullus', 'varro',
+      'servilius', 'maharbal', 'sempronius', 'publius-scipio',
+      'flaminius', 'nero', 'livius', 'epicydes',
     ],
   },
 ];
