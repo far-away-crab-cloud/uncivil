@@ -8,6 +8,7 @@ import { COUNTER_TYPES, COUNTERS_URL, drawStandIn, POSES, SPRITES } from '@setti
 import { UNIT_LOOKS } from '@setting/ui/unitLooks';
 import type { Side, UnitType } from '../engine/types';
 import { turnGray } from './gray';
+import { headTop } from './headTop';
 import { keepApart } from './sheets';
 import { inkOn, labelColor } from './labelColors';
 import { isArmySet, SET_CELL, SET_COLUMNS, SET_PEOPLES, setColumn, type ArmySet } from '@setting/ui/armySets';
@@ -200,6 +201,29 @@ export function addSideTag(scene: Phaser.Scene, c: Phaser.GameObjects.Container,
     .text(-15, 15, people?.[0].toUpperCase() ?? SIDE[side].letter, { fontFamily: 'Arial, sans-serif', fontSize: '11px', color: inkOn(color), fontStyle: 'bold' })
     .setOrigin(0.5);
   c.add([g, letter]);
+}
+
+const heads = new Map<string, { x: number; y: number } | null>();
+
+/** The middle of the top of a unit's figure as makeUnitFigure draws it, from the middle of its tile: where its commander's crown sits. */
+export function headOf(figure: Phaser.GameObjects.Container): { x: number; y: number } {
+  const art = figure.list.find((o) => o instanceof Phaser.GameObjects.Image || o instanceof Phaser.GameObjects.Sprite);
+  if (!art) return { x: 0, y: -22 };
+  const { frame, texture } = art;
+  const key = `${texture.key}:${frame.name}`;
+  if (!heads.has(key)) {
+    const { cutX, cutY, cutWidth: w, cutHeight: h } = frame;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx?.drawImage(texture.getSourceImage() as CanvasImageSource, cutX, cutY, w, h, 0, 0, w, h);
+    const data = ctx?.getImageData(0, 0, w, h).data;
+    const top = data ? headTop((x, y) => data[(y * w + x) * 4 + 3], w, h, w / 8) : null;
+    heads.set(key, top && { x: top.x / w - 0.5, y: top.y / h - 0.5 });
+  }
+  const at = heads.get(key);
+  return at ? { x: art.x + at.x * art.displayWidth * (art.flipX ? -1 : 1), y: art.y + at.y * art.displayHeight } : { x: 0, y: -22 };
 }
 
 /**
