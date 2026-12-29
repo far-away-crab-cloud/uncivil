@@ -13,7 +13,7 @@ import { ablazeAt, BURN_ROUNDS, burnDown, catchFire, scorch, shutByFire, type Sc
 import { blazeSpreads, blazeTurn, blazing, hotShot, powderLeft, usesPowder } from './blaze';
 import { crabAlive, crabOn } from './crab';
 import { difficultyFactor } from './difficulty';
-import { hitOf, openHit, throwsLeft, wholeHit } from './hits';
+import { hitOf, openHit, throwsLeft, wholeHit, powerOf } from './hits';
 import { CAPTURE_POINTS, MAP_LEGEND, MORTAR_RANGE, MINE_CHANCE, MINE_DAMAGE, NIGHT_CUT, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from './data';
 import {
   otherSide,
@@ -585,7 +585,7 @@ const trapIn = (state: GameState, t: Terrain): number => (t === 'wire' && state.
 /**
  * Damage in strength points (0-100).
  * damage% = what the kinds do to each other (hits.ts) * (attacker HP / 10) * (100 - defenseStars * defender HP) / 100
- * With HITS a star takes off its 10% whatever health the defender has left.
+ * With HITS the attacker's counts in steps (powerOf), and the defender's not at all.
  */
 /** What a kind that has one charge in it does after that charge, and whenever it is the one attacked: this share of its damage. */
 export const CHARGE_SPENT = 0.25;
@@ -637,7 +637,7 @@ export function computeDamage(
   const open = openHit(attacker.type, defender.type, luck, { old: oldHits, far: manhattan(attacker, defender) > 1 });
   if (open <= 0) return 0;
   if (defender.routed) return defenderHp; // they are ridden down, or give themselves up
-  const aHp = Math.ceil(attackerHp / 10);
+  const power = powerOf(state, attackerHp);
   // the few who are left hide as well behind a tree as the many did
   const dHp = HITS && !oldHits && !oldCover ? 10 : Math.ceil(defenderHp / 10);
   const ground = terrainAt(state, defender.x, defender.y);
@@ -663,7 +663,7 @@ export function computeDamage(
     (manhattan(attacker, defender) === 1 ? 1 + (chargeOf(state, attacker)?.more ?? 0) : 1) *
     careerFactor(state, attacker) *
     (UNIT_STATS[attacker.type].guns && spotter(state, attacker.side, defender) ? SPOTTED_BONUS : 1);
-  const raw = open * lead * (aHp / 10) * ((100 - stars * dHp) / 100);
+  const raw = open * lead * power * ((100 - stars * dHp) / 100);
   // with no clock to end it, two wrecks must still be able to finish each other
   return Math.max(state.scenario.annihilation ? 1 : 0, wholeHit(raw, oldHits));
 }

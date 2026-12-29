@@ -24,6 +24,8 @@ import { drawUnitTable, headingPicture, headingsOf } from '../ui/unitTable';
 import { kindRow } from '../ui/unitRow';
 import { can } from '../engine/kinds';
 
+const HEALTH = `Every unit starts with 100 health, shown as 10. ${hitOf(Object.keys(UNIT_STATS)[0] as UnitType) ? 'It hits a fifth less hard at 8, 6, 4 and 2, and each star of cover takes 10% off a hit on it' : 'Damage shrinks as it loses health, and each star of cover cuts it further'}.`;
+
 /** The list: a heading for each group, then its units. */
 const ROWS: (string | { type: UnitType })[] = UNIT_GROUPS.flatMap((group) => [
   group,
@@ -138,7 +140,7 @@ export class UnitsScene extends Phaser.Scene {
     });
     if (!phone) wayOut(this);
     this.add
-      .text(GAME_W / 2 + 152, GAME_H - 41, 'Every unit starts with 100 health, shown as 10. Damage shrinks as it loses health, and each star of cover cuts it further.', { ...lettering(16), color: '#fff8e0' })
+      .text(GAME_W / 2 + 152, GAME_H - 41, HEALTH, { ...lettering(16), color: '#fff8e0' })
       .setOrigin(0.5)
       .setStroke('#101c44', 4)
       .setVisible(!phone);
@@ -276,7 +278,7 @@ export class UnitsScene extends Phaser.Scene {
         });
       });
     } else if (this.part === 'Use') {
-      const tips = [...UNIT_NOTES[type].tips, 'Every unit starts with 100 health, shown as 10. Damage shrinks as it loses health, and each star of cover cuts it further.'];
+      const tips = [...UNIT_NOTES[type].tips, HEALTH];
       for (const size of [22, 21, 20, 19, 18, 17]) {
         const made: Phaser.GameObjects.Text[] = [];
         let y = top + 4;

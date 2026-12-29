@@ -317,7 +317,7 @@ function planVsCrab(state: GameState, u: Unit): UnitAction {
     const probe = { ...u, x: tile.x, y: tile.y, moved: u.moved || tile.x !== u.x || tile.y !== u.y };
     const target = crabsInReach(state, probe, tile, attackRange(state, probe, tile), canFireFrom(probe, tile))[0];
     if (target) {
-      const s = pos + 10 + crabDamage(u) / 8 - (d === 1 ? 1.5 : 0) + (1000 - target.hp) / 400; // finish off a hurt one
+      const s = pos + 10 + crabDamage(state, u) / 8 - (d === 1 ? 1.5 : 0) + (1000 - target.hp) / 400; // finish off a hurt one
       if (s > best.score) best = { action: { unitId: u.id, to: tile, then: 'attack', targetId: crabTarget(target.id) }, score: s };
     }
     if (pos > best.score) best = { action: { unitId: u.id, to: tile, then: 'wait' }, score: pos };

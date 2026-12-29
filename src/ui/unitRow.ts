@@ -2,7 +2,7 @@
 
 import type { GameState, Unit, UnitType } from '../engine/types';
 import { UNIT_STATS } from '../engine/data';
-import { hitOf, throwsLeft } from '../engine/hits';
+import { hitOf, powerOf, throwsLeft } from '../engine/hits';
 import { CHARGE_RUN, keepsTaking, attackRange, displayHp, fights as canFight, hasRule, isAground, isBoat, neighbors, spent, takesNoOrders, unitAt } from '../engine/rules';
 import { isOut, throwsRocks, VOLLEYS, volleysLeft } from '../engine/ammo';
 import { powderLeft, usesPowder } from '../engine/blaze';
@@ -18,6 +18,8 @@ import { UNIT_NOTES } from '@setting/ui/unitNotes';
 export interface UnitRow {
   /** What its kind does and withstands, where the war has such numbers (engine/hits.ts). */
   hit?: { melee: string; /** With how many tiles away in brackets. */ ranged: string; armor: number; toughness: number };
+  /** For a unit that has lost some of its attack power: how much is left of which number, said when its damage is pointed at. */
+  powerNow?: { melee?: string; ranged?: string };
   health: string;
   move: string;
   range: string;
@@ -176,8 +178,12 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   if (!fights && volleysLeft(state, unit) !== 0) always(hasMorale(state) ? `Cannot fight: no fire back${nerve ? '' : ', no nerve checks'}` : 'Cannot fight'); // or the panel says why: it is out of ammunition
   // a replay from before there were such numbers goes by others
   const hit = state.scenario.oldHits ? null : hitOf(unit.type);
+  const power = powerOf(state, unit.hp);
+  const left = (damage: number) => Math.round(damage * power);
+  const weaker = (damage?: number) => (damage ? `${Math.round(power * 100)}% power at ${displayHp(unit)} health: ${left(damage)} of ${damage}` : undefined);
   return {
-    ...(hit ? { hit: { melee: hit.damage && fights ? String(hit.damage) : '–', ranged: hit.far && max > 1 ? `${hit.far.damage} (${max > 2 ? `${Math.max(2, min)}–${max}` : max})` : '–', armor: hit.armor, toughness: hit.toughness } } : {}),
+    ...(hit ? { hit: { melee: hit.damage && fights ? String(left(hit.damage)) : '–', ranged: hit.far && max > 1 ? `${left(hit.far.damage)} (${max > 2 ? `${Math.max(2, min)}–${max}` : max})` : '–', armor: hit.armor, toughness: hit.toughness } } : {}),
+    ...(hit && power < 1 ? { powerNow: { melee: weaker(hit.damage), ranged: weaker(hit.far?.damage) } } : {}),
     health: `${displayHp(unit)}/10`,
     move: String(moveOf(state, unit)),
     range: !fights ? '–' : min === max ? String(min) : `${min}–${max}`,

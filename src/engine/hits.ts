@@ -54,6 +54,17 @@ export function openHit(attacker: UnitType, defender: UnitType, luck: number, { 
   return through * (1 - HIT_LUCK + (luck * 2 * HIT_LUCK) / 9);
 }
 
+/** A unit with numbers of its own loses its attack power in so many steps, each for as much of its health. */
+export const POWER_STEPS = 5;
+/**
+ * How much of its attack power a unit with `hp` of 100 health has, 0.2 to 1. In a war with HITS it goes down by a fifth with each fifth of
+ * its health that is gone: 1 to 81, 0.8 to 61, and so on. In the other by a tenth with each tenth.
+ */
+export const powerOf = ({ scenario }: { scenario: { oldHits?: boolean; oldPower?: boolean } }, hp: number): number => {
+  const steps = HITS && !scenario.oldHits && !scenario.oldPower ? POWER_STEPS : 10;
+  return Math.ceil((hp * steps) / 100) / steps;
+};
+
 /** To whole points: the table's way has always rounded down. */
 export const wholeHit = (n: number, old = false): number => (HITS && !old ? Math.round(n) : Math.floor(n));
 

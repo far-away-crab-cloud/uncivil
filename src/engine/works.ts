@@ -11,6 +11,8 @@ import { AID_SHARE, AID_STRENGTH, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, 
 import { checkVictory, coverAt, fights, hasRule, inBounds, inLine, isBoat, key, manhattan, MAX_COVER, neighbors, pitAt, terrainAt, unitAt } from './rules';
 import type { GameState, Point, Side, Terrain, Unit, UnitType, Work } from './types';
 import { can } from './kinds';
+import { powerOf } from './hits';
+import { HITS } from '@setting/units';
 
 export type WorkKind = 'bridge' | 'burn' | 'dig' | 'pit' | 'mine' | 'tend' | 'douse' | 'dismount' | 'mount' | 'spike' | 'clear' | 'batter' | 'land' | 'relieve' | 'give';
 
@@ -59,7 +61,7 @@ export function wallLeft(state: GameState, at: Point): number {
 }
 
 /** What this unit would knock off a wall now. */
-export const batterOf = (u: Pick<Unit, 'hp'>): number => Math.max(1, Math.round((BATTER * u.hp) / 100));
+export const batterOf = (state: GameState, u: Pick<Unit, 'hp'>): number => Math.max(1, Math.round(BATTER * (HITS && !state.scenario.oldPower ? powerOf(state, u.hp) : u.hp / 100)));
 
 /** Every tile up to `range` tiles from `p`, itself too. */
 export function tilesWithin(state: GameState, p: Point, range: number): Point[] {
@@ -92,7 +94,7 @@ function wallsNear(state: GameState, u: Unit, from: Point): Point[] {
 export const strikesWall = (state: GameState, u: Unit, at: Point): boolean => can(u.type, 'batters') && !u.routed && wallsNear(state, { ...u, acted: false }, u).some((p) => p.x === at.x && p.y === at.y);
 
 /** This unit's blow at the wall at `at`, whether it was aimed there or came down there. */
-export function batterWall(state: GameState, u: Unit, at: Point, blow = batterOf(u)): Work {
+export function batterWall(state: GameState, u: Unit, at: Point, blow = batterOf(state, u)): Work {
   const left = Math.max(0, wallLeft(state, at) - blow);
   // a wall that still stands is the same ground with less of it: the grid is replaced all the same, so that its picture is drawn again
   const work: Work = left ? { x: at.x, y: at.y, terrain: 'wall', was: 'wall', wall: left } : { x: at.x, y: at.y, terrain: 'breach', was: 'wall' };

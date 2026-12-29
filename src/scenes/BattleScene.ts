@@ -4711,7 +4711,7 @@ export class BattleScene extends Phaser.Scene {
       const wall = this.walls.find((p) => p.x === h.x && p.y === h.y);
       const target = (wall && unitAt(this.state, h.x, h.y)) ?? this.targets.find((t) => t.x === h.x && t.y === h.y);
       if (wall && !target) out.push(`${this.selected.name} attacks`);
-      const wallLine = wall && `Wall: -${Math.min(batterOf(this.selected), wallLeft(this.state, wall))}, of the ${wallLeft(this.state, wall)} it has left${target ? '' : '. Nobody stands on it'}`;
+      const wallLine = wall && `Wall: -${Math.min(batterOf(this.state, this.selected), wallLeft(this.state, wall))}, of the ${wallLeft(this.state, wall)} it has left${target ? '' : '. Nobody stands on it'}`;
       if (wallLine && !target) out.push(wallLine);
       if (target) {
         const f = forecast(this.state, this.selected, target, this.dest);

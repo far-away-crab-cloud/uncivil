@@ -416,6 +416,8 @@ export interface Scenario {
   oldFall?: boolean;
   /** A replay from before 1.23.0, when a star of cover did less for a unit the less health it had left. */
   oldCover?: boolean;
+  /** A replay from before 1.24.0, when a unit lost a tenth of its attack power with each tenth of its health, and not a fifth with each fifth. */
+  oldPower?: boolean;
   /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */
   oldRout?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */

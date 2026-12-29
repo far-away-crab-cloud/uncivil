@@ -519,7 +519,7 @@ The game is drawn on a canvas, which a search engine cannot read. So the site al
 
 ### Rules in brief
 
-- **Health** runs 1–10. Damage depends on unit type, the attacker's health, and the defender's terrain (★ stars) multiplied by the defender's health. Weakened units hit softer and benefit less from cover.
+- **Health** runs 1–10. Damage depends on unit type, the attacker's health, and the defender's terrain (★ stars) multiplied by the defender's health. Weakened units hit softer and benefit less from cover. In Rather Ancient attack power goes down in steps of 20% (`powerOf` in `src/engine/hits.ts`), and cover does not depend on health.
 - **Return fire is simultaneous.** Defenders fire back with their health *before* the hit, so frontal attacks are costly.
 - **Line of fire:** from 2 or more tiles away, a unit can't fire through woods, hills, farmhouses or villages. It can fire from them, and at a unit in them. Fort walls (earthworks, trenches and breastworks on some maps) stop rifles, but guns fire over them. Mortars fire over everything.
 - **Counterattack:** when a side takes the objective it needs, the other side has its next turn to win it back, by standing on it with a unit that can fight when that turn ends. If it can't, the battle is over. A scenario can also ask a side to hold all of its objectives at once (`needsAll`).
