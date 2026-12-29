@@ -304,7 +304,7 @@ anyone with the link; if a question of the form is changed, its `entry` number i
 
 **Time format** shows times of day as **24H** (17:30, the default) or **12H** (5:30 PM), everywhere but in what people say in words. The battles are written with AM and PM, and `inTime` in `src/ui/settings.ts` turns them into what the player chose.
 
-**Turn banner duration**, under Computer turns (on a phone, on the Dialog page), is a slider for how long the banner that opens each turn stays up: 2 to 7 seconds, and **Click** at the far end, which waits for a click or the space bar. A click or the space bar sends it away at once whatever is chosen. **Computer turns** sets how fast the computer's units move and fight: **Normal**, **Fast** (three times as fast) or **Instant**
+**Turn banner duration**, under Computer turns (on a phone, on the Dialog page), is a slider for how long the banner that opens each turn stays up: 2 to 7 seconds, and **Click** at the far end, which waits for a click or the space bar. A click or the space bar sends it away at once whatever is chosen. **Unit text duration**, below it (on a phone, on the Colors page), is how long the words and damage numbers over units stay up, such as "Charge!" and "Driven back!": 1 to 5 seconds, 2 at first, whatever the speed of the turn (`src/ui/unitText.ts`). **Computer turns** sets how fast the computer's units move and fight: **Normal**, **Fast** (three times as fast) or **Instant**
 (at once, without a sound: the battle log tells what they did). Dialog, crabs and the end of a battle keep their own
 speed, and the tutorial and replays are not changed.
 

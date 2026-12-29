@@ -400,7 +400,7 @@ describe('profiles', () => {
   });
 
   it('keep their own options, and only those they chose themselves', () => {
-    const all = () => [options.getDifficulty(), options.getUnitStyle(), options.getHistorical(), options.getSkipNotes(), options.getAnnihilation(), options.getAutoDialog(), options.getDialogSeconds(), options.getTypeDialog(), options.getSkipDialog(), options.getTurnSpeed(), options.getBannerTime(), options.getTimeFormat(), options.getScreenShake(), options.getAdvanced()];
+    const all = () => [options.getDifficulty(), options.getUnitStyle(), options.getHistorical(), options.getSkipNotes(), options.getAnnihilation(), options.getAutoDialog(), options.getDialogSeconds(), options.getTypeDialog(), options.getSkipDialog(), options.getTurnSpeed(), options.getBannerTime(), options.getTimeFormat(), options.getScreenShake(), options.getUnitTextSeconds(), options.getAdvanced()];
     options.reloadOptions();
     const usual = all();
     newProfile(menu, 'Ann');
@@ -418,10 +418,11 @@ describe('profiles', () => {
     options.setBannerTime(4);
     options.setTimeFormat('12');
     options.setScreenShake(false);
+    options.setUnitTextSeconds(3.5);
     options.setRule('zoc', true);
     options.setRule('contested', false);
     const hers = all();
-    expect(hers.slice(0, -1)).toEqual(['hard', 'traditional', true, true, true, true, 6.5, false, true, 'instant', 4, '12', false]);
+    expect(hers.slice(0, -1)).toEqual(['hard', 'traditional', true, true, true, true, 6.5, false, true, 'instant', 4, '12', false, 3.5]);
     expect(options.getAdvanced()).toContain('zoc');
     expect(options.getAdvanced()).not.toContain('contested');
     // the rules she never touched are not written down, so that she gets new defaults for them

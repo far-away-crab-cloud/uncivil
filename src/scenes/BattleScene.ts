@@ -148,7 +148,7 @@ import { hasChin, talkingAt } from '../ui/chins';
 import { cutOutMouth } from '../ui/cutoutMouth';
 import { CROP, makeNewspaper, makePortrait } from '../ui/portraits';
 import { shake } from '../ui/shake';
-import { getBalanceTest, getPlayRecords, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
+import { getBalanceTest, getPlayRecords, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
 import { commandLine } from '../war/command';
 import { bonusFor, BONUS_EFFECT, commanderOf, PROMOTION_BONUS, standsFirm, chargeOf, isLeaderless } from '../engine/bonus';
 import { corpsLabel, corpsOf, makeCorpsFlag, type CorpsEntry } from '../ui/corps';
@@ -194,6 +194,7 @@ import { MapZoom } from '../ui/mapZoom';
 import { atStart, flagshipGoal, fromTo, heldBy, objectiveStatus, preciousUnit, sideDoes } from '../ui/goalLine';
 import { makeFog, type Fog } from '../ui/fog';
 import { emptierSide, inSight, sideBySide } from '../ui/mapView';
+import { placeText, shownAt, type Shown } from '../ui/unitText';
 import { whyNot } from '../ui/whyNot';
 import { wanted as onPhone } from '../ui/phoneSize';
 import { shownLines, unbroken } from '../ui/logLines';
@@ -1839,6 +1840,7 @@ export class BattleScene extends Phaser.Scene {
   private async execute(action: UnitAction, animateMove: boolean) {
     const unit = getUnit(this.state, action.unitId);
     if (!unit) return;
+    this.textRound++;
     const aimed = action.targetId ? getUnit(this.state, action.targetId) : undefined;
     this.show([unit, action.to, ...(aimed ? [aimed] : [])]);
     if (animateMove) {
@@ -4083,26 +4085,43 @@ export class BattleScene extends Phaser.Scene {
     return width;
   }
 
-  /** A word or a number that rises off the map and fades. Numbers have a plate under them, and stay longer, to be read. */
-  /** `hold`: how long it stands still before it goes, in milliseconds. */
-  private popText(x: number, y: number, text: string, color: string, hold = 250) {
+  /** The words and numbers that are up over the map now. */
+  private texts: (Shown & { on: Phaser.GameObjects.Text; stay: number; loose: boolean })[] = [];
+  /** Counts the orders carried out: what one of them says is not mixed up with the next. */
+  private textRound = 0;
+
+  /**
+   * A word or a number over the map. It stands still for as long as the player chose (Options, Unit text duration), or for `least`
+   * milliseconds if that is longer, and then rises and fades. Numbers have a plate under them.
+   */
+  private popText(x: number, y: number, text: string, color: string, least = 0) {
     // a message about no place in particular goes where a phone can see it
     if (this.phone?.active && y === MAP_Y + 40) ({ x, y } = this.phone.middle());
     const loose = y === MAP_Y + 40;
-    if (/^[-+]\d/.test(text)) {
-      const n = this.add.text(0, y - 8, text, { ...NUMBER, color }).setOrigin(0.5).setDepth(60);
-      n.x = inSight(x, n.width, this.seen(), 1);
-      this.tweens.add({ targets: n, y: y - 22, alpha: { value: 0, delay: 1100, duration: 400 }, duration: 1500, ease: 'Sine.Out', onComplete: () => n.destroy() });
-      return;
-    }
-    const t = this.add
-      .text(x, y, text, { ...lettering(18, 'bold'), color })
-      .setOrigin(0.5)
-      .setStroke('#000000', 4)
-      .setDepth(60);
-    if (loose) this.zoom.over.add(t.once('destroy', () => this.zoom.over.delete(t)));
-    else t.x = inSight(x, t.width, this.seen());
-    this.tweens.add({ targets: t, y: y - 26, alpha: 0, duration: 1000, delay: hold, onComplete: () => t.destroy() });
+    const number = /^[-+]\d/.test(text);
+    const on = this.add.text(x, number ? y - 8 : y, text, number ? { ...NUMBER, color } : { ...lettering(18, 'bold'), color }).setOrigin(0.5).setDepth(60);
+    if (!number) on.setStroke('#000000', 4);
+    if (!loose) on.x = inSight(x, on.width, this.seen(), number ? 1 : undefined);
+    const spot = { x: on.x, y: on.y, width: on.width, height: number ? on.height : on.height - 6 };
+    this.texts = this.texts.filter((t) => t.on.active);
+    const { y: free, gone } = placeText(spot, this.textRound, this.texts.filter((t) => t.loose === loose), this.seen().top, loose);
+    for (const t of gone) t.on.destroy();
+    on.y = free;
+    if (loose) this.zoom.over.add(on.once('destroy', () => this.zoom.over.delete(on)));
+    this.texts = [...this.texts.filter((t) => t.on.active), { ...spot, y: free, on, loose, age: 0, round: this.textRound, stay: Math.max(getUnitTextSeconds() * 1000, least) }];
+  }
+
+  /** Time goes by for the words over the map: by the clock, however fast the units move, or they could not be read. Not where a turn is over in an instant. */
+  private ageTexts(delta: number) {
+    const quick = this.tweens.timeScale >= TURN_SPEEDS.instant ? this.tweens.timeScale : 1;
+    this.texts = this.texts.filter((t) => {
+      if (!t.on.active) return false;
+      t.age += delta * quick;
+      const left = shownAt(t.age, t.stay);
+      t.on.setAlpha(left).setY(t.y - (1 - left) * 14);
+      if (!left) t.on.destroy();
+      return !!left;
+    });
   }
 
   /** The part of the map that is on the screen now. */
@@ -5823,6 +5842,7 @@ export class BattleScene extends Phaser.Scene {
   /** Auto dialog: run the current line's timer, pausing while the options are open and letting a spoken line finish. */
   update(_time: number, delta: number) {
     this.followHeld();
+    this.ageTexts(delta);
     this.fog?.drift(delta, this.state.sky);
     if (this.playBar?.setVisible(!this.phone.active).visible) this.playBar.refresh();
     const undo = this.canUndo();
@@ -6657,7 +6677,7 @@ export class BattleScene extends Phaser.Scene {
     const charging = pick(CRAB_CHARGING);
     const reading = Math.max(0, charging.length - 24) * 35; // a long one takes longer to read
     const over = Math.max(tileY(c.y) - 26, MAP_Y + 42); // over its head, but never up on its bar
-    this.popText(ex, over, charging, '#7fd8ff', 250 + reading);
+    this.popText(ex, over, charging, '#7fd8ff', 1000 + reading);
     sfx.speak(charging, CRAB_VOICE);
     this.shake(800, 0.004);
     let glow: Phaser.GameObjects.GameObject[];
