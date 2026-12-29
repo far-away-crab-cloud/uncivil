@@ -298,8 +298,10 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'At dawn, on about the shortest day of the year, Hannibal sent his Numidians over the Trebia to the Roman camp. Consul Sempronius sent his army out after them before it had eaten, through a river that came up to the chest. Hannibal\'s men had eaten by their fires. His horse, more than twice as many, drove off the horse on both Roman wings, and he had the elephants and light troops fall on the sides of the legions. Then his brother Mago came out of a stream bed behind them with two thousand picked men. Ten thousand Romans broke through the Celts in Hannibal\'s middle and marched to Placentia. Most of the others were killed at the river.',
       losses: 'Neither Polybius nor Livy gives a total. Ten thousand Romans on foot, and most of the horse, reached Placentia. Hannibal lost few men in the battle, most of them Celts, and many men and horses and nearly all his elephants to the cold after it.',
     },
-    // no picture yet: the scroll is printed without one
-    pictures: {},
+    pictures: {
+      macedon: { file: 'trebia', caption: 'Hannibal came over the Alps some weeks before. John Leech drew it about 1850, and was not there.' },
+      persia: { file: 'trebia', caption: 'Hannibal came over the Alps some weeks before. John Leech drew it about 1850, and was not there.' },
+    },
   },
   'trasimene-217bc': {
     place: 'Lake Trasimene, in Etruria',
@@ -330,8 +332,10 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'Hannibal marched past Consul Flaminius, burned the farms, and hid his whole army overnight on the hills along the north shore of Lake Trasimene. The consul followed him in at dawn without scouts, in a mist. When the head of the column came to Hannibal\'s hill he attacked everywhere at once. The Romans fought where they stood, for nearly three hours. Flaminius was killed by horsemen of the Celts. Many of his men went into the lake up to their necks. Six thousand in the van broke through, and were surrounded the next day.',
       losses: '15,000 Romans were killed, says Livy, who follows Fabius, a senator of that time; Polybius has as many again taken. Hannibal lost 1,500 men (Polybius) or 2,500 (Livy), most of them Celts.',
     },
-    // no picture yet: the scroll is printed without one
-    pictures: {},
+    pictures: {
+      macedon: { file: 'trasimene', caption: 'The Romans on the shore road, and Hannibal\'s army in rows on the hills above them. From a Polybius printed in Paris in the 1720s.' },
+      persia: { file: 'trasimene', caption: 'The Romans on the shore road, and Hannibal\'s army in rows on the hills above them. From a Polybius printed in Paris in the 1720s.' },
+    },
   },
   'cannae-216bc': {
     place: 'Cannae, Apulia',
@@ -362,8 +366,10 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: "At Cannae, in Apulia, the Romans drew up their legions deeper than they were wide, to break Hannibal's middle by weight. He put his Celts and Spaniards there, pushed forward in a crescent, and the Libyans on each side of them and behind. The crescent was driven in until it bent the other way. The legions crowded after it, and the Libyans turned inward on both sides of them. Hasdrubal's horsemen, who had ridden down the Roman horse by the river, went round behind the armies, scattered the allied horse, and struck the legions from behind. Surrounded, and too close together to use their arms, the Romans were killed until evening. Consul Paullus fell. Consul Varro escaped. Much of the south of Italy went over to Hannibal, and Rome did not make peace.",
       losses: 'Romans: about 70,000 killed and 10,000 taken (Polybius); 45,500 foot and 2,700 horse killed (Livy). Hannibal: about 5,700 (Polybius) or 8,000 (Livy).',
     },
-    // no picture yet: the scroll is printed without one
-    pictures: {},
+    pictures: {
+      macedon: { file: 'cannae-rome', caption: 'Consul Varro as a boy. His enemies said that he had carried meat for his father, a butcher. John Leech, about 1850.' },
+      persia: { file: 'cannae-carthage', caption: 'Consul Paullus, wounded, is offered a horse and will not take it. John Trumbull, 1773.' },
+    },
   },
   'syracuse-213bc': {
     place: 'Syracuse, in Sicily',
@@ -394,8 +400,10 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'Appius Claudius attacked the gate called the Hexapylon by land, and Marcellus the sea wall of Achradina with sixty quinqueremes, some of them lashed together in pairs with ladders on them. Archimedes had engines for every distance. They threw stones and lead at the ships far off and close in, and iron hands swung out over the wall, lifted ships by the prow and dropped them. The Romans gave up, and shut the city in. In 212 BC they climbed a low piece of the wall at night, during a feast, and took the rest of it piece by piece. Archimedes was killed by a soldier, against orders.',
       losses: 'Nobody gives a number for the assault. The siege after it cost both sides far more: the army that Carthage sent to help was destroyed by a plague in its camp.',
     },
-    // no picture yet: the scroll is printed without one
-    pictures: {},
+    pictures: {
+      macedon: { file: 'syracuse', caption: 'The engines on the sea wall take hold of the Roman ships. An engraving of about 1700.' },
+      persia: { file: 'syracuse', caption: 'The engines on the sea wall take hold of the Roman ships. An engraving of about 1700.' },
+    },
   },
   'metaurus-207bc': {
     place: 'The river Metaurus, in Umbria',
@@ -426,8 +434,10 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'The Romans caught the letter that told Hannibal where to meet his brother. Consul Nero left his camp facing Hannibal by night with 7,000 men, marched some 250 miles in about a week, and joined Consul Livius without Hasdrubal seeing it. Hasdrubal heard two trumpets, understood, and tried to get away over the Metaurus in the dark. On the day Nero could not get at the Gauls in front of him, and took his men round behind the Roman army to the other end. That broke Hasdrubal\'s line. He rode into the Romans and was killed. Nero was back in the south six days later, and had his head thrown in front of Hannibal\'s outposts.',
       losses: 'Hasdrubal lost 10,000 men killed and the Romans 2,000, says Polybius. Livy has 56,000 and 8,000, about as many as at Cannae the other way round, which is likely why.',
     },
-    // no picture yet: the scroll is printed without one
-    pictures: {},
+    pictures: {
+      macedon: { file: 'metaurus', caption: 'Probably the Metaurus, by Paolo Uccello. He gave both sides the armor of his own day, the 1400s.' },
+      persia: { file: 'metaurus', caption: 'Probably the Metaurus, by Paolo Uccello. He gave both sides the armor of his own day, the 1400s.' },
+    },
   },
   'ilipa-206bc': {
     place: 'Ilipa, Spain',
@@ -458,8 +468,10 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'For days the two armies had lined up late in the morning, the best men of each in the middle, and gone home without fighting. Then Scipio fed his men before daylight, came out at sunrise, and had his Romans on the wings and his Spaniards in the middle. Hasdrubal\'s men had not eaten. Scipio\'s Spaniards came on slowly and stopped short of the Libyans, who could neither fight nor leave, while the Romans broke the Spanish allies on both of Hasdrubal\'s wings. The elephants ran among friend and foe. A great storm saved the camp. Hasdrubal\'s allies left him that night. He marched for the sea with the Romans after him, and got away by ship with few of his men.',
       losses: 'Neither Polybius nor Livy gives any figure for the battle. Livy says that about 6,000 men, many of them without arms, were left with Hasdrubal at the end of the retreat.',
     },
-    // no picture yet: the scroll is printed without one
-    pictures: {},
+    pictures: {
+      macedon: { file: 'ilipa', caption: 'General Scipio in Spain, three years earlier: he gives a prisoner back to the man she is to marry. John Leech, about 1850.' },
+      persia: { file: 'ilipa', caption: 'General Scipio in Spain, three years earlier: he gives a prisoner back to the man she is to marry. John Leech, about 1850.' },
+    },
   },
   'zama-202bc': {
     place: 'Zama, Africa',
@@ -490,8 +502,10 @@ export const PAPERS: Record<string, BattlePapers> = {
       text: 'Hannibal opened with eighty elephants. The Roman trumpets turned some of them back on their own side, and the rest ran out through the lanes that Scipio had left between his companies. The horsemen of Laelius and Masinissa chased the Carthaginian cavalry off the field. The hired men fought well, were not supported, and ended by fighting the Carthaginians behind them. Then Scipio recalled his front line, set it in the middle with the other two on its wings, and met the veterans of Italy. Polybius says that nobody could tell who was winning until Laelius and Masinissa came back and rode into the rear of Hannibal\'s line.',
       losses: 'Polybius counts more than 1,500 Roman dead. Of the Carthaginians more than 20,000 were killed and nearly as many taken.',
     },
-    // no picture yet: the scroll is printed without one
-    pictures: {},
+    pictures: {
+      macedon: { file: 'zama', caption: 'Hannibal\'s elephants among the Romans. Cornelis Cort, after Giulio Romano, 1550 to 1578.' },
+      persia: { file: 'zama', caption: 'Hannibal\'s elephants among the Romans. Cornelis Cort, after Giulio Romano, 1550 to 1578.' },
+    },
   },
   'gaugamela-331bc': {
     place: 'Gaugamela, Assyria',

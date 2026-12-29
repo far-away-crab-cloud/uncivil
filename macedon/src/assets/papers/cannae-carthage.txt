@@ -1,0 +1,11 @@
+Cannae: picture on the scroll
+=============================
+
+Shows:  Consul Paullus, wounded, is offered a horse and will not take it.
+Battle: Cannae, August 2, 216 BC
+Used:   on the scroll after the battle, when the Carthaginian side wins, and on the one of the real battle
+By:     John Trumbull, 1773; Yale University Art Gallery
+Rights: Public domain
+From:   https://commons.wikimedia.org/wiki/File:The_Death_of_Paulus_Aemilius_at_the_Battle_of_Cannae_%28Yale_University_Art_Gallery_scan%29.jpg
+
+A historical picture, not pixel art. Cropped, reduced and turned gray for the game.

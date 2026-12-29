@@ -1,0 +1,11 @@
+Syracuse: picture on the scroll
+===============================
+
+Shows:  The engines of Archimedes on the sea wall take hold of Roman ships.
+Battle: the assault on Syracuse, 213 BC
+Used:   on the scroll after the battle, whichever side wins, and on the one of the real battle
+By:     Unknown engraver, about 1700; National Library, Warsaw (Polona, G.50076/I)
+Rights: Public domain
+From:   https://commons.wikimedia.org/wiki/File:Siege_of_Syracuse_%28212_BC%29_-_Archimedes_burning_mirrors_and_naval_grappling_engines_against_the_Roman_fleet%2C_ca._1700_copperplate_engraving_%28Polona_G.50076-I%29.jpg
+
+A historical picture, not pixel art. Cropped, reduced and turned gray for the game.

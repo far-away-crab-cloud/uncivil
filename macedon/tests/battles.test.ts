@@ -160,6 +160,12 @@ describe('the pictures on the scrolls', () => {
     const lacking = files.filter((f) => !existsSync(`${at}/${f}.jpg`) || !/^From: +https:/m.test(existsSync(`${at}/${f}.txt`) ? readFileSync(`${at}/${f}.txt`, 'utf8') : '') || !credits.includes(`\`${f}.jpg\``) || !PAPER_FILES[f]);
     expect(lacking).toEqual([]);
   });
+
+  it('every battle of the war with Hannibal has one, whichever side wins', () => {
+    const roman = BATTLES.filter((b) => b.sides?.macedon?.people === 'rome');
+    expect(roman.length).toBeGreaterThan(6);
+    expect(roman.filter((b) => !PAPERS[b.id]?.pictures.macedon || !PAPERS[b.id]?.pictures.persia).map((b) => b.id)).toEqual([]);
+  });
 });
 
 describe('the Sound screen', () => {
