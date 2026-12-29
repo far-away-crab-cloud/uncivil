@@ -122,7 +122,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   ambulance: {
     group: 'Special troops',
-    card: `Tends a unit beside it: up to +${AID_STRENGTH / 10} health`,
+    card: `Tends a unit beside it: up to +${AID_STRENGTH / 10} of 10 health`,
     small: 'only a few wagons',
     tips: [
       'Move beside a unit that has not attacked this turn, and choose Tend wounded.',
@@ -151,7 +151,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     tips: [
       'Rifles do little to it. Guns on land, and other ironclads, do.',
       'Slow: 3 tiles a turn. Plan where it will be, not where it is.',
-      'Keep it off enemy torpedoes. One in five goes off, and takes 80 health.',
+      'Keep it off enemy torpedoes. One in five goes off, and takes 80 of a ship\'s 100 health.',
       'Ships count toward an army\'s strength only in a battle of ships.',
     ],
   },

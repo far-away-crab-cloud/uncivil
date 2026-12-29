@@ -4,7 +4,7 @@ The major changes to how the game plays, by version, the latest first. The main 
 
 ## 1.17.0
 
-- **Rather Ancient's Archives are sorted by era.** Macedon under Alexander and the Roman Republic are kept apart. The armies and the achievements are in lists by era, and Unit types, People and Places have a box to choose one, or all.
+- **Rather Ancient's Archives are sorted by era.** Alexander's wars and Rome's wars with Carthage are kept apart. The armies and the achievements are in lists by era, and Unit types, People and Places have a box to choose one, or all.
 - **Turn banner duration** is a slider on the main list of Options: 2 to 7 seconds, or until you click. The banner used to stay for less than a second.
 
 ## 1.16.0

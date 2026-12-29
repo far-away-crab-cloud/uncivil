@@ -188,7 +188,7 @@ export class AchievementsScene extends Phaser.Scene {
     const visible = phone ? Math.max(5, Math.floor(room / 100)) : Math.min(11, plans.length);
     const rowH = phone ? room / visible : Math.min(48, room / visible);
     const rowW = w - 28 - (phone ? 46 : plans.length > visible ? 38 : 0);
-    const show = this.rows((first) => plans.slice(first, first + visible).flatMap((p, i) => typeof p === 'string' ? [this.add.text(x + 20, top + (i + 0.64) * rowH, p, { ...lettering(phone ? 23 : 16, 'bold'), color: '#1d4aa8' }).setOrigin(0, 0.5)] : this.addPlan(p, x + 14, top + i * rowH, rowW, rowH - (phone ? 8 : 4), phone)));
+    const show = this.rows((first) => plans.slice(first, first + visible).flatMap((p, i) => typeof p === 'string' ? [this.eraLine(p, x + 20, top + (i + 0.64) * rowH, rowW - 10, phone)] : this.addPlan(p, x + 14, top + i * rowH, rowW, rowH - (phone ? 8 : 4), phone)));
     const start = Math.min(this.listRow, Math.max(0, plans.length - visible));
     show(start);
     const bar = makeScrollbar(this, x + w - (phone ? 50 : 44), top, room - 6, {
@@ -202,6 +202,12 @@ export class AchievementsScene extends Phaser.Scene {
       },
     });
     bar.scrollTo(start);
+  }
+
+  /** The name of an era, over its campaigns in the list. */
+  private eraLine(name: string, x: number, y: number, w: number, phone: boolean): Phaser.GameObjects.Text {
+    const t = this.add.text(x, y, name, { ...lettering(phone ? 23 : 16, 'bold'), color: '#1d4aa8' }).setOrigin(0, 0.5);
+    return t.setScale(Math.min(1, w / t.width));
   }
 
   /** Whether the mouse is to the right of `x`, so that its wheel turns the pane it is over. */

@@ -18,6 +18,8 @@ December 2026. `uncivil/src/scenario/fortsumter.ts` and `uncivil/src/scenario/bu
   people expect to happen. If it gets long, make it two lines.
 - **Call a thing what the game calls it, with the number on the screen.** An objective is an objective, by its name, and its capture points are
   "20/20". No figure of speech stands in for a rule: the player may have no idea what it means.
+- **A number says what it counts, and out of how much** where that isn't plain: health, Nerve, stars of cover, capture points, tiles, turns. "Loses up to 15" leaves the player to
+  guess at 15 men or 15%. A loss of health is a percentage of a unit's full health, as it floats up on the map ("-15%"), or says its scale ("15 of its 100 health", "2 of its 10 health").
 - **Give a reason or a consequence** where the reader would ask "so what?".
 - **Explain the terms of the time** in passing, or use a plain word: cannon, train, sentries.
 - **Name only places that are on the map,** or say in a word or two where they are ("the fords in the southeast"). In orders, say where on the map something is
@@ -32,6 +34,7 @@ December 2026. `uncivil/src/scenario/fortsumter.ts` and `uncivil/src/scenario/bu
 | I am going over there. | I am going over to Fort Sumter. |
 | Tyler will pretend to attack. | Brigadier General Tyler, who commands our First Division, will pretend to attack. |
 | The march has taken longer than planned. | We left our camps around Centreville at two in the morning, and it is more than ten miles to Sudley Ford. |
+| Each unit beside it loses up to 15. | Each unit beside it loses 15 of its 100 health, though that never destroys one. |
 | We're on the hill! | General McDowell, my division is on Henry House Hill! |
 | The army cannot break while its ground is untouched. | Confederates cannot break while the courthouse is at 20/20. |
 

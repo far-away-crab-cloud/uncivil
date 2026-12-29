@@ -4843,7 +4843,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.threatsOn && !firing) out.push(near ? `${near} enemy unit${near > 1 ? 's' : ''} could strike here next turn` : this.threatened?.safe.has(key(h.x, h.y)) ? 'In range of the enemy, but cover is in the way' : 'Out of the enemy\'s reach');
       const fire = ablazeAt(this.state, h);
       if (fire && inHistory(this.state)) out.push('On fire, as it really was. In historical mode fires hurt and stop nobody.');
-      else if (fire) out.push(`On fire, for ${fire.turns} more ${fire.turns === 1 ? 'round' : 'rounds'}. Nobody can go in, and a unit that ends its turn here loses ${BURN_HURT / 10} health.`);
+      else if (fire) out.push(`On fire, for ${fire.turns} more ${fire.turns === 1 ? 'round' : 'rounds'}. Nobody can go in, and a unit that ends its turn here loses ${BURN_HURT / 10} of its 10 health.`);
       else if (info.note && !focus) out.push(info.note);
       const laid = this.state.scenario.torpedoes;
       if (t === 'mines') out.push(`${laid ? sideIn(this.state.scenario, otherSide(laid)).name : 'Enemy'} ships that stop here have 1 chance in ${Math.round(1 / MINE_CHANCE)} of striking one (-${MINE_DAMAGE}%).`);

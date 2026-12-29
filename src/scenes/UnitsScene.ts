@@ -141,12 +141,12 @@ export class UnitsScene extends Phaser.Scene {
       .setVisible(!phone);
     this.eras = null;
     if (ERAS.length) {
-      this.eras = new EraBox(this, phone ? { x: phone.left + PHONE_END, y: 7, w: 380, h: 70 } : { x: LIST.x, y: 18, w: LIST.w, h: 44 }, !!phone, () => {
+      this.eras = new EraBox(this, phone ? { x: phone.left + PHONE_END, y: 7, w: 380, h: 70 } : { x: LIST.x, y: 18, w: 370, h: 44 }, !!phone, () => {
         this.takeEra();
         this.bar.reset(this.rows.length);
         this.choose(this.chosen);
       });
-      heading?.setX(PAGE.x + 14);
+      heading?.setX(LIST.x + 370 + 24);
     }
     const step = (by: number) => {
       const types = this.types();

@@ -207,7 +207,7 @@ export class FormationsScene extends Phaser.Scene {
     this.eras = null;
     const bar = this.topBar();
     if (ERAS.length) {
-      if (p || this.level !== 'Armies') this.tabs.add((this.eras = new EraBox(this, { ...bar, w: p ? 380 : 290 }, !!p, () => this.fromTheTop())).box);
+      if (p || this.level !== 'Armies') this.tabs.add((this.eras = new EraBox(this, { ...bar, w: p ? 380 : 370 }, !!p, () => this.fromTheTop())).box);
       return;
     }
     const tabs = TABS.map(([side, name]) => {

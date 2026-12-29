@@ -32,12 +32,12 @@ export const WORK_HELP: Record<WorkKind, string> = {
   dig: 'Dig earthworks here or next door, in fields, woods or across a road: 3 stars of cover, like a sunken road. Friends can be standing there.',
   pit: 'Dig rifle pits where the unit stands, in fields, corn or woods, or on a road: 1 star of cover more, for whoever stands there. It takes the whole turn, and cannot be done with an enemy next to the unit.',
   mine: 'Light the fuse. The enemy on top of the mine is all but wiped out, those beside it are hurt, and all within 3 tiles are stunned: they cannot fire back, or do anything on their next turn. It leaves a deep crater, which is a bad place to stop.',
-  tend: `Bring wounded men of a unit beside the ambulance back to the ranks: up to ${AID_STRENGTH / 10} health, never more than it started with. It must not have attacked this turn, nor been tended in it, and it rests until the next. An ambulance has supplies for ${Math.round(AID_SHARE * 100)}% of the health its army has brought to the field.`,
+  tend: `Bring wounded men of a unit beside the ambulance back to the ranks: up to ${AID_STRENGTH / 10} of its 10 health, never more than it started with. It must not have attacked this turn, nor been tended in it, and it rests until the next. An ambulance has supplies for ${Math.round(AID_SHARE * 100)}% of the health its army has brought to the field.`,
   douse: 'Put out a fire in the barracks, here or next door. Infantry and engineers can do it after moving. If too much burns at once, the fire reaches the powder magazine.',
   spike: 'Set logs with sharpened stakes on a free tile of field or road next door. Men on foot push through slowly and are hit 20% harder there, and horses, guns and wagons cannot cross: not the enemy\'s, and not yours.',
   clear: 'Clear away spiked logs next door, or where the engineers stand, whoever set them. The ground is as it was before.',
   dismount: 'Dismount and fight on foot from next turn: 3 tiles a turn, and able to take objectives, but with weaker hits than infantry. The unit is done for this turn.',
-  batter: `Attack a city wall next to the unit, diagonally too for a ship, or within its range if it throws stones: up to ${BATTER} off the wall's strength, less if the unit is hurt, and its full damage to whoever stands on that part of the wall. At 0 the wall is a breach, which men on foot can climb.`,
+  batter: `Attack a city wall next to the unit, diagonally too for a ship, or within its range if it throws stones: up to ${BATTER} off the wall's strength, which is shown on its bar, less if the unit is hurt, and its full damage to whoever stands on that part of the wall. At 0 the wall is a breach, which men on foot can climb.`,
   land: 'Put the troops aboard ashore on a free tile next to the ship: a breach, a quay or a beach. From then on the unit is those troops, and the ship is gone. They are done for this turn.',
   relieve: 'Change places with a worn unit of the same army\'s lines next door, which may have attacked this turn already: this one goes into the line, and the worn one comes back to where this one stood. Both are done for this turn.',
   give: `Be ready to step back. Until your next turn, an attack on the unit's front does ${Math.round(GIVE_CUT * 100)}% less damage and never tests its nerve. The unit goes back a tile, and the attacker has to follow it. That can draw the enemy in between your other units. It does not work at the side, from behind, or with no free tile to go to.`,
@@ -98,7 +98,7 @@ export function batterWall(state: GameState, u: Unit, at: Point, blow = batterOf
   const work: Work = left ? { x: at.x, y: at.y, terrain: 'wall', was: 'wall', wall: left } : { x: at.x, y: at.y, terrain: 'breach', was: 'wall' };
   (state.works ??= []).push(work);
   setTerrain(state, at, work.terrain);
-  state.log.push(left ? `${u.name} batters the wall: ${left} of ${wallFull(state, at)} left.` : `${u.name} breaks the wall!`);
+  state.log.push(left ? `${u.name} batters the wall: ${left} of its ${wallFull(state, at)} strength left.` : `${u.name} breaks the wall!`);
   return work;
 }
 
@@ -283,7 +283,7 @@ function tend(state: GameState, u: Unit, v: Unit, ground: Terrain): Work {
   v.nursed = true; // and one ambulance a turn is all it gets
   u.acted = u.moved = true;
   u.tended = (u.tended ?? 0) + healed;
-  state.log.push(`${u.name} tends ${v.name}: +${healed}`);
+  state.log.push(`${u.name} tends ${v.name}: +${healed}%`);
   return { x: v.x, y: v.y, terrain: ground, was: ground, healed };
 }
 

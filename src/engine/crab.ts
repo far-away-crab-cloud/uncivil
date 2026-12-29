@@ -202,7 +202,7 @@ export function strikeCrab(state: GameState, unit: Unit, c: Crab): CrabHit {
   unit.acted = true;
   unit.moved = true;
   const killed = c.hp <= 0;
-  state.log.push(`${unit.name} strikes the crab: -${damage}${counter ? `, snapped at -${counter}` : ''}`);
+  state.log.push(`${unit.name} strikes the crab: -${damage} of its 1,000 health${counter ? `, snapped at -${counter}%` : ''}`);
   if (killed) {
     const left = liveCrabs(state).length;
     state.log.push(left ? `A giant crab is dead! ${left} still to go.` : 'The giant crab is dead!');
@@ -275,7 +275,7 @@ export function crabTurn(state: GameState, c: Crab): CrabTurn {
   for (const u of near.slice(0, CRAB_STRIKES)) {
     const damage = hurt(state, u, CRAB_HIT + Math.floor(rand(state) * CRAB_HIT_LUCK));
     out.strikes.push({ unitId: u.id, name: u.name, damage, destroyed: u.hp <= 0 });
-    state.log.push(`The crab strikes ${u.name}: -${damage}`);
+    state.log.push(`The crab strikes ${u.name}: -${damage}%`);
   }
   state.units = state.units.filter((u) => u.hp > 0);
   // and every 1 to 3 moves, on top of its pinches, it smashes the ground, hitting everyone around it
@@ -288,7 +288,7 @@ export function crabTurn(state: GameState, c: Crab): CrabTurn {
     for (const u of around) {
       const damage = hurt(state, u, CRAB_SMASH + Math.floor(rand(state) * CRAB_SMASH_LUCK));
       out.smash.push({ unitId: u.id, name: u.name, damage, destroyed: u.hp <= 0 });
-      state.log.push(`  ${u.name}: -${damage}`);
+      state.log.push(`  ${u.name}: -${damage}%`);
     }
     state.units = state.units.filter((u) => u.hp > 0);
   } else if (c.smashIn <= 0) c.smashIn = 1; // nobody near: it saves the smash for when somebody is
@@ -313,7 +313,7 @@ export function crabTurn(state: GameState, c: Crab): CrabTurn {
       for (const u of best.hit) {
         const damage = hurt(state, u, CRAB_MISSILE, false); // no cover saves anyone from this
         out.missile.hits.push({ unitId: u.id, name: u.name, damage, destroyed: u.hp <= 0 });
-        state.log.push(`  ${u.name}: -${damage}`);
+        state.log.push(`  ${u.name}: -${damage}%`);
       }
       state.units = state.units.filter((u) => u.hp > 0);
     } else c.missileIn = 1; // nobody in range: ready as soon as somebody is
@@ -341,7 +341,7 @@ export function crabTurn(state: GameState, c: Crab): CrabTurn {
         const damage = hurt(state, u, FIRE_DAMAGE, false);
         u.burning = FIRE_TURNS;
         out.breath.hits.push({ unitId: u.id, name: u.name, damage, destroyed: u.hp <= 0 });
-        state.log.push(`  ${u.name} catches fire: -${damage}`);
+        state.log.push(`  ${u.name} catches fire: -${damage}%`);
       }
       state.units = state.units.filter((u) => u.hp > 0);
     } else c.breathIn = 1; // nobody in front of it any way: ready as soon as somebody is
@@ -362,7 +362,7 @@ export function crabTurn(state: GameState, c: Crab): CrabTurn {
       for (const u of best.hit) {
         const damage = hurt(state, u, LASER_DAMAGE, false);
         out.laser.hits.push({ unitId: u.id, name: u.name, damage, destroyed: u.hp <= 0 });
-        state.log.push(`  ${u.name}: -${damage}`);
+        state.log.push(`  ${u.name}: -${damage}%`);
       }
       state.units = state.units.filter((u) => u.hp > 0);
     } else c.laserIn = 1;
@@ -424,7 +424,7 @@ export function fireTick(state: GameState, actorId: string): Burn[] {
   const burn = (u: Unit) => {
     const damage = hurt(state, u, FIRE_DAMAGE, false);
     out.push({ unitId: u.id, name: u.name, at: { x: u.x, y: u.y }, damage, destroyed: u.hp <= 0 });
-    state.log.push(`${u.name} burns: -${damage}`);
+    state.log.push(`${u.name} burns: -${damage}%`);
   };
   for (const u of state.units) {
     const inFlames = fires.some((f) => f.x === u.x && f.y === u.y);

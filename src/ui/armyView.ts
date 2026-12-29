@@ -133,7 +133,11 @@ export function drawArmyList(pen: Pen, box: Box, groups: { name: string; armies:
     rows.removeAll(true);
     lines.slice(from, from + visible).forEach((line, i) => {
       const y = box.y + 12 + i * rowH;
-      if (typeof line === 'string') return void write(pen, rows, box.x + 16, y + rowH / 2, line, 15, HEAD, w - 8, 'bold');
+      if (typeof line === 'string') {
+        // an era with its years may be a little wide: smaller, since a year must not be cut off
+        const t = scene.add.text(box.x + 16, y + rowH / 2, line, { ...lettering(15, 'bold'), color: HEAD }).setOrigin(0, 0.5);
+        return void rows.add(t.setScale(Math.min(1, (w - 8) / t.width)));
+      }
       paper(pen, rows, { x: box.x + 12, y: y + 1, w, h: rowH - 3 }, line === chosen, `army ${line.name}`, () => open(line));
       rows.add(sideBadge(scene, box.x + 27, y + rowH / 2 - 1, line.side, 16));
       write(pen, rows, box.x + 42, y + rowH / 2 - 1, line.name, 14, INK, w - 36, 'bold');

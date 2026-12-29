@@ -396,7 +396,7 @@ test('a unit that has begun to capture goes on with it at the end of the turn', 
     s.rebuildUnits();
     return [o.x, o.y] as const;
   });
-  const told = (left: number) => game.battle((b) => (b.state as unknown as Field).log.filter((l) => / is taking /.test(l)).at(-1) ?? '').then((l) => l.includes(`(${left} left)`));
+  const told = (left: number) => game.battle((b) => (b.state as unknown as Field).log.filter((l) => / is taking /.test(l)).at(-1) ?? '').then((l) => l.includes(`(${left} of 20 left)`));
   await game.clickTile(x, y);
   await game.clickTile(x, y);
   await game.press('Capture');
