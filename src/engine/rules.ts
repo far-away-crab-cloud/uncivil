@@ -585,6 +585,7 @@ const trapIn = (state: GameState, t: Terrain): number => (t === 'wire' && state.
 /**
  * Damage in strength points (0-100).
  * damage% = what the kinds do to each other (hits.ts) * (attacker HP / 10) * (100 - defenseStars * defender HP) / 100
+ * With HITS a star takes off its 10% whatever health the defender has left.
  */
 /** What a kind that has one charge in it does after that charge, and whenever it is the one attacked: this share of its damage. */
 export const CHARGE_SPENT = 0.25;
@@ -632,12 +633,13 @@ export function computeDamage(
   defenderHp: number,
   luck: number,
 ): number {
-  const { oldHits } = state.scenario;
+  const { oldHits, oldCover } = state.scenario;
   const open = openHit(attacker.type, defender.type, luck, { old: oldHits, far: manhattan(attacker, defender) > 1 });
   if (open <= 0) return 0;
   if (defender.routed) return defenderHp; // they are ridden down, or give themselves up
   const aHp = Math.ceil(attackerHp / 10);
-  const dHp = Math.ceil(defenderHp / 10);
+  // the few who are left hide as well behind a tree as the many did
+  const dHp = HITS && !oldHits && !oldCover ? 10 : Math.ceil(defenderHp / 10);
   const ground = terrainAt(state, defender.x, defender.y);
   const cover = coverAt(state, defender.x, defender.y) + (hidesIn(defender, ground) ? 1 : 0);
   const stars = can(attacker.type, 'lobs') ? Math.max(0, cover - PLUNGING) : cover;

@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.23.0
+
+- **Rather Ancient: cover protects a hurt unit as well as a fresh one.** Each star takes 10% off the damage, whatever health the unit has left. A star used to do less the weaker the unit was, so woods were hardly any use to a unit that needed them most.
+
 ## 1.22.0
 
 - **Attack move**, a new order beside March for a place too far for one turn. The unit goes there, but attacks any enemy within its longest range and 2 tiles more, or goes after him, and then marches on.
