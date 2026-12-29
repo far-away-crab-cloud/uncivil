@@ -469,7 +469,7 @@ export const isStorm = (state: GameState): boolean => wetPowder(state) > 0;
 export const blindFire = (state: GameState, u: { id: string }) => (state.scenario.blindFire?.units.includes(u.id) ? state.scenario.blindFire : undefined);
 
 /** What a shot cannot pass through on its way to something further off. */
-export const BLOCKS_FIRE: Terrain[] = ['woods', 'hill', 'house', 'town', 'fort', 'wall'];
+export const BLOCKS_FIRE: Terrain[] = ['woods', 'hill', 'house', 'town', 'fort', 'wall', 'mountain', 'boulders'];
 
 /**
  * The guns that fire over a wall: earthworks, a trench or the wall of a fort is low, and a cannon's shot goes over it. Rifles are

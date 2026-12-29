@@ -16,7 +16,7 @@
 // hat on his sword, and "it is all my fault" are reported in period accounts.
 //
 // Map legend:  .=fields  ==road  #=unfinished railroad  f=woods  h=hill
-//              s=stone wall  t=Gettysburg  *=Cemetery Hill
+//              s=stone wall  t=Gettysburg  *=Cemetery Hill  D=boulders: Devil's Den, and the foot of Culp's Hill
 
 import type { GameState, Scenario, Side } from '@core/engine/types';
 import { GETTYSBURG_HISTORY } from './gettysburgHistory';
@@ -54,13 +54,13 @@ export const GETTYSBURG: Scenario = {
     '===========tt..f....f.',
     '..f..fh.h.ttt=========',
     '....f...f.===h.hf.....',
-    '.f.....f..=.*=.hhf..f.',
+    '.f.....f..=.*=.hhD..f.',
     '.......f.==sh===f.....',
     '..f....f==.sh=.==.f..f',
     'f.....f.=.f..=..==....',
     '......f==f.f.=...==.f.',
-    '.f...f.=..h.h=.f..==..',
-    'f....f==..fhf=.....==.',
+    '.f...f.=..D.h=.f..==..',
+    'f....f==..Dhf=.....==.',
     '..f...=..f.ff=..f...=.',
   ],
   labels: [

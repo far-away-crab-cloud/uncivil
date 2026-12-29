@@ -17,7 +17,7 @@
 // several period accounts.
 //
 // Map legend:  .=fields  ==road  f=woods  h=hill  ~=Antietam Creek  w=Potomac
-//              F=ford  B=bridge  s=sunken road  o=farmhouse  r=standing corn  t=village  *=Sharpsburg
+//              F=ford  B=bridge  s=sunken road  o=farmhouse  r=standing corn  t=village  *=Sharpsburg  R=the bluff over Burnside's Bridge
 
 import type { GameState, Scenario, Side } from '@core/engine/types';
 import { ANTIETAM_HISTORY } from './antietamHistory';
@@ -49,7 +49,7 @@ export const ANTIETAM: Scenario = {
     '..f....=sssss...~.h...',
     '...f..h=..h.=..~..hf..',
     '..f...t*=======B======',
-    '========hh..fhh~f.f...',
+    '========hh..fhR~f.f...',
     'f..f...=======B===.f..',
     '.f....f=.f.oh~.f......',
     '...f..f=..f..F..f..f..',

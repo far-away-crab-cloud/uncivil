@@ -9,3 +9,5 @@ The sheets in [`styles`](styles/styles.txt), for Terrain style, are `terrain.png
 `build_terrain_styles.py`.
 
 `fort-sumter.png` was made the same way, by `build_fort.py`. The game draws diagonal creeks and the brick forts of Mobile Bay itself in similar colors, and bends its beaches and cliffs out of straight strips.
+
+`rocks.png`, the mountains, the boulders and the cliffs, was made the same way on December 29, 2026, and is laid out by `build_rocks.py`.

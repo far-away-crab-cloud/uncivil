@@ -72,6 +72,25 @@ export function loadAttributes(scene: Phaser.Scene) {
 /** How many lines of notes a card has at most, where nothing else needs the room. */
 export const NOTE_LINES = 3;
 
+/** The notes under a table, in as many lines as they may take. */
+function notesUnder(scene: Phaser.Scene, row: UnitRow, x: number, y: number, w: number, lines: number): Phaser.GameObjects.Text {
+  // the whole width of the table, with no heading: they are plainly notes, and a heading beside them cost a fifth of every line
+  const note = scene.add.text(x + 6, y, '', { ...lettering(13), color: INK }).setWordWrapWidth(w - 12).setName('unit notes');
+  // (the dot stays with the note before it, at the end of a line and never at the start of one)
+  const joined = (notes: string[]) => notes.join('\u00a0· ');
+  return note.setText(joined(notesThatFit(row, (notes) => note.setText(joined(notes)).getWrappedText().length <= lines)));
+}
+
+/** How high the table will be, without drawing it. */
+export function unitTableHeight(scene: Phaser.Scene, row: UnitRow, w: number, lines: number): number {
+  const under = (HEAD + 26) * (row.hit ? TWO_ROWS.length : 1);
+  if (!row.notes.length) return under;
+  const note = notesUnder(scene, row, 0, 0, w, lines);
+  const h = under + note.height + 8;
+  note.destroy();
+  return h;
+}
+
 /**
  * Draws the table into `into`, `w` wide, by its top left corner, and returns its height. Pointing at a heading says what it means.
  * The notes take `lines` lines at most: those that say what the unit always is go first (notesThatFit).
@@ -82,11 +101,7 @@ export function drawUnitTable(scene: Phaser.Scene, into: Phaser.GameObjects.Cont
   const columns = HEAD + 26;
   const rows = row.hit ? TWO_ROWS : [COLUMNS];
   const under = columns * rows.length;
-  // the whole width of the table, with no heading: they are plainly notes, and a heading beside them cost a fifth of every line
-  const note = text(x + 6, y + under + 4, '', 13).setWordWrapWidth(w - 12).setName('unit notes');
-  // (the dot stays with the note before it, at the end of a line and never at the start of one)
-  const joined = (notes: string[]) => notes.join('\u00a0· ');
-  note.setText(joined(notesThatFit(row, (notes) => note.setText(joined(notes)).getWrappedText().length <= lines)));
+  const note = notesUnder(scene, row, x, y + under + 4, w, lines);
   const h = row.notes.length ? under + note.height + 8 : under;
   const g = scene.add.graphics();
   g.fillStyle(LINE, 0.22);
@@ -98,14 +113,19 @@ export function drawUnitTable(scene: Phaser.Scene, into: Phaser.GameObjects.Cont
   });
   if (row.notes.length) g.lineBetween(x, y + under + 0.5, x + w, y + under + 0.5);
   const tip = scene.add.container(0, 0).setVisible(false);
+  into.setDataEnabled();
   const explain = (zone: Phaser.GameObjects.Zone, means: string) => {
     zone.on('pointerover', () => {
+      into.data.set('open', zone.name);
       tip.removeAll(true);
       const says = text(x + 8, y - 8, means, 14).setWordWrapWidth(w - 16).setOrigin(0, 1).setName('heading means'); // over the table, so that its values can still be read
       const box = scene.add.rectangle(x, y - 2, w, says.height + 13, 0xfffdf0).setOrigin(0, 1).setStrokeStyle(2, INK_NUM);
       tip.add([box, says]).setVisible(true);
     });
-    zone.on('pointerout', () => tip.setVisible(false));
+    zone.on('pointerout', () => {
+      into.data.remove('open');
+      tip.setVisible(false);
+    });
   };
   into.add([g, note]);
   const medical = (c: Heading) => c.of === 'supply' && row.medical;

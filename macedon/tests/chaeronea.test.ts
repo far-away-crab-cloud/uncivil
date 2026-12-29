@@ -14,10 +14,11 @@ const game = (): GameState => createGame({ ...CHAERONEA, advanced: [...STANDARD_
 
 describe('the ground at Chaeronea', () => {
   const map = parseMap(CHAERONEA);
-  it('has the river along the top and the hills along the bottom, so that the line cannot be gone round', () => {
+  it('has the river along the top and the mountains along the bottom, so that the line cannot be gone round', () => {
     expect(map[0].every((t) => t === 'water')).toBe(true);
-    expect(map[12].every((t) => t === 'hill')).toBe(true);
-    for (const type of new Set(CHAERONEA.units.map((u) => u.type))) expect(TERRAIN.water.cost[type], type).toBe(Infinity);
+    expect(map[12].every((t) => t === 'mountain')).toBe(true);
+    expect(map.flat()).toContain('hill');
+    for (const type of new Set(CHAERONEA.units.map((u) => u.type))) for (const t of ['water', 'mountain'] as const) expect(TERRAIN[t].cost[type], `${type} ${t}`).toBe(Infinity);
     expect(TERRAIN.hill.defense).toBe(2);
     for (const side of ['macedon', 'persia'] as const) expect(CHAERONEA.briefing[side].join(' ')).toContain('A unit on a hill has 2 stars of cover');
   });

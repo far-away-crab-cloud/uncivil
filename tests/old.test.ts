@@ -217,3 +217,15 @@ describe('a save from December 23, 2026', () => {
     expect(s.result).not.toBeNull();
   });
 });
+
+it('a battle saved before its ground had cliffs goes on without them', () => {
+  const now = findBattle('malvern-hill-1862')!;
+  const map = now.map.map((row) => row.replaceAll('R', 'h'));
+  expect(map).not.toEqual(now.map);
+  const s = start(now, 'standard', 1);
+  const { replay } = new Recorder(s, { battle: now.id, mode: 'watch', annihilation: false, advanced: [], build: 'test' });
+  expect(battleAsSaved(now, { state: {}, replay }).map).toEqual(now.map);
+  expect(battleAsSaved(now, { state: {}, replay: { ...replay, map } }).map).toEqual(map);
+  // a map that is not one is not taken
+  expect(battleAsSaved(now, { state: {}, replay: { ...replay, map: ['..'] } }).map).toEqual(now.map);
+});

@@ -31,7 +31,7 @@
 //
 // Main sources: Arrian, Anabasis 3.18; Curtius 5.3.16 to 5.4.34; Diodorus 17.68; Plutarch, Alexander 37.
 //
-// Map legend:  .=valley floor  R=cliff  h=heights, the path  W=the wall  *=the Persian camp
+// Map legend:  .=valley floor  R=cliff  ^=mountains  h=heights, the path  W=the wall  *=the Persian camp
 
 import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 
@@ -50,19 +50,19 @@ export const GATES: Scenario = {
   width: 22,
   height: 13,
   map: [
-    'RRRRRRRRRRRRRRRRRRRRRR',
-    'RRRRRRRRRRRRRRRRhhhhRR',
-    'RRRRRRRRRRRRRRRhhhh.RR',
-    '....RRRRRRRRR........R',
-    '......RRRRRRR........R',
-    '........Rhhhh........R',
-    '............W........R',
-    '............W....*...R',
-    '............W........R',
-    '........Rhhhh........R',
-    '......RRRRRRR........R',
-    '....RRRRRRRRR........R',
-    'RRRRRRRRRRRRRRRRRRRRRR',
+    '^^^^^^^^^^^^^^^^^^^^^^',
+    '^^^^^^^^^^^^^^^RhhhhR^',
+    '^^^^^^^^^^^^^^Rhhhh.R^',
+    '....R^^^^^^^R........^',
+    '......RRRRRRR........^',
+    '........Rhhhh........^',
+    '............W........^',
+    '............W....*...^',
+    '............W........^',
+    '........Rhhhh........^',
+    '......RRRRRRR........^',
+    '....R^^^^^^^R........^',
+    '^^^^^^^^^^^^^^^^^^^^^^',
   ],
   labels: [
     { text: 'The wall', aka: ['the gates'], x: 12, y: 5.4, area: [[12, 6, 12, 8]] },

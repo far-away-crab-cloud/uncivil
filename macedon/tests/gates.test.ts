@@ -11,13 +11,15 @@ const game = (): GameState => createGame({ ...GATES, advanced: [...STANDARD_RULE
 
 describe('the ground at the Persian Gates', () => {
   const map = parseMap(GATES);
-  it('has cliffs that no kind of unit can cross, and nobody standing on one', () => {
-    expect(map.flat().filter((t) => t === 'rock').length).toBeGreaterThan(80);
-    for (const type of new Set(GATES.units.map((u) => u.type))) expect(TERRAIN.rock.cost[type], type).toBe(Infinity);
-    for (const u of GATES.units) expect(map[u.y][u.x], u.id).not.toBe('rock');
+  it('has mountains and cliffs that no kind of unit can cross, and nobody standing on one', () => {
+    const steep = ['rock', 'mountain'] as const;
+    for (const t of steep) expect(map.flat(), t).toContain(t);
+    expect(map.flat().filter((t) => (steep as readonly string[]).includes(t)).length).toBeGreaterThan(80);
+    for (const type of new Set(GATES.units.map((u) => u.type))) for (const t of steep) expect(TERRAIN[t].cost[type], `${type} ${t}`).toBe(Infinity);
+    for (const u of GATES.units) expect(steep, u.id).not.toContain(map[u.y][u.x]);
   });
   it('has a gorge three tiles wide with the wall right across it, as the orders say', () => {
-    const open = map.map((row, y) => (row[12] !== 'rock' && row[12] !== 'hill' ? y : -1)).filter((y) => y >= 0);
+    const open = map.map((row, y) => (!['rock', 'mountain', 'hill'].includes(row[12]) ? y : -1)).filter((y) => y >= 0);
     expect(open).toEqual([6, 7, 8]);
     for (const y of open) expect(map[y][12]).toBe('fort');
     expect(TERRAIN.fort.defense).toBe(3);

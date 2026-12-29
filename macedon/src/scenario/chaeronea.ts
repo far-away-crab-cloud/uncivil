@@ -39,7 +39,7 @@
 // Main sources: Diodorus 16.84 to 16.87; Plutarch, Alexander 9, Demosthenes 17 to 20, Pelopidas 18; Polyaenus 4.2.2, 4.2.7;
 // Justin 9.3; Pausanias 9.40.10; N. G. L. Hammond, "The Two Battles of Chaeronea", Klio 31 (1938).
 //
-// Map legend:  .=plain  f=woods  h=the hills of Chaeronea  t=Chaeronea  w=the Cephisus  *=the road to Thebes
+// Map legend:  .=plain  f=woods  h=the hills of Chaeronea  t=Chaeronea  w=the Cephisus  *=the road to Thebes  ^=Mount Thurium
 
 import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 
@@ -74,7 +74,7 @@ export const CHAERONEA: Scenario = {
     '..........f...........',
     '.h....................',
     'hhh..hh....hhthhhhh...',
-    'hhhhhhhhhhhhhhhhhhhhhh',
+    '^^^^^^^^^^^^^^^^^^^^^^',
   ],
   labels: [
     { text: 'The Cephisus', aka: ['the river', 'the water'], x: 8, y: 0, area: [[0, 0, 21, 0]] },
