@@ -7,7 +7,7 @@ import { angleDamage, angleOf, faceAll, faceAtFirst, guardsFace, meetAttack } fr
 import { noLosses, recordLoss } from './casualties';
 import { hazeNow, isBlinding, isHarsh, mire, openSky, turnWeather, wetPowder } from './weather';
 import { timeOf } from './clock';
-import { setTerrain } from './works';
+import { setTerrain, strikesWall } from './works';
 import { ablazeAt, BURN_ROUNDS, burnDown, catchFire, scorch, shutByFire, type Scorched } from './wildfire';
 import { blazeSpreads, blazeTurn, blazing, hotShot, powderLeft, usesPowder } from './blaze';
 import { crabAlive, crabOn } from './crab';
@@ -70,6 +70,7 @@ function makeUnit(spec: UnitSpec): Unit {
     start: spec.hp ?? 100,
     ...(spec.under && { under: spec.under }),
     ...(spec.carries && { carries: spec.carries }),
+    ...(spec.people && { people: spec.people }),
     moved: false,
     acted: false,
     order: spec.order ?? { kind: 'attack' },
@@ -850,7 +851,7 @@ export function canCounter(state: GameState, _attacker: Unit, attackerPos: Point
 
 /** How often a kind that scatters hits the tile it aims at. Otherwise its shot comes down on one of the tiles around it, each as likely. */
 export const ON_TARGET = 0.4;
-export const onTarget = (type: UnitType): number => (can(type, 'scatters') ? ON_TARGET : 1);
+export const onTarget = (state: GameState, attacker: Unit, aim: Point): number => (can(attacker.type, 'scatters') && !strikesWall(state, attacker, aim) ? ON_TARGET : 1);
 
 /** The tiles around `aim`, corners too, that a shot from `from` may stray to: not off the map, nor onto the unit that sent it. */
 export function strayTiles(state: GameState, from: Point, aim: Point): Point[] {
@@ -885,7 +886,7 @@ export function forecast(state: GameState, attacker: Unit, defender: Unit, from:
     const left = defender.hp - minDamage;
     counterMax = computeDamage(state, defender, returnFireHp(state, defender, defender.hp, left), moved, attacker.hp, 9);
   }
-  return { minDamage, maxDamage, counterMax, canCounter: counterOk, counterChance: counterOk ? replyChance(state, defender, from) : 0, onTarget: onTarget(attacker.type) };
+  return { minDamage, maxDamage, counterMax, canCounter: counterOk, counterChance: counterOk ? replyChance(state, defender, from) : 0, onTarget: onTarget(state, moved, defender) };
 }
 
 // ---------------------------------------------------------------------------

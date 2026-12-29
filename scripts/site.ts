@@ -28,13 +28,14 @@ import { can } from '../src/engine/kinds';
 import { FIRST, forBoth, SECOND, sideIn, SIDES } from '../src/engine/sides';
 import type { Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
 import { battlesIn, PLANS, type Plan } from '../src/war/campaigns';
+import { wearersOf, type Wearer } from '../src/war/peoples';
 import { BATTLES } from '@setting/scenario/index';
 import { notOffered } from '@setting/scenario/openPlans';
 import { PAPERS, realPicture } from '@setting/scenario/papers';
 import { everyone, type Person } from '@setting/scenario/people';
 import { everyPlace, type Place } from '@setting/scenario/places';
 import { SITE_WORDS as W } from '@setting/site';
-import { setColumn, SET_CELL } from '@setting/ui/armySets';
+import { setColumn, SET_CELL, SET_PEOPLES } from '@setting/ui/armySets';
 import { portraitOf } from '@setting/ui/portraitSheets';
 import { UNIT_GROUPS, UNIT_NOTES } from '@setting/ui/unitNotes';
 import { anchorOf, esc, markdown } from './markdown';
@@ -600,7 +601,7 @@ export function battleList(top: string, heading: 'h2' | 'h3'): string {
 /** The set of unit pictures that the game shows unless another is chosen (USUAL_STYLE in src/ui/settings.ts), and its rows of frames for each side. */
 const UNIT_SHEET = `${W.tree}/src/assets/units/sets/giants.png`;
 
-const unitPicture = (side: Side, type: UnitType): Cut => ({ from: UNIT_SHEET, x: setColumn(type) * SET_CELL, y: (side === FIRST ? 0 : W.unitRows) * SET_CELL, w: SET_CELL, h: SET_CELL, scale: 3, to: `units/${side}-${type}.png` });
+const unitPicture = ({ side, people = side }: Wearer, type: UnitType): Cut => ({ from: UNIT_SHEET, x: setColumn(type) * SET_CELL, y: SET_PEOPLES.indexOf(people) * W.unitRows * SET_CELL, w: SET_CELL, h: SET_CELL, scale: 3, to: `units/${side}-${type}.png` });
 
 /** The kinds of unit in the battles on offer: a picture for each side, what the kind can do, how to use it, and where it fights. */
 function unitsPage(): { page: Page; cuts: Cut[] } {
@@ -615,16 +616,17 @@ function unitsPage(): { page: Page; cuts: Cut[] } {
     const s = UNIT_STATS[t];
     return !s.maxRange ? 'does not attack' : s.minRange === s.maxRange ? `${s.maxRange} ${s.maxRange === 1 ? 'tile' : 'tiles'}` : `${s.minRange} to ${s.maxRange} tiles`;
   };
+  /** Those of a kind's peoples whose side has it in some battle. */
+  const wearers = (t: UnitType) => wearersOf(battles, t).filter(({ side }) => battles.some((b) => all(b).some((u) => u.type === t && u.side === side)));
   const entry = (t: UnitType) => {
     const s = UNIT_STATS[t];
     const also = UNIT_NOTES[t].also;
     const ship = can(t, 'sails');
     const where = battles.filter((b) => all(b).some((u) => u.type === t));
-    const sides = SIDES.filter((side) => battles.some((b) => all(b).some((u) => u.type === t && u.side === side)));
     return `<section id="${t}">
 <h3>${esc(s.label)}</h3>
 <div class="unit">
-${sides.map((side) => `<figure><img src="${side}-${t}.png" width="192" height="192" loading="lazy" alt="${esc(`${sideIn(null, side).name} ${s.label.toLowerCase()}: pixel art from ${NAME}`)}"><figcaption>${sideIn(null, side).name}</figcaption></figure>`).join('\n')}
+${wearers(t).map(({ side, name }) => `<figure><img src="${side}-${t}.png" width="192" height="192" loading="lazy" alt="${esc(`${name} ${s.label.toLowerCase()}: pixel art from ${NAME}`)}"><figcaption>${name}</figcaption></figure>`).join('\n')}
 </div>
 <p>${esc(s.description)}${also && !away.some((title) => also.includes(title)) ? ` ${esc(also)}` : ''}</p>
 <dl class="facts">
@@ -656,7 +658,7 @@ ${UNIT_GROUPS.filter((g) => kinds.some((t) => UNIT_NOTES[t].group === g))
   .map((g) => `<h2>${esc(g)}</h2>\n${kinds.filter((t) => UNIT_NOTES[t].group === g).map(entry).join('\n')}`)
   .join('\n')}${W.unitsEnd ? `\n<p>${W.unitsEnd}</p>` : ''}`,
   );
-  const cuts = kinds.flatMap((t) => SIDES.filter((side) => battles.some((b) => all(b).some((u) => u.type === t && u.side === side))).map((side) => unitPicture(side, t)));
+  const cuts = kinds.flatMap((t) => wearers(t).map((w) => unitPicture(w, t)));
   return { page: { file, html, listed: true }, cuts };
 }
 

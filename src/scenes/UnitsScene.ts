@@ -6,18 +6,17 @@ import { BASE_DAMAGE, CAPTURE_POINTS, DAMAGE_SCALE, PLUNGING, TERRAIN, UNIT_STAT
 import { gainsHeight, isBoat } from '../engine/rules';
 import type { Terrain, UnitType } from '../engine/types';
 import { offeredBattles } from '../war/campaigns';
+import { wearersOf } from '../war/peoples';
 import { addSideTag, makeUnitFigure } from '../ui/figures';
 import { drawBackdrop, drawHeading } from '../ui/menu';
 import { phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, together, type PhoneScreen } from '../ui/phoneMenu';
 import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
-import { lettering, GAME_H, GAME_W, INK, SIDE_COLORS } from '../ui/theme';
+import { lettering, GAME_H, GAME_W, INK } from '../ui/theme';
 import { drawSkulls, skullsWidth } from '../ui/skulls';
 import { UNIT_GROUPS, UNIT_NOTES } from '@setting/ui/unitNotes';
 import { makeButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
 import { onTap } from '../ui/touch';
 import { onAction } from '../ui/controls';
-import { SIDES } from '../engine/sides';
-import { FIRST } from '../engine/sides';
 import { can } from '../engine/kinds';
 
 /** The list: a heading for each group, then its units. */
@@ -25,6 +24,8 @@ const ROWS: (string | { type: UnitType })[] = UNIT_GROUPS.flatMap((group) => [
   group,
   ...(Object.keys(UNIT_NOTES) as UnitType[]).filter((type) => UNIT_NOTES[type].group === group).map((type) => ({ type })),
 ]);
+/** Whose soldiers show a kind: both sides' own, or those of the only peoples that have it. */
+const shownFor = (type: UnitType) => wearersOf(offeredBattles(), type);
 const TYPES = ROWS.flatMap((r) => (typeof r === 'string' ? [] : [r.type]));
 
 const TOP = 76;
@@ -146,7 +147,8 @@ export class UnitsScene extends Phaser.Scene {
         sfx.play((s, t) => s.beep(t));
         this.choose(r.type);
       });
-      const fig = makeUnitFigure(this, r.type, FIRST, undefined, { boxed: true }).setPosition(x + (big ? 38 : 26), y + LIST.row / 2).setScale(big ? 1.2 : 0.72);
+      const [first] = shownFor(r.type);
+      const fig = makeUnitFigure(this, r.type, first.side, undefined, { boxed: true, people: first.people }).setPosition(x + (big ? 38 : 26), y + LIST.row / 2).setScale(big ? 1.2 : 0.72);
       c.add([back, fig, this.text(x + (big ? 82 : 54), y + LIST.row / 2, UNIT_STATS[r.type].label, big ? 24 : 18, INK, on ? 'bold' : '').setOrigin(0, 0.5)]);
     });
   }
@@ -168,9 +170,9 @@ export class UnitsScene extends Phaser.Scene {
       return t;
     };
     const y0 = PHONE_TOP + 14;
-    SIDES.forEach((side, k) => {
-      const fig = this.add.container(left + 50 + k * 112, y0 + 92, [makeUnitFigure(this, type, side, undefined, { moves: true })]);
-      addSideTag(this, fig, side);
+    shownFor(type).forEach(({ side, people }, k) => {
+      const fig = this.add.container(left + 50 + k * 112, y0 + 92, [makeUnitFigure(this, type, side, undefined, { moves: true, people })]);
+      addSideTag(this, fig, side, people);
       c.add(fig.setScale(2.1));
     });
     put(left + 230, y0 + 4, s.label, 32, INK, 'bold');
@@ -299,11 +301,11 @@ export class UnitsScene extends Phaser.Scene {
       c.add(this.add.rectangle(x, y + 23, w, 1, RULE).setOrigin(0));
     };
 
-    SIDES.forEach((side, k) => {
-      const fig = this.add.container(left + 54 + k * 112, TOP + 94, [makeUnitFigure(this, type, side, undefined, { moves: true })]);
-      addSideTag(this, fig, side);
+    shownFor(type).forEach(({ side, people, name }, k) => {
+      const fig = this.add.container(left + 54 + k * 112, TOP + 94, [makeUnitFigure(this, type, side, undefined, { moves: true, people })]);
+      addSideTag(this, fig, side, people);
       c.add(fig.setScale(2));
-      put(left + 54 + k * 112, TOP + 134, SIDE_COLORS[side].name, 13, FAINT).setOrigin(0.5, 0);
+      put(left + 54 + k * 112, TOP + 134, name, 13, FAINT).setOrigin(0.5, 0);
     });
     put(left + 240, TOP + 22, s.label, 30, INK, 'bold');
     put(left + 240, TOP + 62, [s.description, UNIT_NOTES[type].also].filter(Boolean).join(' '), 17).setWordWrapWidth(right - left - 240);

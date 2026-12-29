@@ -22,16 +22,31 @@ def raw(*path):
 
 
 # ---- the units: the Army style Big heads --------------------------------------------------------------------------------------
-# Both sheets are 4 by 4 cells of 64, all facing right. KINDS is the order of the columns, as in macedon/src/ui/armySets.ts.
-KINDS = 'pike guard hoplite levy lancer lighthorse horsearcher javelin archer chariot elephant galley ramship transport garrison engine hero colors'.split()
+# The sheets are 4 by 4 cells of 64, all facing right. KINDS is the order of the columns, as in macedon/src/ui/armySets.ts.
+KINDS = 'pike guard hoplite levy lancer lighthorse horsearcher javelin archer chariot elephant galley ramship transport garrison engine hero legion triarii warband slinger colors'.split()
 CELLS = {
     'macedon': dict(pike=(0, 0), guard=(0, 1), hoplite=(0, 2), levy=(0, 1), lancer=(0, 3), lighthorse=(1, 0), horsearcher=(1, 1), javelin=(1, 2), archer=(1, 3),
                     chariot=(2, 0), elephant=(2, 1), colors=(2, 3), galley='galley', ramship='ramship', transport='transport', garrison=(0, 2), engine='engine', hero=(2, 2)),
     'persia': dict(pike=(0, 0), guard=(0, 1), hoplite=(0, 2), levy=(0, 0), lancer=(0, 3), lighthorse=(1, 0), horsearcher=(1, 1), javelin=(1, 2), archer=(1, 3),
                    chariot=(2, 0), elephant=(2, 1), colors=(2, 3), galley='galley-tyre', ramship='ramship', transport='transport', garrison=(1, 3), engine='engine', hero=(2, 2)),
+    # the war with Hannibal: the peoples of its battles (SET_PEOPLES in macedon/src/ui/armySets.ts)
+    'rome': dict(pike=(0, 1), guard=(3, 1), hoplite=(3, 3), levy=(3, 3), lancer=(0, 3), lighthorse=(1, 0), horsearcher=(1, 0), javelin=(0, 2), archer=(1, 2),
+                 chariot=(0, 3), elephant=(2, 1, 'carthage'), colors=(2, 1), galley='galley', ramship='ramship', transport='transport', garrison=(1, 2), engine='engine', hero=(1, 3),
+                 legion=(0, 0), triarii=(0, 1), warband=(3, 3), slinger=(1, 1)),
+    'carthage': dict(pike=(1, 0), guard=(1, 2), hoplite=(1, 0), levy=(1, 1), lancer=(1, 3), lighthorse=(2, 0), horsearcher=(2, 0), javelin=(0, 3), archer=(0, 2),
+                     chariot=(1, 3), elephant=(2, 1), colors=(2, 3), galley='galley-tyre', ramship='ramship', transport='transport', garrison=(1, 1), engine='engine', hero=(2, 2),
+                     legion=(0, 1), triarii=(1, 2), warband=(0, 0), slinger=(0, 2)),
 }
+# the kinds that only that war has, in the rows of the two peoples of Alexander's: no battle shows them so
+for side, other in (('macedon', 'rome'), ('persia', 'carthage')):
+    CELLS[side].update({kind: (*CELLS[other][kind], other) for kind in ('legion', 'triarii', 'warband', 'slinger')})
+FACES_LEFT = ('persia', 'carthage')
 # What else is on the sheets: the king, mounted or in his chariot, a wagon or a camel, a tent, a trumpeter, a man at rest.
 EXTRA = dict(king=(2, 2), baggage=(3, 0), tent=(3, 1), herald=(3, 2), rest=(3, 3))
+# The sheets of the other war have their extras elsewhere: the general, a mule, and more kinds of men.
+EXTRAS = {'macedon': EXTRA, 'persia': EXTRA,
+          'rome': dict(king=(1, 3), baggage=(3, 0), tent=(2, 3), herald=(2, 2), rest=(3, 2), centurion=(3, 1), princeps=(2, 0)),
+          'carthage': dict(king=(2, 2), baggage=(3, 2), tent=(3, 1), herald=(3, 0), rest=(3, 3), ligurian=(0, 1))}
 SHEETS = {side: raw('sets', f'giants-{side}.png') for side in CELLS}
 GROUND = 62  # the row under a figure's feet, as SET_GROUND in src/ui/figures.ts
 
@@ -40,8 +55,8 @@ def cell(side, at):
     # a name is a picture of its own in pixellab/siege: the ships and the engines, drawn after the sheets were
     if isinstance(at, str):
         return raw('siege', at + '.png')
-    r, c = at
-    return SHEETS[side].crop((c * 64, r * 64, c * 64 + 64, r * 64 + 64))
+    r, c, *whose = at
+    return SHEETS[whose[0] if whose else side].crop((c * 64, r * 64, c * 64 + 64, r * 64 + 64))
 
 
 def standing(im):
@@ -54,12 +69,12 @@ def standing(im):
 
 
 def army_set():
-    sheet = Image.new('RGBA', (64 * len(KINDS), 128), (0, 0, 0, 0))
+    sheet = Image.new('RGBA', (64 * len(KINDS), 64 * len(CELLS)), (0, 0, 0, 0))
     for row, side in enumerate(CELLS):
         for col, kind in enumerate(KINDS):
             im = standing(cell(side, CELLS[side][kind]))
-            # the Persians face left, as their side does (macedon/src/sides.ts)
-            if side == 'persia':
+            # the Persians and the Carthaginians face left, as their side does (macedon/src/sides.ts)
+            if side in FACES_LEFT:
                 im = im.transpose(Image.FLIP_LEFT_RIGHT)
             sheet.paste(im, (col * 64, row * 64))
     save(sheet, 'units', 'sets', 'giants.png')
@@ -71,7 +86,7 @@ def silhouettes():
     sheet = Image.new('RGBA', (64 * len(kinds), 32), (0, 0, 0, 0))
     widths = {}
     for i, kind in enumerate(kinds):
-        side = 'persia' if kind in ('levy', 'chariot', 'horsearcher') else 'macedon'
+        side = 'persia' if kind in ('levy', 'chariot', 'horsearcher', 'warband', 'slinger') else 'macedon'
         a = cell(side, CELLS[side][kind]).getchannel('A').point(lambda v: 255 if v > 127 else 0)
         a = a.crop(a.getbbox())
         k = min(31 / a.height, 60 / a.width)
@@ -84,15 +99,17 @@ def silhouettes():
 
 
 # ---- the narrator's pictures -----------------------------------------------------------------------------------------------
-# Sixteen small notices on papyrus, 66x48, four to a row, in the order of PAPER in macedon/src/ui/frontPictures.ts.
+# Small notices on papyrus, 66x48, four to a row, in the order of PAPER in macedon/src/ui/frontPictures.ts.
 NOTICES = [('macedon', 'herald'), ('macedon', 'tent'), ('macedon', 'colors'), ('macedon', 'king'), ('macedon', 'pike'), ('macedon', 'lancer'), ('macedon', 'javelin'), ('macedon', 'rest'),
-           ('persia', 'herald'), ('persia', 'tent'), ('persia', 'colors'), ('persia', 'king'), ('persia', 'chariot'), ('persia', 'elephant'), ('persia', 'lancer'), ('persia', 'baggage')]
+           ('persia', 'herald'), ('persia', 'tent'), ('persia', 'colors'), ('persia', 'king'), ('persia', 'chariot'), ('persia', 'elephant'), ('persia', 'lancer'), ('persia', 'baggage'),
+           ('rome', 'herald'), ('rome', 'king'), ('rome', 'princeps'), ('rome', 'colors'), ('rome', 'lighthorse'), ('rome', 'rest'),
+           ('carthage', 'herald'), ('carthage', 'king'), ('carthage', 'warband'), ('carthage', 'elephant'), ('carthage', 'guard'), ('carthage', 'colors')]
 PAPYRUS, PAPYRUS_DARK, INK = (226, 205, 152, 255), (196, 170, 112, 255), (58, 40, 26, 255)
 
 
 def notices():
     rnd = random.Random(331)
-    sheet = Image.new('RGBA', (264, 192), (0, 0, 0, 0))
+    sheet = Image.new('RGBA', (264, 48 * ((len(NOTICES) + 3) // 4)), (0, 0, 0, 0))
     for i, (side, what) in enumerate(NOTICES):
         tile = Image.new('RGBA', (66, 48), (0, 0, 0, 0))
         d = ImageDraw.Draw(tile)
@@ -102,7 +119,7 @@ def notices():
             d.line((3, y, 62, y), fill=PAPYRUS_DARK if rnd.random() < 0.5 else PAPYRUS)
         for _ in range(5):
             d.point((rnd.choice((1, 64)), rnd.randint(3, 44)), fill=(0, 0, 0, 0))
-        at = (EXTRA | CELLS[side])[what]
+        at = (EXTRAS[side] | CELLS[side])[what]
         fig = cell(side, at)
         fig = fig.crop(fig.getbbox())
         # the big head and what is under it, as much as the sheet has room for
@@ -118,7 +135,8 @@ def notices():
 # ---- the flags over an objective ----------------------------------------------------------------------------------------------
 # As src/ui/flags.ts reads them: four frames of 24x20 for each side, one side to a row, and the pole from x = 98, 13 wide and 44 high.
 GOLD, GOLD_DARK = (240, 196, 60, 255), (168, 120, 28, 255)
-CLOTH = {'macedon': ((176, 36, 44, 255), (128, 22, 34, 255)), 'persia': ((38, 70, 150, 255), (24, 44, 104, 255))}
+CLOTH = {'macedon': ((176, 36, 44, 255), (128, 22, 34, 255)), 'persia': ((38, 70, 150, 255), (24, 44, 104, 255)),
+         'rome': ((168, 28, 32, 255), (116, 18, 24, 255)), 'carthage': ((44, 60, 132, 255), (28, 38, 92, 255))}
 OUTLINE = (16, 28, 68, 255)
 
 
@@ -128,6 +146,15 @@ def emblem(d, side, cx, cy):
             a = k * math.pi / 4
             d.line((cx, cy, cx + round(4 * math.cos(a)), cy + round(4 * math.sin(a))), fill=GOLD)
         d.rectangle((cx - 1, cy - 1, cx + 1, cy + 1), fill=GOLD)
+    elif side == 'rome':
+        # a wreath, open at the top
+        d.arc((cx - 5, cy - 5, cx + 5, cy + 5), -60, 240, fill=GOLD, width=2)
+        d.rectangle((cx - 1, cy - 1, cx + 1, cy + 1), fill=GOLD)
+    elif side == 'carthage':
+        # the sign of Tanit: a triangle, a bar across its top, and a disc over it
+        d.polygon([(cx - 4, cy + 5), (cx + 4, cy + 5), (cx, cy)], fill=GOLD)
+        d.line((cx - 4, cy - 1, cx + 4, cy - 1), fill=GOLD)
+        d.rectangle((cx - 1, cy - 5, cx + 1, cy - 3), fill=GOLD)
     else:
         # an eagle with its wings spread
         d.line((cx - 5, cy - 2, cx - 1, cy + 1), fill=GOLD)
@@ -137,7 +164,7 @@ def emblem(d, side, cx, cy):
 
 
 def flags():
-    sheet = Image.new('RGBA', (111, 44), (0, 0, 0, 0))
+    sheet = Image.new('RGBA', (111, 20 * len(CLOTH) + 4), (0, 0, 0, 0))
     for row, side in enumerate(CLOTH):
         main, dark = CLOTH[side]
         flat = Image.new('RGBA', (22, 13), main)
@@ -171,6 +198,7 @@ def flags():
 METALS = [((190, 120, 62), (126, 72, 34), (232, 168, 108)), ((186, 192, 204), (112, 120, 136), (238, 242, 248)), ((238, 190, 56), (160, 112, 24), (255, 232, 140))]
 GRAY = ((150, 150, 150), (96, 96, 96), (196, 196, 196))
 RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'issus': ((70, 60, 130), (240, 196, 60)), 'gates': ((96, 96, 104), (232, 226, 210)), 'hydaspes': ((40, 120, 84), (240, 196, 60)), 'chaeronea': ((52, 96, 168), (232, 226, 210)), 'tyre': ((120, 40, 110), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
+           'zama': ((150, 70, 40), (240, 196, 60)), 'rome': ((168, 28, 32), (232, 226, 210)), 'carthage': ((92, 44, 120), (240, 196, 60)),
            'macedon': ((176, 36, 44), (240, 196, 60)), 'persia': ((38, 70, 150), (240, 196, 60))}
 
 
@@ -243,6 +271,24 @@ def medal(what, metal, size=(44, 64), big=1):
             d.rectangle((cx + k, cy - 6, cx + k + 2, cy - 2), fill=dark + (255,))
         d.polygon([(cx - 2, cy + 5), (cx - 2, cy + 1), (cx + 1, cy + 3), (cx + 3, cy + 2), (cx + 3, cy + 5)], fill=dark + (255,))
         d.line([(cx - 10 + k * 2, cy + 8 + round(math.sin(k * 1.2))) for k in range(11)], fill=dark + (255,))
+    elif what == 'rome':
+        # a wreath, open at the top
+        d.arc((cx - 9 * big, cy - 9 * big, cx + 9 * big, cy + 9 * big), -62, 242, fill=dark + (255,), width=3)
+        for k in range(-4, 13):
+            ang = math.radians(-50 + k * 20) + math.pi / 6
+            if math.sin(ang) > -0.8:
+                d.point((cx + round(6 * math.cos(ang)), cy + round(6 * math.sin(ang))), fill=dark + (255,))
+    elif what == 'carthage':
+        # the sign of Tanit: a triangle, a bar across its top, and a disc over it
+        d.polygon([(cx - 8, cy + 9), (cx + 8, cy + 9), (cx, cy - 2)], fill=dark + (255,))
+        d.line((cx - 8, cy - 3, cx + 8, cy - 3), fill=dark + (255,), width=2)
+        d.ellipse((cx - 3, cy - 11, cx + 3, cy - 5), fill=dark + (255,))
+    elif what == 'zama':
+        # two horsemen's spears crossed over a round shield: the cavalry that came back
+        d.line((cx - 10, cy + 9, cx + 10, cy - 9), fill=dark + (255,), width=2)
+        d.line((cx + 10, cy + 9, cx - 10, cy - 9), fill=dark + (255,), width=2)
+        d.ellipse((cx - 6, cy - 6, cx + 6, cy + 6), fill=main + (255,), outline=dark + (255,), width=2)
+        d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=dark + (255,))
     elif what == 'scouts':
         # a horse's head
         d.polygon([(cx - 6, cy + 8), (cx - 3, cy - 3), (cx + 1, cy - 9), (cx + 3, cy - 5), (cx + 8, cy + 1), (cx + 6, cy + 4), (cx + 1, cy + 1), (cx + 3, cy + 8)], fill=dark + (255,))
@@ -251,14 +297,14 @@ def medal(what, metal, size=(44, 64), big=1):
 
 
 def medals():
-    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'chaeronea', 'tyre', 'gray']
+    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'chaeronea', 'tyre', 'zama', 'gray']
     sheet = Image.new('RGBA', (44 * len(battles), 192), (0, 0, 0, 0))
     for row, metal in enumerate(METALS):
         for col, what in enumerate(battles):
             sheet.paste(medal(what, GRAY if what == 'gray' else metal), (col * 44, row * 64))
     save(sheet, 'medals', 'medals.png')
-    # the campaigns' medals: each side's campaign, then the whole war for each side
-    plans = ['macedon', 'persia', 'macedon', 'persia']
+    # the campaigns' medals: each side's campaign, then the whole war for each side, then the campaigns of the war with Hannibal
+    plans = ['macedon', 'persia', 'macedon', 'persia', 'rome', 'carthage']
     sheet = Image.new('RGBA', (44 * len(plans), 192), (0, 0, 0, 0))
     for row, metal in enumerate(METALS):
         for col, what in enumerate(plans):
@@ -427,10 +473,10 @@ def region():
     save(im, 'campaign', 'map-assyria.png')
 
 
-# The small map in the corner: from Greece to India, which was the Great King's country. Water as rough shapes.
-WORLD = dict(west=16.0, east=76.0, south=18.0, north=46.0)
+# The small map in the corner: from Spain to India, for all the wars of the game. Water as rough shapes.
+WORLD = dict(west=-10.0, east=76.0, south=10.0, north=50.0)
 SEAS = [
-    [(46, 16), (40, 16), (40.5, 19.3), (38, 21), (36.5, 22.5), (38, 24), (40.6, 23), (40.8, 26), (37, 27.3), (36.7, 30.5), (36, 33), (36.8, 36), (33, 35.2), (31.2, 34), (31.3, 30), (32.8, 22), (30.3, 19.5), (32.5, 16), (18, 16), (18, 16), (33, 16)],  # the Mediterranean and the Aegean
+    [(46, 16), (40, 16), (40.5, 19.3), (38, 21), (36.5, 22.5), (38, 24), (40.6, 23), (40.8, 26), (37, 27.3), (36.7, 30.5), (36, 33), (36.8, 36), (33, 35.2), (31.2, 34), (31.3, 30), (32.8, 22), (30.3, 19.5), (32.5, 16)],  # the Mediterranean and the Aegean
     [(46, 30), (45, 37), (42, 41.6), (41, 38), (42, 35), (41.2, 31), (41.5, 28.5), (43.5, 28)],  # the Black Sea
     [(46, 48), (46, 53), (42, 52.5), (40, 53.5), (37, 54), (36.7, 51), (38.5, 49), (41, 49.5), (43, 47.5)],  # the Caspian
     [(30, 48.5), (29, 50.5), (27, 52), (26.5, 55), (25, 57), (22, 60), (25, 61), (25.3, 66.5), (22, 69.5), (18, 73), (18, 52), (22, 59.5), (24, 53), (24, 51.5), (26, 50), (28.5, 48)],  # the Gulf and the sea beyond it
@@ -480,6 +526,19 @@ def near(lat, lon, line):
     return best
 
 
+def ground(lat, lon, ranges, sands, rnd, fine=1):
+    """The color of the land at a place, by how high and how dry it is. `fine`: how much closer together the ridges are."""
+    high = max(h * max(0, 1 - near(lat, lon, line) / wide) for line, wide, h in ranges)
+    desert = min(1, max(d * max(0, 1 - near(lat, lon, line) / wide) for line, wide, d in sands))
+    ridge = math.sin((lon * 0.62 - lat * 0.78) * 7 * fine + math.sin(lat * 4) * 1.4)
+    hill = (168 - 46 * high + 20 * ridge * min(high * 3, 1), 150 - 50 * high + 16 * ridge * min(high * 3, 1), 96 - 30 * high + 9 * ridge * min(high * 3, 1))
+    low = (176 + 38 * desert, 172 + 14 * desert, 104 + 26 * desert)
+    t = min(1, high / 0.3)
+    base = tuple(lo + (hi - lo) * t for lo, hi in zip(low, hill))
+    j = (rnd.random() - 0.5) * 10
+    return tuple(max(0, min(255, round(c + j))) for c in base)
+
+
 def asia():
     rnd = random.Random(334)
     im = Image.new('RGB', (PW, PH))
@@ -488,15 +547,7 @@ def asia():
         for x in range(PW):
             lon = ASIA['west'] + x / PW * (ASIA['east'] - ASIA['west'])
             lat = ASIA['north'] - y / PH * (ASIA['north'] - ASIA['south'])
-            high = max(h * max(0, 1 - near(lat, lon, line) / wide) for line, wide, h in RANGES)
-            desert = min(1, max(d * max(0, 1 - near(lat, lon, line) / wide) for line, wide, d in SANDS))
-            ridge = math.sin((lon * 0.62 - lat * 0.78) * 7 + math.sin(lat * 4) * 1.4)
-            hill = (168 - 46 * high + 20 * ridge * min(high * 3, 1), 150 - 50 * high + 16 * ridge * min(high * 3, 1), 96 - 30 * high + 9 * ridge * min(high * 3, 1))
-            low = (176 + 38 * desert, 172 + 14 * desert, 104 + 26 * desert)
-            t = min(1, high / 0.3)
-            base = tuple(lo + (hi - lo) * t for lo, hi in zip(low, hill))
-            j = (rnd.random() - 0.5) * 10
-            px[x, y] = tuple(max(0, min(255, round(c + j))) for c in base)
+            px[x, y] = ground(lat, lon, RANGES, SANDS, rnd)
     d = ImageDraw.Draw(im)
     for sea in SEAS:
         d.polygon([to_px(ASIA, PW, PH, la, lo) for la, lo in sea], fill=WATER, outline=WATER_DARK)
@@ -507,11 +558,81 @@ def asia():
     save(im, 'campaign', 'map-asia.png')
 
 
+# The western Mediterranean, for the war with Hannibal: from the mouth of the Baetis to the Adriatic. The land as rough shapes, from the sea's side.
+WEST = dict(west=-8.0, east=20.5, south=34.2, north=46.4)
+LANDS = [
+    [(50, -8), (48.3, -4.6), (46.5, -1.5), (44.6, -1.2), (43.4, -1.7), (43.4, -4), (43.7, -8), (42, -8.9), (38.7, -9.4), (37, -8.9), (37.0, -8), (37.2, -7.4), (36.8, -6.4), (36.0, -5.6), (36.7, -4.4), (36.75, -2.2), (37.6, -0.8), (38.2, -0.5), (38.8, 0.2),
+     (39.5, -0.3), (40.7, 0.8), (41.4, 2.2), (42.3, 3.2), (43.0, 3.1), (43.5, 4.0), (43.3, 5.2), (43.1, 6.3), (43.8, 7.7), (44.4, 8.9), (43.9, 10.2), (43.0, 10.5), (42.4, 11.3), (41.8, 12.2), (41.2, 13.3), (40.8, 14.2),
+     (40.6, 14.8), (40.1, 15.2), (39.9, 15.7), (38.9, 16.2), (38.3, 15.7), (37.95, 16.0), (38.4, 16.6), (39.0, 17.1), (39.6, 16.8), (40.3, 16.7), (40.4, 17.2), (39.9, 18.4), (40.6, 18.0), (41.1, 16.9), (41.4, 16.0),
+     (41.9, 16.1), (42.0, 14.9), (42.6, 14.0), (43.6, 13.5), (44.2, 12.4), (44.9, 12.5), (45.4, 12.3), (45.7, 13.2), (45.5, 13.6), (44.9, 13.9), (45.1, 14.6), (44.2, 15.2), (43.5, 16.3), (43.0, 17.2), (42.4, 18.5),
+     (41.9, 19.2), (41.3, 19.5), (40.4, 19.4), (39.7, 20.0), (39.3, 20.6), (50, 20.6)],
+    [(10, -10), (30, -10), (33.5, -7.6), (35.8, -5.9), (35.9, -5.3), (35.2, -4.0), (35.3, -3.0), (35.1, -2.0), (35.7, -0.6), (36.4, 1.0), (36.7, 3.0), (36.9, 5.2), (37.0, 7.3), (37.3, 9.6), (37.1, 11.0), (36.45, 10.7), (35.8, 10.7), (35.2, 11.1),
+     (34.3, 10.1), (33.2, 11.2), (32.8, 13.2), (32.3, 15.3), (31.2, 16.5), (30.3, 19.5), (10, 19.5)],
+    [(38.2, 12.5), (38.1, 13.4), (38.2, 15.6), (37.5, 15.1), (36.7, 15.1), (37.1, 13.9), (37.6, 12.5)],
+    [(41.2, 9.2), (40.8, 8.2), (39.9, 8.4), (38.9, 8.6), (39.1, 9.5), (40.6, 9.8)],
+    [(43.0, 9.4), (42.5, 8.6), (41.4, 9.2), (42.1, 9.55)],
+    [(39.9, 3.1), (39.5, 2.4), (39.3, 3.0), (39.6, 3.4)],
+    [(40.05, 3.8), (39.85, 4.3), (40.0, 4.3)],
+    [(39.1, 1.4), (38.85, 1.3), (39.0, 1.6)],
+]
+WEST_RANGES = [
+    ([(44.2, 7.3), (45.9, 7.2), (46.5, 10.0), (46.6, 13.5)], 1.1, 1.0),  # the Alps
+    ([(44.4, 8.8), (44.0, 10.8), (42.4, 13.4), (40.8, 15.3), (39.2, 16.4)], 0.75, 0.8),  # the Apennines
+    ([(43.0, -1.4), (42.5, 2.4)], 0.8, 0.9),  # the Pyrenees
+    ([(43.1, -6.5), (43.0, -3.5)], 0.7, 0.8),  # Cantabria
+    ([(37.0, -5.2), (37.1, -3.2), (38.1, -1.6)], 0.8, 0.8),  # behind New Carthage
+    ([(41.9, -2.6), (40.3, -1.2)], 1.3, 0.6),
+    ([(39.5, -6.5), (40.4, -4.0)], 2.2, 0.35),  # the plateau of Spain
+    ([(45.2, 3.2), (44.2, 3.6)], 1.2, 0.6),  # the Cevennes
+    ([(45.3, 15.4), (42.6, 19.4)], 1.2, 0.85),  # Illyria
+    ([(34.8, -4.4), (35.3, 0.8), (35.6, 4.5), (35.5, 7.4), (35.9, 9.0)], 1.15, 0.8),  # the Atlas
+    ([(37.8, 14.0), (37.75, 15.0)], 0.5, 0.8),  # Sicily
+    ([(40.1, 9.4), (42.2, 9.1)], 0.45, 0.8),
+]
+WEST_SANDS = [([(33.9, 0.0), (33.6, 6.0), (33.8, 9.5)], 1.6, 1.2)]
+WEST_RIVERS = [
+    [(44.7, 7.1), (45.1, 7.8), (45.1, 9.7), (44.95, 11.0), (44.95, 12.4)],  # the Po
+    [(46.2, 6.1), (45.8, 4.8), (44.1, 4.7), (43.4, 4.7)],  # the Rhone
+    [(42.9, -3.9), (41.7, -0.9), (40.7, 0.8)],  # the Ebro
+    [(38.0, -3.2), (37.9, -4.8), (37.4, -6.0), (36.8, -6.3)],  # the Baetis
+    [(43.5, 12.2), (42.6, 12.3), (41.8, 12.3)],  # the Tiber
+    [(35.9, 8.0), (36.5, 9.0), (37.0, 10.1)],  # the Bagradas
+]
+
+
+def west():
+    rnd = random.Random(202)
+    im = Image.new('RGB', (PW, PH), WATER)
+    land = Image.new('L', (PW, PH), 0)
+    ld = ImageDraw.Draw(land)
+    for shape in LANDS:
+        ld.polygon([to_px(WEST, PW, PH, la, lo) for la, lo in shape], fill=255)
+    px, on = im.load(), land.load()
+    for y in range(PH):
+        for x in range(PW):
+            if not on[x, y]:
+                # a darker line where the sea meets the land
+                if any(0 <= x + i < PW and 0 <= y + j < PH and on[x + i, y + j] for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    px[x, y] = WATER_DARK
+                continue
+            lon = WEST['west'] + x / PW * (WEST['east'] - WEST['west'])
+            lat = WEST['north'] - y / PH * (WEST['north'] - WEST['south'])
+            px[x, y] = ground(lat, lon, WEST_RANGES, WEST_SANDS, rnd, 1.7)
+    d = ImageDraw.Draw(im)
+    for pts in WEST_RIVERS:
+        d.line([to_px(WEST, PW, PH, la, lo) for la, lo in pts], fill=WATER_DARK, width=2)
+        d.line([to_px(WEST, PW, PH, la, lo) for la, lo in pts], fill=WATER, width=1)
+    save(im, 'campaign', 'map-west.png')
+
+
 def world():
     im = Image.new('RGB', (80, 44), (190, 176, 118))
     d = ImageDraw.Draw(im)
-    for sea in SEAS:
+    d.rectangle((0, 0, *to_px(WORLD, 80, 44, 28, 18)), fill=WATER)
+    for sea in SEAS + [[(18, 39), (12.6, 43.4), (10.8, 44.5), (11.6, 51), (10, 51), (10, 76), (18, 73), (18, 57), (15, 52), (12.8, 45), (18, 41.5)]]:
         d.polygon([to_px(WORLD, 80, 44, la, lo) for la, lo in sea], fill=WATER)
+    for shape in LANDS:
+        d.polygon([to_px(WORLD, 80, 44, la, lo) for la, lo in shape], fill=(190, 176, 118))
     for pts in (TIGRIS, EUPHRATES):
         d.line([to_px(WORLD, 80, 44, la, lo) for la, lo in pts] + [to_px(WORLD, 80, 44, 30.5, 47.8)], fill=WATER_DARK)
     d.line([to_px(WORLD, 80, 44, la, lo) for la, lo in [(31.2, 30.5), (27, 31), (24, 32.9), (18, 31)]], fill=WATER_DARK)  # the Nile
@@ -519,7 +640,7 @@ def world():
 
 
 def generated():
-    """What PixelLab drew, as it came: the portraits, the two kings, the scenes, a place, and the two standards side by side as src/ui/standards.ts cuts them."""
+    """What PixelLab drew, as it came: the portraits, the two kings, the scenes, a place, and the standards side by side as src/ui/standards.ts cuts them."""
     save(raw('raw', 'portraits.png'), 'portraits', 'portraits-1.png')
     save(raw('raw', 'portraits-2.png'), 'portraits', 'portraits-2.png')
     save(raw('raw', 'place-granicus.png').convert('RGB'), 'places', 'granicus.png')
@@ -529,11 +650,13 @@ def generated():
     save(raw('raw', 'place-hydaspes.png').convert('RGB'), 'places', 'the-hydaspes.png')
     save(raw('raw', 'place-chaeronea.png').convert('RGB'), 'places', 'chaeronea.png')
     save(raw('raw', 'place-tyre.png').convert('RGB'), 'places', 'the-mole.png')
+    save(raw('raw', 'place-zama.png').convert('RGB'), 'places', 'zama.png')
+    save(raw('raw', 'portraits-4.png'), 'portraits', 'portraits-4.png')
     save(raw('raw', 'generals.png'), 'menu', 'generals.png')
-    for name in ('macedon-victory', 'persia-victory', 'defeat'):
+    for name in ('macedon-victory', 'persia-victory', 'rome-victory', 'carthage-victory', 'defeat'):
         save(raw('raw', name + '.png'), 'scenes', name + '.png')
     save(raw('raw', 'place-gaugamela.png'), 'places', 'gaugamela.png')
-    sheet = Image.new('RGBA', (2 * 132, 100), (0, 0, 0, 0))
+    sheet = Image.new('RGBA', (len(CELLS) * 132, 100), (0, 0, 0, 0))
     for i, side in enumerate(CELLS):
         sheet.paste(raw('raw', f'standard-{side}.png'), (i * 132 + 2, 2))
     save(sheet, 'flags', 'standards.png')
@@ -581,5 +704,6 @@ if __name__ == '__main__':
     logo()
     region()
     asia()
+    west()
     world()
     print('edges of the map:', ASSYRIA, 'and of the small one:', WORLD)

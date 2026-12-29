@@ -4,6 +4,9 @@ import type { Formation } from './orderOfBattle';
 const PAGES: Record<string, string> = {
   'macedon:Companion Cavalry': 'Companion_cavalry',
   'macedon:Hypaspists': 'Hypaspists',
+  'macedon:Hastati': 'Hastati',
+  'macedon:Principes': 'Principes',
+  'macedon:Triarii': 'Triarii',
   'macedon:Phalanx': 'Macedonian_phalanx',
   'persia:Apple Bearers': 'Immortals_(Achaemenid_Empire)',
 };

@@ -78,7 +78,7 @@ export function strikes(state: GameState, u: Unit): Set<string> {
 /** The damage to expect if `a` came and hit `d` where it stands. */
 function blow(state: GameState, a: Unit, d: Unit): number {
   const near = UNIT_STATS[a.type].maxRange > 1 || manhattan(a, d) <= 1 ? a : { ...a, x: d.x, y: d.y };
-  return computeDamage(state, near, a.hp, d, d.hp, LUCK) * onTarget(a.type);
+  return computeDamage(state, near, a.hp, d, d.hp, LUCK) * onTarget(state, a, d);
 }
 
 /** How near an army is to breaking: 0 for a whole one, 1 for one that breaks. An army that never breaks is never near it. */

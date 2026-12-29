@@ -10,4 +10,10 @@ export const KNOWN: Record<string, number> = {
   'persia:Greek Mercenaries, Right': 7,
   'persia:Greek Mercenaries, Left': 7,
   'persia:Bactrians': 7,
+  // the legions of Cannae, who had been waiting for it, and the men whom Hannibal kept for last (Polybius 15.11 and 15.14)
+  'macedon:Hastati, Fifth Legion': 7,
+  'macedon:Principes, Fifth Legion': 7,
+  'persia:Hannibal\'s Veterans, Right': 9,
+  'persia:Hannibal\'s Veterans, Middle': 9,
+  'persia:Hannibal\'s Veterans, Left': 9,
 };

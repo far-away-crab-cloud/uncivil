@@ -29,7 +29,7 @@ function versions(sc: Scenario): [string, Scenario][] {
 it('places its battles in time by their dates, years before Christ included', () => {
   for (const sc of BATTLES) {
     expect(whenFought(sc), sc.id).toBeGreaterThanOrEqual(0);
-    expect(whenFought(sc), sc.id).toBeLessThan(12 * 20);
+    expect(whenFought(sc), sc.id).toBeLessThan(12 * 140);
   }
   for (const id of OFFERED) expect(spanOf(id), id).toMatch(/BC/);
 });

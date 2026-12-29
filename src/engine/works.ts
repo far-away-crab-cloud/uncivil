@@ -12,7 +12,7 @@ import { checkVictory, coverAt, fights, hasRule, inBounds, inLine, isBoat, key, 
 import type { GameState, Point, Side, Terrain, Unit, UnitType, Work } from './types';
 import { can } from './kinds';
 
-export type WorkKind = 'bridge' | 'burn' | 'dig' | 'pit' | 'mine' | 'tend' | 'douse' | 'dismount' | 'mount' | 'spike' | 'clear' | 'batter' | 'land';
+export type WorkKind = 'bridge' | 'burn' | 'dig' | 'pit' | 'mine' | 'tend' | 'douse' | 'dismount' | 'mount' | 'spike' | 'clear' | 'batter' | 'land' | 'relieve';
 
 /** Water a bridge can be laid over. */
 const BRIDGEABLE: Terrain[] = ['river', 'water'];
@@ -24,7 +24,7 @@ const SPIKABLE: Terrain[] = ['plain', 'road'];
 /** What a ram at full strength knocks off a wall in a turn. One at half strength does half of it, and never less than 1. */
 export const BATTER = 5;
 
-export const WORK_LABEL: Record<WorkKind, string> = { bridge: 'Lay bridge', burn: 'Burn bridge', dig: 'Dig in', pit: 'Dig rifle pits', mine: 'Fire mine', tend: 'Tend wounded', douse: 'Put out fire', dismount: 'Dismount', mount: 'Mount up', spike: 'Spiked Logs', clear: 'Clear logs', batter: 'Batter wall', land: 'Land troops' };
+export const WORK_LABEL: Record<WorkKind, string> = { bridge: 'Lay bridge', burn: 'Burn bridge', dig: 'Dig in', pit: 'Dig rifle pits', mine: 'Fire mine', tend: 'Tend wounded', douse: 'Put out fire', dismount: 'Dismount', mount: 'Mount up', spike: 'Spiked Logs', clear: 'Clear logs', batter: 'Attack', land: 'Land troops', relieve: 'Relieve' };
 
 export const WORK_HELP: Record<WorkKind, string> = {
   bridge: 'Lay a pontoon bridge on the creek or deep water next to the engineers. Anyone can cross it from next turn. Wide water takes a bridge a tile at a time: drag over all of it, and they build it by themselves.',
@@ -37,8 +37,9 @@ export const WORK_HELP: Record<WorkKind, string> = {
   spike: 'Set logs with sharpened stakes on a free tile of field or road next door. Men on foot push through slowly and are hit 20% harder there, and horses, guns and wagons cannot cross: not the enemy\'s, and not yours.',
   clear: 'Clear away spiked logs next door, or where the engineers stand, whoever set them. The ground is as it was before.',
   dismount: 'Dismount and fight on foot from next turn: 3 tiles a turn, and able to take objectives, but with weaker hits than infantry. The unit is done for this turn.',
-  batter: `Batter a city wall next to the unit, diagonally too for a ship, or within its range if it throws stones: up to ${BATTER} off the wall's strength, less if the unit is hurt. At 0 the wall is a breach that troops on foot can climb. You can also click the wall itself. The unit is done for this turn.`,
+  batter: `Attack a city wall next to the unit, diagonally too for a ship, or within its range if it throws stones: up to ${BATTER} off the wall's strength, less if the unit is hurt, and its full damage to whoever stands on that part of the wall. At 0 the wall is a breach, which men on foot can climb.`,
   land: 'Put the troops aboard ashore on a free tile next to the ship: a breach, a quay or a beach. From then on the unit is those troops, and the ship is gone. They are done for this turn.',
+  relieve: 'Change places with a worn unit of the same army\'s lines next door, which may have attacked this turn already: this one goes into the line, and the worn one comes back to where this one stood. Both are done for this turn.',
   mount: 'Back on the horses: from next turn the unit rides as cavalry again, and can no longer take objectives. It is done for this turn.',
 };
 
@@ -86,9 +87,12 @@ function wallsNear(state: GameState, u: Unit, from: Point): Point[] {
   return [...beside, ...tilesWithin(state, from, maxRange).filter((p) => manhattan(from, p) >= Math.max(2, minRange) && wallLeft(state, p) > 0)];
 }
 
+/** Whether an attack by this unit from where it stands on whoever is at `at` is an attack on the wall under them: then it cannot go wide, and it batters the wall too. */
+export const strikesWall = (state: GameState, u: Unit, at: Point): boolean => can(u.type, 'batters') && !u.routed && wallsNear(state, { ...u, acted: false }, u).some((p) => p.x === at.x && p.y === at.y);
+
 /** This unit's blow at the wall at `at`, whether it was aimed there or came down there. */
-export function batterWall(state: GameState, u: Unit, at: Point): Work {
-  const left = Math.max(0, wallLeft(state, at) - batterOf(u));
+export function batterWall(state: GameState, u: Unit, at: Point, blow = batterOf(u)): Work {
+  const left = Math.max(0, wallLeft(state, at) - blow);
   // a wall that still stands is the same ground with less of it: the grid is replaced all the same, so that its picture is drawn again
   const work: Work = left ? { x: at.x, y: at.y, terrain: 'wall', was: 'wall', wall: left } : { x: at.x, y: at.y, terrain: 'breach', was: 'wall' };
   (state.works ??= []).push(work);
@@ -102,6 +106,33 @@ function landings(state: GameState, u: Unit, from: Point): Point[] {
   const troops = u.carries;
   if (!troops || u.acted || u.routed || crabAlive(state)) return [];
   return neighbors(state, from.x, from.y).filter((p) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[troops]) && !unitAt(state, p.x, p.y) && !ablazeAt(state, p));
+}
+
+/** Whether a unit is one of those that change places in the line, and stands ready to be moved. */
+const inLines = (u: Unit): boolean => can(u.type, 'relieves') && !u.routed && !u.errand;
+
+/** The worn units that this one could relieve from `from`: its own kind of men next to it, with less health than it has. It can move there first. */
+function worn(state: GameState, u: Unit, from: Point): Point[] {
+  if (!inLines(u) || u.acted || crabAlive(state)) return [];
+  return neighbors(state, from.x, from.y).filter((p) => {
+    const v = unitAt(state, p.x, p.y);
+    return !!v && v.id !== u.id && v.side === u.side && inLines(v) && v.hp < u.hp;
+  });
+}
+
+/** Two units change places in the line, and with them what the computer has them do there. */
+function relieve(state: GameState, u: Unit, v: Unit): void {
+  [u.x, u.y, v.x, v.y] = [v.x, v.y, u.x, u.y];
+  [u.order, v.order] = [v.order, u.order];
+  [u.home, v.home] = [v.home, u.home];
+  for (const w of [u, v]) {
+    delete w.guard;
+    delete w.taking;
+    delete w.march;
+    delete w.via;
+    w.acted = w.moved = true;
+  }
+  state.log.push(`${u.name} relieves ${v.name}.`);
 }
 
 /** Whether this unit can work this turn from `from`: engineers who have not moved and stay put. */
@@ -155,6 +186,7 @@ export function workTiles(state: GameState, u: Unit, from: Point, kind: WorkKind
   if (kind === 'tend') return patients(state, u, from);
   if (kind === 'batter') return wallsNear(state, u, from);
   if (kind === 'land') return landings(state, u, from);
+  if (kind === 'relieve') return worn(state, u, from);
   if (kind === 'dismount' || kind === 'mount') return canChange(state, u, from, kind === 'mount' ? UNIT_STATS[u.type].mounted : UNIT_STATS[u.type].afoot) ? [from] : [];
   if (kind === 'douse') return crabAlive(state) ? [] : fireNear(state, u, from);
   if (kind === 'pit') return pitsHere(state, u, from) ? [{ x: from.x, y: from.y }] : [];
@@ -221,7 +253,7 @@ function fireMine(state: GameState, u: Unit): Work {
 
 /** Every kind of work the unit could do from `from`, with its tiles. */
 export function workOptions(state: GameState, u: Unit, from: Point): { kind: WorkKind; tiles: Point[] }[] {
-  return (['douse', 'tend', 'mine', 'batter', 'land', 'bridge', 'burn', 'dig', 'pit', 'spike', 'clear', 'dismount', 'mount'] as WorkKind[]).map((kind) => ({ kind, tiles: workTiles(state, u, from, kind) })).filter((o) => o.tiles.length);
+  return (['douse', 'tend', 'mine', 'batter', 'land', 'relieve', 'bridge', 'burn', 'dig', 'pit', 'spike', 'clear', 'dismount', 'mount'] as WorkKind[]).map((kind) => ({ kind, tiles: workTiles(state, u, from, kind) })).filter((o) => o.tiles.length);
 }
 
 /** What a burned bridge leaves: deep water if it was laid on it or stands in it, else a creek. */
@@ -275,6 +307,10 @@ export function doWork(state: GameState, u: Unit, kind: WorkKind, at: Point): Wo
   if (kind === 'batter') {
     u.acted = u.moved = true;
     return batterWall(state, u, at);
+  }
+  if (kind === 'relieve') {
+    relieve(state, u, unitAt(state, at.x, at.y)!);
+    return { x: at.x, y: at.y, terrain: was, was };
   }
   if (kind === 'land') {
     const troops = u.carries!;

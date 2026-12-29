@@ -7,6 +7,7 @@ import { angleDamage } from '@core/engine/facing';
 import { can } from '@core/engine/kinds';
 import { chargeSpent, checkVictory, createGame, endTurn, getUnit, STANDARD_RULES } from '@core/engine/rules';
 import type { GameState, Unit } from '@core/engine/types';
+import { BATTLES } from '@setting/scenario/index';
 import { GAUGAMELA } from '@setting/scenario/gaugamela';
 import { KNOWN } from '@setting/scenario/knownBrigades';
 
@@ -93,8 +94,8 @@ describe('how Gaugamela ends', () => {
 });
 
 describe('units with a Nerve of their own', () => {
-  it('are all in the battle, by side and name', () => {
-    const names = GAUGAMELA.units.map((u) => `${u.side}:${u.name}`);
+  it('are all in some battle, by side and name', () => {
+    const names = BATTLES.flatMap((b) => b.units).map((u) => `${u.side}:${u.name}`);
     for (const k of Object.keys(KNOWN)) expect(names, k).toContain(k);
   });
 });

@@ -68,6 +68,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'The Indian dead included two sons of Porus and nearly all his commanders. Porus was wounded and taken, and was given his kingdom back. Bucephalus, the horse King Alexander had ridden since he was a boy, died after the battle.',
   },
+  'zama-202bc': {
+    strength: {
+      macedon: { text: '29,000 to 35,000 by modern estimates, with 6,000 foot and 4,000 horse of King Masinissa (Polybius)', men: 32000 },
+      persia: { text: '40,000 to 50,000 by modern estimates, with 12,000 hired men and more than 80 elephants (Polybius)', men: 45000 },
+    },
+    losses: {
+      macedon: { total: 'more than 1,500 (Polybius)' },
+      persia: { total: 'more than 20,000 killed and nearly as many taken (Polybius)' },
+    },
+    note: 'Polybius says that Hannibal had done everything that a good general of long experience could do. He rode away with a few horsemen to Hadrumetum, on the coast.',
+  },
   'gaugamela-331bc': {
     strength: {
       macedon: { text: 'about 47,000 (Arrian: 7,000 horse and 40,000 foot)', men: 47000 },

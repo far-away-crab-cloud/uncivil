@@ -79,6 +79,8 @@ export interface Unit {
   hp: number;
   /** For a ship: the kind of troops aboard (UnitSpec.carries). */
   carries?: UnitType;
+  /** Whose soldiers it is drawn as, where they are not its side's own. Only for looks. */
+  people?: string;
   moved: boolean;
   acted: boolean;
   order: AIOrder;
@@ -199,6 +201,8 @@ export interface UnitSpec {
   order?: AIOrder;
   /** For a ship: the kind of troops aboard, which it can put ashore (works.ts). The unit is those troops from then on. */
   carries?: UnitType;
+  /** Whose soldiers it is drawn as, where they are not its side's own: set for a whole battle by src/war/peoples.ts. */
+  people?: string;
 }
 
 export interface Character {

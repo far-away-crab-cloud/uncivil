@@ -461,6 +461,6 @@ describe('profiles', () => {
 
 describe('the timeline of the war', () => {
   it('names the years of the war and has room for its last battle', () => {
-    expect(timelineSpan()).toEqual({ months: 54, years: ['1861', '1862', '1863', '1864', '1865'] });
+    expect(timelineSpan()).toEqual({ from: 0, months: 54, years: ['1861', '1862', '1863', '1864', '1865'] });
   });
 });

@@ -10,7 +10,7 @@ import { errandsAfterMine } from './errand';
 import { settleFacing, type Facing } from './facing';
 import { leadNews } from './morale';
 import type { ActionContext, AttackResult, GameState, MineHit, Point, ScenarioEvent, Work } from './types';
-import { batterWall, doWork, wallLeft, type WorkKind } from './works';
+import { batterOf, batterWall, doWork, strikesWall, wallLeft, type WorkKind } from './works';
 
 export interface UnitAction {
   unitId: string;
@@ -36,7 +36,7 @@ export interface ActionOutcome {
   attack?: AttackResult;
   /** Where the shot came down, when not on the target: `attack` is then on whoever was there, and left out if nobody was. */
   stray?: Point;
-  /** A wall that a stone thrown at a unit came down on, and battered. */
+  /** A wall that was battered by an attack on the unit that stands on it, or by a stone that came down on it. */
   wall?: Work;
   /** A strike at the giant crab. */
   crab?: CrabHit;
@@ -83,6 +83,11 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
     if (mine.sunk || state.result) return outcome;
   }
 
+  // an attack on a city wall and one on whoever stands on it are the same attack: it hits both, and it cannot go wide
+  const aimed = action.then === 'attack' && action.targetId ? getUnit(state, action.targetId) : undefined;
+  const wallAt = action.outright ? undefined : aimed ? { x: aimed.x, y: aimed.y } : action.then === 'work' && action.work === 'batter' ? action.at : undefined;
+  const onWall = wallAt && strikesWall(state, unit, wallAt) ? unitAt(state, wallAt.x, wallAt.y) : undefined;
+
   const crab = crabIdOf(action.targetId);
   if (action.then === 'attack' && crab !== null) {
     const c = crabById(state, crab);
@@ -90,6 +95,13 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
       outcome.crab = strikeCrab(state, unit, c);
       if (outcome.crab.killed) checkVictory(state); // the war takes up where it left off
     } else wait(state, unit);
+  } else if (wallAt && onWall) {
+    struck = { x: wallAt.x, y: wallAt.y };
+    const blow = batterOf(unit);
+    const res = attack(state, unit, onWall);
+    outcome.attack = res;
+    ctx = { kind: 'attack', unit, target: onWall, attackResult: res };
+    outcome.wall = batterWall(state, unit, wallAt, blow);
   } else if (action.then === 'attack' && action.targetId) {
     const target = getUnit(state, action.targetId);
     if (target) {

@@ -5,7 +5,7 @@
 export const CELL = 64;
 export const CROP = { x: 9, y: 1, w: 49, h: 63 };
 
-/** Everyone's portrait, in the order of the sheet, four to a row. Nobody knows what any of them but Alexander looked like. */
+/** Everyone's portrait, in the order of the sheet, four to a row. Nobody knows what most of them looked like: there are ancient portraits of Alexander, and heads that may be Scipio's and Hannibal's. */
 export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: number; h: number } }[] = [
   {
     key: 'portraits-1',
@@ -37,6 +37,17 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
       'perdiccas', 'meleager', 'sitalces', 'cretan',
       'seleucus', 'porus-son', 'taxiles', 'mahout',
       'theagenes', 'chares', 'shepherd', 'diades',
+    ],
+  },
+  {
+    // the people of the war with Hannibal. The last row waits for its battles.
+    key: 'portraits-4',
+    url: new URL('../assets/portraits/portraits-4.png', import.meta.url).href,
+    who: [
+      'scipio', 'laelius', 'masinissa', 'centurion',
+      'hannibal', 'carthage-horse', 'tychaeus', 'celtic-chief',
+      'roman-herald', 'carthage-herald', 'elephant-driver', 'libyan-captain',
+      'hasdrubal', 'mago', 'marcellus', 'archimedes',
     ],
   },
 ];

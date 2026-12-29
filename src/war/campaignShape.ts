@@ -1,6 +1,6 @@
 // What a campaign is. A war writes its own with this (@setting/scenario/plans), so this file asks nothing of the war but the maps it is fought on.
 
-import type { Side } from '../engine/types';
+import type { Side, SideWords } from '../engine/sides';
 import type { RegionId } from '@setting/ui/regions';
 
 export interface Plan {
@@ -11,6 +11,10 @@ export interface Plan {
   numeral: string;
   /** Whose army it is, the only side that can be led. Null for the whole war, where it can be either. */
   side: Side | null;
+  /** What its battles call the two sides, where they are not the war's own two: as Scenario.sides. */
+  sides?: Partial<Record<Side, Partial<SideWords>>>;
+  /** Which war it belongs to, in a game that has more than one: each has a timeline of its own. */
+  of?: string;
   /** Battle ids. Null for all of them. */
   battles: string[] | null;
   /** The map of the country it is fought in. */

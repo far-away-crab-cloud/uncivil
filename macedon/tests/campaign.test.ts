@@ -10,10 +10,17 @@ describe('the campaigns', () => {
       expect(when, plan.id).toEqual([...when].sort((a, b) => a - b));
     }
   });
-  it('are shown on a timeline of their own years, with every battle on it', () => {
-    const { months, years } = timelineSpan();
+  it('are shown on a timeline of the years of their war, with every battle on it', () => {
+    for (const plan of PLANS.filter((p) => p.battles)) {
+      const { from, months, years } = timelineSpan(plan.of);
+      expect(years.length, plan.id).toBeLessThan(20);
+      for (const b of battlesIn(plan.id)) {
+        expect(whenFought(b), b.id).toBeGreaterThanOrEqual(from);
+        expect(whenFought(b), b.id).toBeLessThan(from + months);
+      }
+    }
+    const { years } = timelineSpan('asia');
     expect(years[0]).toBe('338 BC');
     expect(years).toContain('330 BC');
-    for (const plan of PLANS) for (const b of battlesIn(plan.id)) expect(whenFought(b), b.id).toBeLessThan(months);
   });
 });

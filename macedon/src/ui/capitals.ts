@@ -6,4 +6,6 @@ import type { Side } from '../sides';
 export const CAPITALS: { name: string; at: [number, number]; side: Side; about: string }[] = [
   { name: 'Pella', at: [40.76, 22.52], side: 'macedon', about: 'Pella\nCapital of the Macedonian kings' },
   { name: 'Babylon', at: [32.54, 44.42], side: 'persia', about: 'Babylon\nWhere the Great King gathered his army' },
+  { name: 'Rome', at: [41.89, 12.49], side: 'macedon', about: 'Rome\nWhere the Senate sends the armies from' },
+  { name: 'Carthage', at: [36.85, 10.32], side: 'persia', about: 'Carthage\nThe city that Hannibal left when he was nine' },
 ];

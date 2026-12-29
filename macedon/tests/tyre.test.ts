@@ -108,6 +108,38 @@ describe('battering', () => {
   });
 });
 
+describe('an attack on a wall with somebody on it', () => {
+  const field = () => small([unit('ram', 'macedon', 'ramship', 3, 0), unit('g', 'persia', 'garrison', 2, 2)]);
+  it('is the same whether the wall is clicked or the man: the wall is battered, and he is badly hurt', () => {
+    const [a, b] = [field(), field()];
+    const wall = performAction(a, { unitId: 'ram', to: { x: 2, y: 1 }, then: 'work', work: 'batter', at: { x: 2, y: 2 } });
+    const man = performAction(b, { unitId: 'ram', to: { x: 2, y: 1 }, then: 'attack', targetId: 'g' });
+    for (const [s, did] of [[a, wall], [b, man]] as const) {
+      expect(did.wall).toMatchObject({ x: 2, y: 2, wall: 10 - BATTER });
+      expect(wallLeft(s, { x: 2, y: 2 })).toBe(10 - BATTER);
+      expect(did.attack!.defenderId).toBe('g');
+      expect(did.attack!.damage).toBeGreaterThanOrEqual(30);
+      expect(the(s, 'ram').acted).toBe(true);
+    }
+    expect(man.attack!.damage).toBe(wall.attack!.damage);
+  });
+  it('reaches him from a corner too, for a ship', () => {
+    const s = field();
+    const did = performAction(s, { unitId: 'ram', to: { x: 3, y: 1 }, then: 'work', work: 'batter', at: { x: 2, y: 2 } });
+    expect(did.attack!.damage).toBeGreaterThanOrEqual(30);
+    expect(did.wall).toBeTruthy();
+  });
+  it('never goes wide with a stone, and hurts him as much as any stone does', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = createGame({ ...TYRE, advanced: [...STANDARD_RULES] }, seed);
+      const did = performAction(s, { unitId: 'm_engines', to: { x: the(s, 'm_engines').x, y: the(s, 'm_engines').y }, then: 'attack', targetId: 'p_wall_e1' });
+      expect(did.stray).toBeUndefined();
+      expect(did.attack!.damage).toBeGreaterThan(50);
+      expect(did.wall).toBeTruthy();
+    }
+  });
+});
+
 describe('landing', () => {
   const ship = (y = 1) => unit('ship', 'macedon', 'transport', 1, y, { carries: 'guard', hp: 80 });
   it('needs a free tile beside the ship that the troops can stand on', () => {
@@ -184,6 +216,8 @@ describe('a stone thrown at a unit', () => {
   it('is forecast with its chance, which other kinds do not have', () => {
     const s = small([unit('eng', 'macedon', 'engine', 0, 0), unit('arch', 'macedon', 'archer', 1, 0), unit('ship', 'persia', 'galley', 3, 0)]);
     expect(forecast(s, the(s, 'eng'), the(s, 'ship'), the(s, 'eng')).onTarget).toBe(ON_TARGET);
+    // a wall is too large to miss, and whoever stands on it is hit with it
+    expect(forecast(game332(), the(game332(), 'm_engines'), the(game332(), 'p_wall_e1'), the(game332(), 'm_engines')).onTarget).toBe(1);
     expect(forecast(s, the(s, 'arch'), the(s, 'ship'), the(s, 'arch')).onTarget).toBe(1);
   });
 });
@@ -197,7 +231,7 @@ describe('what the screens need of a siege', () => {
     }
     expect(WORK_HELP.batter).toContain(`up to ${BATTER}`);
     // a replay names work by its place in this list: new kinds go at the end
-    expect(WORKS.slice(-2)).toEqual(['batter', 'land']);
+    expect(WORKS.slice(-3)).toEqual(['batter', 'land', 'relieve']);
   });
   it('has notes on every kind of unit that a siege brings', () => {
     for (const type of ['galley', 'ramship', 'transport', 'garrison', 'engine'] as const) expect(UNIT_NOTES[type].group, type).toBe('Sieges');
@@ -215,7 +249,7 @@ describe('the computer in a siege', () => {
       first.push(a);
       performAction(s, a);
     }
-    expect(first.find((a) => a.unitId === 'm_engines')).toMatchObject({ to: { x: 5, y: 6 }, then: 'work', work: 'batter', at: { x: 8, y: 6 } });
+    expect(first.find((a) => a.unitId === 'm_engines')).toMatchObject({ to: { x: 5, y: 6 }, then: 'work', work: 'batter', at: { x: 8, y: 5 } }); // with a guard on it
   });
   it('batters the weakest wall it can reach, and lands where the wall is down', () => {
     const s = small([unit('ram', 'macedon', 'ramship', 3, 0), unit('ship', 'macedon', 'transport', 5, 0, { carries: 'guard' }), unit('g', 'persia', 'hoplite', 3, 3)], {

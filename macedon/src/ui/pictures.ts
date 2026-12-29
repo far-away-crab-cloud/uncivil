@@ -23,12 +23,14 @@ export const PICTURES: WarPictures = {
   moments: {
     'macedon-victory': new URL('../assets/scenes/macedon-victory.png', import.meta.url).href,
     'persia-victory': new URL('../assets/scenes/persia-victory.png', import.meta.url).href,
+    'rome-victory': new URL('../assets/scenes/rome-victory.png', import.meta.url).href,
+    'carthage-victory': new URL('../assets/scenes/carthage-victory.png', import.meta.url).href,
     defeat: DEFEAT,
     // no war ends here yet
     surrender: DEFEAT,
   },
-  medalOrder: ['scouts-331bc', 'granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc', 'chaeronea-338bc', 'tyre-332bc'],
-  campaignMedalOrder: ['alexander', 'darius', 'war:macedon', 'war:persia'],
+  medalOrder: ['scouts-331bc', 'granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc', 'chaeronea-338bc', 'tyre-332bc', 'zama-202bc'],
+  campaignMedalOrder: ['alexander', 'darius', 'war:macedon', 'war:persia', 'rome', 'carthage'],
 };
 
 /** The sheet of one Army style. */

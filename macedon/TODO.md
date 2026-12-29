@@ -69,6 +69,19 @@ After the maps:
 - [ ] **The jokes** have not been read against HUMOR.md.
 - [ ] **What the two wars still write twice:** the shape of the papers, the climate, the flags and the places is copied from `uncivil/src`, where `src/war` should have it.
 
+## The war with Hannibal
+
+A second war in this game, 218 to 202 BC, with a campaign for Rome and one for Carthage. Rome has the first side's place in the engine (red, square, from the left) and Carthage the second's. `rome` and `carthage` are peoples of their own (README.md, More than two peoples).
+
+- [x] **Zama, 202 BC**, from either side, with legionaries, triarii, warriors, slingers and lines that relieve each other. The computer against itself, 16 games: Rome 10, Carthage 6, nearly all on the last turn.
+- [ ] **Ilipa, 206 BC**: Scipio puts his weak troops in the middle, holds Hasdrubal's best there, and breaks the two ends.
+- [ ] **Cannae, 216 BC**: the ring. The middle that gives way has to be a thing the player can do.
+- [ ] The Trebia, Lake Trasimene, Syracuse (with the walls of Tyre, and Archimedes), the Metaurus.
+- [ ] The portraits of Hasdrubal, Mago, Marcellus and Archimedes are drawn, and wait for them.
+- [ ] A picture for the scrolls of Zama.
+- [ ] The buttons for the units still have a soldier's cap of 1861 on them (`kepi`, `PICTURE_NAMES` in `src/ui/widgets.ts`): this game needs a helmet there.
+- [ ] Livy and Appian on Zama have not been read directly, only Polybius.
+
 ## What history does not settle
 
 - The elephants. Arrian lists fifteen in the Persian order of battle (3.11) and says nothing of them in the fighting. They are in, at 60 of 100.

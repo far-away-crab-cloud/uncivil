@@ -2,6 +2,14 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.9.0
+
+- **Rather Ancient: Zama, October 202 BC.** The first battle of a second war, between Rome and Hannibal, led as Scipio or as Hannibal. Hannibal has eighty elephants and three lines of foot. The horsemen of both sides have chased each other off the map, and Rome's come back behind Hannibal's line on turn 7. He wins if he still holds his camp at the end of turn 11.
+- **Two new campaigns:** the Legions of Rome and Hannibal's Army, on a map of their own of the western Mediterranean. Zama is their last battle, and the first that is made: the earlier ones are to follow.
+- **Lines that change places.** Legionaries and triarii can relieve a worn unit next to them, even one that has attacked this turn: the two change places, and both are done for the turn. The order is Relieve, or Q.
+- **Four new kinds of unit:** legionaries, triarii, warriors, and slingers, who reach 3 tiles.
+- **One attack for walls.** Siege ships and siege engines attack a wall as they attack anything else, and the order Batter wall is gone. The blow takes up to 5 off the wall and badly hurts whoever stands on that part of it. A stone thrown at a wall never misses, with a unit on it or not.
+
 ## 1.8.3
 
 - **Siege engines throw 6 tiles instead of 3,** farther than the men on a wall, who reach 2. At Tyre they start back on the mole, out of reach of the wall, and the computer's engines stay back and throw.

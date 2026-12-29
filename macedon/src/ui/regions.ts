@@ -6,13 +6,17 @@ const ASSYRIA = { west: 37.5, east: 49.5, south: 32.27, north: 37.73, url: new U
 /** From Greece to the Punjab: the campaigns so far. */
 const ASIA = { west: 20.0, east: 76.0, south: 20.5, north: 45.98, url: new URL('../assets/campaign/map-asia.png', import.meta.url).href };
 
+/** The western Mediterranean, for the war with Hannibal. */
+const WEST = { west: -8.0, east: 20.5, south: 34.2, north: 46.4, url: new URL('../assets/campaign/map-west.png', import.meta.url).href };
+
 export const REGIONS = {
   // the engine asks for a map of the whole war by this name
   war: ASIA,
   asia: ASIA,
+  west: WEST,
   assyria: ASSYRIA,
 };
 export type RegionId = keyof typeof REGIONS;
 
-/** The small map in the corner: from Greece to India. */
-export const COUNTRY = { west: 16, east: 76, south: 18, north: 46, url: new URL('../assets/campaign/country.png', import.meta.url).href };
+/** The small map in the corner: from Spain to India. */
+export const COUNTRY = { west: -10, east: 76, south: 10, north: 50, url: new URL('../assets/campaign/country.png', import.meta.url).href };

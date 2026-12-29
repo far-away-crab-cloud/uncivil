@@ -255,7 +255,7 @@ export function makeUnitIcon(scene: Phaser.Scene, u: Unit, x: number, y: number,
     g.fillStyle(SIDE_COLORS[u.side].main, 1).fillRoundedRect(-22, -22, 44, 44, 3);
     g.fillStyle(pale, 1).fillRect(-19, -19, 38, 38);
   }
-  return scene.add.container(x, y, [g, makeUnitFigure(scene, u.type, u.side, u.id, { boxed: true }).setScale(small ? 1.05 : 0.9)]).setScale(size / 48);
+  return scene.add.container(x, y, [g, makeUnitFigure(scene, u.type, u.side, u.id, { boxed: true, people: u.people }).setScale(small ? 1.05 : 0.9)]).setScale(size / 48);
 }
 
 /** Traditional style drawn by hand: the side's tile with a NATO-style symbol, for when the counter art is missing. */
@@ -334,7 +334,7 @@ function makeTraditionalUnit(scene: Phaser.Scene, u: Unit, grayIfActed: boolean)
   else drawCounter(g, u);
   c.add(g);
   c.setData(FRONT, c.length);
-  addSideTag(scene, c, u.side);
+  addSideTag(scene, c, u.side, u.people);
   const hp = displayHp(u);
   if (hp < 10) {
     addStrength(scene, c, hp);
@@ -347,9 +347,9 @@ function makeTraditionalUnit(scene: Phaser.Scene, u: Unit, grayIfActed: boolean)
 function makeModernUnit(scene: Phaser.Scene, u: Unit, grayIfActed: boolean): Phaser.GameObjects.Container {
   const c = scene.add.container(centerX(u.x), centerY(u.y));
   const gray = u.acted && grayIfActed;
-  c.add(makeUnitFigure(scene, u.type, u.side, u.id, { moves: !gray, gray }));
+  c.add(makeUnitFigure(scene, u.type, u.side, u.id, { moves: !gray, gray, people: u.people }));
   c.setData(FRONT, c.length);
-  addSideTag(scene, c, u.side);
+  addSideTag(scene, c, u.side, u.people);
   const hp = displayHp(u);
   if (hp < 10) {
     addStrength(scene, c, hp);

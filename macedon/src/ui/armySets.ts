@@ -19,10 +19,13 @@ export const STYLE_NOTES: Record<UnitStyle, string> = {
 
 export const isArmySet = (s: UnitStyle): s is ArmySet => (ARMY_SETS as readonly string[]).includes(s);
 
+/** Whose soldiers the sheet has, a row for each, from the top: the two sides' own, then those that a battle names (`people` in its `sides`). */
+export const SET_PEOPLES: readonly string[] = ['macedon', 'persia', 'rome', 'carthage'];
+
 /** The columns of the sheet, as KINDS in macedon/art/build_art.py: every kind, then the man with the standard. */
-const KINDS: readonly (UnitType | 'colors')[] = ['pike', 'guard', 'hoplite', 'levy', 'lancer', 'lighthorse', 'horsearcher', 'javelin', 'archer', 'chariot', 'elephant', 'galley', 'ramship', 'transport', 'garrison', 'engine', 'hero', 'colors'];
+const KINDS: readonly (UnitType | 'colors')[] = ['pike', 'guard', 'hoplite', 'levy', 'lancer', 'lighthorse', 'horsearcher', 'javelin', 'archer', 'chariot', 'elephant', 'galley', 'ramship', 'transport', 'garrison', 'engine', 'hero', 'legion', 'triarii', 'warband', 'slinger', 'colors'];
 export const SET_COLUMNS = KINDS.length;
 export const SET_CELL = 64;
 
-/** One levy in five is shown by its standard. */
-export const setColumn = (type: UnitType, pick = 1): number => KINDS.indexOf(type === 'levy' && pick % 5 === 0 ? 'colors' : type);
+/** One levy in five is shown by its standard, and one unit of legionaries. */
+export const setColumn = (type: UnitType, pick = 1): number => KINDS.indexOf((type === 'levy' || type === 'legion') && pick % 5 === 0 ? 'colors' : type);

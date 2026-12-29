@@ -25,7 +25,7 @@ import { frontPages } from '../ui/frontPages';
 import { campaignPages, loadPictures, showPapers } from '../ui/newspaper';
 import { awardCampaign, campaignMedal, MAX_STARS, starsIn, wonOrLost } from '../medals';
 import { averageStars, makeCampaignMedal, makeStars, makeWarMedal } from '../ui/medal';
-import { makeMoment, SCENE_H, SCENE_W } from '../ui/storyScene';
+import { makeMoment, SCENE_H, SCENE_W, victoryOf } from '../ui/storyScene';
 import { lettering, GAME_H, GAME_W, INK, SIDE_COLORS } from '../ui/theme';
 import { withChoices } from '@setting/scenario/formationNames';
 import { linkNames, linkWords } from '../ui/links';
@@ -40,7 +40,7 @@ import { dropBattle, startBattle } from './resume';
 import { onAction } from '../ui/controls';
 import { startOrAsk } from '../ui/giveUp';
 import { SIDE, sideIn, type NamesSides } from '../engine/sides';
-import { SIDES, FIRST, SECOND, isSide, bareSide, sidesWith } from '../engine/sides';
+import { SIDES, FIRST, SECOND, isSide, bareSideIn, sidesWithIn } from '../engine/sides';
 
 /** Banner colour when no side is the player's. */
 const plateOf = (side: Side | null | undefined): PlaqueLook => (side ? SIDE[side].look : 'brown');
@@ -92,7 +92,7 @@ function veteranNote(c: Campaign, next: Scenario): string {
 function careerNote(c: Campaign, next: Scenario): string {
   if (!campaignRule(c, 'generals')) return '';
   const mine = (s: Side) => !c.side || s === c.side;
-  const who = (name: string, s: Side) => (c.side ? name : `${name} (${SIDE_COLORS[s].name})`);
+  const who = (name: string, s: Side) => (c.side ? name : `${name} (${sideIn(planOf(c.plan), s).name})`);
   const parts: string[] = [];
   const said = c.careerNews.filter((n) => mine(n.side)).map((n) =>
     n.career === 'promoted' ? `${who(n.name, n.side)} is promoted after ${n.battle}.` : n.career === 'relieved' ? `${who(n.name, n.side)} is relieved after ${n.battle}.` : `${who(n.name, n.side)} is back in ordinary standing.`,
@@ -276,7 +276,7 @@ export class CampaignScene extends Phaser.Scene {
       const stars = c?.side ? campaignMedal(c.plan, c.side).stars : 0;
       this.time.delayedCall(0, () => (c?.side && stars ? this.showCampaignMedal(c.plan, c.side, war) : war()));
     };
-    this.showPicture(plan.surrender ? 'surrender' : campaign.side && winner && winner !== campaign.side ? 'defeat' : `${winner ?? FIRST}-victory`, plan.surrender ? 'Appomattox Court House, April 9, 1865' : `${plan.name}: the end`, plan.ending + more, 'See the results', close);
+    this.showPicture(plan.surrender ? 'surrender' : campaign.side && winner && winner !== campaign.side ? 'defeat' : victoryOf(plan, winner ?? FIRST), plan.surrender ? 'Appomattox Court House, April 9, 1865' : `${plan.name}: the end`, plan.ending + more, 'See the results', close);
   }
 
   /** A picture of how it ended over the whole screen, with a few words under it. */
@@ -329,7 +329,7 @@ export class CampaignScene extends Phaser.Scene {
       lead && won < plans.length ? `The war medal is for winning every campaign. Fight battles of the ${plans.length - won === 1 ? 'lost one' : 'lost ones'} again, and it can still be yours.` : '',
     ].filter(Boolean).join(' ');
     const title = winner ? `The ${SIDE[winner].cause} wins your war, ${first} to ${second}` : `Your war is a draw, ${first} to ${second}`;
-    this.showPicture(lead && winner && winner !== side ? 'defeat' : `${winner ?? FIRST}-victory`, title, words, 'Go on', () => {
+    this.showPicture(lead && winner && winner !== side ? 'defeat' : victoryOf(null, winner ?? FIRST), title, words, 'Go on', () => {
       const stars = lead ? campaignMedal(WAR, side).stars : 0;
       this.time.delayedCall(0, () => (stars ? this.showCampaignMedal(WAR, side, then) : then()));
     });
@@ -521,7 +521,7 @@ export class CampaignScene extends Phaser.Scene {
     const ky = phone ? foot - 24 : mapBox.y + mapBox.h - 26;
     const keySize = phone ? 17 : 14;
     const sabers = this.textures.exists(MARKERS_KEY);
-    for (const [frame, color, text] of [[0, 0xffc21a, 'Can be fought next'], [1, 0xa5abbd, 'To come'], ...SIDES.map((s, i) => [2 + i, SIDE[s].onMap, `${bareSide(s)} won`])] as [number, number, string][]) {
+    for (const [frame, color, text] of [[0, 0xffc21a, 'Can be fought next'], [1, 0xa5abbd, 'To come'], ...SIDES.map((s, i) => [2 + i, SIDE[s].onMap, `${bareSideIn(planOf(c.plan), s)} won`])] as [number, number, string][]) {
       if (sabers) this.add.image(kx, ky, MARKERS_KEY, frame).setScale(24 / MARKER_FRAME);
       else this.add.circle(kx, ky, 8, color).setStrokeStyle(2, 0x101c44);
       if (frame > 1) sideBadge(this, kx + 9, ky + 7, SIDES[frame - 2], 12);
@@ -573,7 +573,7 @@ export class CampaignScene extends Phaser.Scene {
     }
     if (last) {
       const { points } = standing(c);
-      body.push(`Campaign points: ${sidesWith((s) => points[s])}`);
+      body.push(`Campaign points: ${sidesWithIn(planOf(c.plan), (s) => points[s])}`);
     }
     if (past) body = [lookBack(past, c.side, c.results[past.id].winner), c.side ? CAMPAIGN_STORY[past.id][c.side] : past.blurb, `Conditions and Weather: ${conditions(past)}`, `${c.side ? 'You can fight it again.' : 'You can watch it again.'} ${this.againNote(c, past)}`];
     const story = this.text(SX + 26, TOP, withChoices(body.join('\n\n'), shown, { side: c.side ?? undefined }), 18);
@@ -716,9 +716,9 @@ export class CampaignScene extends Phaser.Scene {
       ? !battles.length
         ? 'No battles fought yet'
         : ahead
-          ? `The ${SIDE[ahead].cause} is ahead, ${score}`
+          ? `The ${sideIn(planOf(c.plan), ahead).cause} is ahead, ${score}`
           : `The points are level, ${score}`
-      : winner ? `The ${SIDE[winner].cause} wins the campaign${tieBroken ? ' on a tiebreak' : ''}, ${score}` : `The campaign is a draw, ${score}`;
+      : winner ? `The ${sideIn(planOf(c.plan), winner).cause} wins the campaign${tieBroken ? ' on a tiebreak' : ''}, ${score}` : `The campaign is a draw, ${score}`;
     plaque(this, GAME_W / 2, 112, title, plateOf(soFar ? ahead : winner), { size: 28, centred: true, max: w - 40 });
 
     // with a side of one's own there is a column more, for the stars
@@ -730,7 +730,7 @@ export class CampaignScene extends Phaser.Scene {
     const head = this.phone ? 18 : 14;
     this.text((cols[4] + cols[5]) / 2, 164, 'Army left', head, GREY, 'bold').setOrigin(0.5);
     this.text((cols[6] + cols[7]) / 2, 164, 'Points', head, GREY, 'bold').setOrigin(0.5);
-    row(184, ['Battle', 'Winner', 'How', 'Turn', ...SIDES.map((s) => SIDE[s].brief), ...SIDES.map((s) => SIDE[s].brief)], head, GREY, 'bold');
+    row(184, ['Battle', 'Winner', 'How', 'Turn', ...SIDES.map((s) => sideIn(planOf(c.plan), s).brief), ...SIDES.map((s) => sideIn(planOf(c.plan), s).brief)], head, GREY, 'bold');
     if (c.side) this.text(starX, 184, 'Stars', head, GREY, 'bold').setOrigin(0.5);
     const rule = this.add.graphics().lineStyle(1.5, 0x8a97bd, 1);
     const percent = (v?: number) => (v === undefined ? '–' : v > 0 && v < 0.01 ? '<1%' : `${wholePercent(v)}%`);
@@ -782,13 +782,13 @@ export class CampaignScene extends Phaser.Scene {
     const y = 198 + shown * rowH + 15;
     rule.lineStyle(3, 0x101c44, 1).lineBetween(x + 24, y - 14, x + w - 24, y - 14);
     if (c.side && battles.length) this.text(starX, y, `${battles.reduce((n, b) => n + (starsIn(c, b.id) ?? 0), 0)} of ${battles.length * MAX_STARS}`, 18, INK, 'bold').setOrigin(0.5);
-    row(y, ['Total', sidesWith((s) => victories(c, s)), '', '', ...SIDES.map((s) => percent(left?.[s])), ...SIDES.map((s) => String(points[s]))], 18, INK, 'bold');
+    row(y, ['Total', sidesWithIn(planOf(c.plan), (s) => victories(c, s)), '', '', ...SIDES.map((s) => percent(left?.[s])), ...SIDES.map((s) => String(points[s]))], 18, INK, 'bold');
 
     const notes = [battles.length ? inWords(PAPER_LOOK.readOne) : 'Battles are listed here once they have been fought.', `${WIN_POINTS} points for a win, ${LOSS_POINTS} for a loss.`];
     if (tieBroken && !soFar) notes.push(`The points are level, so the side with more of its army left on average wins.`);
     const to = mine.length - battles.length;
-    if (c.side && soFar && battles.length) notes.push(`You lead the ${SIDE_COLORS[c.side].name} side, and have won ${victories(c, c.side)} of ${battles.length} so far, with ${to} still to come.`);
-    else if (c.side && !soFar) notes.push(`You led the ${SIDE_COLORS[c.side].name} side and won ${victories(c, c.side)} of ${mine.length} battles.`);
+    if (c.side && soFar && battles.length) notes.push(`You lead the ${sideIn(planOf(c.plan), c.side).name} side, and have won ${victories(c, c.side)} of ${battles.length} so far, with ${to} still to come.`);
+    else if (c.side && !soFar) notes.push(`You led the ${sideIn(planOf(c.plan), c.side).name} side and won ${victories(c, c.side)} of ${mine.length} battles.`);
     if (!soFar && planOf(c.plan).surrender) notes.push('However these battles went, the real war ended with the Union restored and slavery abolished.');
     if (low) notes.splice(0, notes.length, ...(!soFar && planOf(c.plan).surrender ? notes.slice(-1) : tieBroken && !soFar ? [notes[2]] : notes.slice(0, 2)));
     this.text(GAME_W / 2, y + 18, this.phone ? notes.join(' ') : [notes.slice(0, 2).join(' '), notes.slice(2).join(' ')].join('\n'), this.phone ? 19 : 14, GREY, 'italic').setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(w - 80);

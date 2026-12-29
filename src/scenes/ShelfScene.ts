@@ -19,13 +19,13 @@ import { popPage } from '../ui/personPopup';
 import { placeCard } from '../ui/placeCard';
 import { PICTURE, placePicture } from '../ui/placePictures';
 import { crabSeen, getVolume } from '../ui/settings';
-import { lettering, GAME_H, GAME_W, INK, SIDE_COLORS } from '../ui/theme';
+import { lettering, GAME_H, GAME_W, INK } from '../ui/theme';
 import { Finder } from '../ui/finder';
 import { search } from '../ui/search';
 import { buttonEnds, makeButton, markButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
 import { onTap } from '../ui/touch';
 import { onAction } from '../ui/controls';
-import { SIDES, SIDE, isSide } from '../engine/sides';
+import { SIDES, SIDE, isSide, tabOf } from '../engine/sides';
 
 const FAINT = '#55607f';
 
@@ -62,7 +62,7 @@ const WHERE = { menus: 'Menus', idle: 'Main menu', campaign: 'Campaign map', bat
 type Shelf = Tab | 'all' | 'places' | 'music';
 const TABS: [Tab | 'all', string][] = [
   ['all', 'All'],
-  ...SIDES.map((s): [Tab, string] => [s, SIDE[s].name]),
+  ...SIDES.map((s): [Tab, string] => [s, tabOf(s)]),
   ['politicians', 'Politicians'],
   ['people', 'Others'],
 ];
@@ -299,7 +299,7 @@ class ShelfScene extends Phaser.Scene {
         grid.add((this.progress = this.add.rectangle(left, y + tuneH - 10, tuneW, 4, 0xb8860b).setOrigin(0).setScale(0, 1)));
       }
       const seconds = Math.round(tuneLength(t));
-      const where = t === CRAB_TUNE ? 'The giant crab' : t === BREVET_TUNE ? "Chamberlain's page" : (t.heard ?? WHERE[t.where ?? 'battle']) + (t.side ? `  ·  ${SIDE_COLORS[t.side].name}` : '');
+      const where = t === CRAB_TUNE ? 'The giant crab' : t === BREVET_TUNE ? "Chamberlain's page" : (t.heard ?? WHERE[t.where ?? 'battle']) + (t.side ? `  ·  ${tabOf(t.side)}` : '');
       const note = this.add.text(left + bw + 30, y + y2, t.note, { ...lettering(s2), color: FAINT });
       note.setScale(Math.min(1, (tuneW - bw - 120) / note.width));
       grid.add([

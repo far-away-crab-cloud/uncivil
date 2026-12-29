@@ -16,7 +16,7 @@ export const SILHOUETTE_SHEET: { url: string; cell: number; height: number; widt
   url: new URL('../assets/units/silhouettes.png', import.meta.url).href,
   cell: 64,
   height: 32,
-  widths: { pike: 18, guard: 30, hoplite: 30, levy: 23, lancer: 29, lighthorse: 32, horsearcher: 30, javelin: 27, archer: 28, chariot: 43, elephant: 33, galley: 33, ramship: 31, transport: 33, garrison: 30, engine: 43, hero: 27 },
+  widths: { pike: 18, guard: 30, hoplite: 30, levy: 23, lancer: 29, lighthorse: 32, horsearcher: 30, javelin: 27, archer: 28, chariot: 43, elephant: 33, galley: 33, ramship: 31, transport: 33, garrison: 30, engine: 43, hero: 27, legion: 20, triarii: 18, warband: 24, slinger: 22 },
 };
 
 const INK = 0x101c44;
@@ -25,7 +25,7 @@ const INK = 0x101c44;
 export function drawCounterSymbol(g: Phaser.GameObjects.Graphics, type: UnitType, fx: number, fy: number, fw: number, fh: number): void {
   g.lineStyle(2, INK, 1);
   if (can(type, 'horses')) g.lineBetween(fx, fy + fh, fx + fw, fy);
-  else if (type === 'archer' || type === 'javelin') {
+  else if (type === 'archer' || type === 'javelin' || type === 'slinger') {
     g.lineBetween(fx + 3, fy + fh / 2, fx + fw - 3, fy + fh / 2);
     g.lineBetween(fx + fw - 3, fy + fh / 2, fx + fw - 8, fy + fh / 2 - 4);
     g.lineBetween(fx + fw - 3, fy + fh / 2, fx + fw - 8, fy + fh / 2 + 4);
