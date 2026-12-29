@@ -67,7 +67,9 @@ describe('battering', () => {
     expect(the(s, 'ram').acted).toBe(true);
   });
   it('takes less off the wall when the ram is hurt, and never nothing', () => {
-    expect([100, 60, 50, 10, 1].map((hp) => batterOf({ hp }))).toEqual([BATTER, 3, 3, 1, 1]);
+    const s = createGame(TYRE, 1);
+    expect([100, 81, 80, 60, 40, 20, 1].map((hp) => batterOf(s, { hp }))).toEqual([BATTER, BATTER, 4, 3, 2, 1, 1]);
+    expect([100, 60, 50, 10, 1].map((hp) => batterOf({ ...s, scenario: { ...s.scenario, oldPower: true } }, { hp }))).toEqual([BATTER, 3, 3, 1, 1]);
   });
   it('makes a breach at 0, which men on foot can climb and horses cannot', () => {
     const s = small([unit('ram', 'macedon', 'ramship', 1, 1), unit('g', 'persia', 'garrison', 1, 2)]);

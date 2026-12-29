@@ -7,7 +7,7 @@ import { TERRAIN, UNIT_STATS } from '@core/engine/data';
 import { SYRACUSE } from '@setting/scenario/syracuse';
 import { TYRE } from '@setting/scenario/tyre';
 import { HITS } from '@setting/units';
-import { HIT_LUCK, TOUGH } from '@core/engine/hits';
+import { HIT_LUCK, powerOf, TOUGH } from '@core/engine/hits';
 import { computeDamage, createGame, STANDARD_RULES } from '@core/engine/rules';
 import { lineageOf } from '@core/engine/veterans';
 import { GAUGAMELA } from '@setting/scenario/gaugamela';
@@ -39,7 +39,7 @@ describe('macedon/RULES.md and the game', () => {
     if (e.stars) expect(TERRAIN.woods.defense).toBe(e.stars);
     const [a, d] = [s.units.find((u) => u.side === 'macedon')!, s.units.find((u) => u.side === 'persia')!];
     const from = 10 + (e.far ? 2 : 1);
-    Object.assign(a, { type: e.a, x: from, y: 6, hp: e.health * 10, facing: 'w', began: { x: from + (e.more ? 3 : 0), y: 6 } });
+    Object.assign(a, { type: e.a, x: from, y: 6, hp: e.hp, facing: 'w', began: { x: from + (e.more ? 3 : 0), y: 6 } });
     Object.assign(d, { type: e.d, x: 10, y: 6, hp: 100, facing: 'e' });
     s.units = [a, d];
     s.active = 'macedon';
@@ -66,14 +66,29 @@ describe('macedon/RULES.md and the game', () => {
     Object.assign(d, { type: e.d, x: 10, y: 6, hp: 100, facing: 'n', faced: true });
     Object.assign(friend, { type: 'legion', x: 10, y: 5, hp: 100, facing: 's' });
     s.units = far ? [a, d] : [a, friend, d];
-    expect(computeDamage(s, a, a.hp, d, d.hp, e.luck)).toBe(Math.round(every(way).damage));
-    // not by luck of the rounding: a hundred times the health, and so a hundred times the damage
-    const many = computeDamage(s, a, Math.ceil(a.hp / 10) * 10 * 100, d, d.hp, e.luck);
-    expect(Math.abs(many - every(way).damage * 100)).toBeLessThanOrEqual(0.5);
+    // with the luck it shows, and with any other
+    const lucks = Array.from({ length: 10 }, (_, luck) => luck);
+    expect(lucks).toContain(e.luck);
+    expect(lucks.map((luck) => computeDamage(s, a, a.hp, d, d.hp, luck))).toEqual(lucks.map((luck) => Math.round(every(way, luck).damage)));
   });
   it('agree that between the two attacks every factor counts', () => {
     const [near, far] = [every('melee').rows, every('ranged').rows];
     expect(near.filter(([, k], i) => i > 1 && Math.abs(k - 1) < 1e-9 && Math.abs(far[i][1] - 1) < 1e-9)).toEqual([]);
+  });
+  it('agree that power goes down in steps of 20%, but by tenths in a replay from before 1.24.0', () => {
+    const hits = (oldPower?: true) => {
+      const s = createGame({ ...GAUGAMELA, characters: [], advanced: [...STANDARD_RULES], oldPower }, 1);
+      s.terrain = s.terrain.map((row) => row.map(() => 'plain' as const));
+      const [a, d] = [s.units.find((u) => u.side === 'macedon')!, s.units.find((u) => u.side === 'persia')!];
+      Object.assign(a, { type: 'legion', x: 11, y: 6, facing: 'w', began: { x: 11, y: 6 } });
+      Object.assign(d, { type: 'warband', x: 10, y: 6, hp: 100, facing: 'e' });
+      s.units = [a, d];
+      s.active = 'macedon';
+      return [100, 75, 50, 1].map((hp) => computeDamage(s, { ...a, hp }, hp, d, d.hp, 4));
+    };
+    expect([100, 81, 80, 61, 60, 41, 40, 21, 20, 1].map((hp) => powerOf({ scenario: {} }, hp))).toEqual([1, 1, 0.8, 0.8, 0.6, 0.6, 0.4, 0.4, 0.2, 0.2]);
+    expect(hits()).toEqual([15, 12, 9, 3]);
+    expect(hits(true)).toEqual([15, 12, 7, 1]);
   });
   it('agree that a star of cover does as much for a unit that has little health left, but not in a replay from before 1.23.0', () => {
     const hit = (hp: number, oldCover?: true) => {

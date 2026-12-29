@@ -6,6 +6,7 @@
 
 import { TERRAIN } from './data';
 import { recordLoss } from './casualties';
+import { powerOf } from './hits';
 import { coverAt, inBounds, inLine, manhattan, neighbors, rand, terrainAt, unitAt } from './rules';
 import type { GameState, Point, Unit } from './types';
 import { CRAB_HURTS as HURTS } from '@setting/units';
@@ -181,8 +182,8 @@ export function canHitCrab(state: GameState, unit: Unit, from: Point, range: { m
 }
 
 /** What a unit would take off the crab, before luck (0.9 to 1.1). */
-export function crabDamage(unit: Unit): number {
-  return Math.round(HURTS[unit.type] * (Math.ceil(unit.hp / 10) / 10));
+export function crabDamage(state: GameState, unit: Unit): number {
+  return Math.round(HURTS[unit.type] * powerOf(state, unit.hp));
 }
 
 export interface CrabHit {
@@ -195,7 +196,7 @@ export interface CrabHit {
 
 /** A unit strikes crab `c`; one next to it is snapped at. */
 export function strikeCrab(state: GameState, unit: Unit, c: Crab): CrabHit {
-  const damage = Math.min(c.hp, Math.max(1, Math.round(crabDamage(unit) * (0.9 + rand(state) * 0.2))));
+  const damage = Math.min(c.hp, Math.max(1, Math.round(crabDamage(state, unit) * (0.9 + rand(state) * 0.2))));
   c.hp -= damage;
   let counter = 0;
   if (c.hp > 0 && crabDistance(c, unit) === 1) counter = hurt(state, unit, CRAB_COUNTER + Math.floor(rand(state) * 6));

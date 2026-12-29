@@ -66,7 +66,7 @@ Every attack, melee or ranged, is worked out with one equation. It gives what th
 
 ```
 damage = (base damage - armor) × (1 - toughness / 10) × class multiplier
-         × (attacker's health / 10)
+         × power
          × (1 - stars of cover / 10)
          × luck
          × charge × direction × commanders × veteran stars
@@ -77,12 +77,12 @@ damage = (base damage - armor) × (1 - toughness / 10) × class multiplier
 - **Armor** is what the target wears and carries. It is taken off every hit, so it stops much of a weak blow and little of a strong one. What gets past it is never less than 1. It goes from 0 to 10: 0 is a tunic, 1 or 2 a light shield or padded linen, 3 mail or bronze, 4 the same with a great shield, and 10 would be a knight in full plate. No unit has more than 4 today.
 - **Toughness** is the target's too. Each point of toughness takes 10% off what gets through. The least is 1.
 - **Class multiplier:** some units do more or less to a class of unit. Foot against foot has none. Where it holds for only one of the two ways to fight, the table says which.
-- **Health** is the attacker's, 1 to 10 as on the card, and a part of a point counts as a whole one. At 0 a unit is destroyed and off the map. A unit with 6 health left does 60% of its damage.
-- **Cover:** each star of the ground the target stands on takes 10% off. It does so whatever health the target has left.
+- **Power** is how much of its damage the attacker still does. It goes down in steps of 20% as the attacker loses health: 100% with 9 or 10 health on its card, 80% with 7 or 8, 60% with 5 or 6, 40% with 3 or 4, and 20% with 1 or 2. The damage on a unit's card in a battle has power counted already; the base damage is the full number, from [the table](#damage-armor-and-toughness). The target's own health makes no difference.
+- **Cover:** each star of the ground the target stands on takes 10% off.
 - **Luck** makes a hit up to 10% more or less: it is from 0.9 to 1.1.
 - **The last two lines** are in [the table of factors](#the-factors), with the number of each.
 
-The game works with fractions all the way, and rounds once, at the end, to a whole number. Only health is rounded before that, up to a whole point from 1 to 10. A factor that does not apply is 1, and changes nothing.
+The game works with fractions all the way, and rounds once, at the end, to a whole number. A factor that does not apply is 1, and changes nothing.
 
 Two exceptions: the stones of siege engines ignore armor and toughness, and the ram of a siege ship goes by its own rule against wall guards: it takes 75 off them.
 
@@ -128,11 +128,11 @@ Light cavalry charges legionaries in the open:
 
 | Factor | Number | Where it comes from | So far |
 | --- | --- | --- | --- |
-| Melee damage | 18 | the light cavalry. From [the table of units](#damage-armor-and-toughness), and the card | 18 |
+| Melee damage | 18 | the light cavalry. From [the table of units](#damage-armor-and-toughness) | 18 |
 | Armor | - 4 | the legionaries. From [the table of units](#damage-armor-and-toughness), and the card | 14 |
 | Toughness | × 0.8 | the legionaries have 2: 1 - 2 / 10. From [the table of units](#damage-armor-and-toughness), and the card | 11.2 |
-| Class multiplier | × 0.75 | light cavalry against foot. From [the table of units](#damage-armor-and-toughness), and the card | 8.4 |
-| Health | × 0.8 | the light cavalry have 76 of 100 left. That is rounded up to 8, as on the card, and 8 / 10 counts | 6.72 |
+| Class multiplier | × 0.75 | light cavalry against foot. From [the table of units](#damage-armor-and-toughness) | 8.4 |
+| Power | × 0.8 | the light cavalry have 76 of 100 health left: 8 on the card | 6.72 |
 | Cover | × 1 | none: they are in the open, or there would be no charge | 6.72 |
 | Luck | × 1.1 | drawn by the game for each attack, from 0.9 to 1.1: this is the best there is | 7.392 |
 | Charge | × 1.15 | light cavalry, from 2 tiles or more away | 8.501 |
@@ -150,34 +150,34 @@ Archers shoot at elephants in woods, in the rain:
 
 | Factor | Number | Where it comes from | So far |
 | --- | --- | --- | --- |
-| Ranged damage | 14 | the archers. From [the table of units](#damage-armor-and-toughness), and the card | 14 |
+| Ranged damage | 14 | the archers. From [the table of units](#damage-armor-and-toughness) | 14 |
 | Armor | - 0 | the elephants. From [the table of units](#damage-armor-and-toughness), and the card | 14 |
 | Toughness | × 0.6 | the elephants have 4: 1 - 4 / 10. From [the table of units](#damage-armor-and-toughness), and the card | 8.4 |
-| Class multiplier | × 1.5 | archers against elephants. From [the table of units](#damage-armor-and-toughness), and the card | 12.6 |
-| Health | × 0.7 | the archers have 64 of 100 left. That is rounded up to 7, as on the card, and 7 / 10 counts | 8.82 |
-| Cover | × 0.8 | the elephants are in woods, with 2 stars: 1 - 2 / 10. From [the terrain table](#terrain-table) | 7.056 |
-| Luck | × 0.9 | drawn by the game for each attack, from 0.9 to 1.1: this is the worst there is | 6.35 |
-| Charge | × 1 | none: only for an attack on the next tile | 6.35 |
-| Direction | × 1 | none: only for an attack on the next tile | 6.35 |
-| Commanders | × 0.85 | the commander of the elephants is known for defense | 5.398 |
-| Veteran stars | × 0.95 | the elephants have 3 stars from earlier battles of a campaign | 5.128 |
-| Weather | × 0.8 | it rains | 4.102 |
-| Special rules | × 1 | none applies | 4.102 |
-| Difficulty | × 0.95 | Easy, and the computer attacks | 3.897 |
-| Damage |  | rounded, only here | **4** |
+| Class multiplier | × 1.5 | archers against elephants. From [the table of units](#damage-armor-and-toughness) | 12.6 |
+| Power | × 0.6 | the archers have 55 of 100 health left: 6 on the card | 7.56 |
+| Cover | × 0.8 | the elephants are in woods, with 2 stars: 1 - 2 / 10. From [the terrain table](#terrain-table) | 6.048 |
+| Luck | × 0.9 | drawn by the game for each attack, from 0.9 to 1.1: this is the worst there is | 5.443 |
+| Charge | × 1 | none: only for an attack on the next tile | 5.443 |
+| Direction | × 1 | none: only for an attack on the next tile | 5.443 |
+| Commanders | × 0.85 | the commander of the elephants is known for defense | 4.627 |
+| Veteran stars | × 0.95 | the elephants have 3 stars from earlier battles of a campaign | 4.395 |
+| Weather | × 0.8 | it rains | 3.516 |
+| Special rules | × 1 | none applies | 3.516 |
+| Difficulty | × 0.95 | Easy, and the computer attacks | 3.34 |
+| Damage |  | rounded, only here | **3** |
 
-### Worked examples: health, cover and bonuses
+### Worked examples: power, cover and a charge
 
-With average luck. The target's own health makes no difference.
+With average luck.
 
 | Attack | What counts | Calculation | Damage |
 | --- | --- | --- | --- |
-| Legionaries on warriors | Both at full health, in the open | (21 - 0) × (1 - 3 / 10) = 14.7 | 15 |
-| Legionaries on warriors | The legionaries have 6 health left | (21 - 0) × (1 - 3 / 10) × 6 / 10 = 8.82 | 9 |
+| Legionaries on warriors | Full power, in the open | (21 - 0) × (1 - 3 / 10) = 14.7 | 15 |
+| Legionaries on warriors | The legionaries have 6 health left: 60% power | (21 - 0) × (1 - 3 / 10) × 0.6 = 8.82 | 9 |
 | Legionaries on warriors | The warriors stand in woods (2 stars) | (21 - 0) × (1 - 3 / 10) × (1 - 2 / 10) = 11.76 | 12 |
 | Heavy cavalry on legionaries | A charge (+30%) | (22 - 4) × (1 - 2 / 10) × 1.3 = 18.72 | 19 |
-| Heavy cavalry on legionaries | A charge, with 6 health left | (22 - 4) × (1 - 2 / 10) × 6 / 10 × 1.3 = 11.23 | 11 |
-| Archers on levies | Archers with 8 health left, at levies in woods | (14 - 1) × (1 - 1 / 10) × 8 / 10 × (1 - 2 / 10) = 7.49 | 7 |
+| Heavy cavalry on legionaries | A charge, with 5 health left: 60% power | (22 - 4) × (1 - 2 / 10) × 0.6 × 1.3 = 11.23 | 11 |
+| Archers on levies | Archers with 8 health left, 80% power, at levies in woods | (14 - 1) × (1 - 1 / 10) × 0.8 × (1 - 2 / 10) = 7.49 | 7 |
 
 ### Damage, armor and toughness
 
@@ -208,7 +208,7 @@ With average luck. The target's own health makes no difference.
 
 ### Damage table: melee
 
-What the equation gives for each pair in the next tile, with both at full health, on open ground, with average luck and no bonuses: all but its first line is then 1. Rows attack, columns are hit, and – is none at all.
+What the equation gives for each pair in the next tile, with the attacker at full power, on open ground, with average luck and no bonuses: all but its first line is then 1. Rows attack, columns are hit, and – is none at all.
 
 | Attacker | Pha | Gua | Hop | Lev | HC | LC | HAr | Jav | Arc | Cha | ICh | Ele | Gal | SSh | TSh | WG | Eng | Leg | Tri | War | Sli | Hero |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

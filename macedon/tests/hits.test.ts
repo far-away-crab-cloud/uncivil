@@ -209,4 +209,16 @@ describe('base damage, armor and toughness', () => {
     expect(now.row).toEqual({ melee: '22', ranged: '–', armor: 3, toughness: 2 });
     expect(before.row).toBeUndefined();
   });
+
+  it('the card shows the damage a unit does with the health it has, and more again once it is healed', () => {
+    const s = createGame({ ...GAUGAMELA, advanced: [...STANDARD_RULES] }, 331);
+    const [horse, archers] = [getUnit(s, 'm_companions')!, getUnit(s, 'm_archers')!];
+    expect(unitRow(s, horse).powerNow).toBeUndefined();
+    horse.hp = archers.hp = 55;
+    expect(unitRow(s, horse)).toMatchObject({ hit: { melee: '13' }, powerNow: { melee: '60% power at 6 health: 13 of 22' } });
+    expect(unitRow(s, horse).powerNow!.ranged).toBeUndefined();
+    expect(unitRow(s, archers)).toMatchObject({ hit: { melee: '5', ranged: '8 (2–3)' }, powerNow: { ranged: '60% power at 6 health: 8 of 14' } });
+    horse.hp = 65;
+    expect(unitRow(s, horse).hit!.melee).toBe('18');
+  });
 });

@@ -3,7 +3,7 @@
 
 import { ATTACK_BONUS, BONUS_EFFECT, DEFEND_BONUS } from '@core/engine/bonus';
 import { GIVE_CUT, NIGHT_CUT, TERRAIN, UNIT_STATS } from '@core/engine/data';
-import { HIT_LUCK, hitOf, openHit, versusSaid } from '@core/engine/hits';
+import { HIT_LUCK, hitOf, openHit, powerOf, versusSaid } from '@core/engine/hits';
 import { CAVALRY_ANGLE, FRONT_CUT, REAR_DAMAGE, SIDE_DAMAGE } from '@core/engine/facing';
 import { HITS as DIFFICULTY } from '@core/engine/difficulty';
 import { CHARGE_RUN, CHARGE_SPENT, FLANK_BONUS, FLANK_MAX, parseMap } from '@core/engine/rules';
@@ -61,21 +61,22 @@ const EXAMPLE = ['Attack', 'Calculation', 'In the table'];
 const melee = (): string => table([EXAMPLE, ...([['legion', 'warband'], ['warband', 'legion'], ['lancer', 'legion'], ['elephant', 'lancer'], ['lighthorse', 'pike']] as const).map(([a, d]) => worked(a, d, false))]);
 const ranged = (): string => table([EXAMPLE, ...([['archer', 'levy'], ['archer', 'legion'], ['legion', 'warband'], ['javelin', 'elephant'], ['engine', 'hoplite']] as const).map(([a, d]) => worked(a, d, true))]);
 
-/** Attacks as they come in a battle: health is 0-10, and `more` is whatever else counts. rulebook.test.ts has the game itself do each of them. */
-export const IN_BATTLE: { a: UnitType; d: UnitType; far?: true; health: number; stars: number; more?: number; why: string }[] = [
-  { a: 'legion', d: 'warband', health: 10, stars: 0, why: 'Both at full health, in the open' },
-  { a: 'legion', d: 'warband', health: 6, stars: 0, why: 'The legionaries have 6 health left' },
-  { a: 'legion', d: 'warband', health: 10, stars: 2, why: 'The warriors stand in woods (2 stars)' },
-  { a: 'lancer', d: 'legion', health: 10, stars: 0, more: 1.3, why: 'A charge (+30%)' },
-  { a: 'lancer', d: 'legion', health: 6, stars: 0, more: 1.3, why: 'A charge, with 6 health left' },
-  { a: 'archer', d: 'levy', far: true, health: 8, stars: 2, why: 'Archers with 8 health left, at levies in woods' },
+const power = (hp: number): number => powerOf({ scenario: {} }, hp);
+/** Attacks as they come in a battle: `hp` is out of 100, and `more` is whatever else counts. rulebook.test.ts has the game itself do each of them. */
+export const IN_BATTLE: { a: UnitType; d: UnitType; far?: true; hp: number; stars: number; more?: number; why: string }[] = [
+  { a: 'legion', d: 'warband', hp: 100, stars: 0, why: 'Full power, in the open' },
+  { a: 'legion', d: 'warband', hp: 55, stars: 0, why: 'The legionaries have 6 health left: 60% power' },
+  { a: 'legion', d: 'warband', hp: 100, stars: 2, why: 'The warriors stand in woods (2 stars)' },
+  { a: 'lancer', d: 'legion', hp: 100, stars: 0, more: 1.3, why: 'A charge (+30%)' },
+  { a: 'lancer', d: 'legion', hp: 45, stars: 0, more: 1.3, why: 'A charge, with 5 health left: 60% power' },
+  { a: 'archer', d: 'levy', far: true, hp: 75, stars: 2, why: 'Archers with 8 health left, 80% power, at levies in woods' },
 ];
-export const inBattle = (e: (typeof IN_BATTLE)[number]): number => openHit(e.a, e.d, 4.5, { far: e.far }) * (e.health / 10) * (1 - e.stars / 10) * (e.more ?? 1);
+export const inBattle = (e: (typeof IN_BATTLE)[number]): number => openHit(e.a, e.d, 4.5, { far: e.far }) * power(e.hp) * (1 - e.stars / 10) * (e.more ?? 1);
 const battleSums = (): string =>
   table([
     ['Attack', 'What counts', 'Calculation', 'Damage'],
     ...IN_BATTLE.map((e) => {
-      const sum = [worked(e.a, e.d, !!e.far)[1].split(' = ')[0], ...(e.health < 10 ? [`${e.health} / 10`] : []), ...(e.stars ? [`(1 - ${e.stars} / 10)`] : []), ...(e.more ? [String(e.more)] : [])].join(' × ');
+      const sum = [worked(e.a, e.d, !!e.far)[1].split(' = ')[0], ...(e.hp < 100 ? [String(power(e.hp))] : []), ...(e.stars ? [`(1 - ${e.stars} / 10)`] : []), ...(e.more ? [String(e.more)] : [])].join(' × ');
       return [`${UNIT_STATS[e.a].label} on ${UNIT_STATS[e.d].label.toLowerCase()}`, e.why, `${sum} = ${one(inBattle(e))}`, String(Math.round(inBattle(e)))];
     }),
   ]);
@@ -115,27 +116,26 @@ const factors = (): string => {
 };
 
 /**
- * Two attacks with every number of the equation, and where each comes from: what counts in the one does not in the other. `hp` is out
- * of 100, and `luck` goes from 0, the worst, to 9. rulebook.test.ts has the game do both.
+ * Two attacks with every number of the equation, and where each comes from: what counts in the one does not in the other. `hp` is out of 100, and `luck` goes from 0, the worst, to 9. rulebook.test.ts has the game do both.
  */
 export const EVERY = {
   melee: { a: 'lighthorse', d: 'legion', hp: 76, luck: 9 },
-  ranged: { a: 'archer', d: 'elephant', hp: 64, luck: 0 },
+  ranged: { a: 'archer', d: 'elephant', hp: 55, luck: 0 },
 } as const;
 type Row = [string, number, string];
-export function every(way: keyof typeof EVERY): { rows: Row[]; damage: number } {
-  const { a, d, hp, luck } = EVERY[way];
+export function every(way: keyof typeof EVERY, luck: number = EVERY[way].luck): { rows: Row[]; damage: number } {
+  const { a, d, hp } = EVERY[way];
   const far = way === 'ranged';
   const [by, on] = [hitOf(a)!, hitOf(d)!];
   const { damage: base, versus } = far ? by.far! : by;
   const [who, whom] = [UNIT_STATS[a].label.toLowerCase(), UNIT_STATS[d].label.toLowerCase()];
-  const card = '[the table of units](#damage-armor-and-toughness), and the card';
-  const health = Math.ceil(hp / 10);
+  const list = '[the table of units](#damage-armor-and-toughness)';
+  const card = `${list}, and the card`;
   const stars = TERRAIN.woods.defense;
   const rest: Row[] = [
     ['Toughness', 1 - on.toughness / 10, `the ${whom} have ${on.toughness}: 1 - ${on.toughness} / 10. From ${card}`],
-    ['Class multiplier', versus![on.class]!, `${who} against ${on.class}. From ${card}`],
-    ['Health', health / 10, `the ${who} have ${hp} of 100 left. That is rounded up to ${health}, as on the card, and ${health} / 10 counts`],
+    ['Class multiplier', versus![on.class]!, `${who} against ${on.class}. From ${list}`],
+    ['Power', power(hp), `the ${who} have ${hp} of 100 health left: ${Math.ceil(hp / 10)} on the card`],
     ['Cover', far ? 1 - stars / 10 : 1, far ? `the ${whom} are in woods, with ${stars} stars: 1 - ${stars} / 10. From [the terrain table](#terrain-table)` : 'none: they are in the open, or there would be no charge'],
     ['Luck', 1 - HIT_LUCK + (luck * 2 * HIT_LUCK) / 9, `drawn by the game for each attack, from 0.9 to 1.1: this is the ${luck ? 'best' : 'worst'} there is`],
     ['Charge', far ? 1 : 1 + by.charge!, far ? 'none: only for an attack on the next tile' : `${who}, from ${CHARGE_RUN} tiles or more away`],
@@ -147,7 +147,7 @@ export function every(way: keyof typeof EVERY): { rows: Row[]; damage: number } 
     ['Difficulty', far ? DIFFICULTY.easy.dealt : DIFFICULTY.easy.taken, far ? 'Easy, and the computer attacks' : 'Easy, and the player attacks the computer'],
   ];
   return {
-    rows: [[`${far ? 'Ranged' : 'Melee'} damage`, base, `the ${who}. From ${card}`], ['Armor', on.armor, `the ${whom}. From ${card}`], ...rest],
+    rows: [[`${far ? 'Ranged' : 'Melee'} damage`, base, `the ${who}. From ${list}`], ['Armor', on.armor, `the ${whom}. From ${card}`], ...rest],
     damage: rest.reduce((n, [, k]) => n * k, base - on.armor),
   };
 }
@@ -209,4 +209,4 @@ const battles = (): string =>
     }),
   ]);
 
-export const TABLES: Record<string, () => string> = { 'The units': units, 'Damage, armor and toughness': hits, 'The factors': factors, 'Every number: a melee attack': () => everyTable('melee'), 'Every number: a ranged attack': () => everyTable('ranged'), 'Damage table: melee': () => damage(TYPES.filter((t) => hitOf(t)!.damage), false), 'Damage table: ranged': () => damage(TYPES.filter((t) => hitOf(t)!.far), true), 'Worked examples: melee': melee, 'Worked examples: ranged': ranged, 'Worked examples: health, cover and bonuses': battleSums, 'Terrain table': terrain, 'Famous commanders': commanders, 'The battles': battles };
+export const TABLES: Record<string, () => string> = { 'The units': units, 'Damage, armor and toughness': hits, 'The factors': factors, 'Every number: a melee attack': () => everyTable('melee'), 'Every number: a ranged attack': () => everyTable('ranged'), 'Damage table: melee': () => damage(TYPES.filter((t) => hitOf(t)!.damage), false), 'Damage table: ranged': () => damage(TYPES.filter((t) => hitOf(t)!.far), true), 'Worked examples: melee': melee, 'Worked examples: ranged': ranged, 'Worked examples: power, cover and a charge': battleSums, 'Terrain table': terrain, 'Famous commanders': commanders, 'The battles': battles };

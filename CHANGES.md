@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.24.0
+
+- **Rather Ancient: attack power goes down in steps of 20%.** A unit has all of it with 9 or 10 health, 80% with 7 or 8, 60% with 5 or 6, 40% with 3 or 4, and 20% with 1 or 2. It used to lose 10% with every point of health. Its card shows the melee and ranged damage it has now.
+
 ## 1.23.0
 
 - **Rather Ancient: cover protects a hurt unit as well as a fresh one.** Each star takes 10% off the damage, whatever health the unit has left. A star used to do less the weaker the unit was, so woods were hardly any use to a unit that needed them most.

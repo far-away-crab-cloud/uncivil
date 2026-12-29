@@ -101,7 +101,7 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
     } else wait(state, unit);
   } else if (wallAt && onWall) {
     struck = { x: wallAt.x, y: wallAt.y };
-    const blow = batterOf(unit);
+    const blow = batterOf(state, unit);
     const res = attack(state, unit, onWall);
     outcome.attack = res;
     ctx = { kind: 'attack', unit, target: onWall, attackResult: res };

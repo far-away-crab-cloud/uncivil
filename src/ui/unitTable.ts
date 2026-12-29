@@ -39,7 +39,7 @@ const COLUMNS: Heading[] = [
 ];
 /** What a war with base damage, armor and toughness has besides. */
 const HITS: Heading[] = [
-  { of: 'melee', letter: 'Me', name: 'Melee damage', short: 'what it takes off a unit in the next tile, of 100 health', means: 'Melee: its damage, out of 100 health, to a unit in the next tile, before the armor and toughness of that unit count. Less when it is hurt itself', w: 0, frame: 0, hits: true },
+  { of: 'melee', letter: 'Me', name: 'Melee damage', short: 'what it takes off a unit in the next tile, of 100 health', means: 'Melee: its damage, out of 100 health, to a unit in the next tile, before the armor and toughness of that unit count. It goes down by a fifth at 8, 6, 4 and 2 health', w: 0, frame: 0, hits: true },
   { of: 'ranged', letter: 'Ra', name: 'Ranged damage', short: 'the same from farther away. In brackets: how many tiles', means: 'Ranged: its damage, out of 100 health, from a distance, before the armor and toughness of its target count. The number in brackets is how many tiles away it can be', w: 0, frame: 1, hits: true },
   { of: 'armor', letter: 'Ar', name: 'Armor', short: 'taken off every hit on it. 0 is none, 10 is full plate', means: 'Armor: this much is taken off the base damage of every hit on it, melee or ranged', w: 0, frame: 2, hits: true },
   { of: 'toughness', letter: 'To', name: 'Toughness', short: `each point takes ${Math.round(TOUGH * 100)}% off what gets through the armor`, means: `Toughness: each point takes ${Math.round(TOUGH * 100)}% off what gets through its armor, melee or ranged`, w: 0, frame: 3, hits: true },
@@ -124,7 +124,7 @@ export function drawUnitTable(scene: Phaser.Scene, into: Phaser.GameObjects.Cont
       if (said === '∞') value.setFontFamily('sans-serif').setFontSize(24).setY(top + HEAD - 2); // the pixel letters have only a dot for it
       value.setScale(Math.min(1, (cw - 6) / Math.max(1, value.width)));
       const zone = scene.add.zone(cx, top, cw, columns).setOrigin(0).setInteractive().setName(`heading ${c.of}`);
-      explain(zone, medical(c) ? MEDICAL : c.of === 'nerve' && row.nerveNow ? `${row.nerveNow}.\n${c.means}` : c.means);
+      explain(zone, medical(c) ? MEDICAL : c.of === 'nerve' && row.nerveNow ? `${row.nerveNow}.\n${c.means}` : (c.of === 'melee' || c.of === 'ranged') && row.powerNow?.[c.of] ? `${row.powerNow[c.of]}.\n${c.means}` : c.means);
       // yes and no are a green check mark and a red X
       const answer = said;
       if (c.of === 'both' && (answer === 'Y' || answer === 'N') && scene.textures.exists(KEY)) {
