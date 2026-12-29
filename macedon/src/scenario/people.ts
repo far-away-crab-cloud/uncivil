@@ -49,6 +49,12 @@ const LIVES: Record<string, [page: string, years: string]> = {
   hannibal: ['Hannibal', '247–c. 183 BC'],
   laelius: ['Gaius_Laelius', 'c. 235–after 160 BC'],
   masinissa: ['Masinissa', 'c. 238–148 BC'],
+  marcius: ['Battle_of_the_Upper_Baetis', 'third century BC'],
+  silanus: ['Marcus_Junius_Silanus_(praetor_212_BC)', 'third century BC'],
+  'hasdrubal-gesco': ['Hasdrubal_Gisco', 'died 202 BC'],
+  mago: ['Mago_Barca', '243–203 BC'],
+  polybius: ['Polybius', 'c. 200–c. 118 BC'],
+  livy: ['Livy', '59 BC–AD 17'],
   tychaeus: ['Battle_of_Zama', 'third century BC'],
   porus: ['Porus', 'died between 321 and 315 BC'],
   taxiles: ['Taxiles', 'fourth century BC'],
@@ -76,6 +82,8 @@ export function everyone(): Person[] {
       if (ch.id === 'narrator') continue;
       const life = LIVES[ch.id];
       const p = people.get(ch.id) ?? { character: ch, tab: ch.side === 'neutral' ? 'people' : ch.side, years: life?.[1] ?? '', wikipedia: life ? `https://en.wikipedia.org/wiki/${life[0]}` : null, about: [], story: STORIES[ch.id] ?? null };
+      // whoever changed sides is with the side he ended on
+      if (ch.side !== 'neutral') [p.character, p.tab] = [ch, ch.side];
       p.about.push(`${battle.title}: ${ch.title}`);
       people.set(ch.id, p);
     }
@@ -85,6 +93,9 @@ export function everyone(): Person[] {
 
 /** Who a unit's leader, as a battle spells it, is on the People screen. */
 export function personNamed(battle: Scenario, side: Side, name: string): Person | null {
-  const found = everyone().filter((p) => p.character.side === side && surname(p.character.name) === surname(name));
-  return found.length === 1 && battle ? found[0] : null;
+  const here = new Set(battle.characters.filter((ch) => ch.side === side).map((ch) => ch.id));
+  const named = everyone().filter((p) => surname(p.character.name) === surname(name));
+  // one who is in this battle on that side comes first: he may have been on the other in another
+  const found = named.some((p) => here.has(p.character.id)) ? named.filter((p) => here.has(p.character.id)) : named.filter((p) => p.character.side === side);
+  return found.length === 1 ? found[0] : null;
 }

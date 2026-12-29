@@ -68,6 +68,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'The Indian dead included two sons of Porus and nearly all his commanders. Porus was wounded and taken, and was given his kingdom back. Bucephalus, the horse King Alexander had ridden since he was a boy, died after the battle.',
   },
+  'ilipa-206bc': {
+    strength: {
+      macedon: { text: '45,000 foot and 3,000 horse (Polybius); 55,000 in all (Livy)', men: 48000 },
+      persia: { text: '70,000 foot, 4,000 horse and 32 elephants (Polybius); 50,000 foot and 4,500 horse (Livy)', men: 74000 },
+    },
+    losses: {
+      macedon: { total: 'not told by any ancient writer' },
+      persia: { total: 'not told by any ancient writer' },
+    },
+    note: 'A storm kept the Romans out of the camp. Livy says that most of Hasdrubal\'s army was killed or taken on its way to the sea in the days after, and that he left the last 6,000 on a hill and sailed.',
+  },
   'zama-202bc': {
     strength: {
       macedon: { text: '29,000 to 35,000 by modern estimates, with 6,000 foot and 4,000 horse of King Masinissa (Polybius)', men: 32000 },

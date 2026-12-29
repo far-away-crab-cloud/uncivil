@@ -33,8 +33,13 @@
 // (15.12), that the hired men turned on the Carthaginians behind them for not coming up (15.13), and that Hannibal reminded his men
 // of seventeen years together and of the Trebia, Trasimene and Cannae (15.11) are Polybius's. The rest is made up.
 //
-// Main source: Polybius, Histories 15.5 to 15.16, read in full. Livy (30.29 to 30.35) and Appian (Punic Wars 40 to 47), who tells of a
-// duel between the generals that nobody believes, are used only through modern summaries.
+// Polybius and Livy tell the battle, and were not there. That they talk to each other is made up; what they say happened is what each
+// wrote. Livy's alone: the silent admiration (30.30), the drivers' chisels, which Hasdrubal brought in (27.49), a legion of Macedonians
+// in the second line (30.33), an earlier defeat of Hannibal in Valerius Antias, with 12,000 dead (30.29), and that he could not find out
+// who first called Scipio Africanus (30.45).
+//
+// Main source: Polybius, Histories 15.5 to 15.16, read in full. Livy 30.29 to 30.35, read in translation. Appian (Punic Wars 40 to 47), who
+// tells of a duel between the generals that nobody believes, is used only through modern summaries.
 //
 // Map legend:  .=plain  f=woods  h=the hill  t=a camp  *=Hannibal's tent
 
@@ -179,6 +184,8 @@ export const ZAMA = dressed({
     { id: 'elephant-driver', name: 'Driver of the elephants', title: '', side: 'persia', face: 'elephant-driver', units: ELEPHANTS },
     { id: 'roman-herald', name: 'Herald of the Romans', title: '', side: 'macedon', face: 'roman-herald' },
     { id: 'carthage-herald', name: 'Herald of Carthage', title: '', side: 'persia', face: 'carthage-herald' },
+    { id: 'polybius', name: 'Polybius', title: 'Historian, of Megalopolis', side: 'neutral', face: 'polybius' },
+    { id: 'livy', name: 'Livy', title: 'Historian, of Padua', side: 'neutral', face: 'livy' },
     { id: 'narrator', name: '202 BC', title: '', side: 'neutral' },
   ],
 
@@ -210,8 +217,9 @@ export const ZAMA = dressed({
       trigger: 'start',
       when: () => true,
       lines: [
-        { speaker: 'narrator', text: "The plain of Zama, five days' march west of Carthage. Hannibal sent three spies to look at the Roman camp. They were caught, and General Scipio had them shown round it, asked them if they had seen everything, and sent them back with an escort.", places: ["Scipio's camp"] },
-        { speaker: 'narrator', text: 'Hannibal asked to meet the man who had done that. The two generals talked between the armies, alone but for an interpreter. Hannibal offered Sicily, Sardinia and Spain, for good. General Scipio pointed out that Rome had them already.' },
+        { speaker: 'polybius', text: "The plain of Zama, five days' march west of Carthage. Hannibal sent three spies to look at the Roman camp. They were caught, and General Scipio had them shown round it, asked them if they had seen everything, and sent them back with an escort.", places: ["Scipio's camp"] },
+        { speaker: 'livy', text: 'Hannibal asked to meet the man who had done that. For a moment the two generals only looked at each other, in silent admiration.', to: 'polybius' },
+        { speaker: 'polybius', text: 'Nobody told me about any silent admiration. Hannibal offered Sicily, Sardinia and Spain, for good. General Scipio pointed out that Rome had them already.', to: 'livy' },
         { speaker: 'centurion', text: 'General Scipio, the elephants are coming. I have my companies one behind the other, as you ordered, with a clear lane between them from front to back.', to: 'scipio', units: ELEPHANTS },
         { speaker: 'scipio', text: 'Good. An elephant is like anybody else, centurion. Show it a wide road through and a line of spears, and it will take the road. The Velites will see it on its way.', to: 'centurion' },
       ],
@@ -221,7 +229,7 @@ export const ZAMA = dressed({
       trigger: 'turnStart',
       when: (s) => s.active === 'persia' && s.turn === 1,
       lines: [
-        { speaker: 'narrator', text: 'Every trumpet and every horn in the Roman army sounds at the same time. The elephants, most of whom were caught this year, have not been in a battle before. They look at their drivers.' },
+        { speaker: 'livy', text: 'Every trumpet and every horn in the Roman army sounds at the same time. The elephants, most of whom were caught this year, have not been in a battle before. They look at their drivers.' },
         { speaker: 'elephant-driver', text: 'General Hannibal, the elephants would like to know if that noise is going to go on.', to: 'hannibal', units: ELEPHANTS },
         { speaker: 'hannibal', text: 'Tell them that it stops when they get there. Send them in, and let the hired men follow.', to: 'elephant-driver' },
       ],
@@ -239,7 +247,8 @@ export const ZAMA = dressed({
       trigger: 'afterAction',
       when: (s) => ELEPHANTS.some((id) => at(s, id)?.routed) || ELEPHANTS.filter((id) => !at(s, id)).length >= 2,
       lines: [
-        { speaker: 'narrator', text: 'Some of the elephants have had enough. There is a driver on each with a chisel and a mallet, for the case that the animal turns on its own side. Few of them have the heart for it.' },
+        { speaker: 'livy', text: 'Some of the elephants have had enough. Each driver has a chisel and a mallet, for the case that the animal turns on its own side. General Hasdrubal, the brother of Hannibal, thought of that.' },
+        { speaker: 'polybius', text: 'The drivers have not mentioned it to the elephants.', to: 'livy' },
       ],
     },
     {
@@ -251,6 +260,16 @@ export const ZAMA = dressed({
         { speaker: 'celtic-chief', text: 'Libyan! We have been fighting the Romans since the morning. You have been watching us do it. Is there something in the way?', to: 'libyan-captain', units: SECOND },
         { speaker: 'libyan-captain', text: 'Our orders are to hold the second line, and to let nobody through it.', to: 'celtic-chief' },
         { speaker: 'celtic-chief', text: 'Nobody? We are on the same side.', to: 'libyan-captain' },
+      ],
+    },
+    {
+      id: 'macedonians',
+      trigger: 'turnStart',
+      when: (s) => s.active === 'macedon' && s.turn === 4,
+      lines: [
+        { speaker: 'livy', text: 'In his second line Hannibal also has a legion of Macedonians, sent by King Philip.', to: 'polybius', units: SECOND },
+        { speaker: 'polybius', text: 'Four thousand Macedonians crossed the sea to Africa, and nobody who was there noticed them?', to: 'livy' },
+        { speaker: 'livy', text: 'They were in the second line.', to: 'polybius' },
       ],
     },
     {
@@ -294,12 +313,16 @@ export const ZAMA = dressed({
     macedon: [
       { speaker: 'scipio', text: 'Centurion, tell the Fifth and the Sixth that Rome will hear who did this. They have not been allowed home since Cannae.', to: 'centurion' },
       { speaker: 'centurion', text: 'I will, General Scipio. They would like to ask if they may go home now.', to: 'scipio' },
-      { speaker: 'narrator', text: 'In the real battle the horsemen of Laelius and King Masinissa came back on the rear of the veterans while the lines were locked together, and that decided it. Hannibal rode to Hadrumetum on the coast with a few men, and told Carthage to make peace. Scipio went home to a triumph, and was called Africanus from then on.' },
+      { speaker: 'polybius', text: 'In the real battle the horsemen of Laelius and King Masinissa came back on the rear of the veterans while the lines were locked together, and that decided it. Hannibal rode to Hadrumetum on the coast with a few men, and told Carthage to make peace. Scipio went home to a triumph.' },
+      { speaker: 'livy', text: 'And was called Africanus from then on. I could not find out who began it: the soldiers, his friends, or somebody who wanted something from him.', to: 'polybius' },
     ],
     persia: [
       { speaker: 'hannibal', text: 'Send to General Scipio that my offer was a good one. He can have it again tomorrow. It will be a smaller one.', to: 'libyan-captain' },
       { speaker: 'libyan-captain', text: 'I will, General Hannibal. The hired men are asking about their pay.', to: 'hannibal' },
-      { speaker: 'narrator', text: 'In the real battle the horsemen of Laelius and King Masinissa came back on the rear of the veterans while the lines were locked together, and that decided it. Hannibal rode to Hadrumetum on the coast with a few men, and told Carthage to make peace. It was the only great battle he ever lost.' },
+      { speaker: 'polybius', text: 'In the real battle the horsemen of Laelius and King Masinissa came back on the rear of the veterans while the lines were locked together, and that decided it. Hannibal rode to Hadrumetum on the coast with a few men, and told Carthage to make peace. It was the only great battle he ever lost.' },
+      { speaker: 'livy', text: 'One writer says that Hannibal had lost another to Scipio a few days before, with twelve thousand dead.', to: 'polybius' },
+      { speaker: 'polybius', text: 'Was he there?', to: 'livy' },
+      { speaker: 'livy', text: 'No. He was usually exact about the numbers, though.', to: 'polybius' },
     ],
   },
 });

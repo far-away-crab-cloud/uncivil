@@ -29,6 +29,19 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Hired Greeks', 'Omares', 'p_greeks1 p_greeks2 p_greeks3 p_greeks4'),
     ]),
   ],
+  // Polybius 11.20 to 11.24, and Livy 28.13 to 28.15 for Silanus and the slingers
+  'ilipa-206bc': [
+    army('Roman Army in Spain', 'Scipio', 'm_scipio', [
+      corps('Right Wing', 'Scipio', 'm_hastati2 m_allies2 m_principes2 m_triarii2 m_velites2 m_horse2'),
+      corps('Left Wing', 'Marcius', 'm_hastati1 m_allies1 m_principes1 m_triarii1 m_velites1 m_horse1'),
+      corps('Spanish Allies', 'Spanish chief', 'm_spaniards1 m_spaniards2 m_spaniards3'),
+    ]),
+    army('Army of Carthage in Spain', 'Hasdrubal son of Gesco', 'p_hasdrubal', [
+      corps('Libyans', 'Libyan captain', 'p_libyans1 p_libyans2 p_libyans3 p_libyans4'),
+      corps('Right Wing', 'Mago', 'p_mago p_elephants1 p_slingers1 p_spanish1 p_spanish2 p_levy1'),
+      corps('Left Wing', 'Masinissa', 'p_masinissa p_numidians p_elephants2 p_slingers2 p_spanish3 p_spanish4 p_levy2'),
+    ]),
+  ],
   // Polybius 15.9 to 15.11. He names nobody below the generals but the leaders of the horse
   'zama-202bc': [
     army('Roman Army in Africa', 'Scipio', 'm_scipio', [
