@@ -269,6 +269,7 @@ export const gotAway = (attacker: Unit, target: Unit): boolean => !!target.fled 
 /** It runs, and all its orders are forgotten. */
 function rout(state: GameState, u: Unit): Point {
   delete u.pinned;
+  delete u.pinnedNext;
   delete u.guard;
   delete u.yields;
   delete u.march;
@@ -280,6 +281,27 @@ function rout(state: GameState, u: Unit): Point {
   u.x = to.x;
   u.y = to.y;
   return to;
+}
+
+/** It has lost its nerve and runs, from a place it had to keep if it stood on one, and a beast through those beside it. */
+export function runs(state: GameState, u: Unit): Pick<MoraleOutcome, 'from' | 'to' | 'off' | 'trampled'> {
+  const from = { x: u.x, y: u.y };
+  // a place it had to keep, and now leaves: nobody takes it in the same turn, so that its side has one to answer in
+  const place = keeps(state, u);
+  // a beast that frightens horses runs through whoever of its own side stood beside it
+  const trampled = can(u.type, 'frightensHorses')
+    ? neighbors(state, from.x, from.y).map((p) => unitAt(state, p.x, p.y)).filter((v): v is Unit => !!v && v.side === u.side && v.hp > 0).map((v) => {
+        const loss = Math.min(v.hp - 1, STAMPEDE);
+        v.hp -= loss;
+        recordLoss(state, v.side, v.type, loss, false);
+        return { id: v.id, loss };
+      })
+    : [];
+  const to = rout(state, u);
+  if (!state.scenario.oldRout) u.fled = true;
+  const gone = place && (to.x !== from.x || to.y !== from.y);
+  if (gone && !state.scenario.oldNerve) place.driven = true;
+  return { from, to, ...(gone ? { off: place.name } : {}), ...(trampled.length ? { trampled } : {}) };
 }
 
 /**
@@ -300,20 +322,7 @@ export function testMorale(state: GameState, attacker: Unit, defender: Unit, dam
     if (!state.scenario.oldNerve) place.driven = true;
     return { off: place.name };
   };
-  if (kind === 'routed') {
-    // a beast that frightens horses runs through whoever of its own side stood beside it
-    const trampled = can(defender.type, 'frightensHorses')
-      ? neighbors(state, from.x, from.y).map((p) => unitAt(state, p.x, p.y)).filter((u): u is Unit => !!u && u.side === defender.side && u.hp > 0).map((u) => {
-          const loss = Math.min(u.hp - 1, STAMPEDE);
-          u.hp -= loss;
-          recordLoss(state, u.side, u.type, loss, false);
-          return { id: u.id, loss };
-        })
-      : [];
-    const to = rout(state, defender);
-    if (!state.scenario.oldRout) defender.fled = true;
-    return { needs, result: 'routed', from, to, ...left(), ...(trampled.length ? { trampled } : {}) };
-  }
+  if (kind === 'routed') return { needs, result: 'routed', ...runs(state, defender) };
   if (kind === 'pinned') {
     defender.pinned = true;
     return { needs, result: 'pinned' };

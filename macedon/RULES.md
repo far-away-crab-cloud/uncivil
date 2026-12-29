@@ -45,7 +45,7 @@ The full wording of these rules is in [RULES.md, chapter 16](../RULES.md#16-rule
 - **Charge:** heavy cavalry and heroes do 30% more damage hand to hand, warriors 25% and light cavalry 15%, when they attack 2 tiles or more from where they began the turn. The tiles are counted in a straight line. There is no charge against a unit in cover, or into the front of a phalanx. Here it takes the place of the charge in [RULES.md, facing](../RULES.md#facing).
 - **Indian chariots** have archers aboard and no scythes. They shoot 2 tiles, can move and shoot in one turn, and have no single charge.
 - **Frightens horses:** cavalry, chariots and heroes have 2 less Nerve beside an enemy elephant. An elephant that is routed runs through its own side's units beside it, and each loses 1.5 health.
-- **Hero:** a friendly unit beside him has 2 more Nerve. If he falls, his units lose his command, and the battle goes on unless [the battle](#6-the-battles) says otherwise.
+- **Hero:** a friendly unit beside him has 2 more Nerve. If he falls, the whole army makes a nerve check ([commanders](#7-commanders)), his units lose his command, and the battle goes on unless [the battle](#6-the-battles) says otherwise.
 - **Two throws:** legionaries can throw their javelins at a unit 2 tiles away, twice in a battle. They throw only when they attack, not in answer. The ammunition column of their card counts the throws, and after the second they have the sword only.
 - **Line relief:** legionaries and triarii can change places with a worn unit beside them that is one of the two, even if it has attacked this turn.
 - **Gives ground:** warriors can be told to step back. Until their next turn an attack on their front does 40% less damage and does not test their Nerve, and the attacker has to follow them.
@@ -197,6 +197,15 @@ An army that wins when time runs out does not break while its objective is untou
 ## 7. Commanders
 
 A commander's units have more Nerve while the commander is on the field ([RULES.md, chapter 8](../RULES.md#8-commanders)). An advantage of their own is given to them battle by battle:
+
+**When a commander falls.** If the unit a commander is with is destroyed or routed by an attack or by the answer to one, the units under that commander make a nerve check at once:
+
+1. The commander has to be on the map with a unit of their own. Several units led by "Driver of the elephants" or "Libyan captain" have no one man to lose.
+2. The units that the commander leads make the check. For a king or a hero it is the whole army.
+3. Each holds as many times in 10 as its own Nerve says. Nothing counts for or against it: no commander, no friend beside it, no wall.
+4. A unit that fails within 3 tiles of where the commander stood is **routed**. One farther off is **pinned** and does not move on its side's next turn, or for the rest of this one if it is its side's turn and it has not moved yet.
+5. A unit that is routed by this sets off no more checks, unless it has a commander of its own with it.
+6. Units that are running already and ships make no check. Where the fall of a commander ends the battle, it ends at once.
 
 ### Famous commanders
 

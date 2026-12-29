@@ -112,6 +112,7 @@ import { keepReplay, replayCode, replayOk } from '../replays';
 import { sendPlayRecord, type Played } from '../playRecord';
 import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
+import { fallSaid, type Fall } from '../engine/fall';
 import { GIVE_CUT, givesTo, gotAway, moraleForecast, nerveReplies } from '../engine/morale';
 import { errandTurns } from '../engine/errand';
 import { angleAsItStands, angleBonus, angleOf, FRONT_CUT, meetsPikes, faces, FACING_EDGE, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, turnsToFace } from '../engine/facing';
@@ -1895,6 +1896,7 @@ export class BattleScene extends Phaser.Scene {
       if (outcome.attack.defenderDestroyed) playEffect(this, 'wreck', centerX(targetPos.x), centerY(targetPos.y));
       if (outcome.attack.attackerDestroyed) playEffect(this, 'wreck', centerX(attacker.x), centerY(attacker.y));
     }
+    for (const f of outcome.falls ?? []) await this.showFall(f);
     if (outcome.stray && !outcome.attack) {
       this.showFire(shooter, attacker, outcome.stray);
       sfx.play((s, t) => s.strike(t, strikeOf(shooter.type, attacker, outcome.stray!), shooter.power, UNIT_LOOKS[shooter.type].over));
@@ -1917,6 +1919,20 @@ export class BattleScene extends Phaser.Scene {
     if (this.state.result) await this.gameOver();
     // the last unit fell to a crab's counter or to the flames: the crabs win now, not at the end of the turn
     else if (this.crabTriumphs()) await this.crabVictory();
+  }
+
+  /** A commander has fallen or fled: who, and which of their units ran or were pinned by the news. */
+  private async showFall(f: Fall) {
+    await this.wait(600); // what the attack itself did is read first
+    this.rebuildUnits();
+    this.popText(GAME_W / 2 - 160, MAP_Y + 40, `${fallSaid(f)} ${f.whole ? 'The army wavers!' : 'Their units waver!'}`, '#ffd84a');
+    for (const [ids, text] of [[f.routed, 'Routed!'], [f.pinned, 'Pinned!']] as const) {
+      for (const id of ids) {
+        const u = getUnit(this.state, id);
+        if (u) this.popText(centerX(u.x), centerY(u.y) - 30, text, '#ffd9a0');
+      }
+    }
+    await this.wait(900);
   }
 
   /** The mine goes up: earth, men and guns, and then the pit. */

@@ -10,6 +10,7 @@ import { aidLeft, aidTotal } from '../engine/works';
 import { STAR_GIVES, veteranStars } from '../engine/veterans';
 import { leadOf, moveOf, standsFirm } from '../engine/bonus';
 import { angleOf, FACING_WORD, hasFacing, REAR_NERVE, SIDE_NERVE, toward, turnsToFace } from '../engine/facing';
+import { shakenBy } from '../engine/fall';
 import { FIRM, GIVE_CUT, hasMorale, keeps, nerveOf, nerveReplies, replyNerve, MORALE_LEAST, moraleMods, moraleNeeds } from '../engine/morale';
 import { can } from '../engine/kinds';
 import { UNIT_NOTES } from '@setting/ui/unitNotes';
@@ -156,6 +157,8 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   // before the way it faces, which goes first where there is no room
   const charge = state.scenario.oldHits || state.scenario.oldCharge ? undefined : hitOf(unit.type)?.charge;
   if (charge) always(`Charge: +${Math.round(charge * 100)}% from ${CHARGE_RUN} tiles away`);
+  const watching = unit.routed ? 0 : shakenBy(state, unit).length;
+  if (watching) always(`If it falls: nerve check for ${watching} unit${watching > 1 ? 's' : ''}`);
   // the arrow on the map says the same: the words are for when it cannot turn again
   if (unit.facing && hasFacing(state) && !unit.routed) (unit.faced ? (n: string) => notes.push(n) : always)(`Faces ${FACING_WORD[unit.facing]}${unit.faced ? ': cannot turn again this turn' : ''}`);
   const stars = veteranStars(state, unit);

@@ -8,6 +8,7 @@ import { attack, capture, checkVictory, escape, fireEvents, getUnit, leavesMap, 
 import { scout } from './plans';
 import { errandsAfterMine } from './errand';
 import { settleFacing, type Facing } from './facing';
+import { commandersFall, commandersNow, type Fall } from './fall';
 import { leadNews } from './morale';
 import type { ActionContext, AttackResult, GameState, MineHit, Point, ScenarioEvent, Work } from './types';
 import { batterOf, batterWall, doWork, strikesWall, wallLeft, type WorkKind } from './works';
@@ -40,6 +41,8 @@ export interface ActionOutcome {
   wall?: Work;
   /** A strike at the giant crab. */
   crab?: CrabHit;
+  /** Commanders who fell or fled by the attack, and what became of their men. */
+  falls?: Fall[];
   captured?: boolean;
   /** A torpedo that went off under the unit when it moved. */
   mine?: MineHit;
@@ -74,6 +77,7 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
 
   let ctx: ActionContext = { kind: 'wait', unit };
   let struck: Point | undefined;
+  const commanders = action.then === 'attack' ? commandersNow(state) : [];
   const outcome: ActionOutcome = { ok: true, events };
 
   const mine = action.torpedoed || startedAt.x !== unit.x || startedAt.y !== unit.y ? strikeMine(state, unit, action.torpedoed) : null;
@@ -137,7 +141,9 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
   } else {
     wait(state, unit);
   }
-  if (action.guard) unit.guard = true;
+  const falls = outcome.attack ? commandersFall(state, commanders) : [];
+  if (falls.length) outcome.falls = falls;
+  if (action.guard && !unit.routed) unit.guard = true;
   settleFacing(state, unit, startedAt, action.face, struck);
 
   if (!state.result) events.push(...fireEvents(state, 'afterAction', ctx));
