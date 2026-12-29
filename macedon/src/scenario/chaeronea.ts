@@ -127,7 +127,7 @@ export const CHAERONEA: Scenario = {
   reinforcements: [],
 
   characters: [
-    { id: 'philip', name: 'Philip', title: 'King of Macedon', side: 'macedon', face: 'philip', units: ['m_guards', 'm_guards2'], inPerson: true, bonus: { kind: 'defend', name: 'Gives ground in good order' } },
+    { id: 'philip', name: 'Philip', title: 'King of Macedon', side: 'macedon', face: 'philip', units: ['m_guards', 'm_guards2'], inPerson: true, king: true, bonus: { kind: 'defend', name: 'Gives ground in good order' } },
     { id: 'alexander', name: 'Alexander', title: "The king's son, commanding the left wing", side: 'macedon', face: 'alexander', units: ['m_companions', 'm_companions2'], inPerson: true, bonus: { kind: 'attack', name: 'Leads the charge himself' } },
     { id: 'theagenes', name: 'Theagenes', title: 'General of the Thebans', side: 'persia', face: 'theagenes', units: ['p_sacred', 'p_thebans1', 'p_thebans2', 'p_boeotians'], inPerson: true, bonus: { kind: 'defend', name: 'The Sacred Band does not give ground' } },
     { id: 'chares', name: 'Chares', title: 'General of the Athenians', side: 'persia', face: 'chares', units: ['p_athens3', 'p_athens1', 'p_athens2', 'p_light'], inPerson: true },

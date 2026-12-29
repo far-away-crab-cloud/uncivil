@@ -166,7 +166,7 @@ export const HYDASPES: Scenario = {
     { id: 'seleucus', name: 'Seleucus', title: 'Commander of the Hypaspists', side: 'macedon', face: 'seleucus', units: ['m_hypaspists', 'm_cleitus', 'm_antigenes'], bonus: { kind: 'defend', name: 'Opens the ranks for an elephant, and closes them behind it' } },
     { id: 'craterus', name: 'Craterus', title: 'General, commanding the camp across the river', side: 'macedon', face: 'craterus', units: ['m_craterus', 'm_alcetas', 'm_polyperchon'] },
     { id: 'taxiles', name: 'Taxiles', title: 'King of Taxila', side: 'macedon', face: 'taxiles', units: ['m_taxila'] },
-    { id: 'porus', name: 'Porus', title: 'King of the land between the Hydaspes and the Acesines', side: 'persia', face: 'porus', units: ['p_porus'], inPerson: true, bonus: { kind: 'defend', name: 'Does not leave the field' } },
+    { id: 'porus', name: 'Porus', title: 'King of the land between the Hydaspes and the Acesines', side: 'persia', face: 'porus', units: ['p_porus'], inPerson: true, king: true, bonus: { kind: 'defend', name: 'Does not leave the field' } },
     { id: 'mahout', name: 'Driver of the elephants', title: '', side: 'persia', face: 'mahout', units: ['p_elephants1', 'p_elephants2', 'p_elephants3', 'p_bank'] },
     { id: 'herald', name: 'Herald of the Macedonians', title: '', side: 'macedon', face: 'herald' },
     { id: 'narrator', name: '326 BC', title: '', side: 'neutral' },

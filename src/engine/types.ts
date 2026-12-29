@@ -133,6 +133,8 @@ export interface Unit {
   shaken?: boolean;
   /** Its nerve failed under fire from a distance: it does not move on its side's next turn (morale.ts). */
   pinned?: boolean;
+  /** It was pinned in its own side's turn, after it had moved: it stays pinned for the next one (fall.ts). */
+  pinnedNext?: boolean;
   /** It has broken and runs: it does nothing else until no enemy is near, and whoever attacks it destroys it (morale.ts). */
   routed?: boolean;
   /** It has been attacked in this turn, and turned to face that attack: it does not turn again before the turn ends (facing.ts). */
@@ -229,6 +231,8 @@ export interface Character {
   at?: Point | string;
   /** The army's commander, on the field in person with the first of `units`: a king with his guard. That unit's panel names him, under a crown (inPersonWith in engine/history.ts). */
   inPerson?: true;
+  /** The whole army looks to them, whichever units they lead: if they fall, all of it makes a nerve check (engine/fall.ts). A hero needs no saying. */
+  king?: true;
 }
 
 export interface MapLabel {
@@ -406,6 +410,8 @@ export interface Scenario {
   oldHits?: boolean;
   /** A replay from before 1.20.0, when no kind of unit had a charge of its own (Hit.charge). */
   oldCharge?: boolean;
+  /** A replay from before 1.21.0, when nobody but a commander's own unit minded that they fell (fall.ts), and an army that only ran had not lost a fight to the last unit. */
+  oldFall?: boolean;
   /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */
   oldRout?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */

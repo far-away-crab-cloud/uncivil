@@ -423,7 +423,7 @@ Contested ground and Dismounted cavalry are standard: on unless turned off. The 
 - **Ammunition:** each attack uses a volley, and firing back is free. A turn of standing still without attacking brings one back, and starting a turn beside an ordnance wagon brings all. A unit that is out can only attack what is beside it, for 50% of the usual damage, and guns not at all. Ships, mortars, and troops in a fort never run out.
 - **Dismounted cavalry** (standard): cavalry can dismount after moving, and mount up again later. Either ends its turn. On foot it is the Dismounted Cavalry of the tables. Cavalry can take objectives only while dismounted.
 - **Scouts' report** (against the computer): arrows show what the enemy units that your scouts can see will do next. Cavalry sees 5 tiles, Signal Corps on a hill or in a fort 4, any other unit 2.
-- **Annihilation:** no objectives, no clock and no breaking. The side that destroys the other wins.
+- **Annihilation:** no objectives, no clock and no breaking. The side that destroys the other wins, or has nobody left against it but routed units.
 
 The armies start with the same strength whichever of these rules are on.
 
@@ -656,7 +656,7 @@ Only for whoever presses Get crabby. While it lives the war waits: the armies ca
 
 ## 16. Rules that no unit of this war uses
 
-The engine under this game is made for other wars too, and eight of its rules are for kinds of unit, and of ground, that the Civil War does not have. A war says which of its kinds each belongs to: for the ancient game, Rather Ancient, [macedon/RULES.md](macedon/RULES.md) has the units, their damage and the battles. There a hit is not looked up in a table: each kind has a base damage, an armor and a toughness, and some have a charge that takes the place of the one under [Facing](#facing).
+The engine under this game is made for other wars too, and nine of its rules are for kinds of unit, and of ground, that the Civil War does not have. A war says which of its kinds each belongs to: for the ancient game, Rather Ancient, [macedon/RULES.md](macedon/RULES.md) has the units, their damage and the battles. There a hit is not looked up in a table: each kind has a base damage, an armor and a toughness, and some have a charge that takes the place of the one under [Facing](#facing).
 
 1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
 2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.
@@ -666,6 +666,7 @@ The engine under this game is made for other wars too, and eight of its rules ar
 6. **Stones that scatter.** A kind that throws heavy stones does huge damage to a unit, but hits the tile it aims at only 40% of the time. Otherwise the stone comes down on one of the tiles around it, corners too, each as likely, but never off the map or on the thrower. Whoever is there takes the full damage and may lose their nerve, of either side; one's own men do not fire back. If the stone comes down on a city wall, aimed there or not, the wall is battered as well. A throw at a city wall never strays, whether somebody stands on it or not.
 7. **Line relief.** A kind that fights in lines can, after moving, **Relieve** a unit of its own side beside it that fights in lines too and has less health: the two change places. The relieved unit may already have moved and attacked this turn. Neither can be routed. Both are done for the turn, and nobody attacks them for changing places.
 8. **Giving ground.** A kind that can give way in good order can, after moving, **Give ground**. It is then done for the turn. Until its side's next turn, an attack by an enemy beside it that meets its front does 40% less damage, and calls for no nerve check. It fires back as usual, and then steps back one tile, chosen as for a unit that is driven back ([morale](#morale)). The attacker goes after it, onto the tile it left, if he can stand there. This happens at every such attack in the turn. An attack at its side, from behind or from a distance is like any other, and so is every attack while it is pinned or stunned, stands behind works, or has no free tile to go to. A place its side has to keep, when it steps back from one, cannot be captured before the turn ends.
+9. **A commander falls.** A war can say that its armies hang on their commanders. When the unit that a commander is with is destroyed or routed, every unit they lead makes a nerve check, and the whole army does for a king or a hero. Each holds as many times in 10 as its own Nerve says, with nothing counted for or against it. One that fails within 3 tiles of the commander is routed, and one farther off is pinned. A unit routed by this sets off no more checks, unless a commander is with it.
 
 ## Changing a rule
 

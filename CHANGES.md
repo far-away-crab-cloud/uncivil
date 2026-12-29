@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.21.0
+
+- **Rather Ancient: an army feels it when its commander falls.** If the unit a commander is with is destroyed or routed, every unit they lead makes a nerve check at once. If a king or a hero falls, the whole army does. Those who fail within 3 tiles are routed, and those farther off are pinned. The card of a commander's unit says how many units would check.
+- **Annihilation, in both games: an army with only routed units left has lost.** The last one could run from slower troops forever.
+
 ## 1.20.0
 
 - **Rather Ancient: charges.** Heavy cavalry and heroes do 30% more damage, Warriors 25% and light cavalry 15%, when they attack a unit beside them from 2 tiles away or more. Not against a unit in cover, and not against a phalanx that faces them. This takes the place of the cavalry charge of 3 tiles at a side or from behind.

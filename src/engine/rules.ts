@@ -1086,7 +1086,7 @@ function counterattack(state: GameState): void {
   if (holdsAll(state) === otherSide(state.active)) placeFell(state);
 }
 
-function resetAbandonedCaptures(state: GameState): void {
+export function resetAbandonedCaptures(state: GameState): void {
   if (hasRule(state, 'contested')) return; // it has to be won back
   for (const o of state.objectives) {
     if (o.owner === o.capturedBy) continue;
@@ -1245,7 +1245,9 @@ export function endTurn(state: GameState): TurnStartInfo {
       delete u.yields;
     } else {
       delete u.stunned;
-      delete u.pinned; // it has sat its turn out
+      // it has sat its turn out, unless it was pinned after it had moved
+      if (u.pinnedNext) delete u.pinnedNext;
+      else delete u.pinned;
     }
   }
   const nerve = hasMorale(state) ? routedTurn(state, next) : { fled: [], rallied: [] };
@@ -1615,6 +1617,11 @@ export function checkVictory(state: GameState): void {
         reason: 'annihilation',
         detail: `The ${sideIn(state.scenario, side).name} army has been destroyed.`,
       };
+      return;
+    }
+    // a fight to the last unit: nobody is left who stands. One that runs could keep away from slower men for ever
+    if (sc.annihilation && !sc.oldFall && !pendingReinforcements(state, side) && !state.units.some((u) => u.side === side && inLine(u, sc) && !u.routed)) {
+      state.result = { winner: otherSide(side), reason: 'annihilation', detail: `The last of the ${sideIn(sc, side).name} army has run.` };
       return;
     }
     const army = armyLeft(state, side);

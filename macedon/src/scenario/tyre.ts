@@ -163,10 +163,10 @@ export const TYRE: Scenario = {
   reinforcements: [],
 
   characters: [
-    { id: 'alexander', name: 'Alexander', title: 'King of Macedon', side: 'macedon', face: 'alexander', units: ['m_royal', 'm_admetus', 'm_coenus'], inPerson: true, bonus: { kind: 'attack', name: 'First across the gangway' } },
+    { id: 'alexander', name: 'Alexander', title: 'King of Macedon', side: 'macedon', face: 'alexander', units: ['m_royal', 'm_admetus', 'm_coenus'], inPerson: true, king: true, bonus: { kind: 'attack', name: 'First across the gangway' } },
     { id: 'diades', name: 'Diades', title: 'Engineer', side: 'macedon', face: 'diades', units: ['m_engines'], inPerson: true },
     { id: 'craterus', name: 'Craterus', title: 'Commanding on the mole', side: 'macedon', face: 'craterus', units: ['m_craterus', 'm_archers'], inPerson: true },
-    { id: 'azemilcus', name: 'Azemilcus', title: 'King of Tyre', side: 'persia', face: 'azemilcus', units: ['p_temple', 'p_agenor', 'p_citizens1'], inPerson: true, bonus: { kind: 'defend', name: 'Nowhere else to go' } },
+    { id: 'azemilcus', name: 'Azemilcus', title: 'King of Tyre', side: 'persia', face: 'azemilcus', units: ['p_temple', 'p_agenor', 'p_citizens1'], inPerson: true, king: true, bonus: { kind: 'defend', name: 'Nowhere else to go' } },
     { id: 'herald', name: 'Herald of the Macedonians', title: '', side: 'macedon', face: 'herald' },
     { id: 'narrator', name: '332 BC', title: '', side: 'neutral' },
   ],
