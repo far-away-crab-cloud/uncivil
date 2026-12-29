@@ -63,7 +63,7 @@ describe('how it ends', () => {
 });
 
 describe('the two historians', () => {
-  it.each([ILIPA, ZAMA])('tell $title, on nobody\'s side, and each has more than a line', (sc) => {
+  it.each(BATTLES.filter((b) => b.characters.some((c) => c.id === 'polybius')))('tell $title, on nobody\'s side, and each has more than a line', (sc) => {
     for (const id of ['polybius', 'livy']) {
       expect(sc.characters.find((c) => c.id === id)?.side, id).toBe('neutral');
       expect(said(sc).filter((l) => l.speaker === id).length, id).toBeGreaterThan(1);
@@ -71,7 +71,7 @@ describe('the two historians', () => {
     expect(said(sc).filter((l) => l.speaker === 'narrator')).toEqual([]);
   });
   it('are on the People screen, of neither side', () => {
-    for (const id of ['polybius', 'livy']) expect(everyone().find((p) => p.character.id === id)).toMatchObject({ tab: 'people', about: ['Ilipa: Historian, of ' + (id === 'livy' ? 'Padua' : 'Megalopolis'), expect.stringContaining('Zama')] });
+    for (const id of ['polybius', 'livy']) expect(everyone().find((p) => p.character.id === id)).toMatchObject({ tab: 'people', about: BATTLES.filter((b) => b.characters.some((c) => c.id === id)).map((b) => `${b.title}: Historian, of ${id === 'livy' ? 'Padua' : 'Megalopolis'}`) });
   });
 });
 

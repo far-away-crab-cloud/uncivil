@@ -32,6 +32,7 @@ const KEYS: Record<string, string> = {
   [WORK_LABEL.mine]: 'orderMine',
   [WORK_LABEL.land]: 'orderLand',
   [WORK_LABEL.relieve]: 'orderRelieve',
+  [WORK_LABEL.give]: 'orderGive',
   [WORK_LABEL.dismount]: 'orderRide',
   [WORK_LABEL.mount]: 'orderRide',
 };

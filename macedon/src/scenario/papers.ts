@@ -269,6 +269,38 @@ export const PAPERS: Record<string, BattlePapers> = {
     // no picture yet: the scroll is printed without one
     pictures: {},
   },
+  'cannae-216bc': {
+    place: 'Cannae, Apulia',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Cannae',
+    realWinner: 'persia',
+    won: {
+      macedon: {
+        headline: 'Hannibal Is Broken at Cannae',
+        deck: 'Consul Varro went straight through the middle, as he said he would.',
+        text: 'The herald of the Romans announces: near Cannae, by the river Aufidus, the eight legions have broken the army of Hannibal in its middle and have taken his standard. Consul Varro was in command that day. Consul Paullus, who was in command on the days before and after, sends his congratulations, and would like it known that he was there as well.',
+      },
+      persia: {
+        headline: 'The Largest Army of Rome Is Gone',
+        deck: 'It followed Hannibal into the middle of his own.',
+        text: 'The herald of Carthage announces: near Cannae, by the river Aufidus, Hannibal has surrounded an army almost twice as large as his own. His brother Mago is on his way home with the news. The council is asked to send men and money. One member of it has asked why somebody who wins so much needs so much help.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'The Legions Did Not Get Through',
+        deck: 'They went into the middle, and the middle closed behind them.',
+        text: 'The herald of Carthage announces: near Cannae, by the river Aufidus, the legions of Rome fought all day to reach the standard of Hannibal, and at evening it was still where he had put it. Some Romans have got away to Canusium and Venusia. Hannibal has asked for a day to think.',
+      },
+    },
+    history: {
+      headline: 'Hannibal Surrounds the Romans at Cannae',
+      deck: 'The worst day that Rome had known.',
+      text: "At Cannae, in Apulia, the Romans drew up their legions deeper than they were wide, to break Hannibal's middle by weight. He put his Celts and Spaniards there, pushed forward in a crescent, and the Libyans on each side of them and behind. The crescent was driven in until it bent the other way. The legions crowded after it, and the Libyans turned inward on both sides of them. Hasdrubal's horsemen, who had ridden down the Roman horse by the river, went round behind the armies, scattered the allied horse, and struck the legions from behind. Surrounded, and too close together to use their arms, the Romans were killed until evening. Consul Paullus fell. Consul Varro escaped. Much of the south of Italy went over to Hannibal, and Rome did not make peace.",
+      losses: 'Romans: about 70,000 killed and 10,000 taken (Polybius); 45,500 foot and 2,700 horse killed (Livy). Hannibal: about 5,700 (Polybius) or 8,000 (Livy).',
+    },
+    // no picture yet: the scroll is printed without one
+    pictures: {},
+  },
   'ilipa-206bc': {
     place: 'Ilipa, Spain',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Ilipa',

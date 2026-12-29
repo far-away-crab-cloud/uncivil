@@ -9,7 +9,7 @@ import { aidLeft, aidTotal } from '../engine/works';
 import { STAR_GIVES, veteranStars } from '../engine/veterans';
 import { leadOf, moveOf, standsFirm } from '../engine/bonus';
 import { angleOf, FACING_WORD, hasFacing, REAR_NERVE, SIDE_NERVE, toward, turnsToFace } from '../engine/facing';
-import { FIRM, hasMorale, keeps, nerveOf, nerveReplies, replyNerve, MORALE_LEAST, moraleMods, moraleNeeds } from '../engine/morale';
+import { FIRM, GIVE_CUT, hasMorale, keeps, nerveOf, nerveReplies, replyNerve, MORALE_LEAST, moraleMods, moraleNeeds } from '../engine/morale';
 import { can } from '../engine/kinds';
 import { UNIT_NOTES } from '@setting/ui/unitNotes';
 
@@ -90,6 +90,7 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   };
   const under = whyUnder(state, unit);
   if (under) always(under);
+  if (unit.yields) notes.push(`Gives ground: attacks on its front do ${Math.round(GIVE_CUT * 100)}% less, and draw the attacker on`);
   if (unit.guard) notes.push('On guard: attacks what comes in range');
   // (in the other side's turn it says nothing: every unit of the side that waits has done)
   else if (unit.acted && unit.side === state.active && !takesNoOrders(state, unit)) notes.push('Done this turn');

@@ -68,6 +68,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'The Indian dead included two sons of Porus and nearly all his commanders. Porus was wounded and taken, and was given his kingdom back. Bucephalus, the horse King Alexander had ridden since he was a boy, died after the battle.',
   },
+  'cannae-216bc': {
+    strength: {
+      macedon: { text: '80,000 foot and more than 6,000 horse (Polybius)', men: 86000 },
+      persia: { text: '40,000 foot and 10,000 horse (Polybius and Livy)', men: 50000 },
+    },
+    losses: {
+      macedon: { total: 'about 70,000 killed and 10,000 taken (Polybius); 48,200 killed (Livy)' },
+      persia: { total: 'about 5,700 (Polybius); about 8,000 (Livy)' },
+    },
+    note: 'Consul Paullus, Servilius and eighty men of the Senate were among the dead. The two writers do not agree, and nobody has been able to make the numbers of either add up.',
+  },
   'ilipa-206bc': {
     strength: {
       macedon: { text: '45,000 foot and 3,000 horse (Polybius); 55,000 in all (Livy)', men: 48000 },

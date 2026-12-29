@@ -231,7 +231,7 @@ describe('what the screens need of a siege', () => {
     }
     expect(WORK_HELP.batter).toContain(`up to ${BATTER}`);
     // a replay names work by its place in this list: new kinds go at the end
-    expect(WORKS.slice(-3)).toEqual(['batter', 'land', 'relieve']);
+    expect(WORKS.slice(-4)).toEqual(['batter', 'land', 'relieve', 'give']);
   });
   it('has notes on every kind of unit that a siege brings', () => {
     for (const type of ['galley', 'ramship', 'transport', 'garrison', 'engine'] as const) expect(UNIT_NOTES[type].group, type).toBe('Sieges');

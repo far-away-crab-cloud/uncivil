@@ -76,10 +76,10 @@ A second war in this game, 218 to 202 BC, with a campaign for Rome and one for C
 - [x] **Zama, 202 BC**, from either side, with legionaries, triarii, warriors, slingers and lines that relieve each other. The computer against itself, 16 games: Rome 10, Carthage 6, nearly all on the last turn.
 - [x] **Polybius and Livy tell the Roman battles**, in place of the year as the narrator, and bicker about it: Polybius is proud of having talked to people who were there, and Livy has the better stories. What they really wrote is kept apart from what is made up for them. Zama gets them too.
 - [x] **Ilipa, 206 BC**: Scipio puts his weak troops in the middle, holds Hasdrubal's best there, and breaks the two ends. The computer against itself, 16 games: 8 each, nearly all on turn 9 or 10. Hasdrubal's foot starts at 90 for want of breakfast; at 100 Rome won 2 of 16, at 85 it won 14.
-- [ ] **Cannae, 216 BC**: the ring. The middle that gives way has to be a thing the player can do.
+- [x] **Cannae, 216 BC**: the ring. The middle that gives way is an order of its own, Give ground. The computer against itself, 16 games: Hannibal 9, Rome 7. With a turn less Rome won 3, and without the bonus for the Libyans' Roman armor 13.
 - [ ] The Trebia, Lake Trasimene, Syracuse (with the walls of Tyre, and Archimedes), the Metaurus.
 - [ ] The portraits of Hasdrubal, Mago, Marcellus and Archimedes are drawn, and wait for them.
-- [ ] A picture for the scrolls of Ilipa and Zama.
+- [ ] A picture for the scrolls of Cannae, Ilipa and Zama.
 - [ ] The buttons for the units still have a soldier's cap of 1861 on them (`kepi`, `PICTURE_NAMES` in `src/ui/widgets.ts`): this game needs a helmet there.
 - [ ] Appian on Zama has not been read directly, only Polybius and Livy.
 

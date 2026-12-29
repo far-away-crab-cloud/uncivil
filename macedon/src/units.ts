@@ -249,7 +249,8 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     canCapture: true,
     value: 8,
     nerve: 5,
-    description: 'Celts and Ligurians with long swords and tall shields, who fight for whoever pays. The first rush is the best of them.',
+    can: ['givesGround'],
+    description: 'Celts, Spaniards and Ligurians with swords and tall shields, who fight for whoever pays. The first rush is the best of them. The second best is going back slowly.',
   },
   slinger: {
     label: 'Slingers',

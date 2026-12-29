@@ -1,5 +1,6 @@
 // The battles of this war, in the order they were fought.
 import type { Scenario, Side } from '@core/engine/types';
+import { CANNAE } from './cannae';
 import { CHAERONEA } from './chaeronea';
 import { GAUGAMELA } from './gaugamela';
 import { GATES } from './gates';
@@ -16,7 +17,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, ILIPA, ZAMA];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, CANNAE, ILIPA, ZAMA];
 
 export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -58,6 +59,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'Darius is dead, murdered by his own satrap, and King Alexander is Great King in his place. He has spent three years in the far north-east of the empire, and has now come down through the mountains into India, which the Persians once claimed. The king of Taxila has joined him. Porus, whose country is across the next river, has been asked to submit, and has replied that he will meet King Alexander at the Hydaspes, under arms. He is there, with two hundred elephants, and the river is in flood.',
     persia:
       'A king from the west has come over the mountains with the army that took Persia. The king of Taxila, who is no friend of King Porus, has opened his city to him and joined him. He has asked King Porus to submit and pay tribute. King Porus has brought his army to the Hydaspes, and has watched the far bank for weeks while the Macedonians marched up and down it every night, making noise. Last night it rained, and they crossed.',
+  },
+  [CANNAE.id]: {
+    macedon:
+      'Hannibal came over the Alps two years ago, and has beaten every army that was sent to meet him: at the Trebia in the snow, and at Lake Trasimene in the fog. Since then Rome has followed him about at a safe distance, which was sensible, and which nobody could stand any longer. This year the Senate has raised eight legions at once, which it had never done before, and sent both consuls with them. Hannibal has taken the grain store at Cannae. The army of Rome has come to take it back.',
+    persia:
+      'Hannibal has been in Italy for two years, with no town of his own and no road home. He has won at the Trebia and at Lake Trasimene, and the allies of Rome have still not left it. After Trasimene the Romans would not fight him. So he has taken their grain at Cannae, where the country is flat and his horsemen can ride, and has waited. Now they have come, all of them, with two consuls who do not agree about anything.',
   },
   [ILIPA.id]: {
     macedon:

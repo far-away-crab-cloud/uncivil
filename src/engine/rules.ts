@@ -1,7 +1,7 @@
 import { BAYONET, isOut, resupply, spendVolley, withOrdnance } from './ammo';
 import { ATTACK_BONUS, careerFactor, chargeOf, DEFEND_BONUS, hasBonus, moveOf, standsFirm } from './bonus';
 import { veteranFactor } from './veterans';
-import { gotAway, hasMorale, leadNews, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
+import { GIVE_CUT, giveGround, givesTo, gotAway, hasMorale, leadNews, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
 import { beginErrand, marchErrands } from './errand';
 import { angleDamage, angleOf, faceAll, faceAtFirst, guardsFace, meetAttack } from './facing';
 import { noLosses, recordLoss } from './casualties';
@@ -721,6 +721,7 @@ export function computeDamage(
     (trapIn(state, terrainAt(state, attacker.x, attacker.y)) ? 1 : 1 + trapIn(state, ground)) *
     difficultyFactor(state, attacker.side, defender.side) *
     flankFactor(state, attacker, defender) *
+    (givesTo(state, attacker, defender) ? 1 - GIVE_CUT : 1) *
     (attacker.side === state.active ? angleDamage(state, attacker, defender) : 1) * // an attack, not the fire that answers one
     veteranFactor(state, attacker, defender) *
     (isOut(state, attacker) ? BAYONET : 1) *
@@ -971,6 +972,7 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   // the first attack on it in a turn by an enemy beside it finds it turned to face it
   const turned = !outright && !stray && meetAttack(state, attacker, defender);
   const charge = !outright && ridesHome(state, attacker, defender);
+  const back = outright || stray || own ? null : givesTo(state, attacker, defender);
   const damage = outright ? defender.hp : Math.min(defender.hp, computeDamage(state, attacker, attacker.hp, defender, defender.hp, luck));
   const stun = state.scenario.fireRules === 0 ? 0 : stunChance(attacker, defender, damage, inCannonade(state, attacker));
   defender.hp -= damage;
@@ -994,8 +996,11 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   const stunned = stun > 0 && defender.hp > 0 && !defender.shaken && rand(state) < stun;
   if (stunned) defender.shaken = true;
   // and after that its nerve: it has fired back, and now holds, is pinned, gives ground or runs
-  const morale = outright ? null : testMorale(state, attacker, defender, damage, before);
+  const morale = outright || back ? null : testMorale(state, attacker, defender, damage, before);
   if (morale?.loss) recordLoss(state, defender.side, defender.type, morale.loss, defender.hp <= 0);
+  // or it was told to give ground: it goes back whatever the blow was, and he goes after it
+  const stood = { x: attacker.x, y: attacker.y };
+  const gave = back && defender.hp > 0 ? giveGround(state, attacker, defender, back) : undefined;
   const result: AttackResult = {
     attackerId: attacker.id,
     defenderId: defender.id,
@@ -1007,10 +1012,11 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
     ...(turned ? { turned } : {}),
     ...(charge ? { charge } : {}),
     ...(quiet ? { quiet } : {}),
+    ...(gave ? { gave } : {}),
     ...(morale ? { morale } : {}),
   };
   state.log.push(
-    `${attacker.name} ${stray ? 'misses, and hits' : charge ? 'charges' : 'attacks'} ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
+    `${attacker.name} ${stray ? 'misses, and hits' : charge ? 'charges' : 'attacks'} ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${gave ? `, gives ground${gave.followed ? ' and draws it on' : ''}` : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
   );
   for (const t of morale?.trampled ?? []) state.log.push(`${defender.name} runs through ${state.units.find((u) => u.id === t.id)?.name ?? 'its own side'}: -${t.loss}`);
   if (morale?.off) state.log.push(`${defender.name} is ${morale.result === 'routed' ? 'routed from' : 'driven off'} ${morale.off}.${state.scenario.oldNerve ? '' : ' Nobody can take it before the turn ends.'}`);
@@ -1018,7 +1024,7 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   attacker.moved = true;
   attacker.fired = true;
   if (can(attacker.type, 'oneCharge')) attacker.charged = true;
-  const cut = trample(state, [...(damage ? [at] : []), ...(counter ? [{ x: attacker.x, y: attacker.y }] : [])]);
+  const cut = trample(state, [...(damage ? [at] : []), ...(counter ? [stood] : [])]);
   if (cut.length) result.cut = cut;
   result.lit = hotShot(state, attacker, at) ?? catchFire(state, attacker, at) ?? undefined;
   spendVolley(state, attacker); // the last one can start a fire too
@@ -1300,6 +1306,7 @@ export function endTurn(state: GameState): TurnStartInfo {
       resupply(state, u);
       delete u.fired;
       delete u.nursed;
+      delete u.yields;
     } else {
       delete u.stunned;
       delete u.pinned; // it has sat its turn out

@@ -111,8 +111,12 @@ describe('the war with Hannibal', () => {
       const plan = planOf(id);
       expect(plan.side).toBe(side);
       expect(sideIn(plan, side).name).toBe(sideIn(ZAMA, side).name);
-      expect(spanOf(id)).toBe('May 206 BC to Oct 202 BC');
-      expect(timelineSpan(plan.of).years).toEqual(['206 BC', '205 BC', '204 BC', '203 BC', '202 BC']);
+      // from its first battle to Zama, its last
+      const first = BATTLES.find((b) => b.id === plan.battles![0])!;
+      const year = Number(first.date.match(/(\d+) BC/)![1]);
+      expect(plan.battles!.at(-1)).toBe(ZAMA.id);
+      expect(spanOf(id)).toMatch(new RegExp(`^[A-Z][a-z]{2} ${year} BC to Oct 202 BC$`));
+      expect(timelineSpan(plan.of).years).toEqual(Array.from({ length: year - 201 }, (_, i) => `${year - i} BC`));
     }
     expect(timelineSpan(planOf('alexander').of).years).not.toContain('202 BC');
   });

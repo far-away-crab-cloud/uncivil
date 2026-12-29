@@ -198,7 +198,7 @@ def flags():
 METALS = [((190, 120, 62), (126, 72, 34), (232, 168, 108)), ((186, 192, 204), (112, 120, 136), (238, 242, 248)), ((238, 190, 56), (160, 112, 24), (255, 232, 140))]
 GRAY = ((150, 150, 150), (96, 96, 96), (196, 196, 196))
 RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'issus': ((70, 60, 130), (240, 196, 60)), 'gates': ((96, 96, 104), (232, 226, 210)), 'hydaspes': ((40, 120, 84), (240, 196, 60)), 'chaeronea': ((52, 96, 168), (232, 226, 210)), 'tyre': ((120, 40, 110), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
-           'ilipa': ((60, 96, 72), (240, 196, 60)), 'zama': ((150, 70, 40), (240, 196, 60)), 'rome': ((168, 28, 32), (232, 226, 210)), 'carthage': ((92, 44, 120), (240, 196, 60)),
+           'cannae': ((150, 60, 60), (232, 226, 210)), 'ilipa': ((60, 96, 72), (240, 196, 60)), 'zama': ((150, 70, 40), (240, 196, 60)), 'rome': ((168, 28, 32), (232, 226, 210)), 'carthage': ((92, 44, 120), (240, 196, 60)),
            'macedon': ((176, 36, 44), (240, 196, 60)), 'persia': ((38, 70, 150), (240, 196, 60))}
 
 
@@ -289,6 +289,11 @@ def medal(what, metal, size=(44, 64), big=1):
         d.line((cx + 10, cy + 9, cx - 10, cy - 9), fill=dark + (255,), width=2)
         d.ellipse((cx - 6, cy - 6, cx + 6, cy + 6), fill=main + (255,), outline=dark + (255,), width=2)
         d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=dark + (255,))
+    elif what == 'cannae':
+        # the ring that closed, and those inside it
+        d.arc((cx - 10, cy - 10, cx + 10, cy + 10), 205, 155, fill=dark + (255,), width=3)
+        for k in (-4, 0, 4):
+            d.line((cx + k, cy - 4, cx + k, cy + 4), fill=dark + (255,), width=2)
     elif what == 'ilipa':
         # the storm that saved the camp
         d.ellipse((cx - 10, cy - 6, cx - 1, cy + 2), fill=dark + (255,))
@@ -304,7 +309,7 @@ def medal(what, metal, size=(44, 64), big=1):
 
 
 def medals():
-    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'chaeronea', 'tyre', 'zama', 'ilipa', 'gray']
+    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'chaeronea', 'tyre', 'zama', 'ilipa', 'cannae', 'gray']
     sheet = Image.new('RGBA', (44 * len(battles), 192), (0, 0, 0, 0))
     for row, metal in enumerate(METALS):
         for col, what in enumerate(battles):
@@ -658,6 +663,7 @@ def generated():
     save(raw('raw', 'place-chaeronea.png').convert('RGB'), 'places', 'chaeronea.png')
     save(raw('raw', 'place-tyre.png').convert('RGB'), 'places', 'the-mole.png')
     save(raw('raw', 'place-zama.png').convert('RGB'), 'places', 'zama.png')
+    save(raw('raw', 'place-cannae.png').convert('RGB'), 'places', 'cannae.png')
     save(raw('raw', 'place-ilipa.png').convert('RGB'), 'places', 'ilipa.png')
     save(raw('raw', 'portraits-4.png'), 'portraits', 'portraits-4.png')
     save(raw('raw', 'portraits-5.png'), 'portraits', 'portraits-5.png')

@@ -112,6 +112,8 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
       if (hit) {
         const res = attack(state, unit, hit, action.outright, !!stray);
         outcome.attack = res;
+        // it went after a unit that gave ground: it looks the way it went
+        if (res.gave?.followed) struck = { x: res.gave.from.x * 2 - action.to.x, y: res.gave.from.y * 2 - action.to.y };
         ctx = { kind: 'attack', unit, target: hit, attackResult: res };
       } else missed(state, unit, target);
       // a stone that comes down on a wall batters it, whoever it was thrown at

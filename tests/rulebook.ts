@@ -6,7 +6,7 @@ import { AID_SHARE, AID_STRENGTH, BASE_DAMAGE, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, 
 import { DIFFICULTIES, difficultyName, HITS } from '../src/engine/difficulty';
 import { CONTACT } from '../src/engine/march';
 import { CAVALRY_ANGLE, FAR_REAR_NERVE, FRONT_CUT, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
-import { CORNERED, holdChance, HORSES_FEAR, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, RIDES_DOWN, ROUT_AT, STAMPEDE } from '../src/engine/morale';
+import { GIVE_CUT, CORNERED, holdChance, HORSES_FEAR, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, RIDES_DOWN, ROUT_AT, STAMPEDE } from '../src/engine/morale';
 import { PICKETS_SEE, RIDERS_SEE } from '../src/engine/plans';
 import { CHARGE_SPENT, DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
 import type { Scenario, Side, Terrain, UnitType } from '../src/engine/types';
@@ -201,6 +201,7 @@ export const FACTS: string[] = [
   `**beside the unit behind it** does ${pct(REAR_DAMAGE)} more damage, and the unit does not fire back`,
   `**Cavalry on horseback does twice as much more**: ${pct(SIDE_DAMAGE * CAVALRY_ANGLE)} at the side and ${pct(REAR_DAMAGE * CAVALRY_ANGLE)} from behind`,
   `toward the nearest enemy that can fight within ${SIGHT} tiles`,
+  `meets its front does ${pct(GIVE_CUT)} less damage`,
   `takes ${pct(FRONT_CUT)} less damage from an attack by an enemy in the tile before it`,
   `does the bonus of the Facing rule once more, ${pct(SIDE_DAMAGE * 2)} at the side and ${pct(REAR_DAMAGE * 2)} from behind, and for cavalry on horseback ${pct(SIDE_DAMAGE * (CAVALRY_ANGLE + 1))} and ${pct(REAR_DAMAGE * (CAVALRY_ANGLE + 1))}`,
   `whenever it answers an attack, it does ${pct(CHARGE_SPENT)} of it`,
