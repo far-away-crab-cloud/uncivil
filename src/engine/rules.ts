@@ -926,9 +926,9 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
     ...(morale ? { morale } : {}),
   };
   state.log.push(
-    `${attacker.name} ${stray ? 'misses, and hits' : charge ? 'charges' : 'attacks'} ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${gave ? `, gives ground${gave.followed ? ' and draws it on' : ''}` : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
+    `${attacker.name} ${stray ? 'misses, and hits' : charge ? 'charges' : 'attacks'} ${defender.name}: -${damage}%${counter ? `, counter -${counter}%` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${gave ? `, gives ground${gave.followed ? ' and draws it on' : ''}` : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
   );
-  for (const t of morale?.trampled ?? []) state.log.push(`${defender.name} runs through ${state.units.find((u) => u.id === t.id)?.name ?? 'its own side'}: -${t.loss}`);
+  for (const t of morale?.trampled ?? []) state.log.push(`${defender.name} runs through ${state.units.find((u) => u.id === t.id)?.name ?? 'its own side'}: -${t.loss}%`);
   if (morale?.off) state.log.push(`${defender.name} is ${morale.result === 'routed' ? 'routed from' : 'driven off'} ${morale.off}.${state.scenario.oldNerve ? '' : ' Nobody can take it before the turn ends.'}`);
   attacker.acted = true;
   attacker.moved = true;
@@ -990,7 +990,7 @@ export function capture(state: GameState, unit: Unit, outright = false): { done:
     state.log.push(`${unit.name} seizes ${obj.name}!`);
     if (holdsAll(state) === unit.side && !state.scenario.tutorial) state.log.push(`${TheyIn(state.scenario, otherSide(unit.side))} ${oneOrManyIn(state.scenario, otherSide(unit.side), 'has', 'have')} one turn to win it back.`);
   } else {
-    state.log.push(`${unit.name} is taking ${obj.name} (${obj.capturePoints} left)`);
+    state.log.push(`${unit.name} is taking ${obj.name} (${obj.capturePoints} of ${CAPTURE_POINTS} left)`);
   }
   breakNews(state, obj, keeper, safe);
   checkVictory(state);

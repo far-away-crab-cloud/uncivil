@@ -198,7 +198,7 @@ class ShelfScene extends Phaser.Scene {
 
   /** In a game that has eras: a select box for them, in place of the tabs, with the magnifying glass after it. */
   private drawEras(phone: PhoneScreen | null, options: ReturnType<typeof addAudioControls>) {
-    const at = (this.finderAt = phone ? { x: phone.left + PHONE_END, y: 7, w: 380, h: 70 } : { x: 30, y: 18, w: 290, h: 44 });
+    const at = (this.finderAt = phone ? { x: phone.left + PHONE_END, y: 7, w: 380, h: 70 } : { x: 30, y: 18, w: 370, h: 44 });
     this.eras = new EraBox(this, at, !!phone, () => this.fromTheTop());
     this.finder.button(at.x + at.w + 8, at.y, phone ? 70 : 44, at.h, phone ? 2 : 1);
     this.heading?.setX(at.x + at.w + 70);

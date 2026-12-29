@@ -160,7 +160,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     small: 'Fifteen elephants, by Arrian\'s count.',
     tips: [
       `Every enemy mounted unit next to it has ${HORSES_FEAR} less Nerve. Its own side's horses know it.`,
-      `If it routs it runs through its own side: each unit beside it loses up to ${STAMPEDE}.`,
+      `If it routs it runs through its own side: each unit beside it loses ${STAMPEDE} of its 100 health, though that never destroys one.`,
       'So keep it from being hit hard, and do not stand your best units beside it.',
     ],
   },
@@ -175,9 +175,9 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   ramship: {
     group: 'Sieges',
-    card: `Batters a wall: up to ${BATTER} a turn`,
+    card: `Batters a wall: up to -${BATTER} strength a turn`,
     tips: [
-      `Click a city wall it can reach to attack it, diagonally too: up to ${BATTER} off the wall each turn, less when the ship is hurt. Whoever stands on that part of the wall is badly hurt by the same attack.`,
+      `Click a city wall it can reach to attack it, diagonally too: up to ${BATTER} off the wall's strength each turn, less when the ship is hurt. Whoever stands on that part of the wall is badly hurt by the same attack.`,
       'Two on the same tile of wall bring it down in half the time. A weak stretch of wall is worth the longer way round.',
       'The men on the wall hit it every turn it lies there, and a galley sinks it. Guard it.',
     ],
@@ -202,11 +202,11 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   engine: {
     group: 'Sieges',
-    card: `Batters a wall: up to ${BATTER} a turn`,
+    card: `Batters a wall: up to -${BATTER} strength a turn`,
     tips: [
       'It throws stones 2 to 6 tiles, over a wall too, and cannot move and throw in the same turn. Keep it back: the men on a wall reach 2.',
       `A stone thrown at a unit that is not on a wall does huge damage, but only ${ON_TARGET * 100}% come down on it. The rest land on a tile around it, and hit whoever is there, your own men too.`,
-      `A stone thrown at a city wall never misses: up to ${BATTER} off the wall, and huge damage to whoever stands on that part of it. It moves 1 tile a turn, so it needs a road or a mole laid for it.`,
+      `A stone thrown at a city wall never misses: up to ${BATTER} off the wall's strength, and huge damage to whoever stands on that part of it. It moves 1 tile a turn, so it needs a road or a mole laid for it.`,
       'It cannot fight hand to hand. Keep men on foot beside it.',
     ],
   },

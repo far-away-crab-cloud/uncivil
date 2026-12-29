@@ -30,7 +30,8 @@ export function openSelect(scene: Phaser.Scene, at: Place, big: boolean, items: 
       close();
       pick(i);
     });
-    c.add([back, scene.add.text(x + 24, y + 9 + (i + 0.5) * rowH, item, { ...lettering(big ? 24 : 18, on ? 'bold' : ''), color: INK }).setOrigin(0, 0.5)]);
+    const words = scene.add.text(x + 24, y + 9 + (i + 0.5) * rowH, item, { ...lettering(big ? 24 : 18, on ? 'bold' : ''), color: INK }).setOrigin(0, 0.5);
+    c.add([back, words.setScale(Math.min(1, (w - 44) / words.width))]);
   });
   return c;
 }

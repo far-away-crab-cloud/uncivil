@@ -13,6 +13,10 @@ it('has an era for every war of the campaigns, and a campaign for every battle',
   expect(eraOf(TUTORIAL.id)).toBe(ERAS[0].id);
 });
 
+it('says when each era was', () => {
+  expect(ERAS.map((e) => e.name)).toEqual(['Macedon - Alexander (338-326 BC)', 'Rome - Punic Wars (218-202 BC)']);
+});
+
 it('has every formation and every place in one era only', () => {
   for (const f of formations()) expect(new Set(f.outings.map((o) => eraOf(o.battle.id))).size, f.key).toBe(1);
   for (const p of everyPlace()) expect(new Set(p.battles.map((b) => eraOf(b.id))).size, p.id).toBe(1);
