@@ -1,9 +1,10 @@
 # Tests and builds the game, and publishes the site on GitHub Pages:
-#   /          the last release: the one that GitHub marks Latest, from its tag
+#   /          the last release: the one that GitHub marks Latest, as it was built when it was published
 #   /next/     main, the next version, with saves of its own (src/store.ts)
 #   /macedon/  the second game, from main, with saves of its own
 # A push to main tests it and publishes the site again: /next/ and /macedon/ are new, and the released game is the same as before.
-# Publishing a release on GitHub plays the screen tests on its tag, and then has the site published with it.
+# Publishing a release on GitHub tests its tag, the screen tests too, builds it, and attaches what it built to the release (site.tar.gz).
+# Then main is asked to publish the site, and only unpacks that: it runs no code of a tag.
 # A pull request is tested and built, and publishes nothing.
 # Until there is a release from 2.0.0 on, the released game is the branch v1.x, whose own copy of this file publishes the site too.
 # Settings on GitHub: Settings > Pages > Source: "GitHub Actions", and Settings > Environments > github-pages > Deployment
@@ -60,7 +61,18 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --prefer-offline --no-audit --no-fund
+      # The menu shows the number in package.json: a release that forgot to raise it is not published
+      - if: github.event_name == 'release'
+        run: test "v$(jq -r .version package.json)" = "$GITHUB_REF_NAME" || { echo "::error::package.json says $(jq -r .version package.json), and the tag is $GITHUB_REF_NAME"; exit 1; }
       - run: npm run build
+      - if: github.event_name == 'release'
+        run: tar -czf site.tar.gz -C dist .
+      - if: github.event_name == 'release'
+        uses: actions/upload-artifact@v7
+        with:
+          name: released-site
+          path: site.tar.gz
+          if-no-files-found: error
 
   # Looks for mistakes in the code itself (oxlint, .oxlintrc.json), such as a forgotten await. The site doesn't wait for it
   lint:
@@ -75,19 +87,22 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npm run lint -- --format=github
 
-  # A tag may not publish the site, only main: so when a release has passed, main is asked to
+  # What was built goes to the release, once everything has passed. A tag may not publish the site, only main: so main is asked to
   release:
-    name: Ask for the release
+    name: Attach it to the release
     needs: [test, screens, build]
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       actions: write
     steps:
-      - uses: actions/checkout@v7
-      # The menu shows the number in package.json: a release that forgot to raise it is not published
-      - run: test "v$(jq -r .version package.json)" = "$GITHUB_REF_NAME" || { echo "::error::package.json says $(jq -r .version package.json), and the tag is $GITHUB_REF_NAME"; exit 1; }
+      - uses: actions/download-artifact@v8
+        with:
+          name: released-site
+      - run: gh release upload "$GITHUB_REF_NAME" site.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main -f skip_tests=true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -101,23 +116,20 @@ jobs:
       && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      # A release from before 2.0.0 is not looked at: v1.x has had fixes since its tag
+      # A release from before 2.0.0 is not looked at: it has nothing attached, and v1.x has had fixes since its tag
       - id: released
         run: |
           tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
           case "$tag" in
             '') echo 'There is no release'; exit 1 ;;
-            v0.*|v1.*) ref=v1.x ;;
-            *) ref="refs/tags/$tag" ;;
+            v0.*|v1.*) echo 'old=true' >> "$GITHUB_OUTPUT" ;;
+            *) mkdir -p released/dist
+               gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern site.tar.gz
+               tar -xzf site.tar.gz -C released/dist ;;
           esac
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
-          echo "The released game is $ref" >> "$GITHUB_STEP_SUMMARY"
+          echo "The last release is $tag" >> "$GITHUB_STEP_SUMMARY"
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ steps.released.outputs.ref }}
-          path: released
       - uses: actions/checkout@v7
         with:
           path: next
@@ -125,8 +137,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: '*/package-lock.json'
-      - working-directory: released
+          cache-dependency-path: next/package-lock.json
+      - if: steps.released.outputs.old
+        uses: actions/checkout@v7
+        with:
+          ref: v1.x
+          path: released
+      - if: steps.released.outputs.old
+        working-directory: released
         run: |
           npm ci --prefer-offline --no-audit --no-fund
           GITHUB_SHA=$(git rev-parse HEAD) npm run build
