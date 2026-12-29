@@ -7,7 +7,7 @@
 import { moveOf } from './bonus';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
 import { getDifficulty } from './difficulty';
-import { moraleForecast } from './morale';
+import { givesTo, moraleForecast } from './morale';
 import { attackRange, canCounter, computeDamage, fights, hasFallen, isHeart, shareLeft, shielded, forecast, inCannonade, key, manhattan, neighbors, onTarget, strayTiles, stunChance, targetsFrom, terrainAt, unitAt, type Forecast } from './rules';
 import type { GameState, Objective, Point, Side, Unit } from './types';
 import { otherSide } from './sides';
@@ -199,7 +199,7 @@ export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): 
   const stun = state.scenario.fireRules === 0 || t.shaken || t.stunned ? 0 : (1 - kill) * stunChance(moved, t, damage, inCannonade(state, moved));
   if (stun && helpersFor(o, t).length && canCounter(state, { ...u, x: t.x, y: t.y }, neighbors(state, t.x, t.y)[0], t)) worth += stun * dangerOf(o, t);
   // its nerve may fail: a unit that runs is as good as gone, one driven off a place has lost it, and one that is pinned comes at nobody
-  const nerve = kill < 1 ? moraleForecast(state, from, t, f.minDamage, f.maxDamage) : null;
+  const nerve = kill < 1 && !givesTo(state, from, t) ? moraleForecast(state, from, t, f.minDamage, f.maxDamage) : null;
   let runs = 0;
   if (nerve) {
     const fails = (1 - kill) * ((nerve.least + nerve.most) / 2);

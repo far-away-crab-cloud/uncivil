@@ -2,7 +2,7 @@
 //
 // Gaugamela was fought on a dry, dusty day (Curtius 4.15 on the dust). The figures are today's averages for Mosul, the nearest
 // city that has them, rounded: nobody measured the weather of 331 BC, and they are here so that an October day in Assyria is
-// warm and almost never wet. The Granicus has those of Çanakkale and Issus those of İskenderun and the Persian Gates those of Yasuj, and Tyre its own, Ilipa those of Seville and Zama those of El Kef, from memory and roughly.
+// warm and almost never wet. The Granicus has those of Çanakkale and Issus those of İskenderun and the Persian Gates those of Yasuj, and Tyre its own, Cannae those of Barletta, Ilipa those of Seville and Zama those of El Kef, from memory and roughly.
 import type { Climate, Scenario } from '@core/engine/types';
 
 interface Station {
@@ -73,6 +73,14 @@ export const STATIONS = {
     snow: [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
     sun: [48, 52, 56, 62, 68, 76, 84, 80, 70, 62, 54, 48],
   },
+  barletta: {
+    city: 'Barletta',
+    high: [54, 55, 59, 65, 74, 82, 87, 87, 80, 71, 62, 56],
+    low: [39, 40, 43, 48, 55, 63, 68, 68, 62, 55, 47, 42],
+    wet: [7, 7, 7, 7, 5, 4, 3, 3, 5, 6, 7, 8],
+    snow: [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    sun: [42, 45, 50, 55, 63, 70, 78, 75, 65, 56, 45, 40],
+  },
   seville: {
     city: 'Seville',
     high: [61, 64, 70, 73, 81, 90, 97, 96, 89, 79, 69, 62],
@@ -101,7 +109,7 @@ export function climateOf(id: StationId, month: number): Climate {
 }
 
 /** The city whose weather a battle has, where it is not Mosul's. */
-const NEAREST: Record<string, StationId> = { 'chaeronea-338bc': 'livadeia', 'granicus-334bc': 'canakkale', 'issus-333bc': 'iskenderun', 'gates-330bc': 'yasuj', 'hydaspes-326bc': 'jhelum', 'tyre-332bc': 'tyre', 'ilipa-206bc': 'seville', 'zama-202bc': 'kef' };
+const NEAREST: Record<string, StationId> = { 'chaeronea-338bc': 'livadeia', 'granicus-334bc': 'canakkale', 'issus-333bc': 'iskenderun', 'gates-330bc': 'yasuj', 'hydaspes-326bc': 'jhelum', 'tyre-332bc': 'tyre', 'cannae-216bc': 'barletta', 'ilipa-206bc': 'seville', 'zama-202bc': 'kef' };
 
 /** The battle with weather that changes. A lesson goes as planned. */
 export function withClimate(sc: Scenario): Scenario {

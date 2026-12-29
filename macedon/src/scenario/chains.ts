@@ -29,6 +29,20 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Hired Greeks', 'Omares', 'p_greeks1 p_greeks2 p_greeks3 p_greeks4'),
     ]),
   ],
+  // Polybius 3.113 to 3.116; Maharbal is Livy's (22.46)
+  'cannae-216bc': [
+    army('Roman Army', 'Varro', 'm_allied1 m_allied2', [
+      corps('The Legions', 'Servilius', 'm_hastati1 m_hastati2 m_hastati3 m_principes1 m_principes2 m_principes3 m_triarii1 m_triarii2 m_velites1 m_velites2 m_allies1 m_allies2'),
+      corps('Roman Horse', 'Paullus', 'm_paullus m_horse'),
+    ]),
+    army('Army of Hannibal', 'Hannibal', 'p_hannibal p_slingers1 p_slingers2', [
+      corps('Celts', 'Celtic chief', 'p_celts1 p_celts2 p_celts3'),
+      corps('Spaniards', 'Mago', 'p_spaniards1 p_spaniards2'),
+      corps('Libyans', 'Libyan captain', 'p_libyans1 p_libyans2 p_libyans3 p_libyans4'),
+      corps('Heavy Horse', 'Captain of horse', 'p_horse1 p_horse2 p_horse3'),
+      corps('Numidians', 'Maharbal', 'p_numidians1 p_numidians2'),
+    ]),
+  ],
   // Polybius 11.20 to 11.24, and Livy 28.13 to 28.15 for Silanus and the slingers
   'ilipa-206bc': [
     army('Roman Army in Spain', 'Scipio', 'm_scipio', [

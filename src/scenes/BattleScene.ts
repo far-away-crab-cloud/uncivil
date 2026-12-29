@@ -111,7 +111,7 @@ import { keepReplay, replayCode, replayOk } from '../replays';
 import { sendPlayRecord, type Played } from '../playRecord';
 import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
-import { gotAway, moraleForecast, nerveReplies } from '../engine/morale';
+import { GIVE_CUT, givesTo, gotAway, moraleForecast, nerveReplies } from '../engine/morale';
 import { errandTurns } from '../engine/errand';
 import { angleAsItStands, angleBonus, angleOf, FRONT_CUT, meetsPikes, faces, FACING_EDGE, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, turnsToFace } from '../engine/facing';
 import { awardMedal, goalsFor, MAX_STARS, type Award } from '../medals';
@@ -258,7 +258,7 @@ const INFO_END = 482;
 const DEED_PICTURE: Record<string, Picture> = {
   Attack: 'sabers', Capture: 'capture', March: 'boots', Wait: 'watch', Guard: 'shield', Face: 'signpost', 'Go via here': 'signpost', Cancel: 'back', 'Strike crab': 'sabers', 'Take ferry': 'bridge',
   [WORK_LABEL.bridge]: 'bridge', [WORK_LABEL.burn]: 'torch', [WORK_LABEL.dig]: 'spade', [WORK_LABEL.pit]: 'spade', [WORK_LABEL.mine]: 'torch', [WORK_LABEL.tend]: 'bandage', [WORK_LABEL.douse]: 'bandage',
-  [WORK_LABEL.dismount]: 'boots', [WORK_LABEL.mount]: 'horse', [WORK_LABEL.spike]: 'stakes', [WORK_LABEL.clear]: 'spade', [WORK_LABEL.relieve]: 'shield',
+  [WORK_LABEL.dismount]: 'boots', [WORK_LABEL.mount]: 'horse', [WORK_LABEL.spike]: 'stakes', [WORK_LABEL.clear]: 'spade', [WORK_LABEL.relieve]: 'shield', [WORK_LABEL.give]: 'boots',
 };
 const deedPicture = (label: string): Picture | undefined => DEED_PICTURE[label] ?? (label.startsWith('Crab') ? 'sabers' : undefined);
 /** Somebody on the People screen whose name is in the side panel: in which of its entries, and where in that. */
@@ -1879,8 +1879,10 @@ export class BattleScene extends Phaser.Scene {
       if (outcome.attack.charge) said.push(['Charge!', '#ffe08a']);
       if (outcome.attack.quiet && !outcome.attack.defenderDestroyed) said.push(['No fire back!', '#ffd9a0']);
       if (failed) said.push([({ pinned: 'Pinned!', back: 'Driven back!', cornered: 'Nowhere to go!', routed: 'Routed!' } as Record<string, string>)[failed.result], '#ffd9a0']);
-      if (outcome.attack.quiet || failed?.to) this.rebuildUnits(); // the crossed-out circle, or it has gone from where it stood
-      const at = failed?.to ?? targetPos;
+      const { gave } = outcome.attack;
+      if (gave) said.push(['Gives ground!', '#ffd9a0']);
+      if (outcome.attack.quiet || failed?.to || gave) this.rebuildUnits(); // the crossed-out circle, or it has gone from where it stood
+      const at = gave?.to ?? failed?.to ?? targetPos;
       said.forEach(([text, color], i) => this.popText(centerX(at.x), centerY(at.y) - 30 - (said.length - 1 - i) * 20, text, color));
       // a place its side has to keep: said where nobody can miss it, for it is theirs to win back
       if (failed?.off && hit) this.popText(GAME_W / 2 - 160, MAP_Y + 40, `${hit.name} is ${failed.result === 'routed' ? 'routed from' : 'driven off'} ${failed.off}!`, '#ffd84a');
@@ -1961,6 +1963,11 @@ export class BattleScene extends Phaser.Scene {
       this.rebuildUnits();
       this.popText(cx, cy - 10, 'Relieved!', '#f2d98c');
       return this.wait(500);
+    }
+    if (kind === 'give') {
+      this.rebuildUnits();
+      this.popText(cx, cy - 10, 'Ready to give ground', '#f2d98c');
+      return this.wait(300);
     }
     if (kind === 'land') {
       sfx.play((s, t) => s.capturing(t));
@@ -4675,10 +4682,12 @@ export class BattleScene extends Phaser.Scene {
         else if (meetsPikes(this.state, this.dest, target)) out.push(`Into its pikes: -${Math.round(FRONT_CUT * 100)}% damage`);
         else if (turnsToFace(this.state, target, this.dest) && angleAsItStands(this.state, this.dest, target)) out.push('It turns to face this attack, once a turn');
         const probe = { ...this.selected, ...this.dest };
+        const gives = givesTo(this.state, this.dest, target);
+        if (gives) out.push(`It gives ground: -${Math.round(GIVE_CUT * 100)}% damage, it steps back, and your unit follows it`);
         if (ridesHome(this.state, probe, target)) out.push(`A charge of ${RIDE_RUN} tiles or more: +${Math.round(RIDE_BONUS * 100)}% damage`);
         const [least, most] = [f.minDamage, f.maxDamage].map((d) => Math.round(stunChance(probe, target, d, inCannonade(this.state, probe)) * 100));
         if (most && !target.shaken && !target.stunned) out.push(`Chance to stun: ${fromTo(least, most)}`);
-        const nerve = target.routed ? null : moraleForecast(this.state, this.dest, target, f.minDamage, f.maxDamage);
+        const nerve = target.routed || gives ? null : moraleForecast(this.state, this.dest, target, f.minDamage, f.maxDamage);
         if (target.routed) out.push('Routed: any attack destroys it');
         const odds = nerve ? fromTo(Math.round(nerve.least * 100), Math.round(nerve.most * 100)) : '';
         if (nerve?.off) out.push(`May be ${nerve.as === 'routed' ? 'routed from' : 'driven off'} ${nerve.off}: ${odds}`);

@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.11.0
+
+- **Rather Ancient: Cannae, August 2, 216 BC.** Hannibal's most famous battle, led as Hannibal or as Consul Varro. The legions are far stronger in the middle. Hannibal has a crescent of Celts and Spaniards there, Libyans waiting on both sides of it, and more and better horsemen. He wins if he still holds his standard at the end of turn 10. It is the first battle of both campaigns for now.
+- **Units that give ground.** Celts, Spaniards and other Warriors can be told to give ground, in any battle. Until their next turn an attack on their front does 40% less damage, they step back a tile, and the attacker has to follow. It does not work at the side or from behind. The order is Give ground, or J.
+
 ## 1.10.0
 
 - **Rather Ancient: Ilipa, May 206 BC.** The last army of Carthage in Spain, led as Scipio or as Hasdrubal son of Gesco. Scipio's best men are on his wings, opposite Hasdrubal's weakest, and Hasdrubal's best are in the middle with nobody worth fighting. Hasdrubal wins if he still holds his camp when the storm breaks at the end of turn 10. It is in both campaigns, before Zama.

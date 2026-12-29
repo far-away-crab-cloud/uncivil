@@ -57,7 +57,7 @@ describe('the pages', () => {
   it('has every kind of unit, and the rules that only this war uses', () => {
     const kinds = new Set(BATTLES.flatMap((b) => b.units.map((u) => u.type)));
     for (const t of kinds) expect(plain(pageOf('units/index.html')), t).toContain(`<h3>${UNIT_STATS[t].label}</h3>`);
-    for (const rule of ['A hedge of pikes', 'One charge', 'Frightened horses', 'Heroes', 'Sieges', 'Line relief']) expect(pageOf('rules/index.html'), rule).toContain(`<strong>${rule}.</strong>`);
+    for (const rule of ['A hedge of pikes', 'One charge', 'Frightened horses', 'Heroes', 'Sieges', 'Line relief', 'Giving ground']) expect(pageOf('rules/index.html'), rule).toContain(`<strong>${rule}.</strong>`);
   });
 
   it('links only to pages and pictures that are there', () => {

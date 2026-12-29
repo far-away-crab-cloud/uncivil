@@ -164,7 +164,14 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
     g.fillStyle(0xffd23c, 1).fillPoints(starPoints(0, 0, 7), true);
     c.add(g);
   }
-  if (u.guard) {
+  if (u.yields) {
+    // two chevrons pointing down in the box where the ! would be: it will step back
+    const g = scene.add.graphics().setName('yields');
+    g.fillStyle(0x1a1a1a, 1).fillRoundedRect(-23, -24, 14, 16, 2);
+    g.fillStyle(0xfff8e0, 1);
+    for (const y of [-22, -16]) g.fillRect(-21, y, 2, 2).fillRect(-19, y + 2, 2, 2).fillRect(-17, y + 4, 2, 2).fillRect(-15, y + 2, 2, 2).fillRect(-13, y, 2, 2);
+    c.add(g);
+  } else if (u.guard) {
     // a G in a box where the ! would be: on guard, and in no need of an order
     const g = scene.add.graphics();
     g.fillStyle(0x1a1a1a, 1).fillRoundedRect(-23, -24, 14, 16, 2);

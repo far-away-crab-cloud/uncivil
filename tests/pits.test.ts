@@ -95,7 +95,7 @@ describe('Dig rifle pits', () => {
     expect(WORK_LABEL.pit).toBe('Dig rifle pits');
     expect(WORK_HELP.pit).toMatch(/1 star of cover more/);
     // a replay names work by its place in the list: the two of a siege came after it
-    expect(WORKS.slice(-4)).toEqual(['pit', 'batter', 'land', 'relieve']);
+    expect(WORKS.slice(-5)).toEqual(['pit', 'batter', 'land', 'relieve', 'give']);
   });
 });
 

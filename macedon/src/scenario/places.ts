@@ -15,6 +15,21 @@ export interface Place {
 
 const PLACES: { id: string; name: string; where: string; about: string; page: string; own: boolean; on: string }[] = [
   {
+    id: 'cannae', name: 'The plain of Cannae', where: 'By the river Ofanto in Apulia, not far from Barletta', on: 'cannae-216bc',
+    about: 'Hannibal had taken the hill of Cannae for the grain that the Romans kept there. The plain below it is flat and without trees, which suited his horsemen. There is a museum on the hill now, and a column on the edge of it that looks out over the field.',
+    page: 'Cannae', own: true,
+  },
+  {
+    id: 'the-aufidus', name: 'The river Aufidus', where: 'Now the Ofanto, between Apulia and the sea', on: 'cannae-216bc',
+    about: 'The Romans had a camp on each side of it, and crossed it on the morning of the battle. It has changed its bed since, so that it is argued to this day on which bank the armies stood.',
+    page: 'Ofanto', own: false,
+  },
+  {
+    id: 'hannibals-standard', name: "Hannibal's standard", where: 'Behind the middle of the line', on: 'cannae-216bc',
+    about: 'What the Romans had to get through to. Hannibal stood with his weakest men, the Celts and Spaniards in the middle, because everything hung on how slowly they went back. The standard itself is this game\'s.',
+    page: 'Battle_of_Cannae', own: false,
+  },
+  {
     id: 'ilipa', name: 'The plain of Ilipa', where: 'By the Guadalquivir, a little upstream of Seville', on: 'ilipa-206bc',
     about: 'A town at the last ford of the river that the Romans called the Baetis. Ships came up as far as this. It is usually put at Alcalá del Río, and the field somewhere near it. Livy calls the place Silpia, and nobody else does.',
     page: 'Alcalá_del_Río', own: true,
@@ -202,7 +217,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
+const FACE: Record<string, string> = { 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

@@ -4,7 +4,7 @@
 // its place in the list. Keep the tips to what the rules really do (src/engine/facing.ts, rules.ts, morale.ts).
 
 import { FRONT_CUT } from '@core/engine/facing';
-import { HERO_STEADIES, HORSES_FEAR, STAMPEDE } from '@core/engine/morale';
+import { GIVE_CUT, HERO_STEADIES, HORSES_FEAR, STAMPEDE } from '@core/engine/morale';
 import { CHARGE_SPENT } from '@core/engine/rules';
 import type { UnitType } from '@core/engine/types';
 import { ON_TARGET } from '@core/engine/rules';
@@ -91,9 +91,10 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   warband: {
     group: 'Foot',
+    card: 'Can give ground',
     tips: [
-      'It moves 4 tiles, where other heavy infantry moves 3. Use it to get to a place first.',
-      'It wins against levies and light troops, and wears down slowly against men in armor.',
+      'It moves 4 tiles, where other heavy infantry moves 3, and it wins against levies and light troops.',
+      `Give ground: an attack on its front does ${Math.round(GIVE_CUT * 100)}% less, it steps back, and the attacker has to follow. Put it between two steadier units, and he follows it in between them.`,
       'Its Nerve is low. Put somebody steadier behind it.',
     ],
   },

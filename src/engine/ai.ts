@@ -1089,6 +1089,17 @@ function relieveTheWorn(state: GameState, mine: Unit[]): UnitAction | null {
   return null;
 }
 
+/** A unit that is to give ground (AIOrder.give) does so where it stands, once an enemy could come at it on his next turn. */
+function giveWay(state: GameState, mine: Unit[]): UnitAction | null {
+  for (const u of mine) {
+    const o = u.order;
+    if ((o.kind !== 'hold' && o.kind !== 'defend') || o.give === undefined || state.turn > o.give) continue;
+    if (!workTiles(state, u, u, 'give').length || !enemiesOf(state, u.side).some((e) => fights(e) && !e.routed && manhattan(e, u) <= UNIT_STATS[e.type].move + 1)) continue;
+    return { unitId: u.id, to: { x: u.x, y: u.y }, then: 'work', work: 'give', at: { x: u.x, y: u.y } };
+  }
+  return null;
+}
+
 function chooseAction(state: GameState): UnitAction | null {
   const mine = state.units.filter((u) => u.side === state.active && !u.acted);
   if (!mine.length) return null;
@@ -1102,6 +1113,8 @@ function chooseAction(state: GameState): UnitAction | null {
   if (post) return post;
   const relief = crabs ? null : relieveTheWorn(state, mine);
   if (relief) return relief;
+  const way = crabs ? null : giveWay(state, mine);
+  if (way) return way;
   const nearestEnemy = (u: Unit) => (crabs ? nearestCrab(state, u) : enemies.reduce((m, e) => Math.min(m, manhattan(u, e)), 99));
   // Guns fire first (before friends block lines or targets move), then units
   // nearest the fight, so the front line acts before the reserves. Cavalry on horseback rides after the others who fight: by then the
@@ -1147,6 +1160,7 @@ export function settlePlans(state: GameState): void {
     u.moved = u.acted = !!u.stunned || !!u.routed || takesNoOrders(copy, u);
     delete u.fired;
     delete u.nursed;
+    delete u.yields;
   }
   const list: UnitPlan[] = [];
   for (let i = 0; i < 200 && !copy.result; i++) {

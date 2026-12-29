@@ -6,8 +6,8 @@ import { isLeaderless, leadOf, ledBefore, standsFirm, surname } from './bonus';
 import { recordLoss } from './casualties';
 import { inPersonWith } from './history';
 import { crabOn } from './crab';
-import { PITS_STEADY, TERRAIN, UNIT_STATS } from './data';
-import { angleNerve, faceAtFirst } from './facing';
+import { GIVE_CUT, PITS_STEADY, TERRAIN, UNIT_STATS } from './data';
+import { angleNerve, angleOf, faceAtFirst } from './facing';
 import { dugIn, fights, hasRule, isBoat, manhattan, neighbors, objectiveAt, pitAt, pitsCount, rand, reachableTiles, stepCost, terrainAt, unitAt } from './rules';
 import type { GameState, Objective, Point, Unit, UnitType } from './types';
 import { lineageOf, veteranStars } from './veterans';
@@ -57,7 +57,7 @@ export function keeps(state: GameState, u: Unit): Objective | null {
   return o && o.owner === u.side && o.capturedBy !== u.side ? o : null;
 }
 
-export { KNOWN };
+export { GIVE_CUT, KNOWN };
 
 /** Whether units test their nerve in this battle. Not in a lesson, where every step is set, nor where history is shown as it went. */
 export const hasMorale = (state: GameState): boolean => hasRule(state, 'morale') && !state.scenario.tutorial && !state.scenario.asItWas;
@@ -226,6 +226,29 @@ export function fallBackTile(state: GameState, defender: Unit, attackerAt: Point
   return free.sort((a, b) => rank(a) - rank(b))[0] ?? null;
 }
 
+/**
+ * Where a unit that is giving ground would go if an enemy at `attackerAt` attacked it now, or null where it takes the attack like anybody
+ * else: from a distance, at its side or from behind, while it is stunned or pinned, behind works, or with no free tile to go to.
+ */
+export function givesTo(state: GameState, attackerAt: Point, defender: Unit): Point | null {
+  if (!defender.yields || defender.side === state.active || defender.routed || defender.stunned || defender.shaken || defender.pinned) return null;
+  if (manhattan(attackerAt, defender) !== 1 || dugIn(state, defender) || angleOf(state, attackerAt, defender)) return null;
+  return fallBackTile(state, defender, attackerAt);
+}
+
+/** It steps back, and whoever attacked it goes after it, onto the tile it stood on, if he can stand there. */
+export function giveGround(state: GameState, attacker: Unit, defender: Unit, to: Point): { from: Point; to: Point; followed: boolean } {
+  const from = { x: defender.x, y: defender.y };
+  const place = keeps(state, defender);
+  if (place) place.driven = true;
+  [defender.x, defender.y] = [to.x, to.y];
+  defender.home = { ...to }; // it is not to go back to where it began: that is the point of it
+  delete defender.taking;
+  const followed = attacker.hp > 0 && !isBoat(attacker) && isFinite(stepCost(state, attacker.type, attacker, from));
+  if (followed) [attacker.x, attacker.y] = [from.x, from.y];
+  return { from, to, followed };
+}
+
 /** Where a routed unit runs to: as far from the enemy as its move takes it, and toward where it came from. */
 export function fleeTile(state: GameState, u: Unit): Point {
   let best: Point = { x: u.x, y: u.y };
@@ -247,6 +270,7 @@ export const gotAway = (attacker: Unit, target: Unit): boolean => !!target.fled 
 function rout(state: GameState, u: Unit): Point {
   delete u.pinned;
   delete u.guard;
+  delete u.yields;
   delete u.march;
   delete u.via;
   delete u.line;

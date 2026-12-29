@@ -121,3 +121,6 @@ export const DAMAGE_SCALE = 0.6;
 export const SIMULTANEOUS_FIRE = 1;
 /** How much less fire from more than one tile away does at night (Scenario.nights). */
 export const NIGHT_CUT = 0.4;
+
+/** How much less a unit that gives ground takes from an attack on its front (givesTo in morale.ts). */
+export const GIVE_CUT = 0.4;

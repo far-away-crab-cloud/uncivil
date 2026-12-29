@@ -17,9 +17,9 @@ describe('the keys', () => {
   });
 
   it('can be changed, taken away and put back', () => {
-    expect(setKey('endTurn', 0, 'J')).toEqual([]);
+    expect(setKey('endTurn', 0, 'F7')).toEqual([]);
     setKey('endTurn', 1, 'T');
-    expect(keysOf('endTurn')).toEqual(['J', 'T', 'Pad Y']);
+    expect(keysOf('endTurn')).toEqual(['F7', 'T', 'Pad Y']);
     setKey('endTurn', 0, '');
     expect(keyFor('endTurn')).toBe('T');
     resetKeys();

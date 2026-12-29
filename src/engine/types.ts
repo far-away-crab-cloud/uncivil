@@ -57,13 +57,14 @@ export interface Point {
 /** AI standing orders. Players ignore these; the computer uses them. */
 export type AIOrder =
   | { kind: 'attack'; halt?: { from: number; until?: number }; press?: number } // push toward the side's goal, fight whatever is in the way; during `halt` (turns from..until-1, no until = for good) stop and hold where it stands
-  | { kind: 'hold'; radius: number; untilTurn?: number; untilGone?: string[]; reserveFor?: string; alarm?: number; hunt?: string[] } // stay near home, strike anything that comes close
-  | { kind: 'defend'; x: number; y: number; radius: number; untilTurn?: number; untilGone?: string[]; reserveFor?: string; alarm?: number; hunt?: string[]; then?: AIOrder } // march to a point, then hold it
+  | { kind: 'hold'; radius: number; untilTurn?: number; untilGone?: string[]; reserveFor?: string; alarm?: number; hunt?: string[]; give?: number } // stay near home, strike anything that comes close
+  | { kind: 'defend'; x: number; y: number; radius: number; untilTurn?: number; untilGone?: string[]; reserveFor?: string; alarm?: number; hunt?: string[]; give?: number; then?: AIOrder } // march to a point, then hold it
   | { kind: 'exit' }; // make for the side's way off the map (Scenario.exit)
 // After `untilTurn`, or once every unit named in `untilGone` is off the field, hold/defend units switch to attacking. With `then`, a defend order past its `untilTurn` becomes that order instead.
 // `reserveFor` names one of the side's objectives: while an enemy stands on it (or within `alarm` tiles of it), the unit goes to defend it.
 // `press` sends infantry on toward an objective it can take past fights it would otherwise stop for: how much each tile nearer is worth, where 1.5 is usual.
 // `hunt` names enemy units: while any is on the field, the unit goes after the nearest of them instead of holding.
+// `give`: through this turn, the unit gives ground (works.ts) when an enemy could come at it, instead of fighting.
 
 export interface Unit {
   id: string;
@@ -98,6 +99,8 @@ export interface Unit {
   via?: Point[];
   /** A player's order to engineers: a line to dig, to set logs along or to bridge by themselves, in the order it was drawn (line.ts). */
   line?: { kind: 'dig' | 'spike' | 'bridge'; tiles: Point[] };
+  /** It gives ground to the next attacks on its front, until its side's next turn (givesTo in morale.ts). */
+  yields?: boolean;
   /** On guard: it stays where it is, and is not among those still to act, until it is given another order. */
   guard?: boolean;
   /** It began to take the objective it stands on, and goes on with it each turn until it is given another order (keepsTaking in rules.ts). */
@@ -628,6 +631,8 @@ export interface AttackResult {
   turned?: boolean;
   /** The defender could have fired back, and its nerve failed it: it does not again this turn. */
   quiet?: boolean;
+  /** The defender gave ground: where it stood, where it went, and whether the attacker followed onto the tile it left. */
+  gave?: { from: Point; to: Point; followed: boolean };
   /** The defender tested its nerve, and this came of it (morale.ts). */
   morale?: MoraleOutcome;
 }

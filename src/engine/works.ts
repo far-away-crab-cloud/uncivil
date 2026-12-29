@@ -7,12 +7,12 @@ import { blazing, fireNear } from './blaze';
 import { crabAlive } from './crab';
 import { ablazeAt } from './wildfire';
 import { recordLoss } from './casualties';
-import { AID_SHARE, AID_STRENGTH, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, TERRAIN, UNIT_STATS } from './data';
+import { AID_SHARE, AID_STRENGTH, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, GIVE_CUT, TERRAIN, UNIT_STATS } from './data';
 import { checkVictory, coverAt, fights, hasRule, inBounds, inLine, isBoat, key, manhattan, MAX_COVER, neighbors, pitAt, terrainAt, unitAt } from './rules';
 import type { GameState, Point, Side, Terrain, Unit, UnitType, Work } from './types';
 import { can } from './kinds';
 
-export type WorkKind = 'bridge' | 'burn' | 'dig' | 'pit' | 'mine' | 'tend' | 'douse' | 'dismount' | 'mount' | 'spike' | 'clear' | 'batter' | 'land' | 'relieve';
+export type WorkKind = 'bridge' | 'burn' | 'dig' | 'pit' | 'mine' | 'tend' | 'douse' | 'dismount' | 'mount' | 'spike' | 'clear' | 'batter' | 'land' | 'relieve' | 'give';
 
 /** Water a bridge can be laid over. */
 const BRIDGEABLE: Terrain[] = ['river', 'water'];
@@ -24,7 +24,7 @@ const SPIKABLE: Terrain[] = ['plain', 'road'];
 /** What a ram at full strength knocks off a wall in a turn. One at half strength does half of it, and never less than 1. */
 export const BATTER = 5;
 
-export const WORK_LABEL: Record<WorkKind, string> = { bridge: 'Lay bridge', burn: 'Burn bridge', dig: 'Dig in', pit: 'Dig rifle pits', mine: 'Fire mine', tend: 'Tend wounded', douse: 'Put out fire', dismount: 'Dismount', mount: 'Mount up', spike: 'Spiked Logs', clear: 'Clear logs', batter: 'Attack', land: 'Land troops', relieve: 'Relieve' };
+export const WORK_LABEL: Record<WorkKind, string> = { bridge: 'Lay bridge', burn: 'Burn bridge', dig: 'Dig in', pit: 'Dig rifle pits', mine: 'Fire mine', tend: 'Tend wounded', douse: 'Put out fire', dismount: 'Dismount', mount: 'Mount up', spike: 'Spiked Logs', clear: 'Clear logs', batter: 'Attack', land: 'Land troops', relieve: 'Relieve', give: 'Give ground' };
 
 export const WORK_HELP: Record<WorkKind, string> = {
   bridge: 'Lay a pontoon bridge on the creek or deep water next to the engineers. Anyone can cross it from next turn. Wide water takes a bridge a tile at a time: drag over all of it, and they build it by themselves.',
@@ -40,6 +40,7 @@ export const WORK_HELP: Record<WorkKind, string> = {
   batter: `Attack a city wall next to the unit, diagonally too for a ship, or within its range if it throws stones: up to ${BATTER} off the wall's strength, less if the unit is hurt, and its full damage to whoever stands on that part of the wall. At 0 the wall is a breach, which men on foot can climb.`,
   land: 'Put the troops aboard ashore on a free tile next to the ship: a breach, a quay or a beach. From then on the unit is those troops, and the ship is gone. They are done for this turn.',
   relieve: 'Change places with a worn unit of the same army\'s lines next door, which may have attacked this turn already: this one goes into the line, and the worn one comes back to where this one stood. Both are done for this turn.',
+  give: `Be ready to step back. Until your next turn, an attack on the unit's front does ${Math.round(GIVE_CUT * 100)}% less damage and never tests its nerve. The unit goes back a tile, and the attacker has to follow it. That can draw the enemy in between your other units. It does not work at the side, from behind, or with no free tile to go to.`,
   mount: 'Back on the horses: from next turn the unit rides as cavalry again, and can no longer take objectives. It is done for this turn.',
 };
 
@@ -187,6 +188,7 @@ export function workTiles(state: GameState, u: Unit, from: Point, kind: WorkKind
   if (kind === 'batter') return wallsNear(state, u, from);
   if (kind === 'land') return landings(state, u, from);
   if (kind === 'relieve') return worn(state, u, from);
+  if (kind === 'give') return can(u.type, 'givesGround') && !u.acted && !u.routed && !crabAlive(state) ? [{ x: from.x, y: from.y }] : [];
   if (kind === 'dismount' || kind === 'mount') return canChange(state, u, from, kind === 'mount' ? UNIT_STATS[u.type].mounted : UNIT_STATS[u.type].afoot) ? [from] : [];
   if (kind === 'douse') return crabAlive(state) ? [] : fireNear(state, u, from);
   if (kind === 'pit') return pitsHere(state, u, from) ? [{ x: from.x, y: from.y }] : [];
@@ -253,7 +255,7 @@ function fireMine(state: GameState, u: Unit): Work {
 
 /** Every kind of work the unit could do from `from`, with its tiles. */
 export function workOptions(state: GameState, u: Unit, from: Point): { kind: WorkKind; tiles: Point[] }[] {
-  return (['douse', 'tend', 'mine', 'batter', 'land', 'relieve', 'bridge', 'burn', 'dig', 'pit', 'spike', 'clear', 'dismount', 'mount'] as WorkKind[]).map((kind) => ({ kind, tiles: workTiles(state, u, from, kind) })).filter((o) => o.tiles.length);
+  return (['douse', 'tend', 'mine', 'batter', 'land', 'relieve', 'give', 'bridge', 'burn', 'dig', 'pit', 'spike', 'clear', 'dismount', 'mount'] as WorkKind[]).map((kind) => ({ kind, tiles: workTiles(state, u, from, kind) })).filter((o) => o.tiles.length);
 }
 
 /** What a burned bridge leaves: deep water if it was laid on it or stands in it, else a creek. */
@@ -310,6 +312,11 @@ export function doWork(state: GameState, u: Unit, kind: WorkKind, at: Point): Wo
   }
   if (kind === 'relieve') {
     relieve(state, u, unitAt(state, at.x, at.y)!);
+    return { x: at.x, y: at.y, terrain: was, was };
+  }
+  if (kind === 'give') {
+    u.yields = u.acted = u.moved = true;
+    state.log.push(`${u.name} is ready to give ground.`);
     return { x: at.x, y: at.y, terrain: was, was };
   }
   if (kind === 'land') {
