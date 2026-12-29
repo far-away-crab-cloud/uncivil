@@ -1,6 +1,6 @@
 // Both armies as a tree, for the Units tab: every commander, by rank, over the units that are his.
 
-import { displayHp, dueTurn, hasRule } from '../engine/rules';
+import { displayHp, dueTurn, hasRule, isSecret } from '../engine/rules';
 import { standsFirm } from '../engine/bonus';
 import { FIRM, nerveReplies } from '../engine/morale';
 import type { Character, GameState, Side, UnitSpec } from '../engine/types';
@@ -33,12 +33,13 @@ export type TreeRow =
       news: { text: string; good: boolean } | null;
     };
 
-/** One side's units under their commanders, whoever has the higher rank first. A commander's own units come before those of the officers under them. `ended`: the battle is over, so each unit says how it came out of it, and here is what it did to the veteran stars. */
-export function armyTree(state: GameState, side: Side, ended: VeteranNews[] | null = null): TreeRow[] {
+/** One side's units under their commanders, whoever has the higher rank first. A commander's own units come before those of the officers under them. `ended`: the battle is over, so each unit says how it came out of it, and here is what it did to the veteran stars. `reader`: the side whose player reads it, who is not told of what is secret. */
+export function armyTree(state: GameState, side: Side, ended: VeteranNews[] | null = null, reader: Side | null = null): TreeRow[] {
   const sc = state.scenario;
   const comes = new Map<string, number>();
-  for (const r of sc.reinforcements) for (const u of r.units) comes.set(u.id, dueTurn(state, r));
-  const specs = [...sc.units, ...sc.reinforcements.flatMap((r) => r.units)].filter((u) => u.side === side);
+  const known = sc.reinforcements.filter((r) => !isSecret(state, r, reader));
+  for (const r of known) for (const u of r.units) comes.set(u.id, dueTurn(state, r));
+  const specs = [...sc.units, ...known.flatMap((r) => r.units)].filter((u) => u.side === side);
   // and what a campaign has sent, which is in no list but the field's
   for (const u of state.units) if (u.side === side && !specs.some((s) => s.id === u.id)) specs.push(u);
   const left = new Map(specs.map((u) => [u.id, u]));

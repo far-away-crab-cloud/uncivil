@@ -164,6 +164,8 @@ export type Edge = 'north' | 'south' | 'east' | 'west';
 export interface Reinforcement {
   turn: number;
   side: Side;
+  /** The other side does not know of them: whoever fights them alone against the computer is not told until they come (`isSecret` in rules.ts). */
+  secret?: true;
   /** Which way they come from, for the arrow at the map's edge. By default, the edge nearest to each unit. */
   from?: Edge;
   /**

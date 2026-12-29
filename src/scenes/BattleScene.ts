@@ -785,7 +785,7 @@ export class BattleScene extends Phaser.Scene {
       this.outlook = hasRule(this.state, 'evalbar') ? makeOutlook(() => this.state, () => this.updateEvalBar?.(), !!this.film) : null;
       if (this.film) this.film.hold = () => this.outlook?.settled() ?? null;
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.outlook?.stop());
-      const usual = this.outlook ? makeEvalBar(this, () => this.state, this.outlook, MAP_X - 6, MAP_Y + 4, this.state.scenario.height * TILE - 8, bottom, 45) : null;
+      const usual = this.outlook ? makeEvalBar(this, () => this.state, this.outlook, MAP_X - 6, MAP_Y + 4, this.state.scenario.height * TILE - 8, bottom, 45, this.reader) : null;
       // a giant crab has one of its own, rule or no rule: all of the top bar as far as the buttons
       this.crabBarUp = false;
       this.crabBarWidth = PANEL_X - 8 - CRAB_BAR.x - (touching() ? 118 : 0);
@@ -3585,13 +3585,18 @@ export class BattleScene extends Phaser.Scene {
     }));
   }
 
+  /** The side of a player who fights the computer, and is not told what the other side keeps secret. Two players share a screen, and whoever watches may know it all. */
+  private get reader(): Side | null {
+    return isSide(this.playMode) ? this.playMode : null;
+  }
+
   /** Arrows where reinforcements are due, each on the nearest free tile along the edge. */
   private drawArrivals() {
     this.arrivalLayer.removeAll(true);
     this.arrivals = [];
     this.pinned = null;
     const { width, height } = this.state.scenario;
-    for (const a of comingArrivals(this.state)) {
+    for (const a of comingArrivals(this.state, this.reader)) {
       const flat = a.edge === 'north' || a.edge === 'south';
       const tileAt = (i: number): Point => (flat ? { x: i, y: a.edge === 'north' ? 0 : height - 1 } : { x: a.edge === 'west' ? 0 : width - 1, y: i });
       const free = (p: Point) => !unitAt(this.state, p.x, p.y) && !this.arrivals.some((b) => b.tile.x === p.x && b.tile.y === p.y);
@@ -5897,7 +5902,7 @@ export class BattleScene extends Phaser.Scene {
       else {
         makeTabs(this, layer, x + 24, y, [
           { label: 'Battle', picture: 'sabers', page: orderPage },
-          { label: 'Units', picture: 'kepi', page: (page) => drawUnits(this, page, this.state, x + 34, y + 44, w - 68, h - 150 + less, (p) => this.showPage(p), () => !!this.leaving) },
+          { label: 'Units', picture: 'kepi', page: (page) => drawUnits(this, page, this.state, x + 34, y + 44, w - 68, h - 150 + less, (p) => this.showPage(p), () => !!this.leaving, null, this.reader) },
         ]);
       }
       layer.add(

@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.12.0
+
+- **Rather Ancient: the Trebia, December 218 BC.** Hannibal's first great battle in Italy, in the snow, led as Hannibal or as Consul Sempronius. The Romans have a river behind them and Hannibal in front, and win by getting 4 of their 10 legions past him, onto the road to Placentia. His brother Mago comes out of a stream bed behind them on turn 4. It opens both campaigns of the war with Hannibal.
+
 ## 1.11.0
 
 - **Rather Ancient: Cannae, August 2, 216 BC.** Hannibal's most famous battle, led as Hannibal or as Consul Varro. The legions are far stronger in the middle. Hannibal has a crescent of Celts and Spaniards there, Libyans waiting on both sides of it, and more and better horsemen. He wins if he still holds his standard at the end of turn 10. It is the first battle of both campaigns for now.

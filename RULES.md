@@ -386,7 +386,7 @@ Hot shot can set the barracks alight. Infantry and engineers of the fort can put
 
 1. They arrive at the start of their side's turn, on the turn the battle sets, and may act at once.
 2. Two units never share a tile. If the tile of one that arrives is taken, it comes in on the nearest free one that it can stand on. The same goes for a bonus unit that a campaign adds at the start.
-3. Arrows at the edge of the map announce them up to 5 turns ahead.
+3. Arrows at the edge of the map announce them up to 5 turns ahead. A battle can keep them secret: whoever fights that side alone against the computer is then told nothing until they come.
 4. At Island No. 10 they wait until a gunboat is there to cover the crossing.
 
 ## 10. Winning

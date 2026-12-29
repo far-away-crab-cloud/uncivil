@@ -71,7 +71,7 @@ const FULL = `${CAPTURE_POINTS}/${CAPTURE_POINTS}`;
 export const whileFull = (kept: readonly Objective[], at = 'at'): string => `${namesOf(kept)} ${kept.length > 1 ? 'are' : 'is'} ${at} ${FULL}`;
 
 /** `ends`: of the battles played on, or null while there are none. */
-export function why(state: GameState, ends: readonly End[] | null): string[] {
+export function why(state: GameState, ends: readonly End[] | null, reader: Side | null = null): string[] {
   const sc = state.scenario;
   const out = [`${ends?.length ? played([...ends], sc) : 'So far this goes only by what is on the field.'}\n`];
   out.push(
@@ -84,7 +84,7 @@ export function why(state: GameState, ends: readonly End[] | null): string[] {
   if (!sc.annihilation) out.push(...pressed(state));
   // only what the arrows on the map tell too
   for (const s of SIDES) {
-    const coming = comingArrivals(state).filter((a) => a.side === s);
+    const coming = comingArrivals(state, reader).filter((a) => a.side === s);
     const n = coming.reduce((k, a) => k + a.units.length, 0);
     const turns = Math.min(...coming.map((a) => a.turns));
     if (n) out.push(`${n} more ${sideIn(sc, s).name} unit${n === 1 ? '' : 's'} on the way, ${turns < 1 ? 'due this turn' : `the first in ${turns} turn${turns === 1 ? '' : 's'}`}.`);

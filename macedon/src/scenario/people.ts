@@ -49,6 +49,8 @@ const LIVES: Record<string, [page: string, years: string]> = {
   hannibal: ['Hannibal', '247–c. 183 BC'],
   laelius: ['Gaius_Laelius', 'c. 235–after 160 BC'],
   masinissa: ['Masinissa', 'c. 238–148 BC'],
+  sempronius: ['Tiberius_Sempronius_Longus_(consul_218_BC)', 'c. 260–210 BC'],
+  'publius-scipio': ['Publius_Cornelius_Scipio_(consul_218_BC)', 'died 211 BC'],
   varro: ['Gaius_Terentius_Varro', 'consul in 216 BC'],
   paullus: ['Lucius_Aemilius_Paullus_(consul_219_BC)', 'died 216 BC'],
   servilius: ['Gnaeus_Servilius_Geminus', 'died 216 BC'],

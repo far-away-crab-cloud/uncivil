@@ -8,6 +8,7 @@ import { GRANICUS } from './granicus';
 import { HYDASPES } from './hydaspes';
 import { ILIPA } from './ilipa';
 import { ISSUS } from './issus';
+import { TREBIA } from './trebia';
 import { TYRE } from './tyre';
 import { ZAMA } from './zama';
 import { isRandomBattle, randomBattleById } from './random';
@@ -17,7 +18,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, CANNAE, ILIPA, ZAMA];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, CANNAE, ILIPA, ZAMA];
 
 export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -60,11 +61,17 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
     persia:
       'A king from the west has come over the mountains with the army that took Persia. The king of Taxila, who is no friend of King Porus, has opened his city to him and joined him. He has asked King Porus to submit and pay tribute. King Porus has brought his army to the Hydaspes, and has watched the far bank for weeks while the Macedonians marched up and down it every night, making noise. Last night it rained, and they crossed.',
   },
+  [TREBIA.id]: {
+    macedon:
+      'This was to have been a war in Spain and in Africa. Instead Hannibal has walked out of Spain, across Gaul and over the Alps in the autumn, with elephants, which nobody had thought of because nobody would. He lost a great part of his army in the mountains, and the Gauls on this side have been filling it up again. Consul Publius Scipio met him with the horse on the Ticinus, and came back wounded. The other consul, Sempronius, has marched the length of Italy to join him by the Trebia. One of them wants to wait.',
+    persia:
+      'Hannibal left New Carthage in the spring. He has crossed the Pyrenees, the Rhone and the Alps, the last of them in fifteen days, and has come down into Italy with 20,000 foot, 6,000 horse and the elephants. The Romans who came to look at him on the Ticinus did not stay. Now both consuls are across the river Trebia from him with four legions, and one of them would like a battle before his year is out. Hannibal would like to give him one.',
+  },
   [CANNAE.id]: {
     macedon:
-      'Hannibal came over the Alps two years ago, and has beaten every army that was sent to meet him: at the Trebia in the snow, and at Lake Trasimene in the fog. Since then Rome has followed him about at a safe distance, which was sensible, and which nobody could stand any longer. This year the Senate has raised eight legions at once, which it had never done before, and sent both consuls with them. Hannibal has taken the grain store at Cannae. The army of Rome has come to take it back.',
+      'After the Trebia Hannibal beat another army at Lake Trasimene, in the fog, and killed the consul who led it. Since then Rome has followed him about at a safe distance, which was sensible, and which nobody could stand any longer. This year the Senate has raised eight legions at once, which it had never done before, and sent both consuls with them. Hannibal has taken the grain store at Cannae. The army of Rome has come to take it back.',
     persia:
-      'Hannibal has been in Italy for two years, with no town of his own and no road home. He has won at the Trebia and at Lake Trasimene, and the allies of Rome have still not left it. After Trasimene the Romans would not fight him. So he has taken their grain at Cannae, where the country is flat and his horsemen can ride, and has waited. Now they have come, all of them, with two consuls who do not agree about anything.',
+      'Hannibal has been in Italy for two years, with no town of his own and no road home. He has won every battle, and the allies of Rome have still not left it. After Trasimene the Romans would not fight him. So he has taken their grain at Cannae, where the country is flat and his horsemen can ride, and has waited. Now they have come, all of them, with two consuls who do not agree about anything.',
   },
   [ILIPA.id]: {
     macedon:
