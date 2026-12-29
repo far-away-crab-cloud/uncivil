@@ -1039,7 +1039,7 @@ remembered in your browser. Browsers only start audio after a click or key press
 
 The string band (`src/audio/stringBand.ts`) is a guitar, a banjo and a fiddle, which has the tune first; the second time the banjo picks it.
 
-**Another war can bring a band of its own.** `src/audio/instruments.ts` of its tree lists its instruments (single notes, with the pitch that was measured in each, and how they are played) and which of the engine's it borrows, and `ownBand.ts` arranges the tunes whose `style` is `own`. Rather Ancient has a lyre, reed pipes, pan pipes, low horns and a frame drum, with the engine's wooden flute and bugle. The notes are made with `SETTING=macedon npx tsx scripts/make-sounds.ts --notes --make` from `macedon/art/notes.ts`; those that were made and not used are in `macedon/art/notes-unused`. All of its battles share the same tunes.
+**Another war can bring a band of its own.** `src/audio/instruments.ts` of its tree lists its instruments (single notes, with the pitch that was measured in each, and how they are played) and which of the engine's it borrows, and `ownBand.ts` arranges the tunes whose `style` is `own`. Rather Ancient has a lyre, reed pipes, pan pipes, low horns and a frame drum, with the engine's wooden flute and bugle. The notes are made with `SETTING=macedon npx tsx scripts/make-sounds.ts --notes --make` from `macedon/art/notes.ts`; those that were made and not used are in `macedon/art/notes-unused`. A plucked note that pulses as it rings is rebuilt from its own overtones with `macedon/art/steady_note.py`. All of its battles share the same tunes.
 
 | Where | Tune | Notes |
 | --- | --- | --- |
