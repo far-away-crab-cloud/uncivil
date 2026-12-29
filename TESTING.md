@@ -27,6 +27,8 @@ npx playwright test --workers=1 -g "part of its name"
 
 The first time, `npx playwright install --only-shell chromium` as well. Pictures of what was on the screen are attached to the failed run on GitHub, and in `e2e-results` here. To hunt for one that fails now and then, put `SLOW=4` in front for a browser four times as slow, or add `--repeat-each=5`.
 
+**Before a pull request, run here** the type checks, lint and only the test files for what was changed. GitHub runs both games' whole suites once, before the merge: when something fails there, fix it and push again.
+
 **Keep the load light**: the computer is also used for playing the game. Run one kind of test at a time, never both at once, with few workers (`npx vitest run --maxWorkers=2`), and say so before anything heavier, such as repeated browser tests or `npm run sim` with many battles.
 
 The smoke tests are on again since 1.0.0. They were off for most of December 2026, when only the nightly run played the game in a browser and a broken screen could be live until then. The line that turns them off is in `deploy.yml`. Since 1.1.2 `main` does without them, so that the next version reaches `/next/` sooner: they come back there when it nears a release. The nightly run still plays every browser test on `main`.
