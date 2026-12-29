@@ -24,7 +24,7 @@ It has six battles, Chaeronea (August, 338 BC), the Granicus (May, 334 BC), Issu
 - [ ] Notes still to make, when there are ElevenLabs credits: a high natural trumpet, finger taps on the rim of a drum (`trumpet-E4`, `-A4`, `-D5`, `flute-F5`, `tak-3`, `tak-4` and `dum-3` in `macedon/art/notes.ts`), and a carnyx that growls, for Caesar's Gauls.
 - The sounds of an attack are recorded (`macedon/art/sounds.ts`, made with ElevenLabs): a clash of spears and shields, cavalry riding in, arrows. The rest is made by the engine as it plays (`src/audio/sfx.ts`).
 
-PixelLab: 46 generations for Gaugamela and the menus, 10 for the buildings, 20 for the Granicus (sixteen portraits and the river), 20 for Issus (sixteen portraits and the plain), 10 for the Persian Gates (the gorge), 10 for the Hydaspes (the river), 10 for Chaeronea (the plain).
+PixelLab: 46 generations for Gaugamela and the menus, 10 for the buildings, 20 for the Granicus (sixteen portraits and the river), 20 for Issus (sixteen portraits and the plain), 10 for the Persian Gates (the gorge), 10 for the Hydaspes (the river), 10 for Chaeronea (the plain), 49 for 37 more places of all the battles (one each, and twelve made again).
 
 ## The campaign
 
@@ -53,7 +53,7 @@ After the maps:
 - [ ] **The Persian Gates are not balanced.** Ten games of the computer against itself at six turns: the Macedonians won eight, on turn 5 or 6. At eight turns they won all ten.
 - [ ] **A battle that begins before sunrise shows no time of day**, in a year before Christ: the moon is worked out from a year of four figures (`timeOf` in `src/engine/clock.ts`). The Persian Gates begin at sunrise for that reason.
 - [x] **Pages for search engines**: 14 of them, made with the build ([SEO.md](../SEO.md), Another war's pages). `/macedon/` may be indexed since 1.8.1.
-- [ ] **Pictures of the places.** 7 of the 29 places on the maps have one; the page of the places shows the others by name.
+- [x] **Pictures of the places.** All 51 have one, and a test sees to it that a new one gets one too.
 - [x] **A battle names its sides** (`sides` on a battle, `sideIn` in `src/engine/sides.ts`): the rules, the battle screen, the summary, the scrolls and the list of battles use them.
 - [ ] **The second side has no name that fits all its battles.** A battle's own screens say "Indian" at the Hydaspes, the campaign's table and map and the list of replays too. The tabs of the Units, People and Achievements screens and the campaign of the second side still say "Persian" and "The Great King's Army", with an Indian battle in it: it wants a wider name once it leads Indians and Greeks.
 - [ ] **Indians look like Persians.** The Indian foot, horse and bowmen at the Hydaspes are drawn with the Persian figures, and Porus's chariots as scythed ones. Figures of their own would cost about 40 generations.
