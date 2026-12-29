@@ -182,6 +182,15 @@ export function setBalanceTest(on: boolean) {
   balanceTest = on;
 }
 
+/** Show commander orders: what the computer's commander tells each unit, on the map (ui/commanderOrders.ts). Until the page is closed. */
+let commanderOrders = false;
+
+export const getCommanderOrders = (): boolean => commanderOrders;
+
+export function setCommanderOrders(on: boolean) {
+  commanderOrders = on;
+}
+
 /**
  * Get crabby, for fun: a button that calls up the giant crab. In a battle it bursts out of the ground, and both
  * armies must fight it before they can fight each other again (engine/crab.ts); on the title screen it shows itself.

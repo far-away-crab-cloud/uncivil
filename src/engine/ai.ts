@@ -10,6 +10,7 @@ import { crabTarget, performAction, type UnitAction } from './actions';
 import { isShooter, throwsLeft } from './hits';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
+import { designOf, taskOf } from './commander';
 import { coverAt,
   hasFallen,
   attackRange,
@@ -245,8 +246,16 @@ function enemiesOf(state: GameState, side: Side): Unit[] {
   return state.units.filter((u) => u.side !== side);
 }
 
-/** Where this unit is trying to get to. */
-function goalsFor(state: GameState, u: Unit, order: AIOrder): Point[] {
+/** What the side's commander (commander.ts) has to ask of what is known here. */
+const staffOf = (state: GameState) => ({ orderOf: (u: Unit) => effectiveOrder(state, u), field: (type: UnitType, to: Point[]) => distanceField(state, type, to) });
+
+/** What waiting for the others takes off a tile that the enemy could hit, for a unit that is to gather first, and more for each full unit that could. */
+const WAITS = 3;
+/** What a fight away from the place a unit is to take counts less. */
+const ASTRAY = 3;
+
+/** Where this unit is trying to get to. `main`: the place that its army's commander goes for. */
+function goalsFor(state: GameState, u: Unit, order: AIOrder, main?: Objective): Point[] {
   if (order.kind === 'hold') return [u.home];
   if (order.kind === 'defend') return [{ x: order.x, y: order.y }];
   const exit = state.scenario.exit;
@@ -258,6 +267,7 @@ function goalsFor(state: GameState, u: Unit, order: AIOrder): Point[] {
   // Attack: go for capturable objectives if this side can win by capture,
   // otherwise toward the enemy army.
   const objs = state.objectives.filter((o) => o.capturedBy === u.side && o.owner !== u.side);
+  if (main && UNIT_STATS[u.type].canCapture) return [{ x: main.x, y: main.y }];
   if (objs.length && UNIT_STATS[u.type].canCapture) return objs.map((o) => ({ x: o.x, y: o.y }));
   const enemies = enemiesOf(state, u.side);
   if (UNIT_STATS[u.type].afoot && hasRule(state, 'dismount')) {
@@ -273,7 +283,8 @@ function goalsFor(state: GameState, u: Unit, order: AIOrder): Point[] {
   if (prize) return [{ x: prize.x, y: prize.y }];
   if (objs.length && enemies.length) {
     // Non-infantry attackers escort: head for enemies near the objective.
-    const near = [...enemies].sort((a, b) => manhattan(a, objs[0]) - manhattan(b, objs[0])).slice(0, 4);
+    const at = main ?? objs[0];
+    const near = [...enemies].sort((a, b) => manhattan(a, at) - manhattan(b, at)).slice(0, 4);
     return near.map((e) => ({ x: e.x, y: e.y }));
   }
   if (enemies.length) return enemies.map((e) => ({ x: e.x, y: e.y }));
@@ -712,11 +723,17 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   if (flames) return flames;
   const change = keepOff || plan || only ? null : changeHorses(state, u);
   if (change) return change;
-  const order = effectiveOrder(state, u);
+  const own = effectiveOrder(state, u);
+  const design = own.kind === 'attack' ? designOf(state, u.side, staffOf(state)) : null;
+  const task = design && taskOf(state, u, staffOf(state));
+  // a unit that is to keep a place is under orders to defend it, as if the battle had said so
+  const order: AIOrder = task?.as === 'keep' ? { kind: 'defend', x: task.place.x, y: task.place.y, radius: 1 } : own;
   const mortar = isMortar(state, u) ? attackRange(state, u, u) : null;
   const stats = state.scenario.unarmed?.includes(u.id) ? { ...UNIT_STATS[u.type], maxRange: 1 } : mortar ? { ...UNIT_STATS[u.type], minRange: mortar.min, maxRange: mortar.max } : throwsLeft(state, u) === 0 ? { ...UNIT_STATS[u.type], maxRange: 1 } : UNIT_STATS[u.type];
   const shooter = stats.maxRange > 1 && isShooter(u.type);
-  let goals = goalsFor(state, u, order);
+  // whoever has no task of its own, guns above all, goes along with the main attack, if there is one: a side that has to have all its places goes for them at once
+  const bound = task?.place ?? (state.scenario.needsAll?.includes(u.side) ? undefined : state.objectives.find((o) => o.id === design?.main));
+  let goals = goalsFor(state, u, order, bound);
   if (can(u.type, 'builds')) {
     const task = (order.kind === 'exit' && planLanding(state, u)) || planEngineer(state, u, order);
     if (task.action) return task.action;
@@ -773,6 +790,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     : undefined;
   const holding = inTrench && anchor !== null && manhattan(u, anchor) <= radius && !objectiveTaken && !rally;
 
+  // whoever the enemy can already get at is in the fight, and waits for nobody
+  const inReach = !!task?.waits && threatAt(state, u, u) > 0;
   const view = outlook(state, u);
   // On Normal and Hard it minds what the enemy could do to it next turn, unless the battle is about to be lost anyway.
   const sharp = isSharp(state);
@@ -807,6 +826,11 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       // the way off counts for far more than a fight, and so may an objective
       const press = order.kind === 'attack' && order.press && u.type === FOOT && state.objectives.some((o) => o.capturedBy === u.side && o.owner !== u.side) ? order.press : 1.5;
       pos += (here - d) * (order.kind === 'exit' ? (fights(u) ? 4 : 2.5) : press);
+      // those who are to gather come up, but not to where the enemy could get at them one by one
+      if (task?.waits && !inReach) {
+        const threat = threatAt(state, u, tile);
+        if (threat > 0) pos -= WAITS * (1 + threat);
+      }
     }
 
     if (shooter) {
@@ -872,6 +896,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       if (state.scenario.assault && tObj && !anchor && tObj.capturedBy === u.side && tObj.owner !== u.side) s += state.scenario.assault;
       // Hold-order units only strike things that came close to their post, but for guns that are there to fire over a hill.
       if (anchor && !engaged && !blindFire(state, u)) s -= 5;
+      // a fight that does nothing for the place it is to take is worth less, unless he is beside it, or nearer to the place than it is
+      if (task?.as === 'take' && !on && manhattan(t, u) > 2 && manhattan(t, task.place) > manhattan(u, task.place)) s -= ASTRAY;
       if (s > bestAttack) {
         bestAttack = s;
         bestTarget = t;
@@ -1102,9 +1128,13 @@ function giveWay(state: GameState, mine: Unit[]): UnitAction | null {
   return null;
 }
 
+/** What the commander of the side to move means to do this turn. Settled before anyone moves; asking again changes nothing. */
+export const settleDesign = (state: GameState) => designOf(state, state.active, staffOf(state));
+
 function chooseAction(state: GameState): UnitAction | null {
   const mine = state.units.filter((u) => u.side === state.active && !u.acted);
   if (!mine.length) return null;
+  settleDesign(state);
   const fuse = fireTheMine(state, mine);
   if (fuse) return fuse;
   const enemies = enemiesOf(state, state.active);

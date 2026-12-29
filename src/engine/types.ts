@@ -159,6 +159,8 @@ export interface Objective {
   owner: Side;
   /** Side that wins the battle by capturing it. */
   capturedBy: Side;
+  /** How much more than the others the army that takes it wants it, in turns of marching: for the computer's commander, where history went for one and not for another (commander.ts). */
+  worth?: number;
   /** Capture points left (20 at full); infantry reduce this by their displayed HP. */
   capturePoints: number;
   /** The unit that held it was driven off it this turn: nobody takes it before the turn ends (morale.ts). */
@@ -364,6 +366,8 @@ export interface Scenario {
   map: string[];
   /** In a replay from before the map was changed: a name for the map as it was (replay.ts). */
   oldMap?: string;
+  /** Who leads each army, by character id: when the computer moves it, it fights in their way (@setting/scenario/manners). */
+  chief?: Partial<Record<Side, string>>;
   /** The only side a player can lead: the other is the computer's, and two players cannot share the battle. */
   onlySide?: Side;
   /** The top left tile of Fort Sumter, which has a picture of its own, 5 by 4 tiles. */
@@ -715,6 +719,8 @@ export interface GameState {
   difficulty?: 'easy' | 'normal' | 'hard';
   /** Under Scouts' report: what `side` settled on, during the other side's turn, for its own next one. */
   plans?: { turn: number; side: Side; list: UnitPlan[] };
+  /** What the commander of a side that the computer moves means to do (commander.ts). */
+  designs?: Partial<Record<Side, Design>>;
   log: string[];
   /** The giant crabs on the field ("Get crabby", engine/crab.ts). */
   crabs?: Crab[];
@@ -734,6 +740,29 @@ export interface GameState {
   shotsFired?: number;
   /** Ground changed in the battle by engineers' work (engine/works.ts), in the order it was done. */
   works?: Work[];
+}
+
+/** A unit's part in the commander's design: to take a place, to keep one, or to wait behind those who take it. */
+export interface Task {
+  /** The objective's id. */
+  place: string;
+  as: 'take' | 'keep' | 'reserve';
+}
+
+/** What a side's commander means to do this turn (commander.ts). */
+export interface Design {
+  turn: number;
+  /** The objective that most of them go for. */
+  main: string | null;
+  /** Whether they go in. If not, they gather out of the enemy's reach. */
+  go: boolean;
+  /** The turn from which they have waited, and whether the first of them are up. */
+  since: number;
+  near?: boolean;
+  /** The strength that went in. */
+  sent: number;
+  /** By unit id. */
+  tasks: Record<string, Task>;
 }
 
 /** A tile changed by engineers: a bridge laid or burned, or earthworks dug. */

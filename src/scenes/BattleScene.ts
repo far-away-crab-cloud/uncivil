@@ -9,7 +9,7 @@ import { pitBank } from '../ui/pitBank';
 import { MAX_CRABS, canHitCrab, crabAlive, crabAt, crabById, crabDistance, crabMiddle, crabsInReach, crabTiles, crabTurn, inSmash, liveCrabs, spawnCrab, CRAB_HIT, CRAB_HIT_LUCK, CRAB_HP, CRAB_MISSILE, CRAB_MOVE, CRAB_SIZE, CRAB_SMASH, CRAB_SMASH_LUCK, FIRE_DAMAGE, LASER_DAMAGE, type Burn, type Crab, type CrabHit, type CrabTurn } from '../engine/crab';
 import { crabAnims, CRAB_METAL, CRAB_NAME, COMMANDER_BACK_TO_WAR, COMMANDER_CRAB_GONE, COMMANDER_RUDE_CRAB, crabClaimHeadline, crabClaimStory, crabWitnesses, CRAB_CLAIM_DECKS, crabHeadline, crabStory, CRAB_DECKS, crabLook, pick, COMMANDER_CRAB_LINES, CRAB_ZAP, ZAP, CRAB_CHARGING, CRAB_FIRING, CRAB_FX, CRAB_LASER_POSE, LASER_POSE_SCALE, CRAB_DYING, CRAB_TRIUMPH, CRAB_VOICE, crabVoice, CRAB_FACE, CRAB_FRAME, CRAB_KEY, CRAB_LINES, CRAB_POSE, CRAB_SPEAKER, risingSpeech, verseMs } from '../ui/crab';
 import { besideOrdnance, isOut, throwsRocks, volleysLeft, VOLLEYS } from '../engine/ammo';
-import { nextAIAction, settlePlans } from '../engine/ai';
+import { nextAIAction, settleDesign, settlePlans } from '../engine/ai';
 import { guardTarget } from '../engine/targets';
 import { planHolds, planOf } from '../engine/plans';
 import { hasHistory, historicalEnding, historicalMove, historicalTime, inPersonWith, nextHistoricalAction, type HistoricalMove } from '../engine/history';
@@ -102,7 +102,7 @@ import { CRAB_BAR, makeCrabBar } from '../ui/crabBar';
 import { makeEvalBar } from '../ui/evalBar';
 import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, linePlaces, lineStep, waterNear, worksThere } from '../engine/line';
 import { EAGER, engage, engageReach } from '../engine/attackMove';
-import { attackOrder, formation, groupAttack, groupMarch, groupTargets, joins, marchOrder, unitsInBox } from '../engine/group';
+import { attackOrder, formation, groupAttack, groupMarch, groupMove, groupTargets, joins, marchOrder, unitsInBox } from '../engine/group';
 import { marchLegs, marchStop, marchStops, routePath, stopsLeft, takesAt } from '../engine/march';
 import { sfx, type Voice } from '../audio/sfx';
 import { isSaying, onVoicesChanged } from '../audio/speech';
@@ -149,7 +149,7 @@ import { hasChin, talkingAt } from '../ui/chins';
 import { cutOutMouth } from '../ui/cutoutMouth';
 import { CROP, makeNewspaper, makePortrait } from '../ui/portraits';
 import { shake } from '../ui/shake';
-import { getBalanceTest, getPlayRecords, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
+import { getBalanceTest, getCommanderOrders, getPlayRecords, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
 import { commandLine } from '../war/command';
 import { bonusFor, BONUS_EFFECT, commanderOf, PROMOTION_BONUS, standsFirm, chargeOf, isLeaderless } from '../engine/bonus';
 import { corpsLabel, corpsOf, makeCorpsFlag, type CorpsEntry } from '../ui/corps';
@@ -158,6 +158,7 @@ import { labelKinds } from '../ui/labelKinds';
 import { drawBlocked } from '../ui/blocked';
 import { drawChain } from '../ui/chain';
 import { drawPlans } from '../ui/plans';
+import { drawOrders } from '../ui/commanderOrders';
 import { breathe } from '../ui/breathe';
 import { heldPlaces } from '../ui/heldPlaces';
 import { drawMarkers, drawPlaces, drawUnitOutlines, listenerOf, placesIn, type Marker, type Place } from '../ui/whereabouts';
@@ -782,6 +783,7 @@ export class BattleScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.PRE_RENDER, moveMarks));
     this.arrivalLayer = this.add.container(0, 0).setDepth(6);
     this.planArrows = this.add.graphics().setDepth(6);
+    this.orderMarks = this.add.container(0, 0).setDepth(8);
     const onMap = new Set(this.children.list);
     this.zoom = this.makeZoom();
     this.buildTopBar();
@@ -1695,7 +1697,9 @@ export class BattleScene extends Phaser.Scene {
     this.mode = 'busy';
     this.refreshPanel();
     const scripted = new Set<string>();
+    if (!this.state.scenario.tutorial && !this.replaying()) settleDesign(this.state);
     for (;;) {
+      this.showOrders(); // again after every move: the units are elsewhere, and an objective may have fallen
       if (this.ended()) return; // the crabs have won
       if (this.state.result) return this.gameOver();
       if (this.crabsCalled) {
@@ -3121,7 +3125,11 @@ export class BattleScene extends Phaser.Scene {
   /** The units chosen together, by id. */
   private group: string[] = [];
   /** The order that waits for a click on the map: whom to attack, or where to go. */
-  private groupAim: 'Attack' | 'Ranged attack' | 'March' | 'Attack move' | null = null;
+  private groupAim: 'Attack' | 'Ranged attack' | 'Move' | 'March' | 'Attack move' | null = null;
+  /** It is being shown where to go, and not whom to attack. */
+  private get groupGoes(): boolean {
+    return this.groupAim === 'Move' || this.groupAim === 'March' || this.groupAim === 'Attack move';
+  }
   /** The mouse button went down here, on the map: the first corner of a box, or a click. */
   private box: { from: Point; at: Point; tile: Point; more: boolean; drawn: boolean; to?: Point } | null = null;
   private boxLines: Phaser.GameObjects.Graphics | null = null;
@@ -3223,6 +3231,7 @@ export class BattleScene extends Phaser.Scene {
       offer('Attack', able((u) => groupAttack(this.state, u, false)), 'Then click the enemy that all of them should attack, or choose Any enemy. Each goes where it can attack from, and fights as it would alone: from a distance or hand to hand.', () => this.aimGroup('Attack'));
       offer('Ranged attack', able((u) => groupAttack(this.state, u, true)), 'Then click the enemy that all of them should attack, or choose Any enemy. They attack from 2 tiles away or more, and never hand to hand.', () => this.aimGroup('Ranged attack'));
       offer('Capture', able((u) => canCapture(this.state, u)), 'Go on to take the objective that a unit stands on.', () => void this.runGroup((u) => (canCapture(this.state, u) ? { unitId: u.id, to: here(u), then: 'capture' } : null)));
+      offer('Move', n, 'Then click where they should go. They keep their places beside each other. Each goes as far as it can this turn and stays there: on the next turn they wait for new orders.', () => this.aimGroup('Move'));
       offer('March', n, 'Then click where they should go. They keep their places beside each other. Those who cannot get there this turn march on by themselves each time you end the turn.', () => this.aimGroup('March'));
       offer('Attack move', able((u) => engageReach(this.state, u)), 'Like March, but each unit goes for any enemy that comes near it on the way.', () => this.aimGroup('Attack move'));
       offer('Wait', n, 'Stay without firing. They are done for this turn.', () => void this.runGroup((u) => ({ unitId: u.id, to: here(u), then: 'wait' })));
@@ -3243,14 +3252,14 @@ export class BattleScene extends Phaser.Scene {
     const right = Math.max(...units.map((u) => u.x));
     const mid = units.reduce((s, u) => s + u.y, 0) / n;
     const [side] = units.filter((u) => u.x >= right - 1).sort((a, b) => Math.abs(a.y - mid) - Math.abs(b.y - mid));
-    if (this.groupAim !== 'March' && this.groupAim !== 'Attack move') this.layMenu(this.deeds, side, [...units, ...this.groupFoes().keys()]);
+    if (!this.groupGoes) this.layMenu(this.deeds, side, [...units, ...this.groupFoes().keys()]);
     this.drawOverlay();
     this.refreshInfo();
   }
 
   /** Whom the group can attack, while that is being chosen or could be, and how many of it can. */
   private groupFoes(): Map<Unit, number> {
-    if (this.mode !== 'group' || this.turning || this.groupAim === 'March' || this.groupAim === 'Attack move') return new Map();
+    if (this.mode !== 'group' || this.turning || this.groupGoes) return new Map();
     const known = this.groupHits;
     const now = `${this.group.join()}|${this.groupAim}|${this.state.units.map((u) => `${u.id}${u.x},${u.y}${u.acted ? '.' : ''}`).join()}`;
     if (known?.key === now) return known.at;
@@ -3267,7 +3276,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Where each of the group would go with the pointer where it is. */
   private groupGoals(t: Point | null): Map<string, Point> {
-    if (!t || this.mode !== 'group' || (this.groupAim !== 'March' && this.groupAim !== 'Attack move')) return new Map();
+    if (!t || this.mode !== 'group' || !this.groupGoes) return new Map();
     const now = `${t.x},${t.y}|${this.group.join()}|${this.state.turn}`;
     if (this.goals?.key !== now) this.goals = { key: now, at: formation(this.state, this.groupUnits(), t) };
     return this.goals.at;
@@ -3277,7 +3286,8 @@ export class BattleScene extends Phaser.Scene {
   /** A click on the map while a group is chosen. */
   private onGroupTile(t: Point | null) {
     if (!t) return this.cancel();
-    if (this.groupAim === 'March' || this.groupAim === 'Attack move') return void this.marchGroup(t, this.groupAim === 'Attack move');
+    if (this.groupAim === 'Move') return void this.moveGroup(t);
+    if (this.groupGoes) return void this.marchGroup(t, this.groupAim === 'Attack move');
     const foe = [...this.groupFoes().keys()].find((u) => isTile(u, t));
     // with the orders open, a click on an enemy takes aim, as it does for one unit
     if (foe && !this.groupAim) return this.aimGroup('Attack');
@@ -3290,6 +3300,11 @@ export class BattleScene extends Phaser.Scene {
   private attackAll(target?: string) {
     const far = this.groupAim === 'Ranged attack';
     void this.runGroup((u) => groupAttack(this.state, u, far, target), attackOrder(this.state, this.groupUnits()), true);
+  }
+
+  private async moveGroup(t: Point) {
+    const goals = new Map(this.groupGoals(t));
+    await this.runGroup((u) => groupMove(this.state, u, goals.get(u.id)!), marchOrder(this.groupUnits(), goals));
   }
 
   private async marchGroup(t: Point, hunts: boolean) {
@@ -3400,7 +3415,7 @@ export class BattleScene extends Phaser.Scene {
     const goals = this.groupGoals(h);
     const foe = h && [...this.groupFoes()].find(([u]) => isTile(u, h));
     if (goals.size) out.push(goals.size === n ? 'Click to send them to the blue boxes.' : `Click to send ${goals.size} of them to the blue boxes. The others have no way there.`);
-    else if (this.groupAim === 'March' || this.groupAim === 'Attack move') out.push('Click where they should go.');
+    else if (this.groupGoes) out.push('Click where they should go.');
     else if (foe) out.push(`${foe[1]} of them can attack ${foe[0].name}.`);
     else if (this.groupAim) out.push('Click the enemy that all of them should attack, or choose Any enemy.');
     return out;
@@ -3432,7 +3447,7 @@ export class BattleScene extends Phaser.Scene {
     }
     if (this.mode === 'group') {
       // the key of an attack again: each unit on an enemy of its own
-      if (this.groupAim && id === orderAction(this.groupAim)) this.attackAll();
+      if (this.groupAim && !this.groupGoes && id === orderAction(this.groupAim)) this.attackAll();
       else if (!this.groupAim) this.giveOrder(id);
       return;
     }
@@ -3659,8 +3674,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * The dotted boxes of marches: under the pointer while a unit is selected, and the standing orders of the side
-   * to move. This turn's move is the usual blue; each later day is dotted, with its turn number where it ends.
+   * The dotted boxes of marches: under the pointer while a unit is selected, and the standing orders of the units that are
+   * chosen or pointed at: those of the whole army at once would cover the map. This turn's move is the usual blue; each later day is dotted, with its turn number where it ends.
    */
   private drawMarches(g: Phaser.GameObjects.Graphics) {
     this.marchLabels.removeAll(true);
@@ -3700,7 +3715,10 @@ export class BattleScene extends Phaser.Scene {
         this.marchLabels.add(this.add.text(centerX(p.x), centerY(p.y) - 5, `${first + day}`, { ...lettering(strong ? 16 : 14, 'bold'), color: '#fff8e0' }).setOrigin(0.5).setStroke('#101c44', 4));
       }
     };
-    for (const u of this.state.units) if (u.side === this.state.active && u.line && (u !== this.selected || !this.drawing)) works(u, u === this.selected, this.state.turn + (u.acted ? 1 : 0));
+    // one that has moved can't be selected any more, so pointing at it does as well
+    const shown = (u: Unit) => u.side === this.state.active && (u === this.selected || (this.mode === 'group' && this.group.includes(u.id)) || (!!this.hover && isTile(u, this.hover)));
+    // the lines of the others stay in sight while one is drawn, so that no tile is given out twice
+    for (const u of this.state.units) if (u.line && (this.drawing ? u !== this.selected && u.side === this.state.active : shown(u))) works(u, u === this.selected, this.state.turn + (u.acted ? 1 : 0));
     const drawn = this.drawnLine();
     if (drawn) works(drawn.unit, true, drawn.first);
     // standing orders, from where each marching unit stands now: its next day's march comes at the end of this
@@ -3711,7 +3729,7 @@ export class BattleScene extends Phaser.Scene {
       flags(u.via ?? []);
       if (path) days(marchLegs(this.state, u, path, -1), false, this.state.turn + (u.acted && !u.errand ? 1 : 0));
     };
-    for (const u of this.state.units) if (u.side === this.state.active && (u.errand || (u.march && u !== this.selected))) standing(u);
+    for (const u of this.state.units) if (shown(u) && (u.errand || (u.march && u !== this.selected))) standing(u);
     // once March is offered, the way stays in view until the answer: a finger can't point at the place first
     const asked = this.mode === 'menu' ? this.pendingMarch : null;
     if ((this.mode !== 'selected' && !asked) || !this.selected) return;
@@ -4053,6 +4071,16 @@ export class BattleScene extends Phaser.Scene {
     if (plans?.turn !== turn || plans.side === active) settlePlans(this.state);
   }
 
+  /** Show commander orders: those of the computer that is moving, or that moved last. */
+  private orderMarks!: Phaser.GameObjects.Container;
+
+  private showOrders() {
+    const { active } = this.state;
+    const side = [active, otherSide(active)].find((s) => this.controllers[s] === 'ai');
+    if (getCommanderOrders() && side && !this.player && !crabAlive(this.state) && !this.state.result) drawOrders(this, this.orderMarks, this.state, side);
+    else if (this.orderMarks.length) this.orderMarks.removeAll(true);
+  }
+
   private showPlans() {
     if (this.controllers[this.state.active] === 'human' && this.state.plans?.side !== this.state.active && !crabAlive(this.state) && !this.state.result) drawPlans(this.planArrows, this.state);
     else this.planArrows.clear();
@@ -4060,6 +4088,7 @@ export class BattleScene extends Phaser.Scene {
 
   private drawOverlay() {
     this.showPlans();
+    this.showOrders();
     this.drawLesson();
     this.refreshBack();
     this.drawGhosts();

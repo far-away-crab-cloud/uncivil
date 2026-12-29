@@ -2,6 +2,17 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.27.0
+
+- **The computer's army has a commander, in both games.** At the start of each turn it weighs the objectives by how far they are, who holds them and how many turns are left. It chooses one, sends enough units to take it, and leaves some behind for a place of its own that is in danger. The others may go for a second objective if they are enough for it.
+- **It gathers before it attacks.** Units that are ahead wait out of your reach until the rest are up, and then they go in together. They used to come one after the other. With little time left they do not wait.
+- **It minds the objective.** A fight that does not help to take it counts for less.
+- **Some generals fight in their own way.** McClellan at Antietam wants twice the enemy's strength before he attacks, waits longer, and keeps a quarter of his men back. Hood at Atlanta, Jonesborough and Franklin attacks sooner, and with fewer men.
+- **Show commander orders**, under Testing in the Advanced rules, puts on the map what he tells each unit.
+- Orders that a battle gives its units still come first, so armies that held their ground in history still do.
+- **Move, for several units at once.** They go as far as they can this turn towards the place you click, and then wait for new orders. March still takes them all the way.
+- **Routes of marching units** are on the map only for a unit that you select or point at, and no longer for the whole army at once.
+
 ## 1.26.0
 
 - **Civil War: muskets and bayonets.** Infantry, dismounted cavalry and engineers now fire at an enemy 2 tiles away, and he fires back if he can. Against an enemy beside them they use the bayonet, which does more damage. Sharpshooters reach 3 tiles, and fight back when somebody gets to them.
@@ -15,6 +26,10 @@ The major changes to how the game plays, by version, the latest first. The main 
 
 - **Orders to several units at once.** Drag a box over your units with the mouse, or hold Shift and click them, and give them all one order: attack, attack from a distance, march, attack move, wait, guard and more. A unit that cannot carry it out ignores it, keeps its action, and can be given another. Marching units keep their places beside each other. Undo takes back the whole order.
 - **Rather Ancient: attack units that give ground from the side.** They took 40% less damage from the first attack in a turn wherever it came from, because they turned to face it. Now only an attack on the front they had before it does less.
+
+## 1.24.1
+
+- **Words over units stay up longer.** "Charge!", "Driven back!" and the damage numbers are on screen for 2 seconds. **Unit text duration**, in Options, sets it from 1 to 5.
 
 ## 1.24.0
 

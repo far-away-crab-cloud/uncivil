@@ -116,3 +116,6 @@ export function groupMarch(state: GameState, u: Unit, goal: Point, hunts: boolea
   const takes = to.x === goal.x && to.y === goal.y && takesAt(state, u, to);
   return { action: { unitId: u.id, to: { x: to.x, y: to.y }, then: takes ? 'capture' : 'wait' }, march: takes ? [goal] : stopsLeft(path, stop, [goal]) };
 }
+
+/** Move: as far towards `goal` as it gets now, and it stays there: nothing is left of the order on the turns after this one. */
+export const groupMove = (state: GameState, u: Unit, goal: Point): UnitAction | null => groupMarch(state, u, goal, false)?.action ?? null;

@@ -66,7 +66,7 @@ describe('a replay from before cover blocked a shot', () => {
 
   it('goes as it did then, with units firing back over cover', () => {
     // a battle by the rules of then: with many guns, and cover in their way
-    const s = start({ ...findBattle('port-hudson-1863')!, fireRules: 0, oldReply: true, oldNerve: true, oldLead: true, oldRout: true, oldFront: true, oldHits: true }, 'standard', 1, false);
+    const s = start({ ...findBattle('port-hudson-1863')!, fireRules: 0, oldReply: true, oldNerve: true, oldLead: true, oldRout: true, oldFront: true, oldHits: true, oldAid: true, oldWire: true, oldShower: true, oldBlaze: true, oldBreak: true, oldWipe: true, oldWalls: true, oldRide: true, oldTend: true, oldPivot: true, oldCharge: true, oldFall: true, oldCover: true, oldPower: true, oldGive: true }, 'standard', 1, false);
     const recorder = new Recorder(s, { battle: 'port-hudson-1863', mode: 'watch', annihilation: false, advanced: s.scenario.advanced!, build: 'test' });
     playOut(s, recorder);
     const now = recorder.finish(s.result, 1);

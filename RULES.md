@@ -14,7 +14,7 @@ The units, the ground and the battles in these tables are the Civil War's. Those
 2. One unit to a tile. A unit is about a brigade, a few batteries or a ship.
 3. Distance is counted in steps up, down, left and right, never diagonally.
 4. A unit has up to 10 health. Inside the game it is kept from 0 to 100, and shown divided by ten and rounded up: 41 shows as 5. At 0 the unit is destroyed.
-5. A weaker unit hits less hard ([damage](#damage)). In Rather Ancient its attack power goes down in steps of 20%.
+5. A weaker unit hits less hard: its attack power goes down in steps of 20% ([damage](#damage)).
 
 ## 2. The turn
 
