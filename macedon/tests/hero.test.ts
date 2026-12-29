@@ -9,6 +9,7 @@ import { checkVictory, createGame, getUnit, STANDARD_RULES } from '@core/engine/
 import type { GameState, Unit, UnitType } from '@core/engine/types';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 import { GAUGAMELA } from '@setting/scenario/gaugamela';
+import { wearsCrown } from '@setting/ui/armySets';
 import { UNIT_GROUPS, UNIT_NOTES } from '@setting/ui/unitNotes';
 
 /** Gaugamela with only these units on it, each put where it is told. */
@@ -21,6 +22,11 @@ function field(...at: [string, number, number][]): GameState {
 const friendly = (s: GameState, u: Unit) => moraleMods(s, u, 0.2).filter((m) => m.why.includes('beside it'));
 
 describe('a hero', () => {
+  it('who wears a crown in his picture is Darius, and nobody else', () => {
+    const crowned = BATTLES.flatMap((sc) => sc.units.filter((u) => wearsCrown(u.type, sc.sides?.[u.side]?.people ?? u.side)).map((u) => inPersonWith(sc, u)?.id));
+    expect(crowned).toEqual(['darius', 'darius']);
+  });
+
   it('makes a friendly unit beside him steadier than any other friend does, and says who he is', () => {
     const s = field(['m_companions', 5, 5], ['m_royal', 5, 6], ['m_hypaspists', 5, 4]);
     expect(friendly(s, getUnit(s, 'm_companions')!)).toEqual([{ n: HERO_STEADIES, why: 'with Alexander beside it' }]);

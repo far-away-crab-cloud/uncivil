@@ -22,6 +22,9 @@ export const isArmySet = (s: UnitStyle): s is ArmySet => (ARMY_SETS as readonly 
 /** Whose soldiers the sheet has, a row for each, from the top: the two sides' own, then those that a battle names (`people` in its `sides`). */
 export const SET_PEOPLES: readonly string[] = ['macedon', 'persia', 'rome', 'carthage'];
 
+/** Whose figure of which kind wears a crown in the picture itself, so that the game draws no second one over it: the Great King in his chariot. */
+export const wearsCrown = (type: UnitType, people: string): boolean => type === 'hero' && people === 'persia';
+
 /** The columns of the sheet, as KINDS in macedon/art/build_art.py: every kind, then the man with the standard. */
 const KINDS: readonly (UnitType | 'colors')[] = ['pike', 'guard', 'hoplite', 'levy', 'lancer', 'lighthorse', 'horsearcher', 'javelin', 'archer', 'chariot', 'elephant', 'galley', 'ramship', 'transport', 'garrison', 'engine', 'hero', 'legion', 'triarii', 'warband', 'slinger', 'colors'];
 export const SET_COLUMNS = KINDS.length;

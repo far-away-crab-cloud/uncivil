@@ -2,6 +2,7 @@
 // from the war's own data; the sentences that are about the war and not about a battle, a person or a place are here.
 // Each war has its own in site.ts of its tree.
 
+import type { Style } from '../audio/tune';
 import type { Scenario, Side } from '../engine/types';
 
 /** How many there are of something on a page, for the sentences that count. */
@@ -55,6 +56,10 @@ export interface SiteWords {
   unitsEnd: string;
   /** The rows of the sheet of unit pictures (units/sets/giants.png) that each side has. */
   unitRows: number;
+  /** Who plays the tunes of each style, as a sentence. */
+  players: Partial<Record<Style, string>>;
+  /** The page of the tunes that can be heard there. */
+  music: (n: number) => PageWords;
   battles: (n: number, first: Scenario, last: Scenario, years: [string, string]) => PageWords;
   /** On a battle's page. */
   battle: {

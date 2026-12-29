@@ -137,6 +137,7 @@ import { BAR_H, drawBar, drawInfoPlate, PLATE_H, PLATE_Y, PLATES } from '../ui/t
 import { getTally, recordTest, resetTally, tallyDetail, tallyLine } from '../ui/balanceTest';
 import { centerX, centerY, clearFront, drawTerrain, drawUnitBoxes, liftMarks, makeArrivalArrow, makeGhostUnit, makeUnitCounter, makeUnitIcon, putInFront, tileX, tileY } from '../ui/draw';
 import { headOf } from '../ui/figures';
+import { wearsCrown } from '@setting/ui/armySets';
 import { frontPages, REALLY, type FrontPage } from '../ui/frontPages';
 import { loadPicture, loadPictures, showPapers } from '../ui/newspaper';
 import { CRAB_PRINT, PAPERS, realPicture } from '@setting/scenario/papers';
@@ -3503,8 +3504,8 @@ export class BattleScene extends Phaser.Scene {
     for (const u of this.state.units) {
       const mine = u.side === this.state.active;
       const v = makeUnitCounter(this, u, mine, corpsOf(this.state).byUnit.get(u.id), commands && awaitsOrders(this.state, u), veteranStars(this.state, u), isKeyUnit(this.state, u), spent(this.state, u), hasRule(this.state, 'reprisal') && standsFirm(this.state, u), volleysLeft(this.state, u));
-      // its army's commander is with it in person: a crown on top of its head, clear of the face
-      if (inPersonWith(this.state.scenario, u)) {
+      // its army's commander is with it in person: a crown on top of its head, clear of the face, unless the figure wears one already
+      if (inPersonWith(this.state.scenario, u) && !wearsCrown(u.type, u.people ?? u.side)) {
         const figure = v.list[0];
         const head = figure instanceof Phaser.GameObjects.Container ? headOf(figure) : { x: 0, y: -TILE * 0.5 };
         v.add(drawCrown(this, head.x - 9, head.y - 10, 18, 13));

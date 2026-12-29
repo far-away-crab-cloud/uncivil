@@ -4,9 +4,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { UNIT_STATS } from '@core/engine/data';
+import { PLAYED_TUNES } from '@core/audio/allTunes';
+import { SITE_WORDS } from '@setting/site';
 import { askedBattle, battleLink } from '@core/battleLink';
 import { BATTLES } from '@setting/scenario/index';
-import { addressOf, finishHome, jpegSize, openBattles, shotOf, SITE, sitePages, slug } from '../../scripts/site';
+import { addressOf, finishHome, jpegSize, madeFrom, openBattles, shotOf, SITE, sitePages, slug, tuneSource } from '../../scripts/site';
 import config from '../../vite.config';
 
 const { pages, copies, cuts } = sitePages(jpegSize, readFileSync('RULES.md', 'utf8'), readFileSync('CHANGES.md', 'utf8'));
@@ -18,7 +20,7 @@ describe('the pages', () => {
   it('has one for each battle, and those of the commanders, places, units and rules', () => {
     expect(openBattles()).toHaveLength(BATTLES.length);
     expect(pages.map((p) => p.file).sort()).toEqual(
-      ['battles/index.html', ...BATTLES.map((b) => `battles/${slug(b.title)}/index.html`), 'commanders/index.html', 'commanders/macedon/index.html', 'commanders/against-macedon/index.html', 'places/index.html', 'units/index.html', 'rules/index.html'].sort(),
+      ['battles/index.html', ...BATTLES.map((b) => `battles/${slug(b.title)}/index.html`), 'commanders/index.html', 'commanders/macedon/index.html', 'commanders/against-macedon/index.html', 'places/index.html', 'units/index.html', 'music/index.html', 'rules/index.html'].sort(),
     );
   });
 
@@ -70,6 +72,22 @@ describe('the pages', () => {
         expect(files.has(file), `${p.file} links to ${link}`).toBe(true);
         if (place) expect(pageOf(file), `${p.file} links to ${link}`).toContain(` id="${place}"`);
       }
+    }
+  });
+});
+
+describe('the page of the music', () => {
+  const html = pageOf('music/index.html');
+  const made = JSON.parse(readFileSync(`${SITE_WORDS.tree}/site/music/made.json`, 'utf8')) as Record<string, string>;
+
+  it('has every tune with a player, and its recording is of the tune as it is now', () => {
+    expect(one(html, /<section class="tune" id="([^"]*)"/g).sort()).toEqual(PLAYED_TUNES.map((t) => t.id).sort());
+    expect(Object.keys(made)).toEqual(PLAYED_TUNES.map((t) => t.id));
+    for (const t of PLAYED_TUNES) {
+      expect(made[t.id], `${t.id}: record it with scripts/site-music.ts`).toBe(madeFrom(t));
+      expect(html, t.id).toContain(`<audio controls preload="none" src="../music/${slug(t.title)}.m4a"`);
+      expect(readFileSync(tuneSource(t)).subarray(4, 11).toString('latin1'), t.id).toBe('ftypM4A');
+      expect(SITE_WORDS.players[t.style], t.style).toBeTruthy();
     }
   });
 });

@@ -55,6 +55,12 @@ export const SITE_WORDS: SiteWords = {
   }),
   unitsEnd: '',
   unitRows: 1,
+  players: { fife: 'Pipes and drums.', parlor: 'Flute, fiddle, cello and guitar, for want of an aulos and a lyre.', strings: 'Fiddle, banjo and guitar.', bugle: 'One trumpet.' },
+  music: (n) => ({
+    title: `The music of ${NAME}: the Song of Seikilos and ${n - 1} new tunes`,
+    description: `Listen to the ${n} tunes of ${NAME}, a free tactics game of ancient battles: the Song of Seikilos, the oldest complete tune that survives, and ${n - 1} written for the game in the old Greek scales.`,
+    intro: `These are the ${n} tunes that play in ${NAME}. No music that Alexander or Hannibal heard can still be played. The Song of Seikilos is the oldest complete tune there is, from a gravestone some centuries younger. The others were written for this game, in the old Greek scales, and all are played on single notes made with <a href="https://elevenlabs.io">ElevenLabs</a>.`,
+  }),
   battles: (n, first, last, [from, to]) => ({
     title: `${n} ancient battles you can play, ${first.title} to ${last.title.replace(/^The /, 'the ')} | ${NAME}`,
     description: `The ${n} battles of ${NAME}, from ${first.title} (${from}) to ${last.title.replace(/^The /, 'the ')} (${to}): what each one is, who fights it, and how it is won. Free to play in your browser.`,

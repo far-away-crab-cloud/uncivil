@@ -16,7 +16,7 @@ const NEW = 'Written for this game. No tune of the time survives.';
 export const TITLE_TUNE: TuneDef = {
   id: 'seikilos',
   title: 'The Song of Seikilos',
-  note: 'The oldest complete tune that survives, from a gravestone near Ephesus. It is some 400 years younger than the battle.',
+  note: 'The oldest complete tune that survives, from a gravestone near Ephesus. It is some 400 years younger than Alexander.',
   bpm: 66,
   style: 'parlor',
   where: 'menus',
