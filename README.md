@@ -450,15 +450,15 @@ the site's servers hand out their copy of the plain address for ten minutes afte
 in `files.json`. A service worker (`public/sw.js`, with `src/ui/offline.ts`) keeps them for playing without a network, but always asks
 the network for the page first, so an installed game updates in the same way. The dev server doesn't use it; `npm run build` and
 `npm run preview` do. One-time setup in the GitHub repo:
-**Settings > Pages > Source: GitHub Actions**, and **Settings > Environments > github-pages > Deployment branches: `main`**,
-and `v1.x` until 2.0.0 is out. The game is then at
+**Settings > Pages > Source: GitHub Actions**, and **Settings > Environments > github-pages > Deployment branches: `main`**.
+The game is then at
 `https://<your-user>.github.io/<repo-name>/`.
 
 ### Branches and releases
 
 - **Upstream first.** Every change goes into `main`. From there it is carried back, if it is needed, to `v1.x` or to an older branch of a release. A change is made on a release's branch alone only as an exception, where `main` has no use for it (the code it mends is gone there, say), and the pull request says that it is one: anything else made there would be lost in the next version.
 - **`main`** is the next version (its number is in `package.json`). Each time a pull request is merged and `main` passes its tests, the site is published again with `main` in the folder `/next/`, for trying out. The released game beside it does not change. `/next/` keeps its saves, options and offline files apart from the released game's (`src/store.ts`, `ROOM`), sends no play records, and asks search engines to leave it alone. The second game, at `/macedon/`, is published from `main` too.
-- **The released game**, at the top of the site, is the GitHub release marked **Latest**. It is built once, when the release is published, and what was built is attached to it (`site.tar.gz`). Until there is one from 2.0.0 on, it is the branch `v1.x`.
+- **The released game**, at the top of the site, is the GitHub release marked **Latest**. It is built once, when the release is published, and what was built is attached to it (`site.tar.gz`).
 - **Nothing is pushed to `main` or `v1.x` directly.** A change reaches either by a pull request against it, which is tested like any other: a branch on a fork, the tests green, the history in one line. GitHub refuses a push to either.
 - **A release:**
   1. A pull request against `main` that raises the version in `package.json` to that of the release (2.0.0), with its part of `CHANGES.md`.
@@ -466,7 +466,7 @@ and `v1.x` until 2.0.0 is out. The game is then at
   3. The tests and the screen smoke tests run on the tag. If they pass, and the tag has the number of `package.json`, the game that was built is attached to the release, and the site is published with it.
 - **A fix for the released game** is made on `main` first. If it cannot wait for the next release, it is picked (`git cherry-pick`) onto a branch for that line (`v2.x`, cut from the tag), with the next number (2.0.1) in `package.json` and its line in `CHANGES.md`, and released from there with the tag `v2.0.1`. `main` gets the same line in `CHANGES.md`, under the same number.
 - **To go back to an older release**, mark that one **Latest** on GitHub (its page, **Edit**), and run **Test and deploy** on `main` by hand (Actions, Run workflow).
-- **`v1.x`** still publishes the site when it changes, by its own copy of the workflow. Once 2.0.0 is out it has to be taken from the branches that may (**Settings > Environments > github-pages > Deployment branches**), or a change to it would put 1.x back.
+- **`v1.x`** is the branch of 1.0.8 and older. It is kept, but it may no longer publish the site: 2.0.0 took its place.
 - **The nightly tests** run on `main` only.
 
 ## Found by search engines
