@@ -430,14 +430,16 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
 
   // 3. Creeks. A step to a diagonal neighbour has no tile, so those are drawn as a ribbon.
   const slanting = (x: number, y: number) => DIAGONALS.filter(([dx, dy]) => isWet(at(x + dx, y + dy)) && !isWet(at(x + dx, y)) && !isWet(at(x, y + dy)));
+  /** Swamp, also where it is shallow enough for a ford. */
+  const inSwamp = (x: number, y: number) => at(x, y) === 'swamp' || (at(x, y) === 'ford' && SIDES.some(([dx, dy]) => at(x + dx, y + dy) === 'swamp'));
   const creekSides = (x: number, y: number) => openSides(x, y, (nx, ny) => isWet(at(nx, ny)));
   each((t, x, y) => {
-    if (isWet(t) && t !== 'water' && !sea(x, y) && !overWide(x, y) && !slanting(x, y).length) path(CREEK, creekSides(x, y), x, y);
+    if (isWet(t) && t !== 'water' && !sea(x, y) && !overWide(x, y) && !inSwamp(x, y) && !slanting(x, y).length) path(CREEK, creekSides(x, y), x, y);
   });
   for (const [ring, [usual, slantWidth, straightWidth]] of RIBBON.entries()) {
     const color = style === 'original' ? usual : colorsOf(style).ribbon[ring];
     each((t, x, y) => {
-      if (!isWet(t) || t === 'water' || sea(x, y) || overWide(x, y)) return;
+      if (!isWet(t) || t === 'water' || sea(x, y) || overWide(x, y) || inSwamp(x, y)) return;
       const slants = slanting(x, y);
       if (!slants.length) return;
       const open = creekSides(x, y);
@@ -459,6 +461,93 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
   }
   each((t, x, y) => {
     if (isWet(t) && t !== 'water' && !sea(x, y) && !overWide(x, y) && slanting(x, y).length) for (const [a, b] of [[7, 5], [8, 8], [7, 11]]) px(x, y, a, b, 1, 0.5, WATER_LIGHT);
+  });
+
+  // Ravines and swamps, each in one piece however many tiles it has. A ravine goes on under a road that crosses it.
+  const inRavine = (x: number, y: number) => at(x, y) === 'ravine' || (isRoad(at(x, y)) && [0, 1].some((i) => [i, i + 2].every((k) => at(x + SIDES[k][0], y + SIDES[k][1]) === 'ravine')));
+  const lowGround = (member: (x: number, y: number) => boolean, joins: (t: Terrain | null) => boolean, reach: number, color: (deep: number, lit: number, x: number, y: number) => string | null) => {
+    const lines: [number, number, number, number][] = [];
+    each((_, x, y) => {
+      if (!member(x, y)) return;
+      const [cx, cy] = [(x + 0.5) * S, (y + 0.5) * S];
+      lines.push([cx, cy, cx, cy]);
+      for (const [dx, dy] of [...SIDES, ...DIAGONALS]) {
+        const next = member(x + dx, y + dy) || (!(dx && dy) && joins(at(x + dx, y + dy)));
+        const off = !(dx && dy) && at(x + dx, y + dy) === null && member(x - dx, y - dy);
+        // around a corner, not across it
+        if ((next || off) && !(dx && dy && (member(x + dx, y) || member(x, y + dy)))) lines.push([cx, cy, cx + dx * S, cy + dy * S]);
+      }
+    });
+    if (!lines.length) return;
+    const wave = (a: number, b: number, k: number) => {
+      const [i, j] = [Math.floor(a / k), Math.floor(b / k)];
+      const [u, v] = [a / k - i, b / k - j].map((f) => f * f * (3 - 2 * f));
+      const mix = (m: number) => hash(i, j + m, 200 + k) * (1 - u) + hash(i + 1, j + m, 200 + k) * u;
+      return mix(0) * (1 - v) + mix(1) * v - 0.5;
+    };
+    /** How far inside its edge a pixel is; below 0 is outside. */
+    const depth = (a: number, b: number) => {
+      let near = Infinity;
+      for (const [x0, y0, x1, y1] of lines) {
+        const [ux, uy] = [x1 - x0, y1 - y0];
+        const f = ux || uy ? Math.max(0, Math.min(1, ((a - x0) * ux + (b - y0) * uy) / (ux * ux + uy * uy))) : 0;
+        near = Math.min(near, Math.hypot(a - x0 - f * ux, b - y0 - f * uy));
+      }
+      return reach - near + wave(a, b, 9) * 7 + wave(a, b, 4) * 3;
+    };
+    for (let b = 0; b < height * S; b++) {
+      for (let a = 0; a < width * S; a++) {
+        if (!lines.some(([x0, y0, x1, y1]) => a > Math.min(x0, x1) - 22 && a < Math.max(x0, x1) + 22 && b > Math.min(y0, y1) - 22 && b < Math.max(y0, y1) + 22)) continue;
+        const deep = depth(a + 0.5, b + 0.5);
+        if (deep < 0) continue;
+        const c = color(deep, depth(a + 2.5, b + 2.5) - deep, a, b);
+        if (!c) continue;
+        g.fillStyle = tone(c);
+        g.fillRect(a * ZOOM, b * ZOOM, ZOOM, ZOOM);
+      }
+    }
+  };
+  // steep banks, the one that the light from the upper left falls on paler than the one in its own shade, and a dark bottom
+  lowGround(inRavine, () => false, 11, (deep, lit, a, b) => {
+    const grain = hash(a, b, 210);
+    if (deep < 1.2) return snow ? '#dfe7ec' : '#8d8a4e';
+    if (deep > 8.5) return grain < 0.12 ? '#6a5a3e' : grain < 0.2 ? '#2c2519' : '#3b3223';
+    const step = Math.floor(deep / 2.4) % 2 === 0;
+    return lit > 0 ? (step ? '#453826' : '#382d1e') : step ? '#8a7350' : '#75603f';
+  });
+  // standing water with clumps of grass in it, more of them toward the edge
+  const clumps: [number, number, number, number][] = [];
+  each((_, x, y) => {
+    if (inSwamp(x, y)) for (let i = 0; i < 7; i++) clumps.push([(x + hash(x, y, i + 270)) * S, (y + hash(x, y, i + 280)) * S, 2 + hash(x, y, i + 290) * 2.5, hash(x, y, i + 300)]);
+  });
+  lowGround(inSwamp, (t) => t === 'river', 14, (deep, _lit, a, b) => {
+    if (deep < 1.5) return hash(a, b, 213) < 0.5 ? '#5a6634' : '#4b562d';
+    const on = clumps.find(([cx, cy, r]) => Math.hypot(a - cx, (b - cy) * 1.6) < r);
+    if (on) return b < on[1] - 0.5 ? (a % 2 ? '#7f8d48' : '#6b7a3c') : '#465329';
+    const under = clumps.some(([cx, cy, r]) => Math.hypot(a - cx, (b - cy - 1.5) * 1.6) < r);
+    if (under) return '#2c3a33';
+    return deep < 4 ? '#46563f' : hash(Math.floor(a / 5), b, 212) < 0.025 ? '#64796f' : '#3b4c43';
+  });
+  each((_, x, y) => {
+    if (at(x, y) !== 'swamp') return;
+    // reeds, and here and there a dead tree
+    for (let i = 0; i < 3; i++) {
+      const [a, b] = [2 + hash(x, y, i + 220) * 10, 6 + hash(x, y, i + 230) * 7];
+      for (let k = 0; k < 4; k++) {
+        const tall = 2 + hash(x, y, i * 4 + k + 240) * 2.5;
+        px(x, y, a + k * 0.8, b - tall, 0.5, tall, k % 2 ? '#8b9650' : '#5f7034');
+      }
+    }
+    if (hash(x, y, 260) < 0.55) {
+      const [a, b] = [4 + hash(x, y, 261) * 7, 10 + hash(x, y, 262) * 3];
+      px(x, y, a - 0.5, b, 2.5, 0.5, '#26332b');
+      px(x, y, a, b - 7, 1, 7, '#6b5d49');
+      px(x, y, a + 1, b - 7, 0.5, 7, '#40372b');
+      px(x, y, a - 2, b - 5, 2, 0.5, '#6b5d49');
+      px(x, y, a - 2, b - 6, 0.5, 1, '#6b5d49');
+      px(x, y, a + 1.5, b - 6, 1.5, 0.5, '#40372b');
+      px(x, y, a + 2.5, b - 7, 0.5, 1, '#40372b');
+    }
   });
 
   // 4. Railroads, which cross the roads

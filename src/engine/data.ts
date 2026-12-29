@@ -82,6 +82,8 @@ export const MAP_LEGEND: Record<string, Terrain> = {
   R: 'rock',
   '^': 'mountain',
   D: 'boulders',
+  v: 'ravine',
+  S: 'swamp',
   M: 'wall',
   b: 'breach',
   r: 'corn',

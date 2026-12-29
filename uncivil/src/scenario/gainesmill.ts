@@ -8,8 +8,8 @@
 //
 // Dialog is dramatized, with several lines adapted from what people remembered.
 //
-// Map legend:  .=fields  ==road  f=woods  h=hill  ~=river and deep swamp
-//              F=Boatswain's Swamp, where it can be crossed  B=bridge
+// Map legend:  .=fields  ==road  f=woods  h=hill  ~=river
+//              S=Boatswain's Swamp  F=where guns and horses can cross it  B=bridge
 //              o=house  *=Turkey Hill and Gaines's Mill
 
 import type { GameState, Scenario, Side } from '@core/engine/types';
@@ -27,7 +27,7 @@ export const GAINES_MILL: Scenario = {
     "General McClellan's Union army is so close to Richmond, the Confederate capital, that it can hear the church bells. General Robert E. Lee has commanded the army that defends the city for less than a month. He has left a handful of men in front of the city, " +
     "and has thrown everything else at the one Union corps north of the river. That corps is Brig. Gen. Fitz John Porter's, which waits for him on a hill behind a swamp.",
   history: GAINES_MILL_HISTORY,
-  terrainNames: { river: 'Chickahominy River', ford: "Boatswain's Swamp", road: 'Road', bridge: "Alexander's Bridge" },
+  terrainNames: { river: 'Chickahominy River', swamp: "Boatswain's Swamp", ford: "Ford in Boatswain's Swamp", road: 'Road', bridge: "Alexander's Bridge" },
   width: 22,
   height: 15,
   map: [
@@ -35,21 +35,21 @@ export const GAINES_MILL: Scenario = {
     '...f....f....=o...f...',
     '.f....========.....f..',
     'f..f..=..f..f=f..f...f',
-    '..o...=.f.FF~F~F..f...',
-    '.f=====f.F.f.=h..f..f.',
-    '*=....f.~ff.h=..oh..f.',
-    '.....f..Ff.h.*.h....f.',
-    '.f....f.~f.h.=..f...f.',
-    '...f..f.Ff..h=.f..f...',
-    'f.......~.f..=...f...f',
+    '..o...=.f.SSSFSS..f...',
+    '.f=====f.S.f.=h..f..f.',
+    '*=....f.Sff.h=..oh..f.',
+    '.....f..Sf.h.*.h....f.',
+    '.f....f.Sf.h.=..f...f.',
+    '...f..f.Sf..h=.f..f...',
+    'f.......S.f..=...f...f',
     '..f..f..F....=o..f..f.',
-    '.f....f.~.f..=f....f..',
+    '.f....f.S.f..=f....f..',
     '~~~~~~~~~~~~~B~~~~~~~~',
     '.f...f....f..=...f..f.',
   ],
   labels: [
     { text: 'Chickahominy River', aka: ['the river'], x: 5, y: 13, area: [[0, 13, 21, 13]] },
-    { text: "Boatswain's Swamp", aka: ['the swamp', 'that swamp', 'this swamp'], x: 8, y: 9.4, area: [[8, 4, 15, 12, '~F']] },
+    { text: "Boatswain's Swamp", aka: ['the swamp', 'that swamp', 'this swamp'], x: 8, y: 9.4, area: [[8, 4, 15, 12, 'SF']] },
     { text: 'Turkey Hill', aka: ['this hill', 'that hill', 'the hill'], x: 13, y: 7.6, area: [[11, 6, 15, 9]] },
     { text: 'McGehee house', x: 17, y: 6.6, area: [[16, 6, 16, 6]] },
     { text: 'Old Cold Harbor', x: 15.5, y: 0.6, area: [[14, 1, 14, 1]] },

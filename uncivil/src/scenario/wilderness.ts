@@ -12,7 +12,7 @@
 //
 // Dialog is dramatized, with several lines adapted from what people remembered.
 //
-// Map legend:  .=fields  ==road  #=unfinished railroad  f=woods  h=hill  ~=creek
+// Map legend:  .=fields  ==road  #=unfinished railroad  f=woods  h=hill  S=swamp of Wilderness Run
 //              s=earthworks  o=house or tavern  *=objective
 
 import type { GameState, Scenario, Side, UnitSpec } from '@core/engine/types';
@@ -50,7 +50,7 @@ export const WILDERNESS: Scenario = {
     'General Ulysses S. Grant meets General Robert E. Lee for the first time, in a forest in Virginia so thick that regiments fire at sounds. Each side can win it: the Union by ' +
     "taking Lee's headquarters, the Confederates by taking the crossroads on the Brock Road. In the real battle, nobody did.",
   history: WILDERNESS_HISTORY,
-  terrainNames: { river: 'Wilderness Run', lane: 'Earthworks', rail: 'Unfinished railroad' },
+  terrainNames: { swamp: 'Swamp of Wilderness Run', lane: 'Earthworks', rail: 'Unfinished railroad' },
   width: 22,
   height: 15,
   map: [
@@ -60,9 +60,9 @@ export const WILDERNESS: Scenario = {
     'ffffffs...ffff=offffff',
     '======================',
     'ffffffs...ff..f.=fffff',
-    'ff.ffffff.o~fo..=ff.ff',
-    'fffffffff.f~f...=fffff',
-    'ffff.f.oh.f~fff.=fff..',
+    'ff.ffffff.oSfo..=ff.ff',
+    'ffffffffS.fSf...=fffff',
+    'ffff.f.oh.fSfff.=fff..',
     'fff.fffffff..ffs=f====',
     'f.fofffff..*.===*==fff',
     '==============fs==fff.',

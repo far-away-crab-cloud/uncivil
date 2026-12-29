@@ -14,7 +14,7 @@
 //
 // Main source: Wikipedia's "Battle of Sailor's Creek".
 //
-// Map legend:  .=fields  ==road  f=woods  h=hill  ~=Little Sailor's Creek and Big Sailor's Creek  F=ford  B=bridge  o=house
+// Map legend:  .=fields  ==road  f=woods  h=hill  ~=Little Sailor's Creek and Big Sailor's Creek  S=where it is a swamp  F=ford  B=bridge  o=house
 
 import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 import { SAILORS_CREEK_HISTORY } from './sailorscreekHistory';
@@ -34,7 +34,7 @@ export const SAILORS_CREEK: Scenario = {
     "Richmond has fallen. What is left of General Lee's army is marching west through Virginia, day and night, toward a train with food on it. In the mud by Sailor's Creek the column has come apart in the middle, " +
     'and the Union general Philip Sheridan has ridden into the gap. Behind it, two more Union corps are coming down the road.',
   history: SAILORS_CREEK_HISTORY,
-  terrainNames: { river: "Sailor's Creek", house: 'Hillsman house' },
+  terrainNames: { river: "Sailor's Creek", swamp: "Swamp of Sailor's Creek", house: 'Hillsman house' },
   width: 22,
   height: 15,
   map: [
@@ -44,12 +44,12 @@ export const SAILORS_CREEK: Scenario = {
     '.f.f.~f.~.f.f.f.=.f..f',
     'f...~~..~~.f.ff.=..f.f',
     '..f.~.ff.~f..f..======',
-    '.f..~f...~~.f.f.=.f..f',
-    'f...~.hh..~..o.==..f.f',
-    '.f.~~.hhh.~.====f.f..f',
+    '.f..~f...SS.f.f.=.f..f',
+    'f...~.hh..S..o.==..f.f',
+    '.f.~~.hhh.S.====f.f..f',
     '..f~..====F==.f..f..f.',
-    'f..~f.=hhf~f..f.f...f.',
-    '..f~..=.f.~..f..f.f..f',
+    'f..~f.=hhfSf..f.f...f.',
+    '..f~..=.f.S..f..f.f..f',
     '===F======F===========',
     'f..~.f=.f.~f..f..f..f.',
     '.f.~..=.f.~..f...f.f..',
