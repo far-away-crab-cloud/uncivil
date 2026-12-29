@@ -4,7 +4,7 @@ import { ATTACK_BONUS, careerFactor, chargeOf, DEFEND_BONUS, hasBonus, moveOf, s
 import { veteranFactor } from './veterans';
 import { GIVE_CUT, giveGround, givesTo, gotAway, hasMorale, leadNews, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
 import { beginErrand, marchErrands } from './errand';
-import { angleDamage, angleOf, faceAll, faceAtFirst, guardsFace, meetAttack, meetsPikes } from './facing';
+import { angleAsItStands, angleDamage, angleOf, faceAll, faceAtFirst, guardsFace, meetAttack, meetsPikes } from './facing';
 import { noLosses, recordLoss } from './casualties';
 import { hazeNow, isBlinding, isHarsh, mire, openSky, turnWeather, wetPowder } from './weather';
 import { timeOf } from './clock';
@@ -906,6 +906,9 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   const before = defender.hp;
   const at = { x: defender.x, y: defender.y };
   if (usesPowder(state, attacker)) state.shotsFired = (state.shotsFired ?? 0) + 1;
+  // one that was to give ground cannot, before an attack at its side or from behind, though it turns to face it
+  const caught = !outright && !stray && !own && !!defender.yields && !state.scenario.oldGive && manhattan(attacker, defender) === 1 && !!angleAsItStands(state, attacker, defender);
+  if (caught) delete defender.yields;
   // the first attack on it in a turn by an enemy beside it finds it turned to face it
   const turned = !outright && !stray && meetAttack(state, attacker, defender);
   const charge = !outright && !stray && chargeBonus(state, attacker, defender) > 0;
@@ -938,6 +941,7 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   // or it was told to give ground: it goes back whatever the blow was, and he goes after it
   const stood = { x: attacker.x, y: attacker.y };
   const gave = back && defender.hp > 0 ? giveGround(state, attacker, defender, back) : undefined;
+  if (caught && !defender.routed) defender.yields = true; // before the next one that meets its front it does
   const result: AttackResult = {
     attackerId: attacker.id,
     defenderId: defender.id,

@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.25.0
+
+- **Orders to several units at once.** Drag a box over your units with the mouse, or hold Shift and click them, and give them all one order: attack, attack from a distance, march, attack move, wait, guard and more. A unit that cannot carry it out ignores it, keeps its action, and can be given another. Marching units keep their places beside each other. Undo takes back the whole order.
+- **Rather Ancient: attack units that give ground from the side.** They took 40% less damage from the first attack in a turn wherever it came from, because they turned to face it. Now only an attack on the front they had before it does less.
+
 ## 1.24.0
 
 - **Rather Ancient: attack power goes down in steps of 20%.** A unit has all of it with 9 or 10 health, 80% with 7 or 8, 60% with 5 or 6, 40% with 3 or 4, and 20% with 1 or 2. It used to lose 10% with every point of health. Its card shows the melee and ranged damage it has now.

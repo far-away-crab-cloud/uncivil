@@ -9,9 +9,9 @@ import type { GameState, Point, Side, Unit } from './types';
 
 /**
  * The best tile from which `unit` can strike each enemy this turn, by the enemy's id. It stays where it is if it can strike from there.
- * Otherwise the best cover comes first, then the greater distance, for one that shoots far, then the shorter march.
+ * Otherwise the best cover comes first, then the greater distance, for one that shoots far, then the shorter march. `least`: from no nearer than this.
  */
-export function strikes(state: GameState, unit: Unit): Map<string, Point> {
+export function strikes(state: GameState, unit: Unit, least = 1): Map<string, Point> {
   const best = new Map<string, { at: Point; worth: number }>();
   for (const { x, y, cost } of reachableTiles(state, unit).values()) {
     const stays = x === unit.x && y === unit.y;
@@ -19,6 +19,7 @@ export function strikes(state: GameState, unit: Unit): Map<string, Point> {
     const ground = terrainAt(state, x, y);
     const cover = coverAt(state, x, y) - (trapped(ground) ? 4 : 0);
     for (const t of targetsFrom(state, { ...unit, x, y, moved: unit.moved || !stays }, at)) {
+      if (manhattan(at, t) < least) continue;
       const worth = (stays ? 1e6 : 0) + cover * 1e4 + manhattan(at, t) * 100 - cost;
       const known = best.get(t.id);
       if (!known || worth > known.worth) best.set(t.id, { at, worth });

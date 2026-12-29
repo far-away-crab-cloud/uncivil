@@ -48,7 +48,7 @@ The full wording of these rules is in [RULES.md, chapter 16](../RULES.md#16-rule
 - **Hero:** a friendly unit beside him has 2 more Nerve. If he falls, the whole army makes a nerve check ([commanders](#7-commanders)), his units lose his command, and the battle goes on unless [the battle](#6-the-battles) says otherwise.
 - **Two throws:** legionaries can throw their javelins at a unit 2 tiles away, twice in a battle. They throw only when they attack, not in answer. The ammunition column of their card counts the throws, and after the second they have the sword only.
 - **Line relief:** legionaries and triarii can change places with a worn unit beside them that is one of the two, even if it has attacked this turn.
-- **Gives ground:** warriors can be told to step back. Until their next turn an attack on their front does 40% less damage and does not test their Nerve, and the attacker has to follow them.
+- **Gives ground:** warriors can be told to step back. Until their next turn an attack on their front does 40% less damage and does not test their Nerve, and the attacker has to follow them. An attack at their side or from behind does all of its damage, also when they turn to face it. They step to a tile where fewer enemies are beside them, so it can be a tile to the side.
 
 ## 3. Sieges
 

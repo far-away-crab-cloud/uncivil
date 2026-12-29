@@ -65,12 +65,34 @@ describe('giving ground', () => {
     const g = getUnit(s, 'gauls')!;
     expect(givesTo(s, { x: 9, y: 5 }, g)).toEqual({ x: 11, y: 5 });
     expect(givesTo(s, { x: 8, y: 5 }, g)).toBeNull();
-    g.faced = true; // it has turned to face somebody in front of it already
-    expect(givesTo(s, { x: 10, y: 4 }, g)).toBeNull();
+    expect(givesTo(s, { x: 10, y: 4 }, g)).toBeNull(); // though it would turn to face it
     const shut = game([gauls, legion, ...([[11, 5], [10, 4], [10, 6]] as const).map(([x, y], i) => unit(`wall${i}`, 'macedon', 'legion', x, y))]);
     expect(givesTo(shut, { x: 9, y: 5 }, getUnit(shut, 'gauls')!)).toBeNull();
     expect(strike(shut).attack!.gave).toBeUndefined();
     expect(at(shut, 'legion')).toEqual([9, 5]);
+  });
+
+  it('is no help at its side, though it turns to face the attack, and still is before the next one on its front', () => {
+    const units = [gauls, unit('north', 'macedon', 'legion', 10, 4), unit('later', 'macedon', 'legion', 14, 4)];
+    const facing = (s: GameState) => (Object.assign(getUnit(s, 'gauls')!, { facing: 'w' }), s);
+    const [soft, hard] = [facing(game(units)), facing(game(units, false))];
+    const [a, b] = [soft, hard].map((s) => strike(s, 'north').attack!);
+    expect(a.turned).toBe(true);
+    expect(a.gave).toBeUndefined();
+    expect(a.damage).toBe(b.damage);
+    const g = getUnit(soft, 'gauls')!;
+    expect(g.facing).toBe('n');
+    // in a replay from before, it gave ground
+    const old = facing(game(units));
+    old.scenario = { ...old.scenario, oldGive: true };
+    expect(strike(old, 'north').attack!.gave).toBeDefined();
+    // the one in front of it now is met as ever
+    Object.assign(g, { hp: 100 });
+    delete g.pinned;
+    delete g.routed;
+    g.yields = true;
+    expect(givesTo(soft, { x: g.x, y: g.y - 1 }, g)).not.toBeNull();
+    expect(givesTo(soft, { x: g.x - 1, y: g.y }, g)).toBeNull();
   });
 
   it('is said on its card', () => {
