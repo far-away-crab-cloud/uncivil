@@ -533,6 +533,8 @@ export class BattleScene extends Phaser.Scene {
   /** How many of its rows are left empty, from the first, because the details of a unit reach down over them. */
   private logCovered = 0;
   private logLineH = 1;
+  /** Where the room for the log ends, which may be a little below its last whole row. */
+  private logFoot = 0;
   /** How many lines of the log fit above the buttons. */
   private logRoom = 0;
   /** The log opened upward, over the panel, while the mouse is on it. */
@@ -5800,7 +5802,8 @@ export class BattleScene extends Phaser.Scene {
     const line = two - text.setText('Ag').height;
     this.logLineH = line;
     const stepper = !this.player && !this.state.scenario.tutorial; // built after this
-    this.logRoom = Math.floor((GAME_H - (stepper ? 72 + STEPPER : 74) - y) / line);
+    this.logFoot = GAME_H - (stepper ? 72 + STEPPER : 74);
+    this.logRoom = Math.floor((this.logFoot - y) / line);
     const h = this.logRoom * line;
     text.setText('').setWordWrapWidth(w - 20);
     this.logBar = makeScrollbar(this, x + w - 14, y + 5, h - 12, {
