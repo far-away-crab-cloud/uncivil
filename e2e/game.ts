@@ -199,7 +199,9 @@ export class Game {
     await this.hurry();
     await expect.poll(async () => {
       const mode = await this.battle((b) => b.mode);
-      if (mode !== 'idle' && mode !== 'over') await this.page.keyboard.press('Space');
+      // a press that comes just after the last line has gone selects the next unit: let go of it, or every further one selects another
+      if (mode === 'selected') await this.page.keyboard.press('Escape');
+      else if (mode !== 'idle' && mode !== 'over') await this.page.keyboard.press('Space');
       return mode;
     }, { message: 'everything is said', timeout: 60_000, intervals: [50] }).toMatch(/^(idle|over)$/);
   }
