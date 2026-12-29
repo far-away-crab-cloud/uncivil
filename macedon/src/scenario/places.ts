@@ -30,6 +30,21 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Piacenza', own: false,
   },
   {
+    id: 'trasimene', name: 'Lake Trasimene', where: 'In Umbria, west of Perugia', on: 'trasimene-217bc',
+    about: 'The largest lake of the Italian peninsula, and only some twenty feet deep. No river runs out of it, so its shore has moved in and out, and nobody is certain where the road ran in 217 BC. A stream on the north side is called Sanguineto, for the blood.',
+    page: 'Lake_Trasimeno', own: true,
+  },
+  {
+    id: 'the-way-in', name: 'The way in', where: 'By Borghetto, where the hills come down to the water', on: 'trasimene-217bc',
+    about: 'A narrow place between the hills and the lake. Hannibal left it open and unwatched until the last Roman was through, and then sent his horse to close it.',
+    page: 'Battle_of_Lake_Trasimene', own: false,
+  },
+  {
+    id: 'hannibals-hill', name: "Hannibal's hill", where: 'At the far end of the shore, by Tuoro', on: 'trasimene-217bc',
+    about: 'He put his camp here in plain sight, across the road, with the Libyans and Spaniards. The Romans marched toward the camp that they could see.',
+    page: 'Tuoro_sul_Trasimeno', own: false,
+  },
+  {
     id: 'cannae', name: 'The plain of Cannae', where: 'By the river Ofanto in Apulia, not far from Barletta', on: 'cannae-216bc',
     about: 'Hannibal had taken the hill of Cannae for the grain that the Romans kept there. The plain below it is flat and without trees, which suited his horsemen. There is a museum on the hill now, and a column on the edge of it that looks out over the field.',
     page: 'Cannae', own: true,
@@ -232,7 +247,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
+const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;
