@@ -5,10 +5,10 @@ import * as Phaser from 'phaser';
 import { liveCrabs } from '../engine/crab';
 import { strength } from '../engine/rules';
 import type { GameState } from '../engine/types';
-import { CRAB_KEY, CRAB_POSE } from './crab';
+import { CRAB_KEY, CRAB_NAME, CRAB_POSE, CRAB_SHELL } from './crab';
 import { getSideLetters } from './settings';
 import { lettering, SIDE_COLORS } from './theme';
-import { FIRST, SECOND } from '../engine/sides';
+import { FIRST, SECOND, SIDE } from '../engine/sides';
 
 /** Barnacles and seaweed: eight cells of 32 pixels, four of barnacles, two of hanging weed, then two of growing weed. */
 const GROWTHS = 'crab-growths';
@@ -37,7 +37,7 @@ export function crabShare(state: GameState): number {
 export const CRAB_BAR = { x: 4, y: 2, h: 44 };
 
 /** Room for the crab's name and chance. */
-const WORDS = 320;
+const WORDS = 112 + 13 * CRAB_NAME.length;
 
 /** The crab's side at its full width, drawn once: the bar shows as much of it as the crab has. */
 function shellPicture(scene: Phaser.Scene, w: number, h: number): string {
@@ -51,6 +51,12 @@ function shellPicture(scene: Phaser.Scene, w: number, h: number): string {
   const picture = (name: string) => (scene.textures.exists(name) ? (scene.textures.get(name).getSourceImage() as HTMLImageElement) : null);
   const shell = picture(SHELL);
   if (shell) for (let x = 0; x < w; x += CELL) for (let y = 0; y < h; y += CELL) ctx.drawImage(shell, x, y);
+  if (CRAB_SHELL) {
+    ctx.globalCompositeOperation = 'color';
+    ctx.fillStyle = CRAB_SHELL;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+  }
   // old and dark, so that the crab, its growths and the words stand out
   ctx.fillStyle = 'rgba(40, 10, 6, 0.5)';
   ctx.fillRect(0, 0, w, h);
@@ -91,7 +97,7 @@ export function makeCrabBar(scene: Phaser.Scene, state: () => GameState, w: numb
   // it walks along the bar, keeping the line
   const crab = scene.textures.exists(CRAB_KEY) ? scene.add.sprite(0, h / 2, CRAB_KEY, CRAB_POSE.stand).setScale(0.5) : null;
   const badge = (letter: string) => scene.add.text(0, h / 2, letter, { ...lettering(16, 'bold'), color: '#fff8e0' }).setStroke('#101c44', 4).setOrigin(0.5);
-  const letters = [badge('U'), badge('C')];
+  const letters = [badge(SIDE[FIRST].letter), badge(SIDE[SECOND].letter)];
   layer.add([back, shell, front, ...letters, crabWords, restWords, ...(crab ? [crab] : [])]);
 
   let shown = 0.5; // everyone else's share, as drawn
@@ -111,7 +117,7 @@ export function makeCrabBar(scene: Phaser.Scene, state: () => GameState, w: numb
     crab?.setX(Phaser.Math.Clamp(split, 30, w - 30));
     const pct = Math.round(shown * 100);
     const n = liveCrabs(state()).length;
-    crabWords.setText(`${n > 1 ? `${n} GIANT ENEMY CRABS` : 'GIANT ENEMY CRAB'} ${100 - pct}%`);
+    crabWords.setText(`${n > 1 ? `${n} ${CRAB_NAME.toUpperCase()}S` : CRAB_NAME.toUpperCase()} ${100 - pct}%`);
     restWords.setText(`EVERYONE ELSE ${pct}%`);
     // a side with little room keeps its number, and with less, nothing
     const fit = (t: Phaser.GameObjects.Text, room: number, short: string) => {

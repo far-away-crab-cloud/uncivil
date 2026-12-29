@@ -2,8 +2,8 @@
 // game console. A pulse-wave lead, a thinner pulse arpeggio, a triangle bass and noise drums, all from band.ts.
 // It loops without a gap for as long as the crab lives. Original music, written for this game.
 
-import type { Cue, Performance } from './arrange';
-import type { TuneDef } from './tune';
+import type { Cue, Performance } from '@core/audio/arrange';
+import type { TuneDef } from '@core/audio/tune';
 
 const BPM = 168;
 const STEP = 60 / BPM / 4; // a sixteenth note

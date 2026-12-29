@@ -109,6 +109,20 @@ export class SfxSynth {
     }
   }
 
+  /** Heavy bronze joints turning: a groan with a squeal over it. */
+  creak(at: number) {
+    const f = rand(70, 95);
+    this.tone(at, 0.22, 0.07, 'sawtooth', f, f * 1.5, 0.04);
+    this.tone(at + 0.03, 0.17, 0.018, 'sawtooth', f * 11, f * 13, 0.05);
+  }
+
+  /** A blow on hollow bronze: it rings on overtones that do not fit each other, as a bell's do. */
+  clang(at: number) {
+    const f = rand(190, 230);
+    this.noise(at, 0.02, 0.4, { type: 'highpass', freq: 3000, attack: 0.001 });
+    [1, 2.76, 5.4, 8.93].forEach((k, i) => this.tone(at, 1.1 / (1 + i * 0.7), 0.13 / (1 + i), 'sine', f * k, f * k * 0.995));
+  }
+
   /** A soft beep for selecting units, pressing buttons and ending the turn. */
   beep(at: number) {
     this.tone(at, 0.16, 0.18, 'sine', 740, 740, 0.012);

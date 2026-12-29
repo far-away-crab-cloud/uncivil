@@ -5,7 +5,7 @@
 import { arrange, type Performance } from './arrange';
 import { Band } from './band';
 import { patter } from './brevet';
-import { crabPerformance, CRAB_TUNE } from './crabTune';
+import { crabPerformance, CRAB_TUNE } from '@setting/audio/crabTune';
 import { fieldMusic } from './fieldMusic';
 import { loudness } from '../ui/settings';
 import { loneBugle, parlor } from './parlor';

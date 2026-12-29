@@ -1,0 +1,14 @@
+Giant bronze crab
+=================
+
+Made with PixelLab (edit_image) from the red crab's three pictures, uncivil/src/assets/crab: the same poses in the same places, so that
+the engine can show either. In use as macedon/src/assets/crab/*.png, unchanged.
+
+What was asked for: "a giant ancient Greek bronze automaton of a crab, like Talos: shell, claws and legs of polished golden bronze plates
+with rivets, green verdigris in the joints, a Greek key band engraved around the rim of the shell, a crimson horsehair helmet crest like a
+hoplite's on top of its shell, glowing amber eyes. No red or orange shell left, no khaki armor. Keep exactly the same pose, silhouette,
+size, position, pixel art style and dark outline." For the laser: "Keep the glowing blue eyes and the blue lightning crackling over it."
+
+  poses.png     384x256, four frames of 192x128: standing, scuttling, striking, hurt
+  portrait.png  256x256, for the speech box
+  laser.png     256x256, charging its laser eyes

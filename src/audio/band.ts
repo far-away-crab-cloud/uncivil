@@ -258,7 +258,7 @@ export class Band {
     src.stop(at + dur + 0.01);
   }
 
-  // --- 8-bit voices, for the giant crab's boss music (crabTune.ts) ---
+  // --- 8-bit voices, for the giant crab's boss music (a war's audio/crabTune.ts) ---
 
   private pulses = new Map<number, PeriodicWave>();
   private chipBus: AudioNode | null = null;
@@ -314,6 +314,28 @@ export class Band {
     osc.connect(g).connect(this.chipOut());
     osc.start(at);
     osc.stop(end + 0.01);
+  }
+
+  /** A buzzing bass note: a sawtooth through a filter that snaps shut. `open` is how far it opens, 0-1. */
+  buzz(midi: number, at: number, dur: number, vol: number, open: number) {
+    const ctx = this.ctx;
+    const f = midiHz(midi);
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.value = f;
+    const filt = ctx.createBiquadFilter();
+    filt.type = 'lowpass';
+    filt.Q.value = 9;
+    filt.frequency.setValueAtTime(f * (3 + 13 * open), at);
+    filt.frequency.exponentialRampToValueAtTime(f * 1.5, at + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(vol, at + 0.004);
+    g.gain.setValueAtTime(vol, at + dur - 0.02);
+    g.gain.linearRampToValueAtTime(0, at + dur);
+    osc.connect(filt).connect(g).connect(this.chipOut());
+    osc.start(at);
+    osc.stop(at + dur + 0.01);
   }
 
   /** Chip drums: a kick that drops in pitch, a snare of noise with a snap, or a short hiss of a hi-hat. */
