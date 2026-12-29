@@ -40,6 +40,17 @@ export const COMMANDS: Record<string, Command[]> = {
       corps("Mago's Ambush", 'Mago', 'p_mago p_magofoot'),
     ]),
   ],
+  // Polybius 3.83 and Livy 22.4 to 22.6
+  'trasimene-217bc': [
+    army('Roman Army', 'Flaminius', 'm_flaminius m_velites m_horse m_van1 m_van2 m_allies1 m_allies2 m_allies3', [
+      corps('The Legions', 'Centurion', 'm_hastati1 m_hastati2 m_principes1 m_principes2 m_triarii'),
+    ]),
+    army('Army of Hannibal', 'Hannibal', 'p_hannibal p_slingers1 p_javelins p_spaniards1 p_spaniards2', [
+      corps('Libyans', 'Libyan captain', 'p_libyans1 p_libyans2'),
+      corps('Celts', 'Celtic chief', 'p_celts1 p_celts2 p_celts3 p_insubres'),
+      corps('Horse', 'Maharbal', 'p_maharbal p_numidians'),
+    ]),
+  ],
   // Polybius 3.113 to 3.116; Maharbal is Livy's (22.46)
   'cannae-216bc': [
     army('Roman Army', 'Varro', 'm_allied1 m_allied2', [

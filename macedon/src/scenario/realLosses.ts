@@ -79,6 +79,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Consul Sempronius wrote to Rome that there had been a battle, and that the weather had prevented a victory. The truth came after the letter.',
   },
+  'trasimene-217bc': {
+    strength: {
+      macedon: { text: 'not counted; two legions with their allies, about 25,000', men: 25000 },
+      persia: { text: 'not counted; perhaps 50,000', men: 50000 },
+    },
+    losses: {
+      macedon: { total: '15,000 killed, and more than 15,000 taken (Polybius)' },
+      persia: { total: '1,500 (Polybius) or 2,500 (Livy)' },
+    },
+    note: 'Hannibal had the body of Consul Flaminius looked for, to bury it, and it was not found. The numbers of the Romans do not add up: together the killed and the taken are more than two legions.',
+  },
   'cannae-216bc': {
     strength: {
       macedon: { text: '80,000 foot and more than 6,000 horse (Polybius)', men: 86000 },

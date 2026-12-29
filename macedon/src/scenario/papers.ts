@@ -301,6 +301,38 @@ export const PAPERS: Record<string, BattlePapers> = {
     // no picture yet: the scroll is printed without one
     pictures: {},
   },
+  'trasimene-217bc': {
+    place: 'Lake Trasimene, in Etruria',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Lake_Trasimene',
+    realWinner: 'persia',
+    won: {
+      macedon: {
+        headline: 'Hannibal Is Beaten at the Lake',
+        deck: 'He had hidden behind every hill, and it was not enough.',
+        text: 'The herald of the Romans announces: at Lake Trasimene Hannibal fell upon the army of Consul Flaminius out of the mist, from the front, the left and the rear, and has been beaten. The consul had been told by his horse, by a standard and by all his officers not to go. He wishes it to be known that he went.',
+      },
+      persia: {
+        headline: 'A Consul and His Army Are Gone',
+        deck: 'It took one morning.',
+        text: 'The herald of Carthage announces: at Lake Trasimene, in Etruria, Hannibal has destroyed the army of Consul Flaminius on the road between the hills and the water. The allies of Rome who were taken have been sent home without a ransom, and told that he has come to fight the Romans, and not them.',
+      },
+    },
+    onTime: {
+      macedon: {
+        headline: 'The Mist Lifts, and the Army Is Still There',
+        deck: 'Three hours by the lake, and nobody could see a thing.',
+        text: 'The herald of the Romans announces: the army of Consul Flaminius was attacked at Lake Trasimene this morning, in a mist, by enemies whom it could hear but not see. It stood where it was until the sun came through. Then it could see the enemy, and the road, and it has taken the road.',
+      },
+    },
+    history: {
+      headline: 'Hannibal Destroys Flaminius at Lake Trasimene',
+      deck: 'An army was the bait, and an army was caught.',
+      text: 'Hannibal marched past Consul Flaminius, burned the farms, and hid his whole army overnight on the hills along the north shore of Lake Trasimene. The consul followed him in at dawn without scouts, in a mist. When the head of the column came to Hannibal\'s hill he attacked everywhere at once. The Romans fought where they stood, for nearly three hours. Flaminius was killed by horsemen of the Celts. Many of his men went into the lake up to their necks. Six thousand in the van broke through, and were surrounded the next day.',
+      losses: '15,000 Romans were killed, says Livy, who follows Fabius, a senator of that time; Polybius has as many again taken. Hannibal lost 1,500 men (Polybius) or 2,500 (Livy), most of them Celts.',
+    },
+    // no picture yet: the scroll is printed without one
+    pictures: {},
+  },
   'cannae-216bc': {
     place: 'Cannae, Apulia',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Cannae',

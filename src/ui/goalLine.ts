@@ -1,6 +1,6 @@
 // The objectives as a phone has them, in one line under the turn.
 
-import type { Side } from '../engine/types';
+import type { Scenario, Side } from '../engine/types';
 import { SIDES, sideIn, oneOrManyIn, bareSideIn, type NamesSides } from '../engine/sides';
 
 /** The sides in as few letters as it takes: those on their units, if the player has them on. */
@@ -36,6 +36,15 @@ export function flagshipGoal(owner: Side, viewer: Side | null, ship: boolean, ba
   if (viewer === null) return `${sideDoes(owner, 'lose', battle)} if ${ship ? 'she sinks' : 'they are destroyed'}`;
   if (viewer === owner) return `You lose if ${ship ? 'she sinks' : 'they are destroyed'}`;
   return ship ? 'Sink her to win' : 'Destroy them to win';
+}
+
+/** The one unit that a battle without places to capture is lost with: a flagship, or a commander (`heart`). Null if there is none, or one on each side. */
+export function preciousUnit(sc: Pick<Scenario, 'flagship' | 'heart' | 'objectives' | 'annihilation' | 'units'>): { side: Side; unit: string; name: string } | null {
+  if (sc.flagship) return sc.flagship;
+  const hearts = SIDES.filter((s) => sc.heart?.[s]);
+  if (sc.annihilation || sc.objectives.length || hearts.length !== 1) return null;
+  const { unit } = sc.heart![hearts[0]]!;
+  return { side: hearts[0], unit, name: sc.units.find((u) => u.id === unit)!.name };
 }
 
 /** A side's words in a line with fewer letters: "Conf. win in" for "Confederates win in", or "C wins in" with the letters on. */

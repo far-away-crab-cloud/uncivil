@@ -18,6 +18,8 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   // Arrian counts 310 Macedonian dead at the Hydaspes (5.18.3), Diodorus nearly 1,000 (17.89.3)
   // Hannibal lost few men at the Trebia, says Polybius, and most of them Celts (3.74.10). Ten thousand Romans got away
   'trebia-218bc': { macedon: [40, 55], persia: [55, 70] },
+  // At Lake Trasimene Hannibal lost 1,500 men, says Polybius (3.85.5), or 2,500, says Livy (22.7). Six thousand Romans broke through
+  'trasimene-217bc': { macedon: [35, 45], persia: [50, 65] },
   // Polybius counts about 5,700 of Hannibal's dead at Cannae (3.117.6), and of the Romans nearly everybody
   'cannae-216bc': { macedon: [45, 60], persia: [55, 70] },
   // nobody counts the dead of Ilipa

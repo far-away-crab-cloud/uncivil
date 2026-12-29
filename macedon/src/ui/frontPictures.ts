@@ -16,6 +16,7 @@ export const FRONT_PAGES: Record<string, (keyof typeof PAPER)[]> = {
   'gates-330bc': ['herald', 'king', 'pike', 'lancer', 'javelin', 'persianLancer', 'persianStandard', 'standard', 'persianHerald', 'rest'],
   'hydaspes-326bc': ['herald', 'king', 'elephant', 'pike', 'lancer', 'chariot', 'javelin', 'standard', 'rest'],
   'trebia-218bc': ['romanHerald', 'hannibal', 'warElephant', 'numidian', 'legion', 'eagle', 'tanit', 'punicHerald', 'wounded'],
+  'trasimene-217bc': ['romanHerald', 'hannibal', 'numidian', 'legion', 'eagle', 'tanit', 'punicHerald', 'wounded'],
   'cannae-216bc': ['romanHerald', 'hannibal', 'legion', 'numidian', 'veteran', 'eagle', 'tanit', 'punicHerald', 'wounded'],
   'ilipa-206bc': ['romanHerald', 'scipio', 'warElephant', 'legion', 'veteran', 'numidian', 'eagle', 'tanit', 'punicHerald', 'wounded'],
   'zama-202bc': ['romanHerald', 'warElephant', 'hannibal', 'legion', 'celt', 'scipio', 'numidian', 'veteran', 'eagle', 'tanit', 'punicHerald', 'wounded'],
