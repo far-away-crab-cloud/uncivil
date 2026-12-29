@@ -11,8 +11,6 @@ import type { TuneDef } from '@core/audio/tune';
 /** The songs somebody of this war sings from their page, for the Music screen: nobody here sings. */
 export const SUNG: TuneDef[] = [];
 
-const NEW = 'Written for this game. Hardly a tune of the time survives.';
-
 export const TITLE_TUNE: TuneDef = {
   id: 'seikilos',
   title: 'The Song of Seikilos',
@@ -33,7 +31,7 @@ export const MENU_TUNES: TuneDef[] = [
   {
     id: 'lamplight',
     title: 'Lamplight',
-    note: NEW,
+    note: 'Original composition. Little is known about the music of the time: most people played by ear, and few wrote anything down.',
     bpm: 84,
     style: 'own',
     band: 'quiet',
@@ -50,7 +48,7 @@ E2G2B2|A3GF2|G2B2e2|d4B2|c2B2A2|B3AG2|F2A2F2|E6|`,
 export const CAMPAIGN_TUNE: TuneDef = {
   id: 'long-road',
   title: 'The Long Road',
-  note: NEW,
+  note: 'Original composition. Soldiers have always sung on the march, but nobody wrote down what these ones sang.',
   bpm: 92,
   style: 'own',
   band: 'road',
@@ -67,7 +65,7 @@ export const CAMPAIGN_TUNES: TuneDef[] = [
   {
     id: 'middle-sea',
     title: 'The Middle Sea',
-    note: NEW,
+    note: 'Original composition. The Romans left us shelves of books, and next to none of their music.',
     bpm: 88,
     style: 'own',
     band: 'road',
@@ -87,7 +85,7 @@ export const VALLEY_TUNE: TuneDef | null = null;
 export const IDLE_TUNE: TuneDef = {
   id: 'eclipse',
   title: 'The Night the Moon Went Dark',
-  note: NEW,
+  note: 'Original composition. The moon went dark eleven days before Gaugamela. What was played that night is not recorded.',
   bpm: 66,
   style: 'own',
   band: 'quiet',
@@ -105,7 +103,7 @@ E3A2B|c3B2A|G3E2D|E6|A3c2d|e3d2c|B2AG2B|A6|`,
 export const DEFEAT_TUNE: TuneDef = {
   id: 'dust',
   title: 'Dust on the Plain',
-  note: NEW,
+  note: 'Original composition. The words of some Greek laments are known. The tunes they were sung to are lost.',
   bpm: 66,
   style: 'own',
   band: 'quiet',
@@ -121,7 +119,7 @@ A4c3A|B4G4|A2F2G2E2|F6z2|d4c2A2|B2A2G4|F2E2D2C2|D6z2|`,
 export const COSTLY_TUNE: TuneDef = {
   id: 'salpinx',
   title: 'The Trumpet at Evening',
-  note: NEW,
+  note: 'Original composition. Greek writers describe their war trumpet, the salpinx. None of its calls survives.',
   bpm: 54,
   style: 'bugle',
   where: 'costly',
@@ -135,7 +133,7 @@ export const MARCHES: TuneDef[] = [
   {
     id: 'sixteen-deep',
     title: 'Sixteen Deep',
-    note: NEW,
+    note: 'Original composition. Greek foot soldiers are known to have marched to pipes. Nobody noted down the tunes.',
     bpm: 104,
     style: 'own',
     band: 'march',
@@ -149,7 +147,7 @@ E2E>FG2B2|A2G>FE4|G2G>AB2d2|B6z2|e2d>Bc2A2|B2A>GF2D2|E2G>FE2D2|E6z2|`,
   {
     id: 'bronze-and-iron',
     title: 'Bronze and Iron',
-    note: NEW,
+    note: 'Original composition. Some sixty pieces of ancient Greek music are known, and most of them are scraps.',
     bpm: 108,
     style: 'own',
     band: 'march',
@@ -163,7 +161,7 @@ D2A2A>GF2|G2F>ED4|F2c2c>BA2|B2A>GA4|d2d>cA2F2|B2B>AG2D2|F2E>DC2E2|D6z2|`,
   {
     id: 'riders',
     title: 'Riders on the Wing',
-    note: NEW,
+    note: "Original composition. More is known about Alexander's horse than about Alexander's music.",
     bpm: 138,
     style: 'own',
     band: 'march',
@@ -177,7 +175,7 @@ A2ce2c|d2BG3|A2ce2a|g2ed3|a2ge2c|d2ec2A|B2cB2G|A6|`,
   {
     id: 'mind-the-elephants',
     title: 'Mind the Elephants',
-    note: NEW,
+    note: 'Original composition. Little is known about the music of the time, and less about what the elephants thought of it.',
     bpm: 80,
     style: 'own',
     band: 'march',
@@ -191,7 +189,7 @@ G2G2B>AG2|D4D4|G2B2d>cB2|A6z2|B2B2d>cB2|c2G2E4|F2A2c>BA2|G6z2|`,
   {
     id: 'dawn-watch',
     title: 'The Dawn Watch',
-    note: NEW,
+    note: 'Original composition. Roman camps called out the watches of the night with horns. The calls themselves are lost.',
     bpm: 108,
     style: 'own',
     band: 'march',
