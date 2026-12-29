@@ -1,0 +1,11 @@
+Tyre: picture on the scroll
+===========================
+
+Shows:  The walls of Tyre above the harbor, and ships fighting off it.
+Battle: Tyre, 332 BC
+Used:   on the scroll after the battle, when the Tyrian side wins
+By:     Andre Castaigne, for The Century Magazine, 1898 to 1899
+Rights: Public domain
+From:   https://commons.wikimedia.org/wiki/File:A_naval_action_during_the_siege_of_Tyre_by_Andre_Castaigne_%281898-1899%29.jpg
+
+A historical picture, not pixel art. Cropped, reduced and turned gray for the game.
