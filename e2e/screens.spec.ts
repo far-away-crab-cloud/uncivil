@@ -97,8 +97,11 @@ test.describe('the first time', () => {
     await game.page.keyboard.press('Escape');
     await expect(box).toBeVisible();
     await expect(box.getByRole('button')).toHaveText(['Use random name', 'Play']);
+    // a name is there already, and the button thinks of another
+    const name = await box.getByRole('textbox').inputValue();
+    expect(name).toMatch(/^\S+ \S/);
     await box.getByRole('button', { name: 'Use random name' }).click();
-    await expect(box.getByRole('textbox')).not.toHaveValue('Player 1');
+    await expect(box.getByRole('textbox')).not.toHaveValue(name);
     await box.getByRole('textbox').fill('');
     await box.getByRole('button', { name: 'Play' }).click();
     await expect(box).toContainText('A profile needs a name.');

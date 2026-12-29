@@ -33,7 +33,7 @@ export async function askWho(scene: Phaser.Scene, onOpen: () => void, onClose: (
   if (list.length && fresh) return playAs(scene, list[0].id);
   if (list.length >= MAX_PROFILES) return; // no room for one more
   onOpen();
-  const name = await askName('Who is playing?', 'Play', NAME_MAX, badName, 'Player 1', `Your battles, campaigns and medals are saved under this name, in this browser.${fresh ? '' : ' What you have done so far goes with it.'} You can change it later, under Profile.`, randomName);
+  const name = await askName('Who is playing?', 'Play', NAME_MAX, badName, randomName(), `Your battles, campaigns and medals are saved under this name, in this browser.${fresh ? '' : ' What you have done so far goes with it.'} You can change it later, under Profile.`, randomName);
   onClose();
   if (!name) return;
   newProfile(scene, name);
@@ -86,7 +86,7 @@ export function openSaveMenu(scene: Phaser.Scene): Phaser.GameObjects.Container 
     return layer.active ? name : null;
   };
   const create = async () => {
-    const name = await ask('Name of the new profile', 'Create it');
+    const name = await ask('Name of the new profile', 'Create it', undefined, randomName());
     if (!name) return;
     newProfile(scene, name);
     again();
