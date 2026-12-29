@@ -173,7 +173,7 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
       makeTabs(scene, layer, x + 20, y, [
         { label: 'Battle', picture: 'sabers', page: (page) => battlePage(page, phone && !tall ? 'game' : 'both') },
         ...(phone && !tall ? [{ label: 'History', picture: 'quill' as const, page: (page: Phaser.GameObjects.Container) => battlePage(page, 'real') }] : []),
-        { label: 'Units', picture: 'kepi', page: (page) => drawUnits(scene, page, state, x + 28, y + 44, w - 56, h - 78, (p) => popPerson(scene, p, 301), popupOpen, veterans) },
+        { label: 'Units', picture: 'soldier', page: (page) => drawUnits(scene, page, state, x + 28, y + 44, w - 56, h - 78, (p) => popPerson(scene, p, 301), popupOpen, veterans) },
       ]);
     }
 

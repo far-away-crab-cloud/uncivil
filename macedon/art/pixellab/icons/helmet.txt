@@ -1,0 +1,8 @@
+The hoplite's helmet on the buttons
+===================================
+
+Made with PixelLab (create_image_pixen, 32x32, no background, single color black outline, low detail, seed 8). In use as
+macedon/src/assets/menu/soldier.png, unchanged. The one picture stands for the soldiers of every ancient war in the game.
+
+Prompt: game icon of an ancient Greek bronze Corinthian hoplite helmet with a big curved crimson red horsehair crest, side view facing
+right, dark eye opening, chunky simple readable, fills the canvas

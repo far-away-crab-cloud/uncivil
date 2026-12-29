@@ -5904,7 +5904,7 @@ export class BattleScene extends Phaser.Scene {
       else {
         makeTabs(this, layer, x + 24, y, [
           { label: 'Battle', picture: 'sabers', page: orderPage },
-          { label: 'Units', picture: 'kepi', page: (page) => drawUnits(this, page, this.state, x + 34, y + 44, w - 68, h - 150 + less, (p) => this.showPage(p), () => !!this.leaving, null, this.reader) },
+          { label: 'Units', picture: 'soldier', page: (page) => drawUnits(this, page, this.state, x + 34, y + 44, w - 68, h - 150 + less, (p) => this.showPage(p), () => !!this.leaving, null, this.reader) },
         ]);
       }
       layer.add(

@@ -5,7 +5,7 @@ Made with PixelLab. art/pixellab/build_menu_icons.py cuts them out of art/pixell
 Cells of 32x32 pixels in one row, transparent background, each icon centered in its cell.
 
    0  crossed sabers (Play)
-   1  infantry kepi (Units)
+   1  empty: the soldier's hat is each war's own, assets/menu/soldier.png of its tree (it was the kepi, now in uncivil/)
    2  medal (Achievements)
    3  framed portrait (Gallery)
    4  brass gear (Options)
