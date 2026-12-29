@@ -187,8 +187,9 @@ const TURN_CHOICES: [TurnSpeed, string][] = [['normal', 'Normal'], ['fast', 'Fas
 
 const TIME_CHOICES: [TimeFormat, string][] = [['24', '24H'], ['12', '12H']];
 
-/** Whether dialog is typed out, and what that is called. */
 const bannerSays = () => (getBannerTime() === 'click' ? 'Click' : `${getBannerTime()}s`);
+
+/** Whether dialog is typed out, and what that is called. */
 const DIALOG_STYLES: [boolean, string][] = [[true, 'Typewriter'], [false, 'Instant']];
 
 /** An iPhone mutes a page's spoken voice with its ringer, and nothing else of the game's: said where Speech is chosen, or it looks broken. */
