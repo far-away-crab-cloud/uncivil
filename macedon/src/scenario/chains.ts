@@ -29,6 +29,21 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Hired Greeks', 'Omares', 'p_greeks1 p_greeks2 p_greeks3 p_greeks4'),
     ]),
   ],
+  // Polybius 15.9 to 15.11. He names nobody below the generals but the leaders of the horse
+  'zama-202bc': [
+    army('Roman Army in Africa', 'Scipio', 'm_scipio', [
+      corps('Hastati', 'Officers of General Scipio', 'm_hastati1 m_hastati2 m_hastati3 m_hastati4 m_velites1 m_velites2 m_velites3'),
+      corps('Principes', 'Officers of General Scipio', 'm_principes1 m_principes2 m_principes3 m_principes4'),
+      corps('Triarii', 'Officers of General Scipio', 'm_triarii1 m_triarii2'),
+      corps('Italian Horse', 'Laelius', 'm_laelius m_allies m_italians'),
+      corps('Numidians', 'Masinissa', 'm_masinissa m_numidians2 m_numidians m_numidianFoot'),
+    ]),
+    army('Army of Carthage', 'Hannibal', 'p_elephants1 p_elephants2 p_elephants3 p_elephants4 p_horse p_numidians', [
+      corps('Hired Men', 'Officers of the hired men', 'p_ligurians p_celts1 p_celts2 p_moors p_slingers1 p_slingers2'),
+      corps('Libyans and Citizens', 'Officers of Carthage', 'p_libyans1 p_libyans2 p_citizens1 p_citizens2'),
+      corps('Army of Italy', 'Hannibal', 'p_hannibal p_veterans1 p_veterans2 p_veterans3 p_bruttians'),
+    ]),
+  ],
   // Arrian 5.12.2, 5.13.4, 5.16.3 and 5.11.3
   'hydaspes-326bc': [
     army('Army of Macedon', 'Alexander', 'm_royal', [

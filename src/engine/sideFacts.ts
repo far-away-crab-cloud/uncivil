@@ -18,6 +18,10 @@ export interface SideFacts {
   brief: string;
   /** Its letter, for those who have the letters on in the options. */
   letter: string;
+  /** What stands on a tab or a button for the side of every battle of the war at once, where the same side is not the same people in all of them. Left out, its name. */
+  tab?: string;
+  /** Whose soldiers, flag and victory picture a battle has for this side, where they are not the war's own (SET_PEOPLES in ui/armySets.ts): src/war/peoples.ts. */
+  people?: string;
   /** Its mark is a square. If not, it is round. */
   square: boolean;
   /** Its buttons and nameplates (the looks of src/ui/widgets.ts). */

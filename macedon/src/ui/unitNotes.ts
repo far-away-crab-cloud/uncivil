@@ -71,6 +71,32 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
       'It can take an objective, if somebody else has cleared it.',
     ],
   },
+  legion: {
+    group: 'Foot',
+    card: 'Changes places with a worn unit',
+    tips: [
+      'Keep a second line behind the first. When a unit in front is worn, attack with it, then choose Relieve with a fresher one next to it: the two change places.',
+      'The fresh one is done for the turn, but it is now the one the enemy has to fight.',
+      'It hurts elephants more than other heavy infantry does. It can take an objective.',
+    ],
+  },
+  triarii: {
+    group: 'Foot',
+    card: 'Changes places with a worn unit',
+    tips: [
+      'The last line. Keep it back until the others are worn, and then relieve them with it.',
+      'Its spears hurt cavalry more than any other men on foot do.',
+      'As steady as the Guards. It can take an objective.',
+    ],
+  },
+  warband: {
+    group: 'Foot',
+    tips: [
+      'It moves 4 tiles, where other heavy infantry moves 3. Use it to get to a place first.',
+      'It wins against levies and light troops, and wears down slowly against men in armor.',
+      'Its Nerve is low. Put somebody steadier behind it.',
+    ],
+  },
   lancer: {
     group: 'Horse',
     tips: [
@@ -109,6 +135,15 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
       'It does little to men behind big shields, more to levies, and most to chariots and elephants.',
     ],
   },
+  slinger: {
+    group: 'Missiles',
+    card: 'Slings 3 tiles, over its own men',
+    tips: [
+      'It reaches 3 tiles, one more than archers and javelineers. Whoever it hits from there cannot answer.',
+      'It does little to men behind big shields. Aim at light troops and horsemen.',
+      'Keep it behind the line. Like the archers, it cannot move and throw in the same turn.',
+    ],
+  },
   chariot: {
     group: 'Terrors',
     card: `One charge, then ${pct(CHARGE_SPENT)} of its damage`,
@@ -141,7 +176,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     group: 'Sieges',
     card: `Batters a wall: up to ${BATTER} a turn`,
     tips: [
-      `Click a city wall it can reach and it goes there and batters, diagonally too: up to ${BATTER} off the wall each turn, less when the ship is hurt.`,
+      `Click a city wall it can reach to attack it, diagonally too: up to ${BATTER} off the wall each turn, less when the ship is hurt. Whoever stands on that part of the wall is badly hurt by the same attack.`,
       'Two on the same tile of wall bring it down in half the time. A weak stretch of wall is worth the longer way round.',
       'The men on the wall hit it every turn it lies there, and a galley sinks it. Guard it.',
     ],
@@ -169,8 +204,8 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     card: `Batters a wall: up to ${BATTER} a turn`,
     tips: [
       'It throws stones 2 to 6 tiles, over a wall too, and cannot move and throw in the same turn. Keep it back: the men on a wall reach 2.',
-      `A stone thrown at a unit does huge damage, but only ${ON_TARGET * 100}% come down on it. The rest land on a tile around it, and hit whoever is there, your own men too.`,
-      `Click a city wall within 6 tiles and its stones batter it: up to ${BATTER} a turn. A stone thrown at a unit batters the wall it comes down on too. It moves 1 tile a turn, so it needs a road or a mole laid for it.`,
+      `A stone thrown at a unit that is not on a wall does huge damage, but only ${ON_TARGET * 100}% come down on it. The rest land on a tile around it, and hit whoever is there, your own men too.`,
+      `A stone thrown at a city wall never misses: up to ${BATTER} off the wall, and huge damage to whoever stands on that part of it. It moves 1 tile a turn, so it needs a road or a mole laid for it.`,
       'It cannot fight hand to hand. Keep men on foot beside it.',
     ],
   },

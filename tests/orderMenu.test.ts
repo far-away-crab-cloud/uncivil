@@ -5,7 +5,8 @@ import { menuCells, menuOrder } from '../src/ui/orderMenu';
 const sorted = (...labels: string[]) => menuOrder(labels.map((label) => ({ label }))).map((d) => d.label);
 
 test('Wait is first and Guard second for every kind of unit, whatever work it can do', () => {
-  for (const work of Object.values(WORK_LABEL)) expect(sorted(work, 'Wait', 'Guard', 'Go via here', 'Cancel')).toEqual(['Wait', 'Guard', work, 'Go via here', 'Cancel']);
+  // (a blow at a city wall is an attack like any other, and comes where Attack does)
+  for (const work of Object.values(WORK_LABEL).filter((w) => w !== 'Attack')) expect(sorted(work, 'Wait', 'Guard', 'Go via here', 'Cancel')).toEqual(['Wait', 'Guard', work, 'Go via here', 'Cancel']);
 });
 
 test('only an enemy to hit or a place to take comes before them', () => {

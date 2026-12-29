@@ -269,6 +269,38 @@ export const PAPERS: Record<string, BattlePapers> = {
     // no picture yet: the scroll is printed without one
     pictures: {},
   },
+  'zama-202bc': {
+    place: 'Zama, Africa',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Zama',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Hannibal Is Beaten',
+        deck: 'After seventeen years of war it took General Scipio a day.',
+        text: 'The herald of the Romans announces: Publius Cornelius Scipio has beaten Hannibal in Africa, five days from Carthage. The soldiers of the Fifth and Sixth Legions, who were at Cannae and have not been allowed home since, wish it to be known that they were at this one too. The elephants were shown the way out. The Senate will offer terms, and does not expect to be argued with.',
+      },
+      persia: {
+        headline: 'Hannibal Has Beaten the Romans Again',
+        deck: 'General Scipio had learned everything from him but the last lesson.',
+        text: 'The herald of Carthage announces: Hannibal, who was never beaten in Italy, has not been beaten in Africa either. The army of General Scipio is broken, and is looking for its ships. The council of Carthage has always had complete confidence in Hannibal, and has asked the clerks to look for a letter that says so.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Hannibal Still Holds the Hill',
+        deck: 'The Romans have used up all three of their lines.',
+        text: 'The herald of Carthage announces: at the middle of the afternoon Hannibal was still in his camp, and General Scipio was still in front of it. The Romans have a long way to go to their ships. King Masinissa has remembered that he has a kingdom to see to.',
+      },
+    },
+    history: {
+      headline: 'Scipio Beats Hannibal at Zama',
+      deck: 'The only great battle Hannibal lost, and the end of the war.',
+      text: 'Hannibal opened with eighty elephants. The Roman trumpets turned some of them back on their own side, and the rest ran out through the lanes that Scipio had left between his companies. The horsemen of Laelius and Masinissa chased the Carthaginian cavalry off the field. The hired men fought well, were not supported, and ended by fighting the Carthaginians behind them. Then Scipio recalled his front line, set it in the middle with the other two on its wings, and met the veterans of Italy. Polybius says that nobody could tell who was winning until Laelius and Masinissa came back and rode into the rear of Hannibal\'s line.',
+      losses: 'Polybius counts more than 1,500 Roman dead. Of the Carthaginians more than 20,000 were killed and nearly as many taken.',
+    },
+    // no picture yet: the scroll is printed without one
+    pictures: {},
+  },
   'gaugamela-331bc': {
     place: 'Gaugamela, Assyria',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Gaugamela',

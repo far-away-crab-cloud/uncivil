@@ -15,9 +15,9 @@ export const otherSide = (s: Side): Side => (s === FIRST ? SECOND : FIRST);
 export const isSide = (v: unknown): v is Side => v === FIRST || v === SECOND;
 
 /** How a side is spoken of: what a battle may say otherwise than its war does. */
-export type SideWords = Pick<SideFacts, 'name' | 'they' | 'many' | 'theirs' | 'heads' | 'cause' | 'brief' | 'letter' | 'home'>;
+export type SideWords = Pick<SideFacts, 'name' | 'they' | 'many' | 'theirs' | 'heads' | 'cause' | 'brief' | 'letter' | 'home' | 'people'>;
 
-/** What may name its own sides: a battle. */
+/** What may name its own sides: a battle, or a campaign. */
 export type NamesSides = { sides?: Partial<Record<Side, Partial<SideWords>>> } | null | undefined;
 
 /**
@@ -34,6 +34,9 @@ export const sideIn = (battle: NamesSides, s: Side): SideFacts => {
 export const oneOrManyIn = (battle: NamesSides, s: Side, one: string, many: string): string => (sideIn(battle, s).many ? many : one);
 export const TheyIn = (battle: NamesSides, s: Side): string => sideIn(battle, s).they.replace(/^./, (c) => c.toUpperCase());
 export const bareSideIn = (battle: NamesSides, s: Side): string => sideIn(battle, s).they.replace(/^the /, '');
+
+/** A side on a tab or a button that stands for it in every battle of the war. */
+export const tabOf = (s: Side): string => SIDE[s].tab ?? SIDE[s].name;
 
 /** One thing for each side, made by `of`. */
 export const forBoth = <T>(of: (s: Side) => T): Record<Side, T> => ({ [FIRST]: of(FIRST), [SECOND]: of(SECOND) }) as Record<Side, T>;

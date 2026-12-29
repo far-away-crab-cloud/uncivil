@@ -7,6 +7,7 @@ import { GRANICUS } from './granicus';
 import { HYDASPES } from './hydaspes';
 import { ISSUS } from './issus';
 import { TYRE } from './tyre';
+import { ZAMA } from './zama';
 import { isRandomBattle, randomBattleById } from './random';
 import { DRILL } from './drill';
 
@@ -14,7 +15,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, ZAMA];
 
 export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -56,6 +57,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'Darius is dead, murdered by his own satrap, and King Alexander is Great King in his place. He has spent three years in the far north-east of the empire, and has now come down through the mountains into India, which the Persians once claimed. The king of Taxila has joined him. Porus, whose country is across the next river, has been asked to submit, and has replied that he will meet King Alexander at the Hydaspes, under arms. He is there, with two hundred elephants, and the river is in flood.',
     persia:
       'A king from the west has come over the mountains with the army that took Persia. The king of Taxila, who is no friend of King Porus, has opened his city to him and joined him. He has asked King Porus to submit and pay tribute. King Porus has brought his army to the Hydaspes, and has watched the far bank for weeks while the Macedonians marched up and down it every night, making noise. Last night it rained, and they crossed.',
+  },
+  [ZAMA.id]: {
+    macedon:
+      'It is the seventeenth year of the war with Hannibal. He came over the Alps with an army when Scipio was seventeen, destroyed three Roman armies in twenty months, the last of them at Cannae, and has marched about Italy ever since without anybody daring to stop him. Scipio took Spain from the Carthaginians instead, and then landed in Africa, two days from Carthage. Carthage asked for peace, and called Hannibal home. When he arrived it stopped asking.',
+    persia:
+      'Hannibal crossed the Alps at twenty-nine and beat every army that Rome sent against him. He was in Italy for sixteen years, with little help from home, and was never beaten there. Then a Roman general landed in Africa, burned two camps and won a battle on the great plains, and Carthage remembered where Hannibal was. He has come home, to a country he left when he was nine, with the men who are left of his army, and has gone inland to find General Scipio.',
   },
   [GATES.id]: {
     macedon:

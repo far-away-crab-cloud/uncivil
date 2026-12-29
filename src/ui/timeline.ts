@@ -4,16 +4,13 @@
 
 import * as Phaser from 'phaser';
 import { battlesOf, campaignOf, lockedBy, nextBattle, warSoFar } from '../campaign';
-import { battlesIn, timelineSpan, WAR, whenFought, type Plan } from '../war/campaigns';
+import { battlesIn, planOf, timelineSpan, WAR, whenFought, type Plan } from '../war/campaigns';
 import { battlesOnTimeline, nameLines, plansOnTimeline } from './timelineNames';
 import type { Side } from '../engine/types';
 import { sfx } from '../audio/sfx';
 import { GAME_W, INK, INK_NUM, lettering, PAPER, SIDE_COLORS } from './theme';
 import { onTap, touching } from './touch';
 import { SIDE } from '../engine/sides';
-
-/** The months shown and the years named over them: the war's own. */
-const { months: MONTHS, years: YEARS } = timelineSpan();
 
 /** What a bar says of its campaign besides its number: finished, how far it has got, or locked. */
 function mark(plan: Plan, side: Side): string {
@@ -31,7 +28,10 @@ function mark(plan: Plan, side: Side): string {
  */
 export function drawTimeline(scene: Phaser.Scene, x: number, y: number, w: number, h: number, side: Side, picked: string, pick: (id: string) => void, k = 1): Phaser.GameObjects.Container {
   const box = scene.add.container(0, 0);
-  const shown = plansOnTimeline(side);
+  /** The campaigns of the war that the picked one belongs to, its months, and the years named over them. */
+  const war = planOf(picked).of;
+  const shown = plansOnTimeline(side).filter(({ plan }) => plan.of === war);
+  const { from: START, months: MONTHS, years: YEARS } = timelineSpan(war);
   /** A row for each army of each side: two armies of the same name, one on each side, are two rows. */
   const rows = [...new Map(shown.map(({ plan, own }) => [`${own}:${plan.army}`, { army: plan.army, own, side: plan.side }])).values()];
   const above = rows.filter((r) => r.own);
@@ -67,7 +67,7 @@ export function drawTimeline(scene: Phaser.Scene, x: number, y: number, w: numbe
     return t;
   };
   rows.forEach((row, i) => i % 2 || g.fillStyle(0xd9e2f7, 0.6).fillRect(x, rowY(row), w, rowH));
-  const at = (when: number) => left + when * month;
+  const at = (when: number) => left + (when - START) * month;
   /** Where a campaign's bar begins, and how wide it is. */
   const span = (plan: Plan) => {
     const all = battlesIn(plan.id);

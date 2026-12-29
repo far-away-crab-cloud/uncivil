@@ -3,6 +3,7 @@
 
 import type * as Phaser from 'phaser';
 import { UNIT_STATS } from '../engine/data';
+import { sideIn } from '../engine/sides';
 import type { Scenario, Side } from '../engine/types';
 import { lineageOf } from '../engine/veterans';
 import { factsOf, honorsOf } from '@setting/scenario/formationFacts';
@@ -139,7 +140,7 @@ export function formationDetails(scene: Phaser.Scene, c: Phaser.GameObjects.Cont
   // a war's own words for its levels: not every war has corps or fleets
   const level: string = f.level;
   const kind = f.unit ? UNIT_STATS[f.unit.type].label : level === 'Corps' ? 'Corps' : level === 'Armies' ? 'Army' : level === 'Fleets and ships' ? 'Fleet' : level.slice(0, -1);
-  const about = wrapName(`${SIDE_COLORS[f.side].name} · ${kind}${f.army && f.army !== f.name ? ` · ${f.army}` : ''}`, fits(big ? 18 : 14, most), fits(big ? 18 : 14, most));
+  const about = wrapName(`${sideIn(f.outings[0]?.battle, f.side).name} · ${kind}${f.army && f.army !== f.name ? ` · ${f.army}` : ''}`, fits(big ? 18 : 14, most), fits(big ? 18 : 14, most));
   for (const line of [about.first, ...about.more]) {
     words(tx, under + 9, line, big ? 18 : 14, FAINT, most);
     under += big ? 22 : 17;

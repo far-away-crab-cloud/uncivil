@@ -50,13 +50,15 @@ export function whenFought(b: Scenario): number {
 }
 
 /**
- * What a timeline of the war shows: the months from the start of its first year until a little after its last battle, in
- * half years, and the years that begin in them, each as it is written ("1863", "331 BC").
+ * What a timeline of a war shows: the months from the start of its first year until a little after its last battle, in
+ * half years, and the years that begin in them, each as it is written ("1863", "331 BC"). `from` is how many months after the start
+ * of YEAR_ONE that is. `of` is the war (Plan.of), in a game that has more than one.
  */
-export function timelineSpan(): { months: number; years: string[] } {
-  const last = Math.max(...BATTLES.map(whenFought));
-  const months = Math.ceil((last + 2) / 6) * 6;
-  return { months, years: Array.from({ length: Math.ceil(months / 12) }, (_, i) => yearName(YEAR_ONE + i)) };
+export function timelineSpan(of?: string): { from: number; months: number; years: string[] } {
+  const when = (of ? BATTLES.filter((b) => PLANS.some((p) => p.of === of && p.battles?.includes(b.id))) : BATTLES).map(whenFought);
+  const first = Math.floor(Math.min(...when) / 12);
+  const months = Math.ceil((Math.max(...when) - first * 12 + 2) / 6) * 6;
+  return { from: first * 12, months, years: Array.from({ length: Math.ceil(months / 12) }, (_, i) => yearName(YEAR_ONE + first + i)) };
 }
 
 /** The month and the year, for a number of months after the start of the first year. */
@@ -65,5 +67,6 @@ const monthName = (when: number): string => `${MONTHS[Math.floor(when) % 12]} ${
 /** From its first month to its last, for a campaign. */
 export function spanOf(id: string): string {
   const all = battlesIn(id);
-  return `${monthName(whenFought(all[0]))} to ${monthName(whenFought(all[all.length - 1]))}`;
+  const [from, to] = [all[0], all[all.length - 1]].map((b) => monthName(whenFought(b)));
+  return from === to ? from : `${from} to ${to}`;
 }

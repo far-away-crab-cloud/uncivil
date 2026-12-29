@@ -58,7 +58,22 @@ D2F2 A3G|F2E2 D4|F2A2 c3B|A2G2 A4|
 d2c2 A3G|F2G2 A2F2|E2D2 C2E2|D6 z2||`,
 };
 
-export const CAMPAIGN_TUNES: TuneDef[] = [];
+export const CAMPAIGN_TUNES: TuneDef[] = [
+  {
+    id: 'middle-sea',
+    title: 'The Middle Sea',
+    note: NEW,
+    bpm: 76,
+    style: 'strings',
+    where: 'campaign',
+    places: ['rome', 'carthage'],
+    abc: `M:3/4
+L:1/8
+K:Em
+E2G2B2|A2G2F2|G2B2e2|d4B2|
+c2B2A2|B2G2E2|F2A2^D2|E4z2||`,
+  },
+];
 
 /** The engine asks for a tune that some campaigns open with. This war has one campaign. */
 export const VALLEY_TUNE: TuneDef = {
@@ -147,6 +162,20 @@ L:1/8
 K:Dm
 D2 FA|^G2 AF|ED ^CE|D4|
 A2 dc|A2 ^GF|ED ^CE|D4||`,
+  },
+  {
+    id: 'hastati',
+    title: 'Hastati, Principes, Triarii',
+    note: NEW,
+    bpm: 108,
+    style: 'fife',
+    side: 'macedon',
+    places: ['zama-202bc'],
+    abc: `M:2/4
+L:1/8
+K:Gm
+G2 G>A|B2 AG|d2 c>B|A4|
+B2 B>c|d2 cB|A2 G^F|G4||`,
   },
   {
     id: 'companions',

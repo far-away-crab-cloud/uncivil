@@ -10,7 +10,7 @@ import type { Side, UnitType } from '../engine/types';
 import { turnGray } from './gray';
 import { keepApart } from './sheets';
 import { inkOn, labelColor } from './labelColors';
-import { isArmySet, SET_CELL, SET_COLUMNS, setColumn, type ArmySet } from '@setting/ui/armySets';
+import { isArmySet, SET_CELL, SET_COLUMNS, SET_PEOPLES, setColumn, type ArmySet } from '@setting/ui/armySets';
 import { getSideLetters, getUnitMotion, getUnitStyle } from './settings';
 import { SIDE_COLORS } from './theme';
 import { SIDE } from '../engine/sides';
@@ -72,10 +72,10 @@ async function readSet(game: Phaser.Game, set: ArmySet): Promise<boolean> {
   if (!texture) return false;
   for (let i = 0; i < rows * SET_COLUMNS; i++) texture.add(i, 0, (i % SET_COLUMNS) * px, Math.floor(i / SET_COLUMNS) * px, px, px);
   keepApart(texture, 0.5);
-  const frames = rows / 2;
+  const frames = rows / SET_PEOPLES.length;
   if (frames > 1)
-    for (let i = 0; i < 2 * SET_COLUMNS; i++) {
-      const first = i < SET_COLUMNS ? i : i + (frames - 1) * SET_COLUMNS;
+    for (let i = 0; i < SET_PEOPLES.length * SET_COLUMNS; i++) {
+      const first = (i % SET_COLUMNS) + Math.floor(i / SET_COLUMNS) * frames * SET_COLUMNS;
       game.anims.create({
         key: `${setKey(set)}-${i}`,
         frames: Array.from({ length: frames }, (_, f) => ({ key: setKey(set), frame: first + f * SET_COLUMNS })),
@@ -91,23 +91,25 @@ function setFigure(scene: Phaser.Scene, set: ArmySet, type: UnitType, side: Side
   const pick = id === undefined ? 1 : poseOf(id, 997);
   const column = setColumn(type, pick);
   const rows = scene.textures.get(setKey(set)).getSourceImage().height / (SET_CELL * SET_STEPS);
-  const across = SIDES.indexOf(side);
+  const across = Math.max(0, SET_PEOPLES.indexOf(how.people ?? side));
+  const frames = rows / SET_PEOPLES.length;
   const size = how.boxed ? 42 : setSize(set);
   const y = how.boxed ? -1 : 15 - (SET_GROUND / SET_CELL - 0.5) * size;
-  const sprite = scene.add.sprite(0, y, setKey(set), column + ((across * rows) / 2) * SET_COLUMNS).setDisplaySize(size, size);
+  const sprite = scene.add.sprite(0, y, setKey(set), column + across * frames * SET_COLUMNS).setDisplaySize(size, size);
   const motion = `${setKey(set)}-${column + across * SET_COLUMNS}`;
   if (how.moves && getUnitMotion() && scene.anims.exists(motion)) {
     // in step with the clock, so that a unit drawn anew goes on where it was, and not with its neighbors
-    sprite.play({ key: motion, startFrame: (Math.floor(performance.now() / SET_BEAT) + pick) % (rows / 2) });
+    sprite.play({ key: motion, startFrame: (Math.floor(performance.now() / SET_BEAT) + pick) % frames });
   }
   return sprite;
 }
 
-/** How a figure is shown: `moves` if its set does, `boxed` in a square as large as a tile, for lists and icons, and `gray` once it has acted. */
+/** How a figure is shown: `moves` if its set does, `boxed` in a square as large as a tile, for lists and icons, `gray` once it has acted, and as whose soldier, if not its side's own (SET_PEOPLES). */
 export interface FigureLook {
   moves?: boolean;
   boxed?: boolean;
   gray?: boolean;
+  people?: string;
 }
 
 /**
@@ -187,15 +189,15 @@ export function drawUnitTile(g: Phaser.GameObjects.Graphics, side: Side, face: n
   layer(face, 1, 16.5);
 }
 
-/** A small U or C on a unit, for players who have turned them on. Bottom left, clear of place names and strength. */
-export function addSideTag(scene: Phaser.Scene, c: Phaser.GameObjects.Container, side: Side) {
+/** A small U or C on a unit, for players who have turned them on. Bottom left, clear of place names and strength. A unit of another people than the side's own has that people's initial. */
+export function addSideTag(scene: Phaser.Scene, c: Phaser.GameObjects.Container, side: Side, people?: string) {
   if (!getSideLetters()) return;
   const g = scene.add.graphics();
   const color = labelColor(side, 'side', SIDE_COLORS[side].dark);
   g.fillStyle(0xffffff, 1).fillRoundedRect(-22, 8, 14, 14, 3);
   g.fillStyle(color, 1).fillRoundedRect(-21, 9, 12, 12, 2);
   const letter = scene.add
-    .text(-15, 15, SIDE[side].letter, { fontFamily: 'Arial, sans-serif', fontSize: '11px', color: inkOn(color), fontStyle: 'bold' })
+    .text(-15, 15, people?.[0].toUpperCase() ?? SIDE[side].letter, { fontFamily: 'Arial, sans-serif', fontSize: '11px', color: inkOn(color), fontStyle: 'bold' })
     .setOrigin(0.5);
   c.add([g, letter]);
 }

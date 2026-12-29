@@ -16,5 +16,7 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   'gates-330bc': { macedon: [60, 80], persia: [45, 60] },
   'gaugamela-331bc': { macedon: [70, 85], persia: [45, 60] },
   // Arrian counts 310 Macedonian dead at the Hydaspes (5.18.3), Diodorus nearly 1,000 (17.89.3)
+  // Polybius counts more than 1,500 Roman dead at Zama (15.14.9)
+  'zama-202bc': { macedon: [55, 75], persia: [45, 60] },
   'hydaspes-326bc': { macedon: [65, 80], persia: [45, 60] },
 };

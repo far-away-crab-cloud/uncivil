@@ -26,8 +26,8 @@ import { onTap } from '../ui/touch';
 import { drawWarMap, loadMaps, MAP_H, MAP_W, MARKER_FRAME, MARKERS_KEY, MARKERS_URL, type MapMarker, type MarkerState } from '../ui/warMap';
 import { makeButton, markButton, panel } from '../ui/widgets';
 import { onAction, type Heard } from '../ui/controls';
-import { SIDES, SIDE, otherSide } from '../engine/sides';
-import { FIRST, forBoth, sidesWith } from '../engine/sides';
+import { SIDES, SIDE, otherSide, sideIn, tabOf } from '../engine/sides';
+import { FIRST, forBoth, sidesWith, sidesWithIn } from '../engine/sides';
 
 const GREY = '#55607f';
 /** Whether a campaign can't be begun: not offered for now, or waiting for an earlier one. */
@@ -165,7 +165,7 @@ export class CampaignsScene extends Phaser.Scene {
     const each = (w - gap) / 2;
     SIDES.forEach((side, i) => {
       const at = x + i * (each + gap);
-      makeButton(this, at, y, each, h, SIDE_COLORS[side].name, () => this.turnTo(phone, side), { look: SIDE[side].look, fontSize: phone ? 26 : 15 });
+      makeButton(this, at, y, each, h, tabOf(side), () => this.turnTo(phone, side), { look: SIDE[side].look, fontSize: phone ? 26 : 15 });
       if (side === this.side) markButton(this.add.graphics(), at, y, each, h);
     });
   }
@@ -226,7 +226,7 @@ export class CampaignsScene extends Phaser.Scene {
       if (state === 'closed' && !all && !(locked && b === mine[0])) return []; // a locked campaign shows where it begins
       // in the whole war each campaign has its own rules, which the stars depend on
       const own = parts.find((p) => p?.results[b.id]) ?? c;
-      const says = winner ? (c.side ? wonOrLost(own ?? c, b.id) : `★ ${SIDE_COLORS[winner].name} victory`) : state === 'open' ? 'Can be fought next' : locked && b === mine[0] ? 'Begins here, once it is open' : 'To come';
+      const says = winner ? (c.side ? wonOrLost(own ?? c, b.id) : `★ ${sideIn(planOf(this.picked), winner).name} victory`) : state === 'open' ? 'Can be fought next' : locked && b === mine[0] ? 'Begins here, once it is open' : 'To come';
       return [{ id: b.id, label: `${b.title}, ${b.date}\n${says}`, state, stars: own ? starsIn(own, b.id) ?? 0 : 0, theater: theaterOf(b), last: !!winner && (now ?? c).order.at(-1) === b.id }];
     });
     const routes = parts.flatMap((p) => (p ? (['East', 'West'] as const).map((t) => p.order.filter((id) => theaterOf(mine.find((b) => b.id === id)!) === t)) : []));
@@ -237,12 +237,12 @@ export class CampaignsScene extends Phaser.Scene {
   private facts(): string[] {
     const c = progressOf(this.picked, this.side);
     const mine = battlesIn(this.picked);
-    const out = [spanOf(this.picked), `${mine.length} battles`];
+    const out = [spanOf(this.picked), `${mine.length} ${mine.length === 1 ? 'battle' : 'battles'}`];
     if (!c) return [...out, `A win is worth ${WIN_POINTS} points and a loss ${LOSS_POINTS}.`];
     const { points } = standing(c);
     const fought = mine.filter((b) => c.results[b.id]).length;
     out.push(!fought ? 'None fought yet' : `${fought} fought${c.side ? `: ${victories(c, c.side)} won,\u00a0${fought - victories(c, c.side)}\u00a0lost` : ''}`);
-    if (fought) out.push(`Points: ${sidesWith((s) => points[s])}`);
+    if (fought) out.push(`Points: ${sidesWithIn(planOf(this.picked), (s) => points[s])}`);
     const next = nextBattle(c);
     if (this.picked !== WAR && next && openBattles(c).length === 1) out.push(`Next: ${next.title}`);
     return out;
@@ -267,7 +267,7 @@ export class CampaignsScene extends Phaser.Scene {
         },
       ];
     return [
-      ...SIDES.filter((s) => planOf(this.picked).side !== otherSide(s)).map((s) => ({ label: `Lead the ${SIDE[s].cause}`, look: SIDE[s].look, go: () => void this.begin(s) })),
+      ...SIDES.filter((s) => planOf(this.picked).side !== otherSide(s)).map((s) => ({ label: `Lead the ${sideIn(planOf(this.picked), s).cause}`, look: SIDE[s].look, go: () => void this.begin(s) })),
       { label: 'Watch the computer', go: () => void this.begin(null) },
     ];
   }
@@ -441,7 +441,7 @@ export class CampaignsScene extends Phaser.Scene {
         cell(0.89, mark, 0.07, 'bold');
         return;
       }
-      const says = winner ? (c.side ? (winner === c.side ? '★ Won' : '✕ Lost') : `★ ${SIDE_COLORS[winner].name} victory`) : next ? '▶ Can be fought next' : '';
+      const says = winner ? (c.side ? (winner === c.side ? '★ Won' : '✕ Lost') : `★ ${sideIn(planOf(this.picked), winner).name} victory`) : next ? '▶ Can be fought next' : '';
       cell(0.015, `${i + 1}`, 0.04, 'bold');
       cell(0.06, b.title, 0.36, 'bold');
       cell(0.44, b.date, 0.29);
@@ -468,7 +468,7 @@ export class CampaignsScene extends Phaser.Scene {
     const cell = (w - 32) / 2;
     // both over the left column: one over each, they would look like the headings of the two
     this.sideTabs(phone, x + 16, PHONE_TOP + 16, cell - 10, 66);
-    this.text(x + 16 + cell + 10, PHONE_TOP + 49, `${SIDE_COLORS[this.side].name} campaigns: ${plans.length}`, 26, SIDE_COLORS[this.side].css, 'bold').setOrigin(0, 0.5);
+    this.text(x + 16 + cell + 10, PHONE_TOP + 49, `${tabOf(this.side)}: ${plans.length} ${plans.length === 1 ? 'campaign' : 'campaigns'}`, 26, SIDE_COLORS[this.side].css, 'bold').setOrigin(0, 0.5);
     plans.forEach((p, i) => this.row(p, x + 16 + Math.floor(i / rows) * cell, PHONE_TOP + 14 + tabs + (i % rows) * rowH, cell - 10, rowH - 9, 26, () => this.go(phone, { plan: p.id, opened: true })));
   }
 

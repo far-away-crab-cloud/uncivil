@@ -7,8 +7,9 @@ import { inkOn, labelColor } from './labelColors';
 import { keepApart } from './sheets';
 import { getSideLetters } from './settings';
 import { MAP_Y, SIDE_COLORS, TILE } from './theme';
-import { SIDES, SIDE } from '../engine/sides';
+import { SIDE } from '../engine/sides';
 import { FIRST } from '../engine/sides';
+import { SET_PEOPLES } from '@setting/ui/armySets';
 import { PICTURES } from '@setting/ui/pictures';
 
 const SHEET = 'flags';
@@ -35,16 +36,16 @@ function enlarged(scene: Phaser.Scene): boolean {
   canvas.context.imageSmoothingEnabled = false;
   canvas.context.drawImage(source, 0, 0, source.width * STEPS, source.height * STEPS);
   canvas.refresh();
-  SIDES.forEach((side, row) => {
-    for (let i = 0; i < WAVES; i++) canvas.add(`${side}${i}`, 0, i * FLAG.w * STEPS, row * FLAG.h * STEPS, FLAG.w * STEPS, FLAG.h * STEPS);
+  SET_PEOPLES.forEach((people, row) => {
+    for (let i = 0; i < WAVES; i++) canvas.add(`${people}${i}`, 0, i * FLAG.w * STEPS, row * FLAG.h * STEPS, FLAG.w * STEPS, FLAG.h * STEPS);
   });
   canvas.add('pole', 0, POLE.x * STEPS, 0, POLE.w * STEPS, POLE.h * STEPS);
   keepApart(canvas, 0.5);
   return true;
 }
 
-/** A side's flag on its own, waving, its upper left corner at x, y: 30 wide and 25 tall. */
-export function makeSideFlag(scene: Phaser.Scene, side: Side, x: number, y: number): Phaser.GameObjects.GameObject {
+/** A side's flag on its own, waving, its upper left corner at x, y: 30 wide and 25 tall. `people`: whose it is, where that is not the side's own (peopleOf in src/war/peoples.ts). */
+export function makeSideFlag(scene: Phaser.Scene, side: Side, x: number, y: number, people: string = side): Phaser.GameObjects.GameObject {
   if (!enlarged(scene)) {
     // the picture failed to load: the side's letter on its color, square for the Union and round for the Confederacy
     const g = scene.add.graphics();
@@ -55,8 +56,8 @@ export function makeSideFlag(scene: Phaser.Scene, side: Side, x: number, y: numb
     return scene.add.container(x, y, [g, t]);
   }
   let wave = 0;
-  const flag = scene.add.image(x, y, BIG, `${side}0`).setOrigin(0).setScale(SCALE);
-  const timer = scene.time.addEvent({ delay: WAVE_MS, loop: true, callback: () => flag.setFrame(`${side}${(wave = (wave + 1) % WAVES)}`) });
+  const flag = scene.add.image(x, y, BIG, `${people}0`).setOrigin(0).setScale(SCALE);
+  const timer = scene.time.addEvent({ delay: WAVE_MS, loop: true, callback: () => flag.setFrame(`${people}${(wave = (wave + 1) % WAVES)}`) });
   flag.once(Phaser.GameObjects.Events.DESTROY, () => timer.remove());
   return flag;
 }
@@ -101,8 +102,8 @@ function makeBadges(scene: Phaser.Scene): (flags: ShownFlag[]) => void {
 
 const poleX = (f: ShownFlag) => (f.right ? tileX(f.x) + TILE + 5 : tileX(f.x) - 5);
 
-/** A layer with the objectives' boxes and flags. Call the returned function to show them as they are now. */
-export function makeFlags(scene: Phaser.Scene): (flags: ShownFlag[]) => void {
+/** A layer with the objectives' boxes and flags. Call the returned function to show them as they are now. `whose` says whose flag a side has in this battle. */
+export function makeFlags(scene: Phaser.Scene, whose: (side: Side) => string = (s) => s): (flags: ShownFlag[]) => void {
   const g = scene.add.graphics();
   if (!enlarged(scene)) {
     // drawn in code if the picture failed to load
@@ -115,7 +116,7 @@ export function makeFlags(scene: Phaser.Scene): (flags: ShownFlag[]) => void {
   }
   const layer = scene.add.container(0, 0);
   const badge = makeBadges(scene);
-  const views: { pole: Phaser.GameObjects.Image; cloth: Phaser.GameObjects.Image; owner: Side }[] = [];
+  const views: { pole: Phaser.GameObjects.Image; cloth: Phaser.GameObjects.Image; owner: string }[] = [];
   let wave = 0;
   scene.time.addEvent({
     delay: WAVE_MS,
@@ -132,14 +133,14 @@ export function makeFlags(scene: Phaser.Scene): (flags: ShownFlag[]) => void {
       drawObjectiveBox(g, f.x, f.y, f.owner);
       const v = (views[i] ??= {
         pole: scene.add.image(0, 0, BIG, 'pole').setOrigin(0.5, 1).setScale(SCALE),
-        cloth: scene.add.image(0, 0, BIG, `${f.owner ?? FIRST}0`).setScale(SCALE),
-        owner: f.owner ?? FIRST,
+        cloth: scene.add.image(0, 0, BIG, `${whose(f.owner ?? FIRST)}0`).setScale(SCALE),
+        owner: whose(f.owner ?? FIRST),
       });
       if (!v.pole.parentContainer) layer.add([v.pole, v.cloth]);
       v.cloth.setVisible(!!f.owner);
-      if (f.owner && v.owner !== f.owner) {
-        v.cloth.setFrame(`${f.owner}${wave}`);
-        v.owner = f.owner;
+      if (f.owner && v.owner !== whose(f.owner)) {
+        v.owner = whose(f.owner);
+        v.cloth.setFrame(`${v.owner}${wave}`);
       }
       const px = poleX(f);
       // taller than its tile, so in the top row it stands a little lower

@@ -15,6 +15,21 @@ export interface Place {
 
 const PLACES: { id: string; name: string; where: string; about: string; page: string; own: boolean; on: string }[] = [
   {
+    id: 'zama', name: 'The plain of Zama', where: 'Inland Tunisia, five days\' march west of Carthage', on: 'zama-202bc',
+    about: 'Hannibal made his camp near a town called Zama, went on to meet Scipio, and fought him somewhere between the two camps. There were several towns of that name, and nobody has proved where the field was. A century and a half later a Zama was the capital of the last kings of Numidia, the descendants of Masinissa.',
+    page: 'Zama_Regia', own: true,
+  },
+  {
+    id: 'hannibals-camp', name: "Hannibal's camp", where: 'On a hill above the plain', on: 'zama-202bc',
+    about: 'A hill about three miles from the Romans, safe and well placed, but too far from water: Polybius says that his men suffered for it the day before the battle.',
+    page: 'Battle_of_Zama', own: false,
+  },
+  {
+    id: 'scipios-camp', name: "Scipio's camp", where: 'Near Naraggara, on the west side of the plain', on: 'zama-202bc',
+    about: 'Scipio chose it for the water, which was within a javelin\'s throw. Three of Hannibal\'s spies were caught in it, and were shown round and sent home.',
+    page: 'Battle_of_Zama', own: false,
+  },
+  {
     id: 'chaeronea', name: 'Chaeronea', where: 'Boeotia, in central Greece', on: 'chaeronea-338bc',
     about: 'A small town under a rocky hill, at the narrowest part of the plain on the road from the north into Boeotia. Plutarch was born there four hundred years later, and wrote much of what is known of the battle. The stone lion over the grave of the dead was found in pieces in 1818 and stands there again.',
     page: 'Chaeronea', own: true,
@@ -172,7 +187,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
+const FACE: Record<string, string> = { 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

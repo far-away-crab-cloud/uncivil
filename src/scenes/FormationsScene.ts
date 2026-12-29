@@ -22,11 +22,11 @@ import { onTap } from '../ui/touch';
 import { sideBadge } from '../ui/warMap';
 import { makeButton, makeScrollbar, panel, pointIn, type Scrollbar } from '../ui/widgets';
 import { plainName, tell, tellName, wrapName } from '../ui/wrapName';
-import { SIDES, SIDE } from '../engine/sides';
+import { SIDES, tabOf } from '../engine/sides';
 
 const FAINT = '#55607f';
 const HEAD = '#1d4aa8';
-const TABS: [Side | null, string][] = [[null, 'All'], ...SIDES.map((s): [Side, string] => [s, SIDE[s].name])];
+const TABS: [Side | null, string][] = [[null, 'All'], ...SIDES.map((s): [Side, string] => [s, tabOf(s)])];
 
 /** The days of each army, found once. */
 const found = new Map<Formation, Day[]>();

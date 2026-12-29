@@ -39,9 +39,17 @@ const CHAERONEA: Record<string, number> = {
 const TYRE: Record<string, number> = {
   m_royal: 500, m_admetus: 1000, m_coenus: 1500, m_craterus: 1500, m_archers: 500, m_engines: 300, m_rams1: 600, m_rams2: 600, m_sidon: 8000, m_aradus: 8000, m_cyprus1: 12000, m_cyprus2: 12000, m_marines_s: 1500, m_marines_n: 1500,
 };
+// At Zama Polybius counts Masinissa's men (15.5.12) and about 12,000 hired men with Hannibal (15.11.1), and nobody else. A legion of his day
+// had 1,200 light troops, 1,200 hastati, 1,200 principes and 600 triarii (6.21), and more when it was brought up to strength, as these had been. The rest is a guess.
+const ZAMA: Record<string, number> = {
+  m_hastati1: 1500, m_hastati2: 1500, m_hastati3: 1500, m_hastati4: 1500, m_principes1: 1500, m_principes2: 1500, m_principes3: 1500, m_principes4: 1500, m_triarii1: 1200, m_triarii2: 1200,
+  m_velites1: 1600, m_velites2: 1600, m_velites3: 1600, m_numidianFoot: 6000, m_italians: 200, m_numidians: 400, m_laelius: 900, m_allies: 900, m_masinissa: 1800, m_numidians2: 1800, m_scipio: 100,
+  p_ligurians: 2500, p_celts1: 2500, p_celts2: 2500, p_moors: 2500, p_slingers1: 1000, p_slingers2: 1000, p_libyans1: 4000, p_libyans2: 4000, p_citizens1: 4000, p_citizens2: 4000,
+  p_veterans1: 4000, p_veterans2: 4000, p_veterans3: 4000, p_bruttians: 3000, p_horse: 300, p_numidians: 300, p_hannibal: 100,
+};
 const roughly = (all: Record<string, number>) => new Map(Object.entries(all).map(([id, n]) => [id, rough(n)]));
-export const MEN_IN: Record<string, Map<string, Men>> = { 'granicus-334bc': roughly(GRANICUS), 'issus-333bc': roughly(ISSUS), 'gaugamela-331bc': roughly(MACEDON), 'gates-330bc': roughly(GATES), 'hydaspes-326bc': roughly(HYDASPES), 'chaeronea-338bc': roughly(CHAERONEA), 'tyre-332bc': roughly(TYRE) };
+export const MEN_IN: Record<string, Map<string, Men>> = { 'granicus-334bc': roughly(GRANICUS), 'issus-333bc': roughly(ISSUS), 'gaugamela-331bc': roughly(MACEDON), 'gates-330bc': roughly(GATES), 'hydaspes-326bc': roughly(HYDASPES), 'zama-202bc': roughly(ZAMA), 'chaeronea-338bc': roughly(CHAERONEA), 'tyre-332bc': roughly(TYRE) };
 
-const TOTALS: Record<string, Record<Side, [number, number]>> = { 'granicus-334bc': { macedon: [18000, 18000], persia: [15000, 40000] }, 'issus-333bc': { macedon: [30000, 40000], persia: [50000, 100000] }, 'gates-330bc': { macedon: [13000, 13000], persia: [5000, 40000] }, 'hydaspes-326bc': { macedon: [11000, 20000], persia: [22000, 54000] }, 'chaeronea-338bc': { macedon: [32000, 32000], persia: [30000, 35000] }, 'tyre-332bc': { macedon: [30000, 47000], persia: [30000, 40000] }, 'gaugamela-331bc': { macedon: [47000, 47000], persia: [50000, 120000] } };
+const TOTALS: Record<string, Record<Side, [number, number]>> = { 'granicus-334bc': { macedon: [18000, 18000], persia: [15000, 40000] }, 'issus-333bc': { macedon: [30000, 40000], persia: [50000, 100000] }, 'gates-330bc': { macedon: [13000, 13000], persia: [5000, 40000] }, 'zama-202bc': { macedon: [29000, 35000], persia: [40000, 50000] }, 'hydaspes-326bc': { macedon: [11000, 20000], persia: [22000, 54000] }, 'chaeronea-338bc': { macedon: [32000, 32000], persia: [30000, 35000] }, 'tyre-332bc': { macedon: [30000, 47000], persia: [30000, 40000] }, 'gaugamela-331bc': { macedon: [47000, 47000], persia: [50000, 120000] } };
 export const TOTAL_IN = Object.keys(TOTALS);
 export const totalOf = (battle: string, side: Side): [number, number] | undefined => TOTALS[battle]?.[side];

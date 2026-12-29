@@ -5,7 +5,7 @@ import type { Side } from '../engine/types';
 import { ANNIHILATION_GOALS, campaignMedal, goalsFor, honorFor, MAX_STARS, medalFor, MEDAL_BATTLES, starsFor } from '../medals';
 import { battleOffered, battlesFor, battlesIn, PLANS, WAR, type Plan } from '../war/campaigns';
 import { notOffered } from '@setting/scenario/openPlans';
-import { TUTORIAL } from '@setting/scenario/index';
+import { findBattle, TUTORIAL } from '@setting/scenario/index';
 import { averageStars, makeCampaignMedal, makeMedal, makeMedalBox, makeSideMark, makeStars, makeWarMedal } from '../ui/medal';
 import { drawBackdrop, drawHeading } from '../ui/menu';
 import { enlarge, phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
@@ -21,7 +21,7 @@ import { onAction, type Heard } from '../ui/controls';
 import { aboutBattle } from '../ui/battleSearch';
 import { Finder } from '../ui/finder';
 import { search } from '../ui/search';
-import { SIDE, otherSide } from '../engine/sides';
+import { SIDE, otherSide, sideIn } from '../engine/sides';
 import { SIDES, FIRST } from '../engine/sides';
 
 const LIST = { x: 30, y: 80, w: 324, h: 560 };
@@ -336,9 +336,9 @@ export class AchievementsScene extends Phaser.Scene {
     if (whole) {
       const battles = battlesFor(c.plan.id, c.side);
       const won = battles.filter((b) => starsFor(b.id, c.side)).length;
-      layer.add(plaque(this, tx, y + 122, SIDE_COLORS[c.side].name, SIDE[c.side].look, { size: 16 }));
+      layer.add(plaque(this, tx, y + 122, sideIn(c.plan, c.side).name, SIDE[c.side].look, { size: 16 }));
       text(y + 152, state!.finished ? 'You have fought this campaign to its end.' : 'Fight this campaign to its end to earn its medal.', 19, INK);
-      text(y + 200, `Battle medals won leading the ${SIDE_COLORS[c.side].name} side: ${won} of ${battles.length}, ${averageStars(state!.average)} stars on average.`, 18, INK);
+      text(y + 200, `Battle medals won leading the ${sideIn(c.plan, c.side).name} side: ${won} of ${battles.length}, ${averageStars(state!.average)} stars on average.`, 18, INK);
       text(y + 262, 'The medal has the average of the stars, always rounded down: for three, win every battle with three. A battle you have not won counts as none. Win one again with more stars and this medal gets better too.', 16, FAINT);
     } else if (lesson) {
       text(y + 112, medal ? 'You finished the tutorial at the camp of instruction.' : 'Finish the tutorial to win this medal.', 20, INK);
@@ -347,9 +347,9 @@ export class AchievementsScene extends Phaser.Scene {
         const ty = y + 108 + k * 100;
         const win = medal?.[side];
         const goals = goalsFor(c.id, side)!;
-        layer.add(plaque(this, tx, ty + 14, SIDE_COLORS[side].name, SIDE[side].look, { size: 16 }).setAlpha(win ? 1 : 0.4));
+        layer.add(plaque(this, tx, ty + 14, sideIn(findBattle(c.id), side).name, SIDE[side].look, { size: 16 }).setAlpha(win ? 1 : 0.4));
         layer.add(makeStars(this, win?.stars ?? 0, tx + 220, ty + 14, 2));
-        text(ty + 36, win ? (win.left === undefined ? 'Won.' : `Best win: ${win.left}% of your army left.`) : `Not won leading the ${SIDE_COLORS[side].name} side yet.`, 20, win ? INK : FAINT);
+        text(ty + 36, win ? (win.left === undefined ? 'Won.' : `Best win: ${win.left}% of your army left.`) : `Not won leading the ${sideIn(findBattle(c.id), side).name} side yet.`, 20, win ? INK : FAINT);
         text(ty + 64, `Two stars for keeping ${goals[0]}%, three for ${goals[1]}%.`, 18, FAINT);
       });
       text(y + 312, `One star for any win. In annihilation battles, ${ANNIHILATION_GOALS[0]}% and ${ANNIHILATION_GOALS[1]}% are enough.`, 17, FAINT);

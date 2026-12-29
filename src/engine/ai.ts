@@ -679,7 +679,8 @@ function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAc
   let hit: { from: Point; at: Point; left: number } | null = null;
   for (const from of indirect ? [{ x: u.x, y: u.y }] : stands)
     for (const at of workTiles(state, u, from, 'batter')) {
-      const left = wallLeft(state, at);
+      // of two walls as weak as each other, the one with somebody on it: the blow hurts him too
+      const left = wallLeft(state, at) - (unitAt(state, at.x, at.y) ? 0.5 : 0);
       if (!hit || left < hit.left || (indirect && left === hit.left && manhattan(from, at) < manhattan(from, hit.at))) hit = { from, at, left };
     }
   if (hit) return { action: { unitId: u.id, to: { x: hit.from.x, y: hit.from.y }, then: 'work', work: 'batter', at: hit.at } };
@@ -1064,6 +1065,30 @@ export function nextAIAction(state: GameState): UnitAction | null {
   return face ? { ...action, face } : action;
 }
 
+/** A unit at this much health or less, in the front line, is relieved by one that has at least RELIEF_GAIN more. */
+const RELIEF_AT = 60;
+const RELIEF_GAIN = 25;
+
+/**
+ * Lines that change places (works.ts): once a worn unit in the front line has done what it could this turn, a fresher one that can
+ * get up behind it, and is in no fight of its own, takes its place. The worst hurt first, and by the freshest there is.
+ */
+function relieveTheWorn(state: GameState, mine: Unit[]): UnitAction | null {
+  const fresh = mine.filter((u) => can(u.type, 'relieves') && !u.routed);
+  if (!fresh.length) return null;
+  const foes = enemiesOf(state, state.active).filter(fights);
+  const engaged = (u: Point) => foes.some((e) => manhattan(e, u) === 1);
+  const tired = state.units.filter((v) => v.side === state.active && v.acted && can(v.type, 'relieves') && v.hp <= RELIEF_AT && engaged(v)).sort((a, b) => a.hp - b.hp);
+  for (const v of tired)
+    for (const u of fresh.filter((w) => w.hp >= v.hp + RELIEF_GAIN && !engaged(w)).sort((a, b) => b.hp - a.hp || manhattan(a, v) - manhattan(b, v))) {
+      const from = [...reachableTiles(state, u).values()]
+        .filter((p) => (unitAt(state, p.x, p.y)?.id ?? u.id) === u.id && !engaged(p) && workTiles(state, u, p, 'relieve').some((w) => w.x === v.x && w.y === v.y))
+        .sort((a, b) => manhattan(a, u) - manhattan(b, u))[0];
+      if (from) return { unitId: u.id, to: { x: from.x, y: from.y }, then: 'work', work: 'relieve', at: { x: v.x, y: v.y } };
+    }
+  return null;
+}
+
 function chooseAction(state: GameState): UnitAction | null {
   const mine = state.units.filter((u) => u.side === state.active && !u.acted);
   if (!mine.length) return null;
@@ -1075,6 +1100,8 @@ function chooseAction(state: GameState): UnitAction | null {
   if (change) return change;
   const post = crabs ? null : postAUnit(state, mine);
   if (post) return post;
+  const relief = crabs ? null : relieveTheWorn(state, mine);
+  if (relief) return relief;
   const nearestEnemy = (u: Unit) => (crabs ? nearestCrab(state, u) : enemies.reduce((m, e) => Math.min(m, manhattan(u, e)), 99));
   // Guns fire first (before friends block lines or targets move), then units
   // nearest the fight, so the front line acts before the reserves. Cavalry on horseback rides after the others who fight: by then the
