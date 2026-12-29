@@ -18,6 +18,7 @@ const usual = (r: Replay): FilmOptions => ({
   title: true,
   panel: true,
   evalBar: r.advanced.includes('evalbar'),
+  orders: false,
   summary: true,
   address: true,
   levels: { music: getVolume('music') || 0.5, sfx: getVolume('sfx') || 1, speech: getVolume('speech') || 1 },
@@ -80,7 +81,7 @@ export function askFilm(replay: Replay, title: string): Promise<FilmOptions | nu
       };
       return { label, place };
     };
-    type Ticks = 'dialog' | 'title' | 'panel' | 'evalBar' | 'summary' | 'address';
+    type Ticks = 'dialog' | 'title' | 'panel' | 'evalBar' | 'orders' | 'summary' | 'address';
     const tick = (to: HTMLElement, name: string, key: Ticks) => {
       const input = document.createElement('input');
       input.type = 'checkbox';
@@ -136,6 +137,7 @@ export function askFilm(replay: Replay, title: string): Promise<FilmOptions | nu
     tick(show, 'A title at the start', 'title');
     tick(show, 'The side panel', 'panel');
     tick(show, 'The eval bar', 'evalBar');
+    if (replay.orders) tick(show, "The computer commander's orders", 'orders');
     tick(show, 'The battle summary at the end', 'summary');
     tick(show, "The game's web address", 'address');
 

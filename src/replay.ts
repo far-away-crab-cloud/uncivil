@@ -7,7 +7,7 @@ import { getDifficulty, type Difficulty } from './engine/difficulty';
 import { crabTurn, liveCrabs, spawnCrab } from './engine/crab';
 import { createGame, endTurn, type AdvancedRule } from './engine/rules';
 import { faceAll, FACINGS } from './engine/facing';
-import type { GameResult, GameState, Scenario, Side, Unit, UnitSpec } from './engine/types';
+import type { Design, GameResult, GameState, Scenario, Side, Task, Unit, UnitSpec } from './engine/types';
 import { annihilationVersion } from './war/annihilation';
 import { battleBefore, waitingBefore } from '@setting/scenario/before';
 import { FALLS_SINCE, HITS_SINCE } from '@setting/units';
@@ -36,6 +36,11 @@ export type StepKind = 'a' | 'e' | 'c' | 't' | 'd';
 
 /** The kind, the action if it is one, and the units whose strength it changed: number, strength, ... with 0 for gone. */
 type Step = [StepKind, number[], number[]];
+
+/** What an army was about: the turn, the plan, the main objective ('' for none), whether it goes in, and each unit's number, task and place. */
+type Head = [number, number, string, number, [number, number, string][]];
+/** What the computer's commander had ordered when this step was done: null if only targets changed, and whom units go for since: number, number + 1, ... with 0 for nobody. */
+type Ordered = [number, Side, Head | null, number[]];
 
 export interface Replay {
   v: 1;
@@ -74,6 +79,8 @@ export interface Replay {
   start: number[];
   fielded: Record<Side, number>;
   steps: Step[];
+  /** The orders of the computer's commander (engine/commander.ts), as he gave them. A replay from before 1.30.1 has none. */
+  orders?: Ordered[];
   /** How it ended. Null while it goes on, or when the giant crab won. */
   result: GameResult | null;
   turn: number;
@@ -82,6 +89,29 @@ export interface Replay {
 
 const DOES: UnitAction['then'][] = ['attack', 'capture', 'wait', 'work'];
 export const WORKS = ['bridge', 'burn', 'dig', 'mine', 'tend', 'douse', 'dismount', 'mount', 'spike', 'clear', 'pit', 'batter', 'land', 'relieve', 'give'] as const;
+
+export const PLANS: Design['plan'][] = ['take', 'keep', 'fight', 'siege', 'leave'];
+export const TASKS: Task['as'][] = ['take', 'keep', 'reserve', 'help', 'strike', 'fight'];
+
+/** What each side's commander had ordered by this step, as Show commander orders draws it. */
+export function ordersAt(replay: Replay, step: number): Partial<Record<Side, Design>> {
+  const { ids } = replay;
+  const out: Partial<Record<Side, Design>> = {};
+  for (const [at, side, head, targets] of replay.orders ?? []) {
+    if (at > step) break;
+    if (head) {
+      const [turn, plan, main, go, tasks] = head;
+      const goesOn = out[side]?.turn === turn;
+      out[side] = { turn, plan: PLANS[plan], main: main || null, go: !!go, since: turn, sent: 0, tasks: Object.fromEntries(tasks.map(([u, as, place]) => [ids[u], { as: TASKS[as], place }])), targets: goesOn ? out[side]!.targets : {} };
+    }
+    const now = out[side]?.targets;
+    if (now)
+      for (let i = 0; i < targets.length; i += 2)
+        if (targets[i + 1]) now[ids[targets[i]]] = ids[targets[i + 1] - 1];
+        else delete now[ids[targets[i]]];
+  }
+  return out;
+}
 
 export interface HowFought {
   battle: string;
@@ -100,6 +130,8 @@ export class Recorder {
   private known = new Map<string, number>();
   private number = new Map<string, number>();
   private difficulty: Difficulty;
+  /** The orders as they are written down so far. */
+  private ordered: Partial<Record<Side, Design>> = {};
 
   /** From the start of a battle, or going on with the replay in a saved one. */
   constructor(state: GameState, how: HowFought, soFar?: Replay) {
@@ -111,6 +143,7 @@ export class Recorder {
     this.replay.ids.forEach((id, i) => this.number.set(id, i));
     for (const u of state.units) this.known.set(u.id, u.hp);
     if (soFar) this.difficulty = soFar.changed?.at(-1)?.[1] ?? soFar.difficulty;
+    this.ordered = ordersAt(this.replay, Infinity);
   }
 
   private numberOf(id: string): number {
@@ -142,9 +175,27 @@ export class Recorder {
         changes.push(this.numberOf(id), 0);
         this.known.delete(id);
       }
+    if (action) this.noteOrders(state);
     this.replay.steps.push([kind, action ? this.write(action) : [], changes]);
     this.replay.turn = state.turn;
     if (state.crabbed) this.replay.crab = true;
+  }
+
+  /** Note what the commander of the side to move, if it has one, had ordered for the step about to be written: only what is new. */
+  private noteOrders(state: GameState) {
+    const side = state.active;
+    const design = state.designs?.[side];
+    if (design?.turn !== state.turn) return;
+    const headOf = (d: Design): Head => [d.turn, PLANS.indexOf(d.plan), d.main ?? '', d.go ? 1 : 0, Object.entries(d.tasks).map(([id, t]) => [this.numberOf(id), TASKS.indexOf(t.as), t.place])];
+    const was = this.ordered[side];
+    const head = headOf(design);
+    const fresh = !was || JSON.stringify(headOf(was)) !== JSON.stringify(head);
+    const [before, now] = [was?.turn === design.turn ? (was.targets ?? {}) : {}, design.targets ?? {}];
+    const targets: number[] = [];
+    for (const id of new Set([...Object.keys(before), ...Object.keys(now)])) if (before[id] !== now[id]) targets.push(this.numberOf(id), now[id] ? this.numberOf(now[id]) + 1 : 0);
+    if (!fresh && !targets.length) return;
+    (this.replay.orders ??= []).push([this.replay.steps.length, side, fresh ? head : null, targets]);
+    this.ordered[side] = { ...design, tasks: { ...design.tasks }, targets: { ...now } };
   }
 
   /** unit, x, y, what it does, target (a unit's number, or below 0 for a crab), flags, work, x and y of the work */
@@ -162,9 +213,13 @@ export class Recorder {
     const r = this.replay;
     const [steps, ids, changed, turn, crab] = [r.steps.length, r.ids.length, r.changed?.length ?? 0, r.turn, r.crab];
     const known = new Map(this.known);
+    const orders = r.orders?.length ?? 0;
     const { difficulty } = this;
     return () => {
       r.steps.length = steps;
+      if (orders) r.orders!.length = orders;
+      else delete r.orders;
+      this.ordered = ordersAt(r, Infinity);
       for (const id of r.ids.splice(ids)) this.number.delete(id);
       if (changed) r.changed!.length = changed;
       else delete r.changed;
