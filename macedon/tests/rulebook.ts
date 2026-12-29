@@ -71,8 +71,8 @@ const battleSums = (): string =>
   table([
     ['Attack', 'What counts', 'Calculation', 'Damage'],
     ...IN_BATTLE.map((e) => {
-      const sum = [one(openHit(e.a, e.d, 4.5, { far: e.far })), ...(e.health < 10 ? [`${e.health} / 10`] : []), ...(e.stars ? [`(1 - ${e.stars} × 10 / 100)`] : []), ...(e.more ? [String(e.more)] : [])].join(' × ');
-      return [`${UNIT_STATS[e.a].label} on ${UNIT_STATS[e.d].label.toLowerCase()}`, e.why, `${sum}${sum.includes('×') ? ` = ${one(inBattle(e))}` : ''}`, String(Math.round(inBattle(e)))];
+      const sum = [worked(e.a, e.d, !!e.far)[1].split(' = ')[0], ...(e.health < 10 ? [`${e.health} / 10`] : []), ...(e.stars ? [`(1 - ${e.stars} × 10 / 100)`] : []), ...(e.more ? [String(e.more)] : [])].join(' × ');
+      return [`${UNIT_STATS[e.a].label} on ${UNIT_STATS[e.d].label.toLowerCase()}`, e.why, `${sum} = ${one(inBattle(e))}`, String(Math.round(inBattle(e)))];
     }),
   ]);
 

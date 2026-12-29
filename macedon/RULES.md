@@ -182,15 +182,21 @@ damage = (ranged damage - armor) × (1 - toughness / 10) × class multiplier
 
 ### In a battle
 
-The number from the table, before it is rounded, is multiplied by all that counts at that moment, and rounded once at the end:
+The tables are for two units at full health on open ground, with average luck. In a battle those things vary, so the same formula goes on, and the result is rounded only once, at the end:
 
 ```
-damage = table × luck × (attacker's health / 10) × (1 - stars of cover × target's health / 100) × the rest
+damage = (base damage - armor) × (1 - toughness / 10) × class multiplier
+         × (attacker's health / 10)
+         × (1 - stars of cover × target's health / 100)
+         × luck
+         × bonuses and penalties
 ```
+
+The first line is the one the tables are made with. At full health, in the open, with average luck and no bonus, each of the other lines is 1, and the damage is the number in the table.
 
 - **Luck** is from 0.9 to 1.1.
 - **Health** is the one on the card, 0 to 10, and a part of a point counts as a whole one. A star of cover takes 10% off a hit on a target at full health, and less on a weaker one.
-- **The rest** is every bonus and penalty that applies, each multiplied by the others: a charge, an attack at the side or from behind, a hedge of pikes, commanders, veteran stars, rain on what is thrown and shot. [RULES.md, damage](../RULES.md#damage) has the list. The base and the luck of its own formula, and its 0.6, are not used here.
+- **Bonuses and penalties** are multiplied by each other: a charge, friends around the target (10% more for each, up to 30%), an attack at the side or from behind, a hedge of pikes, commanders, veteran stars, rain on what is thrown and shot. [RULES.md, damage](../RULES.md#damage) has the list. The base and the luck of its own formula, and its 0.6, are not used here.
 
 ### Worked examples: in a battle
 
@@ -198,12 +204,12 @@ With average luck, and the target at full health.
 
 | Attack | What counts | Calculation | Damage |
 | --- | --- | --- | --- |
-| Legionaries on warriors | Both at full health, in the open | 14.7 | 15 |
-| Legionaries on warriors | The legionaries have 6 health left | 14.7 × 6 / 10 = 8.82 | 9 |
-| Legionaries on warriors | The warriors stand in woods (2 stars) | 14.7 × (1 - 2 × 10 / 100) = 11.76 | 12 |
-| Heavy cavalry on legionaries | A charge (+30%) | 14.4 × 1.3 = 18.72 | 19 |
-| Heavy cavalry on legionaries | A charge, with 6 health left | 14.4 × 6 / 10 × 1.3 = 11.23 | 11 |
-| Archers on levies | Archers with 8 health left, at levies in woods | 11.7 × 8 / 10 × (1 - 2 × 10 / 100) = 7.49 | 7 |
+| Legionaries on warriors | Both at full health, in the open | (21 - 0) × (1 - 3 / 10) = 14.7 | 15 |
+| Legionaries on warriors | The legionaries have 6 health left | (21 - 0) × (1 - 3 / 10) × 6 / 10 = 8.82 | 9 |
+| Legionaries on warriors | The warriors stand in woods (2 stars) | (21 - 0) × (1 - 3 / 10) × (1 - 2 × 10 / 100) = 11.76 | 12 |
+| Heavy cavalry on legionaries | A charge (+30%) | (22 - 4) × (1 - 2 / 10) × 1.3 = 18.72 | 19 |
+| Heavy cavalry on legionaries | A charge, with 6 health left | (22 - 4) × (1 - 2 / 10) × 6 / 10 × 1.3 = 11.23 | 11 |
+| Archers on levies | Archers with 8 health left, at levies in woods | (14 - 1) × (1 - 1 / 10) × 8 / 10 × (1 - 2 × 10 / 100) = 7.49 | 7 |
 
 ## 5. Ground
 
