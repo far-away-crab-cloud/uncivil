@@ -64,18 +64,20 @@ The full wording of these rules is in [RULES.md, chapter 16](../RULES.md#16-rule
 
 Every kind of unit has a **melee** damage, which counts against a unit in the next tile, an **armor** and a **toughness**. Those that throw or shoot have a **ranged** damage too, for a target 2 tiles away or more. Either of the two is the base damage of a hit, which takes this off its target, out of 100 health:
 
-> (base damage - the target's armor), less 10% for each point of the target's toughness
+```
+damage = (base damage - armor) × (1 - toughness / 10) × class multiplier
+```
 
-1. **Armor** is what a unit wears and carries. It is taken off every hit, so it stops much of a weak blow and little of a strong one. 0 is no armor.
+The base damage and the class multiplier are the attacker's, the armor and the toughness the target's. Beside the [two](#damage-table-melee) [tables](#damage-table-ranged) that come of this there are worked examples, and after them [what else counts in a battle](#in-a-battle).
+
+1. **Armor** is what a unit wears and carries. It is taken off every hit, so it stops much of a weak blow and little of a strong one. 0 is no armor. What gets past it is never less than 1.
 2. **Each point of toughness takes 10% off** what gets through. The least is 1.
 3. **Classes.** Some units do more or less to a class of unit: that is multiplied last, and is in the table. Foot against foot has none. Where it holds for only one of the two ways to fight, the table says which.
 4. **Luck** makes a hit up to 10% more or less. The result is rounded to a whole number.
 5. The stones of siege engines ignore armor and toughness. A siege ship goes by its own rule against wall guards: the ram takes 75 off them.
 6. **Rain** weakens what is thrown and shot, by as much as *Wet powder* says in [RULES.md, the weather](../RULES.md#weather). It does nothing to a blow hand to hand.
 7. **Armor goes from 0 to 10.** 0 is a tunic, 1 or 2 a light shield or padded linen, 3 mail or bronze, 4 the same with a great shield, and 10 would be a knight in full plate. No unit has more than 4 today.
-8. Everything else then counts as in [RULES.md](../RULES.md#damage): the health of the attacker, cover, facing, commanders and the rest. The base and the luck of its formula, and the 0.6, are not used here.
-
-*Example:* legionaries hit warriors, who have no armor: 21 - 0 = 21, less 30% is 15. The warriors hit back: 18 - 4 = 14, less 20% is 11.
+8. Everything else then counts [as below](#in-a-battle).
 
 ### Damage, armor and toughness
 
@@ -108,6 +110,12 @@ What that comes to for each pair, with average luck, both at full health and on 
 
 ### Damage table: melee
 
+For an attack on a unit in the next tile, and the answer to one:
+
+```
+damage = (melee damage - armor) × (1 - toughness / 10) × class multiplier
+```
+
 | Attacker | Pha | Gua | Hop | Lev | HC | LC | HAr | Jav | Arc | Cha | ICh | Ele | Gal | SSh | TSh | WG | Eng | Leg | Tri | War | Sli | Hero |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Phalanx | 13 | 14 | 14 | 17 | 14 | 16 | 16 | 16 | 18 | 16 | 14 | 12 | 6 | 6 | 6 | 16 | 12 | 13 | 14 | 14 | 18 | 11 |
@@ -132,7 +140,23 @@ What that comes to for each pair, with average luck, both at full health and on 
 | Slingers | 4 | 4 | 4 | 6 | 4 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 4 | 6 | 7 | 3 |
 | Hero | 16 | 18 | 19 | 22 | 18 | 20 | 20 | 20 | 23 | 20 | 18 | 11 | – | – | – | 21 | 15 | 17 | 19 | 18 | 23 | 15 |
 
+### Worked examples: melee
+
+| Attack | Calculation | In the table |
+| --- | --- | --- |
+| Legionaries on warriors | (21 - 0) × (1 - 3 / 10) = 14.7 | 15 |
+| Warriors on legionaries | (18 - 4) × (1 - 2 / 10) = 11.2 | 11 |
+| Heavy cavalry on legionaries | (22 - 4) × (1 - 2 / 10) = 14.4 | 14 |
+| Elephants on heavy cavalry | (18 - 3) × (1 - 2 / 10) × 1.5 = 18 | 18 |
+| Light cavalry on phalanx | (18 - 2) × (1 - 3 / 10) × 0.75 = 8.4 | 8 |
+
 ### Damage table: ranged
+
+For an attack on a unit 2 tiles away or more. It is the same equation with the ranged damage, and with the class multipliers that hold for ranged attacks:
+
+```
+damage = (ranged damage - armor) × (1 - toughness / 10) × class multiplier
+```
 
 | Attacker | Pha | Gua | Hop | Lev | HC | LC | HAr | Jav | Arc | Cha | ICh | Ele | Gal | SSh | TSh | WG | Eng | Leg | Tri | War | Sli | Hero |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -145,6 +169,41 @@ What that comes to for each pair, with average luck, both at full health and on 
 | Siege engines | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 |
 | Legionaries | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 4 | 4 | 4 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
 | Slingers | 8 | 8 | 8 | 11 | 8 | 10 | 10 | 10 | 12 | 10 | 9 | 8 | 8 | 8 | 8 | 10 | 7 | 7 | 8 | 9 | 12 | 6 |
+
+### Worked examples: ranged
+
+| Attack | Calculation | In the table |
+| --- | --- | --- |
+| Archers on levies | (14 - 1) × (1 - 1 / 10) = 11.7 | 12 |
+| Archers on legionaries | (14 - 4) × (1 - 2 / 10) = 8 | 8 |
+| Legionaries on warriors | (14 - 0) × (1 - 3 / 10) = 9.8 | 10 |
+| Javelineers on elephants | (14 - 0) × (1 - 4 / 10) × 1.5 = 12.6 | 13 |
+| Siege engines on hoplites | 70: armor and toughness are ignored | 70 |
+
+### In a battle
+
+The number from the table, before it is rounded, is multiplied by all that counts at that moment, and rounded once at the end:
+
+```
+damage = table × luck × (attacker's health / 10) × (1 - stars of cover × target's health / 100) × the rest
+```
+
+- **Luck** is from 0.9 to 1.1.
+- **Health** is the one on the card, 0 to 10, and a part of a point counts as a whole one. A star of cover takes 10% off a hit on a target at full health, and less on a weaker one.
+- **The rest** is every bonus and penalty that applies, each multiplied by the others: a charge, an attack at the side or from behind, a hedge of pikes, commanders, veteran stars, rain on what is thrown and shot. [RULES.md, damage](../RULES.md#damage) has the list. The base and the luck of its own formula, and its 0.6, are not used here.
+
+### Worked examples: in a battle
+
+With average luck, and the target at full health.
+
+| Attack | What counts | Calculation | Damage |
+| --- | --- | --- | --- |
+| Legionaries on warriors | Both at full health, in the open | 14.7 | 15 |
+| Legionaries on warriors | The legionaries have 6 health left | 14.7 × 6 / 10 = 8.82 | 9 |
+| Legionaries on warriors | The warriors stand in woods (2 stars) | 14.7 × (1 - 2 × 10 / 100) = 11.76 | 12 |
+| Heavy cavalry on legionaries | A charge (+30%) | 14.4 × 1.3 = 18.72 | 19 |
+| Heavy cavalry on legionaries | A charge, with 6 health left | 14.4 × 6 / 10 × 1.3 = 11.23 | 11 |
+| Archers on levies | Archers with 8 health left, at levies in woods | 11.7 × 8 / 10 × (1 - 2 × 10 / 100) = 7.49 | 7 |
 
 ## 5. Ground
 
