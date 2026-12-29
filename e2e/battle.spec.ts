@@ -216,7 +216,7 @@ test('the labels on units take the colors that the player gives them, in the mid
   await game.ready();
   await game.press('Options');
   await game.press('Colors and UI assistance');
-  await game.press(/^Label units with/);
+  await game.press('Visual cue on unit');
   await game.press('Choose colors');
   const box = game.page.getByRole('dialog', { name: 'Unit label colors' });
   await box.getByLabel("Your units: Confederate: The side's letter", { exact: true }).fill('#12ab34');
@@ -246,10 +246,10 @@ test('the units have letters for their sides only while the option is on', async
   expect(await letters()).toBe(0);
   await game.press('Options');
   await game.press('Colors and UI assistance');
-  await game.press(/^Label units with/);
+  await game.press('Visual cue on unit');
   const units = await game.battle((b) => b.state.units.length);
   await expect.poll(letters).toBe(units);
-  await game.press(/^Label units with/);
+  await game.press('Visual cue on unit');
   await expect.poll(letters).toBe(0);
 });
 

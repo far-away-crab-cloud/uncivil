@@ -4090,7 +4090,7 @@ export class BattleScene extends Phaser.Scene {
     const s = this.state.active;
     const who = this.controllers[s] === 'human' ? (this.playMode === 'hotseat' ? `${sideIn(this.state.scenario, s).name} player` : 'Your move') : 'Enemy move';
     // in the last turns, who wins when they run out: nobody should find that out from the end of the battle
-    // how long it stays is the player's choice (Options, Turn banner): a click or the space bar ends it sooner, or at all
+    // how long it stays is the player's choice (Options, Turn banner duration): a click or the space bar ends it sooner, or at all
     const watching = this.controllers[s] !== 'human' || !!this.player || !!this.film;
     const waits = !isFinite(bannerMs(watching));
     const more = [this.skyNews, this.lesson ? null : lastTurns(this.state, this.onlyHuman()), waits ? (touching() ? 'Tap to go on' : 'Click or press Space to go on') : null].filter(Boolean);

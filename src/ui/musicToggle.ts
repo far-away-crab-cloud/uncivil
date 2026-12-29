@@ -1,3 +1,4 @@
+import { ERAS } from '../war/eras';
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
@@ -21,15 +22,15 @@ import {
   getSideLetters,
   getNextUnit,
   setNextUnit,
+  bannerOnSlider,
   getBannerTime,
   getTurnSpeed,
   getTimeFormat,
   setScreenShake,
   setSideLetters,
-  setBannerTime,
+  slideBanner,
   setTurnSpeed,
   setTimeFormat,
-  type BannerTime,
   type TurnSpeed,
   type TimeFormat,
   setBalanceTest,
@@ -187,7 +188,7 @@ const TURN_CHOICES: [TurnSpeed, string][] = [['normal', 'Normal'], ['fast', 'Fas
 const TIME_CHOICES: [TimeFormat, string][] = [['24', '24H'], ['12', '12H']];
 
 /** Whether dialog is typed out, and what that is called. */
-const BANNER_CHOICES: [BannerTime, string][] = [['normal', 'Normal'], ['long', 'Long'], ['click', 'Click']];
+const bannerSays = () => (getBannerTime() === 'click' ? 'Click' : `${getBannerTime()}s`);
 const DIALOG_STYLES: [boolean, string][] = [[true, 'Typewriter'], [false, 'Instant']];
 
 /** An iPhone mutes a page's spoken voice with its ringer, and nothing else of the game's: said where Speech is chosen, or it looks broken. */
@@ -195,7 +196,7 @@ const RINGER = 'On an iPhone or iPad, Speech is heard only with the ringer on. W
 let toldRinger = false;
 
 /** What each option does, shown when the pointer is over its (i) icon. */
-const LETTERS = `Label units with ${SIDES.map((s) => `${SIDE[s].name}(${SIDE[s].letter})`).join(' or ')}`;
+const LETTERS = 'Visual cue on unit';
 const RECORDS = 'Send play records';
 const NEXT = 'Go to the next unit';
 const HELP: Record<string, string> = {
@@ -208,14 +209,15 @@ const HELP: Record<string, string> = {
   'Auto dialog': 'Dialog moves on by itself, without a click. A bar under the dialog box shows when the next line comes.',
   'Dialog speed': 'How long each line of dialog stays up when Auto dialog is on: 3 to 7 seconds.',
   'Dialog style': 'Typewriter: each line appears one letter at a time, and a click shows the rest of it. Instant: the whole line appears at once.',
-  'Turn banner': 'How long the banner that opens each turn stays up. Normal: three quarters of a second. Long: 2 seconds. Click: until you click or press Space. A click or the space bar always sends it away at once.',
+  'Turn banner duration': 'How long the banner that opens each of your turns stays up: 2 to 7 seconds. At the far end, Click, it stays until you click or press Space. A click or the space bar always sends it away early.',
   'Skip dialog': 'Leaves out the conversations between commanders. Orders, turn banners and the battle log still appear.',
   'Historical mode': 'Click one of your units to see a gold line to where it really went next, with a note on what it was doing.',
   'Skip historical notes': 'In historical mode, keeps the gold lines but leaves out the notes that explain them.',
   'Phone layout': 'Shows the menus and battles in the way made for phones: large buttons, a map that fills the screen, to drag and pinch, and details that slide up from the bottom. Off shows everything as on a computer.',
   'Color filter': 'For colorblind players: changes the colors of the whole game so that they are easier to tell apart, the two sides above all. Try them out with the list open. If a filter is too much, lower its strength. Videos of replays are made without it.',
   Controls: 'Your own keys for everything that has one.',
-  [LETTERS]: `Puts a letter on every unit, flagpole and badge: ${SIDES.map((s) => `${SIDE[s].letter} for the ${SIDE[s].cause}`).join(', ')}. It helps if you find the two sides hard to tell apart.`,
+  // in a game with eras a unit has the letter of its people, and not always that of the side
+  [LETTERS]: `Puts a letter on every unit, flagpole and badge${ERAS.length ? '' : `: ${SIDES.map((s) => `${SIDE[s].letter} for the ${SIDE[s].cause}`).join(', ')}`}. It helps if you find the two sides hard to tell apart.`,
   [NEXT]: 'When an order ends a unit\'s turn, the nearest of your units that still waits for an order is selected, so you need not click it.',
   'Label colors': 'Your own colors for the labels that tell units apart: the badge of the side, and the flags of the corps, for your units and for the enemy.',
   Difficulty: 'How hard the units hit. Easy: the computer\'s do 5% less damage and yours 2% more. Normal: all do the same. Hard: the computer\'s do 3% more. On Normal and Hard the computer also has its units attack together, and thinks of what you could do next. It counts from the next hit, and not in the tutorial, with two players or when the computer plays itself.',
@@ -495,7 +497,7 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
   // the rows top to bottom; '-' starts a new group, with a line above it
   const crabs = canDespawn(); // Despawn crab shows only while there is one
   const phone = hasTouch || phoneLayout(); // no use to a computer with a mouse
-  const order = ['music', 'sounds', 'speech', '-', 'dialog', 'history', 'colors', '-', 'style', 'terrain', 'time', 'shake', 'controls', ...(phone ? ['phone'] : []), 'computer', 'turns', 'rules', 'records', '-', 'crabby', ...(crabs ? ['despawn'] : [])];
+  const order = ['music', 'sounds', 'speech', '-', 'dialog', 'history', 'colors', '-', 'style', 'terrain', 'time', 'shake', 'controls', ...(phone ? ['phone'] : []), 'computer', 'turns', 'banner', 'rules', 'records', '-', 'crabby', ...(crabs ? ['despawn'] : [])];
   const at: Record<string, number> = {};
   const lines: number[] = [];
   // rows close enough together that the whole panel, link and all, fits on the screen
@@ -621,7 +623,7 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
         }), { fontSize: 14 }),
     );
 
-  submenu(at.dialog, 'Dialog', 6, (rows, row, sub, subX) => {
+  submenu(at.dialog, 'Dialog', 5, (rows, row, sub, subX) => {
     const seconds = rows.valueText(row(1));
     const writeSeconds = () => seconds.setText(`${getDialogSeconds()}s`);
     const range = DIALOG_SECONDS.max - DIALOG_SECONDS.min;
@@ -647,7 +649,6 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
       sampleSpeech();
       battle?.refresh();
     });
-    rows.pickRow(row(5), 'Turn banner', BANNER_CHOICES, getBannerTime, setBannerTime);
   });
   submenu(at.history, 'Historical', 2, (rows, row) => {
     rows.addSwitch(row(0), 'Historical mode', getHistorical, setHistorical, noHistory(battle));
@@ -689,6 +690,20 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
   pickRow(at.computer, 'Difficulty', DIFFICULTIES.map((d) => [d, difficultyName(d)] as [Difficulty, string]), getDifficulty, setDifficulty);
 
   pickRow(at.turns, 'Computer turns', TURN_CHOICES, getTurnSpeed, setTurnSpeed);
+  const bannerValue = valueText(at.banner);
+  const writeBanner = () => bannerValue.setText(bannerSays());
+  writeBanner();
+  layer.add([
+    label(at.banner, 'Turn banner duration'),
+    bannerValue,
+    makeSlider(scene, x + sliderX, at.banner, sliderW, {
+      get: bannerOnSlider,
+      set: (v) => {
+        slideBanner(v);
+        writeBanner();
+      },
+    }),
+  ]);
   pickRow(at.time, 'Time format', TIME_CHOICES, getTimeFormat, retime);
 
   // the advanced rules: a list of them beside the panel, each with its own tick box
@@ -904,7 +919,19 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
       flip(row(3), 'Skip dialog', getSkipDialog, setSkipDialog);
       flip(row(4), 'Historical mode', getHistorical, setHistorical, noHistory(battle));
       flip(row(5), 'Skip historical notes', getSkipNotes, setSkipNotes, noHistory(battle));
-      words(row(6), 'Turn banner', BANNER_CHOICES, getBannerTime, setBannerTime);
+      label(row(6), 'Turn banner duration');
+      const stays = value(row(6));
+      const say = () => stays.setText(bannerSays());
+      const banner = makeSlider(scene, 0, 0, (right - control - 110) / K, {
+        get: bannerOnSlider,
+        set: (v) => {
+          slideBanner(v);
+          say();
+        },
+        reach: 46,
+      });
+      place(control + 16, row(6), K).add(banner);
+      say();
     },
     Game: () => {
       words(row(0), 'Difficulty', DIFFICULTIES.map((d) => [d, difficultyName(d)] as [Difficulty, string]), getDifficulty, setDifficulty);
@@ -995,9 +1022,9 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
 
   const rowsOn: Record<PhonePage, () => number> = {
     Sound: () => 4,
-    Dialog: () => 6,
+    Dialog: () => 7,
     Game: () => 7,
-    Colors: () => 4,
+    Colors: () => 5,
     Rules: () => (ruleCount() * ruleStep()) / ROW + (fixed ? 0.9 : 0.4),
     Extras: () => (battle ? 4 : 3),
   };

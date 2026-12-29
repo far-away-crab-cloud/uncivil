@@ -23,6 +23,7 @@ import { Finder } from '../ui/finder';
 import { search } from '../ui/search';
 import { SIDE, otherSide, sideIn } from '../engine/sides';
 import { SIDES, FIRST } from '../engine/sides';
+import { ERAS } from '../war/eras';
 
 const LIST = { x: 30, y: 80, w: 324, h: 560 };
 const BOX = { x: 366, y: 80, w: 884, h: 560 };
@@ -45,8 +46,14 @@ const winnable = (b: Battle, whose: Whose) => !b.onlySide || whose === 'all' || 
 /** The battles whose medals are shown for a campaign. The tutorial's is with the whole war, and a battle that cannot be picked for now has none to show. */
 const medalsIn = (plan: string, whose: Whose): Battle[] => (plan === WAR ? MEDAL_BATTLES.filter((b) => b.tutorial || battleOffered(b.id)) : battlesIn(plan)).filter((b) => winnable(b, whose));
 
-/** The campaigns of a side, or of both, that are offered for now, with the whole war first: it holds every battle that can be picked. */
-const listFor = (whose: Whose): Plan[] => PLANS.filter((p) => (p.id === WAR || !notOffered(p.id)) && (whose === 'all' || !p.side || p.side === whose)).sort((a, b) => Number(b.id === WAR) - Number(a.id === WAR));
+/** The campaigns of a side, or of both, that are offered for now, with the whole war first: it holds every battle that can be picked. In a game with eras, one era after the other. */
+const listFor = (whose: Whose): Plan[] => PLANS.filter((p) => (p.id === WAR || !notOffered(p.id)) && (whose === 'all' || !p.side || p.side === whose)).sort((a, b) => Number(b.id === WAR) - Number(a.id === WAR) || eraAt(a) - eraAt(b));
+const eraAt = (p: Plan) => ERAS.findIndex((e) => e.id === p.of);
+/** The lines of the list: those campaigns, in a game with eras under the name of each. */
+const linesFor = (whose: Whose): (Plan | string)[] => {
+  const plans = listFor(whose);
+  return plans.flatMap((p, i) => (p.of && ERAS[eraAt(p)] && p.of !== plans[i - 1]?.of ? [ERAS[eraAt(p)].name, p] : [p]));
+};
 
 /** The medals for a whole campaign: one, or one from each side for the whole war. */
 const wholes = (plan: Plan, whose: Whose): Whole[] => SIDES.filter((s) => (!plan.side || plan.side === s) && (whose === 'all' || whose === s)).map((side) => ({ plan, side }));
@@ -162,26 +169,26 @@ export class AchievementsScene extends Phaser.Scene {
     };
   }
 
-  /** Both sides or one of them, and under that their campaigns. */
+  /** Both sides or one of them, and under that their campaigns. In a game with eras, the campaigns under the name of each era. */
   private drawList(x: number, y: number, w: number, h: number, phone: boolean) {
     panel(this, x, y, w, h);
     const tabH = phone ? 66 : 30;
     const gap = phone ? 12 : 8;
     const free = w - 34 - 2 * gap;
     const widths = [free * 0.22, free * 0.32, free * 0.46];
-    (['all', ...SIDES] as Whose[]).forEach((side, i) => {
+    if (!ERAS.length) (['all', ...SIDES] as Whose[]).forEach((side, i) => {
       const each = widths[i];
       const at = x + 17 + widths.slice(0, i).reduce((n, v) => n + v + gap, 0);
       makeButton(this, at, y + 15, each, tabH, side === 'all' ? 'All' : SIDE_COLORS[side].name, () => this.go({ side }), { look: side === 'all' ? undefined : SIDE[side].look, fontSize: phone ? 24 : 15 });
       if (side === this.side) markButton(this.add.graphics(), at, y + 15, each, tabH);
     });
-    const plans = listFor(this.side);
-    const top = y + (phone ? 94 : TABS_H);
+    const plans = linesFor(this.side);
+    const top = y + (ERAS.length ? 14 : phone ? 94 : TABS_H);
     const room = y + h - 14 - top;
     const visible = phone ? Math.max(5, Math.floor(room / 100)) : Math.min(11, plans.length);
     const rowH = phone ? room / visible : Math.min(48, room / visible);
     const rowW = w - 28 - (phone ? 46 : plans.length > visible ? 38 : 0);
-    const show = this.rows((first) => plans.slice(first, first + visible).flatMap((p, i) => this.addPlan(p, x + 14, top + i * rowH, rowW, rowH - (phone ? 8 : 4), phone)));
+    const show = this.rows((first) => plans.slice(first, first + visible).flatMap((p, i) => typeof p === 'string' ? [this.add.text(x + 20, top + (i + 0.64) * rowH, p, { ...lettering(phone ? 23 : 16, 'bold'), color: '#1d4aa8' }).setOrigin(0, 0.5)] : this.addPlan(p, x + 14, top + i * rowH, rowW, rowH - (phone ? 8 : 4), phone)));
     const start = Math.min(this.listRow, Math.max(0, plans.length - visible));
     show(start);
     const bar = makeScrollbar(this, x + w - (phone ? 50 : 44), top, room - 6, {

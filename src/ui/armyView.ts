@@ -117,6 +117,37 @@ export function drawWall(pen: Pen, box: Box, armies: Formation[], days: (f: Form
   show(from);
 }
 
+/** The armies in a list, under a heading for each era, the chosen one gold. */
+export function drawArmyList(pen: Pen, box: Box, groups: { name: string; armies: Formation[] }[], chosen: Formation, top: number, open: (f: Formation) => void, scrolled: (top: number) => void) {
+  const { scene, c } = pen;
+  c.add(panel(scene, box.x, box.y, box.w, box.h));
+  const lines = groups.flatMap((g): (string | Formation)[] => [g.name, ...g.armies]);
+  const rowH = 28;
+  const visible = Math.floor((box.h - 24) / rowH);
+  const barW = lines.length > visible ? 42 : 0;
+  const w = box.w - 24 - barW;
+  const rows = scene.add.container(0, 0);
+  c.add(rows);
+  const show = (from: number) => {
+    scrolled(from);
+    rows.removeAll(true);
+    lines.slice(from, from + visible).forEach((line, i) => {
+      const y = box.y + 12 + i * rowH;
+      if (typeof line === 'string') return void write(pen, rows, box.x + 16, y + rowH / 2, line, 15, HEAD, w - 8, 'bold');
+      paper(pen, rows, { x: box.x + 12, y: y + 1, w, h: rowH - 3 }, line === chosen, `army ${line.name}`, () => open(line));
+      rows.add(sideBadge(scene, box.x + 27, y + rowH / 2 - 1, line.side, 16));
+      write(pen, rows, box.x + 42, y + rowH / 2 - 1, line.name, 14, INK, w - 36, 'bold');
+    });
+  };
+  const bar = makeScrollbar(scene, box.x + box.w - 46, box.y + 14, box.h - 28, { total: lines.length, visible, drag: box.w, onScroll: show, paused: () => pen.busy(box.x, box.w) });
+  c.add(bar);
+  // the chosen one is in view
+  const at = lines.indexOf(chosen);
+  const from = Phaser.Math.Clamp(at < top ? at : at >= top + visible ? at - visible + 1 : top, 0, Math.max(0, lines.length - visible));
+  bar.scrollTo(from);
+  show(from);
+}
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** "Jul 63", of "July 1-3, 1863", and "Oct 331 BC". */
 export const monthOf = (b: Pick<Scenario, 'date' | 'id'>): string => `${MONTHS.map((m) => m.slice(0, 3)).filter((m) => b.date.includes(m)).sort((m, n) => b.date.indexOf(m) - b.date.indexOf(n))[0] ?? ''} ${briefYear(b.date)}`.trim();

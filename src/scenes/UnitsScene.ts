@@ -9,13 +9,15 @@ import { offeredBattles } from '../war/campaigns';
 import { wearersOf } from '../war/peoples';
 import { addSideTag, makeUnitFigure } from '../ui/figures';
 import { drawBackdrop, drawHeading } from '../ui/menu';
-import { phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, together, type PhoneScreen } from '../ui/phoneMenu';
+import { phoneBar, PHONE_END, phoneEnds, phoneScreen, PHONE_BOTTOM, PHONE_TOP, together, type PhoneScreen } from '../ui/phoneMenu';
 import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
 import { lettering, GAME_H, GAME_W, INK } from '../ui/theme';
 import { drawSkulls, skullsWidth } from '../ui/skulls';
 import { UNIT_GROUPS, UNIT_NOTES } from '@setting/ui/unitNotes';
 import { makeButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
 import { onTap } from '../ui/touch';
+import { EraBox, eraShown } from '../ui/eraBox';
+import { ERAS, eraOf } from '../war/eras';
 import { onAction } from '../ui/controls';
 import { can } from '../engine/kinds';
 
@@ -24,9 +26,15 @@ const ROWS: (string | { type: UnitType })[] = UNIT_GROUPS.flatMap((group) => [
   group,
   ...(Object.keys(UNIT_NOTES) as UnitType[]).filter((type) => UNIT_NOTES[type].group === group).map((type) => ({ type })),
 ]);
-/** Whose soldiers show a kind: both sides' own, or those of the only peoples that have it. */
-const shownFor = (type: UnitType) => wearersOf(offeredBattles(), type);
-const TYPES = ROWS.flatMap((r) => (typeof r === 'string' ? [] : [r.type]));
+/** The battles on offer: all, or those of one era. */
+const battlesOf = (era: string | null) => offeredBattles().filter((b) => !era || eraOf(b.id) === era);
+/** The list for an era: only the kinds of unit that fight in its battles, and the headings that have any of them. */
+function rowsFor(era: string | null): typeof ROWS {
+  if (!era) return ROWS;
+  const there = new Set(battlesOf(era).flatMap((b) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)].map((u) => u.type)));
+  const kept = ROWS.filter((r) => typeof r === 'string' || there.has(r.type));
+  return kept.filter((r, i) => typeof r !== 'string' || typeof (kept[i + 1] ?? '') !== 'string');
+}
 
 const TOP = 76;
 const HEIGHT = 568;
@@ -51,13 +59,13 @@ function damageRange(attacker: UnitType, defender: UnitType): string {
 const yesNo = (b: boolean) => (b ? 'Yes' : 'No');
 
 /** The battles a kind of unit is in. */
-function seenIn(type: UnitType): string {
+function seenIn(type: UnitType, era: string | null): string {
   const seen = UNIT_NOTES[type].seen;
   if (seen) return seen;
-  const battles = offeredBattles(); // those on the list of battles for now
+  const battles = battlesOf(era); // those on the list of battles for now
   const names = battles.filter((b) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)].some((u) => u.type === type)).map((b) => b.title);
   if (!names.length) return 'The tutorial, and some random battles';
-  if (names.length === battles.length) return 'Every battle';
+  if (names.length === battles.length) return era ? 'Every battle of this era' : 'Every battle';
   return names.length > 5 ? `${names.length} of the ${battles.length} battles` : names.join(', ');
 }
 
@@ -68,7 +76,9 @@ export class UnitsScene extends Phaser.Scene {
   }
 
   /** Kept while the game is open, so the screen comes back where it was left. */
-  private chosen: UnitType = TYPES[0];
+  private era = eraShown();
+  private rows = rowsFor(this.era);
+  private chosen: UnitType = this.types()[0];
   private top = 0;
   private phone: PhoneScreen | null = null;
   private at = DESKTOP_LIST;
@@ -76,27 +86,48 @@ export class UnitsScene extends Phaser.Scene {
   private list: Phaser.GameObjects.Container | null = null;
   private page: Phaser.GameObjects.Container | null = null;
   private bar!: Scrollbar;
+  private eras: EraBox | null = null;
+
+  private types(): UnitType[] {
+    return this.rows.flatMap((r) => (typeof r === 'string' ? [] : [r.type]));
+  }
+
+  /** The list for the era that the Archives show, and a kind that is in it. */
+  private takeEra() {
+    this.era = eraShown();
+    this.rows = rowsFor(this.era);
+    if (!this.types().includes(this.chosen)) this.chosen = this.types()[0];
+  }
+
+  /** Whose soldiers show a kind: both sides' own, or those of the only peoples that have it, in the era that is open. */
+  private shownFor(type: UnitType) {
+    return wearersOf(battlesOf(this.era), type);
+  }
 
   create() {
     this.list = null;
     this.page = null;
     this.top = 0;
+    this.takeEra();
     const phone = (this.phone = phoneScreen(this));
     const h = PHONE_BOTTOM - PHONE_TOP;
     const LIST = (this.at = phone ? { x: phone.left + 10, y: PHONE_TOP, w: 380, h, row: (h - 28) / 9, visible: 9 } : DESKTOP_LIST);
     drawBackdrop(this, phone);
-    if (!phone) drawHeading(this, 'Unit types');
+    const heading = phone ? null : drawHeading(this, 'Unit types');
     music.play('title');
     const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, MENU_OPTIONS.x - 16, 18, () => sfx.speak('Fix bayonets!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 }), undefined, { size: MENU_OPTIONS, button: !phone });
     panel(this, LIST.x, LIST.y, LIST.w, LIST.h);
-    if (phone) {
+    if (phone && ERAS.length) {
+      phoneEnds(this, phone, () => toColumn(this, 'intel'), () => options.toggle(0, 0));
+    } else if (phone) {
       phoneBar(this, phone, 'Unit types', { label: 'Menu', w: 196, picture: 'back', go: () => toColumn(this, 'intel') }, [{ label: 'Options', w: 232, picture: 'gear', go: () => options.toggle(0, 0) }]);
     } else panel(this, PAGE.x, TOP, PAGE.w, HEIGHT);
     // it shows only once the list is too long for its panel
     this.bar = makeScrollbar(this, LIST.x + LIST.w - (phone ? 50 : 42), LIST.y + 14, LIST.h - 28, {
-      total: ROWS.length,
+      total: this.rows.length,
       visible: LIST.visible,
       drag: LIST.w,
+      paused: () => !!this.eras?.open,
       onScroll: (row) => {
         this.top = row;
         this.showList();
@@ -108,16 +139,28 @@ export class UnitsScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setStroke('#101c44', 4)
       .setVisible(!phone);
-    const step = (by: number) => this.choose(TYPES[(TYPES.indexOf(this.chosen) + by + TYPES.length) % TYPES.length]);
+    this.eras = null;
+    if (ERAS.length) {
+      this.eras = new EraBox(this, phone ? { x: phone.left + PHONE_END, y: 7, w: 380, h: 70 } : { x: LIST.x, y: 18, w: LIST.w, h: 44 }, !!phone, () => {
+        this.takeEra();
+        this.bar.reset(this.rows.length);
+        this.choose(this.chosen);
+      });
+      heading?.setX(PAGE.x + 14);
+    }
+    const step = (by: number) => {
+      const types = this.types();
+      this.choose(types[(types.indexOf(this.chosen) + by + types.length) % types.length]);
+    };
     onAction(this, 'up', () => step(-1));
     onAction(this, 'down', () => step(1));
-    onAction(this, 'back', () => toColumn(this, 'intel'));
+    onAction(this, 'back', () => (this.eras?.open ? this.eras.close() : toColumn(this, 'intel')));
     this.choose(this.chosen);
   }
 
   private choose(type: UnitType) {
     this.chosen = type;
-    const row = ROWS.findIndex((r) => typeof r !== 'string' && r.type === type);
+    const row = this.rows.findIndex((r) => typeof r !== 'string' && r.type === type);
     if (row < this.top) this.bar.scrollTo(row);
     else if (row >= this.top + this.at.visible) this.bar.scrollTo(row - this.at.visible + 1);
     this.showList();
@@ -129,8 +172,8 @@ export class UnitsScene extends Phaser.Scene {
     const c = (this.list = this.add.container(0, 0));
     const LIST = this.at;
     const big = !!this.phone;
-    const w = LIST.w - (big ? 72 : ROWS.length > LIST.visible ? 54 : 28);
-    ROWS.slice(this.top, this.top + LIST.visible).forEach((r, i) => {
+    const w = LIST.w - (big ? 72 : this.rows.length > LIST.visible ? 54 : 28);
+    this.rows.slice(this.top, this.top + LIST.visible).forEach((r, i) => {
       const x = LIST.x + 14;
       const y = LIST.y + 14 + i * LIST.row;
       if (typeof r === 'string') {
@@ -147,7 +190,7 @@ export class UnitsScene extends Phaser.Scene {
         sfx.play((s, t) => s.beep(t));
         this.choose(r.type);
       });
-      const [first] = shownFor(r.type);
+      const [first] = this.shownFor(r.type);
       const fig = makeUnitFigure(this, r.type, first.side, undefined, { boxed: true, people: first.people }).setPosition(x + (big ? 38 : 26), y + LIST.row / 2).setScale(big ? 1.2 : 0.72);
       c.add([back, fig, this.text(x + (big ? 82 : 54), y + LIST.row / 2, UNIT_STATS[r.type].label, big ? 24 : 18, INK, on ? 'bold' : '').setOrigin(0, 0.5)]);
     });
@@ -170,7 +213,7 @@ export class UnitsScene extends Phaser.Scene {
       return t;
     };
     const y0 = PHONE_TOP + 14;
-    shownFor(type).forEach(({ side, people }, k) => {
+    this.shownFor(type).forEach(({ side, people }, k) => {
       const fig = this.add.container(left + 50 + k * 112, y0 + 92, [makeUnitFigure(this, type, side, undefined, { moves: true, people })]);
       addSideTag(this, fig, side, people);
       c.add(fig.setScale(2.1));
@@ -198,16 +241,16 @@ export class UnitsScene extends Phaser.Scene {
         put(left + half, top + 6 + i * step, value, 22, INK, 'bold').setOrigin(1, 0);
       });
       put(left + half + 40, top + 6, 'Where you meet it', 22, INK, 'bold');
-      put(left + half + 40, top + 46, seenIn(type), 24).setWordWrapWidth(half);
+      put(left + half + 40, top + 46, seenIn(type, this.era), 24).setWordWrapWidth(half);
     } else if (this.part === 'Damage') {
-      const rows = Math.ceil(TYPES.length / 2);
+      const rows = Math.ceil(this.types().length / 2);
       const rowH = (room - 34) / rows;
       const cw = w / 2 - 24;
       [0, 1].forEach((n) => {
         const x = left + n * (cw + 48);
         put(x + cw - 120, top - 4, 'does', 18, FAINT).setOrigin(1, 0);
         put(x + cw, top - 4, 'takes', 18, FAINT).setOrigin(1, 0);
-        TYPES.slice(n * rows, (n + 1) * rows).forEach((other, i) => {
+        this.types().slice(n * rows, (n + 1) * rows).forEach((other, i) => {
           const y = top + 34 + (i + 0.5) * rowH;
           put(x, y, UNIT_STATS[other].label, 20).setOrigin(0, 0.5);
           put(x + cw - 120, y, damageRange(type, other), 20, INK, 'bold').setOrigin(1, 0.5);
@@ -301,7 +344,7 @@ export class UnitsScene extends Phaser.Scene {
       c.add(this.add.rectangle(x, y + 23, w, 1, RULE).setOrigin(0));
     };
 
-    shownFor(type).forEach(({ side, people, name }, k) => {
+    this.shownFor(type).forEach(({ side, people, name }, k) => {
       const fig = this.add.container(left + 54 + k * 112, TOP + 94, [makeUnitFigure(this, type, side, undefined, { moves: true, people })]);
       addSideTag(this, fig, side, people);
       c.add(fig.setScale(2));
@@ -333,15 +376,15 @@ export class UnitsScene extends Phaser.Scene {
       put(left + 270, y0 + 34 + i * 26, value, 16, INK, 'bold').setOrigin(1, 0);
     });
     heading(left, y0 + 202, 270, 'Where you meet it');
-    put(left, y0 + 234, seenIn(type), 16).setWordWrapWidth(270);
+    put(left, y0 + 234, seenIn(type, this.era), 16).setWordWrapWidth(270);
 
     // --- damage both ways ---
     const dx = left + 306;
     heading(dx, y0, 290, 'Damage in the open');
     put(dx + 220, y0 + 3, 'does', 13, FAINT).setOrigin(1, 0);
     put(dx + 290, y0 + 3, 'takes', 13, FAINT).setOrigin(1, 0);
-    const step = Math.min(25, (HEIGHT - 150 - 32 - 12) / TYPES.length);
-    TYPES.forEach((other, i) => {
+    const step = Math.min(25, (HEIGHT - 150 - 32 - 12) / this.types().length);
+    this.types().forEach((other, i) => {
       const y = y0 + 32 + i * step;
       put(dx, y, UNIT_STATS[other].label, 16);
       put(dx + 220, y, damageRange(type, other), 16, INK, 'bold').setOrigin(1, 0);

@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.17.0
+
+- **Rather Ancient's Archives are sorted by era.** Macedon under Alexander and the Roman Republic are kept apart. The armies and the achievements are in lists by era, and Unit types, People and Places have a box to choose one, or all.
+- **Turn banner duration** is a slider on the main list of Options: 2 to 7 seconds, or until you click. The banner used to stay for less than a second.
+
 ## 1.16.0
 
 - **Rather Ancient has a band of its own.** A lyre, reed pipes, pan pipes, a flute, low horns and a frame drum play in place of the Civil War's fifes, fiddles and banjos, and nine new tunes are written for them. All the ancient battles share them. The menu still opens with the Song of Seikilos, the oldest complete tune there is.
