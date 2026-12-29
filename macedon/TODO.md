@@ -79,9 +79,10 @@ A second war in this game, 218 to 202 BC, with a campaign for Rome and one for C
 - [x] **Cannae, 216 BC**: the ring. The middle that gives way is an order of its own, Give ground. The computer against itself, 16 games: Hannibal 9, Rome 7. With a turn less Rome won 3, and without the bonus for the Libyans' Roman armor 13.
 - [x] **The Trebia, 218 BC**: in the snow. Rome wins by getting four of its ten legions off the map, as ten thousand men did. Mago's ambush is not shown to a player who leads the Romans (`secret` on reinforcements). The computer against itself, 16 games: Rome 9, Hannibal 7.
 - [x] **Lake Trasimene, 217 BC**: the column on the shore road, in the mist. Rome wins if it still stands when the mist lifts, and loses if Flaminius is killed. The computer against itself, 16 games: 8 each, with 8 turns and the Romans at full strength. At 90 they won 3. The objective box names the one unit an army cannot lose (`preciousUnit`).
-- [ ] Syracuse (with the walls of Tyre, and Archimedes), the Metaurus.
-- [ ] The portraits of Hasdrubal, Mago, Marcellus and Archimedes are drawn, and wait for them.
-- [ ] A picture for the scrolls of the Trebia, Lake Trasimene, Cannae, Ilipa and Zama.
+- [x] **The Metaurus, 207 BC**: Nero goes round behind the Roman army. The computer against itself, 16 games: 8 each, with Hasdrubal's foot at 95. At 85, with one Roman unit more and one of Ligurians less, Rome won all 16.
+- [ ] Syracuse (with the walls of Tyre, and Archimedes).
+- [ ] The portraits of Marcellus, Archimedes and Epicydes are drawn, and wait for Syracuse.
+- [ ] A picture for the scrolls of the Trebia, Lake Trasimene, Cannae, the Metaurus, Ilipa and Zama.
 - [ ] The buttons for the units still have a soldier's cap of 1861 on them (`kepi`, `PICTURE_NAMES` in `src/ui/widgets.ts`): this game needs a helmet there.
 - [ ] Appian on Zama has not been read directly, only Polybius and Livy.
 

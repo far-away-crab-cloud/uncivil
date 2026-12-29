@@ -101,6 +101,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Consul Paullus, Servilius and eighty men of the Senate were among the dead. The two writers do not agree, and nobody has been able to make the numbers of either add up.',
   },
+  'metaurus-207bc': {
+    strength: {
+      macedon: { text: "not counted, but for Nero's 7,000; about 37,000", men: 37000 },
+      persia: { text: 'not counted; about 30,000', men: 30000 },
+    },
+    losses: {
+      macedon: { total: '2,000 killed (Polybius) or 8,000 (Livy)' },
+      persia: { total: '10,000 killed (Polybius) or 56,000 (Livy)' },
+    },
+    note: 'Somebody told Consul Livius that the Gauls who had got away could be caught by one squadron of horse. He said: let a few live, to tell of it.',
+  },
   'ilipa-206bc': {
     strength: {
       macedon: { text: '45,000 foot and 3,000 horse (Polybius); 55,000 in all (Livy)', men: 48000 },

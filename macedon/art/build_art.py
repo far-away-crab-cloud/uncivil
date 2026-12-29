@@ -198,7 +198,7 @@ def flags():
 METALS = [((190, 120, 62), (126, 72, 34), (232, 168, 108)), ((186, 192, 204), (112, 120, 136), (238, 242, 248)), ((238, 190, 56), (160, 112, 24), (255, 232, 140))]
 GRAY = ((150, 150, 150), (96, 96, 96), (196, 196, 196))
 RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'issus': ((70, 60, 130), (240, 196, 60)), 'gates': ((96, 96, 104), (232, 226, 210)), 'hydaspes': ((40, 120, 84), (240, 196, 60)), 'chaeronea': ((52, 96, 168), (232, 226, 210)), 'tyre': ((120, 40, 110), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
-           'trebia': ((90, 130, 170), (244, 246, 250)), 'trasimene': ((70, 120, 130), (208, 220, 222)), 'cannae': ((150, 60, 60), (232, 226, 210)), 'ilipa': ((60, 96, 72), (240, 196, 60)), 'zama': ((150, 70, 40), (240, 196, 60)), 'rome': ((168, 28, 32), (232, 226, 210)), 'carthage': ((92, 44, 120), (240, 196, 60)),
+           'trebia': ((90, 130, 170), (244, 246, 250)), 'trasimene': ((70, 120, 130), (208, 220, 222)), 'metaurus': ((160, 110, 50), (246, 230, 196)), 'cannae': ((150, 60, 60), (232, 226, 210)), 'ilipa': ((60, 96, 72), (240, 196, 60)), 'zama': ((150, 70, 40), (240, 196, 60)), 'rome': ((168, 28, 32), (232, 226, 210)), 'carthage': ((92, 44, 120), (240, 196, 60)),
            'macedon': ((176, 36, 44), (240, 196, 60)), 'persia': ((38, 70, 150), (240, 196, 60))}
 
 
@@ -300,6 +300,11 @@ def medal(what, metal, size=(44, 64), big=1):
         d.polygon([(cx - 10, cy), (cx - 4, cy - 8), (cx, cy - 3), (cx + 4, cy - 9), (cx + 10, cy)], fill=dark + (255,))
         for y, a, b in ((3, -10, 6), (6, -6, 10), (9, -9, 4)):
             d.line((cx + a, cy + y, cx + b, cy + y), fill=dark + (255,), width=2)
+    elif what == 'metaurus':
+        # the way round behind the line to its other end
+        d.rectangle((cx + 1, cy - 9, cx + 4, cy + 9), fill=dark + (255,))
+        d.line([(cx - 3, cy + 7), (cx - 9, cy + 7), (cx - 9, cy - 6), (cx - 4, cy - 6)], fill=dark + (255,), width=2)
+        d.polygon([(cx - 5, cy - 10), (cx - 5, cy - 2), (cx, cy - 6)], fill=dark + (255,))
     elif what == 'cannae':
         # the ring that closed, and those inside it
         d.arc((cx - 10, cy - 10, cx + 10, cy + 10), 205, 155, fill=dark + (255,), width=3)
@@ -320,7 +325,7 @@ def medal(what, metal, size=(44, 64), big=1):
 
 
 def medals():
-    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'chaeronea', 'tyre', 'zama', 'ilipa', 'cannae', 'trebia', 'trasimene', 'gray']
+    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'chaeronea', 'tyre', 'zama', 'ilipa', 'cannae', 'trebia', 'trasimene', 'metaurus', 'gray']
     sheet = Image.new('RGBA', (44 * len(battles), 192), (0, 0, 0, 0))
     for row, metal in enumerate(METALS):
         for col, what in enumerate(battles):
@@ -676,6 +681,7 @@ def generated():
     save(raw('raw', 'place-zama.png').convert('RGB'), 'places', 'zama.png')
     save(raw('raw', 'place-trebia.png').convert('RGB'), 'places', 'trebia.png')
     save(raw('raw', 'place-trasimene.png').convert('RGB'), 'places', 'trasimene.png')
+    save(raw('raw', 'place-metaurus.png').convert('RGB'), 'places', 'metaurus.png')
     save(raw('raw', 'place-cannae.png').convert('RGB'), 'places', 'cannae.png')
     save(raw('raw', 'place-ilipa.png').convert('RGB'), 'places', 'ilipa.png')
     save(raw('raw', 'portraits-4.png'), 'portraits', 'portraits-4.png')
