@@ -4039,7 +4039,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** A word or a number that rises off the map and fades. Numbers have a plate under them, and stay longer, to be read. */
-  private popText(x: number, y: number, text: string, color: string) {
+  /** `hold`: how long it stands still before it goes, in milliseconds. */
+  private popText(x: number, y: number, text: string, color: string, hold = 250) {
     // a message about no place in particular goes where a phone can see it
     if (this.phone?.active && y === MAP_Y + 40) ({ x, y } = this.phone.middle());
     const loose = y === MAP_Y + 40;
@@ -4056,7 +4057,7 @@ export class BattleScene extends Phaser.Scene {
       .setDepth(60);
     if (loose) this.zoom.over.add(t.once('destroy', () => this.zoom.over.delete(t)));
     else t.x = inSight(x, t.width, this.seen());
-    this.tweens.add({ targets: t, y: y - 26, alpha: 0, duration: 1000, delay: 250, onComplete: () => t.destroy() });
+    this.tweens.add({ targets: t, y: y - 26, alpha: 0, duration: 1000, delay: hold, onComplete: () => t.destroy() });
   }
 
   /** The part of the map that is on the screen now. */
@@ -6026,6 +6027,7 @@ export class BattleScene extends Phaser.Scene {
       for (const t of crabTiles(crab)) playEffect(this, 'dirt', centerX(t.x), centerY(t.y));
       await this.tween({ targets: v, y, alpha: 1, duration: 1000, ease: 'Back.Out' });
       sfx.play((so, t) => so.explosion(t));
+      this.toll();
       const mid = crabMiddle(crab);
       const count = liveCrabs(this.state).length;
       this.popText(centerX(mid.x) - 90, centerY(mid.y) - 100, count > 1 ? `ANOTHER CRAB! (${count})` : 'A GIANT CRAB!', '#ff6b5a');
@@ -6060,7 +6062,7 @@ export class BattleScene extends Phaser.Scene {
     this.showFire({ type, power: 1 }, from, spot);
     sfx.play((so, t) => (UNIT_STATS[type].guns ? so.cannon(t, 0.2) : so.strike(t, UNIT_LOOKS[type].strikes, 1, UNIT_LOOKS[type].over)));
     await this.wait(150);
-    if (CRAB_METAL) sfx.play((so, t) => so.clang(t));
+    this.ring();
     this.crabPose(c, CRAB_POSE.hurt, 350);
     this.popText(centerX(spot.x), centerY(spot.y) - 12, `-${hit.damage}`, '#ff6b5a');
     this.shake(120, 0.004);
@@ -6116,6 +6118,9 @@ export class BattleScene extends Phaser.Scene {
     } else {
       sfx.play((so, t) => so.explosion(t));
       sfx.play((so, t) => so.destroyed(t));
+      // it goes down like a bell tower, and bits of it come after
+      this.toll(6);
+      [0.7, 1, 1.2, 1.35].forEach((later, i) => this.ring(0.8 - i * 0.12, later));
       this.shake(900, 0.015);
       for (const t of crabTiles(c)) playEffect(this, 'explosion', centerX(t.x), centerY(t.y));
       if (v) {
@@ -6308,6 +6313,7 @@ export class BattleScene extends Phaser.Scene {
         const at = was.get(st.unitId)!;
         this.crabPose(c, CRAB_POSE.strike, 450);
         sfx.play((so, t) => so.strike(t, 'charge', 1));
+        this.ring(0.7, 0.1); // its claws snap shut
         this.shake(200, 0.008);
         this.popText(centerX(at.x), centerY(at.y) - 12, `-${st.damage}%`, '#ff6b5a');
         if (st.destroyed) playEffect(this, 'wreck', centerX(at.x), centerY(at.y));
@@ -6320,6 +6326,18 @@ export class BattleScene extends Phaser.Scene {
       this.rebuildUnits();
       this.refreshPanel();
     }
+  }
+
+  /** A crab of metal rings: like a bell of this `size`, in so many seconds. */
+  private ring(size = 1, later = 0) {
+    if (CRAB_METAL) sfx.play((so, t) => so.clang(t + later, size));
+  }
+
+  /** The same for the great moments: a stroke of a cathedral's bell, and the clang of what struck it. */
+  private toll(long?: number) {
+    if (!CRAB_METAL) return;
+    sfx.play((so, t) => so.toll(t, long));
+    this.ring(1.7);
   }
 
   /** A crab of metal goes a tile as creatures did in stop-motion: a few still pictures, one after another, with a creak. */
@@ -6353,6 +6371,7 @@ export class BattleScene extends Phaser.Scene {
     }
     sfx.play((so, t) => so.explosion(t));
     sfx.play((so, t) => so.cannon(t, 0.1));
+    this.toll(2.5);
     this.shake(600, 0.018);
     // a ring of dirt thrown up all around it
     for (let x = c.x - 1; x <= c.x + CRAB_SIZE; x++) {
@@ -6589,7 +6608,9 @@ export class BattleScene extends Phaser.Scene {
     // it rears up crackling with lightning, and says so
     if (v && posed) v.image.setTexture(CRAB_LASER_POSE).setScale((w / CRAB_FRAME) * LASER_POSE_SCALE);
     const charging = pick(CRAB_CHARGING);
-    this.popText(ex, tileY(c.y) - 26, charging, '#7fd8ff');
+    const reading = Math.max(0, charging.length - 24) * 35; // a long one takes longer to read
+    const over = Math.max(tileY(c.y) - 26, MAP_Y + 42); // over its head, but never up on its bar
+    this.popText(ex, over, charging, '#7fd8ff', 250 + reading);
     sfx.speak(charging, CRAB_VOICE);
     this.shake(800, 0.004);
     let glow: Phaser.GameObjects.GameObject[];
@@ -6597,7 +6618,7 @@ export class BattleScene extends Phaser.Scene {
       // bolts flicker over its shell, and its eyes swell with light
       const flicker = this.time.addEvent({
         delay: 90,
-        repeat: 8,
+        repeat: 8 + Math.floor(reading / 90),
         callback: () => {
           const frame = [ZAP.bolt, ZAP.lightning, ZAP.crackle, ZAP.spark][Math.floor(Math.random() * 4)];
           const s = zapAt(frame, tileX(c.x) + Math.random() * w, tileY(c.y) + w * (0.2 + Math.random() * 0.7), (TILE / 64) * (0.8 + Math.random() * 0.8), 6).setRotation(Math.random() * Math.PI * 2);
@@ -6605,7 +6626,7 @@ export class BattleScene extends Phaser.Scene {
         },
       });
       glow = eyes.map((dx) => zapAt(ZAP.star, ex + dx, ey, 0.05));
-      await this.tween({ targets: glow, scale: TILE / 80, rotation: Math.PI, duration: 800, ease: 'Quad.In' });
+      await this.tween({ targets: glow, scale: TILE / 80, rotation: Math.PI, duration: 800 + reading, ease: 'Quad.In' });
       flicker.remove();
     } else {
       glow = eyes.map((dx) => this.add.circle(ex + dx, ey, 4, 0xff2a2a).setDepth(61));
@@ -6614,7 +6635,7 @@ export class BattleScene extends Phaser.Scene {
 
     // and fires
     const firing = pick(CRAB_FIRING);
-    this.popText(ex, tileY(c.y) + 4, firing, zap ? '#bfefff' : '#ff4d4d');
+    this.popText(ex, over + 30, firing, zap ? '#bfefff' : '#ff4d4d');
     sfx.speak(firing, CRAB_VOICE);
     sfx.play((so, t) => so.laser(t, 0.6));
     if (zap) for (const dx of eyes) zapAt(ZAP.burst, ex + dx, ey, TILE / 64);

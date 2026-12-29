@@ -23,6 +23,7 @@ export const CRAB_CHARGING = [
   'IMMA CHARGIN MAH LAZER!',
   'Hold still. IMMA CHARGIN MAH LAZER.',
   'Zeus throws his. I keep mine in my EYES.',
+  "My daddy didn't give me a Thunderbird. He gimme a THUNDERBOLT.",
   'Ten bronze years I polished these eyes. IMMA CHARGIN MAH LAZER!',
   'Slings? Cute. IMMA CHARGIN MAH LAZER.',
   'Nobody move. I only get one picture at a time.',

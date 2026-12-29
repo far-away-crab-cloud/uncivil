@@ -116,11 +116,23 @@ export class SfxSynth {
     this.tone(at + 0.03, 0.17, 0.018, 'sawtooth', f * 11, f * 13, 0.05);
   }
 
-  /** A blow on hollow bronze: it rings on overtones that do not fit each other, as a bell's do. */
-  clang(at: number) {
-    const f = rand(190, 230);
+  /** A blow on hollow bronze: it rings on overtones that do not fit each other, as a bell's do. A larger `size` is lower, rings longer and is a little louder. */
+  clang(at: number, size = 1) {
+    const f = rand(190, 230) / size;
+    const vol = 0.13 * Math.min(1.4, Math.sqrt(size));
     this.noise(at, 0.02, 0.4, { type: 'highpass', freq: 3000, attack: 0.001 });
-    [1, 2.76, 5.4, 8.93].forEach((k, i) => this.tone(at, 1.1 / (1 + i * 0.7), 0.13 / (1 + i), 'sine', f * k, f * k * 0.995));
+    [1, 2.76, 5.4, 8.93].forEach((k, i) => this.tone(at, (1.1 * size) / (1 + i * 0.7), vol / (1 + i), 'sine', f * k, f * k * 0.995));
+  }
+
+  /**
+   * One stroke of a great bell: the hum an octave under the note, the note, and the minor third, fifth and octaves over it that bells
+   * are tuned to. The high ones die first, and the hum goes on for `long` seconds. Each is two tones a hair apart, so that it throbs.
+   */
+  toll(at: number, long = 3.5) {
+    const f = rand(158, 166);
+    this.noise(at, 0.03, 0.3, { type: 'bandpass', freq: 1800, attack: 0.001 });
+    const partials: [number, number, number][] = [[0.5, 0.1, 1], [1, 0.1, 0.75], [1.2, 0.07, 0.6], [1.5, 0.04, 0.45], [2, 0.08, 0.4], [3, 0.03, 0.22], [4.1, 0.025, 0.14]];
+    for (const [k, vol, last] of partials) for (const off of [0.9985, 1.0015]) this.tone(at, long * last, vol / 2, 'sine', f * k * off, f * k * off);
   }
 
   /** A soft beep for selecting units, pressing buttons and ending the turn. */
