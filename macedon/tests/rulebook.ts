@@ -1,10 +1,14 @@
 // The tables of macedon/RULES.md, made from the code. rulebook.test.ts compares the two. With
 // UPDATE_RULES=1 the test puts the code's tables into the file.
 
-import { BONUS_EFFECT } from '@core/engine/bonus';
-import { TERRAIN, UNIT_STATS } from '@core/engine/data';
+import { ATTACK_BONUS, BONUS_EFFECT, DEFEND_BONUS } from '@core/engine/bonus';
+import { GIVE_CUT, NIGHT_CUT, TERRAIN, UNIT_STATS } from '@core/engine/data';
 import { hitOf, openHit, versusSaid } from '@core/engine/hits';
-import { parseMap } from '@core/engine/rules';
+import { CAVALRY_ANGLE, FRONT_CUT, REAR_DAMAGE, SIDE_DAMAGE } from '@core/engine/facing';
+import { HITS as DIFFICULTY } from '@core/engine/difficulty';
+import { CHARGE_RUN, CHARGE_SPENT, FLANK_BONUS, FLANK_MAX, parseMap } from '@core/engine/rules';
+import { VETERAN_BONUS, VETERAN_COVER, VETERAN_REPLY } from '@core/engine/veterans';
+import { WEATHER } from '@core/engine/weather';
 import { sideIn } from '@core/engine/sides';
 import type { Scenario, Side, Terrain, UnitType } from '@core/engine/types';
 import { BATTLES } from '@setting/scenario/index';
@@ -76,6 +80,62 @@ const battleSums = (): string =>
     }),
   ]);
 
+/** Everything beside health, cover and luck that a hit is multiplied by, with its number. */
+const factors = (): string => {
+  const x = (n: number) => times(Math.round(n * 1000) / 1000);
+  const by = new Map<number, string[]>();
+  for (const t of TYPES) if (hitOf(t)?.charge) by.set(hitOf(t)!.charge!, [...(by.get(hitOf(t)!.charge!) ?? []), UNIT_STATS[t].label.toLowerCase()]);
+  const less = (n?: number) => x(1 - (n ?? 0));
+  return table([
+    ['Factor', 'When', 'Number'],
+    ...[...by].map(([n, who]) => ['Charge', `${who.join(' or ')}, attacking the next tile from ${CHARGE_RUN} tiles or more away, at a target in the open and not into the front of a phalanx`, x(1 + n)]),
+    ['Direction', 'heavy or light cavalry or a hero, at the side of the target', x(1 + SIDE_DAMAGE * CAVALRY_ANGLE)],
+    ['Direction', 'the same, from behind it', x(1 + REAR_DAMAGE * CAVALRY_ANGLE)],
+    ['Direction', 'anyone else, at the side of the target', x(1 + SIDE_DAMAGE)],
+    ['Direction', 'anyone else, from behind it', x(1 + REAR_DAMAGE)],
+    ['Direction', 'anyone else, at the side of a phalanx, or from behind it', `${x(1 + SIDE_DAMAGE * 2)}, or ${x(1 + REAR_DAMAGE * 2)}`],
+    ['Direction', 'heavy or light cavalry or a hero, at the side of a phalanx, or from behind it', `${x(1 + SIDE_DAMAGE * (CAVALRY_ANGLE + 1))}, or ${x(1 + REAR_DAMAGE * (CAVALRY_ANGLE + 1))}`],
+    ['Direction', 'into the front of a phalanx, from the next tile', less(FRONT_CUT)],
+    ['Commanders', 'the attacker is led by one known for attack', x(ATTACK_BONUS)],
+    ['Commanders', 'the target is led by one known for defense', x(DEFEND_BONUS)],
+    ['Veteran stars', 'the attacker has 1 or more', x(1 + VETERAN_BONUS)],
+    ['Veteran stars', 'it has 2 or more, and is answering an attack', `${x(1 + VETERAN_REPLY)} more`],
+    ['Veteran stars', 'the target has 3', less(VETERAN_COVER)],
+    ['Weather', 'ranged, in rain or a thunderstorm', less(WEATHER.rain.wet)],
+    ['Weather', 'ranged, in torrential rain', less(WEATHER.downpour.wet)],
+    ['Weather', 'ranged, in fog or at night', less(NIGHT_CUT)],
+    ['Weather', 'ranged, in snowfall', less(WEATHER.snow.haze)],
+    ['Special rules', 'scythed chariots after their first attack, or answering one', x(CHARGE_SPENT)],
+    ['Special rules', 'at the front of warriors who give ground, from the next tile', less(GIVE_CUT)],
+    ['Special rules', 'the target is in ground with 💀, and the attacker is not', '× 1.1 for one 💀, × 1.2 for two, × 1.3 for three'],
+    ['Special rules', `the Flanking rule, if it is turned on: friends of the attacker beside the target, up to ${FLANK_MAX}`, `${x(1 + FLANK_BONUS)} for one, ${x(1 + FLANK_BONUS * 2)} for two, ${x(1 + FLANK_BONUS * 3)} for three`],
+    ['Difficulty', 'Easy: hits by the computer, and hits on it', `${x(DIFFICULTY.easy.dealt)}, and ${x(DIFFICULTY.easy.taken)}`],
+    ['Difficulty', 'Hard: hits by the computer', x(DIFFICULTY.hard.dealt)],
+  ]);
+};
+
+/** The attack that is shown step by step: legionaries with 6 health left on warriors in woods, at their side. */
+export const STEPS = { a: 'legion', d: 'warband', health: 6, stars: 2 } as const;
+export const stepped = (): [string, string, number][] => {
+  const [by, on] = [hitOf(STEPS.a)!, hitOf(STEPS.d)!];
+  let n = by.damage;
+  const rows: [string, string, number][] = [['Melee damage of the legionaries', String(n), n]];
+  const then = (what: string, sum: string, now: number) => rows.push([what, sum, (n = now)]);
+  then('Armor of the warriors', `- ${on.armor}`, n - on.armor);
+  const by10 = (what: string, k: number) => then(what, times(Math.round(k * 100) / 100), n * k);
+  by10(`Toughness of the warriors: ${on.toughness}`, 1 - on.toughness / 10);
+  by10('Class multiplier: none for foot against foot', by.versus?.[on.class] ?? 1);
+  by10(`Health of the legionaries: ${STEPS.health} of 10`, STEPS.health / 10);
+  by10(`Cover: ${STEPS.stars} stars for woods`, 1 - STEPS.stars / 10);
+  by10('Luck: average', 1);
+  by10('Direction: at their side', 1 + SIDE_DAMAGE);
+  return rows;
+};
+const steps = (): string => {
+  const rows = stepped();
+  return table([['Step', 'Calculation', 'So far'], ...rows.map(([what, sum, n]) => [what, sum, one(n)]), ['Rounded, once', '', `**${Math.round(rows[rows.length - 1][2])}**`]]);
+};
+
 function terrain(): string {
   // the ground that the battles have, not all that the engine knows
   const legend = new Set(BATTLES.flatMap((b) => used(b)));
@@ -124,4 +184,4 @@ const battles = (): string =>
     }),
   ]);
 
-export const TABLES: Record<string, () => string> = { 'The units': units, 'Damage, armor and toughness': hits, 'Damage table: melee': () => damage(TYPES.filter((t) => hitOf(t)!.damage), false), 'Damage table: ranged': () => damage(TYPES.filter((t) => hitOf(t)!.far), true), 'Worked examples: melee': melee, 'Worked examples: ranged': ranged, 'Worked examples: in a battle': battleSums, 'Terrain table': terrain, 'Famous commanders': commanders, 'The battles': battles };
+export const TABLES: Record<string, () => string> = { 'The units': units, 'Damage, armor and toughness': hits, 'The factors': factors, 'One attack, step by step': steps, 'Damage table: melee': () => damage(TYPES.filter((t) => hitOf(t)!.damage), false), 'Damage table: ranged': () => damage(TYPES.filter((t) => hitOf(t)!.far), true), 'Worked examples: melee': melee, 'Worked examples: ranged': ranged, 'Worked examples: health, cover and bonuses': battleSums, 'Terrain table': terrain, 'Famous commanders': commanders, 'The battles': battles };
