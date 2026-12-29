@@ -40,6 +40,12 @@ export const SITE_WORDS: SiteWords = {
   }),
   unitsEnd: 'The game can draw the armies in other ways too, as painted miniatures, wooden blocks or the symbols of a board wargame: Options, then Army style.',
   unitRows: 8,
+  players: { fife: 'Fifes and drums.', parlor: 'Fiddle, flute, cello and guitar.', strings: 'Fiddle, banjo and guitar.', bugle: 'One bugle.' },
+  music: (n) => ({
+    title: `The music of ${NAME}: ${n} tunes of the Civil War to listen to`,
+    description: `Listen to the ${n} tunes of ${NAME}, a free tactics game of the American Civil War: Dixie, Battle Cry of Freedom, Lorena, Garryowen, Taps and more, on fife and drum, fiddle, banjo and bugle.`,
+    intro: `These are the ${n} tunes that play in ${NAME}, on the menus, on campaign and in battle. Soldiers and their families sang and played nearly all of them during the war. The arrangements were written for the game, and are played on single notes made with <a href="https://elevenlabs.io">ElevenLabs</a>.`,
+  }),
   battles: (n, first, last, [from, to]) => ({
     title: `The ${n} Civil War battles you can play, ${first.title} to ${last.title.replace(/ Court House$/, '')} | ${NAME}`,
     description: `The ${n} battles of the American Civil War in ${NAME}, from ${first.title} (${from}) to ${last.title} (${to}): what each one is, who fights it, and how it is won. Free to play in your browser.`,

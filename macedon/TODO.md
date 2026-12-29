@@ -74,6 +74,7 @@ After the maps:
 A second war in this game, 218 to 202 BC, with a campaign for Rome and one for Carthage. Rome has the first side's place in the engine (red, square, from the left) and Carthage the second's. `rome` and `carthage` are peoples of their own (README.md, More than two peoples).
 
 - [x] **Zama, 202 BC**, from either side, with legionaries, triarii, warriors, slingers and lines that relieve each other. The computer against itself, 16 games: Rome 10, Carthage 6, nearly all on the last turn.
+- [ ] **Polybius and Livy tell the Roman battles**, in place of the year as the narrator, and bicker about it: Polybius is proud of having talked to people who were there, and Livy has the better stories. What they really wrote is kept apart from what is made up for them. Zama gets them too.
 - [ ] **Ilipa, 206 BC**: Scipio puts his weak troops in the middle, holds Hasdrubal's best there, and breaks the two ends.
 - [ ] **Cannae, 216 BC**: the ring. The middle that gives way has to be a thing the player can do.
 - [ ] The Trebia, Lake Trasimene, Syracuse (with the walls of Tyre, and Archimedes), the Metaurus.

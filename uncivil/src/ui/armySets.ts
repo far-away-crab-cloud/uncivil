@@ -47,6 +47,9 @@ export const isArmySet = (s: UnitStyle): s is ArmySet => (ARMY_SETS as readonly 
 /** Whose soldiers the sheets have, from the top: the two sides'. */
 export const SET_PEOPLES: readonly string[] = ['union', 'confederate'];
 
+/** Whose figure of which kind wears a crown in the picture itself: nobody's in this war. */
+export const wearsCrown = (_type: string, _people: string): boolean => false;
+
 /** The columns of a set's sheet. Its rows are the frames of the Union, then those of the Confederates. */
 const KINDS: readonly (UnitType | 'colors')[] = ['infantry', 'cavalry', 'dismounted', 'artillery', 'horse', 'sharpshooter', 'civilian', 'wagon', 'engineer', 'signal', 'ambulance', 'ordnance', 'ironclad', 'gunboat', 'mortar', 'colors'];
 export const SET_COLUMNS = KINDS.length;
