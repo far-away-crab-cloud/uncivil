@@ -56,8 +56,9 @@ describe('the pages', () => {
 
   it('has the units, the damage and the ground of its own rule book on the page of the rules', () => {
     const page = pageOf('rules/index.html');
-    for (const h of ['The units', 'Sieges', 'Damage table: melee', 'Damage table: ranged', 'Terrain table', 'Famous commanders']) expect(page, h).toContain(`>${h}</h`);
+    for (const h of ['The ancient units', 'Ancient sieges', 'Ancient damage table: melee', 'Ancient damage table: ranged', 'Ancient terrain table', 'Famous ancient commanders']) expect(page, h).toContain(`>${h}</h`);
     expect(page).not.toContain('UPDATE_RULES');
+    for (const h of ['The ancient battles', 'The brigades, guns and ships', 'The turn', 'The giant enemy crab']) expect(page, h).not.toContain(`>${h}</h`);
     expect(page).not.toContain('](');
   });
   it('has every kind of unit, and the rules that only this war uses', () => {

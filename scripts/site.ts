@@ -745,22 +745,30 @@ export function datesOf(texts: Record<string, string>, before: Dates | null, tod
 /** Where the notes are for whoever wants to read one that the site has no page for. */
 const SOURCE = 'https://github.com/luck3y/uncivil/blob/main/';
 
+/** The part of RULES.md that holds for every game. */
+export const BOTH = 'The rules of both games';
+
 /**
  * How to play: the first steps in a few lines, then the rule book. `rules` is RULES.md. Left out of it: its first lines, which are for whoever
- * changes a rule, the tables of every battle (the battles have pages of their own, and only those on offer), and what is not to be given away.
+ * changes a rule, the part of the other game, the tables of every battle (the battles have pages of their own, and only those on offer), and the
+ * last part, which is not to be given away.
  */
 export function rulesPage(rules: string): Page {
   const file = 'rules/index.html';
-  const parts = rules.replace(/\r\n/g, '\n').split(/\n(?=## )/).slice(1);
+  // the book has a part for both games, then one for each, and a last one: headings with one #, and chapters with two
+  const parts = new Map(rules.replace(/\r\n/g, '\n').split(/\n(?=# )/).map((p) => [/^# (.*)$/m.exec(p)![1], p.split(/\n(?=## )/).slice(1)]));
+  const chaptersOf = (part: string) => {
+    const found = parts.get(part)?.filter((c) => !/^## \d+\. (The battles|The ancient battles)\n/.test(c));
+    if (!found?.length) throw new Error(`RULES.md has no part "${part}"`);
+    return found;
+  };
   const own = W.rules.chapters === 'all' ? null : W.rules.chapters;
-  const kept = own ? [] : parts.filter((p) => /^## \d+\. /.test(p) && !/^## \d+\. (The battles|The giant enemy crab)/.test(p));
-  // of the chapter of the rules that only some wars use, its list: what it opens with is for readers of the first war's rules
-  const extra = own && parts.find((p) => /^## \d+\. Rules that no unit of this war uses/.test(p))?.replace(/^[\s\S]*?\n(?=1\. )/, '');
-  if (own && !extra) throw new Error('RULES.md has no chapter of the rules that only some wars use');
-  // and the war's own book: its units, ground and damage, without what is there for whoever changes them, and without the battles, which have pages
-  const tree = own && join(fileURLToPath(new URL('..', import.meta.url)), W.tree, 'RULES.md');
-  const book = tree && existsSync(tree) ? readFileSync(tree, 'utf8').replace(/\r\n/g, '\n').split(/\n(?=## )/).slice(1).filter((p) => !/^## \d+\. (The battles|What each can do)/.test(p)).map((p) => p.replace(/^## \d+\. /, '## ')) : [];
-  const body = extra ? [extra, ...book].join('\n') : kept.join('\n');
+  const shared = chaptersOf(BOTH);
+  const kept = own ? [] : [...shared, ...chaptersOf(W.rules.part)];
+  // of the chapter that only some units use, its list
+  const extra = own && shared.find((p) => /^## \d+\. What only some units can do/.test(p))?.replace(/^[\s\S]*?\n(?=1\. )/, '');
+  if (own && !extra) throw new Error('RULES.md has no chapter of what only some units can do');
+  const body = extra ? [extra, ...chaptersOf(W.rules.part).map((p) => p.replace(/^## \d+\. /, '## '))].join('\n') : kept.join('\n');
   const here = new Set([...body.matchAll(/^#{2,5} (.*)$/gm)].map((m) => anchorOf(m[1])));
   const link = (href: string): string | null => (href.startsWith('#') ? (here.has(href.slice(1)) ? href : null) : /^https?:/.test(href) ? href : /^[A-Z]+\.md$/.test(href) ? SOURCE + href : null);
   const chapters = kept.map((p) => /^## (.*)$/m.exec(p)![1]);

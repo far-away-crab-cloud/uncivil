@@ -70,6 +70,7 @@ export const SITE_WORDS: SiteWords = {
       '<strong>Watch the turns.</strong> Every battle has a limit, and your orders say who wins when it runs out.',
     ],
     tutorial: 'The game\'s own tutorial teaches the same on a small map: choose <strong>Play game</strong>, then <strong>Tutorial</strong>. What each battle asks of you is on <a href="../battles/">its page</a>.',
+    part: 'The Civil War',
     chapters: 'all',
   },
   changes: (latest) => ({

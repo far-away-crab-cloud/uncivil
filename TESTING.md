@@ -13,8 +13,8 @@
 | | On the developer's computer | On GitHub |
 | --- | --- | --- |
 | Types and lint (`npm run typecheck`, `npm run lint`) | Before every push | Every push and pull request |
-| Unit tests (`npm test`) | Before every push | Every push to `main` or `v1.x`, every pull request, and every night. The site is only published if they pass |
-| Screen smoke tests (`npm run test:smoke`) | Only one that failed on GitHub, by itself | Every push to `v1.x` and every pull request against it, and the site is only published if they pass. Not on `main` for now |
+| Unit tests (`npm test`) | Before every push | Every push to `main`, every release, every pull request, and every night. The site is only published if they pass |
+| Screen smoke tests (`npm run test:smoke`) | Only one that failed on GitHub, by itself | Every release, which is only published if they pass, and every pull request against the branch of one (`v1.x`, `v2.x`). Not on `main` for now |
 | Nightly Screen Tests (`npm run test:screens`): all of them | Only one that is new, changed or failed, by itself | Every night, or by hand: Actions, Nightly Screen Tests, Run workflow |
 | Nightly balance (`npm run balance`): 200 games of every battle in a campaign on offer (the Army of the Potomac's for now; `npm run balance -- 200 all` for every battle) | Only when a balance check is asked for; a push does not wait for it | Every night, or by hand: Actions, Nightly balance, Run workflow. Red when the Union wins fewer than 30% or more than 70% of a battle's games |
 
@@ -33,9 +33,9 @@ The first time, `npx playwright install --only-shell chromium` as well. Pictures
 
 The smoke tests are on again since 1.0.0. They were off for most of December 2026, when only the nightly run played the game in a browser and a broken screen could be live until then. The line that turns them off is in `deploy.yml`. Since 1.1.2 `main` does without them, so that the next version reaches `/next/` sooner: they come back there when it nears a release. The nightly run still plays every browser test on `main`.
 
-The site is published from the branch `v1.x` alone, which changes only by pull requests against it; `main` is the next version (README.md, Branches and releases). So a pull request against `v1.x` is where the tests gate what players get.
+What players get is the last release; `main` is the next version, and goes to `/next/` alone (README.md, Branches and releases). So the tests that run when a release is published are what gates the game that players get.
 
-In an emergency the site can be published without the smoke tests: Actions, Test and deploy, Run workflow, the branch `v1.x`, and tick the box.
+In an emergency a release can be published although its tests failed: Actions, Test and deploy, Run workflow, the branch `main`, and tick the box.
 
 The workflows are in `.github/workflows`: `deploy.yml` (unit tests, smoke tests, build and publishing), `tests.yml` (the unit tests, also nightly), `screens.yml` (the smoke tests, or all of the browser tests for `nightly-screens.yml`, which runs them in three parts side by side: 89 tests at 20 seconds and more each no longer fit into one job's 20 minutes, and a part that nears 15 wants a fourth), `nightly-balance.yml`, `security.yml`. Each run's summary page on GitHub has a table of every test, with how much slower (▲) or faster (▼) it was than in the last few runs (`scripts/test-report.ts`).
 
@@ -46,7 +46,7 @@ In `tests/`, with [Vitest](https://vitest.dev), without a browser.
 - `rules.test.ts`: moving, fighting, capturing, winning, engineers, ambulances and undo, on small maps made for each test (`field.ts`).
 - `rulebook.test.ts`: the tables and numbers of RULES.md are those of the code (`rulebook.ts` makes them from it).
 - `readme.test.ts`: the README lists the battles as the campaigns have them.
-- `macedon/tests/`: the second war's own tests (`rulebook.test.ts` there compares `macedon/RULES.md` with the code), run with `SETTING=macedon npx vitest run` (and `npx tsc --noEmit -p tsconfig.macedon.json` checks the engine against it). Its battles are fought to their end three ways, as the Civil War's are, and `gaugamela.test.ts` has each way the battle ends. GitHub runs both after the Civil War's tests (`tests.yml`).
+- `macedon/tests/`: the second war's own tests (`rulebook.test.ts` there compares the ancient part of `RULES.md` with the code), run with `SETTING=macedon npx vitest run` (and `npx tsc --noEmit -p tsconfig.macedon.json` checks the engine against it). Its battles are fought to their end three ways, as the Civil War's are, and `gaugamela.test.ts` has each way the battle ends. GitHub runs both after the Civil War's tests (`tests.yml`).
 - `setting.test.ts`: the Civil War stays in its tree, `uncivil/` (README.md, One engine, more than one war). Code crosses between the trees by `@setting` and `@core` only, no file of `src/` spells a side out (it asks `src/engine/sides.ts`), no file of `src/engine` names a kind of unit (it asks `src/engine/kinds.ts` what a kind can do), every picture or sound that the code names by its path is there (the build says nothing when one is not), and no file outside `uncivil/` may name the two sides or the war more often than `tests/settingLeft.json` says, nor may a screen name a kind of unit more often than `tests/kindsLeft.json` says. When a file names them less often, write the lists again: `UPDATE_LEFT=1 npx vitest run tests/setting.test.ts`.
 - `progress.test.ts`: campaigns, medals, profiles and save files.
 - `battleLink.test.ts`: the address that opens the game on one battle (`/?battle=gettysburg`): every battle on offer is found by the name in its link and by its id, and one that is put away or unknown opens nothing.

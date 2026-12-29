@@ -1,4 +1,4 @@
-// The tables of macedon/RULES.md, made from the code. rulebook.test.ts compares the two. With
+// The ancient tables of RULES.md, made from the code. rulebook.test.ts compares the two. With
 // UPDATE_RULES=1 the test puts the code's tables into the file.
 
 import { ATTACK_BONUS, BONUS_EFFECT, DEFEND_BONUS } from '@core/engine/bonus';
@@ -112,14 +112,14 @@ export function every(way: keyof typeof EVERY, luck: number = EVERY[way].luck): 
   const [by, on] = [hitOf(a)!, hitOf(d)!];
   const { damage: base, versus } = far ? by.far! : by;
   const [who, whom] = [UNIT_STATS[a].label.toLowerCase(), UNIT_STATS[d].label.toLowerCase()];
-  const list = '[the table of units](#damage-armor-and-toughness)';
+  const list = '[the table of units](#ancient-damage-armor-and-toughness)';
   const card = `${list}, and the card`;
   const stars = TERRAIN.woods.defense;
   const rest: Row[] = [
     ['Toughness', 1 - on.toughness / 10, `the ${whom} have ${on.toughness}: 1 - ${on.toughness} / 10. From ${card}`],
     ['Class multiplier', versus![on.class]!, `${who} against ${on.class}. From ${list}`],
     ['Power', power(hp), `the ${who} have ${hp} of 100 health left: ${Math.ceil(hp / 10)} on the card`],
-    ['Cover', far ? 1 - stars / 10 : 1, far ? `the ${whom} are in woods, with ${stars} stars: 1 - ${stars} / 10. From [the terrain table](#terrain-table)` : 'none: they are in the open, or there would be no charge'],
+    ['Cover', far ? 1 - stars / 10 : 1, far ? `the ${whom} are in woods, with ${stars} stars: 1 - ${stars} / 10. From [the terrain table](#ancient-terrain-table)` : 'none: they are in the open, or there would be no charge'],
     ['Luck', 1 - HIT_LUCK + (luck * 2 * HIT_LUCK) / 9, `drawn by the game for each attack, from 0.9 to 1.1: this is the ${luck ? 'best' : 'worst'} there is`],
     ['Charge', far ? 1 : 1 + by.charge!, far ? 'none: only for an attack on the next tile' : `${who}, from ${CHARGE_RUN} tiles or more away`],
     ['Direction', far ? 1 : 1 + SIDE_DAMAGE * CAVALRY_ANGLE, far ? 'none: only for an attack on the next tile' : `cavalry at the side of the ${whom}, who have turned to another enemy`],
@@ -192,4 +192,4 @@ const battles = (): string =>
     }),
   ]);
 
-export const TABLES: Record<string, () => string> = { 'The units': units, 'Damage, armor and toughness': hits, 'The factors': factors, 'Every number: a melee attack': () => everyTable('melee'), 'Every number: a ranged attack': () => everyTable('ranged'), 'Damage table: melee': () => damage(TYPES.filter((t) => hitOf(t)!.damage), false), 'Damage table: ranged': () => damage(TYPES.filter((t) => hitOf(t)!.far), true), 'Worked examples: melee': melee, 'Worked examples: ranged': ranged, 'Worked examples: power, cover and a charge': battleSums, 'Terrain table': terrain, 'Famous commanders': commanders, 'The battles': battles };
+export const TABLES: Record<string, () => string> = { 'The ancient units': units, 'Ancient damage, armor and toughness': hits, 'Ancient factors': factors, 'Every number: a melee attack': () => everyTable('melee'), 'Every number: a ranged attack': () => everyTable('ranged'), 'Ancient damage table: melee': () => damage(TYPES.filter((t) => hitOf(t)!.damage), false), 'Ancient damage table: ranged': () => damage(TYPES.filter((t) => hitOf(t)!.far), true), 'Worked examples: melee': melee, 'Worked examples: ranged': ranged, 'Worked examples: power, cover and a charge': battleSums, 'Ancient terrain table': terrain, 'Famous ancient commanders': commanders, 'The ancient battles': battles };

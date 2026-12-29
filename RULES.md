@@ -1,16 +1,23 @@
 # Rules of play
 
-The rules of Most Uncivil, set out as for a tabletop game.
+The rules of both games on this engine, Most Uncivil (the Civil War) and Rather Ancient, set out as for a tabletop game. What they share comes first, and then what belongs to each.
 
-**This is the place to change a rule.** Edit it here, then ask a Claude Code session to bring the game in line: an edit does not change the game by itself. `npx vitest run tests/rulebook.test.ts` compares every table, and the numbers in the text, with the code, and names whatever differs. A rule changed in the code is changed here in the same commit. How that works is at [the end](#changing-a-rule).
+**This is the place to change a rule.** Edit it here, then ask a Claude Code session to bring the game in line: an edit does not change the game by itself. Tests compare every table, and the numbers in the text, with the code, and name whatever differs. A rule changed in the code is changed here in the same commit. How that works is at [the end](#changing-a-rule).
 
-Contents: [1. The basics](#1-the-basics) · [2. The turn](#2-the-turn) · [3. The units](#3-the-units) · [4. Movement](#4-movement) · [5. Combat](#5-combat) · [6. Objectives](#6-objectives) · [7. Special units](#7-special-units) · [8. Commanders](#8-commanders) · [9. Reinforcements](#9-reinforcements) · [10. Winning](#10-winning) · [11. Optional rules](#11-optional-rules) · [12. Campaigns](#12-campaigns) · [13. Difficulty](#13-difficulty) · [14. The battles](#14-the-battles) · [15. The giant enemy crab](#15-the-giant-enemy-crab) · [16. Rules that no unit of this war uses](#16-rules-that-no-unit-of-this-war-uses)
+Contents:
 
-The units, the ground and the battles in these tables are the Civil War's. Those of the ancient game are in [macedon/RULES.md](macedon/RULES.md).
+- **The rules of both games:** [1. The basics](#1-the-basics) · [2. The turn](#2-the-turn) · [3. The units](#3-the-units) · [4. Movement](#4-movement) · [5. Combat](#5-combat) · [6. Objectives](#6-objectives) · [7. What only some units can do](#7-what-only-some-units-can-do) · [8. Commanders](#8-commanders) · [9. Reinforcements](#9-reinforcements) · [10. Winning](#10-winning) · [11. Optional rules](#11-optional-rules) · [12. Campaigns](#12-campaigns) · [13. Difficulty](#13-difficulty)
+- **The Civil War:** [14. The brigades, guns and ships](#14-the-brigades-guns-and-ships) · [15. The ground](#15-the-ground) · [16. Special units](#16-special-units) · [17. Famous commanders](#17-famous-commanders) · [18. The battles](#18-the-battles)
+- **Rather Ancient:** [19. The ancient units](#19-the-ancient-units) · [20. Ancient sieges](#20-ancient-sieges) · [21. Ancient damage](#21-ancient-damage) · [22. The ancient ground](#22-the-ancient-ground) · [23. The ancient commanders](#23-the-ancient-commanders) · [24. The ancient battles](#24-the-ancient-battles)
+- **The rest:** [25. The giant enemy crab](#25-the-giant-enemy-crab)
+
+# The rules of both games
+
+Chapters 1 to 13 hold in both. Their examples are mostly from the Civil War.
 
 ## 1. The basics
 
-1. Two sides, the Union and the Confederates, fight on a map of square tiles, at most 22 by 15.
+1. Two sides fight on a map of square tiles, at most 22 by 15.
 2. One unit to a tile. A unit is about a brigade, a few batteries or a ship.
 3. Distance is counted in steps up, down, left and right, never diagonally.
 4. A unit has up to 10 health. Inside the game it is kept from 0 to 100, and shown divided by ten and rounded up: 41 shows as 5. At 0 the unit is destroyed.
@@ -18,7 +25,7 @@ The units, the ground and the battles in these tables are the Civil War's. Those
 
 ## 2. The turn
 
-1. A battle lasts a set number of turns ([the battles](#14-the-battles)). In each, the side that goes first moves all of its units, then the other side.
+1. A battle lasts a set number of turns ([the battles](#18-the-battles)). In each, the side that goes first moves all of its units, then the other side.
 2. On its side's turn each unit may do one thing, in any order: move and then act, or act where it stands. Then it is done until the next turn.
 3. The acts are: attack, capture, an engineer's or an ambulance's work, wait, or guard.
 4. **Guard:** the unit stays where it is, on later turns too, until it gets another order. At the end of each of its side's later turns it attacks an enemy in range, if there is one: the one most worth it, for the damage it does, the danger that the enemy is, and the return fire. It does not move for that, fights back as usual, and is not counted among the units still to act.
@@ -30,78 +37,21 @@ The units, the ground and the battles in these tables are the Civil War's. Those
 
 ## 3. The units
 
-| Unit | Move | Range | Moves and attacks | Takes objectives | Nerve |
-| --- | --- | --- | --- | --- | --- |
-| Infantry | 4 | 1–2 | yes | yes | 6 |
-| Cavalry | 7 | 1 | yes | no | 6 |
-| Dismounted Cavalry | 4 | 1–2 | yes | yes | 6 |
-| Artillery | 4 | 2–3 | no | no | 7 |
-| Horse Artillery | 5 | 2 | yes | no | 7 |
-| Mortars | 2 | 3–5 | no | no | 7 |
-| Sharpshooters | 4 | 1–3 | no | no | 7 |
-| Civilians | 4 | – | – | no | – |
-| Wagons | 4 | – | – | no | 5 |
-| Engineers | 4 | 1–2 | yes | no | 6 |
-| Signal Corps | 4 | – | – | no | 5 |
-| Ambulances | 4 | – | – | no | 5 |
-| Ironclads | 3 | 1–3 | yes | no | 8 |
-| Gunboats | 5 | 1–3 | yes | no | 7 |
+Each game has units of its own, with a table of what they can do: [the Civil War's](#14-the-brigades-guns-and-ships) and [the ancient ones](#19-the-ancient-units). The columns mean the same in both.
 
-Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale)); – is a unit that makes no nerve checks. A ship has a Nerve only for [firing back](#firing-back). What a unit does and withstands is in the table [Damage, armor and toughness](#damage-armor-and-toughness).
+Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale)); – is a unit that makes no nerve checks. A ship has a Nerve only for [firing back](#firing-back).
 
-- **Hand to hand and from a distance:** infantry, dismounted cavalry, engineers and sharpshooters have two ways to fight. An enemy 2 tiles away or more gets the musket, the carbine or the rifle, and one in the next tile gets the bayonet or the butt. The first is their **ranged** damage and the second their **melee** damage.
-- **Ammunition** does not run out.
-- **Dismounted cavalry** are troopers who have left their horses behind and fight on foot, usually as light skirmishers with short-barreled carbines. They hit less hard than infantry, partly because one man in four stays back to hold the horses. Cavalry can dismount after moving, and mount up again later. Either ends its turn. It can take objectives only while dismounted.
-- **Range from high ground:** artillery and horse artillery on a hill or in a fort reach 1 tile further. Mortars do not.
+- **Melee and ranged:** some units have two ways to fight. An enemy in the next tile gets their **melee** damage, and one 2 tiles away or more their **ranged** damage.
 - **Moves and attacks:** a unit with "no" may move, or attack, but not both in one turn. It answers an attack only hand to hand, if it can fight that way: sharpshooters do, artillery and mortars do not.
 
 ## 4. Movement
 
-1. Entering a tile costs movement points by the [terrain](#terrain-table). A unit may go as far as its Move allows.
+1. Entering a tile costs movement points by the [terrain](#15-the-ground). A unit may go as far as its Move allows.
 2. A unit may pass through friends, but not stop on them. It may not pass through enemies.
 3. Units on land cross a creek or deep water only by a bridge or a ford. At Williamsport the river falls during the battle, and a part of it becomes a ford. There is a ferry too, out in the river: a Confederate unit that ends its move at its landing goes over and off the map, and then the ferry is away until it has come back. It does not take engineers. Those have to build the landing first. Ships keep to deep water.
 4. Where there is a current, a step against it costs a ship 1 more.
 5. A ship that is aground or at anchor can fire, but not move.
-
-### Terrain table
-
-| Terrain | Cover | Nerve | Inf, Dis, SS, Sig | Cav | Art, HA, Amb | Mor | Civ | Wag | Eng | Iron | Gun |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fields | ★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Road | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Railroad | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Woods | ★★ | – | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
-| Hill | ★★★ | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | – | – |
-| Creek | – | – | – | – | – | – | – | – | – | – | – |
-| Deep water | – | – | – | – | – | – | – | – | – | 1 | 1 |
-| Torpedoes | – | – | – | – | – | – | – | – | – | 2 | 2 |
-| Chain of hulks | – | – | – | – | – | – | – | – | – | – | 4 |
-| Ford | – | – | 2 | 2 | 3 | 2 | 2 | 3 | 2 | – | – |
-| Bridge | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Farmhouse | ★★ | +1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Village | ★★★ | +1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Sunken road | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Fort wall | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Earthworks | ★★★ | – | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
-| Crater | -💀💀💀 | – | 3 | – | – | – | – | – | 3 | – | – |
-| Ditch | -💀💀💀 | – | 2 | – | – | – | – | – | 2 | – | – |
-| Standing corn | ★★ | – | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
-| Trampled corn | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Burnt woods | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Ruins | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Spiked logs | -💀💀 | – | 2 | – | – | – | 2 | – | 1 | – | – |
-| Stumps and wire | -💀 | – | 2 | 3 | – | – | 2 | – | 1 | – | – |
-| Deep mud | – | – | 2 | 3 | 3 | 3 | 2 | – | 2 | – | – |
-| Cliff | – | – | – | – | – | – | – | – | – | – | – |
-| City wall | – | – | – | – | – | – | – | – | – | – | – |
-| Breach | – | – | – | – | – | – | – | – | – | – | – |
-| Objective | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-
-Each ★ is a star of cover ([damage](#damage)). [Rifle pits](#rifle-pits) add one to the tile they are dug in, up to ★★★. Each 💀 after a minus is the opposite: a unit there is hit 10% harder. – under a unit means that it cannot go there. The letters are those of the [damage tables](#damage-table-melee).
-
-A **chain of hulks** is a row of old ships, stripped and anchored across a river to hold up a heavy chain that keeps ships out. A gunboat can shove through it, slowly. Only New Orleans has one.
-
-**Standing corn** is higher than a man. As soon as a unit in it loses any health to an attack, or to the fire that comes back when it attacks, the bullets have cut the corn on that tile down, and it is trampled corn for the rest of the battle. That hit itself still has the corn as cover. Only Antietam has any.
+6. What each kind of ground costs and gives is in a table for each game: [the Civil War's](#terrain-table) and [the ancient one](#ancient-terrain-table).
 
 ## 5. Combat
 
@@ -157,31 +107,8 @@ A **chain of hulks** is a row of old ships, stripped and anchored across a river
 6. When a unit is driven off an objective its side has to keep, or routed from it, nobody can capture that objective before the turn ends: its side has a turn to come back.
 7. These make no nerve checks when they are hit: ships, civilians, and troops in a fort, earthworks or a sunken road. Only an attack calls for one, not return fire.
    - Wagons, ambulances and the Signal Corps do not fight, but have a Nerve of 5 and check it like anyone. Routed, an ambulance tends nobody and a signal station reports nothing.
-   - Not in a battle whose goal is to protect them or to get them away ([the battles](#14-the-battles)): there none of that side's make nerve checks.
+   - Not in a battle whose goal is to protect them or to get them away ([the battles](#18-the-battles)): there none of that side's make nerve checks.
 8. There is no morale in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it.
-
-#### Brigades known for their nerve
-
-| Brigade | Side | Nerve |
-| --- | --- | --- |
-| Iron Brigade | Union | 8 |
-| The Iron Brigade | Union | 8 |
-| Black Hat Brigade | Union | 8 |
-| Irish Brigade | Union | 8 |
-| Vermont Brigade | Union | 8 |
-| U.S. Regulars | Union | 8 |
-| The Regulars | Union | 8 |
-| Lightning Brigade | Union | 8 |
-| Stonewall Brigade | Confederate | 8 |
-| Texas Brigade | Confederate | 8 |
-| Orphan Brigade | Confederate | 8 |
-| The Orphan Brigade | Confederate | 8 |
-| Louisiana Tigers | Confederate | 8 |
-| VMI Cadets | Confederate | 7 |
-| Georgia Militia | Confederate | 3 |
-| N.C. Junior Reserves | Confederate | 3 |
-
-A brigade goes by its name without its commander's, so the Iron Brigade is the same under Gibbon and under Meredith.
 
 ### Facing
 
@@ -206,7 +133,7 @@ A brigade goes by its name without its commander's, so the Iron Brigade is the s
 
 ### Fire
 
-1. An attack on a unit in a farmhouse, a village or among spiked logs can set that ground on fire. The chance is 35% for artillery, horse artillery and mortars, 10% for ships, 5% for infantry, sharpshooters, engineers and dismounted cavalry, and 3% for cavalry on horseback. Woods burn too, but only where they are dry, which the map shows in brown: see [single battles](#conditions-of-single-battles). An objective never burns, return fire starts no fires, and nothing catches fire in rain or snowfall.
+1. An attack on a unit in a farmhouse, a village or among spiked logs can set that ground on fire. The chance is 35% for artillery, horse artillery and mortars, 10% for ships, 5% for infantry, sharpshooters, engineers and dismounted cavalry, and 3% for cavalry on horseback. Woods burn too, but only where they are dry, which the map shows in brown: see [single battles](#conditions-of-single-battles). An objective never burns, return fire starts no fires, and nothing catches fire in rain or snowfall. The rule holds in Rather Ancient too, but none of its units can start a fire yet.
 2. The fire goes on for 3 rounds. Each round it has a 25% chance to spread to each tile next to it that can burn, or 40% in a battle where the woods are dry, and burns there for 3 rounds of its own. Nobody can move onto it or through it. When it rains, each fire has a 50% chance each round to go out, and then the cover stays.
 3. A unit that ends its side's turn in the fire loses 1 health. Until the fire is out the ground still gives its cover, and blocks a line of fire.
 4. Then the cover is gone for good: woods become burnt woods, houses become ruins, and spiked logs are gone.
@@ -248,7 +175,7 @@ damage = (base damage - armor) × (1 - toughness / 10) × class multiplier
 ```
 
 - **Base damage** is the attacker's **melee** damage against a unit in the next tile, and its **ranged** damage against one 2 tiles away or more. That is the only difference between the two. Artillery, mortars and ships have only the one kind, and use it at any range they reach.
-- **Armor** is what the target wears and carries. It is taken off every hit, so it stops much of a weak blow and little of a strong one. What gets past it is never less than 1. It goes from 0 to 10. Nobody on land has any in this war, and only the ironclads have 10.
+- **Armor** is what the target wears and carries. It is taken off every hit, so it stops much of a weak blow and little of a strong one. What gets past it is never less than 1. It goes from 0 to 10. In the Civil War nobody on land has any, and only the ironclads have 10. The [ancient units](#ancient-damage-armor-and-toughness) go from 0 to 4.
 - **Toughness** is the target's too. Each point of toughness takes 10% off what gets through. The least is 1.
 - **Class multiplier:** some units do more or less to a class of unit. Foot against foot has none. Where it holds for only one of the two ways to fight, the table says which.
 - **Power** is how much of its damage the attacker still does. It goes down in steps of 20% as the attacker loses health: 100% with 9 or 10 health on its card, 80% with 7 or 8, 60% with 5 or 6, 40% with 3 or 4, and 20% with 1 or 2. The damage on a unit's card in a battle has power counted already; the base damage is the full number, from [the table](#damage-armor-and-toughness). The target's own health makes no difference.
@@ -263,7 +190,7 @@ The game works with fractions all the way, and rounds once, at the end, to a who
 
 ### The factors
 
-Those that apply are all multiplied together.
+Those that apply are all multiplied together. Ancient cavalry has other numbers for its charge, and a few factors belong to ancient units alone: they are in [Ancient factors](#ancient-factors).
 
 | Factor | When | Number |
 | --- | --- | --- |
@@ -290,6 +217,146 @@ Those that apply are all multiplied together.
 | Special rules | a ship with extra armor in [some battles](#conditions-of-single-battles) | as the battle says |
 | Difficulty | Easy: hits by the computer, and hits on it | × 0.95, and × 1.02 |
 | Difficulty | Hard: hits by the computer | × 1.03 |
+
+## 6. Objectives
+
+1. Some battles have places to take, each by one side only. Infantry can take them, and cavalry only while it is dismounted: on horseback it cannot. Dismounting ends its turn, so it can start on the place on its next one.
+2. An objective has 20 capture points. A unit on it that captures takes off its health in points. At 0 the place is taken. It goes on capturing at the end of each of its side's turns, until the place is taken or it gets another order.
+   - **Friends beside it help.** Each friendly unit on one of the 4 tiles beside the place that could take it itself takes off 2 points more. Guns, cavalry on horseback, and units that are routed or stunned do not help. In a replay from before 1.0.1 nobody does.
+3. So a unit at full health needs two turns, if nobody drives it off, and no place is taken in one: 10 and four helpers make 18.
+4. **Contested ground:** a place that is part taken stays so when the attackers leave. At the end of its owner's turn, a unit of theirs on it that can fight wins back its health in points, and with nobody on it, it gets back 2. It gets back none while an attacker stands on it.
+
+### Winning by objectives, and the counterattack
+
+1. A side needs to hold one of the places it can take, or all of them at once where [the battle](#conditions-of-single-battles) says so.
+2. Once it does, the other side has its next turn to win one back: at the end of that turn a unit of theirs that can fight has to be standing on it. Whoever took it has to be driven off first.
+3. If they do, the place is theirs again, with as many capture points as the unit has health, and the battle goes on. If not, it is over.
+4. If the last turn ends before they had their turn, the place counts as taken.
+
+## 7. What only some units can do
+
+These rules are for kinds of unit, and of ground, that only some battles have. All of them are in use in Rather Ancient, and none in the Civil War. The table of [the ancient units](#19-the-ancient-units) says who has which.
+
+1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
+2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.
+3. **Frightened horses.** A kind on horses has 2 less Nerve while an enemy that frightens horses stands beside it. When such an enemy is itself routed, it runs through the units of its own side that stood beside it: each loses 1.5 health, but is never destroyed by it.
+4. **Heroes.** One unit can be a person and the guard around him. A friendly unit on one of the 4 tiles beside a hero that can fight has 2 more Nerve, in place of the 1 more for any other friend beside it. A hero is a commander like any other: when he falls, his units lose his number, and the battle goes on unless it says otherwise ([commanders](#8-commanders)).
+5. **Sieges.** A battle can have a city wall. Each tile of it has a strength, which the battle gives, and which may differ from one stretch to another. Only a kind made for it can stand on a wall, and nobody else can cross one; it blocks fire like high ground and gives 3 stars of cover. A kind that batters can, after moving, attack a wall tile of the other side's next to it, for a ship also one that touches its tile only at a corner, and for one that throws from a distance any wall tile within its range, from where it stands if it cannot move and fire. The wall loses 5 of its strength, or less in proportion when the unit is below full health, but never less than 1. If an enemy stands on that tile, the same attack does its full damage to him as well, and he answers it if he can: an attack on the wall and one on the man on it are the same attack. At 0 the tile becomes a breach for good: rough ground with 1 star of cover that men on foot can climb. A ship with troops aboard can, after moving, **Land troops** on a free tile next to it where they can stand: from then on the unit is those troops, at the health the ship had, and it does nothing more that turn. Troops aboard count toward their army's strength, and are lost with their ship.
+6. **Stones that scatter.** A kind that throws heavy stones does huge damage to a unit, but hits the tile it aims at only 40% of the time. Otherwise the stone comes down on one of the tiles around it, corners too, each as likely, but never off the map or on the thrower. Whoever is there takes the full damage and may lose their nerve, of either side; one's own men do not fire back. If the stone comes down on a city wall, aimed there or not, the wall is battered as well. A throw at a city wall never strays, whether somebody stands on it or not.
+7. **Line relief.** A kind that fights in lines can, after moving, **Relieve** a unit of its own side beside it that fights in lines too and has less health: the two change places. The relieved unit may already have moved and attacked this turn. Neither can be routed. Both are done for the turn, and nobody attacks them for changing places.
+8. **Giving ground.** A kind that can give way in good order can, after moving, **Give ground**. It is then done for the turn. Until its side's next turn, an attack by an enemy beside it that meets its front does 40% less damage, and calls for no nerve check. It fires back as usual, and then steps back one tile, chosen as for a unit that is driven back ([morale](#morale)). The attacker goes after it, onto the tile it left, if he can stand there. This happens at every such attack in the turn. An attack at its side, from behind or from a distance is like any other, also where the unit turns to face it: what counts is the way it stood before, and so is every attack while it is pinned or stunned, stands behind works, or has no free tile to go to. A place its side has to keep, when it steps back from one, cannot be captured before the turn ends.
+
+## 8. Commanders
+
+1. A famous commander gives the units they lead one advantage, as long as they are on the field: +15% damage dealt, -15% damage taken, 1 more move, or 1 more range for guns.
+2. A commander just off the edge of the map counts, as long as units of theirs are on it.
+3. An army's own commander helps only the units directly under them, not the whole army.
+4. A unit gets one commander's bonus: the nearest above it whose bonus is of use to it.
+5. A commander adds to the Nerve of the units they lead, while they are on the field: 1 for a named commander, 2 for one with an advantage in the table below, and 3 for one whose units **stand firm**. It counts when the units are hit hard ([morale](#morale)) and when they fire back ([firing back](#firing-back)), and it is lost when the commander leaves the field: the game says so by name. The unit's card has it in brackets after the unit's own Nerve: "6 (+3)".
+6. Standing firm is that 3, and nothing more on top of it.
+7. Under [generals' careers](#12-campaigns) a promoted commander adds 1 more and a relieved one 1 less, never less than 0 nor more than 3.
+
+### When a commander falls
+
+If the unit a commander is with is destroyed or routed by an attack or by the answer to one, the units under that commander make a nerve check at once:
+
+1. The commander has to be on the map with a unit of their own, one that has their name as its leader. A commander who leads no unit in person cannot fall.
+2. The units that the commander leads make the check. For a king or a hero, whom only Rather Ancient has, it is the whole army.
+3. Each holds as many times in 10 as its own Nerve says. Nothing counts for or against it: no commander, no friend beside it, no wall.
+4. A unit that fails within 3 tiles of where the commander stood is **routed**. One farther off is **pinned** and does not move on its side's next turn, or for the rest of this one if it is its side's turn and it has not moved yet.
+5. A unit that is routed by this sets off no more checks, unless it has a commander of its own with it.
+6. Units that are running already and ships make no check. Where the fall of a commander ends the battle, it ends at once.
+
+## 9. Reinforcements
+
+1. They arrive at the start of their side's turn, on the turn the battle sets, and may act at once.
+2. Two units never share a tile. If the tile of one that arrives is taken, it comes in on the nearest free one that it can stand on. The same goes for a bonus unit that a campaign adds at the start.
+3. Arrows at the edge of the map announce them up to 5 turns ahead. A battle can keep them secret: whoever fights that side alone against the computer is then told nothing until they come.
+4. At Island No. 10 they wait until a gunboat is there to cover the crossing.
+
+## 10. Winning
+
+A battle ends at once when one of these is true:
+
+1. **The objectives are held:** a side holds every place it needs, and the other side did not win one back on its next turn ([the counterattack](#winning-by-objectives-and-the-counterattack)).
+2. **An army breaks:** the health it has left falls below its mark, as a share of all it has brought to the field so far. Reinforcements count from when they arrive, and units that got off the map in time count as still there, with the health they left with. Engineers, signal corps and units that cannot fight do not count, nor do ships, except in a battle of ships.
+3. **An army is wiped out:** it has no infantry, cavalry, guns or sharpshooters left on the map. That is a loss even with reinforcements still on the way, with one exception: the battle goes on while more of that army's health is still to come than has reached the map so far, as for the Confederates at Chancellorsville before General Jackson's march arrives. The units that do not count toward breaking do not save it.
+4. **A special goal** is met or lost: units that get off the map, wagons, civilians or a flagship to be kept safe, or a fort to be kept from burning.
+   - **The unit an army cannot fight on without.** Where a battle names one for a side, its king or its commander in person, that side loses at once when the unit is destroyed, and where the battle says so, when it is routed. No battle of the Civil War has one.
+5. **Time runs out:** after the last turn the side named in [the table](#18-the-battles) wins. Where a place is contested, it is whoever stands on it, or else whoever has more health within 2 tiles of it.
+
+**An army that cannot break.** The army that wins when time runs out does not break while every objective it has to keep is still its own and at 20 capture points of 20. Only objectives that the other side can take count. The side panel names them: "Confederates cannot break while the courthouse is at 20/20."
+
+1. As soon as the enemy starts to take one of them, so that it has fewer than 20 points, that army can break again. If it is below its mark by then, it breaks at once.
+2. It cannot break again once every such objective is back at 20/20 ([contested ground](#6-objectives) says how an objective wins its points back).
+3. The other army breaks at its mark whatever it holds.
+4. An army with no objective to keep breaks at its mark, as does every army where the battle is for [contested ground at the end](#18-the-battles) or has no objectives.
+5. At Second Bull Run the Union army breaks at its mark although it wins when time runs out and holds Henry Hill at 20/20: it spends the battle attacking the unfinished railroad, far from that hill ([conditions of single battles](#conditions-of-single-battles)). At Chancellorsville the Union army breaks at its mark although it holds Chancellorsville at 20/20: the attack that decides the battle falls on the Eleventh Corps, at the other end of its line. At the Wilderness the Union army breaks at its mark although it holds the Brock Road crossroads at 20/20: the flank attack along the unfinished railroad wrecks its line without touching the crossroads.
+
+In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up, or before a certain turn. And a few armies cannot break at all, whatever they lose: "never" in [the table](#18-the-battles), as for the Union at Gaines's Mill and at Williamsport, and for both sides at Brandy Station, where only Fleetwood Hill at nightfall decides. The side panel says "The Union cannot break in this battle."
+
+**Medals:** a win earns one star, and two or three for keeping more of the army. How much that takes is set for each battle and side.
+
+## 11. Optional rules
+
+All of them are off unless turned on, in the options.
+
+- **Zones of control:** a unit that steps next to an enemy that can fight must stop there. One that starts next to an enemy may still move away.
+- **Flanking:** each other friendly unit that can fight next to the target adds 10% to the damage, up to 30%. It works for return fire too.
+- **Scouts' report** (against the computer): arrows show what the enemy units that your scouts can see will do next. Cavalry sees 5 tiles, Signal Corps on a hill or in a fort 4, any other unit 2.
+- **Annihilation:** no objectives, no clock and no breaking. The side that destroys the other wins, or has nobody left against it but routed units.
+
+The armies start with the same strength whichever of these rules are on.
+
+## 12. Campaigns
+
+1. A campaign is one army's battles in order. It goes on whether they are won or lost. A win is worth 3 points and a defeat 1.
+2. **Veteran brigades:** a brigade that fights in more than one battle earns a star each time it comes through one after taking 2 health off the enemy, up to 3 stars. If it is destroyed it loses them.
+   - With ★ it deals 5% more damage.
+   - With ★★ it also fires back 10% harder.
+   - With ★★★ it also takes 5% less damage.
+
+## 13. Difficulty
+
+Only for a battle against the computer. On Normal and Hard it also has its units attack together, and looks at what could be done to them on the next turn.
+
+| Level | The computer's hits | The player's hits |
+| --- | --- | --- |
+| Easy | 95% | 102% |
+| Normal | 100% | 100% |
+| Hard | 103% | 100% |
+
+[LEVELS.md](LEVELS.md) says how these were measured.
+
+# The Civil War
+
+The units, the ground, the commanders and the battles of Most Uncivil.
+
+## 14. The brigades, guns and ships
+
+| Unit | Move | Range | Moves and attacks | Takes objectives | Nerve |
+| --- | --- | --- | --- | --- | --- |
+| Infantry | 4 | 1–2 | yes | yes | 6 |
+| Cavalry | 7 | 1 | yes | no | 6 |
+| Dismounted Cavalry | 4 | 1–2 | yes | yes | 6 |
+| Artillery | 4 | 2–3 | no | no | 7 |
+| Horse Artillery | 5 | 2 | yes | no | 7 |
+| Mortars | 2 | 3–5 | no | no | 7 |
+| Sharpshooters | 4 | 1–3 | no | no | 7 |
+| Civilians | 4 | – | – | no | – |
+| Wagons | 4 | – | – | no | 5 |
+| Engineers | 4 | 1–2 | yes | no | 6 |
+| Signal Corps | 4 | – | – | no | 5 |
+| Ambulances | 4 | – | – | no | 5 |
+| Ironclads | 3 | 1–3 | yes | no | 8 |
+| Gunboats | 5 | 1–3 | yes | no | 7 |
+
+What the columns mean is in [chapter 3](#3-the-units).
+
+- **Hand to hand and from a distance:** infantry, dismounted cavalry, engineers and sharpshooters have two ways to fight. An enemy 2 tiles away or more gets the musket, the carbine or the rifle, and one in the next tile gets the bayonet or the butt. The first is their **ranged** damage and the second their **melee** damage.
+- **Ammunition** does not run out.
+- **Dismounted cavalry** are troopers who have left their horses behind and fight on foot, usually as light skirmishers with short-barreled carbines. They hit less hard than infantry, partly because one man in four stays back to hold the horses. Cavalry can dismount after moving, and mount up again later. Either ends its turn. It can take objectives only while dismounted.
+- **Range from high ground:** artillery and horse artillery on a hill or in a fort reach 1 tile further. Mortars do not.
 
 ### Damage, armor and toughness
 
@@ -354,22 +421,72 @@ With average luck.
 | Sharpshooters on artillery | The guns are on a hill (3 stars) | (22 - 0) × (1 - 1 / 10) × 1.8 × (1 - 3 / 10) = 24.95 | 25 |
 | Infantry on ironclads | Rifles against iron | (25 - 10) × (1 - 4 / 10) = 9 | 9 |
 
-## 6. Objectives
+### Brigades known for their nerve
 
-1. Some battles have places to take, each by one side only. Infantry can take them, and cavalry only while it is dismounted: on horseback it cannot. Dismounting ends its turn, so it can start on the place on its next one.
-2. An objective has 20 capture points. A unit on it that captures takes off its health in points. At 0 the place is taken. It goes on capturing at the end of each of its side's turns, until the place is taken or it gets another order.
-   - **Friends beside it help.** Each friendly unit on one of the 4 tiles beside the place that could take it itself takes off 2 points more. Guns, cavalry on horseback, and units that are routed or stunned do not help. In a replay from before 1.0.1 nobody does.
-3. So a unit at full health needs two turns, if nobody drives it off, and no place is taken in one: 10 and four helpers make 18.
-4. **Contested ground:** a place that is part taken stays so when the attackers leave. At the end of its owner's turn, a unit of theirs on it that can fight wins back its health in points, and with nobody on it, it gets back 2. It gets back none while an attacker stands on it.
+| Brigade | Side | Nerve |
+| --- | --- | --- |
+| Iron Brigade | Union | 8 |
+| The Iron Brigade | Union | 8 |
+| Black Hat Brigade | Union | 8 |
+| Irish Brigade | Union | 8 |
+| Vermont Brigade | Union | 8 |
+| U.S. Regulars | Union | 8 |
+| The Regulars | Union | 8 |
+| Lightning Brigade | Union | 8 |
+| Stonewall Brigade | Confederate | 8 |
+| Texas Brigade | Confederate | 8 |
+| Orphan Brigade | Confederate | 8 |
+| The Orphan Brigade | Confederate | 8 |
+| Louisiana Tigers | Confederate | 8 |
+| VMI Cadets | Confederate | 7 |
+| Georgia Militia | Confederate | 3 |
+| N.C. Junior Reserves | Confederate | 3 |
 
-### Winning by objectives, and the counterattack
+A brigade goes by its name without its commander's, so the Iron Brigade is the same under Gibbon and under Meredith.
 
-1. A side needs to hold one of the places it can take, or all of them at once where [the battle](#conditions-of-single-battles) says so.
-2. Once it does, the other side has its next turn to win one back: at the end of that turn a unit of theirs that can fight has to be standing on it. Whoever took it has to be driven off first.
-3. If they do, the place is theirs again, with as many capture points as the unit has health, and the battle goes on. If not, it is over.
-4. If the last turn ends before they had their turn, the place counts as taken.
+## 15. The ground
 
-## 7. Special units
+### Terrain table
+
+| Terrain | Cover | Nerve | Inf, Dis, SS, Sig | Cav | Art, HA, Amb | Mor | Civ | Wag | Eng | Iron | Gun |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fields | ★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Road | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Railroad | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Woods | ★★ | – | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
+| Hill | ★★★ | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | – | – |
+| Creek | – | – | – | – | – | – | – | – | – | – | – |
+| Deep water | – | – | – | – | – | – | – | – | – | 1 | 1 |
+| Torpedoes | – | – | – | – | – | – | – | – | – | 2 | 2 |
+| Chain of hulks | – | – | – | – | – | – | – | – | – | – | 4 |
+| Ford | – | – | 2 | 2 | 3 | 2 | 2 | 3 | 2 | – | – |
+| Bridge | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Farmhouse | ★★ | +1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Village | ★★★ | +1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Sunken road | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Fort wall | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Earthworks | ★★★ | – | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
+| Crater | -💀💀💀 | – | 3 | – | – | – | – | – | 3 | – | – |
+| Ditch | -💀💀💀 | – | 2 | – | – | – | – | – | 2 | – | – |
+| Standing corn | ★★ | – | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
+| Trampled corn | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Burnt woods | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Ruins | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Spiked logs | -💀💀 | – | 2 | – | – | – | 2 | – | 1 | – | – |
+| Stumps and wire | -💀 | – | 2 | 3 | – | – | 2 | – | 1 | – | – |
+| Deep mud | – | – | 2 | 3 | 3 | 3 | 2 | – | 2 | – | – |
+| Cliff | – | – | – | – | – | – | – | – | – | – | – |
+| City wall | – | – | – | – | – | – | – | – | – | – | – |
+| Breach | – | – | – | – | – | – | – | – | – | – | – |
+| Objective | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+
+Each ★ is a star of cover ([damage](#damage)). [Rifle pits](#rifle-pits) add one to the tile they are dug in, up to ★★★. Each 💀 after a minus is the opposite: a unit there is hit 10% harder. – under a unit means that it cannot go there. The letters are those of the [damage tables](#damage-table-melee).
+
+A **chain of hulks** is a row of old ships, stripped and anchored across a river to hold up a heavy chain that keeps ships out. A gunboat can shove through it, slowly. Only New Orleans has one.
+
+**Standing corn** is higher than a man. As soon as a unit in it loses any health to an attack, or to the fire that comes back when it attacks, the bullets have cut the corn on that tile down, and it is trampled corn for the rest of the battle. That hit itself still has the corn as cover. Only Antietam has any.
+
+## 16. Special units
 
 ### Engineers
 
@@ -407,23 +524,13 @@ An ambulance may move and then tend a unit beside it, which gives back up to 2 h
 
 ### The mine (the Crater)
 
-Engineers on the marked tile can set it off, once. Whoever stands on the mine loses 9 health, whoever is beside it 2.5, and enemies within 3 tiles are stunned: they cannot fire back, and miss their next turn. It leaves a crater. A battle can send units somewhere the moment its mine goes off, whoever leads them ([the battles](#14-the-battles)): they do nothing more that turn.
+Engineers on the marked tile can set it off, once. Whoever stands on the mine loses 9 health, whoever is beside it 2.5, and enemies within 3 tiles are stunned: they cannot fire back, and miss their next turn. It leaves a crater. A battle can send units somewhere the moment its mine goes off, whoever leads them ([the battles](#18-the-battles)): they do nothing more that turn.
 
 ### Fires (Fort Sumter)
 
 Hot shot can set the barracks alight. Infantry and engineers of the fort can put out a fire on their tile or next to it, after moving. If three or more are still burning when the fort's own turn ends, one more tile of the barracks catches fire. In the rain the barracks cannot catch fire, and fires there do not spread.
 
-## 8. Commanders
-
-1. A famous commander gives the units they lead one advantage, as long as they are on the field: +15% damage dealt, -15% damage taken, 1 more move, or 1 more range for guns.
-2. A commander just off the edge of the map counts, as long as units of theirs are on it.
-3. An army's own commander helps only the units directly under them, not the whole army.
-4. A unit gets one commander's bonus: the nearest above it whose bonus is of use to it.
-5. A commander adds to the Nerve of the units they lead, while they are on the field: 1 for a named commander, 2 for one with an advantage in the table below, and 3 for one whose units **stand firm**. It counts when the units are hit hard ([morale](#morale)) and when they fire back ([firing back](#firing-back)), and it is lost when the commander leaves the field: the game says so by name. The unit's card has it in brackets after the unit's own Nerve: "6 (+3)".
-6. Standing firm is that 3, and nothing more on top of it.
-7. Under [generals' careers](#12-campaigns) a promoted commander adds 1 more and a relieved one 1 less, never less than 0 nor more than 3.
-
-### Famous commanders
+## 17. Famous commanders
 
 | Commander | Side | Known for | Their units | Stand firm |
 | --- | --- | --- | --- | --- |
@@ -458,79 +565,7 @@ Hot shot can set the barracks alight. Infantry and engineers of the fort can put
 | E. Porter Alexander | Confederate | Chief of artillery | +1 artillery range | – |
 | William Pegram | Confederate | Boy gunner | +1 artillery range | – |
 
-### When a commander falls
-
-If the unit a commander is with is destroyed or routed by an attack or by the answer to one, the units under that commander make a nerve check at once:
-
-1. The commander has to be on the map with a unit of their own, one that has their name as its leader. A commander who leads no unit in person cannot fall.
-2. The units that the commander leads make the check. For a king or a hero, whom only Rather Ancient has, it is the whole army.
-3. Each holds as many times in 10 as its own Nerve says. Nothing counts for or against it: no commander, no friend beside it, no wall.
-4. A unit that fails within 3 tiles of where the commander stood is **routed**. One farther off is **pinned** and does not move on its side's next turn, or for the rest of this one if it is its side's turn and it has not moved yet.
-5. A unit that is routed by this sets off no more checks, unless it has a commander of its own with it.
-6. Units that are running already and ships make no check. Where the fall of a commander ends the battle, it ends at once.
-
-## 9. Reinforcements
-
-1. They arrive at the start of their side's turn, on the turn the battle sets, and may act at once.
-2. Two units never share a tile. If the tile of one that arrives is taken, it comes in on the nearest free one that it can stand on. The same goes for a bonus unit that a campaign adds at the start.
-3. Arrows at the edge of the map announce them up to 5 turns ahead. A battle can keep them secret: whoever fights that side alone against the computer is then told nothing until they come.
-4. At Island No. 10 they wait until a gunboat is there to cover the crossing.
-
-## 10. Winning
-
-A battle ends at once when one of these is true:
-
-1. **The objectives are held:** a side holds every place it needs, and the other side did not win one back on its next turn ([the counterattack](#winning-by-objectives-and-the-counterattack)).
-2. **An army breaks:** the health it has left falls below its mark, as a share of all it has brought to the field so far. Reinforcements count from when they arrive, and units that got off the map in time count as still there, with the health they left with. Engineers, signal corps and units that cannot fight do not count, nor do ships, except in a battle of ships.
-3. **An army is wiped out:** it has no infantry, cavalry, guns or sharpshooters left on the map. That is a loss even with reinforcements still on the way, with one exception: the battle goes on while more of that army's health is still to come than has reached the map so far, as for the Confederates at Chancellorsville before General Jackson's march arrives. The units that do not count toward breaking do not save it.
-4. **A special goal** is met or lost: units that get off the map, wagons, civilians or a flagship to be kept safe, or a fort to be kept from burning.
-   - **The unit an army cannot fight on without.** Where a battle names one for a side, its king or its commander in person, that side loses at once when the unit is destroyed, and where the battle says so, when it is routed. No battle of the Civil War has one.
-5. **Time runs out:** after the last turn the side named in [the table](#14-the-battles) wins. Where a place is contested, it is whoever stands on it, or else whoever has more health within 2 tiles of it.
-
-**An army that cannot break.** The army that wins when time runs out does not break while every objective it has to keep is still its own and at 20 capture points of 20. Only objectives that the other side can take count. The side panel names them: "Confederates cannot break while the courthouse is at 20/20."
-
-1. As soon as the enemy starts to take one of them, so that it has fewer than 20 points, that army can break again. If it is below its mark by then, it breaks at once.
-2. It cannot break again once every such objective is back at 20/20 ([contested ground](#6-objectives) says how an objective wins its points back).
-3. The other army breaks at its mark whatever it holds.
-4. An army with no objective to keep breaks at its mark, as does every army where the battle is for [contested ground at the end](#14-the-battles) or has no objectives.
-5. At Second Bull Run the Union army breaks at its mark although it wins when time runs out and holds Henry Hill at 20/20: it spends the battle attacking the unfinished railroad, far from that hill ([conditions of single battles](#conditions-of-single-battles)). At Chancellorsville the Union army breaks at its mark although it holds Chancellorsville at 20/20: the attack that decides the battle falls on the Eleventh Corps, at the other end of its line. At the Wilderness the Union army breaks at its mark although it holds the Brock Road crossroads at 20/20: the flank attack along the unfinished railroad wrecks its line without touching the crossroads.
-
-In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up, or before a certain turn. And a few armies cannot break at all, whatever they lose: "never" in [the table](#14-the-battles), as for the Union at Gaines's Mill and at Williamsport, and for both sides at Brandy Station, where only Fleetwood Hill at nightfall decides. The side panel says "The Union cannot break in this battle."
-
-**Medals:** a win earns one star, and two or three for keeping more of the army. How much that takes is set for each battle and side.
-
-## 11. Optional rules
-
-All of them are off unless turned on, in the options.
-
-- **Zones of control:** a unit that steps next to an enemy that can fight must stop there. One that starts next to an enemy may still move away.
-- **Flanking:** each other friendly unit that can fight next to the target adds 10% to the damage, up to 30%. It works for return fire too.
-- **Scouts' report** (against the computer): arrows show what the enemy units that your scouts can see will do next. Cavalry sees 5 tiles, Signal Corps on a hill or in a fort 4, any other unit 2.
-- **Annihilation:** no objectives, no clock and no breaking. The side that destroys the other wins, or has nobody left against it but routed units.
-
-The armies start with the same strength whichever of these rules are on.
-
-## 12. Campaigns
-
-1. A campaign is one army's battles in order. It goes on whether they are won or lost. A win is worth 3 points and a defeat 1.
-2. **Veteran brigades:** a brigade that fights in more than one battle earns a star each time it comes through one after taking 2 health off the enemy, up to 3 stars. If it is destroyed it loses them.
-   - With ★ it deals 5% more damage.
-   - With ★★ it also fires back 10% harder.
-   - With ★★★ it also takes 5% less damage.
-
-## 13. Difficulty
-
-Only for a battle against the computer. On Normal and Hard it also has its units attack together, and looks at what could be done to them on the next turn.
-
-| Level | The computer's hits | The player's hits |
-| --- | --- | --- |
-| Easy | 95% | 102% |
-| Normal | 100% | 100% |
-| Hard | 103% | 100% |
-
-[LEVELS.md](LEVELS.md) says how these were measured.
-
-## 14. The battles
+## 18. The battles
 
 First: who moves first, U for the Union and C for the Confederates.
 
@@ -731,28 +766,351 @@ How likely each kind of weather is on an average turn, from the days of rain and
 | Sailor's Creek | Richmond | 59% | 31% | <1% | 6% | 3% | 1% | 0% |
 | Appomattox Court House | Richmond | 58% | 30% | 3% | 8% | 1% | 1% | 0% |
 
-## 15. The giant enemy crab
+# Rather Ancient
+
+The units, the ground, the sieges, the commanders and the battles of the ancient game.
+
+## 19. The ancient units
+
+| Unit | Move | Range | Moves and attacks | Takes objectives | Nerve | Special |
+| --- | --- | --- | --- | --- | --- | --- |
+| Phalanx (Pha) | 3 | 1 | yes | yes | 7 | Hedge of pikes |
+| Guards (Gua) | 3 | 1 | yes | yes | 8 | – |
+| Hoplites (Hop) | 3 | 1 | yes | yes | 6 | – |
+| Levies (Lev) | 4 | 1 | yes | yes | 4 | – |
+| Heavy cavalry (HC) | 6 | 1 | yes | no | 7 | – |
+| Light cavalry (LC) | 7 | 1 | yes | no | 5 | – |
+| Horse archers (HAr) | 7 | 1–2 | yes | no | 5 | – |
+| Javelineers (Jav) | 4 | 1–2 | yes | no | 5 | – |
+| Archers (Arc) | 4 | 1–3 | no | no | 5 | – |
+| Scythed chariots (Cha) | 6 | 1 | yes | no | – | One charge |
+| Indian chariots (ICh) | 5 | 1–2 | yes | no | 5 | – |
+| Elephants (Ele) | 3 | 1–2 | yes | no | 6 | Frightens horses |
+| War galleys (Gal) | 5 | 1 | yes | no | 6 | – |
+| Siege ships (SSh) | 3 | 1 | yes | no | 6 | Batters walls, Stuns |
+| Troop ships (TSh) | 4 | 1 | yes | no | 6 | Lands troops |
+| Wall guards (WG) | 4 | 1–3 | yes | yes | 6 | Stands on a city wall |
+| Siege engines (Eng) | 1 | 2–6 | no | no | 6 | Batters walls, Throws over cover, Stones scatter, Stuns |
+| Legionaries (Leg) | 3 | 1–2 | yes | yes | 6 | Line relief |
+| Triarii (Tri) | 3 | 1 | yes | yes | 8 | Line relief |
+| Warriors (War) | 4 | 1 | yes | yes | 5 | Gives ground |
+| Slingers (Sli) | 4 | 1–3 | no | no | 5 | – |
+| Hero (Hero) | 6 | 1 | yes | no | 8 | Hero |
+
+- **Nerve** is how many times in 10 a unit holds when it is hit hard. Scythed chariots make no nerve checks, and neither do ships when they are hit.
+- **Move:** men on foot move 4 tiles and horses 7, and armor of 3 or more costs 1. The phalanx is the exception: its pikes slow it to 3.
+- **Moves and attacks:** a unit with "no" may move, or attack, but not both in one turn, and it answers an attack only hand to hand. Siege engines never answer.
+- **Mounted units** cannot take an objective, and nor can elephants, ships, engines, or men who only throw and shoot. Men on foot with a shield and a spear or a sword can.
+- **Special:** what these words mean is in [chapter 7](#7-what-only-some-units-can-do).
+- **Charge:** heavy cavalry and heroes do 30% more damage hand to hand, warriors 25% and light cavalry 15%, when they attack 2 tiles or more from where they began the turn. There is no charge into the front of a phalanx. The rest is as in [facing](#facing).
+- **Indian chariots** have archers aboard and no scythes. They shoot 2 tiles, can move and shoot in one turn, and have no single charge.
+- **Two throws:** legionaries can throw their javelins at a unit 2 tiles away, twice in a battle. They throw only when they attack, not in answer. The ammunition column of their card counts the throws, and after the second they have the sword only.
+
+## 20. Ancient sieges
+
+How a siege works is in [chapter 7](#7-what-only-some-units-can-do). This is how it goes in the battles there are.
+
+1. **The wall.** Only wall guards can stand on a city wall, and nobody can cross it. Every tile of it has a strength. At Tyre the wall has a strength of 20, at Syracuse 20, and 15 at the gate. A bar over a tile that has been hit shows what is left.
+2. **Battering.** Siege ships and siege engines attack a wall like any other target. A blow takes up to 5 off it, less if the unit is hurt, and does the unit's full damage to whoever stands on that part. They cannot batter a wall of their own side.
+   - A siege ship has to touch the wall, and a corner is enough.
+   - A siege engine throws 2 to 6 tiles, so it can stay out of reach: wall guards on it reach 3. It throws over the wall too, at anybody in range inside the city.
+3. **A breach.** At 0 the tile is a breach for the rest of the battle. Men on foot can climb it, and horses, chariots, elephants and engines cannot.
+4. **Stones go wide.** A stone thrown at a unit does huge damage, but hits the tile it is aimed at only 40% of the time. Otherwise it comes down on one of the tiles around it, and whoever is there takes all of it, one's own men too. A stone thrown at a wall never misses.
+5. **Stunned.** A hit by a siege engine or a siege ship can stun whoever it does not destroy, as in [stunning](#stunning): with 70 of 100 health lost, 7 times in 10. A stunned unit does not answer attacks for the rest of the turn.
+6. **Landing.** A troop ship beside a breach, a quay or a beach can put its men ashore, and is those men from then on. Troops aboard are lost with their ship.
+
+## 21. Ancient damage
+
+The equation, and what each part of it is, are in [chapter 5](#damage). These are the ancient numbers for it.
+
+- **Armor** here: 0 is a tunic, 1 or 2 a light shield or padded linen, 3 mail or bronze, 4 the same with a great shield, and 10 would be a knight in full plate. No unit has more than 4 today.
+- Two exceptions: the stones of siege engines ignore armor and toughness, and the ram of a siege ship goes by its own rule against wall guards: it takes 75 off them.
+
+### Ancient damage, armor and toughness
+
+| Unit | Class | Melee | Ranged | Armor | Toughness | Its damage to others |
+| --- | --- | --- | --- | --- | --- | --- |
+| Phalanx | foot | 20 | – | 2 | 3 | ships ×0.5 |
+| Guards | foot | 21 | – | 3 | 2 | ships ×0.5 |
+| Hoplites | foot | 20 | – | 4 | 1 | ships ×0.5 |
+| Levies | foot | 14 | – | 1 | 1 | ships ×0.5 |
+| Heavy cavalry | horse | 22 | – | 3 | 2 | elephants ×0.5, ships: none, a charge +30% |
+| Light cavalry | horse | 18 | – | 0 | 2 | foot ×0.75, elephants ×0.5, ships: none, a charge +15% |
+| Horse archers | horse | 10 | 14 | 0 | 2 | ships: none |
+| Javelineers | light troops | 10 | 14 | 0 | 2 | ranged: elephants ×1.5, ranged: chariots ×1.5 |
+| Archers | light troops | 8 | 14 | 0 | 1 | ranged: elephants ×1.5, ranged: chariots ×1.5 |
+| Scythed chariots | chariots | 14 | – | 0 | 2 | foot ×1.5, ships: none |
+| Indian chariots | chariots | 10 | 14 | 0 | 3 | ships: none |
+| Elephants | elephants | 18 | 10 | 0 | 4 | ships: none, melee: horse ×1.5, melee: light troops ×0.75 |
+| War galleys | ships | 12 | – | 0 | 4 | ships ×2 |
+| Siege ships | ships | 8 | – | 0 | 4 | ships ×1.5 |
+| Troop ships | ships | 9 | – | 0 | 4 | – |
+| Wall guards | foot | 14 | 14 | 2 | 1 | ships ×1.5 |
+| Siege engines | engines | – | 70 | 3 | 3 | ignores armor and toughness |
+| Legionaries | foot | 21 | 14, 2 times a battle | 4 | 2 | ships ×0.5, melee: elephants ×1.25 |
+| Triarii | foot | 21 | – | 4 | 1 | horse ×1.25, ships ×0.5 |
+| Warriors | foot | 18 | – | 0 | 3 | ships ×0.5, a charge +25% |
+| Slingers | light troops | 8 | 13 | 0 | 1 | – |
+| Hero | horse | 25 | – | 4 | 3 | elephants ×0.75, ships: none, a charge +30% |
+
+### Ancient damage table: melee
+
+What the equation gives for each pair in the next tile, with the attacker at full power, on open ground, with average luck and no bonuses: all but its first line is then 1. Rows attack, columns are hit, and – is none at all.
+
+| Attacker | Pha | Gua | Hop | Lev | HC | LC | HAr | Jav | Arc | Cha | ICh | Ele | Gal | SSh | TSh | WG | Eng | Leg | Tri | War | Sli | Hero |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Phalanx | 13 | 14 | 14 | 17 | 14 | 16 | 16 | 16 | 18 | 16 | 14 | 12 | 6 | 6 | 6 | 16 | 12 | 13 | 14 | 14 | 18 | 11 |
+| Guards | 13 | 14 | 15 | 18 | 14 | 17 | 17 | 17 | 19 | 17 | 15 | 13 | 6 | 6 | 6 | 17 | 13 | 14 | 15 | 15 | 19 | 12 |
+| Hoplites | 13 | 14 | 14 | 17 | 14 | 16 | 16 | 16 | 18 | 16 | 14 | 12 | 6 | 6 | 6 | 16 | 12 | 13 | 14 | 14 | 18 | 11 |
+| Levies | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 4 | 4 | 4 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Heavy cavalry | 14 | 15 | 16 | 19 | 15 | 18 | 18 | 18 | 20 | 18 | 15 | 7 | – | – | – | 18 | 13 | 14 | 16 | 15 | 20 | 13 |
+| Light cavalry | 8 | 9 | 9 | 11 | 12 | 14 | 14 | 14 | 16 | 14 | 13 | 5 | – | – | – | 11 | 11 | 8 | 9 | 9 | 16 | 10 |
+| Horse archers | 6 | 6 | 5 | 8 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | – | – | – | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
+| Javelineers | 6 | 6 | 5 | 8 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | 6 | 6 | 6 | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
+| Archers | 4 | 4 | 4 | 6 | 4 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 4 | 6 | 7 | 3 |
+| Scythed chariots | 13 | 13 | 14 | 18 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | – | – | – | 16 | 8 | 12 | 14 | 15 | 13 | 7 |
+| Indian chariots | 6 | 6 | 5 | 8 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | – | – | – | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
+| Elephants | 11 | 12 | 13 | 15 | 18 | 22 | 22 | 11 | 12 | 14 | 13 | 11 | – | – | – | 14 | 11 | 11 | 13 | 13 | 12 | 15 |
+| War galleys | 7 | 7 | 7 | 10 | 7 | 10 | 10 | 10 | 11 | 10 | 8 | 7 | 14 | 14 | 14 | 9 | 6 | 6 | 7 | 8 | 11 | 6 |
+| Siege ships | 4 | 4 | 4 | 6 | 4 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 7 | 7 | 7 | 75 | 4 | 3 | 4 | 6 | 7 | 3 |
+| Troop ships | 5 | 5 | 5 | 7 | 5 | 7 | 7 | 7 | 8 | 7 | 6 | 5 | 5 | 5 | 5 | 6 | 4 | 4 | 5 | 6 | 8 | 4 |
+| Wall guards | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 13 | 13 | 13 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Legionaries | 13 | 14 | 15 | 18 | 14 | 17 | 17 | 17 | 19 | 17 | 15 | 16 | 6 | 6 | 6 | 17 | 13 | 14 | 15 | 15 | 19 | 12 |
+| Triarii | 13 | 14 | 15 | 18 | 18 | 21 | 21 | 17 | 19 | 17 | 15 | 13 | 6 | 6 | 6 | 17 | 13 | 14 | 15 | 15 | 19 | 15 |
+| Warriors | 11 | 12 | 13 | 15 | 12 | 14 | 14 | 14 | 16 | 14 | 13 | 11 | 5 | 5 | 5 | 14 | 11 | 11 | 13 | 13 | 16 | 10 |
+| Slingers | 4 | 4 | 4 | 6 | 4 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 4 | 6 | 7 | 3 |
+| Hero | 16 | 18 | 19 | 22 | 18 | 20 | 20 | 20 | 23 | 20 | 18 | 11 | – | – | – | 21 | 15 | 17 | 19 | 18 | 23 | 15 |
+
+### Worked examples: melee
+
+| Attack | Calculation | In the table |
+| --- | --- | --- |
+| Legionaries on warriors | (21 - 0) × (1 - 3 / 10) = 14.7 | 15 |
+| Warriors on legionaries | (18 - 4) × (1 - 2 / 10) = 11.2 | 11 |
+| Heavy cavalry on legionaries | (22 - 4) × (1 - 2 / 10) = 14.4 | 14 |
+| Elephants on heavy cavalry | (18 - 3) × (1 - 2 / 10) × 1.5 = 18 | 18 |
+| Light cavalry on phalanx | (18 - 2) × (1 - 3 / 10) × 0.75 = 8.4 | 8 |
+
+### Ancient damage table: ranged
+
+The same for a target 2 tiles away or more, with the ranged damage as the base damage.
+
+| Attacker | Pha | Gua | Hop | Lev | HC | LC | HAr | Jav | Arc | Cha | ICh | Ele | Gal | SSh | TSh | WG | Eng | Leg | Tri | War | Sli | Hero |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Horse archers | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | – | – | – | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Javelineers | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 17 | 15 | 13 | 8 | 8 | 8 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Archers | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 17 | 15 | 13 | 8 | 8 | 8 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Indian chariots | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | – | – | – | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Elephants | 6 | 6 | 5 | 8 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | – | – | – | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
+| Wall guards | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 13 | 13 | 13 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Siege engines | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 |
+| Legionaries | 8 | 9 | 9 | 12 | 9 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 4 | 4 | 4 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Slingers | 8 | 8 | 8 | 11 | 8 | 10 | 10 | 10 | 12 | 10 | 9 | 8 | 8 | 8 | 8 | 10 | 7 | 7 | 8 | 9 | 12 | 6 |
+
+### Worked examples: ranged
+
+| Attack | Calculation | In the table |
+| --- | --- | --- |
+| Archers on levies | (14 - 1) × (1 - 1 / 10) = 11.7 | 12 |
+| Archers on legionaries | (14 - 4) × (1 - 2 / 10) = 8 | 8 |
+| Legionaries on warriors | (14 - 0) × (1 - 3 / 10) = 9.8 | 10 |
+| Javelineers on elephants | (14 - 0) × (1 - 4 / 10) × 1.5 = 12.6 | 13 |
+| Siege engines on hoplites | 70: armor and toughness are ignored | 70 |
+
+### Ancient factors
+
+These are for ancient units, and stand beside those that count in both games: direction, commanders, veteran stars, weather and difficulty ([the factors](#the-factors)).
+
+| Factor | When | Number |
+| --- | --- | --- |
+| Charge | heavy cavalry or hero, attacking the next tile from 2 tiles or more away, at a target in the open and not into the front of a phalanx | × 1.3 |
+| Charge | light cavalry, attacking the next tile from 2 tiles or more away, at a target in the open and not into the front of a phalanx | × 1.15 |
+| Charge | warriors, attacking the next tile from 2 tiles or more away, at a target in the open and not into the front of a phalanx | × 1.25 |
+| Direction | anyone else, at the side of a phalanx, or from behind it | × 1.3, or × 1.6 |
+| Direction | heavy or light cavalry or a hero, at the side of a phalanx, or from behind it | × 1.45, or × 1.9 |
+| Direction | into the front of a phalanx, from the next tile | × 0.7 |
+| Special rules | scythed chariots after their first attack, or answering one | × 0.25 |
+| Special rules | at the front of warriors who give ground, from the next tile | × 0.6 |
+
+A unit turns to face the first enemy beside it that attacks it in a turn, so that attack always meets its front ([facing](#facing)).
+
+### Every number: a melee attack
+
+No one attack has every factor at work: there is no charge into cover, and weather counts only for ranged attacks. So here are two, with every number of the equation in the order it has there. Between them each factor counts at least once.
+
+Light cavalry charges legionaries in the open:
+
+| Factor | Number | Where it comes from | So far |
+| --- | --- | --- | --- |
+| Melee damage | 18 | the light cavalry. From [the table of units](#ancient-damage-armor-and-toughness) | 18 |
+| Armor | - 4 | the legionaries. From [the table of units](#ancient-damage-armor-and-toughness), and the card | 14 |
+| Toughness | × 0.8 | the legionaries have 2: 1 - 2 / 10. From [the table of units](#ancient-damage-armor-and-toughness), and the card | 11.2 |
+| Class multiplier | × 0.75 | light cavalry against foot. From [the table of units](#ancient-damage-armor-and-toughness) | 8.4 |
+| Power | × 0.8 | the light cavalry have 76 of 100 health left: 8 on the card | 6.72 |
+| Cover | × 1 | none: they are in the open, or there would be no charge | 6.72 |
+| Luck | × 1.1 | drawn by the game for each attack, from 0.9 to 1.1: this is the best there is | 7.392 |
+| Charge | × 1.15 | light cavalry, from 2 tiles or more away | 8.501 |
+| Direction | × 1.3 | cavalry at the side of the legionaries, who have turned to another enemy | 11.051 |
+| Commanders | × 1.15 | the commander of the light cavalry is known for attack | 12.709 |
+| Veteran stars | × 1.05 | the light cavalry have 1 star from an earlier battle of a campaign | 13.344 |
+| Weather | × 1 | none: it counts only for ranged attacks | 13.344 |
+| Special rules | × 1.1 | the Flanking rule is turned on, and one friend of the light cavalry is beside the legionaries | 14.679 |
+| Difficulty | × 1.02 | Easy, and the player attacks the computer | 14.972 |
+| Damage |  | rounded, only here | **15** |
+
+### Every number: a ranged attack
+
+Archers shoot at elephants in woods, in the rain:
+
+| Factor | Number | Where it comes from | So far |
+| --- | --- | --- | --- |
+| Ranged damage | 14 | the archers. From [the table of units](#ancient-damage-armor-and-toughness) | 14 |
+| Armor | - 0 | the elephants. From [the table of units](#ancient-damage-armor-and-toughness), and the card | 14 |
+| Toughness | × 0.6 | the elephants have 4: 1 - 4 / 10. From [the table of units](#ancient-damage-armor-and-toughness), and the card | 8.4 |
+| Class multiplier | × 1.5 | archers against elephants. From [the table of units](#ancient-damage-armor-and-toughness) | 12.6 |
+| Power | × 0.6 | the archers have 55 of 100 health left: 6 on the card | 7.56 |
+| Cover | × 0.8 | the elephants are in woods, with 2 stars: 1 - 2 / 10. From [the terrain table](#ancient-terrain-table) | 6.048 |
+| Luck | × 0.9 | drawn by the game for each attack, from 0.9 to 1.1: this is the worst there is | 5.443 |
+| Charge | × 1 | none: only for an attack on the next tile | 5.443 |
+| Direction | × 1 | none: only for an attack on the next tile | 5.443 |
+| Commanders | × 0.85 | the commander of the elephants is known for defense | 4.627 |
+| Veteran stars | × 0.95 | the elephants have 3 stars from earlier battles of a campaign | 4.395 |
+| Weather | × 0.8 | it rains | 3.516 |
+| Special rules | × 1 | none applies | 3.516 |
+| Difficulty | × 0.95 | Easy, and the computer attacks | 3.34 |
+| Damage |  | rounded, only here | **3** |
+
+### Worked examples: power, cover and a charge
+
+With average luck.
+
+| Attack | What counts | Calculation | Damage |
+| --- | --- | --- | --- |
+| Legionaries on warriors | Full power, in the open | (21 - 0) × (1 - 3 / 10) = 14.7 | 15 |
+| Legionaries on warriors | The legionaries have 6 health left: 60% power | (21 - 0) × (1 - 3 / 10) × 0.6 = 8.82 | 9 |
+| Legionaries on warriors | The warriors stand in woods (2 stars) | (21 - 0) × (1 - 3 / 10) × (1 - 2 / 10) = 11.76 | 12 |
+| Heavy cavalry on legionaries | A charge (+30%) | (22 - 4) × (1 - 2 / 10) × 1.3 = 18.72 | 19 |
+| Heavy cavalry on legionaries | A charge, with 5 health left: 60% power | (22 - 4) × (1 - 2 / 10) × 0.6 × 1.3 = 11.23 | 11 |
+| Archers on levies | Archers with 8 health left, 80% power, at levies in woods | (14 - 1) × (1 - 1 / 10) × 0.8 × (1 - 2 / 10) = 7.49 | 7 |
+
+## 22. The ancient ground
+
+The number is what a tile costs to enter, and – means that the unit cannot go there. The letters are those of [the units](#19-the-ancient-units). Each ★ takes 10% off a hit on a unit there. Each 💀 is the opposite: a unit there is hit 10% harder by anyone who is not in the same kind of ground.
+
+### Ancient terrain table
+
+| Terrain | Cover | Nerve | Pha, Gua, Hop, Lev, Jav, Arc, Leg, Tri, War, Sli | HC, LC, HAr, Hero | Cha, ICh, Eng | Ele | Gal, SSh, TSh | WG |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Plain | – | – | 1 | 1 | 1 | 1 | – | 1 |
+| Road | – | – | 1 | 1 | 1 | 1 | – | 1 |
+| Woods | ★★ | – | 1 | 2 | – | 2 | – | 1 |
+| Hill | ★★ | – | 2 | 2 | 3 | 2 | – | 2 |
+| Stream | – | – | – | – | – | – | – | – |
+| Deep water | – | – | – | – | – | – | 1 | – |
+| Ford | – | – | 2 | 2 | 3 | 2 | – | 2 |
+| Bridge | – | – | 1 | 1 | 1 | 1 | – | 1 |
+| Village | ★★★ | +1 | 1 | 1 | 2 | 1 | – | 1 |
+| Wall | ★★★ | – | 1 | 2 | – | – | – | 1 |
+| Iron spikes | -💀💀 | – | 2 | – | – | – | – | 2 |
+| Soft ground | – | – | 2 | 3 | – | 3 | – | 2 |
+| Cliff | – | – | – | – | – | – | – | – |
+| City wall | ★★★ | +1 | – | – | – | – | – | 1 |
+| Breach | ★ | – | 2 | – | – | – | – | 2 |
+| Objective | – | – | 1 | 1 | 1 | 1 | – | 1 |
+
+## 23. The ancient commanders
+
+A commander's units have more Nerve while the commander is on the field ([chapter 8](#8-commanders)). An advantage of their own is given to them battle by battle:
+
+**When a commander falls**, the units under that commander make a nerve check: the rule is in [chapter 8](#when-a-commander-falls). For a king or a hero it is the whole army. Several units led by "Driver of the elephants" or "Libyan captain" have no one man to lose.
+
+### Famous ancient commanders
+
+| Commander | Known for | Their units | Stand firm | At |
+| --- | --- | --- | --- | --- |
+| Philip | Gives ground in good order | -15% damage taken | – | Chaeronea |
+| Alexander | Leads the charge himself | +15% damage dealt | – | Chaeronea, The Granicus, Issus, Gaugamela, The Persian Gates, The Hydaspes |
+| Theagenes | The Sacred Band does not give ground | -15% damage taken | – | Chaeronea |
+| Parmenion | Sixty-five years old, and never yet surprised | -15% damage taken | – | The Granicus |
+| Memnon | Has fought Macedonians before, and won | -15% damage taken | – | The Granicus |
+| Spithridates | Rides for the king himself | +15% damage dealt | – | The Granicus |
+| Parmenion | Sixty-six years old, and never yet surprised | -15% damage taken | – | Issus |
+| Nabarzanes | Nearly all of the cavalry, in one place | +15% damage dealt | – | Issus |
+| Oxathres | Stands in front of his brother | -15% damage taken | – | Issus |
+| Alexander | First across the gangway | +15% damage dealt | – | Tyre |
+| Azemilcus | Nowhere else to go | -15% damage taken | – | Tyre |
+| Parmenion | Seventy years old, and never yet surprised | -15% damage taken | – | Gaugamela |
+| Bessus | The best cavalry of the empire | +15% damage dealt | – | Gaugamela |
+| Mazaeus | Knows this ground | +15% damage dealt | – | Gaugamela |
+| Craterus | Has been waiting for the trumpets | +15% damage dealt | – | The Persian Gates |
+| Ariobarzanes | Has beaten him here once already | -15% damage taken | – | The Persian Gates |
+| Coenus | Sent round the far wing | +15% damage dealt | – | The Hydaspes |
+| Seleucus | Opens the ranks for an elephant, and closes them behind it | -15% damage taken | – | The Hydaspes |
+| Porus | Does not leave the field | -15% damage taken | – | The Hydaspes |
+| Sempronius | Wants this over before the elections | +15% damage dealt | – | The Trebia |
+| Hannibal | Has had breakfast | -15% damage taken | – | The Trebia |
+| Mago | From behind | +15% damage dealt | – | The Trebia |
+| Flaminius | In a hurry | +15% damage dealt | – | Lake Trasimene |
+| Hannibal | Above the mist | +15% damage dealt | – | Lake Trasimene |
+| Maharbal | Closes the door | +15% damage dealt | – | Lake Trasimene |
+| Paullus | Was against this | -15% damage taken | – | Cannae |
+| Servilius | Straight through the middle | +15% damage dealt | – | Cannae |
+| Hannibal | Has thought about it | -15% damage taken | – | Cannae |
+| Maharbal | In a hurry | +15% damage dealt | – | Cannae |
+| Libyan captain | In Roman armor | -15% damage taken | – | Cannae |
+| Captain of horse | Round the back | +15% damage dealt | – | Cannae |
+| Marcellus | The Sword of Rome | +15% damage dealt | – | Syracuse |
+| Archimedes | Has worked it out | +15% damage dealt | – | Syracuse |
+| Epicydes | Behind a good wall | -15% damage taken | – | Syracuse |
+| Nero | Has marched for a week | +15% damage dealt | – | The Metaurus |
+| Livius | Not in a hurry | -15% damage taken | – | The Metaurus |
+| Hasdrubal | Barca | -15% damage taken | – | The Metaurus |
+| Scipio | Has had breakfast | +15% damage dealt | – | Ilipa |
+| Marcius | Saved this army once already | +15% damage dealt | – | Ilipa |
+| Masinissa | Will remember this | +15% damage dealt | – | Ilipa |
+| Libyan captain | The best men Hasdrubal has | -15% damage taken | – | Ilipa |
+| Scipio | Has thought about elephants beforehand | -15% damage taken | – | Zama |
+| Laelius | Comes back | +15% damage dealt | – | Zama |
+| Centurion of the Fifth | Has been waiting for this for fourteen years | -15% damage taken | – | Zama |
+| Hannibal | Seventeen years together | -15% damage taken | – | Zama |
+| Celtic chief | Has been paid in advance | +15% damage dealt | – | Zama |
+
+## 24. The ancient battles
+
+A battle can also be won by breaking the enemy army: it breaks when the health it has left falls below its share of all that it has brought to the field.
+
+| Battle | First | Turns | Time runs out | Goals | Breaks below |
+| --- | --- | --- | --- | --- | --- |
+| Chaeronea | Macedonian | 9 | Greek | Macedonian: take The road to Thebes | 20% each |
+| The Granicus | Macedonian | 9 | Persian | Macedonian: take The ridge | 20% each |
+| Issus | Macedonian | 10 | Persian | Macedonian: take Darius's chariot; Persian: do not lose King's Kinsmen | 20% each |
+| Tyre | Macedonian | 14 | Tyrian | Macedonian: take The temple of Melqart | 20% each |
+| Gaugamela | Macedonian | 14 | Persian | Macedonian: take Darius's chariot; Persian: take Macedonian camp; Persian: do not lose King's Kinsmen | 20% each |
+| The Persian Gates | Macedonian | 6 | Persian | Macedonian: take The Persian camp | 20% each |
+| The Hydaspes | Macedonian | 10 | Indian | Macedonian: take Porus's standard; Indian: do not lose Porus's Elephant | 20% each |
+| The Trebia | Roman | 10 | Carthaginian | Roman: get 4 units off the map | 20% each |
+| Lake Trasimene | Carthaginian | 8 | Roman | Roman: do not lose Flaminius's Escort | 20% each |
+| Cannae | Roman | 10 | Carthaginian | Roman: take Hannibal's standard | 20% each |
+| Syracuse | Roman | 14 | Syracusan | Roman: take The market of Achradina | 20% each |
+| The Metaurus | Roman | 10 | Carthaginian | Roman: take Hasdrubal's camp | 20% each |
+| Ilipa | Roman | 10 | Carthaginian | Roman: take Hasdrubal's camp | 20% each |
+| Zama | Roman | 11 | Carthaginian | Roman: take Hannibal's camp | 20% each |
+
+An army that wins when time runs out does not break while its objective is untouched ([chapter 10](#10-winning)). At the Trebia and at Lake Trasimene some men are still to come when the battle begins, and it keeps that secret: a player alone against the computer is told only if they are the player's own.
+
+# The rest
+
+For whoever has read this far.
+
+## 25. The giant enemy crab
 
 Only for whoever presses Get crabby. While it lives the war waits: the armies cannot attack each other, objectives cannot be taken, and its turns do not count toward the last one. It has 1000 health, and it is not small, it is just simply far away.
-
-## 16. Rules that no unit of this war uses
-
-The engine under this game is made for other games too, and eight of its rules are for kinds of unit, and of ground, that the Civil War does not have. A game says which of its kinds each belongs to. For the ancient one, Rather Ancient, [macedon/RULES.md](macedon/RULES.md) has the units, their numbers and the battles, and everything in this file holds there too.
-
-1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
-2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.
-3. **Frightened horses.** A kind on horses has 2 less Nerve while an enemy that frightens horses stands beside it. When such an enemy is itself routed, it runs through the units of its own side that stood beside it: each loses 1.5 health, but is never destroyed by it.
-4. **Heroes.** One unit can be a person and the guard around him. A friendly unit on one of the 4 tiles beside a hero that can fight has 2 more Nerve, in place of the 1 more for any other friend beside it. A hero is a commander like any other: when he falls, his units lose his number, and the battle goes on unless it says otherwise ([commanders](#8-commanders)).
-5. **Sieges.** A battle can have a city wall. Each tile of it has a strength, which the battle gives, and which may differ from one stretch to another. Only a kind made for it can stand on a wall, and nobody else can cross one; it blocks fire like high ground and gives 3 stars of cover. A kind that batters can, after moving, attack a wall tile of the other side's next to it, for a ship also one that touches its tile only at a corner, and for one that throws from a distance any wall tile within its range, from where it stands if it cannot move and fire. The wall loses 5 of its strength, or less in proportion when the unit is below full health, but never less than 1. If an enemy stands on that tile, the same attack does its full damage to him as well, and he answers it if he can: an attack on the wall and one on the man on it are the same attack. At 0 the tile becomes a breach for good: rough ground with 1 star of cover that men on foot can climb. A ship with troops aboard can, after moving, **Land troops** on a free tile next to it where they can stand: from then on the unit is those troops, at the health the ship had, and it does nothing more that turn. Troops aboard count toward their army's strength, and are lost with their ship.
-6. **Stones that scatter.** A kind that throws heavy stones does huge damage to a unit, but hits the tile it aims at only 40% of the time. Otherwise the stone comes down on one of the tiles around it, corners too, each as likely, but never off the map or on the thrower. Whoever is there takes the full damage and may lose their nerve, of either side; one's own men do not fire back. If the stone comes down on a city wall, aimed there or not, the wall is battered as well. A throw at a city wall never strays, whether somebody stands on it or not.
-7. **Line relief.** A kind that fights in lines can, after moving, **Relieve** a unit of its own side beside it that fights in lines too and has less health: the two change places. The relieved unit may already have moved and attacked this turn. Neither can be routed. Both are done for the turn, and nobody attacks them for changing places.
-8. **Giving ground.** A kind that can give way in good order can, after moving, **Give ground**. It is then done for the turn. Until its side's next turn, an attack by an enemy beside it that meets its front does 40% less damage, and calls for no nerve check. It fires back as usual, and then steps back one tile, chosen as for a unit that is driven back ([morale](#morale)). The attacker goes after it, onto the tile it left, if he can stand there. This happens at every such attack in the turn. An attack at its side, from behind or from a distance is like any other, also where the unit turns to face it: what counts is the way it stood before, and so is every attack while it is pinned or stunned, stands behind works, or has no free tile to go to. A place its side has to keep, when it steps back from one, cannot be captured before the turn ends.
 
 ## Changing a rule
 
 For whoever makes the game follow this file:
 
-1. Run `npx vitest run tests/rulebook.test.ts`. It lists every table cell and number that differs from the code. For the text, see what changed with `git diff RULES.md`, or `git log -p RULES.md` if it was committed already.
-2. Change the code: units, damage and terrain are in `uncivil/src/units.ts`, the rest in `src/engine/`, and a battle's own numbers in its file in `uncivil/src/scenario/`.
-3. Change what else tells of it: the help in the game, the README, the tutorial, and CHANGES.md if it is major. The site's page How to play (`/rules/`) is made from chapters 1 to 13 of this file each time the site is built (`scripts/site.ts`), so it follows by itself; only its first steps, at the top of the page, are written there by hand. A sentence with a new number also stands in `tests/rulebook.ts`.
+1. Run `npx vitest run tests/rulebook.test.ts`, and for the ancient tables `SETTING=macedon npx vitest run macedon/tests/rulebook.test.ts`. They list every table cell and number that differs from the code, and with `UPDATE_RULES=1` they write the tables anew from the code. For the text, see what changed with `git diff RULES.md`, or `git log -p RULES.md` if it was committed already.
+2. Change the code: units, damage and terrain are in `uncivil/src/units.ts` and `macedon/src/units.ts`, the rest in `src/engine/`, and a battle's own numbers in its file in `scenario/` beside those.
+3. Change what else tells of it: the help in the game, the README, the tutorial, and CHANGES.md if it is major. The site's page How to play (`/rules/`) is made from this file, all but the battles, the ancient part and the crab, each time the site is built (`scripts/site.ts`), so it follows by itself; only its first steps, at the top of the page, are written there by hand. The page of the ancient game has chapter 7 and the ancient part. A sentence with a new number also stands in `tests/rulebook.ts`.
 4. Measure the balance if it could tip battles ([BALANCE.md](BALANCE.md), [LEVELS.md](LEVELS.md)), and say so if it does.

@@ -43,7 +43,7 @@ Most changes need nothing: the pages are built from the data. `tests/site.test.t
 
 | What changed | What to do |
 | --- | --- |
-| A rule, in `RULES.md` | Nothing. `/rules/` is chapters 1 to 13 of that file. Only the six first steps at the top of the page are written by hand, in `rulesPage`. |
+| A rule, in `RULES.md` | Nothing. `/rules/` is the part for both games and the Civil War's part, without its battles. `/macedon/rules/` is chapter 7 and the ancient part. Only the six first steps at the top of the page are written by hand, in `rulesPage`. |
 | A major change, in `CHANGES.md` | Nothing. `/changes/` is that file. |
 | A battle's text, units, commanders or objectives | Nothing. |
 | A battle's map | Take its picture again: `npm run build`, then `npx tsx scripts/site-shots.ts gettysburg`. |
@@ -75,8 +75,8 @@ Rather Ancient, at `/macedon/`, has the same pages from the same script: battles
 - The sentences about a war are in `site.ts` of its tree (`uncivil/src/site.ts`, `macedon/src/site.ts`; the shape is `src/war/siteShape.ts`). Everything else in `scripts/site.ts` is the same for any war.
 - What the head of its first page says is in `macedon/page.json`, and the text under the game in `macedon/about.html`. They are put in place of what `index.html` says; the build stops if a tag they replace is gone from it.
 - Its map pictures are in `macedon/site/shots/`, taken as the Civil War's are: the command is at the top of `scripts/site-shots.ts`. Its picture for shared links is `macedon/site/social-card.png` (`social_card()` in `macedon/art/build_art.py`).
-- Its page of the rules has the first steps and chapter 16 of `RULES.md`, and links to the Civil War game's rule book for the rest: the same text at two addresses would compete with itself.
-- It has no list of changes and no 404 page of its own. `public/robots.txt` names both sitemaps; the one on the site is the one of `v1.x`.
+- Its page of the rules has the first steps and chapter 7 and the ancient part of `RULES.md`, and links to the Civil War game's rule book for the rest: the same text at two addresses would compete with itself.
+- It has no list of changes and no 404 page of its own. `public/robots.txt` names both sitemaps; the one on the site is the released game's.
 - `macedon/tests/site.test.ts` checks its pages.
 
 ## 5. Decided against

@@ -8,14 +8,13 @@ Before you start on anything, read these:
 - [TESTING.md](TESTING.md): what to run here, what is left to GitHub, and the rules for tests.
 - [TODO.md](TODO.md): what is planned, and what was decided against. Keep it current.
 
-Upstream first: work goes to `main`, which is the next version, and is carried back from there to `v1.x` or an older release's branch if it is needed, never the other way. A change that goes into an old branch alone is an exception, for what `main` has no use for, and is noted as one: otherwise the next version loses it. The site is published from `v1.x`. Both change only by pull requests: README.md, Branches and releases, says how a fix or a release gets there.
+Upstream first: work goes to `main`, which is the next version, and is carried back from there to `v1.x` or an older release's branch if it is needed, never the other way. A change that goes into an old branch alone is an exception, for what `main` has no use for, and is noted as one: otherwise the next version loses it. What is merged into `main` is published at `/next/` only: the released game at the top of the site changes when a release is published on GitHub (until 2.0.0, when `v1.x` changes). Both branches change only by pull requests: README.md, Branches and releases, says how a fix or a release gets there.
 
 What belongs to the American Civil War goes into `uncivil/`, and nothing new that names it goes into `src/`: README.md, One engine, more than one war. `tests/setting.test.ts` fails otherwise. A side is never spelled out in `src/`: ask `src/engine/sides.ts` (`SIDES`, `otherSide`, `forBoth`, `SIDE[side].name`). A kind of unit is never named in `src/engine`: ask `src/engine/kinds.ts` what it can do (`can(unit.type, 'sails')`), and give a new ability to the kinds that have it in `uncivil/src/units.ts`.
 
 And when it concerns them:
 
-- [RULES.md](RULES.md): the rules of play, as for a tabletop game. The rules may be changed there first, and the code follows: when it was edited, or its test fails, do what its last section says. Changing a rule in the code changes it there, in the same commit.
-- [macedon/RULES.md](macedon/RULES.md): the units, ground, damage and battles of the ancient game, and how its sieges go. The same goes for it: its tables are the code's, and a test compares them.
+- [RULES.md](RULES.md): the rules of play of both games, as for a tabletop game: what they share first, then a part for each. The rules may be changed there first, and the code follows: when it was edited, or its test fails, do what its last section says. Changing a rule in the code changes it there, in the same commit.
 - [CHANGES.md](CHANGES.md): add major gameplay changes, at the top, under the version that brings them. No jokes, no small fixes.
 - [TACTICS.md](TACTICS.md): before changing how the computer chooses its moves.
 - [LEVELS.md](LEVELS.md): before touching the balance or the difficulty.

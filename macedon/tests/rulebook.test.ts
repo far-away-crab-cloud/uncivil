@@ -1,4 +1,4 @@
-// macedon/RULES.md and the game: every table is the code's. When one fails after the file was edited, the code follows the file;
+// The ancient part of RULES.md and the game: every table is the code's. When one fails after the file was edited, the code follows the file;
 // after a change in the code, UPDATE_RULES=1 puts the new tables into the file.
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ import { lineageOf } from '@core/engine/veterans';
 import { GAUGAMELA } from '@setting/scenario/gaugamela';
 import { EVERY, every, IN_BATTLE, inBattle, TABLES } from './rulebook';
 
-const FILE = 'macedon/RULES.md';
+const FILE = 'RULES.md';
 let rules = readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
 
 /** Where the first table under a heading begins and ends. */
@@ -25,7 +25,7 @@ function span(heading: string): [number, number] {
   return [from, from + end];
 }
 
-describe('macedon/RULES.md and the game', () => {
+describe('The ancient part of RULES.md and the game', () => {
   if (process.env.UPDATE_RULES) {
     for (const [heading, table] of Object.entries(TABLES)) rules = rules.slice(0, span(heading)[0]) + table() + rules.slice(span(heading)[1]);
     writeFileSync(FILE, rules);
