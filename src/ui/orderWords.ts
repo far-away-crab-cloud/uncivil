@@ -23,8 +23,8 @@ export function orderLine(state: GameState, side: Side, design: Design): string 
   return said(`${design.go ? 'take' : 'gather for'} ${place}`, [`${count('take')} to attack`, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : []), ...more]);
 }
 
-/** The word on a unit, and the place it is about, if it is to be anywhere but where it is. */
-export interface Mark { unit: Unit; word: string; to?: Point }
+/** The word on a unit, the place it is about, if it is to be anywhere but where it is, and where the enemy is whom it attacks this turn. */
+export interface Mark { unit: Unit; word: string; to?: Point; target?: Point }
 
 /** The orders of a side as they are drawn: from its commander, and for whoever keeps the post the battle gave it, that. */
 export function marksOf(state: GameState, side: Side): { line: string; marks: Mark[] } | null {
@@ -44,6 +44,10 @@ export function marksOf(state: GameState, side: Side): { line: string; marks: Ma
     // under a commander, whoever has no task goes along with the main attack
     if (as === 'attack' && design.main) continue;
     marks.push({ unit, word: { attack: 'Attack', exit: 'Leave', post: 'Hold', help: 'Help' }[as], ...(at && (at.x !== unit.x || at.y !== unit.y) ? { to: at } : {}) });
+  }
+  for (const m of marks) {
+    const foe = state.units.find((e) => e.id === design.targets?.[m.unit.id]);
+    if (foe) m.target = { x: foe.x, y: foe.y };
   }
   return { line: orderLine(state, side, design), marks };
 }

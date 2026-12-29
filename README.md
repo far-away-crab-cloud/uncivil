@@ -202,7 +202,7 @@ Under **Testing**:
 
 - **Show all campaign battles:** the campaign map shows every battle from the start, the ones still to come in gray. Off, it shows only the battles already fought and those that can be fought next.
 - **Unlock all campaigns:** every campaign on offer can be begun at once, without finishing the army's earlier ones first. A campaign begun this way stays open when the option is turned off again.
-- **Show commander orders:** on the map, what the computer's commander (`src/engine/commander.ts`) tells each unit on its turn: Take, Gather, Hold or Reserve, with a line to the place, and at the top what the army is about. Units that keep the post the battle gave them show Hold, those called away from it Help, with a line to where, and those sent against an enemy who stands alone Strike. They stay until its next turn (`src/ui/commanderOrders.ts`).
+- **Show commander orders:** on the map, what the computer's commander (`src/engine/commander.ts`) tells each unit on its turn: Take, Gather, Hold or Reserve, with a line to the place, and at the top what the army is about. Units that keep the post the battle gave them show Hold, those called away from it Help, with a line to where, and those sent against an enemy who stands alone Strike. A red arrow goes from each unit to the enemy it attacks this turn (`src/engine/attacks.ts`; on Easy, only once it has attacked). They stay until its next turn (`src/ui/commanderOrders.ts`).
 - **Balance test:** battles run with no dialog or music, as fast as they can, and each starts again when it ends, with a count of the results.
 
 ### Rules without a switch

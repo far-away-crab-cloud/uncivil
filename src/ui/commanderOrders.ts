@@ -1,12 +1,26 @@
 // Show commander orders, for testing: what the head of the computer's army (engine/commander.ts) has told each unit to do, and for
-// whoever has a post of its own from the battle, that. A word on the unit, a line to the place it is about, and what the
-// whole army is about at the top of the map.
+// whoever has a post of its own from the battle, that. A word on the unit, a line to the place it is about, a red
+// arrow to the enemy it attacks this turn, and what the whole army is about at the top of the map.
 
 import type * as Phaser from 'phaser';
-import type { GameState, Side } from '../engine/types';
+import type { GameState, Point, Side } from '../engine/types';
 import { centerX, centerY } from './draw';
 import { marksOf } from './orderWords';
 import { lettering, MAP_X, MAP_Y, TILE } from './theme';
+
+/** An arrow from a unit to the enemy it attacks, short of both of them. */
+function aim(g: Phaser.GameObjects.Graphics, a: Point, b: Point): void {
+  const [ax, ay, bx, by] = [a.x, a.y, b.x, b.y];
+  const d = Math.hypot(bx - ax, by - ay) || 1;
+  const [ux, uy] = [(bx - ax) / d, (by - ay) / d];
+  const [from, tip] = [TILE * 0.2, d - TILE * 0.15];
+  const at = (along: number, off: number): [number, number] => [ax + ux * along - uy * off, ay + uy * along + ux * off];
+  for (const [width, color] of [[7, 0x101c44], [4, 0xff5a3c]]) {
+    g.lineStyle(width, color, 0.9);
+    g.lineBetween(...at(from, 0), ...at(tip, 0));
+    for (const side of [-1, 1]) g.lineBetween(...at(tip, 0), ...at(tip - 12, side * 9));
+  }
+}
 
 /** Draw the orders of this side afresh in `layer`. */
 export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, state: GameState, side: Side): void {
@@ -15,7 +29,7 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
   if (!orders) return;
   const g = scene.add.graphics();
   layer.add(g);
-  for (const { unit: u, word, to = u } of orders.marks) {
+  for (const { unit: u, word, to = u, target } of orders.marks) {
     const [a, b] = [{ x: centerX(u.x), y: centerY(u.y) }, { x: centerX(to.x), y: centerY(to.y) }];
     const d = Math.hypot(b.x - a.x, b.y - a.y);
     // a whole line for those who go, a dashed one for those who wait
@@ -25,6 +39,7 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
         const e = Math.min(d, step === d ? d : k + 8);
         g.lineStyle(width, color, 0.75).lineBetween(a.x + ((b.x - a.x) * k) / d, a.y + ((b.y - a.y) * k) / d, a.x + ((b.x - a.x) * e) / d, a.y + ((b.y - a.y) * e) / d);
       }
+    if (target) aim(g, a, { x: centerX(target.x), y: centerY(target.y) });
     layer.add(scene.add.text(a.x, a.y + TILE / 2 - 5, word, { ...lettering(12, 'bold'), color: '#fff2c0' }).setOrigin(0.5).setStroke('#101c44', 4));
   }
   layer.add(scene.add.text(MAP_X + 36, MAP_Y + 6, orders.line, { ...lettering(16, 'bold'), color: '#fff2c0' }).setStroke('#101c44', 5));

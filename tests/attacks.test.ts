@@ -1,0 +1,74 @@
+// The commander's plan of attack: whom the units of a side go for, planned together (src/engine/attacks.ts).
+import { describe, expect, it } from 'vitest';
+import { performAction } from '../src/engine/actions';
+import { nextAIAction } from '../src/engine/ai';
+import { otherSide } from '../src/engine/sides';
+import type { AIOrder, GameState, Side, UnitSpec } from '../src/engine/types';
+import { marksOf } from '../src/ui/orderWords';
+import { SIDES } from '@setting/sides';
+import { field, the, u } from './field';
+
+const open = Array.from({ length: 7 }, () => '.'.repeat(16));
+const hold: AIOrder = { kind: 'hold', radius: 0 };
+/** Three of ours who hold a line, within reach of two enemies: `weak`, whom two of them can destroy, and `strong`. */
+const line = (side: Side): GameState => {
+  const foe = otherSide(side);
+  const mine = (id: string, x: number, y: number): UnitSpec => ({ ...u(id, side, x, y), order: hold });
+  const s = field(open, [mine('a', 5, 2), mine('b', 5, 3), mine('c', 5, 4), { ...u('strong', foe, 7, 4), order: hold }, u('weak', foe, 6, 3, 'infantry', 45)], { objectives: [{ id: 'hill', name: 'hill', x: 15, y: 0, owner: foe, capturedBy: side }] });
+  s.active = side;
+  s.computer = side;
+  s.difficulty = 'normal';
+  return s;
+};
+const targets = (s: GameState) => s.designs![s.active]!.targets!;
+
+describe.each(SIDES)('The plan of attack of the computer as %s', (side) => {
+  it('has as many go for an enemy as it takes to destroy him, and they do it one after the other', () => {
+    const s = line(side);
+    const first = nextAIAction(s)!;
+    const plan = targets(s);
+    expect(Object.values(plan).filter((id) => id === 'weak').length).toBeGreaterThanOrEqual(2);
+    expect(first).toMatchObject({ then: 'attack', targetId: 'weak' });
+    performAction(s, first);
+    if (s.units.some((x) => x.id === 'weak' && !x.routed)) expect(nextAIAction(s)).toMatchObject({ then: 'attack', targetId: 'weak' });
+  });
+
+  it('is made again after each attack: whoever is no longer needed goes for somebody else', () => {
+    const s = line(side);
+    performAction(s, nextAIAction(s)!);
+    s.units = s.units.filter((x) => x.id !== 'weak');
+    nextAIAction(s);
+    const left = s.units.filter((x) => x.side === side && !x.acted).map((x) => x.id);
+    expect(left.length).toBeGreaterThan(0);
+    for (const id of left) expect([undefined, 'strong']).toContain(targets(s)[id]);
+  });
+
+  it('uses none of the luck of the battle, and says the same when asked again', () => {
+    const s = line(side);
+    const luck = s.rngState;
+    const first = nextAIAction(s);
+    const plan = { ...targets(s) };
+    expect(nextAIAction(s)).toEqual(first);
+    expect(targets(s)).toEqual(plan);
+    expect(s.rngState).toBe(luck);
+  });
+
+  it('can be read on the map: whom each unit goes for, and then whom it went for, while he is there', () => {
+    const s = line(side);
+    const first = nextAIAction(s)!;
+    const aim = (id: string) => marksOf(s, side)!.marks.find((m) => m.unit.id === id)!.target;
+    expect(aim(first.unitId)).toEqual({ x: the(s, 'weak').x, y: the(s, 'weak').y });
+    performAction(s, first);
+    if (s.units.some((x) => x.id === 'weak')) expect(aim(first.unitId)).toEqual({ x: the(s, 'weak').x, y: the(s, 'weak').y });
+    s.units = s.units.filter((x) => x.id !== 'weak');
+    expect(aim(first.unitId)).toBeUndefined();
+  });
+
+  it('is not made on Easy, where each unit chooses for itself, but whom it attacked is still shown', () => {
+    const s = line(side);
+    s.difficulty = 'easy';
+    const first = nextAIAction(s)!;
+    expect(first.then).toBe('attack');
+    expect(targets(s)).toEqual({ [first.unitId]: first.targetId });
+  });
+});
