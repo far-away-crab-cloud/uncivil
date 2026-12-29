@@ -26,7 +26,7 @@ interface Placed {
 }
 
 /** Draws both armies into `into`, in the box from (x, y); on a phone one at a time, larger. `open` shows somebody's page, and `paused` says when the wheel is not for these lists. `ended`: the units say how they came out of the battle, and which veteran stars it won and cost. */
-export function drawUnits(scene: Phaser.Scene, into: Phaser.GameObjects.Container, state: GameState, x: number, y: number, w: number, h: number, open: (p: Person) => void, paused: () => boolean, ended: VeteranNews[] | null = null): void {
+export function drawUnits(scene: Phaser.Scene, into: Phaser.GameObjects.Container, state: GameState, x: number, y: number, w: number, h: number, open: (p: Person) => void, paused: () => boolean, ended: VeteranNews[] | null = null, reader: Side | null = null): void {
   const corps = corpsOf(state).list;
   const phone = wanted();
   /** How much larger everything is than on a computer. */
@@ -41,7 +41,7 @@ export function drawUnits(scene: Phaser.Scene, into: Phaser.GameObjects.Containe
   const army = (page: Phaser.GameObjects.Container, side: Side, left: number, y: number, half: number, h: number, titled: boolean, over: () => boolean) => {
     const placed: Placed[] = [];
     let total = 0;
-    for (const row of armyTree(state, side, ended)) {
+    for (const row of armyTree(state, side, ended, reader)) {
       const lines = 2 + (row.kind === 'unit' ? row.notes.length + (row.news ? 1 : 0) : 0);
       placed.push({ row, at: total, lines });
       total += lines;
@@ -120,7 +120,7 @@ export function drawUnits(scene: Phaser.Scene, into: Phaser.GameObjects.Containe
     page.add(makeScrollbar(scene, left + half - bar, top, visible * LINE, { total, visible, slim: !phone, drag: room, onScroll: show, paused: () => paused() || !over() }));
   };
   const titleOf = (side: Side) => {
-    const units = armyTree(state, side, ended).filter((r) => r.kind === 'unit');
+    const units = armyTree(state, side, ended, reader).filter((r) => r.kind === 'unit');
     const lost = units.filter((r) => r.fate === 'lost').length;
     return `${sideIn(state.scenario, side).name}: ${units.length} unit${units.length === 1 ? '' : 's'}${ended ? `, ${lost || 'none'} eliminated` : ''}`;
   };

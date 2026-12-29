@@ -1534,14 +1534,18 @@ export function reinforcementEdge(sc: Scenario, r: Reinforcement, u: UnitSpec): 
   return d.reduce((a, b) => (b[1] < a[1] ? b : a))[0];
 }
 
-/** The next reinforcements at each place, soonest first. Later ones near the same spot wait until those are in. */
-export function comingArrivals(state: GameState): Arrival[] {
+/** Whether reinforcements that have not come yet are to be kept from the player who leads `from`. Null is somebody who may see everything. */
+export const isSecret = (state: GameState, r: Reinforcement, from: Side | null): boolean =>
+  !!r.secret && !!from && r.side !== from && !state.result && (dueTurn(state, r) > state.turn || (dueTurn(state, r) === state.turn && r.side !== state.scenario.firstSide && state.active !== r.side));
+
+/** The next reinforcements at each place, soonest first, without those that the player who leads `from` is not to know of. Later ones near the same spot wait until those are in. */
+export function comingArrivals(state: GameState, from: Side | null = null): Arrival[] {
   const sc = state.scenario;
   const out: Arrival[] = [];
   for (const r of [...sc.reinforcements].sort((a, b) => a.turn - b.turn || (a.ferry?.wait ?? 0) - (b.ferry?.wait ?? 0))) {
     const turns = dueTurn(state, r) - state.turn;
     const here = turns < 0 || (turns === 0 && (r.side === sc.firstSide || r.side === state.active));
-    if (here || turns > ARRIVAL_NOTICE) continue;
+    if (here || turns > ARRIVAL_NOTICE || isSecret(state, r, from)) continue;
     for (const edge of ['north', 'south', 'east', 'west'] as Edge[]) {
       const at = (u: UnitSpec) => (edge === 'north' || edge === 'south' ? u.x : u.y);
       const units = r.units.filter((u) => reinforcementEdge(sc, r, u) === edge).sort((a, b) => at(a) - at(b));

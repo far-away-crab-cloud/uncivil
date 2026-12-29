@@ -18,7 +18,7 @@ const W = 8;
  * names it and tells why (engine/why.ts). Call the returned function whenever the battle may have changed; the bar slides to its new place.
  * While a giant crab is up it steps aside for the crab's own, much larger one (crabBar.ts).
  */
-export function makeEvalBar(scene: Phaser.Scene, state: () => GameState, outlook: Outlook, x: number, y: number, h: number, bottom: Side, depth: number) {
+export function makeEvalBar(scene: Phaser.Scene, state: () => GameState, outlook: Outlook, x: number, y: number, h: number, bottom: Side, depth: number, reader: Side | null = null) {
   const top: Side = otherSide(bottom);
   const g = scene.add.graphics().setDepth(depth);
   const label = scene.add.text(x + W + 4, 0, '', { ...lettering(13, 'bold'), color: '#fff8e0' }).setStroke('#101c44', 4).setDepth(depth);
@@ -29,7 +29,7 @@ export function makeEvalBar(scene: Phaser.Scene, state: () => GameState, outlook
   const tip = scene.add.container(0, 0).setDepth(depth + 15).setName('eval why'); // over the units, under anything that is said
   const help = makeHelp(scene, tip, 330);
   help.raise();
-  const explain = () => (hover && !crabs ? help.show(x + W + 10, y + h / 2, 'right', why(state(), outlook.ends()).join('\n'), scene.cameras.main.worldView) : help.hide());
+  const explain = () => (hover && !crabs ? help.show(x + W + 10, y + h / 2, 'right', why(state(), outlook.ends(), reader).join('\n'), scene.cameras.main.worldView) : help.hide());
 
   const draw = () => {
     const on = !crabs;

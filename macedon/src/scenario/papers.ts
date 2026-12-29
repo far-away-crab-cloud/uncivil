@@ -269,6 +269,38 @@ export const PAPERS: Record<string, BattlePapers> = {
     // no picture yet: the scroll is printed without one
     pictures: {},
   },
+  'trebia-218bc': {
+    place: 'The Trebia, near Placentia',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Trebia',
+    realWinner: 'persia',
+    won: {
+      macedon: {
+        headline: 'The Legions Are in Placentia',
+        deck: 'Consul Sempronius went through the middle of Hannibal to get there.',
+        text: 'The herald of the Romans announces: by the river Trebia Consul Sempronius has led his legions through the army of Hannibal, in the snow, and into Placentia, where there are fires. The consul reports a battle that would have been a victory in better weather. Consul Scipio, who advised against it, is said to be making a good recovery.',
+      },
+      persia: {
+        headline: 'A Consul Is Beaten in the Snow',
+        deck: 'The Romans had not had breakfast.',
+        text: 'The herald of Carthage announces: by the river Trebia, in the north of Italy, Hannibal has beaten the armies of both consuls in one morning. One of them was in bed. The Gauls of the country are coming to join him in great numbers, now that they can see how it is going.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Nobody Has Come to Placentia',
+        deck: 'The road was closed by Hannibal, and then by the snow.',
+        text: 'The herald of Carthage announces: the legions of Consul Sempronius tried all day to get past Hannibal to Placentia, and it is now dark. The people of Placentia have kept a light burning on the wall. So has Hannibal, on the road.',
+      },
+    },
+    history: {
+      headline: 'Hannibal Beats Sempronius on the Trebia',
+      deck: 'A river, a snowstorm and an ambush.',
+      text: 'At dawn, on about the shortest day of the year, Hannibal sent his Numidians over the Trebia to the Roman camp. Consul Sempronius sent his army out after them before it had eaten, through a river that came up to the chest. Hannibal\'s men had eaten by their fires. His horse, more than twice as many, drove off the horse on both Roman wings, and he had the elephants and light troops fall on the sides of the legions. Then his brother Mago came out of a stream bed behind them with two thousand picked men. Ten thousand Romans broke through the Celts in Hannibal\'s middle and marched to Placentia. Most of the others were killed at the river.',
+      losses: 'Neither Polybius nor Livy gives a total. Ten thousand Romans on foot, and most of the horse, reached Placentia. Hannibal lost few men in the battle, most of them Celts, and many men and horses and nearly all his elephants to the cold after it.',
+    },
+    // no picture yet: the scroll is printed without one
+    pictures: {},
+  },
   'cannae-216bc': {
     place: 'Cannae, Apulia',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Cannae',
