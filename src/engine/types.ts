@@ -414,6 +414,8 @@ export interface Scenario {
   oldCharge?: boolean;
   /** A replay from before 1.21.0, when nobody but a commander's own unit minded that they fell (fall.ts), and an army that only ran had not lost a fight to the last unit. */
   oldFall?: boolean;
+  /** A replay from before 1.23.0, when a star of cover did less for a unit the less health it had left. */
+  oldCover?: boolean;
   /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */
   oldRout?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */

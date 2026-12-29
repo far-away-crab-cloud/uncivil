@@ -9,8 +9,9 @@ import { TYRE } from '@setting/scenario/tyre';
 import { HITS } from '@setting/units';
 import { HIT_LUCK, TOUGH } from '@core/engine/hits';
 import { computeDamage, createGame, STANDARD_RULES } from '@core/engine/rules';
+import { lineageOf } from '@core/engine/veterans';
 import { GAUGAMELA } from '@setting/scenario/gaugamela';
-import { IN_BATTLE, inBattle, STEPS, stepped, TABLES } from './rulebook';
+import { EVERY, every, IN_BATTLE, inBattle, TABLES } from './rulebook';
 
 const FILE = 'macedon/RULES.md';
 let rules = readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
@@ -48,17 +49,45 @@ describe('macedon/RULES.md and the game', () => {
     expect(most).toBeGreaterThanOrEqual(Math.round(inBattle(e)));
     expect(most - least).toBeLessThanOrEqual(1);
   });
-  it('agree on the attack that is shown step by step', () => {
-    const s = createGame({ ...GAUGAMELA, characters: [], advanced: [...STANDARD_RULES] }, 1);
-    s.terrain = s.terrain.map((row) => row.map(() => 'woods' as const));
-    const a = s.units.find((u) => u.side === 'macedon')!;
-    const d = s.units.find((u) => u.side === 'persia')!;
-    Object.assign(a, { type: STEPS.a, x: 11, y: 6, hp: STEPS.health * 10, facing: 'w', began: { x: 11, y: 6 } });
-    Object.assign(d, { type: STEPS.d, x: 10, y: 6, hp: 100, facing: 'n', faced: true });
-    s.units = [a, d];
-    s.active = 'macedon';
-    const shown = Math.round(stepped().at(-1)![2]);
-    expect([4, 5].map((luck) => computeDamage(s, a, a.hp, d, d.hp, luck))).toEqual([shown, shown]);
+  it.each(['melee', 'ranged'] as const)('agree on every number of the %s attack', (way) => {
+    const e = EVERY[way];
+    const far = way === 'ranged';
+    const [mine, theirs] = GAUGAMELA.units.filter((u) => u.side === 'macedon' && !u.name.includes('Greek'));
+    const foe = GAUGAMELA.units.find((u) => u.side === 'persia')!;
+    const led = { id: 'led', side: far ? foe.side : mine.side, name: 'Somebody Else', title: '', units: [far ? foe.id : mine.id], bonus: { kind: far ? ('defend' as const) : ('attack' as const), name: '' } };
+    const s = createGame({ ...GAUGAMELA, characters: [led as (typeof GAUGAMELA.characters)[number]], advanced: [...STANDARD_RULES, 'flanking'], veterans: { [lineageOf(far ? foe : mine)!]: far ? 3 : 1 } }, 1);
+    s.terrain = s.terrain.map((row) => row.map(() => (far ? ('woods' as const) : ('plain' as const))));
+    s.sky = { ...s.sky!, weather: far ? 'rain' : 'clear' };
+    s.difficulty = 'easy';
+    s.computer = far ? mine.side : foe.side;
+    s.active = mine.side;
+    const [a, friend, d] = [mine, theirs, foe].map((u) => s.units.find((v) => v.id === u.id)!);
+    Object.assign(a, { type: e.a, x: far ? 12 : 11, y: 6, hp: e.hp, facing: 'w', began: { x: far ? 12 : 14, y: 6 } });
+    Object.assign(d, { type: e.d, x: 10, y: 6, hp: 100, facing: 'n', faced: true });
+    Object.assign(friend, { type: 'legion', x: 10, y: 5, hp: 100, facing: 's' });
+    s.units = far ? [a, d] : [a, friend, d];
+    expect(computeDamage(s, a, a.hp, d, d.hp, e.luck)).toBe(Math.round(every(way).damage));
+    // not by luck of the rounding: a hundred times the health, and so a hundred times the damage
+    const many = computeDamage(s, a, Math.ceil(a.hp / 10) * 10 * 100, d, d.hp, e.luck);
+    expect(Math.abs(many - every(way).damage * 100)).toBeLessThanOrEqual(0.5);
+  });
+  it('agree that between the two attacks every factor counts', () => {
+    const [near, far] = [every('melee').rows, every('ranged').rows];
+    expect(near.filter(([, k], i) => i > 1 && Math.abs(k - 1) < 1e-9 && Math.abs(far[i][1] - 1) < 1e-9)).toEqual([]);
+  });
+  it('agree that a star of cover does as much for a unit that has little health left, but not in a replay from before 1.23.0', () => {
+    const hit = (hp: number, oldCover?: true) => {
+      const s = createGame({ ...GAUGAMELA, characters: [], advanced: [...STANDARD_RULES], oldCover }, 1);
+      s.terrain = s.terrain.map((row) => row.map(() => 'woods' as const));
+      const [a, d] = [s.units.find((u) => u.side === 'macedon')!, s.units.find((u) => u.side === 'persia')!];
+      Object.assign(a, { type: 'legion', x: 11, y: 6, hp: 100, facing: 'w', began: { x: 11, y: 6 } });
+      Object.assign(d, { type: 'warband', x: 10, y: 6, hp, facing: 'e' });
+      s.units = [a, d];
+      s.active = 'macedon';
+      return computeDamage(s, a, a.hp, d, d.hp, 4);
+    };
+    expect([hit(100), hit(50), hit(10)]).toEqual([12, 12, 12]);
+    expect([hit(100, true), hit(50, true), hit(10, true)]).toEqual([12, 13, 14]);
   });
   it('agree on the numbers in the text', () => {
     const { minRange, maxRange } = UNIT_STATS.engine;

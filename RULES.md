@@ -242,7 +242,7 @@ rounded down, where
 - **base** is from the [damage table](#damage-table);
 - **luck** is a whole number from 0 to 9, each as likely;
 - **health** is as shown, from 1 to 10;
-- **stars** are the cover where the target stands. So a star takes 10% off a hit on a unit at full health, and 5% at half. A worn-down unit has fewer men to hold the position, so it gets less out of the ground. That makes a weakened unit easier to finish off, even in good cover.
+- **stars** are the cover where the target stands. (In Rather Ancient a star takes off its 10% whatever health the target has left.) So a star takes 10% off a hit on a unit at full health, and 5% at half. A worn-down unit has fewer men to hold the position, so it gets less out of the ground. That makes a weakened unit easier to finish off, even in good cover.
 
 What else applies, multiplied together:
 

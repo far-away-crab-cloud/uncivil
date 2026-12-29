@@ -3,7 +3,7 @@
 
 import { ATTACK_BONUS, BONUS_EFFECT, DEFEND_BONUS } from '@core/engine/bonus';
 import { GIVE_CUT, NIGHT_CUT, TERRAIN, UNIT_STATS } from '@core/engine/data';
-import { hitOf, openHit, versusSaid } from '@core/engine/hits';
+import { HIT_LUCK, hitOf, openHit, versusSaid } from '@core/engine/hits';
 import { CAVALRY_ANGLE, FRONT_CUT, REAR_DAMAGE, SIDE_DAMAGE } from '@core/engine/facing';
 import { HITS as DIFFICULTY } from '@core/engine/difficulty';
 import { CHARGE_RUN, CHARGE_SPENT, FLANK_BONUS, FLANK_MAX, parseMap } from '@core/engine/rules';
@@ -75,7 +75,7 @@ const battleSums = (): string =>
   table([
     ['Attack', 'What counts', 'Calculation', 'Damage'],
     ...IN_BATTLE.map((e) => {
-      const sum = [worked(e.a, e.d, !!e.far)[1].split(' = ')[0], ...(e.health < 10 ? [`${e.health} / 10`] : []), ...(e.stars ? [`(1 - ${e.stars} × 10 / 100)`] : []), ...(e.more ? [String(e.more)] : [])].join(' × ');
+      const sum = [worked(e.a, e.d, !!e.far)[1].split(' = ')[0], ...(e.health < 10 ? [`${e.health} / 10`] : []), ...(e.stars ? [`(1 - ${e.stars} / 10)`] : []), ...(e.more ? [String(e.more)] : [])].join(' × ');
       return [`${UNIT_STATS[e.a].label} on ${UNIT_STATS[e.d].label.toLowerCase()}`, e.why, `${sum} = ${one(inBattle(e))}`, String(Math.round(inBattle(e)))];
     }),
   ]);
@@ -114,26 +114,51 @@ const factors = (): string => {
   ]);
 };
 
-/** The attack that is shown step by step: legionaries with 6 health left on warriors in woods, at their side. */
-export const STEPS = { a: 'legion', d: 'warband', health: 6, stars: 2 } as const;
-export const stepped = (): [string, string, number][] => {
-  const [by, on] = [hitOf(STEPS.a)!, hitOf(STEPS.d)!];
-  let n = by.damage;
-  const rows: [string, string, number][] = [['Melee damage of the legionaries', String(n), n]];
-  const then = (what: string, sum: string, now: number) => rows.push([what, sum, (n = now)]);
-  then('Armor of the warriors', `- ${on.armor}`, n - on.armor);
-  const by10 = (what: string, k: number) => then(what, times(Math.round(k * 100) / 100), n * k);
-  by10(`Toughness of the warriors: ${on.toughness}`, 1 - on.toughness / 10);
-  by10('Class multiplier: none for foot against foot', by.versus?.[on.class] ?? 1);
-  by10(`Health of the legionaries: ${STEPS.health} of 10`, STEPS.health / 10);
-  by10(`Cover: ${STEPS.stars} stars for woods`, 1 - STEPS.stars / 10);
-  by10('Luck: average', 1);
-  by10('Direction: at their side', 1 + SIDE_DAMAGE);
-  return rows;
-};
-const steps = (): string => {
-  const rows = stepped();
-  return table([['Step', 'Calculation', 'So far'], ...rows.map(([what, sum, n]) => [what, sum, one(n)]), ['Rounded, once', '', `**${Math.round(rows[rows.length - 1][2])}**`]]);
+/**
+ * Two attacks with every number of the equation, and where each comes from: what counts in the one does not in the other. `hp` is out
+ * of 100, and `luck` goes from 0, the worst, to 9. rulebook.test.ts has the game do both.
+ */
+export const EVERY = {
+  melee: { a: 'lighthorse', d: 'legion', hp: 76, luck: 9 },
+  ranged: { a: 'archer', d: 'elephant', hp: 64, luck: 0 },
+} as const;
+type Row = [string, number, string];
+export function every(way: keyof typeof EVERY): { rows: Row[]; damage: number } {
+  const { a, d, hp, luck } = EVERY[way];
+  const far = way === 'ranged';
+  const [by, on] = [hitOf(a)!, hitOf(d)!];
+  const { damage: base, versus } = far ? by.far! : by;
+  const [who, whom] = [UNIT_STATS[a].label.toLowerCase(), UNIT_STATS[d].label.toLowerCase()];
+  const card = '[the table of units](#damage-armor-and-toughness), and the card';
+  const health = Math.ceil(hp / 10);
+  const stars = TERRAIN.woods.defense;
+  const rest: Row[] = [
+    ['Toughness', 1 - on.toughness / 10, `the ${whom} have ${on.toughness}: 1 - ${on.toughness} / 10. From ${card}`],
+    ['Class multiplier', versus![on.class]!, `${who} against ${on.class}. From ${card}`],
+    ['Health', health / 10, `the ${who} have ${hp} of 100 left. That is rounded up to ${health}, as on the card, and ${health} / 10 counts`],
+    ['Cover', far ? 1 - stars / 10 : 1, far ? `the ${whom} are in woods, with ${stars} stars: 1 - ${stars} / 10. From [the terrain table](#terrain-table)` : 'none: they are in the open, or there would be no charge'],
+    ['Luck', 1 - HIT_LUCK + (luck * 2 * HIT_LUCK) / 9, `drawn by the game for each attack, from 0.9 to 1.1: this is the ${luck ? 'best' : 'worst'} there is`],
+    ['Charge', far ? 1 : 1 + by.charge!, far ? 'none: only for an attack on the next tile' : `${who}, from ${CHARGE_RUN} tiles or more away`],
+    ['Direction', far ? 1 : 1 + SIDE_DAMAGE * CAVALRY_ANGLE, far ? 'none: only for an attack on the next tile' : `cavalry at the side of the ${whom}, who have turned to another enemy`],
+    ['Commanders', far ? DEFEND_BONUS : ATTACK_BONUS, far ? `the commander of the ${whom} is known for defense` : `the commander of the ${who} is known for attack`],
+    ['Veteran stars', far ? 1 - VETERAN_COVER : 1 + VETERAN_BONUS, far ? `the ${whom} have 3 stars from earlier battles of a campaign` : `the ${who} have 1 star from an earlier battle of a campaign`],
+    ['Weather', far ? 1 - WEATHER.rain.wet! : 1, far ? 'it rains' : 'none: it counts only for ranged attacks'],
+    ['Special rules', far ? 1 : 1 + FLANK_BONUS, far ? 'none applies' : `the Flanking rule is turned on, and one friend of the ${who} is beside the ${whom}`],
+    ['Difficulty', far ? DIFFICULTY.easy.dealt : DIFFICULTY.easy.taken, far ? 'Easy, and the computer attacks' : 'Easy, and the player attacks the computer'],
+  ];
+  return {
+    rows: [[`${far ? 'Ranged' : 'Melee'} damage`, base, `the ${who}. From ${card}`], ['Armor', on.armor, `the ${whom}. From ${card}`], ...rest],
+    damage: rest.reduce((n, [, k]) => n * k, base - on.armor),
+  };
+}
+const everyTable = (way: keyof typeof EVERY): string => {
+  const { rows, damage } = every(way);
+  let n = 0;
+  const lines = rows.map(([what, k, why], i) => {
+    n = i === 0 ? k : i === 1 ? n - k : n * k;
+    return [what, i === 0 ? String(k) : i === 1 ? `- ${k}` : times(Math.round(k * 1000) / 1000), why, String(Math.round(n * 1000) / 1000)];
+  });
+  return table([['Factor', 'Number', 'Where it comes from', 'So far'], ...lines, ['Damage', '', 'rounded, only here', `**${Math.round(damage)}**`]]);
 };
 
 function terrain(): string {
@@ -184,4 +209,4 @@ const battles = (): string =>
     }),
   ]);
 
-export const TABLES: Record<string, () => string> = { 'The units': units, 'Damage, armor and toughness': hits, 'The factors': factors, 'One attack, step by step': steps, 'Damage table: melee': () => damage(TYPES.filter((t) => hitOf(t)!.damage), false), 'Damage table: ranged': () => damage(TYPES.filter((t) => hitOf(t)!.far), true), 'Worked examples: melee': melee, 'Worked examples: ranged': ranged, 'Worked examples: health, cover and bonuses': battleSums, 'Terrain table': terrain, 'Famous commanders': commanders, 'The battles': battles };
+export const TABLES: Record<string, () => string> = { 'The units': units, 'Damage, armor and toughness': hits, 'The factors': factors, 'Every number: a melee attack': () => everyTable('melee'), 'Every number: a ranged attack': () => everyTable('ranged'), 'Damage table: melee': () => damage(TYPES.filter((t) => hitOf(t)!.damage), false), 'Damage table: ranged': () => damage(TYPES.filter((t) => hitOf(t)!.far), true), 'Worked examples: melee': melee, 'Worked examples: ranged': ranged, 'Worked examples: health, cover and bonuses': battleSums, 'Terrain table': terrain, 'Famous commanders': commanders, 'The battles': battles };
