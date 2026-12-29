@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.28.0
+
+- **Civil War: units move as far as in Rather Ancient.** Infantry, sharpshooters, engineers, dismounted cavalry and the Signal Corps go 4 tiles, not 3, and cavalry 7, not 6. Guns, wagons and ships are as they were.
+- **Civil War: a commander who falls shakes the units under them.** When the unit a commander is with is destroyed or routed, every unit they lead makes a nerve check. One that fails within 3 tiles runs, and one farther off is pinned.
+- **Rather Ancient: siege engines and siege ships stun.** A unit that survives such a hit may not answer attacks for the rest of the turn. The more health it lost, the likelier that is.
+
 ## 1.27.0
 
 - **The computer's army has a commander, in both games.** At the start of each turn it weighs the objectives by how far they are, who holds them and how many turns are left. It chooses one, sends enough units to take it, and leaves some behind for a place of its own that is in danger. The others may go for a second objective if they are enough for it.

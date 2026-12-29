@@ -225,6 +225,7 @@ export const chargeOf = (state: GameState, u: Pick<Unit, 'id' | 'side'>) =>
 /** How far a unit can go in a turn, with what its commander adds: nowhere for a ship that is aground or at anchor. */
 export function moveOf(state: GameState, u: Unit): number {
   if (state.scenario.aground?.includes(u.id)) return 0;
-  const move = UNIT_STATS[u.type].move + (hasBonus(state, u, 'march') ? 1 : 0) + (chargeOf(state, u) ? 1 : 0);
+  const { move: pace, moveBefore } = UNIT_STATS[u.type];
+  const move = ((state.scenario.oldPace && moveBefore) || pace) + (hasBonus(state, u, 'march') ? 1 : 0) + (chargeOf(state, u) ? 1 : 0);
   return isLeaderless(state, u.side) && !state.scenario.asItWas ? Math.max(1, move - 1) : move;
 }

@@ -194,7 +194,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     canCapture: false,
     value: 12,
     nerve: 6,
-    can: ['sails', 'batters'],
+    can: ['sails', 'batters', 'stuns'],
     description: 'Two ships lashed side by side, with a ram or a tower built across them. Slow, and helpless against a galley, but they batter down a wall from the sea.',
   },
   transport: {
@@ -233,7 +233,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     canCapture: false,
     value: 12,
     nerve: 6,
-    can: ['batters', 'overWalls', 'lobs', 'scatters'],
+    can: ['batters', 'overWalls', 'lobs', 'scatters', 'stuns'],
     description: 'Stone throwers and a ram under a shed of hides, pushed forward a few paces at a time. They throw over a wall at the men on it, and at the wall itself, to batter it.',
   },
   legion: {
@@ -309,8 +309,8 @@ const FOOT_AT_SHIPS = { ships: 0.5 };
 const AT_DRIVERS = { elephants: 1.5, chariots: 1.5 };
 /** What rain does, in the words of the card, and whether it weakens an answer hand to hand too: a sword is as sharp wet. */
 export const WET: { name: string; close: boolean } = { name: 'Rain', close: false };
-/** Whether the units of a commander who falls make a nerve check (src/engine/fall.ts). Armies here were one man's, and went when he did. */
-export const COMMANDER_FALLS: boolean = true;
+/** The first rules by which the units of a commander who falls make a nerve check (src/engine/fall.ts, and `fires` in src/replay.ts). Armies here were one man's, and went when he did. */
+export const FALLS_SINCE = 54;
 
 /**
  * What each kind does and withstands (src/engine/hits.ts). Armor is what they wear and carry: 4 is a great shield, a helmet and
@@ -379,9 +379,9 @@ export const TERRAIN: Record<Terrain, TerrainInfo> = {
   bridge: { label: 'Bridge', defense: 0, cost: cost(1, 1, 1, 1) },
   house: { label: 'Farm', burns: 'ruins', defense: 2, steadies: 1, cost: cost(1, 1, 2, 1) },
   town: { label: 'Village', burns: 'ruins', defense: 3, steadies: 1, cost: cost(1, 1, 2, 1) },
-  lane: { label: 'Sunken road', defense: 2, cost: cost(1, 1, 2, 1) },
+  lane: { label: 'Sunken road', defense: 3, cost: cost(1, 1, 2, 1) },
   fort: { label: 'Wall', defense: 3, cost: cost(1, 2, I, I) },
-  works: { label: 'Camp wall', note: 'The ditch and the stakes around a camp.', defense: 2, steadies: 1, cost: cost(1, 2, I, 2) },
+  works: { label: 'Camp wall', note: 'The ditch and the stakes around a camp.', defense: 3, steadies: 1, cost: cost(1, 2, I, 2) },
   crater: { label: 'Pit', trap: 3, defense: 0, cost: cost(3, I, I, I) },
   ditch: { label: 'Ditch', trap: 3, defense: 0, cost: cost(2, I, I, I) },
   corn: { label: 'Standing grain', defense: 1, cost: cost(1, 1, 2, 1) },

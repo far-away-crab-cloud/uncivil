@@ -56,9 +56,9 @@ describe('drawing a line', () => {
 
 describe('a march', () => {
   it('goes past a friend who stands in the way', () => {
-    const s = field(['......', 'wwwwww'], [u('me', 'union', 0, 0), u('friend', 'union', 1, 0), u('foe', 'confederate', 5, 0)]);
-    const path = marchPath(s, the(s, 'me'), { x: 4, y: 0 })!;
-    expect(at(path[marchStop(s, the(s, 'me'), path)])).toBe('3,0');
+    const s = field(['.......', 'wwwwwww'], [u('me', 'union', 0, 0), u('friend', 'union', 1, 0), u('foe', 'confederate', 6, 0)]);
+    const path = marchPath(s, the(s, 'me'), { x: 5, y: 0 })!;
+    expect(at(path[marchStop(s, the(s, 'me'), path)])).toBe('4,0');
   });
 });
 

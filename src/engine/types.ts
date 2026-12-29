@@ -418,6 +418,10 @@ export interface Scenario {
   oldCharge?: boolean;
   /** A replay from before 1.21.0, when nobody but a commander's own unit minded that they fell (fall.ts), and an army that only ran had not lost a fight to the last unit. */
   oldFall?: boolean;
+  /** A replay from before the units of a commander who falls made a nerve check, which began at another time in each game (FALLS_SINCE in its units.ts). */
+  noFalls?: boolean;
+  /** A replay from before 1.28.0: men on foot and horses go as far as they did, and only guns stun. */
+  oldPace?: boolean;
   /** A replay from before 1.23.0, when a star of cover did less for a unit the less health it had left. */
   oldCover?: boolean;
   /** A replay from before 1.24.0, when a unit lost a tenth of its attack power with each tenth of its health, and not a fifth with each fifth. */

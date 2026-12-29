@@ -2,6 +2,11 @@
 
 export const NEWS: readonly { id: string; name: string; text: string }[] = [
   {
+    id: 'pace-2026-12-29',
+    name: 'Longer marches',
+    text: 'Infantry now moves 4 tiles and cavalry 7.\nWhen the unit a commander is with is destroyed or routed, the units under them may run.',
+  },
+  {
     id: 'commander-2026-12-29',
     name: "The computer's commander",
     text: 'The computer now chooses an objective, gathers its army and attacks together. It used to come one unit at a time.',

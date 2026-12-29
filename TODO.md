@@ -6,7 +6,7 @@ they come up.
 ## Next
 
 - [ ] **More for the computer's commander** (`src/engine/commander.ts`): ways of fighting for more generals, Alexander, Hannibal and Lee first; a feint, or a march round a flank, on purpose.
-- [ ] **One set of rules for both games:** a list of every difference between them first, then Civil War follows Rather Ancient wherever history does not say otherwise.
+- [ ] **One set of rules for both games:** what is left is the cover of the ground. Rather Ancient gives none in the open or on an objective, 2 stars on a hill and 1 in corn; the Civil War gives 1, 3, 3 and 2. With the ancient numbers, and the computer on both sides, the Union won First Bull Run 38 times in 40.
 
 ## Always
 

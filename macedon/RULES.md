@@ -21,10 +21,10 @@ What is different in Rather Ancient. The two games on this engine share one book
 | Indian chariots (ICh) | 5 | 1–2 | yes | no | 5 | – |
 | Elephants (Ele) | 3 | 1–2 | yes | no | 6 | Frightens horses |
 | War galleys (Gal) | 5 | 1 | yes | no | 6 | – |
-| Siege ships (SSh) | 3 | 1 | yes | no | 6 | Batters walls |
+| Siege ships (SSh) | 3 | 1 | yes | no | 6 | Batters walls, Stuns |
 | Troop ships (TSh) | 4 | 1 | yes | no | 6 | Lands troops |
 | Wall guards (WG) | 4 | 1–3 | yes | yes | 6 | Stands on a city wall |
-| Siege engines (Eng) | 1 | 2–6 | no | no | 6 | Batters walls, Throws over cover, Stones scatter |
+| Siege engines (Eng) | 1 | 2–6 | no | no | 6 | Batters walls, Throws over cover, Stones scatter, Stuns |
 | Legionaries (Leg) | 3 | 1–2 | yes | yes | 6 | Line relief |
 | Triarii (Tri) | 3 | 1 | yes | yes | 8 | Line relief |
 | Warriors (War) | 4 | 1 | yes | yes | 5 | Gives ground |
@@ -58,7 +58,8 @@ The full wording of these rules is in [RULES.md, chapter 16](../RULES.md#16-rule
    - A siege engine throws 2 to 6 tiles, so it can stay out of reach: wall guards on it reach 3. It throws over the wall too, at anybody in range inside the city.
 3. **A breach.** At 0 the tile is a breach for the rest of the battle. Men on foot can climb it, and horses, chariots, elephants and engines cannot.
 4. **Stones go wide.** A stone thrown at a unit does huge damage, but hits the tile it is aimed at only 40% of the time. Otherwise it comes down on one of the tiles around it, and whoever is there takes all of it, one's own men too. A stone thrown at a wall never misses.
-5. **Landing.** A troop ship beside a breach, a quay or a beach can put its men ashore, and is those men from then on. Troops aboard are lost with their ship.
+5. **Stunned.** A hit by a siege engine or a siege ship can stun whoever it does not destroy, as in [RULES.md, stunning](../RULES.md#stunning): with 70 of 100 health lost, 7 times in 10. A stunned unit does not answer attacks for the rest of the turn.
+6. **Landing.** A troop ship beside a breach, a quay or a beach can put its men ashore, and is those men from then on. Troops aboard are lost with their ship.
 
 ## 4. Damage
 
@@ -286,14 +287,7 @@ An army that wins when time runs out does not break while its objective is untou
 
 A commander's units have more Nerve while the commander is on the field ([RULES.md, chapter 8](../RULES.md#8-commanders)). An advantage of their own is given to them battle by battle:
 
-**When a commander falls.** If the unit a commander is with is destroyed or routed by an attack or by the answer to one, the units under that commander make a nerve check at once:
-
-1. The commander has to be on the map with a unit of their own. Several units led by "Driver of the elephants" or "Libyan captain" have no one man to lose.
-2. The units that the commander leads make the check. For a king or a hero it is the whole army.
-3. Each holds as many times in 10 as its own Nerve says. Nothing counts for or against it: no commander, no friend beside it, no wall.
-4. A unit that fails within 3 tiles of where the commander stood is **routed**. One farther off is **pinned** and does not move on its side's next turn, or for the rest of this one if it is its side's turn and it has not moved yet.
-5. A unit that is routed by this sets off no more checks, unless it has a commander of its own with it.
-6. Units that are running already and ships make no check. Where the fall of a commander ends the battle, it ends at once.
+**When a commander falls**, the units under that commander make a nerve check: the rule is in [RULES.md, chapter 8](../RULES.md#when-a-commander-falls). For a king or a hero it is the whole army. Several units led by "Driver of the elephants" or "Libyan captain" have no one man to lose.
 
 ### Famous commanders
 

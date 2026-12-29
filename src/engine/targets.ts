@@ -197,7 +197,7 @@ export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): 
   worth += dangerOf(o, t) * (damage / t.hp) * DANGER;
   // our infantry can go in for nothing against someone who is stunned
   const moved = { ...u, x: from.x, y: from.y };
-  const stun = state.scenario.fireRules === 0 || t.shaken || t.stunned ? 0 : (1 - kill) * stunChance(moved, t, damage, inCannonade(state, moved));
+  const stun = state.scenario.fireRules === 0 || t.shaken || t.stunned ? 0 : (1 - kill) * stunChance(state, moved, t, damage, inCannonade(state, moved));
   if (stun && helpersFor(o, t).length && canCounter(state, { ...u, x: t.x, y: t.y }, neighbors(state, t.x, t.y)[0], t)) worth += stun * dangerOf(o, t);
   // its nerve may fail: a unit that runs is as good as gone, one driven off a place has lost it, and one that is pinned comes at nobody
   const nerve = kill < 1 && !givesTo(state, from, t) ? moraleForecast(state, from, t, f.minDamage, f.maxDamage) : null;

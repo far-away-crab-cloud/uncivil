@@ -17,7 +17,8 @@ export const FOOT: UnitType = 'infantry';
 export const UNIT_STATS: Record<UnitType, UnitStats> = {
   infantry: {
     label: 'Infantry',
-    move: 3,
+    move: 4,
+    moveBefore: 3,
     minRange: 1,
     maxRange: 2,
     rangeBefore: 1,
@@ -31,7 +32,8 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
   cavalry: {
     label: 'Cavalry',
-    move: 6,
+    move: 7,
+    moveBefore: 6,
     minRange: 1,
     maxRange: 1,
     indirect: false,
@@ -46,7 +48,8 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   // cavalry on foot, under the Dismounted cavalry rule: one man in four is holding the horses
   dismounted: {
     label: 'Dismounted Cavalry',
-    move: 3,
+    move: 4,
+    moveBefore: 3,
     minRange: 1,
     maxRange: 2,
     rangeBefore: 1,
@@ -99,7 +102,8 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
   sharpshooter: {
     label: 'Sharpshooters',
-    move: 3,
+    move: 4,
+    moveBefore: 3,
     minRange: 1,
     maxRange: 3,
     rangeBefore: 2,
@@ -113,7 +117,8 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
   civilian: {
     label: 'Civilians',
-    move: 3,
+    move: 4,
+    moveBefore: 3,
     minRange: 1,
     maxRange: 0,
     indirect: true,
@@ -139,7 +144,8 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
   engineer: {
     label: 'Engineers',
-    move: 3,
+    move: 4,
+    moveBefore: 3,
     minRange: 1,
     maxRange: 2,
     rangeBefore: 1,
@@ -153,7 +159,8 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
   signal: {
     label: 'Signal Corps',
-    move: 3,
+    move: 4,
+    moveBefore: 3,
     minRange: 1,
     maxRange: 0,
     indirect: true,
@@ -220,8 +227,8 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
 
 /** What rain does, in the words of the card, and whether it weakens an answer hand to hand too: a bayonet is as sharp wet. */
 export const WET: { name: string; close: boolean } = { name: 'Wet powder', close: false };
-/** Whether the units of a commander who falls make a nerve check (src/engine/fall.ts). */
-export const COMMANDER_FALLS: boolean = false;
+/** The first rules by which the units of a commander who falls make a nerve check (src/engine/fall.ts, and `fires` in src/replay.ts). */
+export const FALLS_SINCE = 59;
 
 const [SHIPS_LESS, SHIPS_MORE] = [{ ships: 0.6 }, { ships: 1.5 }];
 /** Round shot and shell are for men and ships. A gun is a small thing to hit. */

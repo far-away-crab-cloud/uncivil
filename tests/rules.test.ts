@@ -38,7 +38,7 @@ describe('the rest of that table', () => {
   it('has the health left, the movement, the range and whether it is done', () => {
     const s = field(open(9), [u('a', 'union', 0, 0), u('b', 'union', 0, 1, 'artillery'), u('foe', 'confederate', 8, 1)]);
     the(s, 'a').hp = 45;
-    expect(unitRow(s, the(s, 'a'))).toMatchObject({ health: '5/10', move: '3', range: '1–2' });
+    expect(unitRow(s, the(s, 'a'))).toMatchObject({ health: '5/10', move: '4', range: '1–2' });
     expect(unitRow(s, the(s, 'b'))).toMatchObject({ health: '10/10', move: '4', range: '2–3' });
     expect(unitRow(s, the(s, 'a')).notes).not.toContain('Done this turn');
     the(s, 'a').acted = true;
@@ -139,15 +139,17 @@ describe('ships that fire over a hill', () => {
 });
 
 describe('moving', () => {
-  it('goes as far as the unit can: 3 for infantry, 6 for cavalry', () => {
-    const s = field(open(9), [u('foot', 'union', 0, 0), u('horse', 'union', 0, 2, 'cavalry'), u('foe', 'confederate', 8, 1)]);
-    expect([canReach(s, 'foot', 3, 0), canReach(s, 'foot', 4, 0)]).toEqual([true, false]);
-    expect([canReach(s, 'horse', 6, 2), canReach(s, 'horse', 7, 2)]).toEqual([true, false]);
+  it('goes as far as the unit can: 4 for infantry, 7 for cavalry, and a tile less in a replay from before 1.28.0', () => {
+    for (const [oldPace, foot, horse] of [[undefined, 4, 7], [true, 3, 6]] as const) {
+      const s = field(open(9), [u('foot', 'union', 0, 0), u('horse', 'union', 0, 2, 'cavalry'), u('foe', 'confederate', 8, 1)], { oldPace });
+      expect([canReach(s, 'foot', foot, 0), canReach(s, 'foot', foot + 1, 0)]).toEqual([true, false]);
+      expect([canReach(s, 'horse', horse, 2), canReach(s, 'horse', horse + 1, 2)]).toEqual([true, false]);
+    }
   });
 
   it('is slowed by hills and stopped by creeks', () => {
-    const s = field(['.hh.', '.~~.'], [u('a', 'union', 0, 0), u('b', 'union', 0, 1), u('foe', 'confederate', 3, 1)]);
-    expect([canReach(s, 'a', 1, 0), canReach(s, 'a', 2, 0)]).toEqual([true, false]);
+    const s = field(['.hhh.', '.~~~.'], [u('a', 'union', 0, 0), u('b', 'union', 0, 1), u('foe', 'confederate', 4, 1)]);
+    expect([canReach(s, 'a', 2, 0), canReach(s, 'a', 3, 0)]).toEqual([true, false]);
     expect(canReach(s, 'b', 1, 1)).toBe(false);
   });
 
@@ -574,7 +576,7 @@ describe('spiked logs', () => {
     const pass = (type: UnitType) => canReach(field(['.k..'], [u('me', 'union', 0, 0, type), u('foe', 'confederate', 3, 0)]), 'me', 1, 0);
     expect((['infantry', 'dismounted', 'sharpshooter', 'engineer'] as const).map(pass)).toEqual([true, true, true, true]);
     expect((['cavalry', 'artillery', 'horse', 'mortar', 'wagon', 'ambulance'] as const).map(pass)).toEqual([false, false, false, false, false, false]);
-    expect(canReach(field(['.kk.'], [u('me', 'union', 0, 0), u('foe', 'confederate', 3, 0)]), 'me', 2, 0)).toBe(false);
+    expect(canReach(field(['.kkk.'], [u('me', 'union', 0, 0), u('foe', 'confederate', 4, 0)]), 'me', 3, 0)).toBe(false);
   });
 
   it('get whoever is among them hit 20% harder from outside', () => {
@@ -738,8 +740,8 @@ describe('dismounted cavalry', () => {
     expect(performAction(s, { unitId: 'cav', to: { x: 4, y: 0 }, then: 'capture' }).ok).toBe(false);
     endTurn(s);
     endTurn(s);
-    expect(reachableTiles(s, the(s, 'cav')).has('7,0')).toBe(true);
-    expect(reachableTiles(s, the(s, 'cav')).has('8,0')).toBe(false);
+    expect(reachableTiles(s, the(s, 'cav')).has('8,0')).toBe(true);
+    expect(reachableTiles(s, the(s, 'cav')).has('9,0')).toBe(false);
     performAction(s, { unitId: 'cav', to: { x: 4, y: 0 }, then: 'capture' });
     expect(s.objectives[0].capturePoints).toBe(12);
     endTurn(s);
@@ -851,21 +853,21 @@ describe('stunning by artillery', () => {
 
   it('is as likely as the share of its health the unit lost', () => {
     const s = lines('artillery');
-    expect(stunChance(the(s, 'guns'), the(s, 'foe'), 27)).toBeCloseTo(0.27);
+    expect(stunChance(s, the(s, 'guns'), the(s, 'foe'), 27)).toBeCloseTo(0.27);
     the(s, 'foe').hp = 50;
-    expect(stunChance(the(s, 'guns'), the(s, 'foe'), 13)).toBeCloseTo(0.26);
+    expect(stunChance(s, the(s, 'guns'), the(s, 'foe'), 13)).toBeCloseTo(0.26);
   });
 
   it('takes a hit of 20% or more of what the unit has left', () => {
     const s = lines('artillery');
-    const chance = (damage: number) => stunChance(the(s, 'guns'), the(s, 'foe'), damage);
+    const chance = (damage: number) => stunChance(s, the(s, 'guns'), the(s, 'foe'), damage);
     expect([chance(19), chance(20)]).toEqual([0, 0.2]);
     the(s, 'foe').hp = 50;
     expect([chance(9), chance(10)]).toEqual([0, 0.2]);
   });
 
   it('is only for guns on land, and for those who fire back', () => {
-    const chance = (type: UnitType, foe?: UnitType) => { const s = lines(type, foe); return stunChance(the(s, 'guns'), the(s, 'foe'), 20); };
+    const chance = (type: UnitType, foe?: UnitType) => { const s = lines(type, foe); return stunChance(s, the(s, 'guns'), the(s, 'foe'), 20); };
     expect([chance('artillery'), chance('horse'), chance('mortar')]).toEqual([0.2, 0.2, 0.2]);
     expect([chance('infantry'), chance('sharpshooter'), chance('gunboat'), chance('ironclad')]).toEqual([0, 0, 0, 0]);
     expect([chance('artillery', 'gunboat'), chance('artillery', 'artillery'), chance('artillery', 'wagon')]).toEqual([0, 0, 0]);

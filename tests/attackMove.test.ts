@@ -28,11 +28,11 @@ it('attacks an enemy it can get at this turn', () => {
 
 it('goes toward an enemy it cannot reach yet', () => {
   // he is near where this turn's march would end, and out of reach until the next
-  const s = setOut(open(20, 9), [u('me', WE, 0, 4), u('foe', THEY, 4, 6)]);
+  const s = setOut(open(20, 9), [u('me', WE, 0, 4), u('foe', THEY, 5, 6)]);
   const me = the(s, 'me');
   const act = engage(s, me, [{ x: 19, y: 4 }]);
   expect(act).toMatchObject({ then: 'wait' });
-  const off = (p: { x: number; y: number }) => Math.abs(p.x - 4) + Math.abs(p.y - 6);
+  const off = (p: { x: number; y: number }) => Math.abs(p.x - 5) + Math.abs(p.y - 6);
   expect(off(act!.to)).toBeLessThan(off(me));
 });
 

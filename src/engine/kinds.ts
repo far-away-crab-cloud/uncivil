@@ -28,6 +28,7 @@ export type { UnitType };
  * - inCare: what some battles are about keeping safe, or getting away
  * - train: the wagons behind the army, which check their nerve only where the battle says so
  * - batters: rams and the like: it can batter down a city wall next to it (works.ts)
+ * - stuns: no gun, but a hit by it can stun as a gun's does (rules.ts)
  * - frontStrong: a hedge of pikes: an attack out of the tile before it does less, and one at its side or from behind does more yet (facing.ts)
  * - oneCharge: its first attack is its charge; after it, and when it is attacked itself, it does a fraction of that (rules.ts)
  * - frightensHorses: an enemy kind on horses that stands beside it is less steady, and when it is routed it tramples its own side's units beside it (morale.ts)
@@ -36,7 +37,7 @@ export type { UnitType };
  * - givesGround: it can be told to step back before the next attack on its front, and draws the attacker after it (morale.ts)
  * - horses: it rides horses or is drawn by them, and so is afraid of what frightens them
  */
-export type Trait = 'digs' | 'burns' | 'rides' | 'battery' | 'cannonade' | 'powder' | 'overWalls' | 'lobs' | 'hides' | 'builds' | 'signals' | 'heals' | 'supplies' | 'sails' | 'armored' | 'noncombatant' | 'inCare' | 'train' | 'frontStrong' | 'oneCharge' | 'frightensHorses' | 'horses' | 'batters' | 'inspires' | 'scatters' | 'relieves' | 'givesGround';
+export type Trait = 'digs' | 'burns' | 'rides' | 'battery' | 'cannonade' | 'powder' | 'overWalls' | 'lobs' | 'hides' | 'builds' | 'signals' | 'heals' | 'supplies' | 'sails' | 'armored' | 'noncombatant' | 'inCare' | 'train' | 'frontStrong' | 'oneCharge' | 'frightensHorses' | 'horses' | 'batters' | 'stuns' | 'inspires' | 'scatters' | 'relieves' | 'givesGround';
 
 /** Whether a kind can do it. A kind the war does not have can do nothing. */
 export const can = (type: string, what: Trait): boolean => (UNIT_STATS as Record<string, { can?: Trait[] }>)[type]?.can?.includes(what) ?? false;

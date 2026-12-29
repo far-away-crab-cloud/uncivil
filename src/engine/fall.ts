@@ -1,7 +1,6 @@
-// A commander falls: everybody under them makes a nerve check at once, in a war whose settings say so (COMMANDER_FALLS).
+// A commander falls: everybody under them makes a nerve check at once.
 // Only a commander who is on the map with a unit of their own can fall. morale.ts has the nerve itself.
 
-import { COMMANDER_FALLS } from '@setting/units';
 import { commanderOf } from './bonus';
 import { can } from './kinds';
 import { hasMorale, holdChance, nerveOf, runs } from './morale';
@@ -23,7 +22,7 @@ export interface Fall {
   routed: string[];
 }
 
-const hasFalls = (state: GameState): boolean => COMMANDER_FALLS && !state.scenario.oldFall && hasMorale(state);
+const hasFalls = (state: GameState): boolean => !state.scenario.noFalls && !state.scenario.oldFall && hasMorale(state);
 
 /**
  * The commander who is on the map with this unit: the first of those they lead, and led by them by name. A name that leads
@@ -33,8 +32,10 @@ export function fallsWith(state: GameState, u: Unit): Character | undefined {
   if (!hasFalls(state)) return undefined;
   const sc = state.scenario;
   const theirs = sc.characters.filter((c) => c.side === u.side && c.units?.[0] === u.id);
-  const alone = (name: string) => [...sc.units, ...sc.reinforcements.flatMap((r) => r.units)].filter((v) => v.side === u.side && v.leader.startsWith(name)).length === 1;
-  return theirs.find((c) => c.inPerson) ?? theirs.find((c) => u.leader.startsWith(c.name) && alone(c.name));
+  // a leader may be written with a rank before the name
+  const named = (v: { leader: string }, name: string) => v.leader.startsWith(name) || v.leader.endsWith(` ${name}`);
+  const alone = (name: string) => [...sc.units, ...sc.reinforcements.flatMap((r) => r.units)].filter((v) => v.side === u.side && named(v, name)).length === 1;
+  return theirs.find((c) => c.inPerson) ?? theirs.find((c) => named(u, c.name) && alone(c.name));
 }
 
 /** Whether the whole army looks to this commander: a king, or a hero. */
