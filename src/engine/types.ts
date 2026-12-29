@@ -746,16 +746,21 @@ export interface GameState {
   works?: Work[];
 }
 
-/** A unit's part in the commander's design: to take a place, to keep one, or to wait behind those who take it. */
+/**
+ * A unit's part in the commander's design: to take a place, to keep one, or to wait behind those who take it; to leave a post that
+ * nobody threatens and help where somebody does, or strike an enemy who stands alone; or to go for the nearest enemy with the others.
+ */
 export interface Task {
-  /** The objective's id. */
+  /** The id of an objective, or of the unit it is to help or to strike. Nothing for `fight`. */
   place: string;
-  as: 'take' | 'keep' | 'reserve';
+  as: 'take' | 'keep' | 'reserve' | 'help' | 'strike' | 'fight';
 }
 
 /** What a side's commander means to do this turn (commander.ts). */
 export interface Design {
   turn: number;
+  /** What the army is about: taking a place, keeping what it has, meeting the enemy where there is no place to take, breaking into a city, or getting away. */
+  plan: 'take' | 'keep' | 'fight' | 'siege' | 'leave';
   /** The objective that most of them go for. */
   main: string | null;
   /** Whether they go in. If not, they gather out of the enemy's reach. */

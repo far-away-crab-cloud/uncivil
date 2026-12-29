@@ -124,11 +124,16 @@ describe('Chickamauga', () => {
   });
 
   it('holds them to it when the computer leads the Union, and says so only if they are still there to go', () => {
-    const s = start(b, 'standard', 1861);
+    // the first game that lasts until then: many are over before
+    let s = start(b, 'standard', 1);
     let told = false;
-    while (!s.result && !(s.turn === 10 && s.active === 'union')) {
-      for (let a = nextAIAction(s); a && !s.result; a = s.result ? null : nextAIAction(s)) performAction(s, a);
-      if (!s.result) told = endTurn(s).events.some((e) => e.id === 'the_march');
+    for (let seed = 1; seed <= 20; seed++) {
+      s = start(b, 'standard', seed);
+      while (!s.result && !(s.turn === 10 && s.active === 'union')) {
+        for (let a = nextAIAction(s); a && !s.result; a = s.result ? null : nextAIAction(s)) performAction(s, a);
+        if (!s.result) told = endTurn(s).events.some((e) => e.id === 'the_march');
+      }
+      if (!s.result) break;
     }
     expect(s).toMatchObject({ turn: 10, active: 'union' });
     const sent = s.units.filter((x) => x.errand);

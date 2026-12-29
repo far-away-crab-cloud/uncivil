@@ -1,13 +1,13 @@
 // The head of the computer's army: where it goes, who goes, and when (src/engine/commander.ts).
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
-import { nextAIAction } from '../src/engine/ai';
-import { mannerOf, setCommander, USUAL } from '../src/engine/commander';
+import { nextAIAction, settleDesign } from '../src/engine/ai';
+import { calledTo, mannerOf, setCommander, USUAL } from '../src/engine/commander';
 import { packState, unpackState } from '../src/engine/keep';
-import { endTurn, manhattan } from '../src/engine/rules';
+import { createGame, endTurn, manhattan, STANDARD_RULES } from '../src/engine/rules';
 import { otherSide, SIDE } from '../src/engine/sides';
 import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
-import { orderLine, orderWord } from '../src/ui/orderWords';
+import { marksOf, orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
 import { BATTLES } from '@setting/scenario/index';
 import { SIDES } from '@setting/sides';
@@ -95,14 +95,6 @@ describe("The computer's commander", () => {
     expect(Object.keys(design(battle(16, [u('a', US, 3, 4), post], { objectives: [goal('hill', 12, 3)] })).tasks)).toEqual(['a']);
   });
 
-  it('leaves alone a side with nothing to take, and a fight to the end', () => {
-    const s = battle(16, [u('a', US, 2, 4), u('b', THEM, 9, 4)], { objectives: [goal('hill', 12, 3)] });
-    turn(s);
-    endTurn(s);
-    nextAIAction(s);
-    expect(Object.keys(s.designs!)).toEqual([US]);
-  });
-
   it('is kept with a saved battle, and uses none of its luck', () => {
     const s = strung();
     const luck = s.rngState;
@@ -123,6 +115,93 @@ describe("The computer's commander", () => {
     } finally {
       setCommander(true);
     }
+  });
+});
+
+describe('The commander of an army that has nothing to take', () => {
+  /** Their lines: a place to keep in the middle, and a post far off on either side of it. */
+  const lines = (comers: UnitSpec[], more: Partial<Scenario> = {}) => {
+    const s = battle(24, [...comers, guard('middle', 12, 6), guard('west', 1, 6), guard('east', 22, 6)], { objectives: [goal('hill', 12, 6)], ...more });
+    s.active = THEM;
+    return s;
+  };
+
+  it('holds the posts of the battle while the enemy comes the way they were meant for', () => {
+    const d = design(lines([u('a', US, 1, 0), u('b', US, 12, 0), u('c', US, 22, 0)]));
+    expect([d.plan, d.tasks]).toEqual(['keep', {}]);
+  });
+
+  it('calls those whose posts he has passed by to where he is, and they go', () => {
+    const s = lines([u('a', US, 11, 1), u('b', US, 12, 1), u('c', US, 13, 1), u('d', US, 14, 1)]);
+    const d = design(s);
+    expect(d.tasks).toEqual({ west: { place: 'hill', as: 'help' }, east: { place: 'hill', as: 'help' } });
+    expect(calledTo(s, the(s, 'west'))).toMatchObject({ x: 12, y: 6 });
+    const off = manhattan(the(s, 'west'), { x: 12, y: 6 });
+    turn(s);
+    expect(manhattan(the(s, 'west'), { x: 12, y: 6 })).toBeLessThan(off);
+  });
+
+  it('sends them back when he turns to their posts again', () => {
+    const s = lines([u('a', US, 1, 2), u('b', US, 12, 1), u('c', US, 2, 1), u('d', US, 3, 1)]);
+    Object.assign(the(s, 'west'), { x: 4, y: 6 });
+    expect(design(s).tasks.west).toBeUndefined();
+  });
+
+  /** Two places to keep, 12 tiles apart, two units at the first and one at the second, and all the enemy at the second. */
+  const two = (order?: UnitSpec['order']) => {
+    const hold = (id: string, x: number, y: number) => ({ ...guard(id, x, y), ...(order ? { order } : {}) });
+    const s = battle(24, [u('a', US, 14, 1), u('b', US, 15, 1), u('c', US, 16, 1), hold('h1', 6, 6), hold('h2', 5, 6), guard('j1', 16, 6)], { objectives: [goal('hill', 4, 5), goal('junction', 16, 5)] });
+    s.active = THEM;
+    return s;
+  };
+
+  it('takes from one place to keep for another, if the enemy has gone past the first', () => {
+    expect(design(two()).tasks).toEqual({ h1: { place: 'junction', as: 'help' }, h2: { place: 'junction', as: 'help' } });
+  });
+
+  it('brings up a reserve for a place, but nobody whose orders have a second part', () => {
+    const wait = { kind: 'defend', x: 5, y: 6, radius: 1, untilTurn: 9 } as const;
+    expect(Object.keys(design(two(wait)).tasks)).toEqual(['h1', 'h2']);
+    expect(design(two({ ...wait, then: { kind: 'defend', x: 4, y: 3, radius: 1 } })).tasks).toEqual({});
+  });
+
+  it('strikes an enemy who has come forward alone, with two or three together', () => {
+    const units = [u('alone', US, 6, 3), u('rest', US, 23, 0), guard('g1', 3, 2), guard('g2', 3, 3), guard('g3', 3, 4)];
+    const s = battle(24, units, { objectives: [goal('hill', 1, 3)] });
+    s.active = THEM;
+    expect(Object.values(design(s).tasks)).toEqual([1, 2, 3].map(() => ({ place: 'alone', as: 'strike' })));
+    // not where another could come at the posts they leave
+    const two = battle(24, [...units, u('mate', US, 7, 3)], { objectives: [goal('hill', 1, 3)] });
+    two.active = THEM;
+    expect(Object.values(design(two).tasks).filter((t) => t.as === 'strike')).toEqual([]);
+  });
+
+  it('gathers an army that has no place to take or to keep, and then goes for the enemy', () => {
+    const s = battle(24, [u('a', US, 14, 3), u('b', US, 1, 2), u('c', US, 1, 3), u('d', US, 1, 4), u('foe', THEM, 21, 3)], {});
+    const d = design(s);
+    expect([d.plan, d.go]).toEqual(['fight', false]);
+    expect(new Set(Object.values(d.tasks).map((t) => t.as))).toEqual(new Set(['fight']));
+    expect(design(battle(24, [u('a', US, 14, 3), u('b', US, 13, 2), u('foe', THEM, 21, 3)], {})).go).toBe(true);
+  });
+
+  it('can be read on the map, posts and all', () => {
+    const s = lines([u('a', US, 11, 1), u('b', US, 12, 1), u('c', US, 13, 1), u('d', US, 14, 1)]);
+    // he says nothing before his first turn
+    expect(marksOf(s, THEM)).toBeNull();
+    design(s);
+    const said = marksOf(s, THEM)!;
+    expect(said.line).toBe(`${SIDE[THEM].name} commander: hold the ground (2 sent to help)`);
+    expect(said.marks.map((m) => [m.unit.id, m.word])).toEqual([['middle', 'Hold'], ['west', 'Help'], ['east', 'Help']]);
+  });
+
+  it('is there for both sides of every battle', () => {
+    for (const b of BATTLES)
+      for (const side of SIDES) {
+        const s = createGame({ ...b, advanced: [...STANDARD_RULES] }, 1);
+        s.active = side;
+        settleDesign(s);
+        expect(s.designs?.[side]?.plan, `${b.id}: ${side}`).toBeDefined();
+      }
   });
 });
 
