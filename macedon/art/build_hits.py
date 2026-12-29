@@ -1,11 +1,11 @@
-"""The headings of the damage row of a unit's table: melee, ranged, armor, toughness, and what is left to throw (src/assets/ui/hits.png).
+"""The headings of the damage row of a unit's table: melee, ranged, armor, toughness, what is left to throw, and Nerve (src/assets/ui/hits.png).
 Drawn here, in white on nothing, in frames as large as those of attributes.png. The game colors them."""
 import os
 from PIL import Image, ImageDraw
 
 W, H = 56, 32
 HERE = os.path.dirname(os.path.abspath(__file__))
-sheet = Image.new('1', (W * 5, H), 0)
+sheet = Image.new('1', (W * 6, H), 0)
 
 
 def frame(n):
@@ -52,6 +52,18 @@ im, d, done = frame(4)
 for x in (20, 32):
     d.line([(x - 6, 29), (x + 8, 6)], fill=1, width=2)
     d.polygon([(x + 11, 1), (x + 11, 9), (x + 5, 6)], fill=1)
+done()
+
+# a clenched fist, held up
+im, d, done = frame(5)
+for i in range(4):
+    x = 17 + i * 6
+    d.rounded_rectangle([x, 2 + (i in (0, 3)), x + 4, 13], 2, fill=1)
+d.rounded_rectangle([14, 11, 34, 17], 3, fill=0)
+d.rounded_rectangle([14, 12, 33, 16], 2, fill=1)
+d.rectangle([35, 14, 39, 20], fill=1)
+d.polygon([(17, 18), (39, 18), (39, 21), (35, 25), (21, 25), (17, 21)], fill=1)
+d.rectangle([21, 25, 35, 30], fill=1)
 done()
 
 out = Image.new('RGBA', sheet.size, (255, 255, 255, 0))

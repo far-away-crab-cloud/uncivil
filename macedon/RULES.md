@@ -68,7 +68,8 @@ Every kind of unit has a **melee** damage, which counts against a unit in the ne
 3. **Classes.** Some units do more or less to a class of unit: that is multiplied last, and is in the table. Foot against foot has none. Where it holds for only one of the two ways to fight, the table says which.
 4. **Luck** makes a hit up to 10% more or less. The result is rounded to a whole number.
 5. The stones of siege engines ignore armor and toughness. A siege ship goes by its own rule against wall guards: the ram takes 75 off them.
-6. Everything else then counts as in [RULES.md](../RULES.md#damage): the health of the attacker, cover, facing, commanders and the rest. The base and the luck of its formula, and the 0.6, are not used here.
+6. **Rain** weakens what is thrown and shot, by as much as *Wet powder* says in [RULES.md, the weather](../RULES.md#weather). It does nothing to a blow hand to hand.
+7. Everything else then counts as in [RULES.md](../RULES.md#damage): the health of the attacker, cover, facing, commanders and the rest. The base and the luck of its formula, and the 0.6, are not used here.
 
 *Example:* legionaries hit warriors, who have no armor: 21 - 0 = 21, less 30% is 15. The warriors hit back: 18 - 4 = 14, less 20% is 11.
 

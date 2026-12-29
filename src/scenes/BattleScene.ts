@@ -206,6 +206,7 @@ import { can } from '../engine/kinds';
 import { COST_KINDS, COST_SHIP, UNIT_LOOKS } from '@setting/ui/unitLooks';
 import { CAPTURE_HELP, captureHelpers, CHARGE_SPENT, chargeSpent, RIDE_BONUS, RIDE_RUN, ridesHome } from '../engine/rules';
 import { TITLE } from '@setting/title';
+import { WET } from '@setting/units';
 
 const canStillAct = (count: number) => `${count} unit${count === 1 ? '' : 's'} can still act`;
 
@@ -4764,9 +4765,9 @@ export class BattleScene extends Phaser.Scene {
       const silent = volleys === 0 && UNIT_STATS[focus.type].guns; // guns without ammunition: how well they would shoot does not matter
       const wet = !silent && isStorm(this.state) ? Math.round(wetPowder(this.state) * 100) : 0;
       // torrential rain is a storm too: both in one note of two lines, since four lines of weather ran over the log on a full card
-      if (wet && isHarsh(this.state)) out.push(`Torrential rain: -${wet}% damage beyond the next tile and when firing back, range 1 less, fields cost 1 more`);
+      if (wet && isHarsh(this.state)) out.push(`Torrential rain: -${wet}% damage beyond the next tile${WET.close ? ' and when firing back' : ''}, range 1 less, fields cost 1 more`);
       else {
-        if (wet) out.push(`Wet powder: -${wet}% damage beyond the next tile, and when firing back`);
+        if (wet) out.push(`${WET.name}: -${wet}% damage beyond the next tile${WET.close ? ', and when firing back' : ''}`);
         else if (!silent && hazeNow(this.state)) out.push(`Hard to see: -${Math.round(hazeNow(this.state) * 100)}% damage beyond the next tile`);
         if (isHarsh(this.state)) out.push('Torrential rain: shoots 1 tile less far, and fields cost 1 more');
       }

@@ -24,6 +24,8 @@ export interface UnitRow {
   both: string;
   /** Nerve as it stands now, with what counts for and against it; – for a unit that makes no nerve checks, or where there is no morale. */
   nerve: string;
+  /** What that comes to where it stands, and why it is more or less: said when Nerve is pointed at. */
+  nerveNow?: string;
   /** A star for each it has earned in a campaign, or nothing. */
   veteran: string;
   /** Volleys, shots or medical supplies left; ∞ where nothing is counted, – for a unit that has none to use. */
@@ -103,6 +105,7 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   const nerve = hasMorale(state) ? nerveOf(state, unit) : 0;
   const led = nerve ? leadOf(state, unit) : null;
   // what it would hold by if it were hit now: a light blow, with whoever stands beside it
+  let nerveNow: string | undefined;
   const now = nerve ? moraleNeeds(state, unit, MORALE_LEAST * 100, 100) : null;
   // a battle saved, or a replay recorded, before there was Nerve goes on without it: said, or every card has a bare dash
   if (!hasRule(state, 'morale') && !state.scenario.tutorial && !state.scenario.asItWas && UNIT_STATS[unit.type].nerve && !isBoat(unit)) notes.push('From before Nerve: no nerve checks');
@@ -114,9 +117,9 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   } else if (nerve && now === null) notes.push('Behind works: no nerve checks');
   else if (nerve && now !== null) {
     const all = moraleMods(state, unit, MORALE_LEAST);
-    // its own Nerve and its commander's are in the column above: here what they come to where it stands, and why that is more or less
+    // its own Nerve and its commander's are in the column: here what they come to where it stands, and why that is more or less
     const mods = all.filter((m) => !m.lead).map((m) => `${m.n > 0 ? '+' : '−'}${Math.abs(m.n)} ${m.why}`);
-    notes.push(`Nerve holds ${now} in 10${mods.length ? `: ${mods.join(', ')}` : ''}`);
+    nerveNow = `Hit hard where it stands now, it would hold ${now} times in 10${mods.length ? `: ${mods.join(', ')}` : ''}`;
     // where it is open now, so that whoever owns it can turn it or bring up a friend before the blow
     const beside = neighbors(state, unit.x, unit.y).flatMap((p) => {
       const v = unitAt(state, p.x, p.y);
@@ -134,8 +137,8 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   if (unit.facing && hasFacing(state) && !unit.routed) (unit.faced ? (n: string) => notes.push(n) : always)(`Faces ${FACING_WORD[unit.facing]}${unit.faced ? ': cannot turn again this turn' : ''}`);
   const stars = veteranStars(state, unit);
   if (stars) always(`Veterans: ${STAR_GIVES.slice(0, stars).join(', ')}`);
-  // where the Nerve note has it among what counts, it is not said twice
-  if (hasRule(state, 'reprisal') && standsFirm(state, unit) && !notes.some((n) => n.includes('stands firm')) && !(nerveReplies(state) && !state.scenario.oldLead)) notes.push(nerveReplies(state) ? `Stands firm: +${FIRM} Nerve` : 'Stands firm: fires back at all');
+  // where what is said of Nerve has it among what counts, it is not said twice
+  if (hasRule(state, 'reprisal') && standsFirm(state, unit) && !nerveNow?.includes('stands firm') && !(nerveReplies(state) && !state.scenario.oldLead)) notes.push(nerveReplies(state) ? `Stands firm: +${FIRM} Nerve` : 'Stands firm: fires back at all');
   if (nerveReplies(state) && spent(state, unit)) notes.push('No more fire back this turn');
   else if (unit.replies && nerveReplies(state)) notes.push(`Fired back ${unit.replies === 1 ? 'once' : `${unit.replies} times`}: again ${replyNerve(state, unit)} in 10`);
   if (can(unit.type, 'supplies') && hasRule(state, 'ammo')) always('Supplies units beside it');
@@ -153,8 +156,9 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
     move: String(moveOf(state, unit)),
     range: !fights ? '–' : min === max ? String(min) : `${min}–${max}`,
     both: !fights || isAground(state, unit) ? '–' : stats.indirect ? 'N' : 'Y',
-    // the unit's own, and what its commander adds while on the field: the note has what it comes to where it stands
+    // the unit's own, and what its commander adds while on the field: nerveNow has what it comes to where it stands
     nerve: !nerve || (now === null && !isBoat(unit)) ? '–' : `${nerve}${led ? ` (+${led.n})` : ''}`,
+    ...(nerveNow ? { nerveNow } : {}),
     veteran: '★'.repeat(stars),
     supply: supplyLeft(state, unit, fights),
     medical: can(unit.type, 'heals'),

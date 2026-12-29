@@ -294,6 +294,9 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
 const FOOT_AT_SHIPS = { ships: 0.5 };
 /** Javelins and arrows bring down the drivers of chariots and elephants. */
 const AT_DRIVERS = { elephants: 1.5, chariots: 1.5 };
+/** What rain does, in the words of the card, and whether it weakens an answer hand to hand too: a sword is as sharp wet. */
+export const WET: { name: string; close: boolean } = { name: 'Rain', close: false };
+
 /**
  * What each kind does and withstands (src/engine/hits.ts). Armor is what they wear and carry: 4 is a great shield, a helmet and
  * a body of bronze or mail, 0 is a tunic. Toughness is how hard they are to beat apart from that: depth of ranks, size, a guard who

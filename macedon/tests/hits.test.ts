@@ -120,6 +120,16 @@ describe('base damage, armor and toughness', () => {
     expect([throwsLeft(s, a), attackRange(s, a, a).max]).toEqual([null, 1]);
   });
 
+  it('rain weakens what is thrown and shot, and not a sword, also in an answer', () => {
+    const hits = (apart: number, weather: 'clear' | 'rain', answers: boolean) => {
+      const { s, a, d } = pair('javelin', apart);
+      s.sky = { ...s.sky!, weather };
+      return answers ? computeDamage(s, d, 100, a, 100, 5) : computeDamage(s, a, 100, d, 100, 5);
+    };
+    expect(hits(2, 'rain', false)).toBeLessThan(hits(2, 'clear', false));
+    for (const answers of [false, true]) expect(hits(1, 'rain', answers)).toBe(hits(1, 'clear', answers));
+  });
+
   it('luck is up to 10% either way', () => {
     expect(openHit('pike', 'pike', 0) / hit('pike', 'pike')).toBeCloseTo(0.9);
     expect(openHit('pike', 'pike', 9) / hit('pike', 'pike')).toBeCloseTo(1.1);

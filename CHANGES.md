@@ -9,6 +9,7 @@ The major changes to how the game plays, by version, the latest first. The main 
 - **Legionaries throw their javelins**: at a unit 2 tiles away, twice in a battle. Their card counts them. Then it is the sword.
 - **Armor slows men down.** On foot a unit moves 4 tiles, or 3 with heavy armor or pikes. So levies, archers and wall guards move 1 tile farther than they did.
 - **Archers and wall guards reach 3 tiles**, one more than javelineers.
+- **Rain there weakens only what is thrown and shot**, and no longer a sword.
 - **Luck counts for less there**: a hit is at most 10% more or less than expected.
 
 ## 1.17.0

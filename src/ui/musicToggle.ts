@@ -202,7 +202,7 @@ const RECORDS = 'Send play records';
 const NEXT = 'Go to the next unit';
 const HELP: Record<string, string> = {
   Music: 'Tick to play music (or press {music}), and slide to set how loud it plays.',
-  Sounds: 'Tick to hear gunfire, cannon and other battle sounds (or press {sounds}), and slide to set how loud they are.',
+  Sounds: 'Tick to hear the sounds of battle (or press {sounds}), and slide to set how loud they are.',
   Speech: 'How loud the spoken dialog and shouted orders are.',
   'Dialog voices': 'Mumbling: each character speaks a made-up language. Speech: the browser reads the real line aloud. Off: the lines are only shown. Press {voices} in a battle to switch.' + (appleTouch ? ` ${RINGER}` : ''),
   'Army style': 'How the units of both armies look: the original figures, eleven other sets from realistic to comical, or wargame counters with NATO-style symbols. Click to see every unit in each of them.',

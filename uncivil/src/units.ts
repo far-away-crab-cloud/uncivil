@@ -211,6 +211,9 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
 };
 
+/** What rain does, in the words of the card, and whether it weakens an answer hand to hand too. */
+export const WET: { name: string; close: boolean } = { name: 'Wet powder', close: true };
+
 /** A damage, an armor and a toughness for each kind (src/engine/hits.ts). This war has the table below instead. */
 export const HITS: Record<UnitType, Hit> | null = null;
 

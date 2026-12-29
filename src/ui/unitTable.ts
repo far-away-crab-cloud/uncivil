@@ -30,7 +30,7 @@ const COLUMNS: Heading[] = [
   { of: 'health', letter: '+', means: 'Health, out of 10. With less of it, a unit also hits less hard', w: 40, frame: 1 },
   { of: 'range', letter: 'R', means: 'Range: how many tiles away it can attack', w: 36, frame: 2 },
   { of: 'both', letter: 'A+', means: 'Attack move: whether it can move and then attack in the same turn', w: 36, frame: 3 },
-  { of: 'nerve', letter: 'N', means: 'Nerve, from 1 to 9: how many times in 10 it holds when one attack takes a fifth of its health. The number in brackets is its commander\'s, and is lost when the commander leaves the field', w: 40, frame: -1 },
+  { of: 'nerve', letter: 'N', means: 'Nerve, from 1 to 9: how many times in 10 it holds when one attack takes a fifth of its health. The number in brackets is its commander\'s, and is lost when the commander leaves the field', w: 40, frame: 5, hits: true },
   { of: 'veteran', letter: '★', means: `Veterans: stars earned in earlier battles of a campaign. ★ ${STAR_GIVES[0]}, ★★ also ${STAR_GIVES[1]}, ★★★ also ${STAR_GIVES[2]}`, w: 36, frame: 4 },
   { of: 'supply', letter: 'A', means: 'Ammunition left. ∞ means it cannot run out in this battle', w: 38, frame: 5 },
 ];
@@ -103,18 +103,14 @@ export function drawUnitTable(scene: Phaser.Scene, into: Phaser.GameObjects.Cont
       const [key, frame] = medical(c) ? [KEY, FRAME.medical] : [c.hits ? HITS_KEY : KEY, c.frame];
       const cw = Math.round((c.w * w) / 256);
       const mid = cx + cw / 2;
-      // Nerve has its word for a heading: no picture says it, and a flag is an objective elsewhere
-      const picture = c.frame < 0
-        ? text(mid, top + HEAD / 2, 'Nerve', 12, 'bold').setOrigin(0.5)
-        : scene.textures.exists(key)
+      const picture = scene.textures.exists(key)
         ? scene.add.image(Math.round(mid), top + HEAD / 2, key, frame).setScale(0.62).setTint(INK_NUM)
         : text(mid, top + HEAD / 2, c.letter, 14, 'bold').setOrigin(0.5);
-      if (c.frame < 0) picture.setScale(Math.min(1, (cw - 4) / picture.width));
       const value = text(mid, top + HEAD + 4, said, 15, 'bold').setOrigin(0.5, 0).setName(`unit ${c.of}`);
       if (said === '∞') value.setFontFamily('sans-serif').setFontSize(24).setY(top + HEAD - 2); // the pixel letters have only a dot for it
       value.setScale(Math.min(1, (cw - 6) / Math.max(1, value.width)));
       const zone = scene.add.zone(cx, top, cw, columns).setOrigin(0).setInteractive().setName(`heading ${c.of}`);
-      explain(zone, medical(c) ? MEDICAL : c.means);
+      explain(zone, medical(c) ? MEDICAL : c.of === 'nerve' && row.nerveNow ? `${row.nerveNow}.\n${c.means}` : c.means);
       // yes and no are a green check mark and a red X
       const answer = said;
       if (c.of === 'both' && (answer === 'Y' || answer === 'N') && scene.textures.exists(KEY)) {

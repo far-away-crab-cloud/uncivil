@@ -38,6 +38,7 @@ import {
 import { SIDES, FIRST, SECOND, forBoth, sideIn, TheyIn, oneOrManyIn } from './sides';
 import { can } from './kinds';
 import { canAny, kindsThat, FOOT } from './kinds';
+import { WET } from '@setting/units';
 
 // ---------------------------------------------------------------------------
 // Setup
@@ -630,7 +631,7 @@ export function computeDamage(
     (1 - armorOf(state, defender)) *
     ramFactor(state, attacker, defender) *
     (manhattan(attacker, defender) > 1 ? 1 - darkness(state) : 1) *
-    (manhattan(attacker, defender) > 1 || attacker.side !== state.active ? 1 - wetPowder(state) : 1) *
+    (manhattan(attacker, defender) > 1 || (attacker.side !== state.active && (WET.close || oldHits)) ? 1 - wetPowder(state) : 1) *
     (blindFire(state, attacker) && manhattan(attacker, defender) > attackRange(state, attacker, attacker, false).max ? 1 - blindFire(state, attacker)!.cut : 1) *
     (trapIn(state, terrainAt(state, attacker.x, attacker.y)) ? 1 : 1 + trapIn(state, ground)) *
     difficultyFactor(state, attacker.side, defender.side) *
