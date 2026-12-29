@@ -14,7 +14,7 @@
 //
 // Main source: Wikipedia's "Battle of Malvern Hill".
 //
-// Map legend:  .=fields  ==road  f=woods  h=hill  ~=Turkey Run and Western Run  F=ford  w=James River  o=house
+// Map legend:  .=fields  ==road  f=woods  h=hill  ~=Turkey Run and Western Run  F=ford  w=James River  o=house  R=Malvern Cliffs
 
 import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 import { MALVERN_HILL_HISTORY } from './malvernhillHistory';
@@ -35,7 +35,7 @@ export const MALVERN_HILL: Scenario = {
     'After six days of battles, General McClellan\'s Union army has nearly reached his ships on the James River. His rear guard is on a long bare hill, behind more cannon than anybody in Virginia has ever seen in one place. ' +
     'General Lee believes that one more push will finish them. He has written an order. It could have been clearer.',
   history: MALVERN_HILL_HISTORY,
-  terrainNames: { river: 'Creek', water: 'James River', hill: 'Malvern Hill', house: 'Farm' },
+  terrainNames: { river: 'Creek', water: 'James River', hill: 'Malvern Hill', house: 'Farm', rock: 'Malvern Cliffs' },
   width: 22,
   height: 15,
   map: [
@@ -47,9 +47,9 @@ export const MALVERN_HILL: Scenario = {
     '.f.......===....f.~..f',
     '...........=......F.f.',
     '..o........=..o...~f..',
-    '.~.hhhhhhhh=hhhhh.~.f.',
-    '.~hhhhhhhhh=hhhhhh~f..',
-    '.~.hhh.hhhh=hh.h..~..f',
+    '.~Rhhhhhhhh=hhhhh.~.f.',
+    '.~Rhhhhhhhh=hhhhhh~f..',
+    '.~Rhhh.hhhh=hh.h..~..f',
     '..f...f..o.=..f...F.f.',
     '======================',
     'wwwwwwwwwwwwwwwwwwwwww',

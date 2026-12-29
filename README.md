@@ -923,7 +923,7 @@ Nobody won the real battle, so here either side can win by taking a place.
 
 - **Confederates** win by capturing Bushong's Hill with infantry by the end of turn 12, or by breaking the Union army (below 20%) after turn 9.
 - **Union** wins by holding the hill until then, or by breaking the Confederates (below 20%).
-- A cliff (`rock` terrain, `R` on a map) can be crossed by nobody and stood on by nobody. The Persian Gates of the second war are made of it.
+- A cliff (`rock` terrain, `R` on a map) can be crossed by nobody and stood on by nobody. Those above it and below it can fire at each other. A mountain (`mountain`, `^`) stops both men and shots. Boulders (`boulders`, `D`) are for units on foot, are good cover, and stop a shot.
 - A city wall (`wall` terrain, `M` on a map; a battle's `walls` gives its strength) is stood on only by the kinds made for it, until a kind that `batters` has brought a tile of it down to a breach (`breach`, `b`). A unit that `carries` another kind is a ship with those troops aboard, and lands them (`src/engine/works.ts`). RULES.md, 7, has the rules, and Tyre and Syracuse of the second war are built on them. A kind that batters leaves the walls of its own side (`walls.side`) alone.
 - Deep mud (`mud` terrain) takes foot soldiers 2 moves and horses and guns 3, and gives no cover. A storm from turn 5 on cuts fire from beyond the next tile, and fire back at an attacker, by 20%.
 - A Union Signal Corps unit stands on Bushong's Hill.

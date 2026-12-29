@@ -179,7 +179,7 @@ import { FACE_ACTIONS, menuOrder, ORDER_ACTIONS, orderAction } from '../ui/order
 import { armyTiles } from '../ui/turnView';
 import { makeSilhouette } from '../ui/silhouettes';
 import { stampFor, unitRow } from '../ui/unitRow';
-import { drawUnitTable, NOTE_LINES } from '../ui/unitTable';
+import { drawUnitTable, NOTE_LINES, unitTableHeight } from '../ui/unitTable';
 import { drawUnits } from '../ui/unitsPage';
 import { makeTabs } from '../ui/tabs';
 import { everyone, personNamed, type Person } from '@setting/scenario/people';
@@ -530,6 +530,9 @@ export class BattleScene extends Phaser.Scene {
   /** The messages in the log, each as the lines it takes in the panel. */
   private logWrapped: { entry: string; lines: string[] }[] = [];
   private logTop = 0;
+  /** How many of its rows are left empty, from the first, because the details of a unit reach down over them. */
+  private logCovered = 0;
+  private logLineH = 1;
   /** How many lines of the log fit above the buttons. */
   private logRoom = 0;
   /** The log opened upward, over the panel, while the mouse is on it. */
@@ -5165,7 +5168,10 @@ export class BattleScene extends Phaser.Scene {
       this.infoPlate.removeAll(true);
     }
     const under = MAP_Y + 222 + plate + this.showUnitHead(focus, MAP_Y + 222 + plate);
-    let top = under + this.showUnitTable(firing ? null : focus, under);
+    const row = focus && !firing ? unitRow(this.state, focus) : null;
+    const tall = (lines: number) => (row ? unitTableHeight(this, row, PANEL_W - 32, lines) + 8 : 0);
+    let lines = NOTE_LINES;
+    let top = under + tall(lines);
     if (crab) out.push(...this.crabDetails(crab));
     if (focus) {
       if (!firing) {
@@ -5209,7 +5215,7 @@ export class BattleScene extends Phaser.Scene {
       const silent = volleys === 0 && UNIT_STATS[focus.type].guns; // guns without ammunition: how well they would shoot does not matter
       const wet = !silent && isStorm(this.state) ? Math.round(wetPowder(this.state) * 100) : 0;
       // torrential rain is a storm too: both in one note of two lines, since four lines of weather ran over the log on a full card
-      if (wet && isHarsh(this.state)) out.push(`Torrential rain: -${wet}% damage beyond the next tile${WET.close ? ' and when firing back' : ''}, range 1 less, fields cost 1 more`);
+      if (wet && isHarsh(this.state)) out.push(`Torrential rain: -${wet}% damage past 1 tile${WET.close ? ' and when firing back' : ''}, range 1 less, fields cost 1 more`);
       else {
         if (wet) out.push(`${WET.name}: -${wet}% damage beyond the next tile${WET.close ? ', and when firing back' : ''}`);
         else if (!silent && hazeNow(this.state)) out.push(`Hard to see: -${Math.round(hazeNow(this.state) * 100)}% damage beyond the next tile`);
@@ -5319,12 +5325,21 @@ export class BattleScene extends Phaser.Scene {
       return this.infoText.y + this.infoText.height <= MAP_Y + INFO_END + 18;
     };
     // a unit with very much to say under its card gets by with fewer lines of notes on it, so that nothing is written over the log
-    for (let lines = NOTE_LINES - 1; !fit() && lines > 0 && focus && !firing; lines--) top = under + this.showUnitTable(focus, under, lines);
+    while (!fit() && lines > 1 && row) top = under + tall(--lines);
+    // (drawn once, when its size is known: a table drawn anew closes the heading that is pointed at)
+    this.showUnitTable(firing ? null : focus, under, lines);
     this.brief = focus && !firing ? { y: MAP_Y + 217 + plate, h: top - (MAP_Y + 217 + plate) } : null;
     // a unit with very much to say gets the line of the casualties too
     const clear = this.infoText.y + this.infoText.height <= MAP_Y + INFO_END;
     this.lossLine.setVisible(clear);
     this.lossText.setVisible(clear);
+    // and with more still, the upper rows of the log, whose newest lines are the lowest
+    const covered = Math.max(0, Math.min(this.logRoom, Math.ceil((this.infoText.y + this.infoText.height - this.logText.y) / this.logLineH)));
+    if (covered !== this.logCovered) {
+      this.logCovered = covered;
+      this.drawLog();
+      this.logBar.setVisible(!covered);
+    }
     this.linkCommanders(out, links);
     this.showSkulls(skulls);
     // always as low as under two lines, so that it stays put while the pointer wanders over the map, or over the list itself: a list that moves is drawn anew, and forgets what is pointed at
@@ -5383,8 +5398,26 @@ export class BattleScene extends Phaser.Scene {
       this.tableKey = key;
       this.unitTable.removeAll(true);
       this.tableH = row ? drawUnitTable(this, this.unitTable, row, PANEL_X + 16, y + 2, PANEL_W - 32, lines) + 8 : 0;
+      this.reopenHeading(!!row);
     }
     return this.tableH;
+  }
+
+  /** The heading that was pointed at when the table was drawn anew is still pointed at, and says what it means until the pointer leaves it. */
+  private reopenHeading(drawn: boolean) {
+    const open = this.unitTable.getData('open') as string | undefined;
+    if (!open) return;
+    const zone = this.unitTable.list.find((o) => o.name === open) as Phaser.GameObjects.Zone | undefined;
+    if (!drawn || !zone) return void this.unitTable.setData('open', undefined);
+    zone.emit('pointerover');
+    // (the pointer has not come over the new one, so nothing would tell when it leaves)
+    const watch = () => {
+      const at = pointIn(this.unitTable, this.input.activePointer);
+      if (zone.active && at.x >= zone.x && at.x < zone.x + zone.width && at.y >= zone.y && at.y < zone.y + zone.height) return;
+      this.input.off('pointermove', watch);
+      if (zone.active) zone.emit('pointerout');
+    };
+    this.input.on('pointermove', watch);
   }
 
   /** What the unit under the pointer is: a small picture, its name, its kind and strength. Returns the height used. */
@@ -5758,12 +5791,14 @@ export class BattleScene extends Phaser.Scene {
   private buildLog(x: number, y: number, w: number) {
     this.logWrapped = [];
     this.logTop = 0;
+    this.logCovered = 0;
     this.logTurn = '';
     this.tallLog = null;
     const text = this.add.text(x, y, 'Ag\nAg', { ...lettering(12), color: '#3a466e', lineSpacing: 1 });
     this.logText = text;
     const two = text.height;
     const line = two - text.setText('Ag').height;
+    this.logLineH = line;
     const stepper = !this.player && !this.state.scenario.tutorial; // built after this
     this.logRoom = Math.floor((GAME_H - (stepper ? 72 + STEPPER : 74) - y) / line);
     const h = this.logRoom * line;
@@ -5840,7 +5875,7 @@ export class BattleScene extends Phaser.Scene {
   private logLines = () => this.logWrapped.flatMap((m) => m.lines);
 
   private drawLog() {
-    this.logText.setText(shownLines(this.logWrapped.map((m) => m.lines), this.logTop, this.logRoom).join('\n'));
+    this.logText.setText(shownLines(this.logWrapped.map((m) => m.lines), this.logTop, this.logRoom).map((l, i) => (i < this.logCovered ? '' : l)).join('\n'));
   }
 
   /** Take in what is new in the log. It shows the end, unless the player has scrolled back: then it stays there until the other side moves. */

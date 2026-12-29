@@ -38,7 +38,7 @@
 // Main sources: Arrian, Anabasis 2.6 to 2.13; Curtius 3.8 to 3.12; Diodorus 17.32 to 17.37; Plutarch, Alexander 20 to 21;
 // Polybius 12.17 to 12.22; A. B. Bosworth, A Historical Commentary on Arrian's History of Alexander, volume 1 (1980).
 //
-// Map legend:  .=plain  w=the sea  h=mountainside, steep bank  F=Pinarus, waded  W=stockade  t=Issus  *=Darius's chariot
+// Map legend:  .=plain  w=the sea  h=mountainside, steep bank  F=Pinarus, waded  W=stockade  t=Issus  *=Darius's chariot  ^=the mountains
 
 import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 
@@ -72,7 +72,7 @@ export const ISSUS: Scenario = {
     '............F.........',
     '............F.........',
     'hh........hhF....hhh..',
-    'hhhhhhhhhhhhFhhhhhhhhh',
+    '^^^^^^^^hhhhF^^^^^^^^^',
   ],
   labels: [
     { text: 'Pinarus', aka: ['the stream', 'the river'], x: 12, y: 1.2, area: [[12, 1, 12, 14]] },

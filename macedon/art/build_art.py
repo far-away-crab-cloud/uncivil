@@ -51,6 +51,11 @@ EXTRAS = {'macedon': EXTRA, 'persia': EXTRA,
           'rome': dict(king=(1, 3), baggage=(3, 0), tent=(2, 3), herald=(2, 2), rest=(3, 2), centurion=(3, 1), princeps=(2, 0)),
           'carthage': dict(king=(2, 2), baggage=(3, 2), tent=(3, 1), herald=(3, 0), rest=(3, 3), ligurian=(0, 1))}
 SHEETS = {side: raw('sets', f'giants-{side}.png') for side in CELLS}
+# How they move: 8 frames of each whole sheet, side by side, as PixelLab animated them from it (the first is the sheet itself), and of the ships and engines,
+# laid out in the order of ENGINES, 4 to a row.
+FRAMES = 8
+ENGINES = ['galley', 'galley-tyre', 'ramship', 'transport', 'engine', 'chariot-indian', 'chariot-indian-red']
+MOVING = {name: raw('sets' if name in CELLS else 'siege', f'{"giants-" if name in CELLS else ""}{name}-moving.png') for name in (*CELLS, 'engines')}
 GROUND = 62  # the row under a figure's feet, as SET_GROUND in src/ui/figures.ts
 
 
@@ -62,9 +67,41 @@ def cell(side, at):
     return SHEETS[whose[0] if whose else side].crop((c * 64, r * 64, c * 64 + 64, r * 64 + 64))
 
 
-def standing(im):
-    """The figure with its feet on the row the game expects them on."""
-    box = im.getbbox()
+def moving(side, at, frame):
+    """The same figure in one frame of its motion."""
+    if isinstance(at, str):
+        whose, (r, c) = 'engines', divmod(ENGINES.index(at), 4)
+    else:
+        r, c, *other = at
+        whose = other[0] if other else side
+    return MOVING[whose].crop((frame * 256 + c * 64, r * 64, frame * 256 + c * 64 + 64, r * 64 + 64))
+
+
+def own_parts(im, still):
+    """The frame without what a neighbor on the sheet has put into its cell: a loose piece stays only where the still figure has something too."""
+    alpha, there, seen = im.getchannel('A').load(), still.getchannel('A').load(), set()
+    out = im.copy()
+    for start in ((x, y) for y in range(64) for x in range(64)):
+        if start in seen or alpha[start] < 128:
+            continue
+        piece, todo = [], [start]
+        seen.add(start)
+        while todo:
+            x, y = todo.pop()
+            piece.append((x, y))
+            for at in ((x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                if at not in seen and 0 <= at[0] < 64 and 0 <= at[1] < 64 and alpha[at] >= 128:
+                    seen.add(at)
+                    todo.append(at)
+        if sum(there[at] >= 128 for at in piece) < len(piece) / 4:
+            for at in piece:
+                out.putpixel(at, (0, 0, 0, 0))
+    return out
+
+
+def standing(im, like=None):
+    """The figure with its feet on the row the game expects them on, or moved as far as the figure `like` has to be."""
+    box = (like or im).getbbox()
     up = max(min(box[3] - GROUND, box[1]), 0)
     out = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
     out.paste(im, (0, -up))
@@ -72,15 +109,17 @@ def standing(im):
 
 
 def army_set():
-    sheet = Image.new('RGBA', (64 * len(KINDS), 64 * len(CELLS)), (0, 0, 0, 0))
+    sheet = Image.new('RGBA', (64 * len(KINDS), 64 * len(CELLS) * FRAMES), (0, 0, 0, 0))
     for row, side in enumerate(CELLS):
         for col, kind in enumerate(KINDS):
-            im = standing(cell(side, CELLS[side][kind]))
-            # the Persians and the Carthaginians face left, as their side does (macedon/src/sides.ts)
-            if side in FACES_LEFT:
-                im = im.transpose(Image.FLIP_LEFT_RIGHT)
-            sheet.paste(im, (col * 64, row * 64))
-    save(sheet, 'units', 'sets', 'giants.png')
+            still = cell(side, CELLS[side][kind])
+            for n in range(FRAMES):
+                im = standing(still if n == 0 else own_parts(moving(side, CELLS[side][kind], n), still), still)
+                # the Persians and the Carthaginians face left, as their side does (macedon/src/sides.ts)
+                if side in FACES_LEFT:
+                    im = im.transpose(Image.FLIP_LEFT_RIGHT)
+                sheet.paste(im, (col * 64, (row * FRAMES + n) * 64))
+    save(sheet.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE), 'units', 'sets', 'giants.png')
 
 
 def silhouettes():

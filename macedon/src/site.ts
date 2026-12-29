@@ -54,7 +54,7 @@ export const SITE_WORDS: SiteWords = {
     intro: `The battles of ${NAME} are fought with ${kinds.length} kinds of unit. A unit of foot on the map is about 1,500 men, and a unit of horse about 600. Here is each kind as the game draws it, for the Macedonians or the Romans and for the armies against them, with what it can do and how to use it.`,
   }),
   unitsEnd: '',
-  unitRows: 1,
+  unitRows: 8,
   players: { own: 'Lyre, flute, reed pipes, pan pipes, horns and a frame drum.', bugle: 'One trumpet.' },
   music: (n) => ({
     title: `The music of ${NAME}: the Song of Seikilos and ${n - 1} new tunes`,

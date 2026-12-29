@@ -58,7 +58,7 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 ### Attacking
 
 1. A unit may attack one enemy within its range.
-2. **Line of fire:** a unit cannot fire through cover, but it can fire from cover, and at a unit in cover. Woods, hills, farmhouses and villages block fire at anything 2 or more tiles away. So does a fort wall, which some battles call earthworks, a trench or breastworks, but only the fire of rifles: artillery, horse artillery and ships' guns fire over it. The shot is clear if one of the shortest ways of steps to the target has none of them in between. Other units do not block it.
+2. **Line of fire:** a unit cannot fire through cover, but it can fire from cover, and at a unit in cover. Woods, hills, farmhouses, villages, boulders and mountains block fire at anything 2 or more tiles away. Water and cliffs do not. So does a fort wall, which some battles call earthworks, a trench or breastworks, but only the fire of rifles: artillery, horse artillery and ships' guns fire over it. The shot is clear if one of the shortest ways of steps to the target has none of them in between. Other units do not block it.
    - Mortars, and mortar boats, fire over everything.
    - The walls of a fort do not block fire from inside it, or at it.
    - Earthworks that engineers dig, rifle pits, ditches and spiked logs block no fire at all.
@@ -476,6 +476,8 @@ A brigade goes by its name without its commander's, so the Iron Brigade is the s
 | Stumps and wire | -💀 | – | 2 | 3 | – | – | 2 | – | 1 | – | – |
 | Deep mud | – | – | 2 | 3 | 3 | 3 | 2 | – | 2 | – | – |
 | Cliff | – | – | – | – | – | – | – | – | – | – | – |
+| Mountain | – | – | – | – | – | – | – | – | – | – | – |
+| Boulders | ★★★ | – | 2 | – | – | – | 2 | – | 2 | – | – |
 | City wall | – | – | – | – | – | – | – | – | – | – | – |
 | Breach | – | – | – | – | – | – | – | – | – | – | – |
 | Objective | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
@@ -1014,6 +1016,7 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Iron spikes | -💀💀 | – | 2 | – | – | – | – | 2 |
 | Soft ground | – | – | 2 | 3 | – | 3 | – | 2 |
 | Cliff | – | – | – | – | – | – | – | – |
+| Mountain | – | – | – | – | – | – | – | – |
 | City wall | ★★★ | +1 | – | – | – | – | – | 1 |
 | Breach | ★ | – | 2 | – | – | – | – | 2 |
 | Objective | – | – | 1 | 1 | 1 | 1 | – | 1 |

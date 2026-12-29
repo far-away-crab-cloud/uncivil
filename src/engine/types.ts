@@ -44,7 +44,9 @@ export type Terrain =
   | 'spikes' // chevaux-de-frise: logs with sharpened stakes through them, set by engineers
   | 'wire' // telegraph wire strung between stumps, at the height of a knee
   | 'mud' // a plowed field after days of rain: slow going, and nowhere to hide
-  | 'rock' // a cliff or a mountainside too steep to climb: nobody crosses it, and nobody stands on it
+  | 'rock' // a cliff too steep to climb: nobody crosses it, and nobody stands on it, but those above and below can fire at each other
+  | 'mountain' // nobody crosses it either, and no shot goes over it
+  | 'boulders' // rocks as big as a house: men on foot climb in among them, and nobody else
   | 'wall' // a city's wall: only those who man it stand on it, and it stands until it is battered down (works.ts)
   | 'breach' // what is left of it then: a slope of rubble that anybody on foot can climb
   | 'objective';

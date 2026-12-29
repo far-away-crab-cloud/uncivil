@@ -245,7 +245,7 @@ test('the details say why a shot is blocked, that a unit is stunned, and what a 
   await point(6, 8);
   await game.sees(/Cover in between: .* cannot hit it from here/);
   await point(8, 6);
-  await game.sees(/Stunned by artillery: cannot fire back this turn/);
+  await game.sees(/Stunned: cannot fire back this turn/);
   await game.clickTile(6, 6);
   await game.press('Attack');
   await point(8, 6);

@@ -19,6 +19,12 @@ const SHEET_URL = new URL('../assets/tiles/terrain.png', import.meta.url).href;
 const OWN = 'map-tiles-own';
 const FORT = 'fort-sumter';
 const FORT_URL = new URL('../assets/tiles/fort-sumter.png', import.meta.url).href;
+/** Mountains, boulders and cliffs, a tile of 32x32 each: the same in every terrain style. */
+const ROCKS = 'rocks';
+const ROCKS_URL = new URL('../assets/tiles/rocks.png', import.meta.url).href;
+const PEAKS = [0, 1, 2, 3, 4];
+const BOULDERS = [5, 6, 7, 8];
+const CRAGS = [9, 10, 11, 12];
 const FORT_SIZE = { w: 160, h: 145, above: 5 };
 /** The sheet of a terrain style has the fort under the tiles, from this row on. */
 const FORT_ROW = 608;
@@ -103,6 +109,7 @@ const DIAGONALS = [[1, -1], [1, 1], [-1, 1], [-1, -1]] as const;
 export function loadMapTiles(scene: Phaser.Scene) {
   if (!scene.textures.exists(SHEET)) scene.load.image(SHEET, SHEET_URL);
   if (!scene.textures.exists(FORT)) scene.load.image(FORT, FORT_URL);
+  if (!scene.textures.exists(ROCKS)) scene.load.image(ROCKS, ROCKS_URL);
   if (OWN_TILES && !scene.textures.exists(OWN)) scene.load.image(OWN, OWN_TILES);
   const style = getTerrainStyle();
   if (style !== 'original') void loadStyle(style);
@@ -295,6 +302,12 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
   };
 
   const { fortSumter, coast } = state.scenario;
+  const rocks = scene.textures.exists(ROCKS) ? (scene.textures.get(ROCKS).getSourceImage() as HTMLImageElement) : null;
+  /** One of the rocks, its foot at the foot of the tile, and wider and higher than it by `scale`. */
+  const rock = (i: number, x: number, y: number, scale: number) => {
+    const w = 2 * Math.round((size * scale) / 2);
+    if (rocks) g.drawImage(rocks, i * S, 0, S, S, x * size + (size - w) / 2, (y + 1) * size - w, w, w);
+  };
   const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height;
   /** Part of the sea, also under a wharf or a trestle. */
   const sea = (x: number, y: number): boolean => {
@@ -626,7 +639,11 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         break;
       }
       case 'rock': {
-        // grey rock in ledges, lit from the upper left, with a dark foot where it meets open ground
+        if (rocks) {
+          rock(pick(CRAGS, x, y), x, y, 1.25);
+          break;
+        }
+        // without the picture: grey rock in ledges, lit from the upper left, with a dark foot where it meets open ground
         const same = (dx: number, dy: number) => at(x + dx, y + dy) === 'rock';
         px(x, y, 0, 0, T, T, snow ? '#8f96a0' : '#7d766c');
         for (let i = 0; i < 5; i++) {
@@ -641,6 +658,12 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         if (!same(0, -1)) px(x, y, 0, 0, T, 1, snow ? '#f2f5f8' : '#b8afa0');
         break;
       }
+      case 'mountain':
+        rock(pick(PEAKS, x, y), x, y, 1.35);
+        break;
+      case 'boulders':
+        rock(pick(BOULDERS, x, y), x, y, 1.1);
+        break;
       case 'wall': {
         // a city wall seen from above: the walk along its top, courses of stone, and battlements on every side that is not more wall
         const joins = (dx: number, dy: number) => at(x + dx, y + dy) === 'wall' || at(x + dx, y + dy) === 'breach';

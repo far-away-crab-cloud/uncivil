@@ -273,7 +273,13 @@ export function turnOver(turns: number[], steps: number, at: number, by: 1 | -1)
  */
 export function battleAsSaved(sc: Scenario, saved: { state: { objectives?: unknown }; replay?: unknown }): Scenario {
   const r = saved.replay;
-  if (r && typeof r === 'object') return battleBefore(sc, Number((r as Partial<Replay>).fires ?? 0));
+  if (r && typeof r === 'object') {
+    // on the ground that it began on: what has been a mountain since may have a unit standing on it
+    const { map, labels, fires } = r as Partial<Replay>;
+    const then = battleBefore(sc, Number(fires ?? 0));
+    if (!Array.isArray(map) || !map.length || map.join() === sc.map.join() || map.length !== sc.height || map.some((row) => typeof row !== 'string' || row.length !== sc.width)) return then;
+    return { ...then, map, labels: Array.isArray(labels) ? labels : then.labels, oldMap: stamp(map.join()) };
+  }
   const ids = Array.isArray(saved.state.objectives) ? saved.state.objectives.map((o) => (o as { id?: unknown } | null)?.id) : [];
   return ids.length === sc.objectives.length && ids.every((id, i) => id === sc.objectives[i].id) ? sc : battleBefore(sc, 0);
 }

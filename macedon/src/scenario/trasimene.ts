@@ -27,7 +27,7 @@
 //
 // Sources: Polybius, Histories 3.80 to 3.86; Livy 22.3 to 22.7, both read in translation.
 //
-// Map legend:  .=plain  h=hills  f=olive trees  w=the lake  ==the shore road
+// Map legend:  .=plain  h=hills  f=olive trees  w=the lake  ==the shore road  ^=the mountains of Cortona
 
 import { dressed } from '@core/war/peoples';
 import type { AIOrder, GameState, Side } from '@core/engine/types';
@@ -53,7 +53,7 @@ export const TRASIMENE = dressed({
   width: 22,
   height: 12,
   map: [
-    'hhhfhhhhfhhhhhhfhhhhhh',
+    '^^^^^^^^^^^^^^^^^^^^^^',
     'hhhhhhhhhh.hhhhhhhhhhh',
     'hhhh...hh...hh...hhhhh',
     'hhh..f.........f..hhhh',

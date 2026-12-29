@@ -68,7 +68,7 @@ test('woods still stop a gun, and spiked logs and dug earthworks stop nothing', 
   const { s, put } = sevenPines();
   const guns = put('u_bailey', 8, 9);
   const enemy = put('c_garland', 6, 9);
-  for (const [ground, clear] of [['woods', false], ['house', false], ['hill', false], ['town', false], ['spikes', true], ['works', true]] as const) {
+  for (const [ground, clear] of [['woods', false], ['house', false], ['hill', false], ['mountain', false], ['boulders', false], ['rock', true], ['town', false], ['spikes', true], ['works', true]] as const) {
     setTerrain(s, { x: 7, y: 9 }, ground);
     expect(canFireAt(s, guns, guns, enemy), ground).toBe(clear);
     expect(clearShot(s, guns, enemy, { type: 'sharpshooter' }), `a rifle, ${ground}`).toBe(clear);

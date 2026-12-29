@@ -2,6 +2,20 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.0.0
+
+- **What is new since 1.0.8** is in short here. The versions below have the details.
+- **A second game: Rather Ancient**, at uncivil.zaptillion.net/macedon/. It has fourteen battles, from Chaeronea in 338 BC to Zama in 202 BC, with Alexander, Darius, Hannibal and Scipio among the commanders, and either side can be led. It has phalanxes, elephants, chariots, sieges with city walls and siege engines, units that move while they wait for orders, and music of its own.
+- **Both armies have a commander.** The computer chooses an objective, gathers its army and attacks together. The army that defends watches where the attackers really are, and goes to help where they are stronger. On Normal and Hard its units plan their attacks together.
+- **Muskets and bayonets.** Infantry fires at an enemy 2 tiles away, and uses the bayonet, which does more damage, on one beside it. Every kind of unit has a base damage, an armor and a toughness on its card.
+- **Mountains, cliffs and boulders.** Nobody can cross a mountain or fire over it. Nobody can cross a cliff either, but units can fire up and down it. Only units on foot can climb in among boulders, which are good cover. They are on the maps where the real ground had them: Devil's Den at Gettysburg, the bluffs of Malvern Hill and Burnside's Bridge, and the mountains of Issus, Chaeronea, Lake Trasimene and the Persian Gates.
+- **Longer marches.** Infantry goes 4 tiles and cavalry 7. Cavalry that comes from 2 tiles away or more charges, for 25% more damage in the open.
+- **A commander who falls shakes the units under them.** Each makes a nerve check, and may run.
+- **Nobody runs out of ammunition**, and there are fewer switches under Advanced rules.
+- **Orders to several units at once.** Drag a box over them, or hold Shift and click them. **Attack move** sends units to a far place and has them attack whoever they meet on the way.
+- **Show commander orders**, under Testing in the Advanced rules, puts on the map what each commander tells their units, also in a replay.
+- **A battle that was saved in 1.0.8 can be played on**, by the rules of 2.0.0. Replays end as they did.
+
 ## 1.30.0
 
 - **The computer plans its attacks together,** on Normal and Hard, for either army and in both games. Before each attack its commander looks at everyone who has yet to act: which enemy two or more of them can destroy between them, who gives up the least to do it, and which of these gains the most. They then attack one after the other. After every attack he plans again. On Easy each unit still chooses for itself.

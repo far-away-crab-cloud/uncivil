@@ -15,7 +15,7 @@ It has six battles, Chaeronea (August, 338 BC), the Granicus (May, 334 BC), Issu
 
 ## What is made
 
-- The units: eleven kinds, one sheet of big heads for each army (`macedon/art/pixellab/sets/`), cut into `units/sets/giants.png` and the silhouettes by `macedon/art/build_art.py`.
+- The units: eleven kinds, one sheet of big heads for each army and one of its motion (`macedon/art/pixellab/sets/`), cut into `units/sets/giants.png` and the silhouettes by `macedon/art/build_art.py`.
 - The crab: a giant of bronze, after Talos, with its own pictures (`macedon/src/assets/crab`), words (`macedon/src/ui/crab.ts`) and boss music (`macedon/src/audio/crabTune.ts`). It walks in jerks, as in the old stop-motion films, and creaks.
 - The people: sixteen portraits (`portraits/portraits-1.png`). Nobody knows what most of them looked like, and the game says so.
 - The main menu: the two kings, the backdrop, the stripes and the logo.
@@ -83,7 +83,7 @@ A second war in this game, 218 to 202 BC, with a campaign for Rome and one for C
 - [x] **The Metaurus, 207 BC**: Nero goes round behind the Roman army. The computer against itself, 16 games: 8 each, with Hasdrubal's foot at 95. At 85, with one Roman unit more and one of Ligurians less, Rome won all 16.
 - [x] **Syracuse, 213 BC**: the assault that Archimedes beat off. The computer against itself, 16 games: Syracuse 9, Rome 7. With a third set of engines and a wall of 25 Rome won none.
 - [x] **Pictures on the scrolls** of all seven battles, old prints and paintings in the public domain (`macedon/src/assets/papers/CREDITS.md`), and of Alexander's battles too. A test sees to it that every battle has one whichever side wins.
-- [ ] **Units that move.** Every big head here is one still picture. Some of the Civil War's sets have eight pictures for each unit, the frames of its motion (`uncivil/src/assets/units/sets/sets.txt`): the ancient units can have the same later.
+- [x] **Units that move.** Each big head has eight pictures, the frames of its motion: `animate_image` of PixelLab on each whole sheet, with the sheet itself as the first and the last frame (`giants-*-moving.png` and `siege/engines-moving.png` in `macedon/art/pixellab`), put together by `macedon/art/build_art.py`.
 - [ ] Appian on Zama has not been read directly, only Polybius and Livy.
 
 ## What history does not settle

@@ -13,7 +13,7 @@ export const STYLE_NAMES: Record<UnitStyle, string> = { modern: 'Original', gian
 
 export const STYLE_NOTES: Record<UnitStyle, string> = {
   modern: '',
-  giants: 'One big cartoon soldier for each unit, easy to see from far away.',
+  giants: 'One big cartoon soldier for each unit, easy to see from far away. They move.',
   traditional: '',
 };
 
