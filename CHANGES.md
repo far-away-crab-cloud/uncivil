@@ -2,6 +2,15 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.19.0
+
+- **Rather Ancient: base damage, armor and toughness.** Every kind of unit now has these numbers, on its card and on the Unit types screen, in place of a table of more than 400. Armor comes off every hit, and each point of toughness takes 10% off what is left. So legionaries beat Gauls who are tougher than they are but wear nothing, and arrows do little to men in bronze.
+- **Melee and ranged damage are two numbers.** Archers, slingers and javelineers hurt from a distance and are poor hand to hand. Archers and slingers now fight back when somebody reaches them. The riders of an elephant shoot 2 tiles, though not hard.
+- **Legionaries throw their javelins**: at a unit 2 tiles away, twice in a battle. Their card counts them. Then it is the sword.
+- **Armor slows men down.** On foot a unit moves 4 tiles, or 3 with heavy armor or pikes. So levies, archers and wall guards move 1 tile farther than they did.
+- **Archers and wall guards reach 3 tiles**, one more than javelineers.
+- **Luck counts for less there**: a hit is at most 10% more or less than expected.
+
 ## 1.17.0
 
 - **Rather Ancient's Archives are sorted by era.** Alexander's wars and Rome's wars with Carthage are kept apart. The armies and the achievements are in lists by era, and Unit types, People and Places have a box to choose one, or all.

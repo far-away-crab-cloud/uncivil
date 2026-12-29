@@ -237,7 +237,7 @@ describe('what the screens need of a siege', () => {
     for (const type of ['galley', 'ramship', 'transport', 'garrison', 'engine'] as const) expect(UNIT_NOTES[type].group, type).toBe('Sieges');
     expect(can('ramship', 'batters') && can('engine', 'batters') && can('ramship', 'sails')).toBe(true);
     // an engine throws a stone; the men on the wall shoot arrows
-    expect([UNIT_LOOKS.engine.strikes, UNIT_LOOKS.garrison.strikes]).toEqual(['stone', 'arrows']);
+    expect([UNIT_LOOKS.engine.strikes, UNIT_LOOKS.garrison.far]).toEqual(['stone', 'arrows']);
   });
 });
 

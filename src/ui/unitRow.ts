@@ -2,6 +2,7 @@
 
 import type { GameState, Unit } from '../engine/types';
 import { UNIT_STATS } from '../engine/data';
+import { hitOf, throwsLeft } from '../engine/hits';
 import { keepsTaking, attackRange, displayHp, fights as canFight, hasRule, isAground, isBoat, neighbors, spent, takesNoOrders, unitAt } from '../engine/rules';
 import { isOut, throwsRocks, VOLLEYS, volleysLeft } from '../engine/ammo';
 import { powderLeft, usesPowder } from '../engine/blaze';
@@ -14,6 +15,8 @@ import { can } from '../engine/kinds';
 import { UNIT_NOTES } from '@setting/ui/unitNotes';
 
 export interface UnitRow {
+  /** What its kind does and withstands, where the war has such numbers (engine/hits.ts). */
+  hit?: { melee: string; /** With how many tiles away in brackets. */ ranged: string; armor: number; toughness: number };
   health: string;
   move: string;
   range: string;
@@ -61,6 +64,8 @@ function supplyLeft(state: GameState, unit: Unit, fights: boolean): string {
   if (can(unit.type, 'heals')) return `${Math.ceil(aidLeft(state, unit) / 10)}/${aidTotal(state, unit) / 10}`;
   if (usesPowder(state, unit)) return String(powderLeft(state));
   if (throwsRocks(state, unit)) return 'Rocks';
+  const throws = throwsLeft(state, unit);
+  if (throws !== null) return `${throws}/${hitOf(unit.type)!.far!.throws}`;
   const volleys = volleysLeft(state, unit);
   return volleys !== null ? `${volleys}/${VOLLEYS[unit.type]}` : fights ? '∞' : '–';
 }
@@ -138,8 +143,12 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   // a ship with troops aboard says which: they are what lands
   if (unit.carries) always(`Aboard: ${UNIT_STATS[unit.carries].label}`);
   if (kind) always(kind);
+  if (throwsLeft(state, unit) === 0) notes.push('Has thrown all it had: hand to hand only');
   if (!fights && volleysLeft(state, unit) !== 0) always(hasMorale(state) ? `Cannot fight: no fire back${nerve ? '' : ', no nerve checks'}` : 'Cannot fight'); // or the panel says why: it is out of ammunition
+  // a replay from before there were such numbers goes by others
+  const hit = state.scenario.oldHits ? null : hitOf(unit.type);
   return {
+    ...(hit ? { hit: { melee: hit.damage && fights ? String(hit.damage) : '–', ranged: hit.far && max > 1 ? `${hit.far.damage} (${max > 2 ? `${Math.max(2, min)}–${max}` : max})` : '–', armor: hit.armor, toughness: hit.toughness } } : {}),
     health: `${displayHp(unit)}/10`,
     move: String(moveOf(state, unit)),
     range: !fights ? '–' : min === max ? String(min) : `${min}–${max}`,

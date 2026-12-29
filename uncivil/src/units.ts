@@ -2,6 +2,7 @@
 // The rules (src/engine) ask for what a kind can do, never for a kind by its name: another war brings a file like this one.
 
 import type { TerrainInfo, UnitStats } from '@core/engine/data';
+import type { Hit } from '@core/engine/hits';
 import type { Terrain } from '@core/engine/types';
 
 /** Every kind of unit. A new one also goes on the Unit types screen, with its notes in ui/unitNotes.ts, how it sounds in ui/unitLooks.ts and its pictures in ui/unitPictures.ts, even if it cannot fight. */
@@ -209,6 +210,9 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     description: 'Wooden "timberclad" steamers with heavy guns. Faster than the ironclads but far easier to hurt. They keep to deep water.',
   },
 };
+
+/** A damage, an armor and a toughness for each kind (src/engine/hits.ts). This war has the table below instead. */
+export const HITS: Record<UnitType, Hit> | null = null;
 
 /**
  * Base damage (% of a full-strength defender) a full-strength attacker deals

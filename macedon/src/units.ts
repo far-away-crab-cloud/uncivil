@@ -2,7 +2,11 @@
 // The rules (src/engine) ask for what a kind can do, never for a kind by its name.
 
 import type { TerrainInfo, UnitStats } from '@core/engine/data';
+import type { Hit } from '@core/engine/hits';
 import type { Terrain } from '@core/engine/types';
+
+/** For replays from before HITS. */
+export { BASE_DAMAGE } from './oldDamage';
 
 /** Every kind of unit. A new one also needs its notes (ui/unitNotes.ts), how it sounds (ui/unitLooks.ts) and its pictures (ui/unitPictures.ts). */
 export type UnitType = 'pike' | 'guard' | 'hoplite' | 'levy' | 'lancer' | 'lighthorse' | 'horsearcher' | 'javelin' | 'archer' | 'chariot' | 'elephant' | 'galley' | 'ramship' | 'transport' | 'garrison' | 'engine' | 'hero' | 'legion' | 'triarii' | 'warband' | 'slinger';
@@ -10,6 +14,10 @@ export type UnitType = 'pike' | 'guard' | 'hoplite' | 'levy' | 'lancer' | 'light
 /** The kind that stands for men on foot: the computer measures the way to a place as they would walk it. */
 export const FOOT: UnitType = 'hoplite';
 
+/**
+ * Men on foot move 4 tiles and horses 7, and armor of 3 or more (HITS below) costs them 1. The phalanx is the one exception: it is
+ * slow for its pikes. Chariots, elephants, ships and engines have numbers of their own.
+ */
 export const UNIT_STATS: Record<UnitType, UnitStats> = {
   pike: {
     label: 'Phalanx',
@@ -50,7 +58,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
   levy: {
     label: 'Levies',
-    move: 3,
+    move: 4,
     minRange: 1,
     maxRange: 1,
     indirect: false,
@@ -113,9 +121,9 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
   archer: {
     label: 'Archers',
-    move: 3,
+    move: 4,
     minRange: 1,
-    maxRange: 2,
+    maxRange: 3,
     indirect: true,
     guns: false,
     canCapture: false,
@@ -140,14 +148,15 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     label: 'Elephants',
     move: 3,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
+    rangeBefore: 1,
     indirect: false,
     guns: false,
     canCapture: false,
     value: 14,
     nerve: 6,
     can: ['frightensHorses'],
-    description: 'Horses that have never met one will not go near it. Hit hard, it may turn and run through its own side.',
+    description: 'A driver, and riders with bows and javelins on its back. Horses that have never met one will not go near it. Hit hard, it may turn and run through its own side.',
   },
   galley: {
     label: 'War galleys',
@@ -190,9 +199,10 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
   garrison: {
     label: 'Wall guards',
-    move: 3,
+    move: 4,
     minRange: 1,
-    maxRange: 2,
+    maxRange: 3,
+    rangeBefore: 2,
     indirect: false,
     guns: false,
     canCapture: true,
@@ -217,7 +227,8 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     label: 'Legionaries',
     move: 3,
     minRange: 1,
-    maxRange: 1,
+    maxRange: 2,
+    rangeBefore: 1,
     indirect: false,
     guns: false,
     canCapture: true,
@@ -262,7 +273,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     canCapture: false,
     value: 8,
     nerve: 5,
-    description: 'Men of the Balearic Islands, who learn it as boys: their mothers put their bread up as the target. They throw farther than a bow of these armies shoots.',
+    description: 'Men of the Balearic Islands, who learn it as boys: their mothers put their bread up as the target. They throw as far as a bow of these armies shoots.',
   },
   // one person, and the guard around him: Alexander with the Royal Squadron, the Great King with his Kinsmen
   hero: {
@@ -280,61 +291,49 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
 };
 
+const FOOT_AT_SHIPS = { ships: 0.5 };
+/** Javelins and arrows bring down the drivers of chariots and elephants. */
+const AT_DRIVERS = { elephants: 1.5, chariots: 1.5 };
 /**
- * What every number in the table below is multiplied by. Men with shields, fighting hand to hand, wear each other down more slowly
- * than the table's first numbers had it: with those, half of both armies was gone in four turns. With half of them a battle lasts the day.
+ * What each kind does and withstands (src/engine/hits.ts). Armor is what they wear and carry: 4 is a great shield, a helmet and
+ * a body of bronze or mail, 0 is a tunic. Toughness is how hard they are to beat apart from that: depth of ranks, size, a guard who
+ * takes the blows. 1 is the least. Foot against foot has no multiplier: the three numbers settle it.
  */
-export const HAND_TO_HAND = 0.5;
-
-/** A hero is as well mounted as heavy cavalry, and has his guard to take the blows: he takes this much of what it would. */
-const HERO_HARDY = 0.75;
-
-const row = (pike: number, guard: number, hoplite: number, levy: number, lancer: number, lighthorse: number, horsearcher: number, javelin: number, archer: number, chariot: number, elephant: number, ship = 0, garrison = javelin, engine = archer, hero = lancer * HERO_HARDY, legion = guard, triarii = hoplite, warband = (hoplite + levy) / 2, slinger = archer): Record<UnitType, number> => {
-  // a ship is hit the same whatever she carries, unless a row of its own says otherwise below
-  const all = { pike, guard, hoplite, levy, lancer, lighthorse, horsearcher, javelin, archer, chariot, elephant, galley: ship, ramship: ship, transport: ship, garrison, engine, hero, legion, triarii, warband, slinger };
-  for (const k of Object.keys(all) as UnitType[]) all[k] = Math.round(all[k] * HAND_TO_HAND);
-  return all;
-};
-
-/**
- * Base damage (% of a full-strength defender) a full-strength attacker deals on open ground, before what each kind can do
- * is counted. Rows are attackers, columns are defenders, in the order of UnitType, as far as the elephants:
- * after them come what a ship takes, what the men on a wall take, and what siege engines take. Men on a wall are hit like javelineers and engines like
- * archers where a row does not say, and a hero takes three quarters of what heavy cavalry does. Legionaries are hurt as guards are, behind the
- * same kind of shield, triarii as hoplites, warriors halfway between hoplites and levies, and slingers as archers. Horses, chariots and elephants do nothing to a ship.
- */
-export const BASE_DAMAGE: Record<UnitType, Record<UnitType, number>> = {
-  pike: row(40, 40, 42, 55, 40, 40, 30, 40, 50, 45, 25, 10),
-  guard: row(38, 40, 42, 55, 38, 42, 32, 45, 52, 45, 25, 10),
-  hoplite: row(34, 36, 40, 52, 34, 38, 28, 42, 50, 40, 22, 10),
-  levy: row(18, 18, 22, 35, 18, 22, 15, 28, 35, 25, 10, 6),
-  // a charge of lances breaks light troops, and does little to a hedge of pikes
-  lancer: row(25, 35, 36, 60, 40, 50, 50, 60, 65, 50, 15),
+export const HITS: Record<UnitType, Hit> = {
+  // its pikes keep the enemy off; its shield is small
+  pike: { class: 'foot', damage: 20, armor: 2, toughness: 3, versus: FOOT_AT_SHIPS },
+  guard: { class: 'foot', damage: 21, armor: 3, toughness: 2, versus: FOOT_AT_SHIPS },
+  hoplite: { class: 'foot', damage: 20, armor: 4, toughness: 1, versus: FOOT_AT_SHIPS },
+  levy: { class: 'foot', damage: 14, armor: 1, toughness: 1, versus: FOOT_AT_SHIPS },
+  // each man carries two pila to throw, and then there is the sword (Polybius 6.23); and it opens its ranks for elephants
+  legion: { class: 'foot', damage: 21, far: { damage: 14, versus: FOOT_AT_SHIPS, throws: 2 }, armor: 4, toughness: 2, versus: { elephants: 1.25, ...FOOT_AT_SHIPS } },
+  // long spears, for whoever comes on a horse
+  triarii: { class: 'foot', damage: 21, armor: 4, toughness: 1, versus: { horse: 1.25, ...FOOT_AT_SHIPS } },
+  // Gauls and Iberians: as hard to beat as a phalanx, and with nothing on that would stop a sword
+  warband: { class: 'foot', damage: 18, armor: 0, toughness: 3, versus: FOOT_AT_SHIPS },
+  // arrows, stones and hot sand from the wall: worst for the ships that must lie under it
+  garrison: { class: 'foot', damage: 14, far: { damage: 14, versus: { ships: 1.5 } }, armor: 2, toughness: 1, versus: { ships: 1.5 } },
+  // they throw and shoot for their living, and have a knife for the rest
+  javelin: { class: 'light troops', damage: 10, far: { damage: 14, versus: AT_DRIVERS }, armor: 0, toughness: 2 },
+  archer: { class: 'light troops', damage: 8, far: { damage: 14, versus: AT_DRIVERS }, armor: 0, toughness: 1 },
+  slinger: { class: 'light troops', damage: 8, far: { damage: 13 }, armor: 0, toughness: 1 },
+  // horses will not go near an elephant, or into the sea
+  lancer: { class: 'horse', damage: 22, armor: 3, toughness: 2, versus: { elephants: 0.5, ships: 0 } },
+  lighthorse: { class: 'horse', damage: 18, armor: 0, toughness: 2, versus: { foot: 0.75, elephants: 0.5, ships: 0 } },
+  horsearcher: { class: 'horse', damage: 10, far: { damage: 14, versus: { ships: 0 } }, armor: 0, toughness: 2, versus: { ships: 0 } },
   // Alexander at the Granicus: whatever he rides at, he rides through, the hedge of pikes excepted
-  hero: row(32, 46, 48, 70, 48, 58, 58, 68, 72, 55, 24),
-  lighthorse: row(15, 20, 22, 40, 28, 38, 42, 50, 55, 45, 10),
-  horsearcher: row(15, 15, 18, 28, 20, 25, 25, 25, 28, 30, 25),
-  // javelins bring down the drivers of chariots and elephants
-  javelin: row(18, 18, 20, 30, 22, 26, 22, 28, 30, 50, 40, 20),
-  archer: row(18, 18, 20, 32, 22, 26, 24, 28, 30, 45, 35, 22),
-  chariot: row(30, 35, 40, 60, 25, 25, 20, 20, 30, 30, 10),
-  elephant: row(35, 35, 40, 55, 50, 50, 30, 25, 30, 40, 35),
-  // two javelins, and then the sword: as good as anybody face to face, and better than most against elephants, whom it opens its ranks for
-  legion: row(36, 40, 42, 55, 36, 40, 30, 45, 52, 45, 32, 10),
-  triarii: row(36, 38, 42, 54, 44, 48, 34, 42, 50, 45, 30, 10),
-  warband: row(28, 32, 36, 48, 28, 34, 26, 44, 50, 36, 18, 8),
-  // a lead bullet goes through nobody's shield: men in armor are bruised, and everybody else is hurt
-  slinger: row(14, 14, 16, 28, 18, 24, 22, 26, 28, 34, 24, 14),
+  hero: { class: 'horse', damage: 25, armor: 4, toughness: 3, versus: { elephants: 0.75, ships: 0 } },
+  // riders with bows and javelins are well known of the Indian ones. Whether Carthage's smaller ones carried more than a driver is disputed
+  chariot: { class: 'chariots', damage: 14, armor: 0, toughness: 2, versus: { foot: 1.5, ships: 0 } },
+  // light troops get out of its way
+  elephant: { class: 'elephants', damage: 18, far: { damage: 10, versus: { ships: 0 } }, armor: 0, toughness: 4, versus: { horse: 1.5, 'light troops': 0.75, ships: 0 } },
   // the ram at the bow for other ships, and the archers on deck for everybody else
-  galley: { ...row(14, 14, 14, 20, 14, 16, 14, 18, 20, 16, 10, 40, 16, 16), ramship: 25, transport: 28 },
-  // it does nothing to men on land but shoot at them, and a great deal to those on the wall that it rams from under them
-  ramship: { ...row(6, 6, 6, 10, 6, 6, 6, 8, 10, 8, 4, 10, 8, 8), garrison: 120 },
-  transport: row(8, 8, 8, 12, 8, 8, 8, 10, 12, 10, 5, 10, 10, 10),
-  // arrows, stones and hot sand from the wall: worst for the ships that must lie under it, and least for armored men who have got up to them
-  garrison: { ...row(14, 14, 16, 26, 24, 28, 24, 28, 30, 40, 25, 22, 30, 34), ramship: 15, transport: 15 },
-  // a stone of half a hundredweight: whoever it comes down on is as good as gone, but it seldom comes down where it was aimed
-  // (halved like the rest of the table, though this is no fighting hand to hand: about two thirds of a whole unit in the open)
-  engine: row(220, 220, 220, 230, 220, 230, 220, 230, 230, 220, 200, 210, 230, 220),
+  galley: { class: 'ships', damage: 12, armor: 0, toughness: 4, versus: { ships: 2 } },
+  // the men on the wall go down with it
+  ramship: { class: 'ships', damage: 8, armor: 0, toughness: 4, versus: { ships: 1.5 }, exactly: { garrison: 75 } },
+  transport: { class: 'ships', damage: 9, armor: 0, toughness: 4 },
+  // a stone of half a hundredweight; and the engine itself is built of beams
+  engine: { class: 'engines', damage: 0, far: { damage: 70 }, armor: 3, toughness: 3, crushes: true },
 };
 
 const I = Infinity;

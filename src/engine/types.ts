@@ -123,6 +123,8 @@ export interface Unit {
   replied?: boolean;
   /** How many times it has fired back this turn: each one after the first takes a nerve check, harder each time (morale.ts). */
   replies?: number;
+  /** How many of its throws it has used in this battle, for a kind that carries only so many (hits.ts). */
+  thrown?: number;
   /** It failed that check: it does not fire back again this turn. */
   silent?: boolean;
   /** Dazed by a mine: it cannot fire back, nor do anything on its side's next turn. */
@@ -400,6 +402,8 @@ export interface Scenario {
    * objective helps to take it; and cavalry gets nothing for a ride of 3 tiles.
    */
   oldPivot?: boolean;
+  /** A replay from before 1.19.0, in a war whose kinds of unit had a table of damage in place of numbers of their own (hits.ts). */
+  oldHits?: boolean;
   /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */
   oldRout?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */

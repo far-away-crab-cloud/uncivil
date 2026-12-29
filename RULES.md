@@ -656,7 +656,7 @@ Only for whoever presses Get crabby. While it lives the war waits: the armies ca
 
 ## 16. Rules that no unit of this war uses
 
-The engine under this game is made for other wars too, and eight of its rules are for kinds of unit, and of ground, that the Civil War does not have. A war says which of its kinds each belongs to: for the ancient game, Rather Ancient, [macedon/RULES.md](macedon/RULES.md) has the units, their damage and the battles.
+The engine under this game is made for other wars too, and eight of its rules are for kinds of unit, and of ground, that the Civil War does not have. A war says which of its kinds each belongs to: for the ancient game, Rather Ancient, [macedon/RULES.md](macedon/RULES.md) has the units, their damage and the battles. There a hit is not looked up in a table: each kind has a base damage, an armor and a toughness.
 
 1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
 2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.

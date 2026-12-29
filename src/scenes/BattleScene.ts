@@ -315,6 +315,9 @@ function dottedBox(g: Phaser.GameObjects.Graphics, x: number, y: number, w: numb
 }
 const SHELL_MS = 380; // artillery shell flight
 
+/** What is seen and heard of its attack: a kind may throw from a distance and use the sword close by. */
+const strikeOf = (type: UnitType, from: Point, to: Point) => (manhattan(from, to) > 1 && UNIT_LOOKS[type].far) || UNIT_LOOKS[type].strikes;
+
 interface Shooter {
   type: UnitType;
   power: number; // 0-1
@@ -1892,7 +1895,7 @@ export class BattleScene extends Phaser.Scene {
     }
     if (outcome.stray && !outcome.attack) {
       this.showFire(shooter, attacker, outcome.stray);
-      sfx.play((s, t) => s.strike(t, UNIT_LOOKS[shooter.type].strikes, shooter.power, UNIT_LOOKS[shooter.type].over));
+      sfx.play((s, t) => s.strike(t, strikeOf(shooter.type, attacker, outcome.stray!), shooter.power, UNIT_LOOKS[shooter.type].over));
       await this.wait(STONE_MS);
       this.popText(centerX(outcome.stray.x), centerY(outcome.stray.y) - 12, 'Missed!', '#ffd9a0');
       await this.wait(300);
@@ -3920,7 +3923,7 @@ export class BattleScene extends Phaser.Scene {
     const angle = Math.atan2(by - ay, bx - ax);
     const ahead = (d: number): [number, number] => [ax + Math.cos(angle) * d, ay + Math.sin(angle) * d];
     if (rocks) return this.throwRocks(ax, ay, bx, by);
-    const how = UNIT_LOOKS[type].strikes;
+    const how = strikeOf(type, from, to);
     if (how === 'charge' || how === 'clash' || how === 'ride') return playEffect(this, 'sabers', (ax + bx) / 2, (ay + by) / 2, { grow: 1.25 });
     if (how === 'arrows') return this.throwRocks(ax, ay, bx, by, true);
     if (how === 'stone') return this.throwStone(ax, ay, bx, by, ['ford', 'river', 'water', 'mines', 'chain'].includes(terrainAt(this.state, to.x, to.y)));
@@ -4003,9 +4006,9 @@ export class BattleScene extends Phaser.Scene {
       sfx.play((s, t) => s.explosion(t));
       playEffect(this, 'explosion', ex, ey);
     } else {
-      sfx.play((s, t) => (attacker.rocks ? s.rocks(t) : s.strike(t, UNIT_LOOKS[attacker.type].strikes, attacker.power, UNIT_LOOKS[attacker.type].over)));
+      sfx.play((s, t) => (attacker.rocks ? s.rocks(t) : s.strike(t, strikeOf(attacker.type, from, to), attacker.power, UNIT_LOOKS[attacker.type].over)));
       if (!art) g.lineStyle(3, 0xfff1b0, 0.9).lineBetween(centerX(from.x), centerY(from.y), centerX(to.x), centerY(to.y));
-      await this.wait(!attacker.rocks && UNIT_LOOKS[attacker.type].strikes === 'stone' ? STONE_MS : 120); // nobody is hit before the stone comes down
+      await this.wait(!attacker.rocks && strikeOf(attacker.type, from, to) === 'stone' ? STONE_MS : 120); // nobody is hit before the stone comes down
     }
     if (!art) {
       // a plain smoke puff on the target
@@ -4020,7 +4023,7 @@ export class BattleScene extends Phaser.Scene {
     this.shake(120, 0.003);
     await this.wait(300);
     if (counter > 0) {
-      sfx.play((s, t) => (defender.rocks ? s.rocks(t) : s.strike(t, UNIT_LOOKS[defender.type].strikes, defender.power, UNIT_LOOKS[defender.type].over)));
+      sfx.play((s, t) => (defender.rocks ? s.rocks(t) : s.strike(t, strikeOf(defender.type, to, from), defender.power, UNIT_LOOKS[defender.type].over)));
       g.clear();
       this.showFire(defender, to, from);
       if (!art) g.lineStyle(3, 0xfff1b0, 0.9).lineBetween(centerX(to.x), centerY(to.y), centerX(from.x), centerY(from.y));
@@ -6060,7 +6063,7 @@ export class BattleScene extends Phaser.Scene {
   private async animateCrabHit(from: Point, c: Crab, hit: CrabHit, type: UnitType) {
     const spot = crabTiles(c).reduce((a, b) => (manhattan(b, from) < manhattan(a, from) ? b : a));
     this.showFire({ type, power: 1 }, from, spot);
-    sfx.play((so, t) => (UNIT_STATS[type].guns ? so.cannon(t, 0.2) : so.strike(t, UNIT_LOOKS[type].strikes, 1, UNIT_LOOKS[type].over)));
+    sfx.play((so, t) => (UNIT_STATS[type].guns ? so.cannon(t, 0.2) : so.strike(t, strikeOf(type, from, spot), 1, UNIT_LOOKS[type].over)));
     await this.wait(150);
     this.ring();
     this.crabPose(c, CRAB_POSE.hurt, 350);

@@ -2,7 +2,8 @@ import { toColumn, wayOut } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
-import { BASE_DAMAGE, CAPTURE_POINTS, DAMAGE_SCALE, PLUNGING, TERRAIN, UNIT_STATS } from '../engine/data';
+import { CAPTURE_POINTS, PLUNGING, TERRAIN, UNIT_STATS } from '../engine/data';
+import { hitOf, isShooter, openHit, TOUGH, versusSaid, wholeHit } from '../engine/hits';
 import { gainsHeight, isBoat } from '../engine/rules';
 import type { Terrain, UnitType } from '../engine/types';
 import { offeredBattles } from '../war/campaigns';
@@ -45,14 +46,14 @@ const PAGE = { x: 334, w: 916 };
 const FAINT = '#55607f';
 const RULE = 0x8a97bd;
 
-/** Percent of a full-strength defender's strength that a full-strength attacker takes off, lowest and highest luck. */
+/** Percent of a full-strength defender's strength that a full-strength attacker takes off, lowest and highest luck: from a distance for a kind that shoots for its living, and hand to hand for the others. */
 function damageRange(attacker: UnitType, defender: UnitType): string {
-  const base = BASE_DAMAGE[attacker][defender];
-  if (!base) return '–';
+  const far = isShooter(attacker);
+  if (!openHit(attacker, defender, 0, { far })) return '–';
   // on open ground: fields, or the water for a ship
   const stars = TERRAIN[isBoat({ type: defender }) ? 'water' : 'plain'].defense;
   const cover = (100 - Math.max(0, stars - (can(attacker, 'lobs') ? PLUNGING : 0)) * 10) / 100;
-  const hit = (luck: number) => Math.floor((base + luck) * DAMAGE_SCALE * cover);
+  const hit = (luck: number) => wholeHit(openHit(attacker, defender, luck, { far }) * cover);
   return `${hit(0)}-${hit(9)}%`;
 }
 
@@ -241,7 +242,12 @@ export class UnitsScene extends Phaser.Scene {
         put(left + half, top + 6 + i * step, value, 22, INK, 'bold').setOrigin(1, 0);
       });
       put(left + half + 40, top + 6, 'Where you meet it', 22, INK, 'bold');
-      put(left + half + 40, top + 46, seenIn(type, this.era), 24).setWordWrapWidth(half);
+      const seen = put(left + half + 40, top + 46, seenIn(type, this.era), 24).setWordWrapWidth(half);
+      const versus = versusSaid(type);
+      if (versus.length) {
+        put(left + half + 40, seen.y + seen.height + 20, 'Its damage to others', 22, INK, 'bold');
+        put(left + half + 40, seen.y + seen.height + 60, versus.join(', '), 24).setWordWrapWidth(half);
+      }
     } else if (this.part === 'Damage') {
       const rows = Math.ceil(this.types().length / 2);
       const rowH = (room - 34) / rows;
@@ -315,11 +321,13 @@ export class UnitsScene extends Phaser.Scene {
     const s = UNIT_STATS[type];
     const reach = s.minRange === s.maxRange ? `${s.maxRange}` : `${s.minRange}-${s.maxRange}`;
     const far = s.maxRange === 0 ? 'Cannot fire' : s.maxRange === 1 ? 'Next to it only' : gainsHeight(type) && !isBoat({ type }) ? `${reach}, ${s.maxRange + 1} on a hill` : `${reach} tiles`;
+    const hit = hitOf(type);
     return [
+      ...(hit ? ([['Melee damage', hit.damage ? String(hit.damage) : 'None'], ...(hit.far ? [['Ranged damage', `${hit.far.damage}${hit.far.throws ? `, ${hit.far.throws} times a battle` : ''}`]] : []), ['Armor', hit.armor ? `${hit.armor}: -${hit.armor} a hit` : '0: none'], ['Toughness', `${hit.toughness}: -${Math.round(hit.toughness * TOUGH * 100)}% a hit`]] as [string, string][]) : []),
       ['Movement', `${s.move} a turn`],
       ['Range', far],
       ['Move and fire', s.maxRange ? yesNo(!s.indirect) : 'No'],
-      ['Fires back', s.maxRange ? yesNo(!s.indirect) : 'No'],
+      ['Fires back', !s.maxRange ? 'No' : hit?.far?.throws || (s.indirect && hit?.damage) ? 'Hand to hand only' : yesNo(!s.indirect)],
       ['Takes objectives', s.canCapture ? `In ${CAPTURE_POINTS / 10} turns or more` : 'No'],
       ['Nerve', s.nerve ? isBoat({ type }) ? `${s.nerve}, for firing back` : `${s.nerve}: holds ${s.nerve} in 10` : 'No nerve checks'],
     ];
@@ -371,17 +379,25 @@ export class UnitsScene extends Phaser.Scene {
 
     // --- its numbers ---
     heading(left, y0, 270, 'Base stats');
-    this.facts(type).forEach(([name, value], i) => {
-      put(left, y0 + 34 + i * 26, name, 16, FAINT);
-      put(left + 270, y0 + 34 + i * 26, value, 16, INK, 'bold').setOrigin(1, 0);
+    const facts = this.facts(type);
+    const line = facts.length > 6 ? 21 : 26;
+    facts.forEach(([name, value], i) => {
+      put(left, y0 + 34 + i * line, name, 16, FAINT);
+      put(left + 270, y0 + 34 + i * line, value, 16, INK, 'bold').setOrigin(1, 0);
     });
-    heading(left, y0 + 202, 270, 'Where you meet it');
-    put(left, y0 + 234, seenIn(type, this.era), 16).setWordWrapWidth(270);
+    const versus = versusSaid(type);
+    let below = y0 + 46 + facts.length * line;
+    if (versus.length) {
+      heading(left, below, 270, 'Its damage to others');
+      below += 32 + put(left, below + 32, versus.join(', '), 16).setWordWrapWidth(270).height + 14;
+    }
+    heading(left, below, 270, 'Where you meet it');
+    put(left, below + 32, seenIn(type, this.era), 16).setWordWrapWidth(270);
 
     // --- damage both ways ---
     const dx = left + 306;
     heading(dx, y0, 290, 'Damage in the open');
-    put(dx + 220, y0 + 3, 'does', 13, FAINT).setOrigin(1, 0);
+    put(dx + 220, y0 + 3, hitOf(type) && isShooter(type) ? 'shoots' : 'does', 13, FAINT).setOrigin(1, 0);
     put(dx + 290, y0 + 3, 'takes', 13, FAINT).setOrigin(1, 0);
     const step = Math.min(25, (HEIGHT - 150 - 32 - 12) / this.types().length);
     this.types().forEach((other, i) => {

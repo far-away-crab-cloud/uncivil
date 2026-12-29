@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { UNIT_STATS } from '@core/engine/data';
 import { SYRACUSE } from '@setting/scenario/syracuse';
 import { TYRE } from '@setting/scenario/tyre';
-import { HAND_TO_HAND } from '@setting/units';
+import { HITS } from '@setting/units';
+import { HIT_LUCK, TOUGH } from '@core/engine/hits';
 import { TABLES } from './rulebook';
 
 const FILE = 'macedon/RULES.md';
@@ -36,7 +37,9 @@ describe('macedon/RULES.md and the game', () => {
       `wall guards on it reach ${UNIT_STATS.garrison.maxRange}`,
       `At Tyre the wall has a strength of ${TYRE.walls!.strength}`,
       `at Syracuse ${SYRACUSE.walls!.strength}, and ${SYRACUSE.walls!.parts![0].strength} at the gate`,
-      `multiplied by ${HAND_TO_HAND}`,
+      `Each point of toughness takes ${TOUGH * 100}% off`,
+      `up to ${HIT_LUCK * 100}% more or less`,
+      `takes ${HITS.ramship.exactly!.garrison} off them`,
     ])
       expect(rules, fact).toContain(fact);
   });

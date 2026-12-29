@@ -1,7 +1,8 @@
 // The hero: one person and his guard, as one unit (UnitType 'hero', the trait `inspires`).
 
 import { describe, expect, it } from 'vitest';
-import { BASE_DAMAGE, UNIT_STATS } from '@core/engine/data';
+import { UNIT_STATS } from '@core/engine/data';
+import { openHit } from '@core/engine/hits';
 import { inPersonWith } from '@core/engine/history';
 import { can } from '@core/engine/kinds';
 import { HERO_STEADIES, moraleMods } from '@core/engine/morale';
@@ -19,6 +20,7 @@ function field(...at: [string, number, number][]): GameState {
   for (const [id, x, y] of at) Object.assign(getUnit(s, id)!, { x, y });
   return s;
 }
+const hit = (a: UnitType, d: UnitType) => openHit(a, d, 4.5);
 const friendly = (s: GameState, u: Unit) => moraleMods(s, u, 0.2).filter((m) => m.why.includes('beside it'));
 
 describe('a hero', () => {
@@ -45,15 +47,15 @@ describe('a hero', () => {
   });
 
   it('beats any unit of foot he meets in the open, but for the phalanx', () => {
-    for (const foot of ['guard', 'hoplite', 'levy', 'javelin', 'archer'] as const) expect(BASE_DAMAGE.hero[foot], foot).toBeGreaterThan(BASE_DAMAGE[foot].hero);
-    expect(BASE_DAMAGE.hero.pike).toBeLessThan(BASE_DAMAGE.hero.hoplite);
+    for (const foot of ['guard', 'hoplite', 'levy', 'javelin', 'archer'] as const) expect(hit('hero', foot), foot).toBeGreaterThan(hit(foot, 'hero'));
+    expect(hit('hero', 'pike')).toBeLessThan(hit('hero', 'hoplite'));
   });
 
   it('hits harder than heavy cavalry and is hurt less', () => {
     const kinds = (Object.keys(UNIT_STATS) as UnitType[]).filter((t) => !can(t, 'sails') && t !== 'garrison' && t !== 'engine');
     for (const t of kinds) {
-      expect(BASE_DAMAGE.hero[t], `at ${t}`).toBeGreaterThanOrEqual(BASE_DAMAGE.lancer[t]);
-      expect(BASE_DAMAGE[t].hero, `by ${t}`).toBeLessThanOrEqual(BASE_DAMAGE[t].lancer);
+      expect(hit('hero', t), `at ${t}`).toBeGreaterThanOrEqual(hit('lancer', t));
+      expect(hit(t, 'hero'), `by ${t}`).toBeLessThanOrEqual(hit(t, 'lancer'));
     }
   });
 

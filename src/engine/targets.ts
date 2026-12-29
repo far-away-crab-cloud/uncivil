@@ -11,6 +11,7 @@ import { givesTo, moraleForecast } from './morale';
 import { attackRange, canCounter, computeDamage, fights, hasFallen, isHeart, shareLeft, shielded, forecast, inCannonade, key, manhattan, neighbors, onTarget, strayTiles, stunChance, targetsFrom, terrainAt, unitAt, type Forecast } from './rules';
 import type { GameState, Objective, Point, Side, Unit } from './types';
 import { otherSide } from './sides';
+import { isShooter } from './hits';
 
 /** Whether the side to move plans its attacks together and looks at what comes after them: the computer does, but not against a player on Easy. */
 export const isSharp = (state: GameState): boolean => !state.quick && (state.active !== state.computer || (state.difficulty ?? getDifficulty()) !== 'easy');
@@ -77,7 +78,7 @@ export function strikes(state: GameState, u: Unit): Set<string> {
 
 /** The damage to expect if `a` came and hit `d` where it stands. */
 function blow(state: GameState, a: Unit, d: Unit): number {
-  const near = UNIT_STATS[a.type].maxRange > 1 || manhattan(a, d) <= 1 ? a : { ...a, x: d.x, y: d.y };
+  const near = isShooter(a.type) || manhattan(a, d) <= 1 ? a : { ...a, x: d.x, y: d.y };
   return computeDamage(state, near, a.hp, d, d.hp, LUCK) * onTarget(state, a, d);
 }
 
@@ -147,7 +148,7 @@ function dangerOf(o: Outlook, t: Unit): number {
   if (fights(t) && !t.routed) {
     const hits = hitsOf(o, t);
     for (const v of o.state.units) if (v.side !== t.side && hits.has(key(v.x, v.y))) worst = Math.max(worst, (Math.min(v.hp, blow(o.state, t, v)) / 100) * UNIT_STATS[v.type].value);
-    if (UNIT_STATS[t.type].maxRange > 1) worst *= DANGER_FROM_AFAR;
+    if (isShooter(t.type)) worst *= DANGER_FROM_AFAR;
   }
   o.danger.set(t.id, worst);
   return worst;

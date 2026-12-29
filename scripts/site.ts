@@ -25,6 +25,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { battleLink, slug } from '../src/battleLink';
 import { UNIT_STATS } from '../src/engine/data';
+import { damageSaid, hitOf, versusSaid } from '../src/engine/hits';
 import { can } from '../src/engine/kinds';
 import { FIRST, forBoth, SECOND, sideIn, SIDES } from '../src/engine/sides';
 import type { Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
@@ -629,6 +630,7 @@ function unitsPage(): { page: Page; cuts: Cut[] } {
   const entry = (t: UnitType) => {
     const s = UNIT_STATS[t];
     const also = UNIT_NOTES[t].also;
+    const hit = hitOf(t);
     const ship = can(t, 'sails');
     const where = battles.filter((b) => all(b).some((u) => u.type === t));
     return `<section id="${t}">
@@ -640,6 +642,7 @@ ${wearers(t).map(({ side, name }) => `<figure><img src="${side}-${t}.png" width=
 <dl class="facts">
 <dt>Moves</dt><dd>${s.move} tiles a turn ${ship ? 'on deep water' : 'on open ground'}</dd>
 <dt>Range</dt><dd>${range(t)}</dd>
+${hit ? `<dt>Base damage</dt><dd>${damageSaid(hit)}${versusSaid(t).length ? ` (${esc(versusSaid(t).join(', '))})` : ''}</dd>\n<dt>Armor</dt><dd>${hit.armor}</dd>\n<dt>Toughness</dt><dd>${hit.toughness}</dd>` : ''}
 ${s.maxRange ? `<dt>Moves and attacks in one turn</dt><dd>${s.indirect ? 'no' : 'yes'}</dd>` : ''}
 <dt>Takes objectives</dt><dd>${s.canCapture ? 'yes' : 'no'}</dd>
 ${s.nerve && !ship ? `<dt>Nerve</dt><dd>holds ${s.nerve} times in 10 when it is hit hard</dd>` : ''}
