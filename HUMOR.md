@@ -39,6 +39,9 @@ Every line, jokes included, has to make sense to somebody who has never heard of
   "Retreat? Hell, no!", Haig), as do Caesar ("We came, we saw, we were crabbed") and other famous lines.
   Twist the original just enough that it's still recognizable.
 - **The Ballad of the Crab** is a rare treat: a sailor's bragging toast in rhyme, one false start and eight boxes long. The verses are our own.
+- **Every war has its own crab**, with the same character and its own words (`src/ui/crab.ts` of its tree). The ancient one is a giant of
+  bronze, after Talos: proud of its ten heels, its crest and its extended warranty, and of walking a little at a time, which it calls STYLE.
+  It never mentions muskets, and the red one never mentions phalanxes.
 - **Memes, bent to the crab:** he gets them slightly wrong and says them with total conviction: "I have a fever, and the
   only cure is MORE CRAB", "I have the LOW ground", "All your brigade are belong to crab".
 - **"Good afternoon"**, delivered with perfect manners, is an officer's most crushing insult, a stiff-upper-lip

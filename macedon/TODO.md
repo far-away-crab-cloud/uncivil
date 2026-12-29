@@ -9,13 +9,14 @@ It has six battles, Chaeronea (August, 338 BC), the Granicus (May, 334 BC), Issu
 - **One art style only: the big heads.** Every unit is one big cartoon figure with a big head, like the Civil War's Army style Big heads, and the portraits and menu pictures are cartoons to match. No counters, no small figures, no other Army styles. Others may be chosen later.
 - **The title is "Rather Ancient"**, and under it "Bronze, iron, and the occasional bad omen." (`macedon/src/title.ts`, `macedon/page.json`, and the logo drawn by `macedon/art/build_art.py`). One game for several ancient wars, Alexander's the first. The folder is still `macedon/`, and Alexander and Darius are still the two on the main menu.
 - **Where it is played:** `https://uncivil.zaptillion.net/macedon/`, a folder of the Civil War game's site, until it has a name and a place of its own. The deploy on `v1.x` builds it there from `main`, as it builds `/next/`.
-- **The interface is the engine's:** buttons, tabs, sliders, markers, stars and the crab are in `src/assets/ui`, and the recorded notes of the instruments in `src/assets/notes`. Only what shows a war is made for it.
+- **The interface is the engine's:** buttons, tabs, sliders, markers and stars are in `src/assets/ui`, and the recorded notes of the instruments in `src/assets/notes`. Only what shows a war is made for it.
 - **Losing Alexander does not end the battle.** A rule for it exists (`heart` on a battle, RULES.md chapter 10), and Darius uses it: when the King's Kinsmen are destroyed or routed, the Persians have lost. With the same rule for the Royal Squadron the computer's Persians won 16 games of 16 by turn 5, by killing that one unit, so the Macedonians do not have it.
 - **Every number of damage is halved** (`HAND_TO_HAND` in `macedon/src/units.ts`). On a plain with no cover, half of both armies was gone in four turns without it.
 
 ## What is made
 
 - The units: eleven kinds, one sheet of big heads for each army (`macedon/art/pixellab/sets/`), cut into `units/sets/giants.png` and the silhouettes by `macedon/art/build_art.py`.
+- The crab: a giant of bronze, after Talos, with its own pictures (`macedon/src/assets/crab`), words (`macedon/src/ui/crab.ts`) and boss music (`macedon/src/audio/crabTune.ts`). It walks in jerks, as in the old stop-motion films, and creaks.
 - The people: sixteen portraits (`portraits/portraits-1.png`). Nobody knows what most of them looked like, and the game says so.
 - The main menu: the two kings, the backdrop, the stripes and the logo.
 - Pictures for a victory of each side and for a defeat, the two standards, the flags, the medals, the map of Assyria and the picture of Gaugamela.
@@ -84,6 +85,7 @@ A second war in this game, 218 to 202 BC, with a campaign for Rome and one for C
 - [x] **Syracuse, 213 BC**: the assault that Archimedes beat off. The computer against itself, 16 games: Syracuse 9, Rome 7. With a third set of engines and a wall of 25 Rome won none.
 - [ ] A picture for the scrolls of the Trebia, Lake Trasimene, Cannae, Syracuse, the Metaurus, Ilipa and Zama.
 - [ ] The buttons for the units still have a soldier's cap of 1861 on them (`kepi`, `PICTURE_NAMES` in `src/ui/widgets.ts`): this game needs a helmet there.
+- [ ] **Units that move.** Every big head here is one still picture. Some of the Civil War's sets have eight pictures for each unit, the frames of its motion (`uncivil/src/assets/units/sets/sets.txt`): the ancient units can have the same later.
 - [ ] Appian on Zama has not been read directly, only Polybius and Livy.
 
 ## What history does not settle
@@ -97,4 +99,3 @@ A second war in this game, 218 to 202 BC, with a campaign for Rome and one for C
 
 - The game's title, and where it is published.
 - Whether Gaugamela stands alone or opens a campaign (the Granicus and Issus come before it).
-- Whether the crab walks into this war too. For now it does, as the engine brings it.

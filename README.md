@@ -386,6 +386,8 @@ one that leaves, and when the last goes, a general on each side has a word about
 bar shows, even if its rule is off: the crabs, in orange from the top, against everyone else, both armies
 together, from the foot. Hovering over it gives the chances ("Everyone else 55% to win"). It weighs the
 crabs' strength, counted double, against both armies' (`crabShare` in `src/ui/evalBar.ts`).
+**Each war brings a crab of its own:** its pictures, name and every word it says or that is said of it are in `ui/crab.ts` of the war's tree, and its boss music in `audio/crabTune.ts`. What it does is the engine's. The ancient game's is a Giant Bronze Enemy Crab, which walks in jerks, creaks, and rings when it is hit (`CRAB_METAL`).
+
 The crab is too rude to be skipped: its lines, and the commanders' remarks about it, play even with
 Skip dialog on, and then the commanders often complain about its manners.
 Pressed on the title screen, the crab rises in front of the generals, or as often on top of the game's name (it is not small, it is just far away), to its boss music and growls a
@@ -1203,6 +1205,7 @@ uncivil/           The American Civil War (see above)
     medalGoals.ts  What the medals' second and third star ask for, battle by battle
     paperFiles.ts  The newspapers' pictures
   src/audio/tunes.ts  Its tunes, as ABC notation
+  src/ui/crab.ts, src/audio/crabTune.ts  Its giant crab: pictures, words and boss music
   src/ui/regions.ts   The maps of its campaigns, and what part of the country each shows
   src/ui/capitals.ts, trains.ts  The capitals on that map, and the pictures of the two sides' trains
   src/assets/      Its pictures and sounds: portraits, soldiers, places, newspapers, story scenes, campaign maps, the menu, medals, flags, recorded sounds

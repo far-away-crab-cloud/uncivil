@@ -7,7 +7,7 @@ import { batterOf, WORK_HELP, WORK_LABEL, wallFull, wallLeft, workOptions, workT
 import { mapTexture } from '../ui/mapart';
 import { pitBank } from '../ui/pitBank';
 import { MAX_CRABS, canHitCrab, crabAlive, crabAt, crabById, crabDistance, crabMiddle, crabsInReach, crabTiles, crabTurn, inSmash, liveCrabs, spawnCrab, CRAB_HIT, CRAB_HIT_LUCK, CRAB_HP, CRAB_MISSILE, CRAB_MOVE, CRAB_SIZE, CRAB_SMASH, CRAB_SMASH_LUCK, FIRE_DAMAGE, LASER_DAMAGE, type Burn, type Crab, type CrabHit, type CrabTurn } from '../engine/crab';
-import { crabAnims, COMMANDER_BACK_TO_WAR, COMMANDER_CRAB_GONE, COMMANDER_RUDE_CRAB, crabClaimHeadline, crabClaimStory, crabWitnesses, CRAB_CLAIM_DECKS, crabHeadline, crabStory, CRAB_DECKS, crabLook, pick, COMMANDER_CRAB_LINES, CRAB_ZAP, ZAP, CRAB_CHARGING, CRAB_FIRING, CRAB_FX, CRAB_LASER_POSE, LASER_POSE_SCALE, CRAB_DYING, CRAB_TRIUMPH, CRAB_VOICE, crabVoice, CRAB_FACE, CRAB_FRAME, CRAB_KEY, CRAB_LINES, CRAB_POSE, CRAB_SPEAKER, risingSpeech, verseMs } from '../ui/crab';
+import { crabAnims, CRAB_METAL, CRAB_NAME, COMMANDER_BACK_TO_WAR, COMMANDER_CRAB_GONE, COMMANDER_RUDE_CRAB, crabClaimHeadline, crabClaimStory, crabWitnesses, CRAB_CLAIM_DECKS, crabHeadline, crabStory, CRAB_DECKS, crabLook, pick, COMMANDER_CRAB_LINES, CRAB_ZAP, ZAP, CRAB_CHARGING, CRAB_FIRING, CRAB_FX, CRAB_LASER_POSE, LASER_POSE_SCALE, CRAB_DYING, CRAB_TRIUMPH, CRAB_VOICE, crabVoice, CRAB_FACE, CRAB_FRAME, CRAB_KEY, CRAB_LINES, CRAB_POSE, CRAB_SPEAKER, risingSpeech, verseMs } from '../ui/crab';
 import { besideOrdnance, isOut, throwsRocks, volleysLeft, VOLLEYS } from '../engine/ammo';
 import { nextAIAction, settlePlans } from '../engine/ai';
 import { guardTarget } from '../engine/targets';
@@ -5704,7 +5704,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private characterOf(speaker: string): Character {
-    if (speaker === CRAB_SPEAKER) return { id: CRAB_SPEAKER, name: 'The Giant Enemy Crab', title: 'Hostile to all  ·  Risen from the deep', side: 'neutral', face: CRAB_FACE };
+    if (speaker === CRAB_SPEAKER) return { id: CRAB_SPEAKER, name: `The ${CRAB_NAME}`, title: 'Hostile to all  ·  Risen from the deep', side: 'neutral', face: CRAB_FACE };
     return this.state.scenario.characters.find((c) => c.id === speaker) ?? { id: speaker, name: speaker, title: '', side: 'neutral' };
   }
 
@@ -6060,6 +6060,7 @@ export class BattleScene extends Phaser.Scene {
     this.showFire({ type, power: 1 }, from, spot);
     sfx.play((so, t) => (UNIT_STATS[type].guns ? so.cannon(t, 0.2) : so.strike(t, UNIT_LOOKS[type].strikes, 1, UNIT_LOOKS[type].over)));
     await this.wait(150);
+    if (CRAB_METAL) sfx.play((so, t) => so.clang(t));
     this.crabPose(c, CRAB_POSE.hurt, 350);
     this.popText(centerX(spot.x), centerY(spot.y) - 12, `-${hit.damage}`, '#ff6b5a');
     this.shake(120, 0.004);
@@ -6203,7 +6204,7 @@ export class BattleScene extends Phaser.Scene {
     const rx = x + 290;
     const rw = x + w - 32 - rx;
     const sub =
-      `The giant crab wiped out ${this.state.scenario.tutorial ? 'the camp of instruction' : 'every last regiment'} on turn ${this.state.turn}, and scuttled back into the deep.` +
+      `The giant crab wiped out ${this.state.scenario.tutorial ? 'the camp of instruction' : 'everybody on the field'} on turn ${this.state.turn}, and scuttled back into the deep.` +
       `\n\nA battle the crab came up in does not count: no medal, and no harm done.${this.campaign ? ' The campaign goes on as if it had not been fought.' : ''}`;
     layer.add(this.add.text(rx, y + 44, sub, { ...lettering(18), color: INK, lineSpacing: 3 }).setWordWrapWidth(rw));
     const again: BattleOptions = { battle: this.battleId, mode: this.playMode, campaign: this.campaign, plan: this.plan, annihilation: this.annihilation, advanced: this.advanced };
@@ -6296,7 +6297,11 @@ export class BattleScene extends Phaser.Scene {
       const w = CRAB_SIZE * TILE;
       if (v && turn.path.length) {
         v.image.setFrame(CRAB_POSE.scuttle);
-        for (const p of turn.path) await this.tween({ targets: v.view, x: tileX(p.x) + w / 2, y: tileY(p.y) + w, duration: 180 });
+        for (const p of turn.path) {
+          const to = { x: tileX(p.x) + w / 2, y: tileY(p.y) + w };
+          if (CRAB_METAL) await this.inJerks(v, to);
+          else await this.tween({ targets: v.view, ...to, duration: 180 });
+        }
         v.image.setFrame(this.crabRest(c));
       }
       for (const st of turn.strikes) {
@@ -6315,6 +6320,20 @@ export class BattleScene extends Phaser.Scene {
       this.rebuildUnits();
       this.refreshPanel();
     }
+  }
+
+  /** A crab of metal goes a tile as creatures did in stop-motion: a few still pictures, one after another, with a creak. */
+  private async inJerks(v: { view: Phaser.GameObjects.Container; image: Phaser.GameObjects.Image }, to: Point) {
+    sfx.play((so, t) => so.creak(t));
+    let was = -1;
+    await this.tween({
+      targets: v.view, ...to, duration: 480, ease: 'Stepped', easeParams: [4],
+      onUpdate: (t: Phaser.Tweens.Tween) => {
+        const n = Math.floor(t.progress * 4);
+        if (n !== was && v.image.active) v.image.setFrame(n % 2 ? CRAB_POSE.stand : CRAB_POSE.scuttle);
+        was = n;
+      },
+    });
   }
 
   /** Plays an effect from the crab's sheet once, then takes it away; nothing if the sheet is missing. */

@@ -5,7 +5,7 @@
 import { arrange, type Performance } from './arrange';
 import { Band } from './band';
 import { Clips } from './clips';
-import { crabPerformance, CRAB_TUNE } from './crabTune';
+import { crabPerformance, CRAB_TUNE } from '@setting/audio/crabTune';
 import { bandRoom, chooseNext, GAP, listOf, perform, sampledLevel, type GameList, type Side } from './music';
 import { Players } from './players';
 import { sfxOutput, SfxSynth } from './sfx';

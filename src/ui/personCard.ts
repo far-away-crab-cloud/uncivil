@@ -10,7 +10,7 @@ import { BATTLES } from '@setting/scenario';
 import type { Person } from '@setting/scenario/people';
 import type { Page } from '../war/placeNames';
 import type { Story } from '@setting/scenario/stories';
-import { CRAB_BIOS, CRAB_FACE, CRAB_HEARTS, CRAB_SAYINGS, CRAB_SPEAKER } from './crab';
+import { CRAB_BIOS, CRAB_FACE, CRAB_HEARTS, CRAB_NAME, CRAB_SAYINGS, CRAB_SPEAKER, CRAB_WARNINGS } from './crab';
 import { openPage } from './newspaper';
 import { isDrawn, makePortrait } from './portraits';
 import { GAME_H, GAME_W, INK, lettering, SIDE_COLORS } from './theme';
@@ -42,7 +42,7 @@ const battleOf = (s: string) => BATTLES.find((b) => s.startsWith(`${b.title}: `)
 /** The crab, for as long as anybody has seen it. */
 export function crabPerson(): Person {
   return {
-    character: { id: CRAB_SPEAKER, name: 'The Giant Enemy Crab', title: 'Hostile to all', side: 'neutral', face: CRAB_FACE },
+    character: { id: CRAB_SPEAKER, name: `The ${CRAB_NAME}`, title: 'Hostile to all', side: 'neutral', face: CRAB_FACE },
     tab: 'people',
     years: 'Risen from the deep',
     wikipedia: null,
@@ -51,7 +51,7 @@ export function crabPerson(): Person {
       '1,000 health, 4x4 tiles. It pinches, smashes the ground, fires a missile from its mouth, breathes fire and shoots lasers from its eyes.',
       'While it lives the armies stop fighting each other and must fight it.',
     ],
-    story: { quote: 'Somewhere out there is a field with your name on it. And my claw on it.', note: 'Not in any history book. The history books were badly researched.' },
+    story: { quote: CRAB_WARNINGS[0], note: 'Not in any history book. The history books were badly researched.' },
   };
 }
 
