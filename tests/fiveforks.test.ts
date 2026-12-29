@@ -62,7 +62,7 @@ it("the computer's Confederates have orders to go after the Union cavalry until 
   for (const id of ['c_steuart', 'c_corse', 'c_mayo']) expect(FIVE_FORKS.units.find((v) => v.id === id)!.order, id).toMatchObject({ then: { y: 5, radius: 1 } });
 });
 
-it('with the computer leading both armies, they are out of the breastworks on the first day, the cavalry is hurt, and the infantry is back when turn 7 begins', () => {
+it('with the computer leading both armies, they are out of the breastworks on the first day, the cavalry is hurt, and the infantry is back when turn 6 begins', () => {
   const s = createGame({ ...FIVE_FORKS, advanced: [...STANDARD_RULES] }, 1);
   fireEvents(s, 'start');
   const until = (turn: number) => {
@@ -79,7 +79,7 @@ it('with the computer leading both armies, they are out of the breastworks on th
   const fresh = horsemen();
   expect(until(3).filter((v) => v.y >= 7).length, 'south of the breastworks when turn 3 begins').toBeGreaterThanOrEqual(4);
   expect(horsemen(), 'the health of the Union cavalry').toBeLessThan(fresh);
-  const back = until(7).filter((v) => v.type === 'infantry');
+  const back = until(6).filter((v) => v.type === 'infantry');
   expect(back.length).toBeGreaterThan(0);
-  expect(back.filter((v) => v.y > 6).map((v) => v.id), 'infantry still out when turn 7 begins').toEqual([]);
+  expect(back.filter((v) => v.y > 6).map((v) => v.id), 'infantry still out when turn 6 begins').toEqual([]);
 });

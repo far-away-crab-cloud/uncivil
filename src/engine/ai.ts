@@ -10,7 +10,7 @@ import { crabTarget, performAction, type UnitAction } from './actions';
 import { isShooter, throwsLeft } from './hits';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
-import { designOf, taskOf } from './commander';
+import { calledTo, designOf, taskOf } from './commander';
 import { coverAt,
   hasFallen,
   attackRange,
@@ -133,7 +133,16 @@ function aboutToLose(state: GameState, side: Side): { x: number; y: number } | t
   return null;
 }
 
+/** What a unit goes by: its battle's order as it stands, or for one with a post, where its commander has called it. */
 function effectiveOrder(state: GameState, u: Unit): AIOrder {
+  const order = battleOrder(state, u);
+  if (order !== u.order || (order.kind !== 'hold' && order.kind !== 'defend')) return order;
+  const called = calledTo(state, u);
+  return called ? { kind: 'defend', ...called } : order;
+}
+
+/** The order that the battle gives a unit, as things stand now. */
+function battleOrder(state: GameState, u: Unit): AIOrder {
   const o = u.order;
   const last = state.scenario.annihilation;
   if (last && state.turn > last.ordersEnd) return { kind: 'attack' };
@@ -167,6 +176,16 @@ function effectiveOrder(state: GameState, u: Unit): AIOrder {
     if (help) return { kind: 'defend', x: help.x, y: help.y, radius: HELP_ROOM };
   }
   return o;
+}
+
+/** What a unit does by the orders of its battle as they stand now, for whoever wants to show it (ui/orderWords.ts). `at` is where it is to be: its post, or the place it was sent to help. Changes nothing. */
+export function standingOrder(state: GameState, u: Unit): { as: 'attack' | 'exit' | 'post' | 'help'; at?: Point } {
+  // (a unit told to halt writes down where, the first time it is asked: here that is written on a copy)
+  const o = effectiveOrder(state, u.order.kind === 'attack' ? { ...u } : u);
+  if (o.kind === 'attack' || o.kind === 'exit') return { as: o.kind };
+  const at = o.kind === 'hold' ? u.home : { x: o.x, y: o.y };
+  const own = u.order.kind === 'defend' ? u.order : u.order.kind === 'hold' ? u.home : at;
+  return { as: at.x === own.x && at.y === own.y ? 'post' : 'help', at: { x: at.x, y: at.y } };
 }
 
 /** How near an enemy that can capture must come to a place the side has to keep before its other units go to help. */
@@ -247,7 +266,7 @@ function enemiesOf(state: GameState, side: Side): Unit[] {
 }
 
 /** What the side's commander (commander.ts) has to ask of what is known here. */
-const staffOf = (state: GameState) => ({ orderOf: (u: Unit) => effectiveOrder(state, u), field: (type: UnitType, to: Point[]) => distanceField(state, type, to) });
+const staffOf = (state: GameState) => ({ orderOf: (u: Unit) => battleOrder(state, u), field: (type: UnitType, to: Point[]) => distanceField(state, type, to) });
 
 /** What waiting for the others takes off a tile that the enemy could hit, for a unit that is to gather first, and more for each full unit that could. */
 const WAITS = 3;
@@ -727,12 +746,12 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   const design = own.kind === 'attack' ? designOf(state, u.side, staffOf(state)) : null;
   const task = design && taskOf(state, u, staffOf(state));
   // a unit that is to keep a place is under orders to defend it, as if the battle had said so
-  const order: AIOrder = task?.as === 'keep' ? { kind: 'defend', x: task.place.x, y: task.place.y, radius: 1 } : own;
+  const order: AIOrder = task?.as === 'keep' && task.place ? { kind: 'defend', x: task.place.x, y: task.place.y, radius: 1 } : own;
   const mortar = isMortar(state, u) ? attackRange(state, u, u) : null;
   const stats = state.scenario.unarmed?.includes(u.id) ? { ...UNIT_STATS[u.type], maxRange: 1 } : mortar ? { ...UNIT_STATS[u.type], minRange: mortar.min, maxRange: mortar.max } : throwsLeft(state, u) === 0 ? { ...UNIT_STATS[u.type], maxRange: 1 } : UNIT_STATS[u.type];
   const shooter = stats.maxRange > 1 && isShooter(u.type);
   // whoever has no task of its own, guns above all, goes along with the main attack, if there is one: a side that has to have all its places goes for them at once
-  const bound = task?.place ?? (state.scenario.needsAll?.includes(u.side) ? undefined : state.objectives.find((o) => o.id === design?.main));
+  const bound = task?.place ?? (state.scenario.needsAll?.includes(u.side) ? undefined : design?.plan === 'siege' ? undefined : state.objectives.find((o) => o.id === design?.main));
   let goals = goalsFor(state, u, order, bound);
   if (can(u.type, 'builds')) {
     const task = (order.kind === 'exit' && planLanding(state, u)) || planEngineer(state, u, order);
@@ -897,7 +916,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       // Hold-order units only strike things that came close to their post, but for guns that are there to fire over a hill.
       if (anchor && !engaged && !blindFire(state, u)) s -= 5;
       // a fight that does nothing for the place it is to take is worth less, unless he is beside it, or nearer to the place than it is
-      if (task?.as === 'take' && !on && manhattan(t, u) > 2 && manhattan(t, task.place) > manhattan(u, task.place)) s -= ASTRAY;
+      if (task?.as === 'take' && task.place && !on && manhattan(t, u) > 2 && manhattan(t, task.place) > manhattan(u, task.place)) s -= ASTRAY;
       if (s > bestAttack) {
         bestAttack = s;
         bestTarget = t;

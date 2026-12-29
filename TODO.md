@@ -6,6 +6,8 @@ they come up.
 ## Next
 
 - [ ] **More for the computer's commander** (`src/engine/commander.ts`): ways of fighting for more generals, Alexander, Hannibal and Lee first; a feint, or a march round a flank, on purpose.
+- [ ] **Manassas Junction** still falls in 26 of 60 games the computer plays against itself at First Bull Run, 28 before the defenders had a commander, though they win 27 of them now and 15 then.
+- [ ] **The commander plans the attacks too** (`src/engine/commander.ts`), for every side: which enemy is worth most, who hits him and in what order, with each unit's target on the map under Show commander orders. Now each unit chooses its own when its turn comes (`attackWorth`), with an eye to what the others could still finish (`together`). It has to plan again after each attack, as nobody knows how one will end.
 - [ ] **One set of rules for both games:** what is left is the cover of the ground. Rather Ancient gives none in the open or on an objective, 2 stars on a hill and 1 in corn; the Civil War gives 1, 3, 3 and 2. With the ancient numbers, and the computer on both sides, the Union won First Bull Run 38 times in 40.
 
 ## Always

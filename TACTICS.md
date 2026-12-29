@@ -32,7 +32,24 @@ What each unit does is still scored tile by tile, below, with its task in mind: 
 - **The orders written into a battle come first.** Only units with an `attack` order get a task. That is also the order of a unit that has none written down.
 - **It is nobody on the map.** The unit of a commander on the field gets its task like any other, and nothing changes here when he falls.
 - **A general's way of fighting** (`Manner`: odds, patience, losses, reserve) is in `scenario/manners.ts` of each war, and a battle names who leads in `chief`. So far McClellan at Antietam, and Hood at Atlanta, Jonesborough and Franklin.
-- Sieges, chases, fights to the end and crabs go without: they have ways of their own.
+- **Every side has one** (`planOf`). Four more kinds of plan than taking a place:
+  - **keep:** nothing to take, or a city with a wall. The posts of the battle are the plan, and `answer`, below, is what he adds.
+  - **fight:** no place to take or to keep, a chase, or a fight to the end. Everyone goes for the nearest enemy (`meet`). Those who are ahead wait for the rest for as long as the general has patience, unless the enemy is upon them or getting away.
+  - **siege:** what batters a wall and what lands troops goes by `planSiege`.
+  - **leave:** an army that is getting away goes by the battle's orders alone.
+- Only a crab is met without one.
+
+**When the enemy does not do what he did in history** (`answer`). For every side but one that is getting away, each turn anew:
+
+1. Each enemy is taken to be on his way to the place or the post he is nearest to, if he could be there in 3 turns. A post that nobody is on his way to, and nobody is within a turn of (2 for a unit in works), is free to leave.
+2. Where those who are on their way are stronger than those who are there, the nearest free units are called, from no more than 3 turns off: first to the places the army has to keep, then to its other posts. For that turn their order is to defend that spot, 2 tiles around it.
+3. A place to keep that is still weaker than the enemies within 2.5 turns of it also calls those who are not free: from 3 turns off at most, with no enemy beside them, a reserve that waits for a turn too. A place is worth more than a post. Whoever has one of those very enemies within a turn of it stays, and counts as a defender of the place.
+4. A unit that could be on a place in one turn is spared only if the others who could are as strong as the enemies who threaten it. Each enemy threatens one place only, the one he could be at first. When he counted for both, Jackson and Bee stood on Henry House Hill at First Bull Run while the whole Union army took Manassas Junction.
+5. An enemy with no other within 2 tiles of him, on ground with 1 star of cover at most, is struck by up to 3 units, at least 2, that can reach him, are not in works, leave no post in danger, and have the odds the general wants.
+
+Left alone are orders that say more than where to stand (to chase somebody, to give ground, a second order for later, an attacker's turn to go), whoever stands on a place to keep, and, but for the danger to a place, whoever is still on the way to a post.
+
+`setAnswers(false)` turns this part off, for measuring. The computer against itself, with it and without: at First Bull Run the Confederates won 27 and 15 of 60, and Manassas Junction fell in 26 and 28; at Seven Pines the Confederates, who attack there, won 13 and 15 of 20.
 - It does not yet look ahead, attack two places at once for the sake of splitting the enemy, or go round a flank on purpose.
 
 `setCommander(false)` turns it off, and `setCommander(side)` leaves it to one side, for measuring. The computer against itself: at First Bull Run the Union wins 84 of 120 games with it and 29 of 60 without, mostly by taking Manassas Junction; at Seven Pines the Confederates win 23 of 60 with it and 13 of 30 without.

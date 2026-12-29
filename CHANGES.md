@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 1.29.0
+
+- **Both armies have a commander now,** in both games, the defenders too. He starts from the posts the battle gives his units, and each turn he looks at where the attackers really are. If they come another way than they did in history, units whose posts they have passed by leave them and help where the enemy is stronger, first at the places the army has to keep. At First Bull Run a march past Henry House Hill to Manassas Junction now draws men from the hill after it. When the danger is over they go back.
+- **Defenders strike back.** An enemy unit that has come forward alone, in the open, may be attacked by two or three of them together.
+- **An army with no place to take gathers first** and then goes for the enemy together.
+- **Show commander orders** shows the defenders too: Hold, Help and Strike.
+
 ## 1.28.0
 
 - **Civil War: units move as far as in Rather Ancient.** Infantry, sharpshooters, engineers, dismounted cavalry and the Signal Corps go 4 tiles, not 3, and cavalry 7, not 6. Guns, wagons and ships are as they were.

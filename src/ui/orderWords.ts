@@ -1,17 +1,49 @@
 // The words of Show commander orders (commanderOrders.ts).
 
 import { SIDE } from '../engine/sides';
-import type { Design, GameState, Side, Task } from '../engine/types';
+import { standingOrder } from '../engine/ai';
+import { isLed, spotOf } from '../engine/commander';
+import type { Design, GameState, Point, Side, Task, Unit } from '../engine/types';
 
 /** What it says on a unit. Those who are to take the main place wait until the army goes in. */
 export const orderWord = (design: Design, task: Task): string =>
-  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.place === design.main && !design.go ? 'Gather' : 'Take';
+  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'fight' ? (design.go ? 'Attack' : 'Gather') : task.place === design.main && !design.go ? 'Gather' : 'Take';
 
 /** What the army is about, in one line. */
 export function orderLine(state: GameState, side: Side, design: Design): string {
   const place = state.objectives.find((o) => o.id === design.main)?.name;
-  if (!place) return `${SIDE[side].name} commander: nothing left to take`;
   const count = (as: Task['as']) => Object.values(design.tasks).filter((t) => t.as === as).length;
-  const parts = [`${count('take')} to attack`, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : [])];
-  return `${SIDE[side].name} commander: ${design.go ? 'take' : 'gather for'} ${place} (${parts.join(', ')})`;
+  const more = [...(count('help') ? [`${count('help')} sent to help`] : []), ...(count('strike') ? [`${count('strike')} to strike back`] : [])];
+  const said = (about: string, parts: string[]) => `${SIDE[side].name} commander: ${about}${parts.length ? ` (${parts.join(', ')})` : ''}`;
+  if (design.plan === 'keep') return said('hold the ground', more);
+  if (design.plan === 'leave') return said('get away', more);
+  if (design.plan === 'siege') return said(place ? `break in and take ${place}` : 'break in', more);
+  if (design.plan === 'fight') return said(design.go ? 'attack' : 'gather to attack', more);
+  if (!place) return said('nothing left to take', more);
+  return said(`${design.go ? 'take' : 'gather for'} ${place}`, [`${count('take')} to attack`, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : []), ...more]);
+}
+
+/** The word on a unit, and the place it is about, if it is to be anywhere but where it is. */
+export interface Mark { unit: Unit; word: string; to?: Point }
+
+/** The orders of a side as they are drawn: from its commander, and for whoever keeps the post the battle gave it, that. */
+export function marksOf(state: GameState, side: Side): { line: string; marks: Mark[] } | null {
+  const design = isLed(state, side) ? state.designs?.[side] : undefined;
+  // he says nothing before his first turn
+  if (!design) return null;
+  const marks: Mark[] = [];
+  for (const unit of state.units) {
+    if (unit.side !== side || unit.routed) continue;
+    const task = design.tasks[unit.id];
+    if (task) {
+      const to = spotOf(state, task.place);
+      marks.push({ unit, word: orderWord(design, task), ...(to ? { to } : {}) });
+      continue;
+    }
+    const { as, at } = standingOrder(state, unit);
+    // under a commander, whoever has no task goes along with the main attack
+    if (as === 'attack' && design.main) continue;
+    marks.push({ unit, word: { attack: 'Attack', exit: 'Leave', post: 'Hold', help: 'Help' }[as], ...(at && (at.x !== unit.x || at.y !== unit.y) ? { to: at } : {}) });
+  }
+  return { line: orderLine(state, side, design), marks };
 }
