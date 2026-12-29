@@ -27,10 +27,10 @@ describe('an enemy tapped with a unit selected', () => {
 describe('what the enemy can reach', () => {
   const plain = Array.from({ length: 9 }, () => '...........');
 
-  it('is where its units can go, and one step more for those who fight at arm\'s length', () => {
-    const s = field(plain, [u('a', 'union', 0, 0), u('b', 'confederate', 5, 4)]);
+  it('is where its units can go, and as far beyond as they can strike', () => {
+    const s = field(plain, [u('a', 'union', 0, 0), u('b', 'confederate', 4, 4)]);
     const at = threats(s, 'confederate');
-    expect(at.get('9,4')).toBe(1); // three steps and a blow
+    expect(at.get('9,4')).toBe(1); // three steps, and a musket reaches 2 tiles
     expect(at.get('10,4')).toBeUndefined();
   });
 

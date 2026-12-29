@@ -7,7 +7,7 @@ type Lessons = { step: number; mode: string; state: { result: unknown; scenario:
 const WORK: Record<string, string> = { bridge: 'Lay bridge', burn: 'Burn bridge', dig: 'Dig in', tend: 'Tend wounded', dismount: 'Dismount' };
 
 test('every lesson of the tutorial can be done', async ({ game }) => {
-  test.setTimeout(400_000); // 29 lessons: more than a minute here, and several times that on a slow computer
+  test.setTimeout(400_000); // 28 lessons: more than a minute here, and several times that on a slow computer
   // hurried along, the talk and the guns of the whole lesson would sound within a minute, more than the browser can take
   for (const sound of ['Music', 'Sounds']) await game.option(sound);
   await game.press('Play game');

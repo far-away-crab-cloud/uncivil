@@ -1,7 +1,7 @@
 // Firing back takes nerve: the first time in a turn is sure, and each one after that is a nerve check that gets harder.
 import { describe, expect, it } from 'vitest';
 import { REPLY_TIRES, REPLY_WORKS, nerveReplies, replyChance, replyNerve } from '../src/engine/morale';
-import { attack, canCounter, endTurn, FIXED_RULES, forecast, OPEN_RULES, spent, STANDARD_RULES } from '../src/engine/rules';
+import { attack, canCounter, endTurn, FIXED_RULES, forecast, RETIRED_RULES, spent, STANDARD_RULES } from '../src/engine/rules';
 import { attackWorth, outlook } from '../src/engine/targets';
 import type { GameState, Scenario, UnitSpec } from '../src/engine/types';
 import { unitRow } from '../src/ui/unitRow';
@@ -24,7 +24,7 @@ describe('Firing back', () => {
   it('is a rule with no switch, in every new battle', () => {
     expect(FIXED_RULES).toContain('reprisal');
     expect(STANDARD_RULES).toContain('reprisal');
-    expect(OPEN_RULES).not.toContain('reprisal');
+    expect(RETIRED_RULES).not.toContain('reprisal');
     expect(nerveReplies(ring())).toBe(true);
     // not without morale, in a lesson, where history is shown as it went, or in a replay from before
     for (const more of [{ advanced: ['reprisal'] }, { ...RULES, tutorial: true }, { ...RULES, asItWas: true }, { ...RULES, oldReply: true }] as Partial<Scenario>[]) expect(nerveReplies(ring(more))).toBe(false);

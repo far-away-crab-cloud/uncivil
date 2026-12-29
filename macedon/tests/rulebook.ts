@@ -2,12 +2,12 @@
 // UPDATE_RULES=1 the test puts the code's tables into the file.
 
 import { ATTACK_BONUS, BONUS_EFFECT, DEFEND_BONUS } from '@core/engine/bonus';
-import { GIVE_CUT, NIGHT_CUT, TERRAIN, UNIT_STATS } from '@core/engine/data';
+import { GIVE_CUT, TERRAIN, UNIT_STATS } from '@core/engine/data';
 import { HIT_LUCK, hitOf, openHit, powerOf, versusSaid } from '@core/engine/hits';
 import { CAVALRY_ANGLE, FRONT_CUT, REAR_DAMAGE, SIDE_DAMAGE } from '@core/engine/facing';
 import { HITS as DIFFICULTY } from '@core/engine/difficulty';
-import { CHARGE_RUN, CHARGE_SPENT, FLANK_BONUS, FLANK_MAX, parseMap } from '@core/engine/rules';
-import { VETERAN_BONUS, VETERAN_COVER, VETERAN_REPLY } from '@core/engine/veterans';
+import { CHARGE_RUN, CHARGE_SPENT, FLANK_BONUS, parseMap } from '@core/engine/rules';
+import { VETERAN_BONUS, VETERAN_COVER } from '@core/engine/veterans';
 import { WEATHER } from '@core/engine/weather';
 import { sideIn } from '@core/engine/sides';
 import type { Scenario, Side, Terrain, UnitType } from '@core/engine/types';
@@ -81,7 +81,7 @@ const battleSums = (): string =>
     }),
   ]);
 
-/** Everything beside health, cover and luck that a hit is multiplied by, with its number. */
+/** What only an ancient unit's hit is multiplied by. The factors of both games are in RULES.md (tests/rulebook.ts). */
 const factors = (): string => {
   const x = (n: number) => times(Math.round(n * 1000) / 1000);
   const by = new Map<number, string[]>();
@@ -90,28 +90,11 @@ const factors = (): string => {
   return table([
     ['Factor', 'When', 'Number'],
     ...[...by].map(([n, who]) => ['Charge', `${who.join(' or ')}, attacking the next tile from ${CHARGE_RUN} tiles or more away, at a target in the open and not into the front of a phalanx`, x(1 + n)]),
-    ['Direction', 'heavy or light cavalry or a hero, at the side of the target', x(1 + SIDE_DAMAGE * CAVALRY_ANGLE)],
-    ['Direction', 'the same, from behind it', x(1 + REAR_DAMAGE * CAVALRY_ANGLE)],
-    ['Direction', 'anyone else, at the side of the target', x(1 + SIDE_DAMAGE)],
-    ['Direction', 'anyone else, from behind it', x(1 + REAR_DAMAGE)],
     ['Direction', 'anyone else, at the side of a phalanx, or from behind it', `${x(1 + SIDE_DAMAGE * 2)}, or ${x(1 + REAR_DAMAGE * 2)}`],
     ['Direction', 'heavy or light cavalry or a hero, at the side of a phalanx, or from behind it', `${x(1 + SIDE_DAMAGE * (CAVALRY_ANGLE + 1))}, or ${x(1 + REAR_DAMAGE * (CAVALRY_ANGLE + 1))}`],
     ['Direction', 'into the front of a phalanx, from the next tile', less(FRONT_CUT)],
-    ['Commanders', 'the attacker is led by one known for attack', x(ATTACK_BONUS)],
-    ['Commanders', 'the target is led by one known for defense', x(DEFEND_BONUS)],
-    ['Veteran stars', 'the attacker has 1 or more', x(1 + VETERAN_BONUS)],
-    ['Veteran stars', 'it has 2 or more, and is answering an attack', `${x(1 + VETERAN_REPLY)} more`],
-    ['Veteran stars', 'the target has 3', less(VETERAN_COVER)],
-    ['Weather', 'ranged, in rain or a thunderstorm', less(WEATHER.rain.wet)],
-    ['Weather', 'ranged, in torrential rain', less(WEATHER.downpour.wet)],
-    ['Weather', 'ranged, in fog or at night', less(NIGHT_CUT)],
-    ['Weather', 'ranged, in snowfall', less(WEATHER.snow.haze)],
     ['Special rules', 'scythed chariots after their first attack, or answering one', x(CHARGE_SPENT)],
     ['Special rules', 'at the front of warriors who give ground, from the next tile', less(GIVE_CUT)],
-    ['Special rules', 'the target is in ground with 💀, and the attacker is not', '× 1.1 for one 💀, × 1.2 for two, × 1.3 for three'],
-    ['Special rules', `the Flanking rule, if it is turned on: friends of the attacker beside the target, up to ${FLANK_MAX}`, `${x(1 + FLANK_BONUS)} for one, ${x(1 + FLANK_BONUS * 2)} for two, ${x(1 + FLANK_BONUS * 3)} for three`],
-    ['Difficulty', 'Easy: hits by the computer, and hits on it', `${x(DIFFICULTY.easy.dealt)}, and ${x(DIFFICULTY.easy.taken)}`],
-    ['Difficulty', 'Hard: hits by the computer', x(DIFFICULTY.hard.dealt)],
   ]);
 };
 

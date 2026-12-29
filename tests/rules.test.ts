@@ -38,7 +38,7 @@ describe('the rest of that table', () => {
   it('has the health left, the movement, the range and whether it is done', () => {
     const s = field(open(9), [u('a', 'union', 0, 0), u('b', 'union', 0, 1, 'artillery'), u('foe', 'confederate', 8, 1)]);
     the(s, 'a').hp = 45;
-    expect(unitRow(s, the(s, 'a'))).toMatchObject({ health: '5/10', move: '3', range: '1' });
+    expect(unitRow(s, the(s, 'a'))).toMatchObject({ health: '5/10', move: '3', range: '1–2' });
     expect(unitRow(s, the(s, 'b'))).toMatchObject({ health: '10/10', move: '4', range: '2–3' });
     expect(unitRow(s, the(s, 'a')).notes).not.toContain('Done this turn');
     the(s, 'a').acted = true;
@@ -174,14 +174,14 @@ describe('fighting', () => {
   const duel = (map: string[], more: Partial<Scenario> = {}) => field(map, [u('a', 'union', 0, 0), u('b', 'confederate', 1, 0)], more);
   const hit = (s: ReturnType<typeof field>, luck = 0) => computeDamage(s, the(s, 'a'), the(s, 'a').hp, the(s, 'b'), the(s, 'b').hp, luck);
 
-  it('does the damage it always did, more with luck and less to units in cover', () => {
-    expect([hit(duel(['..'])), hit(duel(['..']), 9), hit(duel(['.h']))]).toEqual([21, 26, 16]);
+  it('does the damage its numbers say, more with luck and less to units in cover', () => {
+    expect([hit(duel(['..'])), hit(duel(['..']), 9), hit(duel(['.h']))]).toEqual([23, 28, 18]);
   });
 
   it('does less the weaker the attacker is', () => {
     const s = duel(['..']);
     the(s, 'a').hp = 50;
-    expect(hit(s)).toBe(10);
+    expect(hit(s)).toBe(14);
   });
 
   it('is answered with return fire, and the forecast holds for any luck', () => {
@@ -231,11 +231,11 @@ describe('fighting', () => {
 
   it('hits harder with friends around the target under Flanking', () => {
     const units = [u('a', 'union', 0, 0), u('b', 'confederate', 1, 0), u('c', 'union', 2, 0)];
-    expect([hit(field(['...'], units)), hit(field(['...'], units, { advanced: ['flanking'] }))]).toEqual([21, 23]);
+    expect([hit(field(['...'], units)), hit(field(['...'], units, { advanced: ['flanking'] }))]).toEqual([23, 25]);
   });
 
-  it('uses up ammunition under that rule, and falls to half strength without any', () => {
-    const s = duel(['..'], { advanced: ['ammo'] });
+  it('used up ammunition in a replay from when there was that rule, and fell to half strength without any', () => {
+    const s = duel(['..'], { advanced: ['ammo'], oldHits: true });
     for (let i = 0; i < 4; i++) {
       the(s, 'b').hp = the(s, 'a').hp = 100;
       attack(s, the(s, 'a'), the(s, 'b'));
@@ -579,13 +579,13 @@ describe('spiked logs', () => {
 
   it('get whoever is among them hit 20% harder from outside', () => {
     const hit = (map: string) => { const s = field([map], [u('me', 'union', 0, 0), u('foe', 'confederate', 1, 0)]); return computeDamage(s, the(s, 'me'), 100, the(s, 'foe'), 100, 5); };
-    expect(hit('.k')).toBe(Math.floor(hit('.=') * 1.2));
+    expect(hit('.k') / hit('.=')).toBeCloseTo(1.2, 1);
     expect(hit('kk')).toBe(hit('.='));
   });
 
   it('are worse than stumps and wire, which make it 10%, and nothing in a replay from before they did', () => {
     const hit = (map: string, more: Partial<Scenario> = {}) => { const s = field([map], [u('me', 'union', 0, 0), u('foe', 'confederate', 1, 0)], more); return computeDamage(s, the(s, 'me'), 100, the(s, 'foe'), 100, 5); };
-    expect(hit('.x')).toBe(Math.floor(hit('.=') * 1.1));
+    expect(hit('.x') / hit('.=')).toBeCloseTo(1.1, 1);
     expect(hit('.x', { oldWire: true })).toBe(hit('.='));
   });
 
@@ -759,7 +759,7 @@ describe('dismounted cavalry', () => {
   });
 
   it('hits infantry less hard than infantry does, and has no better armor', () => {
-    const s = field(open(3), [u('foot', 'union', 0, 0, 'dismounted'), u('inf', 'union', 0, 1), u('foe', 'confederate', 1, 0)]);
+    const s = field(open(3), [u('foot', 'union', 0, 0, 'dismounted'), u('inf', 'union', 1, 1), u('foe', 'confederate', 1, 0)]);
     const hit = (a: string, b: string) => computeDamage(s, the(s, a), 100, the(s, b), 100, 5);
     expect(hit('foot', 'foe')).toBeLessThan(hit('inf', 'foe'));
     expect(hit('foe', 'foot')).toBe(hit('foe', 'inf'));

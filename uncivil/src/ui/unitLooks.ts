@@ -4,18 +4,18 @@ import type { Side, UnitType } from '@core/engine/types';
 import type { UnitLook } from '@core/ui/unitLook';
 
 export const UNIT_LOOKS: Record<UnitType, UnitLook> = {
-  infantry: {},
+  infantry: { strikes: 'bayonet', far: 'volley' },
   cavalry: { moves: 'gallop', strikes: 'charge', dust: 0.55 },
-  dismounted: { borrows: 'infantry' },
+  dismounted: { strikes: 'bayonet', far: 'volley', borrows: 'infantry' },
   artillery: { dust: 0.4, flash: 1 },
   // light guns, fired straight at the target
   horse: { strikes: 'gun', dust: 0.4, borrows: 'artillery' },
   mortar: { dust: 0.4, flash: 1 },
   // one aimed shot
-  sharpshooter: { strikes: 'shot', flash: 0.55, borrows: 'infantry' },
+  sharpshooter: { strikes: 'bayonet', far: 'shot', flash: 0.55, borrows: 'infantry' },
   civilian: { dust: 0.4 },
   wagon: { dust: 0.4 },
-  engineer: { borrows: 'infantry' },
+  engineer: { strikes: 'bayonet', far: 'volley', borrows: 'infantry' },
   signal: { borrows: 'infantry' },
   ambulance: { dust: 0.4, borrows: 'wagon' },
   ordnance: { dust: 0.4, borrows: 'wagon' },

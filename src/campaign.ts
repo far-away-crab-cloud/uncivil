@@ -1,9 +1,8 @@
 // Campaign progress, remembered in the browser when storage is available.
 
 import { hasPlayed, own } from './profiles';
-import { commanderOf } from './engine/bonus';
-import { dueTurn, fights, FIXED_RULES, GAME_NEWS, RULE_NEWS, ruleList, type AdvancedRule } from './engine/rules';
-import type { Career, GameState, Scenario, Side, Unit, UnitSpec, WinReason } from './engine/types';
+import { dueTurn, GAME_NEWS, ruleList, rulesNow, type AdvancedRule } from './engine/rules';
+import type { GameState, Scenario, Side, UnitSpec, WinReason } from './engine/types';
 import { lineageOf, MAX_STARS, STAR_DAMAGE } from './engine/veterans';
 import { BATTLES } from '@setting/scenario/index';
 import { battlesFor, planOf, PLANS, WAR, WAR_ORDER, whenFought } from './war/campaigns';
@@ -34,31 +33,14 @@ export interface Campaign {
   annihilation: boolean;
   /** The advanced rules every battle of the campaign uses. */
   advanced: AdvancedRule[];
-  /** Rules the player turned off during the campaign. */
-  turnedOff?: AdvancedRule[];
-  /** The latest of RULE_NEWS that was out when it began, or that the player has answered. */
-  news?: string;
   /** Veteran brigades: stars earned, by lineage (veterans.ts). */
   veterans: Record<string, number>;
   /** What changed for the veterans in the battle fought last. */
   veteranNews: VeteranNews[];
   /** Battle ids in the order they were last fought, the latest at the end. */
   order: string[];
-  /** Generals' careers: each commander's standing, -4 to 4, by character id. */
-  merit: Record<string, number>;
-  /** Commanders whose standing changed in the battle fought last. */
-  careerNews: CareerNews[];
-  /** The veterans and careers as they were before the battle fought last, for when it is fought again. */
-  before?: { battle: string; veterans: Record<string, number>; merit: Record<string, number> };
-}
-
-export interface CareerNews {
-  id: string;
-  name: string;
-  side: Side;
-  /** Their standing now; null when back to neither. */
-  career: Career | null;
-  battle: string;
+  /** The veterans as they were before the battle fought last, for when it is fought again. */
+  before?: { battle: string; veterans: Record<string, number> };
 }
 
 export interface VeteranNews {
@@ -71,10 +53,6 @@ export interface VeteranNews {
 /** Campaign points for each battle. */
 export const WIN_POINTS = 3;
 export const LOSS_POINTS = 1;
-
-/** Generals' careers: the standing from which a commander is promoted, or relieved, and the most either way. */
-export const PROMOTED_AT = 3;
-export const MERIT_MAX = 4;
 
 const KEY = 'uncivil.campaign';
 /** Every campaign begun, by plan, the one being played, and the plans that have been finished at least once. */
@@ -123,10 +101,8 @@ function load(c: Partial<Campaign> | null, plan: string): Campaign | null {
   const veterans = stars(c.veterans);
   const veteranNews = Array.isArray(c.veteranNews) ? c.veteranNews.filter((v) => typeof v?.lineage === 'string' && typeof v.stars === 'number') : [];
   const order = Array.isArray(c.order) ? c.order.filter((id) => typeof id === 'string' && !!results[id]) : [];
-  const merit = tallies(c.merit, -MERIT_MAX, MERIT_MAX);
-  const before = typeof c.before?.battle === 'string' && results[c.before.battle] ? { battle: c.before.battle, veterans: stars(c.before.veterans), merit: tallies(c.before.merit, -MERIT_MAX, MERIT_MAX) } : undefined;
-  const careerNews = Array.isArray(c.careerNews) ? c.careerNews.filter((v) => typeof v?.id === 'string' && typeof v.name === 'string' && isSide(v.side)) : [];
-  return { plan, side: c.side, results, annihilation: c.annihilation === true, advanced: ruleList([...ruleList(c.advanced), ...FIXED_RULES]), turnedOff: ruleList(c.turnedOff), news: typeof c.news === 'string' ? c.news : undefined, veterans, veteranNews, order, merit, careerNews, before };
+  const before = typeof c.before?.battle === 'string' && results[c.before.battle] ? { battle: c.before.battle, veterans: stars(c.before.veterans) } : undefined;
+  return { plan, side: c.side, results, annihilation: c.annihilation === true, advanced: rulesNow(ruleList(c.advanced)), veterans, veteranNews, order, before };
 }
 
 const saving = () => ({ current, done, all, ...(march ? { march } : {}) });
@@ -197,8 +173,6 @@ export function warSoFar(side: Side): Campaign | null {
     advanced: [],
     veterans: {},
     veteranNews: [],
-    merit: {},
-    careerNews: [],
   };
 }
 
@@ -251,22 +225,13 @@ export function campaignSavedElsewhere(key: string | null, saved: string | null)
 
 export function startCampaign(plan: string, side: Side | null, annihilation: boolean, advanced: AdvancedRule[] = []) {
   current = plan;
-  all[plan] = { plan, side, results: {}, annihilation, advanced: ruleList([...advanced, ...FIXED_RULES]), news: RULE_NEWS.at(-1)?.id, veterans: {}, veteranNews: [], order: [], merit: {}, careerNews: [] };
-  save();
-}
-
-/** Turn a rule on or off for the campaign being played, from its next battle on. */
-export function setCampaignRule(rule: AdvancedRule, on: boolean) {
-  const c = getCampaign();
-  if (!c) return;
-  c.advanced = ruleList(on ? [...c.advanced, rule] : c.advanced.filter((r) => r !== rule));
-  c.turnedOff = ruleList(on ? c.turnedOff?.filter((r) => r !== rule) : [...(c.turnedOff ?? []), rule]);
+  all[plan] = { plan, side, results: {}, annihilation, advanced: rulesNow(advanced), veterans: {}, veteranNews: [], order: [] };
   save();
 }
 
 const TOLD_KEY = 'uncivil.told';
 
-/** Which of RULE_NEWS and GAME_NEWS whoever is playing has been told about. */
+/** Which of GAME_NEWS whoever is playing has been told about. */
 function told(): string[] {
   try {
     const v = JSON.parse(store.getItem(own(TOLD_KEY)) ?? '[]') as unknown;
@@ -276,46 +241,23 @@ function told(): string[] {
   }
 }
 
-/** The rules made standard since a campaign began that it goes without, though nobody turned them off. */
-function missing(c: Campaign, seen: string[]): AdvancedRule[] {
-  const from = RULE_NEWS.findIndex((n) => n.id === c.news) + 1;
-  const rules = RULE_NEWS.slice(from).filter((n) => !seen.includes(n.id)).flatMap((n) => n.rules);
-  return rules.filter((r) => !c.advanced.includes(r) && !c.turnedOff?.includes(r));
-}
-
-const underWay = () => campaigns().filter((c) => nextBattle(c));
-
 /** Everything there is to tell has been told. */
-function allTold() {
+export function allTold() {
   try {
-    store.setItem(own(TOLD_KEY), JSON.stringify([...RULE_NEWS, ...GAME_NEWS].map((n) => n.id)));
+    store.setItem(own(TOLD_KEY), JSON.stringify(GAME_NEWS.map((n) => n.id)));
   } catch {
     /* ignore */
   }
 }
 
-/**
- * Rules to suggest for campaigns under way, the names of those campaigns, and other changes to tell about. Null when
- * there is nothing to tell, or it has been told. To someone who has never played, nothing is a change.
- */
-export function ruleNews(): { rules: AdvancedRule[]; names: string[]; changes: { name: string; text: string }[] } | null {
+/** The changes to tell whoever is playing about, the latest first. None to someone who has never played: to them nothing is a change. */
+export function gameNews(): { id: string; name: string; text: string }[] {
   if (!hasPlayed()) {
     allTold();
-    return null;
+    return [];
   }
   const seen = told();
-  const changes = GAME_NEWS.filter((n) => !seen.includes(n.id));
-  const behind = underWay().filter((c) => missing(c, seen).length);
-  return behind.length || changes.length ? { rules: ruleList(behind.flatMap((c) => missing(c, seen))), names: behind.map((c) => planOf(c.plan).name), changes } : null;
-}
-
-/** The player's answer to that: turn the rules on in those campaigns, or not. It is not asked again. */
-export function answerRuleNews(on: boolean) {
-  const seen = told();
-  for (const c of underWay()) if (on) c.advanced = ruleList([...c.advanced, ...missing(c, seen)]);
-  for (const c of campaigns()) c.news = RULE_NEWS.at(-1)?.id;
-  save();
-  allTold();
+  return GAME_NEWS.filter((n) => !seen.includes(n.id));
 }
 
 /** Forget the campaign being played. */
@@ -328,9 +270,9 @@ export function endCampaign() {
 export const campaignRule = (c: Campaign, rule: AdvancedRule): boolean => c.advanced.includes(rule);
 
 /**
- * Note how a battle of the campaign ended, and what it did to the veterans and the generals. `state` is the battle
+ * Note how a battle of the campaign ended, and what it did to the veterans. `state` is the battle
  * as it ended. The battle fought last can be fought again as if the first time had not happened. An older one fought
- * again only changes its result: its brigades and generals have been through other battles since.
+ * again only changes its result: its brigades have been through other battles since.
  * Returns the veteran stars that it won and cost.
  */
 export function recordBattle(id: string, result: BattleRecord, state?: GameState): VeteranNews[] {
@@ -344,15 +286,13 @@ export function recordBattle(id: string, result: BattleRecord, state?: GameState
   }
   if (again && campaign.before?.battle === id) {
     campaign.veterans = { ...campaign.before.veterans };
-    campaign.merit = { ...campaign.before.merit };
   } else if (again) {
     save();
     return []; // a campaign from before this was kept: what it did can't be undone, so it isn't done twice
-  } else campaign.before = { battle: id, veterans: { ...campaign.veterans }, merit: { ...campaign.merit } };
+  } else campaign.before = { battle: id, veterans: { ...campaign.veterans } };
   if (!again) campaign.order = [...campaign.order, id];
   const veterans = state && campaignRule(campaign, 'veterans') ? updateVeterans(campaign, state) : null;
   if (veterans) campaign.veteranNews = veterans;
-  if (state && campaignRule(campaign, 'generals')) campaign.careerNews = updateCareers(campaign, state);
   if (!nextBattle(campaign)) done = [...new Set([...done, campaign.plan])];
   save();
   return veterans ?? [];
@@ -400,56 +340,6 @@ function updateVeterans(c: Campaign, state: GameState): VeteranNews[] {
     }
   }
   return news;
-}
-
-/** Commanders who lead in more than one battle: the only ones a career can follow. */
-const CAREERS: Set<string> = (() => {
-  const count = new Map<string, number>();
-  for (const b of BATTLES) if (!b.tutorial) for (const ch of b.characters) if (ch.side !== 'neutral') count.set(ch.id, (count.get(ch.id) ?? 0) + 1);
-  return new Set([...count].filter(([, n]) => n > 1).map(([k]) => k));
-})();
-
-export const careerOf = (merit: number): Career | null => (merit >= PROMOTED_AT ? 'promoted' : merit <= -PROMOTED_AT ? 'relieved' : null);
-
-/**
- * Judge every commander with a career who led units in the battle: a point up if their side won, down if it
- * lost, and another up if their units took more off the enemy than they lost, down if not. Returns whose
- * standing changed.
- */
-function updateCareers(c: Campaign, state: GameState): CareerNews[] {
-  const sc = state.scenario;
-  const specs = [...sc.units, ...sc.reinforcements.filter((r) => dueTurn(state, r) <= state.turn).flatMap((r) => r.units)];
-  const tally = new Map<string, { ch: Scenario['characters'][number]; net: number }>();
-  for (const spec of specs) {
-    if (!fights(spec)) continue;
-    const ch = commanderOf(state, { ...spec, hp: spec.hp ?? 100 } as Unit);
-    if (!ch || ch.side === 'neutral' || !CAREERS.has(ch.id)) continue;
-    const now = state.units.find((u) => u.id === spec.id);
-    const end = now ? now.hp : state.escaped.includes(spec.id) ? (spec.hp ?? 100) : 0;
-    const t = tally.get(ch.id) ?? { ch, net: 0 };
-    t.net += (state.dealt[spec.id] ?? 0) - ((spec.hp ?? 100) - end);
-    tally.set(ch.id, t);
-  }
-  const news: CareerNews[] = [];
-  for (const { ch, net } of tally.values()) {
-    const side = ch.side as Side;
-    const had = c.merit[ch.id] ?? 0;
-    const merit = Math.max(-MERIT_MAX, Math.min(MERIT_MAX, had + (state.result?.winner === side ? 1 : -1) + (net >= 0 ? 1 : -1)));
-    c.merit[ch.id] = merit;
-    if (careerOf(merit) !== careerOf(had)) news.push({ id: ch.id, name: ch.name, side, career: careerOf(merit), battle: sc.title });
-  }
-  return news;
-}
-
-/** The commanders in a battle who have been promoted or relieved. */
-export function careersIn(c: Campaign, battle: Scenario): Record<string, Career> {
-  if (!campaignRule(c, 'generals')) return {};
-  const out: Record<string, Career> = {};
-  for (const ch of battle.characters) {
-    const career = careerOf(c.merit[ch.id] ?? 0);
-    if (career) out[ch.id] = career;
-  }
-  return out;
 }
 
 /** The veterans that fight in a battle, with their stars. */
@@ -514,35 +404,6 @@ export function openIn(plan: string, results: Campaign['results'], side?: Side |
   if (left[0]?.id === 'fort-sumter-1861') return left.slice(0, 1);
   const open = (['East', 'West'] as Theater[]).map((t) => left.find((b) => theaterOf(b) === t)).filter((b): b is Scenario => !!b);
   return open.sort((a, b) => BATTLES.indexOf(a) - BATTLES.indexOf(b));
-}
-
-/** Losses carry over: the share of an army's losses still missing at its next battle, and the least it starts with. */
-export const WEAR = 0.5;
-export const MIN_READY = 0.6;
-
-/**
- * With Losses carry over: the strength each army starts a battle with, as a share of full, after the battle
- * before it in the same theater, and that battle. Null without the rule or a battle before it.
- */
-export function readiness(c: Campaign, battle: Scenario): { ready: Record<Side, number>; after: Scenario } | null {
-  if (!campaignRule(c, 'attrition')) return null;
-  const mine = battlesOf(c);
-  const at = mine.findIndex((b) => b.id === battle.id); // by id: a battle being fought is a copy
-  const after = mine.slice(0, Math.max(0, at))
-    .reverse()
-    .find((b) => theaterOf(b) === theaterOf(battle) && c.results[b.id]?.left);
-  const left = after && c.results[after.id].left;
-  if (!after || !left) return null;
-  const ready = (s: Side) => Math.max(MIN_READY, 1 - WEAR * (1 - left[s]));
-  return { ready: forBoth(ready), after };
-}
-
-/** The battle as a campaign fights it: with Losses carry over, the units there at the start are worn down. */
-export function wornScenario(c: Campaign, battle: Scenario): Scenario {
-  const worn = readiness(c, battle);
-  if (!worn) return battle;
-  const units = battle.units.map((u) => (fights(u) ? { ...u, hp: Math.max(10, Math.round((u.hp ?? 100) * worn.ready[u.side])) } : u));
-  return { ...battle, units };
 }
 
 /** The battle fought last, or for campaigns saved before the order was kept, the one before `next` by date. */

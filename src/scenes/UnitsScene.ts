@@ -24,7 +24,7 @@ import { drawUnitTable, headingPicture, headingsOf } from '../ui/unitTable';
 import { kindRow } from '../ui/unitRow';
 import { can } from '../engine/kinds';
 
-const HEALTH = `Every unit starts with 100 health, shown as 10. ${hitOf(Object.keys(UNIT_STATS)[0] as UnitType) ? 'It hits a fifth less hard at 8, 6, 4 and 2, and each star of cover takes 10% off a hit on it' : 'Damage shrinks as it loses health, and each star of cover cuts it further'}.`;
+const HEALTH = `Units start with 100 health, shown as 10. ${hitOf(Object.keys(UNIT_STATS)[0] as UnitType) ? 'They hit a fifth less hard at 8, 6, 4 and 2. Each star of cover takes 10% off a hit' : 'Damage shrinks as it loses health, and each star of cover cuts it further'}.`;
 
 /** The list: a heading for each group, then its units. */
 const ROWS: (string | { type: UnitType })[] = UNIT_GROUPS.flatMap((group) => [

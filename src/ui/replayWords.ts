@@ -1,7 +1,7 @@
 // What a replay is called and what is said about it in the list, and the search through them.
 
 import { difficultyName } from '../engine/difficulty';
-import { ADVANCED_RULES, FIXED_RULES, LOOSE_RULES, STANDARD_RULES, VIEW_RULES } from '../engine/rules';
+import { ADVANCED_RULES, FIXED_RULES, LOOSE_RULES, STANDARD_RULES } from '../engine/rules';
 import type { Replay } from '../replay';
 import { findBattle } from '@setting/scenario/index';
 import { aboutBattle } from './battleSearch';
@@ -26,18 +26,16 @@ export const played = (r: Replay): string =>
 /** What it was fought under, a line each: its campaign, a unit won in the battle before, and the rules that were not the usual ones. */
 export function foughtUnder(r: Replay): string[] {
   const names = (ids: readonly string[]) => ADVANCED_RULES.filter((a) => ids.includes(a.id)).map((a) => a.name).join(', ');
-  const usual: readonly string[] = [...STANDARD_RULES, ...VIEW_RULES, ...LOOSE_RULES];
+  const usual: readonly string[] = [...FIXED_RULES, ...LOOSE_RULES];
   const advanced = names(r.advanced.filter((id) => !usual.includes(id)));
-  const off = names(STANDARD_RULES.filter((id) => !r.advanced.includes(id) && !FIXED_RULES.includes(id)));
-  // a rule with no switch is missing only from a battle fought before there was one
-  const before = r.historical ? '' : names(FIXED_RULES.filter((id) => !r.advanced.includes(id)));
+  // one fought when they could still be turned off, or before they were there
+  const without = r.historical ? '' : names(STANDARD_RULES.filter((id) => !r.advanced.includes(id)));
   const bonus = (r.extra ?? []).map((u) => `${u.name} (${sideIn(findBattle(r.battle), u.side).name})`);
   return [
     r.campaign ? `Campaign: ${r.campaign}` : 'A single battle, not in a campaign',
     bonus.length ? `Bonus unit${bonus.length > 1 ? 's' : ''}: ${bonus.join(', ')}` : r.campaign ? 'No bonus unit' : '',
     `Advanced rules: ${advanced || 'none'}`,
-    off && `Standard rules not in use: ${off}`,
-    before && `Fought before this was in the rules: ${before}`,
+    without && `Without these rules of today: ${without}`,
     r.historical ? 'Historical mode' : '',
     r.annihilation ? 'Annihilation' : '',
     r.crab ? 'With a giant crab' : '',

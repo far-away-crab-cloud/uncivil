@@ -42,7 +42,7 @@ The full wording of these rules is in [RULES.md, chapter 16](../RULES.md#16-rule
 
 - **Hedge of pikes:** a phalanx takes 30% less damage from an enemy in the tile in front of it, and more than others do from one at its side or behind it.
 - **One charge:** scythed chariots do full damage in their first attack. After that, and when they answer an attack, they do 25% of it.
-- **Charge:** heavy cavalry and heroes do 30% more damage hand to hand, warriors 25% and light cavalry 15%, when they attack 2 tiles or more from where they began the turn. The tiles are counted in a straight line. There is no charge against a unit in cover, or into the front of a phalanx. Here it takes the place of the charge in [RULES.md, facing](../RULES.md#facing).
+- **Charge:** heavy cavalry and heroes do 30% more damage hand to hand, warriors 25% and light cavalry 15%, when they attack 2 tiles or more from where they began the turn. There is no charge into the front of a phalanx. The rest is as in [RULES.md, facing](../RULES.md#facing).
 - **Indian chariots** have archers aboard and no scythes. They shoot 2 tiles, can move and shoot in one turn, and have no single charge.
 - **Frightens horses:** cavalry, chariots and heroes have 2 less Nerve beside an enemy elephant. An elephant that is routed runs through its own side's units beside it, and each loses 1.5 health.
 - **Hero:** a friendly unit beside him has 2 more Nerve. If he falls, the whole army makes a nerve check ([commanders](#7-commanders)), his units lose his command, and the battle goes on unless [the battle](#6-the-battles) says otherwise.
@@ -62,61 +62,25 @@ The full wording of these rules is in [RULES.md, chapter 16](../RULES.md#16-rule
 
 ## 4. Damage
 
-Every attack, melee or ranged, is worked out with one equation. It gives what the target loses, out of 100 health:
+The equation, and what each part of it is, are in [RULES.md, damage](../RULES.md#damage). They hold here as they stand there. This chapter has the ancient numbers for it.
 
-```
-damage = (base damage - armor) × (1 - toughness / 10) × class multiplier
-         × power
-         × (1 - stars of cover / 10)
-         × luck
-         × charge × direction × commanders × veteran stars
-         × weather × special rules × difficulty
-```
-
-- **Base damage** is the attacker's **melee** damage against a unit in the next tile, and its **ranged** damage against one 2 tiles away or more. That is the only difference between the two.
-- **Armor** is what the target wears and carries. It is taken off every hit, so it stops much of a weak blow and little of a strong one. What gets past it is never less than 1. It goes from 0 to 10: 0 is a tunic, 1 or 2 a light shield or padded linen, 3 mail or bronze, 4 the same with a great shield, and 10 would be a knight in full plate. No unit has more than 4 today.
-- **Toughness** is the target's too. Each point of toughness takes 10% off what gets through. The least is 1.
-- **Class multiplier:** some units do more or less to a class of unit. Foot against foot has none. Where it holds for only one of the two ways to fight, the table says which.
-- **Power** is how much of its damage the attacker still does. It goes down in steps of 20% as the attacker loses health: 100% with 9 or 10 health on its card, 80% with 7 or 8, 60% with 5 or 6, 40% with 3 or 4, and 20% with 1 or 2. The damage on a unit's card in a battle has power counted already; the base damage is the full number, from [the table](#damage-armor-and-toughness). The target's own health makes no difference.
-- **Cover:** each star of the ground the target stands on takes 10% off.
-- **Luck** makes a hit up to 10% more or less: it is from 0.9 to 1.1.
-- **The last two lines** are in [the table of factors](#the-factors), with the number of each.
-
-The game works with fractions all the way, and rounds once, at the end, to a whole number. A factor that does not apply is 1, and changes nothing.
-
-Two exceptions: the stones of siege engines ignore armor and toughness, and the ram of a siege ship goes by its own rule against wall guards: it takes 75 off them.
+- **Armor** here: 0 is a tunic, 1 or 2 a light shield or padded linen, 3 mail or bronze, 4 the same with a great shield, and 10 would be a knight in full plate. No unit has more than 4 today.
+- Two exceptions: the stones of siege engines ignore armor and toughness, and the ram of a siege ship goes by its own rule against wall guards: it takes 75 off them.
 
 ### The factors
 
-Those that apply are all multiplied together.
+These are for ancient units, and stand beside those that count in both games: direction, commanders, veteran stars, weather and difficulty ([RULES.md, the factors](../RULES.md#the-factors)).
 
 | Factor | When | Number |
 | --- | --- | --- |
 | Charge | heavy cavalry or hero, attacking the next tile from 2 tiles or more away, at a target in the open and not into the front of a phalanx | × 1.3 |
 | Charge | light cavalry, attacking the next tile from 2 tiles or more away, at a target in the open and not into the front of a phalanx | × 1.15 |
 | Charge | warriors, attacking the next tile from 2 tiles or more away, at a target in the open and not into the front of a phalanx | × 1.25 |
-| Direction | heavy or light cavalry or a hero, at the side of the target | × 1.3 |
-| Direction | the same, from behind it | × 1.6 |
-| Direction | anyone else, at the side of the target | × 1.15 |
-| Direction | anyone else, from behind it | × 1.3 |
 | Direction | anyone else, at the side of a phalanx, or from behind it | × 1.3, or × 1.6 |
 | Direction | heavy or light cavalry or a hero, at the side of a phalanx, or from behind it | × 1.45, or × 1.9 |
 | Direction | into the front of a phalanx, from the next tile | × 0.7 |
-| Commanders | the attacker is led by one known for attack | × 1.15 |
-| Commanders | the target is led by one known for defense | × 0.85 |
-| Veteran stars | the attacker has 1 or more | × 1.05 |
-| Veteran stars | it has 2 or more, and is answering an attack | × 1.1 more |
-| Veteran stars | the target has 3 | × 0.95 |
-| Weather | ranged, in rain or a thunderstorm | × 0.8 |
-| Weather | ranged, in torrential rain | × 0.6 |
-| Weather | ranged, in fog or at night | × 0.6 |
-| Weather | ranged, in snowfall | × 0.8 |
 | Special rules | scythed chariots after their first attack, or answering one | × 0.25 |
 | Special rules | at the front of warriors who give ground, from the next tile | × 0.6 |
-| Special rules | the target is in ground with 💀, and the attacker is not | × 1.1 for one 💀, × 1.2 for two, × 1.3 for three |
-| Special rules | the Flanking rule, if it is turned on: friends of the attacker beside the target, up to 3 | × 1.1 for one, × 1.2 for two, × 1.3 for three |
-| Difficulty | Easy: hits by the computer, and hits on it | × 0.95, and × 1.02 |
-| Difficulty | Hard: hits by the computer | × 1.03 |
 
 A unit turns to face the first enemy beside it that attacks it in a turn, so that attack always meets its front ([RULES.md, facing](../RULES.md#facing)).
 

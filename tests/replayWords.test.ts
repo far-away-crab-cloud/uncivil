@@ -17,13 +17,13 @@ it('says so when there was nothing special', () => {
 it('names the campaign, the bonus unit and the advanced rules', () => {
   const { unit } = battle.edge!.union;
   const r = replay({ campaign: 'Army of the Potomac II', extra: [unit], advanced: [...STANDARD_RULES, 'flanking', 'veterans', 'evalbar'] });
-  expect(foughtUnder(r)).toEqual(['Campaign: Army of the Potomac II', `Bonus unit: ${unit.name} (Union)`, 'Advanced rules: Flanking, Veteran brigades']);
+  expect(foughtUnder(r)).toEqual(['Campaign: Army of the Potomac II', `Bonus unit: ${unit.name} (Union)`, 'Advanced rules: Flanking']);
   expect(findReplays([r, replay({})], 'flanking')).toEqual([r]);
 });
 
-it('tells which standard rules were off, and that a campaign gave no unit', () => {
-  expect(foughtUnder(replay({ campaign: 'C', advanced: ['contested', 'dismount'] }))).toEqual(['Campaign: C', 'No bonus unit', 'Advanced rules: none', 'Fought before this was in the rules: Return fire takes nerve, Morale, Facing']);
-  expect(foughtUnder(replay({ campaign: 'C', advanced: [...STANDARD_RULES] })).join()).not.toContain('Fought before');
+it('tells which of the rules of today it was fought without, and that a campaign gave no unit', () => {
+  expect(foughtUnder(replay({ campaign: 'C', advanced: ['contested', 'dismount'] }))).toEqual(['Campaign: C', 'No bonus unit', 'Advanced rules: none', 'Without these rules of today: Return fire takes nerve, Morale, Facing']);
+  expect(foughtUnder(replay({ campaign: 'C', advanced: [...STANDARD_RULES] })).join()).not.toContain('Without');
 });
 
 it('says how it came out for the player, or who won if there was none, or two', () => {

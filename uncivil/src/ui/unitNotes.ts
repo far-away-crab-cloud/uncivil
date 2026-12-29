@@ -14,13 +14,14 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 export const UNIT_GROUPS = ['Field arms', 'Special troops', 'Ships', 'Not there to fight'] as const;
 
 export interface UnitNotes {
-  group: (typeof UNIT_GROUPS)[number];
+  /** Null for a kind that is no longer in the game, and is only here for replays from when it was. */
+  group: (typeof UNIT_GROUPS)[number] | null;
   /** How to use it, or how to keep it alive: two to four short lines. */
   tips: string[];
   /** A sentence more for its description, on the Unit types screen only. The two together have room for three lines. */
   also?: string;
-  /** What its men fight with, hand to hand and from a distance, and what they wear. This war does not say yet. */
-  arms?: { melee?: string; ranged?: string; armor: string };
+  /** What its men fight with, hand to hand and from a distance, and what they wear. */
+  arms: { melee?: string; ranged?: string; armor: string };
   /** The one thing to know about it that the columns of a unit's card do not say. */
   card?: string;
   /** Why a unit of this kind, small or weak by nature, starts below full strength when it has no reason of its own. */
@@ -32,8 +33,10 @@ export interface UnitNotes {
 export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   infantry: {
     group: 'Field arms',
+    arms: { melee: 'The bayonet, and the musket as a club', ranged: 'Rifled and smoothbore muskets', armor: 'None: a wool coat' },
     tips: [
-      'Bring it to the objective: nothing else can take one, but for cavalry on foot if that rule is on.',
+      'Bring it to the objective: nothing else can take one, but for cavalry on foot.',
+      'Muskets reach 2 tiles. The bayonet does more, to an enemy beside it, and its men answer in kind.',
       'Defend from woods, hills and walls. Attack after the guns have.',
       'It fires back with the health it had before it was hit, so a frontal attack hurts both sides.',
       'With a turn to spare and no enemy next to it, dig rifle pits: 1 star of cover more where it stands.',
@@ -41,16 +44,18 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   cavalry: {
     group: 'Field arms',
+    arms: { melee: 'Sabers and revolvers', armor: 'None: a wool jacket' },
     tips: [
       'Ride around the line and get in among the guns.',
+      'Start a charge 2 tiles away or more: in the open it does 25% more. Muskets reach as far as that, so do not wait there.',
       'Leave infantry in cover alone. Horses do not like fences, and riders like them less.',
       'Woods and hills cost it two steps each.',
     ],
   },
   dismounted: {
     group: 'Field arms',
-    seen: 'Wherever there is cavalry, unless the rule Dismounted cavalry is off',
-    also: 'Not when the rule Dismounted cavalry is turned off.',
+    arms: { melee: 'Revolvers, and the carbine as a club', ranged: 'Carbines', armor: 'None: a wool jacket' },
+    seen: 'Wherever there is cavalry',
     tips: [
       'Ride to an objective ahead of the infantry and dismount there. Next turn you can start taking it.',
       'Hold on until the infantry comes. They hit less hard than infantry, and are no better at being hit.',
@@ -59,6 +64,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   artillery: {
     group: 'Field arms',
+    arms: { ranged: 'Smoothbore and rifled field guns', armor: 'None: the crew stand in the open' },
     card: '+1 range on a hill or in a fort',
     tips: [
       'Put it on a hill, behind infantry, and leave it there.',
@@ -68,16 +74,18 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   horse: {
     group: 'Field arms',
+    arms: { ranged: 'Light field guns', armor: 'None: the crew stand in the open' },
     card: '+1 range on a hill or in a fort',
     small: 'only a few light guns',
     tips: [
       'Move, fire, and be somewhere else next turn.',
-      'Its guns are lighter than a field battery, and reach only 2 tiles, or 3 from a hill.',
+      'Its guns are lighter than a field battery, and reach only 2 tiles, or 3 from a hill. From 2, muskets reach it too.',
       'It cannot fire at whoever is right beside it.',
     ],
   },
   mortar: {
     group: 'Field arms',
+    arms: { ranged: 'Siege mortars, which throw a heavy shell high', armor: 'None' },
     card: `Cover counts ${PLUNGING} ★ less`,
     small: 'only a few mortars',
     also: 'Siege guns, for forts and trenches.',
@@ -90,16 +98,18 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   sharpshooter: {
     group: 'Field arms',
-    card: 'Never fires back. +1 ★ cover in woods, farms and towns',
+    arms: { melee: 'The rifle as a club', ranged: 'Target rifles and breechloaders', armor: 'None. Some wore green' },
+    card: 'Fires back only at an enemy beside it. +1 ★ cover in woods, farms and towns',
     small: 'a small unit',
     tips: [
       'Aim at gun crews. Against a line of battle they are a nuisance.',
       'Hide them in woods, farms or towns, where they get an extra star of cover.',
-      'They never fire back, so keep somebody in front of them.',
+      'They fire back only at an enemy beside them, and weakly, so keep somebody in front of them.',
     ],
   },
   engineer: {
     group: 'Special troops',
+    arms: { melee: 'Bayonets, axes and shovels', ranged: 'A few muskets', armor: 'None' },
     card: 'Bridges and earthworks',
     small: 'a small party of engineers',
     also: 'At the Crater they have a mine under the enemy line, and can fire it once from its mouth.',
@@ -113,6 +123,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   signal: {
     group: 'Special troops',
+    arms: { armor: 'None' },
     card: `On a hill: guns +${pct(SPOTTED_BONUS - 1)} within ${SIGNAL_REACH} tiles`,
     small: 'only a few signalmen',
     tips: [
@@ -124,6 +135,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   ambulance: {
     group: 'Special troops',
+    arms: { armor: 'None' },
     card: `Tends a unit beside it: up to +${AID_STRENGTH / 10} of 10 health`,
     small: 'only a few wagons',
     tips: [
@@ -134,20 +146,15 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
       'They cannot fight, and do not count toward your strength.',
     ],
   },
+  // there was a rule for ammunition once, and these wagons brought it
   ordnance: {
-    group: 'Special troops',
-    seen: 'The tutorial, and nearly every battle fought by the Ammunition rule',
-    also: 'That rule is off until you choose it in the options.',
-    tips: [
-      'A unit that starts its turn beside them gets all its volleys back.',
-      'Bring them up behind the part of the line that fires the most, and move them on when it is full.',
-      'Out of ammunition, a unit has only the bayonet, and guns have nothing.',
-      'They cannot fight, and the enemy knows what they are worth.',
-      'They do not count toward your strength.',
-    ],
+    group: null,
+    arms: { armor: 'None' },
+    tips: [],
   },
   ironclad: {
     group: 'Ships',
+    arms: { ranged: 'Heavy naval guns', armor: 'Iron plates over thick wood' },
     card: 'Deep water only',
     small: 'iron armor on only part of the ship',
     tips: [
@@ -159,6 +166,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   gunboat: {
     group: 'Ships',
+    arms: { ranged: 'Naval guns', armor: 'Wood, or thin iron over part of it' },
     card: 'Deep water only',
     small: 'a ship without iron armor',
     also: 'Cottonclads, at Galveston and Memphis, are river steamers armored with bales of cotton for want of iron.',
@@ -172,6 +180,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   civilian: {
     group: 'Not there to fight',
+    arms: { armor: 'None: their Sunday best' },
     tips: [
       'Get them out of the way, or stand in the way for them.',
       'In some random battles you must keep them safe, or lead them off the map.',
@@ -180,6 +189,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   },
   wagon: {
     group: 'Not there to fight',
+    arms: { armor: 'None' },
     small: 'only a few wagons',
     tips: [
       'Keep it behind the line and on the road: woods and hills slow it down.',

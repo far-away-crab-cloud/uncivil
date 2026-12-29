@@ -356,6 +356,9 @@ export const HITS: Record<UnitType, Hit> = {
   engine: { class: 'engines', damage: 0, far: { damage: 70 }, armor: 3, toughness: 3, crushes: true },
 };
 
+/** The rules number of a replay (`fires` in src/replay.ts) from which HITS counts here. */
+export const HITS_SINCE = 52;
+
 const I = Infinity;
 /** What a tile costs men on foot, horses, chariots (and siege engines) and elephants; then ships, and the men of a city's wall, who go where men on foot do unless it says otherwise. */
 const cost = (foot: number, horse: number, wheels: number, elephant: number, ship = I, onWall = foot): Record<UnitType, number> => ({ galley: ship, ramship: ship, transport: ship, garrison: onWall, engine: wheels, legion: foot, triarii: foot, warband: foot, slinger: foot, pike: foot, guard: foot, hoplite: foot, levy: foot, javelin: foot, archer: foot, lancer: horse, hero: horse, lighthorse: horse, horsearcher: horse, chariot: wheels, bowchariot: wheels, elephant });

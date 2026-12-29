@@ -35,13 +35,13 @@ it('those who can attack do, and the others keep their action', () => {
 });
 
 it('a ranged attack is only for those who can hit from a distance, and they go first in any attack', () => {
-  const s = setOut(open(20), [u('foot', WE, 1, 1), u('gun', WE, 1, 3, 'artillery'), u('foe', THEY, 3, 3)]);
-  const [foot, gun, foe] = [the(s, 'foot'), the(s, 'gun'), the(s, 'foe')];
-  expect(groupAttack(s, foot, true)).toBeNull();
+  const s = setOut(open(20), [u('riders', WE, 1, 1, 'cavalry'), u('gun', WE, 1, 3, 'artillery'), u('foe', THEY, 3, 3)]);
+  const [riders, gun, foe] = [the(s, 'riders'), the(s, 'gun'), the(s, 'foe')];
+  expect(groupAttack(s, riders, true)).toBeNull();
   const act = groupAttack(s, gun, true)!;
   expect(act.targetId).toBe('foe');
   expect(manhattan(act.to, foe)).toBeGreaterThan(1);
-  expect(attackOrder(s, [foot, gun]).map((v) => v.id)).toEqual(['gun', 'foot']);
+  expect(attackOrder(s, [riders, gun]).map((v) => v.id)).toEqual(['gun', 'riders']);
 });
 
 it('with nobody named, each attacks an enemy it can get at', () => {

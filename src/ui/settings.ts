@@ -4,7 +4,7 @@
 import { canSpeak } from '../audio/speech';
 import { to24 } from '../engine/clock';
 import { DIFFICULTIES, USUAL_DIFFICULTY, setDifficulty as playAt, type Difficulty } from '../engine/difficulty';
-import { ADVANCED_RULES, FIXED_RULES, LOOSE_RULES, ruleList, STANDARD_RULES, type AdvancedRule } from '../engine/rules';
+import { ADVANCED_RULES, LOOSE_RULES, rulesNow, type AdvancedRule } from '../engine/rules';
 
 import { own } from '../profiles';
 import { UNIT_STYLES, type UnitStyle } from '@setting/ui/armySets';
@@ -132,7 +132,6 @@ export function setAnnihilation(on: boolean) {
 }
 
 /** The advanced rules a new battle or campaign starts with. Campaigns save their own choice. */
-const ON_AT_FIRST: readonly AdvancedRule[] = [...STANDARD_RULES, 'evalbar', 'veterans'];
 let advanced: AdvancedRule[] = [];
 
 // the loose ones, such as Show all campaign battles, stay as the player left them
@@ -154,7 +153,7 @@ const RULE = 'rule.';
 const ruleWatchers = new Set<() => void>();
 
 export function setRule(rule: AdvancedRule, on: boolean) {
-  advanced = ruleList([...(on ? [...advanced, rule] : advanced.filter((r) => r !== rule)), ...FIXED_RULES]);
+  advanced = rulesNow(on ? [...advanced, rule] : advanced.filter((r) => r !== rule));
   if (LOOSE_RULES.includes(rule)) {
     try {
       store.setItem(LOOSE_KEY + rule, on ? 'on' : 'off');
@@ -484,8 +483,8 @@ export function reloadOptions() {
   bannerTime = asBannerTime(kept.bannerTime);
   unitTextSeconds = asUnitText(kept.unitText);
   timeFormat = kept.timeFormat === '12' ? '12' : '24';
-  const rules = ADVANCED_RULES.map((r) => r.id).filter((r) => !LOOSE_RULES.includes(r) && (FIXED_RULES.includes(r) || flag(RULE + r, ON_AT_FIRST.includes(r))));
-  advanced = ruleList([...rules, ...looseRules()]);
+  const rules = ADVANCED_RULES.map((r) => r.id).filter((r) => !LOOSE_RULES.includes(r) && flag(RULE + r, false));
+  advanced = rulesNow([...rules, ...looseRules()]);
   for (const w of ruleWatchers) w();
 }
 

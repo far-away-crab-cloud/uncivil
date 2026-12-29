@@ -18,7 +18,7 @@ it('is at its best on Normal and Hard, and when no player faces it, but not on E
 it('knows how far a unit can strike, over the ground that it has to cross', () => {
   const s = field(['.......', '~~~~~~~', '.......'], [u('a', 'union', 0, 0), u('guns', 'confederate', 6, 2, 'artillery')]);
   const [foot, guns] = [strikes(s, the(s, 'a')), strikes(s, the(s, 'guns'))];
-  expect([foot.has('4,0'), foot.has('5,0'), foot.has('0,2')]).toEqual([true, false, false]);
+  expect([foot.has('5,0'), foot.has('6,0'), foot.has('0,2')]).toEqual([true, false, true]); // a musket carries over the river
   expect([guns.has('4,2'), guns.has('0,2')]).toEqual([true, false]);
 });
 

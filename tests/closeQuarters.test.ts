@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { CAPTURE_POINTS } from '../src/engine/data';
-import { CAPTURE_HELP, captureHelpers, captureRate, computeDamage, endTurn, forecast, RIDE_BONUS, RIDE_RUN, ridesHome } from '../src/engine/rules';
-import type { GameState, Objective, Scenario, UnitSpec } from '../src/engine/types';
+import { CAPTURE_HELP, captureHelpers, captureRate, chargeBonus, computeDamage, endTurn, forecast, RIDE_BONUS, RIDE_RUN, ridesHome } from '../src/engine/rules';
+import type { GameState, Objective, Scenario, Terrain, UnitSpec } from '../src/engine/types';
 import { FIRST as A, SECOND as B } from '../src/engine/sides';
 import { field, the, u } from './field';
 
@@ -63,7 +63,8 @@ describe('taking a place with friends beside it', () => {
 });
 
 describe('cavalry that has room to charge', () => {
-  const FACING: Partial<Scenario> = { advanced: ['facing'] };
+  /** By the rule of then: today's is below. */
+  const FACING: Partial<Scenario> = { advanced: ['facing'], oldCharge: true };
   /** The target at (5,2) faces left, toward where the cavalry begins at (1,2). */
   const plain = (rules: Partial<Scenario> = FACING): GameState => {
     const s = field(open(9), [u('cav', A, 1, 2, 'cavalry'), u('foot', A, 0, 0), u('d', B, 5, 2), u('far', B, 8, 4)], rules);
@@ -77,7 +78,18 @@ describe('cavalry that has room to charge', () => {
     return computeDamage(s, from(s, x, y), 100, the(s, 'd'), 100, 5) / computeDamage(base, from(base, x, y), 100, the(base, 'd'), 100, 5);
   };
 
-  it('gets nothing at the front of troops who stand and face it, however far it rode', () => {
+  it('does 25% more today after 2 tiles, from any side, and nothing more at a target in cover', () => {
+    const more = (x: number, ground: Terrain = 'plain') => {
+      const s = plain({ advanced: ['facing'] });
+      s.terrain[2][5] = ground;
+      const at = { ...the(s, 'cav'), x: 4, y: 2, began: { x, y: 2 } };
+      return chargeBonus(s, at, the(s, 'd'));
+    };
+    expect([more(1), more(2), more(3)]).toEqual([0.25, 0.25, 0]);
+    expect([more(1, 'road'), more(1, 'woods'), more(1, 'house')]).toEqual([0.25, 0, 0]);
+  });
+
+  it('got nothing at the front of troops who stand and face it, however far it rode', () => {
     const s = plain();
     expect(ridesHome(s, from(s, 4, 2), the(s, 'd'))).toBe(false);
     expect(more(s, 4, 2)).toBe(1);
