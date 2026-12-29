@@ -78,10 +78,10 @@ export function ramTiles(state: GameState, type: UnitType, p: Point): Point[] {
 
 /**
  * The walls a ram could batter from `from`: those around it (`ramTiles`), and it can move up to them first. A kind that throws from a distance
- * also batters any wall within its range, from where it stands if it cannot move and fire. Only where the battle's walls can fall.
+ * also batters any wall within its range, from where it stands if it cannot move and fire. Only where the battle's walls can fall, and never a wall of its own side's.
  */
 function wallsNear(state: GameState, u: Unit, from: Point): Point[] {
-  if (!can(u.type, 'batters') || u.acted || u.routed || !state.scenario.walls || crabAlive(state)) return [];
+  if (!can(u.type, 'batters') || u.acted || u.routed || !state.scenario.walls || state.scenario.walls.side === u.side || crabAlive(state)) return [];
   const beside = ramTiles(state, u.type, from).filter((p) => wallLeft(state, p) > 0);
   const { minRange, maxRange, indirect } = UNIT_STATS[u.type];
   if (maxRange < 2 || (indirect && (from.x !== u.x || from.y !== u.y))) return beside;

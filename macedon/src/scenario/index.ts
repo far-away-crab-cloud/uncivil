@@ -9,6 +9,7 @@ import { HYDASPES } from './hydaspes';
 import { ILIPA } from './ilipa';
 import { ISSUS } from './issus';
 import { METAURUS } from './metaurus';
+import { SYRACUSE } from './syracuse';
 import { TRASIMENE } from './trasimene';
 import { TREBIA } from './trebia';
 import { TYRE } from './tyre';
@@ -20,7 +21,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, METAURUS, ILIPA, ZAMA];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA];
 
 export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -80,6 +81,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'Since Lake Trasimene Rome has followed him about at a safe distance, which was sensible, and which nobody could stand any longer. This year the Senate has raised eight legions at once, which it had never done before, and sent both consuls with them. Hannibal has taken the grain store at Cannae. The army of Rome has come to take it back.',
     persia:
       'Hannibal has been in Italy for two years, with no town of his own and no road home. He has won every battle, and the allies of Rome have still not left it. After Trasimene the Romans would not fight him. So he has taken their grain at Cannae, where the country is flat and his horsemen can ride, and has waited. Now they have come, all of them, with two consuls who do not agree about anything.',
+  },
+  [SYRACUSE.id]: {
+    macedon:
+      'After Cannae half of the south went over to Hannibal, and so has Syracuse. Its old king Hiero sent Rome grain in every bad year for half a century. His grandson lasted thirteen months, and the two brothers who run the city now were sent there by Hannibal. Marcellus has the fleet, the army and orders to get it back. He stormed Leontini at the first attempt, and expects this to be much the same.',
+    persia:
+      'Sicily was the prize of the last war, and Carthage would like it back. Syracuse has changed sides, and Hannibal has sent it two generals, the brothers Hippocrates and Epicydes, whose grandfather came from there. It has the best walls in Sicily. It also has a relation of the old king, a man of over seventy, whom the king once talked into making some engines, in case they were ever needed.',
   },
   [METAURUS.id]: {
     macedon:

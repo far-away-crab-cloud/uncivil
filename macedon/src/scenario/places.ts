@@ -45,6 +45,26 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Tuoro_sul_Trasimeno', own: false,
   },
   {
+    id: 'syracuse', name: 'The sea wall', where: 'Achradina, on the east side of Syracuse, Sicily', on: 'syracuse-213bc',
+    about: 'The wall of the city along the open sea, where Marcellus came with his ships. The story that Archimedes set fire to the fleet with mirrors is told only centuries later.',
+    page: 'Syracuse,_Sicily', own: true,
+  },
+  {
+    id: 'the-hexapylon', name: 'The Hexapylon', where: 'The gate on the north side, on the road to Leontini', on: 'syracuse-213bc',
+    about: 'The name means six gates. A year later a thousand picked men climbed the wall near here at night, walked along it to this gate, and opened it from inside.',
+    page: 'Siege_of_Syracuse', own: false,
+  },
+  {
+    id: 'epipolae', name: 'Epipolae', where: 'The heights above the city', on: 'syracuse-213bc',
+    about: 'The empty high ground behind the city, which a tyrant had walled in two hundred years before, some seventeen miles of wall. Its fort, the Euryalus, is still there.',
+    page: 'Epipolae', own: false,
+  },
+  {
+    id: 'the-market', name: 'The market', where: 'In Achradina', on: 'syracuse-213bc',
+    about: 'The great square of the largest quarter, with colonnades round it, a town hall and a temple of Zeus, as Cicero describes it 140 years later, when he was there to find out what a Roman governor had stolen.',
+    page: 'Syracuse,_Sicily', own: false,
+  },
+  {
     id: 'metaurus', name: 'The river Metaurus', where: 'In the Marche; it comes to the Adriatic by Fano', on: 'metaurus-207bc',
     about: 'It winds between steep banks, and Hasdrubal followed it all night and always came out at the same river. Nobody knows which bend the battle was at. The road along it through the mountains is the one that Consul Flaminius had built.',
     page: 'Metauro', own: true,
@@ -262,7 +282,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
+const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

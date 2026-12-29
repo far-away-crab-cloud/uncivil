@@ -101,6 +101,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Consul Paullus, Servilius and eighty men of the Senate were among the dead. The two writers do not agree, and nobody has been able to make the numbers of either add up.',
   },
+  'syracuse-213bc': {
+    strength: {
+      macedon: { text: 'sixty quinqueremes, and an army that nobody counts; about 30,000 with the oarsmen', men: 30000 },
+      persia: { text: 'not counted; perhaps 13,000 under arms', men: 13000 },
+    },
+    losses: {
+      macedon: { total: 'not counted; a number of ships' },
+      persia: { total: 'not counted; few' },
+    },
+    note: 'Marcellus took one thing from Syracuse for himself: a globe that Archimedes had made, which showed how the sun, the moon and the planets move. It was still in the family when Cicero saw it.',
+  },
   'metaurus-207bc': {
     strength: {
       macedon: { text: "not counted, but for Nero's 7,000; about 37,000", men: 37000 },
