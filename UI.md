@@ -252,6 +252,7 @@ here changes, change it here in the same commit.
 - The warning that units can still act opens there on the side of the map with fewer of them, so that it hides as few as it can.
 - The few lines of the battle log on a phone's card open the whole log at a tap, on them or on the tab beside them.
 - **Every order has its own key, the same on every unit, and the button shows it** (`orderAction` in `src/ui/orderMenu.ts`, the keys in `src/ui/actions.ts`). A key is never a position in the menu. The key works on a selected unit without the menu. A new order gets an action there, and a line in the window for the controls.
+- **Several units get one menu** (`openGroupMenu` in `src/scenes/BattleScene.ts`), with every order that at least one of them can carry out. The others ignore it and keep their action. A new order for a unit that needs no place to be chosen goes there too.
 - The menu of orders has one order for every kind of unit (`src/ui/orderMenu.ts`): an enemy to attack or a place to capture first, then
   Wait, Guard, what only some units can do such as Dismount or Dig in, Go via here, and Cancel. A new order gets its place there. On a phone
   Wait and Guard, with Cancel and Go via here under them, are always the two rows at the bottom, and the rest is above.

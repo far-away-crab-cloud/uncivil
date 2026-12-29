@@ -7,7 +7,7 @@ import { recordLoss } from './casualties';
 import { inPersonWith } from './history';
 import { crabOn } from './crab';
 import { GIVE_CUT, PITS_STEADY, TERRAIN, UNIT_STATS } from './data';
-import { angleNerve, angleOf, faceAtFirst } from './facing';
+import { angleNerve, angleAsItStands, angleOf, faceAtFirst } from './facing';
 import { dugIn, fights, hasRule, isBoat, manhattan, neighbors, objectiveAt, pitAt, pitsCount, rand, reachableTiles, stepCost, terrainAt, unitAt } from './rules';
 import type { GameState, Objective, Point, Unit, UnitType } from './types';
 import { lineageOf, veteranStars } from './veterans';
@@ -228,11 +228,11 @@ export function fallBackTile(state: GameState, defender: Unit, attackerAt: Point
 
 /**
  * Where a unit that is giving ground would go if an enemy at `attackerAt` attacked it now, or null where it takes the attack like anybody
- * else: from a distance, at its side or from behind, while it is stunned or pinned, behind works, or with no free tile to go to.
+ * else: from a distance, at its side or from behind as it stands, though it may turn to face him, while it is stunned or pinned, behind works, or with no free tile to go to.
  */
 export function givesTo(state: GameState, attackerAt: Point, defender: Unit): Point | null {
   if (!defender.yields || defender.side === state.active || defender.routed || defender.stunned || defender.shaken || defender.pinned) return null;
-  if (manhattan(attackerAt, defender) !== 1 || dugIn(state, defender) || angleOf(state, attackerAt, defender)) return null;
+  if (manhattan(attackerAt, defender) !== 1 || dugIn(state, defender) || (state.scenario.oldGive ? angleOf : angleAsItStands)(state, attackerAt, defender)) return null;
   return fallBackTile(state, defender, attackerAt);
 }
 

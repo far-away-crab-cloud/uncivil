@@ -102,6 +102,7 @@ import { CRAB_BAR, makeCrabBar } from '../ui/crabBar';
 import { makeEvalBar } from '../ui/evalBar';
 import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, linePlaces, lineStep, waterNear, worksThere } from '../engine/line';
 import { EAGER, engage, engageReach } from '../engine/attackMove';
+import { attackOrder, formation, groupAttack, groupMarch, groupTargets, joins, marchOrder, unitsInBox } from '../engine/group';
 import { marchLegs, marchStop, marchStops, routePath, stopsLeft, takesAt } from '../engine/march';
 import { sfx, type Voice } from '../audio/sfx';
 import { isSaying, onVoicesChanged } from '../audio/speech';
@@ -214,7 +215,7 @@ import { WET } from '@setting/units';
 
 const canStillAct = (count: number) => `${count} unit${count === 1 ? '' : 's'} can still act`;
 
-type InputMode = 'idle' | 'selected' | 'menu' | 'targeting' | 'endWarning' | 'busy' | 'over';
+type InputMode = 'idle' | 'selected' | 'group' | 'menu' | 'targeting' | 'endWarning' | 'busy' | 'over';
 type Controller = 'human' | 'ai';
 
 export interface BattleOptions {
@@ -257,11 +258,13 @@ export interface SavedBattle {
 }
 
 const MOVE_MS = 90; // per tile
+/** How much faster the units of a group move and fight, one after another. */
+const GROUP_SPEED = 2;
 /** Where the unit and terrain details end and the log begins, below the top of the map. */
 const INFO_END = 482;
 /** The pictures of the orders in the menu beside a unit. */
 const DEED_PICTURE: Record<string, Picture> = {
-  Attack: 'sabers', Capture: 'capture', March: 'boots', 'Attack move': 'sabers', Wait: 'watch', Guard: 'shield', Face: 'signpost', 'Go via here': 'signpost', Cancel: 'back', 'Strike crab': 'sabers', 'Take ferry': 'bridge',
+  Attack: 'sabers', 'Any enemy': 'sabers', 'Ranged attack': 'sabers', Capture: 'capture', March: 'boots', 'Attack move': 'sabers', Wait: 'watch', Guard: 'shield', Face: 'signpost', 'Go via here': 'signpost', Cancel: 'back', 'Strike crab': 'sabers', 'Take ferry': 'bridge',
   [WORK_LABEL.bridge]: 'bridge', [WORK_LABEL.burn]: 'torch', [WORK_LABEL.dig]: 'spade', [WORK_LABEL.pit]: 'spade', [WORK_LABEL.mine]: 'torch', [WORK_LABEL.tend]: 'bandage', [WORK_LABEL.douse]: 'bandage',
   [WORK_LABEL.dismount]: 'boots', [WORK_LABEL.mount]: 'horse', [WORK_LABEL.spike]: 'stakes', [WORK_LABEL.clear]: 'spade', [WORK_LABEL.relieve]: 'shield', [WORK_LABEL.give]: 'boots',
 };
@@ -357,7 +360,7 @@ export class BattleScene extends Phaser.Scene {
   private player: Player | null = null;
   private from: NonNullable<BattleOptions['from']> = { scene: 'title', label: 'Main menu' };
   /** The battle as it was before the last order the player gave, for Undo. One order only, and only in the turn it was given. */
-  private undoPoint: { state: Moment; unit: string; id: string; attack: boolean; crabs: number; unwrite?: () => void } | null = null;
+  private undoPoint: { state: Moment; unit: string; id: string; attack: boolean; crabs: number; unwrite?: () => void; all?: string[] } | null = null;
   private undoBtn: Button | null = null;
   private undoOn: boolean | null = null;
   private paused = false;
@@ -1036,16 +1039,16 @@ export class BattleScene extends Phaser.Scene {
   private canUndo(): boolean {
     const p = this.undoPoint;
     // a crab that died of it has said its last words, and stays dead
-    return !!p && this.controllers[this.state.active] === 'human' && !this.leaving && !this.dialogResolve && ['idle', 'selected'].includes(this.mode) && liveCrabs(this.state).length === p.crabs;
+    return !!p && this.controllers[this.state.active] === 'human' && !this.leaving && !this.dialogResolve && ['idle', 'selected', 'group'].includes(this.mode) && liveCrabs(this.state).length === p.crabs;
   }
 
   /** The Undo button: ask, then take back the last order. */
   private askToUndo() {
     if (!this.canUndo()) return;
-    const { unit, attack } = this.undoPoint!;
+    const { unit, attack, all } = this.undoPoint!;
     this.clearSelection();
     const about = attack ? ' All losses in the attack are taken back. The luck stays the same, so the same attack again would end the same way.' : '';
-    this.ask('Undo the last order?', `${unit} goes back to where it was, and you can give it other orders.${about}`, 'Undo', () => this.undo(), 'Leave it');
+    this.ask('Undo the last order?', `${all ? 'All the units that carried it out go back to where they were, and you can give them other orders.' : `${unit} goes back to where it was, and you can give it other orders.`}${about}`, 'Undo', () => this.undo(), 'Leave it');
   }
 
   /** Put the battle back to before the last order. The dice go back with it, so it is no way to better luck. */
@@ -1061,6 +1064,7 @@ export class BattleScene extends Phaser.Scene {
     this.refreshPanel();
     this.drawOverlay();
     this.keep();
+    if (p.all) return this.chooseGroup(p.all);
     // it is the unit to give other orders to: chosen again, as the next unit is after an order
     const again = getNextUnit() && !this.lesson && this.mode === 'idle' ? getUnit(this.state, p.id) : undefined;
     if (again && !again.acted && again.side === this.state.active) this.select(again);
@@ -1403,7 +1407,7 @@ export class BattleScene extends Phaser.Scene {
 
   private canEndTurn(): boolean {
     if (this.player) return this.mode !== 'over'; // the phone's button pauses a replay
-    return !this.leaving && this.controllers[this.state.active] === 'human' && ['idle', 'selected', 'endWarning'].includes(this.mode);
+    return !this.leaving && this.controllers[this.state.active] === 'human' && ['idle', 'selected', 'group', 'endWarning'].includes(this.mode);
   }
 
   /** End the turn, but warn first if units can still act. Asking again goes ahead. */
@@ -2163,7 +2167,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Run animations and pauses many times faster, with no sound, or at normal speed. What is said is never hurried. */
   private pace(fast: boolean) {
-    const turn = this.brisk && !this.dialogResolve ? TURN_SPEEDS[getTurnSpeed()] : 1;
+    const turn = this.brisk && !this.dialogResolve ? TURN_SPEEDS[getTurnSpeed()] : this.together && !this.dialogResolve ? GROUP_SPEED : 1;
     const k = fast || (this.film && !this.film.rolling) ? TURN_SPEEDS.instant : this.player && this.mode !== 'over' ? this.speed : turn;
     this.tweens.timeScale = k;
     this.time.timeScale = k;
@@ -2257,8 +2261,13 @@ export class BattleScene extends Phaser.Scene {
   // Input
   // ---------------------------------------------------------------------------
 
+  /** The place on the map under the pointer, or null beside a map that is zoomed in. */
+  private underPointer(p: Phaser.Input.Pointer): Point | null {
+    return this.zoom.on ? this.zoom.under(p) : { x: p.worldX, y: p.worldY };
+  }
+
   private tileFromPointer(p: Phaser.Input.Pointer): Point | null {
-    const at = this.zoom.on ? this.zoom.under(p) : { x: p.worldX, y: p.worldY };
+    const at = this.underPointer(p);
     if (!at) return null;
     const x = Math.floor((at.x - MAP_X) / TILE);
     const y = Math.floor((at.y - MAP_Y) / TILE);
@@ -2268,6 +2277,7 @@ export class BattleScene extends Phaser.Scene {
 
   private onPointerMove(p: Phaser.Input.Pointer) {
     if (this.phone.active) return this.phone.move(p);
+    if (this.box && this.dragBox(p)) return;
     if (this.zoom.drag(p)) return;
     const t = this.tileFromPointer(p);
     if (this.drawing && !p.isDown) this.dropLine(); // let go of where the game could not see it
@@ -2406,7 +2416,7 @@ export class BattleScene extends Phaser.Scene {
       frame: () => this.aroundMap,
       layers: () => [this.mapLayer, this.unitLayer, this.markLayer, this.aimLayer, this.ownLayer, this.overlay, this.marchLabels, this.tollMarks, this.fireLayer].flatMap((o) => o ?? []),
       whole: () => this.dialogResolve !== null || this.mode === 'over',
-      still: () => this.mode === 'menu' || this.mode === 'endWarning' || this.optionsOpen() || (this.children.list as Phaser.GameObjects.Container[]).some((o) => o.depth >= 150 && o.visible && o !== (this.playBar as Phaser.GameObjects.Container | null)),
+      still: () => this.mode === 'menu' || (this.mode === 'group' && !this.groupAim) || !!this.box || this.mode === 'endWarning' || this.optionsOpen() || (this.children.list as Phaser.GameObjects.Container[]).some((o) => o.depth >= 150 && o.visible && o !== (this.playBar as Phaser.GameObjects.Container | null)),
       off: () => this.phone.active || !!this.film || !!this.state.scenario.tutorial,
     });
   }
@@ -2527,6 +2537,10 @@ export class BattleScene extends Phaser.Scene {
       if (p.rightButtonDown()) return this.held && this.watching ? this.letGo() : this.cancel();
       const t = this.tileFromPointer(p);
       if (t && this.canDraw) return this.drawLine(t); // the order is given when the button is let go
+      if (t && this.canBox(p)) {
+        this.box = { from: this.overMap(p), at: { x: p.x, y: p.y }, tile: t, more: p.event.shiftKey, drawn: false };
+        return; // a click counts when it is let go: this may be the first corner of a box
+      }
       if (this.zoom.press(p)) return; // it may be a drag of the map
       return this.onTile(t);
     }
@@ -2540,6 +2554,7 @@ export class BattleScene extends Phaser.Scene {
 
   private onLift(p: Phaser.Input.Pointer) {
     if (this.phone.active) return this.phone.lift(p);
+    if (this.box) return this.endBox();
     if (this.zoom.lift() && !p.wasTouch && !this.dialogResolve) return this.onTile(this.tileFromPointer(p));
     const f = this.finger;
     if (this.drawing && (!p.wasTouch || f?.id === p.id)) {
@@ -2656,6 +2671,8 @@ export class BattleScene extends Phaser.Scene {
         this.examineArrival(t);
         return;
       }
+      case 'group':
+        return this.onGroupTile(t);
       case 'menu': {
         // a click on an enemy in range takes aim at it, as Attack does; anywhere else goes back a step
         const inRange = this.menuTargets();
@@ -3046,6 +3063,19 @@ export class BattleScene extends Phaser.Scene {
     // a phone has them in a place of their own, and an order given by its key needs no menu
     this.deeds = items;
     if (this.phone.active || this.unseen) return;
+    const { mx, my, w, h } = this.layMenu(items, d, [...targets, ...workOptions(this.state, probe, d).flatMap((o) => (o.kind === 'dig' || o.kind === 'spike' ? [] : o.tiles))]);
+    this.phone.reveal({ x: Math.min(tileX(d.x), mx - 34), y: my - 6, w: Math.max(tileX(d.x) + TILE, mx + w + 34) - Math.min(tileX(d.x), mx - 34), h: items.length * (h + 4) + 34 });
+    if (UNIT_STATS[u.type].indirect && UNIT_STATS[u.type].maxRange && moved) {
+      const note = this.add.text(mx + w / 2, my + items.length * (h + 4) + 7, `${UNIT_STATS[u.type].label} cannot move\nand fire in one turn`, { ...lettering(12), color: INK, align: 'center' }).setOrigin(0.5, 0);
+      const plate = this.add.graphics().fillStyle(0xfffdf0, 1).lineStyle(2, 0x101c44, 1);
+      plate.fillRoundedRect(note.x - note.width / 2 - 9, note.y - 5, note.width + 18, note.height + 10, 6).strokeRoundedRect(note.x - note.width / 2 - 9, note.y - 5, note.width + 18, note.height + 10, 6);
+      this.menu!.add([plate, note]);
+    }
+    this.refreshInfo(); // the panel is about the unit that gets the order
+  }
+
+  /** The buttons of a menu of orders beside the tile `d`, where they hide as few of `tiles` as they can. */
+  private layMenu(items: Deed[], d: Point, tiles: Point[]) {
     // wide enough for the longest of them at the size of the others
     const words = this.add.text(0, 0, items.map((it) => it.label).join('\n'), lettering(16, 'bold')).setVisible(false);
     const w = Math.max(150, Math.ceil(words.width) + (touching() ? 86 : 104));
@@ -3057,7 +3087,7 @@ export class BattleScene extends Phaser.Scene {
     const seen = (t: Point) => this.zoom.onScreen(t.x, t.y);
     const spots = besideTile(seen(d), w, items.length * (h + 4), { x: MAP_X, y: MAP_Y, w: sc.width * TILE, h: sc.height * TILE }, 32);
     const place = (list: { x: number; y: number }[], worth: number) => list.map((t) => ({ x: seen(t).x + seen(t).w / 2, y: seen(t).y + seen(t).h / 2, worth }));
-    const needed = [...place(targets, 25), ...place(workOptions(this.state, probe, d).flatMap((o) => (o.kind === 'dig' || o.kind === 'spike' ? [] : o.tiles)), 25)];
+    const needed = place(tiles, 25);
     const { x: mx, y: my, flipped } = spots[bestCorner(spots, needed, seen(d).w * 0.3)];
     this.menu = this.add.container(0, 0).setDepth(50);
     items.forEach((it, i) => {
@@ -3076,14 +3106,7 @@ export class BattleScene extends Phaser.Scene {
       else help.info(mx + w + side, cy, it.help, 'right');
     });
     help.raise();
-    this.phone.reveal({ x: Math.min(tileX(d.x), mx - 34), y: my - 6, w: Math.max(tileX(d.x) + TILE, mx + w + 34) - Math.min(tileX(d.x), mx - 34), h: items.length * (h + 4) + 34 });
-    if (UNIT_STATS[u.type].indirect && UNIT_STATS[u.type].maxRange && moved) {
-      const note = this.add.text(mx + w / 2, my + items.length * (h + 4) + 7, `${UNIT_STATS[u.type].label} cannot move\nand fire in one turn`, { ...lettering(12), color: INK, align: 'center' }).setOrigin(0.5, 0);
-      const plate = this.add.graphics().fillStyle(0xfffdf0, 1).lineStyle(2, 0x101c44, 1);
-      plate.fillRoundedRect(note.x - note.width / 2 - 9, note.y - 5, note.width + 18, note.height + 10, 6).strokeRoundedRect(note.x - note.width / 2 - 9, note.y - 5, note.width + 18, note.height + 10, 6);
-      this.menu.add([plate, note]);
-    }
-    this.refreshInfo(); // the panel is about the unit that gets the order
+    return { mx, my, w, h };
   }
 
   /** Adds a place to the selected unit's route, and has the player choose the next. */
@@ -3092,6 +3115,298 @@ export class BattleScene extends Phaser.Scene {
     this.via.push({ x: p.x, y: p.y });
     this.drawOverlay();
     this.refreshInfo();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Several units at once (engine/group.ts): a box dragged over them with the mouse, and one menu of orders for them all
+  // ---------------------------------------------------------------------------
+
+  /** The units chosen together, by id. */
+  private group: string[] = [];
+  /** The order that waits for a click on the map: whom to attack, or where to go. */
+  private groupAim: 'Attack' | 'Ranged attack' | 'March' | 'Attack move' | null = null;
+  /** The mouse button went down here, on the map: the first corner of a box, or a click. */
+  private box: { from: Point; at: Point; tile: Point; more: boolean; drawn: boolean; to?: Point } | null = null;
+  private boxLines: Phaser.GameObjects.Graphics | null = null;
+  /** The units of a group are carrying out its order. */
+  private together = false;
+
+  private groupUnits(): Unit[] {
+    return this.mode === 'group' ? this.state.units.filter((u) => this.group.includes(u.id) && joins(this.state, u)) : [];
+  }
+
+  /** Whether the mouse can begin a box here. On a map that is zoomed in a drag moves the map, and one with Shift held draws a box. */
+  private canBox(p: Phaser.Input.Pointer): boolean {
+    return !p.wasTouch && this.listening && !this.lesson && !this.player && !this.leaving && !this.via.length && ['idle', 'selected', 'group'].includes(this.mode) && (!this.zoom.on || p.event.shiftKey);
+  }
+
+  /** The place under the pointer, kept on the map. */
+  private overMap(p: Phaser.Input.Pointer): Point {
+    const { width, height } = this.state.scenario;
+    const at = this.underPointer(p) ?? this.box?.to ?? this.box?.from ?? { x: MAP_X, y: MAP_Y };
+    return { x: Phaser.Math.Clamp(at.x, MAP_X, MAP_X + width * TILE), y: Phaser.Math.Clamp(at.y, MAP_Y, MAP_Y + height * TILE) };
+  }
+
+  private boxed(): Unit[] {
+    const { from, to } = this.box!;
+    const tile = (p: Point) => ({ x: (p.x - MAP_X) / TILE, y: (p.y - MAP_Y) / TILE });
+    return to ? unitsInBox(this.state, tile(from), tile(to)) : [];
+  }
+
+  /** The pointer moves with the button down. Whether a box is being drawn. */
+  private dragBox(p: Phaser.Input.Pointer): boolean {
+    const b = this.box!;
+    if (!p.isDown) {
+      this.dropBox(); // let go of where the game could not see it
+      return false;
+    }
+    if (!b.drawn && Math.hypot(p.x - b.at.x, p.y - b.at.y) < 10) return true;
+    if (!b.drawn) this.pointAt(null);
+    b.drawn = true;
+    b.to = this.overMap(p);
+    const g = (this.boxLines ??= this.add.graphics().setDepth(19)).clear();
+    const [x, y, w, h] = [Math.min(b.from.x, b.to.x), Math.min(b.from.y, b.to.y), Math.abs(b.to.x - b.from.x), Math.abs(b.to.y - b.from.y)];
+    g.fillStyle(0xffd21f, 0.12).fillRect(x, y, w, h);
+    for (const [line, color] of [[5, 0x101c44], [2.5, 0xffd21f]]) {
+      g.lineStyle(line, color, 1).strokeRect(x, y, w, h);
+      for (const u of this.boxed()) g.strokeRect(tileX(u.x) + 2, tileY(u.y) + 2, TILE - 4, TILE - 4);
+    }
+    return true;
+  }
+
+  private dropBox() {
+    this.box = null;
+    this.boxLines?.destroy();
+    this.boxLines = null;
+  }
+
+  /** The button is let go: those in the box are chosen, or it was a click. With Shift, they join those chosen already, and a click adds or takes out one. */
+  private endBox() {
+    const b = this.box!;
+    const inside = this.boxed();
+    this.dropBox();
+    if (!this.listening || this.lesson || this.leaving) return;
+    if (!b.drawn && !b.more) return this.onTile(b.tile);
+    const had = !b.more ? [] : this.selected ? [this.selected.id] : this.group;
+    if (b.drawn) return this.chooseGroup([...new Set([...had, ...inside.map((u) => u.id)])]);
+    const u = unitAt(this.state, b.tile.x, b.tile.y);
+    if (!u || !joins(this.state, u)) return;
+    this.chooseGroup(had.includes(u.id) ? had.filter((id) => id !== u.id) : [...had, u.id]);
+  }
+
+  private chooseGroup(ids: string[]) {
+    this.clearSelection();
+    const units = ids.map((id) => getUnit(this.state, id)).filter((u): u is Unit => !!u && joins(this.state, u));
+    if (!units.length) return;
+    if (units.length === 1) return this.select(units[0]);
+    sfx.play((s, t) => s.beep(t));
+    this.enemyPreview = null;
+    this.mode = 'group';
+    this.group = units.map((u) => u.id);
+    this.openGroupMenu();
+  }
+
+  /** The orders for a group: whatever at least one of them could do now. The (i) beside each says how many. */
+  private openGroupMenu() {
+    this.closeMenu();
+    const units = this.groupUnits();
+    const n = units.length;
+    const items: Deed[] = [];
+    const offer = (label: string, able: number, help: string, fn: () => void) => {
+      if (able) items.push({ label, fn, help: `${help} ${able === n ? `All ${n} units can do it now.` : `${able} of the ${n} units can do it now. The others ignore the order, and can be given another.`}` });
+    };
+    const able = (f: (u: Unit) => unknown) => units.filter((u) => f(u)).length;
+    const here = (u: Unit) => ({ x: u.x, y: u.y });
+    if (this.turning) {
+      for (const f of FACINGS) offer(`Face ${FACING_WORD[f]}`, able(faces), `Stay without firing, with the front to the ${FACING_EDGE[f]} of the map.`, () => void this.runGroup((u) => (faces(u) ? { unitId: u.id, to: here(u), then: 'wait', face: f } : null)));
+    } else if (this.groupAim === 'Attack' || this.groupAim === 'Ranged attack') {
+      const far = this.groupAim === 'Ranged attack';
+      offer('Any enemy', able((u) => groupAttack(this.state, u, far)), 'Each unit attacks the enemy that is most worth it, of those it can get at. Or click an enemy on the map, for all of them to attack.', () => this.attackAll());
+    } else if (!this.groupAim) {
+      offer('Attack', able((u) => groupAttack(this.state, u, false)), 'Then click the enemy that all of them should attack, or choose Any enemy. Each goes where it can attack from, and fights as it would alone: from a distance or hand to hand.', () => this.aimGroup('Attack'));
+      offer('Ranged attack', able((u) => groupAttack(this.state, u, true)), 'Then click the enemy that all of them should attack, or choose Any enemy. They attack from 2 tiles away or more, and never hand to hand.', () => this.aimGroup('Ranged attack'));
+      offer('Capture', able((u) => canCapture(this.state, u)), 'Go on to take the objective that a unit stands on.', () => void this.runGroup((u) => (canCapture(this.state, u) ? { unitId: u.id, to: here(u), then: 'capture' } : null)));
+      offer('March', n, 'Then click where they should go. They keep their places beside each other. Those who cannot get there this turn march on by themselves each time you end the turn.', () => this.aimGroup('March'));
+      offer('Attack move', able((u) => engageReach(this.state, u)), 'Like March, but each unit goes for any enemy that comes near it on the way.', () => this.aimGroup('Attack move'));
+      offer('Wait', n, 'Stay without firing. They are done for this turn.', () => void this.runGroup((u) => ({ unitId: u.id, to: here(u), then: 'wait' })));
+      offer('Guard', n, 'Stay, on this turn and those after it, until they get another order. Each time you end the turn, each attacks an enemy in range.', () => void this.runGroup((u) => ({ unitId: u.id, to: here(u), then: 'wait', guard: true })));
+      // work that a unit does where it stands: what is done beside it needs a place to be chosen
+      const work = (u: Unit, kind: WorkKind) => workTiles(this.state, u, u, kind).some((p) => isTile(p, u));
+      for (const kind of ['dig', 'pit', 'dismount', 'mount', 'give'] as const) {
+        offer(WORK_LABEL[kind], able((u) => work(u, kind)), WORK_HELP[kind], () => void this.runGroup((u) => (work(u, kind) ? { unitId: u.id, to: here(u), then: 'work', work: kind, at: here(u) } : null)));
+      }
+      if (hasFacing(this.state)) offer('Face', able(faces), 'Stay without firing, and choose which way they face.', () => {
+        this.turning = true;
+        this.openGroupMenu();
+      });
+    }
+    items.push({ label: 'Cancel', fn: () => this.cancel(), help: this.groupAim || this.turning ? 'Back to the other orders.' : 'Give them no order.' });
+    this.deeds = menuOrder(items);
+    // beside the unit farthest right, near the middle of the others from top to bottom
+    const right = Math.max(...units.map((u) => u.x));
+    const mid = units.reduce((s, u) => s + u.y, 0) / n;
+    const [side] = units.filter((u) => u.x >= right - 1).sort((a, b) => Math.abs(a.y - mid) - Math.abs(b.y - mid));
+    if (this.groupAim !== 'March' && this.groupAim !== 'Attack move') this.layMenu(this.deeds, side, [...units, ...this.groupFoes().keys()]);
+    this.drawOverlay();
+    this.refreshInfo();
+  }
+
+  /** Whom the group can attack, while that is being chosen or could be, and how many of it can. */
+  private groupFoes(): Map<Unit, number> {
+    if (this.mode !== 'group' || this.turning || this.groupAim === 'March' || this.groupAim === 'Attack move') return new Map();
+    const known = this.groupHits;
+    const now = `${this.group.join()}|${this.groupAim}|${this.state.units.map((u) => `${u.id}${u.x},${u.y}${u.acted ? '.' : ''}`).join()}`;
+    if (known?.key === now) return known.at;
+    const at = new Map([...groupTargets(this.state, this.groupUnits(), this.groupAim === 'Ranged attack')].map(([id, n]) => [getUnit(this.state, id)!, n]));
+    this.groupHits = { key: now, at };
+    return at;
+  }
+  private groupHits: { key: string; at: Map<Unit, number> } | null = null;
+
+  private aimGroup(aim: NonNullable<BattleScene['groupAim']>) {
+    this.groupAim = aim;
+    this.openGroupMenu();
+  }
+
+  /** Where each of the group would go with the pointer where it is. */
+  private groupGoals(t: Point | null): Map<string, Point> {
+    if (!t || this.mode !== 'group' || (this.groupAim !== 'March' && this.groupAim !== 'Attack move')) return new Map();
+    const now = `${t.x},${t.y}|${this.group.join()}|${this.state.turn}`;
+    if (this.goals?.key !== now) this.goals = { key: now, at: formation(this.state, this.groupUnits(), t) };
+    return this.goals.at;
+  }
+  private goals: { key: string; at: Map<string, Point> } | null = null;
+
+  /** A click on the map while a group is chosen. */
+  private onGroupTile(t: Point | null) {
+    if (!t) return this.cancel();
+    if (this.groupAim === 'March' || this.groupAim === 'Attack move') return void this.marchGroup(t, this.groupAim === 'Attack move');
+    const foe = [...this.groupFoes().keys()].find((u) => isTile(u, t));
+    // with the orders open, a click on an enemy takes aim, as it does for one unit
+    if (foe && !this.groupAim) return this.aimGroup('Attack');
+    if (foe) return this.attackAll(foe.id);
+    const u = unitAt(this.state, t.x, t.y);
+    if (!this.groupAim && !this.turning && u && joins(this.state, u)) return this.chooseGroup([u.id]);
+    this.cancel();
+  }
+
+  private attackAll(target?: string) {
+    const far = this.groupAim === 'Ranged attack';
+    void this.runGroup((u) => groupAttack(this.state, u, far, target), attackOrder(this.state, this.groupUnits()), true);
+  }
+
+  private async marchGroup(t: Point, hunts: boolean) {
+    const goals = new Map(this.groupGoals(t));
+    const units = marchOrder(this.groupUnits(), goals);
+    const waits = new Map<string, Point>();
+    await this.runGroup(
+      (u) => {
+        const goal = goals.get(u.id)!;
+        const step = groupMarch(this.state, u, goal, hunts);
+        waits.delete(u.id);
+        if (!step) return null;
+        if (!step.action) waits.set(u.id, goal);
+        else this.setMarch(u, step.march, hunts);
+        return step.action;
+      },
+      units,
+      hunts,
+      // friends were in their way to the last: they set out when the turn ends
+      () => {
+        for (const [id, goal] of waits) {
+          const u = getUnit(this.state, id);
+          if (!u || u.acted) continue;
+          delete u.guard;
+          delete u.taking;
+          this.setMarch(u, [goal], hunts);
+        }
+        return waits.size > 0;
+      },
+    );
+  }
+
+  /**
+   * One order for the whole group: `act` says what each unit does, when its turn comes, or null if it cannot. Those who could not are asked
+   * again after the others, who may have been in the way. Whoever still cannot keeps its action, and stays chosen.
+   */
+  private async runGroup(act: (u: Unit) => UnitAction | null, units = this.groupUnits(), attack = false, last?: () => boolean) {
+    const names = `${units.length} units`;
+    const before = this.undoPoint;
+    if (units[0]) this.undoPoint = { state: momentOf(this.state), unit: names, id: units[0].id, attack, crabs: liveCrabs(this.state).length, unwrite: this.recorder?.mark(), all: this.group };
+    this.closeMenu();
+    this.clearHistory();
+    this.turning = false;
+    this.groupAim = null;
+    this.mode = 'busy';
+    this.enemyPreview = null;
+    this.drawOverlay();
+    this.together = true;
+    this.pace(false);
+    let did = 0;
+    let latest: Unit | undefined;
+    try {
+      for (let left = units; left.length; ) {
+        const still: Unit[] = [];
+        for (const { id } of left) {
+          const u = getUnit(this.state, id);
+          if (!u || !joins(this.state, u)) continue; // it fell, or fled
+          const [marched, via, hunted] = [u.march, u.via, u.hunts];
+          const action = act(u);
+          if (!action) {
+            still.push(u);
+            continue;
+          }
+          // a new order ends a march, unless it is one
+          if (u.march === marched && u.via === via && u.hunts === hunted) this.setMarch(u, []);
+          u.line = undefined;
+          await this.execute(action, true);
+          if (this.state.result || this.ended()) return;
+          this.closeLine(getUnit(this.state, id));
+          latest = u;
+          did++;
+        }
+        if (still.length === left.length) break;
+        left = still;
+      }
+    } finally {
+      this.together = false;
+      if (!this.testing) this.pace(false);
+    }
+    if (last?.()) did++;
+    if (!did) this.undoPoint = before;
+    this.mode = 'idle';
+    const rest = this.state.units.filter((u) => this.group.includes(u.id) && joins(this.state, u) && (!did || awaitsOrders(this.state, u)));
+    if (!rest.length) {
+      this.group = [];
+      return this.afterOrder(latest, latest ?? units[0]);
+    }
+    this.refreshPanel();
+    this.chooseGroup(rest.map((u) => u.id));
+    if (!did) this.sayOver(rest[0], 'None of them can do that');
+    this.keep();
+  }
+
+  /** Whom a group can attack, or where each of it would go. */
+  private drawGroup(g: Phaser.GameObjects.Graphics) {
+    if (this.mode !== 'group') return;
+    for (const u of this.groupFoes().keys()) this.boxEnemy(u);
+    for (const p of this.groupGoals(this.hover).values()) {
+      g.fillStyle(0x2f6bff, 0.45).fillRect(tileX(p.x) + 3, tileY(p.y) + 3, TILE - 6, TILE - 6);
+      this.aimLayer.lineStyle(4, 0x101c44, 0.9).strokeRect(tileX(p.x) + 3, tileY(p.y) + 3, TILE - 6, TILE - 6).lineStyle(2, 0xffffff, 1).strokeRect(tileX(p.x) + 3, tileY(p.y) + 3, TILE - 6, TILE - 6);
+    }
+  }
+
+  /** The same in the side panel. */
+  private groupInWords(h: Point | null): string[] {
+    const n = this.groupUnits().length;
+    const out = [`${n} units chosen`];
+    const goals = this.groupGoals(h);
+    const foe = h && [...this.groupFoes()].find(([u]) => isTile(u, h));
+    if (goals.size) out.push(goals.size === n ? 'Click to send them to the blue boxes.' : `Click to send ${goals.size} of them to the blue boxes. The others have no way there.`);
+    else if (this.groupAim === 'March' || this.groupAim === 'Attack move') out.push('Click where they should go.');
+    else if (foe) out.push(`${foe[1]} of them can attack ${foe[0].name}.`);
+    else if (this.groupAim) out.push('Click the enemy that all of them should attack, or choose Any enemy.');
+    return out;
   }
 
   /** What the menu offers. */
@@ -3116,6 +3431,12 @@ export class BattleScene extends Phaser.Scene {
     if (this.optionsOpen() || this.dialogResolve) return;
     if (this.mode === 'menu') {
       if (this.menu || this.phone.active) this.giveOrder(id);
+      return;
+    }
+    if (this.mode === 'group') {
+      // the key of an attack again: each unit on an enemy of its own
+      if (this.groupAim && id === orderAction(this.groupAim)) this.attackAll();
+      else if (!this.groupAim) this.giveOrder(id);
       return;
     }
     const u = this.selected;
@@ -3217,21 +3538,25 @@ export class BattleScene extends Phaser.Scene {
       this.closeLine(getUnit(this.state, action.unitId));
       if (lesson && this.lesson) await this.nextLesson();
       if (this.state.result || this.ended()) return;
-      this.mode = 'idle';
-      this.drawOverlay();
-      this.refreshPanel();
-      // Auto end turn hint
-      if (!this.lesson && !this.state.units.some((u) => u.side === this.state.active && !u.acted && !u.guard)) {
-        this.state.log.push('All units have acted. Press End Turn ({endTurn}).');
-        this.refreshPanel();
-      }
-      // it needs no more orders this turn (or the unit is gone): on to the nearest that still waits for one
-      const done = getUnit(this.state, action.unitId);
-      const over = !done || !awaitsOrders(this.state, done);
-      const next = over && getNextUnit() && !this.lesson && this.canStep() ? nextToOrder(this.state, done ?? action.to) : undefined;
-      if (next) this.stepTo(next);
-      this.keep();
+      this.afterOrder(getUnit(this.state, action.unitId), action.to);
     });
+  }
+
+  /** An order has been carried out, by `done`, or it is gone: on to the next. */
+  private afterOrder(done: Unit | undefined, at: Point) {
+    this.mode = 'idle';
+    this.drawOverlay();
+    this.refreshPanel();
+    // Auto end turn hint
+    if (!this.lesson && !this.state.units.some((u) => u.side === this.state.active && !u.acted && !u.guard)) {
+      this.state.log.push('All units have acted. Press End Turn ({endTurn}).');
+      this.refreshPanel();
+    }
+    // it needs no more orders this turn (or the unit is gone): on to the nearest that still waits for one
+    const over = !done || !awaitsOrders(this.state, done);
+    const next = over && getNextUnit() && !this.lesson && this.canStep() ? nextToOrder(this.state, done ?? at) : undefined;
+    if (next) this.stepTo(next);
+    this.keep();
   }
 
   private cancel() {
@@ -3247,6 +3572,12 @@ export class BattleScene extends Phaser.Scene {
       this.drawOverlay();
       this.openMenu();
       return;
+    }
+    if (this.mode === 'group') {
+      if (!this.groupAim && !this.turning) return this.clearSelection();
+      this.groupAim = null;
+      this.turning = false;
+      return this.openGroupMenu();
     }
     if (this.mode === 'menu' && this.turning) {
       this.turning = false;
@@ -3284,6 +3615,9 @@ export class BattleScene extends Phaser.Scene {
     this.forgetStep();
     this.closeMenu();
     this.clearHistory();
+    this.group = [];
+    this.groupAim = null;
+    this.turning = false;
     if (this.selected) this.views.get(this.selected.id)?.setPosition(centerX(this.selected.x), centerY(this.selected.y));
     this.selected = null;
     this.chainUnit = null;
@@ -3828,16 +4162,17 @@ export class BattleScene extends Phaser.Scene {
       }
     }
     // the chosen unit stands on gold, with gold corners over it: a large figure hides its tile
-    const own = this.selected && ['selected', 'menu', 'targeting'].includes(this.mode) ? (this.dest ?? this.selected) : null;
-    if (own) {
-      fillTile(own.x, own.y, 0xffd21f, 0.8);
-      const [l, t, r, b] = [tileX(own.x) + 1, tileY(own.y) + 1, tileX(own.x) + TILE - 1, tileY(own.y) + TILE - 1];
+    const own = this.selected && ['selected', 'menu', 'targeting'].includes(this.mode) ? [{ ...(this.dest ?? this.selected), id: this.selected.id }] : this.groupUnits();
+    for (const { x, y, id } of own) {
+      fillTile(x, y, 0xffd21f, 0.8);
+      const [l, t, r, b] = [tileX(x) + 1, tileY(y) + 1, tileX(x) + TILE - 1, tileY(y) + TILE - 1];
       for (const [w, color, long] of [[7, 0x101c44, 13], [3.5, 0xffd21f, 11.5]])
-        for (const [x, y, dx, dy] of [[l, t, long, long], [r, t, -long, long], [l, b, long, -long], [r, b, -long, -long]])
-          this.ownLayer.lineStyle(w, color, 1).beginPath().moveTo(x + dx, y).lineTo(x, y).lineTo(x, y + dy).strokePath();
-      const view = this.selected && this.views.get(this.selected.id);
+        for (const [cx, cy, dx, dy] of [[l, t, long, long], [r, t, -long, long], [l, b, long, -long], [r, b, -long, -long]])
+          this.ownLayer.lineStyle(w, color, 1).beginPath().moveTo(cx + dx, cy).lineTo(cx, cy).lineTo(cx, cy + dy).strokePath();
+      const view = this.views.get(id);
       if (view) this.unitLayer.bringToTop(view);
     }
+    this.drawGroup(g);
     for (const t of this.menuTargets()) this.boxEnemy(t);
     for (const p of this.menuWalls()) this.boxWall(g, [p.x, p.y]);
     if (this.mode === 'targeting') {
@@ -4196,7 +4531,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private get canGoBack(): boolean {
-    return ['selected', 'menu', 'targeting'].includes(this.mode) || (this.mode === 'idle' && !!(this.enemyPreview || this.pinned));
+    return ['selected', 'group', 'menu', 'targeting'].includes(this.mode) || (this.mode === 'idle' && !!(this.enemyPreview || this.pinned));
   }
 
   private refreshBack() {
@@ -4692,7 +5027,7 @@ export class BattleScene extends Phaser.Scene {
     this.lossText.setText(`Casualties: ${sidesWithIn(this.state.scenario, (x) => lost(x), ' · ')}`);
     this.lossText.setScale(Math.min(1, (PANEL_W - 32) / this.lossText.width));
     this.refreshLog();
-    const humanTurn = this.controllers[s] === 'human' && (this.mode === 'idle' || this.mode === 'selected');
+    const humanTurn = this.controllers[s] === 'human' && ['idle', 'selected', 'group'].includes(this.mode);
     this.endTurnBtn.setEnabled(humanTurn);
     this.endMark.setVisible(humanTurn && !this.state.result && !this.player && !this.lesson && !this.state.units.some((u) => awaitsOrders(this.state, u)));
     const mine = this.state.units.filter((u) => u.side === this.rosterSide());
@@ -4726,6 +5061,8 @@ export class BattleScene extends Phaser.Scene {
       else out.push(this.working.kind === 'tend' ? 'Click a unit in a brown square to tend its wounded. It rests for the turn.' : `${this.working.tiles.length ? 'Click a brown square to work there.' : ''}${drag}`);
       if (this.aim && !this.phone.active) out.push(touching() ? 'Tap it again to do it.' : 'Click it again to do it.');
       out.push('');
+    } else if (this.mode === 'group') {
+      out.push(...this.groupInWords(h), '');
     } else if (this.mode === 'targeting' && h && this.selected && this.dest) {
       const wall = this.walls.find((p) => p.x === h.x && p.y === h.y);
       const target = (wall && unitAt(this.state, h.x, h.y)) ?? this.targets.find((t) => t.x === h.x && t.y === h.y);
@@ -5331,7 +5668,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private canStep(): boolean {
-    return this.listening && !this.leaving && !this.lesson && ['idle', 'selected'].includes(this.mode);
+    return this.listening && !this.leaving && !this.lesson && (['idle', 'selected'].includes(this.mode) || (this.mode === 'group' && !this.turning));
   }
 
   /**

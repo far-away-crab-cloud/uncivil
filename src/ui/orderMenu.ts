@@ -4,11 +4,12 @@
 import { WORK_LABEL } from '../engine/works';
 
 /** What the ground and the enemy allow just now, then what every unit can do, then what only some kinds can. */
-const ORDER = ['Attack', 'crab', 'Face north', 'Face east', 'Face south', 'Face west', 'Capture', 'March', 'Attack move', 'Take ferry', 'Wait', 'Guard', ...Object.values(WORK_LABEL), 'Face', 'Go via here', 'Cancel'];
+const ORDER = ['Any enemy', 'Attack', 'Ranged attack', 'crab', 'Face north', 'Face east', 'Face south', 'Face west', 'Capture', 'March', 'Attack move', 'Take ferry', 'Wait', 'Guard', ...Object.values(WORK_LABEL), 'Face', 'Go via here', 'Cancel'];
 
 /** The action that gives each order, by its name in the menu: the player sets its keys in the window for the controls (actions.ts). */
 const KEYS: Record<string, string> = {
   Attack: 'orderAttack',
+  'Ranged attack': 'orderShoot',
   Capture: 'orderCapture',
   March: 'orderMarch',
   'Attack move': 'orderAttackMove',
