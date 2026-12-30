@@ -2,8 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
-import { nextAIAction } from '../src/engine/ai';
+import { DARES, DARES_TOGETHER, nextAIAction } from '../src/engine/ai';
 import { AROUND, LURE, mannerOf, USUAL } from '../src/engine/commander';
+import { UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
@@ -46,6 +47,13 @@ describe('Pin and flank', () => {
     expect(design(battle([...foot(3), ...riders(3, 11, 2), ...line(14)])).strategy).toBeUndefined();
     expect(design(battle([...foot(3).slice(0, 3), ...riders(3, 11), ...line(14)])).strategy).toBeUndefined();
     expect(design(battle([...foot(3), ...riders(3, 11), ...line(14).slice(0, 5)])).strategy?.id).not.toBe('flank');
+  });
+
+  it('is picked for a place that nobody holds, by riders who can get down and take it', () => {
+    const [down] = kindsThat('rides').filter((k) => ROSTER_ORDER.includes(k) && UNIT_STATS[k].afoot);
+    const those = [0, 1, 2].map((i) => u(`r${i}`, US, 3 - i, 11, down));
+    const s = battle([...foot(3), ...those, ...line(14).slice(0, 5)], { advanced: ['dismount'] });
+    expect(design(s).strategy?.id).toBe('flank');
   });
 
   it('sends the riders round the line, together, once it is pinned', () => {
@@ -364,6 +372,7 @@ describe('STRATEGIES.md and the game', () => {
     `a tile within ${FLANK.near} of an enemy counts as ${FLANK.way.near} tiles longer, ${FLANK.way.pinned} where he is pinned, and the one he stands on ${FLANK.way.on}`,
     `within ${FLANK.apart} tiles of each other (each tile more costs ${FLANK.straying} points)`,
     `is worth ${FLANK.early} points less to the riders`,
+    `${DARES_TOGETHER} points of danger for each 100 health, where one alone gets down only at ${DARES}`,
     `at least ${MIDDLE.wedge + MIDDLE.riders} units that go for the place, ${MIDDLE.riders} of them riders`,
     `the ${MIDDLE.wedge} are ${MIDDLE.odds} times as strong as an enemy there and those within ${MIDDLE.stretch} tiles of him`,
     `at that spot have ${MIDDLE.worn} health or less`,

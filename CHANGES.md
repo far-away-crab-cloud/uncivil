@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.10.0
+
+- **Heavy cavalry can dismount in the ancient battles too.** On foot it moves 3 tiles, can take a place, and hits less hard than hoplites. Getting down or mounting up takes the unit's action for the turn. Light horse, horse archers and heroes stay in the saddle.
+- **The computer uses it, in every era.** Riders who go around the enemy, or through him, get down at a place that is left open and take it themselves, and pin and flank no longer needs somebody to be guarding the place. Its defenders put a unit on a place that such riders could reach in one ride.
+- **Cavalry gets down to hold ground in the Civil War.** The computer's cavalry on a place it keeps dismounts when the enemy is 3 to 6 tiles away, and meets him with carbines.
+
 ## 2.9.0
 
 - **Four more strategies for the computer's commanders.** **Oblique order**, for an army that is not strong enough to win everywhere: one wing goes at the end of the enemy's line with good odds, and the other hangs back until that end gives way. **Beat them one at a time**, against an enemy in two parts: a few keep one part off while the rest go at the other. **Stop in time:** an attack that has spent itself holds what it has taken. **Anchor the line**, for a weaker defender: one end of the line rests on water, rock or the edge of the map, and the riders guard the other.

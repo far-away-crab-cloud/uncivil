@@ -23,7 +23,7 @@ def raw(*path):
 
 # ---- the units: the Army style Big heads --------------------------------------------------------------------------------------
 # The sheets are 4 by 4 cells of 64, all facing right. KINDS is the order of the columns, as in macedon/src/ui/armySets.ts.
-KINDS = 'pike guard hoplite levy lancer lighthorse horsearcher javelin archer chariot elephant galley ramship transport garrison engine hero legion triarii warband slinger bowchariot colors'.split()
+KINDS = 'pike guard hoplite levy lancer lighthorse horsearcher javelin archer chariot elephant galley ramship transport garrison engine hero legion triarii warband slinger bowchariot trooper colors'.split()
 CELLS = {
     'macedon': dict(pike=(0, 0), guard=(0, 1), hoplite=(0, 2), levy=(0, 1), lancer=(0, 3), lighthorse=(1, 0), horsearcher=(1, 1), javelin=(1, 2), archer=(1, 3),
                     chariot=(2, 0), elephant=(2, 1), colors=(2, 3), galley='galley', ramship='ramship', transport='transport', garrison=(0, 2), engine='engine', hero=(2, 2)),
@@ -43,6 +43,9 @@ for side, other in (('macedon', 'rome'), ('persia', 'carthage')):
 # the chariots of Porus: the driver's turban and the cloth are in the colors of the side
 for side in CELLS:
     CELLS[side]['bowchariot'] = 'chariot-indian-red' if side in ('macedon', 'rome') else 'chariot-indian'
+# heavy cavalry on foot: a man with a spear and a shield of each people, whom the game marks with a horseshoe
+for side, at in (('macedon', (0, 1)), ('persia', (0, 0)), ('rome', (3, 3)), ('carthage', (1, 0))):
+    CELLS[side]['trooper'] = at
 FACES_LEFT = ('persia', 'carthage')
 # What else is on the sheets: the king, mounted or in his chariot, a wagon or a camel, a tent, a trumpeter, a man at rest.
 EXTRA = dict(king=(2, 2), baggage=(3, 0), tent=(3, 1), herald=(3, 2), rest=(3, 3))

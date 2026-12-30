@@ -9,6 +9,7 @@ import { TERRAIN } from './data';
 import { can } from './kinds';
 import { manhattan, shareLeft, terrainAt } from './rules';
 import { otherSide } from './sides';
+import { getsDown } from './works';
 import type { Design, GameState, Point, Side, Task, Unit } from './types';
 
 /** What a commander looks at. */
@@ -293,9 +294,9 @@ export const STRATEGIES: Strategy[] = [
     name: 'pin and flank',
     plan: 'take',
     everyone: true,
-    fits: ({ place, force, foes, has }) => {
+    fits: ({ state, place, force, foes, has }) => {
       const less = has === 'flank' ? 1 : 0;
-      if (riders(force).length < FLANK.riders - less || onFoot(force).length < FLANK.pinners - less || !foes.some((e) => manhattan(e, place) <= AROUND)) return 0;
+      if (riders(force).length < FLANK.riders - less || onFoot(force).length < FLANK.pinners - less || (!foes.some((e) => manhattan(e, place) <= AROUND) && !(foes.length && riders(force).some((u) => getsDown(state, u))))) return 0;
       // the more of his line stands away from the place, the more there is to go round
       return 0.5 + 0.5 * (sum(foes.filter((e) => manhattan(e, place) > AROUND)) / sum(foes));
     },

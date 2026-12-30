@@ -9,7 +9,7 @@ import type { Terrain } from '@core/engine/types';
 export { BASE_DAMAGE } from './oldDamage';
 
 /** Every kind of unit. A new one also needs its notes (ui/unitNotes.ts), how it sounds (ui/unitLooks.ts) and its pictures (ui/unitPictures.ts). */
-export type UnitType = 'pike' | 'guard' | 'hoplite' | 'levy' | 'lancer' | 'lighthorse' | 'horsearcher' | 'javelin' | 'archer' | 'chariot' | 'bowchariot' | 'elephant' | 'galley' | 'ramship' | 'transport' | 'garrison' | 'engine' | 'hero' | 'legion' | 'triarii' | 'warband' | 'slinger';
+export type UnitType = 'pike' | 'guard' | 'hoplite' | 'levy' | 'lancer' | 'lighthorse' | 'horsearcher' | 'javelin' | 'archer' | 'chariot' | 'bowchariot' | 'elephant' | 'galley' | 'ramship' | 'transport' | 'garrison' | 'engine' | 'hero' | 'legion' | 'triarii' | 'warband' | 'slinger' | 'trooper';
 
 /** The kind that stands for men on foot: the computer measures the way to a place as they would walk it. */
 export const FOOT: UnitType = 'hoplite';
@@ -79,7 +79,24 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     value: 13,
     nerve: 7,
     can: ['rides', 'horses'],
+    afoot: 'trooper',
     description: 'Armored horsemen who charge home with the lance: the Companions and the Thessalians, the Bactrians and the Great King\'s kinsmen. They decide the battle on the wings.',
+  },
+  // Heavy cavalry that has got down. At Cannae the horsemen of both sides did (Polybius 3.115), and Alexander had half of his Companions
+  // ready to fight on foot among the others at Pelium (Arrian 1.6). For the horse of Persia there is no such account: it has this as the kind it is.
+  // Light horse and horse archers stay in the saddle.
+  trooper: {
+    label: 'Horsemen on foot',
+    move: 3,
+    minRange: 1,
+    maxRange: 1,
+    indirect: false,
+    guns: false,
+    canCapture: true,
+    value: 11,
+    nerve: 7,
+    mounted: 'lancer',
+    description: 'Heavy cavalry that has got down to fight. They can seize a place that they have ridden to, and hold it until the infantry comes. Some of them stay behind with the horses.',
   },
   lighthorse: {
     label: 'Light cavalry',
@@ -337,6 +354,8 @@ export const HITS: Record<UnitType, Hit> = {
   slinger: { class: 'light troops', damage: 8, far: { damage: 13 }, armor: 0, toughness: 1 },
   // horses will not go near an elephant, or into the sea
   lancer: { class: 'horse', damage: 22, charge: 0.3, armor: 3, toughness: 2, versus: { elephants: 0.5, ships: 0 } },
+  // in armor made for the saddle, without the large shield of men who always fight on foot
+  trooper: { class: 'foot', damage: 17, armor: 3, toughness: 1, versus: FOOT_AT_SHIPS },
   lighthorse: { class: 'horse', damage: 18, charge: 0.15, armor: 0, toughness: 2, versus: { foot: 0.75, elephants: 0.5, ships: 0 } },
   horsearcher: { class: 'horse', damage: 10, far: { damage: 14, versus: { ships: 0 } }, armor: 0, toughness: 2, versus: { ships: 0 } },
   // Alexander at the Granicus: whatever he rides at, he rides through, the hedge of pikes excepted
@@ -361,7 +380,7 @@ export const HITS_SINCE = 52;
 
 const I = Infinity;
 /** What a tile costs men on foot, horses, chariots (and siege engines) and elephants; then ships, and the men of a city's wall, who go where men on foot do unless it says otherwise. */
-const cost = (foot: number, horse: number, wheels: number, elephant: number, ship = I, onWall = foot): Record<UnitType, number> => ({ galley: ship, ramship: ship, transport: ship, garrison: onWall, engine: wheels, legion: foot, triarii: foot, warband: foot, slinger: foot, pike: foot, guard: foot, hoplite: foot, levy: foot, javelin: foot, archer: foot, lancer: horse, hero: horse, lighthorse: horse, horsearcher: horse, chariot: wheels, bowchariot: wheels, elephant });
+const cost = (foot: number, horse: number, wheels: number, elephant: number, ship = I, onWall = foot): Record<UnitType, number> => ({ galley: ship, ramship: ship, transport: ship, garrison: onWall, engine: wheels, legion: foot, triarii: foot, warband: foot, slinger: foot, trooper: foot, pike: foot, guard: foot, hoplite: foot, levy: foot, javelin: foot, archer: foot, lancer: horse, hero: horse, lighthorse: horse, horsearcher: horse, chariot: wheels, bowchariot: wheels, elephant });
 const NONE = cost(I, I, I, I);
 
 // (the engine lists every kind of ground it knows; the ones this war has no use for cost what the nearest of its own does)
@@ -412,13 +431,13 @@ export const SUPPLY_WAGON: { type: UnitType; id: string; name: string; leader: s
 /** The same in a sentence, for the battle summary of a battle with no real one beside it. */
 export const MEN_NOTE = 'a unit of the phalanx or of hoplites is about 1,500 men, of levies 3,000, of cavalry 600 and of javelineers or archers 500.';
 
-export const MEN: Record<UnitType, number> = { pike: 1500, guard: 1000, hoplite: 1500, levy: 3000, lancer: 600, lighthorse: 600, horsearcher: 800, javelin: 500, archer: 500, chariot: 150, bowchariot: 150, elephant: 60, galley: 2000, ramship: 600, transport: 1000, garrison: 1500, engine: 300, hero: 600, legion: 1200, triarii: 1200, warband: 1500, slinger: 500 };
+export const MEN: Record<UnitType, number> = { pike: 1500, guard: 1000, hoplite: 1500, levy: 3000, lancer: 600, trooper: 450, lighthorse: 600, horsearcher: 800, javelin: 500, archer: 500, chariot: 150, bowchariot: 150, elephant: 60, galley: 2000, ramship: 600, transport: 1000, garrison: 1500, engine: 300, hero: 600, legion: 1200, triarii: 1200, warband: 1500, slinger: 500 };
 
 /** The chance that an attack by each kind of unit starts a fire. None does. */
 export const FIRE_CHANCE: Partial<Record<UnitType, number>> = {};
 
 /** What each kind of unit takes off the crab at full strength. */
-export const CRAB_HURTS: Record<UnitType, number> = { pike: 44, guard: 40, hoplite: 38, levy: 20, lancer: 40, lighthorse: 28, horsearcher: 24, javelin: 26, archer: 24, chariot: 36, bowchariot: 26, elephant: 60, galley: 30, ramship: 30, transport: 10, garrison: 26, engine: 40, hero: 60, legion: 40, triarii: 40, warband: 34, slinger: 20 };
+export const CRAB_HURTS: Record<UnitType, number> = { pike: 44, guard: 40, hoplite: 38, levy: 20, lancer: 40, trooper: 34, lighthorse: 28, horsearcher: 24, javelin: 26, archer: 24, chariot: 36, bowchariot: 26, elephant: 60, galley: 30, ramship: 30, transport: 10, garrison: 26, engine: 40, hero: 60, legion: 40, triarii: 40, warband: 34, slinger: 20 };
 
 /** The order of the kinds in a list of an army's units: the few that are easily lost come before the many. */
-export const ROSTER_ORDER: UnitType[] = ['hero', 'engine', 'ramship', 'transport', 'galley', 'elephant', 'chariot', 'bowchariot', 'lancer', 'lighthorse', 'horsearcher', 'guard', 'triarii', 'javelin', 'slinger', 'archer', 'garrison', 'pike', 'legion', 'hoplite', 'warband', 'levy'];
+export const ROSTER_ORDER: UnitType[] = ['hero', 'engine', 'ramship', 'transport', 'galley', 'elephant', 'chariot', 'bowchariot', 'lancer', 'trooper', 'lighthorse', 'horsearcher', 'guard', 'triarii', 'javelin', 'slinger', 'archer', 'garrison', 'pike', 'legion', 'hoplite', 'warband', 'levy'];

@@ -116,6 +116,7 @@ export const DRILL: Scenario = {
           { speaker: 'alexander', text: 'The Royal Squadron will follow me.', to: 'cleitus' },
           { speaker: 'narrator', text: 'Alexander rides with the Royal Squadron. The two are one unit, a hero: he moves as heavy cavalry does, hits harder, and friendly units next to him have 2 more Nerve. If he falls, the army loses his command.' },
           { speaker: 'narrator', text: 'Heavy cavalry moves 6 tiles and hits hardest of all at light troops. In a battle, cavalry that attacks at a side or from behind does twice the extra damage that others do. It is weakest against the front of a phalanx.' },
+          { speaker: 'narrator', text: 'Nobody can take a place from the saddle. Heavy cavalry can ride to one and choose Dismount, which ends its turn. From the next turn on it fights on foot and can take the place. Light cavalry, horse archers and heroes stay mounted.' },
           { speaker: 'narrator', text: 'Horses are afraid of elephants: cavalry beside them has 2 less Nerve. And a scythed chariot has one charge in it: after its first attack it does a quarter of its damage.' },
           { speaker: 'narrator', text: 'A siege has units of its own: siege ships and engines that batter a city wall down, troop ships that land soldiers where it is down, and wall guards, who alone can stand on it. The Units screen tells of each.' },
         ],

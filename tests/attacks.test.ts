@@ -43,6 +43,25 @@ describe.each(SIDES)('The plan of attack of the computer as %s', (side) => {
     for (const id of left) expect([undefined, 'strong']).toContain(targets(s)[id]);
   });
 
+  it('leaves riders who could get down out of the attack on whoever stands on a place to take, if the others are enough', () => {
+    const foe = otherSide(side);
+    const hill = { id: 'hill', name: 'hill', x: 6, y: 3, owner: foe, capturedBy: side };
+    // the rider stands where he would do as well as the others
+    const s = field(open, [u('rider', side, 5, 3, 'cavalry'), u('a', side, 6, 2), u('b', side, 6, 4), { ...u('weak', foe, 6, 3, 'infantry', 45), order: hold }], { objectives: [hill], advanced: ['dismount'] });
+    s.active = side;
+    s.computer = side;
+    s.difficulty = 'normal';
+    nextAIAction(s);
+    expect(Object.entries(targets(s)).filter(([, id]) => id === 'weak').map(([id]) => id)).toEqual(expect.arrayContaining(['a', 'b']));
+    for (let n = 0; n < 2; n++) {
+      const act = nextAIAction(s)!;
+      expect(act.unitId).not.toBe('rider');
+      performAction(s, act);
+    }
+    s.units = s.units.filter((x) => x.id !== 'weak');
+    expect(nextAIAction(s)).toMatchObject({ unitId: 'rider', then: 'work', work: 'dismount', to: { x: 6, y: 3 } });
+  });
+
   it('uses none of the luck of the battle, and says the same when asked again', () => {
     const s = line(side);
     const luck = s.rngState;

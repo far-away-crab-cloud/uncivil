@@ -778,6 +778,13 @@ describe('dismounted cavalry', () => {
     expect(nextAIAction(plain)?.then).not.toBe('work');
   });
 
+  it('is how the computer holds a place with cavalry, once the enemy comes near and before he is there', () => {
+    const mine: Scenario['objectives'] = [{ id: 'ridge', name: 'The ridge', x: 4, y: 0, owner: 'union', capturedBy: 'confederate' }];
+    const at = (x: number) => nextAIAction(field(open(16), [u('cav', 'union', 4, 0, 'cavalry'), u('foe', 'confederate', x, 0)], { objectives: mine, advanced: ['dismount'] }));
+    expect(at(9)).toMatchObject({ unitId: 'cav', then: 'work', work: 'dismount', to: { x: 4, y: 0 } });
+    for (const x of [5, 6, 14]) expect(at(x)?.then, `${x}`).not.toBe('work');
+  });
+
   it('mounts up again, in the hands of the computer, when it has nothing to do on foot', () => {
     const s = field(open(20), [u('foot', 'union', 0, 0, 'dismounted'), u('foe', 'confederate', 19, 2)], { advanced: ['dismount'] });
     expect(nextAIAction(s)).toMatchObject({ unitId: 'foot', then: 'work', work: 'mount' });

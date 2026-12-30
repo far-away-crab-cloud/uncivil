@@ -162,6 +162,9 @@ function patients(state: GameState, u: Unit, from: Point): Point[] {
   });
 }
 
+/** Whether this is a rider who can get down in this battle, and take a place on foot. */
+export const getsDown = (state: GameState, u: Unit): boolean => !!UNIT_STATS[u.type].afoot && hasRule(state, 'dismount');
+
 /** Whether this unit could get off its horses, or on them, at `at`: after moving too, and only where it can be both. */
 const canChange = (state: GameState, u: Unit, at: Point, to: UnitType | undefined): boolean =>
   !!to && !u.acted && hasRule(state, 'dismount') && !crabAlive(state) && [u.type, to].every((t) => isFinite(TERRAIN[terrainAt(state, at.x, at.y)].cost[t]));

@@ -20,13 +20,14 @@ This file is where the strategies are decided: which there are, when each fits, 
 
 The foot attacks the enemy's line and holds it there. The riders wait behind the foot, out of reach, and then go around the line together to the place the army came for.
 
-- **Fits:** at least 3 units of riders and 4 on foot that are free to go (one fewer of each once it is under way), and an enemy within 3 tiles of the place. It fits better the more of his line stands away from the place.
+- **Fits:** at least 3 units of riders and 4 on foot that are free to go (one fewer of each once it is under way), and an enemy within 3 tiles of the place, or riders who can get down and take it themselves. It fits better the more of his line stands away from the place.
 - **The moment:** a third of his line, by strength, has a unit of ours on foot beside it or has gone past our foot.
 - **The way around:** a tile within 2 of an enemy counts as 3 tiles longer, 1 where he is pinned, and the one he stands on 8 (`fieldRound` in `src/engine/ai.ts`). The riders keep within 2 tiles of each other (each tile more costs 1.5 points), and leave alone whoever is not beside them or at the place.
 - **No room beside him:** when an enemy stands on the place and every tile beside him is taken, a rider who has come round fights whoever else is within 3 tiles of the place, and does not queue. The same goes for anybody sent to take a place (`noRoomAt` in `src/engine/ai.ts`).
 - **While they wait,** an attack on anybody who is not beside them is worth 12 points less to the riders.
 - **Nobody sits it out.** Whoever has a post joins in as well, the riders to go around and the others to attack. That goes for those who were to wait for some turn, too. Only those in works stay, those with a second order for later, and at each place of ours the nearest third of those within a turn of it.
 - **Both ends:** each unit of riders goes around whichever end is the shorter way for it. With riders on both wings, that closes on the enemy from two sides, like a pincer.
+- **Taking it themselves:** riders who can dismount do not wait for the foot. When they reach the place and nobody stands on it, one unit gets down there and starts to take it on its next turn, and the others keep the enemy off. Together they dare more than a unit of riders alone: 5 points of danger for each 100 health, where one alone gets down only at 3. Breaking through the middle ends the same way.
 - **A commander who rides** goes with them, and moves last of them.
 
 ### Break through the middle

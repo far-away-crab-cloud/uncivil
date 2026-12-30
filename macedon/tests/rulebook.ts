@@ -18,7 +18,7 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 const table = (rows: (string | number)[][]): string => rows.flatMap((r, i) => [`| ${r.join(' | ')} |`, ...(i ? [] : [`|${' --- |'.repeat(r.length)}`])]).join('\n');
 
 const SHORT: Record<UnitType, string> = {
-  pike: 'Pha', guard: 'Gua', hoplite: 'Hop', levy: 'Lev', lancer: 'HC', lighthorse: 'LC', horsearcher: 'HAr', javelin: 'Jav', archer: 'Arc', chariot: 'Cha', bowchariot: 'ICh', elephant: 'Ele', galley: 'Gal', ramship: 'SSh', transport: 'TSh',
+  pike: 'Pha', guard: 'Gua', hoplite: 'Hop', levy: 'Lev', lancer: 'HC', trooper: 'HoF', lighthorse: 'LC', horsearcher: 'HAr', javelin: 'Jav', archer: 'Arc', chariot: 'Cha', bowchariot: 'ICh', elephant: 'Ele', galley: 'Gal', ramship: 'SSh', transport: 'TSh',
   garrison: 'WG', engine: 'Eng', hero: 'Hero', legion: 'Leg', triarii: 'Tri', warband: 'War', slinger: 'Sli',
 };
 

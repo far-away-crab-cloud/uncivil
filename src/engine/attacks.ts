@@ -10,6 +10,7 @@ import { taskOf, type Staff } from './commander';
 import { attackWorth, decides, MATE, outlook, strikes, type Outlook } from './targets';
 import { UNIT_STATS } from './data';
 import { isShooter } from './hits';
+import { getsDown } from './works';
 import type { GameState, Point, Side, Unit } from './types';
 
 /** How many go for one enemy at most. */
@@ -67,8 +68,10 @@ export function planAttacks(state: GameState, side: Side, staff: Staff): Attacks
   for (let n = 0; left.size > 1; n++) {
     let best: { t: Unit; who: Unit[]; gain: number } | null = null;
     for (const t of foes) {
-      // those who give up the least for it first
-      const able = [...left].filter((u) => could.get(u)!.has(t)).map((u) => ({ u, ...could.get(u)!.get(t)! })).map((x) => ({ ...x, price: alone(x.u) - x.worth })).sort((a, b) => a.price - b.price || b.damage - a.damage || (a.u.id < b.u.id ? -1 : 1));
+      // those who give up the least for it first; but with an enemy on a place to take, riders who could get down there are left for last, to have it once he is gone
+      const spot = state.objectives.some((o) => o.x === t.x && o.y === t.y && o.owner !== side && o.capturedBy === side);
+      const later = (u: Unit) => (spot && getsDown(state, u) ? 1 : 0);
+      const able = [...left].filter((u) => could.get(u)!.has(t)).map((u) => ({ u, ...could.get(u)!.get(t)! })).map((x) => ({ ...x, price: alone(x.u) - x.worth })).sort((a, b) => later(a.u) - later(b.u) || a.price - b.price || b.damage - a.damage || (a.u.id < b.u.id ? -1 : 1));
       let sum = 0;
       const who: typeof able = [];
       for (const x of able) {

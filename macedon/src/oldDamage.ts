@@ -14,7 +14,7 @@ const HERO_HARDY = 0.75;
 
 const row = (pike: number, guard: number, hoplite: number, levy: number, lancer: number, lighthorse: number, horsearcher: number, javelin: number, archer: number, chariot: number, elephant: number, ship = 0, garrison = javelin, engine = archer, hero = lancer * HERO_HARDY, legion = guard, triarii = hoplite, warband = (hoplite + levy) / 2, slinger = archer): Record<UnitType, number> => {
   // a ship is hit the same whatever she carries, unless a row of its own says otherwise below
-  const all = { pike, guard, hoplite, levy, lancer, lighthorse, horsearcher, javelin, archer, chariot, bowchariot: chariot, elephant, galley: ship, ramship: ship, transport: ship, garrison, engine, hero, legion, triarii, warband, slinger };
+  const all = { pike, guard, hoplite, levy, lancer, lighthorse, horsearcher, javelin, archer, chariot, bowchariot: chariot, elephant, galley: ship, ramship: ship, transport: ship, garrison, engine, hero, legion, triarii, warband, slinger, trooper: guard };
   for (const k of Object.keys(all) as UnitType[]) all[k] = Math.round(all[k] * HAND_TO_HAND);
   return all;
 };
@@ -48,6 +48,8 @@ export const BASE_DAMAGE: Record<UnitType, Record<UnitType, number>> = {
   legion: row(36, 40, 42, 55, 36, 40, 30, 45, 52, 45, 32, 10),
   triarii: row(36, 38, 42, 54, 44, 48, 34, 42, 50, 45, 30, 10),
   warband: row(28, 32, 36, 48, 28, 34, 26, 44, 50, 36, 18, 8),
+  // no replay has these
+  trooper: row(34, 36, 40, 52, 34, 38, 28, 42, 50, 40, 22, 10),
   // a lead bullet goes through nobody's shield: men in armor are bruised, and everybody else is hurt
   slinger: row(14, 14, 16, 28, 18, 24, 22, 26, 28, 34, 24, 14),
   // the ram at the bow for other ships, and the archers on deck for everybody else

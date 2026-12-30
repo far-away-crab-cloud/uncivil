@@ -282,7 +282,7 @@ export const ADVANCED_RULES = [
   {
     id: 'dismount',
     name: 'Dismounted cavalry',
-    help: 'Cavalry can dismount after moving. On foot it moves 3 tiles and can take objectives, but hits less hard than infantry, since one man in four holds the horses. Dismounting, or mounting up again, uses the unit\'s action for the turn.',
+    help: 'Most cavalry can dismount after moving; light horse and horse archers cannot. On foot it is slower and can take objectives, but hits less hard than infantry, since some of the men hold the horses. Dismounting, or mounting up again, uses the unit\'s action for the turn.',
   },
   {
     id: 'morale',
