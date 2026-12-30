@@ -37,11 +37,11 @@ export function crabShare(state: GameState): number {
 export const CRAB_BAR = { x: 4, y: 2, h: 44 };
 
 /** Room for the crab's name and chance. */
-const WORDS = 112 + 13 * CRAB_NAME.length;
+const wordsWide = () => 112 + 13 * CRAB_NAME.length;
 
 /** The crab's side at its full width, drawn once: the bar shows as much of it as the crab has. */
 function shellPicture(scene: Phaser.Scene, w: number, h: number): string {
-  const key = `crab-bar-${w}`;
+  const key = `crab-bar-${w}-${CRAB_KEY}`;
   if (scene.textures.exists(key)) return key;
   const texture = scene.textures.createCanvas(key, w, h)!;
   const ctx = texture.getContext();
@@ -64,7 +64,7 @@ function shellPicture(scene: Phaser.Scene, w: number, h: number): string {
   if (growths) {
     // thick along both edges, and never quite the same twice, but clear of the words
     const some = (n: number, i: number) => (i * 7 + (i >> 2) * 3) % n;
-    for (let i = 0, x = WORDS; x < w - 20; i++, x += 27 + some(4, i) * 5) {
+    for (let i = 0, x = wordsWide(); x < w - 20; i++, x += 27 + some(4, i) * 5) {
       const low = i % 2 === 0;
       const weed = i % 3 === 1;
       const cell = weed ? (low ? 6 : 4) + some(2, i) : some(4, i);

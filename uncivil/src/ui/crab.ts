@@ -1,6 +1,7 @@
 // The giant enemy crab of this war (Get crabby): its pictures, its name and everything that it says or that is said of it.
 // What it does is the engine's: src/engine/crab.ts and src/ui/crab.ts. HUMOR.md has how it talks.
 
+import type { CrabFacts } from '@core/ui/crabFacts';
 import { pick } from '@core/ui/pick';
 
 /** Four poses, a portrait for the speech box, and the pose for its laser eyes: src/ui/crab.ts says how they are laid out. */
@@ -9,8 +10,6 @@ export const CRAB_ART = {
   portrait: new URL('../assets/crab/portrait.png', import.meta.url).href,
   laser: new URL('../assets/crab/laser.png', import.meta.url).href,
 };
-/** The crabs there are. */
-export const CRABS = [CRAB_ART];
 /** What it is called, after "The" or "A". */
 export const CRAB_NAME = 'Giant Enemy Crab';
 /** The color of its end of the eval bar, over a picture of old shell. Null leaves the shell as it is. */
@@ -518,3 +517,39 @@ export const CRAB_HEARTS = [
   'Relationship status: very fishy.',
   'Relationship status: seeing a lobster. Her parents disapprove. So does everyone who has met either of them.',
 ];
+
+/** This crab, whole. */
+export const CRAB: CrabFacts = {
+  eras: [],
+  CRAB_ART,
+  CRAB_NAME,
+  CRAB_SHELL,
+  CRAB_METAL,
+  CRAB_CHARGING,
+  CRAB_FIRING,
+  CRAB_UNITS,
+  CRAB_CORPS,
+  CRAB_COMMANDERS,
+  CRAB_JOKES,
+  COMMANDER_CRAB_GONE,
+  COMMANDER_BACK_TO_WAR,
+  COMMANDER_RUDE_CRAB,
+  COMMANDER_CRAB_LINES,
+  crabHeadline,
+  CRAB_DECKS,
+  crabStory,
+  crabWitnesses,
+  crabClaimHeadline,
+  CRAB_CLAIM_DECKS,
+  crabClaimStory,
+  CRAB_RISING,
+  CRAB_LINES,
+  CRAB_WARNINGS,
+  CRAB_BALLAD,
+  CRAB_TRIUMPH,
+  CRAB_DYING,
+  CRAB_BIOS,
+  CRAB_HEARTS,
+};
+/** The crabs there are, one for each era of a game. */
+export const CRABS: readonly CrabFacts[] = [CRAB];

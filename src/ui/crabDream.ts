@@ -56,7 +56,7 @@ export function dreamWhenIdle(scene: Phaser.Scene, logo: { left: number; top: nu
     const ms = still - QUIET_MS;
     if (ms < 0 || CRABS.some((art) => !scene.textures.exists(crabKeys(art).poses))) return;
     if (!crab) {
-      keys = crabKeys(Phaser.Utils.Array.GetRandom(CRABS)); // in a game of several eras, any of theirs
+      keys = crabKeys(Phaser.Utils.Array.GetRandom([...CRABS])); // in a game of several eras, any of theirs
       crab = scene.add.image(0, 0, keys.poses, CRAB_POSE.stand).setOrigin(0.5, 1).setName('dreaming-crab');
       music.play('idle');
     }

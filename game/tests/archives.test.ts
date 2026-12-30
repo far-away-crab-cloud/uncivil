@@ -91,9 +91,10 @@ it('has tunes and dispatches for each era, and all of them together', () => {
   expect(pages.every((r) => ids.includes(r.era!))).toBe(true);
 });
 
-it('has a crab for each war, with pictures of its own', () => {
-  expect(CRABS.length).toBe(2);
-  expect(new Set(CRABS.map((c) => c.poses)).size).toBe(2);
+it('has a crab for each era, with pictures of its own', () => {
+  for (const e of ERAS) expect(CRABS.filter((c) => c.eras.includes(e.id)).length, e.id).toBe(1);
+  expect(new Set(CRABS.map((c) => c.CRAB_ART.poses)).size).toBe(CRABS.length);
+  expect(new Set(CRABS.map((c) => c.CRAB_NAME)).size).toBe(CRABS.length);
 });
 
 it('ends the tutorial with the enemy routed', () => {

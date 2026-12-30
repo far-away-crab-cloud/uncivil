@@ -10,7 +10,7 @@ import { BATTLES } from '@setting/scenario';
 import type { Person } from '@setting/scenario/people';
 import type { Page } from '../war/placeNames';
 import type { Story } from '@setting/scenario/stories';
-import { CRAB_BIOS, CRAB_FACE, CRAB_HEARTS, CRAB_NAME, CRAB_SAYINGS, CRAB_SPEAKER, CRAB_WARNINGS } from './crab';
+import { CRAB_BIOS, CRAB_FACE, CRAB_HEARTS, CRAB_NAME, crabSayings, CRAB_SPEAKER, CRAB_WARNINGS } from './crab';
 import { openPage } from './newspaper';
 import { isDrawn, makePortrait } from './portraits';
 import { GAME_H, GAME_W, INK, lettering, SIDE_COLORS } from './theme';
@@ -117,7 +117,7 @@ export function personCard(scene: Phaser.Scene, p: Person, on: CardActions): Pha
     lastBio = pick;
     about = [p.about[0], ...CRAB_BIOS[pick], Phaser.Utils.Array.GetRandom(CRAB_HEARTS), ...p.about.slice(1)];
     // and something it once said, where the rest of the People screen has a quote
-    if (story) story = { ...story, quote: Phaser.Utils.Array.GetRandom(CRAB_SAYINGS) };
+    if (story) story = { ...story, quote: Phaser.Utils.Array.GetRandom(crabSayings()) };
   }
   const by = y + h - 72;
   const top = y + 132;

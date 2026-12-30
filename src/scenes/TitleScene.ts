@@ -1,4 +1,4 @@
-import { enterShown, ERAS } from '../war/eras';
+import { enterShown, ERAS, eraShown } from '../war/eras';
 import { EraBox } from '../ui/eraBox';
 import { PAPER_LOOK } from '@setting/ui/paperLook';
 import type { Column } from '../ui/wayOut';
@@ -24,11 +24,10 @@ import { loadFlags } from '../ui/flags';
 import { loadSilhouettes } from '../ui/silhouettes';
 import { loadAttributes } from '../ui/unitTable';
 import { loadTabs } from '../ui/tabs';
-import { cameoShown, crabCameo, CRAB_FACE, loadCrab } from '../ui/crab';
+import { cameoShown, crabCameo, crabOf, CRAB_FACE, loadCrab } from '../ui/crab';
 import { dreamWhenIdle } from '../ui/crabDream';
 import { PERCH } from '../ui/crabDreamPath';
-import { crabSeen, getCrabby, getPlayRecords, watchCrabby } from '../ui/settings';
-import { sendVisit } from '../playRecord';
+import { crabSeen, getCrabby, watchCrabby } from '../ui/settings';
 import { loadSoldiers } from '../ui/figures';
 import { loadTrains } from '../ui/train';
 import { loadPortraits } from '../ui/portraits';
@@ -105,7 +104,7 @@ export class TitleScene extends Phaser.Scene {
 
   create(data?: { menu?: Column }) {
     this.asking = false;
-    sendVisit(getPlayRecords()); // once for each time the page is loaded
+    crabOf(eraShown());
     const phone = (this.phone = phoneScreen(this));
     const picture = drawScene(this, phone);
     this.under = picture?.under ?? null;
