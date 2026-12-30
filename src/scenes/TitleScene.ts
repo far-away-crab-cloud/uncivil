@@ -115,9 +115,10 @@ export class TitleScene extends Phaser.Scene {
     const k = (this.logo = phone ? Math.min(1.5, (foot * 0.3) / LOGO.h) : 1.5);
     const name = { left: left + (phone ? 24 : 40), top: phone ? 10 : 18, scale: k };
     if (!picture) drawTitle(this, name.left, name.top, k);
-    // where something may walk: over the game's name; or on the table in the picture, and where the buttons hide that, on them
-    const walk = phone ? { scale: 1.45, feet: this.barTop(1) + 14 } : { scale: 2, feet: this.barTop(1) - 14 };
-    const logo = picture ? { left: GAME_W / 2 - 150 * walk.scale, top: walk.feet - PERCH.feet * walk.scale, scale: walk.scale } : name;
+    // where something may walk: over the game's name; or, in front of the picture, along the upper edge of the buttons (showBar puts it there).
+    // Not on the table: its candles and mugs are painted, and nobody can walk behind them
+    const size = phone ? 1.45 : 2;
+    const logo = picture ? (this.perch = { left: GAME_W / 2 - 150 * size, top: 0, scale: size }) : name;
     const tagline = (this.tagline = this.add.text(right - (phone ? 24 : 22), 12, TITLE.tagline, { ...lettering(phone ? 24 : 21), color: '#fffdf0' }).setStroke('#101c44', 5));
     if (picture) tagline.setOrigin(0.5, 1).setPosition(GAME_W / 2, foot - 4);
     else tagline.setOrigin(1, 0);
@@ -167,6 +168,8 @@ export class TitleScene extends Phaser.Scene {
   private saidUnder = (rows: number) => !this.phone || rows === 1;
   /** Where so many rows of buttons begin. */
   private barTop = (rows: number) => this.footTop() - (this.saidUnder(rows) ? 28 : 2) - rows * this.barPitch();
+  /** Where the crab walks when the menu has a picture. */
+  private perch: { left: number; top: number; scale: number } | null = null;
   /** The line of text under the game's name. */
   private tagline: Phaser.GameObjects.Text | null = null;
 
@@ -282,6 +285,7 @@ export class TitleScene extends Phaser.Scene {
     const h = pitch - gap + 2;
     this.tagline?.setVisible(this.saidUnder(rows));
     const top = this.barTop(rows);
+    if (this.perch) this.perch.top = top + 9 * this.perch.scale - PERCH.feet * this.perch.scale; // (there is room under its feet in its pictures)
     const first = rows === 2 ? Math.floor(items.length / 2) : items.length;
     items.forEach((item, i) => {
       const row = i < first ? 0 : 1;
