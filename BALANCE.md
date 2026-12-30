@@ -163,6 +163,8 @@ The computer's infantry makes for the objective, but stops for any good fight on
 
 ## Driving off whoever holds it
 
+Since 2.12.1 this is the commander's own rule in every battle, at the same 8 points ([TACTICS.md](TACTICS.md)), and no battle has a setting for it. What follows is how it began.
+
 At Island No. 10, Champion Hill, Chickamauga, Fort Wagner and Stones River the attackers got next to the objective in every game, and began to take it in about one in six. A defender stood on it for half to all of the battle, and they fought everyone but him. `assault` on a scenario makes the computer's attackers care that much more to hit a unit on an objective they can take. With `assault: 8` they begin to take it in most games.
 
 That was not enough by itself, because an army broke before they were done. So the breaking points went down (to nothing for the two garrisons that had nowhere to go), Fort Wagner got one more turn and Island No. 10 two, and the strengths were fitted again. With the standard rules, 60 to 120 games each, a quarter to a half of them now end with the objective taken: Champion Hill 27%, Chickamauga 40%, Fort Wagner 24%, Island No. 10 45%, Stones River 44%.

@@ -75,7 +75,6 @@ export const FREDERICKSBURG: Scenario = {
   turnLimitWinner: 'confederate',
   nights: [1, 18],
   // the computer's Union fought everyone but the brigades on the two hills: 0 to 6 attacks on them a game, none before turn 15
-  assault: 8,
   bridgeSite: [{ x: 17, y: 2 }, { x: 16, y: 2 }, { x: 17, y: 4 }, { x: 16, y: 4 }],
   routThreshold: { union: 0.2, confederate: 0.2 },
   noRoutWhileWaiting: ['union'],

@@ -68,7 +68,6 @@ export const FORT_WAGNER: Scenario = {
   firstSide: 'union',
   turnLimit: 12,
   turnLimitWinner: 'confederate',
-  assault: 8,
   noRoutWhileWaiting: ['union'],
   dark: { until: 12, cut: 0.5, dusk: true },
   routThreshold: { union: 0.2, confederate: 0 },

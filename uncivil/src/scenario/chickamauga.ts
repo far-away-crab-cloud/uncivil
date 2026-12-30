@@ -69,7 +69,6 @@ export const CHICKAMAUGA: Scenario = {
   turnLimit: 17,
   turnLimitWinner: 'union',
   nights: [7, 14, 15, 16, 17],
-  assault: 8,
   // the order of September 20 that opened the line: General Wood's two brigades leave it, whoever leads the Union
   errand: { side: 'union', units: { u_harker: { x: 10, y: 5 }, u_buell: { x: 10, y: 6 } }, from: 10, until: 11, why: 'Ordered to the Kelly field by General Rosecrans' },
   routThreshold: { union: 0.2, confederate: 0.2 },

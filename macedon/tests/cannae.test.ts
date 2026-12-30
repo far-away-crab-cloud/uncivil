@@ -9,6 +9,8 @@ import { GIVE_CUT } from '@core/engine/morale';
 import { CAVALRY_ANGLE, REAR_DAMAGE } from '@core/engine/facing';
 import { checkVictory, createGame, endTurn, parseMap, STANDARD_RULES } from '@core/engine/rules';
 import type { GameState } from '@core/engine/types';
+import { orderLine } from '@core/ui/orderWords';
+import { tallyLine } from '@core/ui/balanceTest';
 import { CANNAE } from '@setting/scenario/cannae';
 
 const game = (seed = 216): GameState => createGame({ ...CANNAE, advanced: [...STANDARD_RULES] }, seed);
@@ -87,4 +89,12 @@ describe('how it ends', () => {
     checkVictory(s);
     expect(s.result?.winner).toBe(winner);
   });
+});
+
+it('calls the armies what this battle calls them, over the orders and in the count of wins', () => {
+  const state = game();
+  for (const [side, name] of [['persia', 'Carthaginian'], ['macedon', 'Roman']] as const) {
+    expect(orderLine(state, side, { turn: 1, plan: 'keep', main: null, go: false, since: 1, sent: 0, tasks: {} })).toMatch(new RegExp(`^${name} commander: `));
+    expect(tallyLine({ won: { macedon: 1, persia: 1 }, turns: 8, how: {} }, CANNAE)).toContain(`${name} 1 `);
+  }
 });

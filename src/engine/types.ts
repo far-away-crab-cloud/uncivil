@@ -471,8 +471,6 @@ export interface Scenario {
   turnLimitWinner: Side;
   /** What this battle calls its sides, where they are not the war's own two: `sideIn` in sides.ts. */
   sides?: Partial<Record<Side, Partial<SideWords>>>;
-  /** How much more the computer's attackers care to hit whoever stands on an objective they can take: for battles where they reach it and then fight everyone but the unit that holds it. */
-  assault?: number;
   /** Sides that cannot be routed while they still have reinforcements on the way. */
   noRoutWhileWaiting?: Side[];
   /** The turn before which a side cannot be routed, whatever it has lost: so that an attack the battle is known for is made. */

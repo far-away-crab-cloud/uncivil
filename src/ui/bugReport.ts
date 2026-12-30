@@ -15,7 +15,7 @@ import { speechState } from '../audio/speech';
 import { getDifficulty } from '../engine/difficulty';
 import { getDialogVoice } from './settings';
 import { SIDES } from '../engine/sides';
-import { type Side, SIDE } from '../engine/sides';
+import { type Side, sideIn } from '../engine/sides';
 
 /** The commit the live site was built from, set by vite.config.ts; 'dev' when run locally. */
 declare const __BUILD__: string;
@@ -95,7 +95,7 @@ function details() {
   const s = lastBattle;
   const left = (side: Side) => (s ? wholePercent(shareLeft(s, side)) : 0);
   const about = s
-    ? [`Left: ${SIDES.map((x) => `${SIDE[x].name} ${left(x)}%`).join(', ')}`, `Crab: ${s.crabbed ? 'yes' : 'no'}`, ...records(s.scenario.id), `Also happened: ${facts.join('; ') || 'nothing'}`, `Battles before it: ${earlier.join('; ') || 'none'}`]
+    ? [`Left: ${SIDES.map((x) => `${sideIn(s.scenario, x).name} ${left(x)}%`).join(', ')}`, `Crab: ${s.crabbed ? 'yes' : 'no'}`, ...records(s.scenario.id), `Also happened: ${facts.join('; ') || 'nothing'}`, `Battles before it: ${earlier.join('; ') || 'none'}`]
     : [];
   const head = [`Difficulty: ${getDifficulty()}`, `Sound: ${music.context?.state ?? 'not started'}, dialog voice ${getDialogVoice()}, ${speechState()}`, `Other tabs with the game: ${otherTabs()}`, ...about, ...(errors.length ? ['Errors:', ...errors] : ['No errors seen.'])].join('\n').slice(0, 1400);
   const moves = s ? s.log.slice(-25).join('\n') : '';

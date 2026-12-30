@@ -153,6 +153,24 @@ test('a battle saves itself: it is taken up again after the page is closed, and 
   expect(same(await now())).toEqual(same(kept));
 });
 
+test('a battle between two computers can be paused, and goes on', async ({ game }) => {
+  await game.option('Skip dialog');
+  await game.fight(BATTLE, 'watch');
+  await game.hurry();
+  await game.press('Continue');
+  await game.press('Continue');
+  const held = () => game.battle((b) => !!(b as unknown as { goOn: unknown }).goOn);
+  const moves = () => game.battle((b) => (b.recorder!.replay as unknown as { steps: string[] }).steps.length);
+  await expect.poll(moves, { message: 'the armies move', timeout: 30_000 }).toBeGreaterThan(0);
+  await game.press('Pause');
+  await expect.poll(held, { message: 'the battle waits', timeout: 30_000 }).toBe(true);
+  const before = await moves();
+  await game.frames(60);
+  expect(await moves()).toBe(before);
+  await game.press('Play');
+  await expect.poll(moves, { message: 'it goes on', timeout: 30_000 }).toBeGreaterThan(before);
+});
+
 test('a battle between two computers ends, and its replay can be watched', async ({ game }) => {
   test.setTimeout(180_000); // a whole battle: about 20 seconds, but several times that on a slow computer
   await game.option('Skip dialog');

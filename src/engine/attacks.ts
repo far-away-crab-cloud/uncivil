@@ -6,7 +6,7 @@
 // goes to make its attack, and whether it does better not to, is still worked out for it alone (ai.ts), with its target in mind.
 
 import { attackRange, coverAt, fights, inBounds, key, manhattan, neighbors, onTarget } from './rules';
-import { taskOf, type Staff } from './commander';
+import { holderAt, taskOf, type Staff } from './commander';
 import { attackWorth, decides, MATE, outlook, strikes, type Outlook } from './targets';
 import { UNIT_STATS } from './data';
 import { isShooter } from './hits';
@@ -81,7 +81,7 @@ export function planAttacks(state: GameState, side: Side, staff: Staff): Attacks
       }
       if (who.length < 2 || sum * TRUST < t.hp) continue;
       const place = state.objectives.find((o) => o.x === t.x && o.y === t.y);
-      const prize = UNIT_STATS[t.type].value * RID + (place && decides(state, place) ? MATE : place && place.capturedBy === t.side ? MATE / 3 : 0);
+      const prize = UNIT_STATS[t.type].value * RID + (place && decides(state, place) ? MATE : place && place.capturedBy === t.side ? MATE / 3 : holderAt(state, side, t));
       const gain = prize - who.reduce((s, x) => s + x.price, 0);
       if (gain > 0 && (!best || gain > best.gain)) best = { t, who: who.map((x) => x.u), gain };
     }

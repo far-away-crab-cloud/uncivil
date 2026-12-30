@@ -11,7 +11,7 @@ import { crabTarget, performAction, type UnitAction } from './actions';
 import { isShooter, throwsLeft } from './hits';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
-import { AROUND, calledTo, designOf, taskOf } from './commander';
+import { AROUND, calledTo, designOf, holderAt, taskOf } from './commander';
 import { bends } from './strategies';
 import { FLANK, isPinned } from './strategies';
 import { inPersonWith } from './history';
@@ -1038,8 +1038,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       if (on && deciding.includes(on)) s += MATE;
       const tObj = on;
       if (tObj && tObj.capturedBy === t.side) s += hasFallen(state, tObj) ? 40 : tObj.owner === u.side ? 12 : 0;
-      // and in some battles, anyone holding one of theirs, if this unit is attacking
-      if (state.scenario.assault && tObj && !anchor && tObj.capturedBy === u.side && tObj.owner !== u.side) s += state.scenario.assault;
+      // and whoever holds one of theirs, if this unit attacks
+      if (!anchor) s += holderAt(state, u.side, t);
       // Hold-order units only strike things that came close to their post, but for guns that are there to fire over a hill.
       if (anchor && !engaged && !blindFire(state, u)) s -= 5;
       // a fight that does nothing for the place it is to take is worth less, unless he is beside it, or nearer to the place than it is
