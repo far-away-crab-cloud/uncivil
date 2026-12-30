@@ -1,5 +1,9 @@
 import * as ancient from '../../../macedon/src/scenario/openPlans';
+import * as napoleon from '../../../napoleon/src/scenario/openPlans';
 import * as civil from '../../../uncivil/src/scenario/openPlans';
 
-/** The campaigns that can be chosen for now, of both eras. */
-export const notOffered = (plan: string): boolean => ancient.notOffered(plan) && civil.notOffered(plan);
+/** The campaigns that can be chosen for now, of all eras. */
+export const notOffered = (plan: string): boolean => ancient.notOffered(plan) && napoleon.notOffered(plan) && civil.notOffered(plan);
+
+/** All of them, in one list (scripts/balance.ts). */
+export const OFFERED: { only: readonly string[] | null } = { only: [...ancient.OFFERED, ...napoleon.OFFERED, ...(civil.OFFERED.only ?? [])] };

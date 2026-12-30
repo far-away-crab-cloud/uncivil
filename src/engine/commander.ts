@@ -31,10 +31,12 @@ export interface Manner {
   reserve: number;
   /** How sure he is of his own numbers: the more he outnumbers the enemy, the lower the odds he asks for, and the more of his riders go after whoever rides off to draw them. 0: not at all. */
   confidence: number;
+  /** How well he sees through what is meant to deceive him (belief.ts), 0 to 1. 0: he takes everything for what it looks like. 1: he is never deceived. */
+  sees: number;
 }
 
 /** An army whose general has no way of his own. */
-export const USUAL: Manner = { odds: 1.5, patience: 2, losses: 1, reserve: 0, confidence: 0 };
+export const USUAL: Manner = { odds: 1.5, patience: 2, losses: 1, reserve: 0, confidence: 0, sees: 0 };
 
 /** Off, or for one side only: for measuring what the commander changes. */
 let ON: boolean | Side = true;

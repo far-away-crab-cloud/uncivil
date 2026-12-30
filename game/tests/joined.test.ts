@@ -1,4 +1,4 @@
-// The game of all eras: a battle of either is played by its own rules, whatever was played before it, and what was saved in the two
+// The game of all eras: a battle of any is played by its own rules, whatever was played before it, and what was saved in the two
 // games it was made of can be read.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -21,6 +21,7 @@ import { FRONT_PAGES, PAPER } from '@setting/ui/frontPictures';
 import { PICTURES } from '@setting/ui/pictures';
 import { UNIT_NOTES } from '@setting/ui/unitNotes';
 import { SIDES as ANCIENT } from '../../macedon/src/sides';
+import { SIDES as NAPOLEON } from '../../napoleon/src/sides';
 import { SIDES as CIVIL } from '../../uncivil/src/sides';
 
 const every = [TUTORIAL, ...BATTLES];
@@ -31,14 +32,14 @@ const battle = (id: string): Scenario => {
 };
 
 describe('a battle', () => {
-  it('has an id of its own among those of both eras', () => {
+  it('has an id of its own among those of all eras', () => {
     expect(new Set(every.map((b) => b.id)).size).toBe(every.length);
     expect(new Set(PLANS.map((p) => p.id)).size).toBe(PLANS.length);
-    for (const s of [...ANCIENT, ...CIVIL]) expect(ALL_SIDES).toContain(s);
+    for (const s of [...ANCIENT, ...NAPOLEON, ...CIVIL]) expect(ALL_SIDES).toContain(s);
   });
 
   it.each(every.map((b) => [b.id, b] as const))('%s brings its own era, whichever was played before', (_, b) => {
-    const own = (CIVIL as readonly string[]).includes(b.firstSide) ? CIVIL : ANCIENT;
+    const own = [ANCIENT, NAPOLEON, CIVIL].find((pair) => (pair as readonly string[]).includes(b.firstSide))!;
     enterEra(own === CIVIL ? 'persia' : 'union');
     const s = createGame(b, 1);
     expect(SIDES).toEqual(own);
@@ -56,7 +57,7 @@ describe('a battle', () => {
     expect([ancient, TERRAIN.ravine.defense]).toEqual([1, 2]);
   });
 
-  it.each(['gaugamela-331bc', 'bull-run-1861', 'zama-202bc'])('%s is played by the computer for two turns, after one of the other era', (id) => {
+  it.each(['gaugamela-331bc', 'austerlitz-1805', 'bull-run-1861', 'zama-202bc'])('%s is played by the computer for two turns, after one of another era', (id) => {
     const s = createGame(battle(id), 7);
     let orders = 0;
     for (let half = 0; half < 4; half++) {

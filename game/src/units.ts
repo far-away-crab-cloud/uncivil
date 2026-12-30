@@ -1,25 +1,26 @@
-// The kinds of unit of both eras. None has the name of another, so what is asked by the kind is in one table. What the ground
+// The kinds of unit of all eras. None has the name of another, so what is asked by the kind is in one table. What the ground
 // does, and a few rules, go with the era that is being played (enterEra in src/engine/sides.ts).
 import type { TerrainInfo, UnitStats } from '@core/engine/data';
 import type { Hit } from '@core/engine/hits';
 import { onEra } from '@core/engine/sides';
 import type { Terrain } from '@core/engine/types';
 import * as ancient from '../../macedon/src/units';
+import * as napoleon from '../../napoleon/src/units';
 import * as civil from '../../uncivil/src/units';
 import { ofEra } from './era';
 
 export type UnitType = string;
 type Every<T> = Record<UnitType, T>;
 
-export const UNIT_STATS: Every<UnitStats> = { ...ancient.UNIT_STATS, ...civil.UNIT_STATS };
-export const HITS: Every<Hit> = { ...ancient.HITS, ...civil.HITS };
-export const BASE_DAMAGE: Every<Every<number>> = { ...ancient.BASE_DAMAGE, ...civil.BASE_DAMAGE };
-export const MEN: Every<number> = { ...ancient.MEN, ...civil.MEN };
-export const VOLLEYS: Partial<Every<number>> = { ...ancient.VOLLEYS, ...civil.VOLLEYS };
-export const FIRE_CHANCE: Partial<Every<number>> = { ...ancient.FIRE_CHANCE, ...civil.FIRE_CHANCE };
-export const CRAB_HURTS: Every<number> = { ...ancient.CRAB_HURTS, ...civil.CRAB_HURTS };
+export const UNIT_STATS: Every<UnitStats> = { ...ancient.UNIT_STATS, ...napoleon.UNIT_STATS, ...civil.UNIT_STATS };
+export const HITS: Every<Hit> = { ...ancient.HITS, ...napoleon.HITS, ...civil.HITS };
+export const BASE_DAMAGE: Every<Every<number>> = { ...ancient.BASE_DAMAGE, ...napoleon.BASE_DAMAGE, ...civil.BASE_DAMAGE };
+export const MEN: Every<number> = { ...ancient.MEN, ...napoleon.MEN, ...civil.MEN };
+export const VOLLEYS: Partial<Every<number>> = { ...ancient.VOLLEYS, ...napoleon.VOLLEYS, ...civil.VOLLEYS };
+export const FIRE_CHANCE: Partial<Every<number>> = { ...ancient.FIRE_CHANCE, ...napoleon.FIRE_CHANCE, ...civil.FIRE_CHANCE };
+export const CRAB_HURTS: Every<number> = { ...ancient.CRAB_HURTS, ...napoleon.CRAB_HURTS, ...civil.CRAB_HURTS };
 
-const now = () => ofEra<typeof ancient | typeof civil>(ancient, civil);
+const now = () => ofEra<typeof ancient | typeof napoleon | typeof civil>(ancient, napoleon, civil);
 export let TERRAIN: Record<Terrain, TerrainInfo> = now().TERRAIN;
 export let FOOT: UnitType = now().FOOT;
 export let WET = now().WET;

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { performAction } from '@core/engine/actions';
 import { nextAIAction } from '@core/engine/ai';
-import { believed, LOOKS_SOFT } from '@core/engine/belief';
+import { believed, LOOKS_SOFT, tempted, TEMPTING } from '@core/engine/belief';
 import { can } from '@core/engine/kinds';
 import { attackWorth, outlook } from '@core/engine/targets';
 import { GIVE_CUT, givesTo } from '@core/engine/morale';
@@ -59,6 +59,7 @@ describe('giving ground', () => {
     expect(mean(hard)).toBe(mean(hard, forecast));
     const worth = (s: GameState, fooled: boolean) => attackWorth(outlook(s, getUnit(s, 'legion')!, fooled), getUnit(s, 'gauls')!, { x: 9, y: 5 }).worth;
     expect(worth(soft, true)).toBeGreaterThan(worth(soft, false));
+    expect([soft, hard].map((s) => tempted(s, getUnit(s, 'legion')!, getUnit(s, 'gauls')!, { x: 9, y: 5 }))).toEqual([TEMPTING, 0]);
     // and the blow itself does what it does
     expect(strike(soft).attack!.damage).toBeLessThan(mean(hard, forecast));
   });

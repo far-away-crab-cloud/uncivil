@@ -7,6 +7,17 @@ they come up.
 
 - [ ] **More for the computer's commander** (`src/engine/commander.ts`): ways of fighting for more generals, Alexander, Hannibal and Lee first.
 - [ ] **What a general believes** (`src/engine/belief.ts`, [STRATEGIES.md](STRATEGIES.md)) is an important idea for the tactics to come. Use it for an ambush, an attack by night, and generals who are harder to deceive (Napoleon) or easier (Darius).
+- [ ] **How to tempt a person into a trap.** What a general believes only deceives the computer: a player sees the true numbers. It is like poker: he may well know the ruse, and has to want to take it anyway. So the bait is something worth having (a shot at the camp, a badly hurt unit, an open road to the objective), and he goes because he thinks he will be there before the sides close. Waits for more ideas; nothing is built until then. What it has to do:
+  - Work on somebody who has played the battle 20 times. Surprise works once, so the same soft middle has to be a trap in one game and really weak in the next.
+  - Cost a lot to guess wrong, either way: go for the center when it is a trap, and the wings crush you; go for the sides when it is not, and the center does.
+  - Not be a pure gamble. There are tells for whoever looks: where the best troops and the riders stand, and whether the middle is thin because he is short of men or because he hides them on the wings. Hard but fun, not a chess engine: whoever wants to learn all 20 tells can, and nobody needs them to enjoy the battle.
+- [ ] **More strategies** ([STRATEGIES.md](STRATEGIES.md), Not in the game yet):
+  - [ ] Massed battery, with the era of Napoleon.
+  - [ ] Diversion, on top of what a general believes.
+  - [ ] Raid on the camp, the wagons or the guns.
+  - [ ] Refused flank.
+  - [ ] Covering a retreat.
+  - [ ] Ambush, and attack by night: both wait for units that are not seen.
 - [ ] **A Swiss tournament of strategies on each map,** on GitHub: opening strategy against opening strategy, to see which beats which and what each is answered with. A commander begins with the one he is given and may change it, and a pairing where one of them does not fit the ground is left out.
 - [ ] **Manassas Junction** still falls in 26 of 60 games the computer plays against itself at First Bull Run, 28 before the defenders had a commander, though they win 27 of them now and 15 then.
 - [ ] **One set of rules for both games:** what is left is the cover of the ground. Rather Ancient gives none in the open or on an objective, 2 stars on a hill and 1 in corn; the Civil War gives 1, 3, 3 and 2. With the ancient numbers, and the computer on both sides, the Union won First Bull Run 38 times in 40.
@@ -23,7 +34,9 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
 - [ ] **The tutorial:** the ancient one is everybody's, for the basics. The Civil War's camp becomes a short second lesson on what is new there (muskets and bayonets, cannon, digging in), offered when somebody begins their first Civil War campaign.
 - [x] **Music:** picking a campaign changes the music to the tunes of its era. The main menu plays one of the title themes there are, of any era, picked at random each time the game opens.
 - [ ] **The crab who came in from the cold:** the main menu's crab. The cabin door opens, a crab shuffles in with snow on its shell, warms its claws and goes for somebody's cocoa. Then everybody at the table flaps a cut-out jaw, Python style, and mumbles gibberish at the others (`cutOutMouth` in `src/ui/cutoutMouth.ts` does it for portraits; each face in the title picture needs a mouth of its own cut). It covers no face and no button.
-- [ ] **An era of Napoleon**, with Austerlitz first: fog, then sun, and the bait on his right (STRATEGIES.md, Break through the middle). Its crab keeps a claw in its waistcoat.
+- [ ] **An era of Napoleon** (`napoleon/`). Austerlitz is in, with a campaign of that one battle for each side.
+  - A general who sees through a trap says so to whoever set it: "I don't appreciate your ruse, sir", and to Joan of Arc, one day, "Maid of Orleans". Nobody at Austerlitz sets one yet.
+  - Prussia's flag has an eagle with one head. Wellington comes with Waterloo.
   - Proposed campaign, in order: Rivoli (1797), the Pyramids (1798), Marengo (1800), Austerlitz (1805), Friedland (1807), Borodino (1812), Waterloo (1815). Austerlitz is built first.
   - These battles are documented unit by unit. Order of battle, ground, times and commanders come from named sources, looked up before anything is built, and noted in the scenario file. Where sources disagree (how many drowned in the Satschan ponds), the notes say so. Whatever is made up for play is marked as made up.
   - Chicken Marengo in the victory dialog of Marengo: the story that it was cooked for Napoleon after the battle is probably a later one.

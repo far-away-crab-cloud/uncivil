@@ -402,7 +402,7 @@ export const ENVELOP = {
   pushed: 2,
   gives: 2,
   /** One in so many of his line has to be in, by strength, how near to where our middle stood that is, and how many go for one enemy. */
-  part: 3,
+  part: 4,
   into: 2,
   pack: 3,
 };

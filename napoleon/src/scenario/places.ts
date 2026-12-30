@@ -1,0 +1,46 @@
+// The places of the Places screen: what the maps of the battles name, with a few words on each and a page to read more.
+import type { Place } from '../../../uncivil/src/scenario/places';
+import { BATTLES } from './index';
+
+const A = 'austerlitz-1805';
+const PLACES: { id: string; name: string; labels?: string[]; where: string; about: string; page: string; own: boolean; on: string }[] = [
+  { id: 'pratzen-heights', name: 'Pratzen Heights', labels: ['Pratzen Heights', 'Pratzeberg', 'Stare Vinohrady', 'Pratzen'], where: 'In Moravia, now in the Czech Republic, south-east of Brno', on: A,
+    about: 'A long bare ridge of plowed clay, with a summit at each end and the village of Pratzen in the dip between them. The Emperor Napoleon held it two days before the battle, and left it. A chapel on the southern summit, the Mound of Peace, has stood there since 1912 for the dead of all three armies.', page: 'Prace_(Brno-Country_District)', own: false },
+  { id: 'goldbach', name: 'Goldbach', where: 'It runs south in front of the French line to the ponds', on: A,
+    about: 'A brook that a man could jump, with a marsh beside it that he could not. So the villages with the bridges were what the two armies fought for. Its Czech name is Říčka, which means "little river".', page: 'Battle_of_Austerlitz', own: false },
+  { id: 'telnitz', name: 'Telnitz', where: 'Now Telnice, on the Goldbach', on: A,
+    about: 'The first shots of the battle were fired here. One French regiment held it against the Austrian advance guard for more than an hour. It was taken, retaken and taken again.', page: 'Telnice_(Brno-Country_District)', own: true },
+  { id: 'sokolnitz', name: 'Sokolnitz', where: 'Now Sokolnice, on the Goldbach', on: A,
+    about: 'A village with a castle, barns, and a park for pheasants with a stone wall round it. Two Russian columns came at it from two sides, got in each other\'s way, and stayed there most of the day.', page: 'Sokolnice', own: true },
+  { id: 'satschan-pond', name: 'Satschan pond', where: 'South of Telnitz; it was drained long ago', on: A,
+    about: 'A large, shallow fishpond, frozen on the day of the battle, with a narrow dike beside it. The ice broke under guns and men who were getting away. The bulletin says that 20,000 drowned. When it was emptied, some 30 guns, 150 horses and two or three men were found.', page: 'Battle_of_Austerlitz', own: false },
+  { id: 'santon', name: 'Santon', where: 'Beside the high road, at the north end of the field', on: A,
+    about: 'A steep round hill on the French left. It had a small chapel on it, which reminded men who had been with Napoleon in Egypt of the tomb of a holy man, a santon. They dug it in and put 18 guns there. The chapel was in the way, and was rebuilt later.', page: 'Tvarožná_(Brno-Country_District)', own: false },
+  { id: 'zuran', name: 'Zuran', where: 'A mound south of the high road', on: A,
+    about: 'The Emperor Napoleon\'s post in the first half of the battle. The mound is a grave from the time of the migrations, a thousand years older than he was, and is still French ground in one sense: a stone there has the map of the battle on it.', page: 'Žuráň', own: true },
+  { id: 'schlapanitz', name: 'Schlapanitz', where: 'Now Šlapanice, behind the French center', on: A,
+    about: 'The Allied plan was to wheel north from the Goldbach and roll up the French line toward this village. None of them saw it that day except as prisoners.', page: 'Šlapanice', own: true },
+  { id: 'vienna-road', name: 'Vienna road', where: 'By way of Raigern, south-west of the field', on: A,
+    about: 'The French way home. The Allied plan was to cut it. Marshal Davout\'s men came up it from Vienna, and slept a few hours in the abbey of Raigern before the battle.', page: 'Rajhrad', own: false },
+  { id: 'austerlitz', name: 'Austerlitz', where: 'Now Slavkov u Brna, behind the Allied army', on: A,
+    about: 'The town was three miles from the fighting. The two emperors slept in its castle before the battle, and the Emperor Napoleon after it. He named the battle for the place where he wrote the bulletin.', page: 'Slavkov_u_Brna', own: true },
+  { id: 'olmutz-road', name: 'Olmütz road', where: 'The high road from Brünn, now Brno, to Olmütz, now Olomouc', on: A,
+    about: 'The Allies had come down it, and expected to leave by it only if they lost. Prince Bagration did, in good order. The post house beside it, where he had his quarters, is still an inn.', page: 'Battle_of_Austerlitz', own: false },
+];
+
+const byId = new Map(BATTLES.map((b) => [b.id, b]));
+let all: Place[] | null = null;
+
+export function everyPlace(): Place[] {
+  return (all ??= PLACES.map((e): Place => ({
+    id: e.id, name: e.name, where: e.where, about: e.about, own: e.own, wikipedia: `https://en.wikipedia.org/wiki/${e.page}`,
+    battles: [{ id: e.on, title: byId.get(e.on)?.title ?? e.on, date: byId.get(e.on)?.date ?? '', labels: e.labels ?? [e.name] }],
+  })).sort((a, b) => a.name.localeCompare(b.name)));
+}
+
+/** What is written under a picture of a place. */
+export const captionOf = (p: Place): string => p.name;
+
+/** The place whose picture stands for a battle on the lists. */
+const FACE: Record<string, string> = { [A]: 'pratzen-heights' };
+export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
