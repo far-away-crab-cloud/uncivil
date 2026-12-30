@@ -2,6 +2,14 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.15.0
+
+- **A delaying army falls back by halves:** one half holds and fights while the other goes back, and then the other way round. Before, all of it went back at once.
+- **The computer doesn't try a strategy a third time** at a place where it has failed twice.
+- **Better timing:** a turning movement attacks the first objective once the enemy has turned to the second, and an army that is losing no longer throws its reserve in just because it has waited long enough.
+- **Choosier:** the double envelopment needs more cavalry than the enemy has, and a spoiling attack only uses units quick enough to get back.
+- **An army that keeps out of reach** raids enemies who are on their own, and makes for good cover.
+
 ## 2.14.0
 
 - **The computer's commanders use far more strategies.** One who keeps a place now plans with his whole army, and one who attacks in a short battle has time for pin and flank or the breakthrough.

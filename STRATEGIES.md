@@ -17,6 +17,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 
 - All strategies are in one list, `STRATEGIES`, shared by every army in every era. No battle names one, and none is made for a single map.
 - Each strategy scores how well it fits (`fits`, from 0 to 1), based on the terrain, the available units and where the enemy is. The commander uses the best fit, or none, when he attacks a place (`take` in `src/engine/commander.ts`) or defends one (`answer`, same file).
+- **No third try:** an attack strategy that has failed twice at the same place isn't chosen there again in that battle. It has failed when its second phase has started and it ends without the place being taken. Stop in time and reconnaissance in force don't count.
 - Each has two phases. The first starts right away, and the second when its trigger is met (`begins`). An attacker starts it after 3 turns of waiting at most (one more than the general's `patience`). Once the second phase has started, it doesn't go back.
 - The commanding general's personality (`Manner`) changes it: one who wants better odds than most before attacking (`care`) also wants better odds before the second phase.
 - A side that must hold all of its objectives uses none of them. When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that don't hold back units on foot: pin and flank, and the breakthrough. A second phase that has already started continues.
@@ -97,7 +98,7 @@ Part of the army marches around to a second objective behind the enemy. He has t
 - **Fits:** at least 8 attacking units, and a second objective to take that is at least 6 tiles from the first. The flanking force, a third of the army, is 1.5 times as strong as the enemies within 3 tiles of the second objective, and the rest are at least 0.6 times as strong as the enemy line, so neither part can be beaten alone.
 - **The flanking force:** the third of the army that can get there first, cavalry above all. It doesn't change.
 - **Meanwhile** the others stay out of reach and threaten the first objective.
-- **Trigger:** a unit of the flanking force is within 3 tiles of the second objective, or has an enemy within 2 tiles. The wait limit counts from the start.
+- **Trigger:** the flanking force has arrived, and the enemy has turned to it: those still closer to the first objective are no stronger than our units in front of it. It has arrived once one of its units is within 3 tiles of the second objective, or has an enemy within 2 tiles. The wait limit counts from then.
 - **Then** the others attack the first objective while the flanking force takes the second.
 
 ### Assault on fortifications
@@ -115,7 +116,7 @@ The best units stay out of the fight until part of the enemy line is worn down, 
 
 - **Fits:** 8 attacking units or more, as strong as the whole enemy line even without the reserve, when pin and flank doesn't fit. Not for a general who manages his reserve in his own way (`reserve` in a `Manner`).
 - **The reserve:** one unit in 4, the strongest of those that aren't within 2 tiles of an enemy yet. It doesn't change.
-- **Trigger:** an enemy in the fight and those next to him average 60 health or less. The wait limit counts from when the fight begins.
+- **Trigger:** an enemy in the fight and those next to him average 60 health or less. The wait limit counts from when the fight begins, but only while the attacking units, with the reserve, are at least as strong as the enemy line. An army that is losing keeps its reserve until there is a worn spot to use it on.
 - **Where:** the weakest such spot, and among equals the one nearest the place. When no enemy is left there, the next one. When there are none left, the reserve joins the others in going for the place.
 
 ### Counterstroke
@@ -139,7 +140,7 @@ For a weaker defender. One end of the line rests on something cavalry can't cros
 
 The middle of the line falls back on purpose, and both wings close in behind the enemy who follows it. Example: Cannae.
 
-- **Fits:** a defender with at least 4 free units on foot and 2 of cavalry, a line at least 0.8 times as strong as the enemy's, and at least 2 tiles longer than his where he attacks. He is within 6 tiles.
+- **Fits:** a defender with at least 4 free units on foot and 2 of cavalry, a line at least 0.8 times as strong as the enemy's, and at least 2 tiles longer than his where he attacks. We have more free cavalry units than he has cavalry, or the wings couldn't close in time. He is within 6 tiles.
 - **The middle** is a third of the units on foot: the stretch that is already weakest, with units on both sides of it. An enemy looking for a thin spot goes there anyway, and nothing about the line looks unusual.
 - **First** the whole line holds. Once an enemy is within 2 tiles of the middle, the middle falls back 2 tiles, as a line does under pressure, and the wings stay. Units that can give ground in good order (warriors) do that instead, one tile per attack. If nobody comes, the middle never falls back.
 - **Trigger:** a quarter of the enemy line, by strength, is within 2 tiles of where our middle stood. It may never come.
@@ -164,10 +165,10 @@ A few cavalry units show themselves to the enemy and fall back, while the others
 
 ### Delay
 
-A weaker army trades ground for time. It holds a line until the enemy is about to reach it, falls back to the next one, and repeats.
+A weaker army trades ground for time. It holds a line until the enemy is about to reach it, falls back to the next one, and repeats. Half of it holds while the other half falls back.
 
 - **Fits:** a side that wins when time runs out, whose line is no more than 0.8 times as strong as the enemy's, with at least 3 free units more than 4 tiles in front of the nearest objective they defend.
-- **What happens:** a unit with an enemy within 5 tiles, but none next to it, falls back 3 tiles toward that objective. No unit falls back closer to it than 3 tiles: there it stands and fights.
+- **What happens:** of the units with an enemy within 5 tiles, the half closest to the enemy falls back 3 tiles toward that objective, past the others. The other half holds and fights. Next turn those are the closest, and they fall back in turn. No unit falls back closer to the objective than 3 tiles: there it stands and fights.
 - **No second phase.**
 
 ### Keep out of reach
@@ -175,7 +176,9 @@ A weaker army trades ground for time. It holds a line until the enemy is about t
 A weaker army stays away from the enemy, but close enough that the enemy can't ignore it. This is the "fleet in being".
 
 - **Fits:** a side with no objective to defend that wins when time runs out, whose line is no more than 0.6 times as strong as the enemy's, with at least 3 free units.
-- **What happens:** a unit with an enemy within 5 tiles moves 3 tiles farther away from him. It still attacks an enemy who is on his own, as any army does ([TACTICS.md](TACTICS.md)).
+- **What happens:** a unit with an enemy within 5 tiles moves 3 tiles farther away from him, and toward the refuge if there is one.
+- **The refuge:** the best cover within 10 tiles of the army, at least 2 stars, more than 5 tiles from any enemy and closer to us than to him.
+- **Raids:** an enemy with none of his own within 3 tiles is attacked by up to 3 units within 6 tiles of him, the fastest ones, if together they are 1.5 times as strong. One raid at a time, and never by a commander who fights in person.
 - **No second phase.** It ends when the armies are closer in strength.
 
 ### Converging advance
@@ -201,8 +204,8 @@ A few cheap units approach an enemy who is standing and waiting, to find out wha
 
 For a defender. It hits an army that is still assembling, before that army is ready, then goes back to its posts.
 
-- **Fits:** at least 4 free units, an enemy who hasn't come closer since our last turn and isn't within 2 tiles of any of our units yet, and a part of his line within 6 tiles of them that is no more than half of it. Our units are 1.5 times as strong as that part. Not in a siege.
-- **What happens:** they attack that part, no more than 3 on the same enemy.
+- **Fits:** at least 4 free units, an enemy who hasn't come closer since our last turn and isn't within 2 tiles of any of our units yet, and a part of his line within 6 tiles of them that is no more than half of it. Our units are 1.5 times as strong as that part, counting only those at least as fast as somebody in it. Not in a siege.
+- **What happens:** they attack that part, no more than 3 on the same enemy, and each only an enemy who is no faster than it is, so that it can get back.
 - **Trigger:** the enemies within 3 tiles of our units are as strong as we are, or none are left within 6 tiles. The wait limit counts from the start, so it lasts 3 turns at most.
 - **Then** they return to their posts.
 
