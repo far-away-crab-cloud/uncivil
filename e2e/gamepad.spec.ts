@@ -66,10 +66,17 @@ test('the menus and the controls work with a controller, and its buttons can be 
     const t = window.__game!.scene.getScene('title').children.list.flatMap(function all(o: Phaser.GameObjects.GameObject): Phaser.GameObjects.GameObject[] {
       return [o, ...((o as Phaser.GameObjects.Container).list ?? []).flatMap(all)];
     });
-    return (t.find((o) => (o as Phaser.GameObjects.Text).text === 'Options') as Phaser.GameObjects.Text).getBounds().centerY;
+    const { centerX, centerY } = (t.find((o) => (o as Phaser.GameObjects.Text).text === 'Options') as Phaser.GameObjects.Text).getBounds();
+    return { centerX, centerY };
   });
   await press(game, 'left');
-  for (let i = 0; i < 8 && Math.abs((await pointer(game)).y - options) > 15; i++) await press(game, (await pointer(game)).y > options ? 'up' : 'down');
+  for (let i = 0; i < 12; i++) {
+    const at = await pointer(game);
+    const [dx, dy] = [options.centerX - at.x, options.centerY - at.y];
+    if (Math.abs(dy) > 15) await press(game, dy < 0 ? 'up' : 'down');
+    else if (Math.abs(dx) > 90) await press(game, dx < 0 ? 'left' : 'right');
+    else break;
+  }
   await press(game, 'A');
   await game.sees('Choose keys');
   await game.press('Choose keys');

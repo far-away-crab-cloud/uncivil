@@ -22,7 +22,7 @@ import { aboutBattle } from '../ui/battleSearch';
 import { Finder } from '../ui/finder';
 import { search } from '../ui/search';
 import { SIDE, otherSide, sideIn } from '../engine/sides';
-import { SIDES, FIRST, pairOf } from '../engine/sides';
+import { SIDES, pairOf } from '../engine/sides';
 import { EraBox } from '../ui/eraBox';
 import { enterShown, eraOf, ERAS, eraShown } from '../war/eras';
 
@@ -400,7 +400,7 @@ export class AchievementsScene extends Phaser.Scene {
     layer.add([
       makeButton(this, x + 30, by, 120, 48, 'Previous', () => move(-1)),
       makeButton(this, x + 162, by, 120, 48, 'Next', () => move(1)),
-      makeButton(this, x + 294, by, 364, 48, whole ? 'Go to the campaigns' : lesson ? 'Play the tutorial' : 'Go to this battle', () => (whole ? this.scene.start('campaigns', { plan: c.plan.id, side: c.side }) : lesson ? startOrAsk(this, { battle: c.id, mode: FIRST }, this.phone, (open) => (this.asking = open)) : this.scene.start('select', { battle: c.id })), { look: 'gold', fontSize: 18 }),
+      makeButton(this, x + 294, by, 364, 48, whole ? 'Go to the campaigns' : lesson ? 'Play the tutorial' : 'Go to this battle', () => (whole ? this.scene.start('campaigns', { plan: c.plan.id, side: c.side }) : lesson ? startOrAsk(this, { battle: c.id, mode: c.firstSide }, this.phone, (open) => (this.asking = open)) : this.scene.start('select', { battle: c.id })), { look: 'gold', fontSize: 18 }),
       makeButton(this, x + w - 150, by, 120, 48, 'Close', () => this.closeDetail()),
     ]);
     if (this.phone) enlarge(layer, 1.48, y + h / 2);

@@ -18,16 +18,18 @@ export function stickSpeed(x: number, y: number): [number, number] {
   return [(x / length) * speed, (y / length) * speed];
 }
 
-/** The nearest spot that way: one straight ahead goes before a nearer one off to the side. */
+/** The nearest spot that way: one more ahead than aside goes before any other, so that right on a row of buttons is the next of them and not what is under it. */
 export function leap(from: Spot, spots: readonly Spot[], dx: number, dy: number): Spot | null {
   let best: Spot | null = null;
   let least = Infinity;
+  let isStraight = false;
   for (const s of spots) {
     const ahead = (s.x - from.x) * dx + (s.y - from.y) * dy;
     const aside = Math.abs((s.x - from.x) * dy) + Math.abs((s.y - from.y) * dx);
     if (ahead < 4 || aside > ahead * 3 + 30) continue;
     const cost = ahead + aside * 2.5;
-    if (cost < least) [best, least] = [s, cost];
+    const straight = aside <= ahead;
+    if (straight === isStraight ? cost < least : straight) [best, least, isStraight] = [s, cost, straight];
   }
   return best;
 }

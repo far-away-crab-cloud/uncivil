@@ -44,9 +44,9 @@ async function medals(game: Game) {
   await game.at('achievements');
   await game.sees('Fort Sumter');
   await open(game);
-  await boxOf(game).pressSequentially('antietam');
+  await boxOf(game).pressSequentially('malvern');
   await expect.poll(() => game.shows('Fort Sumter')).toBe(false);
-  await game.press('Antietam');
+  await game.press('Malvern Hill');
   await game.sees('Go to this battle');
   await expect(boxOf(game)).toBeHidden();
   await game.page.keyboard.press('Escape');

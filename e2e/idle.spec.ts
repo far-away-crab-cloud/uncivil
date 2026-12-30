@@ -34,7 +34,7 @@ async function leftAlone(game: Game) {
   await game.clickAt(600, 40);
   await expect.poll(() => crab(game), { message: 'it is gone', timeout: 15_000 }).toBeNull();
   await expect(game.page.locator('body')).toHaveAttribute('data-zaps', '1');
-  await expect.poll(() => tune(game), { message: 'the menu has its own music again' }).toContain('The Minstrel Boy');
+  await expect.poll(() => tune(game), { message: 'the menu has its own music again' }).toMatch(/^♪ (?!.*Beautiful Dreamer)/); // any of its tunes
   await game.press('Options');
   await speed(game, 200);
   await game.frames(60); // 200 seconds and more, but the options are open

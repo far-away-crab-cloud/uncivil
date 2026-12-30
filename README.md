@@ -232,7 +232,7 @@ The board's score, in `src/engine/eval.ts`, is what the bar shows until the firs
 
 Turn on **Historical mode** under **Options**, **Historical**, then start any battle. Clicking one of
 your units draws a gold line to where it really went next, with a short note on what
-it was doing. You're free to ignore it. A battle with no such record has the switch grayed out (a `history` in its scenario is the record). Each turn stands for a clock time. The notes follow the clock, not how your own battle is going.
+it was doing. You're free to ignore it. A battle with no such record shows no lines or notes (a `history` in its scenario is the record). In every battle the computer's units also keep to the orders that the battle gives them; with the mode off, a commander's strategy ([STRATEGIES.md](STRATEGIES.md)) may call them away. Each turn stands for a clock time. The notes follow the clock, not how your own battle is going.
 
 Positions are approximate, because the map and turns are simplified. Some units are
 thinly covered by the sources used, so their routes are partly guesswork and the note

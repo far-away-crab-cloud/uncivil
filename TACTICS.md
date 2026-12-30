@@ -22,12 +22,12 @@ How the computer decides what a unit does: where it goes, whom it attacks, and w
 
 `src/engine/commander.ts`. At the start of its turn, before any unit moves, the computer looks at the whole battle and settles a design, which it keeps until its next turn (`designs` on the battle, saved with it):
 
-1. **What to keep.** For each place of its own that an enemy could reach within 2 turns, it gives the nearest units the task to keep it, until they are as strong as those who are coming. Never more than a third of its free units.
+1. **What to keep.** For each place of its own that an enemy could reach within 2 turns, it gives the nearest units, riders last, the task to keep it, until they are as strong as those who are coming. Never more than a third of its free units.
 2. **Which place to take.** Each is rated by how many turns' march away it is for enough men, who holds it and who could be there next turn, how far it has been taken already, and whether there is time. `worth` on an objective, in turns of marching, says that the army came for this one: Henry House Hill at First Bull Run. The one chosen last turn counts for more, above all once the army has gone in.
 3. **Who goes.** The nearest, until they have the odds the general wants, 1.5 times those who hold the place. The rest take a second place if they are enough for it, or else join the main attack. A side that has to have all its places (`needsAll`) goes for them at the same time, every unit for the one nearest to it.
 4. **Now or later.** The army goes in when enough of it is together, one turn's march apart at most; when it has waited as long as the general has patience (2 turns, and never more than a sixth of the turns left); or when time is short. Until then its units stay off tiles that the enemy could hit.
 
-5. **With which strategy** ([STRATEGIES.md](STRATEGIES.md)): the one of a shared list that fits the ground, his army and the enemy best, or none. So far there is one, pin and flank.
+5. **With which strategy** ([STRATEGIES.md](STRATEGIES.md)): the one of a shared list that fits the ground, his army and the enemy best, or none.
 
 What each unit does is still scored tile by tile, below, with its task in mind: it makes for the place it was given, waits if the army does, and an attack on somebody who is farther from that place than itself, and more than 2 tiles away, is worth 3 points less. Guns, engineers and whoever has no task go along with the main attack. A unit that waits and that the enemy can get at already may attack from where it is, but goes no deeper among them.
 

@@ -47,7 +47,6 @@ import { tellRuleNews } from '../ui/ruleNews';
 import { onTap } from '../ui/touch';
 import { startOrAsk } from '../ui/giveUp';
 import { onAction } from '../ui/controls';
-import { FIRST } from '../engine/sides';
 import { TITLE } from '@setting/title';
 
 const sampleVoice = () => sfx.speak('Form line of battle! Skirmishers, forward!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 });
@@ -448,7 +447,7 @@ export class TitleScene extends Phaser.Scene {
           hint: 'New here? Learn every kind of unit, objectives and marching orders in a mock battle at a camp of instruction.',
           go: () => {
             music.unlock();
-            startOrAsk(this, { battle: TUTORIAL.id, mode: FIRST }, this.phone, (open) => (this.asking = open));
+            startOrAsk(this, { battle: TUTORIAL.id, mode: TUTORIAL.firstSide }, this.phone, (open) => (this.asking = open));
           },
         },
         { label: 'Campaigns', note: 'The war, battle by battle', picture: 'map', hint: 'Follow one army after another through the war, battle by battle, or fight the whole of it. Each campaign keeps its own progress.', go: () => start('campaigns') },

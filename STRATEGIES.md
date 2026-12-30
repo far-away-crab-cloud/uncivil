@@ -1,28 +1,50 @@
 # Strategies
 
-What the computer's commander can do with a whole army besides sending everybody at a place together. Read this, and
-[TACTICS.md](TACTICS.md), before changing `src/engine/strategies.ts`, and keep it current.
+What the computer's commander can do with a whole army besides sending everybody at a place together.
+
+This file is where the strategies are decided: which there are, when each fits, when its second part begins, and with which numbers. Change it here first, and the code (`src/engine/strategies.ts`) follows; `tests/strategies.test.ts` fails when the two say different things. Other files point here and repeat none of it. How a single unit then chooses its move is in [TACTICS.md](TACTICS.md).
 
 ## How one is picked
 
 - Every strategy is in one list, `STRATEGIES`, for every army of every era. No battle names one, and none is made for one map.
-- Each says how well it fits (`fits`, from 0 to 1): the ground, the units he has, and where the enemy stands. The commander takes the one that fits best, or none, when he goes for a place (`take` in `src/engine/commander.ts`).
-- Each has two parts. The army begins the first at once, and the second when the moment has come (`begins`), or after 3 turns of waiting at most (one more than the general's `patience`). Once begun, it goes on.
+- Each says how well it fits (`fits`, from 0 to 1): the ground, the units he has, and where the enemy stands. The commander takes the one that fits best, or none, when he goes for a place (`take` in `src/engine/commander.ts`), or keeps one (`answer` there).
+- Each has two parts. The army begins the first at once, and the second when the moment has come (`begins`). An attacker begins it after 3 turns of waiting at most (one more than the general's `patience`), which count as each strategy says. Once begun, it goes on.
 - The general in command changes it (`Manner`): one who wants more odds than most before he goes in (`care`) also waits for more before the second part.
 - None is used by a side that has to have all its places, or that has hardly any time left.
-- A new one needs an entry in the list, a test on an open field where it fits and one where it does not, and a part here.
+- In historical mode (Options, Historical) units keep the orders that the battle gave them, whatever is picked: no post is left for pin and flank, and there is no counterstroke.
+- A new one needs an entry in the list, a part here under its name, its numbers in the test's list of facts, and a test on an open field where it fits and one where it does not.
 
 ## In the game
 
 ### Pin and flank
 
-The foot attacks the enemy's line and holds it there. The riders wait behind the foot, out of reach, and then go around the line together to the place the army came for. Alexander won at Gaugamela this way.
+The foot attacks the enemy's line and holds it there. The riders wait behind the foot, out of reach, and then go around the line together to the place the army came for.
 
 - **Fits:** at least 3 units of riders and 4 on foot that are free to go (one fewer of each once it is under way), and an enemy within 3 tiles of the place. It fits better the more of his line stands away from the place.
 - **The moment:** a third of his line, by strength, has a unit of ours on foot beside it or has gone past our foot.
-- **The way around:** a tile within 2 of an enemy counts as a longer way, less so where he is pinned (`fieldRound` in `src/engine/ai.ts`). The riders keep within 2 tiles of each other, and leave alone whoever is not beside them or at the place.
-- **While they wait,** the riders start no fight with anybody who is not beside them.
+- **The way around:** a tile within 2 of an enemy counts as 3 tiles longer, 1 where he is pinned, and the one he stands on 8 (`fieldRound` in `src/engine/ai.ts`). The riders keep within 2 tiles of each other (each tile more costs 1.5 points), and leave alone whoever is not beside them or at the place.
+- **While they wait,** an attack on anybody who is not beside them is worth 12 points less to the riders.
+- **Nobody sits it out.** Whoever has a post joins in as well, the riders to go around and the others to attack. That goes for those who were to wait for some turn, too. Only those in works stay, those with a second order for later, and at each place of ours the nearest third of those within a turn of it.
+- **Both ends:** each unit of riders goes around whichever end is the shorter way for it. With riders on both wings, that closes on the enemy from two sides, like a pincer.
 - **A commander who rides** goes with them, and moves last of them.
+
+### Reserve strike
+
+The best units stay out of the fight until a part of the enemy's line is worn, and go in there together.
+
+- **Fits:** 8 units or more that go for the place, as strong as the enemy's whole line without the ones who wait, when pin and flank does not fit. Not for a general who keeps a reserve in a way of his own (`reserve` in a `Manner`).
+- **Who waits:** one unit in 4, the strongest of those who are not within 2 tiles of an enemy yet. They stay the same ones all through.
+- **The moment:** an enemy in the fight and those beside him have 60 health or less on average. The turns of waiting count from when the fight begins.
+- **Where:** the weakest such spot, and of equal ones the nearest to the place. When there is no enemy left there, the next one. With none left, they go for the place with the others.
+
+### Counterstroke
+
+For a side that keeps a place. The army holds its ground until the attack on it has spent itself, and then goes over to the attack.
+
+- **Fits:** at least 4 units that can be spared from their posts: not in works, not staying with a place, and without orders of their own that name a turn. Not in a siege.
+- **The moment:** the enemy has lost a third of his army and a larger share than we have, our line is 1.2 times as strong as his, and nobody is on the way to help him. It may never come, so nobody goes just because time has passed.
+- **What they do:** each strikes the nearest enemy, no more than 8 tiles off, and no more than 3 go for the same one. One in 3 of those within a turn of a place stays with it, the nearest.
+- **It ends** when our line is weaker than his. Then they go back to their posts.
 
 ## What the books say
 
@@ -32,14 +54,26 @@ What a commander here can act on, boiled down:
 - **Be strong in one spot, and thin everywhere else on purpose.** The attack that only holds the enemy gets few men and a wide front. The main attack gets the best troops, a narrow front, and the reserve behind it. (FM 100-5)
 - **A holding attack is what makes the rest work.** It keeps the enemy where he is and makes him send his reserve to the wrong side. Without it, he turns to face whoever goes around. (FM 100-5)
 - **Keep a reserve, and send it in whole.** It goes where the fight is being won, or to a wing in danger. A few units at a time are wasted. Until it is clear where the main fight is, it stays in the middle. (FM 100-5, Vegetius)
-- **An attack runs out of strength.** After that point it should stop and hold what it has. Losses and distance are what use it up. (Clausewitz)
+- **An attack runs out of strength.** After that point it should stop and hold what it has, or the blow that comes back is worse than the one it gave. Losses and distance are what use it up. (Clausewitz)
+- **To defend is the stronger way to fight, but it only keeps what one has.** So a defender holds while he is the weaker, and goes over to the attack once he is not: the "flashing sword of vengeance". (Clausewitz)
+- **Everything in war is simple, and the simplest thing is difficult.** A plan with two parts works more often than one with five. (Clausewitz)
+- **To go around is worth nothing in itself:** only for the fight that it wins. (Clausewitz)
 - **Choose the ground for the troops:** open ground with many horses; hills, woods and marsh with many on foot. Weak armies put a river, a hill or a town at one end of their line, and all their horses at the other. (Vegetius)
 - **Fight only when better in most things:** numbers, kinds of troops, nerve, ground. If not, wait, raid, or let him come. (Vegetius)
 - **All arms at the decisive point, together:** guns, foot and horse at the same spot in the same turn, which is what West Point taught before the Civil War. (Dennis Hart Mahan, after Jomini) The computer sends each unit when its turn comes; the guns do go first.
 - **Whoever is in the middle can go to either side sooner** than the enemy can go around him. (Jomini, and Alfred Mahan at the Naval War College) Our defenders use it when they send help to a place; an attacker could beat one half of a divided enemy, and then the other.
 - **The middle is a help, and not the point:** the point is still to be the stronger where it is decided. (Alfred Mahan)
 - **An army that only stays alive ties the enemy down.** The weaker one avoids the decisive fight, and stays near enough that he cannot turn his back on it: a "fleet in being". (Corbett) It fits a side that wins when time runs out.
-- **Leave a beaten enemy a way out**, and do not chase him with scattered units. Trapped men fight to the death. (Vegetius)
+- **Leave a beaten enemy a way out**, and do not chase him with scattered units. Trapped men fight to the death. (Vegetius; Sun Tzu, VII 36)
+- **Hold him with the ordinary force, and win with the one he does not expect.** (Sun Tzu, V 5) Pin and flank is this.
+- **Go where he is weak, and past where he is strong.** (Sun Tzu, VI 30)
+- **Make him come to you:** go for something he has to hurry to defend, and he leaves his good ground. (Sun Tzu, VI 5 and 11)
+- **First be safe from defeat, then wait for his mistake.** (Sun Tzu, IV 1) That is the counterstroke, and so is meeting an army once its first spirit is gone (VII 29).
+- **Do not attack uphill, and do not run after an enemy who only seems to flee.** (Sun Tzu, VII 33 and 34)
+- **Strike an army when half of it is over the river.** (Sun Tzu, IX 4) Nothing here does this yet. It would suit Fredericksburg and the Granicus.
+- **Twice his number: split him. The same: fight. Fewer: keep away.** (Sun Tzu, III 8 and 9)
+- **A formation for each case**, from the Japan of the warring states: the arrowhead breaks through, the fish scales are for the smaller army that goes at one narrow spot, and the crane's wing opens wide to close around whoever comes in. Much of this was only written down in the peace that followed, and in the battles themselves formations often fell apart.
+- **Timing is what decides:** know when to attack and when not to, and once he begins to give way, do not let him recover. (Musashi)
 
 And from the makers of games:
 
@@ -51,21 +85,24 @@ And from the makers of games:
 
 The most useful first. Each with when it fits, when it does not, and how it could work here.
 
-1. **The reserve strikes.** Some of the best units stay out of it until a part of the enemy's line is worn, and go in there together. *Fits* nearly any army of 8 units or more. *Not* when time is short. *Here:* generals can keep a reserve already (`reserve` in a `Manner`), but it goes in where everybody else does; the second part would pick the weakest stretch, or a wing of ours in danger.
-2. **Oblique order.** One wing, made stronger, goes in, and the other hangs back out of reach. Leuctra. *Fits* a smaller army with some very good units. *Not* against one with many riders, who get around the wing that hangs back. *Here:* the far half gathers while the near half goes in.
-3. **Break through the middle.** The strongest units go together at the thinnest stretch of the line, and the riders go through the gap. *Fits* a long, thin line whose ends rest on water or hills, so that there is no way around. *Not* against a deep one. *Here:* the same two parts as pin and flank, with the way through a gap.
-4. **Double envelopment.** The middle holds or gives ground, and both wings go around. Cannae. *Fits* an army with riders on both sides, against a narrower one that comes at it. *Not* without a good deal more strength on the wings. *Here:* pin and flank with two groups of riders.
-5. **Anchor the line.** The weaker army stands with one end on a river, a hill or a town, and its horses at the other. *Fits* a defender with fewer men. *Here:* it is about where units stand, so it belongs to a side that keeps a place.
-6. **Turning movement.** A part of the army marches far around to a place behind the enemy, and he has to leave his ground. Chancellorsville. *Fits* a wide map with a second place to take. *Not* when either part could be beaten alone.
-7. **Feigned retreat.** Units fall back to draw the enemy off good ground, and others wait for him there. Hastings. *Fits* only an enemy who can be drawn, and a player seldom is.
-8. **Beat them one at a time.** An army between two parts of the enemy holds one with a few units, and goes at the other with the rest. *Fits* when the enemy stands in two groups, 5 tiles or more apart. *Not* when either is as strong as the whole army.
-9. **Stay in being.** The weaker army stays just out of reach, near the place, and strikes only at whoever is alone. *Fits* a side that wins when time runs out. *Not* where it has a place to hold. It may be dull to play against.
-10. **Stop in time.** An attack that has lost too much takes what it has and holds it. *Here:* `losses` in a `Manner` does half of it: they gather again, but do not dig in.
+1. **Oblique order.** One wing, made stronger, goes in, and the other hangs back out of reach. Leuctra. *Fits* a smaller army with some very good units. *Not* against one with many riders, who get around the wing that hangs back. *Here:* the far half gathers while the near half goes in.
+2. **Break through the middle.** The strongest units go together at the thinnest stretch of the line, and the riders go through the gap. Alexander made his own at Gaugamela: he rode off to his right until the Persian left followed him and a gap opened, and drove a wedge into it, straight at Darius. So it may begin with a bait: a few riders draw a wing out. To fall for it takes a general who is too sure of himself: a trait to add to `Manner`, confidence, for Darius first. The more he outnumbers the enemy, the lower the odds he asks for, and the more readily his wings go after whoever rides off. He may also think less of bad ground, like Xerxes at Thermopylae, whose numbers were worth nothing in the pass. It goes by the general: Napoleon would hardly have taken the bait. At Austerlitz he laid it, with a right wing that looked weak, and then went up the middle. *Fits* a long, thin line whose ends rest on water or hills, so that there is no way around. *Not* against a deep one. *Here:* the same two parts as pin and flank, with the way through a gap.
+3. **Double envelopment.** The middle gives ground on purpose, and both wings close behind whoever follows it. Cannae. *Fits* an army with riders on both sides, against a narrower one that comes at it. *Not* without a good deal more strength on the wings. *Here:* pin and flank goes around both ends already; what is missing is the middle that gives ground.
+4. **Anchor the line.** The weaker army stands with one end on a river, a hill or a town, and its horses at the other. *Fits* a defender with fewer men. *Here:* it is about where units stand, so it belongs to a side that keeps a place.
+5. **Turning movement.** A part of the army marches far around to a place behind the enemy, and he has to leave his ground. Chancellorsville. *Fits* a wide map with a second place to take. *Not* when either part could be beaten alone.
+6. **Feigned retreat.** Units fall back to draw the enemy off good ground, and others wait for him there. Hastings. *Fits* only an enemy who can be drawn, and a player seldom is.
+7. **Beat them one at a time.** An army between two parts of the enemy holds one with a few units, and goes at the other with the rest. *Fits* when the enemy stands in two groups, 5 tiles or more apart. *Not* when either is as strong as the whole army.
+8. **Stay in being.** The weaker army stays just out of reach, near the place, and strikes only at whoever is alone. *Fits* a side that wins when time runs out. *Not* where it has a place to hold. It may be dull to play against.
+9. **Stop in time.** An attack that has lost too much takes what it has and holds it. *Here:* `losses` in a `Manner` does half of it: they gather again, but do not dig in.
 
 ## Where this comes from
 
 - Vegetius, [De re militari, Book III](https://facultystaff.richmond.edu/~wstevens/history331texts/Vegetius.html): the seven orders of battle, reserves, ground. (Read in part, in an old translation.)
 - US Army, [FM 100-5, Operations, chapter 9](https://ibiblio.org/hyperwar/USA/ref/FM/FM100-5/FM-100-5-9.html): holding and main attack, envelopment, turning movement, penetration, reserves.
+- Sun Tzu, [The Art of War](https://www.gutenberg.org/files/132/132-h/132-h.htm), translated by Lionel Giles, 1910: chapters III to IX. (Read; the numbers above are chapter and verse.)
+- [Samurai battle formations](https://samuraihistoryculture.substack.com/p/samurai-battle-formations), and the [Koyo Gunkan](https://en.wikipedia.org/wiki/K%C5%8Dy%C5%8D_Gunkan) of the Takeda. (Search summaries only; which of the formations that chronicle itself describes is not checked.)
+- Miyamoto Musashi, [The Book of Five Rings](https://en.wikipedia.org/wiki/The_Book_of_Five_Rings), the Fire book. (A search summary, and general knowledge.) It is about the duel first, and says that the same holds for armies.
+- Clausewitz, [On War](https://gutenberg.org/files/1946/1946-h/1946-h.htm), Books I, VI and VII: friction, defense and its turn to the attack, the culminating point. (Search summaries, and general knowledge.)
 - US Army School of Advanced Military Studies, [Developing a Theory for Dynamic Campaign Planning](https://apps.dtic.mil/sti/html/tr/ADA194882/index.html): center of gravity, decisive points, culminating point. (Its summary only.)
 - US National Park Service, [Teaching Military Strategy at West Point Before the Civil War](https://www.nps.gov/articles/000/teaching-military-strategy-at-west-point-before-the-civil-war.htm), and [Dennis Hart Mahan](https://www.nps.gov/people/dennis-mahan.htm). Historians disagree on how much of Jomini the cadets took with them. (Search summaries only.)
 - Alfred Thayer Mahan, [Naval Strategy](https://www.marines.mil/Portals/1/Publications/FMFRP%2012-32%20%20Naval%20Strategy.pdf), his lectures at the Naval War College, and Julian Corbett, [Some Principles of Maritime Strategy](https://www.gutenberg.org/files/15076/15076.txt). (Search summaries only.) The college's own [Milan Vego](https://usnwc.edu/Faculty-and-Departments/Directory/Milan-Vego) wrote its textbook on operational art, which is not online.

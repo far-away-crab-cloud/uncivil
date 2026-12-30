@@ -7,7 +7,7 @@ const SCREENS: [scene: string, way: [string, ...(string | RegExp)[]], shows: str
   ['formations', ['Archives', 'Units'], /^Armies \(\d+\)/], // the first group of an era, with how many there are
   ['units', ['Archives', 'Unit types'], 'Infantry'],
   ['people', ['Archives', 'People'], /^Union( \(\d+\))?$/],
-  ['places', ['Archives', 'Places'], /^(1-\d+ of \d+|Places)$/], // how many there are, or on a phone the screen's name: not which come first
+  ['places', ['Archives', 'Places'], /^1-\d+ of \d+$|\(\d+\)/], // how many there are, on a phone in the box with the era: not which come first
   ['music', ['Archives', 'Music and Sound'], 'Play'],
   ['sounds', ['Archives', 'Music and Sound', /^(Sound effects|Effects)$/], 'Attacks'], // the screen's second tab, a button on a phone
   ['replays', ['Archives', 'Replays'], 'No replays yet'],

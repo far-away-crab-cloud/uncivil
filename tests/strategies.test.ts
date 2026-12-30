@@ -1,10 +1,13 @@
 // The strategies a commander can pick from (src/engine/strategies.ts), on open fields made for them.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
+import { AROUND, USUAL } from '../src/engine/commander';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
+import { COUNTER, FLANK, LONGER, RESERVE, STAY_BEHIND, STRATEGIES } from '../src/engine/strategies';
 import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { ROSTER_ORDER } from '@setting/units';
@@ -41,7 +44,7 @@ describe('Pin and flank', () => {
   it('is not picked without enough of both, or with nobody on the place', () => {
     expect(design(battle([...foot(3), ...riders(3, 11, 2), ...line(14)])).strategy).toBeUndefined();
     expect(design(battle([...foot(3).slice(0, 3), ...riders(3, 11), ...line(14)])).strategy).toBeUndefined();
-    expect(design(battle([...foot(3), ...riders(3, 11), ...line(14).slice(0, 5)])).strategy).toBeUndefined();
+    expect(design(battle([...foot(3), ...riders(3, 11), ...line(14).slice(0, 5)])).strategy?.id).not.toBe('flank');
   });
 
   it('sends the riders round the line, together, once it is pinned', () => {
@@ -76,6 +79,103 @@ describe('Pin and flank', () => {
   });
 });
 
+describe('Pin and flank, for those with a post', () => {
+  const post = (spec: UnitSpec): UnitSpec => ({ ...spec, order: { kind: 'defend', x: spec.x, y: spec.y, radius: 2 } });
+  const north = [post(u('n0', US, 3, 0, RIDER)), post(u('n1', US, 2, 0, RIDER)), post(man('n2', US, 1, 0))];
+
+  it('calls them all in, the riders to go around too', () => {
+    const { tasks } = design(battle([...foot(3), ...riders(3, 11), ...north, ...line(14)]));
+    expect(['n0', 'n1', 'n2'].map((id) => tasks[id]?.as)).toEqual(['flank', 'flank', 'take']);
+  });
+
+  it('does not wait for the turn that the battle named', () => {
+    const later = north.map((n) => ({ ...n, order: { ...n.order, untilTurn: 6 } as UnitSpec['order'] }));
+    const { tasks } = design(battle([...foot(3), ...riders(3, 11), ...later, ...line(14)]));
+    expect(tasks.n0?.as).toBe('flank');
+  });
+
+  it('leaves them where they are in historical mode', () => {
+    const s = battle([...foot(3), ...riders(3, 11), ...north, ...line(14)]);
+    s.asOrdered = true;
+    const { strategy, tasks } = design(s);
+    expect(strategy?.id).toBe('flank');
+    expect([tasks.n0, tasks.n1, tasks.n2]).toEqual([undefined, undefined, undefined]);
+  });
+
+  it('goes around both ends', () => {
+    const s = battle([...foot(13), ...riders(12, 12), post(u('n0', US, 12, 0, RIDER)), post(u('n1', US, 11, 0, RIDER)), ...line(14)]);
+    turn(s);
+    expect(the(s, 'r0').y).toBeGreaterThan(6);
+    expect(the(s, 'n0').y).toBeLessThan(6);
+    expect(the(s, 'n0').x).toBeGreaterThan(12);
+  });
+
+  it('leaves somebody at a place of ours', () => {
+    const camp = { id: 'camp', name: 'camp', x: 1, y: 0, owner: US, capturedBy: THEM };
+    const { tasks } = design(battle([...foot(8), ...riders(8, 11), ...north, ...line(14)], { objectives: [hill, camp] }));
+    expect(['n0', 'n1', 'n2'].filter((id) => !tasks[id])).toHaveLength(1);
+  });
+});
+
+describe('The reserve strike', () => {
+  const eight = (x: number) => Array.from({ length: 8 }, (_, i) => man(`f${i}`, US, x, 2 + i));
+
+  it('keeps the best quarter back, and the same ones for as long as it takes', () => {
+    const s = battle([...eight(3), ...line(14)]);
+    const d = design(s);
+    expect([d.strategy?.id, d.strategy?.go, d.strategy?.who?.length]).toEqual(['reserve', false, 2]);
+    expect(Object.values(d.tasks).filter((t) => t.as === 'reserve')).toHaveLength(2);
+    s.turn = 5; // nobody has met the enemy yet: the turns of waiting have not begun
+    expect(design(s).strategy).toMatchObject({ go: false, who: d.strategy!.who });
+    expect(design(battle([...eight(3).slice(0, 7), ...line(14)])).strategy).toBeUndefined();
+    // nor when he needs every man at the front
+    expect(design(battle([...eight(3), ...line(14), guard('more', 15, 6)])).strategy).toBeUndefined();
+  });
+
+  it('strikes together where the line is worn', () => {
+    const units = [...eight(13).slice(1, 7).map((x, i) => ({ ...x, id: `f${i}`, name: `f${i}` })), man('f6', US, 9, 5), man('f7', US, 9, 6), ...line(14).map((g) => (['g0', 'g1'].includes(g.id) ? { ...g, hp: 40 } : g))];
+    const s = battle(units);
+    const { strategy, tasks } = design(s);
+    expect(strategy).toMatchObject({ id: 'reserve', go: true, who: ['f6', 'f7'] });
+    expect(tasks.f6).toEqual(tasks.f7);
+    expect(tasks.f6.as).toBe('strike');
+    expect(['g0', 'g1']).toContain(tasks.f6.place);
+    const off = manhattan(the(s, 'f6'), the(s, tasks.f6.place));
+    const at = { ...the(s, tasks.f6.place) };
+    turn(s);
+    expect(manhattan(the(s, 'f6'), at)).toBeLessThan(off);
+  });
+});
+
+describe('The counterstroke', () => {
+  const camp = { id: 'camp', name: 'camp', x: 20, y: 6, owner: US, capturedBy: THEM };
+  const holders = [2, 4, 6, 8, 10].map((y, i) => ({ ...man(`h${i}`, US, 18, y), order: { kind: 'defend', x: 18, y, radius: 1 } as const }));
+  const comers = [4, 6, 8].map((y) => man(`e${y}`, THEM, 13, y));
+  const kept = (fielded: number) => {
+    const s = battle([...holders, man('at', US, 20, 6), ...comers], { objectives: [camp] });
+    s.fielded[THEM] = fielded;
+    return s;
+  };
+
+  it('waits while the enemy is fresh, and says so', () => {
+    const s = kept(300);
+    const d = design(s);
+    expect([d.plan, d.strategy?.id, d.strategy?.go]).toEqual(['keep', 'counter', false]);
+    expect(orderLine(s, US, d)).toContain('hold the ground. Strategy: counterstroke');
+  });
+
+  it('goes over to the attack once he is spent, but for whoever keeps the place', () => {
+    const s = kept(600);
+    const d = design(s);
+    expect(d.strategy?.go).toBe(true);
+    expect(Object.values(d.tasks).filter((t) => t.as === 'strike').length).toBeGreaterThanOrEqual(3);
+    expect(d.tasks.at).toBeUndefined();
+    expect(orderLine(s, US, d)).toContain('counterattack. Strategy: counterstroke');
+    turn(s);
+    expect(holders.filter((h) => the(s, h.id).x < 18).length).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe('A commander who fights in person', () => {
   const king = (hp: number, more: UnitSpec[] = []) =>
     battle([u('king', US, 8, 6, RIDER, hp), ...more, ...[4, 5, 6, 7, 8].map((y) => man(`e${y}`, otherSide(US), 14, y))], {
@@ -89,5 +189,34 @@ describe('A commander who fights in person', () => {
     const before = near(s);
     turn(s);
     expect(near(s)).toBeGreaterThanOrEqual(before);
+  });
+});
+
+describe('STRATEGIES.md and the game', () => {
+  const book = readFileSync('STRATEGIES.md', 'utf8').replace(/\r\n/g, '\n');
+
+  it('have the same strategies', () => {
+    const inGame = book.slice(book.indexOf('\n## In the game\n'), book.indexOf('\n## What the books say\n'));
+    expect([...inGame.matchAll(/^### (.+)$/gm)].map((m) => m[1].toLowerCase())).toEqual(STRATEGIES.map((s) => s.name));
+  });
+
+  it.each([
+    `after ${USUAL.patience + LONGER} turns of waiting at most`,
+    `at least ${FLANK.riders} units of riders and ${FLANK.pinners} on foot`,
+    `an enemy within ${AROUND} tiles of the place`,
+    `a ${['', '', 'half', 'third', 'quarter'][FLANK.pinned]} of his line, by strength`,
+    `a tile within ${FLANK.near} of an enemy counts as ${FLANK.way.near} tiles longer, ${FLANK.way.pinned} where he is pinned, and the one he stands on ${FLANK.way.on}`,
+    `within ${FLANK.apart} tiles of each other (each tile more costs ${FLANK.straying} points)`,
+    `is worth ${FLANK.early} points less to the riders`,
+    `${RESERVE.army} units or more that go for the place`,
+    `one unit in ${RESERVE.share}, the strongest`,
+    `have ${RESERVE.worn} health or less on average`,
+    `at least ${COUNTER.force} units that can be spared`,
+    `has lost a ${['', '', 'half', 'third', 'quarter'][COUNTER.lost]} of his army`,
+    `our line is ${COUNTER.odds} times as strong as his`,
+    `One in ${STAY_BEHIND} of those within a turn of a place stays`,
+    `no more than ${COUNTER.reach} tiles off, and no more than ${COUNTER.pack} go for the same one`,
+  ])('agree that: %s', (fact) => {
+    expect(book.includes(fact), `STRATEGIES.md no longer says "${fact}", which is what the code does`).toBe(true);
   });
 });

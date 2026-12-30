@@ -44,7 +44,7 @@ async function finding(game: Game, phone: boolean) {
   await game.press('Archives');
   await game.press('People');
   await game.at('people');
-  await game.sees(/^All \(\d+\)$/); // the first tab, with everybody
+  if (!phone) await game.sees(/^All \(\d+\)$/); // the first tab, with everybody
   await game.glass();
   const box = game.page.getByRole('searchbox', { name: 'Search' });
   await expect(box).toBeFocused();
@@ -54,7 +54,7 @@ async function finding(game: Game, phone: boolean) {
   if (!phone) {
     // the same words on another tab
     await game.press(/^Union \(/);
-    await game.sees('Nothing here for "bragg". There is 1 person under All.');
+    await game.sees('Nothing here for "bragg". There is 1 person under All eras.');
     await game.press(/^All \(/);
   }
   // his page is over the box, and the arrows are the page's

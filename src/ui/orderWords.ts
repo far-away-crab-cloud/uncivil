@@ -14,16 +14,17 @@ export const orderWord = (design: Design, task: Task): string =>
 export function orderLine(state: GameState, side: Side, design: Design): string {
   const place = state.objectives.find((o) => o.id === design.main)?.name;
   const count = (as: Task['as']) => Object.values(design.tasks).filter((t) => t.as === as).length;
-  const more = [...(count('help') ? [`${count('help')} sent to help`] : []), ...(count('strike') ? [`${count('strike')} to strike back`] : [])];
+  const more = [...(count('help') ? [`${count('help')} sent to help`] : []), ...(count('strike') ? [`${count('strike')} to strike${design.plan === 'take' ? '' : ' back'}`] : [])];
   const said = (about: string, parts: string[]) => `${SIDE[side].name} commander: ${about}${parts.length ? ` (${parts.join(', ')})` : ''}`;
-  if (design.plan === 'keep') return said('hold the ground', more);
+  const strategy = STRATEGIES.find((s) => s.id === design.strategy?.id)?.name;
+  const by = strategy ? `. Strategy: ${strategy}` : '';
+  if (design.plan === 'keep') return said(`${design.strategy?.go ? 'counterattack' : 'hold the ground'}${by}`, more);
   if (design.plan === 'leave') return said('get away', more);
   if (design.plan === 'siege') return said(place ? `break in and take ${place}` : 'break in', more);
   if (design.plan === 'fight') return said(design.go ? 'attack' : 'gather to attack', more);
   if (!place) return said('nothing left to take', more);
-  const strategy = STRATEGIES.find((s) => s.id === design.strategy?.id)?.name;
   const round = count('flank') ? [`${count('flank')} to flank${design.strategy?.go ? '' : ' later'}`] : [];
-  return said(`${design.go ? 'take' : 'gather for'} ${place}${strategy ? `. Strategy: ${strategy}` : ''}`, [`${count('take')} to attack`, ...round, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : []), ...more]);
+  return said(`${design.go ? 'take' : 'gather for'} ${place}${by}`, [`${count('take')} to attack`, ...round, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : []), ...more]);
 }
 
 /** The word on a unit, the place it is about, if it is to be anywhere but where it is, and where the enemy is whom it attacks this turn. */

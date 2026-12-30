@@ -148,6 +148,7 @@ export class SelectScene extends Phaser.Scene {
 
     panel(this, 400, 80, 850, 560);
     this.tip = this.add.text(0, 0, '', { ...lettering(14, 'bold'), color: INK, backgroundColor: '#ffd84a', padding: { x: 10, y: 6 } }).setDepth(50).setOrigin(0, 0.5).setVisible(false);
+    this.refill(); // with the one picked in view
     this.pick(this.picked);
   }
 
@@ -328,7 +329,7 @@ export class SelectScene extends Phaser.Scene {
       this.bar.reset(Math.max(1, this.list.length));
       this.top = 0;
       const at = this.list.indexOf(this.picked);
-      if (at >= ROWS) this.bar.scrollTo(at - ROWS + 1);
+      if (at >= ROWS) this.bar.scrollTo(at); // at the top, with those that come after it
       this.drawRows();
     };
 
