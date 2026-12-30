@@ -889,6 +889,47 @@ const onWall = (state: GameState, p: Point): boolean => WALLS.includes(terrainAt
 /** Everybody on foot in the garrison who can change places on the wall. */
 const garrison = ({ state, side }: Look): Unit[] => onFoot(oursInLine(state, side)).filter((u) => !leads(state, u));
 
+/** The center and one wing, in numbers. */
+export const CENTER = {
+  /** How many units it takes, how many times as strong as his whole line they are at the least, and how many times as strong as those at each of the two spots the ones who go there are. */
+  army: 6,
+  least: 0.7,
+  odds: 1,
+  /** How long his line has to be at the least, in tiles, and how near somebody else each one in it stands. */
+  long: 4,
+  apart: 2,
+  /** One in so many attacks the end of his line, and one in so many, the strongest, the middle. */
+  wing: 3,
+  middle: 3,
+  /** How far from an enemy those are who stand in the same stretch, and the health that is left in one of the two on average when everybody goes on to the place. */
+  stretch: 1,
+  worn: 60,
+};
+/** The two spots: the end of his line that the wing goes for, and where the middle is weakest. Those they went for already stay the ones while they stand. */
+function twoSpots(look: Look): { end: Unit; middle: Unit; hp: number; strong: [number, number] } | undefined {
+  const { state, side, force, who } = look;
+  const { foes, along } = lineOf(look);
+  // (whoever stands by himself behind the line is no part of it)
+  const row = foes.filter((e) => foes.some((f) => f !== e && manhattan(f, e) <= CENTER.apart)).sort((a, b) => along(a) - along(b) || (a.id < b.id ? -1 : 1));
+  if (row.length < 3 || along(row[row.length - 1]) - along(row[0]) + 1 < CENTER.long) return undefined;
+  const was = state.designs?.[side]?.strategy?.id === 'center' ? state.designs[side].tasks : undefined;
+  const struck = (wing: boolean) => row.find((e) => force.some((u) => !!who?.includes(u.id) === wing && was?.[u.id]?.as === 'strike' && was[u.id].place === e.id));
+  const near = (e: Unit) => row.filter((f) => manhattan(f, e) <= CENTER.stretch);
+  const wing = who ? force.filter((u) => who.includes(u.id)) : force;
+  // the end he can bring the most against: the nearest third, against what stands there
+  const weight = (e: Unit) => sum([...wing].sort((a, b) => manhattan(a, e) - manhattan(b, e)).slice(0, Math.ceil(force.length / CENTER.wing))) / sum(near(e)) - Math.min(...wing.map((u) => manhattan(u, e))) / 10;
+  const end = struck(true) ?? [row[0], row[row.length - 1]].sort((a, b) => weight(b) - weight(a))[0];
+  const inside = row.filter((e) => e !== end && !near(end).includes(e) && e !== row[0] && e !== row[row.length - 1]);
+  const middle = struck(false) ?? inside.sort((a, b) => sum(near(a)) - sum(near(b)) || off(a, force) - off(b, force) || (a.id < b.id ? -1 : 1))[0];
+  if (!middle || middle === end) return undefined;
+  const left = (e: Unit) => near(e).reduce((n, f) => n + f.hp, 0) / near(e).length;
+  return { end, middle, hp: Math.min(left(end), left(middle)), strong: [sum(near(end)), sum(near(middle))] };
+}
+
+/** The wing that goes for the end of his line: those who are nearest to it. */
+const wingTo = ({ state, force }: Look, end: Unit): Unit[] =>
+  force.filter((u) => !leads(state, u)).sort((a, b) => manhattan(a, end) - manhattan(b, end) || (a.id < b.id ? -1 : 1)).slice(0, Math.ceil(force.length / CENTER.wing));
+
 /** The spoiling attack, in numbers. */
 export const SPOIL = {
   /** How many units that can be spared it takes, how near a part of his line is, one in how many of it that is at most, and how many times as strong as it they are. */
@@ -1538,6 +1579,40 @@ export const STRATEGIES: Strategy[] = [
         if (turns(v) <= 1) tasks.set(u, rest(u));
       }
       return [...tasks];
+    },
+  },
+  {
+    // The center and one wing: the strongest go for the middle of his line and a wing for one end of it, at the same time
+    id: 'center',
+    name: 'center and one wing',
+    plan: 'take',
+    fits: (look) => {
+      const { state, side, force, foes, care, has, who } = look;
+      if (has === 'center') return force.some((u) => who?.includes(u.id)) ? 0.44 : 0;
+      if (mannerOf(state, side).reserve || force.length < CENTER.army || riders(force).length >= FLANK.riders || !foes.length || sum(force) < sum(foes) * CENTER.least) return 0;
+      // (who is strong enough to keep a reserve does that instead)
+      if (sum(force) * (1 - 1 / RESERVE.share) >= sum(foes)) return 0;
+      const spots = twoSpots(look);
+      if (!spots || spots.hp <= CENTER.worn / care) return 0;
+      const wing = wingTo(look, spots.end);
+      const middle = strongest(force.filter((u) => !wing.includes(u) && !leads(state, u))).slice(0, Math.ceil(force.length / CENTER.middle));
+      return sum(wing) >= spots.strong[0] * CENTER.odds * care && sum(middle) >= spots.strong[1] * CENTER.odds * care ? 0.44 : 0;
+    },
+    begins: (look) => {
+      const spots = twoSpots(look);
+      return !spots || spots.hp <= CENTER.worn / look.care;
+    },
+    counts: ({ force, foes }) => force.some((u) => off(u, foes) <= 1),
+    picks: (look) => wingTo(look, twoSpots(look)!.end).map((u) => u.id).sort(),
+    tasks: (look, go) => {
+      const spots = twoSpots(look);
+      if (go || !look.in || !spots) return [];
+      const { state, side, force, who } = look;
+      const was = state.designs?.[side]?.tasks;
+      const rest = strongest(force.filter((u) => !who?.includes(u.id) && !leads(state, u)));
+      const sent = [...rest.filter((u) => was?.[u.id]?.as === 'strike'), ...rest.filter((u) => was?.[u.id]?.as !== 'strike')].slice(0, Math.ceil(force.length / CENTER.middle));
+      // the others go for the place, and keep the rest of his line busy
+      return force.flatMap((u): [Unit, Task][] => (who?.includes(u.id) ? [[u, { place: spots.end.id, as: 'strike' }]] : sent.includes(u) ? [[u, { place: spots.middle.id, as: 'strike' }]] : []));
     },
   },
   {
