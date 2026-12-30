@@ -9,6 +9,7 @@ import { TERRAIN } from './data';
 import { can } from './kinds';
 import { manhattan, shareLeft, terrainAt } from './rules';
 import { otherSide } from './sides';
+import { getsDown } from './works';
 import type { Design, GameState, Point, Side, Task, Unit } from './types';
 
 /** What a commander looks at. */
@@ -293,9 +294,9 @@ export const STRATEGIES: Strategy[] = [
     name: 'pin and flank',
     plan: 'take',
     everyone: true,
-    fits: ({ place, force, foes, has }) => {
+    fits: ({ state, place, force, foes, has }) => {
       const less = has === 'flank' ? 1 : 0;
-      if (riders(force).length < FLANK.riders - less || onFoot(force).length < FLANK.pinners - less || !foes.some((e) => manhattan(e, place) <= AROUND)) return 0;
+      if (riders(force).length < FLANK.riders - less || onFoot(force).length < FLANK.pinners - less || (!foes.some((e) => manhattan(e, place) <= AROUND) && !(foes.length && riders(force).some((u) => getsDown(state, u))))) return 0;
       // the more of his line stands away from the place, the more there is to go round
       return 0.5 + 0.5 * (sum(foes.filter((e) => manhattan(e, place) > AROUND)) / sum(foes));
     },
@@ -315,7 +316,12 @@ export const STRATEGIES: Strategy[] = [
     everyone: true,
     fits: (look) => {
       const { state, force, has, who } = look;
-      if (has === 'middle') return riders(force).some((u) => !who?.includes(u.id)) ? 1 : 0;
+      if (has === 'middle') {
+        // until they have broken in, a way around that opens is the better one, if there are riders and foot enough for it
+        const broken = state.designs?.[look.side]?.strategy?.go;
+        const round = STRATEGIES.find((s) => s.id === 'flank')!;
+        return riders(force).some((u) => !who?.includes(u.id)) && (broken || noWayRound(look) || !round.fits(look)) ? 1 : 0;
+      }
       if (force.length < MIDDLE.wedge + MIDDLE.riders || riders(force).length < MIDDLE.riders || !noWayRound(look)) return 0;
       const wedge = wedgeOf(state, force);
       const spot = thinnest(look);

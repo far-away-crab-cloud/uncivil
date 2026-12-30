@@ -81,7 +81,7 @@ test('pointing at a corps in the key shows its units on the map, on either side'
 });
 
 for (const [mode, who, goal] of [
-  ['confederate', 'the one who holds out', 'Hold out: you win in'],
+  ['confederate', 'the one who holds out', '[Yy]ou win in'],
   ['union', 'the one who must hurry', 'Confederates win in'],
 ] as const) {
   test(`the turns left are among the objectives, for ${who}`, async ({ game }) => {
@@ -91,7 +91,7 @@ for (const [mode, who, goal] of [
     await game.ready();
     // as many as the battle has, whatever that is this month
     const turns = await game.battle((b) => b.state.scenario.turnLimit);
-    await game.sees(new RegExp(`${goal} ${turns}/${turns} turns$`));
+    await game.sees(new RegExp(`${goal} ${turns} turns( unless .+)?$`));
   });
 }
 

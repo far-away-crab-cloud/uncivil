@@ -391,7 +391,7 @@ export const CAMP: Scenario = {
         title: 'Cavalry: dismount',
         lines: [
           { speaker: 'mcclellan', text: 'The cavalry has had its charge. Now let us see it fight on foot.' },
-          { speaker: 'narrator', text: 'Cavalry can ride somewhere and then dismount. That ends its turn. From the next one it fights on foot: it moves 3 tiles and hits less hard than infantry, since one man in four holds the horses, but it can take objectives.' },
+          { speaker: 'narrator', text: 'Cavalry can ride somewhere and then dismount. That ends its turn. From the next one it fights on foot: it moves 4 tiles and hits less hard than infantry, since one man in four holds the horses, but it can take objectives.' },
           { speaker: 'narrator', text: 'Mount up puts it back in the saddle, and takes a turn too. On horseback it cannot take a place, so dismount one turn before you need to.' },
         ],
         hint: 'Move the 5th U.S. Cavalry back over the ford to the gold tile. Then choose Dismount.',

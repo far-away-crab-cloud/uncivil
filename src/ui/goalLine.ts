@@ -51,10 +51,13 @@ export function preciousUnit(sc: Pick<Scenario, 'flagship' | 'heart' | 'objectiv
 const shorter = (line: string, letters: boolean, one: string, many: string, then: string, battle?: NamesSides): string =>
   SIDES.reduce((l, s) => l.replace(`${bareSideIn(battle, s)} ${oneOrManyIn(battle, s, one, many)} ${then}`, letters ? `${sideIn(battle, s).letter} ${one} ${then}` : `${sideIn(battle, s).brief} ${oneOrManyIn(battle, s, one, many)} ${then}`), line);
 
-/** The same line with fewer letters, for when it does not fit: "Conf. win in 3 turns" for "Confederates win in 3/18 turns". */
+/** Who wins when the turns run out: "Persians win in 3 turns unless Babylon falls", or without the last part. */
+export const holdWords = (who: string, left: number, unless?: string | null): string => `★ ${who} in ${left} turn${left === 1 ? '' : 's'}${unless ? ` ${unless}` : ''}`;
+
+/** The same line with fewer letters, for when it does not fit: "Conf. win in 3 turns" for "Confederates win in 3 turns unless the mill falls". */
 export const shortGoal = (line: string, letters: boolean, battle?: NamesSides): string =>
   shorter(shorter(line.replace(/Hold out: you win in/, 'You win in'), letters, 'wins', 'win', 'in', battle), letters, 'loses', 'lose', 'if', battle)
-    .replace(/ in (\d+)\/\d+ turns/, (_, n: string) => ` in ${n} turn${n === '1' ? '' : 's'}`)
+    .replace(/( in \d+ turns?) unless [^★]+$/, '$1')
     .replace(new RegExp(`(burned|scattered): (\\d+) of (\\d+) \\((?:${SIDES.map((s) => sideIn(battle, s).name).join('|')}) wins\\)`), '$1 $2/$3')
     .replace(/ {2,}★/g, ' ★')
     .replace(/★ ([^★]+): health (\d+\/\d+) ★ (Sink|Destroy) (?:her|them) to win/, '★ $3 $1 ($2)')

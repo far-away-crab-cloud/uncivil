@@ -118,6 +118,17 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
       'Ride at a side or a back: horsemen do twice as much more there as men on foot do.',
       'Do not charge a phalanx from the front, or anything standing in woods.',
       `Keep away from the enemy's elephants: next to one its Nerve is ${HORSES_FEAR} lower.`,
+      'Get down with Dismount at a place that nobody guards: on foot it can take it from its next turn on.',
+    ],
+  },
+  trooper: {
+    group: 'Horse',
+    arms: { melee: 'Spear and sword', armor: 'Helmet and a metal or linen body. No large shield' },
+    seen: 'Wherever there is heavy cavalry',
+    tips: [
+      'Ride around the enemy to a place he has left open, and get down there. Next turn you can start taking it.',
+      'Hold on until the infantry comes: they hit less hard than hoplites, and are easier to hurt.',
+      'Getting down or mounting up takes the turn, so do neither with the enemy beside you.',
     ],
   },
   lighthorse: {

@@ -154,6 +154,7 @@ here changes, change it here in the same commit.
 - **What befalls an attacked unit is written one line above the other** over it (Stunned!, No fire back!, Pinned!), never one on top of another.
 - A battle with both a place to capture and a way off the map (Appomattox Court House) has one line for those who got away, "Away by the Lynchburg Road: 0 of 5",
   and the places under it.
+- **The last line of the objectives says who wins when the turns run out**, and what would prevent it where that fits on the line: "Persians win in 12 turns unless Babylon falls" (`unlessFallen` in `src/engine/why.ts`, `holdWords` in `src/ui/goalLine.ts`).
 - A phone has all the objectives in one line. When it does not fit it gets fewer words, never letters too small to read: `shortGoal` in `src/ui/goalLine.ts`.
 - Where a ship decides the battle, the objective says what the player has to do about her: "Sink her to win" or "You lose if she sinks", and on a phone "Sink CSS Tennessee (10/10)" (`src/ui/goalLine.ts`).
 - **The arrow keys, and the arrows over End Turn, go only to units that still wait for an order** (`nextInOrder`), and are grayed out when none does.

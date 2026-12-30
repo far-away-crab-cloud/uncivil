@@ -53,7 +53,7 @@ import type { AIOrder, GameState, Objective, Point, Side, Terrain, Unit, UnitPla
 import { planAttacks, type Attacks } from './attacks';
 import { attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, outlook, relief, strikes, together, whim } from './targets';
 import { ablazeAt } from './wildfire';
-import { aidFor, aidLeft, mineReady, ramTiles, tilesWithin, wallLeft, workTiles } from './works';
+import { aidFor, aidLeft, getsDown, mineReady, ramTiles, tilesWithin, wallLeft, workTiles } from './works';
 import { otherSide } from './sides';
 import { can } from './kinds';
 import { FOOT } from './kinds';
@@ -354,7 +354,7 @@ function goalsFor(state: GameState, u: Unit, order: AIOrder, main?: Objective): 
   if (main && UNIT_STATS[u.type].canCapture) return [{ x: main.x, y: main.y }];
   if (objs.length && UNIT_STATS[u.type].canCapture) return objs.map((o) => ({ x: o.x, y: o.y }));
   const enemies = enemiesOf(state, u.side);
-  if (UNIT_STATS[u.type].afoot && hasRule(state, 'dismount')) {
+  if (getsDown(state, u)) {
     // riders make for one that nobody is guarding, to get down there
     const open = objs.filter((o) => !state.units.some((v) => (v.side === u.side ? v !== u && UNIT_STATS[v.type].canCapture : fights(v)) && manhattan(v, o) <= 2));
     if (open.length) return open.map((o) => ({ x: o.x, y: o.y }));
@@ -696,6 +696,22 @@ export function planUnit(state: GameState, u: Unit, keepOff?: Point): UnitAction
   return bestAction(state, u, undefined, plan) ?? free();
 }
 
+/** What riders risk who get down on an objective: this many hundredths of their health for each point of danger there, alone and as part of a strategy. */
+export const DARES = 3;
+export const DARES_TOGETHER = 5;
+/** How near the nearest enemy is, in tiles, when riders get down to hold a place they keep. */
+export const STANDS = { from: 3, to: 6 };
+
+/** Riders on a place their side keeps get down before the enemy is there, if they shoot farther on foot than from the saddle. */
+function standAfoot(state: GameState, u: Unit): UnitAction | null {
+  const foot = UNIT_STATS[u.type].afoot;
+  if (!foot || !getsDown(state, u) || UNIT_STATS[foot].maxRange <= UNIT_STATS[u.type].maxRange) return null;
+  const at = { x: u.x, y: u.y };
+  if (!state.objectives.some((o) => o.owner === u.side && o.capturedBy !== u.side && o.x === at.x && o.y === at.y)) return null;
+  const near = enemiesOf(state, u.side).filter(fights).reduce((m, e) => Math.min(m, manhattan(e, at)), 99);
+  return near >= STANDS.from && near <= STANDS.to && workTiles(state, u, at, 'dismount').length ? { unitId: u.id, to: at, then: 'work', work: 'dismount', at } : null;
+}
+
 /**
  * Dismounted cavalry: whether this unit should get down at an objective that no infantry is near enough to take, or back
  * on its horses once there is nothing left to do on foot.
@@ -710,6 +726,8 @@ function changeHorses(state: GameState, u: Unit): UnitAction | null {
     const busy = near(u) <= 2 || wanted.some((o) => manhattan(o, u) <= UNIT_STATS[u.type].move) || (!!mine && near(u) <= 6);
     return !busy && workTiles(state, u, u, 'mount').length ? { unitId: u.id, to: { x: u.x, y: u.y }, then: 'work', work: 'mount', at: { x: u.x, y: u.y } } : null;
   }
+  const stand = standAfoot(state, u);
+  if (stand) return stand;
   const order = effectiveOrder(state, u);
   if (order.kind === 'exit') return null;
   const post = order.kind === 'hold' ? u.home : order.kind === 'defend' ? order : null;
@@ -721,7 +739,8 @@ function changeHorses(state: GameState, u: Unit): UnitAction | null {
     // infantry that can start on it this turn is better, and quicker
     if (state.units.some((v) => v.side === u.side && !v.acted && UNIT_STATS[v.type].canCapture && manhattan(v, o) <= UNIT_STATS[v.type].move && reachableTiles(state, v).has(key(o.x, o.y)))) continue;
     // not if they would be shot off it before they could start
-    if (threatAt(state, u, o) * 100 > u.hp * 3 || !workTiles(state, u, o, 'dismount').length) continue;
+    // (riders who have gone round the enemy together cover each other)
+    if (threatAt(state, u, o) * 100 > u.hp * (state.designs?.[u.side]?.tasks[u.id]?.as === 'flank' ? DARES_TOGETHER : DARES) || !workTiles(state, u, o, 'dismount').length) continue;
     return { unitId: u.id, to: { x: o.x, y: o.y }, then: 'work', work: 'dismount', at: { x: o.x, y: o.y } };
   }
   return null;
@@ -1049,9 +1068,9 @@ const RELIEF = 3;
 /** How much farther than its own move an enemy that can capture is still a threat to a place. */
 export const POST_ALARM = 2;
 
-/** Whether an enemy that could take this place is near enough to walk onto it soon: within its move and POST_ALARM tiles more. */
+/** Whether an enemy that could take this place is near enough to walk onto it soon: within its move and POST_ALARM tiles more, or within a ride for one who would first have to get off his horse. */
 export const threatened = (state: GameState, o: Objective): boolean =>
-  state.units.some((e) => e.side === o.capturedBy && e.side !== o.owner && UNIT_STATS[e.type].canCapture && !e.routed && manhattan(e, o) <= UNIT_STATS[e.type].move + POST_ALARM);
+  state.units.some((e) => e.side === o.capturedBy && e.side !== o.owner && !e.routed && (UNIT_STATS[e.type].canCapture ? manhattan(e, o) <= UNIT_STATS[e.type].move + POST_ALARM : getsDown(state, e) && manhattan(e, o) <= UNIT_STATS[e.type].move));
 
 /** Units that can hold a place: those who fight on foot or on horseback. Not guns, ships, engineers or signalmen. */
 const canHold = (u: Unit): boolean => fights(u) && !isBoat(u) && !u.routed && !UNIT_STATS[u.type].guns && !can(u.type, 'builds') && !can(u.type, 'signals');
@@ -1304,7 +1323,7 @@ function chooseAction(state: GameState): UnitAction | null {
   });
   // one that stands on a place its side has to keep, with an enemy near who could take it, does not leave it
   const kept = crabs || !canHold(mine[0]) ? null : keeps(state, mine[0]);
-  const plan = (kept && threatened(state, kept) && bestAction(state, mine[0], undefined, undefined, mine[0])) || planUnit(state, mine[0]);
+  const plan = (kept && threatened(state, kept) && (standAfoot(state, mine[0]) ?? bestAction(state, mine[0], undefined, undefined, mine[0]))) || planUnit(state, mine[0]);
   if (!crabs && digsNow(state, mine[0], plan, nearestEnemy(mine[0]))) return { unitId: mine[0].id, to: { ...plan.to }, then: 'work', work: 'dig', at: { ...plan.to } };
   if (!crabs && pitsNow(state, mine[0], plan, nearestEnemy(mine[0]))) return { unitId: mine[0].id, to: { ...plan.to }, then: 'work', work: 'pit', at: { ...plan.to } };
   if (crabs) return plan;

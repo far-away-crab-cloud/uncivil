@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIRST, SECOND, SIDE, sideIn, sidesWith, sidesWithIn, TheyIn, bareSideIn, oneOrManyIn } from '../src/engine/sides';
 import { endTurn } from '../src/engine/rules';
-import { lastTurns } from '../src/engine/why';
+import { lastTurns, unlessFallen } from '../src/engine/why';
 import { shortGoal, sideDoes } from '../src/ui/goalLine';
 import { labelKinds } from '../src/ui/labelKinds';
 import { field, u } from './field';
@@ -37,7 +37,8 @@ describe('a battle with sides of its own', () => {
     const s = hill();
     expect(labelKinds(FIRST, s).sides.enemy.name).toBe('Enemy units: Indian');
     expect(lastTurns(s, null)).toContain('the Indians win');
-    expect(shortGoal('★ Indians win in 3/3 turns', false, s.scenario)).toBe('★ Ind. win in 3 turns');
+    expect(unlessFallen(s)).toBe('unless the hill falls');
+    expect(shortGoal('★ Indians win in 3 turns', false, s.scenario)).toBe('★ Ind. win in 3 turns');
   });
   it('names them in how it ends', () => {
     const s = hill();

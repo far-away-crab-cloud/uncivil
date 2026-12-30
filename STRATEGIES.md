@@ -20,13 +20,14 @@ This file is where the strategies are decided: which there are, when each fits, 
 
 The foot attacks the enemy's line and holds it there. The riders wait behind the foot, out of reach, and then go around the line together to the place the army came for.
 
-- **Fits:** at least 3 units of riders and 4 on foot that are free to go (one fewer of each once it is under way), and an enemy within 3 tiles of the place. It fits better the more of his line stands away from the place.
+- **Fits:** at least 3 units of riders and 4 on foot that are free to go (one fewer of each once it is under way), and an enemy within 3 tiles of the place, or riders who can get down and take it themselves. It fits better the more of his line stands away from the place.
 - **The moment:** a third of his line, by strength, has a unit of ours on foot beside it or has gone past our foot.
 - **The way around:** a tile within 2 of an enemy counts as 3 tiles longer, 1 where he is pinned, and the one he stands on 8 (`fieldRound` in `src/engine/ai.ts`). The riders keep within 2 tiles of each other (each tile more costs 1.5 points), and leave alone whoever is not beside them or at the place.
 - **No room beside him:** when an enemy stands on the place and every tile beside him is taken, a rider who has come round fights whoever else is within 3 tiles of the place, and does not queue. The same goes for anybody sent to take a place (`noRoomAt` in `src/engine/ai.ts`).
 - **While they wait,** an attack on anybody who is not beside them is worth 12 points less to the riders.
 - **Nobody sits it out.** Whoever has a post joins in as well, the riders to go around and the others to attack. That goes for those who were to wait for some turn, too. Only those in works stay, those with a second order for later, and at each place of ours the nearest third of those within a turn of it.
 - **Both ends:** each unit of riders goes around whichever end is the shorter way for it. With riders on both wings, that closes on the enemy from two sides, like a pincer.
+- **Taking it themselves:** riders who can dismount do not wait for the foot. When they reach the place and nobody stands on it, one unit gets down there and starts to take it on its next turn, and the others keep the enemy off. Together they dare more than a unit of riders alone: 5 points of danger for each 100 health, where one alone gets down only at 3. Breaking through the middle ends the same way.
 - **A commander who rides** goes with them, and moves last of them.
 
 ### Break through the middle
@@ -34,6 +35,7 @@ The foot attacks the enemy's line and holds it there. The riders wait behind the
 The strongest units go in together where the enemy's line is thinnest, and the riders go through behind them. For a line that nobody can get around, because it reaches from one edge of the map to the other, or its ends rest on water or hills.
 
 - **Fits:** at least 6 units that go for the place, 2 of them riders who are not among the 4 who go in, no way around either end of his line, and a thin spot in it: the 4 are 1.5 times as strong as an enemy there and those within 2 tiles of him. It comes before pin and flank.
+- **When a way around opens** before they have broken in, because the end of his line has moved or fallen, the army changes to pin and flank, if it has the riders and the foot for that.
 - **Who goes in:** the strongest 4 on foot, or of all if there are fewer on foot, the same ones all through. A commander who fights in person rides through behind them. They stay with one spot until nobody is left there.
 - **The moment:** the enemies at that spot have 60 health or less on average, or the one they went for is gone. The turns of waiting count from when the first of the 4 is within 2 tiles of an enemy.
 - **Then** the riders go for the place, by the way that keeps them farthest from the enemy (as in pin and flank), and the strongest go on to it as well.

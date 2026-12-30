@@ -3,7 +3,7 @@
 
 import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import type { End } from './lookahead';
-import { armyLeft, hasFallen, holdOut, holdsAll, namesOf, stillKept, withPoints, neverBreaks, pendingReinforcements, shielded, shielding, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
+import { armyLeft, hasFallen, holdOut, holdsAll, inSentence, namesOf, stillKept, withPoints, neverBreaks, pendingReinforcements, shielded, shielding, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
 import { otherSide, type GameResult, type GameState, type Objective, type Scenario, type Side } from './types';
 import { SIDES, FIRST, SECOND, sideIn, oneOrManyIn } from './sides';
 
@@ -104,6 +104,20 @@ export const LAST_TURNS = 3;
  * For the banner of a turn, in the last turns of a battle: who wins when they run out, and what the other side has to do about it.
  * `me`: the side of the only player, null when both or neither are played. Null earlier in the battle, and in one with no last turn.
  */
+/**
+ * What would keep the side that wins on time from it: "unless Babylon falls". Null where no objective says it. Only the objectives:
+ * an army that breaks loses as well, and its bar says when.
+ */
+export function unlessFallen(state: GameState): string | null {
+  const h = holdOut(state);
+  const sc = state.scenario;
+  if (!h || sc.contest || sc.exit || sc.protect) return null;
+  const kept = stillKept(state, h.winner);
+  if (!kept.length) return null;
+  if (kept.length === 1) return `unless ${inSentence(kept[0].name)} falls`;
+  return sc.needsAll?.includes(otherSide(h.winner)) ? `unless ${kept.length === 2 ? 'both' : `all ${kept.length}`} places fall` : 'unless a place falls';
+}
+
 export function lastTurns(state: GameState, me: Side | null): string | null {
   const h = holdOut(state);
   if (!h || state.result || h.left < 1 || h.left > LAST_TURNS || holdsAll(state)) return null;
