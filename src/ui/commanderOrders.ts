@@ -5,7 +5,7 @@
 import type * as Phaser from 'phaser';
 import type { GameState, Point, Side } from '../engine/types';
 import { centerX, centerY } from './draw';
-import { marksOf } from './orderWords';
+import { marksOf, underUnit } from './orderWords';
 import { lettering, MAP_X, MAP_Y, TILE } from './theme';
 
 /** An arrow from a unit to the enemy it attacks, short of both of them. */
@@ -30,7 +30,8 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
   if (!orders) return;
   const g = scene.add.graphics();
   layer.add(g);
-  for (const { unit: u, word, to = u, target } of orders.marks) {
+  for (const mark of orders.marks) {
+    const { unit: u, word, to = u, target } = mark;
     const [a, b] = [{ x: centerX(u.x), y: centerY(u.y) }, { x: centerX(to.x), y: centerY(to.y) }];
     const d = Math.hypot(b.x - a.x, b.y - a.y);
     // a whole line for those who go, a dashed one for those who wait
@@ -41,7 +42,7 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
         g.lineStyle(width, color, 0.75).lineBetween(a.x + ((b.x - a.x) * k) / d, a.y + ((b.y - a.y) * k) / d, a.x + ((b.x - a.x) * e) / d, a.y + ((b.y - a.y) * e) / d);
       }
     if (target) aim(g, a, { x: centerX(target.x), y: centerY(target.y) });
-    layer.add(scene.add.text(a.x, a.y + TILE / 2 - 5, word, { ...lettering(12, 'bold'), color: '#fff2c0' }).setOrigin(0.5).setStroke('#101c44', 4));
+    layer.add(scene.add.text(a.x, a.y + TILE / 2 + 3, underUnit(mark), { ...lettering(12, 'bold'), color: '#fff2c0', align: 'center' }).setLineSpacing(-4).setOrigin(0.5, 1).setStroke('#101c44', 4));
   }
   layer.add(scene.add.text(MAP_X + 36, MAP_Y + 6, orders.line, { ...lettering(16, 'bold'), color: '#fff2c0' }).setStroke('#101c44', 5));
 }

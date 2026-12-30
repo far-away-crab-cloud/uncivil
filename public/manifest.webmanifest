@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Most Uncivil",
-  "short_name": "Most Uncivil",
-  "description": "Turn-based battles of the American Civil War.",
+  "name": "(Un)Civilization",
+  "short_name": "(Un)Civilization",
+  "description": "Turn-based battles of three eras, from Alexander to the American Civil War.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

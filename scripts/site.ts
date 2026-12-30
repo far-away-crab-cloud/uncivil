@@ -27,19 +27,22 @@ import { battleLink, slug } from '../src/battleLink';
 import { UNIT_STATS } from '../src/engine/data';
 import { damageSaid, hitOf, versusSaid } from '../src/engine/hits';
 import { can } from '../src/engine/kinds';
-import { FIRST, forBoth, SECOND, sideIn, SIDES } from '../src/engine/sides';
+import { ALL_SIDES, enterEra, forEvery, otherSide, pairOf, sideIn } from '../src/engine/sides';
 import type { Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
+import type { WarOnSite } from '../src/war/siteShape';
 import { battlesIn, PLANS, type Plan } from '../src/war/campaigns';
 import { wearersOf, type Wearer } from '../src/war/peoples';
-import { PLAYED_TUNES } from '../src/audio/allTunes';
+import { PLAYED_TUNES, tunesIn } from '../src/audio/allTunes';
 import type { TuneDef } from '../src/audio/tune';
-import { BATTLES } from '@setting/scenario/index';
+import { BATTLES, battleById } from '@setting/scenario/index';
 import { notOffered } from '@setting/scenario/openPlans';
 import { PAPERS, realPicture } from '@setting/scenario/papers';
 import { everyone, type Person } from '@setting/scenario/people';
 import { everyPlace, type Place } from '@setting/scenario/places';
+import { TUNE_SETS } from '@setting/audio/tuneSets';
+import { ERAS } from '@setting/scenario/eras';
 import { SITE_WORDS as W } from '@setting/site';
-import { PEOPLES, SET_CELL, SET_SHEETS } from '@setting/ui/armySets';
+import { SET_CELL, SET_SHEETS } from '@setting/ui/armySets';
 import { portraitOf } from '@setting/ui/portraitSheets';
 import { UNIT_GROUPS, UNIT_NOTES } from '@setting/ui/unitNotes';
 import { anchorOf, esc, markdown } from './markdown';
@@ -50,6 +53,26 @@ export { esc };
 /** Where the pages are. The canonical address of every page begins with it. */
 export const SITE = W.site;
 export const NAME = W.name;
+
+/** The wars of the game, the oldest first: one, or in the joined game several. */
+const WARS: readonly WarOnSite[] = W.wars ?? [W];
+const warOf = (side: Side): WarOnSite => WARS.find((w) => side in w.sides) ?? WARS[0];
+const sideOnSite = (side: Side) => warOf(side).sides[side];
+/** The two sides of a war, in their order. */
+const sidesOf = (war: WarOnSite): readonly [Side, Side] => pairOf(ALL_SIDES.find((s) => s in war.sides)!);
+/** The folder of the tree that a battle is in. */
+const treeOf = (b: Scenario): string => warOf(b.firstSide).tree;
+
+/**
+ * A part of a page for each war, under the war's name where there are several. `of` writes one as if it were alone, with h2 as its
+ * highest heading. It is written with the war's own ground and rules (enterEra).
+ */
+const byWar = (of: (war: WarOnSite) => string): string =>
+  WARS.map((war) => {
+    enterEra(sidesOf(war)[0]);
+    const html = of(war);
+    return WARS.length === 1 || !html ? html : `<h2>${esc(war.heading ?? '')}</h2>\n${html.replace(/<(\/?)h([2-5])\b/g, (_, end: string, n: string) => `<${end}h${Number(n) + 1}`)}`;
+  }).filter(Boolean).join('\n');
 
 /** A sentence of the war's own with the way from the page to the top of the pages put in. */
 const fill = (html: string, top: string): string => html.replaceAll('{top}', top);
@@ -105,12 +128,12 @@ const battleFile = (b: Scenario): string => `battles/${slug(b.title)}/index.html
 const mapName = (b: Scenario): string => `${slug(b.title)}-map.jpg`;
 
 /** The picture of a battle's map as the game draws it, kept in the repository (scripts/site-shots.ts takes them). */
-export const shotOf = (b: Scenario): string => `${W.tree}/site/shots/${slug(b.title)}.jpg`;
+export const shotOf = (b: Scenario): string => `${treeOf(b)}/site/shots/${slug(b.title)}.jpg`;
 
 /** "July 1-3, 1863" as "July 1–3, 1863". */
 const dates = (d: string): string => d.replace(/(\d) ?- ?(\d)/g, '$1–$2').replace(/ - /g, ' – ');
 
-const year = (b: Scenario): string => W.year.exec(b.date)?.[0] ?? '';
+const year = (b: Scenario): string => warOf(b.firstSide).year.exec(b.date)?.[0] ?? '';
 
 /** The battle as the books call it: "the Battle of Gettysburg", "the Battle of the Wilderness". */
 const battleOf = (b: Scenario): string => {
@@ -281,6 +304,9 @@ const plansWith = (b: Scenario): Plan[] => openPlans().filter((p) => p.battles!.
 
 /** One battle's page. */
 function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page; copies: Copy[] } {
+  const war = warOf(b.firstSide);
+  const sides = sidesOf(war);
+  enterEra(b.firstSide);
   const file = battleFile(b);
   const top = up(file);
   const paper = PAPERS[b.id];
@@ -288,13 +314,13 @@ function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page;
   const where = paper?.place ?? '';
   // the period picture that the game's newspaper prints with what really happened
   const shot = paper && realPicture(paper);
-  const shotSize = shot ? sizeOf(`${W.tree}/src/assets/papers/${shot.file}.jpg`) : null;
+  const shotSize = shot ? sizeOf(`${war.tree}/src/assets/papers/${shot.file}.jpg`) : null;
   const photo = shot && shotSize ? { file: `battles/${slug(b.title)}/${shot.file}.jpg`, alt: shot.caption, ...shotSize } : undefined;
   // the map as the game draws it
   const mapSize = sizeOf(shotOf(b));
   const places = [...new Set((b.labels ?? []).map((l) => l.text))];
   const image = mapSize
-    ? { file: `battles/${slug(b.title)}/${mapName(b)}`, alt: `The map of ${fought} in ${NAME}, a pixel art tactics game: ${W.battle.onMap(b)} on turn 1${places.length ? `, with ${places.slice(0, 3).join(', ')}` : ''}.`, ...mapSize }
+    ? { file: `battles/${slug(b.title)}/${mapName(b)}`, alt: `The map of ${fought} in ${NAME}, a pixel art tactics game: ${war.battle.onMap(b)} on turn 1${places.length ? `, with ${places.slice(0, 3).join(', ')}` : ''}.`, ...mapSize }
     : undefined;
   const led = (side: Side | 'neutral') =>
     b.characters
@@ -340,13 +366,13 @@ function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page;
       (goals.length ? `\n<ul>\n${goals.map((l) => `<li><strong>${l.startsWith('V') ? 'You win:' : 'You lose:'}</strong> ${esc(l.replace(/^(VICTORY|DEFEAT): /, ''))}</li>`).join('\n')}\n</ul>` : '')
     );
   };
-  const playable = SIDES.filter((s) => !b.onlySide || b.onlySide === s);
+  const playable = sides.filter((s) => !b.onlySide || b.onlySide === s);
   const at = all.indexOf(b);
   const before = all[at - 1];
   const after = all[at + 1];
   const named = fought.startsWith('the fight at ') ? b.title : fought.replace(/^the /, '');
   const title = `${named} (${year(b)}): play it free in your browser | ${NAME}`;
-  const description = `Fight ${fought} (${dates(b.date)}) turn by turn, as ${playable.map((s) => W.as(b, s)).join(' or ')}: a free tactics game in your browser. ${b.blurb}`;
+  const description = `Fight ${fought} (${dates(b.date)}) turn by turn, as ${playable.map((s) => war.as(b, s)).join(' or ')}: a free tactics game in your browser. ${b.blurb}`;
   const body = `<h1>${esc(b.title)}</h1>
 <p class="when">${esc(dates(b.date))}${where ? ` · ${esc(where)}` : ''}</p>
 <p>${esc(b.blurb)}</p>
@@ -356,7 +382,7 @@ function battlePage(b: Scenario, all: Scenario[], sizeOf: SizeOf): { page: Page;
 ${image ? `<figure><img src="${mapName(b)}" width="${image.width}" height="${image.height}" alt="${esc(image.alt)}"><figcaption>${esc(b.title)} as the game opens: turn 1 of ${b.turnLimit}.</figcaption></figure>` : ''}
 <h2>The commanders</h2>
 <div class="sides">
-${SIDES.map((s) => `<section><h3>${sideIn(b, s).name}</h3>\n<ul class="faces">\n${led(s)}\n</ul></section>`).join('\n')}
+${sides.map((s) => `<section><h3>${sideIn(b, s).name}</h3>\n<ul class="faces">\n${led(s)}\n</ul></section>`).join('\n')}
 ${led('neutral') ? `<section><h3>Others</h3>\n<ul class="faces">\n${led('neutral')}\n</ul></section>` : ''}
 </div>
 <h2>Your orders</h2>
@@ -364,9 +390,9 @@ ${led('neutral') ? `<section><h3>Others</h3>\n<ul class="faces">\n${led('neutral
 ${playable.map((s) => `<section><h3>As the ${sideIn(b, s).name}</h3>\n${orders(s)}</section>`).join('\n')}
 </div>
 <h2>The armies on the map</h2>
-<p>${W.battle.units} What each kind of unit can do is on the page of <a href="${top}units/">the units</a>.</p>
+<p>${war.battle.units} What each kind of unit can do is on the page of <a href="${top}units/">the units</a>.</p>
 <div class="sides">
-${SIDES.map((s) => `<section><h3>${sideIn(b, s).name}</h3>\n${unitsOf(s)}</section>`).join('\n')}
+${sides.map((s) => `<section><h3>${sideIn(b, s).name}</h3>\n${unitsOf(s)}</section>`).join('\n')}
 </div>
 ${
   paper
@@ -379,7 +405,7 @@ ${paper.history.text.split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join('\n')}
 ${photo ? `<figure><img src="${shot!.file}.jpg" width="${photo.width}" height="${photo.height}" loading="lazy" alt="${esc(photo.alt)}"><figcaption>${esc(photo.alt)}</figcaption></figure>` : ''}
 <p>More about ${esc(fought)}: <a href="${esc(paper.wikipedia)}">Wikipedia</a>.</p>
 </div>
-<p>${W.battle.afterward}</p>`
+<p>${war.battle.afterward}</p>`
     : ''
 }
 ${
@@ -410,7 +436,7 @@ ${tunesOf(b).length ? `<h2>The music</h2>\n<p>The battle opens with this tune. <
 </nav>`;
   const data = paper ? [{ '@type': 'Thing', '@id': `${addressOf(file)}#battle`, name: named, sameAs: paper.wikipedia }] : [];
   const html = page({ file, title, description, crumbs: [['The battles', 'battles/index.html'], [b.title, file]], image, data }, body);
-  const copies = [...(photo ? [{ from: `${W.tree}/src/assets/papers/${shot!.file}.jpg`, to: photo.file }] : []), ...(image ? [{ from: shotOf(b), to: image.file }] : [])];
+  const copies = [...(photo ? [{ from: `${war.tree}/src/assets/papers/${shot!.file}.jpg`, to: photo.file }] : []), ...(image ? [{ from: shotOf(b), to: image.file }] : [])];
   return { page: { file, html, listed: true }, copies };
 }
 
@@ -440,13 +466,16 @@ function cast(): Map<string, Cast> {
   return theCast;
 }
 
-const PEOPLE_FILE: Record<Side | 'neutral', string> = { ...forBoth((s) => `commanders/${W.sides[s].folder}/index.html`), neutral: 'commanders/index.html' };
+const PEOPLE_FILE: Record<Side | 'neutral', string> = { ...forEvery((s) => `commanders/${sideOnSite(s).folder}/index.html`), neutral: 'commanders/index.html' };
 
 /** From the top of the site to someone's entry: "commanders/union/#grant". */
 const personLink = (id: string): string => `${PEOPLE_FILE[cast().get(id)!.side].replace(/index\.html$/, '')}#${id}`;
 
 /** Where someone's portrait is on the site, by their name: "commanders/joshua-l-chamberlain.png". */
 const portraitFile = (id: string): string => `commanders/${slug(cast().get(id)!.person.character.name)}.png`;
+
+/** Where a picture is in the repository, from the address that the game loads it by. */
+const fromRoot = (url: string): string => url.slice(url.lastIndexOf('/', url.indexOf('/src/assets/') - 1) + 1);
 
 /** A portrait as wide as this, or nearly: each pixel of the sheet becomes 2, 3 or 4. */
 const PORTRAIT_WIDTH = 196;
@@ -455,12 +484,12 @@ const PORTRAIT_WIDTH = 196;
 function portraitCut(id: string): Cut | null {
   const at = portraitOf(id);
   if (!at) return null;
-  return { from: `${W.tree}/src/assets/portraits/${at.url.split('/').pop()!}`, x: at.x, y: at.y, w: at.w, h: at.h, scale: Math.max(1, Math.round(PORTRAIT_WIDTH / at.w)), to: portraitFile(id) };
+  return { from: fromRoot(at.url), x: at.x, y: at.y, w: at.w, h: at.h, scale: Math.max(1, Math.round(PORTRAIT_WIDTH / at.w)), to: portraitFile(id) };
 }
 
 /** "Union officer", "President of the United States" would need more than the game knows: the side says enough. */
 const portraitAlt = (c: Cast): string => {
-  const side = c.side === 'neutral' ? undefined : W.sides[c.side].label;
+  const side = c.side === 'neutral' ? undefined : sideOnSite(c.side).label;
   return `${c.person.character.name}${side ? `, ${side}` : ''}: pixel art portrait from ${NAME}`;
 };
 
@@ -496,12 +525,12 @@ function peoplePages(): { pages: Page[]; cuts: Cut[] } {
   const names = (side: Side | 'neutral', top: string) =>
     `<ul class="names">\n${of(side).map((c) => `<li><a href="${top}${personLink(c.person.character.id)}">${esc(c.person.character.name)}</a></li>`).join('\n')}\n</ul>`;
   const sidePage = (side: Side): Page => {
-    const { heading, short } = W.sides[side];
-    const other = W.sides[side === FIRST ? SECOND : FIRST];
+    const { heading, short } = sideOnSite(side);
+    const other = sideOnSite(otherSide(side));
     const file = PEOPLE_FILE[side];
     const top = up(file);
     const mine = of(side);
-    const words = W.sides[side].page(mine.length, few(side));
+    const words = sideOnSite(side).page(mine.length, few(side));
     const people = {
       '@type': 'ItemList',
       name: `${heading} in ${NAME}`,
@@ -530,7 +559,7 @@ ${mine.map((c) => personEntry(c, top)).join('\n')}`,
   };
   const file = PEOPLE_FILE.neutral;
   const top = up(file);
-  const words = W.people({ all: all.length, of: { ...forBoth((s) => of(s).length), neutral: of('neutral').length } });
+  const words = W.people({ all: all.length, of: { ...forEvery((s) => of(s).length), neutral: of('neutral').length } });
   const hub = page(
     {
       file,
@@ -541,10 +570,10 @@ ${mine.map((c) => personEntry(c, top)).join('\n')}`,
     `<h1>The commanders</h1>
 <p>${fill(words.intro, top)}</p>
 <p><a class="play" href="${top}">Play the game</a></p>
-${SIDES.map((s) => `<h2><a href="${top}${PEOPLE_FILE[s].replace(/index\.html$/, '')}">${W.sides[s].heading}</a></h2>\n<p>${of(s).length} people, among them ${esc(few(s))}.</p>\n${names(s, top)}`).join('\n')}
+${ALL_SIDES.map((s) => `<h2><a href="${top}${PEOPLE_FILE[s].replace(/index\.html$/, '')}">${sideOnSite(s).heading}</a></h2>\n<p>${of(s).length} people, among them ${esc(few(s))}.</p>\n${names(s, top)}`).join('\n')}
 ${of('neutral').length ? `<h2>Others</h2>\n${of('neutral').map((c) => personEntry(c, top).replace(/<(\/?)h2>/g, '<$1h3>')).join('\n')}` : ''}`,
   );
-  return { pages: [{ file, html: hub, listed: true }, sidePage(FIRST), sidePage(SECOND)], cuts: all.flatMap((c) => portraitCut(c.person.character.id) ?? []) };
+  return { pages: [{ file, html: hub, listed: true }, ...ALL_SIDES.map(sidePage)], cuts: all.flatMap((c) => portraitCut(c.person.character.id) ?? []) };
 }
 
 /** The places that a battle's map names, by name. */
@@ -553,7 +582,9 @@ const placesOf = (b: Scenario): Place[] => everyPlace().filter((p) => p.battles.
 /** From the top of the site to a place's picture. */
 const placePicture = (p: Place): string => `places/${p.id}.png`;
 
-const placeSource = (p: Place): string => `${W.tree}/src/assets/places/${p.id}.png`;
+const warOfPlace = (p: Place): WarOnSite => warOf(battleById(p.battles[0].id).firstSide);
+
+const placeSource = (p: Place): string => `${warOfPlace(p).tree}/src/assets/places/${p.id}.png`;
 
 /** The picture of a place, or nothing where the war has none of it: not every war has one for each place its maps name. */
 const placeImage = (p: Place, top: string): string =>
@@ -578,14 +609,15 @@ function placesPage(): { page: Page; copies: Copy[] } {
     `<h1>The places</h1>
 <p>${fill(words.intro, top)}</p>
 <p><a class="play" href="${top}">Play the game</a></p>
-<ul class="thumbs">
+${byWar((war) => `<ul class="thumbs">
 ${all
+  .filter((p) => warOfPlace(p) === war)
   .map((p) => {
     const mine = open.filter((b) => p.battles.some((x) => x.id === b.id));
     return `<li id="${p.id}">${placeImage(p, top)}<strong>${esc(p.name)}</strong><span class="when">${esc(p.where)}</span>${mine.map((b) => `<a href="${top}${battleFile(b).replace(/index\.html$/, '')}#${p.id}">${esc(b.title)}</a>`).join(', ')}</li>`;
   })
   .join('\n')}
-</ul>`,
+</ul>`)}`,
   );
   return { page: { file, html, listed: true }, copies: all.filter((p) => placeImage(p, top)).map((p) => ({ from: placeSource(p), to: placePicture(p) })) };
 }
@@ -594,10 +626,10 @@ ${all
 export function battleList(top: string, heading: 'h2' | 'h3'): string {
   const battles = openBattles();
   const seen = new Set<string>();
-  return openPlans()
-    .filter((p) => p.side === FIRST)
+  const list = (plans: Plan[], heading: string) => plans
+    .filter((p) => p.side && pairOf(p.side)[0] === p.side)
     .map((p) => {
-      const twin = openPlans().find((q) => q.side === SECOND && q.numeral === p.numeral);
+      const twin = plans.find((q) => q.side === otherSide(p.side!) && q.numeral === p.numeral);
       const mine = battles.filter((b) => p.battles!.includes(b.id) || twin?.battles!.includes(b.id));
       const rows = mine
         .filter((b) => !seen.has(b.id) && seen.add(b.id))
@@ -605,12 +637,19 @@ export function battleList(top: string, heading: 'h2' | 'h3'): string {
       return `<${heading}>${esc(p.name)}${twin ? ` and ${esc(twin.name)}` : ''}</${heading}>\n<p>${esc(p.about)}</p>\n<ul class="list">\n${rows.join('\n')}\n</ul>`;
     })
     .join('\n');
+  if (!ERAS.length) return list(openPlans(), heading);
+  // era by era, where there are several
+  return ERAS.map((e) => `<${heading}>${esc(e.war)}</${heading}>\n${list(openPlans().filter((p) => p.of === e.id), `h${Number(heading[1]) + 1}`)}`).join('\n');
 }
 
 /** The set of unit pictures that the game shows unless another is chosen (USUAL_STYLE in src/ui/settings.ts), and its rows of frames for each side. */
-const UNIT_SHEET = `${W.tree}/src/assets/units/sets/giants.png`;
+const unitSheet = (war: WarOnSite): string => `${war.tree}/src/assets/units/sets/giants.png`;
 
-const unitPicture = ({ side, people = side }: Wearer, type: UnitType): Cut => ({ from: UNIT_SHEET, x: SET_SHEETS[0].column(type as never) * SET_CELL, y: PEOPLES.indexOf(people) * W.unitRows * SET_CELL, w: SET_CELL, h: SET_CELL, scale: 3, to: `units/${side}-${type}.png` });
+const unitPicture = ({ side, people = side }: Wearer, type: UnitType): Cut => {
+  const war = warOf(side);
+  const sheet = SET_SHEETS.find((s) => s.peoples.includes(people))!;
+  return { from: unitSheet(war), x: sheet.column(type as never) * SET_CELL, y: sheet.peoples.indexOf(people) * war.unitRows * SET_CELL, w: SET_CELL, h: SET_CELL, scale: 3, to: `units/${side}-${type}.png` };
+};
 
 /** The kinds of unit in the battles on offer: a picture for each side, what the kind can do, how to use it, and where it fights. */
 function unitsPage(): { page: Page; cuts: Cut[] } {
@@ -665,16 +704,22 @@ ${UNIT_NOTES[t].tips.map((tip) => `<li>${esc(tip)}</li>`).join('\n')}
     `<h1>The units</h1>
 <p>${fill(words.intro, top)}</p>
 <p><a class="play" href="${top}">Play the game</a></p>
-${UNIT_GROUPS.filter((g) => kinds.some((t) => UNIT_NOTES[t].group === g))
-  .map((g) => `<h2>${esc(g)}</h2>\n${kinds.filter((t) => UNIT_NOTES[t].group === g).map(entry).join('\n')}`)
-  .join('\n')}${W.unitsEnd ? `\n<p>${W.unitsEnd}</p>` : ''}`,
+${byWar((war) => {
+  const its = kinds.filter((t) => warOf(wearers(t)[0].side) === war);
+  return UNIT_GROUPS.filter((g) => its.some((t) => UNIT_NOTES[t].group === g))
+    .map((g) => `<h2>${esc(g)}</h2>\n${its.filter((t) => UNIT_NOTES[t].group === g).map(entry).join('\n')}`)
+    .join('\n');
+})}${W.unitsEnd ? `\n<p>${W.unitsEnd}</p>` : ''}`,
   );
   const cuts = kinds.flatMap((t) => wearers(t).map((w) => unitPicture(w, t)));
   return { page: { file, html, listed: true }, cuts };
 }
 
+/** The war that has a tune: the sets of tunes are in the order of the wars (@setting/audio/tuneSets). */
+const warOfTune = (t: TuneDef): WarOnSite => WARS[Math.max(0, TUNE_SETS.findIndex((s) => tunesIn(s.eras[0] ?? null).includes(t)))];
+
 /** Where a tune's recording is in the repository, and from the top of the site. */
-export const tuneSource = (t: TuneDef): string => `${W.tree}/site/music/${slug(t.title)}.m4a`;
+export const tuneSource = (t: TuneDef): string => `${warOfTune(t).tree}/site/music/${slug(t.title)}.m4a`;
 const tuneFile = (t: TuneDef): string => `music/${slug(t.title)}.m4a`;
 const root = fileURLToPath(new URL('..', import.meta.url));
 /** With a mark of what is in the recording, so that no browser goes on playing the one it kept after the tune was recorded again. */
@@ -691,7 +736,7 @@ const tunesOf = (b: Scenario): TuneDef[] => PLAYED_TUNES.filter((t) => t.places?
 const tuneEntry = (t: TuneDef, top: string): string => `<section class="tune" id="${t.id}">
 <h3>${esc(t.title)}</h3>
 <p>${esc(t.note)}</p>
-<p class="when">${esc(W.players[t.style] ?? '')}</p>
+<p class="when">${esc(warOfTune(t).players[t.style] ?? '')}</p>
 <audio controls preload="none" src="${top}${tuneLink(t)}" aria-label="${esc(t.title)}"><a href="${top}${tuneLink(t)}">${esc(t.title)}</a></audio>
 </section>`;
 
@@ -719,7 +764,13 @@ function musicPage(): { page: Page; copies: Copy[] } {
     `<h1>The music</h1>
 <p>${fill(words.intro, top)}</p>
 <p><a class="play" href="${top}">Play the game</a></p>
-${groups.map(([name, here]) => `<h2>${name}</h2>\n${PLAYED_TUNES.filter(here).map((t) => tuneEntry(t, top)).join('\n')}`).join('\n')}`,
+${byWar((war) =>
+  groups
+    .map(([name, here]) => [name, PLAYED_TUNES.filter((t) => here(t) && warOfTune(t) === war)] as const)
+    .filter(([, tunes]) => tunes.length)
+    .map(([name, tunes]) => `<h2>${name}</h2>\n${tunes.map((t) => tuneEntry(t, top)).join('\n')}`)
+    .join('\n'),
+)}`,
   );
   return { page: { file, html, listed: true }, copies: PLAYED_TUNES.map((t) => ({ from: tuneSource(t), to: tuneFile(t) })) };
 }
@@ -746,7 +797,7 @@ export function datesOf(texts: Record<string, string>, before: Dates | null, tod
 const SOURCE = 'https://github.com/luck3y/uncivil/blob/main/';
 
 /** The part of RULES.md that holds for every game. */
-export const BOTH = 'The rules of both games';
+export const BOTH = 'The rules of every battle';
 
 /**
  * How to play: the first steps in a few lines, then the rule book. `rules` is RULES.md. Left out of it: its first lines, which are for whoever
@@ -755,7 +806,7 @@ export const BOTH = 'The rules of both games';
  */
 export function rulesPage(rules: string): Page {
   const file = 'rules/index.html';
-  // the book has a part for both games, then one for each, and a last one: headings with one #, and chapters with two
+  // the book has a part for every battle, then one for each war, and a last one: headings with one #, and chapters with two
   const parts = new Map(rules.replace(/\r\n/g, '\n').split(/\n(?=# )/).map((p) => [/^# (.*)$/m.exec(p)![1], p.split(/\n(?=## )/).slice(1)]));
   const chaptersOf = (part: string) => {
     const found = parts.get(part)?.filter((c) => !/^## \d+\. (The battles|The ancient battles)\n/.test(c));
@@ -764,11 +815,12 @@ export function rulesPage(rules: string): Page {
   };
   const own = W.rules.chapters === 'all' ? null : W.rules.chapters;
   const shared = chaptersOf(BOTH);
-  const kept = own ? [] : [...shared, ...chaptersOf(W.rules.part)];
+  const parted = [W.rules.part].flat().flatMap(chaptersOf);
+  const kept = own ? [] : [...shared, ...parted];
   // of the chapter that only some units use, its list
   const extra = own && shared.find((p) => /^## \d+\. What only some units can do/.test(p))?.replace(/^[\s\S]*?\n(?=1\. )/, '');
   if (own && !extra) throw new Error('RULES.md has no chapter of what only some units can do');
-  const body = extra ? [extra, ...chaptersOf(W.rules.part).map((p) => p.replace(/^## \d+\. /, '## '))].join('\n') : kept.join('\n');
+  const body = extra ? [extra, ...parted.map((p) => p.replace(/^## \d+\. /, '## '))].join('\n') : kept.join('\n');
   const here = new Set([...body.matchAll(/^#{2,5} (.*)$/gm)].map((m) => anchorOf(m[1])));
   const link = (href: string): string | null => (href.startsWith('#') ? (here.has(href.slice(1)) ? href : null) : /^https?:/.test(href) ? href : /^[A-Z]+\.md$/.test(href) ? SOURCE + href : null);
   const chapters = kept.map((p) => /^## (.*)$/m.exec(p)![1]);
@@ -791,8 +843,8 @@ ${
   own
     ? `<h2 id="the-rules">${esc(own.heading)}</h2>\n<p>${own.intro}</p>`
     : `<h2 id="the-rule-book">The rule book</h2>
-<ol class="contents" start="1">
-${chapters.map((c) => `<li><a href="#${anchorOf(c)}">${esc(c.replace(/^\d+\. /, ''))}</a></li>`).join('\n')}
+<ol class="contents">
+${chapters.map((c) => `<li value="${parseInt(c, 10)}"><a href="#${anchorOf(c)}">${esc(c.replace(/^\d+\. /, ''))}</a></li>`).join('\n')}
 </ol>`
 }
 ${markdown(body, link, 1)}`,

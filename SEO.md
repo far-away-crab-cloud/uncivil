@@ -22,7 +22,7 @@ Two things follow from making them from the game's data:
 These come from Google's own documentation as it stood in December 2026 (the pages are listed at the end). Where Bing differs it is said.
 
 1. **Text that matters is real HTML.** Canvas text is not in the page. Pictures are `<img src>` with words in `alt` that describe them; a picture set as a CSS background is not indexed.
-2. **Every page has its own title, description and address.** The title names the thing first and the game last (`Battle of Gettysburg (1863): play it free in your browser | Most Uncivil`), because a long title is cut at the end. A description has no length limit, but only the first 150 characters or so are shown, so the pitch comes first and the detail after.
+2. **Every page has its own title, description and address.** The title names the thing first and the game last (`Battle of Gettysburg (1863): play it free in your browser | (Un)Civilization`), because a long title is cut at the end. A description has no length limit, but only the first 150 characters or so are shown, so the pitch comes first and the detail after.
 3. **One address for one page.** Each page names its own address as the one to index (`rel="canonical"`), in the HTML as it is served. `/?battle=gettysburg` shows the home page, and the home page's canonical address is `/`, so the link costs nothing.
 4. **Links are `<a href>`.** A crawler follows nothing else. Every page is reachable from the home page by links, and says where it is in the site (breadcrumbs, shown and in the data).
 5. **Say only what is true, and what the page shows.** Structured data has to match what a reader sees. The game has no rating, because nobody has rated it: a made-up one breaks the rules and can get the whole site's data ignored. Without a rating there is no star listing as software, and that is accepted.
@@ -39,21 +39,22 @@ Wording follows [STYLE.md](STYLE.md): the pages are text that a player reads.
 
 ## 3. When the game changes
 
-Most changes need nothing: the pages are built from the data. `tests/site.test.ts` fails for the rest, and says what is missing.
+Most changes need nothing: the pages are built from the data. The three `site.test.ts` (`tests/`, `macedon/tests/`, `game/tests/`) fail for the rest, and says what is missing.
 
 | What changed | What to do |
 | --- | --- |
-| A rule, in `RULES.md` | Nothing. `/rules/` is the part for both games and the Civil War's part, without its battles. Another war's `/rules/` is chapter 7 and its own part. Only the six first steps at the top of the page are written by hand, in `rulesPage`. |
+| A rule, in `RULES.md` | Nothing. `/rules/` is that file, without the tables of single battles. Only the six first steps at the top of the page are written by hand, in `site.ts`. |
 | A major change, in `CHANGES.md` | Nothing. `/changes/` is that file. |
 | A battle's text, units, commanders or objectives | Nothing. |
-| A battle's map | Take its picture again: `npm run build`, then `npx tsx scripts/site-shots.ts gettysburg`. |
-| A campaign comes back, or a battle is added to those on offer | Take the maps of its battles the same way. The test fails until each has one in `uncivil/site/shots/`. |
+| A battle's map | Take its picture again: `npm run build`, then `npx tsx --tsconfig tsconfig.game.json scripts/site-shots.ts gettysburg`. |
+| A campaign comes back, or a battle is added to those on offer | Take the maps of its battles the same way. The test fails until each has one in `site/shots/` of its war's tree. |
 | A new person in a battle on offer | They need a portrait in a sheet (`src/ui/portraitSheets.ts`) and an entry with a Wikipedia article in `uncivil/src/scenario/people.ts`. Made-up people are left off the site. |
 | A new place on a map | It needs its picture in `uncivil/src/assets/places/`, as the Places screen does. |
-| A tune is added or changed | Record it: `npx tsx scripts/site-music.ts` (for another war `SETTING=macedon npx tsx --tsconfig tsconfig.macedon.json scripts/site-music.ts`). The test fails until the recording is of the tune as it is. |
+| A tune is added or changed | Record it: `npx tsx --tsconfig tsconfig.game.json scripts/site-music.ts`. The test fails until the recording is of the tune as it is. |
 | A new kind of unit | Its notes in `uncivil/src/ui/unitNotes.ts`, as the Unit types screen needs. It is on `/units/` once a battle on offer has one. |
-| The usual Army style | `UNIT_SHEET` and `UNIT_FRAMES` in `scripts/site.ts` name the set that `/units/` is cut from. |
+| The usual Army style | `unitSheet` in `scripts/site.ts` names the set that `/units/` is cut from. |
 | `index.html` | Keep the marks that the build fills: `<!-- site:picture -->`, `<!-- site:battles -->`, `"softwareVersion": ""`, `"dateModified": ""`. Keep the `google-site-verification` tag. Say nothing in the description or the text under the game that is not on offer. |
+| The title picture or the game's name | Make the picture for shared links again: `python game/art/social_card.py`. |
 | A battle's title | Its address changes with it (`slug` in `src/battleLink.ts`). The old address then answers 404, and what search engines knew of the page is lost: avoid it for a battle that is already found. |
 
 ## 4. Adding a kind of page
@@ -68,18 +69,16 @@ In `scripts/site.ts`:
 
 A page made from one of the project's notes goes through `scripts/markdown.ts`, which knows the little Markdown that the notes use.
 
-### Another war's pages
+### Several eras
 
-None of this is published now: Rather Ancient became part of (Un)Civilization, which is at `/next/` without pages, and `/macedon/` is gone. When (Un)Civilization is released, the site at the top needs pages for all eras, made from this.
+The pages are about all eras of the game, and each part of a page knows its war (`WarOnSite` in `src/war/siteShape.ts`).
 
-Rather Ancient has the same pages from the same script: battles, commanders, places, units, music and how to play, with a sitemap of its own. They are made at the end of its own build (`SETTING=macedon npx vite build`, the plugin `war-site` in `vite.config.ts`).
-
-- The sentences about a war are in `site.ts` of its tree (`uncivil/src/site.ts`, `macedon/src/site.ts`; the shape is `src/war/siteShape.ts`). Everything else in `scripts/site.ts` is the same for any war.
-- What the head of its first page says is in `macedon/page.json`, and the text under the game in `macedon/about.html`. They are put in place of what `index.html` says; the build stops if a tag they replace is gone from it.
-- Its map pictures are in `macedon/site/shots/`, taken as the Civil War's are: the command is at the top of `scripts/site-shots.ts`. Its picture for shared links is `macedon/site/social-card.png` (`social_card()` in `macedon/art/build_art.py`).
-- Its page of the rules has the first steps and chapter 7 and the ancient part of `RULES.md`, and links to the Civil War game's rule book for the rest: the same text at two addresses would compete with itself.
-- It has no list of changes and no 404 page of its own.
-- `macedon/tests/site.test.ts` checks its pages.
+- The sentences about a war's battles, sides and tunes are in `site.ts` of its tree (`uncivil/src/site.ts`, `macedon/src/site.ts`). What is said of the whole game is in `game/src/site.ts`, which lists the wars, the oldest first.
+- A new era needs its own `site.ts`, a line in that list, the pictures of its maps and the recordings of its tunes. Its battles, commanders, places and units follow from its data.
+- `index.html`, `public/manifest.webmanifest` and `public/social-card.png` are the whole game's. "Most Uncivil" stays there as another name of it, for whoever looks for that.
+- The addresses that were there before the eras were joined are unchanged. No two battles and no two sides may share a name, or they would share a page.
+- `/next/` is for trying out: it has no pages, and is kept out of the index.
+- A war can still be built alone (`SETTING=macedon npx vite build`), with pages of its own. Nobody publishes that.
 
 ## 5. Decided against
 

@@ -7,7 +7,7 @@ import { runs } from '@core/engine/morale';
 import { archive } from '@core/ui/frontPages';
 import { sorted } from '@core/war/armyChart';
 import { levelsIn, eraOfFormation } from '@core/war/commands';
-import { crowdsOf, ERAS, livedIn } from '@core/war/eras';
+import { crowdsOf, ERAS, eraShown, livedIn, showEra, showEraOf } from '@core/war/eras';
 import { kindsIn, kindsOfWar } from '@core/war/kindsIn';
 import { wearersOf } from '@core/war/peoples';
 import { BATTLES, TUTORIAL } from '@setting/scenario';
@@ -22,6 +22,18 @@ const ids = ERAS.map((e) => e.id);
 const WAR = ids.at(-1)!;
 
 it('has three eras, the oldest first', () => expect(ids).toEqual(['asia', 'hannibal', 'civil-war']));
+
+it('opens at the era of the campaign that somebody is in, until they pick one', () => {
+  expect(eraShown()).toBe('asia');
+  showEraOf('no such campaign');
+  expect(eraShown()).toBe('asia');
+  showEraOf('potomac-1');
+  expect(eraShown()).toBe('civil-war');
+  showEra('hannibal');
+  showEraOf('potomac-1');
+  expect(eraShown()).toBe('hannibal');
+  showEra('asia');
+});
 
 describe('People', () => {
   it('has everybody of both games once, under an id of their own', () => {

@@ -1,7 +1,9 @@
 // What the plain pages of the site say about this war (src/war/siteShape.ts). Wording: STYLE.md and SEO.md.
 import type { SiteWords } from '@core/war/siteShape';
+import { TITLE } from '@setting/title';
 
-const NAME = 'Most Uncivil';
+/** Of the game that is built, which may have other wars too. */
+const NAME = TITLE.name;
 const SITE = 'https://uncivil.zaptillion.net';
 
 const commanders = (side: string) => (n: number, few: string) => ({
