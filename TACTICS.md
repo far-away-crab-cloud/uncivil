@@ -8,6 +8,7 @@ How the computer decides what a unit does: where it goes, whom it attacks, and w
 - It should be fun to play against. It is meant to stop doing foolish things, not to punish every mistake ("we're not trying to build
   stockfish here that will crush any human").
 - How hard it is belongs in [LEVELS.md](LEVELS.md): don't make the computer worse here to make a battle easier.
+- What the computer wants belongs to its commander (`src/engine/commander.ts`, `strategies.ts`, `belief.ts`): one rule for every kind of unit, every map and every campaign. That goes for what is there to balance a battle too. No switch on one battle, and no special case in what a unit does by itself.
 
 ## Strategy
 
@@ -16,7 +17,7 @@ How the computer decides what a unit does: where it goes, whom it attacks, and w
   take it or to save it: "objective maps are like chess, if you can mate the king it doesn't matter what it costs you".
 - **Nobody waits while the enemy gets away** (`chasing`): the side that has to stop him goes after him, whatever could be done to it next turn.
 - **The plan of the battle**, who attacks, who holds and where, comes from the orders written into each battle (`order` on its units). An order can last until a turn and then give way to another (`untilTurn`, `then`): General Pickett's attack on the first day at Five Forks, and the lines at Williamsport that are held until it is a unit's turn to cross.
-- **Whoever stands on the place** (`assault` on a battle): an attacker with no post of its own gets that many points more for hitting the unit that stands on an objective its side can take. Without it the computer fights everyone but him, because he is in the best cover on the map, and comes to him last or never. Seven battles have it, at 8 ([BALANCE.md](BALANCE.md), Driving off whoever holds it).
+- **Whoever stands on the place** (`holderAt` in `src/engine/commander.ts`): the commander gives 8 points more for hitting the unit that stands on a place his side is still to take, for every kind of unit that attacks, in every battle. Without it the computer fights everyone but him, because he is in the best cover on the map, and comes to him last or never. At Cannae, Romans beside him hit him in 75 of 80 attacks with it, and in 43 of 62 without.
 
 ## The commander
 

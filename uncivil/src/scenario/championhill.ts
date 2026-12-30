@@ -65,7 +65,6 @@ export const CHAMPION_HILL: Scenario = {
   turnLimit: 15,
   turnLimitWinner: 'confederate',
   nights: [15],
-  assault: 8,
   routThreshold: { union: 0.2, confederate: 0.2 },
   noRoutWhileWaiting: ['union'],
   objectives: [{ id: 'bridge', name: "Baker's Creek bridge", x: 3, y: 6, owner: 'confederate', capturedBy: 'union' }],

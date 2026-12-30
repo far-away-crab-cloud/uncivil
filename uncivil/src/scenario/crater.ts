@@ -73,7 +73,6 @@ export const CRATER: Scenario = {
   turnLimit: 12,
   turnLimitWinner: 'confederate',
   // the computer's Union left whoever stood on the church for last, and reached him on turn 9 or 12
-  assault: 8,
   nightfall: 'The trenches are where they were this morning, except for one very large hole.',
   noRoutWhileWaiting: ['confederate'],
   routThreshold: { union: 0.2, confederate: 0.2 },

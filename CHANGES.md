@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.12.1
+
+- **The computer goes for whoever stands on the place it has to take**, in every battle and with every kind of unit. Before, it did so in only seven battles of the Civil War, and elsewhere often fought everybody around him first.
+- **A battle between two computers can be paused**, with the button where End Turn is, or with Space.
+
 ## 2.12.0
 
 - **A new era: Napoleon, with the Battle of Austerlitz.** Lead the French up out of the fog to the Pratzen heights, or the Russians and Austrians around the French right and onto the road to Vienna. There is a campaign for each side, in the list between Rome and Carthage and the Civil War, and more battles will join them.

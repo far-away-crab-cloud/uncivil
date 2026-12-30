@@ -424,6 +424,13 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
   if (manner.reserve && !last && strong > design.sent * 0.75) for (const { u } of force.slice(force.length - Math.floor(force.length * manner.reserve))) design.tasks[u.id].as = 'reserve';
 }
 
+/** How much more a commander wants whoever stands on a place he has to take hit than anybody else: that man is in the best cover, and would be left for last. */
+const HOLDER = 8;
+
+/** What it adds to an attack that the enemy at `at` stands on a place that this side is still to take: for every kind of unit that attacks, in every battle. */
+export const holderAt = (state: GameState, side: Side, at: Point): number =>
+  state.objectives.some((o) => o.x === at.x && o.y === at.y && o.capturedBy === side && o.owner !== side) ? HOLDER : 0;
+
 /** What the commander of this side means to do this turn, worked out once and then kept, or again when the place he went for has been taken; null for a side that is not led. */
 export function designOf(state: GameState, side: Side, staff: Staff): Design | null {
   if (!isLed(state, side)) return null;

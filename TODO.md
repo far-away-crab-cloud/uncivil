@@ -20,6 +20,16 @@ they come up.
   - [ ] Covering a retreat.
   - [ ] Converging advance, by two ways to the same place.
   - [ ] Ambush, attack by night, and reconnaissance in force: all three wait for units that are not seen.
+- [ ] **The commander decides everything the computer does** ([TACTICS.md](TACTICS.md), What it is for): which tile each unit goes to, whom it attacks, who goes first and who waits. A unit decides nothing, and a way or the odds of an attack are only worked out for him. He thinks again after every move, since nobody knows how an attack will end. A piece at a time, each measured before the next, the time a turn takes too; to be looked at again once it is done. Whoever stands on a place moved in 2.12.1. Still decided unit by unit in `src/engine/ai.ts`, or by a battle:
+  - [ ] The tile and the target (`bestAction`), so that nobody takes the spot another needs.
+  - [ ] A test that no unit in any battle, or in the tests, is without a commander, but in the tutorial and against a crab.
+  - [ ] Who saves a place that is about to fall (`placeToHelp`, `sendToward`), and `reserveFor` and `alarm` on an order.
+  - [ ] `press` on an order: how hard foot goes for a place past the fights on its way.
+  - [ ] Which riders get down to take a place, and which come back (`changeHorses`).
+  - [ ] Which bridges, breaches and gaps are opened, and how many (`WIDEST`, `MEN_A_BREACH`).
+  - [ ] Which worn units are relieved, and by whom (`RELIEF`).
+- [ ] **A chess clock for two players:** a total time for each and an increment, both set before the battle. End turn stops the clock and adds the increment, and the other's starts when his turn opens. Whoever runs out of time loses the battle.
+- [ ] **First Bull Run** has gone from 71% Union wins to about 30%, computer against computer, with the strategies of 2.8.0 to 2.11.0 (24 games).
 - [ ] **A Swiss tournament of strategies on each map,** on GitHub: opening strategy against opening strategy, to see which beats which and what each is answered with. A commander begins with the one he is given and may change it, and a pairing where one of them does not fit the ground is left out.
 - [ ] **Manassas Junction** still falls in 26 of 60 games the computer plays against itself at First Bull Run, 28 before the defenders had a commander, though they win 27 of them now and 15 then.
 - [ ] **One set of rules for both games:** what is left is the cover of the ground. Rather Ancient gives none in the open or on an objective, 2 stars on a hill and 1 in corn; the Civil War gives 1, 3, 3 and 2. With the ancient numbers, and the computer on both sides, the Union won First Bull Run 38 times in 40.

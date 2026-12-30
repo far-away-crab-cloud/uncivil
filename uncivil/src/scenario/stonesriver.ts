@@ -61,7 +61,6 @@ export const STONES_RIVER: Scenario = {
   firstSide: 'confederate',
   turnLimit: 14,
   turnLimitWinner: 'union',
-  assault: 8,
   routThreshold: { union: 0.2, confederate: 0.2 },
   objectives: [
     { id: 'pike', name: 'Nashville Pike', x: 8, y: 4, owner: 'union', capturedBy: 'confederate' },
