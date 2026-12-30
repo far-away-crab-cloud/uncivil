@@ -47,16 +47,18 @@ describe('what the orders say', () => {
 describe('the computer as Nero', () => {
   it('takes his men round behind the army to the other end of the line', () => {
     const s = game();
+    // the most of them that were there at the end of a turn: once they have come round, they go where the fight is
+    let there = 0;
     for (let n = 0; n < 8 && !s.result; n++) {
       if (s.active === 'macedon') for (let i = 0; i < 200 && !s.result; i++) {
         const a = nextAIAction(s);
         if (!a) break;
         performAction(s, a);
       }
+      there = Math.max(there, NERO.map((u) => getUnit(s, u.id)).filter((u) => u && u.y <= 5).length);
       endTurn(s);
     }
-    const there = NERO.map((u) => getUnit(s, u.id)).filter((u) => u && u.y <= 5);
-    expect(there.length).toBeGreaterThanOrEqual(3);
+    expect(there).toBeGreaterThanOrEqual(3);
   });
 });
 

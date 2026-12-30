@@ -1172,7 +1172,7 @@ export interface TurnStartInfo {
   /** What is said of the weather, if it has changed, or of a river that has fallen. */
   weather?: string;
   /** Routed units of the side whose turn begins that ran on, and those that rallied (morale.ts). */
-  fled?: { id: string; from: Point; to: Point }[];
+  fled?: { id: string; from: Point; to: Point; path: Point[] }[];
   rallied?: string[];
   /** Units that the battle had sent somewhere, and that marched on as the turn of their side ended: by which tiles (errand.ts). */
   marched?: { id: string; path: Point[] }[];

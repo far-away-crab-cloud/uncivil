@@ -171,6 +171,36 @@ test('a battle between two computers can be paused, and goes on', async ({ game 
   await expect.poll(moves, { message: 'it goes on', timeout: 30_000 }).toBeGreaterThan(before);
 });
 
+test('a routed unit is seen to run, and does not just turn up at the other end', async ({ game }) => {
+  await game.option('Skip dialog');
+  await game.fight(BATTLE);
+  await game.press('To battle');
+  await game.ready();
+  // the enemy nearest to one of ours is routed, with ours close behind it, and where it is drawn is written down from then on
+  const start = await game.battle((b) => {
+    const s = b.state;
+    const [ours, theirs] = [true, false].map((own) => s.units.filter((u) => (u.side === s.active) === own));
+    const { width, height } = s.scenario as unknown as { width: number; height: number };
+    const far = (u: { x: number; y: number }, v: { x: number; y: number }) => Math.abs(u.x - v.x) + Math.abs(u.y - v.y);
+    const [us, it] = ours.flatMap((u) => theirs.map((v) => [u, v] as const)).sort((p, q) => far(...p) - far(...q))[0];
+    const free = [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(([x, y]) => ({ x: it.x + x, y: it.y + y })).find((p) => p.x >= 0 && p.y >= 0 && p.x < width && p.y < height && !s.units.some((u) => u.x === p.x && u.y === p.y))!;
+    Object.assign(us, free);
+    Object.assign(it, { routed: true });
+    const scene = b as unknown as { views: Map<string, { x: number; y: number }>; events: { on: (e: string, f: () => void) => void } };
+    const seen: string[] = ((window as unknown as { __seen: string[] }).__seen = []);
+    scene.events.on('postupdate', () => {
+      const v = scene.views.get(it.id);
+      if (v) seen.push(`${Math.round(v.x)},${Math.round(v.y)}`);
+    });
+    return { id: it.id, x: it.x, y: it.y };
+  });
+  await game.press('End Turn');
+  await game.press(/^End turn anyway/);
+  await expect.poll(async () => { const u = await game.unit(start.id); return !!u && (u.x !== start.x || u.y !== start.y); }, { message: 'it runs', timeout: 30_000 }).toBe(true);
+  // where it was drawn: at the start, at the end, and at many places between
+  await expect.poll(() => game.page.evaluate(() => new Set((window as unknown as { __seen: string[] }).__seen).size), { message: 'it is drawn on its way', timeout: 30_000 }).toBeGreaterThan(4);
+});
+
 test('a battle between two computers ends, and its replay can be watched', async ({ game }) => {
   test.setTimeout(180_000); // a whole battle: about 20 seconds, but several times that on a slow computer
   await game.option('Skip dialog');

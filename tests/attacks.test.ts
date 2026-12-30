@@ -1,7 +1,7 @@
 // The commander's plan of attack: whom the units of a side go for, planned together (src/engine/attacks.ts).
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
-import { nextAIAction } from '../src/engine/ai';
+import { nextAIAction, setNeeds } from '../src/engine/ai';
 import { otherSide } from '../src/engine/sides';
 import type { AIOrder, GameState, Side, UnitSpec } from '../src/engine/types';
 import { marksOf, underUnit } from '../src/ui/orderWords';
@@ -105,5 +105,32 @@ describe.each(SIDES)('The plan of attack of the computer as %s', (side) => {
     const first = nextAIAction(s)!;
     expect(first.then).toBe('attack');
     expect(targets(s)).toEqual({ [first.unitId]: first.targetId });
+  });
+});
+
+describe.each(SIDES)('A tile that two of them want, the computer as %s', (side) => {
+  afterEach(() => setNeeds(1));
+  /** What each of the two does in its turn: `b` stands nearer, and `a` has only one place that it could fire from. */
+  const turn = (map: string[], a: [number, number], b: [number, number], e: [number, number], hp: number): string[] => {
+    const foe = otherSide(side);
+    const s = field(map, [u('a', side, ...a), u('b', side, ...b), { ...u('e', foe, ...e, 'infantry', hp), order: hold }], { objectives: [{ id: 'hill', name: 'hill', x: e[0], y: e[1], owner: foe, capturedBy: side }] });
+    s.active = side;
+    s.computer = side;
+    s.difficulty = 'normal';
+    const done: string[] = [];
+    for (let x = nextAIAction(s); x; x = nextAIAction(s)) {
+      done.push(`${x.unitId} ${x.then}`);
+      performAction(s, x);
+    }
+    return done;
+  };
+  it.each([
+    [['wf.w.....', '.f....f..', 'wf.ffw...', '....f.w.w', '...w....w'], [6, 1], [5, 1], [4, 4], 40],
+    [['f..fwwww.', 'ww.f.f.w.', '..wwfw..w', 'f.f.fwf..', 'w.wf.f...'], [5, 4], [0, 2], [2, 1], 100],
+  ] as [string[], [number, number], [number, number], [number, number], number][])('goes to the one who has no other, who goes first, so that both attack: %#', (...it) => {
+    setNeeds(Infinity);
+    expect(turn(...it)).toEqual(['b attack', 'a wait']);
+    setNeeds(1);
+    expect(turn(...it)).toEqual(['a attack', 'b attack']);
   });
 });

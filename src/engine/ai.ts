@@ -846,7 +846,7 @@ function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAc
 }
 
 /** The best action, or the best that carries out `plan`: null if none does any more. */
-function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan, only?: Point): UnitAction | null {
+function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan, only?: Point, all?: Map<string, Candidate>): UnitAction | null {
   if (crabAlive(state)) return planVsCrab(state, u);
   const leaving = u.order.kind === 'exit' || (u.order.kind === 'defend' && effectiveOrder(state, u).kind === 'exit');
   if (can(u.type, 'heals') && !(leaving && (wayOut(state, u) || nextOver(state, u)))) return planAmbulance(state, u);
@@ -941,6 +941,12 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   const wanted = order.kind === 'attack' ? state.objectives.filter((o) => o.capturedBy === u.side && o.owner !== u.side) : [];
   const minds = !sharp || overdue ? 0 : chasing(state, u.side) && !anchor ? 0 : lateIn ? 0.3 : wanted.length ? MINDS_TAKING : anchor ? MINDS_HOLDING : 0.7;
   const deciding = state.objectives.filter((o) => decides(state, o));
+  /** What it would do there, for whoever chooses among them: the best on each tile, and the best of all. */
+  const offer = (score: number, action: UnitAction): void => {
+    if (score > best.score) best = { action, score };
+    const at = all && key(action.to.x, action.to.y);
+    if (at && score > (all.get(at)?.score ?? -Infinity)) all.set(at, { action, score });
+  };
   for (const node of reach.values()) {
     const tile = { x: node.x, y: node.y };
     if (keepOff && tile.x === keepOff.x && tile.y === keepOff.y) continue;
@@ -1016,7 +1022,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     if (obj && plan?.kind !== 'attack' && canCapture(state, moved)) {
       const continuing = tile.x === u.x && tile.y === u.y && obj.capturePoints < 20;
       const s = pos + (continuing ? 60 : 40);
-      if (s > best.score) best = { action: { unitId: u.id, to: tile, then: 'capture' }, score: s };
+      offer(s, { unitId: u.id, to: tile, then: 'capture' });
     }
 
     // Attacks from this tile
@@ -1054,12 +1060,11 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     }
     if (bestTarget) {
       const s = pos + bestAttack + 1;
-      if (s > best.score) best = { action: { unitId: u.id, to: tile, then: 'attack', targetId: bestTarget.id }, score: s };
+      offer(s, { unitId: u.id, to: tile, then: 'attack', targetId: bestTarget.id });
     }
 
     if (plan?.kind === 'attack') continue;
-    const waiting = pos;
-    if (waiting > best.score) best = { action: { unitId: u.id, to: tile, then: 'wait' }, score: waiting };
+    offer(pos, { unitId: u.id, to: tile, then: 'wait' });
   }
   return plan && best.score === -Infinity ? null : best.action;
 }
@@ -1286,6 +1291,39 @@ function giveWay(state: GameState, mine: Unit[]): UnitAction | null {
   return null;
 }
 
+/** By how much more another has to need a tile before he goes ahead of whoever is about to take it. */
+let NEEDS = 1;
+/** For measuring what it changes. Infinity: nobody goes ahead of anybody. */
+export const setNeeds = (v: number) => { NEEDS = v; };
+
+/**
+ * A tile goes to whoever needs it most, and not to whoever happens to move first: the commander looks at what each of those who would
+ * go there this turn loses if he has to do without it, and lets the one who loses the most go first. The other is thought about again after that.
+ */
+function neediest(state: GameState, plan: UnitAction, mine: Unit[]): UnitAction {
+  const at = key(plan.to.x, plan.to.y);
+  const loss = (v: Unit): { action: UnitAction; loss: number } | null => {
+    const all = new Map<string, Candidate>();
+    const action = bestAction(state, v, undefined, undefined, undefined, all);
+    const there = all.get(at);
+    // whoever would do something else, or has something to do that is not a matter of where it goes, does not need it
+    if (!action || !there || action.then === 'work' || key(action.to.x, action.to.y) !== at) return null;
+    return { action, loss: there.score - Math.max(...[...all].filter(([k]) => k !== at).map(([, c]) => c.score)) };
+  };
+  const u = mine.find((v) => v.id === plan.unitId)!;
+  // where it stands already nobody else can go
+  if (at === key(u.x, u.y)) return plan;
+  const rivals = mine.filter((v) => v !== u && fights(v) && manhattan(v, plan.to) <= UNIT_STATS[v.type].move);
+  const own = rivals.length ? loss(u) : null;
+  if (!own) return plan;
+  let best = { action: plan, loss: own.loss + NEEDS };
+  for (const v of rivals) {
+    const his = loss(v);
+    if (his && his.loss > best.loss) best = his;
+  }
+  return best.action;
+}
+
 /** What the commander of the side to move means to do this turn. Settled before anyone moves; asking again changes nothing. */
 export const settleDesign = (state: GameState) => designOf(state, state.active, staffOf(state));
 
@@ -1326,7 +1364,9 @@ function chooseAction(state: GameState): UnitAction | null {
   });
   // one that stands on a place its side has to keep, with an enemy near who could take it, does not leave it
   const kept = crabs || !canHold(mine[0]) ? null : keeps(state, mine[0]);
-  const plan = (kept && threatened(state, kept) && (standAfoot(state, mine[0]) ?? bestAction(state, mine[0], undefined, undefined, mine[0]))) || planUnit(state, mine[0]);
+  const stays = kept && threatened(state, kept) && (standAfoot(state, mine[0]) ?? bestAction(state, mine[0], undefined, undefined, mine[0]));
+  const first = stays || planUnit(state, mine[0]);
+  const plan = stays || crabs || first.then === 'work' || !fights(mine[0]) || !isFinite(NEEDS) ? first : neediest(state, first, mine);
   if (!crabs && digsNow(state, mine[0], plan, nearestEnemy(mine[0]))) return { unitId: mine[0].id, to: { ...plan.to }, then: 'work', work: 'dig', at: { ...plan.to } };
   if (!crabs && pitsNow(state, mine[0], plan, nearestEnemy(mine[0]))) return { unitId: mine[0].id, to: { ...plan.to }, then: 'work', work: 'pit', at: { ...plan.to } };
   if (crabs) return plan;

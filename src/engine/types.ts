@@ -432,6 +432,8 @@ export interface Scenario {
   oldPower?: boolean;
   /** In a replay from before it mattered which way a unit that gives ground stood: the first attack on it in a turn was always on its front. */
   oldGive?: boolean;
+  /** A replay from before a routed unit ran half as far as it can march: it ran as far as it could. */
+  oldRun?: boolean;
   /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */
   oldRout?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */

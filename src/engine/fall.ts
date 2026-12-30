@@ -20,6 +20,8 @@ export interface Fall {
   held: string[];
   pinned: string[];
   routed: string[];
+  /** By which tiles those of them ran who had somewhere to go. */
+  ran: { id: string; from: Point; path: Point[] }[];
 }
 
 const hasFalls = (state: GameState): boolean => !state.scenario.noFalls && !state.scenario.oldFall && hasMorale(state);
@@ -67,13 +69,14 @@ export function commandersFall(state: GameState, before: Standing[]): Fall[] {
     const i = waiting.findIndex((b) => b.unit.hp <= 0 || b.unit.routed);
     if (i < 0 || state.result) return falls;
     const [{ unit, who, x, y }] = waiting.splice(i, 1);
-    const fall: Fall = { name: who.name, dead: unit.hp <= 0, whole: leadsAll(unit, who), held: [], pinned: [], routed: [] };
+    const fall: Fall = { name: who.name, dead: unit.hp <= 0, whole: leadsAll(unit, who), held: [], pinned: [], routed: [], ran: [] };
     const runners: string[] = [];
     for (const u of shakenBy(state, unit)) {
       if (rand(state) < holdChance(nerveOf(state, u))) fall.held.push(u.id);
       else if (manhattan(u, { x, y }) <= SAW_IT) {
-        const { off, trampled } = runs(state, u);
+        const { off, trampled, from, path } = runs(state, u);
         fall.routed.push(u.id);
+        if (from && path) fall.ran.push({ id: u.id, from, path });
         if (u.side === state.active) u.moved = u.acted = true;
         if (off) runners.push(`${u.name} is routed from ${off}. Nobody can take it before the turn ends.`);
         for (const t of trampled ?? []) runners.push(`${u.name} runs through ${state.units.find((v) => v.id === t.id)?.name ?? 'its own side'}: -${t.loss}%`);
