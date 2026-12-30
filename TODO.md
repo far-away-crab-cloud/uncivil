@@ -18,7 +18,7 @@ they come up.
   - [ ] Refused flank.
   - [ ] Covering a retreat.
   - [ ] Armies that meet with no place to take: advance guard, pursuit. Pursuit was tried and taken out: cavalry in front of a fleeing unit doesn't stop it ([STRATEGIES.md](STRATEGIES.md)). Advance guard can wait: of 76 battles only Chaeronea, under Annihilation, starts with the armies far enough apart for seize the heights. The rest are in reach of each other within a turn or two.
-  - [ ] Sieges: several places at once, relays, sally, cut off a sally.
+  - [ ] Sieges: relays. Several places at once: Tyre is attacked from three sides already. A sally, and cutting one off, needs a city with a gate to come out of, and neither Tyre nor Syracuse has one.
   - [ ] Ambush, and attack by night: both wait for units that are not seen.
   - [ ] 19 more from the second reading of the books (STRATEGIES.md, Found in the second reading).
 - [ ] **The commander decides everything the computer does** ([TACTICS.md](TACTICS.md), What it is for): which tile each unit goes to, whom it attacks, who goes first and who waits. A unit decides nothing, and a way or the odds of an attack are only worked out for him. He thinks again after every move, since nobody knows how an attack will end. A piece at a time, each measured before the next, the time a turn takes too; and once that is done, some freedom is given back to units on purpose, where it makes them more interesting: leave one clear place for it. Whoever stands on a place moved in 2.12.1. Still decided unit by unit in `src/engine/ai.ts`, or by a battle:
