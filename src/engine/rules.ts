@@ -621,6 +621,12 @@ export function chargeBonus(state: GameState, attacker: Unit, defender: Unit): n
   return coverAt(state, defender.x, defender.y) > TERRAIN.plain.defense || meetsPikes(state, attacker, defender) ? 0 : more;
 }
 
+/** How much more an attack does from a hill, on an enemy beside it who stands lower: 0.1 is 10% more. */
+export const DOWNHILL = 0.1;
+/** Whether this is such an attack. Only on its own turn: whoever fires back from up there has not come down on anybody. */
+export const isDownhill = (state: GameState, attacker: Unit, defender: Unit): boolean =>
+  !state.scenario.oldSlope && attacker.side === state.active && manhattan(attacker, defender) === 1 && !isBoat(defender) && terrainAt(state, attacker.x, attacker.y) === 'hill' && !isHigh(terrainAt(state, defender.x, defender.y));
+
 export function computeDamage(
   state: GameState,
   attacker: Unit,
@@ -652,6 +658,7 @@ export function computeDamage(
     flankFactor(state, attacker, defender) *
     (givesTo(state, attacker, defender) ? 1 - GIVE_CUT : 1) *
     (attacker.side === state.active ? angleDamage(state, attacker, defender) : 1) * // an attack, not the fire that answers one
+    (isDownhill(state, attacker, defender) ? 1 + DOWNHILL : 1) *
     veteranFactor(state, attacker, defender) *
     (isOut(state, attacker) ? BAYONET : 1) *
     (chargeSpent(state, attacker) ? CHARGE_SPENT : 1) *

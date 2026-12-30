@@ -126,8 +126,8 @@ function planOf(state: GameState, side: Side): Design['plan'] {
 export function spotOf(state: GameState, id: string): Point | null {
   const at = state.objectives.find((o) => o.id === id) ?? state.units.find((u) => u.id === id);
   if (at) return { x: at.x, y: at.y };
-  const [x, y] = id.split(',').map(Number);
-  return id.includes(',') && x >= 0 && y >= 0 ? { x, y } : null;
+  const [, x, y] = /^(\d+),(\d+)$/.exec(id) ?? [];
+  return x ? { x: Number(x), y: Number(y) } : null;
 }
 
 /** The strength that holds a place, for the cover it has: those who are there, and by half those who could be there next turn. */
@@ -229,10 +229,12 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
     if (to && to.t <= NEAR_PLACE) threats.get(to.o)!.push(e);
   }
   const relief = comingFor(state, side, side).filter((c) => c.turns <= 1).map((c) => c.u);
+  /** Lone enemies whom enough of them go for: they are taken care of, and threaten no place any more. */
+  const struck = new Set<Unit>();
   const spared = (u: Unit, to?: Point): boolean =>
     places.every((o) => {
       const those = guards.get(o)!;
-      return (to && to.x === o.x && to.y === o.y) || !those.includes(u) || sum(those.filter((v) => v !== u && !gone.has(v))) >= sum(threats.get(o)!);
+      return (to && to.x === o.x && to.y === o.y) || !those.includes(u) || sum(those.filter((v) => v !== u && !gone.has(v))) >= sum(threats.get(o)!.filter((e) => !struck.has(e)));
     });
   const gone = new Set<Unit>();
   const send = (at: Point, short: number, task: Task): void => {
@@ -279,11 +281,23 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   const { odds } = mannerOf(state, side);
   const alone = foes.filter((e) => inLine(e) && coverAt(state, e.x, e.y) <= 1 && !foes.some((f) => f !== e && inLine(f) && manhattan(f, e) <= ALONE));
   for (const e of alone.sort((a, b) => strengthOf(a) - strengthOf(b) || (a.id < b.id ? -1 : 1))) {
-    const able = posted
-      .filter((p) => !design.tasks[p.u.id] && (!mine.has(p.u) || design.strategy?.id === 'being') && !dugIn(state, p.u) && settled(p) && idle(p, e) && spared(p.u) && ((staff.field(p.u.type, [e]).get(key(p.u.x, p.u.y)) ?? Infinity) - 1) <= UNIT_STATS[p.u.type].move)
-      .sort((a, b) => strengthOf(b.u) - strengthOf(a.u) || (a.u.id < b.u.id ? -1 : 1))
-      .slice(0, PACK);
-    if (able.length < 2 || sum(able.map((p) => p.u)) < strengthOf(e) * odds) continue;
+    // (who has gone already, for this one or another, is no longer there for a place)
+    const able: typeof posted = [];
+    const fit = posted
+      .filter((p) => !design.tasks[p.u.id] && (!mine.has(p.u) || design.strategy?.id === 'being') && !dugIn(state, p.u) && settled(p) && idle(p, e) && ((staff.field(p.u.type, [e]).get(key(p.u.x, p.u.y)) ?? Infinity) - 1) <= UNIT_STATS[p.u.type].move)
+      .sort((a, b) => strengthOf(b.u) - strengthOf(a.u) || (a.u.id < b.u.id ? -1 : 1));
+    struck.add(e);
+    for (const p of fit) {
+      if (able.length >= PACK) break;
+      if (!spared(p.u)) continue;
+      able.push(p);
+      gone.add(p.u);
+    }
+    if (able.length < 2 || sum(able.map((p) => p.u)) < strengthOf(e) * odds) {
+      for (const p of able) gone.delete(p.u);
+      struck.delete(e);
+      continue;
+    }
     for (const { u } of able) design.tasks[u.id] = { place: e.id, as: 'strike' };
   }
   // once he goes around the enemy, or through him, the whole army is in it: those with a post too, even one to be kept until some turn, but for works. The riders go around whichever end
@@ -320,7 +334,9 @@ function meet(state: GameState, side: Side, staff: Staff, design: Design): void 
   design.go = (before?.plan === 'fight' && before.go) || !!state.scenario.exit || !!state.scenario.annihilation || up >= strong * 0.8 || force[0].t < 1 || (design.near && state.turn - design.since >= patience);
 }
 
-function draw(state: GameState, side: Side, staff: Staff): Design {
+function draw(now: GameState, side: Side, staff: Staff): Design {
+  // the units always in the same order: which of two equals goes must not hang on how a battle happens to list them
+  const state = { ...now, units: [...now.units].sort((a, b) => (a.id < b.id ? -1 : 1)) };
   const design: Design = { turn: state.turn, plan: planOf(state, side), main: null, go: true, since: state.turn, sent: 0, tasks: {} };
   learn(state, side, design);
   if (design.plan === 'take') take(state, side, staff, design);
@@ -444,21 +460,20 @@ export const hasPart = (task?: Task): task is Task => !!task && !['support', 'po
 
 /** Nobody is without orders: whoever the design has no part for goes along with the attack, keeps to what the battle has written for it, or makes for the way out. So do those who have come since it was drawn. */
 function everyone(state: GameState, side: Side, staff: Staff, design: Design): Design {
-  for (const u of state.units) {
-    if (u.side !== side || design.tasks[u.id]) continue;
-    const { kind } = staff.orderOf(u);
-    design.tasks[u.id] = { place: '', as: kind === 'attack' ? 'support' : kind === 'exit' ? 'leave' : 'post' };
-  }
-  return design;
+  const without = state.units.filter((u) => u.side === side && !design.tasks[u.id]);
+  if (!without.length) return design;
+  const asOf = (u: Unit): Task['as'] => ({ attack: 'support', exit: 'leave' } as const)[staff.orderOf(u).kind as 'attack' | 'exit'] ?? 'post';
+  return { ...design, tasks: { ...design.tasks, ...Object.fromEntries(without.map((u) => [u.id, { place: '', as: asOf(u) }])) } };
 }
 
 /** What the commander of this side means to do this turn, worked out once and then kept, or again when the place he went for has been taken; null for a side that is not led. */
 export function designOf(state: GameState, side: Side, staff: Staff): Design | null {
   if (!isLed(state)) return null;
   const known = state.designs?.[side];
-  if (known?.turn === state.turn && known.plan && (known.plan !== 'take' || wantedBy(state, side).some((o) => o.id === known.main))) return everyone(state, side, staff, known);
-  const design = everyone(state, side, staff, draw(state, side, staff));
-  state.designs = { ...state.designs, [side]: design };
+  const still = known?.turn === state.turn && !!known.plan && (known.plan !== 'take' || wantedBy(state, side).some((o) => o.id === known.main));
+  // (whoever has come since it was worked out gets a task as well)
+  const design = everyone(state, side, staff, still ? known : draw(state, side, staff));
+  if (design !== known) state.designs = { ...state.designs, [side]: design };
   return design;
 }
 

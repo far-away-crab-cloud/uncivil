@@ -18,8 +18,6 @@ they come up.
   - [ ] Refused flank.
   - [ ] Covering a retreat.
   - [ ] Armies that meet with no place to take: advance guard, seize the heights, pursuit. First of these, as they have no strategy at all.
-  - [ ] Defenders: answer to an envelopment.
-  - [ ] Attacks without riders: attack in echelon.
   - [ ] Sieges: several places at once, relays, sally, cut off a sally.
   - [ ] Ambush, and attack by night: both wait for units that are not seen.
   - [ ] 19 more from the second reading of the books (STRATEGIES.md, Found in the second reading).
@@ -40,7 +38,7 @@ they come up.
   - Gettysburg, where the beaten army got away, is right without it: 23,500 to 25,000 and 23,800 to 25,300 lost in four games, against about 23,000 and 23,000 to 28,000. At Austerlitz the French lose too many, for the Allies' bill has to come from the fighting alone, and about 12,000 of theirs were prisoners. Cannae is the other one to check.
 - [ ] **A chess clock for two players:** a total time for each and an increment, both set before the battle. End turn stops the clock and adds the increment, and the other's starts when his turn opens. Whoever runs out of time loses the battle.
 - [ ] **First Bull Run** has gone from 71% Union wins to about 30%, computer against computer, with the strategies of 2.8.0 to 2.11.0 (24 games), and to 1 in 21 by 2.13.0 and none in 15 with 2.14.0.
-- [ ] **Attacks that go in piecemeal.** At Gaines' Mill, where the attackers have no strategy, they win 3 of 28 games, computer against computer. When they only gather for 3 turns and then go in together, they win 12 of 12, which is also how the real battle was won. Gathering first may do as much in other battles.
+- [ ] **Attacks that go in piecemeal.** Before the later strategies were in, the Confederates won 3 of 28 games at Gaines' Mill, computer against computer, and 12 of 12 when they gathered for 3 turns first. With 2.27.0 they win 7 of 10 as it is and 8 of 9 when they gather, so there is little left to gain there. Two general rules were tried and taken out, since neither won more: holding back each wave until most of it can attack in the same turn, and going in only when most of the army is up, counting the enemy's whole line (First Bull Run: 10 of 26 Union wins with it, 11 of 28 without).
 - [ ] **Fredericksburg:** the Union wins 9 of 10 games, computer against computer, and lost the real battle badly.
 - [ ] **A Swiss tournament of strategies on each map,** on GitHub: opening strategy against opening strategy, to see which beats which and what each is answered with. A commander begins with the one he is given and may change it, and a pairing where one of them does not fit the ground is left out.
 - [ ] **Manassas Junction** still falls in 26 of 60 games the computer plays against itself at First Bull Run, 28 before the defenders had a commander, though they win 27 of them now and 15 then.

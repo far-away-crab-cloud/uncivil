@@ -19,6 +19,9 @@ const seesOf = (state: GameState, side: Side): number => MANNERS[state.scenario.
 /** Whether his scouts have been close to this unit (reconnaissance in force, strategies.ts). */
 const isKnown = (state: GameState, side: Side, u: Unit): boolean => !!state.designs?.[side]?.known?.includes(u.id);
 
+/** Whether the general of this side knows these enemies for what they are: he sees through everything, or his scouts have been close to each of them. */
+export const seesThrough = (state: GameState, side: Side, list: Unit[]): boolean => seesOf(state, side) >= 1 || (list.length > 0 && list.every((u) => isKnown(state, side, u)));
+
 /** What an attack looks like to a computer's general before it is made. */
 export function believed(state: GameState, attacker: Unit, defender: Unit, from: Point): Forecast {
   if (!givesTo(state, from, defender)) return forecast(state, attacker, defender, from);

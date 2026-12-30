@@ -432,6 +432,8 @@ export interface Scenario {
   oldPower?: boolean;
   /** In a replay from before it mattered which way a unit that gives ground stood: the first attack on it in a turn was always on its front. */
   oldGive?: boolean;
+  /** Fought before an attack from a hill did more damage to whoever stands lower beside it. */
+  oldSlope?: boolean;
   /** A replay from before a unit that was hemmed in surrendered: it fought on, or stood where it was. */
   oldYield?: boolean;
   /** A replay from before a routed unit ran half as far as it can march: it ran as far as it could. */
@@ -778,7 +780,7 @@ export interface Design {
   /** Whether they go in. If not, they gather out of the enemy's reach. */
   go: boolean;
   /** The strategy he has picked for this ground and these armies (engine/strategies.ts), whether its second part has begun, since which turn he waits for that, who is put aside for it, and the end of the enemy's line that his riders do not go around, as two corners: from its middle to the side of the map, and back to the edge behind it, or the crossing it is about. Unset with none. */
-  strategy?: { id: string; go: boolean; since: number; who?: string[]; shut?: [Point, Point]; at?: Point };
+  strategy?: { id: string; go: boolean; since: number; who?: string[]; shut?: [Point, Point]; at?: Point; tasks?: Record<string, Task> };
   /** The attack whose second part ran last turn, and how often one has ended without its place, by strategy and place: twice is enough (strategies.ts). */
   ran?: { id: string; place: string };
   failed?: Record<string, number>;

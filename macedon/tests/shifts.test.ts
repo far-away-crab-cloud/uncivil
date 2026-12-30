@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { nextAIAction } from '@core/engine/ai';
 import { createGame, terrainAt } from '@core/engine/rules';
-import { SHIFTS } from '@core/engine/strategies';
+import { type Look, SHIFTS, STRATEGIES } from '@core/engine/strategies';
 import type { GameState, Unit } from '@core/engine/types';
 import { TYRE } from '@setting/scenario/tyre';
 
@@ -39,12 +39,34 @@ describe('Shifts on the wall', () => {
     const at = { x: worn.x, y: worn.y };
     worn.hp = SHIFTS.worn;
     s.designs = { [s.active]: { turn: 1, plan: 'keep', main: null, go: true, since: 1, sent: 0, strategy: { id: 'shifts', go: false, since: 1 }, tasks: { [worn.id]: { place: '15,6', as: 'bait' }, [fresh.id]: { place: `${at.x},${at.y}`, as: 'back' } } } } as GameState['designs'];
+    s.designs![s.active]!.strategy!.tasks = { ...s.designs![s.active]!.tasks };
     Object.assign(worn, { x: 15, y: 6, order: { kind: 'defend', ...at, radius: 0 } });
     Object.assign(fresh, at);
     s.turn = 2;
     const { tasks } = drawn(s);
     expect(tasks[fresh.id]).toEqual({ place: `${at.x},${at.y}`, as: 'back' });
     expect(tasks[worn.id]?.as).toBe('bait');
+  });
+
+  it('goes on while anybody is left, and copes when guards or besiegers are gone', () => {
+    const wall = STRATEGIES.find((x) => x.id === 'shifts')!;
+    const { fits } = wall;
+    const seen: Look[] = [];
+    wall.fits = (look) => (seen.push(look), fits(look));
+    const s = siege();
+    guards(s)[0].hp = 40;
+    drawn(s);
+    wall.fits = fits;
+    expect(seen.length).toBeGreaterThan(0);
+    for (const look of seen)
+      for (const [force, foes] of [[look.force, []], [[], look.foes], [look.force.slice(0, 1), look.foes.slice(0, 1)], [look.force.slice(2), look.foes]] as [Unit[], Unit[]][]) {
+        const units = look.state.units.filter((u) => (u.side === look.side ? !look.force.includes(u) || force.includes(u) : foes.includes(u)));
+        const now: Look = { ...look, state: { ...look.state, units }, force, all: force, foes, has: 'shifts', who: look.force.slice(0, 2).map((u) => u.id) };
+        const fit = wall.fits(now);
+        expect(fit).toBeGreaterThanOrEqual(0);
+        expect(fit).toBeLessThanOrEqual(1);
+        if (fit) for (const go of [wall.begins(now), true]) for (const [u, t] of wall.tasks(now, go)) expect(`${u.id} ${t.place}`).not.toMatch(/NaN|undefined/);
+      }
   });
 
   it('changes nobody as long as they are fresh, or all worn alike', () => {

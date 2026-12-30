@@ -4,6 +4,7 @@
 //
 // STRATEGIES.md says what each does and with which numbers: it is changed there first, and tests/strategies.test.ts compares the two.
 
+import { seesThrough } from './belief';
 import { AROUND, comingFor, inLine, mannerOf, sum, USUAL } from './commander';
 import { TERRAIN, UNIT_STATS } from './data';
 import { can } from './kinds';
@@ -35,6 +36,9 @@ export interface Look {
   at?: Point;
 }
 
+/** What the strategy itself told everyone to do last turn. Not what they did in the end: whoever is surrounded, or sent after riders, has another task by then, and his enemy is not the one it goes for. */
+const gaveBy = (state: GameState, side: Side): Record<string, Task> | undefined => state.designs?.[side]?.strategy?.tasks;
+
 interface Strategy {
   id: string;
   /** As the commander's orders say it. */
@@ -52,6 +56,8 @@ interface Strategy {
    * that: from the start, or only once its second part has begun.
    */
   early?: 'start' | 'moment';
+  /** Whether it goes ahead of all the others, even of one that has begun. */
+  first?: boolean;
   /** Whether its end is no failure: it has done what it is for. */
   done?: boolean;
   /** How well it fits, from 0: not at all, to 1. */
@@ -120,6 +126,7 @@ export const MIDDLE = {
 
 /** Which way the enemy's line runs in front of a place: the enemies in it, and how far along it each tile is. */
 function lineOf({ place, force, foes }: Look): { foes: Unit[]; along: (p: Point) => number; deep: (p: Point) => number } {
+  if (!force.length) return { foes: [], along: (p) => p.y, deep: (p) => p.x };
   const at = { x: force.reduce((n, u) => n + u.x, 0) / force.length, y: force.reduce((n, u) => n + u.y, 0) / force.length };
   const sideways = Math.abs(at.x - place.x) >= Math.abs(at.y - place.y);
   const [along, deep] = sideways ? [(p: Point) => p.y, (p: Point) => p.x] : [(p: Point) => p.x, (p: Point) => p.y];
@@ -176,7 +183,7 @@ function thinnest(look: Look): { at: Unit; strong: number; hp: number } | undefi
   const { foes } = lineOf(look);
   const wedge = force.filter((u) => who?.includes(u.id));
   const those = wedge.length ? wedge : force;
-  const [far, before] = [(e: Unit) => those.reduce((n, u) => n + manhattan(u, e), 0) / those.length, state.designs?.[side]?.tasks];
+  const [far, before] = [(e: Unit) => those.reduce((n, u) => n + manhattan(u, e), 0) / those.length, gaveBy(state, side)];
   const spots = foes.map((at) => {
     const near = foes.filter((e) => manhattan(e, at) <= MIDDLE.stretch);
     return { at, strong: sum(near), hp: near.reduce((n, e) => n + e.hp, 0) / near.length };
@@ -223,7 +230,7 @@ function endFor(look: Look): ReturnType<typeof endAt> | undefined {
   const wing = force.filter((u) => who?.includes(u.id));
   const { foes, along } = lineOf(look);
   if (!foes.length || !wing.length) return undefined;
-  const was = state.designs?.[side]?.tasks;
+  const was = gaveBy(state, side);
   const same = foes.find((e) => wing.some((u) => was?.[u.id]?.as === 'strike' && was[u.id].place === e.id));
   const row = [...foes].sort((a, b) => along(a) - along(b) || (a.id < b.id ? -1 : 1));
   const far = (e: Unit) => wing.reduce((n, u) => n + manhattan(u, e), 0);
@@ -396,7 +403,7 @@ function marchOf({ state, side, place, all: force, foes, care, who }: Look): { p
     const those = state.units.filter((u) => who.includes(u.id));
     // where they were sent already, or for those just picked, the place that is nearest to them
     const far = (o: Point) => those.reduce((n, u) => n + manhattan(u, o), 0);
-    const to = others.find((o) => those.some((u) => state.designs?.[side]?.tasks[u.id]?.place === o.id)) ?? [...others].sort((a, b) => far(a) - far(b))[0];
+    const to = others.find((o) => those.some((u) => gaveBy(state, side)?.[u.id]?.place === o.id)) ?? [...others].sort((a, b) => far(a) - far(b))[0];
     return to && those.length ? { place: to, those } : undefined;
   }
   for (const o of others) {
@@ -424,7 +431,7 @@ export const ASSAULT = {
 
 /** The spot in the works to go in at: the one they went for already while somebody stands there, or else the weakest. */
 function breachOf({ state, side, place, foes, who }: Look): { at: Unit; hp: number } | undefined {
-  const was = state.designs?.[side]?.tasks;
+  const was = gaveBy(state, side);
   const spots = foes
     .filter((e) => dugIn(state, e) && manhattan(e, place) <= ASSAULT.around)
     .map((at) => {
@@ -912,7 +919,7 @@ function twoSpots(look: Look): { end: Unit; middle: Unit; hp: number; strong: [n
   // (whoever stands by himself behind the line is no part of it)
   const row = foes.filter((e) => foes.some((f) => f !== e && manhattan(f, e) <= CENTER.apart)).sort((a, b) => along(a) - along(b) || (a.id < b.id ? -1 : 1));
   if (row.length < 3 || along(row[row.length - 1]) - along(row[0]) + 1 < CENTER.long) return undefined;
-  const was = state.designs?.[side]?.strategy?.id === 'center' ? state.designs[side].tasks : undefined;
+  const was = state.designs?.[side]?.strategy?.id === 'center' ? gaveBy(state, side) : undefined;
   const struck = (wing: boolean) => row.find((e) => force.some((u) => !!who?.includes(u.id) === wing && was?.[u.id]?.as === 'strike' && was[u.id].place === e.id));
   const near = (e: Unit) => row.filter((f) => manhattan(f, e) <= CENTER.stretch);
   const wing = who ? force.filter((u) => who.includes(u.id)) : force;
@@ -957,6 +964,66 @@ function wingEnd(look: Look): { at: Unit; back: Point; out: Point } | undefined 
   const way = at === first ? -1 : 1;
   return { at, back: away, out: along({ x: 1, y: 0 }) ? { x: way, y: 0 } : { x: 0, y: way } };
 }
+
+/** The attack in echelon, in numbers. */
+export const ECHELON = {
+  /** How many units it takes, how many times as strong as his whole line they are at the least, and how long that line is, in tiles. */
+  army: 6,
+  least: 0.5,
+  long: 6,
+  /** In how many parts they go in, one turn after the other, and how near his line the first one is when the turns begin to count. */
+  parts: 3,
+  met: 2,
+  /** How far around an enemy the line is looked at for where it has thinned out, how far from a later part that may be, and how many go for one enemy. */
+  stretch: 1,
+  reach: 6,
+  pack: 3,
+};
+/** The parts, in the order in which they go in. */
+const partsOf = ({ force, who }: Look): Unit[][] => {
+  const order = who ?? [];
+  const size = Math.ceil(order.length / ECHELON.parts);
+  return Array.from({ length: ECHELON.parts }, (_, i) => order.slice(i * size, (i + 1) * size).flatMap((id) => force.find((u) => u.id === id) ?? []));
+};
+const hasMet = (look: Look): boolean => {
+  const [first, ...later] = partsOf(look);
+  const was = look.state.designs?.[look.side];
+  // (nobody is called back once a later part has gone in)
+  return first.some((u) => off(u, look.foes) <= ECHELON.met) || (was?.strategy?.id === 'echelon' && later.flat().some((u) => was.strategy?.tasks?.[u.id]?.as === 'strike'));
+};
+/** How many parts besides the first have gone in by now: one more for each turn since that one met him. */
+const stepOf = (look: Look): number => {
+  const now = look.state.designs?.[look.side]?.strategy;
+  return now?.id === 'echelon' && hasMet(look) ? look.state.turn - now.since : 0;
+};
+
+/** The answer to an envelopment, in numbers. */
+export const HOLLOW = {
+  /** How many units it takes, how many the enemy has in his line at the least, and how far back its middle third is beside the two ends, in tiles. */
+  army: 6,
+  line: 6,
+  deep: 2,
+  /** How far around the last one in the line his wing reaches, and the health that is left there on average, at either end, when the others go in. */
+  wing: 2,
+  worn: 60,
+  /** How far from the enemy the part in the middle waits, and how many go for one enemy. */
+  waits: 4,
+  pack: 3,
+};
+/** His line if its middle hangs back: the two ends of it, and those in the middle. */
+function hollowOf(look: Look): { ends: [Unit, Unit]; middle: Unit[]; along: (p: Point) => number } | undefined {
+  const { force, foes } = look;
+  const { along, deep } = lineOf(look);
+  const row = [...foes].sort((a, b) => along(a) - along(b) || (a.id < b.id ? -1 : 1));
+  if (row.length < HOLLOW.line || !force.length) return undefined;
+  const third = Math.floor(row.length / 3);
+  const [first, middle, last] = [row.slice(0, third), row.slice(third, -third), row.slice(-third)];
+  const mean = (list: Unit[]) => list.reduce((n, u) => n + deep(u), 0) / list.length;
+  const way = Math.sign(mean(row) - mean(force)) || 1;
+  const back = (part: Unit[]) => (mean(middle) - mean(part)) * way;
+  return Math.min(back(first), back(last)) >= HOLLOW.deep ? { ends: [row[0], row[row.length - 1]], middle, along } : undefined;
+}
+const wingAt = (foes: Unit[], end: Unit): Unit[] => foes.filter((e) => manhattan(e, end) <= HOLLOW.wing);
 
 /** The spoiling attack, in numbers. */
 export const SPOIL = {
@@ -1043,7 +1110,7 @@ export const STRATEGIES: Strategy[] = [
     begins: (look) => {
       const { state, side, force, who, care } = look;
       const spot = thinnest(look);
-      const was = state.designs?.[side]?.tasks;
+      const was = gaveBy(state, side);
       const wedge = force.filter((u) => who?.includes(u.id));
       return !spot || spot.hp <= MIDDLE.worn / care || wedge.some((u) => was?.[u.id]?.as === 'strike' && !state.units.some((e) => e.id === was[u.id].place && !e.routed));
     },
@@ -1074,7 +1141,7 @@ export const STRATEGIES: Strategy[] = [
     begins: (look) => {
       const { state, side, force, who, care } = look;
       const end = endFor(look);
-      const was = state.designs?.[side]?.tasks;
+      const was = gaveBy(state, side);
       return !end || end.hp <= OBLIQUE.worn / care || force.some((u) => who?.includes(u.id) && was?.[u.id]?.as === 'strike' && !state.units.some((e) => e.id === was[u.id].place && !e.routed));
     },
     counts: ({ force, foes, who }) => force.some((u) => who?.includes(u.id) && foes.some((e) => manhattan(e, u) <= 2)),
@@ -1123,10 +1190,11 @@ export const STRATEGIES: Strategy[] = [
     id: 'stop',
     name: 'stop in time',
     plan: 'take',
+    first: true,
     done: true,
     fits: ({ state, side, foes, has }) => {
       if (!taken(state, side).length || shareLeft(state, side) > 1 - 1 / STOP.lost) return 0;
-      return sum(state.units.filter((u) => u.side === side && inLine(u))) < sum(foes) * (has === 'stop' ? 1 : STOP.odds) ? 2 : 0;
+      return sum(state.units.filter((u) => u.side === side && inLine(u))) < sum(foes) * (has === 'stop' ? 1 : STOP.odds) ? 1 : 0;
     },
     begins: () => true,
     counts: () => false,
@@ -1281,7 +1349,7 @@ export const STRATEGIES: Strategy[] = [
     tasks: (look, go) => {
       const { state, side, force, foes, who } = look;
       const middle = force.filter((u) => who?.includes(u.id));
-      const was = state.designs?.[side]?.tasks;
+      const was = gaveBy(state, side);
       const pushed = go || middle.some((u) => was?.[u.id]?.as === 'back' || off(u, foes) <= ENVELOP.pushed);
       if (!pushed || !onFoot(force).length) return [];
       const { away } = ranks(look);
@@ -1365,10 +1433,10 @@ export const STRATEGIES: Strategy[] = [
     name: 'delay',
     plan: 'keep',
     early: 'start',
-    fits: ({ state, side, force, foes, has }) => {
+    fits: ({ state, side, force, foes, has, care }) => {
       if (state.scenario.walls || !kept(state, side).length || !winsOnTime(state, side)) return 0;
       const on = has === 'delay';
-      if (sum(oursInLine(state, side)) > sum(foes) * (on ? 1 : DELAY.odds)) return 0;
+      if (sum(oursInLine(state, side)) > sum(foes) * (on ? 1 : DELAY.odds) * care) return 0;
       const front = force.filter((u) => {
         const to = behind(state, side, u)!;
         return manhattan(u, to) > DELAY.front && off(u, foes) < off(to, foes);
@@ -1379,7 +1447,7 @@ export const STRATEGIES: Strategy[] = [
     counts: () => false,
     tasks: ({ state, side, force, foes }) => {
       const given = new Set<string>();
-      const was = state.designs?.[side]?.tasks;
+      const was = gaveBy(state, side);
       // the half that is nearest to him goes back past the others, who hold: next turn they are the nearest
       const pressed = force.filter((u) => manhattan(u, behind(state, side, u)!) > DELAY.stand && off(u, foes) <= DELAY.near).sort((a, b) => off(a, foes) - off(b, foes) || (a.id < b.id ? -1 : 1));
       const goes = pressed.slice(0, Math.ceil(pressed.length / 2));
@@ -1400,17 +1468,17 @@ export const STRATEGIES: Strategy[] = [
     name: 'keep out of reach',
     plan: 'keep',
     early: 'start',
-    fits: ({ state, side, force, foes, has }) => {
+    fits: ({ state, side, force, foes, has, care }) => {
       if (state.scenario.walls || !foes.length || kept(state, side).length || !winsOnTime(state, side)) return 0;
       const on = has === 'being';
-      return force.length >= (on ? 1 : BEING.force) && sum(oursInLine(state, side)) <= sum(foes) * (on ? 1 : BEING.odds) ? 0.7 : 0;
+      return force.length >= (on ? 1 : BEING.force) && sum(oursInLine(state, side)) <= sum(foes) * (on ? 1 : BEING.odds) * care ? 0.7 : 0;
     },
     begins: () => false,
     counts: () => false,
     tasks: (look) => {
       const { state, side, force, foes } = look;
       const given = new Set<string>();
-      const was = state.designs?.[side]?.tasks;
+      const was = gaveBy(state, side);
       const [refuge, raid] = [refugeOf(look), raidOf(look)];
       return force.flatMap((u): [Unit, Task][] => {
         if (raid?.those.includes(u)) return [[u, { place: raid.at.id, as: 'strike' }]];
@@ -1433,7 +1501,7 @@ export const STRATEGIES: Strategy[] = [
       return columnOf(look) ? 0.47 : 0;
     },
     begins: ({ state, side, force, foes, who }) => {
-      const was = state.designs?.[side]?.tasks;
+      const was = gaveBy(state, side);
       const column = force.filter((u) => who?.includes(u.id));
       const there = (u: Unit): boolean => {
         const [x, y] = (was?.[u.id]?.place ?? '').split(',').map(Number);
@@ -1447,7 +1515,7 @@ export const STRATEGIES: Strategy[] = [
       const { state, side, place, force, who } = look;
       if (go) return [];
       const column = force.filter((u) => who?.includes(u.id));
-      const was = state.designs?.[side]?.strategy?.id === 'converge' ? state.designs[side].tasks : undefined;
+      const was = state.designs?.[side]?.strategy?.id === 'converge' ? gaveBy(state, side) : undefined;
       const to = columnOf(look)?.to;
       const given = new Set<string>();
       return force.flatMap((u): [Unit, Task][] => {
@@ -1468,7 +1536,7 @@ export const STRATEGIES: Strategy[] = [
     done: true,
     fits: (look) => {
       const { state, side, force, foes, has, who } = look;
-      if (has === 'recon') return force.some((u) => who?.includes(u.id)) && !state.designs?.[side]?.strategy?.go ? 0.46 : 0;
+      if (has === 'recon') return foes.length && force.some((u) => who?.includes(u.id)) && !state.designs?.[side]?.strategy?.go ? 0.46 : 0;
       if (look.in || force.length < RECON.army || !foes.length || force.some((u) => off(u, foes) <= RECON.shows)) return 0;
       return sum(foes) >= sum(force) * RECON.odds && foes.filter((e) => dugIn(state, e)).length * 2 < foes.length ? 0.46 : 0;
     },
@@ -1581,7 +1649,7 @@ export const STRATEGIES: Strategy[] = [
     tasks: (look) => {
       const { state, side, foes } = look;
       const homes = kept(state, side);
-      const was = state.designs?.[side]?.strategy?.id === 'shifts' ? state.designs[side].tasks : {};
+      const was = state.designs?.[side]?.strategy?.id === 'shifts' ? gaveBy(state, side) ?? {} : {};
       const men = garrison(look);
       const given = new Set<string>();
       const spot = (as: 'back' | 'bait', p: Point): Task => ({ place: `${p.x},${p.y}`, as });
@@ -1636,7 +1704,7 @@ export const STRATEGIES: Strategy[] = [
       const spots = twoSpots(look);
       if (go || !look.in || !spots) return [];
       const { state, side, force, who } = look;
-      const was = state.designs?.[side]?.tasks;
+      const was = gaveBy(state, side);
       const rest = strongest(force.filter((u) => !who?.includes(u.id) && !leads(state, u)));
       const sent = [...rest.filter((u) => was?.[u.id]?.as === 'strike'), ...rest.filter((u) => was?.[u.id]?.as !== 'strike')].slice(0, Math.ceil(force.length / CENTER.middle));
       // the others go for the place, and keep the rest of his line busy
@@ -1680,6 +1748,79 @@ export const STRATEGIES: Strategy[] = [
       const post = postOf(at);
       const to = { x: post.x + b.x * HOOK.behind + out.x, y: post.y + b.y * HOOK.behind + out.y };
       return [...strike, ...those.filter((u) => !sent.has(u)).map((u): [Unit, Task] => [u, back(spotFor(state, u, to, HOOK.behind, given, (p) => manhattan(p, to)))])];
+    },
+  },
+  {
+    // The attack in echelon: one part after the other goes in, from one end of the line to the other, and the later ones go where it has thinned out
+    id: 'echelon',
+    name: 'attack in echelon',
+    plan: 'take',
+    fits: (look) => {
+      const { state, side, force, foes, has, who } = look;
+      if (has === 'echelon') return force.some((u) => who?.includes(u.id)) ? 0.43 : 0;
+      if (mannerOf(state, side).reserve || force.length < ECHELON.army || riders(force).length >= FLANK.riders || !foes.length || sum(force) < sum(foes) * ECHELON.least || sum(force) * (1 - 1 / RESERVE.share) >= sum(foes)) return 0;
+      const line = lineOf(look);
+      const at = line.foes.map(line.along);
+      return at.length && Math.max(...at) - Math.min(...at) + 1 >= ECHELON.long ? 0.43 : 0;
+    },
+    begins: (look) => stepOf(look) >= ECHELON.parts || !partsOf(look)[0].length,
+    counts: hasMet,
+    picks: (look) => {
+      const { state, force } = look;
+      const { foes, along } = lineOf(look);
+      const row = force.filter((u) => !leads(state, u)).sort((a, b) => along(a) - along(b) || (a.id < b.id ? -1 : 1));
+      // from the end where we are the nearest to him
+      const size = Math.ceil(row.length / ECHELON.parts);
+      const far = (part: Unit[]) => part.reduce((n, u) => n + off(u, foes), 0) / part.length;
+      return (far(row.slice(0, size)) <= far(row.slice(-size)) ? row : row.reverse()).map((u) => u.id);
+    },
+    tasks: (look, go) => {
+      if (go || !look.in) return [];
+      const { place, foes } = look;
+      const step = stepOf(look);
+      return partsOf(look).flatMap((part, i): [Unit, Task][] => {
+        if (i > step) return part.map((u) => [u, { place: place.id, as: 'reserve' }]);
+        if (!i) return strikes(part, foes, ECHELON.pack);
+        const near = foes.filter((e) => off(e, part) <= ECHELON.reach);
+        const thin = (e: Unit) => sum(foes.filter((f) => manhattan(f, e) <= ECHELON.stretch));
+        const [at] = near.sort((a, b) => thin(a) - thin(b) || off(a, part) - off(b, part) || (a.id < b.id ? -1 : 1));
+        return at ? strikes(part, foes.filter((f) => manhattan(f, at) <= ECHELON.stretch), ECHELON.pack) : [];
+      });
+    },
+  },
+  {
+    // The answer to an envelopment: nobody follows the middle that hangs back; two parts go for the wings, and a third waits across from the hollow
+    id: 'hollow',
+    name: 'answer to an envelopment',
+    plan: 'take',
+    fits: (look) => {
+      const { state, side, force, has } = look;
+      if (has === 'hollow') return force.length >= HOLLOW.army / 2 ? 0.95 : 0;
+      if (force.length < HOLLOW.army) return 0;
+      const his = hollowOf(look);
+      return his && seesThrough(state, side, his.middle) ? 0.95 : 0;
+    },
+    begins: (look) => {
+      const his = hollowOf(look);
+      if (!his) return true; // there is no hollow any more
+      const left = (those: Unit[]) => those.reduce((n, e) => n + e.hp, 0) / those.length;
+      return his.ends.some((e) => left(wingAt(look.foes, e)) <= HOLLOW.worn / look.care);
+    },
+    counts: ({ force, foes }) => force.some((u) => off(u, foes) <= 1),
+    // in the order of the line: a third for each wing, and those between them wait
+    picks: (look) => {
+      const { along } = lineOf(look);
+      return [...look.force].sort((a, b) => along(a) - along(b) || (a.id < b.id ? -1 : 1)).map((u) => u.id);
+    },
+    tasks: (look, go) => {
+      const { state, force, foes, who } = look;
+      const his = hollowOf(look);
+      if (go || !his || !who) return [];
+      const third = Math.ceil(who.length / 3);
+      const of = (ids: string[]) => force.filter((u) => ids.includes(u.id));
+      const given = new Set<string>();
+      const waits = of(who.slice(third, -third)).map((u): [Unit, Task] => [u, back(spotFor(state, u, u, UNIT_STATS[u.type].move, given, (p) => Math.abs(Math.min(HOLLOW.waits + 1, off(p, foes)) - HOLLOW.waits) * 10 + off(p, his.middle) / 4))]);
+      return [...waits, ...(look.in ? [...strikes(of(who.slice(0, third)), wingAt(foes, his.ends[0]), HOLLOW.pack), ...strikes(of(who.slice(-third)), wingAt(foes, his.ends[1]), HOLLOW.pack)] : [])];
     },
   },
   {
@@ -1831,7 +1972,8 @@ export const LONGER = 1;
 /** Picks what fits best, or goes on with what has begun, and gives those who do its second part their task. */
 export function pickStrategy(state: GameState, side: Side, design: Design, place: Point & { id: string }, force: Unit[], early = false, hurry = false): Strategy | undefined {
   const was = state.designs?.[side];
-  const before = (was?.main ?? '') === place.id ? was?.strategy : undefined;
+  // (one for the attack means nothing to an army that keeps what it has, nor the other way around)
+  const before = was?.plan === design.plan && (was.main ?? '') === place.id ? was.strategy : undefined;
   // what has begun is not given up for one that would only wait
   if (early && before?.go && !STRATEGIES.find((s) => s.id === before.id)?.early) return undefined;
   const all = state.units.filter((u) => u.side === side && design.tasks[u.id]?.as === 'take');
@@ -1839,16 +1981,17 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
   // (those who were put aside for one strategy mean nothing to another)
   const [best] = STRATEGIES.filter((s) => s.plan === design.plan && !!s.early === early && (!hurry || s.quick || (s.id === before?.id && before.go)) && (s.id === before?.id || (design.failed?.[tryOf(s.id, place.id)] ?? 0) < TRIES)).map((s) => ({ s, fit: s.fits(s.id === before?.id ? look : { ...look, who: undefined, at: undefined }) + (s.id === before?.id ? 0.5 : 0) }))
     .filter((x) => x.fit > (x.s.id === before?.id ? 0.5 : 0))
-    .sort((a, b) => b.fit - a.fit);
+    .sort((a, b) => Number(!!b.s.first) - Number(!!a.s.first) || b.fit - a.fit);
   if (!best) return undefined;
-  const kept = best.s.id === before?.id ? before : undefined;
-  look.at = kept ? kept.at : best.s.spot?.(look);
-  look.who = kept ? kept.who : best.s.picks?.(look);
+  const same = best.s.id === before?.id ? before : undefined;
+  look.at = same ? same.at : best.s.spot?.(look);
+  look.who = same ? same.who : best.s.picks?.(look);
   if (best.s.picks && !look.who?.length) return undefined;
-  const since = kept?.since && (kept.go || best.s.counts(look)) ? kept.since : state.turn;
-  const go = !!kept?.go || (best.s.counts(look) && state.turn - since >= mannerOf(state, side).patience + LONGER) || best.s.begins(look);
-  const shut = kept?.go ? kept.shut : best.s.shut?.(look);
+  const since = same?.since && (same.go || best.s.counts(look)) ? same.since : state.turn;
+  const go = !!same?.go || (best.s.counts(look) && state.turn - since >= mannerOf(state, side).patience + LONGER) || best.s.begins(look);
+  const shut = same?.go ? same.shut : best.s.shut?.(look);
   design.strategy = { id: best.s.id, since, go, ...(look.who ? { who: look.who } : {}), ...(shut ? { shut } : {}), ...(look.at ? { at: look.at } : {}) };
-  for (const [u, task] of best.s.tasks(look, go)) design.tasks[u.id] = task;
+  design.strategy.tasks = Object.fromEntries(best.s.tasks(look, go).map(([u, task]) => [u.id, task]));
+  Object.assign(design.tasks, design.strategy.tasks);
   return best.s;
 }
