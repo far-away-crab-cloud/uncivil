@@ -309,6 +309,14 @@ Units that are surrounded all attack the weakest spot of the ring together, whil
 - **The weakest spot** is the enemy in the ring with the least strength within 2 tiles of him. They stay on him until he is gone.
 - **Ends** as soon as there is a gap. Then they fight on with the others. They don't run through it: the enemy is as fast as they are and hits them from behind, and in tests running cost more units than staying. For the same reason there is no rear guard, which the field manual has.
 
+### Close the gap
+
+When an enemy has just broken into a defender's line, the units on both sides of the gap attack him in the same turn, before he can settle in. The rest of the army goes on with its own strategy. (FM 100-5, 666; FM 3-90, 5-127)
+
+- **Fits:** an enemy stands level with our infantry line or behind it, with infantry units of ours within 3 tiles on both sides of him, and he has no more than 2 units there, counting those next to him. The units that go for him are 1.2 times as strong as those in the gap.
+- **Who goes:** the closest free unit on each side, and up to 4 units within 3 tiles altogether. Units in fortifications, on an objective, or with a part in a strategy stay where they are.
+- **Not** in a siege or in historical mode, and not while a trap is set: there he is let in on purpose.
+
 ## What the books say
 
 The advice a commander here can act on, in short:
@@ -377,7 +385,6 @@ For an attacker without the cavalry for pin and flank:
 
 For a defender who doesn't want to wait for a counterstroke that may never come:
 
-- **Close the gap:** when the enemy has just broken into the line, nearby units attack both sides of the gap in the same turn, before he can settle in. (FM 100-5, 666; FM 3-90, 5-127)
 - **Answer to an envelopment:** don't follow him in. Two parts of the army attack his wings, and a third waits opposite the hollow in the middle. (Onasander, XXI 5 to 8)
 
 For sieges, where neither side has a strategy so far:
