@@ -23,11 +23,11 @@ function aim(g: Phaser.GameObjects.Graphics, a: Point, b: Point): void {
   }
 }
 
-/** Draw the orders of this side afresh in `layer`. */
-export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, state: GameState, side: Side): void {
+/** Draw the orders of this side afresh in `layer`. Returns how far down from the top of the map the line about the whole army comes: other words keep below it. */
+export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, state: GameState, side: Side): number {
   layer.removeAll(true);
   const orders = marksOf(state, side);
-  if (!orders) return;
+  if (!orders) return 0;
   const g = scene.add.graphics();
   layer.add(g);
   for (const mark of orders.marks) {
@@ -35,7 +35,7 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
     const [a, b] = [{ x: centerX(u.x), y: centerY(u.y) }, { x: centerX(to.x), y: centerY(to.y) }];
     const d = Math.hypot(b.x - a.x, b.y - a.y);
     // a whole line for those who go, a dashed one for those who wait
-    const step = word === 'Take' || word === 'Help' || word === 'Strike' ? d : 14;
+    const step = word === 'Take' || word === 'Flank' || word === 'Help' || word === 'Strike' ? d : 14;
     for (const [width, color] of [[4, 0x101c44], [2, 0xfff2c0]])
       for (let k = 0; k < d; k += step) {
         const e = Math.min(d, step === d ? d : k + 8);
@@ -44,5 +44,8 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
     if (target) aim(g, a, { x: centerX(target.x), y: centerY(target.y) });
     layer.add(scene.add.text(a.x, a.y + TILE / 2 + 3, underUnit(mark), { ...lettering(12, 'bold'), color: '#fff2c0', align: 'center' }).setLineSpacing(-4).setOrigin(0.5, 1).setStroke('#101c44', 4));
   }
-  layer.add(scene.add.text(MAP_X + 36, MAP_Y + 6, orders.line, { ...lettering(16, 'bold'), color: '#fff2c0' }).setStroke('#101c44', 5));
+  // on a plate, over the words of the units in the top row
+  const line = scene.add.text(MAP_X + 36, MAP_Y + 6, orders.line, { ...lettering(16, 'bold'), color: '#fff2c0' }).setWordWrapWidth(state.scenario.width * TILE - 72);
+  layer.add([scene.add.rectangle(line.x - 8, MAP_Y + 2, line.width + 16, line.height + 8, 0x101c44, 0.85).setOrigin(0), line]);
+  return line.height + 12;
 }

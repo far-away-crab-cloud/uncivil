@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.5.0
+
+- **The computer's commanders can pick a strategy** that fits the ground and the two armies. The first is **pin and flank**: the foot holds the enemy's line, and the riders wait behind it, then go around the line together to the objective. It can happen in any battle where an army has 3 units of riders and 4 on foot free to attack.
+- **Kings and commanders who fight in person** go in with their men, not alone, and fall back at 50 health or less.
+- **An army that gathers no longer sends units in one by one.**
+- **Show commander orders** names the strategy, and its line at the top of the map has a plate that nothing else is written over.
+
 ## 2.4.0
 
 - **Whoever played Most Uncivil goes on in (Un)Civilization:** campaigns, medals, saved battles and replays are found as they were, and the main menu opens at the era of the campaign you are in.

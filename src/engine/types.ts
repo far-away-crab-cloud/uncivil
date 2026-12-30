@@ -759,7 +759,7 @@ export interface GameState {
 export interface Task {
   /** The id of an objective, or of the unit it is to help or to strike. Nothing for `fight`. */
   place: string;
-  as: 'take' | 'keep' | 'reserve' | 'help' | 'strike' | 'fight';
+  as: 'take' | 'keep' | 'reserve' | 'help' | 'strike' | 'fight' | 'flank';
 }
 
 /** What a side's commander means to do this turn (commander.ts). */
@@ -771,6 +771,8 @@ export interface Design {
   main: string | null;
   /** Whether they go in. If not, they gather out of the enemy's reach. */
   go: boolean;
+  /** The strategy he has picked for this ground and these armies (engine/strategies.ts), whether its second part has begun, and since which turn he has it. Unset with none. */
+  strategy?: { id: string; go: boolean; since: number };
   /** The turn from which they have waited, and whether the first of them are up. */
   since: number;
   near?: boolean;
