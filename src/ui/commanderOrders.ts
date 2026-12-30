@@ -1,11 +1,12 @@
 // Show commander orders, for testing: what the head of the computer's army (engine/commander.ts) has told each unit to do, and for
-// whoever has a post of its own from the battle, that. A word on the unit, a line to the place it is about, a red
-// arrow to the enemy it attacks this turn, and what the whole army is about at the top of the map.
+// whoever has a post of its own from the battle, that. What the whole army is about stands at the top of the map. The rest has a tick box each (ORDER_PARTS in
+// orderWords.ts): a word on the unit, a line to the place it is about, and a red arrow to the enemy it attacks this turn.
 
 import type * as Phaser from 'phaser';
 import type { GameState, Point, Side } from '../engine/types';
 import { centerX, centerY } from './draw';
-import { ASSEMBLE, marksOf, underUnit } from './orderWords';
+import { marksOf, shownOf, underUnit } from './orderWords';
+import { getOrderPart } from './settings';
 import { lettering, MAP_X, MAP_Y, TILE } from './theme';
 
 /** An arrow from a unit to the enemy it attacks, short of both of them. */
@@ -57,12 +58,13 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
   const g = scene.add.graphics();
   layer.add(g);
   for (const mark of orders.marks) {
-    const { unit: u, word, to = u, target, next } = mark;
+    const { unit: u, to = u } = mark;
+    const { line, next, target, word } = shownOf(mark, getOrderPart);
     const [a, b] = [{ x: centerX(u.x), y: centerY(u.y) }, { x: centerX(to.x), y: centerY(to.y) }];
-    course(g, a, b, [ASSEMBLE, 'Hold', 'Reserve'].includes(word));
+    if (line) course(g, a, b, line === 'waits');
     if (next) ring(g, a, { x: centerX(next.x), y: centerY(next.y) });
     if (target) aim(g, a, { x: centerX(target.x), y: centerY(target.y) });
-    layer.add(scene.add.text(a.x, a.y + TILE / 2 + 3, underUnit(mark), { ...lettering(12, 'bold'), color: '#fff2c0', align: 'center' }).setLineSpacing(-4).setOrigin(0.5, 1).setStroke('#101c44', 4));
+    if (word) layer.add(scene.add.text(a.x, a.y + TILE / 2 + 3, underUnit(mark), { ...lettering(12, 'bold'), color: '#fff2c0', align: 'center' }).setLineSpacing(-4).setOrigin(0.5, 1).setStroke('#101c44', 4));
   }
   // on a plate, over the words of the units in the top row
   const line = scene.add.text(MAP_X + KEY_ROOM + 12, MAP_Y + 6, orders.line, { ...lettering(16, 'bold'), color: '#fff2c0' }).setWordWrapWidth(state.scenario.width * TILE - KEY_ROOM - 48);

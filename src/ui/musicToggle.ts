@@ -40,6 +40,8 @@ import {
   type TimeFormat,
   setBalanceTest,
   setCommanderOrders,
+  getOrderPart,
+  setOrderPart,
   getCrabby,
   canDespawn,
   despawnCrab,
@@ -65,6 +67,7 @@ import {
 import { addColorChoice } from './colorChoice';
 import { openLabelBox, type LabelKinds } from './labelBox';
 import { labelKinds } from './labelKinds';
+import { ORDER_PARTS } from './orderWords';
 import { ADVANCED_RULES, FIXED_RULES, LOOSE_RULES, RETIRED_RULES, type AdvancedRule } from '../engine/rules';
 import { STYLE_NAMES, UNIT_STYLES } from '@setting/ui/armySets';
 import { BATTLES } from '@setting/scenario';
@@ -237,7 +240,7 @@ const HELP: Record<string, string> = {
   'End battle': 'Gives this battle up, without a result, and goes back to where you chose it: the campaign, or the list of battles.',
   'Giant enemy crab': 'For fun. A giant enemy crab bursts out of the ground somewhere on the map, hostile to everyone. Until it is dead the two armies cannot fight each other and must fight it, objectives cannot be taken, and the turn limit waits; then the battle goes on where it stopped. A battle the crab came up in does not count: no medal or campaign credit for a win, and no harm done by a defeat. Press it in a battle and the crab comes at once, cutting off any dialog, even while the computer moves. Press again for more, up to three at once; when one dies, another can be called. On the title screen it just says hello.',
   'Balance test': 'For testing how even a battle is. Battles run with no dialog, music or screen shake, the computer moves as fast as it can, and each battle starts again as soon as it ends. A count of the results shows at the top left. Not for campaigns or the tutorial. Takes effect in the next battle, and lasts until the page is closed.',
-  'Show commander orders': 'Shows what the computer\'s commander orders on each of its turns: which objective its army goes for, and on each unit Take, Assemble, Hold or Reserve, with a line to the place. Assemble: come up and wait for the others, out of the enemy\'s reach; a ring shows about where the unit moves next. Flank: ride around the enemy\'s line while the foot keeps it busy. Defenders show Hold, Help (go where the enemy is stronger) or Strike (attack an enemy who stands alone). A red arrow points at the enemy a unit attacks this turn, and under it stands so: Take, attacking. Works in any battle, at once, and lasts until the page is closed.',
+  'Show commander orders': 'Shows at the top of the map what the computer\'s commander is about on each of its turns: the strategy, the objective, and how many units do what. Tick the boxes under it for the lines and words on the map. Works in any battle, at once, and lasts until the page is closed.',
   'Advanced rules': 'Optional extra rules and Annihilation, and at the bottom what is there for testing. Choose which ones a new battle or campaign uses. A battle or campaign keeps the ones it began with.',
 };
 
@@ -287,6 +290,10 @@ interface RuleRow {
   set: (v: boolean) => void;
   /** Can be changed even when the others are locked. */
   loose?: boolean;
+  /** Belongs to the row above it, and is there only while that one is ticked. */
+  under?: boolean;
+  /** Has such rows. */
+  opens?: boolean;
 }
 
 /** The rules in the list, then under the heading Testing what is there for trying the game out rather than playing it: that is never locked. */
@@ -306,7 +313,8 @@ function ruleSections(fixed?: FixedRules): { rows: RuleRow[]; testing: RuleRow[]
     ],
     testing: [
       ...choices.filter((r) => LOOSE_RULES.includes(r.id)).map(row),
-      { name: 'Show commander orders', help: HELP['Show commander orders'], on: getCommanderOrders, set: setCommanderOrders, loose: true },
+      { name: 'Show commander orders', help: HELP['Show commander orders'], on: getCommanderOrders, set: setCommanderOrders, loose: true, opens: true },
+      ...(getCommanderOrders() ? ORDER_PARTS.map(({ part, name, help }) => ({ name, help, on: () => getOrderPart(part), set: (v: boolean) => setOrderPart(part, v), loose: true, under: true })) : []),
       { name: 'Balance test', help: HELP['Balance test'], on: getBalanceTest, set: setBalanceTest, loose: true },
     ],
   };
@@ -315,9 +323,9 @@ function ruleSections(fixed?: FixedRules): { rows: RuleRow[]; testing: RuleRow[]
 /**
  * The list of advanced rules, each with a tick box and an (i), with its top right corner at (right, y). A battle or a
  * campaign keeps the rules it began with, so with `fixed` the list only shows them, locked. `changed` is called
- * after a rule is ticked.
+ * after a rule is ticked, and `again` when the list has other rows than before.
  */
-function openRules(scene: Phaser.Scene, right: number, y: number, changed: () => void, fixed?: FixedRules) {
+function openRules(scene: Phaser.Scene, right: number, y: number, changed: () => void, again: () => void, fixed?: FixedRules) {
   const locked = !!fixed;
   const { rows, testing } = ruleSections(fixed);
   const w = 300;
@@ -334,12 +342,13 @@ function openRules(scene: Phaser.Scene, right: number, y: number, changed: () =>
   let cy = y + 50;
   const addRow = (row: RuleRow, cy: number) => {
     const stuck = locked && !row.loose;
-    const name = scene.add.text(x + 28, cy, row.name, { ...lettering(15, 'bold'), color: INK }).setOrigin(0, 0.5).setAlpha(stuck ? 0.45 : 1);
-    name.setScale(Math.min(1, (w - 120) / name.width));
+    const name = scene.add.text(x + (row.under ? 46 : 28), cy, row.name, { ...lettering(15, 'bold'), color: INK }).setOrigin(0, 0.5).setAlpha(stuck ? 0.45 : 1);
+    name.setScale(Math.min(1, (w - (row.under ? 138 : 120)) / name.width));
     layer.add(name);
     tickBox(scene, layer, x + w - 41, cy, row.on, () => {
       row.set(!row.on());
       changed();
+      if (row.opens) again();
     }, stuck);
     help.info(x + w - 76, cy, row.help, 'left', w - 66);
   };
@@ -733,7 +742,19 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
     rulesValue.setText(n ? `${n} of ${rows.length} on` : 'off');
   };
   writeRules();
-  layer.add([label(at.rules, 'Advanced rules'), rulesValue, chooseButton(at.rules, () => toggleSide('rules', () => openRules(scene, x - 10, y, writeRules, fixed)))]);
+  const ticked = () => {
+    writeRules();
+    battle?.refresh();
+  };
+  // drawn anew once this click is done with it
+  const again = () =>
+    window.setTimeout(() => {
+      if (!layer.active || side?.name !== 'rules') return;
+      toggleSide('rules', openList);
+      toggleSide('rules', openList);
+    });
+  const openList = () => openRules(scene, x - 10, y, ticked, again, fixed);
+  layer.add([label(at.rules, 'Advanced rules'), rulesValue, chooseButton(at.rules, () => toggleSide('rules', openList))]);
 
   if (battle) {
     layer.add(
@@ -1026,8 +1047,13 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
           const from = left + n * (wide + 34);
           const cy = y + 92 + i * step;
           const stuck = !!fixed && !r.loose;
-          label(cy, r.name, r.help, from, wide - 126, stuck ? 0.45 : 1);
-          tickBox(scene, place(from + wide - 26, cy, K), 0, 0, r.on, () => r.set(!r.on()), stuck, { w: 44, h: Math.min(48, Math.floor(step / K)) });
+          label(cy, r.name, r.help, from + (r.under ? 24 : 0), wide - (r.under ? 150 : 126), stuck ? 0.45 : 1);
+          tickBox(scene, place(from + wide - 26, cy, K), 0, 0, r.on, () => {
+            r.set(!r.on());
+            battle?.refresh();
+            // with the rows under it, or without them, once this tap is done
+            if (r.opens) window.setTimeout(() => layer.active && show('Rules'));
+          }, stuck, { w: 44, h: Math.min(48, Math.floor(step / K)) });
         }),
       );
       if (fixed) page.add(scene.add.text((left + right) / 2, y + 92 + ruleCount() * step - 14, fixed.why.replace('\n', ' '), { ...lettering(18), color: '#55607f' }).setOrigin(0.5));
