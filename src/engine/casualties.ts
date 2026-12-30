@@ -70,16 +70,19 @@ export interface Losses {
   men: number;
   /** Fighting units destroyed. */
   units: number;
+  /** Men of units that surrendered, reckoned as `men` is, and not in it: every one of them is a prisoner. */
+  taken?: number;
 }
 
 export const noLosses = (): Record<Side, Losses> => forBoth(() => ({ hp: 0, men: 0, units: 0 }));
 
 /** Count a hit: `hp` points off a unit of this kind, and whether it was destroyed. */
-export function recordLoss(state: GameState, s: Side, type: UnitType, hp: number, destroyed: boolean): void {
+export function recordLoss(state: GameState, s: Side, type: UnitType, hp: number, destroyed: boolean, prisoners = false): void {
   if (!MEN[type]) return; // civilians and wagons are counted as scattered or taken, not as casualties
   const l = state.losses[s];
   l.hp += hp;
-  l.men += (hp / 100) * MEN[type];
+  if (prisoners) l.taken = (l.taken ?? 0) + (hp / 100) * MEN[type];
+  else l.men += (hp / 100) * MEN[type];
   if (destroyed) l.units += 1;
 }
 
@@ -103,7 +106,12 @@ export const HIT_SHARE = 0.35;
 /** The men a side has lost so far, killed, wounded and missing together. */
 export function menLost(state: GameState, s: Side): number {
   if (state.scenario.bloodless) return 0;
-  return Math.round(state.losses[s].men * scale(state.scenario, s) * HIT_SHARE);
+  return Math.round(state.losses[s].men * scale(state.scenario, s) * HIT_SHARE) + menTaken(state, s);
+}
+
+/** Those of them who surrendered with their units. */
+export function menTaken(state: GameState, s: Side): number {
+  return state.scenario.bloodless ? 0 : Math.round((state.losses[s].taken ?? 0) * scale(state.scenario, s));
 }
 
 /** The men a side's army stands for, to compare its losses with. */
@@ -123,12 +131,13 @@ export const howDivided = (sc: Scenario, s: Side): string =>
   divided(sc, s) ? ' The losses are divided as the real losses divided.' : TYPICAL ? ' The losses are divided as those of the real battles did, taken together.' : '';
 
 /** A number of men lost, divided as the real battle's losses were, or as a typical battle's. Null where neither is known. */
-export function divide(sc: Scenario, s: Side, men: number): { killed: number; wounded: number; missing: number } | null {
+export function divide(sc: Scenario, s: Side, lost: number, taken = 0): { killed: number; wounded: number; missing: number } | null {
   const l = REAL[sc.id]?.losses[s];
   const known = divided(sc, s) && l;
   const mix = known ? { killed: l.killed! / (l.killed! + l.wounded! + l.missing!), wounded: l.wounded! / (l.killed! + l.wounded! + l.missing!) } : TYPICAL;
   if (!mix) return null;
+  const men = lost - taken; // the prisoners are known, and the rest are divided
   const killed = Math.round(men * mix.killed);
   const wounded = Math.round(men * mix.wounded);
-  return { killed, wounded, missing: Math.max(0, men - killed - wounded) };
+  return { killed, wounded, missing: Math.max(0, men - killed - wounded) + taken };
 }

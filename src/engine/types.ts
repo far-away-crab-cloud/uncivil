@@ -432,6 +432,8 @@ export interface Scenario {
   oldPower?: boolean;
   /** In a replay from before it mattered which way a unit that gives ground stood: the first attack on it in a turn was always on its front. */
   oldGive?: boolean;
+  /** A replay from before a unit that was hemmed in surrendered: it fought on, or stood where it was. */
+  oldYield?: boolean;
   /** A replay from before a routed unit ran half as far as it can march: it ran as far as it could. */
   oldRun?: boolean;
   /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */
@@ -709,7 +711,7 @@ export interface GameState {
   rngState: number;
   nextUnitSerial: number;
   /** What each side has lost so far (see engine/casualties). */
-  losses: Record<Side, { hp: number; men: number; units: number }>;
+  losses: Record<Side, { hp: number; men: number; units: number; taken?: number }>;
   /**
    * Strength (0-100) each unit has taken off the enemy, by its own attacks and its return fire, by unit id. Kept
    * here and not on the unit, so that what a unit did still counts once it is destroyed or has left the map.

@@ -99,12 +99,13 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
    - 1 less while nobody commands its side.
 4. A unit that fails the check, and has more than 3 health left, is
    - **pinned**, if the attacker is 2 or more tiles away: on its side's next turn it may act where it stands, but not move, and until that turn is over it does not turn to face an attack ([facing](#facing));
-   - **driven back**, if the attacker is beside it: it goes one tile away from the attacker, to a free tile that it can stand on, out of the enemy's reach if it can be. If its own men stand in the way, it passes through one of them to the free tile straight behind him. If there is neither, it stays and loses 1 more health.
+   - **driven back**, if the attacker is beside it: it goes one tile away from the attacker, to a free tile that it can stand on, out of the enemy's reach if it can be. If its own men stand in the way, it passes through one of them to the free tile straight behind him. If there is neither, it stays and loses 1 more health, or surrenders if it is hemmed in (rule 5).
 5. A unit that fails the check, if it has 3 health or less left, is **routed**: it runs as far from the enemy as half its move takes it, rounded up, and its orders are forgotten. If half its move is not enough for any tile beside it, it runs one tile.
    - At the start of each of its side's turns it rallies, and can act at once, if no enemy that can fight is within 3 tiles. If one is, it runs on and does nothing else.
    - It does not fire back, takes no objectives, and has no zone of control.
    - An attack on it destroys it.
    - In the turn it was routed, only cavalry can attack it: it has got away for now. From its side's next turn on, anyone can.
+   - A unit that should be driven back or run and has nowhere to go **surrenders**, whatever its health, if at least 2 enemies that can fight are beside it. So does a routed unit that has nowhere to run at the start of its side's turn. It is off the map, and its men count as captured.
 6. When a unit is driven off an objective its side has to keep, or routed from it, nobody can capture that objective before the turn ends: its side has a turn to come back.
 7. These make no nerve checks when they are hit: ships, civilians, and troops in a fort, earthworks or a sunken road. Only an attack calls for one, not return fire.
    - Wagons, ambulances and the Signal Corps do not fight, but have a Nerve of 5 and check it like anyone. Routed, an ambulance tends nobody and a signal station reports nothing.

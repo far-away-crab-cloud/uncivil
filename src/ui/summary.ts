@@ -1,7 +1,7 @@
 // The battle summary: what the battle cost each side in the game, put into men, beside the real battle's losses.
 
 import * as Phaser from 'phaser';
-import { divide, HIT_SHARE, menFielded, menLost, realShare, sourcesOf, howDivided, type RealLoss } from '../engine/casualties';
+import { divide, HIT_SHARE, menFielded, menLost, menTaken, realShare, sourcesOf, howDivided, type RealLoss } from '../engine/casualties';
 import { MEN_NOTE } from '@setting/units';
 import { REAL } from '@setting/scenario/realLosses';
 import { armyLeft, wholePercent } from '../engine/rules';
@@ -117,7 +117,7 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
       const lost = (s: Side) => menLost(state, s);
       row('Men lost (estimate)', forBoth((s) => `${n(lost(s))} of ${n(menFielded(sc, s))}`));
       const parts = (s: Side) => {
-        const d = divide(sc, s, lost(s));
+        const d = divide(sc, s, lost(s), menTaken(state, s));
         return d ? `${n(d.killed)} killed, ${n(d.wounded)} wounded, ${n(d.missing)} missing or captured` : '';
       };
       if (parts(SIDES[0])) row('Of whom, about', forBoth(parts));

@@ -171,11 +171,35 @@ export function replyChance(state: GameState, defender: Unit, from?: Point): num
 /** The chance, 0-1, that a unit with this Nerve holds: a tenth for each point. */
 export const holdChance = (nerve: number): number => Math.max(NERVE_LEAST, Math.min(NERVE_MOST, nerve)) / 10;
 
-export type MoraleResult = 'held' | 'pinned' | 'back' | 'cornered' | 'routed';
+export type MoraleResult = 'held' | 'pinned' | 'back' | 'cornered' | 'routed' | 'surrendered';
 
 /** What becomes of a unit that fails, by how much it has left and where the blow came from. */
 export const failsAs = (attackerAt: Point, defender: Point, left: number): 'pinned' | 'back' | 'routed' =>
   left <= ROUT_AT ? 'routed' : manhattan(attackerAt, defender) === 1 ? 'back' : 'pinned';
+
+/** How many enemies who can fight have to stand beside a unit with nowhere to go before it surrenders. Its own men in the way are not enough. */
+export const HEMMED_IN = 2;
+
+/** Whether that many are beside it, with one who would attack it from `from` counted as there. */
+const hemmedIn = (state: GameState, u: Unit, from?: Point): boolean =>
+  !state.scenario.oldYield && new Set([...foes(state, u), ...(from ? [from] : [])].filter((p) => manhattan(p, u) === 1).map((p) => key(p.x, p.y))).size >= HEMMED_IN;
+
+/** Whether a routed unit has nowhere to run to. */
+const stuck = (state: GameState, u: Unit): boolean => {
+  const to = fleeTile(state, u);
+  return to.x === u.x && to.y === u.y;
+};
+
+/** It lays down its arms. Whoever is left of it is taken prisoner. */
+function surrender(state: GameState, u: Unit): number {
+  const loss = u.hp;
+  u.hp = 0;
+  recordLoss(state, u.side, u.type, loss, true, true);
+  const place = keeps(state, u);
+  // nobody takes a place in the turn in which it was given up, as when its men are driven off
+  if (place) place.driven = true;
+  return loss;
+}
 
 /** What a kind on horses loses of its Nerve with an enemy beside it that frightens them. */
 export const HORSES_FEAR = 2;
@@ -329,6 +353,10 @@ export function testMorale(state: GameState, attacker: Unit, defender: Unit, dam
     if (!state.scenario.oldNerve) place.driven = true;
     return { off: place.name };
   };
+  if (hemmedIn(state, defender) && (kind === 'routed' ? stuck(state, defender) : kind === 'back' && !fallBackTile(state, defender, attacker))) {
+    surrender(state, defender);
+    return { needs, result: 'surrendered', ...(place ? { off: place.name } : {}) };
+  }
   if (kind === 'routed') return { needs, result: 'routed', ...runs(state, defender) };
   if (kind === 'pinned') {
     defender.pinned = true;
@@ -347,9 +375,10 @@ export function testMorale(state: GameState, attacker: Unit, defender: Unit, dam
 }
 
 /** At the start of a side's turn: its routed units rally, or run on and do nothing else. */
-export function routedTurn(state: GameState, side: Unit['side']): { fled: { id: string; from: Point; to: Point; path: Point[] }[]; rallied: string[] } {
+export function routedTurn(state: GameState, side: Unit['side']): { fled: { id: string; from: Point; to: Point; path: Point[] }[]; rallied: string[]; gaveUp: Point[] } {
   const fled: { id: string; from: Point; to: Point; path: Point[] }[] = [];
   const rallied: string[] = [];
+  const gaveUp: Point[] = [];
   for (const u of state.units) {
     if (u.side !== side || !u.routed) continue;
     if (rallies(state, u)) {
@@ -359,23 +388,31 @@ export function routedTurn(state: GameState, side: Unit['side']): { fled: { id: 
       state.log.push(`${u.name} rallies.`);
       continue;
     }
+    if (hemmedIn(state, u) && stuck(state, u)) {
+      surrender(state, u);
+      gaveUp.push({ x: u.x, y: u.y });
+      state.log.push(`${u.name} surrenders.`);
+      continue;
+    }
     const from = { x: u.x, y: u.y };
     const path = rout(state, u);
     u.moved = u.acted = true;
     if (path.length) fled.push({ id: u.id, from, to: { x: u.x, y: u.y }, path });
   }
-  return { fled, rallied };
+  if (gaveUp.length) state.units = state.units.filter((u) => u.hp > 0);
+  return { fled, rallied, gaveUp };
 }
 
 /** What an attack may do to its target's nerve, for the forecast: the chance that it fails, least and most, and what failing means. */
-export function moraleForecast(state: GameState, attackerAt: Point, defender: Unit, minDamage: number, maxDamage: number): { least: number; most: number; as: 'pinned' | 'back' | 'routed'; off?: string } | null {
+export function moraleForecast(state: GameState, attackerAt: Point, defender: Unit, minDamage: number, maxDamage: number): { least: number; most: number; as: 'pinned' | 'back' | 'routed' | 'surrendered'; off?: string } | null {
   const odds = (damage: number) => {
     const needs = moraleNeeds(state, defender, damage, defender.hp, attackerAt);
     return needs === null ? 0 : 1 - holdChance(needs);
   };
   const [least, most] = [odds(minDamage), odds(maxDamage)];
   if (!most) return null;
-  const as = failsAs(attackerAt, defender, defender.hp - Math.min(defender.hp - 1, maxDamage));
+  const fails = failsAs(attackerAt, defender, defender.hp - Math.min(defender.hp - 1, maxDamage));
+  const as = hemmedIn(state, defender, attackerAt) && (fails === 'routed' ? stuck(state, defender) : fails === 'back' && !fallBackTile(state, defender, attackerAt)) ? 'surrendered' : fails;
   const place = as === 'pinned' ? null : keeps(state, defender);
   return { least, most, as, ...(place ? { off: place.name } : {}) };
 }

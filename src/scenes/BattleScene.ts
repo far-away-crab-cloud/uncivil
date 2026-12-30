@@ -1574,6 +1574,7 @@ export class BattleScene extends Phaser.Scene {
     for (const m of info.marched ?? []) await this.animatePath(m.id, m.path); // those the battle sent away go, before everyone is drawn where they now stand
     this.rebuildUnits();
     for (const p of info.spread ?? []) this.popText(centerX(p.x), centerY(p.y) - 10, 'Fire!', '#ff8c42');
+    for (const p of info.gaveUp ?? []) this.popText(centerX(p.x), centerY(p.y) - 30, 'Surrenders!', '#ffd9a0');
     for (const f of info.fled ?? []) this.popText(centerX(f.from.x), centerY(f.from.y) - 30, 'Runs!', '#ffd9a0');
     await this.seenToGo(info.fled ?? []);
     for (const id of info.rallied ?? []) {
@@ -1990,7 +1991,7 @@ export class BattleScene extends Phaser.Scene {
       if (outcome.attack.stunned) said.push(['Stunned!', '#fff2a8']);
       if (outcome.attack.charge) said.push(['Charge!', '#ffe08a']);
       if (outcome.attack.quiet && !outcome.attack.defenderDestroyed) said.push(['No fire back!', '#ffd9a0']);
-      if (failed) said.push([({ pinned: 'Pinned!', back: 'Driven back!', cornered: 'Nowhere to go!', routed: 'Routed!' } as Record<string, string>)[failed.result], '#ffd9a0']);
+      if (failed) said.push([({ pinned: 'Pinned!', back: 'Driven back!', cornered: 'Nowhere to go!', routed: 'Routed!', surrendered: 'Surrenders!' } as Record<string, string>)[failed.result], '#ffd9a0']);
       const { gave } = outcome.attack;
       if (gave) said.push(['Gives ground!', '#ffd9a0']);
       if (outcome.attack.quiet || failed?.to || gave) this.rebuildUnits(); // the crossed-out circle, or it has gone from where it stood
@@ -2001,9 +2002,11 @@ export class BattleScene extends Phaser.Scene {
       const at = targetPos;
       said.forEach(([text, color], i) => this.popText(centerX(at.x), centerY(at.y) - 30 - (said.length - 1 - i) * 20, text, color));
       // a place its side has to keep: said where nobody can miss it, for it is theirs to win back
-      if (failed?.off && hit) this.popText(GAME_W / 2 - 160, MAP_Y + 40, `${hit.name} is ${failed.result === 'routed' ? 'routed from' : 'driven off'} ${failed.off}!`, '#ffd84a');
-      if (outcome.attack.defenderDestroyed || outcome.attack.attackerDestroyed) sfx.play((s, t) => s.destroyed(t));
-      if (outcome.attack.defenderDestroyed) playEffect(this, 'wreck', centerX(targetPos.x), centerY(targetPos.y));
+      if (failed?.off && hit) this.popText(GAME_W / 2 - 160, MAP_Y + 40, `${hit.name} ${failed.result === 'surrendered' ? 'gives up' : failed.result === 'routed' ? 'is routed from' : 'is driven off'} ${failed.off}!`, '#ffd84a');
+      // those who surrender walk away: nothing is heard or seen to be destroyed
+      const wrecked = outcome.attack.defenderDestroyed && failed?.result !== 'surrendered';
+      if (wrecked || outcome.attack.attackerDestroyed) sfx.play((s, t) => s.destroyed(t));
+      if (wrecked) playEffect(this, 'wreck', centerX(targetPos.x), centerY(targetPos.y));
       if (outcome.attack.attackerDestroyed) playEffect(this, 'wreck', centerX(attacker.x), centerY(attacker.y));
       await went;
     }
@@ -5260,8 +5263,8 @@ export class BattleScene extends Phaser.Scene {
         const nerve = target.routed || gives ? null : moraleForecast(this.state, this.dest, target, f.minDamage, f.maxDamage);
         if (target.routed) out.push('Routed: any attack destroys it');
         const odds = nerve ? fromTo(Math.round(nerve.least * 100), Math.round(nerve.most * 100)) : '';
-        if (nerve?.off) out.push(`May be ${nerve.as === 'routed' ? 'routed from' : 'driven off'} ${nerve.off}: ${odds}`);
-        else if (nerve) out.push(`Its nerve may fail: ${odds} to be ${{ pinned: 'pinned', back: 'driven back', routed: 'routed' }[nerve.as]}`);
+        if (nerve?.off) out.push(`May ${nerve.as === 'surrendered' ? 'surrender' : nerve.as === 'routed' ? 'be routed from' : 'be driven off'} ${nerve.off}: ${odds}`);
+        else if (nerve) out.push(`Its nerve may fail: ${odds} to ${{ pinned: 'be pinned', back: 'be driven back', routed: 'be routed', surrendered: 'surrender' }[nerve.as]}`);
         const fire = chanceOfFire(this.state, probe, target);
         if (fire) out.push(`Chance to start a fire: ${Math.round(fire * 100)}%`);
         if (this.lesson) out.push('');

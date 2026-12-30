@@ -209,7 +209,9 @@ export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): 
   if (nerve) {
     const fails = (1 - kill) * ((nerve.least + nerve.most) / 2);
     const left = (t.hp - damage) / 100;
-    if (nerve.as === 'routed') {
+    // whoever would surrender is as good as destroyed
+    if (nerve.as === 'surrendered') worth += fails * ((left * 1.6 + 0.8) * theirs * o.press * prize + dangerOf(o, t) * (1 - damage / t.hp) * DANGER);
+    else if (nerve.as === 'routed') {
       worth += fails * (left * theirs * 1.6 * (state.scenario.oldRout ? ROUTED : ROUTED_AWAY) * o.press + dangerOf(o, t) * (1 - damage / t.hp) * ROUTED);
       // and nobody on foot finishes it this turn
       if (!state.scenario.oldRout) runs = fails;
