@@ -14,7 +14,7 @@ import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
 import { ROSTER_ORDER } from '@setting/units';
-import { field, the, u } from './field';
+import { field, parts, the, u } from './field';
 
 const [US, THEM] = SIDES;
 // (of the war that the test runs with)
@@ -30,7 +30,7 @@ const line = (x: number) => [...[0, 1, 2, 3, 4].map((i) => guard(`g${i}`, x, 4 +
 const battle = (units: UnitSpec[], more: Partial<Scenario> = {}) => field(row, units, { objectives: [hill], turnLimit: 20, firstSide: US, routThreshold: { [US]: 0, [THEM]: 0 } as Record<Side, number>, ...more });
 const design = (s: GameState) => {
   nextAIAction(s);
-  return s.designs![s.active]!;
+  return parts(s.designs![s.active]!);
 };
 const turn = (s: GameState) => {
   for (let a = nextAIAction(s); a; a = nextAIAction(s)) performAction(s, a);

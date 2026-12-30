@@ -1,7 +1,8 @@
 // A small battle made for a test: the map as rows of letters (MAP_LEGEND in src/engine/data.ts) and the units on it.
 
 import { createGame, getUnit } from '../src/engine/rules';
-import type { GameState, Scenario, Side, Unit, UnitSpec, UnitType } from '../src/engine/types';
+import { hasPart } from '../src/engine/commander';
+import type { Design, GameState, Scenario, Side, Unit, UnitSpec, UnitType } from '../src/engine/types';
 
 export const u = (id: string, side: Side, x: number, y: number, type: UnitType = 'infantry', hp = 100): UnitSpec => ({ id, side, type, x, y, hp, name: id, leader: '' });
 
@@ -20,3 +21,6 @@ export const the = (state: GameState, id: string): Unit => {
   if (!unit) throw new Error(`${id} is gone`);
   return unit;
 };
+
+/** A commander's design with only those who have a part of their own in it: everybody else has orders as well, to support, to keep a post or to leave. */
+export const parts = (d: Design): Design => ({ ...d, tasks: Object.fromEntries(Object.entries(d.tasks).filter(([, t]) => hasPart(t))) });

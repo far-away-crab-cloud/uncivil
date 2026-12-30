@@ -2,7 +2,7 @@
 
 import { sideIn } from '../engine/sides';
 import { nextSpots, standingOrder } from '../engine/ai';
-import { isLed, spotOf } from '../engine/commander';
+import { hasPart, isLed, spotOf } from '../engine/commander';
 import { STRATEGIES } from '../engine/strategies';
 import type { Design, GameState, Point, Side, Task, Unit } from '../engine/types';
 
@@ -74,19 +74,19 @@ export const underUnit = ({ word, target }: Mark): string => (target && word !==
 
 /** The orders of a side as they are drawn: from its commander, and for whoever keeps the post the battle gave it, that. */
 export function marksOf(state: GameState, side: Side, foe = false): { line: string; marks: Mark[] } | null {
-  const design = isLed(state, side) ? state.designs?.[side] : undefined;
+  const design = isLed(state) ? state.designs?.[side] : undefined;
   // he says nothing before his first turn
   if (!design) return null;
   const marks: Mark[] = [];
   for (const unit of state.units) {
     if (unit.side !== side || unit.routed) continue;
     const task = design.tasks[unit.id];
-    if (task && !(foe && task.as === 'bait' && isTrap(design))) {
+    if (hasPart(task) && !(foe && task.as === 'bait' && isTrap(design))) {
       const to = spotOf(state, task.place);
       marks.push({ unit, word: orderWord(design, task), ...(to ? { to } : {}) });
       continue;
     }
-    if (task) continue;
+    if (hasPart(task)) continue;
     const { as, at } = standingOrder(state, unit);
     // under a commander, whoever has no task goes along with the main attack
     if (as === 'attack' && design.main) continue;

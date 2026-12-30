@@ -5,6 +5,7 @@
 import { performAction, type ActionOutcome, type UnitAction } from './engine/actions';
 import { getDifficulty, type Difficulty } from './engine/difficulty';
 import { crabTurn, liveCrabs, spawnCrab } from './engine/crab';
+import { hasPart } from './engine/commander';
 import { createGame, endTurn, type AdvancedRule } from './engine/rules';
 import { faceAll, FACINGS } from './engine/facing';
 import type { Design, GameResult, GameState, Scenario, Side, Task, Unit, UnitSpec } from './engine/types';
@@ -185,7 +186,7 @@ export class Recorder {
     const side = state.active;
     const design = state.designs?.[side];
     if (design?.turn !== state.turn) return;
-    const headOf = (d: Design): Head => [d.turn, PLANS.indexOf(d.plan), d.main ?? '', d.go ? 1 : 0, Object.entries(d.tasks).map(([id, t]) => [this.numberOf(id), TASKS.indexOf(t.as), t.place]), ...(d.strategy ? ([[d.strategy.id, d.strategy.go ? 1 : 0]] as [[string, number]]) : ([] as []))];
+    const headOf = (d: Design): Head => [d.turn, PLANS.indexOf(d.plan), d.main ?? '', d.go ? 1 : 0, Object.entries(d.tasks).filter(([, t]) => hasPart(t)).map(([id, t]) => [this.numberOf(id), TASKS.indexOf(t.as), t.place]), ...(d.strategy ? ([[d.strategy.id, d.strategy.go ? 1 : 0]] as [[string, number]]) : ([] as []))];
     const was = this.ordered[side];
     const head = headOf(design);
     const fresh = !was || JSON.stringify(headOf(was)) !== JSON.stringify(head);

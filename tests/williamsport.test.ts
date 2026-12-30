@@ -120,9 +120,9 @@ it('an army that leaves its trenches at once and runs for the ferry does not alw
   // before firing back took nerve it was 21, and 35 of 49 if it held the ridge. The nine were then 1236 to 1244, where it got away four times
   // since 1.0.1 (fire from a distance turns nobody, cavalry charges, friends help to capture) it gets away in 27 of the 49, and in three of these nine.
   // since muskets reach 2 tiles it gets away in seven of these nine: the real one did too
-  const winners = Array.from({ length: 9 }, (_, i) => run(1220 + i).result?.winner);
-  expect(winners.filter((w) => w === 'union').length).toBeGreaterThanOrEqual(1);
-}, 240_000); // nine whole games: 13 seconds alone, and over a minute on a computer that is busy with something else
+  // one is enough, so no more are played once it has been caught
+  expect(Array.from({ length: 9 }, (_, i) => 1220 + i).some((seed) => run(seed).result?.winner === 'union')).toBe(true);
+}, 240_000);
 
 it('outlines the landing and the bridge that are to be built, tile by tile until they are', () => {
   const s = createGame(BATTLES.find((b) => b.id === 'williamsport-1863')!, 1);

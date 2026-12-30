@@ -31,6 +31,8 @@ How the computer decides what a unit does: where it goes, whom it attacks, and w
 
 5. **With which strategy** ([STRATEGIES.md](STRATEGIES.md)): the one of a shared list that fits the ground, his army and the enemy best, or none.
 
+**Nobody is without orders** (`everyone`). Whoever has no part of its own in the design is told to go along with the attack (`support`), to keep to what the battle has written for it (`post`), or to make for the way out (`leave`), and so is whoever comes up later. There is no way to switch the commander off, and a test goes through every battle to see that no unit is left out. He steps aside only while a giant crab is about, and in the tutorial.
+
 What each unit does is still scored tile by tile, below, with its task in mind: it makes for the place it was given, waits if the army does, and an attack on somebody who is farther from that place than itself, and more than 2 tiles away, is worth 3 points less. Guns, engineers and whoever has no task go along with the main attack. A unit that waits and that the enemy can get at already may attack from where it is, but goes no deeper among them.
 
 - **The orders written into a battle come first.** Only units with an `attack` order get a task. That is also the order of a unit that has none written down.

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction, settleDesign } from '../src/engine/ai';
-import { calledTo, comingFor, HELP, mannerOf, setCommander, USUAL } from '../src/engine/commander';
+import { calledTo, comingFor, HELP, mannerOf, USUAL } from '../src/engine/commander';
 import { packState, unpackState } from '../src/engine/keep';
 import { createGame, endTurn, manhattan, STANDARD_RULES } from '../src/engine/rules';
 import { otherSide, SIDE } from '../src/engine/sides';
@@ -10,8 +10,8 @@ import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { marksOf, orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
 import { BATTLES } from '@setting/scenario/index';
-import { SIDES } from '../src/engine/sides';
-import { field, the, u } from './field';
+import { enterEra, SIDES } from '../src/engine/sides';
+import { field, parts, the, u } from './field';
 
 const [US, THEM] = SIDES;
 const open = (w: number, h = 7) => Array.from({ length: h }, () => '.'.repeat(w));
@@ -21,7 +21,7 @@ const battle = (w: number, units: UnitSpec[], more: Partial<Scenario>) => field(
 /** What the side to move means to do, once it has chosen its first action. */
 const design = (s: GameState) => {
   nextAIAction(s);
-  return s.designs![s.active]!;
+  return parts(s.designs![s.active]!);
 };
 const turn = (s: GameState) => {
   for (let a = nextAIAction(s); a; a = nextAIAction(s)) performAction(s, a);
@@ -153,20 +153,10 @@ describe("The computer's commander", () => {
     expect(s.rngState).toBe(luck);
     const again = strung();
     unpackState(again, packState(s));
-    expect(again.designs![US]).toEqual(d);
+    expect(parts(again.designs![US]!)).toEqual(d);
     expect(nextAIAction(again)).toEqual(nextAIAction(s));
   });
 
-  it('can be switched off, for measuring', () => {
-    setCommander(false);
-    try {
-      const s = strung();
-      nextAIAction(s);
-      expect(s.designs).toBeUndefined();
-    } finally {
-      setCommander(true);
-    }
-  });
 });
 
 describe('The commander of an army that has nothing to take', () => {
@@ -274,5 +264,26 @@ describe('How a general leads', () => {
         expect(MANNERS[id], `${b.id}: ${id}`).toBeDefined();
         expect(b.characters.find((c) => c.id === id)?.side, `${b.id}: ${id}`).toBe(side);
       }
+  });
+});
+
+describe('Nobody is without a commander', () => {
+  it.each(BATTLES.map((b) => [b.id, b] as const))('%s: every unit of both sides has its orders from him, those still to come too', (_, b) => {
+    enterEra(b.firstSide);
+    for (const side of SIDES) {
+      const s = createGame({ ...b, advanced: [...STANDARD_RULES] }, 1);
+      s.units.push(...createGame({ ...b, units: b.reinforcements.flatMap((r) => r.units), reinforcements: [] }, 1).units);
+      s.active = side;
+      settleDesign(s);
+      expect(s.units.filter((x) => x.side === side && !s.designs?.[side]?.tasks[x.id]).map((x) => x.id)).toEqual([]);
+    }
+  });
+
+  it('gives orders to whoever comes up after he has made his plan', () => {
+    const s = battle(16, [u('a', US, 3, 4)], { objectives: [goal('hill', 12, 3)] });
+    settleDesign(s);
+    s.units.push({ ...s.units[0], id: 'late', x: 1, y: 1 });
+    settleDesign(s);
+    expect(s.designs![US]!.tasks.late).toBeDefined();
   });
 });
