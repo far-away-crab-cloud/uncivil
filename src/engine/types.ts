@@ -701,6 +701,8 @@ export interface GameState {
   /** Strength each side has put on the field so far (for rout checks). */
   fielded: Record<Side, number>;
   firedEvents: Set<string>;
+  /** In historical mode the computer's units keep to the orders that the battle gives them, whatever strategy their commander picks. */
+  asOrdered?: boolean;
   result: GameResult | null;
   /** The weather now (engine/weather.ts). None in a lesson, and in replays from before it changed. */
   sky?: Sky;
@@ -771,8 +773,8 @@ export interface Design {
   main: string | null;
   /** Whether they go in. If not, they gather out of the enemy's reach. */
   go: boolean;
-  /** The strategy he has picked for this ground and these armies (engine/strategies.ts), whether its second part has begun, and since which turn he has it. Unset with none. */
-  strategy?: { id: string; go: boolean; since: number };
+  /** The strategy he has picked for this ground and these armies (engine/strategies.ts), whether its second part has begun, since which turn he waits for that, and who is put aside for it. Unset with none. */
+  strategy?: { id: string; go: boolean; since: number; who?: string[] };
   /** The turn from which they have waited, and whether the first of them are up. */
   since: number;
   near?: boolean;

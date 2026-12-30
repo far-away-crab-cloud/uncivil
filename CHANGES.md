@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.6.0
+
+- **Two more strategies for the computer's commanders.** **Reserve strike**, for an attacker with 8 units or more and men to spare: the best quarter of them wait until a part of the enemy's line is worn, and go in there together. **Counterstroke**, for a defender: once the enemy has lost a third of his army, the units that can be spared leave their posts and attack.
+- **Pin and flank is for the whole army.** Units with a post join in, and riders go around the end that is nearer to them, or around both ends at once.
+- **Historical mode is there in every battle.** With it, the computer's units keep to the orders their battle gives them, whatever strategy their commander picks.
+- **Riders are the last to be left behind** to guard a place.
+
 ## 2.5.0
 
 - **The computer's commanders can pick a strategy** that fits the ground and the two armies. The first is **pin and flank**: the foot holds the enemy's line, and the riders wait behind it, then go around the line together to the objective. It can happen in any battle where an army has 3 units of riders and 4 on foot free to attack.

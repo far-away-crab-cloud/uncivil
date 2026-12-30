@@ -15,7 +15,7 @@ import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import { crabAlive } from './crab';
 import { can } from './kinds';
 import { coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan } from './rules';
-import { pickStrategy } from './strategies';
+import { pickStrategy, STAY_BEHIND } from './strategies';
 import type { AIOrder, Design, GameState, Objective, Point, Side, Task, Unit, UnitType } from './types';
 
 /** How an army is led. */
@@ -221,6 +221,21 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
     if (able.length < 2 || sum(able.map((p) => p.u)) < strengthOf(e) * odds) continue;
     for (const { u } of able) design.tasks[u.id] = { place: e.id, as: 'strike' };
   }
+  // who stays with a place when the others leave their posts for a strategy: some of those within a turn of it, the nearest
+  const stay = new Set(places.flatMap((o) => [...guards.get(o)!].sort((a, b) => manhattan(a, o) - manhattan(b, o) || (a.id < b.id ? -1 : 1)).slice(0, Math.ceil(guards.get(o)!.length / STAY_BEHIND))));
+  // once he goes around the enemy the whole army is in it: those with a post too, even one to be kept until some turn, but for works. The riders go around whichever end
+  // is the shorter way for them, so an army with riders on both wings closes on him from both sides
+  if (!state.asOrdered && design.plan === 'take' && design.main && design.strategy?.id === 'flank')
+    for (const u of units) {
+      const o = u.order;
+      if (u.side !== side || !inLine(u) || design.tasks[u.id] || dugIn(state, u) || stay.has(u) || staff.orderOf(u) !== o || (o.kind !== 'hold' && o.kind !== 'defend') || o.hunt || o.give !== undefined || (o.kind === 'defend' && o.then)) continue;
+      design.tasks[u.id] = { place: design.main, as: can(u.type, 'rides') ? 'flank' : 'take' };
+    }
+  // those who can be spared from their posts, but not from works, nor those who stay with a place: the nearest to it
+  if (design.plan === 'keep' && !state.asOrdered) {
+    const spare = posted.filter((p) => !design.tasks[p.u.id] && !dugIn(state, p.u) && settled(p) && !stay.has(p.u)).map((p) => p.u);
+    pickStrategy(state, side, design, { id: '', x: 0, y: 0 }, spare);
+  }
 }
 
 /**
@@ -259,7 +274,9 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
   const manner = mannerOf(state, side);
   Object.assign(design, { main: null, go: false });
   const left = state.scenario.turnLimit + (state.crabTurns ?? 0) - state.turn;
-  let free = state.units.filter((u) => u.side === side && inLine(u) && staff.orderOf(u).kind === 'attack');
+  // who left a post for a strategy is in the attack from then on
+  const joined = (u: Unit): boolean => !state.asOrdered && ['take', 'flank'].includes(before?.tasks[u.id]?.as ?? '');
+  let free = state.units.filter((u) => u.side === side && inLine(u) && (staff.orderOf(u).kind === 'attack' || (staff.orderOf(u) === u.order && joined(u))));
   const turnsTo = (u: Unit, o: Point): number => (staff.field(u.type, [o]).get(key(u.x, u.y)) ?? Infinity) / UNIT_STATS[u.type].move;
   const nearest = (o: Point, most = Infinity) =>
     free.map((u) => ({ u, t: turnsTo(u, o) })).filter((x) => x.t <= most).sort((a, b) => a.t - b.t || (a.u.id < b.u.id ? -1 : 1));
@@ -273,8 +290,9 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
   for (const o of state.objectives) {
     if (!(o.owner === side && o.capturedBy !== side) && !(o.capturedBy === side && hasFallen(state, o))) continue;
     const coming = state.units.filter((e) => e.side !== side && inLine(e) && turnsTo(e, o) <= 2);
-    let short = sum(coming) - sum(state.units.filter((u) => u.side === side && inLine(u) && !free.includes(u) && manhattan(u, o) <= AROUND));
-    for (const { u } of nearest(o, 3)) {
+    let short = sum(coming) - sum(state.units.filter((u) => u.side === side && inLine(u) && !free.includes(u) && turnsTo(u, o) <= 1));
+    // riders last: they are worth more in the attack
+    for (const { u } of nearest(o, 3).sort((a, b) => Number(can(a.u.type, 'rides')) - Number(can(b.u.type, 'rides')))) {
       if (short <= 0 || spare <= 0) break;
       if (before?.tasks[u.id]?.as === 'flank') continue; // who has a part in a strategy keeps it
       give(u, { place: o.id, as: 'keep' });

@@ -95,6 +95,10 @@ describe('a controller', () => {
     expect(leap(spots[0], spots, 1, 0)).toBe(spots[2]);
     expect(leap(spots[0], spots, 0, 1)).toBe(spots[1]);
     expect(leap(spots[0], spots, -1, 0)).toBeNull();
+    // the main menu: from a button to the next in the row, not to the link under it; and what is aside when nothing is ahead
+    const [button, next, link] = [{ x: 484, y: 590 }, { x: 795, y: 590 }, { x: 522, y: 675 }];
+    expect(leap(button, [link, next], 1, 0)).toBe(next);
+    expect(leap(button, [link], 1, 0)).toBe(link);
   });
 });
 

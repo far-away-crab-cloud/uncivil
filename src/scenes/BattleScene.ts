@@ -571,8 +571,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   init(data: BattleOptions) {
+    this.battleId = data.replay?.battle ?? data.battle ?? BATTLES[0].id;
+    enterEra(battleById(this.battleId).firstSide); // first of all: the menu may have been in another era, and FIRST is somebody else there
     this.playMode = data.mode ?? FIRST;
-    this.battleId = data.battle ?? BATTLES[0].id;
     this.campaign = data.campaign ?? false;
     this.plan = data.plan ?? WAR;
     if (this.campaign) chooseCampaign(this.plan);
@@ -1321,9 +1322,13 @@ export class BattleScene extends Phaser.Scene {
     this.skipMoot(); // e.g. its target is already beaten
     this.refreshLessons();
     if (this.lesson) return this.showLesson();
+    await this.lessonOver();
+  }
+
+  private lessonOver() {
     this.hintText?.setText('');
-    this.state.result = { winner: this.state.active, reason: 'lesson', detail: 'You know how to lead every kind of unit, take objectives and give marching orders.' };
-    await this.gameOver();
+    this.state.result = { winner: this.state.active, reason: 'lesson', detail: 'You know what it takes to lead an army into its first battle.' };
+    return this.gameOver();
   }
 
   /** Pass over steps that can no longer be done. */
@@ -1520,8 +1525,13 @@ export class BattleScene extends Phaser.Scene {
     this.planArrows.clear();
     if (this.lesson && this.controllers[this.state.active] === 'human') {
       this.step++;
-      this.hintText?.setText('Watch what the enemy does.');
       this.lessonG?.clear();
+      if (!this.lesson) {
+        // the last step was to end the turn: nobody moves any more, and the day does not run out
+        this.refreshLessons();
+        return this.lessonOver();
+      }
+      this.hintText?.setText('Watch what the enemy does.');
     }
     await this.runMarches();
     this.hasten(false);
@@ -1739,6 +1749,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.player) return this.runReplay(this.player);
     this.mode = 'busy';
     this.refreshPanel();
+    this.state.asOrdered = getHistorical() || undefined;
     const scripted = new Set<string>();
     if (!this.state.scenario.tutorial && !this.replaying()) settleDesign(this.state);
     for (;;) {
@@ -4106,6 +4117,7 @@ export class BattleScene extends Phaser.Scene {
   private hearScouts() {
     const { plans, active, turn } = this.state;
     if (this.controllers[active] !== 'human' || this.controllers[otherSide(active)] !== 'ai') return;
+    this.state.asOrdered = getHistorical() || undefined;
     if (plans?.turn !== turn || plans.side === active) settlePlans(this.state);
   }
 

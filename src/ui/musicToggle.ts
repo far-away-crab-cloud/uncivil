@@ -218,7 +218,7 @@ const HELP: Record<string, string> = {
   'Turn banner duration': 'How long the banner that opens each of your turns stays up: 2 to 7 seconds. At the far end, Click, it stays until you click or press Space. A click or the space bar always sends it away early.',
   'Unit text duration': 'How long words and damage numbers over units stay up, such as Charge! and Driven back!: 1 to 5 seconds. The game does not wait for them. With computer turns set to Instant, they are not shown for its moves.',
   'Skip dialog': 'Leaves out the conversations between commanders. Orders, turn banners and the battle log still appear.',
-  'Historical mode': 'Click one of your units to see a gold line to where it really went next, with a note on what it was doing.',
+  'Historical mode': "The computer's units keep to the orders their battle gives them, whatever strategy their commander picks. Where it is known, click one of your units to see a gold line to where it really went next, with a note on what it was doing.",
   'Skip historical notes': 'In historical mode, keeps the gold lines but leaves out the notes that explain them.',
   'Phone layout': 'Shows the menus and battles in the way made for phones: large buttons, a map that fills the screen, to drag and pinch, and details that slide up from the bottom. Off shows everything as on a computer.',
   'Color filter': 'For colorblind players: changes the colors of the whole game so that they are easier to tell apart, the two sides above all. Try them out with the list open. If a filter is too much, lower its strength. Videos of replays are made without it.',
@@ -272,7 +272,7 @@ function tickBox(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, cx: n
   return { draw };
 }
 
-/** Why Historical mode can't be used here, if it can't: the battle being played, or every battle of the war, has no record of where its units really went. */
+/** Why there are no historical notes here, if there are none: the battle being played, or every battle of the war, has no record of where its units really went. */
 const noHistory = (battle?: BattleHooks): string | undefined =>
   (battle ? battle.history : hasHistory(undefined, BATTLES)) ? undefined : battle ? 'Not in this battle: nobody wrote down where each of its units went.' : 'Not in this game: nobody wrote down where the units of its battles went.';
 
@@ -652,7 +652,7 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
     });
   });
   submenu(at.history, 'Historical', 2, (rows, row) => {
-    rows.addSwitch(row(0), 'Historical mode', getHistorical, setHistorical, noHistory(battle));
+    rows.addSwitch(row(0), 'Historical mode', getHistorical, setHistorical);
     rows.addSwitch(row(1), 'Skip historical notes', getSkipNotes, setSkipNotes, noHistory(battle));
   });
   const retime = (f: TimeFormat) => {
@@ -936,7 +936,7 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
       write();
       words(row(2), 'Dialog style', DIALOG_STYLES, getTypeDialog, setTypeDialog);
       flip(row(3), 'Skip dialog', getSkipDialog, setSkipDialog);
-      flip(row(4), 'Historical mode', getHistorical, setHistorical, noHistory(battle));
+      flip(row(4), 'Historical mode', getHistorical, setHistorical);
       flip(row(5), 'Skip historical notes', getSkipNotes, setSkipNotes, noHistory(battle));
       label(row(6), 'Turn banner duration');
       const stays = value(row(6));

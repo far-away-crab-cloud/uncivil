@@ -11,7 +11,7 @@ import { isShooter, throwsLeft } from './hits';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
 import { calledTo, designOf, taskOf } from './commander';
-import { isPinned } from './strategies';
+import { FLANK, isPinned } from './strategies';
 import { inPersonWith } from './history';
 import { coverAt,
   hasFallen,
@@ -109,21 +109,18 @@ function spread(state: GameState, type: UnitType, goals: Point[], more?: Map<str
   return dist;
 }
 
-/** What a tile that an enemy stands on, or beside or near, is longer for riders who go round him: less where he is pinned. */
-const ROUND = { on: 8, near: 3, pinned: 1 };
-
 /** How far every tile is from a place for riders who go round the enemy's line instead of through it. */
 function fieldRound(state: GameState, u: Unit, to: Point): Map<string, number> {
   const costs = new Map<string, number>();
   for (const e of enemiesOf(state, u.side)) {
     if (!fights(e) || e.routed || manhattan(e, to) <= 1) continue;
-    const near = isPinned(state, e) ? ROUND.pinned : ROUND.near;
-    for (let dy = -2; dy <= 2; dy++)
-      for (let dx = -2; dx <= 2; dx++) {
+    const near = isPinned(state, e) ? FLANK.way.pinned : FLANK.way.near;
+    for (let dy = -FLANK.near; dy <= FLANK.near; dy++)
+      for (let dx = -FLANK.near; dx <= FLANK.near; dx++) {
         const d = Math.abs(dx) + Math.abs(dy);
-        if (d > 2) continue;
+        if (d > FLANK.near) continue;
         const k = key(e.x + dx, e.y + dy);
-        costs.set(k, (costs.get(k) ?? 0) + (d ? near : ROUND.on));
+        costs.set(k, (costs.get(k) ?? 0) + (d ? near : FLANK.way.on));
       }
   }
   return spread(state, u.type, [to], costs);
@@ -167,7 +164,12 @@ function aboutToLose(state: GameState, side: Side): { x: number; y: number } | t
 /** What a unit goes by: its battle's order as it stands, or for one with a post, where its commander has called it. */
 function effectiveOrder(state: GameState, u: Unit): AIOrder {
   const order = battleOrder(state, u);
-  if (order !== u.order || (order.kind !== 'hold' && order.kind !== 'defend')) return order;
+  if (order !== u.order || !['hold', 'defend', 'attack'].includes(order.kind)) return order;
+  const design = state.designs?.[u.side];
+  const as = design?.turn === state.turn ? design.tasks[u.id]?.as : undefined;
+  if (order.kind === 'attack') {
+    if (as !== 'strike') return order;
+  } else if (as === 'take' || as === 'flank' || as === 'reserve') return { kind: 'attack' }; // taken from its post for the main attack
   const called = calledTo(state, u);
   return called ? { kind: 'defend', ...called } : order;
 }
@@ -310,10 +312,6 @@ const ELSEWHERE = 0.4;
 const WAITS = 3;
 /** What a fight away from the place a unit is to take counts less. */
 const ASTRAY = 3;
-/** What each tile more than 2 between riders who go round the enemy together costs. */
-const APART = 1.5;
-/** What an attack is worth less to them while they still wait for the enemy to be pinned. */
-const EARLY = 12;
 /** An army's commander: what each man short of a guard of 3 costs him where as many enemies could get at him, and how badly hurt he falls back. */
 const UNGUARDED = 3;
 const GUARD = 3;
@@ -960,7 +958,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       // civilians, and engineers, who are too few to fight a line of battle
       pos -= threatAt(state, u, tile) * (can(u.type, 'builds') ? 2 : can(u.type, 'signals') || !fights(u) ? 3 : 0.4) * (1 - stars / 4);
     }
-    if (pack.length) pos -= Math.max(0, Math.min(...pack.map((v) => manhattan(v, tile))) - 2) * APART;
+    if (pack.length) pos -= Math.max(0, Math.min(...pack.map((v) => manhattan(v, tile))) - FLANK.apart) * FLANK.straying;
     if (leads && !overdue) pos -= leaderAt(state, u, tile);
     // the unit its army cannot fight on without keeps out of what could be done to it next turn
     if (isHeart(state, u)) pos -= threatAt(state, u, tile) * HEART * (1 - stars / 4);
@@ -1009,7 +1007,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       // a fight that does nothing for the place it is to take is worth less, unless he is beside it, or nearer to the place than it is
       if (task?.as === 'take' && task.place && !on && manhattan(t, u) > 2 && manhattan(t, task.place) > manhattan(u, task.place)) s -= ASTRAY;
       // those who wait to ride round him start no fight of their own, and once they ride they do not stop for whoever stands along the way
-      if (round && task!.waits && manhattan(t, u) > 1) s -= EARLY;
+      if (round && task!.waits && manhattan(t, u) > 1) s -= FLANK.early;
       if (round && !task!.waits && !on && !isHeart(state, t) && manhattan(t, u) > 1 && manhattan(t, round) > 2) s -= ASTRAY;
       if (s > bestAttack) {
         bestAttack = s;
