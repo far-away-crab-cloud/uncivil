@@ -19,8 +19,8 @@ const BAIT_WORDS: Record<string, string> = { recon: 'Scout', converge: 'Flank' }
 const HOLDS = ['narrows', 'crest'];
 
 /** What it says on a unit. Those who are to take the main place wait until the army goes in. */
-export const orderWord = (design: Design, task: Task): string =>
-  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'bait' ? (BAIT_WORDS[design.strategy?.id ?? ''] ?? 'Bait') : task.as === 'back' ? (HOLDS.includes(design.strategy?.id ?? '') ? 'Hold' : 'Fall back') : task.as === 'flank' ? (!design.strategy?.go ? ASSEMBLE : design.strategy.id === 'middle' ? 'Break through' : 'Flank') : task.as === 'fight' ? (design.go ? 'Attack' : ASSEMBLE) : task.place === design.main && !design.go ? ASSEMBLE : 'Take';
+export const orderWord = (design: Design, task: Task, unit?: string): string =>
+  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'bait' ? (design.strategy?.id === 'crossing' && design.strategy.go && !design.strategy.who?.includes(unit ?? '') ? 'Cross' : BAIT_WORDS[design.strategy?.id ?? ''] ?? 'Bait') : task.as === 'back' ? (HOLDS.includes(design.strategy?.id ?? '') ? 'Hold' : 'Fall back') : task.as === 'flank' ? (!design.strategy?.go ? ASSEMBLE : design.strategy.id === 'middle' ? 'Break through' : 'Flank') : task.as === 'fight' ? (design.go ? 'Attack' : ASSEMBLE) : task.place === design.main && !design.go ? ASSEMBLE : 'Take';
 
 export type LineKind = 'goes' | 'waits' | 'next' | 'attacks';
 
@@ -41,6 +41,7 @@ export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
   ['Flank', 'Goes around the enemy to the objective.'],
   ['Break through', 'Rides through a gap in the enemy\'s line to the objective.'],
   ['Scout', 'Goes up to the enemy to find out what he is up to.'],
+  ['Cross', 'Goes over the river, and holds the ground beyond it for the others.'],
   ['Bait', 'Draws enemies away from their line.'],
   ['Fall back', 'Goes back, out of the enemy\'s reach.'],
   ['Hold', 'Keeps its place.'],
@@ -68,7 +69,7 @@ export function orderLine(state: GameState, side: Side, design: Design, foe = fa
   if (!place) return said('nothing left to take', more);
   const round = [
     ...(count('flank') ? [`${count('flank')} to ${design.strategy?.id === 'middle' ? 'ride through' : 'flank'}${design.strategy?.go ? '' : ' later'}`] : []),
-    ...(count('bait') ? [`${count('bait')} ${{ recon: 'to scout', converge: 'on the way round' }[design.strategy?.id ?? ''] ?? 'as bait'}`] : []),
+    ...(count('bait') ? [`${count('bait')} ${{ recon: 'to scout', converge: 'on the way round', crossing: design.strategy?.go ? 'at the river' : 'at the other crossing' }[design.strategy?.id ?? ''] ?? 'as bait'}`] : []),
   ];
   if (design.strategy?.id === 'stop') return said(`hold what is taken${by}`, [...(count('take') ? [`${count('take')} to attack`] : []), `${count('keep')} to hold`, ...more]);
   return said(`${design.go ? 'take' : 'assemble for'} ${place}${by}`, [`${count('take')} to attack`, ...round, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : []), ...more]);
@@ -91,7 +92,7 @@ export function marksOf(state: GameState, side: Side, foe = false): { line: stri
     const task = design.tasks[unit.id];
     if (hasPart(task) && !(foe && task.as === 'bait' && isTrap(design))) {
       const to = spotOf(state, task.place);
-      marks.push({ unit, word: orderWord(design, task), ...(to ? { to } : {}) });
+      marks.push({ unit, word: orderWord(design, task, unit.id), ...(to ? { to } : {}) });
       continue;
     }
     if (hasPart(task)) continue;

@@ -777,8 +777,8 @@ export interface Design {
   main: string | null;
   /** Whether they go in. If not, they gather out of the enemy's reach. */
   go: boolean;
-  /** The strategy he has picked for this ground and these armies (engine/strategies.ts), whether its second part has begun, since which turn he waits for that, who is put aside for it, and the end of the enemy's line that his riders do not go around, as two corners: from its middle to the side of the map, and back to the edge behind it. Unset with none. */
-  strategy?: { id: string; go: boolean; since: number; who?: string[]; shut?: [Point, Point] };
+  /** The strategy he has picked for this ground and these armies (engine/strategies.ts), whether its second part has begun, since which turn he waits for that, who is put aside for it, and the end of the enemy's line that his riders do not go around, as two corners: from its middle to the side of the map, and back to the edge behind it, or the crossing it is about. Unset with none. */
+  strategy?: { id: string; go: boolean; since: number; who?: string[]; shut?: [Point, Point]; at?: Point };
   /** The attack whose second part ran last turn, and how often one has ended without its place, by strategy and place: twice is enough (strategies.ts). */
   ran?: { id: string; place: string };
   failed?: Record<string, number>;

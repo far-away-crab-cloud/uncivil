@@ -10,7 +10,7 @@ import { GIVE_CUT, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BEING, CONVERGE, COUNTER, CREST, DELAY, DRAW, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BEING, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
 import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -815,6 +815,48 @@ describe('Holding the narrows', () => {
   });
 });
 
+describe('Forcing a crossing', () => {
+  // a river from top to bottom, with a bridge at each of these
+  const water = (bridges: number[]) => row.map((r, y) => `${r.slice(0, 10)}${bridges.includes(y) ? 'B' : 'w'}${r.slice(11)}`);
+  const ours = [2, 3, 4, 5, 6, 7, 8, 9].map((y, i) => man(`f${i}`, US, 5, y));
+  const his = [guard('g0', 12, 1), guard('g1', 12, 2), guard('g2', 13, 1), guard('g3', 13, 2), guard('last', 20, 6)];
+  const army = (bridges = [1, 9], units: UnitSpec[] = [...ours, ...his]) => field(water(bridges), units, { objectives: [hill], turnLimit: 20, firstSide: US });
+
+  it('threatens the crossing that is guarded, and goes over at the other', () => {
+    const s = army();
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'crossing', go: true, at: { x: 10, y: 9 }, who: ['f0', 'f1'] });
+    for (const [id, t] of Object.entries(d.tasks).filter(([id]) => id.startsWith('f'))) {
+      const [x, y] = t.place.split(',').map(Number);
+      if (d.strategy!.who!.includes(id)) expect([x < 10, manhattan({ x, y }, { x: 10, y: 1 }) <= CROSS.shows + 1]).toEqual([true, true]);
+      else expect([x > 10, manhattan({ x, y }, { x: 10, y: 9 }) <= CROSS.holds + 2]).toEqual([true, true]);
+    }
+    expect([orderWord(d, d.tasks.f0, 'f0'), orderWord(d, d.tasks.f7, 'f7')]).toEqual(['Bait', 'Cross']);
+  });
+
+  it('gets the army over, and then goes for the place', () => {
+    const s = army();
+    for (let n = 0; n < 8 && !s.result; n++) {
+      if (s.active === US) turn(s);
+      endTurn(s);
+    }
+    expect(s.units.filter((x) => x.side === US && x.x > 10).length).toBeGreaterThanOrEqual(ours.length / 2);
+    if (s.active !== US) endTurn(s);
+    expect(design(s).strategy?.id).not.toBe('crossing');
+  });
+
+  it('waits while both are guarded', () => {
+    const s = army([1, 9], [...ours, ...his, ...[8, 9, 10].flatMap((y) => [guard(`s${y}`, 11, y), guard(`t${y}`, 12, y)]), ...[0, 2, 3].map((y) => guard(`u${y}`, 11, y))]);
+    expect(design(s).strategy).toMatchObject({ id: 'crossing', go: false });
+  });
+
+  it('is not for one crossing, two close together, or an army that is over', () => {
+    expect(design(army([9])).strategy?.id).not.toBe('crossing');
+    expect(design(army([6, 9])).strategy?.id).not.toBe('crossing');
+    expect(design(army([1, 9], [...ours.map((x, i) => (i < 4 ? { ...x, x: 14 } : x)), ...his])).strategy?.id).not.toBe('crossing');
+  });
+});
+
 describe('Mobile defense', () => {
   const army = (foes: [number, number][], more: Partial<Scenario> = {}, ours = 6) =>
     battle([...Array.from({ length: ours }, (_, i) => post(`h${i}`, 14, 2 + i)), ...foes.map(([x, y], i) => man(`e${i}`, THEM, x, y))], { objectives: [camp], ...more });
@@ -945,6 +987,13 @@ describe('STRATEGIES.md and the game', () => {
     `a tile past the other end counts as ${FLANK.way.other} tiles longer. Only an army ${FLANK.both} times as strong as the enemy line goes around both`,
     `the enemy has at least ${CREST.guns} guns and no fewer than we have, at least ${CREST.foot} of our free infantry units have a hill within ${CREST.hill} tiles of their posts to stand behind, and no enemy is within ${CREST.clear} tiles`,
     `the enemies within ${CREST.near} tiles of the hills, no more than ${CREST.pack} on the same one`,
+    `at least ${CROSS.army} attacking units, no more than a ${['', '', 'half', 'third', 'quarter'][CROSS.over]} of our army on the enemy's side`,
+    `at least two bridges or fords, ${CROSS.apart} tiles or more apart`,
+    `the weakest enemies within ${CROSS.guards} tiles`,
+    `a ${['', '', 'half', 'third', 'quarter'][CROSS.share]} of the attacking units, those closest to the other crossing`,
+    `about ${CROSS.shows} tiles in front of it`,
+    `the others are ${CROSS.odds} times as strong as the enemies within ${CROSS.guards} tiles of the crossing`,
+    `up to ${CROSS.holds} tiles beyond the crossing`,
     `at least ${NARROWS.odds} times as strong as ours, and every route from his units to the objectives we defend goes through a gap of ${NARROWS.width} tiles at most, at least ${NARROWS.away} tiles from those objectives`,
     `at least ${NARROWS.ranks} free units for each tile of the gap`,
     `at least ${MOBILE.force} free units, a line ${MOBILE.least} to ${MOBILE.most} times as strong as the enemy's and on average at least as fast as his, and no enemy within ${MOBILE.clear} tiles`,

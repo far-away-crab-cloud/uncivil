@@ -31,6 +31,8 @@ export interface Look {
   has?: string;
   /** Those he has put aside for its second part. */
   who?: string[];
+  /** The spot it is about, if it has to stay the same one all the time. */
+  at?: Point;
 }
 
 interface Strategy {
@@ -60,6 +62,8 @@ interface Strategy {
   counts: (look: Look) => boolean;
   /** Who does the second part, if they have to be the same ones all the time. */
   picks?: (look: Look) => string[];
+  /** The spot it is about, if it has to stay the same one all the time. */
+  spot?: (look: Look) => Point | undefined;
   /** The end of the enemy's line that his riders do not go around. It stays the same once the second part has begun. */
   shut?: (look: Look) => [Point, Point] | undefined;
   /** What those who do the second part are to do, before it begins and then. */
@@ -501,9 +505,15 @@ const CROSSINGS: Terrain[] = ['ford', 'bridge'];
 /** The enemies who are over the river or on a crossing, and those still on the other bank. Null where no water lies between. */
 function banks({ state, side, foes }: Look): { over: Unit[]; beyond: Unit[] } | null {
   const from = kept(state, side)[0];
-  if (!from || !foes.length) return null;
+  const bank = from && foes.length ? bankOf(state, from, foes[0]) : null;
+  if (!bank) return null;
+  const over = foes.filter((e) => bank.has(key(e.x, e.y)) || CROSSINGS.includes(terrainAt(state, e.x, e.y)));
+  return { over, beyond: foes.filter((e) => !over.includes(e)) };
+}
+/** All the ground on this tile's side of the river, for a unit like that one. Nothing without a crossing. */
+function bankOf(state: GameState, from: Point, who: Unit): Set<string> | null {
   const { width, height } = state.scenario;
-  const shut = (x: number, y: number) => CROSSINGS.includes(terrainAt(state, x, y)) || !isFinite(TERRAIN[terrainAt(state, x, y)].cost[foes[0].type]);
+  const shut = (x: number, y: number) => CROSSINGS.includes(terrainAt(state, x, y)) || !isFinite(TERRAIN[terrainAt(state, x, y)].cost[who.type]);
   const bank = new Set([key(from.x, from.y)]);
   let crossing = false;
   for (const todo: Point[] = [from]; todo.length; ) {
@@ -517,16 +527,14 @@ function banks({ state, side, foes }: Look): { over: Unit[]; beyond: Unit[] } | 
       }
     }
   }
-  if (!crossing) return null;
-  const over = foes.filter((e) => bank.has(key(e.x, e.y)) || CROSSINGS.includes(terrainAt(state, e.x, e.y)));
-  return { over, beyond: foes.filter((e) => !over.includes(e)) };
+  return crossing ? bank : null;
 }
 
-/** How many crossings the enemy holds: he is on one or beside it, and nobody of ours is on it. Tiles side by side are the same one. */
-function crossingsHeld({ state, side, foes }: Look): number {
+/** Every crossing of the map, as its tiles. Tiles side by side are the same one. */
+function crossingsOf(state: GameState): Point[][] {
   const { width, height } = state.scenario;
   const seen = new Set<string>();
-  let held = 0;
+  const all: Point[][] = [];
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       if (seen.has(key(x, y)) || !CROSSINGS.includes(terrainAt(state, x, y))) continue;
@@ -538,10 +546,13 @@ function crossingsHeld({ state, side, foes }: Look): number {
           seen.add(key(a, b));
           tiles.push({ x: a, y: b });
         }
-      if (tiles.some((p) => off(p, foes) <= RIVER.holds) && !oursInLine(state, side).some((u) => tiles.some((p) => p.x === u.x && p.y === u.y))) held++;
+      all.push(tiles);
     }
-  return held;
+  return all;
 }
+/** How many crossings the enemy holds: he is on one or beside it, and nobody of ours is on it. */
+const crossingsHeld = ({ state, side, foes }: Look): number =>
+  crossingsOf(state).filter((tiles) => tiles.some((p) => off(p, foes) <= RIVER.holds) && !oursInLine(state, side).some((u) => tiles.some((p) => p.x === u.x && p.y === u.y))).length;
 
 /** Selling ground for time, in numbers. */
 export const DELAY = {
@@ -820,6 +831,46 @@ function crests(look: Look): { u: Unit; hill: Point; to: Point }[] {
   });
 }
 const gunsOf = (state: GameState, side: Side): number => state.units.filter((u) => u.side === side && UNIT_STATS[u.type].guns).length;
+
+/** Forcing a crossing, in numbers. */
+export const CROSS = {
+  /** How many units it takes, how many of them have to be on the wrong side of the river (one in so many may be over), and one in how many threatens the other crossing. */
+  army: 6,
+  over: 4,
+  share: 4,
+  /** How far apart the two crossings are at the least, how near one an enemy guards it, and how many times as strong as those who guard it the others have to be. */
+  apart: 5,
+  guards: 3,
+  odds: 1.5,
+  /** How near the other crossing they show themselves, and how far beyond the crossing the first ones over make their stand. */
+  shows: 2,
+  holds: 3,
+};
+/** The river he has to get over: the ground beyond it, the crossings that lead there, and who is over already. */
+function river({ state, side, place, force }: Look): { far: Set<string>; ways: Point[][]; over: Unit[]; near: Unit[] } | undefined {
+  const who = onFoot(force)[0] ?? force[0];
+  const far = who && bankOf(state, place, who);
+  if (!far) return undefined;
+  const beside = (bank: Set<string>) => (p: Point) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => bank.has(key(p.x + dx, p.y + dy)));
+  const ours = oursInLine(state, side);
+  const over = ours.filter((u) => far.has(key(u.x, u.y)));
+  const near = ours.filter((u) => !over.includes(u));
+  // (his own bank is where the most of them come from)
+  const banked = near.filter((u) => !CROSSINGS.includes(terrainAt(state, u.x, u.y))).map((u) => bankOf(state, u, who));
+  const home = banked.reduce<Set<string> | null>((best, b) => (b && (!best || near.filter((u) => b.has(key(u.x, u.y))).length > near.filter((u) => best.has(key(u.x, u.y))).length) ? b : best), null);
+  return { far, ways: home ? crossingsOf(state).filter((tiles) => tiles.some(beside(far)) && tiles.some(beside(home))) : [], over, near };
+}
+/** Two crossings: the one to go over, and the nearest other one that is far enough from it, to threaten. */
+function crossingsFor(look: Look): { here: Point[]; there: Point[] } | undefined {
+  const { force, foes, at } = look;
+  const ways = river(look)?.ways ?? [];
+  const guarded = (tiles: Point[]) => sum(foes.filter((e) => off(e, tiles) <= CROSS.guards));
+  const far = (tiles: Point[]) => force.reduce((n, u) => n + off(u, tiles), 0) / force.length;
+  const other = (here: Point[]) => ways.filter((w) => w !== here && Math.min(...w.map((p) => off(p, here))) >= CROSS.apart).sort((a, b) => Math.min(...a.map((p) => off(p, here))) - Math.min(...b.map((p) => off(p, here))))[0];
+  const here = at ? ways.find((w) => w.some((p) => p.x === at.x && p.y === at.y)) : ways.filter(other).sort((a, b) => guarded(a) - guarded(b) || far(a) - far(b))[0];
+  const there = here && other(here);
+  return there ? { here, there } : undefined;
+}
 
 /** The spoiling attack, in numbers. */
 export const SPOIL = {
@@ -1381,6 +1432,52 @@ export const STRATEGIES: Strategy[] = [
     },
   },
   {
+    // Forcing a crossing: a few threaten one crossing, and the mass goes over at another
+    id: 'crossing',
+    name: 'force a crossing',
+    plan: 'take',
+    done: true,
+    fits: (look) => {
+      const { state, side, force, foes, has } = look;
+      if (!foes.length || state.scenario.walls || !force.length) return 0;
+      const at = river(look);
+      if (!at) return 0;
+      // it is done when half of the army is over
+      if (has === 'crossing') return at.near.length > at.over.length && crossingsFor(look) ? 0.9 : 0;
+      if (mannerOf(state, side).reserve || force.length < CROSS.army || at.over.length > (at.near.length + at.over.length) / CROSS.over || !foes.some((e) => at.far.has(key(e.x, e.y)))) return 0;
+      return crossingsFor(look) ? 0.9 : 0;
+    },
+    spot: (look) => crossingsFor(look)?.here[0],
+    begins: (look) => {
+      const ways = crossingsFor(look)!;
+      return sum(look.force.filter((u) => !look.who?.includes(u.id))) >= sum(look.foes.filter((e) => off(e, ways.here) <= CROSS.guards)) * CROSS.odds * look.care;
+    },
+    counts: (look) => look.force.some((u) => look.who?.includes(u.id) && off(u, crossingsFor(look)!.there) <= CROSS.shows + 1),
+    // the ones who are nearest to the other crossing
+    picks: (look) => {
+      const { there } = crossingsFor(look)!;
+      return look.force.filter((u) => !leads(look.state, u)).sort((a, b) => off(a, there) - off(b, there) || (a.id < b.id ? -1 : 1)).slice(0, Math.floor(look.force.length / CROSS.share)).map((u) => u.id);
+    },
+    tasks: (look, go) => {
+      const { state, place, force, foes, who } = look;
+      const { here, there } = crossingsFor(look)!;
+      const { far, over } = river(look)!;
+      const given = new Set<string>();
+      const spot = (u: Unit, from: Point, reach: number, score: (p: Point) => number): Task => {
+        const p = spotFor(state, u, from, reach, given, score);
+        return { place: `${p.x},${p.y}`, as: 'bait' };
+      };
+      const noisy = (u: Unit): Task => spot(u, nearestOf(there, u)!, CROSS.shows + 1, (p) => (far.has(key(p.x, p.y)) || there.some((t) => t.x === p.x && t.y === p.y) ? 100 : 0) + Math.abs(off(p, there) - CROSS.shows) * 10 - coverAt(state, p.x, p.y));
+      if (!go) return force.map((u) => [u, who?.includes(u.id) ? noisy(u) : { place: place.id, as: 'reserve' }]);
+      return force.map((u): [Unit, Task] => {
+        const across = over.includes(u);
+        if (!across && who?.includes(u.id)) return [u, noisy(u)];
+        // the first ones over take the best cover there is, and the others come up beside them
+        return [u, spot(u, nearestOf(here, u)!, CROSS.holds + 1, (p) => (far.has(key(p.x, p.y)) ? 0 : 100) - coverAt(state, p.x, p.y) * (across ? 3 : 1) + Math.abs(off(p, here) - (across ? CROSS.holds : 1)) - Math.min(3, off(p, foes)))];
+      });
+    },
+  },
+  {
     // The mobile defense: some hold the enemy and give ground, and once he has come forward the others strike him, all of them together
     id: 'mobile',
     name: 'mobile defense',
@@ -1533,19 +1630,20 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
   // what has begun is not given up for one that would only wait
   if (early && before?.go && !STRATEGIES.find((s) => s.id === before.id)?.early) return undefined;
   const all = state.units.filter((u) => u.side === side && design.tasks[u.id]?.as === 'take');
-  const look: Look = { state, side, place, force, all, foes: state.units.filter((e) => e.side !== side && inLine(e)), care: mannerOf(state, side).odds / USUAL.odds, in: design.go, has: before?.id, who: before?.who };
+  const look: Look = { state, side, place, force, all, foes: state.units.filter((e) => e.side !== side && inLine(e)), care: mannerOf(state, side).odds / USUAL.odds, in: design.go, has: before?.id, who: before?.who, at: before?.at };
   // (those who were put aside for one strategy mean nothing to another)
-  const [best] = STRATEGIES.filter((s) => s.plan === design.plan && !!s.early === early && (!hurry || s.quick || (s.id === before?.id && before.go)) && (s.id === before?.id || (design.failed?.[tryOf(s.id, place.id)] ?? 0) < TRIES)).map((s) => ({ s, fit: s.fits(s.id === before?.id ? look : { ...look, who: undefined }) + (s.id === before?.id ? 0.5 : 0) }))
+  const [best] = STRATEGIES.filter((s) => s.plan === design.plan && !!s.early === early && (!hurry || s.quick || (s.id === before?.id && before.go)) && (s.id === before?.id || (design.failed?.[tryOf(s.id, place.id)] ?? 0) < TRIES)).map((s) => ({ s, fit: s.fits(s.id === before?.id ? look : { ...look, who: undefined, at: undefined }) + (s.id === before?.id ? 0.5 : 0) }))
     .filter((x) => x.fit > (x.s.id === before?.id ? 0.5 : 0))
     .sort((a, b) => b.fit - a.fit);
   if (!best) return undefined;
   const kept = best.s.id === before?.id ? before : undefined;
+  look.at = kept ? kept.at : best.s.spot?.(look);
   look.who = kept ? kept.who : best.s.picks?.(look);
   if (best.s.picks && !look.who?.length) return undefined;
   const since = kept?.since && (kept.go || best.s.counts(look)) ? kept.since : state.turn;
   const go = !!kept?.go || (best.s.counts(look) && state.turn - since >= mannerOf(state, side).patience + LONGER) || best.s.begins(look);
   const shut = kept?.go ? kept.shut : best.s.shut?.(look);
-  design.strategy = { id: best.s.id, since, go, ...(look.who ? { who: look.who } : {}), ...(shut ? { shut } : {}) };
+  design.strategy = { id: best.s.id, since, go, ...(look.who ? { who: look.who } : {}), ...(shut ? { shut } : {}), ...(look.at ? { at: look.at } : {}) };
   for (const [u, task] of best.s.tasks(look, go)) design.tasks[u.id] = task;
   return best.s;
 }
