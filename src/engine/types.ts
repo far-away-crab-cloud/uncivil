@@ -779,6 +779,10 @@ export interface Design {
   go: boolean;
   /** The strategy he has picked for this ground and these armies (engine/strategies.ts), whether its second part has begun, since which turn he waits for that, and who is put aside for it. Unset with none. */
   strategy?: { id: string; go: boolean; since: number; who?: string[] };
+  /** Enemies whom his scouts have been close to: he is no longer deceived about them (belief.ts). By unit id. */
+  known?: string[];
+  /** How far the enemy's line is from the places he keeps, on average, to tell next turn whether it has come on. */
+  away?: number;
   /** The turn from which they have waited, and whether the first of them are up. */
   since: number;
   near?: boolean;

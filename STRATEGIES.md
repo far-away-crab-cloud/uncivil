@@ -10,7 +10,8 @@ This file is where the strategies are decided: which there are, when each fits, 
 - Each says how well it fits (`fits`, from 0 to 1): the ground, the units he has, and where the enemy stands. The commander takes the one that fits best, or none, when he goes for a place (`take` in `src/engine/commander.ts`), or keeps one (`answer` there).
 - Each has two parts. The army begins the first at once, and the second when the moment has come (`begins`). An attacker begins it after 3 turns of waiting at most (one more than the general's `patience`), which count as each strategy says. Once begun, it goes on.
 - The general in command changes it (`Manner`): one who wants more odds than most before he goes in (`care`) also waits for more before the second part.
-- None is used by a side that has to have all its places, or that has hardly any time left.
+- None is used by a side that has to have all its places. With hardly any time left (3 turns more than half of the army needs to get there), only those are picked that hold nobody on foot back, pin and flank and the breakthrough, and one that has begun goes on.
+- Whoever keeps a place counts everybody for it who is not in works and is not staying with a place: those who were told to attack, or to stay where they are until some turn, as well.
 - In historical mode (Options, Historical) units keep the orders that the battle gave them, whatever is picked: no post is left for pin and flank, and there is no counterstroke.
 - **Traps and ground given up are picked first:** double envelopment, feigned retreat, delay and stay in being, and a strike at a river once its moment has come. Those who have a part in one are not called away to help somebody else.
 - A new one needs an entry in the list, a part here under its name, its numbers in the test's list of facts, and a test on an open field where it fits and one where it does not.
@@ -112,7 +113,7 @@ The best units stay out of the fight until a part of the enemy's line is worn, a
 
 For a side that keeps a place. The army holds its ground until the attack on it has spent itself, and then goes over to the attack.
 
-- **Fits:** at least 4 units that can be spared from their posts: not in works, not staying with a place, and without orders of their own that name a turn. Not in a siege.
+- **Fits:** at least 4 units that can be spared from their posts: not in works, and not staying with a place. Not in a siege.
 - **The moment:** the enemy has lost a third of his army and a larger share than we have, our line is 1.2 times as strong as his, and nobody is on the way to help him, as far as the arrows at the edge of the map say. It may never come, so nobody goes just because time has passed.
 - **What they do:** each strikes the nearest enemy, no more than 8 tiles off, and no more than 3 go for the same one. One in 3 of those within a turn of a place stays with it, the nearest.
 - **It ends** when our line is weaker than his. Then they go back to their posts.
@@ -168,6 +169,34 @@ The weaker army keeps out of reach, and near enough that the enemy cannot turn h
 - **What they do:** whoever has an enemy within 5 tiles goes 3 tiles farther from him. An enemy who stands alone is struck all the same, as by any other army ([TACTICS.md](TACTICS.md)).
 - **It has no second part,** and ends when the armies are nearer in strength.
 
+### Converging advance
+
+Two columns go for the same place, one at the front and one at the side or from behind. Neither goes in before the other is there, or an enemy between them beats them one at a time.
+
+- **Fits:** at least 6 units that go for the place, too few riders for pin and flank, and a spot 4 tiles from the place, not on our side of it, that has no enemy within 3 tiles and that the column can reach in 3 turns. Those who stay in front are at least 0.6 times as strong as the enemy's line. Not once an enemy is within 2 tiles of any of them: then it is too late to march.
+- **Who goes round:** a third of the army, those nearest to that spot, the same ones all through. The others stay out of reach in front of the place.
+- **The moment:** all of the column are within 2 tiles of the spot, or one of them has an enemy within 2 tiles. The turns of waiting count from the start.
+- **Then** both go for the place.
+
+### Reconnaissance in force
+
+A few cheap units go up to an enemy who stands and waits, to find out what he is up to before the army goes in.
+
+- **Fits:** an army of at least 8 units that still gathers, with no enemy within 2 tiles of any of them, against a line that is at least 0.8 times as strong and mostly not in works. An enemy like that who does not come on may have laid a trap.
+- **Who goes:** the 2 weakest units, but for a commander who fights in person. They go up to 2 tiles from the nearest enemy, and do not have to fight him.
+- **What they find out:** every enemy within 3 tiles of them is seen for what he is from then on. One who is ready to give ground no longer looks weak ([what a general believes](#what-a-general-believes)).
+- **The moment:** one of them has an enemy within 2 tiles. The turns of waiting count from the start.
+- **Then** it is over, and he picks another strategy with what he knows.
+
+### Spoiling attack
+
+For a side that keeps a place. It hits an army that is still gathering before that is ready, and goes back to its posts.
+
+- **Fits:** at least 4 units that can be spared from their posts, an enemy who has come no nearer since our last turn and is not yet within 2 tiles of any of ours, and a part of his line within 6 tiles of them that is no more than half of it. Ours are 1.5 times as strong as that part. Not in a siege.
+- **What they do:** they strike that part, no more than 3 at the same enemy.
+- **The moment:** those within 3 tiles of ours are as strong as we are, or nobody is left within 6 tiles. The turns of waiting count from the start, so it lasts 3 turns at most.
+- **Then** they go back to their posts.
+
 ## What the books say
 
 What a commander here can act on, boiled down:
@@ -207,14 +236,11 @@ And from the makers of games:
 
 Everything on the list that this file began with is in. These are the next ones:
 
-- **Spoiling attack:** a defender hits an army that is still gathering, before its own attack is ready, and goes back to its posts. Attackers here do wait until they are strong enough, so there is something to spoil.
 - **Massed battery:** the guns stand together and fire at one spot for a turn or two, and the infantry waits until there is a hole to go into. Napoleon's way, so it comes with his era.
 - **Diversion:** a few units threaten a second place loudly enough that the enemy sends help there, and the real attack goes for the other. It works through what a general believes, and needs a battle with two places.
 - **Raid:** light horse goes around for the camp, the wagons or the guns, to make the enemy send units back. It is not meant to stay.
 - **Refused flank:** the line bends back at the end that is about to be turned, instead of being rolled up.
 - **Covering a retreat:** a beaten army goes back to its own edge or its camp while a few good units hold a narrow place behind it. Delay is for an army that still means to win; this one saves what is left.
-- **Converging advance:** two columns go for the same place by different ways, one at the front and one at the side or from behind. Neither goes in before the other is near, or an enemy between them beats them one at a time.
-- **Reconnaissance in force:** a few cheap units go forward to find out where the enemy's reserves and works are, before the army commits itself. It needs an enemy who is not all in sight, so it waits for the same rules as the next one.
 - **Ambush, and attack by night:** both need rules for units that are not seen, and are left until there are some.
 
 ## Where this comes from

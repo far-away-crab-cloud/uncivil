@@ -16,10 +16,13 @@ export const TEMPTING = 30;
 /** How well the general of this side sees through what is meant to deceive him, 0 to 1. */
 const seesOf = (state: GameState, side: Side): number => MANNERS[state.scenario.chief?.[side] ?? '']?.sees ?? 0;
 
+/** Whether his scouts have been close to this unit (reconnaissance in force, strategies.ts). */
+const isKnown = (state: GameState, side: Side, u: Unit): boolean => !!state.designs?.[side]?.known?.includes(u.id);
+
 /** What an attack looks like to a computer's general before it is made. */
 export function believed(state: GameState, attacker: Unit, defender: Unit, from: Point): Forecast {
   if (!givesTo(state, from, defender)) return forecast(state, attacker, defender, from);
-  const sees = seesOf(state, attacker.side);
+  const sees = isKnown(state, attacker.side, defender) ? 1 : seesOf(state, attacker.side);
   if (sees >= 1) return forecast(state, attacker, defender, from);
   const plain = forecast(state, attacker, { ...defender, yields: undefined }, from);
   const more = (n: number) => Math.min(defender.hp, Math.round(n * (1 + (LOOKS_SOFT - 1) * (1 - sees))));
@@ -28,4 +31,4 @@ export function believed(state: GameState, attacker: Unit, defender: Unit, from:
 
 /** What the sight of a front that looks ready to break adds to an attack on it. Nobody stakes the unit his army cannot fight on without. */
 export const tempted = (state: GameState, attacker: Unit, defender: Unit, from: Point): number =>
-  !isHeart(state, attacker) && givesTo(state, from, defender) ? TEMPTING * (1 - seesOf(state, attacker.side)) : 0;
+  !isHeart(state, attacker) && !isKnown(state, attacker.side, defender) && givesTo(state, from, defender) ? TEMPTING * (1 - seesOf(state, attacker.side)) : 0;

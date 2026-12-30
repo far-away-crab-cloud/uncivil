@@ -24,7 +24,7 @@ export function ordersKey(scene: Phaser.Scene, close: () => void): Phaser.GameOb
     stop(p, x, y, ev);
     close();
   });
-  const [w, h] = [860, 620];
+  const [w, h] = [860, 648];
   const [x, y] = [(GAME_W - w) / 2, (GAME_H - h) / 2 + 8];
   // over the box itself a click does nothing
   const box = scene.add.zone(x, y, w, h).setOrigin(0).setInteractive().on('pointerdown', stop);

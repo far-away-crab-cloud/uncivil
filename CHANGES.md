@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.14.0
+
+- **The computer's commanders use far more strategies.** One who keeps a place now plans with his whole army, and one who attacks in a short battle has time for pin and flank or the breakthrough.
+- **Three new strategies:** converging advance (a third of the army goes round, and both parts go in together), reconnaissance in force (two units find out what a waiting enemy is up to) and spoiling attack (a defender hits an army that is still gathering).
+
 ## 2.13.0
 
 - **Units surrender**: one that loses its nerve or is routed, has nowhere to go and has at least 2 enemies beside it gives up, whatever its health. Nobody has to finish it off.

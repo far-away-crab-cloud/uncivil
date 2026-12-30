@@ -12,9 +12,12 @@ export const ASSEMBLE = 'Assemble';
 /** Whether he has laid a trap that has not closed yet. */
 const isTrap = (design: Design): boolean => !design.strategy?.go && !!STRATEGIES.find((s) => s.id === design.strategy?.id)?.trap;
 
+/** Those who only go up to a spot, by the strategy: some of them are no bait. */
+const BAIT_WORDS: Record<string, string> = { recon: 'Scout', converge: 'Flank' };
+
 /** What it says on a unit. Those who are to take the main place wait until the army goes in. */
 export const orderWord = (design: Design, task: Task): string =>
-  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'bait' ? 'Bait' : task.as === 'back' ? 'Fall back' : task.as === 'flank' ? (!design.strategy?.go ? ASSEMBLE : design.strategy.id === 'middle' ? 'Break through' : 'Flank') : task.as === 'fight' ? (design.go ? 'Attack' : ASSEMBLE) : task.place === design.main && !design.go ? ASSEMBLE : 'Take';
+  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'bait' ? (BAIT_WORDS[design.strategy?.id ?? ''] ?? 'Bait') : task.as === 'back' ? 'Fall back' : task.as === 'flank' ? (!design.strategy?.go ? ASSEMBLE : design.strategy.id === 'middle' ? 'Break through' : 'Flank') : task.as === 'fight' ? (design.go ? 'Attack' : ASSEMBLE) : task.place === design.main && !design.go ? ASSEMBLE : 'Take';
 
 export type LineKind = 'goes' | 'waits' | 'next' | 'attacks';
 
@@ -34,6 +37,7 @@ export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
   ['Strike', 'Goes for one enemy, picked by the commander.'],
   ['Flank', 'Goes around the enemy to the objective.'],
   ['Break through', 'Rides through a gap in the enemy\'s line to the objective.'],
+  ['Scout', 'Goes up to the enemy to find out what he is up to.'],
   ['Bait', 'Draws enemies away from their line.'],
   ['Fall back', 'Goes back, out of the enemy\'s reach.'],
   ['Hold', 'Keeps its place.'],
@@ -43,7 +47,7 @@ export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
 ];
 
 /** What a side is about that sells ground for time, or keeps away. */
-const HOLDING: Record<string, string> = { delay: 'sell ground for time', being: 'keep out of reach' };
+const HOLDING: Record<string, string> = { delay: 'sell ground for time', being: 'keep out of reach', spoil: 'attack before the enemy is ready' };
 
 /** What the army is about, in one line. `foe` when the one who reads it fights against that army: a trap has no name until it closes. */
 export function orderLine(state: GameState, side: Side, design: Design, foe = false): string {
@@ -53,14 +57,14 @@ export function orderLine(state: GameState, side: Side, design: Design, foe = fa
   const said = (about: string, parts: string[]) => `${sideIn(state.scenario, side).name} commander: ${about}${parts.length ? ` (${parts.join(', ')})` : ''}`;
   const strategy = STRATEGIES.find((s) => s.id === design.strategy?.id);
   const by = strategy && !(foe && isTrap(design)) ? `. Strategy: ${strategy.name}` : '';
-  if (design.plan === 'keep') return said(`${design.strategy?.go ? 'counterattack' : (HOLDING[design.strategy?.id ?? ''] ?? 'hold the ground')}${by}`, more);
+  if (design.plan === 'keep') return said(`${design.strategy?.id === 'spoil' && design.strategy.go ? 'go back to the posts' : design.strategy?.go ? 'counterattack' : (HOLDING[design.strategy?.id ?? ''] ?? 'hold the ground')}${by}`, more);
   if (design.plan === 'leave') return said('get away', more);
   if (design.plan === 'siege') return said(place ? `break in and take ${place}` : 'break in', more);
   if (design.plan === 'fight') return said(design.go ? 'attack' : 'assemble to attack', more);
   if (!place) return said('nothing left to take', more);
   const round = [
     ...(count('flank') ? [`${count('flank')} to ${design.strategy?.id === 'middle' ? 'ride through' : 'flank'}${design.strategy?.go ? '' : ' later'}`] : []),
-    ...(count('bait') ? [`${count('bait')} as bait`] : []),
+    ...(count('bait') ? [`${count('bait')} ${{ recon: 'to scout', converge: 'on the way round' }[design.strategy?.id ?? ''] ?? 'as bait'}`] : []),
   ];
   if (design.strategy?.id === 'stop') return said(`hold what is taken${by}`, [...(count('take') ? [`${count('take')} to attack`] : []), `${count('keep')} to hold`, ...more]);
   return said(`${design.go ? 'take' : 'assemble for'} ${place}${by}`, [`${count('take')} to attack`, ...round, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : []), ...more]);
