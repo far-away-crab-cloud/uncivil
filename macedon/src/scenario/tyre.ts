@@ -110,6 +110,7 @@ export const TYRE: Scenario = {
     { text: 'The temple of Melqart', aka: ['the temple', 'the temple of Heracles'], x: 12.5, y: 6.6, area: [[12, 6, 12, 6]] },
   ],
   firstSide: 'macedon',
+  chief: { macedon: 'alexander' },
   turnLimit: 14,
   // a calm day, from first light: Arrian 2.23.1
   clock: { from: 6, each: 0.5 },

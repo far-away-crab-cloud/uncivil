@@ -5,10 +5,11 @@
 // STRATEGIES.md says what each does and with which numbers: it is changed there first, and tests/strategies.test.ts compares the two.
 
 import { seesThrough } from './belief';
-import { AROUND, comingFor, inLine, mannerOf, sum, USUAL } from './commander';
+import { AROUND, comingFor, inLine, mannerOf, sum } from './commander';
 import { TERRAIN, UNIT_STATS } from './data';
 import { inPersonWith } from './history';
 import { can } from './kinds';
+import { GOOD_TIMING, USUAL } from './manner';
 import { coverAt, dugIn, hasFallen, holdOut, isBoat, isMortar, key, manhattan, shareLeft, terrainAt } from './rules';
 import { otherSide } from './sides';
 import { getsDown, wallLeft } from './works';
@@ -121,6 +122,8 @@ export const MIDDLE = {
   odds: 1.5,
   /** The health that is left there on average when the riders go. */
   worn: 60,
+  /** How many tiles side by side nobody stands on, for a general whose timing is good to send them through there. */
+  open: 3,
   /** How many of the lightest riders ride off as bait, against a general who is sure of himself. */
   bait: 2,
 };
@@ -190,6 +193,13 @@ function thinnest(look: Look): { at: Unit; strong: number; hp: number } | undefi
     return { at, strong: sum(near), hp: near.reduce((n, e) => n + e.hp, 0) / near.length };
   });
   return spots.find((s) => wedge.some((u) => before?.[u.id]?.as === 'strike' && before[u.id].place === s.at.id)) ?? spots.sort((a, b) => a.strong - b.strong || far(a.at) - far(b.at) || (a.at.id < b.at.id ? -1 : 1))[0];
+}
+
+/** Whether there is an open stretch in the line in front of the place, between two of those who hold it. */
+function isOpen(look: Look): boolean {
+  const { foes, along } = lineOf(look);
+  const at = foes.map(along).sort((a, b) => a - b);
+  return at.some((n, i) => i > 0 && n - at[i - 1] > MIDDLE.open);
 }
 
 /** The oblique order, in numbers. */
@@ -1282,8 +1292,9 @@ export const STRATEGIES: Strategy[] = [
     fits: (look) => {
       const { state, force, has, who } = look;
       if (has === 'middle') {
-        // until they have broken in, a way around that opens is the better one, if there are riders and foot enough for it
-        const broken = state.designs?.[look.side]?.strategy?.go;
+        // until they have broken in, a way around that opens is the better one, if there are riders and foot enough for it (one whose timing is good doesn't call back an assault group that has gone in)
+        const was = gaveBy(state, look.side);
+        const broken = state.designs?.[look.side]?.strategy?.go || (mannerOf(state, look.side).timing >= GOOD_TIMING && !!who?.some((id) => was?.[id]?.as === 'strike'));
         const round = STRATEGIES.find((s) => s.id === 'flank')!;
         return riders(force).some((u) => !who?.includes(u.id)) && (broken || noWayRound(look) || !round.fits(look)) ? 1 : 0;
       }
@@ -1298,7 +1309,7 @@ export const STRATEGIES: Strategy[] = [
       const spot = thinnest(look);
       const was = gaveBy(state, side);
       const wedge = force.filter((u) => who?.includes(u.id));
-      return !spot || spot.hp <= MIDDLE.worn / care || wedge.some((u) => was?.[u.id]?.as === 'strike' && !state.units.some((e) => e.id === was[u.id].place && !e.routed));
+      return !spot || spot.hp <= MIDDLE.worn / care || (mannerOf(state, side).timing >= GOOD_TIMING && isOpen(look)) || wedge.some((u) => was?.[u.id]?.as === 'strike' && !state.units.some((e) => e.id === was[u.id].place && !e.routed));
     },
     counts: ({ force, foes, who }) => force.some((u) => who?.includes(u.id) && foes.some((e) => manhattan(e, u) <= 2)),
     picks: ({ state, force }) => wedgeOf(state, force).map((u) => u.id),
@@ -2259,6 +2270,13 @@ export const STRATEGIES: Strategy[] = [
 
 /** How many turns more than he waits for his army (Manner) a general waits for the moment of the second part. Then it begins anyway: better late than never. */
 export const LONGER = 1;
+/** And how many more for each turn of his patience, with the best timing: whoever has none misses his moment all the same. */
+export const FOR_THE_MOMENT = 1.5;
+/** How long this side's general waits for the trigger, and what comes on top of the usual never more than a quarter of the turns that are left. */
+function waits(state: GameState, side: Side): number {
+  const { patience, timing } = mannerOf(state, side);
+  return patience + LONGER + Math.min(Math.round(timing * patience * FOR_THE_MOMENT), Math.floor((state.scenario.turnLimit - state.turn) / 4));
+}
 
 /** Picks what fits best, or goes on with what has begun, and gives those who do its second part their task. */
 export function pickStrategy(state: GameState, side: Side, design: Design, place: Point & { id: string }, force: Unit[], early = false, hurry = false): Strategy | undefined {
@@ -2270,8 +2288,8 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
   const all = state.units.filter((u) => u.side === side && design.tasks[u.id]?.as === 'take');
   const look: Look = { state, side, place, force, all, foes: state.units.filter((e) => e.side !== side && inLine(e)), care: mannerOf(state, side).odds / USUAL.odds, in: design.go, has: before?.id, who: before?.who, at: before?.at };
   // (those who were put aside for one strategy mean nothing to another)
-  const [best] = STRATEGIES.filter((s) => s.plan === design.plan && !!s.early === early && (!hurry || s.quick || (s.id === before?.id && before.go)) && (s.id === before?.id || (design.failed?.[tryOf(s.id, place.id)] ?? 0) < TRIES)).map((s) => ({ s, fit: s.fits(s.id === before?.id ? look : { ...look, who: undefined, at: undefined }) + (s.id === before?.id ? 0.5 : 0) }))
-    .filter((x) => x.fit > (x.s.id === before?.id ? 0.5 : 0))
+  const [best] = STRATEGIES.filter((s) => s.plan === design.plan && !!s.early === early && (!hurry || s.quick || (s.id === before?.id && before.go)) && (s.id === before?.id || (design.failed?.[tryOf(s.id, place.id)] ?? 0) < TRIES)).map((s) => ({ s, fit: s.fits(s.id === before?.id ? look : { ...look, who: undefined, at: undefined }) + (s.id === before?.id ? mannerOf(state, side).keeps : 0) }))
+    .filter((x) => x.fit > (x.s.id === before?.id ? mannerOf(state, side).keeps : 0))
     .sort((a, b) => Number(!!b.s.first) - Number(!!a.s.first) || b.fit - a.fit);
   if (!best) return undefined;
   const same = best.s.id === before?.id ? before : undefined;
@@ -2279,7 +2297,7 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
   look.who = same ? same.who : best.s.picks?.(look);
   if (best.s.picks && !look.who?.length) return undefined;
   const since = same?.since && (same.go || best.s.counts(look)) ? same.since : state.turn;
-  const go = !!same?.go || (best.s.counts(look) && state.turn - since >= mannerOf(state, side).patience + LONGER) || best.s.begins(look);
+  const go = !!same?.go || (best.s.counts(look) && state.turn - since >= waits(state, side)) || best.s.begins(look);
   const shut = same?.go ? same.shut : best.s.shut?.(look);
   design.strategy = { id: best.s.id, since, go, ...(look.who ? { who: look.who } : {}), ...(shut ? { shut } : {}), ...(look.at ? { at: look.at } : {}) };
   design.strategy.tasks = Object.fromEntries(best.s.tasks(look, go).map(([u, task]) => [u.id, task]));

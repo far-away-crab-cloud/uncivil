@@ -1,13 +1,13 @@
-// How the generals of these wars lead an army, for the computer: only what differs from the usual (USUAL in src/engine/commander.ts). A battle
-// names the general of each side in `chief`.
+// What the generals of these wars are like, for the computer that plays them and for their pages on the People screen: every trait from 1 to 5
+// (src/engine/manner.ts says what each level does). A battle names the general of each side in `chief`.
 
-import type { Manner } from '@core/engine/commander';
+import type { Levels } from '@core/engine/manner';
 
-export const MANNERS: Record<string, Partial<Manner>> = {
+export const MANNERS: Record<string, Levels> = {
   // He waited for the Allies to leave the heights, then sent two divisions at one place, and kept the Guard and the grenadiers in hand all day: of
   // 20 battalions in reserve not one fired a shot (Stutterheim). He is hard to deceive: he sees a trap for what it is.
-  napoleon: { odds: 1.7, patience: 2, reserve: 0.2, sees: 1 },
+  napoleon: { sees: 5, timing: 5, courage: 4, tenacity: 5, odds: 4, patience: 3, losses: 3, reserve: 3, confidence: 1 },
   // He had won before he began, as he and those about him saw it: he sent three columns off the heights to get around an enemy whom they
   // took to be retreating (Stutterheim, Langeron). The battle was his to order, whatever General Kutuzov thought.
-  tsar: { confidence: 0.8, odds: 1.3 },
+  tsar: { sees: 1, timing: 1, courage: 3, tenacity: 2, odds: 2, patience: 3, losses: 5, reserve: 1, confidence: 4 },
 };

@@ -27,13 +27,29 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows, wait behind the crest, spoiling attack and second wall behind the breach, and also a strike at a river crossing, shifts on the wall and reserve behind the wing once their trigger is met. Units with a role in one of these aren't called away to help elsewhere.
 - To add a strategy, add an entry to the list, a section here with the same name, its numbers in the test's list of facts, and two tests on an open field: one where it fits and one where it doesn't.
 
+## What a commander is like
+
+Every commander has the same nine traits, each from 1 to 5. The levels are in `scenario/manners.ts` of each war, each with what it is based on, and `src/engine/manner.ts` turns them into the numbers below. The People screen shows them on the commander's page. A trait is what somebody is like, not one thing he does in one battle, and no trait names a strategy or a map. A battle names who commands in `chief`; a commander nobody has rated plays the usual way and has no traits on his page.
+
+| Trait | Levels 1 to 5 | Usual | What it does |
+|---|---|---|---|
+| Judgment | 0, 0.3, 0.6, 0.8, 1 | 0 | How well he sees through a decoy or a front that looks weak. At 5 nothing deceives him. |
+| Timing | 0, 0.25, 0.5, 0.75, 1 | 0 | How many more turns he waits for the trigger of a strategy: his patience times this times 1.5, rounded, and at most a quarter of the turns that are left. A general with no patience misses his moment, however good his timing. From 0.75 he also keeps to a breakthrough once his assault group is in, and counts more than 3 tiles in a row with no enemy as a gap. |
+| Courage | 2, 1.5, 1, 0.75, 0.5 | 1 | How much danger to the unit he fights with counts: below 1 only while he goes in with a strategy whose second phase has begun, above 1 always. Only where he is on the map in person. |
+| Tenacity | 0.8, 1.2, 2, 3, Infinity | Infinity | How many times as strong as his own units within 2 tiles of him the enemies there have to be before he draws back up to 3 tiles, with up to 2 units next to him (`src/engine/tenacity.ts`). Only where he is on the map in person. |
+| Caution | 1, 1.2, 1.5, 1.7, 2 | 1.5 | How many times as strong as the enemy he wants to be before he attacks. It also changes when a second phase starts. |
+| Patience | 0, 1, 2, 3, 4 | 2 | How many turns he waits for his units to come up. |
+| Stubbornness | 0.3, 0.4, 0.5, 0.7, 1 | 1 | The share of the attackers he loses before he pulls back to regroup. 1 means he never does. It is also how much better another strategy has to fit before he leaves the one he has: 0.1, 0.25, 0.4, 0.6 or 0.8, usually 0.5. |
+| Reserves | 0, 0.1, 0.2, 0.25, 0.33 | 0 | The share of the attackers he holds back. |
+| Overconfidence | 0, 0.25, 0.5, 0.8, 1 | 0 | How much his numbers lower the odds he wants, and how many cavalry units he sends after a decoy. |
+
 ## What a general believes
 
 What a computer general believes is tracked separately from what is true (`src/engine/belief.ts`). He chooses attacks by what he believes, and the fight is resolved by what is true. That makes it possible to deceive him. A player always sees the true numbers, and so do the player's units when they pick a target automatically.
 
 - **A unit ready to give ground looks weak.** He thinks an attack on its front does 1.4 times the usual damage. It really does 40% less, and it draws him in. The bait goes beyond the damage: such an attack is worth 30 points more to him, more than any other fight, so every unit that can reach that front attacks it. The exceptions are the unit his army can't fight on without, units on their way around the enemy, and units that can take or save an objective.
 - **A decoy looks like easy prey.** Attacking a unit that shows itself to draw the defenders off is worth the same 30 points more to him, except for his unit on the objective itself.
-- **Some generals see through it.** `sees` in a general's manner (`scenario/manners.ts` of the war) runs from 0, who believes everything he sees, to 1, who is never fooled. Napoleon has 1, and his page on the People screen says so: "I don't appreciate your ruse".
+- **Some generals see through it.** Judgment runs from 1, who believes everything he sees, to 5, who is never fooled. Napoleon has 5, and his page on the People screen says so: "I don't appreciate your ruse".
 - **To come:** ambushes and night attacks can be built on this.
 
 ## In the game
@@ -57,7 +73,7 @@ Units on foot attack the enemy line and keep it busy. The cavalry waits behind t
 The strongest units attack together where the enemy line is thinnest, and the cavalry goes through behind them. This is for a line nobody can get around, because it runs from one map edge to the other or its ends rest on water or hills.
 
 - **Fits:** at least 6 attacking units, 2 of them cavalry outside the assault group of 4; no way around either end of the enemy line; and a thin spot in it, where the 4 are 1.5 times as strong as an enemy and those within 2 tiles of him. It is chosen ahead of pin and flank.
-- **If a way around opens** before they have broken in, because the end of the line has moved or fallen, the army switches to pin and flank, provided it has the cavalry and the units on foot.
+- **If a way around opens** before they have broken in (for a general with good timing: before the assault group has been sent in), because the end of the line has moved or fallen, the army switches to pin and flank, provided it has the cavalry and the units on foot.
 - **The assault group:** the 4 strongest units on foot, or the 4 strongest of any kind if there aren't enough on foot. The group doesn't change. A commander who fights in person rides through behind it. The group stays on one spot until no enemy is left there.
 - **Trigger:** the enemies at that spot average 60 health or less, or the one they went for is gone. The wait limit counts from when the first of the 4 is within 2 tiles of an enemy.
 - **Then** the cavalry goes for the place by the route that keeps it farthest from the enemy (as in pin and flank), and the assault group goes on to it too.

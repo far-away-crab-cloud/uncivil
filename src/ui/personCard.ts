@@ -18,6 +18,7 @@ import { GAME_H, GAME_W, INK, lettering, SIDE_COLORS } from './theme';
 import { clipped, endOf } from './clipped';
 import { linkFormations, linkWords } from './links';
 import { canShowUnits, showUnits } from './showUnits';
+import { traitList, TRAITS_HIGH } from './traitList';
 import { makeButton, panel } from './widgets';
 import { isSide } from '../engine/sides';
 
@@ -121,7 +122,10 @@ export function personCard(scene: Phaser.Scene, p: Person, on: CardActions): Pha
     if (story) story = { ...story, quote: Phaser.Utils.Array.GetRandom(crabSayings()) };
   }
   const by = y + h - 72;
-  const top = y + 132;
+  const levels = commander ? MANNERS[ch.id] : undefined;
+  const traits = levels ? traitList(scene, levels, tx, y + 134, tw) : undefined;
+  if (traits) layer.add(traits);
+  const top = y + 132 + (traits ? TRAITS_HIGH : 0);
   const bottom = by - 12;
   // everything below the headings scrolls, if it runs past the buttons
   const speaks = { side: ch.side === 'neutral' ? undefined : ch.side, led: commandsOf(ch.id) };
@@ -132,7 +136,7 @@ export function personCard(scene: Phaser.Scene, p: Person, on: CardActions): Pha
     let ty = top;
     const bonus = commander ? bonusOfCharacter(ch) : undefined;
     if (bonus) ty += wrap(text(ty, `★ Battle bonus: ${bonus.name}, ${BONUS_EFFECT[bonus.kind]}${bonus.kind === 'guns' ? '' : ' for the units they lead'}, while on the field${bonus.firm ? '. Their units stand firm' : ''}`, size, '#8a5a00', 'bold')).height + 8;
-    if ((MANNERS[ch.id]?.sees ?? 0) >= 1) ty += wrap(text(ty, `★ “I don't appreciate your ruse”: no trap deceives the computer when it plays ${ch.name}`, size, '#8a5a00', 'bold')).height + 8;
+    if (levels?.sees === 5) ty += wrap(text(ty, `★ “I don't appreciate your ruse”: no trap deceives the computer when it plays ${ch.name}`, size, '#8a5a00', 'bold')).height + 8;
     if (commander && leadBase(ch)) ty += wrap(text(ty, `★ Nerve: +${leadBase(ch)} for the units they lead, while on the field`, size, '#8a5a00', 'bold')).height + 8;
     for (const s of about) ty += wrap(text(ty, crab ? s : withChoices(s, battleOf(s), speaks), size, INK)).height + 6;
     listed = ty;
@@ -169,5 +173,7 @@ export function personCard(scene: Phaser.Scene, p: Person, on: CardActions): Pha
     layer.add(
       makeButton(scene, turn ? x + 476 : x + 212, by, 182, 48, 'Give us a song!', on.sing, { look: 'blue', fontSize: 18 }),
     );
+  // (what a trait means goes over everything else on the page)
+  if (traits) layer.add(traits.getData('tip') as Phaser.GameObjects.Container);
   return layer;
 }

@@ -88,6 +88,7 @@ export const HYDASPES: Scenario = {
     { text: "Porus's camp", aka: ['the camp'], x: 19.5, y: 8.6, area: [[19, 8, 20, 8]] },
   ],
   firstSide: 'macedon',
+  chief: { macedon: 'alexander' },
   turnLimit: 10,
   // from nine in the morning, after a night's march and a crossing, to two in the afternoon
   clock: { from: 9, each: 0.5 },

@@ -10,42 +10,24 @@
 // he did in history, those whose posts he has passed by are sent to where he is. All of it comes from the battle as it stands, uses none of its luck, and is kept with it, so that a battle that was
 // saved and loaded goes on the same way.
 
-import { MANNERS } from '@setting/scenario/manners';
 import { breakOut } from './breakOut';
 import { closeGap } from './closeGap';
 import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import { crabAlive } from './crab';
 import { can } from './kinds';
+import { mannerFor, type Way } from './manner';
 import { comingArrivals, coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan, previewArrival } from './rules';
 import { otherSide } from './sides';
+import { giveWay } from './tenacity';
 import { learn, pickStrategy, STAY_BEHIND, STRATEGIES } from './strategies';
 import type { AIOrder, Design, GameState, Objective, Point, Side, Task, Unit, UnitType } from './types';
-
-/** How an army is led. */
-export interface Manner {
-  /** How many times the strength of whoever holds a place it wants to have there before it goes in. */
-  odds: number;
-  /** How many turns it waits for them at most, and never more than a sixth of the turns that are left. */
-  patience: number;
-  /** The share of those who went in that may be lost before the rest are drawn off to gather again. 1: they never are. */
-  losses: number;
-  /** The share of them that is kept back until the others have lost a quarter, or time is short. */
-  reserve: number;
-  /** How sure he is of his own numbers: the more he outnumbers the enemy, the lower the odds he asks for, and the more of his riders go after whoever rides off to draw them. 0: not at all. */
-  confidence: number;
-  /** How well he sees through what is meant to deceive him (belief.ts), 0 to 1. 0: he takes everything for what it looks like. 1: he is never deceived. */
-  sees: number;
-}
-
-/** An army whose general has no way of his own. */
-export const USUAL: Manner = { odds: 1.5, patience: 2, losses: 1, reserve: 0, confidence: 0, sees: 0 };
 
 /** Whether an army answers what the enemy does with units whose posts he has passed by: for measuring what it changes. */
 let ANSWERS = true;
 export const setAnswers = (v: boolean) => { ANSWERS = v; };
 
-export const mannerOf = (state: GameState, side: Side): Manner => {
-  const manner = { ...USUAL, ...MANNERS[state.scenario.chief?.[side] ?? ''] };
+export const mannerOf = (state: GameState, side: Side): Way => {
+  const manner = mannerFor(state.scenario.chief?.[side]);
   return manner.confidence ? { ...manner, odds: manner.odds / (1 + (more(state, side) - 1) * manner.confidence) } : manner;
 };
 
@@ -347,7 +329,10 @@ function draw(now: GameState, side: Side, staff: Staff): Design {
   answer(state, side, staff, design);
   if (design.plan === 'take' && !state.asOrdered) chase(state, side, design);
   if (design.plan === 'keep' && !state.scenario.walls && !state.asOrdered) closeGap(state, side, design);
-  if (design.plan !== 'leave' && design.plan !== 'siege' && !state.asOrdered) breakOut(state, side, design);
+  if (design.plan !== 'leave' && design.plan !== 'siege' && !state.asOrdered) {
+    breakOut(state, side, design);
+    giveWay(state, side, design);
+  }
   return design;
 }
 

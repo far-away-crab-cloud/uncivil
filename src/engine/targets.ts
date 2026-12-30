@@ -4,6 +4,8 @@
 //
 // All of it is worked out from the battle as it stands and nothing else, so a battle that was saved and loaded goes on the same way.
 
+import { inPersonWith } from './history';
+import { mannerFor } from './manner';
 import { believed } from './belief';
 import { moveOf } from './bonus';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
@@ -123,6 +125,15 @@ export interface Outlook {
   hits: Map<string, Set<string>>;
 }
 
+/** What danger to a unit counts for with its general on the field with it: for a brave one less, but only when he goes in with a strike that has begun; for a timid one always more. */
+function courageOf(state: GameState, u: Unit): number {
+  const chief = state.scenario.chief?.[u.side];
+  if (!chief || inPersonWith(state.scenario, u)?.id !== chief) return 1;
+  const { courage } = mannerFor(chief);
+  const design = state.designs?.[u.side];
+  return courage > 1 || (design?.strategy?.go && ['take', 'flank', 'strike'].includes(design.tasks[u.id]?.as ?? '')) ? courage : 1;
+}
+
 export const outlook = (state: GameState, u: Unit, fooled = true): Outlook => ({
   state,
   u,
@@ -134,7 +145,7 @@ export const outlook = (state: GameState, u: Unit, fooled = true): Outlook => ({
   foes: state.units.filter((e) => e.side !== u.side && fights(e)),
   friends: state.units.filter((v) => v.side === u.side && v.id !== u.id && fights(v)),
   hits: new Map(),
-  care: chasing(state, u.side) ? 1 : 1 + CARE * strain(state, u.side) + (state.scenario.turnLimitWinner === u.side ? WAITING : 0),
+  care: (chasing(state, u.side) ? 1 : 1 + CARE * strain(state, u.side) + (state.scenario.turnLimitWinner === u.side ? WAITING : 0)) * courageOf(state, u),
   press: 1 + PRESS_HOME * strain(state, otherSide(u.side)),
 });
 

@@ -1,12 +1,15 @@
 // The head of the computer's army: where it goes, who goes, and when (src/engine/commander.ts).
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction, settleDesign } from '../src/engine/ai';
-import { calledTo, comingFor, HELP, mannerOf, USUAL } from '../src/engine/commander';
+import { calledTo, comingFor, HELP, mannerOf } from '../src/engine/commander';
+import { DRAWS_BACK, drawsBack } from '../src/engine/tenacity';
+import { mannerFor, TRAIT_IDS, TRAITS, USUAL } from '../src/engine/manner';
 import { packState, unpackState } from '../src/engine/keep';
 import { createGame, endTurn, manhattan, STANDARD_RULES } from '../src/engine/rules';
 import { otherSide, SIDE } from '../src/engine/sides';
-import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
+import type { Character, GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { marksOf, orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
 import { BATTLES } from '@setting/scenario/index';
@@ -264,6 +267,48 @@ describe('How a general leads', () => {
         expect(MANNERS[id], `${b.id}: ${id}`).toBeDefined();
         expect(b.characters.find((c) => c.id === id)?.side, `${b.id}: ${id}`).toBe(side);
       }
+  });
+});
+
+describe('What a commander is like', () => {
+  it('has every trait for everybody who is rated, from 1 to 5, and each level goes the same way as the one before', () => {
+    for (const [id, levels] of Object.entries(MANNERS)) {
+      expect(new Set(Object.keys(levels)), id).toEqual(new Set(TRAIT_IDS));
+      for (const t of TRAIT_IDS) {
+        expect([1, 2, 3, 4, 5], `${id}: ${t}`).toContain(levels[t]);
+        expect(mannerFor(id)[t], `${id}: ${t}`).toBe(TRAITS[t].levels[levels[t] - 1]);
+      }
+    }
+    for (const t of TRAIT_IDS) expect([1, -1], t).toContain(new Set(TRAITS[t].levels.slice(1).map((n, i) => Math.sign(n - TRAITS[t].levels[i]))).size === 1 ? Math.sign(TRAITS[t].levels[4] - TRAITS[t].levels[0]) : 0);
+    expect(mannerFor('nobody')).toEqual(USUAL);
+  });
+
+  const [timid, firm] = [(n: number) => n < 4, (n: number) => n === Infinity].map((is) => Object.keys(MANNERS).find((id) => is(mannerFor(id).tenacity)));
+  it.runIf(timid && firm)('has him draw back with those beside him when too many come near him in person, or stay', () => {
+    const led = (id: string, foes: number) => {
+      const him = { id, name: id, title: 'General', side: US, face: id, inPerson: true, units: ['own'] } as unknown as Character;
+      const more = Array.from({ length: foes }, (_, i) => u(`e${i}`, THEM, 12 + (i % 3), 1 + Math.floor(i / 3)));
+      return battle(24, [u('own', US, 11, 2), u('by', US, 10, 2), u('far', US, 2, 2), ...more], { objectives: [goal('hill', 20, 3)], chief: { [US]: id }, characters: [him] });
+    };
+    expect(drawsBack(led(timid!, 0), US)).toBeUndefined();
+    expect(drawsBack(led(firm!, 7), US)).toBeUndefined();
+    const s = led(timid!, 7);
+    // (three of the enemy are within two tiles of him, or more)
+    expect(drawsBack(s, US)?.id).toBe('own');
+    const { tasks } = design(s);
+    for (const id of ['own', 'by']) {
+      expect(tasks[id].as, id).toBe('back');
+      const [x, y] = tasks[id].place.split(',').map(Number);
+      const was = s.units.find((v) => v.id === id)!;
+      expect(Math.abs(x - was.x) + Math.abs(y - was.y), id).toBeLessThanOrEqual(DRAWS_BACK.far);
+      expect(x, id).toBeLessThan(was.x);
+    }
+    expect(tasks.far.as).not.toBe('back');
+  });
+
+  it('is told in STRATEGIES.md, by the names on the pages', () => {
+    const text = readFileSync('STRATEGIES.md', 'utf8').split('## What a commander is like')[1].split('\n## ')[0];
+    for (const t of TRAIT_IDS) expect(text, t).toContain(`| ${TRAITS[t].name} | ${TRAITS[t].levels.join(', ')} |`);
   });
 });
 
