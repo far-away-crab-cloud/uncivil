@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.12.3
+
+- **A routed unit runs half as far**: 2 tiles for infantry, and not 4. Fewer of them get away and rally, and cavalry rides down more of them.
+- **Units that run, are driven back or give ground are seen to go**, tile by tile. Before, they were gone from one place and stood in another.
+
 ## 2.12.1
 
 - **The computer goes for whoever stands on the place it has to take**, in every battle and with every kind of unit. Before, it did so in only seven battles of the Civil War, and elsewhere often fought everybody around him first.

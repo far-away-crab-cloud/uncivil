@@ -259,6 +259,8 @@ export interface SavedBattle {
 }
 
 const MOVE_MS = 90; // per tile
+const RUN_MS = 65; // the same, for one that runs away
+const STEP_MS = 160; // one tile back, before the enemy
 /** How much faster the units of a group move and fight, one after another. */
 const GROUP_SPEED = 2;
 /** Where the unit and terrain details end and the log begins, below the top of the map. */
@@ -1572,7 +1574,8 @@ export class BattleScene extends Phaser.Scene {
     for (const m of info.marched ?? []) await this.animatePath(m.id, m.path); // those the battle sent away go, before everyone is drawn where they now stand
     this.rebuildUnits();
     for (const p of info.spread ?? []) this.popText(centerX(p.x), centerY(p.y) - 10, 'Fire!', '#ff8c42');
-    for (const f of info.fled ?? []) this.popText(centerX(f.to.x), centerY(f.to.y) - 30, 'Runs!', '#ffd9a0');
+    for (const f of info.fled ?? []) this.popText(centerX(f.from.x), centerY(f.from.y) - 30, 'Runs!', '#ffd9a0');
+    await this.seenToGo(info.fled ?? []);
     for (const id of info.rallied ?? []) {
       const u = getUnit(this.state, id);
       if (u) this.popText(centerX(u.x), centerY(u.y) - 30, 'Rallied!', '#c8f0a8');
@@ -1991,13 +1994,18 @@ export class BattleScene extends Phaser.Scene {
       const { gave } = outcome.attack;
       if (gave) said.push(['Gives ground!', '#ffd9a0']);
       if (outcome.attack.quiet || failed?.to || gave) this.rebuildUnits(); // the crossed-out circle, or it has gone from where it stood
-      const at = gave?.to ?? failed?.to ?? targetPos;
+      // those who go are drawn where they stood, and are then seen to go. Whoever runs because of a fallen commander waits for the news of it (showFall)
+      for (const r of (outcome.falls ?? []).flatMap((f) => f.ran)) this.views.get(r.id)?.setPosition(centerX(r.from.x), centerY(r.from.y));
+      const went = hit && gave ? this.seenToGo([{ id: hit.id, from: gave.from, path: [gave.to] }, ...(gave.followed ? [{ id: unit.id, from: action.to, path: [gave.from] }] : [])], STEP_MS)
+        : hit && failed?.from && failed.to ? this.seenToGo([{ id: hit.id, from: failed.from, path: failed.path ?? [failed.to] }], failed.result === 'routed' ? RUN_MS : STEP_MS) : null;
+      const at = targetPos;
       said.forEach(([text, color], i) => this.popText(centerX(at.x), centerY(at.y) - 30 - (said.length - 1 - i) * 20, text, color));
       // a place its side has to keep: said where nobody can miss it, for it is theirs to win back
       if (failed?.off && hit) this.popText(GAME_W / 2 - 160, MAP_Y + 40, `${hit.name} is ${failed.result === 'routed' ? 'routed from' : 'driven off'} ${failed.off}!`, '#ffd84a');
       if (outcome.attack.defenderDestroyed || outcome.attack.attackerDestroyed) sfx.play((s, t) => s.destroyed(t));
       if (outcome.attack.defenderDestroyed) playEffect(this, 'wreck', centerX(targetPos.x), centerY(targetPos.y));
       if (outcome.attack.attackerDestroyed) playEffect(this, 'wreck', centerX(attacker.x), centerY(attacker.y));
+      await went;
     }
     for (const f of outcome.falls ?? []) await this.showFall(f);
     if (outcome.stray && !outcome.attack) {
@@ -2032,10 +2040,11 @@ export class BattleScene extends Phaser.Scene {
     for (const [ids, text] of [[f.routed, 'Routed!'], [f.pinned, 'Pinned!']] as const) {
       for (const id of ids) {
         const u = getUnit(this.state, id);
-        if (u) this.popText(centerX(u.x), centerY(u.y) - 30, text, '#ffd9a0');
+        const at = f.ran.find((r) => r.id === id)?.from ?? u;
+        if (at) this.popText(centerX(at.x), centerY(at.y) - 30, text, '#ffd9a0');
       }
     }
-    await this.wait(900);
+    await Promise.all([this.seenToGo(f.ran), this.wait(900)]);
   }
 
   /** The mine goes up: earth, men and guns, and then the pit. */
@@ -4399,12 +4408,18 @@ export class BattleScene extends Phaser.Scene {
     this.historyNote = null;
   }
 
-  private async animatePath(unitId: string, path: Point[]) {
+  /** Units that have gone from where they stood, all at once: put back there, and seen to go tile by tile. The battle has moved them already. */
+  private async seenToGo(gone: { id: string; from: Point; path: Point[] }[], ms = RUN_MS) {
+    for (const { id, from } of gone) this.views.get(id)?.setPosition(centerX(from.x), centerY(from.y));
+    await Promise.all(gone.map(({ id, path }, i) => this.animatePath(id, path, ms, i > 0)));
+  }
+
+  private async animatePath(unitId: string, path: Point[], ms = MOVE_MS, silent = false) {
     const v = this.views.get(unitId);
     if (!v || !path.length) return;
     const unit = getUnit(this.state, unitId);
-    if (unit) {
-      const tile = MOVE_MS / this.tweens.timeScale / 1000; // a replay may run faster
+    if (unit && !silent) {
+      const tile = ms / this.tweens.timeScale / 1000; // a replay may run faster
       const splashes = path.flatMap((p, i) => (terrainAt(this.state, p.x, p.y) === 'ford' ? [i * tile] : []));
       const brief = this.controllers[this.state.active] !== 'human';
       sfx.play((s, t) => s.move(t, UNIT_LOOKS[unit.type].moves, path.length * tile, path.length, splashes, brief));
@@ -4413,7 +4428,7 @@ export class BattleScene extends Phaser.Scene {
     clearFront(v); // the fire stays where it is
     for (const p of path) {
       if (unit) this.kickUp(unit.type, p, v.x, v.y);
-      await this.tween({ targets: v, x: centerX(p.x), y: centerY(p.y), duration: MOVE_MS, ease: 'Linear' });
+      await this.tween({ targets: v, x: centerX(p.x), y: centerY(p.y), duration: ms, ease: 'Linear' });
     }
     v.setDepth(0);
   }

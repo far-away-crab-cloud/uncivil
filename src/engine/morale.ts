@@ -2,13 +2,13 @@
 // is how many times in 10 it holds. Who the troops are is data: a number for each kind of unit, and one of their own for a few brigades that were
 // known for standing, or for not standing. Nothing here knows which war it is.
 
-import { isLeaderless, leadOf, ledBefore, standsFirm, surname } from './bonus';
+import { isLeaderless, leadOf, ledBefore, moveOf, standsFirm, surname } from './bonus';
 import { recordLoss } from './casualties';
 import { inPersonWith } from './history';
 import { crabOn } from './crab';
 import { GIVE_CUT, PITS_STEADY, TERRAIN, UNIT_STATS } from './data';
 import { angleNerve, angleAsItStands, angleOf, faceAtFirst } from './facing';
-import { dugIn, fights, hasRule, isBoat, manhattan, neighbors, objectiveAt, pitAt, pitsCount, rand, reachableTiles, stepCost, terrainAt, unitAt } from './rules';
+import { dugIn, fights, hasRule, isBoat, key, manhattan, neighbors, objectiveAt, pathFromReach, pitAt, pitsCount, rand, reachableTiles, stepCost, terrainAt, unitAt } from './rules';
 import type { GameState, Objective, Point, Unit, UnitType } from './types';
 import { lineageOf, veteranStars } from './veterans';
 import { KNOWN } from '@setting/scenario/knownBrigades';
@@ -192,6 +192,8 @@ export interface MoraleOutcome {
   /** Where it stood, and where it went to, if it gave ground. */
   from?: Point;
   to?: Point;
+  /** By which tiles it ran, the first one after `from` to `to`, for whoever shows it. */
+  path?: Point[];
   /** What it lost for having nowhere to go. */
   loss?: number;
   /** The objective it had to keep, and was driven off or ran from. */
@@ -249,11 +251,13 @@ export function giveGround(state: GameState, attacker: Unit, defender: Unit, to:
   return { from, to, followed };
 }
 
-/** Where a routed unit runs to: as far from the enemy as its move takes it, and toward where it came from. */
+/** Where a routed unit runs to: as far from the enemy as half its move takes it, rounded up, or one tile if that is not enough for any, and toward where it came from. */
 export function fleeTile(state: GameState, u: Unit): Point {
   let best: Point = { x: u.x, y: u.y };
   let most = nearestFoe(state, u, u) * 100 - manhattan(u, u.home);
+  const far = state.scenario.oldRun ? Infinity : Math.ceil(moveOf(state, u) / 2);
   for (const n of reachableTiles(state, u).values()) {
+    if (n.cost > far && n.prev !== key(u.x, u.y)) continue;
     const score = nearestFoe(state, u, n) * 100 - manhattan(n, u.home);
     if (score > most) [best, most] = [{ x: n.x, y: n.y }, score];
   }
@@ -266,8 +270,8 @@ export const rallies = (state: GameState, u: Unit): boolean => nearestFoe(state,
 /** Whether `target` is out of this attacker's reach for the rest of the turn: it was routed in it, and only cavalry catches it. */
 export const gotAway = (attacker: Unit, target: Unit): boolean => !!target.fled && !RIDES_DOWN.includes(attacker.type);
 
-/** It runs, and all its orders are forgotten. */
-function rout(state: GameState, u: Unit): Point {
+/** It runs, and all its orders are forgotten. By which tiles. */
+function rout(state: GameState, u: Unit): Point[] {
   delete u.pinned;
   delete u.pinnedNext;
   delete u.guard;
@@ -279,13 +283,14 @@ function rout(state: GameState, u: Unit): Point {
   delete u.taking;
   u.routed = true;
   const to = fleeTile(state, u);
+  const path = to.x === u.x && to.y === u.y ? [] : pathFromReach(state, u, reachableTiles(state, u), to.x, to.y);
   u.x = to.x;
   u.y = to.y;
-  return to;
+  return path;
 }
 
 /** It has lost its nerve and runs, from a place it had to keep if it stood on one, and a beast through those beside it. */
-export function runs(state: GameState, u: Unit): Pick<MoraleOutcome, 'from' | 'to' | 'off' | 'trampled'> {
+export function runs(state: GameState, u: Unit): Pick<MoraleOutcome, 'from' | 'to' | 'path' | 'off' | 'trampled'> {
   const from = { x: u.x, y: u.y };
   // a place it had to keep, and now leaves: nobody takes it in the same turn, so that its side has one to answer in
   const place = keeps(state, u);
@@ -298,11 +303,12 @@ export function runs(state: GameState, u: Unit): Pick<MoraleOutcome, 'from' | 't
         return { id: v.id, loss };
       })
     : [];
-  const to = rout(state, u);
+  const path = rout(state, u);
+  const to = { x: u.x, y: u.y };
   if (!state.scenario.oldRout) u.fled = true;
   const gone = place && (to.x !== from.x || to.y !== from.y);
   if (gone && !state.scenario.oldNerve) place.driven = true;
-  return { from, to, ...(gone ? { off: place.name } : {}), ...(trampled.length ? { trampled } : {}) };
+  return { from, to, ...(path.length ? { path } : {}), ...(gone ? { off: place.name } : {}), ...(trampled.length ? { trampled } : {}) };
 }
 
 /**
@@ -341,8 +347,8 @@ export function testMorale(state: GameState, attacker: Unit, defender: Unit, dam
 }
 
 /** At the start of a side's turn: its routed units rally, or run on and do nothing else. */
-export function routedTurn(state: GameState, side: Unit['side']): { fled: { id: string; from: Point; to: Point }[]; rallied: string[] } {
-  const fled: { id: string; from: Point; to: Point }[] = [];
+export function routedTurn(state: GameState, side: Unit['side']): { fled: { id: string; from: Point; to: Point; path: Point[] }[]; rallied: string[] } {
+  const fled: { id: string; from: Point; to: Point; path: Point[] }[] = [];
   const rallied: string[] = [];
   for (const u of state.units) {
     if (u.side !== side || !u.routed) continue;
@@ -354,9 +360,9 @@ export function routedTurn(state: GameState, side: Unit['side']): { fled: { id: 
       continue;
     }
     const from = { x: u.x, y: u.y };
-    const to = rout(state, u);
+    const path = rout(state, u);
     u.moved = u.acted = true;
-    if (to.x !== from.x || to.y !== from.y) fled.push({ id: u.id, from, to });
+    if (path.length) fled.push({ id: u.id, from, to: { x: u.x, y: u.y }, path });
   }
   return { fled, rallied };
 }

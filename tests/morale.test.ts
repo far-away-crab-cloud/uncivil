@@ -1,8 +1,9 @@
 // Morale: a unit that is hit hard holds as many times in 10 as its Nerve says, and is pinned, driven back or routed if it does not.
 import { describe, expect, it } from 'vitest';
 import { UNIT_STATS } from '../src/engine/data';
-import { CORNERED, fallBackTile, gotAway, hasMorale, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, nerveOf, moraleForecast, moraleNeeds, RALLY_REACH, ROUT_AT } from '../src/engine/morale';
+import { CORNERED, fallBackTile, gotAway, hasMorale, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, nerveOf, moraleForecast, moraleNeeds, ROUT_AT } from '../src/engine/morale';
 import { attack, canCapture, canCounter, endTurn, forecast, manhattan, reachableTiles, STANDARD_RULES, targetsFrom, unitAt } from '../src/engine/rules';
+import { otherSide, SIDES } from '../src/engine/sides';
 import { attackWorth, outlook } from '../src/engine/targets';
 import type { GameState, Scenario, UnitSpec, UnitType } from '../src/engine/types';
 import { unitRow } from '../src/ui/unitRow';
@@ -183,6 +184,15 @@ describe('The test of nerve', () => {
     }
   });
 
+  it('runs half as far as it can march, tile by tile, and all of it in a replay from before', () => {
+    const [side] = SIDES;
+    const make = (more: Partial<Scenario> = {}) => field(open(12), [u('a', side, 2, 1), u('d', otherSide(side), 3, 1, 'infantry', 45), u('far', otherSide(side), 11, 0)], { ...RULE, ...more });
+    const run = (more?: Partial<Scenario>) => outcomes(() => make(more)).find((o) => o.after?.routed)!.result.morale!;
+    const now = run();
+    expect([now.from, now.to, now.path]).toEqual([{ x: 3, y: 1 }, { x: 5, y: 1 }, [{ x: 4, y: 1 }, { x: 5, y: 1 }]]);
+    expect(manhattan(run({ oldRun: true }).to!, { x: 3, y: 1 })).toBe(UNIT_STATS.infantry.move);
+  });
+
   it('lets a unit get away in the turn it was routed: only cavalry can attack it before the turn ends', () => {
     // routed, and stopped between infantry, cavalry and guns of the enemy's that have not acted yet
     const s = field(open(9, 5), [u('foot', 'union', 2, 1), u('horse', 'union', 4, 1, 'cavalry'), u('guns', 'union', 3, 3, 'artillery'), u('d', 'confederate', 3, 1, 'infantry', 25)], RULE);
@@ -226,8 +236,9 @@ describe('The test of nerve', () => {
     expect(canCapture(s, d)).toBe(false);
     expect(forecast(s, the(s, 'a'), d, the(s, 'a'))).toMatchObject({ minDamage: 25, maxDamage: 25, canCounter: false });
     const info = endTurn(s); // its own turn: the enemy is beside it, so it runs on
-    expect(info.fled).toEqual([{ id: 'd', from: { x: 3, y: 1 }, to: { x: d.x, y: d.y } }]);
-    expect(manhattan(d, the(s, 'a'))).toBeGreaterThan(RALLY_REACH);
+    expect(info.fled).toEqual([{ id: 'd', from: { x: 3, y: 1 }, to: { x: d.x, y: d.y }, path: info.fled![0].path }]);
+    expect(info.fled![0].path.at(-1)).toEqual({ x: d.x, y: d.y });
+    expect(manhattan(d, the(s, 'a'))).toBe(1 + Math.ceil(UNIT_STATS.infantry.move / 2));
     expect(d).toMatchObject({ routed: true, acted: true, moved: true });
     expect(d.guard).toBeUndefined();
     endTurn(s);
