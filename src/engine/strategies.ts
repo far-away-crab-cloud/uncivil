@@ -676,6 +676,43 @@ const decoysOf = ({ state, force }: Look): Unit[] =>
     .sort((a, b) => UNIT_STATS[b.type].move - UNIT_STATS[a.type].move || sum([a]) - sum([b]) || (a.id < b.id ? -1 : 1))
     .slice(0, DRAW.decoys);
 
+/** The mobile defense, in numbers. */
+export const MOBILE = {
+  /** How many units that can be spared it takes, one in how many of them are the strikers, and how strong the line is at most and at least beside the enemy's. */
+  force: 6,
+  share: 2,
+  most: 1,
+  least: 0.6,
+  /** How far in front of their place they stand on average, how much cover open ground has at most, and how far off every enemy still is. */
+  front: 3,
+  open: 1,
+  clear: 3,
+  /** How far behind their posts the strikers wait, how near an enemy those in front give ground, and how far. */
+  behind: 3,
+  pushed: 2,
+  gives: 2,
+  /** How near the posts in front an enemy has come forward, one in so many of his line has to have, how far around an enemy those are who are struck with him, how many times as strong as those the strikers have to be, and how many go for one enemy. */
+  into: 3,
+  part: 4,
+  around: 1,
+  odds: 1.2,
+  pack: 3,
+};
+/** The enemies who have come forward to where those in front were posted. */
+const forward = ({ force, foes, who }: Look): Unit[] => {
+  const posts = force.filter((u) => !who?.includes(u.id)).map(postOf);
+  return foes.filter((e) => off(e, posts) <= MOBILE.into);
+};
+/** The part of them that is struck: where he is weakest, an enemy who has come forward and those around him. */
+const exposed = (look: Look): Unit[] => {
+  const strikers = look.force.filter((u) => look.who?.includes(u.id));
+  const [best] = forward(look)
+    .map((at) => ({ at, those: look.foes.filter((e) => manhattan(e, at) <= MOBILE.around) }))
+    .sort((a, b) => sum(a.those) - sum(b.those) || off(a.at, strikers) - off(b.at, strikers) || (a.at.id < b.at.id ? -1 : 1));
+  return best?.those ?? [];
+};
+const pace = (list: Unit[]): number => list.reduce((n, u) => n + UNIT_STATS[u.type].move, 0) / list.length;
+
 /** The spoiling attack, in numbers. */
 export const SPOIL = {
   /** How many units that can be spared it takes, how near a part of his line is, one in how many of it that is at most, and how many times as strong as it they are. */
@@ -1232,6 +1269,55 @@ export const STRATEGIES: Strategy[] = [
         if (off(u, foes) <= DRAW.chased || !guards.length) return [u, back(spotFor(state, u, u, UNIT_STATS[u.type].move, given, (p) => -Math.min(6, off(p, foes)) * 10 + off(p, others)))];
         const p = spotFor(state, u, nearestOf(guards, u)!, DRAW.shows + 1, given, (q) => Math.abs(off(q, foes) - DRAW.shows) * 10 - Math.min(6, off(q, others)) + manhattan(q, u) / 2);
         return [u, { place: `${p.x},${p.y}`, as: 'bait' }];
+      });
+    },
+  },
+  {
+    // The mobile defense: some hold the enemy and give ground, and once he has come forward the others strike him, all of them together
+    id: 'mobile',
+    name: 'mobile defense',
+    plan: 'keep',
+    early: 'start',
+    fits: (look) => {
+      const { state, side, force, foes, care, has, who } = look;
+      if (state.scenario.walls || !foes.length || force.length < (has === 'mobile' ? 2 : MOBILE.force)) return 0;
+      const ours = oursInLine(state, side);
+      if (sum(ours) < sum(foes) * MOBILE.least * care) return 0;
+      if (has === 'mobile') return force.some((u) => who?.includes(u.id)) && force.some((u) => !who?.includes(u.id)) && !(state.designs?.[side]?.strategy?.go && !forward(look).length) ? 0.6 : 0;
+      if (sum(ours) > sum(foes) * MOBILE.most || pace(force) < pace(foes) || !onFoot(force).length || ours.some((u) => off(u, foes) <= MOBILE.clear)) return 0;
+      // (whose foot can give ground in good order draws him in where it stands)
+      if (force.some((u) => can(u.type, 'givesGround'))) return 0;
+      // (not for an army that has one spot to keep, or good ground to stand on)
+      const places = kept(state, side);
+      if (places.length && force.reduce((n, u) => n + off(postOf(u), places), 0) / force.length <= MOBILE.front) return 0;
+      return force.filter((u) => coverAt(state, postOf(u).x, postOf(u).y) <= MOBILE.open).length * 2 > force.length ? 0.6 : 0;
+    },
+    begins: (look) => {
+      return sum(forward(look)) >= sum(look.foes) / MOBILE.part && sum(look.force.filter((u) => look.who?.includes(u.id))) >= sum(exposed(look)) * MOBILE.odds * look.care;
+    },
+    counts: () => false,
+    picks: ({ state, force }) => {
+      const able = force.filter((u) => !leads(state, u));
+      return [...able].sort((a, b) => UNIT_STATS[b.type].move - UNIT_STATS[a.type].move || sum([b]) - sum([a]) || (a.id < b.id ? -1 : 1)).slice(0, Math.floor(force.length / MOBILE.share)).map((u) => u.id);
+    },
+    tasks: (look, go) => {
+      const { state, force, foes, who } = look;
+      if (go) {
+        const first = strikes(force, exposed(look), MOBILE.pack);
+        const sent = new Set(first.map(([u]) => u));
+        return [...first, ...strikes(force.filter((u) => !sent.has(u)), forward(look), MOBILE.pack)];
+      }
+      if (!onFoot(force).length) return [];
+      const { away } = ranks(look);
+      const given = new Set<string>();
+      const front = force.filter((u) => !who?.includes(u.id));
+      const was = state.designs?.[look.side]?.tasks;
+      const pushed = front.some((u) => off(u, foes) <= MOBILE.pushed || was?.[u.id]?.as === 'back');
+      return force.flatMap((u): [Unit, Task][] => {
+        const far = who?.includes(u.id) ? MOBILE.behind : pushed ? MOBILE.gives : 0;
+        if (!far) return [];
+        const to = { x: postOf(u).x + away.x * far, y: postOf(u).y + away.y * far };
+        return [[u, back(spotFor(state, u, postOf(u), far, given, (p) => manhattan(p, to)))]];
       });
     },
   },

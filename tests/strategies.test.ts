@@ -10,7 +10,7 @@ import { GIVE_CUT, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BEING, CONVERGE, COUNTER, DELAY, DRAW, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, OBLIQUE, RECON, RESERVE, RIVER, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BEING, CONVERGE, COUNTER, DELAY, DRAW, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, MOBILE, OBLIQUE, RECON, RESERVE, RIVER, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
 import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -758,6 +758,42 @@ describe('A rider who has come round and finds no room beside the enemy on the p
   });
 });
 
+describe('Mobile defense', () => {
+  const army = (foes: [number, number][], more: Partial<Scenario> = {}, ours = 6) =>
+    battle([...Array.from({ length: ours }, (_, i) => post(`h${i}`, 14, 2 + i)), ...foes.map(([x, y], i) => man(`e${i}`, THEM, x, y))], { objectives: [camp], ...more });
+  const far: [number, number][] = [2, 3, 4, 5, 6, 7, 8].map((y) => [6, y]);
+
+  it('holds half of them back behind the others', () => {
+    const s = army(far);
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'mobile', go: false });
+    expect(d.strategy!.who).toHaveLength(6 / MOBILE.share);
+    for (const id of d.strategy!.who!) {
+      expect(d.tasks[id].as).toBe('back');
+      expect(Number(d.tasks[id].place.split(',')[0])).toBeGreaterThan(14);
+    }
+    expect(Object.keys(d.tasks)).toHaveLength(6 / MOBILE.share);
+  });
+
+  it('strikes with everybody once a part of him has come forward', () => {
+    const s = army(far);
+    design(s);
+    Object.assign(the(s, 'e0'), { x: 12, y: 4 });
+    Object.assign(the(s, 'e6'), { x: 12, y: 8 });
+    s.turn = 2;
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'mobile', go: true });
+    const struck = Object.values(d.tasks).filter((t) => t.as === 'strike');
+    expect(struck).toHaveLength(6);
+    expect(new Set(struck.map((t) => t.place))).toEqual(new Set(['e0', 'e6']));
+  });
+
+  it('is not for an army with one spot to keep, nor for a stronger one', () => {
+    expect(design(army(far, { objectives: [{ ...camp, x: 15, y: 5 }] })).strategy?.id).not.toBe('mobile');
+    expect(design(army(far.slice(0, 5))).strategy?.id).not.toBe('mobile');
+  });
+});
+
 describe('Drawing the defenders off', () => {
   // six on foot against four around the hill, who are too strong for the half that waits
   const guards = [[20, 6], [19, 6], [20, 5], [20, 7], [18, 7]].map(([x, y], i) => guard(`g${i}`, x, y));
@@ -850,6 +886,13 @@ describe('STRATEGIES.md and the game', () => {
     `a ${['', '', 'half', 'third', 'quarter'][FLANK.pinned]} of the enemy line, by strength`,
     `a tile within ${FLANK.near} of an enemy counts as ${FLANK.way.near} tiles longer, ${FLANK.way.pinned} if that enemy is pinned, and the enemy's own tile ${FLANK.way.on}`,
     `a tile past the other end counts as ${FLANK.way.other} tiles longer. Only an army ${FLANK.both} times as strong as the enemy line goes around both`,
+    `at least ${MOBILE.force} free units, a line ${MOBILE.least} to ${MOBILE.most} times as strong as the enemy's and on average at least as fast as his, and no enemy within ${MOBILE.clear} tiles`,
+    `with ${MOBILE.open} star of cover at most, and on average more than ${MOBILE.front} tiles in front`,
+    `the ${['', '', 'half', 'third', 'quarter'][MOBILE.share]} of the free units that is fastest`,
+    `They wait ${MOBILE.behind} tiles behind their posts`,
+    `an enemy is within ${MOBILE.pushed} tiles of one of them, and then fall back ${MOBILE.gives} tiles together`,
+    `a ${['', '', 'half', 'third', 'quarter'][MOBILE.part]} of the enemy line, by strength, is within ${MOBILE.into} tiles of the posts in front, and the strikers are ${MOBILE.odds} times as strong`,
+    `that part first, no more than ${MOBILE.pack} on the same enemy`,
     `at least ${DRAW.army} attacking units, less than ${DRAW.most} times as strong as the whole enemy line, and at least ${DRAW.least} enemies within ${DRAW.guards} tiles of the place`,
     `our waiting units aren't ${DRAW.odds} times as strong`,
     `the ${DRAW.decoys} fastest units`,
