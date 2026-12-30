@@ -1,6 +1,7 @@
 // Plays the built game as a person would: finds the words on the screen and clicks on them. The game is one canvas, so what
 // is on it is read from Phaser (window.__game, which main.ts sets when a program drives the browser).
 
+import { ERAS } from '../game/src/scenario/eras';
 import { expect, test as base, type Page } from '@playwright/test';
 import type * as Phaser from 'phaser';
 
@@ -284,8 +285,8 @@ export const test = base.extend<{ game: Game; phone: boolean; firstVisit: boolea
     // nothing but the game itself: no form, no outside page
     await page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
     if (!firstVisit) await page.addInitScript(() => localStorage.getItem('uncivil.profiles') ?? localStorage.setItem('uncivil.profiles', JSON.stringify({ last: 't', list: [{ id: 't', name: 'Tester' }] })));
-    // the screens open at the Civil War, whose battles and people most of these tests are about
-    if (!firstVisit) await page.addInitScript((next) => localStorage.getItem('uncivil.options@t') ?? localStorage.setItem('uncivil.options@t', JSON.stringify({ era: 'civil-war', ...(next ? {} : { nextUnit: false }) })), nextUnit);
+    // the screens open at the last of the eras, whose battles and people most of these tests are about
+    if (!firstVisit) await page.addInitScript(([era, next]) => localStorage.getItem('uncivil.options@t') ?? localStorage.setItem('uncivil.options@t', JSON.stringify({ era, ...(next ? {} : { nextUnit: false }) })), [ERAS.at(-1)!.id, nextUnit] as const);
     if (phone) await page.addInitScript(() => localStorage.setItem('uncivil.phoneLayout', 'on'));
     // the same luck from the first moment of every battle: its opening weather is drawn before a test can reach the battle (start and fight below)
     await page.addInitScript(() => {
