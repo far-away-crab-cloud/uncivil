@@ -1,5 +1,4 @@
-// The battles of this war, fought by the computer from both sides: with the usual rules, with every rule there is, and until
-// one army is destroyed. After every order the battle is checked for anything impossible (tests/playOut.ts).
+// The battles of this war. They are fought to their end with those of every other (tests/battles.ts), so not here.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -19,7 +18,6 @@ import { COMMANDS, everyUnit } from '@core/war/command';
 import { linksIn } from '@core/war/placeNames';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 import { OFFERED } from '@setting/scenario/openPlans';
-import { KINDS, tryBattle } from '../../tests/playOut';
 
 function versions(sc: Scenario): [string, Scenario][] {
   const usual: [string, Scenario][] = [['standard', { ...sc, advanced: [...STANDARD_RULES] }], ['every rule', { ...sc, advanced: ADVANCED_RULES.map((r) => r.id) }]];
@@ -35,10 +33,6 @@ it('places its battles in time by their dates, years before Christ included', ()
 });
 
 const twice = (list: string[]) => list.filter((v, i) => list.indexOf(v) !== i);
-
-describe.each(BATTLES.map((sc) => [sc.id, sc] as const))('%s', (_, sc) => {
-  for (const kind of KINDS) it(`is fought to its end: ${kind}`, () => tryBattle(sc, kind, 331));
-});
 
 describe.each([TUTORIAL, ...BATTLES].map((sc) => [sc.id, sc] as const))('%s', (_, sc) => {
   it('has no text that the links to people and places choke on', () => {

@@ -20,9 +20,8 @@ they come up.
   - [ ] Covering a retreat.
   - [ ] Converging advance, by two ways to the same place.
   - [ ] Ambush, attack by night, and reconnaissance in force: all three wait for units that are not seen.
-- [ ] **The commander decides everything the computer does** ([TACTICS.md](TACTICS.md), What it is for): which tile each unit goes to, whom it attacks, who goes first and who waits. A unit decides nothing, and a way or the odds of an attack are only worked out for him. He thinks again after every move, since nobody knows how an attack will end. A piece at a time, each measured before the next, the time a turn takes too; to be looked at again once it is done. Whoever stands on a place moved in 2.12.1. Still decided unit by unit in `src/engine/ai.ts`, or by a battle:
+- [ ] **The commander decides everything the computer does** ([TACTICS.md](TACTICS.md), What it is for): which tile each unit goes to, whom it attacks, who goes first and who waits. A unit decides nothing, and a way or the odds of an attack are only worked out for him. He thinks again after every move, since nobody knows how an attack will end. A piece at a time, each measured before the next, the time a turn takes too; and once that is done, some freedom is given back to units on purpose, where it makes them more interesting: leave one clear place for it. Whoever stands on a place moved in 2.12.1. Still decided unit by unit in `src/engine/ai.ts`, or by a battle:
   - [ ] The tile and the target (`bestAction`), so that nobody takes the spot another needs.
-  - [ ] A test that no unit in any battle, or in the tests, is without a commander, but in the tutorial and against a crab.
   - [ ] Who saves a place that is about to fall (`placeToHelp`, `sendToward`), and `reserveFor` and `alarm` on an order.
   - [ ] `press` on an order: how hard foot goes for a place past the fights on its way.
   - [ ] Which riders get down to take a place, and which come back (`changeHorses`).
@@ -52,6 +51,12 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
   - Proposed campaign, in order: Rivoli (1797), the Pyramids (1798), Marengo (1800), Austerlitz (1805), Friedland (1807), Borodino (1812), Waterloo (1815). Austerlitz is built first.
   - These battles are documented unit by unit. Order of battle, ground, times and commanders come from named sources, looked up before anything is built, and noted in the scenario file. Where sources disagree (how many drowned in the Satschan ponds), the notes say so. Whatever is made up for play is marked as made up.
   - Chicken Marengo in the victory dialog of Marengo: the story that it was cooked for Napoleon after the battle is probably a later one.
+- [ ] **The Crimean War, an era of its own, with Balaclava** (October 25, 1854), after the commander decides everything. Two campaigns: **Someone Had Blundered** for the British, French and Turks (Tennyson's line), and **The Road to Balaclava** for the Russians.
+  - The whole day: the redoubts, the Thin Red Line, the Heavy Brigade, and then the valley.
+  - The order that goes wrong. Led by the computer, Lord Raglan means the guns on the heights and the Light Brigade rides for those at the end of the valley. Led by a player, the order goes by messenger, and he sees how it was understood only as they set off. What he does about it is the game: the French cavalry cleared the heights on one side of them.
+  - Sources first: who was to blame is still argued about (Raglan, Airey, Nolan, Lucan, Cardigan).
+  - Its front pages in the look of the paper prints and wood engravings of the time (the Illustrated London News), as a trial: if it does not work, they go back to the look of the others. The battle itself is big-head pixel art, as everywhere.
+  - Russians, Cossacks, hussars and horse artillery are there from Austerlitz, and works and rifles from the Civil War. New are the British and the Turks, the uniforms of 1854, the people, the map, and a crab.
 - [ ] **An era of Japan**, soon: which battles is not decided. Its crab could be the heikegani, the real one with the face of a drowned samurai on its shell. The strategies are for every era, and STRATEGIES.md has what Japan's own books and formations add.
 - **Every era has a giant crab of its own**, with its own pictures and lines (`CRABS` in each tree's `ui/crab.ts`): a new era brings one, or its battles get another era's. Rome's boss music is still the bronze crab's.
 - [x] **Where it is published:** at `/next/`. `/macedon/` is gone, but for `gone/macedon/sw.js`, which clears the old game out of browsers that kept it.

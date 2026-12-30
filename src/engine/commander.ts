@@ -38,10 +38,6 @@ export interface Manner {
 /** An army whose general has no way of his own. */
 export const USUAL: Manner = { odds: 1.5, patience: 2, losses: 1, reserve: 0, confidence: 0, sees: 0 };
 
-/** Off, or for one side only: for measuring what the commander changes. */
-let ON: boolean | Side = true;
-export const setCommander = (v: boolean | Side) => { ON = v; };
-
 /** Whether an army answers what the enemy does with units whose posts he has passed by: for measuring what it changes. */
 let ANSWERS = true;
 export const setAnswers = (v: boolean) => { ANSWERS = v; };
@@ -112,7 +108,7 @@ export const HELP = 3;
 const wantedBy = (state: GameState, side: Side): Objective[] => state.objectives.filter((o) => o.capturedBy === side && o.owner !== side && !hasFallen(state, o));
 
 /** Whether this side is led from here. Everyone is, but against a crab. */
-export const isLed = (state: GameState, side: Side): boolean => (ON === true || ON === side) && !crabAlive(state);
+export const isLed = (state: GameState): boolean => !crabAlive(state);
 
 /** What the army of this side is about. */
 function planOf(state: GameState, side: Side): Design['plan'] {
@@ -431,12 +427,25 @@ const HOLDER = 8;
 export const holderAt = (state: GameState, side: Side, at: Point): number =>
   state.objectives.some((o) => o.x === at.x && o.y === at.y && o.capturedBy === side && o.owner !== side) ? HOLDER : 0;
 
+/** Whether a unit has a part of its own in the design, and not only what is left for whoever has none (`everyone`). */
+export const hasPart = (task?: Task): task is Task => !!task && !['support', 'post', 'leave'].includes(task.as);
+
+/** Nobody is without orders: whoever the design has no part for goes along with the attack, keeps to what the battle has written for it, or makes for the way out. So do those who have come since it was drawn. */
+function everyone(state: GameState, side: Side, staff: Staff, design: Design): Design {
+  for (const u of state.units) {
+    if (u.side !== side || design.tasks[u.id]) continue;
+    const { kind } = staff.orderOf(u);
+    design.tasks[u.id] = { place: '', as: kind === 'attack' ? 'support' : kind === 'exit' ? 'leave' : 'post' };
+  }
+  return design;
+}
+
 /** What the commander of this side means to do this turn, worked out once and then kept, or again when the place he went for has been taken; null for a side that is not led. */
 export function designOf(state: GameState, side: Side, staff: Staff): Design | null {
-  if (!isLed(state, side)) return null;
+  if (!isLed(state)) return null;
   const known = state.designs?.[side];
-  if (known?.turn === state.turn && known.plan && (known.plan !== 'take' || wantedBy(state, side).some((o) => o.id === known.main))) return known;
-  const design = draw(state, side, staff);
+  if (known?.turn === state.turn && known.plan && (known.plan !== 'take' || wantedBy(state, side).some((o) => o.id === known.main))) return everyone(state, side, staff, known);
+  const design = everyone(state, side, staff, draw(state, side, staff));
   state.designs = { ...state.designs, [side]: design };
   return design;
 }
