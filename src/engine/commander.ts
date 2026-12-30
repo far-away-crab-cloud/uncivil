@@ -446,7 +446,7 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
   const hurry = design.near && up >= holdersOf(state, side, main.o, turnsTo) && theirs.some((c) => c.turns + turnsTo(c.u, main.o) <= patience + 1);
   design.go = last || (going && !drawnOff) || !main.need || hurry || up >= (helped ? main.need : Math.min(main.need, strong * 0.8)) || (!drawnOff && !helped && design.near && waited >= patience);
   design.sent = going && !drawnOff ? Math.max(before.sent, strong) : strong;
-  if (!state.scenario.needsAll?.includes(side)) pickStrategy(state, side, design, main.o, force.map((x) => x.u), false, last);
+  pickStrategy(state, side, design, main.o, force.map((x) => x.u), false, last);
   if (manner.reserve && !last && strong > design.sent * 0.75) for (const { u } of force.slice(force.length - Math.floor(force.length * manner.reserve))) design.tasks[u.id].as = 'reserve';
 }
 

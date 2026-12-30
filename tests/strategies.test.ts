@@ -1173,6 +1173,17 @@ describe('Breaking out of a ring', () => {
   });
 });
 
+describe('An army that has to have all its places', () => {
+  it('goes for them all, and has a strategy for the main one', () => {
+    const farm = { id: 'farm', name: 'farm', x: 3, y: 12, owner: THEM, capturedBy: US };
+    const s = battle([...foot(9), ...riders(8, 1), man('f9', US, 3, 10), ...line(13)], { objectives: [{ ...hill, worth: 20 }, farm], needsAll: [US] });
+    const d = design(s);
+    expect(d.main).toBe('hill');
+    expect(d.tasks.f9).toEqual({ place: 'farm', as: 'take' });
+    expect(d.strategy).toBeDefined();
+  });
+});
+
 describe('The massed battery', () => {
   const [GUN] = ROSTER_ORDER.filter((k) => UNIT_STATS[k].guns && isFinite(TERRAIN.plain.cost[k]));
   const guns = (x: number, n = 2) => [0, 1].slice(0, n).map((i) => u(`gun${i}`, US, x, 5 + i * 2, GUN));
