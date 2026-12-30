@@ -893,7 +893,7 @@ function trample(state: GameState, hits: Point[]): Point[] {
 }
 
 /** What the log says of a unit whose nerve failed. */
-const MORALE_NEWS = { pinned: 'pinned', back: 'driven back', cornered: 'nowhere to fall back to', routed: 'routed' } as const;
+const MORALE_NEWS = { pinned: 'pinned', back: 'driven back', cornered: 'nowhere to fall back to', routed: 'routed', surrendered: 'surrenders' } as const;
 
 /** `stray`: the shot was meant for somebody else. It does all it would do to anybody, and the defender may be of the attacker's own side. */
 export function attack(state: GameState, attacker: Unit, defender: Unit, outright = false, stray = false): AttackResult {
@@ -956,7 +956,7 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
     `${attacker.name} ${stray ? 'misses, and hits' : charge ? 'charges' : 'attacks'} ${defender.name}: -${damage}%${counter ? `, counter -${counter}%` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${gave ? `, gives ground${gave.followed ? ' and draws it on' : ''}` : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
   );
   for (const t of morale?.trampled ?? []) state.log.push(`${defender.name} runs through ${state.units.find((u) => u.id === t.id)?.name ?? 'its own side'}: -${t.loss}%`);
-  if (morale?.off) state.log.push(`${defender.name} is ${morale.result === 'routed' ? 'routed from' : 'driven off'} ${morale.off}.${state.scenario.oldNerve ? '' : ' Nobody can take it before the turn ends.'}`);
+  if (morale?.off) state.log.push(`${defender.name} ${morale.result === 'surrendered' ? 'gives up' : morale.result === 'routed' ? 'is routed from' : 'is driven off'} ${morale.off}.${state.scenario.oldNerve ? '' : ' Nobody can take it before the turn ends.'}`);
   attacker.acted = true;
   attacker.moved = true;
   attacker.fired = true;
@@ -1173,6 +1173,8 @@ export interface TurnStartInfo {
   weather?: string;
   /** Routed units of the side whose turn begins that ran on, and those that rallied (morale.ts). */
   fled?: { id: string; from: Point; to: Point; path: Point[] }[];
+  /** Where routed units stood that had nowhere to run, and surrendered. */
+  gaveUp?: Point[];
   rallied?: string[];
   /** Units that the battle had sent somewhere, and that marched on as the turn of their side ended: by which tiles (errand.ts). */
   marched?: { id: string; path: Point[] }[];
@@ -1252,7 +1254,7 @@ export function endTurn(state: GameState): TurnStartInfo {
       else delete u.pinned;
     }
   }
-  const nerve = hasMorale(state) ? routedTurn(state, next) : { fled: [], rallied: [] };
+  const nerve = hasMorale(state) ? routedTurn(state, next) : { fled: [], rallied: [], gaveUp: [] };
   // a unit that has just rallied is under the battle's orders again like the rest: it was running when they were given out
   if (!sc.oldLead) {
     for (const id of nerve.rallied) {
@@ -1285,7 +1287,7 @@ export function endTurn(state: GameState): TurnStartInfo {
   checkVictory(state);
   const events = state.result ? [] : fireEvents(state, 'turnStart');
   leadNews(state);
-  return { arrived, events, scorched, spread, ...(weather ? { weather } : {}), ...(nerve.fled.length ? { fled: nerve.fled } : {}), ...(nerve.rallied.length ? { rallied: nerve.rallied } : {}), ...(marched.length ? { marched } : {}) };
+  return { arrived, events, scorched, spread, ...(weather ? { weather } : {}), ...(nerve.fled.length ? { fled: nerve.fled } : {}), ...(nerve.rallied.length ? { rallied: nerve.rallied } : {}), ...(nerve.gaveUp.length ? { gaveUp: nerve.gaveUp } : {}), ...(marched.length ? { marched } : {}) };
 }
 
 // ---------------------------------------------------------------------------
