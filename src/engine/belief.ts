@@ -29,6 +29,14 @@ export function believed(state: GameState, attacker: Unit, defender: Unit, from:
   return { ...plain, minDamage: more(plain.minDamage), maxDamage: more(plain.maxDamage) };
 }
 
-/** What the sight of a front that looks ready to break adds to an attack on it. Nobody stakes the unit his army cannot fight on without. */
+/** Whether this unit shows itself to draw the defenders off (strategies.ts). */
+const isDecoy = (state: GameState, u: Unit): boolean => {
+  const design = state.designs?.[u.side];
+  return design?.strategy?.id === 'draw' && !design.strategy.go && design.tasks[u.id]?.as === 'bait';
+};
+/** Whether it stands on a place that its side has to keep: that man is not drawn away. */
+const keepsPlace = (state: GameState, u: Unit): boolean => state.objectives.some((o) => o.x === u.x && o.y === u.y && o.owner === u.side && o.capturedBy !== u.side);
+
+/** What the sight of a front that looks ready to break, or of a few men on their own before his posts, adds to an attack on them. Nobody stakes the unit his army cannot fight on without. */
 export const tempted = (state: GameState, attacker: Unit, defender: Unit, from: Point): number =>
-  !isHeart(state, attacker) && !isKnown(state, attacker.side, defender) && givesTo(state, from, defender) ? TEMPTING * (1 - seesOf(state, attacker.side)) : 0;
+  !isHeart(state, attacker) && !isKnown(state, attacker.side, defender) && (givesTo(state, from, defender) || (isDecoy(state, defender) && !keepsPlace(state, attacker))) ? TEMPTING * (1 - seesOf(state, attacker.side)) : 0;
