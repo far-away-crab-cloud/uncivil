@@ -64,15 +64,14 @@ import { SPOTSYLVANIA } from './spotsylvania';
 import { VICKSBURG } from './vicksburg';
 import { WILDERNESS } from './wilderness';
 import { WILLIAMSPORT } from './williamsport';
-import { isRandomBattle, randomBattleById } from './random';
 
 export type PlayMode = 'union' | 'confederate' | 'hotseat' | 'watch';
 
 export const TUTORIAL: Scenario = CAMP;
 export const BATTLES: Scenario[] = [FORT_SUMTER, BULL_RUN, WILSONS_CREEK, FORT_HENRY, FORT_DONELSON, PEA_RIDGE, HAMPTON_ROADS, GLORIETA, ISLAND_10, SHILOH, NEW_ORLEANS, PLUM_POINT, WINCHESTER, SEVEN_PINES, MEMPHIS, GAINES_MILL, MALVERN_HILL, SECOND_BULL_RUN, CHANTILLY, ANTIETAM, IUKA, CORINTH, PERRYVILLE, PRAIRIE_GROVE, FREDERICKSBURG, STONES_RIVER, GALVESTON, CHANCELLORSVILLE, CHAMPION_HILL, VICKSBURG, PORT_HUDSON, BRANDY_STATION, GETTYSBURG, WILLIAMSPORT, FORT_WAGNER, CHICKAMAUGA, CHATTANOOGA, FORT_SANDERS, OLUSTEE, WILDERNESS, SPOTSYLVANIA, NEW_MARKET, RESACA, COLD_HARBOR, PETERSBURG, KENNESAW, MONOCACY, ATLANTA, CRATER, MOBILE_BAY, JONESBOROUGH, THIRD_WINCHESTER, CEDAR_CREEK, WESTPORT, FRANKLIN, NASHVILLE, FORT_FISHER, BENTONVILLE, FIVE_FORKS, SAILORS_CREEK, APPOMATTOX];
 
-/** A battle by its id, a random one included, or undefined. */
-export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
+/** A battle by its id, or undefined. */
+export const findBattle = (id: string): Scenario | undefined => [TUTORIAL, ...BATTLES].find((b) => b.id === id);
 
 export const battleById = (id: string): Scenario => findBattle(id) ?? BULL_RUN;
 

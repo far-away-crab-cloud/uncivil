@@ -15,7 +15,6 @@ import { findBattle } from '@setting/scenario/index';
 
 export { battleBefore };
 import { withClimate } from '@setting/scenario/climate';
-import { beforeWeather, isRandomBattle } from '@setting/scenario/random';
 
 /** The nights of 0.3.6, where they were changed since. */
 const NIGHTS_BEFORE: Record<string, number[]> = { 'chickamauga-1863': [7, 14], 'atlanta-1864': [14] };
@@ -305,8 +304,7 @@ export class Player {
     const moved = r.map.join() !== sc.map.join();
     if (moved) sc = { ...sc, map: r.map, width: r.map[0].length, height: r.map.length, labels: r.labels, objectives: r.objectives, trains: undefined, oldMap: stamp(r.map.join()) };
     const rules = Number(r.fires ?? 0);
-    sc = rules < 7 ? beforeWeather(sc) : withClimate(sc);
-    if (rules < 5 && isRandomBattle(r.battle)) sc = { ...sc, clock: undefined, nights: undefined };
+    if (rules >= 7) sc = withClimate(sc);
     if (rules < 5 && NIGHTS_BEFORE[r.battle]) sc = { ...sc, nights: NIGHTS_BEFORE[r.battle] };
     if (rules < 4) sc = { ...sc, nights: undefined };
     sc = battleBefore(sc, rules);
@@ -325,7 +323,6 @@ export class Player {
     if (rules < 14) sc = { ...sc, rocks: undefined };
     if (rules < 13) sc = beforeBridges(sc);
     if (rules < 12) sc = beforeTrains(sc);
-    if (rules < 3 && isRandomBattle(r.battle)) sc = { ...sc, dryWoods: undefined, storm: undefined };
     sc = { ...sc, asItWas: r.historical, oldAid: rules < 8 || undefined, oldAway: !r.away || undefined, oldWire: rules < 9 || undefined, oldShower: rules < 10 || undefined, oldBlaze: rules < 11 || undefined, oldBreak: rules < 20 || undefined, oldReply: rules < 27 || undefined, oldNerve: rules < 28 || undefined, oldWipe: rules < 29 || undefined, oldLead: rules < 30 || undefined, oldRout: rules < 38 || undefined, oldFront: rules < 39 || undefined, oldWalls: rules < 45 || undefined, oldRide: rules < 47 || undefined, oldTend: rules < 50 || undefined, oldPivot: rules < 51 || undefined, oldHits: rules < HITS_SINCE || undefined, oldCharge: rules < 53 || undefined, oldFall: rules < 54 || undefined, noFalls: rules < FALLS_SINCE || undefined, oldPace: rules < 59 || undefined, oldCover: rules < 55 || undefined, oldPower: rules < 56 || undefined, oldGive: rules < 57 || undefined, fireRules: rules >= 6 ? undefined : (Math.min(rules, 3) as 0 | 1 | 2 | 3), ...(rules < 6 ? { startFires: undefined } : {}), turnLimit: r.turnLimit || Infinity, veterans: r.veterans, careers: r.careers };
     let state: GameState;
     try {

@@ -21,7 +21,7 @@ export { CROP };
 
 /** Portraits made ahead of their battles. The People screen leaves them out until scenario/people.ts has them; then they can go from here, in any order. */
 const WAITING = new Set<string>([]);
-/** Everyone with a generated portrait or a drawing of their own, except the spare faces for random battles and those in WAITING. The People screen shows them all. */
+/** Everyone with a generated portrait or a drawing of their own, except the spare faces for made-up people and those in WAITING. The People screen shows them all. */
 export const portraitIds = (): string[] => [...new Set([...SHEETS.filter((s) => s.key !== 'portraits-random').flatMap((s) => s.who), ...Object.keys(LOOKS)])].filter((id) => !WAITING.has(id));
 
 /** Whether this person still has only a portrait drawn in code, and no generated one. */

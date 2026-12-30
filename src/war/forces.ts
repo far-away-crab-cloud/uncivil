@@ -68,7 +68,7 @@ export function forcesOf(game: GameState, side: Side): Forces {
     }
   };
   walk(COMMANDS[sc.id] ?? [], 0);
-  // a random battle has one general on each side, and nobody over him
+  // where nobody's commands are written down: the general of the side, and nobody over him
   if (!officers.length) {
     for (const c of sc.characters.filter((p) => p.side === side)) officers.push({ name: c.name, post: c.title, person: c, stars: 0, depth: 0, presence: 'present', where: 'Present' });
   }

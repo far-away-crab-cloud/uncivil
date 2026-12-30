@@ -183,7 +183,6 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     arms: { armor: 'None: their Sunday best' },
     tips: [
       'Get them out of the way, or stand in the way for them.',
-      'In some random battles you must keep them safe, or lead them off the map.',
       'They never fire, never take anything, and do not count toward your strength.',
     ],
   },

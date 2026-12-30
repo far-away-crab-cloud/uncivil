@@ -1,6 +1,6 @@
 // The date and the time of day of a turn, from the clock of the real battle (history.times), for the top of the battle
-// screen. Where there is none it is worked out: an hour a turn after the last one known, and in a random battle it goes
-// by the hour that the battle starts at.
+// screen. Where there is none it is worked out: an hour a turn after the last one known, and in a battle without any it
+// goes by the hour that the battle starts at.
 
 import { BATTLE_PLACES } from '@setting/scenario/where';
 import { moonAt } from './moon';

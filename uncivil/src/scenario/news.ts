@@ -29,7 +29,7 @@ export const NEWS: readonly { id: string; name: string; text: string }[] = [
   {
     id: 'random-off-2026-12-24',
     name: 'Random battles are off for now',
-    text: 'They are being reworked, and will be back soon. A random battle that you have saved can still be played.',
+    text: 'They are being built anew, and will come back later. One that you have saved can no longer be played.',
   },
   {
     id: 'potomac-only-2026-12-25',

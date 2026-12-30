@@ -7,10 +7,8 @@ import { TERRAIN } from '../src/engine/data';
 import { historicalEnding, nextHistoricalAction } from '../src/engine/history';
 import { attack, createGame, endTurn, reachableTiles } from '../src/engine/rules';
 import type { GameState, Scenario, Terrain, UnitType } from '../src/engine/types';
-import { WEATHER } from '../src/engine/weather';
 import { BURN_ROUNDS, burnDown, canBurn, FIRE_CHANCE, chanceOfFire, RAIN_OUT, shutByFire } from '../src/engine/wildfire';
 import { BATTLES, findBattle } from '@setting/scenario/index';
-import { ABLAZE_CHANCE, DRY_ABLAZE_CHANCE, randomBattle } from '@setting/scenario/random';
 import { FLAME_FRAMES, FLAME_IN_FRONT, FLAME_ROWS, flameSize, flamesOn } from '../src/ui/flames';
 import { field, the, u } from './field';
 
@@ -183,31 +181,6 @@ describe('rain', () => {
   it('puts none out in a replay from before that', () => {
     expect(rounds({ ...wet, fireRules: 3 })).toEqual([0, 0]);
     expect(canBurn(lines('t', { ...wet, fireRules: 3 }), at)).toBe(false);
-  });
-});
-
-describe('a random battle', () => {
-  const battles = Array.from({ length: 1500 }, (_, i) => randomBattle(i + 1));
-  const share = (some: Scenario[]) => some.filter((b) => b.startFires).length / some.length;
-
-  it('starts with a fire now and then, more often in dry woods, and never in rain or snow', () => {
-    expect(Math.abs(share(battles.filter((b) => b.dryWoods)) - DRY_ABLAZE_CHANCE)).toBeLessThan(0.07);
-    const usual = share(battles.filter((b) => !b.dryWoods && !b.snow));
-    expect(usual).toBeGreaterThan(0.01);
-    expect(usual).toBeLessThan(ABLAZE_CHANCE + 0.03);
-    expect(share(battles.filter((b) => b.snow || WEATHER[b.startWeather!].damp))).toBe(0);
-  });
-
-  it('has it on ground that burns, clear of units and objectives, and says so', () => {
-    for (const b of battles.filter((x) => x.startFires)) {
-      const s = createGame(b, 1);
-      expect(s.ablaze!.map(({ x, y }) => ({ x, y })), b.title).toEqual(b.startFires);
-      for (const f of b.startFires!) {
-        expect(TERRAIN[s.terrain[f.y][f.x]].burns, b.title).toBeTruthy();
-        expect([...s.units, ...s.objectives].some((p) => p.x === f.x && p.y === f.y), b.title).toBe(false);
-      }
-      expect(b.briefing.union.join() + b.briefing.confederate.join()).toMatch(/on fire already.*on fire already/);
-    }
   });
 });
 

@@ -1,5 +1,5 @@
 {
- "e2e/battle.spec.ts": 31,
+ "e2e/battle.spec.ts": 21,
  "e2e/campaign.spec.ts": 3,
  "e2e/corps.spec.ts": 37,
  "e2e/crab.spec.ts": 1,
@@ -45,7 +45,7 @@
  "tests/approach.test.ts": 41,
  "tests/armyChart.test.ts": 11,
  "tests/armySets.test.ts": 2,
- "tests/armyTree.test.ts": 11,
+ "tests/armyTree.test.ts": 9,
  "tests/brandyStation.test.ts": 35,
  "tests/bubble.test.ts": 3,
  "tests/bullrun.test.ts": 28,
@@ -57,7 +57,6 @@
  "tests/coldharbor.test.ts": 7,
  "tests/colors.test.ts": 14,
  "tests/corn.test.ts": 5,
- "tests/custom.test.ts": 9,
  "tests/ending.test.ts": 56,
  "tests/errand.test.ts": 27,
  "tests/facing.test.ts": 49,
@@ -113,9 +112,9 @@
  "tests/unbroken.test.ts": 41,
  "tests/under.test.ts": 4,
  "tests/unready.test.ts": 15,
- "tests/weather.test.ts": 11,
+ "tests/weather.test.ts": 9,
  "tests/why.test.ts": 38,
  "tests/wilderness.test.ts": 17,
- "tests/wildfire.test.ts": 37,
+ "tests/wildfire.test.ts": 35,
  "tests/williamsport.test.ts": 21
 }

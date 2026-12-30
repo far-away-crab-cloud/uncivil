@@ -227,7 +227,7 @@ export interface Character {
   name: string;
   title: string;
   side: Side | 'neutral';
-  /** The portrait to show, when it is not the one named by `id`: for made-up people in a random battle. */
+  /** The portrait to show, when it is not the one named by `id`: for made-up people. */
   face?: string;
   /** A battle bonus of their own, for made-up generals; real ones have theirs in engine/bonus.ts. */
   bonus?: { kind: 'march' | 'attack' | 'defend' | 'guns'; name: string };

@@ -153,6 +153,7 @@ export class Game {
   async option(name: string) {
     await this.press('Options');
     if (name === 'Skip dialog') await this.press('Dialog');
+    if (name === '12H') await this.press('Colors and UI');
     await this.press(name);
     await this.clickAt(20, 700); // beside them: the title of the open window says Options too
     await expect.poll(() => this.shows(name), { message: 'the options are closed' }).toBe(false);

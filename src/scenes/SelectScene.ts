@@ -11,7 +11,6 @@ import { createGame } from '../engine/rules';
 import type { GameState, Scenario, Side, Unit, UnitType } from '../engine/types';
 import { forcesOf, type Officer } from '../war/forces';
 import { BATTLES, findBattle, type PlayMode } from '@setting/scenario/index';
-import { isRandomBattle, newRandomSeed, OFFERS_RANDOM, randomBattleById, randomBattleId, readRandomId, type Custom } from '@setting/scenario/random';
 import { conditions } from '../war/conditions';
 import { everyone } from '@setting/scenario/people';
 import { faceOf } from '@setting/scenario/places';
@@ -24,7 +23,6 @@ import { getAdvanced, getAnnihilation } from '../ui/settings';
 import { lettering, GAME_W, INK, INK_NUM, MAP_X, MAP_Y, SIDE_COLORS, TILE } from '../ui/theme';
 import { makePortrait } from '../ui/portraits';
 import { onTap } from '../ui/touch';
-import { openCustomBox } from '../ui/customBox';
 import { makeButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
 import { findBattles } from '../ui/battleSearch';
 import { Finder } from '../ui/finder';
@@ -39,7 +37,7 @@ const ROW_X = LIST.x + 16;
 const ROW_Y = LIST.y + 16;
 const ROW_W = LIST.w - 74; // leaves room for the scrollbar
 const ROW_H = 39;
-const ROWS = OFFERS_RANDOM ? 12 : 13; // one more where the button would be
+const ROWS = 13;
 /** How far a finger or the mouse moves before it is dragging the list, and not picking a battle. */
 const DRAG = 10;
 
@@ -82,10 +80,6 @@ export class SelectScene extends Phaser.Scene {
   private phone: PhoneScreen | null = null;
   /** Whether it is asking about the battle in progress. */
   private asking = false;
-  /** The random battle on offer, when "Random battle" is picked. */
-  private seed = newRandomSeed();
-  /** What the player set for it. */
-  private custom: Custom = {};
   private detail: Phaser.GameObjects.Container | null = null;
   private rows: Row[] = [];
   /** The battles in the list, by number: all of them, or those that fit what is typed in the search box. */
@@ -102,7 +96,6 @@ export class SelectScene extends Phaser.Scene {
   /** The size of the names in the list, the same for all of them. */
   private nameScale = 1;
   private bar!: Scrollbar;
-  private randomMark!: Phaser.GameObjects.Rectangle;
   private tab: keyof typeof TABS = 'map';
   /** The full name of the state, beside the row that the pointer is on. */
   private tip!: Phaser.GameObjects.Text;
@@ -119,13 +112,8 @@ export class SelectScene extends Phaser.Scene {
     this.heading = null;
     const asked = BATTLES.findIndex((b) => b.id === data?.battle);
     if (this.list.includes(asked)) this.picked = asked;
-    if (this.picked < BATTLES.length && !this.list.includes(this.picked)) this.picked = this.list[0] ?? 0; // one that is not on the list for now
-    // back from a random battle: offer the same one again
-    if (data?.battle && isRandomBattle(data.battle)) {
-      this.picked = BATTLES.length;
-      ({ seed: this.seed, custom: this.custom } = readRandomId(data.battle));
-    }
-    const phone = this.phone = phoneScreen(this, () => ({ battle: this.picked < BATTLES.length ? BATTLES[this.picked].id : this.randomId, open: this.opened }));
+    if (!this.list.includes(this.picked)) this.picked = this.list[0] ?? 0; // one that is not on the list for now
+    const phone = this.phone = phoneScreen(this, () => ({ battle: BATTLES[this.picked].id, open: this.opened }));
     drawBackdrop(this, phone);
     if (!phone) this.heading = drawHeading(this, 'Select battle');
     music.play('title');
@@ -153,9 +141,6 @@ export class SelectScene extends Phaser.Scene {
     this.buildList();
     this.finderAt = { x: 32, y: 18, w: 290, h: 44 };
     this.finder.button(LIST.x + LIST.w - 44, 18, 44, 44);
-    const under = ROW_Y + ROWS * ROW_H + 12;
-    if (OFFERS_RANDOM) makeButton(this, ROW_X, under, LIST.w - 32, 44, 'Random battle', () => this.pick(BATTLES.length), { look: 'blue' });
-    this.randomMark = this.add.rectangle(ROW_X, under, LIST.w - 32, 44).setOrigin(0).setStrokeStyle(4, 0xffc21a);
     wayOut(this, LIST.x);
     onAction(this, 'back', () => this.asking || (this.finder.open ? this.finder.close() : toColumn(this, 'play')));
 
@@ -180,11 +165,10 @@ export class SelectScene extends Phaser.Scene {
     this.phonePage(() => {
       this.heading = phoneBar(this, phone, 'Select battle', { label: 'Menu', w: 196, picture: 'back', go: () => toColumn(this, 'play') }, [
         { label: '', w: 78, picture: 'magnifier', go: () => this.finder.toggle() },
-        ...(OFFERS_RANDOM ? [{ label: 'Random battle', w: 250, look: 'blue' as const, go: () => this.pickPhone(BATTLES.length, phone) }] : []),
         { label: 'Options', w: 232, picture: 'gear', go: () => this.phoneOptions() },
       ]);
       // over the name of the page
-      this.finderAt = { x: phone.left + 220, y: 13, w: phone.w - 220 - 10 - 232 - (OFFERS_RANDOM ? 250 + 12 : 0) - 78 - 2 * 12, h: 58 };
+      this.finderAt = { x: phone.left + 220, y: 13, w: phone.w - 220 - 10 - 232 - 78 - 2 * 12, h: 58 };
       const x = phone.left + 10;
       const w = phone.w - 20;
       const h = PHONE_BOTTOM - PHONE_TOP;
@@ -239,8 +223,7 @@ export class SelectScene extends Phaser.Scene {
     this.opened = true;
     this.heading = null;
     this.finder.leave();
-    const random = this.picked >= BATTLES.length;
-    const battle = random ? randomBattleById(this.randomId) : BATTLES[this.picked];
+    const battle = BATTLES[this.picked];
     const game = createGame(battle);
     this.phonePage(() => {
       const other = this.tab === 'map' ? 'armies' : 'map';
@@ -276,17 +259,13 @@ export class SelectScene extends Phaser.Scene {
         const tx = mx + battle.width * TILE * k + 26;
         const tw = x + w - 24 - tx;
         const where = whereFought(battle.id);
-        const facts = [battle.date, ...(random ? [Object.keys(this.custom).length ? 'A custom battle' : 'A random battle'] : []), ...(where ? [where.place] : [])];
+        const facts = [battle.date, ...(where ? [where.place] : [])];
         const head = this.add.text(tx, my, facts.join('\n'), { ...lettering(20), color: '#55607f', lineSpacing: 3 }).setWordWrapWidth(face ? tw - PICTURE.w * 0.75 - 20 : tw);
         const ph = PICTURE.h * 0.75;
         if (face) placePicture(this, face, tx + tw - (PICTURE.w * 0.75) / 2 - 3, my + ph / 2 + 3, 0.75, open);
         const top = my + Math.max(head.height, face ? ph + 8 : 0) + 16;
-        const room = PHONE_TOP + h - 16 - top - (random ? 88 : 0);
+        const room = PHONE_TOP + h - 16 - top;
         this.describe(battle, tx, top, tw, room, 24);
-        if (random) {
-          const again = () => this.time.delayedCall(0, () => this.showPhoneBattle(phone));
-          this.makers(tx, PHONE_TOP + h - 92, tw, 76, 23, again);
-        }
       } else {
         const armies = this.add.container(0, 0);
         this.showArmies(armies, game);
@@ -400,8 +379,7 @@ export class SelectScene extends Phaser.Scene {
       onAction(this, action, (ev) => {
         ev.preventDefault(); // or the page scrolls as well
         if (this.asking || !this.list.length) return;
-        // the random battle comes after the last; from one that is not in the list, to the first
-        const now = this.picked >= BATTLES.length ? this.list.length : this.list.indexOf(this.picked);
+        const now = this.list.indexOf(this.picked); // from one that is not in the list, to the first
         const next = this.list[now < 0 ? 0 : Phaser.Math.Clamp(to(now), 0, this.list.length - 1)];
         if (next !== this.picked) this.pick(next);
       });
@@ -428,10 +406,9 @@ export class SelectScene extends Phaser.Scene {
     });
   }
 
-  /** Show a battle on the right, and bring it into view on the left. The number after the last is the random one. */
+  /** Show a battle on the right, and bring it into view on the left. */
   private pick(i: number) {
     this.picked = i;
-    this.randomMark.setVisible(OFFERS_RANDOM && i >= BATTLES.length);
     const at = this.list.indexOf(i);
     if (at >= 0 && at < this.top) this.bar.scrollTo(at);
     else if (at >= this.top + ROWS) this.bar.scrollTo(at - ROWS + 1);
@@ -441,8 +418,7 @@ export class SelectScene extends Phaser.Scene {
 
   private showDetail() {
     this.detail?.destroy();
-    const random = this.picked >= BATTLES.length;
-    const battle = random ? randomBattleById(this.randomId) : BATTLES[this.picked];
+    const battle = BATTLES[this.picked];
     const layer = (this.detail = this.add.container(0, 0));
     const { x } = DETAIL;
     const game = createGame(battle);
@@ -454,13 +430,13 @@ export class SelectScene extends Phaser.Scene {
       };
       layer.add(makeButton(this, x + n * 266, 98, 256, 34, TABS[tab], open, { look: tab === this.tab ? 'gold' : 'cream', fontSize: 15 }));
     });
-    if (this.tab === 'map') this.showMap(layer, battle, game, random);
+    if (this.tab === 'map') this.showMap(layer, battle, game);
     else this.showArmies(layer, game);
     this.showButtons(layer, battle.id);
   }
 
   /** The battle's map, and what it was about. */
-  private showMap(layer: Phaser.GameObjects.Container, battle: Scenario, game: GameState, random: boolean) {
+  private showMap(layer: Phaser.GameObjects.Container, battle: Scenario, game: GameState) {
     const { x, y } = DETAIL;
     // the real map, small
     const k = 0.44;
@@ -474,9 +450,9 @@ export class SelectScene extends Phaser.Scene {
     const tx = x + battle.width * TILE * k + 22;
     const tw = DETAIL.right - tx;
     const title = this.add.text(tx, y - 4, battle.title, { ...lettering(28, 'bold'), color: INK });
-    // the longest name decides the size of them all; a random battle can have a longer one still
+    // the longest name decides the size of them all
     const longest = this.add.text(0, 0, '', lettering(28, 'bold'));
-    const widths = [title.width, ...BATTLES.map((b) => longest.setText(b.title).width)];
+    const widths = BATTLES.map((b) => longest.setText(b.title).width);
     longest.destroy();
     const face = faceOf(battle.id);
     const [pw, ph] = [PICTURE.w / 2, PICTURE.h / 2];
@@ -488,34 +464,11 @@ export class SelectScene extends Phaser.Scene {
       linkWords(this, layer, title, 0, battle.title.length, `link to ${face.id}`, open);
     }
     const where = whereFought(battle.id);
-    const facts = [random ? `${battle.date}  ·  a ${Object.keys(this.custom).length ? 'custom' : 'random'} battle` : battle.date, ...(where ? [where.place] : [])];
+    const facts = [battle.date, ...(where ? [where.place] : [])];
     const below = this.add.text(tx, y + 32, facts.join('\n'), { ...lettering(15), color: '#55607f', lineSpacing: 2 }).setWordWrapWidth(face ? beside : tw);
     layer.add(below);
     const top = Math.max(below.y + below.height, face ? y + ph + 6 : 0) + 10;
-    layer.add(this.describe(battle, tx, top, tw, DETAIL.bottom - top - (random ? 60 : 0), 16));
-    if (random) layer.add(this.makers(tx, DETAIL.bottom - 48, tw, 44, 16, () => this.showDetail()));
-  }
-
-  private get randomId() {
-    return randomBattleId(this.seed, this.custom);
-  }
-
-  /** The buttons that make another random battle, on a new map, and that set what it is like. */
-  private makers(x: number, y: number, w: number, h: number, fontSize: number, show: () => void) {
-    const half = (w - 10) / 2;
-    return [
-      makeButton(this, x, y, half, h, 'Make another', () => {
-        this.seed = newRandomSeed();
-        show();
-      }, { fontSize }),
-      makeButton(this, x + half + 10, y, half, h, 'Custom', () => {
-        openCustomBox(this.custom, (custom) => {
-          // from its own id, so that what is not set is not in it
-          this.custom = readRandomId(randomBattleId(this.seed, custom)).custom;
-          show();
-        });
-      }, { fontSize }),
-    ];
+    layer.add(this.describe(battle, tx, top, tw, DETAIL.bottom - top, 16));
   }
 
   /** What a battle was about and the conditions it is fought in, always in the same size of letters: a text too long for its room scrolls. */

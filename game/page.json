@@ -1,0 +1,28 @@
+{
+  "name": "(Un)Civilisation",
+  "description": "Turn-based battles of three eras, from Alexander to the American Civil War.",
+  "title": "(Un)Civilisation: Free Tactics Game of Three Eras",
+  "head": {
+    "description": "Three eras in one free tactics game: Alexander the Great, Rome and Carthage, and the American Civil War. Lead either side in your browser: no download, no account.",
+    "claude:search": "A turn-based tactics game of three eras: the wars of Alexander the Great, of Rome and Hannibal, and the American Civil War. Fight campaigns or single battles, from Chaeronea and Cannae to Bull Run and Gettysburg, for either side.",
+    "apple-mobile-web-app-title": "(Un)Civilisation",
+    "og:site_name": "(Un)Civilisation",
+    "og:url": "https://uncivil.zaptillion.net/",
+    "og:title": "(Un)Civilisation: Free Tactics Game of Three Eras",
+    "og:description": "Three eras in one free tactics game: Alexander the Great, Rome and Carthage, and the American Civil War. Lead either side in your browser: no download, no account.",
+    "og:image:alt": "Pixel art portraits of commanders beside the title of the game",
+    "twitter:title": "(Un)Civilisation: Free Tactics Game of Three Eras",
+    "twitter:description": "Three eras in one free tactics game: Alexander the Great, Rome and Carthage, and the American Civil War. Lead either side in your browser: no download, no account.",
+    "twitter:image:alt": "Pixel art portraits of commanders beside the title of the game"
+  },
+  "canonical": "https://uncivil.zaptillion.net/",
+  "data": [
+    {
+      "@type": "WebPage",
+      "@id": "https://uncivil.zaptillion.net/#page",
+      "url": "https://uncivil.zaptillion.net/",
+      "name": "(Un)Civilisation: Free Tactics Game of Three Eras",
+      "inLanguage": "en"
+    }
+  ]
+}
