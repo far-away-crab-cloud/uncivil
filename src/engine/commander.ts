@@ -16,7 +16,7 @@ import { crabAlive } from './crab';
 import { can } from './kinds';
 import { comingArrivals, coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan, previewArrival } from './rules';
 import { otherSide } from './sides';
-import { pickStrategy, STAY_BEHIND, STRATEGIES } from './strategies';
+import { learn, pickStrategy, STAY_BEHIND, STRATEGIES } from './strategies';
 import type { AIOrder, Design, GameState, Objective, Point, Side, Task, Unit, UnitType } from './types';
 
 /** How an army is led. */
@@ -201,7 +201,12 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   const stay = new Set(places.flatMap((o) => [...guards.get(o)!].sort((a, b) => manhattan(a, o) - manhattan(b, o) || (a.id < b.id ? -1 : 1)).slice(0, Math.ceil(guards.get(o)!.length / STAY_BEHIND))));
   // a trap is laid, and ground is given up, before anybody runs to help: those who have a part in it are not called away
   const mine = new Set<Unit>();
-  const spares = (): Unit[] => posted.filter((p) => !design.tasks[p.u.id] && !dugIn(state, p.u) && settled(p) && !stay.has(p.u)).map((p) => p.u);
+  // (and whoever was told to attack or to stay until some turn, in an army that keeps a place, is there for its strategy like the rest)
+  const sent = units.filter((u) => u.side === side && inLine(u) && design.plan === 'keep' && u.order.kind === 'attack' && staff.orderOf(u).kind === 'attack');
+  const spares = (): Unit[] => {
+    const at = new Set([...posted.filter((p) => settled(p) || (p.u.order.kind === 'defend' && p.u.order.untilTurn !== undefined && manhattan(p.u, p.post) <= 2)).map((p) => p.u), ...sent].filter((u) => !design.tasks[u.id] && !dugIn(state, u) && !stay.has(u)));
+    return units.filter((u) => at.has(u));
+  };
   if (design.plan === 'keep' && !state.asOrdered) {
     const force = spares();
     const picked = pickStrategy(state, side, design, { id: '', x: 0, y: 0 }, force, true);
@@ -313,6 +318,7 @@ function meet(state: GameState, side: Side, staff: Staff, design: Design): void 
 
 function draw(state: GameState, side: Side, staff: Staff): Design {
   const design: Design = { turn: state.turn, plan: planOf(state, side), main: null, go: true, since: state.turn, sent: 0, tasks: {} };
+  learn(state, side, design);
   if (design.plan === 'take') take(state, side, staff, design);
   else if (design.plan === 'fight') meet(state, side, staff, design);
   else if (design.plan === 'siege') design.main = wantedBy(state, side)[0]?.id ?? null; // what batters and what lands goes by planSiege (ai.ts)
@@ -416,7 +422,7 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
   const hurry = design.near && up >= holdersOf(state, side, main.o, turnsTo) && theirs.some((c) => c.turns + turnsTo(c.u, main.o) <= patience + 1);
   design.go = last || (going && !drawnOff) || !main.need || hurry || up >= (helped ? main.need : Math.min(main.need, strong * 0.8)) || (!drawnOff && !helped && design.near && waited >= patience);
   design.sent = going && !drawnOff ? Math.max(before.sent, strong) : strong;
-  if (!last && !state.scenario.needsAll?.includes(side)) pickStrategy(state, side, design, main.o, force.map((x) => x.u));
+  if (!state.scenario.needsAll?.includes(side)) pickStrategy(state, side, design, main.o, force.map((x) => x.u), false, last);
   if (manner.reserve && !last && strong > design.sent * 0.75) for (const { u } of force.slice(force.length - Math.floor(force.length * manner.reserve))) design.tasks[u.id].as = 'reserve';
 }
 
