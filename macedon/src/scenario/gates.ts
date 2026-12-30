@@ -71,6 +71,7 @@ export const GATES: Scenario = {
     { text: 'The path', aka: ["the shepherd's path", 'the goat path'], x: 17, y: 0.6, area: [[15, 1, 19, 2, 'h']] },
   ],
   firstSide: 'macedon',
+  chief: { macedon: 'alexander' },
   turnLimit: 6,
   // from sunrise, at half past seven, to noon
   clock: { from: 7.5, each: 0.75 },

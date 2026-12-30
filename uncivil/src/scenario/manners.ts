@@ -1,11 +1,11 @@
-// How the generals of this war lead an army, for the computer: only what differs from the usual (USUAL in
-// src/engine/commander.ts). A battle names the general of each side in `chief`.
+// What the generals of this war are like, for the computer that plays them and for their pages on the People screen: every trait from 1 to 5
+// (src/engine/manner.ts says what each level does). A battle names the general of each side in `chief`.
 
-import type { Manner } from '@core/engine/commander';
+import type { Levels } from '@core/engine/manner';
 
-export const MANNERS: Record<string, Partial<Manner>> = {
+export const MANNERS: Record<string, Levels> = {
   // He thought that the enemy was twice as many as he was, sent his corps in at Antietam one after the other, and never sent the last of them.
-  mcclellan: { odds: 2, patience: 3, reserve: 0.25 },
+  mcclellan: { sees: 1, timing: 1, courage: 2, tenacity: 3, odds: 5, patience: 4, losses: 2, reserve: 4, confidence: 1 },
   // He attacked at Atlanta as soon as he had the army, and at Franklin over two miles of open field without waiting for his guns.
-  hood: { odds: 1, patience: 1 },
+  hood: { sees: 2, timing: 1, courage: 5, tenacity: 5, odds: 1, patience: 2, losses: 5, reserve: 1, confidence: 1 },
 };

@@ -74,6 +74,7 @@ export const GRANICUS: Scenario = {
     { text: 'The ridge', aka: ['the high ground behind the river'], x: 16, y: 3.6, area: [[15, 4, 16, 10]] },
   ],
   firstSide: 'macedon',
+  chief: { macedon: 'alexander' },
   turnLimit: 9,
   // from four in the afternoon to about half past seven, when the sun sets there in May
   clock: { from: 16, each: 0.4 },

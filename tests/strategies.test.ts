@@ -6,7 +6,8 @@ import { DARES, DARES_TOGETHER, nextAIAction } from '../src/engine/ai';
 import { believed, LOOKS_SOFT, tempted, TEMPTING } from '../src/engine/belief';
 import { BREAKOUT } from '../src/engine/breakOut';
 import { brokenIn, closeGap, GAP } from '../src/engine/closeGap';
-import { AROUND, LURE, mannerOf, spotOf, USUAL } from '../src/engine/commander';
+import { AROUND, LURE, mannerOf, spotOf } from '../src/engine/commander';
+import { GOOD_TIMING, mannerFor, USUAL } from '../src/engine/manner';
 import { GIVE_CUT, TERRAIN, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
@@ -195,6 +196,31 @@ describe('Breaking through the middle', () => {
     expect(later(true)).toBe('middle');
   });
 
+  const timed = Object.keys(MANNERS).find((id) => mannerFor(id).timing >= GOOD_TIMING);
+  it.runIf(timed)('is kept to by a general with good timing once the assault group is in, and he goes when the line opens', () => {
+    const later = (chief?: string) => {
+      const s = army();
+      if (chief) s.scenario.chief = { [US]: chief };
+      design(s);
+      const was = s.designs![US]!;
+      was.turn = 0;
+      was.strategy = { ...was.strategy!, id: 'middle', go: false, who: ['s2', 's3', 's4', 's5'], tasks: { s2: { place: 'w4', as: 'strike' } } };
+      s.units = s.units.filter((e) => e.side === US || e.y < 8);
+      return design(s).strategy?.id;
+    };
+    expect(later()).toBe('flank');
+    expect(later(timed)).toBe('middle');
+    // five tiles between two of the enemy that nobody stands on
+    const goes = (chief?: string) => {
+      const s = army();
+      if (chief) s.scenario.chief = { [US]: chief };
+      s.units = s.units.filter((e) => e.side === US || e.y < 6 || e.y > 11);
+      return design(s).strategy;
+    };
+    expect(goes()).toMatchObject({ id: 'middle', go: false });
+    expect(goes(timed)).toMatchObject({ id: 'middle', go: true });
+  });
+
   it('sends the riders through once the spot is worn', () => {
     const s = army();
     for (const e of s.units) if (e.side === THEM) e.hp = 50;
@@ -208,7 +234,7 @@ describe('A general who is sure of himself', () => {
   const sure = (id: string | undefined, more: UnitSpec[] = []) =>
     battle([...foot(3), ...riders(5, 11), ...more, u('lone', THEM, 9, 12, RIDER), guard('last', 20, 6)], id ? { chief: { [US]: id } } : {});
   const chasers = (s: GameState) => Object.values(design(s).tasks).filter((t) => t.as === 'strike' && t.place === 'lone').length;
-  const known = Object.keys(MANNERS).find((id) => MANNERS[id].confidence);
+  const known = Object.keys(MANNERS).find((id) => MANNERS[id].confidence >= 4);
 
   it.runIf(known)('asks for lower odds the more he outnumbers the enemy, and rides after a bait', () => {
     expect(mannerOf(sure(known), US).odds).toBeLessThan(USUAL.odds);
@@ -491,7 +517,7 @@ describe('The double envelopment', () => {
 });
 
 describe('The feigned retreat', () => {
-  const known = Object.keys(MANNERS).find((id) => MANNERS[id].confidence);
+  const known = Object.keys(MANNERS).find((id) => MANNERS[id].confidence >= 4);
   const army = (at: number, chief?: string) =>
     battle([...[4, 6, 8].map((y, i) => post(`h${i}`, 16, y)), post('r0', 16, 2, RIDER, 70), post('r1', 16, 10, RIDER, 70), man('at', US, 20, 6), post('by', 19, 6), post('near', 20, 5), ...[5, 6, 7].map((y) => man(`e${y}`, THEM, at, y)), u('er', THEM, at, 9, RIDER)], { objectives: [camp], ...(chief ? { chief: { [THEM]: chief } } : {}) });
 

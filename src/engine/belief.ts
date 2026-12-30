@@ -3,7 +3,7 @@
 //
 // Whatever is to be hidden from a general goes here, and is written down in STRATEGIES.md, What a general believes.
 
-import { MANNERS } from '@setting/scenario/manners';
+import { mannerFor } from './manner';
 import { givesTo } from './morale';
 import { forecast, isHeart, type Forecast } from './rules';
 import type { GameState, Point, Side, Unit } from './types';
@@ -14,7 +14,7 @@ export const LOOKS_SOFT = 1.4;
 export const TEMPTING = 30;
 
 /** How well the general of this side sees through what is meant to deceive him, 0 to 1. */
-const seesOf = (state: GameState, side: Side): number => MANNERS[state.scenario.chief?.[side] ?? '']?.sees ?? 0;
+const seesOf = (state: GameState, side: Side): number => mannerFor(state.scenario.chief?.[side]).sees;
 
 /** Whether his scouts have been close to this unit (reconnaissance in force, strategies.ts). */
 const isKnown = (state: GameState, side: Side, u: Unit): boolean => !!state.designs?.[side]?.known?.includes(u.id);

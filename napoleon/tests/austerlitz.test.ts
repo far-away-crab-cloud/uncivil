@@ -132,8 +132,8 @@ describe('Austerlitz', () => {
   });
 
   it('has a Napoleon whom nobody deceives, and a Tsar who is sure of himself', () => {
-    expect(MANNERS[AUSTERLITZ.chief!.france!]).toMatchObject({ sees: 1 });
-    expect(MANNERS[AUSTERLITZ.chief!.allies!].confidence).toBeGreaterThan(0);
+    expect(MANNERS[AUSTERLITZ.chief!.france!]).toMatchObject({ sees: 5 });
+    expect(MANNERS[AUSTERLITZ.chief!.allies!].confidence).toBeGreaterThan(3);
     // two units alone in a field, one ready to give ground before the other
     const pull = (attacker: string, defender: string) => {
       const s = createGame(AUSTERLITZ, 1);

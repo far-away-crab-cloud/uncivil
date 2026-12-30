@@ -5,6 +5,11 @@ they come up.
 
 ## Next
 
+- [ ] **Traits for every commander:** only Alexander, Darius, McClellan, Hood, Napoleon and the Tsar have any (`scenario/manners.ts`). The commander of each side in every battle needs all nine, each with its source, and a `chief` in the battle. A trait that seems to be missing is talked over first: it may apply to others too.
+- [ ] **Era selector at the top of Select battle,** like the one on the screens under Archives (`src/ui/eraBox.ts`).
+- [ ] **A general who learns a player's habits** (waits for more ideas): one with good judgment notices during a battle what the player does again and again, say always going around the same flank, and answers it, using only what he could see on the field. Goes with tempting a person into a trap.
+- [ ] **More than one commander on a side** (talk it through first): only the army's commander counts now. The leading idea: his levels are the base, and each general under him adds or takes away a point on some traits for his own units (Parmenion's wing at Gaugamela, Jackson's under Lee).
+- [ ] **Traits on a commander's page drawn like a unit's numbers in the battle panel,** once the traits are final. For now they are five small boxes each (`src/ui/traitList.ts`).
 - [ ] **More for the computer's commander** (`src/engine/commander.ts`): ways of fighting for more generals, Alexander, Hannibal and Lee first.
 - [ ] **What a general believes** (`src/engine/belief.ts`, [STRATEGIES.md](STRATEGIES.md)) is an important idea for the tactics to come. Use it for an ambush, an attack by night, and generals who are harder to deceive (Napoleon) or easier (Darius).
 - [ ] **How to tempt a person into a trap.** What a general believes only deceives the computer: a player sees the true numbers. It is like poker: he may well know the ruse, and has to want to take it anyway. So the bait is something worth having (a shot at the camp, a badly hurt unit, an open road to the objective), and he goes because he thinks he will be there before the sides close. Waits for more ideas; nothing is built until then. What it has to do:

@@ -82,7 +82,7 @@ export const ISSUS: Scenario = {
     { text: 'Issus', aka: ['the town'], x: 19.5, y: 1.6, area: [[19, 1, 20, 1]] },
   ],
   firstSide: 'macedon',
-  chief: { persia: 'darius' },
+  chief: { macedon: 'alexander', persia: 'darius' },
   turnLimit: 10,
   // from two in the afternoon to five, when it is dark there in November
   clock: { from: 14, each: 0.3 },

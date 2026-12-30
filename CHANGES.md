@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.33.0
+
+- **Commanders have traits:** judgment, timing, courage, tenacity, caution, patience, stubbornness, reserves and overconfidence, each from 1 to 5. The computer plays by them, and the commander's page on the People screen shows them. Alexander, Darius, McClellan, Hood, Napoleon and the Tsar have theirs so far.
+- A commander on the map in person may draw back when too many enemies come near him, and take those beside him with him. Darius does.
+- Alexander has a way of his own in all of his battles: he goes for a gap as soon as it opens, and keeps to it.
+
 ## 2.32.2
 
 - Cavalry takes a battery that nobody guards without infantry behind it.

@@ -432,7 +432,7 @@ in `uncivil/src/assets/portraits/` (the prompts are in `uncivil/art/pixellab`). 
 says who is on each. Anyone without one gets a cartoon portrait drawn in code, loosely based on
 how the real person looked in the 1860s: to style a new character, add their id to `LOOKS` (hair,
 beard, mustache, hat and so on). Characters without either get a plain default.
-The People screen shows everyone, and puts a **Drawn** tag on portraits that are still to be generated. The narrator is a
+The People screen shows everyone, and puts a **Drawn** tag on portraits that are still to be generated. The page of a commander the computer has traits for shows them, each from 1 to 5, with a tooltip (`src/ui/traitList.ts`): they are the numbers it plays him by ([STRATEGIES.md](STRATEGIES.md), What a commander is like). The narrator is a
 newspaper.
 
 ## Publishing
