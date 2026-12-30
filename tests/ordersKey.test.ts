@@ -10,7 +10,7 @@ describe('The key to the orders', () => {
   it('has every word that a commander can put on a unit, once', () => {
     for (const as of TASKS)
       for (const go of [true, false])
-        for (const id of ['flank', 'middle'])
+        for (const id of ['flank', 'middle', 'crossing', 'narrows'])
           for (const place of ['hill', 'mill']) {
             const design = { turn: 1, plan: 'take', main: 'hill', go, tasks: {}, strategy: { id, go, since: 1 } } as unknown as Design;
             expect(known).toContain(orderWord(design, { as, place }));

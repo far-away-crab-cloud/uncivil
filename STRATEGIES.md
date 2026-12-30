@@ -214,6 +214,17 @@ A few quick units show themselves in front of the place and run. The others wait
 - **Then** everyone goes for the place.
 - **Kept secret** from a player who fights this army, like the double envelopment.
 
+### Force a crossing
+
+A few units threaten one crossing of the river, and the rest of the army goes over at another. (Jomini, XXVIII and XXXVII)
+
+- **Fits:** at least 6 attacking units, no more than a quarter of our army on the enemy's side of the river yet, enemies on that side, and at least two bridges or fords, 5 tiles or more apart, that lead there from our side. A ford that is several tiles wide is one crossing. Not in a siege.
+- **The crossing:** the one with the weakest enemies within 3 tiles, and among equals the closest. It doesn't change.
+- **The decoys:** a quarter of the attacking units, those closest to the other crossing, never a commander who fights in person. They show themselves about 2 tiles in front of it, and stay there after the others have crossed.
+- **Trigger:** the others are 1.5 times as strong as the enemies within 3 tiles of the crossing. The wait limit counts from when a decoy has reached the other crossing.
+- **Then** the others cross. The first ones over make their stand up to 3 tiles beyond the crossing, in the best cover there is, and the next ones come up beside them.
+- **Ends** when half of the army is over. That doesn't count as a failure: the army picks the strategy that fits from there.
+
 ### Mobile defense
 
 For a defender on open ground. Half of the free units hold the enemy and give ground, and once he has come forward the whole force strikes one part of him together, while he is still fresh. (FM 3-90, 10-2 to 10-4, 10-30 and 10-34)
@@ -362,7 +373,6 @@ For a defender:
 For an attacker:
 
 - **Ambush the help:** attack something the enemy will want to save, and hit the help on its way, from the front and from behind. Example: Sertorius at Lauron. (Frontinus, II 5, 31)
-- **Force a crossing:** threaten several crossings, with half of the guns making noise at the wrong ones, and send the mass over at one. The first across take the nearest village or wood and hold it. Crossing in two places far apart lets him beat each half alone. (Jomini, XXVIII and XXXVII)
 - **Go past the strong point:** a few units watch a place that is too strong, and the rest go for another objective or through the line beside it. Example: Blenheim. (Clausewitz, VI 13; Jomini, XLIV)
 - **Give his best troops nothing to fight:** put the weakest units opposite his best and keep them back, and win with our best somewhere else. If his best are in the middle, attack with both wings. Examples: Pammenes, Scipio in Spain. (Frontinus, II 3, 3 to 5)
 - **Appear behind him:** a small group goes far around and shows itself in his rear once he is fully engaged in front. (Onasander, XXII 4; Frontinus, II 4, 2)
