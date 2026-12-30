@@ -18,7 +18,7 @@ they come up.
   - [ ] Refused flank.
   - [ ] Covering a retreat.
   - [ ] Armies that meet with no place to take: advance guard, seize the heights, pursuit. First of these, as they have no strategy at all.
-  - [ ] Defenders: mobile defense, before the others, as the counterstroke often never comes; then close the gap, a reserve behind the wing, answer to an envelopment.
+  - [ ] Defenders: mobile defense. A first version was taken out again: its strikers went in one by one, and with it Carthage won 4 of 8 games at Cannae, 6 of 8 with fewer strikers, and all 8 without. The manual wants open ground, an army at least as quick as the enemy, and one strike by everybody (FM 3-90, 10-3 and 10-34). Then close the gap, a reserve behind the wing, answer to an envelopment.
   - [ ] Attacks without riders: center and one wing, attack in echelon.
   - [ ] Sieges: several places at once, relays, sally, cut off a sally.
   - [ ] Ambush, and attack by night: both wait for units that are not seen.
