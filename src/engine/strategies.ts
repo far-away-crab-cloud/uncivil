@@ -50,6 +50,8 @@ interface Strategy {
    * that: from the start, or only once its second part has begun.
    */
   early?: 'start' | 'moment';
+  /** Whether its end is no failure: it has done what it is for. */
+  done?: boolean;
   /** How well it fits, from 0: not at all, to 1. */
   fits: (look: Look) => number;
   /** Whether its second part begins. Once it has, it goes on. */
@@ -270,6 +272,8 @@ export const RESERVE = {
   share: 4,
   /** An enemy and those beside him are worn when they have this much health left on average. */
   worn: 60,
+  /** How strong the army is at least beside the enemy's line for the reserve to go in without a worn spot. */
+  odds: 1,
 };
 
 /** When units leave their posts for a strategy, one in so many of those within a turn of a place of ours stays with it. */
@@ -307,10 +311,10 @@ const nearestOf = <T extends Point>(list: T[], to: Point): T | undefined => list
 const off = (u: Point, foes: Point[]): number => foes.reduce((n, e) => Math.min(n, manhattan(e, u)), Infinity);
 
 /** Everybody strikes the nearest of these, no more than so many at the same one. */
-function strikes(force: Unit[], at: Unit[], pack: number, reach = Infinity): [Unit, Task][] {
+function strikes(force: Unit[], at: Unit[], pack: number, reach = Infinity, may: (u: Unit, e: Unit) => boolean = () => true): [Unit, Task][] {
   const sent = new Map<Unit, number>();
   return force.flatMap((u): [Unit, Task][] => {
-    const [to] = at.filter((e) => manhattan(e, u) <= reach && (sent.get(e) ?? 0) < pack).sort((a, b) => manhattan(a, u) - manhattan(b, u) || a.hp - b.hp || (a.id < b.id ? -1 : 1));
+    const [to] = at.filter((e) => manhattan(e, u) <= reach && may(u, e) && (sent.get(e) ?? 0) < pack).sort((a, b) => manhattan(a, u) - manhattan(b, u) || a.hp - b.hp || (a.id < b.id ? -1 : 1));
     if (!to) return [];
     sent.set(to, (sent.get(to) ?? 0) + 1);
     return [[u, { place: to.id, as: 'strike' }]];
@@ -331,6 +335,8 @@ function spotFor(state: GameState, u: Unit, from: Point, reach: number, given: S
   given.add(`${best.x},${best.y}`);
   return best;
 }
+/** Whether a unit is at least as quick as this one, so that it can get away from him again. */
+const keepsUp = (u: Unit, e: Unit): boolean => UNIT_STATS[u.type].move >= UNIT_STATS[e.type].move;
 const back = (p: Point): Task => ({ place: `${p.x},${p.y}`, as: 'back' });
 
 /** The turning movement, in numbers. */
@@ -364,6 +370,8 @@ function marchOf({ state, side, place, all: force, foes, care, who }: Look): { p
   }
   return undefined;
 }
+/** Whether those who march have come to the second place, or been met on the way. */
+const arrived = (march: { place: Point; those: Unit[] }, foes: Unit[]): boolean => march.those.some((u) => manhattan(u, march.place) <= TURNING.around || off(u, foes) <= TURNING.met);
 
 /** The assault on fortifications, in numbers. */
 export const ASSAULT = {
@@ -501,7 +509,41 @@ export const BEING = {
   /** How near an enemy they go off, and how far. */
   near: 5,
   gives: 3,
+  /** How many stars of cover a refuge has at the least, and how far off it is at most. */
+  cover: 2,
+  refuge: 10,
+  /** How far an enemy is from his own when he is alone, and how near, how many and how much stronger those are who raid him. */
+  alone: 3,
+  reach: 6,
+  raiders: 3,
+  raid: 1.5,
 };
+/** Where an army that keeps out of reach can go: the best cover that is nearer to it than to the enemy. */
+function refugeOf({ state, force, foes }: Look): Point | undefined {
+  let best: { p: Point; score: number } | undefined;
+  const { width, height } = state.scenario;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const p = { x, y };
+      const [cover, far, his] = [coverAt(state, x, y), off(p, force), off(p, foes)];
+      if (cover < BEING.cover || far > BEING.refuge || his <= BEING.near || far >= his || !force.some((u) => isFinite(TERRAIN[terrainAt(state, x, y)].cost[u.type]))) continue;
+      const score = cover * 100 - far;
+      if (!best || score > best.score) best = { p, score };
+    }
+  return best?.p;
+}
+/** Who raids an enemy that is on his own, and whom. */
+function raidOf({ state, force, foes }: Look): { at: Unit; those: Unit[] } | undefined {
+  for (const at of [...foes].sort((a, b) => off(a, force) - off(b, force) || a.hp - b.hp || (a.id < b.id ? -1 : 1))) {
+    if (foes.some((e) => e !== at && manhattan(e, at) <= BEING.alone)) continue;
+    const those = force
+      .filter((u) => !leads(state, u) && manhattan(u, at) <= BEING.reach)
+      .sort((a, b) => UNIT_STATS[b.type].move - UNIT_STATS[a.type].move || manhattan(a, at) - manhattan(b, at) || (a.id < b.id ? -1 : 1))
+      .slice(0, BEING.raiders);
+    if (sum(those) >= sum([at]) * BEING.raid) return { at, those };
+  }
+  return undefined;
+}
 
 /** The converging advance, in numbers. */
 export const CONVERGE = {
@@ -573,7 +615,17 @@ export function learn(state: GameState, side: Side, design: Design): void {
   if (known.size) design.known = [...known];
   const away = awayFrom(state, side);
   if (away !== undefined) design.away = away;
+  // an attack that ran and has ended, with the place still not ours, has failed
+  const now = before?.plan === 'take' && before.main && before.strategy?.go ? { id: before.strategy.id, place: before.main } : undefined;
+  const ran = before?.ran;
+  const lost = ran && (ran.id !== now?.id || ran.place !== now.place) && !STRATEGIES.find((s) => s.id === ran.id)?.done && state.objectives.some((o) => o.id === ran.place && o.owner !== side);
+  const failed = lost ? { ...before?.failed, [tryOf(ran.id, ran.place)]: (before?.failed?.[tryOf(ran.id, ran.place)] ?? 0) + 1 } : before?.failed;
+  if (failed) design.failed = failed;
+  if (now) design.ran = now;
 }
+/** How often an attack may fail at the same place before it is not tried there any more. */
+export const TRIES = 2;
+const tryOf = (id: string, place: string): string => `${id} ${place}`;
 
 export const STRATEGIES: Strategy[] = [
   {
@@ -701,6 +753,7 @@ export const STRATEGIES: Strategy[] = [
     id: 'stop',
     name: 'stop in time',
     plan: 'take',
+    done: true,
     fits: ({ state, side, foes, has }) => {
       if (!taken(state, side).length || shareLeft(state, side) > 1 - 1 / STOP.lost) return 0;
       return sum(state.units.filter((u) => u.side === side && inLine(u))) < sum(foes) * (has === 'stop' ? 1 : STOP.odds) ? 2 : 0;
@@ -725,9 +778,15 @@ export const STRATEGIES: Strategy[] = [
     },
     begins: (look) => {
       const march = marchOf(look)!;
-      return march.those.some((u) => manhattan(u, march.place) <= TURNING.around || off(u, look.foes) <= TURNING.met);
+      // they are there, and he has turned to them: what is left before the first place is no stronger than those who go for it
+      const front = look.all.filter((u) => !march.those.includes(u));
+      const left = look.foes.filter((e) => manhattan(e, look.place) <= manhattan(e, march.place));
+      return arrived(march, look.foes) && sum(front) >= sum(left) * look.care;
     },
-    counts: () => true,
+    counts: (look) => {
+      const march = marchOf(look);
+      return !!march && arrived(march, look.foes);
+    },
     picks: (look) => marchOf({ ...look, who: undefined })!.those.map((u) => u.id),
     tasks: (look, go) => {
       const { place, all, who } = look;
@@ -762,7 +821,8 @@ export const STRATEGIES: Strategy[] = [
     // a general with a way of his own to keep a reserve does it that way, and whoever needs every man at the front keeps none
     fits: ({ state, side, force, foes, has, who }) => (mannerOf(state, side).reserve ? 0 : has === 'reserve' ? (force.some((u) => who?.includes(u.id)) ? 0.4 : 0) : force.length >= RESERVE.army && sum(force) * (1 - 1 / RESERVE.share) >= sum(foes) ? 0.4 : 0),
     begins: (look) => stretches(look).some((s) => isWorn(look, s)),
-    counts: (look) => stretches(look).length > 0,
+    // (fresh men are not thrown into a fight that is being lost)
+    counts: (look) => stretches(look).length > 0 && sum(look.force) >= sum(look.foes) * RESERVE.odds * look.care,
     // the strongest of those who are not in the fight yet
     picks: ({ force, foes }) =>
       force
@@ -832,7 +892,7 @@ export const STRATEGIES: Strategy[] = [
         return state.designs?.[side]?.strategy?.go && !comeIn(look).length ? 0 : 0.65;
       }
       const foot = onFoot(force);
-      if (foot.length < ENVELOP.foot || riders(force).length < ENVELOP.riders || sum(oursInLine(state, side)) < sum(foes) * ENVELOP.odds * care || !foot.some((u) => off(u, foes) <= ENVELOP.reach)) return 0;
+      if (foot.length < ENVELOP.foot || riders(force).length < ENVELOP.riders || riders(force).length <= riders(foes).length || sum(oursInLine(state, side)) < sum(foes) * ENVELOP.odds * care || !foot.some((u) => off(u, foes) <= ENVELOP.reach)) return 0;
       const { row, along } = ranks(look);
       const his = foes.map(along);
       return along(postOf(row[row.length - 1])) - along(postOf(row[0])) >= Math.max(...his) - Math.min(...his) + ENVELOP.longer ? 0.65 : 0;
@@ -947,11 +1007,13 @@ export const STRATEGIES: Strategy[] = [
     tasks: ({ state, side, force, foes }) => {
       const given = new Set<string>();
       const was = state.designs?.[side]?.tasks;
+      // the half that is nearest to him goes back past the others, who hold: next turn they are the nearest
+      const pressed = force.filter((u) => manhattan(u, behind(state, side, u)!) > DELAY.stand && off(u, foes) <= DELAY.near).sort((a, b) => off(a, foes) - off(b, foes) || (a.id < b.id ? -1 : 1));
+      const goes = pressed.slice(0, Math.ceil(pressed.length / 2));
       return force.flatMap((u): [Unit, Task][] => {
         const to = behind(state, side, u)!;
         const gone = was?.[u.id]?.as === 'back';
-        const near = off(u, foes);
-        if (manhattan(u, to) > DELAY.stand && near <= DELAY.near && near > 1)
+        if (goes.includes(u))
           return [[u, back(spotFor(state, u, u, DELAY.gives, given, (p) => Math.abs(manhattan(p, to) - Math.max(DELAY.stand, manhattan(u, to) - DELAY.gives)) - coverAt(state, p.x, p.y) / 10))]];
         if (!gone) return []; // still at its post
         given.add(`${u.x},${u.y}`);
@@ -972,11 +1034,14 @@ export const STRATEGIES: Strategy[] = [
     },
     begins: () => false,
     counts: () => false,
-    tasks: ({ state, side, force, foes }) => {
+    tasks: (look) => {
+      const { state, side, force, foes } = look;
       const given = new Set<string>();
       const was = state.designs?.[side]?.tasks;
+      const [refuge, raid] = [refugeOf(look), raidOf(look)];
       return force.flatMap((u): [Unit, Task][] => {
-        if (off(u, foes) <= BEING.near) return [[u, back(spotFor(state, u, u, BEING.gives, given, (p) => -off(p, foes) - coverAt(state, p.x, p.y) / 10))]];
+        if (raid?.those.includes(u)) return [[u, { place: raid.at.id, as: 'strike' }]];
+        if (off(u, foes) <= BEING.near) return [[u, back(spotFor(state, u, u, BEING.gives, given, (p) => -off(p, foes) + (refuge ? manhattan(p, refuge) / 2 : 0) - coverAt(state, p.x, p.y) / 10))]];
         if (was?.[u.id]?.as !== 'back') return [];
         given.add(`${u.x},${u.y}`);
         return [[u, back(u)]];
@@ -1027,6 +1092,7 @@ export const STRATEGIES: Strategy[] = [
     id: 'recon',
     name: 'reconnaissance in force',
     plan: 'take',
+    done: true,
     fits: (look) => {
       const { state, side, force, foes, has, who } = look;
       if (has === 'recon') return force.some((u) => who?.includes(u.id)) && !state.designs?.[side]?.strategy?.go ? 0.46 : 0;
@@ -1060,12 +1126,13 @@ export const STRATEGIES: Strategy[] = [
       if (force.length < SPOIL.force || before?.away === undefined || awayFrom(state, side)! < before.away - 0.5) return 0;
       if (oursInLine(state, side).some((u) => off(u, foes) <= SPOIL.met)) return 0;
       const front = foes.filter((e) => off(e, force) <= SPOIL.reach);
-      return front.length && sum(front) <= sum(foes) / SPOIL.part && sum(force) >= sum(front) * SPOIL.odds * care ? 0.64 : 0;
+      const quick = force.filter((u) => front.some((e) => keepsUp(u, e)));
+      return front.length && sum(front) <= sum(foes) / SPOIL.part && sum(quick) >= sum(front) * SPOIL.odds * care ? 0.64 : 0;
     },
     begins: ({ force, foes }) => !foes.some((e) => off(e, force) <= SPOIL.reach) || sum(foes.filter((e) => off(e, force) <= SPOIL.near)) >= sum(force),
     counts: () => true,
     tasks: ({ state, force, foes }, go) => {
-      if (!go) return strikes(force, foes, SPOIL.pack, SPOIL.reach);
+      if (!go) return strikes(force, foes, SPOIL.pack, SPOIL.reach, keepsUp);
       const given = new Set<string>();
       return force.filter((u) => manhattan(u, postOf(u)) > 2).map((u) => [u, back(spotFor(state, u, postOf(u), 1, given, (p) => manhattan(p, postOf(u))))]);
     },
@@ -1084,7 +1151,7 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
   const all = state.units.filter((u) => u.side === side && design.tasks[u.id]?.as === 'take');
   const look: Look = { state, side, place, force, all, foes: state.units.filter((e) => e.side !== side && inLine(e)), care: mannerOf(state, side).odds / USUAL.odds, in: design.go, has: before?.id, who: before?.who };
   // (those who were put aside for one strategy mean nothing to another)
-  const [best] = STRATEGIES.filter((s) => s.plan === design.plan && !!s.early === early && (!hurry || s.quick || (s.id === before?.id && before.go))).map((s) => ({ s, fit: s.fits(s.id === before?.id ? look : { ...look, who: undefined }) + (s.id === before?.id ? 0.5 : 0) }))
+  const [best] = STRATEGIES.filter((s) => s.plan === design.plan && !!s.early === early && (!hurry || s.quick || (s.id === before?.id && before.go)) && (s.id === before?.id || (design.failed?.[tryOf(s.id, place.id)] ?? 0) < TRIES)).map((s) => ({ s, fit: s.fits(s.id === before?.id ? look : { ...look, who: undefined }) + (s.id === before?.id ? 0.5 : 0) }))
     .filter((x) => x.fit > (x.s.id === before?.id ? 0.5 : 0))
     .sort((a, b) => b.fit - a.fit);
   if (!best) return undefined;
