@@ -18,7 +18,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - All strategies are in one list, `STRATEGIES`, shared by every army in every era. No battle names one, and none is made for a single map.
 - Each strategy scores how well it fits (`fits`, from 0 to 1), based on the terrain, the available units and where the enemy is. The commander uses the best fit, or none, when he attacks a place (`take` in `src/engine/commander.ts`), defends one (`answer`, same file) or has none and goes for the enemy (`meet`).
 - **No third try:** an attack strategy that has failed twice at the same place isn't chosen there again in that battle. It has failed when its second phase has started and it ends without the place being taken. Stop in time and reconnaissance in force don't count.
-- Each has two phases. The first starts right away, and the second when its trigger is met (`begins`). An attacker starts it after 3 turns of waiting at most (one more than the general's `patience`). Once the second phase has started, it doesn't go back.
+- Each has two phases. The first starts right away, and the second when its trigger is met (`begins`). An attacker starts it after 3 turns of waiting at most (one more than the usual general's `patience`; good timing adds to that, see [What a commander is like](#what-a-commander-is-like)). Once the second phase has started, it doesn't go back.
 - The commanding general's personality (`Manner`) changes it: one who wants better odds than most before attacking (`care`) also wants better odds before the second phase, and is quicker to pick a strategy that avoids a fight: delay, keep out of reach, hold the narrows, or draw the defenders off.
 - When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that don't hold back units on foot: pin and flank, the breakthrough, and cavalry takes the guns. A second phase that has already started continues.
 - A defender's free units include those ordered to attack and those ordered to hold until a certain turn.
@@ -34,13 +34,13 @@ Every commander has the same nine traits, each from 1 to 5. The levels are in `s
 | Trait | Levels 1 to 5 | Usual | What it does |
 |---|---|---|---|
 | Judgment | 0, 0.3, 0.6, 0.8, 1 | 0 | How well he sees through a decoy or a front that looks weak. At 5 nothing deceives him. |
-| Timing | 0, 0.25, 0.5, 0.75, 1 | 0 | How many more turns he waits for the trigger of a strategy: his patience times this times 1.5, rounded, and at most a quarter of the turns that are left. A general with no patience misses his moment, however good his timing. From 0.75 he also keeps to a breakthrough once his assault group is in, and counts more than 3 tiles in a row with no enemy as a gap. |
+| Timing | 0, 0.25, 0.5, 0.75, 1 | 0 | How many more turns he waits for the trigger of a strategy: his patience times this times 1.5, rounded, and at most a quarter of the turns that are left. A general with no patience misses his moment, however good his timing. From 0.75 he also keeps to a breakthrough once his assault group is in, and counts 3 or more tiles in a row with no enemy as a gap. |
 | Courage | 2, 1.5, 1, 0.75, 0.5 | 1 | How much danger to the unit he fights with counts: below 1 only while he goes in with a strategy whose second phase has begun, above 1 always. Only where he is on the map in person. |
 | Tenacity | 0.8, 1.2, 2, 3, Infinity | Infinity | How many times as strong as his own units within 2 tiles of him the enemies there have to be before he draws back up to 3 tiles, with up to 2 units next to him (`src/engine/tenacity.ts`). Only where he is on the map in person. |
 | Caution | 1, 1.2, 1.5, 1.7, 2 | 1.5 | How many times as strong as the enemy he wants to be before he attacks. It also changes when a second phase starts. |
 | Patience | 0, 1, 2, 3, 4 | 2 | How many turns he waits for his units to come up. |
 | Stubbornness | 0.3, 0.4, 0.5, 0.7, 1 | 1 | The share of the attackers he loses before he pulls back to regroup. 1 means he never does. It is also how much better another strategy has to fit before he leaves the one he has: 0.1, 0.25, 0.4, 0.6 or 0.8, usually 0.5. |
-| Reserves | 0, 0.1, 0.2, 0.25, 0.33 | 0 | The share of the attackers he holds back. |
+| Reserve | 0, 0.1, 0.2, 0.25, 0.33 | 0 | The share of the attackers he holds back, rounded down. While he holds anybody back, he picks no strategy that divides his army. |
 | Overconfidence | 0, 0.25, 0.5, 0.8, 1 | 0 | How much his numbers lower the odds he wants, and how many cavalry units he sends after a decoy. |
 
 ## What a general believes
@@ -77,10 +77,10 @@ The strongest units attack together where the enemy line is thinnest, and the ca
 - **The assault group:** the 4 strongest units on foot, or the 4 strongest of any kind if there aren't enough on foot. The group doesn't change. A commander who fights in person rides through behind it. The group stays on one spot until no enemy is left there.
 - **Trigger:** the enemies at that spot average 60 health or less, or the one they went for is gone. The wait limit counts from when the first of the 4 is within 2 tiles of an enemy.
 - **Then** the cavalry goes for the place by the route that keeps it farthest from the enemy (as in pin and flank), and the assault group goes on to it too.
-- **Decoy:** against an overconfident general, the 2 lightest cavalry units set off around the end of his line at once, to draw his cavalry after them. A commander who fights in person is never used as a decoy.
+- **Decoy:** against an overconfident general (level 4 or 5), the 2 lightest cavalry units set off around the end of his line at once, to draw his cavalry after them. A commander who fights in person is never used as a decoy.
 - **Everyone joins in,** as in pin and flank.
 
-An **overconfident** general (`confidence` in a `Manner`; Darius) relies on his numbers: when he is 1.3 times as strong as the enemy, he accepts odds that much lower. And when enemy cavalry is more than 3 tiles away from its infantry, he sends his own after it: 2 units for each, and more the more he outnumbers the enemy, if they are within 8 tiles and have no enemy next to them. A player can bait him this way too.
+An **overconfident** general (the trait Overconfidence) relies on his numbers: at level 5, like Darius, one who is 1.3 times as strong as the enemy accepts odds that much lower. Lower levels do it in part. And when enemy cavalry is more than 3 tiles away from its infantry, he sends his own after it: 2 units for each, and more the more he outnumbers the enemy, if they are within 8 tiles and have no enemy next to them (at level 5, and fewer below it). A player can bait him this way too.
 
 ### Oblique order
 
@@ -144,7 +144,7 @@ Cavalry charges a poorly guarded battery, with infantry right behind it to hold 
 - **Fits:** at least 2 cavalry units that can reach the same battery this turn, and at least 1 infantry unit within 4 tiles of it. A battery with no enemy within 2 tiles to guard it needs no infantry: the cavalry goes alone. The battery isn't in fortifications. Together they are at least 1.5 times as strong as the enemies within 2 tiles of the guns.
 - **Who goes:** the closest cavalry, 3 units at most, and the 2 closest infantry units behind them. A commander who fights in person isn't sent. Everyone else goes on attacking the objective.
 - **Which battery:** the one with the weakest guard. They stay on it until it is gone.
-- **There is no trigger:** they charge at once. It goes ahead of every other strategy, even one that has begun, because the chance is gone a turn later. The one it interrupts doesn't count as failed. Afterwards the commander picks a strategy again.
+- **There is no trigger:** they charge at once. It goes ahead of every other strategy but stop in time, even one that has begun, because the chance is gone a turn later. The one it interrupts doesn't count as failed. Afterwards the commander picks a strategy again.
 
 ### Massed battery
 
@@ -160,7 +160,7 @@ Against fortifications. All the guns fire at one spot, and the infantry waits fo
 
 The best units stay out of the fight until part of the enemy line is worn down, then attack there together.
 
-- **Fits:** 8 attacking units or more, as strong as the whole enemy line even without the reserve, when pin and flank doesn't fit. Not for a general who manages his reserve in his own way (`reserve` in a `Manner`).
+- **Fits:** 8 attacking units or more, as strong as the whole enemy line even without the reserve, when pin and flank doesn't fit. Not for a general who manages his reserve in his own way (the trait Reserve).
 - **The reserve:** one unit in 4, the strongest of those that aren't within 2 tiles of an enemy yet. It doesn't change.
 - **Trigger:** an enemy in the fight and those next to him average 60 health or less. The wait limit counts from when the fight begins, but only while the attacking units, with the reserve, are at least as strong as the enemy line. An army that is losing keeps its reserve until there is a worn spot to use it on.
 - **Where:** the weakest such spot, and among equals the one nearest the place. When no enemy is left there, the next one. When there are none left, the reserve joins the others in going for the place.
@@ -186,18 +186,19 @@ For a weaker defender. One end of the line rests on something cavalry can't cros
 
 The middle of the line falls back on purpose, and both wings close in behind the enemy who follows it. Example: Cannae.
 
-- **Fits:** a defender with at least 4 free units on foot and 2 of cavalry, a line at least 0.8 times as strong as the enemy's, and at least 2 tiles longer than his where he attacks. We have more free cavalry units than he has cavalry, or the wings couldn't close in time. He is within 6 tiles.
+- **Fits:** a defender with at least 4 free units on foot and 2 of cavalry, a line at least 0.8 times as strong as the enemy's, and at least 2 tiles longer than his where he attacks. His line is his units on foot: cavalry out on his wings doesn't make it longer. We have more free cavalry units than he has cavalry, or the wings couldn't close in time. He is within 6 tiles.
 - **The middle** is a third of the units on foot: the stretch that is already weakest, with units on both sides of it. An enemy looking for a thin spot goes there anyway, and nothing about the line looks unusual.
 - **First** the whole line holds. Once an enemy is within 2 tiles of the middle, the middle falls back 2 tiles, as a line does under pressure, and the wings stay. Units that can give ground in good order (warriors) do that instead, one tile per attack. If nobody comes, the middle never falls back.
+- **The cavalry** attacks his cavalry within 9 tiles from the start, no more than 3 units on the same one. Until his riders are gone nobody gets around behind him.
 - **Trigger:** a quarter of the enemy line, by strength, is within 2 tiles of where our middle stood. It may never come.
 - **Kept secret:** a player fighting this army doesn't see the strategy's name until its second phase starts. The same goes for the feigned retreat.
-- **Then** the wings and the cavalry attack the enemies who came in, no more than 3 on the same one, and the cavalry takes the ones who are in deepest.
+- **Then** the wings attack the enemies who came in, no more than 3 on the same one. An enemy who has pushed on past the place where our middle stood, up to 8 tiles, is still in the ring. The units of the middle that have fallen back turn around and attack whoever is within 2 tiles of them. The cavalry with no enemy riders left to fight closes the ring from behind: it takes the units on foot that came in last, and those up to 3 tiles behind them.
 
 ### Feigned retreat
 
 A few cavalry units show themselves to the enemy and fall back, while the others wait for whoever chases them. Example: Hastings.
 
-- **Fits:** only against an overconfident general, since no other can be drawn out. At least 5 free units, 2 of them cavalry, and an enemy within 12 tiles.
+- **Fits:** only against an overconfident general (level 4 or 5), since no other can be drawn out, and better the surer he is. At least 5 free units, 2 of them cavalry, and an enemy within 12 tiles.
 - **First** the 2 lightest cavalry units ride out to 4 tiles from the nearest enemy cavalry or, if there is none, the nearest enemy. A commander who fights in person doesn't go.
 - **Trigger:** an enemy has come within 3 tiles of our other units.
 - **Then** the decoys go back behind the others, who attack the enemies who followed, no more than 3 on the same one.
@@ -362,7 +363,7 @@ For a defender. It hits an army that is still assembling, before that army is re
 
 - **Fits:** at least 4 free units, an enemy who hasn't come closer since our last turn and isn't within 2 tiles of any of our units yet, and a part of his line within 6 tiles of them that is no more than half of it. Our units are 1.5 times as strong as that part, counting only those at least as fast as somebody in it. Not in a siege.
 - **What happens:** they attack that part, no more than 3 on the same enemy, and each only an enemy who is no faster than it is, so that it can get back.
-- **Trigger:** the enemies within 3 tiles of our units are as strong as we are, or none are left within 6 tiles. The wait limit counts from the start, so it lasts 3 turns at most.
+- **Trigger:** the enemies within 3 tiles of our units are as strong as we are, or none are left within 6 tiles. The wait limit counts from the start, so with a usual general it lasts 3 turns at most.
 - **Then** they return to their posts.
 
 ### Seize the heights
@@ -381,7 +382,7 @@ For an army that has no place to take or to defend, and only has to beat the ene
 Units that are surrounded all attack the weakest spot of the ring together, while the rest of the army goes on with its own strategy. Waiting is worse: units that are hemmed in surrender. (FM 3-90, C-36 to C-40; Sun Tzu, XI 10)
 
 - **Fits:** at least 3 units that are shut in together and weaker than the enemies around them. Shut in means that every way out ends at an enemy or at ground they can't cross before it is 3 tiles from every enemy.
-- **Not** when one of them is within 3 tiles of an objective they defend, or next to one they are about to take. Not in historical mode or in a siege.
+- **Not** when one of them is within 3 tiles of an objective they defend, or next to one they are about to take. Not in historical mode, not for an army that besieges a city, and not for one that is leaving the map.
 - **The weakest spot** is the enemy in the ring with the least strength within 2 tiles of him. They stay on him until he is gone.
 - **Ends** as soon as there is a gap. Then they fight on with the others. They don't run through it: the enemy is as fast as they are and hits them from behind, and in tests running cost more units than staying. For the same reason there is no rear guard, which the field manual has.
 
@@ -478,7 +479,7 @@ For an attacker:
 
 - **Ambush the help:** attack something the enemy will want to save, and hit the help on its way, from the front and from behind. Example: Sertorius at Lauron. (Frontinus, II 5, 31)
 - **Go past the strong point:** a few units watch a place that is too strong, and the rest go for another objective or through the line beside it. Example: Blenheim. (Clausewitz, VI 13; Jomini, XLIV)
-- **Give his best troops nothing to fight:** put the weakest units opposite his best and keep them back, and win with our best somewhere else. If his best are in the middle, attack with both wings. Examples: Pammenes, Scipio in Spain. (Frontinus, II 3, 3 to 5)
+- **Give his best troops nothing to fight:** put the weakest units opposite his best and keep them back, and win with our best somewhere else. If his best are in the middle, attack with both wings, while our center comes up slowly, stops short, and holds them there by the threat alone. Examples: Pammenes, and Scipio at Ilipa, who did just that. (Frontinus, II 3, 3 to 5; Polybius, 11.22 to 11.24)
 - **Appear behind him:** a small group goes far around and shows itself in his rear once he is fully engaged in front. (Onasander, XXII 4; Frontinus, II 4, 2)
 - **Cross the fire in one rush:** wait outside the range of an enemy who lives by shooting until everybody is ready, then cover the whole distance at once. Example: Ventidius against the Parthians. (Frontinus, II 2, 5)
 

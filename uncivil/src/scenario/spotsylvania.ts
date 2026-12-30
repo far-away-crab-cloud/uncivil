@@ -61,6 +61,7 @@ export const SPOTSYLVANIA: Scenario = {
     { text: 'Po River', x: 2, y: 12, area: [[0, 9, 4, 14, '~F']] },
   ],
   firstSide: 'union',
+  chief: { union: 'grant', confederate: 'relee' },
   turnLimit: 14,
   turnLimitWinner: 'confederate',
   nights: [14],

@@ -4,6 +4,7 @@ import { ALL_TUNES, tunesIn } from '@core/audio/allTunes';
 import { createGame, getUnit } from '@core/engine/rules';
 import { enterEra } from '@core/engine/sides';
 import { runs } from '@core/engine/morale';
+import { battlesOfEra, findBattles } from '@core/ui/battleSearch';
 import { archive } from '@core/ui/frontPages';
 import { sorted } from '@core/war/armyChart';
 import { levelsIn, eraOfFormation } from '@core/war/commands';
@@ -33,6 +34,18 @@ it('opens at the era of the campaign that somebody is in, until they pick one', 
   showEra('hannibal');
   showEraOf('potomac-1');
   expect(eraShown()).toBe('hannibal');
+  showEra('asia');
+});
+
+it('lists the battles of the era that is shown on Select battle, and finds among those', () => {
+  const each = ids.map((e) => battlesOfEra('', e));
+  expect(each.every((l) => l.length > 0)).toBe(true);
+  expect(each.flat().sort((a, b) => a - b)).toEqual(findBattles(''));
+  expect(battlesOfEra('', null)).toEqual(findBattles(''));
+  const names = (typed: string) => battlesOfEra(typed).map((i) => BATTLES[i].title);
+  expect(names('').includes('Gaugamela')).toBe(true);
+  showEra('hannibal');
+  expect([names('').includes('Gaugamela'), names('cannae'), names('gaugamela')]).toEqual([false, ['Cannae'], []]);
   showEra('asia');
 });
 

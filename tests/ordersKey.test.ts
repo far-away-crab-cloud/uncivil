@@ -1,8 +1,8 @@
 // The key to Show commander orders says what every word on a unit means (src/ui/orderWords.ts).
 import { describe, expect, it } from 'vitest';
-import type { Design } from '../src/engine/types';
+import type { Design, GameState } from '../src/engine/types';
 import { TASKS } from '../src/replay';
-import { LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, orderWord, shownOf, WORDS_KEY } from '../src/ui/orderWords';
+import { groupSpans, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, orderParts, orderWord, shownOf, WORDS_KEY } from '../src/ui/orderWords';
 import { getOrderPart, setOrderPart } from '../src/ui/settings';
 
 describe('The key to the orders', () => {
@@ -50,5 +50,38 @@ describe('The boxes under Show commander orders', () => {
     expect(shownOf(mark('Assemble'), only('next'))).toEqual({ next, word: false });
     expect(shownOf(mark('Take'), only('attacks', 'words'))).toEqual({ target, word: true });
     expect(shownOf({ ...mark('Hold'), to: undefined }, only('waits'))).toEqual({ word: false });
+  });
+});
+
+describe('The line about the whole army', () => {
+  const state = { objectives: [{ id: 'hill', name: 'hill' }], scenario: {}, units: [] } as unknown as GameState;
+  const design = {
+    turn: 1, plan: 'take', main: 'hill', go: true, strategy: { id: 'flank', go: true, since: 1 },
+    tasks: { a: { place: 'hill', as: 'take' }, b: { place: 'hill', as: 'take' }, c: { place: 'hill', as: 'flank' }, d: { place: 'x', as: 'strike' }, e: { place: 'y', as: 'strike' }, f: { place: 'hill', as: 'support' } },
+    breaks: { who: ['e'] },
+  } as unknown as Design;
+
+  it('knows which units each part of it speaks of, every one in one part only', () => {
+    const { groups } = orderParts(state, design);
+    expect(groups).toEqual([
+      { says: '2 to attack', who: ['a', 'b'] },
+      { says: '1 to flank', who: ['c'] },
+      { says: '1 to break out', who: ['e'] },
+      { says: '1 to strike', who: ['d'] },
+    ]);
+  });
+
+  it('finds the parts again where they are written, also where one runs over into the next row', () => {
+    const { groups } = orderParts(state, design);
+    // (the name of an objective may hold the same words)
+    const rows = ['Commander: take 2 to attack hill (2 to ', 'attack, 1 to flank, 1 to break out,', '1 to strike)'];
+    const spans = groupSpans(rows, groups);
+    for (const { says } of groups) expect(spans.filter((x) => x.group.says === says).sort((x, y) => x.row - y.row).map((x) => rows[x.row].slice(x.from, x.to)).join(' ')).toBe(says);
+    expect(spans.find((x) => x.group.says === '2 to attack' && x.row === 0)!.from).toBe(rows[0].lastIndexOf('2 to'));
+  });
+
+  it('does not name the bait of a trap to whoever fights against it', () => {
+    const trap = { ...design, plan: 'keep', main: null, breaks: undefined, strategy: { id: 'feint', go: false, since: 1 }, tasks: { a: { place: '1,1', as: 'bait' } } } as unknown as Design;
+    expect(orderParts(state, trap, true)).toEqual({ about: 'hold the ground', groups: [] });
   });
 });

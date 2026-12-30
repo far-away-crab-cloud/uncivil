@@ -503,6 +503,33 @@ describe('The double envelopment', () => {
     expect(Object.entries(d.tasks).filter(([id, t]) => t.as === 'strike' && !['h2', 'h3'].includes(id)).length).toBeGreaterThanOrEqual(4);
     turn(s);
     expect(the(s, 'h2').x).toBeGreaterThan(14);
+    // and once it has gone back it turns around, though he has come in farther than the place where it stood
+    endTurn(s);
+    endTurn(s);
+    for (const [i, id] of ['e5', 'e6', 'e7'].entries()) Object.assign(the(s, id), { x: 15, y: 5 + i });
+    const next = design(s);
+    expect(next.strategy).toMatchObject({ id: 'envelop', go: true });
+    expect(['h2', 'h3'].map((id) => next.tasks[id]?.as)).toContain('strike');
+  });
+
+  it.each([['the turn they wait for has come', { untilTurn: 1 }], ['those they wait for are gone', { untilGone: ['nobody'] }]] as const)('still has everybody in it once %s', (_, end) => {
+    const s = army(9);
+    for (const x of s.units) if (x.order.kind === 'defend') x.order = { ...x.order, ...end } as typeof x.order;
+    expect(design(s).strategy).toMatchObject({ id: 'envelop', who: ['h2', 'h3'] });
+  });
+
+  it('sends its riders at his riders first, and then at the backs of those who came in', () => {
+    const s = army(12);
+    Object.assign(the(s, 'e4'), { type: RIDER, x: 12, y: 1 });
+    expect(design(s).tasks.r0).toMatchObject({ as: 'strike', place: 'e4' });
+    const alone = design(army(12));
+    expect(['r0', 'r1'].map((id) => alone.tasks[id]?.as)).toEqual(['strike', 'strike']);
+  });
+
+  it('counts his line without the riders on its wings', () => {
+    const s = army(9);
+    Object.assign(the(s, 'e4'), { type: RIDER, y: 0 });
+    expect(design(s).strategy?.id).toBe('envelop');
   });
 
   it('is not picked against as many riders as it has', () => {
@@ -519,7 +546,7 @@ describe('The double envelopment', () => {
 describe('The feigned retreat', () => {
   const known = Object.keys(MANNERS).find((id) => MANNERS[id].confidence >= 4);
   const army = (at: number, chief?: string) =>
-    battle([...[4, 6, 8].map((y, i) => post(`h${i}`, 16, y)), post('r0', 16, 2, RIDER, 70), post('r1', 16, 10, RIDER, 70), man('at', US, 20, 6), post('by', 19, 6), post('near', 20, 5), ...[5, 6, 7].map((y) => man(`e${y}`, THEM, at, y)), u('er', THEM, at, 9, RIDER)], { objectives: [camp], ...(chief ? { chief: { [THEM]: chief } } : {}) });
+    battle([...[4, 6, 8].map((y, i) => post(`h${i}`, 16, y)), post('r0', 16, 2, RIDER, 70), post('r1', 16, 10, RIDER, 70), man('at', US, 20, 6), post('by', 19, 6), post('near', 20, 5), ...[4, 6, 8].map((y) => man(`e${y}`, THEM, at, y)), u('er', THEM, at, 9, RIDER)], { objectives: [camp], ...(chief ? { chief: { [THEM]: chief } } : {}) });
 
   it.runIf(known)('sends the lightest riders out against a general who is sure of himself, and strikes whoever follows', () => {
     const d = design(army(7, known));

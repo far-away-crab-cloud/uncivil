@@ -25,8 +25,8 @@ How the computer decides what a unit does: where it goes, whom it attacks, and w
 
 1. **What to keep.** For each place of its own that an enemy could reach within 2 turns, it gives the nearest units, riders last, the task to keep it, until they are as strong as those who are coming. Never more than a third of its free units.
 2. **Which place to take.** Each is rated by how many turns' march away it is for enough men, who holds it and who could be there next turn, how far it has been taken already, and whether there is time. `worth` on an objective, in turns of marching, says that the army came for this one: Henry House Hill at First Bull Run. The one chosen last turn counts for more, above all once the army has gone in.
-3. **Who goes.** The nearest, until they have the odds the general wants, 1.5 times those who hold the place. The rest take a second place if they are enough for it, or else join the main attack. A side that has to have all its places (`needsAll`) goes for them at the same time, every unit for the one nearest to it.
-4. **Now or later.** The army goes in when enough of it is together, one turn's march apart at most; when it has waited as long as the general has patience (2 turns, and never more than a sixth of the turns left); or when time is short. Until then its units stay off tiles that the enemy could hit.
+3. **Who goes.** The nearest, until they have the odds the general wants, usually 1.5 times those who hold the place. The rest take a second place if they are enough for it, or else join the main attack. A side that has to have all its places (`needsAll`) goes for them at the same time, every unit for the one nearest to it.
+4. **Now or later.** The army goes in when enough of it is together, one turn's march apart at most; when it has waited as long as the general has patience (0 to 4 turns, usually 2, and never more than a sixth of the turns left); or when time is short. Until then its units stay off tiles that the enemy could hit.
    - **Men still to come** count as well (`comingFor`), as far as the arrows at the edge of the map tell a player of that side: up to 5 turns ahead, and never those of the enemy that a battle keeps secret. An army too weak for the place waits up to 3 turns longer for men of its own who arrive within 3 turns, could be there soon after the others, and make it strong enough. If the enemy's could be there first, it goes in at once while it is at least as strong as he is, and those who would beat it to the place count by half among those who hold it.
 
 5. **With which strategy** ([STRATEGIES.md](STRATEGIES.md)): the one of a shared list that fits the ground, his army and the enemy best, or none.
@@ -37,11 +37,11 @@ How the computer decides what a unit does: where it goes, whom it attacks, and w
 
 What each unit does is still scored tile by tile, below, with its task in mind: it makes for the place it was given, waits if the army does, and an attack on somebody who is farther from that place than itself, and more than 2 tiles away, is worth 3 points less. Guns, engineers and whoever has no task go along with the main attack. A unit that waits and that the enemy can get at already may attack from where it is, but goes no deeper among them.
 
-- **The orders written into a battle come first.** Only units with an `attack` order get a task. That is also the order of a unit that has none written down.
-- **It is nobody on the map.** The unit of a commander on the field gets its task like any other, and nothing changes here when he falls.
+- **The orders written into a battle come first.** Units with an `attack` order go for the places to take. Those with a post keep to it, unless the commander calls them away for help, a strike or a strategy (below). An `attack` order is also the order of a unit that has none written down.
+- **It is nobody on the map.** A general's own unit is on the map in some battles. Most strategies leave it out of a picked group, and his courage and tenacity count only while he is there ([STRATEGIES.md](STRATEGIES.md), What a commander is like). His fall ends those two and changes nothing else here.
 - **Riders who can get down count as men who can take a place** (`getsDown` in `src/engine/works.ts`), in every era. One unit gets down on a place that nobody stands on and that no infantry can reach this turn (`changeHorses`), if the danger there is no more than 3 points for each 100 health, or 5 for riders who go around the enemy together. A side that has a place to keep puts a unit on it when such riders could be there in one ride. With an enemy on a place to take, the plan of attack (`src/engine/attacks.ts`) picks those riders last to attack him, so that one of them is free to get down there once he is gone.
 - **Riders who shoot farther on foot than from the saddle get down to hold a place** that they stand on and their side keeps, while the nearest enemy is 3 to 6 tiles away: Buford at Gettysburg. The Civil War's cavalry does; the ancient horsemen have no reason to, since on foot they only hit less hard.
-- **A general's way of fighting** is nine traits from 1 to 5, in `scenario/manners.ts` of each war, and a battle names who leads in `chief`. [STRATEGIES.md](STRATEGIES.md), What a commander is like, says what each does. So far Alexander, Darius, McClellan at Antietam, Hood at Atlanta, Jonesborough and Franklin, and Napoleon and the Tsar at Austerlitz.
+- **A general's way of fighting** is nine traits from 1 to 5, in `scenario/manners.ts` of each war, and a battle names who leads in `chief`. [STRATEGIES.md](STRATEGIES.md), What a commander is like, says what each does. 74 commanders have them, and nearly every battle names one for at least one side. A side without one plays the usual way.
 - **Every side has one** (`planOf`). Four more kinds of plan than taking a place:
   - **keep:** nothing to take, or a city with a wall. The posts of the battle are the plan, and `answer`, below, is what he adds.
   - **fight:** no place to take or to keep, a chase, or a fight to the end. Everyone goes for the nearest enemy (`meet`). Those who are ahead wait for the rest for as long as the general has patience, unless the enemy is upon them or getting away.
@@ -58,16 +58,18 @@ What each unit does is still scored tile by tile, below, with its task in mind: 
 5. Men still to come count too, where he may know of them: the enemy's as a threat to the place they could be at within 2.5 turns, and his own as defenders if they come next turn and could then be there within one more.
 6. An enemy with no other within 2 tiles of him, on ground with 1 star of cover at most, is struck by up to 3 units, at least 2, that can reach him, are not in works, leave no post in danger, and have the odds the general wants.
 
-Left alone are orders that say more than where to stand (to chase somebody, to give ground, a second order for later, an attacker's turn to go), whoever stands on a place to keep, and, but for the danger to a place, whoever is still on the way to a post.
+A unit whose order to wait has run out, because its turn has come (`untilTurn`) or those it waited for are gone (`untilGone`), is the commander's like any other (`toldToGo`), in every army and every era.
+
+Left alone are orders that say more than where to stand (to chase somebody, a second order for later, an attacker's turn to go), whoever stands on a place to keep, and, but for the danger to a place, whoever is still on the way to a post.
 
 `setAnswers(false)` turns this part off, for measuring. The computer against itself, with it and without: at First Bull Run the Confederates won 27 and 15 of 60, and Manassas Junction fell in 26 and 28; at Seven Pines the Confederates, who attack there, won 13 and 15 of 20.
-- It does not yet look ahead, attack two places at once for the sake of splitting the enemy.
+- He does not look ahead at what the enemy will do next turn. Attacking a second place to split the enemy is the turning movement ([STRATEGIES.md](STRATEGIES.md)).
 
-`setCommander(false)` turns it off, and `setCommander(side)` leaves it to one side, for measuring. The computer against itself: at First Bull Run the Union wins 84 of 120 games with it and 29 of 60 without, mostly by taking Manassas Junction; at Seven Pines the Confederates win 23 of 60 with it and 13 of 30 without.
+Measured when he could still be switched off, the computer against itself: at First Bull Run the Union wins 84 of 120 games with it and 29 of 60 without, mostly by taking Manassas Junction; at Seven Pines the Confederates win 23 of 60 with it and 13 of 30 without.
 
 ## How it chooses
 
-One unit acts at a time, and everything is worked out again after each. Guns go first, then whoever is nearest to the enemy, ambulances last.
+One unit acts at a time, and everything is worked out again after each. Guns go first, then those on foot, the nearest to the enemy first, then cavalry, and ambulances last.
 Every tile the unit can reach, and every attack from there, gets points, and the best is done. This is known as utility scoring. The points are
 in strength: a full unit is worth its `value` in `UNIT_STATS`.
 
@@ -116,7 +118,7 @@ has to be begun first.
 
 **Lines that change places** (`relieveTheWorn`): once a unit that fights in lines has done what it could this turn, stands beside an enemy and is at 60 health or less, the freshest unit of such a kind that can get next to it, has at least 25 more health and has no enemy beside it takes its place. The worst hurt are relieved first.
 
-**Giving ground** (`giveWay`): the computer does it where the battle's orders say so (`give` on a hold or defend order, until the turn it names), or in the middle of a double envelopment ([STRATEGIES.md](STRATEGIES.md)), and only once an enemy could reach the unit on his next turn. So Hannibal's middle bends at Cannae, and warriors elsewhere stand and fight.
+**Giving ground** (`giveWay`): the computer does it in the middle of a double envelopment ([STRATEGIES.md](STRATEGIES.md)), and only once an enemy could reach the unit on his next turn; a unit the commander sends to attack attacks instead. In historical mode it goes by the battle's orders (`give` on a hold or defend order, until the turn it names). So Hannibal's middle bends at Cannae, and warriors elsewhere stand and fight.
 
 **What it believes** may differ from what is so (STRATEGIES.md, What a general believes): it weighs its attacks by that.
 
@@ -151,7 +153,7 @@ A player's units on guard choose their target by `attackWorth` too, at every lev
 - *December 2026:* units with a `hold` order still attack whatever comes beside them, out of their rifle pits, and take the fire that comes
   back. General Lee's seven brigades at Chancellorsville lose two thirds of their health that way in four turns against a Union that goes for them.
   Not changed yet: a holding unit that only fired back would be safer, and duller.
-- *December 2026:* at Fredericksburg the computer's Union stood on all four sides of the brigade on Marye's Heights and never attacked it in 18 turns. Simulated games did not show it, as the Union lost them anyway; a game played by hand did. Hence `assault` there and at the Crater.
+- *December 2026:* at Fredericksburg the computer's Union stood on all four sides of the brigade on Marye's Heights and never attacked it in 18 turns. Simulated games did not show it, as the Union lost them anyway; a game played by hand did. Hence `assault` there and at the Crater, which is now the commander's rule in every battle (`holderAt`, above).
 - *December 2026:* units with an `exit` order wade as soon as there is a way on foot, even from the ferry landing a turn before the ferry is back, and engineers leave a marked bridge half built when their army has a way off the map (`goalsFor`, `planEngineer`). Both seen at Williamsport, neither changed: [TODO.md](TODO.md), After 1.0.0.
 - *December 2026:* a timed order one row too deep loses the battle for its side. At Five Forks, posts on rows 10 and 11 for the first day cost the Confederates nothing that 12 games show; on rows 11 and 12 they were destroyed to the last unit in four games of 12.
 

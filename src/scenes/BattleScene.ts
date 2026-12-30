@@ -157,7 +157,7 @@ import { labelKinds } from '../ui/labelKinds';
 import { drawBlocked } from '../ui/blocked';
 import { drawChain } from '../ui/chain';
 import { drawPlans } from '../ui/plans';
-import { drawOrders, KEY_ROOM } from '../ui/commanderOrders';
+import { drawOrders, KEY_ROOM, type OrderSpot, spotAt } from '../ui/commanderOrders';
 import { ordersKey } from '../ui/ordersKey';
 import { breathe } from '../ui/breathe';
 import { heldPlaces } from '../ui/heldPlaces';
@@ -2377,6 +2377,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.phone.active) return this.phone.move(p);
     if (this.box && this.dragBox(p)) return;
     if (this.zoom.drag(p)) return;
+    if (this.orderSpots.length && spotAt(this.orderSpots, this.underPointer(p)) !== this.orderLit) this.showOrders();
     const t = this.tileFromPointer(p);
     if (this.drawing && !p.isDown) this.dropLine(); // let go of where the game could not see it
     if (t && p.isDown) {
@@ -4181,15 +4182,23 @@ export class BattleScene extends Phaser.Scene {
   private keyButton!: Phaser.GameObjects.Container;
   /** How far down the map the line about the whole army comes. */
   private ordersTo = 0;
+  /** The parts of that line that light up their units, and the one under the pointer. */
+  private orderSpots: OrderSpot[] = [];
+  private orderLit?: string;
 
   private showOrders() {
     const { active } = this.state;
     // in a replay, those written down as they were given
     const designs = this.player ? ordersAt(this.player.replay, this.player.at) : this.state.designs;
     const side = [active, otherSide(active)].find((s) => (this.player ? designs?.[s] : this.controllers[s] === 'ai'));
-    if ((this.player ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result) this.ordersTo = drawOrders(this, this.orderMarks, { ...this.state, designs }, side, !this.player && this.controllers[otherSide(side)] !== 'ai');
+    if ((this.player ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result) {
+      const at = this.phone.active ? null : this.underPointer(this.input.activePointer);
+      ({ to: this.ordersTo, spots: this.orderSpots } = drawOrders(this, this.orderMarks, { ...this.state, designs }, side, !this.player && this.controllers[otherSide(side)] !== 'ai', at));
+      this.orderLit = spotAt(this.orderSpots, at);
+    }
     else {
       this.ordersTo = 0;
+      this.orderSpots = [];
       if (this.orderMarks.length) this.orderMarks.removeAll(true);
     }
     this.keyButton.setVisible(this.ordersTo > 0 && !this.film);

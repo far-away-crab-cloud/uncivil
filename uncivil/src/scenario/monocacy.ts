@@ -74,6 +74,7 @@ export const MONOCACY: Scenario = {
     { text: 'Washington Road', aka: ['the Washington road', 'the road'], x: 13.4, y: 11.6, area: [[11, 8, 12, 14]] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'lewwallace', confederate: 'early' },
   turnLimit: 12,
   turnLimitWinner: 'union',
   routThreshold: { union: 0.2, confederate: 0.2 },

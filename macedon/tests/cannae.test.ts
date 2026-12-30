@@ -11,6 +11,7 @@ import { checkVictory, createGame, endTurn, parseMap, STANDARD_RULES } from '@co
 import type { GameState } from '@core/engine/types';
 import { orderLine } from '@core/ui/orderWords';
 import { tallyLine } from '@core/ui/balanceTest';
+import { battleBefore } from '@setting/scenario/before';
 import { CANNAE } from '@setting/scenario/cannae';
 
 const game = (seed = 216): GameState => createGame({ ...CANNAE, advanced: [...STANDARD_RULES] }, seed);
@@ -55,6 +56,28 @@ describe('what the orders say', () => {
 });
 
 describe('the computer as Hannibal', () => {
+  it('sets the trap as Hannibal\'s own strategy, with his Celts and his Libyans in it, and keeps them in it when their orders to wait are over', () => {
+    const s = game(2);
+    let closed = 0;
+    for (let n = 0; n < 16 && !s.result && !closed; n++) {
+      for (let i = 0; i < 200; i++) {
+        const a = nextAIAction(s);
+        const { strategy, tasks } = s.designs?.persia ?? { strategy: undefined, tasks: {} };
+        if (strategy?.id === 'envelop' && strategy.go && s.turn >= 5 && [/celts|spaniards/, /libyans/].every((who) => Object.entries(tasks).some(([id, t]) => who.test(id) && t.as === 'strike'))) closed++;
+        if (!a || !performAction(s, a).ok) break;
+      }
+      endTurn(s);
+    }
+    expect(closed).toBeGreaterThan(0);
+  });
+  it('has seven units of horse to four, as ten thousand to six', () => {
+    const rides = (side: 'macedon' | 'persia') => CANNAE.units.filter((u) => u.side === side && can(u.type, 'rides')).length;
+    expect([rides('persia'), rides('macedon')]).toEqual([7, 4]);
+  });
+  it('leaves the fourth unit of Hasdrubal out of a replay from before it', () => {
+    const has = (rules: number) => battleBefore(CANNAE, rules).units.some((u) => u.id === 'p_horse4');
+    expect([has(62), has(63)]).toEqual([false, true]);
+  });
   // not in every game: a legion may strike at somebody else
   it('has its middle give ground once the legions are near, and draws somebody in, in one of four games at least', () => {
     let gave = 0;

@@ -90,6 +90,7 @@ export const ISLAND_10: Scenario = {
     { text: 'to Cairo', x: 17, y: 0.4 },
   ],
   firstSide: 'union',
+  chief: { union: 'pope' },
   turnLimit: 20,
   turnLimitWinner: 'confederate',
   nights: [7, 9, 16, 17],

@@ -72,6 +72,7 @@ export const GALVESTON: Scenario = {
     { text: 'Gulf of Mexico', aka: ['the Gulf'], x: 17, y: 13.6, area: [[13, 13, 21, 14, 'w']] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'renshaw' },
   turnLimit: 10,
   turnLimitWinner: 'union',
   // the boats don't count toward an army's strength, so the Union's is the 42nd Massachusetts

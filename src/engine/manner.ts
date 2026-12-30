@@ -51,7 +51,7 @@ export const TRAITS: Record<keyof Manner, TraitOf> = {
   odds: { name: 'Caution', tip: 'How much stronger than the enemy he wants to be before he attacks. At 1 he attacks an equal, at 5 he wants two to one.', levels: [1, 1.2, 1.5, 1.7, 2] },
   patience: { name: 'Patience', tip: 'How long he waits for all of his units to come up before he attacks.', levels: [0, 1, 2, 3, 4] },
   losses: { name: 'Stubbornness', tip: 'How much he sticks to his plan: how many losses he takes before he calls off an attack, and how much better another strategy has to look before he changes to it.', levels: [0.3, 0.4, 0.5, 0.7, 1] },
-  reserve: { name: 'Reserves', tip: 'How much of his army he holds back when he attacks. At 1 everybody goes in.', levels: [0, 0.1, 0.2, 0.25, 0.33] },
+  reserve: { name: 'Reserve', tip: 'How much he keeps in hand instead of staking everything at once: the part of his army that he holds back when he attacks. At 1 everybody goes in.', levels: [0, 0.1, 0.2, 0.25, 0.33] },
   confidence: { name: 'Overconfidence', tip: 'How much he relies on having the bigger army. It makes him attack too soon, and send cavalry after a decoy.', levels: [0, 0.25, 0.5, 0.8, 1] },
 };
 export const TRAIT_IDS = Object.keys(TRAITS) as (keyof Manner)[];

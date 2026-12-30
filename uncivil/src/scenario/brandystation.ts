@@ -83,6 +83,7 @@ export const BRANDY_STATION: Scenario = {
   // Stuart's cavalry was in camp around the station; just where each tent stood is a guess
   scenery: tents([11, 3], [10, 5], [9, 8], [11, 9], [17, 11]),
   firstSide: 'union',
+  chief: { union: 'pleasonton', confederate: 'stuart' },
   turnLimit: 14,
   turnLimitWinner: 'confederate',
   // Real: neither cavalry broke. They charged and counter-charged over Fleetwood Hill all day, and at dusk General Pleasonton took his

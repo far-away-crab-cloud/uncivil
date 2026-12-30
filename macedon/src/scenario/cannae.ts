@@ -38,7 +38,7 @@ const at = (s: GameState, id: string) => s.units.find((u) => u.id === id);
 
 const CELTS = ['p_celts1', 'p_celts2', 'p_celts3', 'p_spaniards1', 'p_spaniards2'];
 const LIBYANS = ['p_libyans1', 'p_libyans2', 'p_libyans3', 'p_libyans4'];
-/** The last turn on which the computer's Celts and Spaniards give ground, and the first on which its Libyans leave their places. */
+/** In historical mode, the last turn on which the computer's Celts and Spaniards give ground: in any other game Hannibal decides that. And the first on which its Libyans leave their places. */
 const GIVE_UNTIL = 4;
 const LIBYANS_MOVE = 4;
 const crescent: AIOrder = { kind: 'hold', radius: 1, untilTurn: GIVE_UNTIL + 1, give: GIVE_UNTIL };
@@ -76,6 +76,7 @@ export const CANNAE = dressed({
     { text: 'The river Aufidus', aka: ['the river'], x: 9, y: 12.4, area: [[0, 11, 21, 12, 'w']] },
   ],
   firstSide: 'macedon',
+  chief: { macedon: 'varro', persia: 'hannibal' },
   turnLimit: 10,
   clock: { from: 9, each: 1 },
   turnLimitWinner: 'persia',
@@ -125,6 +126,8 @@ export const CANNAE = dressed({
     { id: 'p_horse1', side: 'persia', type: 'lancer', name: "Hasdrubal's Horse, First", leader: 'Captain of horse', x: 14, y: 10 },
     { id: 'p_horse2', side: 'persia', type: 'lancer', name: "Hasdrubal's Horse, Second", leader: 'Captain of horse', x: 14, y: 11 },
     { id: 'p_horse3', side: 'persia', type: 'lancer', name: "Hasdrubal's Horse, Third", leader: 'Captain of horse', x: 15, y: 10 },
+    // (ten thousand riders against six thousand: seven units to the Romans' four)
+    { id: 'p_horse4', side: 'persia', type: 'lancer', name: "Hasdrubal's Horse, Fourth", leader: 'Captain of horse', x: 15, y: 11 },
   ],
   reinforcements: [],
 
@@ -137,7 +140,7 @@ export const CANNAE = dressed({
     { id: 'maharbal', name: 'Maharbal', title: 'Commander of the Numidians', side: 'persia', face: 'maharbal', units: ['p_numidians1', 'p_numidians2'], bonus: { kind: 'attack', name: 'In a hurry' } },
     { id: 'celtic-chief', name: 'Celtic chief', title: 'In the middle, in front', side: 'persia', face: 'celtic-chief', units: ['p_celts1', 'p_celts2', 'p_celts3'] },
     { id: 'libyan-captain', name: 'Libyan captain', title: 'On both sides of the middle', side: 'persia', face: 'libyan-captain', units: LIBYANS, bonus: { kind: 'defend', name: 'In Roman armor' } },
-    { id: 'carthage-horse', name: 'Captain of horse', title: 'With Hasdrubal, by the river', side: 'persia', face: 'carthage-horse', units: ['p_horse1', 'p_horse2', 'p_horse3'], bonus: { kind: 'attack', name: 'Round the back' } },
+    { id: 'carthage-horse', name: 'Captain of horse', title: 'With Hasdrubal, by the river', side: 'persia', face: 'carthage-horse', units: ['p_horse1', 'p_horse2', 'p_horse3', 'p_horse4'], bonus: { kind: 'attack', name: 'Round the back' } },
     { id: 'polybius', name: 'Polybius', title: 'Historian, of Megalopolis', side: 'neutral', face: 'polybius' },
     { id: 'livy', name: 'Livy', title: 'Historian, of Padua', side: 'neutral', face: 'livy' },
     { id: 'narrator', name: '216 BC', title: '', side: 'neutral' },
@@ -226,9 +229,9 @@ export const CANNAE = dressed({
     {
       id: 'horse_gone',
       trigger: 'afterAction',
-      when: (s) => { const u = at(s, 'm_horse'); return (!u || !!u.routed) && ['p_horse1', 'p_horse2', 'p_horse3'].some((id) => !!at(s, id)); },
+      when: (s) => { const u = at(s, 'm_horse'); return (!u || !!u.routed) && ['p_horse1', 'p_horse2', 'p_horse3', 'p_horse4'].some((id) => !!at(s, id)); },
       lines: [
-        { speaker: 'carthage-horse', text: 'Hannibal, there are no more Roman horsemen by the river. We are going round to see what the legions look like from the other side.', to: 'hannibal', units: ['p_horse1', 'p_horse2', 'p_horse3'] },
+        { speaker: 'carthage-horse', text: 'Hannibal, there are no more Roman horsemen by the river. We are going round to see what the legions look like from the other side.', to: 'hannibal', units: ['p_horse1', 'p_horse2', 'p_horse3', 'p_horse4'] },
       ],
     },
     {

@@ -9,7 +9,7 @@ import { sideIn } from '@core/engine/sides';
 import type { Side, Terrain } from '@core/engine/types';
 import { BATTLES } from '../src/scenario/index';
 import { SIDES } from '../src/sides';
-import { UNIT_STATS, VOLLEYS, type UnitType } from '../src/units';
+import { UNIT_STATS, type UnitType } from '../src/units';
 
 const TYPES = Object.keys(UNIT_STATS) as UnitType[];
 const table = (rows: (string | number)[][]): string => rows.flatMap((r, i) => [`| ${r.join(' | ')} |`, ...(i ? [] : [`|${' --- |'.repeat(r.length)}`])]).join('\n');
@@ -17,10 +17,10 @@ const SHORT: Record<UnitType, string> = { fusilier: 'Line', voltigeur: 'Light', 
 
 const units = (): string =>
   table([
-    ['Unit', 'Move', 'Range', 'Moves and attacks', 'Takes objectives', 'Nerve', 'Attacks before it runs out'],
+    ['Unit', 'Move', 'Range', 'Moves and attacks', 'Takes objectives', 'Nerve'],
     ...TYPES.map((t) => {
       const { label, move, minRange, maxRange, indirect, canCapture, nerve } = UNIT_STATS[t];
-      return [`${label} (${SHORT[t]})`, move, minRange === maxRange ? minRange : `${minRange}–${maxRange}`, indirect ? 'no' : 'yes', canCapture ? 'yes' : 'no', nerve, VOLLEYS[t] ?? '–'];
+      return [`${label} (${SHORT[t]})`, move, minRange === maxRange ? minRange : `${minRange}–${maxRange}`, indirect ? 'no' : 'yes', canCapture ? 'yes' : 'no', nerve];
     }),
   ]);
 

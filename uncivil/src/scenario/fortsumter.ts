@@ -85,6 +85,7 @@ export const FORT_SUMTER: Scenario = {
     { text: 'Morris Island', x: 11.4, y: 14, area: [[8, 12, 15, 14, '.fW']] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'anderson' },
   turnLimit: 10,
   turnLimitWinner: 'union',
   nights: [6],

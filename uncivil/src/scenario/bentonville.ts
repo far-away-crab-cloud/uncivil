@@ -68,6 +68,7 @@ export const BENTONVILLE: Scenario = {
     { text: 'Goldsboro Road', aka: ['the road'], x: 19.2, y: 9.4, area: [[0, 9, 21, 9]] },
   ],
   firstSide: 'union',
+  chief: { union: 'slocum', confederate: 'johnston' },
   turnLimit: 12,
   turnLimitWinner: 'union',
   nights: [11, 12],

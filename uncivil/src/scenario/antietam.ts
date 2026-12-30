@@ -73,7 +73,7 @@ export const ANTIETAM: Scenario = {
     { text: 'Potomac', x: 0.5, y: 4, area: [[0, 0, 0, 7]] },
   ],
   firstSide: 'union',
-  chief: { union: 'mcclellan' },
+  chief: { union: 'mcclellan', confederate: 'relee' },
   turnLimit: 16,
   turnLimitWinner: 'confederate',
   // General A. P. Hill's division comes up from Harpers Ferry on turn 10, as it did, in time to save General Lee's right

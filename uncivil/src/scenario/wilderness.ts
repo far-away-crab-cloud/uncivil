@@ -86,6 +86,7 @@ export const WILDERNESS: Scenario = {
     { text: 'Unfinished railroad', aka: ['the railroad bed'], x: 4, y: 13, area: [[0, 13, 12, 13]] },
   ],
   firstSide: 'union',
+  chief: { union: 'grant', confederate: 'relee' },
   turnLimit: 16,
   turnLimitWinner: 'union',
   nights: [7],

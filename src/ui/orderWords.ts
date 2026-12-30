@@ -74,26 +74,62 @@ export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
 /** What a side is about that sells ground for time, or keeps away. */
 const HOLDING: Record<string, string> = { delay: 'sell ground for time', being: 'play for time', spoil: 'attack before the enemy is ready' };
 
-/** What the army is about, in one line. `foe` when the one who reads it fights against that army: a trap has no name until it closes. */
-export function orderLine(state: GameState, side: Side, design: Design, foe = false): string {
+/** One part of the line about the army, such as "3 to flank", and the units it speaks of. */
+export interface OrderGroup { says: string; who: string[] }
+
+/** What the army is about, and how many do what. `foe` when the one who reads it fights against that army: a trap has no name until it closes. */
+export function orderParts(state: GameState, design: Design, foe = false): { about: string; groups: OrderGroup[] } {
   const place = state.objectives.find((o) => o.id === design.main)?.name;
-  const count = (as: Task['as']) => Object.values(design.tasks).filter((t) => t.as === as).length;
-  const out = design.breaks?.who.filter((id) => design.tasks[id]?.as === 'strike').length ?? 0;
-  const more = [...(count('help') ? [`${count('help')} sent to help`] : []), ...(out ? [`${out} to break out`] : []), ...(count('strike') > out ? [`${count('strike') - out} to strike${design.plan === 'take' ? '' : ' back'}`] : [])];
-  const said = (about: string, parts: string[]) => `${sideIn(state.scenario, side).name} commander: ${about}${parts.length ? ` (${parts.join(', ')})` : ''}`;
+  const those = (as: Task['as']): string[] => Object.keys(design.tasks).filter((id) => design.tasks[id].as === as);
+  /** "3 to flank", or nothing if there is nobody. */
+  const group = (who: string[], does: string, always = false): OrderGroup[] => (who.length || always ? [{ says: `${who.length} ${does}`, who }] : []);
+  const out = design.breaks?.who.filter((id) => design.tasks[id]?.as === 'strike') ?? [];
+  const more = [...group(those('help'), 'sent to help'), ...group(out, 'to break out'), ...group(those('strike').filter((id) => !out.includes(id)), `to strike${design.plan === 'take' ? '' : ' back'}`)];
   const strategy = STRATEGIES.find((s) => s.id === design.strategy?.id);
   const by = strategy && !(foe && isTrap(design)) ? `. Strategy: ${strategy.name}` : '';
-  if (design.plan === 'keep') return said(`${design.strategy?.id === 'spoil' && design.strategy.go ? 'go back to the posts' : design.strategy?.go ? 'counterattack' : (HOLDING[design.strategy?.id ?? ''] ?? 'hold the ground')}${by}`, more);
-  if (design.plan === 'leave') return said('get away', more);
-  if (design.plan === 'siege') return said(place ? `break in and take ${place}` : 'break in', more);
-  if (design.plan === 'fight') return said(`${design.go ? 'attack' : design.strategy ? 'take the high ground' : 'assemble to attack'}${by}`, more);
-  if (!place) return said('nothing left to take', more);
-  const round = [
-    ...(count('flank') ? [`${count('flank')} to ${design.strategy?.id === 'middle' ? 'ride through' : 'flank'}${design.strategy?.go ? '' : ' later'}`] : []),
-    ...(count('bait') ? [`${count('bait')} ${{ recon: 'to scout', converge: 'on the way round', crossing: design.strategy?.go ? 'at the river' : 'at the other crossing' }[design.strategy?.id ?? ''] ?? 'as bait'}`] : []),
-  ];
-  if (design.strategy?.id === 'stop') return said(`hold what is taken${by}`, [...(count('take') ? [`${count('take')} to attack`] : []), `${count('keep')} to hold`, ...more]);
-  return said(`${design.go ? 'take' : 'assemble for'} ${place}${by}`, [`${count('take')} to attack`, ...round, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : []), ...more]);
+  if (design.plan === 'keep') return { about: `${design.strategy?.id === 'spoil' && design.strategy.go ? 'go back to the posts' : design.strategy?.go ? 'counterattack' : (HOLDING[design.strategy?.id ?? ''] ?? 'hold the ground')}${by}`, groups: more };
+  if (design.plan === 'leave') return { about: 'get away', groups: more };
+  if (design.plan === 'siege') return { about: place ? `break in and take ${place}` : 'break in', groups: more };
+  if (design.plan === 'fight') return { about: `${design.go ? 'attack' : design.strategy ? 'take the high ground' : 'assemble to attack'}${by}`, groups: more };
+  if (!place) return { about: 'nothing left to take', groups: more };
+  if (design.strategy?.id === 'stop') return { about: `hold what is taken${by}`, groups: [...group(those('take'), 'to attack'), ...group(those('keep'), 'to hold', true), ...more] };
+  const bait = { recon: 'to scout', converge: 'on the way round', crossing: design.strategy?.go ? 'at the river' : 'at the other crossing' }[design.strategy?.id ?? ''] ?? 'as bait';
+  return {
+    about: `${design.go ? 'take' : 'assemble for'} ${place}${by}`,
+    groups: [
+      ...group(those('take'), 'to attack', true),
+      ...group(those('flank'), `to ${design.strategy?.id === 'middle' ? 'ride through' : 'flank'}${design.strategy?.go ? '' : ' later'}`),
+      ...group(those('bait'), bait),
+      ...group(those('keep'), 'to hold'),
+      ...group(those('reserve'), 'in reserve'),
+      ...more,
+    ],
+  };
+}
+
+/** The same in one line. */
+export function orderLine(state: GameState, side: Side, design: Design, foe = false): string {
+  const { about, groups } = orderParts(state, design, foe);
+  return `${sideIn(state.scenario, side).name} commander: ${about}${groups.length ? ` (${groups.map((g) => g.says).join(', ')})` : ''}`;
+}
+
+/** Where each group stands in the line as it is written, which may run over several rows: its row, and from which letter to which. */
+export function groupSpans(rows: readonly string[], groups: readonly OrderGroup[]): { group: OrderGroup; row: number; from: number; to: number }[] {
+  // the groups are the last thing in the line, so they are looked for from its end; a break stands where a space was, and may have left that at the end of its row
+  const cut = rows.map((r) => r.trimEnd());
+  const flat = cut.join(' ');
+  let end = flat.length;
+  return [...groups].reverse().flatMap((group) => {
+    const at = flat.lastIndexOf(group.says, end - group.says.length);
+    if (at < 0) return [];
+    end = at;
+    let start = 0;
+    return cut.flatMap((r, row) => {
+      const [from, to] = [Math.max(at, start) - start, Math.min(at + group.says.length, start + r.length) - start];
+      start += r.length + 1;
+      return to > from ? [{ group, row, from, to }] : [];
+    });
+  });
 }
 
 /** The word on a unit, the place it is about, if it is to be anywhere but where it is, where the enemy is whom it attacks this turn, and for one who assembles, about where it moves next. */
@@ -103,7 +139,7 @@ export interface Mark { unit: Unit; word: string; to?: Point; target?: Point; ne
 export const underUnit = ({ word, target }: Mark): string => (target && word !== 'Attack' ? `${word},\nattacking` : word);
 
 /** The orders of a side as they are drawn: from its commander, and for whoever keeps the post the battle gave it, that. */
-export function marksOf(state: GameState, side: Side, foe = false): { line: string; marks: Mark[] } | null {
+export function marksOf(state: GameState, side: Side, foe = false): { line: string; groups: OrderGroup[]; marks: Mark[] } | null {
   const design = isLed(state) ? state.designs?.[side] : undefined;
   // he says nothing before his first turn
   if (!design) return null;
@@ -129,5 +165,5 @@ export function marksOf(state: GameState, side: Side, foe = false): { line: stri
     const foe = state.units.find((e) => e.id === design.targets?.[m.unit.id]);
     if (foe) m.target = { x: foe.x, y: foe.y };
   }
-  return { line: orderLine(state, side, design, foe), marks };
+  return { line: orderLine(state, side, design, foe), groups: orderParts(state, design, foe).groups, marks };
 }

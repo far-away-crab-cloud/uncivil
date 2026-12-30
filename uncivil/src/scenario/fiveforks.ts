@@ -84,6 +84,7 @@ export const FIVE_FORKS: Scenario = {
     { text: 'Dinwiddie Court House', aka: ['Dinwiddie'], x: 10.5, y: 14, area: [[10, 14, 11, 14]] },
   ],
   firstSide: 'union',
+  chief: { union: 'sheridan', confederate: 'pickett' },
   turnLimit: 14,
   turnLimitWinner: 'confederate',
   nights: [5],

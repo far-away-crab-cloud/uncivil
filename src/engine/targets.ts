@@ -288,7 +288,7 @@ export function whim(state: GameState, u: Unit, t: Unit): number {
 /** Whom a unit on guard attacks at the end of its side's turn, from where it stands: the enemy in range most worth it. Null with nobody in range. */
 export function guardTarget(state: GameState, u: Unit): Unit | null {
   if (!u.guard || u.acted) return null;
-  const o = outlook(state, u);
+  const o = outlook(state, u, false); // a player's unit: no general of the computer's is deceived here
   let best: { t: Unit; worth: number } | null = null;
   for (const t of targetsFrom(state, u, u)) {
     const place = state.objectives.find((q) => q.x === t.x && q.y === t.y && decides(state, q));

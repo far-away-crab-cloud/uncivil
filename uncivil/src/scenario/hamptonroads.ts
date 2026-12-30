@@ -74,6 +74,7 @@ export const HAMPTON_ROADS: Scenario = {
     { text: 'Elizabeth River', aka: ['the river to Norfolk'], x: 13, y: 13.6, area: [[11, 12, 14, 14, 'w']] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'vanbrunt', confederate: 'buchanan' },
   turnLimit: 12,
   turnLimitWinner: 'union',
   nights: [6],

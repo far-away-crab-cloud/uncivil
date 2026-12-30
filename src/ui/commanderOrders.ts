@@ -5,7 +5,7 @@
 import type * as Phaser from 'phaser';
 import type { GameState, Point, Side } from '../engine/types';
 import { centerX, centerY } from './draw';
-import { marksOf, shownOf, underUnit } from './orderWords';
+import { groupSpans, marksOf, shownOf, underUnit } from './orderWords';
 import { getOrderPart } from './settings';
 import { lettering, MAP_X, MAP_Y, TILE } from './theme';
 
@@ -50,24 +50,51 @@ export function course(g: Phaser.GameObjects.Graphics, a: Point, b: Point, waits
 /** The room that the button for the key takes at the top left of the map. */
 export const KEY_ROOM = 72;
 
-/** Draw the orders of this side afresh in `layer`. Returns how far down from the top of the map the line about the whole army comes: other words keep below it. */
-export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, state: GameState, side: Side, foe = false): number {
+/** A piece of the line at the top that lights up its units, and which part of the line it belongs to. */
+export interface OrderSpot { x: number; y: number; w: number; h: number; says: string }
+
+/** The part of the line under this place on the map, if any. */
+export const spotAt = (spots: readonly OrderSpot[], at: Point | null): string | undefined => at ? spots.find((s) => at.x >= s.x && at.x < s.x + s.w && at.y >= s.y && at.y < s.y + s.h)?.says : undefined;
+
+/** Around a unit that the part of the line under the pointer speaks of. */
+function frame(g: Phaser.GameObjects.Graphics, a: Point): void {
+  const r = TILE / 2 - 3;
+  for (const [width, color] of [[8, 0x101c44], [4, 0xffd24a]]) g.lineStyle(width, color, 1).strokeRoundedRect(a.x - r, a.y - r, 2 * r, 2 * r, 8);
+}
+
+/**
+ * Draw the orders of this side afresh in `layer`. Returns how far down from the top of the map the line about the whole army comes (other words keep below it),
+ * and where its parts are. The units of the one at `at`, where the pointer is, are framed, with their order, its line and their target, whatever boxes are ticked.
+ */
+export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, state: GameState, side: Side, foe = false, at: Point | null = null): { to: number; spots: OrderSpot[] } {
   layer.removeAll(true);
   const orders = marksOf(state, side, foe);
-  if (!orders) return 0;
+  if (!orders) return { to: 0, spots: [] };
+  // on a plate, over the words of the units in the top row
+  const line = scene.add.text(MAP_X + KEY_ROOM + 12, MAP_Y + 6, orders.line, { ...lettering(16, 'bold'), color: '#fff2c0' }).setWordWrapWidth(state.scenario.width * TILE - KEY_ROOM - 48);
+  const rows = line.getWrappedText();
+  const high = line.height / rows.length;
+  line.style.syncFont(line.canvas, line.context);
+  const wide = (words: string) => line.context.measureText(words).width;
+  const spots = groupSpans(rows, orders.groups).filter((s) => s.group.who.length).map(({ group, row, from, to }): OrderSpot => ({ x: line.x + wide(rows[row].slice(0, from)), y: line.y + row * high, w: wide(rows[row].slice(from, to)), h: high, says: group.says }));
+  const lit = spotAt(spots, at);
+  const who = orders.groups.find((g) => g.says === lit)?.who ?? [];
+
   const g = scene.add.graphics();
   layer.add(g);
+  for (const u of state.units) if (who.includes(u.id)) frame(g, { x: centerX(u.x), y: centerY(u.y) });
   for (const mark of orders.marks) {
     const { unit: u, to = u } = mark;
-    const { line, next, target, word } = shownOf(mark, getOrderPart);
+    const { line, next, target, word } = shownOf(mark, (part) => who.includes(u.id) || getOrderPart(part));
     const [a, b] = [{ x: centerX(u.x), y: centerY(u.y) }, { x: centerX(to.x), y: centerY(to.y) }];
     if (line) course(g, a, b, line === 'waits');
     if (next) ring(g, a, { x: centerX(next.x), y: centerY(next.y) });
     if (target) aim(g, a, { x: centerX(target.x), y: centerY(target.y) });
     if (word) layer.add(scene.add.text(a.x, a.y + TILE / 2 + 3, underUnit(mark), { ...lettering(12, 'bold'), color: '#fff2c0', align: 'center' }).setLineSpacing(-4).setOrigin(0.5, 1).setStroke('#101c44', 4));
   }
-  // on a plate, over the words of the units in the top row
-  const line = scene.add.text(MAP_X + KEY_ROOM + 12, MAP_Y + 6, orders.line, { ...lettering(16, 'bold'), color: '#fff2c0' }).setWordWrapWidth(state.scenario.width * TILE - KEY_ROOM - 48);
-  layer.add([scene.add.rectangle(line.x - 8, MAP_Y + 2, line.width + 16, line.height + 8, 0x101c44, 0.85).setOrigin(0), line]);
-  return line.height + 12;
+  // a line under each part that can be pointed at, a thick one under the one that is
+  const under = scene.add.graphics();
+  for (const s of spots) under.lineStyle(s.says === lit ? 3 : 1, s.says === lit ? 0xffd24a : 0xfff2c0, s.says === lit ? 1 : 0.6).lineBetween(s.x, s.y + s.h - 1, s.x + s.w, s.y + s.h - 1);
+  layer.add([scene.add.rectangle(line.x - 8, MAP_Y + 2, line.width + 16, line.height + 8, 0x101c44, 0.85).setOrigin(0), under, line]);
+  return { to: line.height + 12, spots };
 }

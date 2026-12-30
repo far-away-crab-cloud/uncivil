@@ -83,6 +83,7 @@ export const CHAERONEA: Scenario = {
     { text: 'The road to Thebes', aka: ['the road', 'the camp'], x: 19.5, y: 6.6, area: [[19, 6, 19, 6]] },
   ],
   firstSide: 'macedon',
+  chief: { macedon: 'philip', persia: 'theagenes' },
   turnLimit: 9,
   // from sunrise to the middle of the morning, in August
   clock: { from: 6, each: 0.5 },

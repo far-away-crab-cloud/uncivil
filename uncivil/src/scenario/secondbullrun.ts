@@ -70,6 +70,7 @@ export const SECOND_BULL_RUN: Scenario = {
     { text: 'to Gainesville', x: 1, y: 11, area: [[0, 11, 0, 11]] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'pope', confederate: 'relee' },
   turnLimit: 15,
   turnLimitWinner: 'union',
   // it attacks for two days, far from Henry Hill, and can be wrecked in front of the railroad

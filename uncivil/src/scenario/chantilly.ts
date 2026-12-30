@@ -82,6 +82,7 @@ export const CHANTILLY: Scenario = {
     { text: 'Warrenton Pike', aka: ['the pike'], x: 17.6, y: 13.6, area: [[0, 14, 21, 14]] },
   ],
   firstSide: 'union',
+  chief: { union: 'pope', confederate: 'jackson' },
   turnLimit: 11,
   turnLimitWinner: 'union',
   nights: [11],

@@ -48,7 +48,7 @@ Most changes need nothing: the pages are built from the data. The three `site.te
 | A battle's text, units, commanders or objectives | Nothing. |
 | A battle's map | Take its picture again: `npm run build`, then `npx tsx --tsconfig tsconfig.game.json scripts/site-shots.ts gettysburg`. |
 | A campaign comes back, or a battle is added to those on offer | Take the maps of its battles the same way. The test fails until each has one in `site/shots/` of its war's tree. |
-| A new person in a battle on offer | They need a portrait in a sheet (`src/ui/portraitSheets.ts`) and an entry with a Wikipedia article in `uncivil/src/scenario/people.ts`. Made-up people are left off the site. |
+| A new person in a battle on offer | They need a portrait in a sheet (`uncivil/src/ui/portraitSheets.ts`) and an entry with a Wikipedia article in `uncivil/src/scenario/people.ts`. Made-up people are left off the site. |
 | A new place on a map | It needs its picture in `uncivil/src/assets/places/`, as the Places screen does. |
 | A tune is added or changed | Record it: `npx tsx --tsconfig tsconfig.game.json scripts/site-music.ts`. The test fails until the recording is of the tune as it is. |
 | A new kind of unit | Its notes in `uncivil/src/ui/unitNotes.ts`, as the Unit types screen needs. It is on `/units/` once a battle on offer has one. |

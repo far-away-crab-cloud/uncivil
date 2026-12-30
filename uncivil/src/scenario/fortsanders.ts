@@ -70,6 +70,7 @@ export const FORT_SANDERS: Scenario = {
     { text: 'Holston River', aka: ['the river'], x: 10, y: 14.4, area: [[0, 14, 19, 14]] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'burnside', confederate: 'longstreet' },
   turnLimit: 11,
   turnLimitWinner: 'union',
   noRoutWhileWaiting: ['confederate'],

@@ -65,7 +65,7 @@ export const JONESBOROUGH: Scenario = {
     { text: 'To Lovejoy\'s Station', x: 19.6, y: 14.2, area: [[18, 13, 18, 14]] },
   ],
   firstSide: 'union',
-  chief: { confederate: 'hood' },
+  chief: { union: 'sherman', confederate: 'hood' },
   turnLimit: 10,
   turnLimitWinner: 'confederate',
   noRoutWhileWaiting: ['union'],

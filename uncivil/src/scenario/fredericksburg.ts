@@ -71,6 +71,7 @@ export const FREDERICKSBURG: Scenario = {
     { text: "Hamilton's Crossing", x: 10, y: 14 },
   ],
   firstSide: 'union',
+  chief: { union: 'burnside', confederate: 'relee' },
   turnLimit: 18,
   turnLimitWinner: 'confederate',
   nights: [1, 18],

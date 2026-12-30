@@ -71,6 +71,7 @@ export const PORT_HUDSON: Scenario = {
     { text: 'to Baton Rouge', x: 20, y: 11.4 },
   ],
   firstSide: 'union',
+  chief: { union: 'banks', confederate: 'gardner' },
   turnLimit: 14,
   turnLimitWinner: 'confederate',
   nights: [14],

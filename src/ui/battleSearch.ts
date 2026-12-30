@@ -4,6 +4,7 @@ import { UNIT_STATS } from '../engine/data';
 import type { Scenario } from '../engine/types';
 import { battleOffered } from '../war/campaigns';
 import { BATTLES } from '@setting/scenario/index';
+import { eraOf, eraShown } from '../war/eras';
 import { whereFought } from '../war/states';
 import { search } from './search';
 
@@ -26,3 +27,6 @@ export function aboutBattle(b: Scenario): string {
  * now, unless `hidden` asks for the others too: the newspapers are about every battle.
  */
 export const findBattles = (typed: string, hidden = false): number[] => search(BATTLES.map((_, i) => i).filter((i) => hidden || battleOffered(BATTLES[i].id)), typed, (i) => BATTLES[i].title, (i) => aboutBattle(BATTLES[i]));
+
+/** The battles on the list of Select battle: those of the era that is shown, or of the one asked for (null for all of them). */
+export const battlesOfEra = (typed: string, era: string | null = eraShown()): number[] => findBattles(typed).filter((i) => !era || eraOf(BATTLES[i].id) === era);

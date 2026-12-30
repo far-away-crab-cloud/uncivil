@@ -64,6 +64,7 @@ export const NASHVILLE: Scenario = {
     { text: 'Lunette', x: 18, y: 6 },
   ],
   firstSide: 'union',
+  chief: { union: 'thomas', confederate: 'hood' },
   turnLimit: 14,
   turnLimitWinner: 'confederate',
   routThreshold: { union: 0.2, confederate: 0.2 },

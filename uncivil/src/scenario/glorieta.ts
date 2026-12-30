@@ -74,6 +74,7 @@ export const GLORIETA: Scenario = {
     { text: "Kozlowski's Ranch", x: 19.4, y: 8, area: [[19, 7, 21, 8, '*o=']] },
   ],
   firstSide: 'union',
+  chief: { union: 'slough' },
   turnLimit: 13,
   turnLimitWinner: 'union',
   noRoutWhileWaiting: ['union'],

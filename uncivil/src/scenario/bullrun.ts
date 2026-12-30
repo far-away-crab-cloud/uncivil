@@ -97,6 +97,7 @@ export const BULL_RUN: Scenario = {
     { text: 'Bull Run', x: 8.6, y: 3.4, area: [[0, 0, 21, 14, '~FB']] },
   ],
   firstSide: 'union',
+  chief: { union: 'mcdowell', confederate: 'beauregard' },
   turnLimit: 14,
   // 1861: nobody on this field has been under fire before
   raw: 1,

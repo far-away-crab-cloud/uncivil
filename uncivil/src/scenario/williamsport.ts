@@ -80,6 +80,7 @@ export const WILLIAMSPORT: Scenario = {
     { text: 'Potomac River', aka: ['the river', 'the Potomac'], x: 9, y: 14.3, area: [[2, 0, 16, 14, 'w']] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'meade', confederate: 'relee' },
   turnLimit: 15,
   turnLimitWinner: 'union',
   nights: [11, 12, 13],

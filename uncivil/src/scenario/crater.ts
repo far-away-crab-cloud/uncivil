@@ -70,6 +70,7 @@ export const CRATER: Scenario = {
     { text: 'Taylor house', x: 19.6, y: 6.6, area: [[19, 7, 20, 7]] },
   ],
   firstSide: 'union',
+  chief: { union: 'burnside', confederate: 'relee' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',
   // the computer's Union left whoever stood on the church for last, and reached him on turn 9 or 12

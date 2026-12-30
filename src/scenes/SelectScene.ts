@@ -11,21 +11,22 @@ import { createGame } from '../engine/rules';
 import type { GameState, Scenario, Side, Unit, UnitType } from '../engine/types';
 import { forcesOf, type Officer } from '../war/forces';
 import { BATTLES, findBattle, type PlayMode } from '@setting/scenario/index';
-import { eraOf, eraShown, playIn } from '../war/eras';
+import { ERAS, playIn } from '../war/eras';
+import { EraBox } from '../ui/eraBox';
 import { conditions } from '../war/conditions';
 import { everyone } from '@setting/scenario/people';
 import { faceOf } from '@setting/scenario/places';
 import { whereFought } from '../war/states';
 import { drawTerrain, makeUnitIcon } from '../ui/draw';
 import { drawBackdrop, drawHeading } from '../ui/menu';
-import { phoneBar, phoneScreen, together, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
+import { phoneBar, phoneEnds, PHONE_END, phoneScreen, together, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
 import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
 import { getAdvanced, getAnnihilation } from '../ui/settings';
 import { lettering, GAME_W, INK, INK_NUM, MAP_X, MAP_Y, SIDE_COLORS, TILE } from '../ui/theme';
 import { makePortrait } from '../ui/portraits';
 import { onTap } from '../ui/touch';
 import { makeButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
-import { findBattles } from '../ui/battleSearch';
+import { battlesOfEra, findBattles } from '../ui/battleSearch';
 import { Finder } from '../ui/finder';
 import type { BattleOptions } from './BattleScene';
 import { startOrAsk } from '../ui/giveUp';
@@ -62,10 +63,10 @@ interface Row {
 const monthOf = (date: string): string =>
   date.replace(/^([A-Z][a-z]{2})(.*?)(\d{4}|\d+ (?:BC|AD)).*$/, (_all, month: string, days: string, year: string) => `${month} ${month === 'Dec' && days.includes('Jan') && /^\d{4}$/.test(year) ? Number(year) - 1 : year}`);
 
-/** "13. Second Bull Run (VA)", for the list: its number among the battles that are on the list. */
-const rowTitle = (i: number): string => {
+/** "13. Second Bull Run (VA)", for the list: its number among the battles of the era that is shown. */
+const rowTitle = (i: number, all = battlesOfEra('')): string => {
   const where = whereFought(BATTLES[i].id);
-  return `${findBattles('').indexOf(i) + 1}. ${BATTLES[i].title}${where ? ` (${where.short})` : ''}`;
+  return `${all.indexOf(i) + 1}. ${BATTLES[i].title}${where ? ` (${where.short})` : ''}`;
 };
 
 /** "infantry", "ironclads", or "1 gunboat". */
@@ -90,6 +91,8 @@ export class SelectScene extends Phaser.Scene {
   private finderAt = { x: 32, y: 18, w: 290, h: 44 };
   private refill = () => {};
   private heading: Phaser.GameObjects.Components.Visible | null = null;
+  /** Which era's battles are on the list, in a game with eras. */
+  private eras: EraBox | null = null;
   private nothing: Phaser.GameObjects.Text | null = null;
   /** The place in the list of the first battle in view, and of the one under the pointer. */
   private top = 0;
@@ -109,29 +112,32 @@ export class SelectScene extends Phaser.Scene {
     this.detail = null;
     this.opened = false;
     this.asking = false;
-    this.list = findBattles('');
     this.heading = null;
+    this.eras = null;
     const asked = BATTLES.findIndex((b) => b.id === data?.battle);
-    if (this.list.includes(asked)) this.picked = asked;
-    else if (eraShown() && eraOf(BATTLES[this.picked].id) !== eraShown()) this.picked = this.list.find((i) => eraOf(BATTLES[i].id) === eraShown()) ?? this.picked;
+    if (findBattles('').includes(asked)) {
+      this.picked = asked;
+      playIn(BATTLES[asked].id); // the list has to have it
+    }
+    this.list = battlesOfEra('');
     if (!this.list.includes(this.picked)) this.picked = this.list[0] ?? 0; // one that is not on the list for now
     const phone = this.phone = phoneScreen(this, () => ({ battle: BATTLES[this.picked].id, open: this.opened }));
     drawBackdrop(this, phone);
-    if (!phone) this.heading = drawHeading(this, 'Select battle');
+    if (!phone && !ERAS.length) this.heading = drawHeading(this, 'Select battle');
     music.play('title');
     const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, MENU_OPTIONS.x - 16, 18, () => sfx.speak('Form line of battle!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 }), undefined, { size: MENU_OPTIONS, button: !phone });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => sfx.hush());
     this.finder = new Finder(this, {
       at: () => this.finderAt,
-      hidden: () => this.asking || this.opened || (!!phone && options()),
-      heading: () => this.heading,
+      hidden: () => this.asking || this.opened || !!this.eras?.open || (!!phone && options()),
+      heading: () => this.eras?.box ?? this.heading,
       changed: () => {
-        this.list = findBattles(this.finder.typed);
+        this.list = battlesOfEra(this.finder.typed);
         this.refill();
       },
     });
     if (phone) {
-      onAction(this, 'back', () => this.asking || (this.opened ? this.showPhoneList(phone) : this.finder.open ? this.finder.close() : toColumn(this, 'play')));
+      onAction(this, 'back', () => this.asking || (this.eras?.open ? this.eras.close() : this.opened ? this.showPhoneList(phone) : this.finder.open ? this.finder.close() : toColumn(this, 'play')));
       this.phoneOptions = () => options.toggle(0, 0);
       // asked for one battle, or back from it: straight to its page
       if (data?.battle && data.open !== false) this.showPhoneBattle(phone);
@@ -141,15 +147,30 @@ export class SelectScene extends Phaser.Scene {
 
     panel(this, LIST.x, LIST.y, LIST.w, LIST.h);
     this.buildList();
-    this.finderAt = { x: 32, y: 18, w: 290, h: 44 };
-    this.finder.button(LIST.x + LIST.w - 44, 18, 44, 44);
+    if (ERAS.length) this.addEras({ x: LIST.x, y: 18, w: 370, h: 44 }, null);
+    else {
+      this.finderAt = { x: 32, y: 18, w: 290, h: 44 };
+      this.finder.button(LIST.x + LIST.w - 44, 18, 44, 44);
+    }
     wayOut(this, LIST.x);
-    onAction(this, 'back', () => this.asking || (this.finder.open ? this.finder.close() : toColumn(this, 'play')));
+    onAction(this, 'back', () => this.asking || (this.eras?.open ? this.eras.close() : this.finder.open ? this.finder.close() : toColumn(this, 'play')));
 
     panel(this, 400, 80, 850, 560);
     this.tip = this.add.text(0, 0, '', { ...lettering(14, 'bold'), color: INK, backgroundColor: '#ffd84a', padding: { x: 10, y: 6 } }).setDepth(50).setOrigin(0, 0.5).setVisible(false);
     this.refill(); // with the one picked in view
     this.pick(this.picked);
+  }
+
+  /** The box that says whose battles are on the list, in the place of the heading, and the magnifying glass beside it. */
+  private addEras(at: { x: number; y: number; w: number; h: number }, phone: PhoneScreen | null) {
+    this.finderAt = at;
+    this.eras = new EraBox(this, at, !!phone, () => {
+      this.list = battlesOfEra(this.finder.typed);
+      if (!this.list.includes(this.picked)) this.picked = this.list[0] ?? this.picked;
+      this.refill();
+      if (!phone) this.pick(this.picked);
+    }, (era) => battlesOfEra('', era).length);
+    this.finder.button(at.x + at.w + 8, at.y, phone ? 70 : 44, at.h, phone ? 2 : 1);
   }
 
   /** On a phone the list and a battle's page each have the whole screen: whether it is the page. */
@@ -166,12 +187,15 @@ export class SelectScene extends Phaser.Scene {
   private showPhoneList(phone: PhoneScreen) {
     this.opened = false;
     this.phonePage(() => {
-      this.heading = phoneBar(this, phone, 'Select battle', { label: 'Menu', w: 196, picture: 'back', go: () => toColumn(this, 'play') }, [
+      if (ERAS.length) {
+        this.addEras({ x: phone.left + PHONE_END, y: 7, w: 380, h: 70 }, phone);
+        phoneEnds(this, phone, () => toColumn(this, 'play'), () => this.phoneOptions());
+      } else this.heading = phoneBar(this, phone, 'Select battle', { label: 'Menu', w: 196, picture: 'back', go: () => toColumn(this, 'play') }, [
         { label: '', w: 78, picture: 'magnifier', go: () => this.finder.toggle() },
         { label: 'Options', w: 232, picture: 'gear', go: () => this.phoneOptions() },
       ]);
       // over the name of the page
-      this.finderAt = { x: phone.left + 220, y: 13, w: phone.w - 220 - 10 - 232 - 78 - 2 * 12, h: 58 };
+      if (!ERAS.length) this.finderAt = { x: phone.left + 220, y: 13, w: phone.w - 220 - 10 - 232 - 78 - 2 * 12, h: 58 };
       const x = phone.left + 10;
       const w = phone.w - 20;
       const h = PHONE_BOTTOM - PHONE_TOP;
@@ -225,6 +249,7 @@ export class SelectScene extends Phaser.Scene {
   private showPhoneBattle(phone: PhoneScreen) {
     this.opened = true;
     this.heading = null;
+    this.eras = null;
     this.finder.leave();
     const battle = BATTLES[this.picked];
     const game = createGame(battle);
@@ -301,12 +326,12 @@ export class SelectScene extends Phaser.Scene {
     const widest = (texts: string[]) => Math.max(...texts.map((t) => ruler.setText(t).width));
     const dates = widest(BATTLES.map((b) => monthOf(b.date)));
     ruler.setStyle(lettering(16, 'bold'));
-    this.nameScale = Math.min(1, (ROW_W - 28 - dates) / widest(this.list.map((i) => rowTitle(i))));
+    this.nameScale = Math.min(1, (ROW_W - 28 - dates) / widest(findBattles('').map((i) => rowTitle(i, findBattles('')))));
     ruler.destroy();
     this.top = 0;
     this.hover = -1;
     this.nothing = this.nobody(ROW_X + ROW_W / 2, ROW_Y + (ROWS * ROW_H) / 2, 18).setVisible(false);
-    this.rows = Array.from({ length: Math.min(ROWS, this.list.length) }, (_, k) => {
+    this.rows = Array.from({ length: Math.min(ROWS, findBattles('').length) }, (_, k) => {
       const y = ROW_Y + k * ROW_H;
       const box = this.add.rectangle(ROW_X, y, ROW_W, ROW_H - 3).setOrigin(0);
       const title = this.add.text(ROW_X + 10, y + (ROW_H - 3) / 2, '', { ...lettering(16, 'bold'), color: INK }).setOrigin(0, 0.5);
@@ -316,7 +341,7 @@ export class SelectScene extends Phaser.Scene {
     this.bar = makeScrollbar(this, ROW_X + ROW_W + 6, ROW_Y, ROWS * ROW_H - 3, {
       total: this.list.length,
       visible: ROWS,
-      paused: () => this.overDetail(),
+      paused: () => !!this.eras?.open || this.overDetail(),
       onScroll: (row) => {
         this.top = row;
         this.tip.setVisible(false); // another battle is under the pointer now
@@ -381,7 +406,7 @@ export class SelectScene extends Phaser.Scene {
     for (const [action, to] of Object.entries(keys)) {
       onAction(this, action, (ev) => {
         ev.preventDefault(); // or the page scrolls as well
-        if (this.asking || !this.list.length) return;
+        if (this.asking || this.eras?.open || !this.list.length) return;
         const now = this.list.indexOf(this.picked); // from one that is not in the list, to the first
         const next = this.list[now < 0 ? 0 : Phaser.Math.Clamp(to(now), 0, this.list.length - 1)];
         if (next !== this.picked) this.pick(next);
