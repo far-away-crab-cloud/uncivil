@@ -35,8 +35,8 @@
 // it has to be destroyed. The end of turn 10 with Porus still fighting is an Indian victory: that limit is the game's, for
 // an army that has not slept, with a river in flood behind it.
 //
-// Dialog is dramatized. That Porus was wounded in the right shoulder, the one place his armour left bare, that he drove at
-// Taxiles with a javelin when Taxiles was sent to him, and what he and Alexander said to each other afterwards, are Arrian's
+// Dialog is dramatized. That Porus was wounded in the right shoulder, the one place his armor left bare, that he drove at
+// Taxiles with a javelin when Taxiles was sent to him, and what he and Alexander said to each other afterward, are Arrian's
 // (5.18.4 to 5.19.3). That the elephants, crowded together, did as much harm to their own side and backed away "like ships
 // backing water" is Arrian's too (5.17.5 to 5.17.7). The rest is made up.
 //
@@ -95,7 +95,7 @@ export const HYDASPES: Scenario = {
   routThreshold: { macedon: 0.2, persia: 0.2 },
   objectives: [{ id: 'standard', name: "Porus's standard", x: 16, y: 5, owner: 'persia', capturedBy: 'macedon' }],
   heart: {
-    persia: { unit: 'p_porus', lost: 'Porus has been hit in the right shoulder, the one place his armour left bare, and his elephant has turned away at last. The Indians who are still standing have seen it.' },
+    persia: { unit: 'p_porus', lost: 'Porus has been hit in the right shoulder, the one place his armor left bare, and his elephant has turned away at last. The Indians who are still standing have seen it.' },
   },
   nightfall: 'It is afternoon, and Porus is still on his elephant in the middle of his line. King Alexander has an army that has not slept since the night before last, and a river in flood behind it.',
 

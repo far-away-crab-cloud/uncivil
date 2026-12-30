@@ -47,7 +47,7 @@ export function flameSprite(scene: Phaser.Scene, f: Flame, x: number, y: number,
 export const hasEffects = (scene: Phaser.Scene): boolean => scene.textures.exists(SHEET);
 
 /**
- * Show an effect centred on (x, y) and let it fade. Nothing waits for it.
+ * Show an effect centered on (x, y) and let it fade. Nothing waits for it.
  * `angle` is the way a shot points, in radians. `grow` makes it swell as it fades.
  */
 export function playEffect(scene: Phaser.Scene, effect: Effect, x: number, y: number, opts: { angle?: number; scale?: number; flip?: boolean; depth?: number; grow?: number } = {}) {

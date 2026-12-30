@@ -11,6 +11,7 @@ December 2026. `uncivil/src/scenario/fortsumter.ts` and `uncivil/src/scenario/bu
 
 - **Name it.** The person, the unit or the place, instead of "it", "they" or "over there". A pronoun is fine once the same
   line, or the line just before, has said what it stands for.
+- **US spelling:** armor, color, center, gray, toward. A real quote and a name of the time stay as they were written.
 - **Say who is speaking, where they are and which side they are on,** when it isn't obvious.
 - **Introduce people the first time they are named:** rank, name, and what they command or do. After that, rank and
   surname will do.

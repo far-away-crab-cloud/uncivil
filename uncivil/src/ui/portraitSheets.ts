@@ -56,7 +56,7 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
       'buford', 'reynolds', 'sedgwick', 'kearny',
       'schofield', 'upton', 'heintzelman', 'doubleday',
       'dhhill', 'armistead', 'hampton', 'wheeler',
-      'rodes', 'ramseur', 'alexander', 'evans',
+      'rodes', 'ramseur', 'porter-alexander', 'evans',
     ],
   },
   {

@@ -342,7 +342,7 @@ export const CHANTILLY: Scenario = {
       { speaker: 'birney', text: 'The rebels are not coming any farther. I do not think that they can see any farther.' },
       { speaker: 'pope', text: 'I shall telegraph to Washington that we have repulsed the enemy.' },
       { speaker: 'reno', text: 'We have lost two generals, sir, Stevens and Kearny. I would put that in.', to: 'pope' },
-      { speaker: 'narrator', text: "Both generals had been killed within an hour or so. It was said afterwards that Lincoln had been thinking of giving General Pope's army to one of them, Isaac Stevens. The next day he gave it to General McClellan." },
+      { speaker: 'narrator', text: "Both generals had been killed within an hour or so. It was said afterward that Lincoln had been thinking of giving General Pope's army to one of them, Isaac Stevens. The next day he gave it to General McClellan." },
     ],
     confederate: [
       { speaker: 'aphill', text: "The Ox Road is ours, General. By morning we will have the Warrenton Pike as well, and a great many of the Union army's wagons.", to: 'jackson', places: ['Warrenton Pike'] },

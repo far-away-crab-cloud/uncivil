@@ -11,7 +11,9 @@ import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
 import { archive, type ArchiveRow } from '../ui/frontPages';
 import { loadPicture, miniature, showPapers } from '../ui/newspaper';
 import { popupOpen } from '../ui/personPopup';
-import { phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
+import { EraBox } from '../ui/eraBox';
+import { ERAS, eraShown } from '../war/eras';
+import { phoneBar, PHONE_END, phoneEnds, phoneScreen, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
 import { INK, lettering } from '../ui/theme';
 import { onTap } from '../ui/touch';
 import { makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
@@ -20,6 +22,8 @@ import { BATTLES } from '@setting/scenario/index';
 const FAINT = '#55607f';
 /** The size of a front page as it is printed (ui/newspaper.ts). */
 const PAPER = { w: 860, h: 614 };
+
+const papersIn = (rows: ArchiveRow[]) => rows.reduce((n, r) => n + r.papers.length, 0);
 
 /** Every front page in the game, small, a battle to a row. A click opens one. */
 export class NewspapersScene extends Phaser.Scene {
@@ -32,6 +36,7 @@ export class NewspapersScene extends Phaser.Scene {
   private shown: Phaser.GameObjects.Container | null = null;
   private bar: Scrollbar | null = null;
   private box = { x: 30, y: 76, w: 1220, h: 568 };
+  private eras: EraBox | null = null;
   /** A paper is open. */
   private reading = false;
   /** Counts the times the list was drawn: what still arrives for an older one is thrown away. */
@@ -53,15 +58,23 @@ export class NewspapersScene extends Phaser.Scene {
     music.play('title');
     const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, MENU_OPTIONS.x - 16, 18, () => sfx.speak('Read all about it!', { pitch: 150, size: 0.9, speed: 1.1, rough: 0.2, seed: 0 }), undefined, { size: MENU_OPTIONS, button: !phone });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => sfx.hush());
+    this.eras = null;
+    const box = phone ? { x: phone.left + PHONE_END, y: 7, w: 380, h: 70 } : { x: 30, y: 18, w: 370, h: 44 };
+    if (ERAS.length) this.eras = new EraBox(this, box, !!phone, () => this.refind(), (era) => papersIn(this.all.filter((r) => !era || r.era === era)));
     this.finder = new Finder(this, {
-      at: () => (phone ? { x: phone.left + 220, y: 13, w: phone.w - 220 - 10 - 232 - 78 - 2 * 12, h: 58 } : { x: 32, y: 18, w: 250, h: 44 }),
-      hidden: () => this.reading || (!!phone && options()),
-      heading: () => heading,
+      at: () => (this.eras ? box : phone ? { x: phone.left + 220, y: 13, w: phone.w - 220 - 10 - 232 - 78 - 2 * 12, h: 58 } : { x: 32, y: 18, w: 250, h: 44 }),
+      hidden: () => this.reading || !!this.eras?.open || (!!phone && options()),
+      heading: () => this.eras?.box ?? heading,
       changed: () => this.refind(),
     });
     const back = () => toColumn(this, 'intel');
     panel(this, this.box.x, this.box.y, this.box.w, this.box.h);
-    if (phone) {
+    if (this.eras) {
+      this.finder.button(box.x + box.w + 8, box.y, phone ? 70 : 44, box.h, phone ? 2 : 1);
+      heading?.setX(box.x + box.w + 70);
+      if (phone) phoneEnds(this, phone, back, () => options.toggle(0, 0));
+      else wayOut(this);
+    } else if (phone) {
       heading = phoneBar(this, phone, PAPER_LOOK.shelf, { label: 'Menu', w: 196, picture: 'back', go: back }, [
         { label: '', w: 78, picture: 'magnifier', go: () => this.finder.toggle() },
         { label: 'Options', w: 232, picture: 'gear', go: () => options.toggle(0, 0) },
@@ -71,20 +84,26 @@ export class NewspapersScene extends Phaser.Scene {
       wayOut(this);
     }
     // Escape puts an open paper away first
-    onAction(this, 'back', () => (this.reading ? doAction(this.game, 'next') : this.finder.open ? this.finder.close() : back()));
+    onAction(this, 'back', () => (this.eras?.open ? this.eras.close() : this.reading ? doAction(this.game, 'next') : this.finder.open ? this.finder.close() : back()));
     const step = (by: number) => (ev: Heard) => {
       ev.preventDefault(); // or the page scrolls as well
       if (!this.reading) this.bar?.scrollTo(this.top + by);
     };
     onAction(this, 'up', step(-1));
     onAction(this, 'down', step(1));
+    this.rows = this.ofEra();
     this.fill(this.top);
+  }
+
+  /** The rows of the era that is shown. */
+  private ofEra(): ArchiveRow[] {
+    return this.all.filter((r) => !eraShown() || r.era === eraShown());
   }
 
   private refind() {
     const typed = this.finder.typed;
     const found = new Set(findBattles(typed, true).map((i) => BATTLES[i].id));
-    this.rows = typed ? this.all.filter((r) => r.battle && found.has(r.battle)) : this.all;
+    this.rows = this.ofEra().filter((r) => !typed || (r.battle && found.has(r.battle)));
     this.fill(0);
   }
 
@@ -98,7 +117,7 @@ export class NewspapersScene extends Phaser.Scene {
       total: this.rows.length,
       visible: this.visible,
       drag: w,
-      paused: () => this.reading || popupOpen(),
+      paused: () => this.reading || !!this.eras?.open || popupOpen(),
       onScroll: (row) => {
         this.top = row;
         this.draw();

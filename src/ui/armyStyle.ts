@@ -1,22 +1,26 @@
 // The window where the look of the units is chosen (Army style, in the options): a button for each style, and every kind of
-// unit of both sides in the one chosen. It is the same on a computer and on a phone, so everything in it is large.
+// unit of both sides of the war being played in the one chosen. It is the same on a computer and on a phone, so everything in it is large.
 // The window for the ground (terrainStyle.ts) has the same frame.
 
 import type * as Phaser from 'phaser';
 import { UNIT_STATS } from '../engine/data';
-import type { Unit, UnitType } from '../engine/types';
+import type { Unit } from '../engine/types';
 import { wanted as onPhone } from './phoneSize';
 import { STYLE_NAMES, STYLE_NOTES, UNIT_STYLES } from '@setting/ui/armySets';
 import { makeUnitCounter } from './draw';
 import { getUnitMotion, getUnitStyle, setUnitMotion, setUnitStyle } from './settings';
 import { lettering } from './theme';
-import { dialogPanel, makeButton, plaque } from './widgets';
-import { SIDES, SIDE } from '../engine/sides';
+import { dialogPanel, makeButton, makeScrollbar, plaque } from './widgets';
+import { FIRST, SIDE } from '../engine/sides';
+import { kindsOfWar } from '../war/kindsIn';
+import { wearersOf } from '../war/peoples';
 
 const W = 1120;
 const H = 596;
 const LEFT = 640 - W / 2;
 const COLUMNS = 5;
+/** Rows of units at a time. */
+const SEEN = 3;
 
 interface Choice<S extends string> {
   styles: readonly S[];
@@ -52,10 +56,12 @@ export function styleWindow<S extends string>(scene: Phaser.Scene, to: Phaser.Ga
   const box = { x: LEFT + 26, y: y + 182 + 2 * taller, w: W - 52, h: 322 };
   const frame = scene.add.graphics();
   frame.fillStyle(0x101c44, 1).fillRoundedRect(box.x - 2, box.y - 2, box.w + 4, box.h + 4, 8);
-  layer.add([shade, back, dialogPanel(scene, LEFT, y, W, tall), plaque(scene, 640, y, title, 'brown', { size: 22, centred: true }), frame]);
+  layer.add([shade, back, dialogPanel(scene, LEFT, y, W, tall), plaque(scene, 640, y, title, 'brown', { size: 22, centered: true }), frame]);
 
   let page = scene.add.container(0, 0);
   layer.add(page);
+  // the line about the style is under the last row of buttons
+  const lower = (2 - Math.ceil(choice.styles.length / choice.across)) * (30 + taller / 2);
   const draw = () => {
     page.destroy();
     page = scene.add.container(0, 0);
@@ -68,7 +74,7 @@ export function styleWindow<S extends string>(scene: Phaser.Scene, to: Phaser.Ga
       }, { look: s === choice.get() ? 'gold' : 'cream', fontSize: 17 });
       page.add(button);
     });
-    page.add(scene.add.text(640, y + 164 + 2 * taller, choice.notes[choice.get()], { ...lettering(17), color: '#55607f' }).setOrigin(0.5));
+    page.add(scene.add.text(640, y + 164 + 2 * taller - lower, choice.notes[choice.get()], { ...lettering(17), color: '#55607f' }).setOrigin(0.5));
     show(page, box, again);
     page.add(makeButton(scene, LEFT + W - 208, y + tall - 78, 180, 54, 'Close', () => layer.destroy(), { look: 'blue', fontSize: 19 }));
   };
@@ -81,21 +87,45 @@ export function styleWindow<S extends string>(scene: Phaser.Scene, to: Phaser.Ga
 }
 
 /** Adds the window to `to`, in the middle of a screen `height` tall. `changed` is called after every choice. */
-export const openArmyStyle = (scene: Phaser.Scene, to: Phaser.GameObjects.Container, height: number, changed: () => void) =>
-  styleWindow(scene, to, height, 'Army style', { styles: UNIT_STYLES, names: STYLE_NAMES, notes: STYLE_NOTES, across: 7, get: getUnitStyle, set: setUnitStyle, changed }, (page, box, again) => {
+export function openArmyStyle(scene: Phaser.Scene, to: Phaser.GameObjects.Container, height: number, changed: () => void) {
+  const { types, battles } = kindsOfWar(FIRST);
+  const rows = Math.ceil(types.length / COLUMNS);
+  let top = 0;
+  return styleWindow(scene, to, height, 'Army style', { styles: UNIT_STYLES, names: STYLE_NAMES, notes: STYLE_NOTES, across: Math.min(7, UNIT_STYLES.length), get: getUnitStyle, set: setUnitStyle, changed }, (page, box, again) => {
     // the units stand on grass, as on the map
     page.add(scene.add.graphics().fillStyle(0x6b8a45, 1).fillRoundedRect(box.x, box.y, box.w, box.h, 7));
-    const wide = box.w / COLUMNS;
-    (Object.keys(UNIT_STATS) as UnitType[]).forEach((type, i) => {
-      const cx = box.x + ((i % COLUMNS) + 0.5) * wide;
-      const cy = box.y + 50 + Math.floor(i / COLUMNS) * 107;
-      // facing each other, as in battle
-      [...SIDES].sort((a, b) => Number(SIDE[a].facesLeft) - Number(SIDE[b].facesLeft)).forEach((side, k) => {
-        const unit = { id: `style-${type}`, side, type, x: 0, y: 0, hp: 100, acted: false } as Unit;
-        page.add(makeUnitCounter(scene, unit).setPosition(cx + (k ? 48 : -48), cy).setScale(1.35));
+    const barred = rows > SEEN;
+    const wide = (box.w - (barred ? 50 : 0)) / COLUMNS;
+    const units = scene.add.container(0, 0);
+    page.add(units);
+    const fill = () => {
+      units.removeAll(true);
+      types.slice(top * COLUMNS, (top + SEEN) * COLUMNS).forEach((type, i) => {
+        const cx = box.x + ((i % COLUMNS) + 0.5) * wide;
+        const cy = box.y + 50 + Math.floor(i / COLUMNS) * 107;
+        // of those who have it, facing each other as in battle
+        const wearers = wearersOf(battles, type).sort((a, b) => Number(SIDE[a.side].facesLeft) - Number(SIDE[b.side].facesLeft));
+        wearers.forEach(({ side, people }, k) => {
+          const unit = { id: `style-${type}`, side, people, type, x: 0, y: 0, hp: 100, acted: false } as Unit;
+          units.add(makeUnitCounter(scene, unit).setPosition(cx + (wearers.length === 1 ? 0 : k ? 48 : -48), cy).setScale(1.35));
+        });
+        units.add(scene.add.text(cx, cy + 43, UNIT_STATS[type].label, { ...lettering(17, 'bold'), color: '#fff8e0' }).setOrigin(0.5).setStroke('#1a1a1a', 4));
       });
-      page.add(scene.add.text(cx, cy + 43, UNIT_STATS[type].label, { ...lettering(17, 'bold'), color: '#fff8e0' }).setOrigin(0.5).setStroke('#1a1a1a', 4));
-    });
+    };
+    fill();
+    if (barred) {
+      const bar = makeScrollbar(scene, box.x + box.w - 44, box.y + 8, box.h - 16, {
+        total: rows,
+        visible: SEEN,
+        drag: box.w,
+        onScroll: (row) => {
+          top = row;
+          fill();
+        },
+      });
+      page.add(bar);
+      if (top) bar.scrollTo(top);
+    }
     page.add(
       makeButton(scene, box.x + 2, box.y + box.h + 14, 300, 54, `Units that move: ${getUnitMotion() ? 'on' : 'off'}`, () => {
         setUnitMotion(!getUnitMotion());
@@ -103,3 +133,4 @@ export const openArmyStyle = (scene: Phaser.Scene, to: Phaser.GameObjects.Contai
       }, { fontSize: 17 }),
     );
   });
+}

@@ -44,3 +44,5 @@ export const STYLE_SAMPLE: readonly [Side, UnitType, number, number][] = [
   ['persia', 'chariot', 15, 4],
   ['persia', 'lancer', 20, 1],
 ];
+/** The same by era, for a game that has several. */
+export const notHeard = (_era: string | null): readonly string[] => NOT_HEARD;

@@ -15,7 +15,7 @@ describe('the Newspapers screen', () => {
   it('has a page for each side that can win, and one for what really happened', () => {
     for (const r of rows.filter((x) => x.battle)) {
       const won = PAPERS[r.battle!].won;
-      expect(r.papers.length, r.battle).toBe((won?.union ? 1 : 0) + (won?.confederate ? 1 : 0) + 1);
+      expect(r.papers.length, r.battle).toBe(Object.values(won ?? {}).filter(Boolean).length + 1);
       expect(r.papers.at(-1)!.page.headline, r.battle).toBe(PAPERS[r.battle!].history.headline);
     }
   });

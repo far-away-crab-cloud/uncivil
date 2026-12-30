@@ -12,3 +12,4 @@ export const realPicture = (p: civil.BattlePapers): civil.PaperPicture | undefin
 /** The page that opens the first campaign of the era. */
 export let OPENING = ofEra(ancient.OPENING, civil.OPENING);
 onEra(() => (OPENING = ofEra(ancient.OPENING, civil.OPENING)));
+export const OPENINGS = [ancient.OPENING, civil.OPENING];

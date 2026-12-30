@@ -13,3 +13,5 @@ export const PAPER_LOOK: PaperLook = {
   back: 'Back to the newspapers',
   readOne: 'Click a battle to read its newspaper or fight it again.',
 };
+/** How the news of a battle looks, by a side of it: a war has one look for all. */
+export const lookFor = (_side: string): PaperLook => PAPER_LOOK;

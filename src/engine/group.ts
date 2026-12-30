@@ -95,7 +95,7 @@ export function marchOrder(units: Unit[], goals: Map<string, Point>): Unit[] {
   return going.sort((a, b) => b.x * dx + b.y * dy - (a.x * dx + a.y * dy));
 }
 
-/** What a unit sent to `goal` does now, and where it marches on to afterwards. No action: friends are in its way for now. */
+/** What a unit sent to `goal` does now, and where it marches on to afterward. No action: friends are in its way for now. */
 export interface Step {
   action: UnitAction | null;
   march: Point[];
@@ -117,5 +117,5 @@ export function groupMarch(state: GameState, u: Unit, goal: Point, hunts: boolea
   return { action: { unitId: u.id, to: { x: to.x, y: to.y }, then: takes ? 'capture' : 'wait' }, march: takes ? [goal] : stopsLeft(path, stop, [goal]) };
 }
 
-/** Move: as far towards `goal` as it gets now, and it stays there: nothing is left of the order on the turns after this one. */
+/** Move: as far toward `goal` as it gets now, and it stays there: nothing is left of the order on the turns after this one. */
 export const groupMove = (state: GameState, u: Unit, goal: Point): UnitAction | null => groupMarch(state, u, goal, false)?.action ?? null;

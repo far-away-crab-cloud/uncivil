@@ -240,7 +240,7 @@ export const BULL_RUN: Scenario = {
     { id: 'jackson', name: 'Thomas J. Jackson', title: 'Brig. Gen., 1st Brigade', side: 'confederate', units: ['c_jackson'] },
     { id: 'bee', name: 'Barnard Bee', title: 'Brig. Gen., 3rd Brigade', side: 'confederate', units: ['c_bee'] },
     { id: 'evans', name: 'Nathan Evans', title: 'Col., 7th Brigade', side: 'confederate', units: ['c_evans'] },
-    { id: 'alexander', name: 'E. Porter Alexander', title: 'Capt., Signal Officer', side: 'confederate', units: ['c_signal'] },
+    { id: 'porter-alexander', name: 'E. Porter Alexander', title: 'Capt., Signal Officer', side: 'confederate', units: ['c_signal'] },
     { id: 'kirbysmith', name: 'E. Kirby Smith', title: 'Brig. Gen., 4th Brigade', side: 'confederate', units: ['c_smith'] },
     { id: 'early', name: 'Jubal Early', title: 'Col., 6th Brigade', side: 'confederate', units: ['c_early'] },
     { id: 'hampton', name: 'Wade Hampton', title: "Col., Hampton's Legion", side: 'confederate', units: ['c_hampton'] },
@@ -302,8 +302,8 @@ export const BULL_RUN: Scenario = {
       trigger: 'afterAction',
       when: (_s, ctx) => ctx?.kind === 'move' && !!ctx.unit && crossedNorth(ctx.unit),
       lines: (s) => [
-        { speaker: 'alexander', text: 'This is Captain Alexander, the signal officer, on Signal Hill. I can see the sun flash on a brass cannon near Sudley Ford. The Yankees have crossed Bull Run beyond the left end of our line.' },
-        { speaker: 'alexander', text: 'Signal to Colonel Evans, by flag: "Look out for your left; your position is turned."' },
+        { speaker: 'porter-alexander', text: 'This is Captain Alexander, the signal officer, on Signal Hill. I can see the sun flash on a brass cannon near Sudley Ford. The Yankees have crossed Bull Run beyond the left end of our line.' },
+        { speaker: 'porter-alexander', text: 'Signal to Colonel Evans, by flag: "Look out for your left; your position is turned."' },
         { speaker: 'evans', text: 'Run to Matthews Hill! The Yankees have crossed Bull Run and are coming around behind us, and we must stop them there for as long as we can. Leave a few men at the bridge, so that it looks guarded.', places: ['Matthews Hill', 'Stone Bridge'] },
         s.units.some((u) => u.id === 'u_burnside' && crossedNorth(u))
           ? { speaker: 'burnside', text: 'This is Colonel Burnside. My brigade, half of it from Rhode Island, is over Bull Run, and there are Confederates ahead of us! Form a line of battle!' }

@@ -4,7 +4,7 @@
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
-import { CRAB_FRAME, CRAB_KEY, CRAB_LASER_POSE, CRAB_POSE, CRAB_ZAP, ZAP } from './crab';
+import { CRAB_FRAME, CRAB_POSE, CRABS, crabKeys, CRAB_ZAP, ZAP } from './crab';
 import { crackling, dreamAt, PERCH, QUIET_MS } from './crabDreamPath';
 
 /** The scale of the lightning pose, as a share of that of the others: as wide as the crab is in those. */
@@ -18,6 +18,7 @@ export function dreamWhenIdle(scene: Phaser.Scene, logo: { left: number; top: nu
   let still = 0;
   let crab: Phaser.GameObjects.Image | null = null;
   let boltAt = 0;
+  let keys = crabKeys(CRABS[0]);
   let seen: { x: number; y: number } | null = null;
 
   const wake = () => {
@@ -53,20 +54,21 @@ export function dreamWhenIdle(scene: Phaser.Scene, logo: { left: number; top: nu
     if (!free()) return wake();
     still += delta * scene.time.timeScale;
     const ms = still - QUIET_MS;
-    if (ms < 0 || !scene.textures.exists(CRAB_KEY)) return;
+    if (ms < 0 || CRABS.some((art) => !scene.textures.exists(crabKeys(art).poses))) return;
     if (!crab) {
-      crab = scene.add.image(0, 0, CRAB_KEY, CRAB_POSE.stand).setOrigin(0.5, 1).setName('dreaming-crab');
+      keys = crabKeys(Phaser.Utils.Array.GetRandom(CRABS)); // in a game of several eras, any of theirs
+      crab = scene.add.image(0, 0, keys.poses, CRAB_POSE.stand).setOrigin(0.5, 1).setName('dreaming-crab');
       music.play('idle');
     }
     const at = dreamAt(ms);
     const [x, feet, tall] = [logo.left + at.x * logo.scale, logo.top + PERCH.feet * logo.scale, PERCH.tall * logo.scale];
-    const lit = at.risen === 1 && crackling(ms) && scene.textures.exists(CRAB_LASER_POSE);
+    const lit = at.risen === 1 && crackling(ms) && scene.textures.exists(keys.laser);
     if (lit && still >= boltAt && scene.textures.exists(CRAB_ZAP)) {
       bolt(x, feet, tall);
       boltAt = still + BOLT_EVERY;
     }
-    if (lit) crab.setTexture(CRAB_LASER_POSE);
-    else crab.setTexture(CRAB_KEY, at.step ? CRAB_POSE.scuttle : CRAB_POSE.stand);
+    if (lit) crab.setTexture(keys.laser);
+    else crab.setTexture(keys.poses, at.step ? CRAB_POSE.scuttle : CRAB_POSE.stand);
     crab
       .setPosition(x, feet + tall * (1 - at.risen)) // what is not up yet is cut off
       .setScale((tall / CRAB_FRAME) * (lit ? LIT_SCALE : 1))

@@ -8,6 +8,7 @@ import { lineageName, STAR_GIVES } from '../engine/veterans';
 import { changesGame, wholePercent } from '../engine/rules';
 import type { Scenario, Side, WinReason } from '../engine/types';
 import { planOf, WAR, WAR_ORDER } from '../war/campaigns';
+import { playIn } from '../war/eras';
 import { notOffered } from '@setting/scenario/openPlans';
 import { conditions } from '../war/conditions';
 import { CAMPAIGN_STORY } from '@setting/scenario/index';
@@ -42,7 +43,7 @@ import { startOrAsk } from '../ui/giveUp';
 import { enterEra, SIDE, sideIn, type NamesSides } from '../engine/sides';
 import { SIDES, FIRST, SECOND, isSide, bareSideIn, sidesWithIn } from '../engine/sides';
 
-/** Banner colour when no side is the player's. */
+/** Banner color when no side is the player's. */
 const plateOf = (side: Side | null | undefined): PlaqueLook => (side ? SIDE[side].look : 'brown');
 
 const HOW: Record<WinReason, string> = {
@@ -118,6 +119,7 @@ export class CampaignScene extends Phaser.Scene {
     const c = getCampaign();
     if (!c) return void this.scene.start('campaigns');
     enterEra(planSide(c));
+    playIn(battlesOf(c)[0].id);
     // one begun before it was taken off the menu waits in the save
     if (notOffered(c.plan)) return void this.scene.start('campaigns', { plan: c.plan });
     this.reading = false;
@@ -339,7 +341,7 @@ export class CampaignScene extends Phaser.Scene {
     layer.add([
       this.add.rectangle(-400, -400, GAME_W + 800, GAME_H + 800, 0x0b1433, 0.85).setOrigin(0).setInteractive(),
       panel(this, x, y, w, h),
-      plaque(this, GAME_W / 2, y, title, SIDE[side].look, { centred: true }),
+      plaque(this, GAME_W / 2, y, title, SIDE[side].look, { centered: true }),
       medal,
       ...(stars ? makeStars(this, stars, GAME_W / 2, y + 326, 3) : []),
       this.text(GAME_W / 2, y + (stars ? 354 : 340), says, 21, INK, 'bold').setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(w - 60),
@@ -525,7 +527,7 @@ export class CampaignScene extends Phaser.Scene {
     } else {
       this.tabs(false, pick);
       panel(this, SX, 70, SW, GAME_H - 74 - 70); // down to where the one on the left ends
-      plaque(this, SX + SW / 2, 82, `${campaignName(c)}: ${shown.title}`, plateOf(c.side), { size: 20, centred: true, open: face && { words: shown.title, go: visit } });
+      plaque(this, SX + SW / 2, 82, `${campaignName(c)}: ${shown.title}`, plateOf(c.side), { size: 20, centered: true, open: face && { words: shown.title, go: visit } });
     }
 
     let body: string[] = [];
@@ -689,7 +691,7 @@ export class CampaignScene extends Phaser.Scene {
           ? `The ${sideIn(planOf(c.plan), ahead).cause} is ahead, ${score}`
           : `The points are level, ${score}`
       : winner ? `The ${sideIn(planOf(c.plan), winner).cause} wins the campaign${tieBroken ? ' on a tiebreak' : ''}, ${score}` : `The campaign is a draw, ${score}`;
-    plaque(this, GAME_W / 2, 112, title, plateOf(soFar ? ahead : winner), { size: 28, centred: true, max: w - 40 });
+    plaque(this, GAME_W / 2, 112, title, plateOf(soFar ? ahead : winner), { size: 28, centered: true, max: w - 40 });
 
     // with a side of one's own there is a column more, for the stars
     const cols = (c.side ? [30, 203, 469, 777, 837, 900, 965, 1020] : [30, 195, 465, 660, 755, 850, 935, 1015]).map((d) => x + d);

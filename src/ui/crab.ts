@@ -7,7 +7,8 @@ import { shake } from './shake';
 import { touching } from './touch';
 import { dialogPanel, plaque } from './widgets';
 import { pick } from './pick';
-import { CRAB_ART, CRAB_BALLAD, CRAB_COMMANDERS, CRAB_CORPS, CRAB_JOKES, CRAB_LINES, CRAB_METAL, CRAB_NAME, CRAB_RISING, CRAB_TRIUMPH, CRAB_UNITS, CRAB_WARNINGS } from '@setting/ui/crab';
+import { CRAB_ART, CRAB_BALLAD, CRAB_COMMANDERS, CRAB_CORPS, CRAB_JOKES, CRAB_LINES, CRAB_METAL, CRAB_NAME, CRAB_RISING, CRAB_TRIUMPH, CRAB_UNITS, CRAB_WARNINGS, CRABS } from '@setting/ui/crab';
+import { onEra } from '../engine/sides';
 
 // What it looks like and what is said, by it and of it, is the war's own.
 export * from '@setting/ui/crab';
@@ -17,16 +18,16 @@ export { pick };
  * The giant crab's four poses: standing, scuttling, striking, hurt. Each is drawn 128 pixels square in a frame
  * 192 wide, so that the striking claw, which reaches past the square, has room and stays out of the next pose.
  */
-export const CRAB_KEY = 'giant-crab';
+export let CRAB_KEY = 'giant-crab';
 export const CRAB_FRAME = 128;
 const CRAB_FRAME_W = 192;
 export const CRAB_POSE = { stand: 0, scuttle: 1, strike: 2, hurt: 3 } as const;
 
 /** Its 256x256 portrait, for the speech box. */
-export const CRAB_FACE = 'giant-crab-portrait';
+export let CRAB_FACE = 'giant-crab-portrait';
 
 /** Charging and firing its laser eyes, crackling with lightning: 256x256, drawn a little larger than its poses. */
-export const CRAB_LASER_POSE = 'giant-crab-laser';
+export let CRAB_LASER_POSE = 'giant-crab-laser';
 /** Scale for the laser pose, as a share of the scale for its 128-pixel poses: the crab fills more of this picture. */
 export const LASER_POSE_SCALE = 120 / 239;
 
@@ -64,11 +65,27 @@ export const CRAB_FX_FRAMES = {
   shock: [12, 13, 14, 15],
 } as const;
 
+/** The names its pictures go by. Every crab has its own, or a battle of one era would show the crab of another. */
+export function crabKeys(art: typeof CRAB_ART) {
+  const n = CRABS.indexOf(art);
+  const own = n > 0 ? `-${n}` : '';
+  return { poses: `giant-crab${own}`, face: `giant-crab-portrait${own}`, laser: `giant-crab-laser${own}` };
+}
+
+/** The crab of the era that is played. */
+const nameCrab = () => ({ poses: CRAB_KEY, face: CRAB_FACE, laser: CRAB_LASER_POSE } = crabKeys(CRAB_ART));
+nameCrab();
+onEra(nameCrab);
+
+/** Every crab there is: the main menu shows any of them. */
 export function loadCrab(scene: Phaser.Scene) {
-  if (!scene.textures.exists(CRAB_KEY)) scene.load.spritesheet(CRAB_KEY, CRAB_ART.poses, { frameWidth: CRAB_FRAME_W, frameHeight: CRAB_FRAME });
-  if (!scene.textures.exists(CRAB_FACE)) scene.load.image(CRAB_FACE, CRAB_ART.portrait);
+  for (const art of CRABS) {
+    const { poses, face, laser } = crabKeys(art);
+    if (!scene.textures.exists(poses)) scene.load.spritesheet(poses, art.poses, { frameWidth: CRAB_FRAME_W, frameHeight: CRAB_FRAME });
+    if (!scene.textures.exists(face)) scene.load.image(face, art.portrait);
+    if (!scene.textures.exists(laser)) scene.load.image(laser, art.laser);
+  }
   if (!scene.textures.exists(CRAB_FX)) scene.load.spritesheet(CRAB_FX, FX_URL, { frameWidth: 64, frameHeight: 64 });
-  if (!scene.textures.exists(CRAB_LASER_POSE)) scene.load.image(CRAB_LASER_POSE, CRAB_ART.laser);
   if (!scene.textures.exists(CRAB_ZAP)) scene.load.spritesheet(CRAB_ZAP, ZAP_URL, { frameWidth: 64, frameHeight: 64 });
 }
 
@@ -184,11 +201,12 @@ export function crabCameo(scene: Phaser.Scene, logo?: { left: number; top: numbe
   const h = Math.max(150, Math.ceil(words.height) + (ballad ? 84 : 62)); // taller for its longer speeches
   // a speech bubble over its head, kept on the screen, with a tail down to it, or under it when it stands at the top
   const bx = Math.max(12, Math.min(GAME_W - w - 12, fx - w / 2));
-  const by = far ? fy + size / 2 + 40 : Math.max(24, fy - size / 2 - 24 - h);
+  const under = far && fy + size / 2 + 60 + h < GAME_H;
+  const by = under ? fy + size / 2 + 40 : Math.max(24, fy - size / 2 - 24 - h);
   const box = scene.add.container(0, 0).setAlpha(0);
   const tail = scene.add.graphics();
   const tx = fx - 10;
-  const [root, out] = far ? [by, -1] : [by + h, 1];
+  const [root, out] = under ? [by, -1] : [by + h, 1];
   tail.fillStyle(0x101c44, 1).fillTriangle(tx - 18, root - 4 * out, tx + 18, root - 4 * out, tx + 4, root + 26 * out);
   tail.fillStyle(0xfffdf0, 1).fillTriangle(tx - 11, root - 6 * out, tx + 11, root - 6 * out, tx + 3, root + 17 * out);
   box.add(tail);

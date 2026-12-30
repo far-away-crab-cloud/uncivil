@@ -1,14 +1,14 @@
 // Gaugamela, in Assyria, October 1, 331 BC
 //
 // One tile is roughly 300 yards. East is on the right. Alexander came down from the low hills in the west, where his camp was; Darius
-// waited on a plain that he had had levelled for his chariots (Arrian 3.8.7). So the Macedonian right wing, where Alexander rode,
+// waited on a plain that he had had leveled for his chariots (Arrian 3.8.7). So the Macedonian right wing, where Alexander rode,
 // is at the bottom of the map, and Parmenion's left wing at the top. A unit is a brigade of the phalanx, a regiment of cavalry, or
 // the levy of a province.
 //
 // The order of battle is Arrian's (Anabasis 3.11 to 3.12), who has the Persian one from a paper captured after the battle, by
 // way of Aristobulus. Where the others differ:
-//   - The elephants. Arrian's paper lists fifteen in front of the centre. Nobody tells of them in the fighting, and they were
-//     taken in the Persian camp afterwards (3.15.4). They may never have left it. Here there is one unit of them, in the centre.
+//   - The elephants. Arrian's paper lists fifteen in front of the center. Nobody tells of them in the fighting, and they were
+//     taken in the Persian camp afterward (3.15.4). They may never have left it. Here there is one unit of them, in the center.
 //   - The iron spikes are Curtius's (4.13.36): a deserter told Alexander where they were. Arrian has none.
 //   - Numbers. Arrian gives Alexander 7,000 horse and 40,000 foot, which is believed, and Darius 40,000 horse and a million
 //     foot, which is not. The Persian army here is larger than the Macedonian by about a third in units, most of that levies.
@@ -27,7 +27,7 @@
 // Main sources: Arrian, Anabasis 3.8 to 3.15; Plutarch, Alexander 31 to 33; Curtius 4.12 to 4.16; Diodorus 17.56 to 17.61;
 // E. W. Marsden, The Campaign of Gaugamela (1964).
 //
-// Map legend:  .=levelled plain  h=low hills  ~=Bumodus  F=ford  t=Gaugamela  k=iron spikes  *=Macedonian camp, Darius's chariot
+// Map legend:  .=leveled plain  h=low hills  ~=Bumodus  F=ford  t=Gaugamela  k=iron spikes  *=Macedonian camp, Darius's chariot
 
 import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 
@@ -124,8 +124,8 @@ export const GAUGAMELA: Scenario = {
     { id: 'p_scythians', side: 'persia', type: 'horsearcher', name: 'Scythians', leader: 'Mauaces', x: 11, y: 12 },
     { id: 'p_vanguard', side: 'persia', type: 'lancer', name: 'Bactrian Vanguard', leader: 'Officers of Bessus', x: 11, y: 13 },
     { id: 'p_chariots1', side: 'persia', type: 'chariot', name: 'Scythed Chariots, Left', leader: 'Drivers of the left wing', x: 10, y: 11 },
-    { id: 'p_chariots2', side: 'persia', type: 'chariot', name: 'Scythed Chariots, Left Centre', leader: 'Drivers of the left wing', x: 10, y: 10 },
-    // ---- the centre, under the Great King ----
+    { id: 'p_chariots2', side: 'persia', type: 'chariot', name: 'Scythed Chariots, Left Center', leader: 'Drivers of the left wing', x: 10, y: 10 },
+    // ---- the center, under the Great King ----
     { id: 'p_kinsmen', side: 'persia', type: 'hero', name: "King's Kinsmen", leader: 'Darius, the Great King', x: 15, y: 7, order: stay(0) },
     { id: 'p_apple', side: 'persia', type: 'guard', name: 'Apple Bearers', leader: 'Officers of the royal guard', x: 13, y: 7, under: 'the spear butts of the royal guard are golden apples', order: guard(14, 7, 1) },
     { id: 'p_greeks1', side: 'persia', type: 'hoplite', name: 'Greek Mercenaries, Right', leader: 'Patron of Phocis', x: 13, y: 6, order: guard(13, 6, 1) },
@@ -134,7 +134,7 @@ export const GAUGAMELA: Scenario = {
     { id: 'p_mardians', side: 'persia', type: 'archer', name: 'Mardian Archers', leader: 'Chiefs of the Mardians', x: 12, y: 6, order: guard(12, 6, 1, 5) },
     { id: 'p_indians', side: 'persia', type: 'lighthorse', name: 'Indian Horse', leader: 'Chiefs of the Indians', x: 12, y: 8 },
     { id: 'p_elephants', side: 'persia', type: 'elephant', name: 'Indian Elephants', leader: 'Mahouts of the Indians', x: 11, y: 7, hp: 60, under: 'fifteen of them, by the Persian order of battle' },
-    { id: 'p_chariots3', side: 'persia', type: 'chariot', name: 'Scythed Chariots, Centre', leader: 'Drivers of the centre', x: 10, y: 7 },
+    { id: 'p_chariots3', side: 'persia', type: 'chariot', name: 'Scythed Chariots, Center', leader: 'Drivers of the center', x: 10, y: 7 },
     { id: 'p_babylonians', side: 'persia', type: 'levy', name: 'Babylonians', leader: 'Bupares', x: 14, y: 5, order: guard(14, 5, 2, 6) },
     { id: 'p_uxians', side: 'persia', type: 'levy', name: 'Uxians', leader: 'Officers of Oxathres', x: 14, y: 9, order: guard(14, 9, 2, 6) },
     { id: 'p_redsea', side: 'persia', type: 'levy', name: 'Men of the Red Sea', leader: 'Orontobates', x: 12, y: 9, order: guard(12, 9, 2, 5) },
@@ -176,7 +176,7 @@ export const GAUGAMELA: Scenario = {
 
   briefing: {
     macedon: [
-      'You are Alexander, King of Macedon. In front of you is the army of Darius, the Great King of Persia, on a plain that he has had levelled for his chariots. It is longer than yours at both ends.',
+      'You are Alexander, King of Macedon. In front of you is the army of Darius, the Great King of Persia, on a plain that he has had leveled for his chariots. It is longer than yours at both ends.',
       'Your phalanx is in the middle: six brigades with pikes. An enemy that attacks one from the tile in front of it does 30% less damage. An enemy at its side or behind it does much more, so keep the brigades side by side and facing east.',
       "The scythed chariots have one charge in them. After it, a chariot does a quarter of its damage. Balacrus's Javelineers and the Macedonian Archers stand in front of your right wing to meet them: javelins and arrows hurt chariots and elephants most.",
       'Horses are afraid of elephants: your cavalry has 2 less Nerve beside the Indian Elephants. Send men on foot at them.',
@@ -186,7 +186,7 @@ export const GAUGAMELA: Scenario = {
       'DEFEAT: If the Persians capture the Macedonian camp at the left edge of the map, or if your army falls below 20% of its strength, or if the Great King is still in his chariot at the end of turn 14, then you will lose.',
     ],
     persia: [
-      'You are Darius, the Great King of Persia. Alexander of Macedon has taken the western half of your empire, and has come to Assyria for the rest. You have chosen this plain and had it levelled, and your line is longer than his at both ends.',
+      'You are Darius, the Great King of Persia. Alexander of Macedon has taken the western half of your empire, and has come to Assyria for the rest. You have chosen this plain and had it leveled, and your line is longer than his at both ends.',
       'Your cavalry on both wings is your strength: Bessus with the Bactrians at the bottom of the map, Mazaeus with the Syrians, Medes and Armenians at the top. Send them around the ends of his line. A unit attacked at its side or from behind takes much more damage, and his phalanx most of all.',
       'Do not send anyone at the front of his phalanx who can go anywhere else: an attack on a brigade of it from the tile in front does 30% less damage.',
       'Your scythed chariots have one charge in them: the first attack of each does full damage, and every one after it a quarter. Choose what they hit. His javelineers and archers hurt them most.',
@@ -223,7 +223,7 @@ export const GAUGAMELA: Scenario = {
       trigger: 'afterAction',
       when: (s) => s.units.filter((u) => u.type === 'chariot' && u.charged).length + (4 - s.units.filter((u) => u.type === 'chariot').length) >= 3,
       lines: [
-        { speaker: 'narrator', text: 'Most of the scythed chariots have made their charge, or will never make it. The Great King had this whole plain levelled for them.' },
+        { speaker: 'narrator', text: 'Most of the scythed chariots have made their charge, or will never make it. The Great King had this whole plain leveled for them.' },
       ],
     },
     {

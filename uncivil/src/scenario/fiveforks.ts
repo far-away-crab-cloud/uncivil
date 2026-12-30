@@ -8,7 +8,7 @@
 // with the Fifth Corps. The Union attacks, and the clock is on the Confederate side.
 //
 // Dialog is dramatized. "Hold Five Forks at all hazards" is how Pickett remembered
-// Lee's message long afterwards, and historians have doubted it.
+// Lee's message long afterward, and historians have doubted it.
 //
 // Map legend:  .=fields  ==road  #=railroad  f=woods  ~=creek  F=ford  B=bridge
 //              s=log breastworks  o=farmhouse or church  t=Dinwiddie Court House

@@ -92,7 +92,8 @@ describe('the lesson', () => {
 
   it('can be done from its first step to its last: every tile it marks can be reached, and every target hit from there', () => {
     const state = createGame(TUTORIAL, 1);
-    for (const { title, task } of steps) {
+    for (const { title, task, routs } of steps) {
+      for (const id of routs ?? []) expect(getUnit(state, id)?.side, `${title}: ${id} is the enemy's`).not.toBe(state.active);
       if ('unit' in task) {
         const unit = getUnit(state, task.unit)!;
         expect(unit.side, title).toBe(state.active);
@@ -107,7 +108,7 @@ describe('the lesson', () => {
       } else {
         const turn = state.turn;
         endTurn(state);
-        expect(enemy[turn]?.length, `${title}, turn ${turn}: the other side does something for the player to watch`).toBeTruthy();
+        expect(enemy[turn]?.length || routs?.some((id) => getUnit(state, id)), `${title}, turn ${turn}: the other side does something for the player to watch`).toBeTruthy();
         for (const order of enemy[turn] ?? []) {
           const unit = getUnit(state, order.unitId);
           if (!unit) continue;

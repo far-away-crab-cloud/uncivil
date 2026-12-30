@@ -12,7 +12,7 @@ export interface ZoomHost {
   frame: () => ReadonlySet<Phaser.GameObjects.GameObject>;
   /** The map's own layers that have no depth to tell them by, and reach over its edge. */
   layers: () => Phaser.GameObjects.GameObject[];
-  /** Whether the whole map has to be seen for the moment, such as while someone talks. The player's own view comes back afterwards. */
+  /** Whether the whole map has to be seen for the moment, such as while someone talks. The player's own view comes back afterward. */
   whole: () => boolean;
   /** Whether something lies over the map, or belongs to a place on it, that must not move now. */
   still: () => boolean;

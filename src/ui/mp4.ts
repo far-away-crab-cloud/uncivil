@@ -15,7 +15,7 @@ export interface VideoTrack {
   scale: number;
   /** The decoder's settings (avcC), as the encoder gives them. */
   config: Uint8Array<ArrayBuffer>;
-  /** The matrix of the colours: BT.709 or, as the older BT.601, not. */
+  /** The matrix of the colors: BT.709 or, as the older BT.601, not. */
   bt709: boolean;
   samples: Sample[];
 }
@@ -58,7 +58,7 @@ const MATRIX = u32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
 /** A part of an MPEG-4 descriptor. */
 const descriptor = (tag: number, body: Bytes): Bytes => join([u8(tag, 0x80, 0x80, 0x80, body.length), body]);
 
-/** Equal neighbours as one: how many, and what. */
+/** Equal neighbors as one: how many, and what. */
 function runs(values: number[]): number[] {
   const out: number[] = [];
   for (const v of values) {

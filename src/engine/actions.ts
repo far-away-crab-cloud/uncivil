@@ -19,7 +19,7 @@ export interface UnitAction {
   then: 'attack' | 'capture' | 'wait' | 'work';
   /** With 'wait': stay there on guard, on the turns after this one too. With 'attack': still on guard after it. */
   guard?: boolean;
-  /** With anything but an attack on a unit: the way it faces afterwards (facing.ts). Left out, it turns by itself. */
+  /** With anything but an attack on a unit: the way it faces afterward (facing.ts). Left out, it turns by itself. */
   face?: Facing;
   /** A unit's id, or crabTarget(id) for a giant crab. */
   targetId?: string;

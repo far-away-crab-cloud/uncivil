@@ -232,7 +232,7 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
   /** A tile, turned clockwise by quarters, or drawn larger than its square. */
   const tile = (i: number, x: number, y: number, quarters = 0, scale = 1) => {
     if (!sheet) return;
-    const w = 2 * Math.round((size * scale) / 2); // whole pixels, or a neighbour in the sheet shows at the edge
+    const w = 2 * Math.round((size * scale) / 2); // whole pixels, or a neighbor in the sheet shows at the edge
     g.save();
     g.translate((x + 0.5) * size, (y + 0.5) * size);
     g.rotate((quarters * Math.PI) / 2);
@@ -428,7 +428,7 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
     px(x, y, a + 5, 7, 1, 1, '#1a120c');
   });
 
-  // 3. Creeks. A step to a diagonal neighbour has no tile, so those are drawn as a ribbon.
+  // 3. Creeks. A step to a diagonal neighbor has no tile, so those are drawn as a ribbon.
   const slanting = (x: number, y: number) => DIAGONALS.filter(([dx, dy]) => isWet(at(x + dx, y + dy)) && !isWet(at(x + dx, y)) && !isWet(at(x, y + dy)));
   /** Swamp, also where it is shallow enough for a ford. */
   const inSwamp = (x: number, y: number) => at(x, y) === 'swamp' || (at(x, y) === 'ford' && SIDES.some(([dx, dy]) => at(x + dx, y + dy) === 'swamp'));
@@ -686,7 +686,7 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         break;
       }
       case 'works': {
-        // earthworks dug in the battle: a breastwork joined to its neighbours, like a fort's, but not to brick walls
+        // earthworks dug in the battle: a breastwork joined to its neighbors, like a fort's, but not to brick walls
         const same = (dx: number, dy: number) => at(x + dx, y + dy) === 'works' || (!brick && !coast && at(x + dx, y + dy) === 'fort');
         const beside = same(-1, 0) || same(1, 0);
         const above = same(0, -1) || same(0, 1);
@@ -732,7 +732,7 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
           rock(pick(CRAGS, x, y), x, y, 1.25);
           break;
         }
-        // without the picture: grey rock in ledges, lit from the upper left, with a dark foot where it meets open ground
+        // without the picture: gray rock in ledges, lit from the upper left, with a dark foot where it meets open ground
         const same = (dx: number, dy: number) => at(x + dx, y + dy) === 'rock';
         px(x, y, 0, 0, T, T, snow ? '#8f96a0' : '#7d766c');
         for (let i = 0; i < 5; i++) {

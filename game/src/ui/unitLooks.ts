@@ -1,3 +1,4 @@
+import { CIVIL_WAR } from '../scenario/eras';
 import * as ancient from '../../../macedon/src/ui/unitLooks';
 import * as civil from '../../../uncivil/src/ui/unitLooks';
 import { onEra } from '@core/engine/sides';
@@ -15,3 +16,5 @@ onEra(() => {
   COST_SHIP = ofEra<string | null>(ancient.COST_SHIP, civil.COST_SHIP);
   STYLE_SAMPLE = ofEra<readonly (readonly [string, string, number, number])[]>(ancient.STYLE_SAMPLE, civil.STYLE_SAMPLE);
 });
+/** What an era never heard: no trains before the Civil War. */
+export const notHeard = (era: string | null): readonly string[] => (era && era !== CIVIL_WAR ? ancient.NOT_HEARD : NOT_HEARD);

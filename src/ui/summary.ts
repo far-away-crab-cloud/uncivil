@@ -41,7 +41,7 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
     const y = (GAME_H - h) / 2 + 12;
     layer.setData(ROOM, { w: w + 24, h: h + 90 });
     layer.add(panel(scene, x, y, w, h));
-    layer.add(plaque(scene, GAME_W / 2 + (phone ? 200 : 0), y, `Battle summary: ${sc.title}`, 'brown', { size: 28, centred: true }));
+    layer.add(plaque(scene, GAME_W / 2 + (phone ? 200 : 0), y, `Battle summary: ${sc.title}`, 'brown', { size: 28, centered: true }));
 
     type Part = 'both' | 'game' | 'real';
     /** The page in the largest letters that fit it. */

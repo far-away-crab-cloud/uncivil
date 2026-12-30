@@ -1,6 +1,6 @@
 // The newspaper that comes onto the screen after a battle.
 
-import { PAPER_LOOK } from '@setting/ui/paperLook';
+import { lookFor, PAPER_LOOK } from '@setting/ui/paperLook';
 import * as Phaser from 'phaser';
 import type { Side } from '../engine/types';
 import { battlesIn } from '../war/campaigns';
@@ -88,16 +88,20 @@ export function openPage(url: string) {
 /** A front page small, `k` times its size, with nothing in it to click. */
 export const miniature = (scene: Phaser.Scene, page: FrontPage, k: number) => print(scene, page, false).setScale(k);
 
+/** Of the war that its battle is in. */
+const lookOf = (page: FrontPage) => (page.battle ? lookFor(page.battle.firstSide) : PAPER_LOOK);
+
 function print(scene: Phaser.Scene, page: FrontPage, links = true, at = MIDDLE): Phaser.GameObjects.Container {
   const c = scene.add.container(at.x, at.y);
   const L = -W / 2 + PAD;
   const R = W / 2 - PAD;
   const top = -H / 2;
-  const scroll = PAPER_LOOK.sheet === 'scroll';
+  const look = lookOf(page);
+  const scroll = look.sheet === 'scroll';
   c.add([
-    sheet(scene, W, H, PAPER_LOOK.sheet).setPosition(9, 11).setTint(0x000000).setAlpha(0.35),
+    sheet(scene, W, H, look.sheet).setPosition(9, 11).setTint(0x000000).setAlpha(0.35),
     ...(scroll ? [] : [sheet(scene, W, H).setPosition(5, 5).setFlip(true, true).setTint(0xcdbd95)]), // the pages behind
-    sheet(scene, W, H, PAPER_LOOK.sheet),
+    sheet(scene, W, H, look.sheet),
   ]);
   const g = scene.add.graphics();
   c.add(g);
@@ -118,7 +122,7 @@ function print(scene: Phaser.Scene, page: FrontPage, links = true, at = MIDDLE):
     return t;
   };
 
-  const name = type(scene, PAPER_LOOK.name, 42, R - L, INK).setOrigin(0.5, 0).setPosition(0, top + 9);
+  const name = type(scene, look.name, 42, R - L, INK).setOrigin(0.5, 0).setPosition(0, top + 9);
   c.add(name);
   rule(top + 66, 4);
   if (page.banner) g.fillStyle(0x26211a, 1).fillRect(L, top + 66, R - L, 32);
@@ -126,7 +130,7 @@ function print(scene: Phaser.Scene, page: FrontPage, links = true, at = MIDDLE):
   const edge = page.banner ? 10 : 0;
   text(L + edge, top + 82, page.dateline, 14, '', strip).setOrigin(0, 0.5);
   if (page.banner) text(R - edge, top + 82, page.banner, 18, 'bold', strip).setOrigin(1, 0.5);
-  else if (PAPER_LOOK.edition) text(R, top + 82, PAPER_LOOK.edition, 14).setOrigin(1, 0.5);
+  else if (look.edition) text(R, top + 82, look.edition, 14).setOrigin(1, 0.5);
   rule(top + 96);
 
   const headline = type(scene, page.headline, 48, R - L, INK).setOrigin(0.5, 0).setPosition(0, top + 104);
@@ -223,7 +227,7 @@ function showPaper(scene: Phaser.Scene, page: FrontPage, { back, leave, skip, fr
     };
     const onward = () => close(leave && skip ? 'leave' : 'next');
     const landed = () => {
-      if (above) layer.add(plaque(scene, at.x, at.y - H / 2 + (phone ? 12 : 1), above, 'brown', { size: 17, centred: true, max: W - 40 }).setName('why lost'));
+      if (above) layer.add(plaque(scene, at.x, at.y - H / 2 + (phone ? 12 : 1), above, 'brown', { size: 17, centered: true, max: W - 40 }).setName('why lost'));
       const buttons: [string, () => void][] = [['Read more on Wikipedia', () => openPage(page.wikipedia)]];
       if (summary) buttons.push(['Battle summary', () => close('summary')]);
       if (extra) buttons.push([extra.label, () => close('extra')]);
@@ -257,7 +261,7 @@ function showPaper(scene: Phaser.Scene, page: FrontPage, { back, leave, skip, fr
       if (extra) layer.add(scene.add.text(GAME_W / 2, 707, extra.note, { ...lettering(14), color: '#fff8e0' }).setOrigin(0.5));
     };
     // it always ends up lying straight, or its pixels would blur
-    if (fresh) enter(PAPER_LOOK.sheet, { scene, layer, paper, w: W, h: H, headline: 130, wide, copy: () => print(scene, page, false, at), landed });
+    if (fresh) enter(lookOf(page).sheet, { scene, layer, paper, w: W, h: H, headline: 130, wide, copy: () => print(scene, page, false, at), landed });
     else landed();
   });
 }

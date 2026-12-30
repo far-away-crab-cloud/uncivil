@@ -5,7 +5,8 @@ import { briefYear, yearName, yearOf } from '../engine/clock';
 import * as Phaser from 'phaser';
 import type { Side, Unit } from '../engine/types';
 import type { Scenario } from '../engine/types';
-import { kindOf, lanesOf, reigns, rowsOf, said, shortName, sizeOf } from '../war/armyChart';
+import { SIDE } from '../engine/sides';
+import { kindOf, lanesOf, reigns, rowsOf, said, shortName, sizeOf, type Others } from '../war/armyChart';
 import { menShort } from '../war/men';
 import { leadersOf, type Day, type Formation, type Post } from '@setting/scenario/orderOfBattle';
 import { personNamed } from '@setting/scenario/people';
@@ -57,8 +58,10 @@ function paper(pen: Pen, into: Phaser.GameObjects.Container, { x, y, w, h }: Box
 
 const faces = (f: Formation, battle: Scenario, side: Side, leader: string) => ({ who: personNamed(battle, side, leader), name: plainName(leader), f });
 
-/** All armies, a card each. */
-export function drawWall(pen: Pen, box: Box, armies: Formation[], days: (f: Formation) => Day[], top: number, open: (f: Formation) => void, scrolled: (top: number) => void) {
+const nameOf = (o: Others) => `Other ${SIDE[o.side].name} commands`;
+
+/** All armies, a card each, and one for the other commands of a side. */
+export function drawWall(pen: Pen, box: Box, armies: (Formation | Others)[], days: (f: Formation) => Day[], top: number, open: (f: Formation) => void, scrolled: (top: number) => void, openOthers: (side: Side) => void) {
   const { scene, c, big } = pen;
   c.add(panel(scene, box.x, box.y, box.w, box.h));
   const barW = big ? 52 : 44;
@@ -78,6 +81,14 @@ export function drawWall(pen: Pen, box: Box, armies: Formation[], days: (f: Form
     armies.slice(row * across, (row + visible) * across).forEach((f, i) => {
       const x = box.x + 16 + (i % across) * (w + gap);
       const y = box.y + 14 + Math.floor(i / across) * (h + gap);
+      if ('armies' in f) {
+        paper(pen, cards, { x, y, w, h }, false, nameOf(f), () => openOthers(f.side));
+        cards.add(scene.add.rectangle(x, y, 5, h, SIDE_COLORS[f.side].main).setOrigin(0));
+        write(pen, cards, x + 18, y + h * 0.36, nameOf(f), big ? 21 : 15, SIDE_COLORS[f.side].css, w - 26, 'bold');
+        write(pen, cards, x + 18, y + h * 0.58, `${f.armies.length}, most of them in one battle`, big ? 17 : 12, FAINT, w - 26);
+        cards.add(sideBadge(scene, x + w - 16, y + h - 16, f.side, big ? 24 : 18));
+        return;
+      }
       paper(pen, cards, { x, y, w, h }, false, `army ${f.name}`, () => open(f));
       // a stripe and a letter tell the sides apart
       cards.add(scene.add.rectangle(x, y, 5, h, SIDE_COLORS[f.side].main).setOrigin(0));
@@ -118,10 +129,10 @@ export function drawWall(pen: Pen, box: Box, armies: Formation[], days: (f: Form
 }
 
 /** The armies in a list, under a heading for each era, the chosen one gold. */
-export function drawArmyList(pen: Pen, box: Box, groups: { name: string; armies: Formation[] }[], chosen: Formation, top: number, open: (f: Formation) => void, scrolled: (top: number) => void) {
+export function drawArmyList(pen: Pen, box: Box, groups: { name: string; lines: (Formation | Others)[] }[], chosen: Formation, top: number, open: (f: Formation) => void, scrolled: (top: number) => void, others: { side: Side | null; toggle: (side: Side) => void }) {
   const { scene, c } = pen;
   c.add(panel(scene, box.x, box.y, box.w, box.h));
-  const lines = groups.flatMap((g): (string | Formation)[] => [g.name, ...g.armies]);
+  const lines = groups.flatMap((g): (string | Formation | Others)[] => [g.name, ...g.lines]);
   const rowH = 28;
   const visible = Math.floor((box.h - 24) / rowH);
   const barW = lines.length > visible ? 42 : 0;
@@ -137,6 +148,11 @@ export function drawArmyList(pen: Pen, box: Box, groups: { name: string; armies:
         // an era with its years may be a little wide: smaller, since a year must not be cut off
         const t = scene.add.text(box.x + 16, y + rowH / 2, line, { ...lettering(15, 'bold'), color: HEAD }).setOrigin(0, 0.5);
         return void rows.add(t.setScale(Math.min(1, (w - 8) / t.width)));
+      }
+      if ('armies' in line) {
+        paper(pen, rows, { x: box.x + 12, y: y + 1, w, h: rowH - 3 }, false, nameOf(line), () => others.toggle(line.side));
+        write(pen, rows, box.x + 21, y + rowH / 2 - 1, `${line.side === others.side ? '▼' : '►'} ${nameOf(line)} (${line.armies.length})`, 13, INK, w - 14);
+        return;
       }
       paper(pen, rows, { x: box.x + 12, y: y + 1, w, h: rowH - 3 }, line === chosen, `army ${line.name}`, () => open(line));
       rows.add(sideBadge(scene, box.x + 27, y + rowH / 2 - 1, line.side, 16));

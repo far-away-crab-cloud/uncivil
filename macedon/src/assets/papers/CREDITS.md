@@ -1,6 +1,6 @@
 # Pictures on the scrolls
 
-All of these come from Wikimedia Commons, which lists them as public domain or CC0 (given to the public domain). They are cropped, reduced and turned grey for the game, which prints them as pixel art in a few inks (`src/ui/paperArt.ts`). Each has a `.txt` beside it that says what it shows and where it is used.
+All of these come from Wikimedia Commons, which lists them as public domain or CC0 (given to the public domain). They are cropped, reduced and turned gray for the game, which prints them as pixel art in a few inks (`src/ui/paperArt.ts`). Each has a `.txt` beside it that says what it shows and where it is used.
 
 | File | By | Status | Source |
 | --- | --- | --- | --- |

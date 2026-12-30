@@ -77,7 +77,7 @@ export const OPENINGS: Record<string, Shot[]> = {
   ],
   'potomac-3': [
     { place: 'camp', text: 'March, 1864. A man in a worn coat signs in at Willard\'s Hotel in Washington: "U. S. Grant and son, Galena, Illinois." The clerk suddenly finds a better room.', columns: [stand(70, 34, 'union-infantry', 'union-signal')], with: ['chimneys'] },
-    { place: 'winter', text: 'General Grant commands all the Union armies now, and will make his camp with the Army of the Potomac. For three years it has fought General Lee, and gone home afterwards.', columns: [horse('union', -1, 4)], with: ['chimneys', 'snow'] },
+    { place: 'winter', text: 'General Grant commands all the Union armies now, and will make his camp with the Army of the Potomac. For three years it has fought General Lee, and gone home afterward.', columns: [horse('union', -1, 4)], with: ['chimneys', 'snow'] },
     { place: 'road', text: 'In May it crosses the Rapidan River, in Virginia, again. Nobody has told the men yet that this time they are not going home.', columns: [foot('union', -1, 11)], with: ['night'] },
   ],
   valley: [

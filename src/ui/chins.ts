@@ -114,7 +114,7 @@ export const CHINS: Record<string, [left: number, top: number, right: number, bo
   wright: [19, 43, 39, 54],
 };
 
-/** Chamberlain sings, so his is cut pixel by pixel, from under his moustache: the first and the last pixel of each row from `top`. */
+/** Chamberlain sings, so his is cut pixel by pixel, from under his mustache: the first and the last pixel of each row from `top`. */
 export const CHAMBERLAIN = { top: 42, rows: [[27, 32], [25, 32], [24, 33], [23, 33], [22, 33], [22, 32], [23, 32], [24, 31]] as [number, number][] };
 
 export const hasChin = (id: string): boolean => id === 'chamberlain' || id in CHINS;

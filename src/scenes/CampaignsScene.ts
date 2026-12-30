@@ -8,6 +8,7 @@ import { sfx } from '../audio/sfx';
 import { campaignOf, chooseCampaign, getCampaign, lockedBy, LOSS_POINTS, marching, nextBattle, nextPlan, openBattles, openIn, planSide, restartWar, standing, startCampaign, takeUpWar, theaterOf, victories, warSoFar, warStep, WIN_POINTS, type Campaign } from '../campaign';
 import type { Side } from '../engine/types';
 import { battlesIn, campaignList, listLines, planOf, spanOf, WAR, WAR_ORDER, type Listed, type Plan } from '../war/campaigns';
+import { eraShown } from '../war/eras';
 import { HANDOVERS } from '@setting/scenario/openings';
 import { notOffered } from '@setting/scenario/openPlans';
 import { starsIn, wonOrLost } from '../medals';
@@ -48,7 +49,8 @@ function toShow(): string {
   const now = getCampaign();
   if (marching()) return WAR;
   if (now && !notOffered(now.plan)) return nextBattle(now) ? now.plan : nextPlan(planSide(now)) ?? now.plan;
-  return campaignList()[0]?.plan.id ?? WAR;
+  const all = campaignList();
+  return (all.find((l) => l.plan.of === eraShown()) ?? all[0])?.plan.id ?? WAR;
 }
 
 /** The list: how high a line with a name of a war is, and the least and the most for one with campaigns. */

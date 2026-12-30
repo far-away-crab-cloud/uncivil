@@ -54,7 +54,7 @@ function parseFraction(s: string, fallback: number): number {
 
 /** Expand |: ... :| repeats (and the :: shorthand) into a straight sequence of bars. */
 function expandRepeats(body: string): string {
-  // Normalise repeat tokens
+  // Normalize repeat tokens
   const s = body.replace(/::/g, ':||:').replace(/\|\]/g, '|');
   const out: string[] = [];
   let sectionStart = 0; // index into out where the current repeatable section begins

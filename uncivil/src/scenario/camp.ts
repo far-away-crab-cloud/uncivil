@@ -7,7 +7,7 @@
 // invented for the lesson, and the game says so. The Potomac, really a few miles
 // east, is drawn along the right edge so that the gunboats have water. The navy had no
 // ironclad on the Potomac yet, so the umpires use a barge, which is a joke. Regiments that play the enemy
-// show in grey, so that they are easy to tell apart. The map is drawn loosely.
+// show in gray, so that they are easy to tell apart. The map is drawn loosely.
 //
 // Main sources: the National Park Service and Wikipedia articles on the Army of
 // the Potomac in 1861, Berdan's Sharpshooters, the horse artillery brigade, the
@@ -134,7 +134,7 @@ export const CAMP: Scenario = {
       when: () => true,
       lines: [
         { speaker: 'narrator', text: "Bailey's Cross Roads, Virginia, November 1861. Since the defeat at Bull Run, the volunteers around Washington have drilled every day." },
-        { speaker: 'mcclellan', text: 'Today we practice a battle, gentlemen. Some regiments will play the enemy. On the map they wear grey, so you can tell them apart.' },
+        { speaker: 'mcclellan', text: 'Today we practice a battle, gentlemen. Some regiments will play the enemy. On the map they wear gray, so you can tell them apart.' },
         { speaker: 'narrator', text: 'The regiments and officers are real, but this mock battle is made up for the lesson. Umpires judge the hits: lost health means men ruled out of action.' },
         { speaker: 'lincoln', text: 'I have come to see what the army can do. Carry on, General.', to: 'mcclellan' },
       ],

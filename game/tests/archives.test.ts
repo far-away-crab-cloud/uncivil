@@ -1,0 +1,110 @@
+// The Archives of the game of all eras: each era has its own people, armies, kinds of unit, tunes and dispatches, and all eras together have them all.
+import { describe, expect, it } from 'vitest';
+import { ALL_TUNES, tunesIn } from '@core/audio/allTunes';
+import { createGame, getUnit } from '@core/engine/rules';
+import { enterEra } from '@core/engine/sides';
+import { runs } from '@core/engine/morale';
+import { archive } from '@core/ui/frontPages';
+import { sorted } from '@core/war/armyChart';
+import { levelsIn, eraOfFormation } from '@core/war/commands';
+import { crowdsOf, ERAS, livedIn } from '@core/war/eras';
+import { kindsIn, kindsOfWar } from '@core/war/kindsIn';
+import { wearersOf } from '@core/war/peoples';
+import { BATTLES, TUTORIAL } from '@setting/scenario';
+import { formations } from '@setting/scenario/orderOfBattle';
+import { everyone } from '@setting/scenario/people';
+import { UNIT_STYLES } from '@setting/ui/armySets';
+import { CRABS } from '@setting/ui/crab';
+import { everyone as ancients } from '../../macedon/src/scenario/people';
+import { everyone as civil } from '../../uncivil/src/scenario/people';
+
+const ids = ERAS.map((e) => e.id);
+const WAR = ids.at(-1)!;
+
+it('has three eras, the oldest first', () => expect(ids).toEqual(['asia', 'hannibal', 'civil-war']));
+
+describe('People', () => {
+  it('has everybody of both games once, under an id of their own', () => {
+    const all = everyone().map((p) => p.character.id);
+    expect(new Set(all).size).toBe(all.length);
+    const both = new Set(ancients().map((p) => p.character.id));
+    expect(civil().map((p) => p.character.id).filter((id) => both.has(id) && !/crab/.test(id))).toEqual([]);
+    for (const p of everyone()) expect(ids.some((e) => livedIn(e, p)), p.character.id).toBe(true);
+  });
+
+  it.each(ids)('%s has a tab for each of its peoples, with everybody in one of them', (era) => {
+    const crowds = crowdsOf(era, everyone());
+    const listed = crowds.flatMap((c) => c.people);
+    expect(new Set(listed).size).toBe(listed.length);
+    expect(listed.length).toBe(everyone().filter((p) => livedIn(era, p)).length);
+  });
+
+  it('keeps the four divisions of the Civil War', () => {
+    expect(new Set(crowdsOf(WAR, everyone()).map((c) => c.name))).toEqual(new Set(['Union', 'Confederate', 'Politicians', 'Others']));
+  });
+});
+
+describe('Units', () => {
+  it.each(ids)('%s has no level without a formation', (era) => {
+    expect(levelsIn(era).length).toBeGreaterThan(0);
+    for (const level of levelsIn(era)) expect(formations().some((f) => f.level === level && eraOfFormation(f) === era), level).toBe(true);
+  });
+
+  it('keeps the small commands of a war with many armies together, and loses none', () => {
+    const armies = formations().filter((f) => f.level === 'Armies' && eraOfFormation(f) === WAR);
+    const { main, others } = sorted(armies, (f) => f.outings as never);
+    expect(main.length).toBeLessThan(armies.length / 2);
+    expect(others.length).toBe(2);
+    expect(main.length + others.reduce((n, o) => n + o.armies.length, 0)).toBe(armies.length);
+  });
+});
+
+describe('Kinds of unit', () => {
+  it('are those that fight in the era', () => {
+    expect(kindsIn(WAR)).toContain('infantry');
+    expect(kindsIn(WAR)).not.toContain('siegeship');
+    expect(kindsIn('asia')).not.toContain('infantry');
+  });
+
+  it('are worn by the armies of their own war', () => {
+    expect(wearersOf(BATTLES, 'infantry').map((w) => w.side).sort()).toEqual(['confederate', 'union']);
+  });
+
+  it('are the same in the Army style window of a battle', () => {
+    enterEra('union');
+    const civilKinds = kindsOfWar('union').types;
+    expect(civilKinds).toContain('gunboat');
+    expect(civilKinds).not.toContain('elephant');
+    expect(kindsOfWar('macedon').types).toContain('elephant');
+    expect(kindsOfWar('macedon').types).not.toContain('gunboat');
+    expect(UNIT_STYLES).toEqual(['giants', 'traditional']);
+  });
+});
+
+it('has tunes and dispatches for each era, and all of them together', () => {
+  const pages = archive();
+  for (const era of ids) {
+    expect(tunesIn(era).length, era).toBeGreaterThan(5);
+    expect(pages.some((r) => r.era === era), era).toBe(true);
+  }
+  expect(new Set(ids.flatMap((era) => tunesIn(era)))).toEqual(new Set(ALL_TUNES));
+  expect(pages.every((r) => ids.includes(r.era!))).toBe(true);
+});
+
+it('has a crab for each war, with pictures of its own', () => {
+  expect(CRABS.length).toBe(2);
+  expect(new Set(CRABS.map((c) => c.poses)).size).toBe(2);
+});
+
+it('ends the tutorial with the enemy routed', () => {
+  const s = createGame(TUTORIAL, 1);
+  const { routs } = TUTORIAL.tutorial!.steps.at(-1)!;
+  expect(routs?.length).toBeGreaterThan(0);
+  for (const id of routs!) {
+    const u = getUnit(s, id)!;
+    const from = { x: u.x, y: u.y };
+    runs(s, u);
+    expect(u.routed).toBe(true);
+    expect({ x: u.x, y: u.y }).not.toEqual(from);
+  }
+});

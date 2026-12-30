@@ -5,7 +5,7 @@ import { sfx } from '../audio/sfx';
 import { CAPTURE_POINTS, PLUNGING, TERRAIN, UNIT_STATS } from '../engine/data';
 import { hitOf, isShooter, openHit, versusSaid, wholeHit } from '../engine/hits';
 import { gainsHeight, isBoat } from '../engine/rules';
-import type { Terrain, UnitType } from '../engine/types';
+import type { Scenario, Terrain, UnitType } from '../engine/types';
 import { offeredBattles } from '../war/campaigns';
 import { wearersOf } from '../war/peoples';
 import { addSideTag, makeUnitFigure } from '../ui/figures';
@@ -17,8 +17,10 @@ import { drawSkulls, skullsWidth } from '../ui/skulls';
 import { UNIT_GROUPS, UNIT_NOTES } from '@setting/ui/unitNotes';
 import { makeButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
 import { onTap } from '../ui/touch';
-import { EraBox, eraShown } from '../ui/eraBox';
-import { ERAS, eraOf } from '../war/eras';
+import { EraBox } from '../ui/eraBox';
+import { ERAS, eraOf, eraShown } from '../war/eras';
+import { enterEra } from '../engine/sides';
+import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 import { onAction } from '../ui/controls';
 import { drawUnitTable, headingPicture, headingsOf } from '../ui/unitTable';
 import { kindRow } from '../ui/unitRow';
@@ -106,7 +108,9 @@ export class UnitsScene extends Phaser.Scene {
 
   /** Whose soldiers show a kind: both sides' own, or those of the only peoples that have it, in the era that is open. */
   private shownFor(type: UnitType) {
-    return wearersOf(battlesOf(this.era), type);
+    const has = (b: Scenario) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)].some((u) => u.type === type);
+    const offered = battlesOf(this.era);
+    return wearersOf(offered.some(has) ? offered : [...BATTLES, TUTORIAL], type);
   }
 
   create() {
@@ -150,7 +154,7 @@ export class UnitsScene extends Phaser.Scene {
         this.takeEra();
         this.bar.reset(this.rows.length);
         this.choose(this.chosen);
-      });
+      }, (era) => rowsFor(era).filter((r) => typeof r !== 'string').length);
       heading?.setX(LIST.x + 370 + 24);
     }
     const step = (by: number) => {
@@ -165,6 +169,7 @@ export class UnitsScene extends Phaser.Scene {
 
   private choose(type: UnitType) {
     this.chosen = type;
+    enterEra(this.shownFor(type)[0].side); // what the ground does to it is its own war's
     const row = this.rows.findIndex((r) => typeof r !== 'string' && r.type === type);
     if (row < this.top) this.bar.scrollTo(row);
     else if (row >= this.top + this.at.visible) this.bar.scrollTo(row - this.at.visible + 1);

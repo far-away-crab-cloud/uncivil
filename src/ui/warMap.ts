@@ -91,7 +91,7 @@ export interface MapMarker {
 
 const FILL: Record<MarkerState, number> = { next: 0xffc21a, open: 0xffc21a, closed: 0xa5abbd, ...forEvery((s) => SIDE[s].onMap) };
 
-/** Where the map is looking, kept between visits to the campaign screen. Centre in whole-map units. */
+/** Where the map is looking, kept between visits to the campaign screen. Center in whole-map units. */
 const view = { zoom: 1, cx: MAP_W / 2, cy: MAP_H / 2 };
 /** Which map is shown. It stays when the scene is drawn again. */
 let region: RegionId = 'war';

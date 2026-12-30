@@ -1,11 +1,11 @@
 // The sound of a replay saved as a video. The pictures are drawn as fast as the computer can, not at the speed they are
 // watched at, so nothing can be recorded from the speakers. Instead the tape notes what is to be heard and when,
-// and plays all of it afterwards into a file, out of hearing, some seconds at a time.
+// and plays all of it afterward into a file, out of hearing, some seconds at a time.
 
 import { arrange, type Performance } from './arrange';
 import { Band } from './band';
 import { Clips } from './clips';
-import { crabPerformance, CRAB_TUNE } from '@setting/audio/crabTune';
+import { crabPiece, isCrabTune } from './allTunes';
 import { bandRoom, chooseNext, GAP, listOf, perform, sampledLevel, type GameList, type Side } from './music';
 import { Players } from './players';
 import { sfxOutput, SfxSynth } from './sfx';
@@ -84,9 +84,9 @@ export class Tape {
       if (this.tunes.length) chooseNext(this.order, this.index, this.tunes.at(-1)!.def, this.ahead?.() ?? null);
     }
     const def = this.order[this.index++ % this.order.length];
-    const { length } = def === CRAB_TUNE ? crabPerformance() : perform(def);
+    const { length } = crabPiece(def) ?? perform(def);
     this.tunes.push({ def, at: this.nextAt, until: this.nextAt + length, cut: false });
-    this.nextAt += length + (def === CRAB_TUNE ? 0 : GAP); // the crab's goes round and round
+    this.nextAt += length + (isCrabTune(def) ? 0 : GAP); // the crab's goes round and round
   }
 
   /** All of it, `seconds` long: two channels at a time, in order, to `take`. */
@@ -141,7 +141,7 @@ export class Tape {
     const out = ctx.createGain();
     if (t.cut && t.until - from < PIECE + RING) out.gain.setTargetAtTime(0, Math.max(0, t.until - from), 0.06);
     const due = (at: number) => t.at + at >= from && t.at + at < Math.min(from + PIECE, t.until);
-    if (players && t.def !== CRAB_TUNE) {
+    if (players && !isCrabTune(t.def)) {
       const loud = ctx.createGain();
       loud.gain.value = level * sampledLevel(t.def);
       out.connect(loud).connect(ctx.destination);
@@ -154,7 +154,7 @@ export class Tape {
     out.connect(loud);
     bandRoom(ctx, loud, ctx.destination);
     const band = new Band(ctx, out);
-    const tune: Performance = t.def === CRAB_TUNE ? crabPerformance() : arrange(t.def);
+    const tune: Performance = crabPiece(t.def) ?? arrange(t.def);
     for (const c of tune.cues) if (due(c.at)) c.play(band, t.at + c.at - from);
   }
 }

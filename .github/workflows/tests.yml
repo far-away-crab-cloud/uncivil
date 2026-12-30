@@ -45,7 +45,7 @@ jobs:
           path: test-times.json
           key: test-times-${{ github.run_id }}-${{ github.run_attempt }}
 
-  # Both wars in one game, (Un)Civilisation: its types, then the tests of both and its own (game/tests)
+  # Both wars in one game, (Un)Civilization: its types, then the tests of both and its own (game/tests)
   joined:
     name: Vitest, all eras
     runs-on: ubuntu-latest

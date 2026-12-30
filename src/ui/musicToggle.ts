@@ -68,7 +68,7 @@ import { addColorChoice } from './colorChoice';
 import { openLabelBox, type LabelKinds } from './labelBox';
 import { labelKinds } from './labelKinds';
 import { ADVANCED_RULES, FIXED_RULES, LOOSE_RULES, RETIRED_RULES, type AdvancedRule } from '../engine/rules';
-import { STYLE_NAMES } from '@setting/ui/armySets';
+import { STYLE_NAMES, UNIT_STYLES } from '@setting/ui/armySets';
 import { BATTLES } from '@setting/scenario';
 import { hasHistory } from '../engine/history';
 import { openArmyStyle } from './armyStyle';
@@ -213,7 +213,7 @@ const HELP: Record<string, string> = {
   Sounds: 'Tick to hear the sounds of battle (or press {sounds}), and slide to set how loud they are.',
   Speech: 'How loud the spoken dialog and shouted orders are.',
   'Dialog voices': 'Mumbling: each character speaks a made-up language. Speech: the browser reads the real line aloud. Off: the lines are only shown. Press {voices} in a battle to switch.' + (appleTouch ? ` ${RINGER}` : ''),
-  'Army style': 'How the units of both armies look: the original figures, eleven other sets from realistic to comical, or wargame counters with NATO-style symbols. Click to see every unit in each of them.',
+  'Army style': `How the units of both armies look: ${UNIT_STYLES.length > 3 ? 'the original figures, eleven other sets from realistic to comical' : 'cartoon soldiers with big heads'}, or wargame counters with NATO-style symbols. Click to see every unit in each of them.`,
   'Terrain style': 'How the ground looks: the original, or one of fourteen others, most of them made to go with an army style. Click to see a small map in each of them.',
   'Auto dialog': 'Dialog moves on by itself, without a click. A bar under the dialog box shows when the next line comes.',
   'Dialog speed': 'How long each line of dialog stays up when Auto dialog is on: 3 to 7 seconds.',
@@ -245,7 +245,7 @@ const HELP: Record<string, string> = {
   'Advanced rules': 'Optional extra rules and Annihilation, and at the bottom what is there for testing. Choose which ones a new battle or campaign uses. A battle or campaign keeps the ones it began with.',
 };
 
-/** A tick box centred on (cx, cy), in `layer`. Clicking it calls `toggle`, unless it is locked (greyed out). `reach` is how much of what lies from the box to its right counts as the box. */
+/** A tick box centered on (cx, cy), in `layer`. Clicking it calls `toggle`, unless it is locked (grayed out). `reach` is how much of what lies from the box to its right counts as the box. */
 function tickBox(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, cx: number, cy: number, get: () => boolean, toggle: () => void, locked = false, reach = { w: 28, h: 28 }) {
   const plain = scene.add.graphics();
   const box = icon(scene, 'box', cx, cy);
@@ -376,7 +376,7 @@ export interface FixedRules {
 
 /** In a battle: the rules it started with, and a way to redraw it after the look of things changed. */
 export interface BattleHooks extends FixedRules {
-  /** Whether the battle has a record of where its units really went: without one, Historical mode is greyed out. */
+  /** Whether the battle has a record of where its units really went: without one, Historical mode is grayed out. */
   history: boolean;
   refresh: () => void;
   /** Ends the battle, once the player has said so again. */
@@ -385,7 +385,7 @@ export interface BattleHooks extends FixedRules {
   labels: () => LabelKinds;
 }
 
-/** Words to pick one of, in a row from x, each `segW` wide and centred on cy. Returns a redraw function. */
+/** Words to pick one of, in a row from x, each `segW` wide and centered on cy. Returns a redraw function. */
 function pickWords<T>(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, x: number, cy: number, segW: number, options: [T, string][], get: () => T, set: (v: T) => void, reach = 28) {
   const pick = scene.add.graphics();
   const words = options.map(([v, name], i) => {
@@ -422,7 +422,7 @@ function sidePanel(scene: Phaser.Scene, right: number, y: number, w: number, h: 
   const layer = scene.add.container(0, 0);
   const backing = scene.add.rectangle(x, y, w, h, 0x000000, 0).setOrigin(0).setInteractive();
   backing.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => ev.stopPropagation());
-  layer.add([backing, dialogPanel(scene, x, y, w, h), plaque(scene, x + w / 2, y, title, 'brown', { centred: true })]);
+  layer.add([backing, dialogPanel(scene, x, y, w, h), plaque(scene, x + w / 2, y, title, 'brown', { centered: true })]);
   return { layer, x };
 }
 
@@ -448,8 +448,8 @@ function optionRows(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, he
     pickWords(scene, layer, left, cy, Math.floor((right - 26 - left) / options.length), options, get, set);
   };
 
-  /** A labelled on/off switch. */
-  /** A switch. With `without`, the reason it can't be used here, it is greyed out and its note says why. */
+  /** A labeled on/off switch. */
+  /** A switch. With `without`, the reason it can't be used here, it is grayed out and its note says why. */
   const addSwitch = (py: number, name: string, get: () => boolean, set: (on: boolean) => void, without?: string) => {
     const px = x + SLIDER_X;
     const state = valueText(py);
@@ -531,7 +531,7 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
   const layer = scene.add.container(0, 0).setDepth(DEPTH + 10);
   const backing = scene.add.rectangle(x, y, w, h, 0x000000, 0).setOrigin(0).setInteractive();
   backing.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => ev.stopPropagation());
-  layer.add([backing, dialogPanel(scene, x, y, w, h), plaque(scene, x + w / 2, y, 'Options', 'brown', { centred: true })]);
+  layer.add([backing, dialogPanel(scene, x, y, w, h), plaque(scene, x + w / 2, y, 'Options', 'brown', { centered: true })]);
   for (const ly of lines) layer.add(scene.add.rectangle(x + 26, ly, w - 52, 1, 0x8a97bd).setOrigin(0));
   const crabHead = scene.add.text(x + w / 2, lines[lines.length - 1], ' Crabs ', { ...lettering(12, 'bold'), color: '#55607f', backgroundColor: '#fffdf0' }).setOrigin(0.5);
   layer.add(crabHead);
@@ -810,7 +810,7 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
     const bh = words.height + 90;
     const by = (H - bh) / 2 + 10;
     words.setY(by + 48);
-    box.add([cover, dialogPanel(scene, 160, by, 960, bh), plaque(scene, 640, by, name, 'brown', { size: 24, centred: true }), words]);
+    box.add([cover, dialogPanel(scene, 160, by, 960, bh), plaque(scene, 640, by, name, 'brown', { size: 24, centered: true }), words]);
     layer.add(box);
   };
 

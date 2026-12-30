@@ -1,6 +1,7 @@
 // An army on the day of a battle, laid out for the Units screen: a lane for each corps, its divisions in it, and their
 // brigades beside them. Only the arrangement is here; src/ui/armyView.ts draws it.
 
+import type { Side } from '../engine/types';
 import { menOf } from './men';
 import { isArmy } from '@setting/scenario/formationNames';
 import { aloneIn, formations, levelOfUnit, type Day, type Formation, type Post } from '@setting/scenario/orderOfBattle';
@@ -101,6 +102,23 @@ export function wallOf(days: (f: Formation) => Day[]): Formation[] {
       .sort((a, b) => Number(b.days > 1) - Number(a.days > 1) || (a.days > 1 ? b.days - a.days : place(a.army) - place(b.army)));
   }
   return wall.map((w) => w.army);
+}
+
+/** The armies of a side that are kept together under one name. */
+export interface Others {
+  side: Side;
+  armies: Formation[];
+}
+
+/** With more armies than this in a list, those that fought once are not in it by themselves. */
+const MANY = 20;
+
+/** The armies of one war as they are listed: the ones that count, and of a war with very many the other commands, a garrison, a district or an army of a single battle, by side. */
+export function sorted(armies: Formation[], days: (f: Formation) => Day[]): { main: Formation[]; others: Others[] } {
+  const small = (f: Formation) => kindOf(f) === 'Garrison or district' || days(f).length < 2;
+  if (armies.length <= MANY || armies.every(small)) return { main: armies, others: [] };
+  const others = [...new Set(armies.map((f) => f.side))].map((side) => ({ side, armies: armies.filter((f) => f.side === side && small(f)) }));
+  return { main: armies.filter((f) => !small(f)), others: others.filter((o) => o.armies.length) };
 }
 
 /** The commanders over the days, each with the first and the last of an unbroken run. */

@@ -128,7 +128,7 @@ the turn limit, or stars that ask for more.
   A place that is held ends the battle for the holder however little is left to hold it, so the attacker has to go for the objective from the
   first turn and not for the army.
 - *The same day, after 0.20.2, the last two battles as the Confederates:* Sailor's Creek won on turn 9 of 12 with six units away, Appomattox on
-  turn 7 of 9 with five away and 20% of the army left. A retreat that succeeds is a win, and the surrender is told afterwards. Again with the
+  turn 7 of 9 with five away and 20% of the army left. A retreat that succeeds is a win, and the surrender is told afterward. Again with the
   standard rules and Morale: Sailor's Creek lost on turn 10 with five away of the six needed, Appomattox won on turn 6 with five away and 36% left.
 
 - *December 2026, Easy:* won Malvern Hill and Gaines' Mill, the latter at a cost of 86% of the

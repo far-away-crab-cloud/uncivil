@@ -2,7 +2,7 @@
 // cartoons drawn with Phaser Graphics for the others. Each officer is loosely based on how the real person looked
 // at the time: give a new character an entry in the war's LOOKS (@setting/ui/portraitLooks) to style them.
 //
-// Drawn on a 104 x 132 card centred on (0, 0). The face sits around (0, -10),
+// Drawn on a 104 x 132 card centered on (0, 0). The face sits around (0, -10),
 // and `w` below is always half the width of the head.
 
 import { CRAB_FACE } from './crab';
@@ -33,7 +33,7 @@ const PAPERS_KEY = 'newspapers';
 const PAPERS_URL = PICTURES.narrator;
 const PAPER_W = 66;
 const PAPER_H = 48;
-/** The narrator's newspaper, centred on (x, y): a different one from turn to turn. Null if the pictures did not load. */
+/** The narrator's newspaper, centered on (x, y): a different one from turn to turn. Null if the pictures did not load. */
 export function makeNewspaper(scene: Phaser.Scene, battleId: string, turn: number, x: number, y: number): Phaser.GameObjects.Container | null {
   if (!scene.textures.exists(PAPERS_KEY)) return null;
   const pages = FRONT_PAGES[battleId] ?? FRONT_ANY;
@@ -102,7 +102,7 @@ type Pt = [number, number];
 
 const vec = (p: Pt[]) => p.map(([x, y]) => new Phaser.Math.Vector2(x, y));
 const mirror = (p: Pt[]): Pt[] => p.map(([x, y]): Pt => [-x, y]);
-/** Right-hand half of an outline, listed from its top centre round to its bottom centre, made whole. */
+/** Right-hand half of an outline, listed from its top center round to its bottom center, made whole. */
 const both = (p: Pt[]): Pt[] => [...p, ...mirror(p).reverse()];
 
 /** Round off a closed outline: a curve through the midpoint of every edge. */
@@ -243,7 +243,7 @@ function drawFace(g: G, w: number, look: Look) {
 }
 
 function drawFeatures(g: G, look: Look) {
-  // mouth: clear of the moustache, over any beard
+  // mouth: clear of the mustache, over any beard
   if (!look.moustache) stroke(g, [[-6, 9], [0, 10], [6, 8.5]], INK, 1.6);
   else if (look.beard && look.beard !== 'whiskers' && look.beard !== 'sideburns') g.fillStyle(0xb5654f, 1).fillEllipse(0, 9.5, 8, 2.8);
   else stroke(g, [[-5, 11], [0, 11.6], [5, 11]], INK, 1.4);
@@ -355,7 +355,7 @@ function drawCartoon(g: G, ch: Character, side: Character['side']) {
   if (look.hat) drawHat(g, w, look, COATS[side]);
 }
 
-/** A speaker's portrait card, `height` pixels tall and centred on (x, y). */
+/** A speaker's portrait card, `height` pixels tall and centered on (x, y). */
 export function makePortrait(scene: Phaser.Scene, ch: Character, x: number, y: number, height: number): Phaser.GameObjects.Container {
   const c = scene.add.container(x, y);
   const g = scene.add.graphics();

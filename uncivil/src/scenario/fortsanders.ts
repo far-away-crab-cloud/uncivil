@@ -145,7 +145,7 @@ export const FORT_SANDERS: Scenario = {
     { id: 'bghumphreys', name: 'Benjamin G. Humphreys', title: 'Brig. Gen., Mississippi Brigade', side: 'confederate', units: ['c_13ms', 'c_17ms', 'c_18ms', 'c_21ms'] },
     { id: 'gbryan', name: 'Goode Bryan', title: 'Brig. Gen., Georgia Brigade', side: 'confederate', units: ['c_51ga', 'c_53ga', 'c_10ga'], at: { x: 2, y: 2 } },
     { id: 'mjenkins', name: 'Micah Jenkins', title: "Brig. Gen., Hood's Division", side: 'confederate', units: ['c_8ga', 'c_11ga', 'c_59ga'], at: { x: 10, y: 0 } },
-    { id: 'alexander', name: 'E. Porter Alexander', title: 'Lt. Col., artillery', side: 'confederate', units: ['c_parker', 'c_moody'] },
+    { id: 'porter-alexander', name: 'E. Porter Alexander', title: 'Lt. Col., artillery', side: 'confederate', units: ['c_parker', 'c_moody'] },
     { id: 'narrator', name: 'November 1863', title: '', side: 'neutral' },
   ],
 
@@ -235,9 +235,9 @@ export const FORT_SANDERS: Scenario = {
       trigger: 'turnStart',
       when: (s) => s.active === 'confederate' && s.turn === 2 && !!(at(s, 'c_parker') || at(s, 'c_moody')),
       lines: [
-        { speaker: 'alexander', text: 'I have spent three days aiming these cannon at Fort Sanders, General Longstreet. Then last night you made it a surprise attack, and we hardly fired.', to: 'longstreet' },
-        { speaker: 'longstreet', text: 'And, Colonel Alexander?', to: 'alexander' },
-        { speaker: 'alexander', text: 'The Yankees do not seem surprised, sir.', to: 'longstreet' },
+        { speaker: 'porter-alexander', text: 'I have spent three days aiming these cannon at Fort Sanders, General Longstreet. Then last night you made it a surprise attack, and we hardly fired.', to: 'longstreet' },
+        { speaker: 'longstreet', text: 'And, Colonel Alexander?', to: 'porter-alexander' },
+        { speaker: 'porter-alexander', text: 'The Yankees do not seem surprised, sir.', to: 'longstreet' },
       ],
     },
     {

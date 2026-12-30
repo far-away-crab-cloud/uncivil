@@ -8,7 +8,7 @@ here changes, change it here in the same commit.
 
 - **Bright and bold, like a handheld game.** Everything has a thick navy edge (`EDGE`) and a hard shadow. Buttons are plates that lean to the
   right, with a darker lip at the foot (`drawPlate`); panels are cream with round corners (`panel`), dialog boxes have a blue frame, and headings sit on plaques.
-  Quiet blue and red stripes are behind the menus (`drawBackdrop`); the main menu has the bright ones, with the two generals, Grant and Lee. A game may have a picture of its own over the whole main menu instead (`scene` in its `ui/pictures.ts`), as (Un)Civilisation has: the name goes over it, the buttons in one or two rows under the faces, and nothing may stand over a face, on a phone neither. The colors are in
+  Quiet blue and red stripes are behind the menus (`drawBackdrop`); the main menu has the bright ones, with the two generals, Grant and Lee. A game may have a picture of its own over the whole main menu instead (`scene` in its `ui/pictures.ts`), as (Un)Civilization has: the name goes over it, the buttons in one or two rows under the faces, and nothing may stand over a face, on a phone neither. The colors are in
   `src/ui/theme.ts` and `LOOKS` in `src/ui/widgets.ts`, and `uncivil/art/build_interface.py` makes the pieces. No brown, no wood.
 - **One pixel lettering** everywhere, through `lettering(size)`. Only newspaper headlines have a face of their own.
 - The screen is 1280 by 720 in the game's own measure, whatever the window. The map is on the left, with the side panel to
@@ -40,8 +40,10 @@ here changes, change it here in the same commit.
 - **Play game** and **Archives** open a second column with **Back** at the end. Archives is what there is to read: Units (the order of battle), Unit types, People, Places,
   Sound, Newspapers, Replays.
 - A unit whose army's commander is with it in person (`inPerson` on the character) has a crown on its head on the map, never over the face (`headOf`), unless its figure wears one already (`wearsCrown`), and one at the end of the head of its panel, and a line "In person:" with his name where the unit's own leader is somebody else.
-- An option that has nothing to act on is greyed out, reads "none", and its note says why: Historical mode in a battle with no record of where its units went.
-- **Sound** has two tabs after its name, Music and Sound effects. The effects are listed by what makes them, the war's kinds of units first and then what happens in a battle, with only what that war has (`src/audio/soundList.ts`); a recording with several takes has a button for each beside Play, and what a kind lays over its attack (`over` in its look) is a row of its own.
+- An option that has nothing to act on is grayed out, reads "none", and its note says why: Historical mode in a battle with no record of where its units went.
+- **In a game with eras, the era is the first box at the top left** of the main menu, the Archives and Achievements (`EraBox` in `src/ui/eraBox.ts`), with "All eras" and a count in brackets after each name; tabs beside it have counts too, but on a phone. An empty tab is not shown.
+- **The way back is the first button from the left**, in the menus as well.
+- **Music and Sound** has two tabs, Music and Sound effects. The effects are listed by what makes them, the war's kinds of units first and then what happens in a battle, with only what that war has (`src/audio/soundList.ts`); a recording with several takes has a button for each beside Play, and what a kind lays over its attack (`over` in its look) is a row of its own.
 - **A screen opened from a second column has Back before Main menu**, at the bottom left: Back goes to where the player came from, a step at a time, as Esc does, and ends at that column of the main menu (`wayOut` in `src/ui/wayOut.ts`). A screen opened from the main menu itself has Main menu alone. On a phone the one arrow at the top left is Back.
 - On a menu screen, **Main menu** is at the bottom left, **Options** as large at the top right (`MENU_OPTIONS`), and the name of the screen at the top left, with its tabs and
   the magnifying glass after it.
@@ -98,7 +100,7 @@ here changes, change it here in the same commit.
 - The map shows the battles fought and those that can be fought next. A battle that was fought has the stars it earned over it, and says the real
   number when it is pointed at. Who won it is a square or a circle as well as a color.
 - The description pane has the story, then **Conditions and Weather**, which must match what the battle does.
-- A battle that ended otherwise than the real one says so afterwards, and what really happened. It is not repeated in the description of the next one.
+- A battle that ended otherwise than the real one says so afterward, and what really happened. It is not repeated in the description of the next one.
 - **The timeline has both sides' campaigns:** the armies of the side that is being looked at in rows at the top, the other side's at the bottom, and between them every battle of them all with its name, on a thin line from the one to the other (`drawTimeline` in `src/ui/timeline.ts`). The bar of the campaign that is being looked at is gold, and its months are a gold band with a dark edge through every row; its battles have their names in bold, the others in gray. A row says whose army it is by a square (Union) or a circle (Confederate) before its name. Names that would run into each other go on lines of their own (`nameLines` in `src/ui/timelineNames.ts`); with many armies listed there is no room for names, and pointing at a bar or between the rows names the battles there. A click on a bar of either side opens that campaign.
 - Only what is open can be chosen. What is still to come is in gray, also in the list of results. A campaign that is not offered for now is not listed at all.
 - A campaign says how it stands in the same words wherever it is listed (`campaignState` in `src/ui/campaignWords.ts`): **Locked**, with the campaign to finish first, **Not started**, **Active**, or how it finished. Its battles are counted the same way before it is begun as after: 0/8, then 3/8.
@@ -153,7 +155,7 @@ here changes, change it here in the same commit.
   and the places under it.
 - A phone has all the objectives in one line. When it does not fit it gets fewer words, never letters too small to read: `shortGoal` in `src/ui/goalLine.ts`.
 - Where a ship decides the battle, the objective says what the player has to do about her: "Sink her to win" or "You lose if she sinks", and on a phone "Sink CSS Tennessee (10/10)" (`src/ui/goalLine.ts`).
-- **The arrow keys, and the arrows over End Turn, go only to units that still wait for an order** (`nextInOrder`), and are greyed out when none does.
+- **The arrow keys, and the arrows over End Turn, go only to units that still wait for an order** (`nextInOrder`), and are grayed out when none does.
 - **After an order that ends a unit's turn, the nearest unit that still waits for one is selected** (`nextToOrder`), unless **Go to the next unit** is off in the options. Not in the tutorial, and not while a dialog is up. Undo selects the unit whose order was taken back, by the same option: it is the one to give other orders to.
 - **What happened while the player could only watch is marked on the map** when the turn begins: health lost and units gone, until the first order. The marks step aside while a unit is chosen, and never cover the ! of a unit still to act.
 - Skulls on a tile mean that whoever stands there takes more damage, stars that they take less.

@@ -80,7 +80,7 @@ test('a line that is dropped at once is said to be silent at once, and only once
   expect(silent).toHaveBeenCalledTimes(1);
 });
 
-test('a line stopped before it begins, as when the player goes on, is not mumbled afterwards', async () => {
+test('a line stopped before it begins, as when the player goes on, is not mumbled afterward', async () => {
   const { say, stopSaying, BEGINS_WITHIN } = await load();
   const silent = vi.fn();
   say('Forward!', voice, 1, silent);

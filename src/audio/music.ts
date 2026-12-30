@@ -5,17 +5,17 @@
 import { arrange, type Performance } from './arrange';
 import { Band } from './band';
 import { patter } from './brevet';
-import { crabPerformance, CRAB_TUNE } from '@setting/audio/crabTune';
+import { CRAB_TUNE } from '@setting/audio/crabTune';
 import { fieldMusic } from './fieldMusic';
 import { loudness } from '../ui/settings';
 import { loneBugle, parlor } from './parlor';
 import { Players } from './players';
 import { stringBand } from './stringBand';
 import type { Tape } from './tape';
-import type { Side } from '../engine/sides';
-import { CAMPAIGN_TUNE, CAMPAIGN_TUNES, COSTLY_TUNE, DEFEAT_TUNE, IDLE_TUNE, MARCHES, MENU_TUNES, SUNG, TITLE_TUNE } from '@setting/audio/tunes';
+import { FIRST, type Side } from '../engine/sides';
+import { CAMPAIGN_TUNE, CAMPAIGN_TUNES, COSTLY_TUNE, DEFEAT_TUNE, IDLE_TUNE, MARCHES, MENU_TUNES } from '@setting/audio/tunes';
 import { ownBand } from '@setting/audio/ownBand';
-import { PLAYED_TUNES } from './allTunes';
+import { ALL_TUNES, crabPiece, isCrabTune, OPENING_SET } from './allTunes';
 import type { TuneDef } from './tune';
 import { store } from '../store';
 
@@ -25,13 +25,12 @@ type Playlist = GameList | 'chosen';
 export type GameList = 'title' | 'idle' | 'campaign' | 'battle' | 'crab' | 'defeat' | 'costly';
 export type { Side };
 
-/** Every tune in the game. */
-export const ALL_TUNES: TuneDef[] = [...PLAYED_TUNES, ...SUNG, CRAB_TUNE];
+export { ALL_TUNES };
 
 export const perform = (def: TuneDef) => (def.style === 'own' ? ownBand(def) : def.style === 'patter' ? patter() : def.style === 'bugle' ? loneBugle(def) : def.style === 'parlor' ? parlor(def) : def.style === 'strings' ? stringBand(def) : fieldMusic(def));
 
 /** Seconds a tune lasts as the game plays it. For the crab's, one time round. */
-export const tuneLength = (def: TuneDef) => (def === CRAB_TUNE ? crabPerformance() : perform(def)).length;
+export const tuneLength = (def: TuneDef) => (crabPiece(def) ?? perform(def)).length;
 
 const LOOKAHEAD = 0.6; // seconds of audio scheduled ahead
 const TICK_MS = 120;
@@ -61,6 +60,8 @@ class MusicPlayer {
   private side: Side | null = null;
   private place: string | null = null;
   private ahead: (() => Side | null) | null = null;
+  /** The first side of the era that the list was made in: each era has tunes of its own. */
+  private era: Side | null = null;
   private lastTune: TuneDef | null = null;
   private orderIndex = 0;
   /** Current tune and where we are in it. */
@@ -194,7 +195,8 @@ class MusicPlayer {
   play(list: GameList, side: Side | null = null, ahead: (() => Side | null) | null = null, place: string | null = null) {
     if (this.tape) return this.tape.play(list, side, ahead, place);
     this.ahead = ahead;
-    if (this.playlist === list && (list !== 'battle' || this.side === side) && (this.place === place || !tuneOf(place))) return;
+    if (this.playlist === list && (list !== 'battle' || this.side === side) && (this.place === place || !tuneOf(place)) && (list === 'title' || this.era === FIRST)) return;
+    this.era = FIRST;
     this.side = side;
     this.place = place;
     this.start(list, listOf(list, side, place));
@@ -254,7 +256,7 @@ class MusicPlayer {
       this.order = marches(this.side);
       this.orderIndex = 0;
     }
-    this.tune = def === CRAB_TUNE ? crabPerformance() : this.players ? this.sampled(def, this.players) : arrange(def);
+    this.tune = crabPiece(def) ?? (this.players ? this.sampled(def, this.players) : arrange(def));
     this.applyVolume();
     this.tuneStart = this.ctx!.currentTime + 0.3;
     this.cueIdx = 0;
@@ -281,7 +283,7 @@ class MusicPlayer {
       this.cueIdx++;
     }
 
-    if (tune.def === CRAB_TUNE && this.cueIdx >= tune.cues.length) {
+    if (isCrabTune(tune.def) && this.cueIdx >= tune.cues.length) {
       // the boss music goes round again with no gap, right on the beat
       this.tuneStart += tune.length;
       this.cueIdx = 0;
@@ -329,7 +331,7 @@ export function listOf(list: GameList, side: Side | null, place: string | null =
 function tunesOf(list: GameList, side: Side | null): TuneDef[] {
   switch (list) {
     case 'title':
-      return [TITLE_TUNE, ...shuffle([...MENU_TUNES])];
+      return [OPENING_SET.TITLE_TUNE, ...shuffle([...OPENING_SET.MENU_TUNES])];
     case 'campaign':
       return [CAMPAIGN_TUNE, ...shuffle([...CAMPAIGN_TUNES, ...MENU_TUNES])];
     case 'idle':

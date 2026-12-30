@@ -2,9 +2,18 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.3.0
+
+- **Pick an era on the main menu**, at the top left. The Archives and Achievements show that era, or all of them, with a count beside each. Every one of their screens has the same choice.
+- **Units:** a war with very many armies lists its garrisons, districts and armies of one battle together, under **Other Union commands** and **Other Confederate commands**.
+- **People** has a tab for each people of the era: Union and Confederate, Macedonian, Persian and Greek, Roman and Carthaginian.
+- **Dispatches** has the newspapers of the Civil War and the scrolls of the ancient wars together. **Music and Sound** has the tunes of every era.
+- **Army style is Big heads or NATO counters**, in every era. Everybody begins with Big heads again.
+- **The enemy is routed at the end of the tutorial.**
+
 ## 2.2.0
 
-- **Most Uncivil and Rather Ancient are one game: (Un)Civilisation.** It has the wars of Alexander, of Rome and Carthage, and the American Civil War. Rather Ancient is no longer at an address of its own.
+- **Most Uncivil and Rather Ancient are one game: (Un)Civilization.** It has the wars of Alexander, of Rome and Carthage, and the American Civil War. Rather Ancient is no longer at an address of its own.
 - **One list of campaigns** for all wars and both sides, the oldest first. Select battle has every battle in the same order.
 - **The ! on units that can still act** shows once you press End turn with some of them left. **Always show action alert**, under Colors and UI in the Options, shows it all through your turn.
 - **The old random battles are gone**, also those that were saved. New ones are planned.
@@ -54,7 +63,7 @@ The major changes to how the game plays, by version, the latest first. The main 
 - **Some generals fight in their own way.** McClellan at Antietam wants twice the enemy's strength before he attacks, waits longer, and keeps a quarter of his men back. Hood at Atlanta, Jonesborough and Franklin attacks sooner, and with fewer men.
 - **Show commander orders**, under Testing in the Advanced rules, puts on the map what he tells each unit.
 - Orders that a battle gives its units still come first, so armies that held their ground in history still do.
-- **Move, for several units at once.** They go as far as they can this turn towards the place you click, and then wait for new orders. March still takes them all the way.
+- **Move, for several units at once.** They go as far as they can this turn toward the place you click, and then wait for new orders. March still takes them all the way.
 - **Routes of marching units** are on the map only for a unit that you select or point at, and no longer for the whole army at once.
 
 ## 1.26.0
@@ -207,7 +216,7 @@ The major changes to how the game plays, by version, the latest first. The main 
 
 ## 1.1.11
 
-- **Historical mode is greyed out where a battle has no record of the real moves.** Gaugamela and the other battles of Rather Ancient have none yet.
+- **Historical mode is grayed out where a battle has no record of the real moves.** Gaugamela and the other battles of Rather Ancient have none yet.
 
 ## 1.1.10
 
@@ -225,7 +234,7 @@ The major changes to how the game plays, by version, the latest first. The main 
 ## 1.1.0
 
 - **A second game on the same engine: Rather Ancient**, at uncivil.zaptillion.net/macedon/. Its first battle is Gaugamela, October 331 BC, led as Alexander or as Darius, with a lesson before it and big-head cartoon art only.
-- **Eleven kinds of ancient unit, and three rules for them.** A phalanx takes 30% less damage from the tile in front of it, and more from its side and rear. Scythed chariots do full damage in their first attack and 25% of it afterwards. Horses fear elephants: 2 less Nerve for a mounted enemy beside one, and a routed elephant runs through its own side's units beside it. No unit of the Civil War has any of the three.
+- **Eleven kinds of ancient unit, and three rules for them.** A phalanx takes 30% less damage from the tile in front of it, and more from its side and rear. Scythed chariots do full damage in their first attack and 25% of it afterward. Horses fear elephants: 2 less Nerve for a mounted enemy beside one, and a routed elephant runs through its own side's units beside it. No unit of the Civil War has any of the three.
 - **A unit an army cannot fight on without.** A battle can name one for either side: the army loses at once when it is destroyed, and where the battle says so, when it is routed. The Persians at Gaugamela and Issus lose when the King's Kinsmen run, as they did when the Great King fled. No battle of the Civil War has one.
 - **One rain note on a unit's card** instead of two.
 

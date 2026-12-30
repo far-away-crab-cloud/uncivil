@@ -69,7 +69,7 @@ export const SITE_WORDS: SiteWords = {
   battle: {
     onMap: (b) => `${sideIn(b, 'macedon').name} and ${sideIn(b, 'persia').name} units`,
     units: 'Each unit stands for a part of the real army, as far as the ancient writers tell it, with the officer who led it where one is named and the commander it was under.',
-    afterwards: 'In the game the battle may end differently, and a scroll reports your result afterwards.',
+    afterward: 'In the game the battle may end differently, and a scroll reports your result afterward.',
   },
   homePicture: (fought) => `${NAME}, a pixel art tactics game of ancient battles: the map of ${fought} on turn 1, with units of both armies, the objectives and the side panel.`,
   rules: {

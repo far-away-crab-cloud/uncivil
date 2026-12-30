@@ -3,7 +3,7 @@ import { SOUND_TABS, soundTabs } from './SoundsScene';
 import * as Phaser from 'phaser';
 import { ALL_TUNES, music, tuneLength } from '../audio/music';
 import { BREVET_TUNE } from '../audio/brevet';
-import { CRAB_TUNE } from '@setting/audio/crabTune';
+import { isCrabTune, tunesIn } from '../audio/allTunes';
 import { brevetSong } from '../ui/brevetSong';
 import type { TuneDef } from '../audio/tune';
 import { sfx } from '../audio/sfx';
@@ -26,8 +26,9 @@ import { buttonEnds, makeButton, markButton, makeScrollbar, panel, type Scrollba
 import { onTap } from '../ui/touch';
 import { onAction } from '../ui/controls';
 import { SIDES, SIDE, tabOf } from '../engine/sides';
-import { ERAS, eraOf, livedIn } from '../war/eras';
-import { EraBox, eraShown } from '../ui/eraBox';
+import type { Side } from '../engine/types';
+import { crowdsOf, ERAS, eraOf, eraShown, livedIn, type Crowd } from '../war/eras';
+import { EraBox } from '../ui/eraBox';
 
 const FAINT = '#55607f';
 
@@ -60,12 +61,11 @@ function phoneLayout(phone: PhoneScreen): Layout {
 }
 const WHERE = { menus: 'Menus', idle: 'Main menu', campaign: 'Campaign map', battle: 'Battles', defeat: 'After a defeat', costly: 'After a costly battle' };
 
-/** What is on the screen: a tab of the people, or the places or the music, which have screens of their own without tabs. */
-type Shelf = Tab | 'all' | 'places' | 'music';
-const sideOf = (tab: Shelf) => SIDES.find((s) => s === tab);
-const TABS: [Shelf, string][] = [
+/** What is on the screen, 'all', 'places' or 'music', or a tab of the people: by its name in a game with eras, or the places or the music, which have screens of their own without tabs. */
+type Shelf = Crowd['name'];
+const TABS: [Tab | 'all', string][] = [
   ['all', 'All'],
-  ...SIDES.map((s): [Shelf, string] => [s, tabOf(s)]),
+  ...SIDES.map((s): [Tab, string] => [s, tabOf(s)]),
   ['politicians', 'Politicians'],
   ['people', 'Others'],
 ];
@@ -94,6 +94,8 @@ class ShelfScene extends Phaser.Scene {
   private grid: Phaser.GameObjects.Container | null = null;
   private detail: Phaser.GameObjects.Container | null = null;
   private eras: EraBox | null = null;
+  /** The tabs of the era that is shown. */
+  private row1: Phaser.GameObjects.GameObject[] = [];
   /** Chamberlain singing, over his page. */
   private song: Phaser.GameObjects.Container | null = null;
 
@@ -125,7 +127,7 @@ class ShelfScene extends Phaser.Scene {
     const phone = (this.phone = phoneScreen(this));
     this.at = phone ? phoneLayout(phone) : DESKTOP;
     drawBackdrop(this, phone);
-    this.heading = phone ? null : drawHeading(this, { people: 'People', places: 'Places', music: 'Sound' }[this.kind]);
+    this.heading = phone ? null : drawHeading(this, { people: 'People', places: 'Places', music: 'Music and Sound' }[this.kind]);
     music.play('title');
     const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, 206, GAME_H - 52, () => sfx.speak('Form line of battle!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 }), undefined, { size: MENU_OPTIONS, button: !phone });
     const off = music.onChange(() => {
@@ -143,7 +145,8 @@ class ShelfScene extends Phaser.Scene {
       changed: () => this.fromTheTop(),
     });
     this.eras = null;
-    if (ERAS.length && this.kind !== 'music') this.drawEras(phone, options);
+    this.row1 = [];
+    if (ERAS.length) this.drawEras(phone, options);
     else if (this.kind === 'people') this.drawTabs(phone, options);
     else {
       const back = () => toColumn(this, 'intel');
@@ -151,13 +154,13 @@ class ShelfScene extends Phaser.Scene {
         // the Sound screen has a second tab, the sound effects, which is a screen of its own (SoundsScene)
         const effects = this.kind === 'music' ? [{ label: 'Effects', w: 176, go: () => this.scene.start('sounds') }] : [];
         this.finderAt = { x: phone.left + 220, y: 13, w: phone.w - 220 - 10 - 232 - 78 - 2 * 12 - (effects.length ? 188 : 0), h: 58 };
-        this.heading = phoneBar(this, phone, this.kind === 'places' ? 'Places' : 'Sound', { label: 'Menu', w: 196, picture: 'back', go: back }, [
+        this.heading = phoneBar(this, phone, this.kind === 'places' ? 'Places' : 'Music and Sound', { label: 'Menu', w: 196, picture: 'back', go: back }, [
           ...effects,
           { label: '', w: 78, picture: 'magnifier', go: () => this.finder.toggle() },
           { label: 'Options', w: 232, picture: 'gear', go: () => options.toggle(0, 0) },
         ]);
       } else {
-        this.finderAt = { x: 32, y: 18, w: 210, h: 44 };
+        this.finderAt = { x: 32, y: 18, w: this.kind === 'music' ? 366 : 210, h: 44 };
         // on the Sound screen the two tabs come first, then the magnifying glass
         if (this.kind === 'music') soundTabs(this, 'music');
         this.finder.button(this.kind === 'music' ? SOUND_TABS.x + SOUND_TABS.music + SOUND_TABS.effects + 2 * SOUND_TABS.gap : 256, 18, 44, 44);
@@ -180,6 +183,7 @@ class ShelfScene extends Phaser.Scene {
     });
     this.tuneBar = makeScrollbar(this, sx, sy, sh, {
       total: 1,
+      paused: () => !!this.eras?.open,
       visible: this.at.tuneRows,
       onScroll: (row) => {
         this.tuneRow = row;
@@ -196,19 +200,58 @@ class ShelfScene extends Phaser.Scene {
     this.fromTheTop();
   }
 
-  /** In a game that has eras: a select box for them, in place of the tabs, with the magnifying glass after it. */
+  /** How many this screen has of an era, whatever was searched for. */
+  private inEra(era: string | null): number {
+    if (this.kind === 'music') return this.allTunes(era).length;
+    if (this.kind === 'places') return this.places.filter((p) => !era || p.battles.some((b) => eraOf(b.id) === era)).length;
+    return era ? this.ofEra('all', era).length : this.people.length;
+  }
+
+  /** In a game that has eras: a select box for them, with the magnifying glass after it, and then the tabs. */
   private drawEras(phone: PhoneScreen | null, options: ReturnType<typeof addAudioControls>) {
     const at = (this.finderAt = phone ? { x: phone.left + PHONE_END, y: 7, w: 380, h: 70 } : { x: 30, y: 18, w: 370, h: 44 });
-    this.eras = new EraBox(this, at, !!phone, () => this.fromTheTop());
-    this.finder.button(at.x + at.w + 8, at.y, phone ? 70 : 44, at.h, phone ? 2 : 1);
+    const glass = phone ? 70 : 44;
+    const tabs = () => {
+      for (const o of this.row1) o.destroy();
+      const before = new Set(this.children.list);
+      if (this.kind === 'people') {
+        this.tab = 'all';
+        const x = at.x + at.w + glass + 20;
+        this.tabRow({ x, y: at.y, w: (phone ? phone.right - PHONE_END - 4 : MENU_OPTIONS.x - 4) - x, h: at.h }, !!phone);
+        this.heading?.setVisible(!eraShown());
+      }
+      this.row1 = this.children.list.filter((o) => !before.has(o));
+    };
+    this.eras = new EraBox(this, at, !!phone, () => {
+      // after the click that chose it has run its course
+      this.time.delayedCall(0, tabs);
+      if (this.kind === 'people') this.tab = 'all';
+      this.fromTheTop();
+    }, (era) => this.inEra(era));
+    if (this.kind === 'music') {
+      this.heading?.setVisible(false);
+      if (phone) makeButton(this, at.x + at.w + 12, 7, 176, 70, 'Effects', () => this.scene.start('sounds'), { fontSize: 23 });
+      else soundTabs(this, 'music');
+      this.finder.button(phone ? at.x + at.w + 200 : SOUND_TABS.x + SOUND_TABS.music + SOUND_TABS.effects + 2 * SOUND_TABS.gap, at.y, glass, at.h, phone ? 2 : 1);
+    } else this.finder.button(at.x + at.w + 8, at.y, glass, at.h, phone ? 2 : 1);
     this.heading?.setX(at.x + at.w + 70);
     if (phone) phoneEnds(this, phone, () => toColumn(this, 'intel'), () => options.toggle(0, 0));
     else wayOut(this);
+    tabs();
   }
 
-  /** How many people a tab has. */
-  private howMany(tab: Shelf): number {
-    return this.people.filter((p) => tab === 'all' || p.tab === tab).length;
+  /** The people of an era, or those on one of its tabs. */
+  private ofEra(tab: Shelf, era: string): Person[] {
+    return tab === 'all' ? this.people.filter((p) => livedIn(era, p)) : (crowdsOf(era, this.people).find((c) => c.name === tab)?.people ?? []);
+  }
+
+  /** The tabs of the people, each with how many it has. An era has its own, and all eras together have none. */
+  private groups(): { tab: Shelf; name: string; side?: Side; n: number }[] {
+    const era = eraShown();
+    if (era) return [{ tab: 'all', name: 'All', n: this.ofEra('all', era).length }, ...crowdsOf(era, this.people).map((c) => ({ tab: c.name, name: c.name, side: c.side, n: c.people.length }))];
+    if (ERAS.length) return [];
+    // a group with nobody in it has no tab: a war may have no politicians
+    return TABS.map(([tab, name]) => ({ tab, name, side: SIDES.find((s) => s === tab), n: this.people.filter((p) => tab === 'all' || p.tab === tab).length })).filter((g) => g.tab === 'all' || g.n);
   }
 
   /** The groups of people, and the magnifying glass after them. */
@@ -216,16 +259,26 @@ class ShelfScene extends Phaser.Scene {
     // the row of tabs, with the magnifying glass after them; on a phone between the way back and the options
     const glass = phone ? 78 : 52;
     const bar = phone ? { x: phone.left + PHONE_END, y: 7, w: phone.w - 2 * PHONE_END - glass, h: 70 } : { x: 222, y: 18, w: MENU_OPTIONS.x - 4 - 222 - glass, h: 44 };
-    // a group with nobody in it has no tab: a war may have no politicians
-    const shown = TABS.filter(([tab]) => tab === 'all' || this.howMany(tab));
-    let labels = shown.map(([tab, name]) => `${name} (${this.howMany(tab)})`);
+    if (phone) phoneEnds(this, phone, () => toColumn(this, 'intel'), () => options.toggle(0, 0));
+    this.tabRow(bar, !!phone);
+    // in the place of the heading, or on a phone over the tabs
+    this.finderAt = phone ? { x: bar.x, y: bar.y + 6, w: bar.w - 10, h: bar.h - 12 } : { x: 32, y: bar.y, w: 176, h: bar.h };
+    this.finder.button(bar.x + bar.w, bar.y, glass - 8, bar.h, phone ? 2 : 1);
+    if (!phone) wayOut(this);
+  }
+
+  /** The tabs from left to right, with the first one open. */
+  private tabRow(bar: { x: number; y: number; w: number; h: number }, phone: boolean) {
+    const shown = this.groups();
+    if (!shown.length) return;
+    let labels = shown.map((g) => `${g.name} (${g.n})`);
     // All in letters of one size, the largest that lets every label fit, and each tab as wide as its words need.
     const ruler = this.add.text(0, 0, '').setVisible(false);
     let size = phone ? 23 : 15;
     let tabs: { label: string; x: number; w: number }[] = [];
     for (; ; size--) {
       // where the numbers would make the names too small to read on a phone, they go
-      if (phone && size < 17 && labels[0] !== shown[0][1]) [labels, size] = [shown.map(([, name]) => name), 21];
+      if (phone && size < 17 && labels[0] !== shown[0].name) [labels, size] = [shown.map((g) => g.name), 21];
       const words = labels.map((l) => ruler.setStyle(lettering(size, 'bold')).setText(l).width);
       const spare = (bar.w - words.reduce((a, b) => a + b, 0)) / shown.length;
       let x = bar.x;
@@ -237,25 +290,18 @@ class ShelfScene extends Phaser.Scene {
       if (size <= 9 || tabs.every((t, i) => words[i] <= t.w - buttonEnds(t.w, bar.h))) break;
     }
     ruler.destroy();
-    if (phone) phoneEnds(this, phone, () => toColumn(this, 'intel'), () => options.toggle(0, 0));
 
     const marks = this.add.graphics().setDepth(1);
     const mark = (i: number) => {
-      this.tab = shown[i][0];
+      this.tab = shown[i].tab;
       markButton(marks.clear(), tabs[i].x, bar.y, tabs[i].w, bar.h);
     };
-    shown.forEach(([tab], i) => {
+    shown.forEach(({ side }, i) => {
       makeButton(this, tabs[i].x, bar.y, tabs[i].w, bar.h, tabs[i].label, () => {
         mark(i);
         this.fromTheTop();
-      }, { look: sideOf(tab) ? SIDE[sideOf(tab)!].look : 'cream', fontSize: size });
+      }, { look: side ? SIDE[side].look : 'cream', fontSize: size });
     });
-    // in the place of the heading, or on a phone over the tabs
-    this.finderAt = phone ? { x: bar.x, y: bar.y + 6, w: bar.w - 10, h: bar.h - 12 } : { x: 32, y: bar.y, w: 176, h: bar.h };
-    const gx = bar.x + bar.w;
-    this.finder.button(gx, bar.y, glass - 8, bar.h, phone ? 2 : 1);
-    if (!phone) wayOut(this);
-
     mark(0);
   }
 
@@ -267,7 +313,7 @@ class ShelfScene extends Phaser.Scene {
   }
 
   private on(tab: Shelf, era = eraShown()): Person[] {
-    const people = this.people.filter((p) => (tab === 'all' || p.tab === tab) && (!era || livedIn(era, p.character.id)));
+    const people = era ? this.ofEra(tab, era) : this.people.filter((p) => tab === 'all' || p.tab === tab);
     return search(people, this.finder.typed, (p) => p.character.name, (p) => [p.character.title, p.years, ...p.about].join(' '));
   }
 
@@ -280,18 +326,18 @@ class ShelfScene extends Phaser.Scene {
   }
 
   /** The crab's boss music is a surprise, like the crab, until it has been called up. */
-  private allTunes(): TuneDef[] {
-    return ALL_TUNES.filter((t) => t !== CRAB_TUNE || crabSeen());
+  private allTunes(era = eraShown()): TuneDef[] {
+    return tunesIn(era).filter((t) => !isCrabTune(t) || crabSeen());
   }
 
-  private tunes(): TuneDef[] {
-    return search(this.allTunes(), this.finder.typed, (t) => t.title, (t) => t.note);
+  private tunes(era = eraShown()): TuneDef[] {
+    return search(this.allTunes(era), this.finder.typed, (t) => t.title, (t) => t.note);
   }
 
   /** In the place of a list with nothing in it. */
   private nothing(grid: Phaser.GameObjects.Container) {
-    const elsewhere = this.kind === 'music' || (this.tab === 'all' && !eraShown()) ? 0 : this.kind === 'places' ? this.shownPlaces(null).length : this.on('all', null).length;
-    const [one, many] = this.kind === 'places' ? ['place', 'places'] : ['person', 'people'];
+    const elsewhere = (this.kind === 'music' && !eraShown()) || (this.tab === 'all' && !eraShown()) ? 0 : this.kind === 'music' ? this.tunes(null).length : this.kind === 'places' ? this.shownPlaces(null).length : this.on('all', null).length;
+    const [one, many] = this.kind === 'music' ? ['tune', 'tunes'] : this.kind === 'places' ? ['place', 'places'] : ['person', 'people'];
     const says = `Nothing here for "${this.finder.typed.trim()}".${elsewhere ? `\nThere ${elsewhere === 1 ? `is 1 ${one}` : `are ${elsewhere} ${many}`} under All${ERAS.length ? ' eras' : ''}.` : ''}`;
     grid.add(this.add.text(GAME_W / 2, 320, says, { ...lettering(26, 'bold'), color: FAINT, align: 'center' }).setOrigin(0.5));
   }
@@ -321,7 +367,7 @@ class ShelfScene extends Phaser.Scene {
         grid.add((this.progress = this.add.rectangle(left, y + tuneH - 10, tuneW, 4, 0xb8860b).setOrigin(0).setScale(0, 1)));
       }
       const seconds = Math.round(tuneLength(t));
-      const where = t === CRAB_TUNE ? 'The giant crab' : t === BREVET_TUNE ? "Chamberlain's page" : (t.heard ?? WHERE[t.where ?? 'battle']) + (t.side ? `  ·  ${tabOf(t.side)}` : '');
+      const where = isCrabTune(t) ? 'The giant crab' : t === BREVET_TUNE ? "Chamberlain's page" : (t.heard ?? WHERE[t.where ?? 'battle']) + (t.side ? `  ·  ${tabOf(t.side)}` : '');
       const note = this.add.text(left + bw + 30, y + y2, t.note, { ...lettering(s2), color: FAINT });
       note.setScale(Math.min(1, (tuneW - bw - 120) / note.width));
       grid.add([
@@ -338,7 +384,7 @@ class ShelfScene extends Phaser.Scene {
 
   private footText() {
     if (!music.isEnabled || !getVolume('music')) return 'The music is off. Turn it on in Options to listen.';
-    return music.current?.id === CRAB_TUNE.id ? 'This one goes round until you stop it' : 'When a tune ends, the next one plays';
+    return ALL_TUNES.some((t) => isCrabTune(t) && t.id === music.current?.id) ? 'This one goes round until you stop it' : 'When a tune ends, the next one plays';
   }
 
   update() {

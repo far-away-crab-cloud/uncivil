@@ -8,7 +8,7 @@ import { notOffered } from '@setting/scenario/openPlans';
 import { findBattle, TUTORIAL } from '@setting/scenario/index';
 import { averageStars, makeCampaignMedal, makeMedal, makeMedalBox, makeSideMark, makeStars, makeWarMedal } from '../ui/medal';
 import { drawBackdrop, drawHeading } from '../ui/menu';
-import { enlarge, phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
+import { enlarge, phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen, PHONE_END, phoneEnds } from '../ui/phoneMenu';
 import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
 import { lettering, GAME_H, GAME_W, INK, INK_NUM, SIDE_COLORS } from '../ui/theme';
 import { onTap } from '../ui/touch';
@@ -22,8 +22,9 @@ import { aboutBattle } from '../ui/battleSearch';
 import { Finder } from '../ui/finder';
 import { search } from '../ui/search';
 import { SIDE, otherSide, sideIn } from '../engine/sides';
-import { SIDES, FIRST } from '../engine/sides';
-import { ERAS } from '../war/eras';
+import { SIDES, FIRST, pairOf } from '../engine/sides';
+import { EraBox } from '../ui/eraBox';
+import { enterShown, eraOf, ERAS, eraShown } from '../war/eras';
 
 const LIST = { x: 30, y: 80, w: 324, h: 560 };
 const BOX = { x: 366, y: 80, w: 884, h: 560 };
@@ -43,11 +44,20 @@ const only = (whose: Whose): Side | undefined => (whose === 'all' ? undefined : 
 /** Whether a medal can be won there by that side. */
 const winnable = (b: Battle, whose: Whose) => !b.onlySide || whose === 'all' || whose === b.onlySide;
 
-/** The battles whose medals are shown for a campaign. The tutorial's is with the whole war, and a battle that cannot be picked for now has none to show. */
-const medalsIn = (plan: string, whose: Whose): Battle[] => (plan === WAR ? MEDAL_BATTLES.filter((b) => b.tutorial || battleOffered(b.id)) : battlesIn(plan)).filter((b) => winnable(b, whose));
+/** In a game with eras, which has no list for the whole war, the tutorial's medal is with the first campaign of its era. */
+const ERA_LESSON = PLANS.find((p) => p.id !== WAR && !notOffered(p.id) && p.of === eraOf(TUTORIAL.id))?.id;
 
-/** The campaigns of a side, or of both, that are offered for now, with the whole war first: it holds every battle that can be picked. In a game with eras, one era after the other. */
-const listFor = (whose: Whose): Plan[] => PLANS.filter((p) => (p.id === WAR || !notOffered(p.id)) && (whose === 'all' || !p.side || p.side === whose)).sort((a, b) => Number(b.id === WAR) - Number(a.id === WAR) || eraAt(a) - eraAt(b));
+/** How many of the battle medals of an era are won: "12 of 80". */
+function wonIn(era: string | null): string {
+  const battles = new Set(PLANS.filter((p) => p.id !== WAR && !notOffered(p.id) && (!era || p.of === era)).flatMap((p) => medalsIn(p.id, 'all')));
+  return `${[...battles].filter((b) => starsFor(b.id)).length} of ${battles.size}`;
+}
+
+/** The battles whose medals are shown for a campaign. The tutorial's is with the whole war, and a battle that cannot be picked for now has none to show. */
+const medalsIn = (plan: string, whose: Whose): Battle[] => (plan === WAR ? MEDAL_BATTLES.filter((b) => b.tutorial || battleOffered(b.id)) : [...(ERAS.length && plan === ERA_LESSON ? [TUTORIAL] : []), ...battlesIn(plan)]).filter((b) => winnable(b, whose));
+
+/** The campaigns of a side, or of both, that are offered for now, with the whole war first: it holds every battle that can be picked. In a game with eras those of the era that was picked, or of one era after the other, and no whole war: every era has its own. */
+const listFor = (whose: Whose): Plan[] => PLANS.filter((p) => (ERAS.length ? p.id !== WAR && !notOffered(p.id) && (!eraShown() || p.of === eraShown()) : p.id === WAR || !notOffered(p.id)) && (whose === 'all' || !p.side || p.side === whose)).sort((a, b) => Number(b.id === WAR) - Number(a.id === WAR) || eraAt(a) - eraAt(b));
 const eraAt = (p: Plan) => ERAS.findIndex((e) => e.id === p.of);
 /** The lines of the list: those campaigns, in a game with eras under the name of each. */
 const linesFor = (whose: Whose): (Plan | string)[] => {
@@ -70,6 +80,7 @@ export class AchievementsScene extends Phaser.Scene {
   private phone: PhoneScreen | null = null;
   // these stay as they were when the screen is opened again
   private picked = WAR;
+  private eras: EraBox | null = null;
   /** Whether it is asking about the battle in progress. */
   private asking = false;
   private side: Whose = 'all';
@@ -85,6 +96,7 @@ export class AchievementsScene extends Phaser.Scene {
   }
 
   create() {
+    enterShown();
     this.asking = false;
     this.detail = null;
     this.page = [];
@@ -94,10 +106,18 @@ export class AchievementsScene extends Phaser.Scene {
     music.play('title');
     const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, MENU_OPTIONS.x - 16, 18, () => sfx.speak('Form line of battle!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 }), undefined, { size: MENU_OPTIONS, button: !phone });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => sfx.hush());
+    this.eras = null;
+    const box = phone ? { x: phone.left + PHONE_END, y: 7, w: 380, h: 70 } : { x: 30, y: 18, w: 370, h: 44 };
+    if (ERAS.length)
+      this.eras = new EraBox(this, box, !!phone, () => {
+        enterShown();
+        this.listRow = 0;
+        this.time.delayedCall(0, () => this.draw());
+      }, wonIn);
     this.finder = new Finder(this, {
-      at: () => (phone ? { x: phone.left + 220, y: 13, w: phone.w - 220 - 10 - 232 - 260 - 78 - 3 * 12, h: 58 } : { x: 32, y: 18, w: 264, h: 44 }),
-      hidden: () => this.asking || !!this.detail || (!!phone && options()),
-      heading: () => heading,
+      at: () => (this.eras ? box : phone ? { x: phone.left + 220, y: 13, w: phone.w - 220 - 10 - 232 - 260 - 78 - 3 * 12, h: 58 } : { x: 32, y: 18, w: 264, h: 44 }),
+      hidden: () => this.asking || !!this.eras?.open || !!this.detail || (!!phone && options()),
+      heading: () => this.eras?.box ?? heading,
       changed: () => this.draw(),
     });
 
@@ -112,15 +132,22 @@ export class AchievementsScene extends Phaser.Scene {
     };
     onAction(this, 'up', turn(-1));
     onAction(this, 'down', turn(1));
-    onAction(this, 'back', () => this.asking || (this.detail ? this.closeDetail() : this.finder.open ? this.finder.close() : this.scene.start('title')));
-    if (phone) {
+    onAction(this, 'back', () => this.asking || (this.eras?.open ? this.eras.close() : this.detail ? this.closeDetail() : this.finder.open ? this.finder.close() : this.scene.start('title')));
+    if (this.eras) {
+      this.finder.button(box.x + box.w + 8, box.y, phone ? 70 : 44, box.h, phone ? 2 : 1);
+      heading?.setX(box.x + box.w + 70);
+    }
+    if (phone && this.eras) {
+      phoneEnds(this, phone, () => this.scene.start('title'), () => options.toggle(0, 0));
+      makeButton(this, phone.right - PHONE_END - 264, 7, 260, 70, 'Medal box', () => this.showBox(), { look: 'gold', picture: 'medal', fontSize: 23 });
+    } else if (phone) {
       heading = phoneBar(this, phone, 'Achievements', { label: 'Menu', w: 196, picture: 'back', go: () => this.scene.start('title') }, [
         { label: '', w: 78, picture: 'magnifier', go: () => this.finder.toggle() },
         { label: 'Medal box', w: 260, picture: 'medal', look: 'gold', go: () => this.showBox() },
         { label: 'Options', w: 232, picture: 'gear', go: () => options.toggle(0, 0) },
       ]);
     } else {
-      this.finder.button(LIST.x + LIST.w - 44, 18, 44, 44);
+      if (!this.eras) this.finder.button(LIST.x + LIST.w - 44, 18, 44, 44);
       makeButton(this, 30, GAME_H - 64, 160, 46, 'Main menu', () => this.scene.start('title'));
       makeButton(this, GAME_W - 250, GAME_H - 64, 220, 46, 'Medal box', () => this.showBox(), { look: 'gold', fontSize: 19 });
     }
@@ -144,7 +171,7 @@ export class AchievementsScene extends Phaser.Scene {
   private draw() {
     for (const o of this.page) o.destroy();
     const before = new Set(this.children.list);
-    if (!listFor(this.side).some((p) => p.id === this.picked)) this.picked = WAR; // asked for one that is not offered for now
+    if (!listFor(this.side).some((p) => p.id === this.picked)) this.picked = listFor(this.side)[0].id; // asked for one that is not offered for now, or is of another era
     const plan = listFor(this.side).find((p) => p.id === this.picked)!;
     const all: (Whole | Battle)[] = [...wholes(plan, this.side), ...medalsIn(this.picked, this.side)];
     this.cells = search(all, this.finder.typed, (c) => ('plan' in c ? c.plan.name : c.title), (c) => ('plan' in c ? 'Campaign medal' : aboutBattle(c)));
@@ -195,7 +222,7 @@ export class AchievementsScene extends Phaser.Scene {
       total: plans.length,
       visible,
       drag: rowW + 8,
-      paused: () => !!this.detail || this.over(x + w),
+      paused: () => !!this.detail || !!this.eras?.open || this.over(x + w),
       onScroll: (first) => {
         this.listRow = first;
         show(first);
@@ -266,7 +293,7 @@ export class AchievementsScene extends Phaser.Scene {
     const whole = 'plan' in c;
     const earned = whole ? campaignMedal(c.plan.id, c.side).stars : starsFor(c.id, only(this.side));
     // which sides it has been won with, one under the other on the left, so that they can't be taken for the next medal's
-    const won = whole ? [c.side] : SIDES.filter((s) => (this.side === 'all' || this.side === s) && starsFor(c.id, s));
+    const won = whole ? [c.side] : pairOf(c.firstSide).filter((s) => (this.side === 'all' || this.side === s) && starsFor(c.id, s));
     // a tablet has the room for a larger one
     const scale = cellH > 330 && cellW > 270 ? 4 : 3;
     const flags = won.map((s, k) => makeSideMark(this, s, x - 30 * scale, y + 8 + k * 56));
@@ -310,7 +337,7 @@ export class AchievementsScene extends Phaser.Scene {
       const honor = honorFor(side);
       const name = SIDE_COLORS[side].name;
       layer.add(makeWarMedal(this, side, !!honor, cx, y + 160, 3));
-      layer.add(plaque(this, cx, y + 300, `${name} war medal`, SIDE[side].look, { size: 17, centred: true }));
+      layer.add(plaque(this, cx, y + 300, `${name} war medal`, SIDE[side].look, { size: 17, centered: true }));
       const them = otherSide(side);
       const says = honor ? `Won with ${honor[side]} points to ${honor[them]}.` : `Not won yet. Lead the ${name} side through the whole war, or through every campaign of its armies, and finish ahead on points.`;
       layer.add(this.add.text(cx, y + 330, says, { ...lettering(17), color: honor ? INK : FAINT, align: 'center' }).setOrigin(0.5, 0).setWordWrapWidth(290));
@@ -356,7 +383,7 @@ export class AchievementsScene extends Phaser.Scene {
     } else if (lesson) {
       text(y + 112, medal ? 'You finished the tutorial at the camp of instruction.' : 'Finish the tutorial to win this medal.', 20, INK);
     } else {
-      SIDES.filter((side) => winnable(c, side)).forEach((side, k) => {
+      pairOf(c.firstSide).filter((side) => winnable(c, side)).forEach((side, k) => {
         const ty = y + 108 + k * 100;
         const win = medal?.[side];
         const goals = goalsFor(c.id, side)!;

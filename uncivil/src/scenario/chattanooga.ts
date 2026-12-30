@@ -8,7 +8,7 @@
 // is on the Confederate side.
 //
 // Dialog is dramatized. Willich's "At Hell, I expect" and Granger's "all hell
-// can't stop them" are as they were remembered afterwards.
+// can't stop them" are as they were remembered afterward.
 //
 // Map legend:  .=fields  ==road  #=railroad  f=woods  h=hill  w=Tennessee River
 //              ~=creek  F=ford  B=bridge  s=breastworks  o=Cravens house

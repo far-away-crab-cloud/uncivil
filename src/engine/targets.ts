@@ -1,6 +1,6 @@
 // Whom to attack. Every attack is weighed in one measure, strength gained less strength lost, where a full unit is worth UNIT_STATS.value:
 // the damage, the danger that is gone with it, the reply that a stun saves, and the reply that is taken. On Normal and Hard (`isSharp`)
-// the computer also adds up what all its units still to act could do to each enemy, and what the enemy could do to it afterwards.
+// the computer also adds up what all its units still to act could do to each enemy, and what the enemy could do to it afterward.
 //
 // All of it is worked out from the battle as it stands and nothing else, so a battle that was saved and loaded goes on the same way.
 

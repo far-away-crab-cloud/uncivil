@@ -4,8 +4,8 @@ import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import type { Side, Unit } from '../engine/types';
 import { BATTLES } from '@setting/scenario/index';
-import { commandsOf, type UnitsShown } from '../war/commands';
-import { wallOf } from '../war/armyChart';
+import { commandsOf, eraOfFormation, levelsIn, type UnitsShown } from '../war/commands';
+import { sorted, wallOf, type Others } from '../war/armyChart';
 import { below, daysOf, formations, leadersOf, LEVELS, ofLevel, type Day, type Formation, type Level } from '@setting/scenario/orderOfBattle';
 import { isFormation } from '../war/placeNames';
 import { onAction, type Heard } from '../ui/controls';
@@ -23,13 +23,12 @@ import { onTap } from '../ui/touch';
 import { sideBadge } from '../ui/warMap';
 import { makeButton, makeScrollbar, panel, pointIn, type Scrollbar } from '../ui/widgets';
 import { plainName, tell, tellName, wrapName } from '../ui/wrapName';
-import { SIDES, tabOf } from '../engine/sides';
-import { ERAS, eraOf } from '../war/eras';
-import { EraBox, eraShown, openSelect, showEra } from '../ui/eraBox';
+import { ALL_SIDES, SIDES, tabOf } from '../engine/sides';
+import { ERAS, eraShown, showEra } from '../war/eras';
+import { EraBox, openSelect } from '../ui/eraBox';
 
 const FAINT = '#55607f';
 const HEAD = '#1d4aa8';
-const eraOfFormation = (f: Formation) => eraOf(f.outings[0].battle.id);
 /** The sides have tabs. A game that has eras has a select box for those instead (src/ui/eraBox.ts). */
 const TABS: [Side | null, string][] = [[null, 'All'], ...SIDES.map((s): [Side, string] => [s, tabOf(s)])];
 
@@ -44,7 +43,7 @@ const days = (f: Formation): Day[] => {
 /** By the name as it is shown, "Mississippi" for the Army of the Mississippi. */
 const byName = (list: Formation[]): Formation[] => [...list].sort((a, b) => tell(a.name).main.localeCompare(tell(b.name).main, 'en', { numeric: true }) || a.side.localeCompare(b.side));
 
-/** Every army, corps, division, brigade and unit in the game. It opens on a wall of armies, or in a game with eras on a list of them by era, and each army is shown as it stood at each of its battles. The other levels are lists: a choice opens what it was made up of in a list beside it, down to the single unit, with details about the last one chosen on the right. */
+/** Every army, corps, division, brigade and unit in the game. It opens on a wall of armies, or in a game with eras on a list of those of the era that was picked, and each army is shown as it stood at each of its battles. The other levels are lists: a choice opens what it was made up of in a list beside it, down to the single unit, with details about the last one chosen on the right. */
 export class FormationsScene extends Phaser.Scene {
   private phone: PhoneScreen | null = null;
   /** These are kept while the game is open, so the screen comes back where it was left. */
@@ -54,6 +53,8 @@ export class FormationsScene extends Phaser.Scene {
   /** The army that is open, the battle it is shown at, and what is chosen in it. */
   private chart: { army: Formation; at: number; chosen: Formation; top: number } | null = null;
   private wallTop = 0;
+  /** The side whose other commands are open: those that are not on the wall, or in the list, by themselves. */
+  private others: Side | null = null;
   /** Whose commands the first list has, where a person's page led here. */
   private led: { id: string; name: string } | null = null;
   private wanted: UnitsShown | null = null;
@@ -85,7 +86,8 @@ export class FormationsScene extends Phaser.Scene {
   }
 
   create() {
-    this.shown = this.menu = null;
+    this.shown = this.menu = this.eras = null;
+    this.level = this.levels().includes(this.level) ? this.level : 'Armies'; // another screen may have changed the era
     this.bars = [];
     const phone = (this.phone = phoneScreen(this));
     this.box = phone ? { x: phone.left + 10, y: PHONE_TOP, w: phone.w - 20, h: PHONE_BOTTOM - PHONE_TOP } : { x: 30, y: 76, w: 1220, h: 568 };
@@ -178,36 +180,67 @@ export class FormationsScene extends Phaser.Scene {
     return !!ERAS.length && !this.phone && this.level === 'Armies' && !this.led && !this.path.length && !this.finder.typed.trim();
   }
 
-  /** Those of the side whose tab is open, or of the era that is shown. The list of armies has every era, and a search from it goes through everything. */
+  /** Those of the side whose tab is open, or of the era that is shown. */
   private onTab(list: Formation[]): Formation[] {
-    if (ERAS.length && !this.phone && this.level === 'Armies') return list;
     return list.filter((f) => (!this.side || f.side === this.side) && (!eraShown() || eraOfFormation(f) === eraShown()));
   }
 
   /** The armies on the tab that is open: by name, or in a game with eras one side after the other, each in the order it fought. */
-  private armies(): Formation[] {
-    const all = this.onTab(wallOf(days));
+  private armies(all = this.onTab(wallOf(days))): Formation[] {
     if (!ERAS.length) return byName(all);
-    const place = (f: Formation) => [ERAS.findIndex((e) => e.id === eraOfFormation(f)), SIDES.indexOf(f.side), BATTLES.indexOf(f.outings[0].battle)];
+    const place = (f: Formation) => [ERAS.findIndex((e) => e.id === eraOfFormation(f)), ALL_SIDES.indexOf(f.side), BATTLES.indexOf(f.outings[0].battle)];
     return [...all].sort((a, b) => place(a).map((n, i) => n - place(b)[i]).find((n) => n) ?? 0);
   }
 
-  /** Where the tabs for the sides go, after the select box. */
+  /** Those armies as they are shown: the ones that fought the most, and then each side's other commands under one name, which opens them. */
+  private entries(all = this.onTab(wallOf(days))): (Formation | Others)[] {
+    const { main, others } = sorted(all, days);
+    // of very many, those that fought the most come first
+    const most = others.length ? [...main].sort((a, b) => days(b).length - days(a).length) : this.armies(main);
+    return [...most, ...others.flatMap((o) => (o.side === this.others ? [o, ...this.armies(o.armies)] : [o]))];
+  }
+
+  /** The army that the list was last drawn with. */
+  private shownArmy: Formation | null = null;
+
+  private toggle(side: Side) {
+    sfx.play((s, t) => s.beep(t));
+    this.others = this.others === side ? null : side;
+    this.later(() => this.draw());
+  }
+
+  /** How many the lists have of a level. */
+  private howMany(level: Level): number {
+    return this.onTab(level === 'Armies' ? wallOf(days) : ofLevel(level, null)).length;
+  }
+
+  /** What there is to choose from in the era that is shown: Alexander had no corps. */
+  private levels(): readonly Level[] {
+    return levelsIn(eraShown());
+  }
+
+  /** Where the tabs for the sides go, after the select box. In a game with eras that is the box for the era, and the one for the level comes after it. */
   private topBar() {
     const p = this.phone;
-    return p ? { x: p.left + PHONE_END + 290, y: 7, w: p.w - 2 * PHONE_END - 290 - 80, h: 70 } : { x: 290, y: 18, w: 738, h: 44 };
+    const first = ERAS.length ? 390 : p ? 290 : 260;
+    return p ? { x: p.left + PHONE_END + first, y: 7, w: p.w - 2 * PHONE_END - first - 80, h: 70 } : { x: 30 + first, y: 18, w: 998 - first, h: 44 };
   }
 
   private drawTop() {
     this.tabs.removeAll(true);
     const p = this.phone;
     const size = p ? 21 : 17;
-    const [sx, sw] = p ? [p.left + PHONE_END, 280] : [30, 250];
-    this.tabs.add(makeButton(this, sx, this.topBar().y, sw, this.topBar().h, `${this.level}  ▼`, () => (this.menu ? this.closeMenu() : this.openMenu(sx, sw)), { fontSize: size }));
-    this.eras = null;
     const bar = this.topBar();
+    const left = p ? p.left + PHONE_END : 30;
+    const [sx, sw] = ERAS.length ? [bar.x, p ? 300 : 230] : [left, p ? 280 : 250];
+    this.tabs.add(makeButton(this, sx, this.topBar().y, sw, this.topBar().h, `${this.level} (${this.howMany(this.level)})  ▼`, () => (this.menu ? this.closeMenu() : this.openMenu(sx, sw)), { fontSize: size }));
     if (ERAS.length) {
-      if (p || this.level !== 'Armies') this.tabs.add((this.eras = new EraBox(this, { ...bar, w: p ? 380 : 370 }, !!p, () => this.fromTheTop())).box);
+      if (this.eras) return this.eras.draw();
+      this.eras = new EraBox(this, { x: left, y: bar.y, w: p ? 380 : 370, h: bar.h }, !!p, () => {
+        if (!this.levels().includes(this.level)) this.level = 'Armies';
+        this.fromTheTop();
+        this.later(() => this.drawTop());
+      }, (era) => formations().filter((f) => !era || eraOfFormation(f) === era).length);
       return;
     }
     const tabs = TABS.map(([side, name]) => {
@@ -238,8 +271,8 @@ export class FormationsScene extends Phaser.Scene {
   }
 
   private openMenu(x: number, w: number) {
-    this.menu = openSelect(this, { x, w, y: this.topBar().y, h: this.topBar().h }, !!this.phone, LEVELS, LEVELS.indexOf(this.level), (i) => {
-      this.level = LEVELS[i];
+    this.menu = openSelect(this, { x, w, y: this.topBar().y, h: this.topBar().h }, !!this.phone, this.levels().map((l) => `${l} (${this.howMany(l)})`), this.levels().indexOf(this.level), (i) => {
+      this.level = this.levels()[i];
       this.fromTheTop();
       this.later(() => this.drawTop());
     }, () => this.closeMenu());
@@ -265,7 +298,7 @@ export class FormationsScene extends Phaser.Scene {
   private fromTheTop() {
     this.path = [];
     this.tops = [];
-    this.chart = this.led = null;
+    this.chart = this.led = this.others = null;
     this.wallTop = 0;
     this.draw();
   }
@@ -282,6 +315,10 @@ export class FormationsScene extends Phaser.Scene {
     else if (this.listed()) return false;
     else if (chart) {
       this.chart = null;
+      this.draw();
+    } else if (this.wall() && this.others) {
+      this.others = null;
+      this.wallTop = 0;
       this.draw();
     } else if (this.led && this.path.length < 2) this.fromTheTop();
     else if (this.path.length) this.goUp();
@@ -360,7 +397,7 @@ export class FormationsScene extends Phaser.Scene {
   private step(by: number) {
     if (this.busy() || popupOpen()) return;
     if (this.listed() && this.chart) {
-      const all = this.armies();
+      const all = this.entries().filter((e): e is Formation => !('armies' in e));
       const next = all[all.indexOf(this.chart.army) + by];
       if (next) this.open(next);
       return;
@@ -384,15 +421,26 @@ export class FormationsScene extends Phaser.Scene {
     const big = !!this.phone;
     const pen = { scene: this, c, big, fits, busy: (x: number, w: number) => this.busy() || popupOpen() || !this.over(c, x, w) };
     if (this.wall()) {
-      drawWall(pen, this.box, this.armies(), days, this.wallTop, (f) => this.open(f), (top) => (this.wallTop = top));
+      const all = this.entries();
+      const its = all.find((e): e is Others => 'armies' in e && e.side === this.others);
+      drawWall(pen, this.box, its ? this.armies(its.armies) : all, days, this.wallTop, (f) => this.open(f), (top) => (this.wallTop = top), (side) => {
+        this.wallTop = 0;
+        this.toggle(side);
+      });
       return;
     }
     const listW = this.listed() ? 262 : 0;
     if (listW) {
-      const all = this.armies();
-      const chart = (this.chart ??= { army: all[0], at: 0, chosen: all[0], top: 0 });
-      const groups = ERAS.map((e) => ({ name: e.name, armies: all.filter((f) => eraOfFormation(f) === e.id) }));
-      drawArmyList(pen, { ...this.box, w: listW }, groups, chart.army, this.wallTop, (f) => this.open(f), (top) => (this.wallTop = top));
+      const all = this.onTab(wallOf(days));
+      const eras = ERAS.map((e) => ({ name: e.name, all: all.filter((f) => eraOfFormation(f) === e.id) })).filter((g) => g.all.length);
+      const first = this.entries(eras[0].all).find((e): e is Formation => !('armies' in e))!;
+      const chart = (this.chart ??= { army: first, at: 0, chosen: first, top: 0 });
+      // something else may have led to one of the others
+      const hidden = eras.flatMap((g) => sorted(g.all, days).others).find((o) => o.armies.includes(chart.army));
+      if (hidden && this.shownArmy !== chart.army) this.others = hidden.side;
+      this.shownArmy = chart.army;
+      const groups = eras.map((g) => ({ name: g.name, lines: this.entries(g.all) }));
+      drawArmyList(pen, { ...this.box, w: listW }, groups, chart.army, this.wallTop, (f) => this.open(f), (top) => (this.wallTop = top), { side: this.others, toggle: (side) => this.toggle(side) });
     }
     if (this.chart) {
       const { chart } = this;

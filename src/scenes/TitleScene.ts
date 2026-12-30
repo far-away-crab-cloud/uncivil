@@ -1,3 +1,5 @@
+import { enterShown, ERAS } from '../war/eras';
+import { EraBox } from '../ui/eraBox';
 import { PAPER_LOOK } from '@setting/ui/paperLook';
 import type { Column } from '../ui/wayOut';
 import * as Phaser from 'phaser';
@@ -24,6 +26,7 @@ import { loadAttributes } from '../ui/unitTable';
 import { loadTabs } from '../ui/tabs';
 import { cameoShown, crabCameo, CRAB_FACE, loadCrab } from '../ui/crab';
 import { dreamWhenIdle } from '../ui/crabDream';
+import { PERCH } from '../ui/crabDreamPath';
 import { crabSeen, getCrabby, getPlayRecords, watchCrabby } from '../ui/settings';
 import { sendVisit } from '../playRecord';
 import { loadSoldiers } from '../ui/figures';
@@ -114,12 +117,20 @@ export class TitleScene extends Phaser.Scene {
     const k = (this.logo = phone ? Math.min(1.5, (foot * 0.3) / LOGO.h) : 1.5);
     const name = { left: left + (phone ? 24 : 40), top: phone ? 10 : 18, scale: k };
     if (!picture) drawTitle(this, name.left, name.top, k);
-    // where something may walk: over the game's name, or on the table in the picture
-    const logo = picture ? { left: GAME_W / 2 - 300, top: picture.under + 40 - 176, scale: 2 } : name;
+    // where something may walk: over the game's name; or on the table in the picture, and where the buttons hide that, on them
+    const walk = phone ? { scale: 1.45, feet: this.barTop(1) + 14 } : { scale: 2, feet: this.barTop(1) - 14 };
+    const logo = picture ? { left: GAME_W / 2 - 150 * walk.scale, top: walk.feet - PERCH.feet * walk.scale, scale: walk.scale } : name;
     const tagline = (this.tagline = this.add.text(right - (phone ? 24 : 22), 12, TITLE.tagline, { ...lettering(phone ? 24 : 21), color: '#fffdf0' }).setStroke('#101c44', 5));
     if (picture) tagline.setOrigin(0.5, 1).setPosition(GAME_W / 2, foot - 4);
     else tagline.setOrigin(1, 0);
     this.drawFoot(left, right);
+    // over the picture, clear of the faces: what is under Archives and Achievements goes by it, and where the lists to play open
+    this.eras = null;
+    enterShown();
+    if (picture && ERAS.length) {
+      this.eras = new EraBox(this, phone ? { x: phone.left + 24, y: 12, w: 380, h: 66 } : { x: 24, y: 14, w: 370, h: 44 }, !!phone, enterShown);
+      this.eras.box.setDepth(40);
+    }
 
     music.play('title');
     this.options = addAudioControls(this, GAME_W - 134, 14, GAME_W - 22, GAME_H - 56, sampleVoice, undefined, { button: false });
@@ -134,7 +145,7 @@ export class TitleScene extends Phaser.Scene {
       if (panel && known) openSaveMenu(this);
       else tellRuleNews(hold, free);
     });
-    onAction(this, 'back', () => !this.asking && this.menu !== 'main' && this.showMenu('main'));
+    onAction(this, 'back', () => (this.eras?.open ? this.eras.close() : !this.asking && this.menu !== 'main' && this.showMenu('main')));
     // a screen that was opened from one of the second columns comes back to it (src/ui/wayOut.ts)
     // asked for once: a scene started with nothing is handed what it was started with the last time
     const column = data?.menu;
@@ -161,6 +172,12 @@ export class TitleScene extends Phaser.Scene {
   private under: number | null = null;
   /** The rows of buttons under the picture's faces: how tall one is, with the space after it. */
   private barPitch = () => (this.phone ? 77 : 62);
+  /** Whether the line of text has its place under so many rows: two on a phone need its room, or they stand over a chin. */
+  private saidUnder = (rows: number) => !this.phone || rows === 1;
+  /** Where so many rows of buttons begin. */
+  private barTop = (rows: number) => this.footTop() - (this.saidUnder(rows) ? 28 : 2) - rows * this.barPitch();
+  /** Which era is shown, in a game with several. */
+  private eras: EraBox | null = null;
   /** The line of text under the game's name. */
   private tagline: Phaser.GameObjects.Text | null = null;
 
@@ -266,16 +283,16 @@ export class TitleScene extends Phaser.Scene {
   }
 
   /** The buttons in two rows at most, under the faces of the picture. */
-  private showBar(layer: Phaser.GameObjects.Container, items: Item[], help: ReturnType<typeof makeHelp>) {
+  private showBar(layer: Phaser.GameObjects.Container, all: Item[], help: ReturnType<typeof makeHelp>) {
+    // the way back is always the first from the left
+    const items = [...all.filter((i) => i.picture === 'back'), ...all.filter((i) => i.picture !== 'back')];
     const [from, to] = this.phone ? [this.phone.left + 24, this.phone.right - 24] : [24, GAME_W - 24];
     const rows = items.length > 4 ? 2 : 1;
     const gap = 12;
     const pitch = this.barPitch();
     const h = pitch - gap + 2;
-    // two rows on a phone need the room of the line of text, or they stand over a chin
-    const said = !this.phone || rows === 1;
-    this.tagline?.setVisible(said);
-    const top = this.footTop() - (said ? 28 : 2) - rows * pitch;
+    this.tagline?.setVisible(this.saidUnder(rows));
+    const top = this.barTop(rows);
     const first = rows === 2 ? Math.floor(items.length / 2) : items.length;
     items.forEach((item, i) => {
       const row = i < first ? 0 : 1;
@@ -417,7 +434,7 @@ export class TitleScene extends Phaser.Scene {
         { label: 'Unit types', picture: 'soldier', hint: 'Every kind of unit on both sides: what it is good at, and its base stats.', go: () => start('units') },
         { label: 'People', picture: 'portrait', hint: 'Everybody in the game: the commanders of both sides, politicians and others, with a page about each.', go: () => start('people') },
         { label: 'Places', picture: 'map', hint: 'The places on the battle maps, each with a picture, and what happened there.', go: () => start('places') },
-        { label: 'Sound', picture: 'bugle', hint: 'Every tune in the game and every sound effect, to listen to.', go: () => start('music') },
+        { label: 'Music and Sound', picture: 'bugle', hint: 'Every tune in the game and every sound effect, to listen to.', go: () => start('music') },
         { label: PAPER_LOOK.shelf, picture: 'quill', hint: PAPER_LOOK.shelfHint, go: () => start('newspapers') },
         { label: 'Replays', picture: 'spyglass', hint: 'Your latest battles, kept to be watched again from the first shot to the last. You can save one to a file, or load one from a friend.', go: () => start('replays') },
         { label: 'Back', picture: 'back', hint: 'Back to the main menu. {back} does the same.', go: () => this.showMenu('main') },

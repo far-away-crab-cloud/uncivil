@@ -47,7 +47,7 @@ const LIVES: Record<string, [page: string, years: string]> = {
   whiting: ['W._H._C._Whiting', '1824–1865'],
   willcox: ['Orlando_B._Willcox', '1823–1907'],
   ajsmith: ['Andrew_Jackson_Smith', '1815–1897'],
-  alexander: ['Edward_Porter_Alexander', '1835–1910'],
+  'porter-alexander': ['Edward_Porter_Alexander', '1835–1910'],
   anderson: ['Robert_Anderson_(Union_officer)', '1805–1871'],
   aphill: ['A._P._Hill', '1825–1865'],
   apstewart: ['Alexander_P._Stewart', '1821–1908'],
@@ -548,6 +548,8 @@ export interface Person {
   story: Story | null;
   /** They have a portrait, but are in no battle yet. */
   waiting?: boolean;
+  /** In a game with several eras, the one they belong to, where their battles do not say it. */
+  era?: string;
 }
 
 /** The family name, for sorting: "Van Cleve" for Horatio P. Van Cleve, "Blair" for Frank P. Blair Jr. */

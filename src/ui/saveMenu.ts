@@ -66,7 +66,7 @@ export function openSaveMenu(scene: Phaser.Scene): Phaser.GameObjects.Container 
   const paper = scene.add.zone(x, y, w, h).setOrigin(0).setInteractive();
   paper.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => ev.stopPropagation());
   const me = currentProfile();
-  layer.add([shade, paper, dialogPanel(scene, x, y, w, h), plaque(scene, GAME_W / 2, y, `Profile: ${me?.name ?? 'none'}`, 'brown', { size: 26, centred: true })]);
+  layer.add([shade, paper, dialogPanel(scene, x, y, w, h), plaque(scene, GAME_W / 2, y, `Profile: ${me?.name ?? 'none'}`, 'brown', { size: 26, centered: true })]);
   const body = scene.add.container(0, 0);
   layer.add(body);
   const text = (ty: number, s: string, size: number, color = INK, style = '') =>

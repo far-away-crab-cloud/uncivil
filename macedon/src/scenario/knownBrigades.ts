@@ -1,6 +1,6 @@
 // Units whose Nerve is their own, by side and name, where history says they were steadier or shakier than their kind.
 // The numbers are this game's judgment of what Arrian tells: the Companions and the hypaspists never gave way, the Greeks in
-// Persian pay fought on after the king had fled (3.16), and the levies of the centre broke when he did.
+// Persian pay fought on after the king had fled (3.16), and the levies of the center broke when he did.
 export const KNOWN: Record<string, number> = {
   'macedon:Royal Squadron': 9,
   'macedon:Companions': 8,

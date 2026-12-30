@@ -68,8 +68,17 @@ describe('the choice of an army style', () => {
     expect(options.unitLook()).not.toBe(before);
   });
 
+  it('is Big heads once more for whoever had chosen another before the choice was cut to two', () => {
+    localStorage.setItem('uncivil.options', '{"armyLook":"traditional"}');
+    options.reloadOptions();
+    expect(options.getUnitStyle()).toBe('giants');
+    options.setUnitStyle('traditional');
+    options.reloadOptions();
+    expect(options.getUnitStyle()).toBe('traditional');
+  });
+
   it('is the original one if a set is no longer there', () => {
-    localStorage.setItem('uncivil.options', '{"armyLook":"marble"}');
+    localStorage.setItem('uncivil.options', '{"armyStyle":"marble"}');
     options.reloadOptions();
     expect(options.getUnitStyle()).toBe('giants');
   });

@@ -95,7 +95,7 @@ export function corpsLabel(state: GameState, e: CorpsEntry): string {
 
 /**
  * A small flag in the corps color with its numeral, as wide as the numeral needs. Its left or right edge is
- * at x, as `edge` says, and it is centred on y. The container's width is the flag's.
+ * at x, as `edge` says, and it is centered on y. The container's width is the flag's.
  */
 export function makeCorpsFlag(scene: Phaser.Scene, x: number, y: number, e: { color: number; mark: string }, edge: 'left' | 'right' = 'left'): Phaser.GameObjects.Container {
   const t = scene.add.text(0, 0.5, e.mark, { ...lettering(e.mark.length > 3 ? 9 : 10, 'bold'), color: inkOn(e.color) }).setOrigin(0.5);

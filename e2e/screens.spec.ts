@@ -8,8 +8,8 @@ const SCREENS: [scene: string, way: [string, ...(string | RegExp)[]], shows: str
   ['units', ['Archives', 'Unit types'], 'Infantry'],
   ['people', ['Archives', 'People'], /^Union \(\d+\)$/],
   ['places', ['Archives', 'Places'], /^(1-\d+ of \d+|Places)$/], // how many there are, or on a phone the screen's name: not which come first
-  ['music', ['Archives', 'Sound'], 'Play'],
-  ['sounds', ['Archives', 'Sound', /^(Sound effects|Effects)$/], 'Attacks'], // the screen's second tab, a button on a phone
+  ['music', ['Archives', 'Music and Sound'], 'Play'],
+  ['sounds', ['Archives', 'Music and Sound', /^(Sound effects|Effects)$/], 'Attacks'], // the screen's second tab, a button on a phone
   ['replays', ['Archives', 'Replays'], 'No replays yet'],
   ['achievements', ['Achievements'], /0 of \d+ medals/],
 ];

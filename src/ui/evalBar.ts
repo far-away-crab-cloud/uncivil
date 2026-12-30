@@ -12,7 +12,7 @@ import { SIDE, FIRST, sideIn } from '../engine/sides';
 const W = 8;
 
 /**
- * The eval bar (an advanced rule): a thin bar down the map's left edge, mostly in the margin so that it covers no units, filled from each end in a side's colour,
+ * The eval bar (an advanced rule): a thin bar down the map's left edge, mostly in the margin so that it covers no units, filled from each end in a side's color,
  * like a chess engine's evaluation. `bottom` is the side whose share grows up from the foot of the bar, the
  * player's own where there is one. The leading side's chance shows beside its end, and hovering over the bar
  * names it and tells why (engine/why.ts). Call the returned function whenever the battle may have changed; the bar slides to its new place.
