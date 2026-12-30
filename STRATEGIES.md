@@ -1,247 +1,285 @@
 # Strategies
 
-What the computer's commander can do with a whole army besides sending everybody at a place together.
+The plans the computer's commander can choose from for his whole army, besides sending everyone at an objective together.
 
-This file is where the strategies are decided: which there are, when each fits, when its second part begins, and with which numbers. Change it here first, and the code (`src/engine/strategies.ts`) follows; `tests/strategies.test.ts` fails when the two say different things. Other files point here and repeat none of it. How a single unit then chooses its move is in [TACTICS.md](TACTICS.md).
+This file is where strategies are decided: which ones exist, when each fits, when its second phase starts, and the numbers it uses. Change it here first, and the code (`src/engine/strategies.ts`) follows; `tests/strategies.test.ts` fails when the two disagree. Other files link here instead of repeating it. How a single unit then chooses its move is in [TACTICS.md](TACTICS.md).
 
-## How one is picked
+## Terms
 
-- Every strategy is in one list, `STRATEGIES`, for every army of every era. No battle names one, and none is made for one map.
-- Each says how well it fits (`fits`, from 0 to 1): the ground, the units he has, and where the enemy stands. The commander takes the one that fits best, or none, when he goes for a place (`take` in `src/engine/commander.ts`), or keeps one (`answer` there).
-- Each has two parts. The army begins the first at once, and the second when the moment has come (`begins`). An attacker begins it after 3 turns of waiting at most (one more than the general's `patience`), which count as each strategy says. Once begun, it goes on.
-- The general in command changes it (`Manner`): one who wants more odds than most before he goes in (`care`) also waits for more before the second part.
-- None is used by a side that has to have all its places. With hardly any time left (3 turns more than half of the army needs to get there), only those are picked that hold nobody on foot back, pin and flank and the breakthrough, and one that has begun goes on.
-- Whoever keeps a place counts everybody for it who is not in works and is not staying with a place: those who were told to attack, or to stay where they are until some turn, as well.
-- In historical mode (Options, Historical) units keep the orders that the battle gave them, whatever is picked: no post is left for pin and flank, and there is no counterstroke.
-- **Traps and ground given up are picked first:** double envelopment, feigned retreat, delay and stay in being, and a strike at a river once its moment has come. Those who have a part in one are not called away to help somebody else.
-- A new one needs an entry in the list, a part here under its name, its numbers in the test's list of facts, and a test on an open field where it fits and one where it does not.
+- **The place:** the objective the army is attacking or defending.
+- **Attacking units:** the units with orders to take the place.
+- **Free units:** units of a defending army that can leave their posts. They aren't in fortifications and haven't been told to stay with an objective.
+- **Cavalry:** every kind of unit that rides into the fight, but not chariots. **Units on foot** are neither mounted nor pulled by horses.
+- **Trigger:** what starts a strategy's second phase.
+- **Wait limit:** how long an attacker waits for the trigger before starting the second phase anyway. Each strategy says when the count starts.
+
+## How a strategy is chosen
+
+- All strategies are in one list, `STRATEGIES`, shared by every army in every era. No battle names one, and none is made for a single map.
+- Each strategy scores how well it fits (`fits`, from 0 to 1), based on the terrain, the available units and where the enemy is. The commander uses the best fit, or none, when he attacks a place (`take` in `src/engine/commander.ts`) or defends one (`answer`, same file).
+- Each has two phases. The first starts right away, and the second when its trigger is met (`begins`). An attacker starts it after 3 turns of waiting at most (one more than the general's `patience`). Once the second phase has started, it doesn't go back.
+- The commanding general's personality (`Manner`) changes it: one who wants better odds than most before attacking (`care`) also wants better odds before the second phase.
+- A side that must hold all of its objectives uses none of them. When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that don't hold back units on foot: pin and flank, and the breakthrough. A second phase that has already started continues.
+- A defender's free units include those ordered to attack and those ordered to hold until a certain turn.
+- In historical mode (Options, Historical) units keep the orders the battle gave them, whatever the strategy: nobody leaves a post for pin and flank, and there is no counterstroke.
+- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay and stay in being, and also a strike at a river crossing once its trigger is met. Units with a role in one of these aren't called away to help elsewhere.
+- To add a strategy, add an entry to the list, a section here with the same name, its numbers in the test's list of facts, and two tests on an open field: one where it fits and one where it doesn't.
 
 ## What a general believes
 
-What a computer's general believes is kept apart from what is so (`src/engine/belief.ts`). He chooses his attacks by the first, and the fight goes by the second. That is how he can be deceived. A player always sees the true numbers, and so do his units when they pick a target for him.
+What a computer general believes is tracked separately from what is true (`src/engine/belief.ts`). He chooses attacks by what he believes, and the fight is resolved by what is true. That makes it possible to deceive him. A player always sees the true numbers, and so do the player's units when they pick a target automatically.
 
-- **A unit ready to give ground looks weak.** He thinks that an attack on its front does 1.4 times the usual damage. In truth it does 40% less, and draws him in. It tempts him beyond that: such an attack is worth 30 points more to him, more than any other fight, so whoever can reach that front goes for it. Only the unit his army cannot fight on without stays out, those who are on their way around the enemy, and whoever can take or save a place.
-- **Some generals see through it.** `sees` in a general's manner (`scenario/manners.ts` of the war) goes from 0, he takes everything for what it looks like, to 1, he is never deceived. Napoleon has 1, and his page on the People screen says so: "I don't appreciate your ruse".
-- **To come:** ambushes and attacks by night can be built on this.
+- **A unit ready to give ground looks weak.** He thinks an attack on its front does 1.4 times the usual damage. It really does 40% less, and it draws him in. The bait goes beyond the damage: such an attack is worth 30 points more to him, more than any other fight, so every unit that can reach that front attacks it. The exceptions are the unit his army can't fight on without, units on their way around the enemy, and units that can take or save an objective.
+- **Some generals see through it.** `sees` in a general's manner (`scenario/manners.ts` of the war) runs from 0, who believes everything he sees, to 1, who is never fooled. Napoleon has 1, and his page on the People screen says so: "I don't appreciate your ruse".
+- **To come:** ambushes and night attacks can be built on this.
 
 ## In the game
 
 ### Pin and flank
 
-The foot attacks the enemy's line and holds it there. The riders wait behind the foot, out of reach, and then go around the line together to the place the army came for.
+Units on foot attack the enemy line and keep it busy. The cavalry waits behind them, out of reach, then rides around the line together to the place.
 
-- **Fits:** at least 3 units of riders and 4 on foot that are free to go (one fewer of each once it is under way), and an enemy within 3 tiles of the place, or riders who can get down and take it themselves. It fits better the more of his line stands away from the place.
-- **The moment:** a third of his line, by strength, has a unit of ours on foot beside it or has gone past our foot.
-- **The way around:** a tile within 2 of an enemy counts as 3 tiles longer, 1 where he is pinned, and the one he stands on 8 (`fieldRound` in `src/engine/ai.ts`). The riders keep within 2 tiles of each other (each tile more costs 1.5 points), and leave alone whoever is not beside them or at the place.
-- **No room beside him:** when an enemy stands on the place and every tile beside him is taken, a rider who has come round fights whoever else is within 3 tiles of the place, and does not queue. The same goes for anybody sent to take a place (`noRoomAt` in `src/engine/ai.ts`).
-- **While they wait,** an attack on anybody who is not beside them is worth 12 points less to the riders.
-- **Nobody sits it out.** Whoever has a post joins in as well, the riders to go around and the others to attack. That goes for those who were to wait for some turn, too. Only those in works stay, those with a second order for later, and at each place of ours the nearest third of those within a turn of it.
-- **Both ends:** each unit of riders goes around whichever end is the shorter way for it. With riders on both wings, that closes on the enemy from two sides, like a pincer.
-- **Taking it themselves:** riders who can dismount do not wait for the foot. When they reach the place and nobody stands on it, one unit gets down there and starts to take it on its next turn, and the others keep the enemy off. Together they dare more than a unit of riders alone: 5 points of danger for each 100 health, where one alone gets down only at 3. Breaking through the middle ends the same way.
-- **A commander who rides** goes with them, and moves last of them.
+- **Fits:** at least 3 units of cavalry and 4 on foot that are free to go (one fewer of each once it is under way), and either an enemy within 3 tiles of the place or cavalry that can dismount and take it themselves. The farther the enemy line stands from the place, the better it fits.
+- **Trigger:** a third of the enemy line, by strength, is pinned: it has one of our units on foot next to it, or has moved past them.
+- **The route:** a tile within 2 of an enemy counts as 3 tiles longer, 1 if that enemy is pinned, and the enemy's own tile 8 (`fieldRound` in `src/engine/ai.ts`). The cavalry units stay within 2 tiles of each other (each extra tile costs 1.5 points), and ignore enemies who aren't next to them or at the place.
+- **When the place is blocked:** if an enemy stands on it and every tile next to him is taken, cavalry that has arrived attacks any other enemy within 3 tiles of the place instead of queuing. The same goes for any unit sent to take a place (`noRoomAt` in `src/engine/ai.ts`).
+- **While waiting,** the cavalry values an attack on an enemy who isn't next to it 12 points lower.
+- **Everyone joins in.** Units with a post leave it, the cavalry to go around and the rest to attack, even those ordered to wait until a certain turn. Only three groups stay: units in fortifications, units with a second order for later, and the nearest third of the units within a turn of each objective we hold.
+- **Both ends:** each cavalry unit goes around whichever end is closer for it. With cavalry on both wings, that closes on the enemy from two sides, like pincers.
+- **Taking the place themselves:** cavalry that can dismount doesn't wait for the infantry. When it reaches the place and nobody is on it, one unit dismounts there and starts to take it on its next turn, while the others keep the enemy away. As a group they accept more risk: 5 points of danger for every 100 health, where a lone unit only dismounts at 3 or less. Breaking through the middle ends the same way.
+- **A mounted commander** goes with the cavalry and moves last.
 
 ### Break through the middle
 
-The strongest units go in together where the enemy's line is thinnest, and the riders go through behind them. For a line that nobody can get around, because it reaches from one edge of the map to the other, or its ends rest on water or hills.
+The strongest units attack together where the enemy line is thinnest, and the cavalry goes through behind them. This is for a line nobody can get around, because it runs from one map edge to the other or its ends rest on water or hills.
 
-- **Fits:** at least 6 units that go for the place, 2 of them riders who are not among the 4 who go in, no way around either end of his line, and a thin spot in it: the 4 are 1.5 times as strong as an enemy there and those within 2 tiles of him. It comes before pin and flank.
-- **When a way around opens** before they have broken in, because the end of his line has moved or fallen, the army changes to pin and flank, if it has the riders and the foot for that.
-- **Who goes in:** the strongest 4 on foot, or of all if there are fewer on foot, the same ones all through. A commander who fights in person rides through behind them. They stay with one spot until nobody is left there.
-- **The moment:** the enemies at that spot have 60 health or less on average, or the one they went for is gone. The turns of waiting count from when the first of the 4 is within 2 tiles of an enemy.
-- **Then** the riders go for the place, by the way that keeps them farthest from the enemy (as in pin and flank), and the strongest go on to it as well.
-- **The bait:** against a general who is sure of himself, the 2 lightest units of riders go off around the end of his line at once, to draw his riders after them. A commander who fights in person is never bait.
-- **Nobody sits it out,** as in pin and flank.
+- **Fits:** at least 6 attacking units, 2 of them cavalry outside the assault group of 4; no way around either end of the enemy line; and a thin spot in it, where the 4 are 1.5 times as strong as an enemy and those within 2 tiles of him. It is chosen ahead of pin and flank.
+- **If a way around opens** before they have broken in, because the end of the line has moved or fallen, the army switches to pin and flank, provided it has the cavalry and the units on foot.
+- **The assault group:** the 4 strongest units on foot, or the 4 strongest of any kind if there aren't enough on foot. The group doesn't change. A commander who fights in person rides through behind it. The group stays on one spot until no enemy is left there.
+- **Trigger:** the enemies at that spot average 60 health or less, or the one they went for is gone. The wait limit counts from when the first of the 4 is within 2 tiles of an enemy.
+- **Then** the cavalry goes for the place by the route that keeps it farthest from the enemy (as in pin and flank), and the assault group goes on to it too.
+- **Decoy:** against an overconfident general, the 2 lightest cavalry units set off around the end of his line at once, to draw his cavalry after them. A commander who fights in person is never used as a decoy.
+- **Everyone joins in,** as in pin and flank.
 
-A general who is **sure of himself** (`confidence` in a `Manner`; Darius) reckons with his numbers: when he is 1.3 times as strong as the enemy, he asks for that much lower odds. And when riders of the enemy come more than 3 tiles away from their foot, he sends his own after them, 2 units for each and more the more he outnumbers him, if they are within 8 tiles and have no enemy beside them. A player can bait him too.
+An **overconfident** general (`confidence` in a `Manner`; Darius) relies on his numbers: when he is 1.3 times as strong as the enemy, he accepts odds that much lower. And when enemy cavalry is more than 3 tiles away from its infantry, he sends his own after it: 2 units for each, and more the more he outnumbers the enemy, if they are within 8 tiles and have no enemy next to them. A player can bait him this way too.
 
 ### Oblique order
 
-One wing goes in with the best odds that can be had there, and the other hangs back out of reach, so that the enemy's far wing has nobody to fight. For an army that is not strong enough to win everywhere at once. Leuctra.
+One wing attacks with the best odds available, while the other stays back out of reach, so the far end of the enemy line has nobody to fight. This is for an army that isn't strong enough to win everywhere at once. Example: Leuctra.
 
-- **Fits:** at least 6 units that go for the place, no more than 1.2 times as strong as the enemy's whole line, against a line at least 4 tiles long. He has no more riders than we have, or they would get around the wing that hangs back. The half that goes in is 1.5 times as strong as the end of his line: the last unit there and those within 2 tiles of it. Pin and flank and the breakthrough come before it.
-- **Which end:** the one where our near half is the stronger against what stands there.
-- **Who goes in:** the half of the army that is nearest to that end, the same ones all through. They go for the last unit of his line, then for the next one that is nearest to them. A commander who fights in person makes for the place itself.
-- **The moment:** the end they went for has 60 health or less on average, or the unit there is gone. The turns of waiting count from when the first of them is within 2 tiles of an enemy.
-- **Then** the wing that hung back comes in too, and everybody goes for the place.
+- **Fits:** at least 6 attacking units, no more than 1.2 times as strong as the whole enemy line, against a line at least 4 tiles long. The enemy has no more cavalry than we do, or it would get around the wing that stays back. The attacking half is 1.5 times as strong as the end of his line: the last unit there and those within 2 tiles of it. Pin and flank and the breakthrough are chosen ahead of it.
+- **Which end:** the one where the half of our army closest to it has the bigger advantage.
+- **The attacking wing:** the half of the army closest to that end. It doesn't change. It attacks the last unit in the line, then the next closest. A commander who fights in person heads for the place itself.
+- **Trigger:** the enemies at that end average 60 health or less, or the unit there is gone. The wait limit counts from when the first attacker is within 2 tiles of an enemy.
+- **Then** the other wing joins in, and everyone goes for the place.
 
 ### Beat them one at a time
 
-An army that meets an enemy in two parts holds one with a few units, and goes at the other with the rest.
+When the enemy is split in two, a few units hold one part while the rest attack the other.
 
-- **Fits:** at least 6 units that go for the place, and an enemy in two groups of 2 units or more with at least 5 tiles between them, neither of them as strong as our army. The group that is nearer to us is no more than 3 tiles farther from us than the place is, and our main body is 1.5 times as strong as it. Pin and flank and the breakthrough come before it.
-- **Who does what:** one unit in 4, those nearest to the farther group, hang back out of its reach and keep between. The others go for the nearer group, no more than 3 at the same enemy. They stay the same ones all through.
-- **The moment:** the enemy no longer stands in two such groups. The turns of waiting count from when our main body is within 2 tiles of an enemy.
-- **Then** everybody goes for the place.
+- **Fits:** at least 6 attacking units, and an enemy in two groups of 2 units or more with at least 5 tiles between them, neither as strong as our army. The closer group is no more than 3 tiles farther from us than the place is, and our main force is 1.5 times as strong as it. Pin and flank and the breakthrough are chosen ahead of it.
+- **Roles:** one unit in 4, those closest to the farther group, stays out of its reach and between the two groups. The rest attack the closer group, no more than 3 on the same enemy. The roles don't change.
+- **Trigger:** the enemy is no longer in two such groups. The wait limit counts from when our main force is within 2 tiles of an enemy.
+- **Then** everyone goes for the place.
 
 ### Stop in time
 
-An attack that has spent itself holds what it has taken, before the blow that comes back takes it away again.
+An attack that has run out of strength holds what it has taken, before a counterattack takes it back.
 
-- **Fits:** a side that has taken at least one place and still wants another, has lost a third of its army, and has a line no more than 0.8 times as strong as the enemy's. It comes before everything else.
-- **What they do:** everybody who was to go on goes to the nearest place that was taken, and holds it.
-- **It ends** when our line is as strong as his, with men who have come up or by his losses. Then the attack goes on.
+- **Fits:** a side that has taken at least one objective and wants another, has lost a third of its army, and has a line no more than 0.8 times as strong as the enemy's. It is chosen ahead of everything else.
+- **What happens:** every unit that was going to attack goes to the nearest captured objective and holds it.
+- **Ends** when our line is as strong as the enemy's, through reinforcements or his losses. Then the attack resumes.
 
 ### Turning movement
 
-A part of the army marches around to a second place behind the enemy, and he has to turn his back on the first or lose the other. Chancellorsville.
+Part of the army marches around to a second objective behind the enemy. He has to turn away from the first or lose the second. Example: Chancellorsville.
 
-- **Fits:** at least 8 units that go for the place, and a second place to take that is at least 6 tiles from it. The third of the army that marches is 1.5 times as strong as whoever stands within 3 tiles of the second place, and the rest are at least 0.6 times as strong as the enemy's line, so that neither part can be beaten alone.
-- **Who marches:** the third of the army that could be there first, riders above all, the same ones all through.
-- **Meanwhile** the others stay out of reach and threaten the first place.
-- **The moment:** one of those who march is within 3 tiles of the second place, or has an enemy within 2 tiles. The turns of waiting count from the start.
-- **Then** the others attack the first place, while those who marched take the second.
+- **Fits:** at least 8 attacking units, and a second objective to take that is at least 6 tiles from the first. The flanking force, a third of the army, is 1.5 times as strong as the enemies within 3 tiles of the second objective, and the rest are at least 0.6 times as strong as the enemy line, so neither part can be beaten alone.
+- **The flanking force:** the third of the army that can get there first, cavalry above all. It doesn't change.
+- **Meanwhile** the others stay out of reach and threaten the first objective.
+- **Trigger:** a unit of the flanking force is within 3 tiles of the second objective, or has an enemy within 2 tiles. The wait limit counts from the start.
+- **Then** the others attack the first objective while the flanking force takes the second.
 
 ### Assault on works
 
-A picked few go in at one spot of a trench or a wall together, and a second wave follows close behind to hold what they take. Upton at Spotsylvania got in with twelve regiments in four lines, and was thrown out again because nobody came behind him.
+A few picked units attack one spot in a trench or wall together, and a second wave follows close behind to hold what they take. Upton broke in at Spotsylvania with twelve regiments in four lines, and was driven out again because nobody followed him.
 
-- **Fits:** at least 8 units that go for the place, and at least 2 enemies in works within 3 tiles of it. Pin and flank comes before it, for whoever can go around.
-- **Who goes in:** the strongest 3 on foot, and the next 3 as the second wave, the same ones all through. They wait out of reach. The others keep the rest of the defenders busy.
-- **The moment:** the weakest spot in the works, an enemy there and those beside him, has 70 health or less on average: that is the work of the guns. The turns of waiting count from when the others are within 2 tiles of an enemy.
-- **Then** both waves go for that one spot, and for the next one once nobody is left there.
+- **Fits:** at least 8 attacking units, and at least 2 enemies in fortifications within 3 tiles of the place. Pin and flank is chosen ahead of it by an army that can go around.
+- **The two waves:** the 3 strongest units on foot, and the next 3 as the second wave. They don't change. They wait out of reach while the other units keep the rest of the defenders busy.
+- **Trigger:** the weakest spot in the fortifications, an enemy there and those next to him, averages 70 health or less. Getting it that low is the artillery's job. The wait limit counts from when the other units are within 2 tiles of an enemy.
+- **Then** both waves attack that one spot, and move on to the next once it is empty.
 
 ### Reserve strike
 
-The best units stay out of the fight until a part of the enemy's line is worn, and go in there together.
+The best units stay out of the fight until part of the enemy line is worn down, then attack there together.
 
-- **Fits:** 8 units or more that go for the place, as strong as the enemy's whole line without the ones who wait, when pin and flank does not fit. Not for a general who keeps a reserve in a way of his own (`reserve` in a `Manner`).
-- **Who waits:** one unit in 4, the strongest of those who are not within 2 tiles of an enemy yet. They stay the same ones all through.
-- **The moment:** an enemy in the fight and those beside him have 60 health or less on average. The turns of waiting count from when the fight begins.
-- **Where:** the weakest such spot, and of equal ones the nearest to the place. When there is no enemy left there, the next one. With none left, they go for the place with the others.
+- **Fits:** 8 attacking units or more, as strong as the whole enemy line even without the reserve, when pin and flank doesn't fit. Not for a general who manages his reserve in his own way (`reserve` in a `Manner`).
+- **The reserve:** one unit in 4, the strongest of those that aren't within 2 tiles of an enemy yet. It doesn't change.
+- **Trigger:** an enemy in the fight and those next to him average 60 health or less. The wait limit counts from when the fight begins.
+- **Where:** the weakest such spot, and among equals the one nearest the place. When no enemy is left there, the next one. When there are none left, the reserve joins the others in going for the place.
 
 ### Counterstroke
 
-For a side that keeps a place. The army holds its ground until the attack on it has spent itself, and then goes over to the attack.
+For a defender. The army holds its ground until the enemy's attack has run out of strength, then attacks.
 
-- **Fits:** at least 4 units that can be spared from their posts: not in works, and not staying with a place. Not in a siege.
-- **The moment:** the enemy has lost a third of his army and a larger share than we have, our line is 1.2 times as strong as his, and nobody is on the way to help him, as far as the arrows at the edge of the map say. It may never come, so nobody goes just because time has passed.
-- **What they do:** each strikes the nearest enemy, no more than 8 tiles off, and no more than 3 go for the same one. One in 3 of those within a turn of a place stays with it, the nearest.
-- **It ends** when our line is weaker than his. Then they go back to their posts.
+- **Fits:** at least 4 free units. Not in a siege.
+- **Trigger:** the enemy has lost a third of his army and a larger share than we have, our line is 1.2 times as strong as his, and no enemy reinforcements are coming, as far as the arrows at the map edge show. There is no wait limit, so it may never come.
+- **What happens:** each free unit attacks the nearest enemy, no more than 8 tiles away, with no more than 3 on the same one. One in 3 of the units within a turn of an objective stays with it, the nearest ones.
+- **Ends** when our line is weaker than the enemy's. Then they return to their posts.
 
 ### Anchor the line
 
-For the weaker side, when it keeps a place. One end of its line rests on something nobody rides through, and its riders stand at the other.
+For a weaker defender. One end of the line rests on something cavalry can't cross, and our cavalry covers the other end.
 
-- **Fits:** the enemy's line is stronger than ours, at least 4 of ours on foot hold the line and at least 2 units of riders can be spared from their posts, and exactly one end of the line has the edge of the map, or water or rock that riders cannot cross, within 2 tiles. Not in a siege. It comes before the counterstroke for as long as the enemy is the stronger.
-- **What they do:** the riders go to the unit at the open end and stay within 2 tiles of it. Any who have an enemy within 2 tiles stay where they are and fight him.
-- **It has no second part.** Once the enemy is no longer the stronger, the counterstroke takes its place.
+- **Fits:** the enemy line is stronger than ours, we have at least 4 units on foot in the line and at least 2 free cavalry units, and exactly one end of the line is within 2 tiles of the map edge, or of water or rock that cavalry can't cross. Not in a siege. It is chosen ahead of the counterstroke for as long as the enemy is stronger.
+- **What happens:** the cavalry goes to the unit at the open end and stays within 2 tiles of it. Cavalry with an enemy within 2 tiles stays and fights him.
+- **No second phase.** Once the enemy is no longer stronger, the counterstroke takes over.
 
 ### Double envelopment
 
-The middle of a line gives ground on purpose, and both wings close behind whoever follows it. Cannae.
+The middle of the line falls back on purpose, and both wings close in behind the enemy who follows it. Example: Cannae.
 
-- **Fits:** a side that keeps a place, with at least 4 units on foot and 2 of riders that can be spared from their posts, a line at least 0.8 times as strong as the enemy's, and one that is at least 2 tiles longer than his where he comes at it. He is within 6 tiles.
-- **The middle** is a third of those on foot: the stretch that is the weakest already, with somebody on either side of it. An enemy who looks for a thin spot comes there by himself, and nothing in the line looks odd.
-- **First** the whole line stands. Once somebody of his is within 2 tiles of its middle, that goes back 2 tiles, as a line does that is being pushed, and the wings stay. A kind that can give ground in good order (warriors) does that instead, one tile at each attack. If nobody comes, it never goes back.
-- **The moment:** a quarter of his line, by strength, is within 2 tiles of where our middle stood. It may never come.
-- **Nobody is told:** a player who fights against this army is not shown the name of the strategy until its second part begins. The same holds for the feigned retreat.
-- **Then** the wings and the riders strike whoever has come in, no more than 3 at the same enemy, and the riders the ones who are the deepest in.
+- **Fits:** a defender with at least 4 free units on foot and 2 of cavalry, a line at least 0.8 times as strong as the enemy's, and at least 2 tiles longer than his where he attacks. He is within 6 tiles.
+- **The middle** is a third of the units on foot: the stretch that is already weakest, with units on both sides of it. An enemy looking for a thin spot goes there anyway, and nothing about the line looks unusual.
+- **First** the whole line holds. Once an enemy is within 2 tiles of the middle, the middle falls back 2 tiles, as a line does under pressure, and the wings stay. Units that can give ground in good order (warriors) do that instead, one tile per attack. If nobody comes, the middle never falls back.
+- **Trigger:** a quarter of the enemy line, by strength, is within 2 tiles of where our middle stood. It may never come.
+- **Kept secret:** a player fighting this army doesn't see the strategy's name until its second phase starts. The same goes for the feigned retreat.
+- **Then** the wings and the cavalry attack the enemies who came in, no more than 3 on the same one, and the cavalry takes the ones who are in deepest.
 
 ### Feigned retreat
 
-A few riders show themselves to the enemy and fall back, and the others wait for whoever comes after them. Hastings.
+A few cavalry units show themselves to the enemy and fall back, while the others wait for whoever chases them. Example: Hastings.
 
-- **Fits:** only against a general who is sure of himself, since nobody else can be drawn. At least 5 units that can be spared from their posts, 2 of them riders, and an enemy within 12 tiles.
-- **First** the 2 lightest units of riders ride out to 4 tiles from his nearest rider or, if he has none, his nearest unit. A commander who fights in person does not.
-- **The moment:** somebody of his has come within 3 tiles of our other units.
-- **Then** those who rode out go back behind the others, and the others strike whoever has followed, no more than 3 at the same enemy.
+- **Fits:** only against an overconfident general, since no other can be drawn out. At least 5 free units, 2 of them cavalry, and an enemy within 12 tiles.
+- **First** the 2 lightest cavalry units ride out to 4 tiles from the nearest enemy cavalry or, if there is none, the nearest enemy. A commander who fights in person doesn't go.
+- **Trigger:** an enemy has come within 3 tiles of our other units.
+- **Then** the decoys go back behind the others, who attack the enemies who followed, no more than 3 on the same one.
 
 ### Strike an army halfway over a river
 
-- **Fits:** a side that keeps a place behind water that can only be crossed at fords and bridges, with at least 3 units that can be spared from their posts, while some of the enemy are still on the other bank.
-- **The moment:** somebody of his is on our bank or on a crossing, no more than half of his line is, and those of ours who can be spared are 1.2 times as strong as they are.
-- **Then** everybody who can be spared strikes those who are over, no more than 3 at the same enemy. Nobody goes across to the others.
-- **It ends** when more than half of his line is over, or when nobody of his is on our bank.
+- **Fits:** a defender behind water that can only be crossed at fords and bridges, with at least 3 free units, while some of the enemy are still on the other bank.
+- **Trigger:** at least one enemy is on our bank or on a crossing, no more than half of the enemy line is, and our free units are 1.2 times as strong as those who are.
+- **Then** all free units attack the enemies who are across, no more than 3 on the same one. Nobody crosses to the other side.
+- **Ends** when more than half of the enemy line is across, or when no enemy is on our bank.
 
 ### Delay
 
-The weaker army sells ground for time. It holds a line until the enemy is about to close with it, falls back to the next one, and so on.
+A weaker army trades ground for time. It holds a line until the enemy is about to reach it, falls back to the next one, and repeats.
 
-- **Fits:** a side that wins when time runs out, whose line is no more than 0.8 times as strong as the enemy's, with at least 3 units that can be spared from their posts and stand more than 4 tiles in front of the nearest place they keep.
-- **What they do:** whoever has an enemy within 5 tiles, but none beside it, falls back 3 tiles toward that place. Nobody goes nearer to it than 3 tiles: there they make their stand.
-- **It has no second part.**
+- **Fits:** a side that wins when time runs out, whose line is no more than 0.8 times as strong as the enemy's, with at least 3 free units more than 4 tiles in front of the nearest objective they defend.
+- **What happens:** a unit with an enemy within 5 tiles, but none next to it, falls back 3 tiles toward that objective. No unit falls back closer to it than 3 tiles: there it stands and fights.
+- **No second phase.**
 
 ### Stay in being
 
-The weaker army keeps out of reach, and near enough that the enemy cannot turn his back on it: the "fleet in being".
+A weaker army keeps out of reach, but close enough that the enemy can't ignore it. This is the "fleet in being".
 
-- **Fits:** a side with no place to keep that wins when time runs out, and whose line is no more than 0.6 times as strong as the enemy's. At least 3 units that can be spared from their posts.
-- **What they do:** whoever has an enemy within 5 tiles goes 3 tiles farther from him. An enemy who stands alone is struck all the same, as by any other army ([TACTICS.md](TACTICS.md)).
-- **It has no second part,** and ends when the armies are nearer in strength.
+- **Fits:** a side with no objective to defend that wins when time runs out, whose line is no more than 0.6 times as strong as the enemy's, with at least 3 free units.
+- **What happens:** a unit with an enemy within 5 tiles moves 3 tiles farther away from him. It still attacks an enemy who is on his own, as any army does ([TACTICS.md](TACTICS.md)).
+- **No second phase.** It ends when the armies are closer in strength.
 
 ### Converging advance
 
-Two columns go for the same place, one at the front and one at the side or from behind. Neither goes in before the other is there, or an enemy between them beats them one at a time.
+Two columns go for the same place, one from the front and one from the side or behind. Neither attacks until the other is there, or an enemy between them could beat them one at a time.
 
-- **Fits:** at least 6 units that go for the place, too few riders for pin and flank, and a spot 4 tiles from the place, not on our side of it, that has no enemy within 3 tiles and that the column can reach in 3 turns. Those who stay in front are at least 0.6 times as strong as the enemy's line. Not once an enemy is within 2 tiles of any of them: then it is too late to march.
-- **Who goes round:** a third of the army, those nearest to that spot, the same ones all through. The others stay out of reach in front of the place.
-- **The moment:** all of the column are within 2 tiles of the spot, or one of them has an enemy within 2 tiles. The turns of waiting count from the start.
+- **Fits:** at least 6 attacking units, too little cavalry for pin and flank, and a spot 4 tiles from the place, not on our side of it, with no enemy within 3 tiles, that the column can reach in 3 turns. The units that stay in front are at least 0.6 times as strong as the enemy line. Once an enemy is within 2 tiles of any of them, it is too late to start.
+- **The column:** a third of the army, the units closest to that spot. It doesn't change. The others stay out of reach in front of the place.
+- **Trigger:** the whole column is within 2 tiles of the spot, or one of its units has an enemy within 2 tiles. The wait limit counts from the start.
 - **Then** both go for the place.
 
 ### Reconnaissance in force
 
-A few cheap units go up to an enemy who stands and waits, to find out what he is up to before the army goes in.
+A few cheap units approach an enemy who is standing and waiting, to find out what he is up to before the army attacks.
 
-- **Fits:** an army of at least 8 units that still gathers, with no enemy within 2 tiles of any of them, against a line that is at least 0.8 times as strong and mostly not in works. An enemy like that who does not come on may have laid a trap.
-- **Who goes:** the 2 weakest units, but for a commander who fights in person. They go up to 2 tiles from the nearest enemy, and do not have to fight him.
-- **What they find out:** every enemy within 3 tiles of them is seen for what he is from then on. One who is ready to give ground no longer looks weak ([what a general believes](#what-a-general-believes)).
-- **The moment:** one of them has an enemy within 2 tiles. The turns of waiting count from the start.
-- **Then** it is over, and he picks another strategy with what he knows.
+- **Fits:** an army of at least 8 units that is still assembling, with no enemy within 2 tiles of any of them, against a line at least 0.8 times as strong and mostly outside fortifications. An enemy that strong who doesn't advance may have set a trap.
+- **The scouts:** the 2 weakest units, never a commander who fights in person. They move to 2 tiles from the nearest enemy, and don't have to fight him.
+- **What they learn:** the general sees every enemy within 3 tiles of them as he really is from then on. A unit ready to give ground no longer looks weak ([what a general believes](#what-a-general-believes)).
+- **Trigger:** a scout has an enemy within 2 tiles. The wait limit counts from the start.
+- **Then** it is over, and the general picks another strategy using what he knows.
 
 ### Spoiling attack
 
-For a side that keeps a place. It hits an army that is still gathering before that is ready, and goes back to its posts.
+For a defender. It hits an army that is still assembling, before that army is ready, then goes back to its posts.
 
-- **Fits:** at least 4 units that can be spared from their posts, an enemy who has come no nearer since our last turn and is not yet within 2 tiles of any of ours, and a part of his line within 6 tiles of them that is no more than half of it. Ours are 1.5 times as strong as that part. Not in a siege.
-- **What they do:** they strike that part, no more than 3 at the same enemy.
-- **The moment:** those within 3 tiles of ours are as strong as we are, or nobody is left within 6 tiles. The turns of waiting count from the start, so it lasts 3 turns at most.
-- **Then** they go back to their posts.
+- **Fits:** at least 4 free units, an enemy who hasn't come closer since our last turn and isn't within 2 tiles of any of our units yet, and a part of his line within 6 tiles of them that is no more than half of it. Our units are 1.5 times as strong as that part. Not in a siege.
+- **What happens:** they attack that part, no more than 3 on the same enemy.
+- **Trigger:** the enemies within 3 tiles of our units are as strong as we are, or none are left within 6 tiles. The wait limit counts from the start, so it lasts 3 turns at most.
+- **Then** they return to their posts.
 
 ## What the books say
 
-What a commander here can act on, boiled down:
+The advice a commander here can act on, in short:
 
-- **Know what decides the battle.** Everything goes toward the one place, or the one unit, that wins it: the "center of gravity" of the war colleges. Here: the main place, or the unit an army cannot fight on without (`heart`).
-- **Be strong in one spot, and thin everywhere else on purpose.** The attack that only holds the enemy gets few men and a wide front. The main attack gets the best troops, a narrow front, and the reserve behind it. (FM 100-5)
-- **A holding attack is what makes the rest work.** It keeps the enemy where he is and makes him send his reserve to the wrong side. Without it, he turns to face whoever goes around. (FM 100-5)
-- **Keep a reserve, and send it in whole.** It goes where the fight is being won, or to a wing in danger. A few units at a time are wasted. Until it is clear where the main fight is, it stays in the middle. (FM 100-5, Vegetius)
-- **An attack runs out of strength.** After that point it should stop and hold what it has, or the blow that comes back is worse than the one it gave. Losses and distance are what use it up. (Clausewitz)
-- **To defend is the stronger way to fight, but it only keeps what one has.** So a defender holds while he is the weaker, and goes over to the attack once he is not: the "flashing sword of vengeance". (Clausewitz)
-- **Everything in war is simple, and the simplest thing is difficult.** A plan with two parts works more often than one with five. (Clausewitz)
-- **To go around is worth nothing in itself:** only for the fight that it wins. (Clausewitz)
-- **Choose the ground for the troops:** open ground with many horses; hills, woods and marsh with many on foot. Weak armies put a river, a hill or a town at one end of their line, and all their horses at the other. (Vegetius)
-- **Fight only when better in most things:** numbers, kinds of troops, nerve, ground. If not, wait, raid, or let him come. (Vegetius)
-- **All arms at the decisive point, together:** guns, foot and horse at the same spot in the same turn, which is what West Point taught before the Civil War. (Dennis Hart Mahan, after Jomini) The computer sends each unit when its turn comes; the guns do go first.
-- **Whoever is in the middle can go to either side sooner** than the enemy can go around him. (Jomini, and Alfred Mahan at the Naval War College) Our defenders use it when they send help to a place; an attacker could beat one half of a divided enemy, and then the other.
-- **The middle is a help, and not the point:** the point is still to be the stronger where it is decided. (Alfred Mahan)
-- **An army that only stays alive ties the enemy down.** The weaker one avoids the decisive fight, and stays near enough that he cannot turn his back on it: a "fleet in being". (Corbett) It fits a side that wins when time runs out.
-- **Leave a beaten enemy a way out**, and do not chase him with scattered units. Trapped men fight to the death. (Vegetius; Sun Tzu, VII 36)
-- **Hold him with the ordinary force, and win with the one he does not expect.** (Sun Tzu, V 5) Pin and flank is this.
-- **Go where he is weak, and past where he is strong.** (Sun Tzu, VI 30)
-- **Make him come to you:** go for something he has to hurry to defend, and he leaves his good ground. (Sun Tzu, VI 5 and 11)
-- **First be safe from defeat, then wait for his mistake.** (Sun Tzu, IV 1) That is the counterstroke, and so is meeting an army once its first spirit is gone (VII 29).
-- **Do not attack uphill, and do not run after an enemy who only seems to flee.** (Sun Tzu, VII 33 and 34)
-- **Strike an army when half of it is over the river.** (Sun Tzu, IX 4) That is a strategy here, for whoever keeps a place behind a river.
-- **Twice his number: split him. The same: fight. Fewer: keep away.** (Sun Tzu, III 8 and 9)
-- **A formation for each case**, from the Japan of the warring states: the arrowhead breaks through, the fish scales are for the smaller army that goes at one narrow spot, and the crane's wing opens wide to close around whoever comes in. Much of this was only written down in the peace that followed, and in the battles themselves formations often fell apart.
-- **Timing is what decides:** know when to attack and when not to, and once he begins to give way, do not let him recover. (Musashi)
+- **Know what decides the battle.** Put everything into the one place, or the one unit, that wins it: what the war colleges call the "center of gravity". Here that is the main objective, or the unit an army can't fight on without (`heart`).
+- **Be strong in one spot, and accept being thin elsewhere.** The attack that only pins the enemy gets few units and a wide front. The main attack gets the best troops, a narrow front, and the reserve behind it. (FM 100-5)
+- **A pinning attack makes the rest work.** It keeps the enemy in place and makes him send his reserve to the wrong side. Without it, he turns to face the units going around him. (FM 100-5)
+- **Keep a reserve, and commit all of it at once.** Send it where the fight is being won, or to a wing in danger. A few units at a time are wasted. Until it's clear where the main fight is, keep it in the middle. (FM 100-5, Vegetius)
+- **An attack runs out of strength.** Losses and distance use it up. After that point it should stop and hold what it has, or the counterattack will do more damage than the attack did. (Clausewitz)
+- **Defense is the stronger form of fighting, but it only keeps what you have.** So defend while you are weaker, and attack once you aren't: the "flashing sword of vengeance". (Clausewitz)
+- **Everything in war is simple, but the simplest thing is difficult.** A plan with two parts works more often than one with five. (Clausewitz)
+- **Going around the enemy is worth nothing in itself,** only for the fight it wins. (Clausewitz)
+- **Choose terrain that suits your troops:** open ground for cavalry; hills, woods and marsh for infantry. A weak army should put a river, a hill or a town at one end of its line, and all its cavalry at the other. (Vegetius)
+- **Only fight when you have the advantage in most things:** numbers, troop types, morale, terrain. Otherwise wait, raid, or let the enemy come to you. (Vegetius)
+- **Bring all arms to the decisive point together:** artillery, infantry and cavalry at the same spot in the same turn, as West Point taught before the Civil War. (Dennis Hart Mahan, after Jomini) The computer moves its units one by one, but the artillery does go first.
+- **The army in the middle can reach either side sooner** than the enemy can go around it. (Jomini, and Alfred Mahan at the Naval War College) Our defenders use this when they send help to an objective. An attacker can use it to beat one half of a divided enemy, then the other.
+- **Holding the middle is a means, not the goal:** the goal is still to be stronger where the battle is decided. (Alfred Mahan)
+- **An army ties the enemy down just by surviving.** The weaker side avoids the decisive fight, but stays close enough that the enemy can't ignore it: a "fleet in being". (Corbett) This suits a side that wins when time runs out.
+- **Leave a beaten enemy a way out,** and don't chase him with scattered units. Trapped men fight to the death. (Vegetius; Sun Tzu, VII 36)
+- **Pin him with the force he expects, and win with the one he doesn't.** (Sun Tzu, V 5) That is pin and flank.
+- **Attack where he is weak, and avoid where he is strong.** (Sun Tzu, VI 30)
+- **Make him come to you.** Threaten something he has to rush to defend, and he leaves his good position. (Sun Tzu, VI 5 and 11)
+- **First make sure you can't lose, then wait for his mistake.** (Sun Tzu, IV 1) That is the counterstroke. So is fighting an army after its first enthusiasm has worn off (VII 29).
+- **Don't attack uphill, and don't chase an enemy who is only pretending to flee.** (Sun Tzu, VII 33 and 34)
+- **Attack an army when half of it is across the river.** (Sun Tzu, IX 4) That is a strategy here, for a defender behind a river.
+- **With twice his numbers, split him. With equal numbers, fight. With fewer, stay away.** (Sun Tzu, III 8 and 9)
+- **A formation for each situation,** from Japan's Warring States period: the arrowhead breaks through, the fish scales let a smaller army attack one narrow spot, and the crane's wing opens wide and closes around an enemy who comes in. Much of this was only written down in the peace that followed, and in real battles formations often fell apart.
+- **Holding still loses in the end.** A defender in a good position should wait there, then attack at the right moment. (Jomini, XXX) He also warns against bending back the end of a line: a strong reserve behind that end is often better, so think twice about the refused flank.
+- **Attack a long thin line in the middle and a short thick one at the end,** and attack both ends only when much stronger. (Jomini, XXXI)
+- **A flanking force mustn't leave the rest of the army to be beaten alone.** (Jomini, XXXII)
+- **Wear him down first, then send in fresh troops.** (Frontinus, II 1, 4 to 8) That is the reserve strike.
+- **Timing decides:** know when to attack and when not to, and once he starts to give way, don't let him recover. (Musashi)
 
-And from the makers of games:
+And from game developers:
 
-- **Three layers:** measure the strength on each part of the map, choose what to do in each part, and only then give orders to units. A map of who is stronger on which tile shows the front line and the weak spots in it. Ours measures around places only, so far.
+- **Three layers:** measure the strength in each part of the map, choose what to do in each part, and only then give orders to units. A map of who is stronger on which tile shows the front line and its weak spots. So far ours only measures around objectives.
 - **One set of strategies, and generals who differ by numbers** (how bold, how patient), not by code of their own. That is `Manner`.
-- **The player has to be able to see it coming and answer it.** A plan that takes a turn or two to unfold, and is named in the commander's orders, is more fun than one that is merely strong.
+- **The player has to be able to see it coming and respond.** A plan that takes a turn or two to unfold, and is named in the commander's orders, is more fun than one that is just strong.
 
 ## Not in the game yet
 
-Everything on the list that this file began with is in. These are the next ones:
+The original list is all in the game. These are next:
 
-- **Massed battery:** the guns stand together and fire at one spot for a turn or two, and the infantry waits until there is a hole to go into. Napoleon's way, so it comes with his era.
-- **Diversion:** a few units threaten a second place loudly enough that the enemy sends help there, and the real attack goes for the other. It works through what a general believes, and needs a battle with two places.
-- **Raid:** light horse goes around for the camp, the wagons or the guns, to make the enemy send units back. It is not meant to stay.
-- **Refused flank:** the line bends back at the end that is about to be turned, instead of being rolled up.
-- **Covering a retreat:** a beaten army goes back to its own edge or its camp while a few good units hold a narrow place behind it. Delay is for an army that still means to win; this one saves what is left.
-- **Ambush, and attack by night:** both need rules for units that are not seen, and are left until there are some.
+- **Massed battery:** the artillery stands together and fires at one spot for a turn or two, and the infantry waits for a gap to attack. This was Napoleon's method, so it comes with his era.
+- **Diversion:** a few units threaten a second objective convincingly enough that the enemy sends help there, while the real attack goes for the other. It works through what a general believes, and needs a battle with two objectives.
+- **Raid:** light cavalry goes around for the camp, the wagons or the artillery, to make the enemy send units back. It isn't meant to stay.
+- **Refused flank:** the line bends back at the end that is about to be flanked, so it isn't rolled up.
+- **Covering a retreat:** a beaten army goes back to its map edge or its camp while a few good units hold a narrow spot behind it. Delay is for an army that still hopes to win; this one saves what is left.
+- **Ambush and night attack:** both need rules for hidden units, so they wait until there are some.
+
+For armies that meet with no objective to take, which have no strategy at all so far:
+
+- **Advance guard:** the units in front stop and hold the best ground nearby. The others don't line up behind them, but gather on one side and attack there together. (Jomini, XXXIII; FM 100-5, 511 to 517)
+- **Seize the heights:** if there is high ground we can reach before the enemy, the nearest units take it first, and the attack comes down from it. (Frontinus, II 2, 3 and 4: Caesar against Pharnaces, Lucullus at Tigranocerta)
+- **Pursuit:** against an army that is getting away. Some units press it from behind, while the cavalry rides past it to cut off its way out. (FM 100-5, 581 to 593) Vegetius and Sun Tzu warn against this: a fully surrounded army fights to the death.
+
+For an attacker without the cavalry for pin and flank:
+
+- **Center and one wing:** the strongest units attack the middle while a wing attacks one end of the line at the same time. Jomini calls it the most reasonable order of all: the enemies in between are hit from two sides. Unlike the converging advance, it can start after the fighting has begun. (XXXI; Wagram, Ligny)
+- **Attack in echelon:** the army attacks from one end to the other, one part after the next, with the later parts going where the enemy line has thinned out. Longstreet and Hill did this on the second day of Gettysburg. That it is meant to draw his reserves away hasn't been checked.
+
+For a defender who doesn't want to wait for a counterstroke that may never come:
+
+- **Mobile defense:** a third to a half of the army pins the enemy, and the rest attacks once he has come forward and exposed a flank, while he is still fresh. (FM 3-90: the striking force is half to two thirds)
+- **Close the gap:** when the enemy has just broken into the line, nearby units attack both sides of the gap in the same turn, before he can settle in. (FM 100-5, 666)
+- **A reserve behind the wing:** against an enemy with much more cavalry, some of the best infantry stands at an angle behind the end the cavalry will come around. Example: Caesar at Pharsalus. (Frontinus, II 3, 22)
+- **Answer to an envelopment:** don't follow him in. Two parts of the army attack his wings, and a third waits opposite the hollow in the middle. (Onasander, XXI 5 to 8)
+
+For sieges, where neither side has a strategy so far:
+
+- **Several places at once:** the siege engines work on one stretch of wall while other units attack a gate or breach far from it, so the defenders have to split up. (Onasander, XLII 3 to 6)
+- **Relays:** the army attacks in shifts, so each part gets to rest while the defenders never do. (Onasander, XLII 7 to 13)
+- **Sally:** the garrison comes out in force for a turn or two, attacks the siege engines, and gets back behind the wall before it is cut off. (Onasander, XL 3; Aeneas Tacticus)
+- **Cut off a sally:** the besieger falls back in front of it, then gets between it and the gate. Example: Hannibal at Saguntum. (Frontinus, III 10, 4)
 
 ## Where this comes from
 
@@ -257,4 +295,10 @@ Everything on the list that this file began with is in. These are the next ones:
 - University of Michigan, [lecture on strategy in games](https://web.eecs.umich.edu/~sugih/courses/eecs494/fall06/lectures/lecture19-strategy.pdf): influence maps. Game Developer, [Atriox's commander AI in Halo Wars 2](https://gamedeveloper.com/design/atriox-s-commander-ai-in-halo-wars-2): traits in tables. [Strategic Command](https://www.wikipedia.org/wiki/Strategic_Command_(video_game_series)): three layers. (Search summaries only.)
 - Attack on works: [Upton's attack at Spotsylvania](https://www.battlefields.org/learn/maps/spotsylvania-court-house-uptons-assault-may-10-1864) (American Battlefield Trust), [Vauban](https://en.wikipedia.org/wiki/Vauban) on sieges, and the US Army on breaching: [suppress, obscure, secure, reduce, assault](https://www.army.mil/article/286857). (Search summaries only.)
 - US Army, [FM 3-90, Tactics](https://irp.fas.org/doddir/army/fm3-90.pdf): the forms of attack (envelopment, penetration, turning movement, infiltration, frontal), and of defense, with delay and withdrawal. (A search summary only.)
+- Jomini, [The Art of War](https://www.gutenberg.org/files/13549/13549-h/13549-h.htm), translated by Mendell and Craighill: articles XXX to XXXIII. (Read.)
+- Frontinus, [Stratagems](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/Strategemata/2*.html), books II and III. (Read in part: II 1 to 3, and III 1 to 10, 4.)
+- Onasander, [The General](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Onasander/home.html): chapters 15 to 22 and 39 to 42. (Read.) Aeneas Tacticus, [Siege Defense](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Aeneas_Tacticus/F*.html). (Search summary only.)
+- US Army, [FM 100-5, chapter 10](https://ibiblio.org/hyperwar/USA/ref/FM/FM100-5/FM-100-5-10.html): defense. (Read in part, as was chapter 9 again: pursuit and closing a gap are from a summary of the page.)
+- US Army, [FM 3-90, chapter 10](https://www.globalsecurity.org/military/library/policy/army/fm/3-90/ch10.htm): mobile defense. (A search summary only: the page could not be opened.)
+- Salada and Wedo, [The En Échelon Attack in Historical Perspective](https://test.generalmeadesociety.org/wp-content/uploads/2017/01/Echelon-Attack-7-to-Society.pdf). (Search summary only.)
 - The battles named as examples, and the point about what is fun, are from general knowledge, not from these.
