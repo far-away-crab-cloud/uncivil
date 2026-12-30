@@ -25,7 +25,7 @@ export const ERAS: readonly { id: string; short: string; name: string }[] = NAME
 export const eraOf = (battle: string): string | null =>
   ERAS.find((e) => PLANS.some((p) => p.of === e.id && p.battles?.includes(battle)))?.id ?? ERAS[0]?.id ?? null;
 
-/** The era that was picked, on the main menu or in the Archives: what they show, and where the lists of campaigns and battles open. Null for all of them, as in a game without eras. */
+/** The era that was picked in the Archives or Achievements: what they show, and where the lists of campaigns and battles open. Null for all of them, as in a game without eras. */
 export const eraShown = (): string | null => {
   const id = getEra();
   return id === 'all' ? null : (ERAS.find((e) => e.id === id) ?? ERAS[0])?.id ?? null;
