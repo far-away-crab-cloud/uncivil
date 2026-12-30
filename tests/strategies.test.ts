@@ -3,14 +3,14 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { DARES, DARES_TOGETHER, nextAIAction } from '../src/engine/ai';
-import { believed, LOOKS_SOFT, TEMPTING } from '../src/engine/belief';
+import { believed, LOOKS_SOFT, tempted, TEMPTING } from '../src/engine/belief';
 import { BREAKOUT } from '../src/engine/breakOut';
 import { AROUND, LURE, mannerOf, USUAL } from '../src/engine/commander';
 import { GIVE_CUT, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BEING, CONVERGE, COUNTER, DELAY, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, OBLIQUE, RECON, RESERVE, RIVER, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BEING, CONVERGE, COUNTER, DELAY, DRAW, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, OBLIQUE, RECON, RESERVE, RIVER, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
 import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -758,6 +758,51 @@ describe('A rider who has come round and finds no room beside the enemy on the p
   });
 });
 
+describe('Drawing the defenders off', () => {
+  // six on foot against four around the hill, who are too strong for the half that waits
+  const guards = [[20, 6], [19, 6], [20, 5], [20, 7], [18, 7]].map(([x, y], i) => guard(`g${i}`, x, y));
+  const army = (x = 13, more: Partial<Scenario> = {}) => battle([...[3, 4, 5, 6, 7, 8, 9].map((y, i) => man(`f${i}`, US, x, y)), ...guards], more);
+
+  it('sends two out before them, and keeps the others back', () => {
+    const s = army();
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'draw', go: false });
+    const out = d.strategy!.who!;
+    expect(out).toHaveLength(DRAW.decoys);
+    for (const [id, t] of Object.entries(d.tasks)) expect(t.as).toBe(out.includes(id) ? 'bait' : 'reserve');
+    expect(orderLine(s, US, d, true)).not.toContain('draw the defenders off');
+  });
+
+  it('goes in when they have left the place', () => {
+    const s = army();
+    design(s);
+    for (const id of ['g1', 'g2', 'g3']) Object.assign(the(s, id), { x: 14, y: 1 + Number(id[1]) * 3 });
+    s.turn = 2;
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'draw', go: true });
+    expect(Object.values(d.tasks).filter((t) => t.as === 'take')).toHaveLength(7);
+  });
+
+  it('is not picked by an army that is strong enough to go in, nor against works', () => {
+    const strong = battle([...[3, 4, 5, 6, 7, 8, 9].map((y, i) => man(`f${i}`, US, 13, y)), ...guards.map((g) => ({ ...g, hp: 40 }))]);
+    expect(design(strong).strategy?.id).not.toBe('draw');
+    const dug = row.map((r, y) => (y >= 5 && y <= 7 ? `${r.slice(0, 18)}WWW${r.slice(21)}` : r));
+    const s = field(dug, [...[3, 4, 5, 6, 7, 8, 9].map((y, i) => man(`f${i}`, US, 13, y)), ...guards], { objectives: [hill], turnLimit: 20, firstSide: US });
+    expect(design(s).strategy?.id).not.toBe('draw');
+  });
+
+  it('tempts a general who does not see through it, but not his man on the place', () => {
+    const s = army();
+    const [decoy] = design(s).strategy!.who!;
+    s.designs![US]!.tasks[decoy].as = 'bait';
+    const at = { x: the(s, decoy).x + 1, y: the(s, decoy).y };
+    expect(tempted(s, the(s, 'g1'), the(s, decoy), at)).toBe(TEMPTING);
+    expect(tempted(s, the(s, 'g0'), the(s, decoy), at)).toBe(0);
+    s.designs![US]!.strategy!.go = true;
+    expect(tempted(s, the(s, 'g1'), the(s, decoy), at)).toBe(0);
+  });
+});
+
 describe('Breaking out of a ring', () => {
   const inside = [[12, 6], [12, 5], [11, 6]];
   const around = [[10, 6], [11, 5], [12, 4], [13, 5], [13, 6], [12, 7], [11, 7]];
@@ -805,6 +850,12 @@ describe('STRATEGIES.md and the game', () => {
     `a ${['', '', 'half', 'third', 'quarter'][FLANK.pinned]} of the enemy line, by strength`,
     `a tile within ${FLANK.near} of an enemy counts as ${FLANK.way.near} tiles longer, ${FLANK.way.pinned} if that enemy is pinned, and the enemy's own tile ${FLANK.way.on}`,
     `a tile past the other end counts as ${FLANK.way.other} tiles longer. Only an army ${FLANK.both} times as strong as the enemy line goes around both`,
+    `at least ${DRAW.army} attacking units, less than ${DRAW.most} times as strong as the whole enemy line, and at least ${DRAW.least} enemies within ${DRAW.guards} tiles of the place`,
+    `our waiting units aren't ${DRAW.odds} times as strong`,
+    `the ${DRAW.decoys} fastest units`,
+    `show themselves ${DRAW.shows} tiles from the enemy, away from our other units, and run once an enemy is within ${DRAW.chased} tiles`,
+    `the ${['', '', 'half', 'third', 'quarter'][DRAW.share]} of the army closest to the place`,
+    `the same ${TEMPTING} points more to him, except for his unit on the objective itself`,
     `at least ${BREAKOUT.group} units that are shut in together and weaker than the enemies around them. Shut in means that every way out ends at an enemy or at ground they can't cross before it is ${BREAKOUT.clear} tiles from every enemy`,
     `within ${BREAKOUT.place} tiles of an objective they defend, or next to one they are about to take`,
     `the least strength within ${BREAKOUT.spot} tiles of him`,

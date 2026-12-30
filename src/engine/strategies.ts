@@ -646,6 +646,36 @@ export const RECON = {
   finds: 3,
 };
 
+/** Drawing the defenders off, in numbers. */
+export const DRAW = {
+  /** How many units it takes, how many of them are the decoys, and one in how many waits to go in. */
+  army: 6,
+  decoys: 2,
+  share: 2,
+  /** How near the place an enemy is guarding it, how many do at the least, and how many times as strong as those who are left the ones who wait have to be. */
+  guards: 3,
+  least: 2,
+  odds: 1.5,
+  /** How near an enemy the decoys show themselves, how near one has come after them, and how many times as strong as his whole line an army just goes in. */
+  shows: 3,
+  chased: 2,
+  most: 1.8,
+};
+/** Who is there to keep the enemy from the place. */
+const guardsOf = ({ place, foes }: Look): Unit[] => foes.filter((e) => manhattan(e, place) <= DRAW.guards);
+/** Who waits to go in: those who are nearest to the place, but for the decoys. */
+const waiting = ({ state, place, force, who }: Look): Unit[] =>
+  force
+    .filter((u) => !who?.includes(u.id) && (UNIT_STATS[u.type].canCapture || getsDown(state, u)))
+    .sort((a, b) => manhattan(a, place) - manhattan(b, place) || (a.id < b.id ? -1 : 1))
+    .slice(0, Math.ceil(force.length / DRAW.share));
+/** The quickest, and of those the weakest: they show themselves and run. */
+const decoysOf = ({ state, force }: Look): Unit[] =>
+  force
+    .filter((u) => !leads(state, u))
+    .sort((a, b) => UNIT_STATS[b.type].move - UNIT_STATS[a.type].move || sum([a]) - sum([b]) || (a.id < b.id ? -1 : 1))
+    .slice(0, DRAW.decoys);
+
 /** The spoiling attack, in numbers. */
 export const SPOIL = {
   /** How many units that can be spared it takes, how near a part of his line is, one in how many of it that is at most, and how many times as strong as it they are. */
@@ -1169,6 +1199,38 @@ export const STRATEGIES: Strategy[] = [
       return force.filter((u) => who?.includes(u.id)).map((u) => {
         const to = nearestOf(foes, u)!;
         const p = spotFor(state, u, to, RECON.shows, given, (q) => Math.abs(manhattan(q, to) - RECON.shows) * 10 + manhattan(q, u) / 2);
+        return [u, { place: `${p.x},${p.y}`, as: 'bait' }];
+      });
+    },
+  },
+  {
+    // Drawing the defenders off: a few show themselves and run, and the others go in when those who keep the place have gone after them
+    id: 'draw',
+    name: 'draw the defenders off',
+    plan: 'take',
+    trap: true,
+    fits: (look) => {
+      const { state, side, force, foes, care, has, who } = look;
+      if (has === 'draw') return force.some((u) => who?.includes(u.id)) || state.designs?.[side]?.strategy?.go ? 0.52 : 0;
+      const guards = guardsOf(look);
+      if (mannerOf(state, side).reserve || force.length < DRAW.army || guards.length < DRAW.least || guards.filter((e) => dugIn(state, e)).length * 2 >= guards.length) return 0;
+      const them = { ...look, who: decoysOf(look).map((u) => u.id) };
+      return sum(force) < sum(foes) * DRAW.most * care && sum(waiting(them)) < sum(guards) * DRAW.odds * care ? 0.52 : 0;
+    },
+    begins: (look) => sum(waiting(look)) >= sum(guardsOf(look)) * DRAW.odds * look.care,
+    counts: ({ force, foes, who }) => force.some((u) => who?.includes(u.id) && off(u, foes) <= DRAW.shows),
+    picks: (look) => decoysOf(look).map((u) => u.id),
+    tasks: (look, go) => {
+      const { state, place, force, foes, who } = look;
+      if (go) return [];
+      const others = force.filter((u) => !who?.includes(u.id));
+      const guards = guardsOf(look);
+      const given = new Set<string>();
+      return force.map((u): [Unit, Task] => {
+        if (!who?.includes(u.id)) return [u, { place: place.id, as: 'reserve' }];
+        // with one of them after him he runs, back to the others; or else he shows himself where they are the farthest from
+        if (off(u, foes) <= DRAW.chased || !guards.length) return [u, back(spotFor(state, u, u, UNIT_STATS[u.type].move, given, (p) => -Math.min(6, off(p, foes)) * 10 + off(p, others)))];
+        const p = spotFor(state, u, nearestOf(guards, u)!, DRAW.shows + 1, given, (q) => Math.abs(off(q, foes) - DRAW.shows) * 10 - Math.min(6, off(q, others)) + manhattan(q, u) / 2);
         return [u, { place: `${p.x},${p.y}`, as: 'bait' }];
       });
     },

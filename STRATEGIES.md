@@ -31,6 +31,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 What a computer general believes is tracked separately from what is true (`src/engine/belief.ts`). He chooses attacks by what he believes, and the fight is resolved by what is true. That makes it possible to deceive him. A player always sees the true numbers, and so do the player's units when they pick a target automatically.
 
 - **A unit ready to give ground looks weak.** He thinks an attack on its front does 1.4 times the usual damage. It really does 40% less, and it draws him in. The bait goes beyond the damage: such an attack is worth 30 points more to him, more than any other fight, so every unit that can reach that front attacks it. The exceptions are the unit his army can't fight on without, units on their way around the enemy, and units that can take or save an objective.
+- **A decoy looks like easy prey.** Attacking a unit that shows itself to draw the defenders off is worth the same 30 points more to him, except for his unit on the objective itself.
 - **Some generals see through it.** `sees` in a general's manner (`scenario/manners.ts` of the war) runs from 0, who believes everything he sees, to 1, who is never fooled. Napoleon has 1, and his page on the People screen says so: "I don't appreciate your ruse".
 - **To come:** ambushes and night attacks can be built on this.
 
@@ -201,6 +202,18 @@ A few cheap units approach an enemy who is standing and waiting, to find out wha
 - **Trigger:** a scout has an enemy within 2 tiles. The wait limit counts from the start.
 - **Then** it is over, and the general picks another strategy using what he knows.
 
+### Draw the defenders off
+
+A few quick units show themselves in front of the place and run. The others wait, and go in when the defenders have gone after them. Example: Fulvius, who took the camp of the Cimbri this way. (Frontinus, II 5, 8; Sun Tzu, X 11)
+
+- **Fits:** at least 6 attacking units, less than 1.8 times as strong as the whole enemy line, and at least 2 enemies within 3 tiles of the place, fewer than half of them in fortifications. Those enemies are too strong to attack head-on: our waiting units aren't 1.5 times as strong as they are.
+- **The decoys:** the 2 fastest units, and among equals the weakest, never a commander who fights in person. They don't change. They show themselves 3 tiles from the enemy, away from our other units, and run once an enemy is within 2 tiles of them.
+- **The waiting units:** the half of the army closest to the place, counting only units that can take it. The rest stay back too.
+- **What the enemy sees:** a computer general finds a decoy as tempting as a unit that is about to give ground ([what a general believes](#what-a-general-believes)). His unit on the objective itself stays there.
+- **Trigger:** the waiting units are 1.5 times as strong as the enemies who are still within 3 tiles of the place. The wait limit counts from when a decoy is within 3 tiles of an enemy.
+- **Then** everyone goes for the place.
+- **Kept secret** from a player who fights this army, like the double envelopment.
+
 ### Spoiling attack
 
 For a defender. It hits an army that is still assembling, before that army is ready, then goes back to its posts.
@@ -320,7 +333,6 @@ For a defender:
 
 For an attacker:
 
-- **Draw the defenders off:** a small force attacks the place and runs. When the defenders have gone after it, a second force takes the empty place. It needs only one objective, and an enemy who chases. (Frontinus, II 5, 8; Sun Tzu, X 11)
 - **Ambush the help:** attack something the enemy will want to save, and hit the help on its way, from the front and from behind. Example: Sertorius at Lauron. (Frontinus, II 5, 31)
 - **Force a crossing:** threaten several crossings, with half of the guns making noise at the wrong ones, and send the mass over at one. The first across take the nearest village or wood and hold it. Crossing in two places far apart lets him beat each half alone. (Jomini, XXVIII and XXXVII)
 - **Go past the strong point:** a few units watch a place that is too strong, and the rest go for another objective or through the line beside it. Example: Blenheim. (Clausewitz, VI 13; Jomini, XLIV)

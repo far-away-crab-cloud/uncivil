@@ -137,7 +137,7 @@ describe("The computer's commander", () => {
 
   it('goes for all its places at once when it has to have them all', () => {
     const units = [...[0, 1, 2, 3, 4, 5].map((i) => u(`a${i}`, US, i % 2 ? 8 : 14, i)), ...[1, 2, 3, 4].map((i) => guard(`g${i}`, 1, i)), ...[1, 2, 3, 4].map((i) => guard(`h${i}`, 22, i))];
-    const places = (needsAll?: Side[]) => new Set(Object.values(design(battle(24, units, { objectives: [goal('west', 1, 3), goal('east', 22, 3)], needsAll })).tasks).map((t) => t.place)).size;
+    const places = (needsAll?: Side[]) => new Set(Object.values(design(battle(24, units, { objectives: [goal('west', 1, 3), goal('east', 22, 3)], needsAll })).tasks).map((t) => t.place).filter((id) => ['west', 'east'].includes(id))).size;
     expect([places(), places([US])]).toEqual([1, 2]);
   });
 
