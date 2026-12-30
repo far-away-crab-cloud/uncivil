@@ -14,7 +14,8 @@ import { MANNERS } from '@setting/scenario/manners';
 import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import { crabAlive } from './crab';
 import { can } from './kinds';
-import { coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan } from './rules';
+import { comingArrivals, coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan, previewArrival } from './rules';
+import { otherSide } from './sides';
 import { pickStrategy, STAY_BEHIND } from './strategies';
 import type { AIOrder, Design, GameState, Objective, Point, Side, Task, Unit, UnitType } from './types';
 
@@ -65,6 +66,12 @@ const strengthOf = (u: Unit): number => (UNIT_STATS[u.type].value * u.hp) / 100;
 export const sum = (list: Unit[]): number => list.reduce((n, u) => n + strengthOf(u), 0);
 /** Those who can be sent to take or keep a place: whoever fights in the line. Guns, ships, engineers and signalmen are not. */
 export const inLine = (u: Unit): boolean => fights(u) && !isBoat(u) && !u.routed && !UNIT_STATS[u.type].guns && !can(u.type, 'builds') && !can(u.type, 'signals');
+
+/** Who fights in the line and is still to come for `whose` army, where he would come on, and in how many turns: only what the arrows at the edge of the map tell a player who leads `side`. */
+export const comingFor = (state: GameState, side: Side, whose: Side): { u: Unit; turns: number }[] =>
+  comingArrivals(state, side).filter((a) => a.side === whose).flatMap((a) => previewArrival(state, a.units).filter(inLine).map((u) => ({ u, turns: a.turns })));
+/** How many turns more than usual an army waits for men of its own who make it strong enough. */
+export const HELP = 3;
 
 /** Places that this side wins by taking and has yet to take. */
 const wantedBy = (state: GameState, side: Side): Objective[] => state.objectives.filter((o) => o.capturedBy === side && o.owner !== side && !hasFallen(state, o));
@@ -164,6 +171,12 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
     const [to] = places.map((o) => ({ o, t: turns(e, o) })).sort((a, b) => a.t - b.t);
     if (to && to.t <= NEAR_PLACE) threats.get(to.o)!.push(e);
   }
+  // and so does each who is still to come, as far as he knows of them; his own who are to be there next turn are as good as there
+  for (const { u: e, turns: t } of comingFor(state, side, otherSide(side))) {
+    const [to] = places.map((o) => ({ o, t: t + turnsOf(e, o) })).sort((a, b) => a.t - b.t);
+    if (to && to.t <= NEAR_PLACE) threats.get(to.o)!.push(e);
+  }
+  const relief = comingFor(state, side, side).filter((c) => c.turns <= 1).map((c) => c.u);
   const spared = (u: Unit, to?: Point): boolean =>
     places.every((o) => {
       const those = guards.get(o)!;
@@ -199,7 +212,7 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   for (const o of places) {
     const coming = design.tasks;
     const facing = (u: Unit): boolean => threats.get(o)!.some((e) => turns(e, u) <= NEAR);
-    let short = sum(threats.get(o)!) - sum(units.filter((u) => u.side === side && inLine(u) && (coming[u.id]?.as === 'help' ? coming[u.id].place === o.id : (turnsOf(u, o) <= 1 && nearestPlace(u) === o) || facing(u))));
+    let short = sum(threats.get(o)!) - sum(units.filter((u) => u.side === side && inLine(u) && (coming[u.id]?.as === 'help' ? coming[u.id].place === o.id : (turnsOf(u, o) <= 1 && nearestPlace(u) === o) || facing(u)))) - sum(relief.filter((u) => turnsOf(u, o) <= 1));
     if (short <= 0) continue;
     const pool = posted.filter((p) => !design.tasks[p.u.id] && !foes.some((e) => manhattan(e, p.u) <= 1) && !facing(p.u) && turnsOf(p.u, o) > 1 && turnsOf(p.u, o) <= CALL && spared(p.u, o)).sort((a, b) => turnsOf(a.u, o) - turnsOf(b.u, o) || (a.u.id < b.u.id ? -1 : 1));
     for (const { u } of pool) {
@@ -301,11 +314,13 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
     }
   }
 
-  // then the places it wants, the best first
+  // then the places it wants, the best first. Who is still to come for the enemy counts by half where he could be before us
+  const [theirs, ours] = [comingFor(state, side, otherSide(side)), comingFor(state, side, side).filter((c) => c.u.order.kind === 'attack')];
   const rated = wantedBy(state, side)
     .map((o) => {
-      const need = holdersOf(state, side, o, turnsTo) * manner.odds;
       const way = nearest(o);
+      const by = way[Math.min(FEW, way.length) - 1]?.t ?? 0;
+      const need = (holdersOf(state, side, o, turnsTo) + sum(theirs.filter((c) => c.turns + turnsTo(c.u, o) <= by).map((c) => c.u)) / 2) * manner.odds;
       // when enough of them could be there, and never fewer than a few: one man in an empty place has not taken it
       let [there, when] = [0, way[Math.min(FEW, way.length) - 1]?.t ?? Infinity];
       for (const { u, t } of way) {
@@ -354,7 +369,13 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
   // it counts the turns from when the first of them are up
   design.since = before?.main === design.main && !drawnOff && before.near ? before.since : state.turn;
   design.near = force.length > 0 && force[0].t <= 2;
-  design.go = last || (going && !drawnOff) || !main.need || up >= Math.min(main.need, strong * 0.8) || (!drawnOff && design.near && state.turn - design.since >= Math.min(manner.patience, Math.floor(left / 6)));
+  const waited = state.turn - design.since;
+  const patience = Math.min(manner.patience, Math.floor(left / 6));
+  // too weak alone, and strong enough with men who are nearly there: it waits for them, but not for ever. If the enemy's come sooner, it goes in while it is still as strong as he is
+  const front = force[0]?.t ?? 0;
+  const helped = strong < main.need && waited < Math.min(patience + HELP, Math.floor(left / 4)) && strong + sum(ours.filter((c) => c.turns <= HELP && c.turns + turnsTo(c.u, main.o) <= front + HELP + 1).map((c) => c.u)) >= main.need;
+  const hurry = design.near && up >= holdersOf(state, side, main.o, turnsTo) && theirs.some((c) => c.turns + turnsTo(c.u, main.o) <= patience + 1);
+  design.go = last || (going && !drawnOff) || !main.need || hurry || up >= (helped ? main.need : Math.min(main.need, strong * 0.8)) || (!drawnOff && !helped && design.near && waited >= patience);
   design.sent = going && !drawnOff ? Math.max(before.sent, strong) : strong;
   if (!last && !state.scenario.needsAll?.includes(side)) pickStrategy(state, side, design, main.o, force.map((x) => x.u));
   if (manner.reserve && !last && strong > design.sent * 0.75) for (const { u } of force.slice(force.length - Math.floor(force.length * manner.reserve))) design.tasks[u.id].as = 'reserve';

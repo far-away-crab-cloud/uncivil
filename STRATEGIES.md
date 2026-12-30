@@ -42,7 +42,7 @@ The best units stay out of the fight until a part of the enemy's line is worn, a
 For a side that keeps a place. The army holds its ground until the attack on it has spent itself, and then goes over to the attack.
 
 - **Fits:** at least 4 units that can be spared from their posts: not in works, not staying with a place, and without orders of their own that name a turn. Not in a siege.
-- **The moment:** the enemy has lost a third of his army and a larger share than we have, our line is 1.2 times as strong as his, and nobody is on the way to help him. It may never come, so nobody goes just because time has passed.
+- **The moment:** the enemy has lost a third of his army and a larger share than we have, our line is 1.2 times as strong as his, and nobody is on the way to help him, as far as the arrows at the edge of the map say. It may never come, so nobody goes just because time has passed.
 - **What they do:** each strikes the nearest enemy, no more than 8 tiles off, and no more than 3 go for the same one. One in 3 of those within a turn of a place stays with it, the nearest.
 - **It ends** when our line is weaker than his. Then they go back to their posts.
 

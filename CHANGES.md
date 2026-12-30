@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.7.0
+
+- **The computer's commanders reckon with men who are still to come**, as far as the arrows at the edge of the map tell a player: never with what a battle keeps secret from them. An army that is too weak waits a little longer for men of its own who are nearly there, and goes in early if help would reach the enemy first. A defender keeps enough men where enemies are about to arrive.
+
 ## 2.6.0
 
 - **Two more strategies for the computer's commanders.** **Reserve strike**, for an attacker with 8 units or more and men to spare: the best quarter of them wait until a part of the enemy's line is worn, and go in there together. **Counterstroke**, for a defender: once the enemy has lost a third of his army, the units that can be spared leave their posts and attack.

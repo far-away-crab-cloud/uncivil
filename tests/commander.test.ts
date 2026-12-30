@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction, settleDesign } from '../src/engine/ai';
-import { calledTo, mannerOf, setCommander, USUAL } from '../src/engine/commander';
+import { calledTo, comingFor, HELP, mannerOf, setCommander, USUAL } from '../src/engine/commander';
 import { packState, unpackState } from '../src/engine/keep';
 import { createGame, endTurn, manhattan, STANDARD_RULES } from '../src/engine/rules';
 import { otherSide, SIDE } from '../src/engine/sides';
@@ -67,6 +67,44 @@ describe("The computer's commander", () => {
     const d = design(s);
     expect([orderWord(d, { place: 'hill', as: 'take' }), orderWord({ ...d, go: true }, { place: 'hill', as: 'take' }), orderWord(d, { place: 'x', as: 'keep' }), orderWord(d, { place: 'hill', as: 'reserve' })]).toEqual(['Gather', 'Take', 'Hold', 'Reserve']);
     expect(orderLine(s, US, d)).toBe(`${SIDE[US].name} commander: gather for hill (4 to attack)`);
+  });
+
+  describe('and those who are still to come', () => {
+    const three = [2, 3, 4].map((y) => u(`a${y}`, US, 12, y));
+    const held = [2, 3, 4].map((y) => guard(`g${y}`, 16, y));
+    const more = (side: Side, turnNo: number, x: number, secret?: true) => ({ turn: turnNo, side, secret, units: [1, 2, 4, 5].map((y) => u(`${side}${turnNo}${y}`, side, x, y)) });
+    /** Three stand before three, and have waited as long as they usually would. */
+    const facing = (reinforcements: Scenario['reinforcements']) => {
+      const s = battle(24, [...three, ...held], { objectives: [goal('hill', 16, 3)], turnLimit: 24, firstSide: US, reinforcements });
+      s.turn = 1 + USUAL.patience;
+      s.designs = { [US]: { turn: s.turn - 1, plan: 'take', main: 'hill', go: false, near: true, since: 1, sent: 300, tasks: {} } };
+      return s;
+    };
+
+    it('waits a little longer for men of its own who make it strong enough, and not for those who come too late', () => {
+      expect(design(facing([])).go).toBe(true);
+      expect(design(facing([more(US, 5, 9)])).go).toBe(false);
+      expect(design(facing([more(US, 4 + USUAL.patience + HELP, 9)])).go).toBe(true);
+    });
+
+    it('goes in before help reaches the enemy, but not if that is kept secret', () => {
+      const fresh = (secret?: true) => {
+        const s = facing([more(THEM, 5, 19, secret)]);
+        s.units.filter((x) => x.side === THEM).forEach((x) => (x.hp = 50));
+        // one of ours is still far behind, so that the army would wait for it
+        Object.assign(the(s, 'a4'), { x: 2 });
+        s.designs![US]!.since = s.turn;
+        return design(s).go;
+      };
+      expect([fresh(), fresh(true)]).toEqual([true, false]);
+    });
+
+    it('knows what the arrows on the map say, and no more', () => {
+      const s = battle(24, three, { firstSide: US, turnLimit: 24, reinforcements: [more(THEM, 3, 20), more(THEM, 4, 2, true), more(US, 5, 5), more(US, 12, 8)] });
+      expect(comingFor(s, US, THEM).map((c) => c.turns)).toEqual([2, 2, 2, 2]);
+      expect(comingFor(s, US, US).map((c) => c.turns)).toEqual([4, 4, 4, 4]);
+      expect(comingFor(s, THEM, THEM)).toHaveLength(8);
+    });
   });
 
   it('does not wait with hardly any time left', () => {
