@@ -316,7 +316,12 @@ export const STRATEGIES: Strategy[] = [
     everyone: true,
     fits: (look) => {
       const { state, force, has, who } = look;
-      if (has === 'middle') return riders(force).some((u) => !who?.includes(u.id)) ? 1 : 0;
+      if (has === 'middle') {
+        // until they have broken in, a way around that opens is the better one, if there are riders and foot enough for it
+        const broken = state.designs?.[look.side]?.strategy?.go;
+        const round = STRATEGIES.find((s) => s.id === 'flank')!;
+        return riders(force).some((u) => !who?.includes(u.id)) && (broken || noWayRound(look) || !round.fits(look)) ? 1 : 0;
+      }
       if (force.length < MIDDLE.wedge + MIDDLE.riders || riders(force).length < MIDDLE.riders || !noWayRound(look)) return 0;
       const wedge = wedgeOf(state, force);
       const spot = thinnest(look);

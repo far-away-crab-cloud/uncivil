@@ -97,7 +97,7 @@ import { PlayBar } from '../ui/playBar';
 import { turnsInWords, withNights } from '../war/nights';
 import { remark } from '@setting/scenario/remarks';
 import { drawSkulls } from '../ui/skulls';
-import { breakingPoint, lastTurns, lossLine, starGoals, whileFull } from '../engine/why';
+import { breakingPoint, lastTurns, lossLine, starGoals, unlessFallen, whileFull } from '../engine/why';
 import { CRAB_BAR, makeCrabBar } from '../ui/crabBar';
 import { makeEvalBar } from '../ui/evalBar';
 import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, linePlaces, lineStep, waterNear, worksThere } from '../engine/line';
@@ -157,7 +157,8 @@ import { labelKinds } from '../ui/labelKinds';
 import { drawBlocked } from '../ui/blocked';
 import { drawChain } from '../ui/chain';
 import { drawPlans } from '../ui/plans';
-import { drawOrders } from '../ui/commanderOrders';
+import { drawOrders, KEY_ROOM } from '../ui/commanderOrders';
+import { ordersKey } from '../ui/ordersKey';
 import { breathe } from '../ui/breathe';
 import { heldPlaces } from '../ui/heldPlaces';
 import { drawMarkers, drawPlaces, drawUnitOutlines, listenerOf, placesIn, type Marker, type Place } from '../ui/whereabouts';
@@ -191,7 +192,7 @@ import { sheltered, strikes, threats } from '../engine/approach';
 import { ROOM } from '../ui/phoneMenu';
 import { besideTile, bestCorner } from '../ui/cardPlace';
 import { MapZoom } from '../ui/mapZoom';
-import { atStart, flagshipGoal, fromTo, heldBy, objectiveStatus, preciousUnit, sideDoes } from '../ui/goalLine';
+import { atStart, flagshipGoal, fromTo, heldBy, holdWords, objectiveStatus, preciousUnit, sideDoes } from '../ui/goalLine';
 import { makeFog, type Fog } from '../ui/fog';
 import { emptierSide, inSight, sideBySide } from '../ui/mapView';
 import { placeText, shownAt, type Shown } from '../ui/unitText';
@@ -278,6 +279,8 @@ interface NameLink {
 }
 /** From one line of the objectives in the side panel to the next. */
 const OBJ_LINE = 16.5;
+/** How small the line about the turns left may be drawn. */
+const HOLD_LEAST = 0.78;
 /** Between the star of an objective and its name, where the flag of its holder goes. */
 const FLAG_GAP = '     ';
 /** In the side panel: where the first army's bar is under the map's top, and how far down the second is from it. */
@@ -795,6 +798,7 @@ export class BattleScene extends Phaser.Scene {
     this.arrivalLayer = this.add.container(0, 0).setDepth(6);
     this.planArrows = this.add.graphics().setDepth(6);
     this.orderMarks = this.add.container(0, 0).setDepth(8);
+    this.keyButton = makeButton(this, MAP_X + 6, MAP_Y + 3, KEY_ROOM - 10, 28, 'Key', () => this.showKey(), { fontSize: 16 }).setDepth(9).setVisible(false);
     const onMap = new Set(this.children.list);
     this.zoom = this.makeZoom();
     this.buildTopBar();
@@ -1011,6 +1015,15 @@ export class BattleScene extends Phaser.Scene {
     this.time.paused = true;
     const on = { close: () => this.stay(), open: this.turnTo };
     this.leaving = (isFormation(who) ? formationCard(this, who, on, this.state.scenario) : placeCard(this, who, on)).setDepth(245);
+  }
+
+  /** The key to Show commander orders, over the battle, which waits until it is closed. */
+  private showKey() {
+    if (this.leaving) return;
+    sfx.play((s, t) => s.beep(t));
+    this.tweens.pauseAll();
+    this.time.paused = true;
+    this.leaving = ordersKey(this, () => this.stay()).setDepth(250);
   }
 
   /** From a name on one page to its own, in place of it. */
@@ -4123,6 +4136,8 @@ export class BattleScene extends Phaser.Scene {
 
   /** Show commander orders: those of the computer that is moving, or that moved last. */
   private orderMarks!: Phaser.GameObjects.Container;
+  /** Opens the key to them, while they are on the map. */
+  private keyButton!: Phaser.GameObjects.Container;
   /** How far down the map the line about the whole army comes. */
   private ordersTo = 0;
 
@@ -4136,6 +4151,7 @@ export class BattleScene extends Phaser.Scene {
       this.ordersTo = 0;
       if (this.orderMarks.length) this.orderMarks.removeAll(true);
     }
+    this.keyButton.setVisible(this.ordersTo > 0 && !this.film);
   }
 
   private showPlans() {
@@ -4807,16 +4823,29 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * What would keep that side from winning is said where there is room for it: on a second line if there are not many objectives, or in
+   * letters a little smaller, with "the chariot" for "Darius's chariot" if need be. Otherwise it is left out.
+   */
+  private fitHold(t: Phaser.GameObjects.Text, line: string) {
+    const room = PANEL_W - 32;
+    const first = this.state.scenario.protect || this.state.scenario.exit ? 1 : 0;
+    t.setScale(1).setWordWrapWidth(this.objRows.length + first < 2 ? room : null).setText(line);
+    if (t.width > room) t.setText(line.replace(/ unless \S+'s? (?=\S+ falls)/, ' unless the '));
+    if (t.width * HOLD_LEAST > room) t.setText(this.holdLine(false) ?? '');
+    t.setScale(Math.min(1, room / t.width));
+  }
+
   /** The last of the objectives: who wins, as it stands, when the turns run out, and how many are left. */
-  private holdLine(): string | null {
+  private holdLine(whole = true): string | null {
     if (this.state.scenario.tutorial) return null; // a lesson is not won or lost by it, and its list has no room for it
     const taker = holdsAll(this.state);
     if (taker) return this.state.active === taker ? '★ They have 1 turn to win it back' : '★ Win it back this turn, or lose';
     const h = holdOut(this.state);
     if (!h) return null;
     const alone = isSide(this.playMode) || (this.player && this.player.replay.mode !== 'watch' && this.player.replay.mode !== 'hotseat');
-    const who = alone && h.winner === this.ownSide ? 'Hold out: you win' : `${bareSideIn(this.state.scenario, h.winner)} ${oneOrManyIn(this.state.scenario, h.winner, 'wins', 'win')}`;
-    return `★ ${who} in ${h.left}/${h.of} turns`;
+    const who = alone && h.winner === this.ownSide ? (whole && unlessFallen(this.state) ? 'You win' : 'Hold out: you win') : `${bareSideIn(this.state.scenario, h.winner)} ${oneOrManyIn(this.state.scenario, h.winner, 'wins', 'win')}`;
+    return holdWords(who, h.left, whole ? unlessFallen(this.state) : null);
   }
 
   /** What a line of the objective is about, by its place under the heading (0 is the first ★): its units, or a place. */
@@ -5081,7 +5110,7 @@ export class BattleScene extends Phaser.Scene {
     else this.objText.setText(inWords(heading));
     const hold = this.state.result ? null : this.holdLine();
     if (hold && !this.objRows.length) this.objText.setText(`${this.objText.text}\n${hold}`);
-    this.holdText?.setText(hold ?? '');
+    if (this.holdText) this.fitHold(this.holdText, hold ?? '');
     this.refreshLessons();
     const crabs = liveCrabs(this.state);
     // one line, of at most 38 letters, so it keeps clear of the objectives listed under it, which wait until the crabs are dead

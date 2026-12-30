@@ -13,6 +13,31 @@ export const ASSEMBLE = 'Assemble';
 export const orderWord = (design: Design, task: Task): string =>
   task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'bait' ? 'Bait' : task.as === 'flank' ? (!design.strategy?.go ? ASSEMBLE : design.strategy.id === 'middle' ? 'Break through' : 'Flank') : task.as === 'fight' ? (design.go ? 'Attack' : ASSEMBLE) : task.place === design.main && !design.go ? ASSEMBLE : 'Take';
 
+export type LineKind = 'goes' | 'waits' | 'next' | 'attacks';
+
+/** What the key (ordersKey.ts) says of the lines. */
+export const LINES_KEY: readonly { kind: LineKind; says: string }[] = [
+  { kind: 'goes', says: 'Pale line: the place the order is about. The unit goes there now.' },
+  { kind: 'waits', says: 'Dashed pale line: the same, but the unit waits or stays near its post.' },
+  { kind: 'next', says: 'Blue line and ring: about where a unit that assembles moves next turn.' },
+  { kind: 'attacks', says: 'Red arrow: the enemy that the unit attacks this turn.' },
+];
+
+/** And of the words under the units: every one there is. */
+export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
+  [ASSEMBLE, 'Comes up, and waits for the others out of the enemy\'s reach.'],
+  ['Take', 'Goes for an objective.'],
+  ['Attack', 'Goes for the enemy, wherever he is.'],
+  ['Strike', 'Goes for one enemy, picked by the commander.'],
+  ['Flank', 'Goes around the enemy to the objective.'],
+  ['Break through', 'Rides through a gap in the enemy\'s line to the objective.'],
+  ['Bait', 'Draws enemies away from their line.'],
+  ['Hold', 'Keeps its place.'],
+  ['Help', 'Goes to a place or a unit in danger.'],
+  ['Reserve', 'Stays back until it is needed.'],
+  ['Leave', 'Goes for the way out of the battle.'],
+];
+
 /** What the army is about, in one line. */
 export function orderLine(state: GameState, side: Side, design: Design): string {
   const place = state.objectives.find((o) => o.id === design.main)?.name;

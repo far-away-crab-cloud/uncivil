@@ -143,6 +143,19 @@ describe('Breaking through the middle', () => {
     expect(design(battle([...strong, ...weak, ...line(14)])).strategy?.id).not.toBe('middle');
   });
 
+  it('gives way to pin and flank when a way around opens, but not once they have broken in', () => {
+    const later = (go: boolean) => {
+      const s = army();
+      design(s);
+      s.designs![US]!.strategy!.go = go;
+      s.designs![US]!.turn = 0;
+      s.units = s.units.filter((e) => e.side === US || e.y < 8);
+      return design(s).strategy?.id;
+    };
+    expect(later(false)).toBe('flank');
+    expect(later(true)).toBe('middle');
+  });
+
   it('sends the riders through once the spot is worn', () => {
     const s = army();
     for (const e of s.units) if (e.side === THEM) e.hp = 50;

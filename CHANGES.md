@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.10.1
+
+- **The computer's commander can change from break through the middle to pin and flank**, when a way around the enemy's line opens before his units have broken in.
+- **Show commander orders has a key:** the button at the top left of the map says what the lines and the words mean, and the battle waits while it is open.
+
 ## 2.10.0
 
 - **Heavy cavalry can dismount in the ancient battles too.** On foot it moves 3 tiles, can take a place, and hits less hard than hoplites. Getting down or mounting up takes the unit's action for the turn. Light horse, horse archers and heroes stay in the saddle.
