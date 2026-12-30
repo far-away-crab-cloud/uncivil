@@ -1255,7 +1255,10 @@ describe('Cavalry takes the guns', () => {
     const works = row.map((r, y) => (y === 6 ? `${r.slice(0, 12)}W${r.slice(13)}` : r));
     const of = (units: UnitSpec[], map = row) => design(field(map, [...units, guard('last', 19, 6)], { objectives: [hill], turnLimit: 20, firstSide: US, routThreshold: { [US]: 0, [THEM]: 0 } as Record<Side, number> })).strategy?.id;
     expect(of([...two, ...behind, gun])).toBe('charge');
-    expect(of([...two, man('f0', US, 12 - CHARGE.behind - 1, 6), gun])).not.toBe('charge');
+    const far = man('f0', US, 12 - CHARGE.behind - 1, 6);
+    expect(of([...two, far, gun, guard('g0', 13, 6)])).not.toBe('charge');
+    // guns that nobody guards they take alone
+    expect(of([...two, far, gun])).toBe('charge');
     expect(of([two[0], ...behind, gun])).not.toBe('charge');
     expect(of([...two, ...behind, gun], works)).not.toBe('charge');
     expect(of([...two, ...behind, gun, ...[4, 5, 7, 8].map((y, i) => guard(`g${i}`, 12, y))])).not.toBe('charge');
