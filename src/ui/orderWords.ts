@@ -16,7 +16,7 @@ const isTrap = (design: Design): boolean => !design.strategy?.go && !!STRATEGIES
 const BAIT_WORDS: Record<string, string> = { recon: 'Scout', converge: 'Flank', shifts: 'Rest' };
 
 /** The strategies in which a unit is sent to a spot to stand there, not to get away. */
-const HOLDS = ['narrows', 'crest', 'shifts', 'hook', 'hollow', 'heights', 'battery'];
+const HOLDS = ['narrows', 'crest', 'shifts', 'hook', 'hollow', 'heights', 'battery', 'ring'];
 
 /** What it says on a unit. Those who are to take the main place wait until the army goes in. */
 export const orderWord = (design: Design, task: Task, unit?: string): string =>

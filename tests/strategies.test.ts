@@ -11,7 +11,7 @@ import { GIVE_CUT, TERRAIN, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BATTERY, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HEIGHTS, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BATTERY, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HEIGHTS, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RING, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look } from '../src/engine/strategies';
 import type { Design, GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -1384,6 +1384,8 @@ describe('STRATEGIES.md and the game', () => {
     `about ${BATTERY.waits} tiles from the enemy, next to the guns`,
     `It needs at least ${BATTERY.left} turns left`,
     `the ${BATTERY.wave} strongest units on foot attack that spot`,
+    `a stretch with ${RING.soon} strength or less left`,
+    `no more than ${RING.turns} turns away, and at most ${RING.each} units for each tile`,
     `at least ${NARROWS.odds} times as strong as ours, and every route from his units to the objectives we defend goes through a gap of ${NARROWS.width} tiles at most, at least ${NARROWS.away} tiles from those objectives`,
     `at least ${NARROWS.ranks} free units for each tile of the gap`,
     `at least ${MOBILE.force} free units, a line ${MOBILE.least} to ${MOBILE.most} times as strong as the enemy's and on average at least as fast as his, and no enemy within ${MOBILE.clear} tiles`,
@@ -1475,8 +1477,8 @@ describe('STRATEGIES.md and the game', () => {
 // (last, for it goes by what the tests above have shown each strategy: run them together)
 describe('Every strategy', () => {
   it('copes with losses on the fields that were made for it', () => {
-    // (the walls are at Tyre: macedon/tests/shifts.test.ts)
-    expect(STRATEGIES.map((s) => s.id).filter((id) => !fitted.has(id))).toEqual(['shifts']);
+    // (the walls are at Tyre: ring.test.ts and shifts.test.ts in macedon/tests)
+    expect(STRATEGIES.map((s) => s.id).filter((id) => !fitted.has(id))).toEqual(['ring', 'shifts']);
     expect([...new Set(real.flatMap((s) => (fitted.get(s.id) ?? []).flatMap((look) => afterLosses(s, look))))]).toEqual([]);
   });
 });

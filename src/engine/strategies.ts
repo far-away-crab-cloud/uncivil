@@ -7,10 +7,11 @@
 import { seesThrough } from './belief';
 import { AROUND, comingFor, inLine, mannerOf, sum, USUAL } from './commander';
 import { TERRAIN, UNIT_STATS } from './data';
+import { inPersonWith } from './history';
 import { can } from './kinds';
 import { coverAt, dugIn, hasFallen, holdOut, isBoat, isMortar, key, manhattan, shareLeft, terrainAt } from './rules';
 import { otherSide } from './sides';
-import { getsDown } from './works';
+import { getsDown, wallLeft } from './works';
 import type { Design, GameState, Point, Side, Task, Terrain, Unit } from './types';
 
 /** What a commander looks at. */
@@ -1025,6 +1026,62 @@ function hollowOf(look: Look): { ends: [Unit, Unit]; middle: Unit[]; along: (p: 
 }
 const wingAt = (foes: Unit[], end: Unit): Unit[] => foes.filter((e) => manhattan(e, end) <= HOLLOW.wing);
 
+/** The second wall behind a breach, in numbers. */
+export const RING = {
+  /** How many turns away the men are at the most, and how many stand around one tile of it. */
+  turns: 3,
+  each: 2,
+  /** The strength a wall has left at the most when they get ready behind it: two blows of a ram. */
+  soon: 10,
+};
+
+/** The city, from the places in it out to its walls: every tile a man on foot can get to without going through a breach. */
+function cityOf(state: GameState, side: Side, foot: Unit): Set<string> {
+  const { width, height } = state.scenario;
+  const to = kept(state, side).map((p) => ({ x: p.x, y: p.y }));
+  const seen = new Set(to.map((p) => key(p.x, p.y)));
+  for (const p of to)
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const n = { x: p.x + dx, y: p.y + dy };
+      if (n.x < 0 || n.y < 0 || n.x >= width || n.y >= height || seen.has(key(n.x, n.y))) continue;
+      const ground = terrainAt(state, n.x, n.y);
+      if (ground === 'breach' || ground === 'wall' || !isFinite(TERRAIN[ground].cost[foot.type])) continue;
+      seen.add(key(n.x, n.y));
+      to.push(n);
+    }
+  return seen;
+}
+
+/** Who stands where around the inside of a breach. Nobody any more once an enemy is in the city. */
+function ringOf(look: Look): [Unit, Point][] {
+  const { state, side, foes } = look;
+  const places = kept(state, side);
+  const men = onFoot(oursInLine(state, side)).filter((u) => !onWall(state, u) && !inPersonWith(state.scenario, u) && !places.some((o) => o.x === u.x && o.y === u.y));
+  if (!men.length || !places.length) return [];
+  const city = cityOf(state, side, men[0]);
+  if (foes.some((e) => city.has(key(e.x, e.y)))) return [];
+  const spots: { p: Point; hole: string }[] = [];
+  const { width, height } = state.scenario;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const ground = terrainAt(state, x, y);
+      if (ground !== 'breach' && (ground !== 'wall' || wallLeft(state, { x, y }) > RING.soon)) continue;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (city.has(key(x + dx, y + dy)) && !spots.some((s) => s.p.x === x + dx && s.p.y === y + dy)) spots.push({ p: { x: x + dx, y: y + dy }, hole: key(x, y) });
+    }
+  const straight = ({ p, hole }: { p: Point; hole: string }) => (hole === key(p.x, p.y - 1) || hole === key(p.x, p.y + 1) || hole === key(p.x - 1, p.y) || hole === key(p.x + 1, p.y) ? 0 : 1);
+  const pairs = men.flatMap((u) => spots.map((s) => ({ u, s, far: manhattan(u, s.p) }))).filter((x) => x.far <= UNIT_STATS[x.u.type].move * RING.turns);
+  // whoever stands there stays, and those right behind the hole come first
+  pairs.sort((a, b) => Number(b.far === 0) - Number(a.far === 0) || straight(a.s) - straight(b.s) || a.far - b.far || (a.u.id < b.u.id ? -1 : 1));
+  const all: [Unit, Point][] = [];
+  const at = new Map<string, number>();
+  for (const { u, s } of pairs) {
+    if (all.some(([v, p]) => v === u || (p.x === s.p.x && p.y === s.p.y)) || (at.get(s.hole) ?? 0) >= RING.each) continue;
+    at.set(s.hole, (at.get(s.hole) ?? 0) + 1);
+    all.push([u, s.p]);
+  }
+  return all;
+}
+
 /** The massed battery, in numbers. */
 export const BATTERY = {
   /** How many guns and how many others it takes, and in how many turns the guns have to be able to fire on average. */
@@ -1348,6 +1405,18 @@ export const STRATEGIES: Strategy[] = [
       if (go && !spot) return [];
       return look.force.filter((u) => look.who?.includes(u.id)).map((u) => [u, go ? { place: spot!.at.id, as: 'strike' } : { place: look.place.id, as: 'reserve' }]);
     },
+  },
+  {
+    // The second wall: whoever is not on the wall stands around the inside of a breach, and hits those who come through it
+    id: 'ring',
+    name: 'second wall behind the breach',
+    plan: 'keep',
+    early: 'start',
+    done: true,
+    fits: (look) => (look.state.scenario.walls?.side === look.side && ringOf(look).length ? 0.6 : 0),
+    begins: () => false,
+    counts: () => false,
+    tasks: (look) => ringOf(look).map(([u, p]) => [u, back(p)]),
   },
   {
     // The massed battery: all the guns fire at one spot, and the foot waits until there is a gap to go into

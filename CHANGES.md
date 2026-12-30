@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.31.0
+
+- **New strategy: second wall behind the breach.** The garrison of a city stands around the inside of a breach, or of a wall that is about to fall, and attacks whoever comes through.
+
 ## 2.30.0
 
 - **New strategy: massed battery.** Against fortifications, an attacker with two or more guns has them all fire at one spot, with the infantry beside them, and attacks there once it is worn down.

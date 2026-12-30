@@ -23,7 +23,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - A side that must hold all of its objectives uses none of them. When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that don't hold back units on foot: pin and flank, and the breakthrough. A second phase that has already started continues.
 - A defender's free units include those ordered to attack and those ordered to hold until a certain turn.
 - In historical mode (Options, Historical) units keep the orders the battle gave them, whatever the strategy: nobody leaves a post for pin and flank, and there is no counterstroke.
-- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows, wait behind the crest and spoiling attack, and also a strike at a river crossing, shifts on the wall and reserve behind the wing once their trigger is met. Units with a role in one of these aren't called away to help elsewhere.
+- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows, wait behind the crest, spoiling attack and second wall behind the breach, and also a strike at a river crossing, shifts on the wall and reserve behind the wing once their trigger is met. Units with a role in one of these aren't called away to help elsewhere.
 - To add a strategy, add an entry to the list, a section here with the same name, its numbers in the test's list of facts, and two tests on an open field: one where it fits and one where it doesn't.
 
 ## What a general believes
@@ -110,6 +110,15 @@ A few picked units attack one spot in a trench or wall together, and a second wa
 - **The two waves:** the 3 strongest units on foot, and the next 3 as the second wave. They don't change. They wait out of reach while the other units keep the rest of the defenders busy.
 - **Trigger:** the weakest spot in the fortifications, an enemy there and those next to him, averages 70 health or less. Getting it that low is the artillery's job. The wait limit counts from when the other units are within 2 tiles of an enemy.
 - **Then** both waves attack that one spot, and move on to the next once it is empty.
+
+### Second wall behind the breach
+
+For the garrison of a city under siege. Units that aren't on the wall stand around the inside of a breach, or of a wall that is about to fall, and attack whoever comes through. (Vegetius, IV 23)
+
+- **Fits:** a defender with a city wall that has a breach, or a stretch with 10 strength or less left (two blows of a ram), and no enemy inside the city.
+- **Who goes:** infantry that isn't on the wall, no more than 3 turns away, and at most 2 units for each tile of the breach. Tiles right behind it are filled first. Whoever stands on an objective stays there, and a commander who fights in person isn't sent.
+- **There is no trigger.** It ends when an enemy is in the city, by the breach or through a harbor. From then on everyone defends as usual.
+- It goes before shifts on the wall, which goes on once nobody is needed behind a breach.
 
 ### Massed battery
 
@@ -417,15 +426,14 @@ The original list is all in the game. These are next:
 For armies that meet with no objective to take, which so far can only seize the heights:
 
 - **Advance guard:** the units in front stop and hold the best ground nearby. The others don't line up behind them, but gather on one side and attack there together. (Jomini, XXXIII; FM 100-5, 511 to 517)
-- **Pursuit:** against an army that is getting away. Some units press it from behind, while the cavalry rides past it to cut off its way out. (FM 100-5, 582 and 583; FM 3-90, 7-13) Vegetius, Frontinus (II 6) and Sun Tzu warn against this: a fully surrounded army fights to the death, so leave it a way out and strike it as it runs.
+- **Pursuit:** against an army that is getting away. Some units press it from behind, while the cavalry rides past it to cut off its way out. (FM 100-5, 582 and 583; FM 3-90, 7-13) Vegetius, Frontinus (II 6) and Sun Tzu warn against this: a fully surrounded army fights to the death, so leave it a way out and strike it as it runs. Built and taken out again: nobody has to stop for a unit in front of him, so whoever is getting away walks around the cavalry, and just as many escape. In front of an enemy who isn't beaten, as at the Trebia, the cavalry is destroyed. It needs a way to stop somebody first.
 
 
-For sieges, where neither side has a strategy so far:
+For sieges, where only the garrison has strategies so far:
 
 - **Several places at once:** the siege engines work on one stretch of wall while other units attack a gate or breach far from it, so the defenders have to split up. (Onasander, XLII 3 to 6)
 - **Relays:** the army attacks in shifts, so each part gets to rest while the defenders never do. (Onasander, XLII 7 to 13)
 - **Sally:** the garrison comes out in force for a turn or two, attacks the siege engines, and gets back behind the wall before it is cut off. The best time is when the besiegers are eating, asleep or scattered. (Vegetius, IV 18 and 28; Onasander, XL 3)
-- **A second wall behind the breach:** units stand around the inside of a breach, so whoever comes through is caught between them. (Vegetius, IV 23)
 - **Hold the walls when he is inside:** the garrison keeps the walls, the towers and the high ground, and doesn't go down into the streets. (Vegetius, IV 25)
 - **Cut off a sally:** the besieger falls back in front of it, then gets between it and the gate. Example: Hannibal at Saguntum. (Frontinus, III 10, 4)
 
