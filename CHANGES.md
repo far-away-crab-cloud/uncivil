@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.28.1
+
+- **Show commander orders shows only the strategy at first.** Under it are boxes for the rest, one for each kind of line and one for the words on the units.
+
 ## 2.28.0
 
 - **Attacking downhill does 10% more damage, in every era.** It counts for an attack from a hill on an enemy on the next tile who isn't on high ground himself.

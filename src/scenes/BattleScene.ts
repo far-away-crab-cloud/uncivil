@@ -4812,6 +4812,7 @@ export class BattleScene extends Phaser.Scene {
       refresh: () => {
         this.voiceLabel?.setText(inWords(this.voiceLabelText()));
         this.tellTime();
+        this.showOrders();
       },
       end: () => this.askToEnd(),
       labels: () => labelKinds(this.ownSide, this.state),

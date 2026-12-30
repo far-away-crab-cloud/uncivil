@@ -1,6 +1,7 @@
 // Player preferences, remembered in the browser when storage is available. Sound, the phone layout, and rules that only
 // change what a map shows are everybody's; the others belong to whoever is playing. The balance test is never remembered.
 
+import type { OrderPart } from './orderWords';
 import { canSpeak } from '../audio/speech';
 import { to24 } from '../engine/clock';
 import { DIFFICULTIES, USUAL_DIFFICULTY, setDifficulty as playAt, type Difficulty } from '../engine/difficulty';
@@ -207,6 +208,16 @@ export const getCommanderOrders = (): boolean => commanderOrders;
 
 export function setCommanderOrders(on: boolean) {
   commanderOrders = on;
+}
+
+/** What of the orders is drawn on the map besides the line at the top: nothing, until it is ticked. As long as the option itself. */
+const orderParts = new Set<OrderPart>();
+
+export const getOrderPart = (part: OrderPart): boolean => orderParts.has(part);
+
+export function setOrderPart(part: OrderPart, on: boolean) {
+  if (on) orderParts.add(part);
+  else orderParts.delete(part);
 }
 
 /**

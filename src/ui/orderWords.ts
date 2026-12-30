@@ -32,6 +32,26 @@ export const LINES_KEY: readonly { kind: LineKind; says: string }[] = [
   { kind: 'attacks', says: 'Red arrow: the enemy that the unit attacks this turn.' },
 ];
 
+/** What can be shown of the orders on the map, besides the line at the top: a tick box each, under Show commander orders. */
+export type OrderPart = LineKind | 'words';
+
+export const ORDER_PARTS: readonly { part: OrderPart; name: string; help: string }[] = [
+  { part: 'goes', name: 'Objective lines', help: 'A pale line from each unit to the place its order is about: an objective, a spot on the map or another unit. Only for units that go there now.' },
+  { part: 'waits', name: 'Waiting lines', help: 'A dashed pale line from each unit that waits or stays near its post (Assemble, Hold and Reserve) to the place its order is about.' },
+  { part: 'next', name: 'Next moves', help: 'A blue line and a ring: about where each unit that assembles moves next turn.' },
+  { part: 'attacks', name: 'Attack arrows', help: 'A red arrow from each unit to the enemy it attacks this turn.' },
+  { part: 'words', name: 'Order on each unit', help: 'The order of each unit in a word or two under it, such as Take, Hold or Flank. Key, at the top left of the map, says what each word means.' },
+];
+
+/** Whether the line from a unit to its place is dashed. */
+export const waits = (word: string): boolean => [ASSEMBLE, 'Hold', 'Reserve'].includes(word);
+
+/** What is drawn for a unit when only some parts are on: `line` is the kind of line to its place. */
+export function shownOf({ word, to, target, next }: Mark, on: (part: OrderPart) => boolean): { line?: 'goes' | 'waits'; next?: Point; target?: Point; word: boolean } {
+  const line = waits(word) ? 'waits' : 'goes';
+  return { ...(to && on(line) ? { line } : {}), ...(next && on('next') ? { next } : {}), ...(target && on('attacks') ? { target } : {}), word: on('words') };
+}
+
 /** And of the words under the units: every one there is. */
 export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
   [ASSEMBLE, 'Comes up, and waits for the others out of the enemy\'s reach.'],
