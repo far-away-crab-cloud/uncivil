@@ -210,6 +210,17 @@ For a defender. It hits an army that is still assembling, before that army is re
 - **Trigger:** the enemies within 3 tiles of our units are as strong as we are, or none are left within 6 tiles. The wait limit counts from the start, so it lasts 3 turns at most.
 - **Then** they return to their posts.
 
+## For part of an army
+
+### Break out
+
+Units that are surrounded all attack the weakest spot of the ring together, while the rest of the army goes on with its own strategy. Waiting is worse: units that are hemmed in surrender. (FM 3-90, C-36 to C-40; Sun Tzu, XI 10)
+
+- **Fits:** at least 3 units that are shut in together and weaker than the enemies around them. Shut in means that every way out ends at an enemy or at ground they can't cross before it is 3 tiles from every enemy.
+- **Not** when one of them is within 3 tiles of an objective they defend, or next to one they are about to take. Not in historical mode or in a siege.
+- **The weakest spot** is the enemy in the ring with the least strength within 2 tiles of him. They stay on him until he is gone.
+- **Ends** as soon as there is a gap. Then they fight on with the others. They don't run through it: the enemy is as fast as they are and hits them from behind, and in tests running cost more units than staying. For the same reason there is no rear guard, which the field manual has.
+
 ## What the books say
 
 The advice a commander here can act on, in short:
@@ -320,7 +331,6 @@ For an attacker:
 
 For either side:
 
-- **Break out:** a surrounded army puts a third to two thirds of its strength against one spot in the ring, holds the gap open, and gets the rest through. The sooner the better, and not on the obvious way. Units that are hemmed in surrender, and the computer has no answer to that yet. (FM 3-90, C-36 to C-53; Jomini, note on the coup d'oeil; Sun Tzu, XI 10)
 - **Hammer and anvil:** against a surrounded enemy, some units block, best behind a river, and the rest drive him onto them. (FM 3-90, C-24)
 - **Exploit a success:** when an attack has worked, fresh units go straight on, before the enemy can form a new line. The danger is the enemy who hasn't fought yet. (FM 3-90, 6-1, 6-2 and 6-47)
 - **Move the battle to our kind of ground:** an army strong in cavalry or elephants draws the enemy onto the plain, and one strong on foot goes into rough ground. (Frontinus, II 2, 11; Onasander, XXXI 1)

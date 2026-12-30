@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { DARES, DARES_TOGETHER, nextAIAction } from '../src/engine/ai';
 import { believed, LOOKS_SOFT, TEMPTING } from '../src/engine/belief';
+import { BREAKOUT } from '../src/engine/breakOut';
 import { AROUND, LURE, mannerOf, USUAL } from '../src/engine/commander';
 import { GIVE_CUT, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
@@ -757,11 +758,41 @@ describe('A rider who has come round and finds no room beside the enemy on the p
   });
 });
 
+describe('Breaking out of a ring', () => {
+  const inside = [[12, 6], [12, 5], [11, 6]];
+  const around = [[10, 6], [11, 5], [12, 4], [13, 5], [13, 6], [12, 7], [11, 7]];
+  const ringed = (foes: number[][], more: Partial<Scenario> = {}, hp = 100) =>
+    battle([...inside.map(([x, y], i) => man(`i${i}`, US, x, y)), man('far', US, 1, 1), ...foes.map(([x, y], i) => u(`r${i}`, THEM, x, y, FOOT, i === 4 ? 30 : hp)), guard('last', 20, 10)], { objectives: [{ ...hill, y: 10 }], ...more });
+
+  it('sends everybody who is shut in at the weakest spot, and nobody else', () => {
+    const s = ringed(around);
+    const d = design(s);
+    const at = d.breaks!.at;
+    expect([...d.breaks!.who].sort()).toEqual(['i0', 'i1', 'i2']);
+    for (const id of ['i0', 'i1', 'i2']) expect(d.tasks[id]).toEqual({ place: at, as: 'strike' });
+    expect(manhattan(the(s, at), the(s, 'r4'))).toBeLessThanOrEqual(BREAKOUT.spot);
+    expect(d.tasks.far).not.toMatchObject({ as: 'strike' });
+    expect(orderLine(s, US, d)).toContain('3 to break out');
+  });
+
+  it('is not for units with a gap to go by, for the stronger ones, nor for those with a place to keep', () => {
+    expect(design(ringed(around.slice(1))).breaks).toBeUndefined();
+    expect(design(ringed(around, {}, 15)).breaks).toBeUndefined();
+    expect(design(ringed(around, { objectives: [{ ...hill, y: 10 }, { id: 'camp', name: 'camp', x: 12, y: 6, owner: US, capturedBy: THEM }] })).breaks).toBeUndefined();
+  });
+
+  it('leaves everybody at his orders in historical mode', () => {
+    const s = ringed(around);
+    s.asOrdered = true;
+    expect(design(s).breaks).toBeUndefined();
+  });
+});
+
 describe('STRATEGIES.md and the game', () => {
   const book = readFileSync('STRATEGIES.md', 'utf8').replace(/\r\n/g, '\n');
 
   it('have the same strategies', () => {
-    const inGame = book.slice(book.indexOf('\n## In the game\n'), book.indexOf('\n## What the books say\n'));
+    const inGame = book.slice(book.indexOf('\n## In the game\n'), book.indexOf('\n## For part of an army\n'));
     expect([...inGame.matchAll(/^### (.+)$/gm)].map((m) => m[1].toLowerCase())).toEqual(STRATEGIES.map((s) => s.name));
   });
 
@@ -774,6 +805,9 @@ describe('STRATEGIES.md and the game', () => {
     `a ${['', '', 'half', 'third', 'quarter'][FLANK.pinned]} of the enemy line, by strength`,
     `a tile within ${FLANK.near} of an enemy counts as ${FLANK.way.near} tiles longer, ${FLANK.way.pinned} if that enemy is pinned, and the enemy's own tile ${FLANK.way.on}`,
     `a tile past the other end counts as ${FLANK.way.other} tiles longer. Only an army ${FLANK.both} times as strong as the enemy line goes around both`,
+    `at least ${BREAKOUT.group} units that are shut in together and weaker than the enemies around them. Shut in means that every way out ends at an enemy or at ground they can't cross before it is ${BREAKOUT.clear} tiles from every enemy`,
+    `within ${BREAKOUT.place} tiles of an objective they defend, or next to one they are about to take`,
+    `the least strength within ${BREAKOUT.spot} tiles of him`,
     `goes on for as long as our free units are ${['', 'as strong'][RIVER.still]} as the enemies who are across`,
     `the whole enemy line is across and holds ${RIVER.crossings} crossings`,
     `within ${FLANK.apart} tiles of each other (each extra tile costs ${FLANK.straying} points)`,

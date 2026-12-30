@@ -782,6 +782,8 @@ export interface Design {
   /** The attack whose second part ran last turn, and how often one has ended without its place, by strategy and place: twice is enough (strategies.ts). */
   ran?: { id: string; place: string };
   failed?: Record<string, number>;
+  /** Those of his who are surrounded and break out, and the enemy they all go for (breakOut.ts). By unit id. */
+  breaks?: { at: string; who: string[] };
   /** Enemies whom his scouts have been close to: he is no longer deceived about them (belief.ts). By unit id. */
   known?: string[];
   /** How far the enemy's line is from the places he keeps, on average, to tell next turn whether it has come on. */

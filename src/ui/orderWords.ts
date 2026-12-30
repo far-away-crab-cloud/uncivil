@@ -53,7 +53,8 @@ const HOLDING: Record<string, string> = { delay: 'sell ground for time', being: 
 export function orderLine(state: GameState, side: Side, design: Design, foe = false): string {
   const place = state.objectives.find((o) => o.id === design.main)?.name;
   const count = (as: Task['as']) => Object.values(design.tasks).filter((t) => t.as === as).length;
-  const more = [...(count('help') ? [`${count('help')} sent to help`] : []), ...(count('strike') ? [`${count('strike')} to strike${design.plan === 'take' ? '' : ' back'}`] : [])];
+  const out = design.breaks?.who.filter((id) => design.tasks[id]?.as === 'strike').length ?? 0;
+  const more = [...(count('help') ? [`${count('help')} sent to help`] : []), ...(out ? [`${out} to break out`] : []), ...(count('strike') > out ? [`${count('strike') - out} to strike${design.plan === 'take' ? '' : ' back'}`] : [])];
   const said = (about: string, parts: string[]) => `${sideIn(state.scenario, side).name} commander: ${about}${parts.length ? ` (${parts.join(', ')})` : ''}`;
   const strategy = STRATEGIES.find((s) => s.id === design.strategy?.id);
   const by = strategy && !(foe && isTrap(design)) ? `. Strategy: ${strategy.name}` : '';

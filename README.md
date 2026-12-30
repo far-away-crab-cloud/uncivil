@@ -1173,6 +1173,7 @@ src/
     rules.ts       Movement, combat, capture, turns, victory, scripted events, advanced rules
     actions.ts     One entry point to apply a unit action (UI, AI and sim share it)
     commander.ts   The head of the computer's army: which place it goes for, who goes, and when
+    breakOut.ts    What its commander does with units that are surrounded
     ai.ts, targets.ts  What each of its units does, and whom it attacks
     ammo.ts        Rocks for cartridges, and the old Ammunition rule for replays from when there was one
     plans.ts       Scouts' report: which of the computer's plans the player sees
