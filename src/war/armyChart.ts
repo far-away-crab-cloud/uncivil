@@ -2,7 +2,7 @@
 // brigades beside them. Only the arrangement is here; src/ui/armyView.ts draws it.
 
 import { menOf } from './men';
-import { ARMY_NAMED } from '@setting/scenario/formationNames';
+import { isArmy } from '@setting/scenario/formationNames';
 import { aloneIn, formations, levelOfUnit, type Day, type Formation, type Post } from '@setting/scenario/orderOfBattle';
 
 export interface Group {
@@ -85,7 +85,7 @@ export function shortName(name: string, lane: Post | null, fits: (s: string) => 
 }
 
 export type Kind = 'Army' | 'Fleet' | 'Garrison or district';
-export const kindOf = (f: Formation): Kind => (f.level !== 'Armies' ? 'Fleet' : ARMY_NAMED.test(f.name) ? 'Army' : 'Garrison or district');
+export const kindOf = (f: Formation): Kind => (f.level !== 'Armies' ? 'Fleet' : isArmy(f) ? 'Army' : 'Garrison or district');
 
 let wall: { army: Formation; days: number }[] | null = null;
 /** Everything that is under nothing else, for the wall of armies: those that fought the most first. */

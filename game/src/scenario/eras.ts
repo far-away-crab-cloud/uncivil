@@ -1,0 +1,5 @@
+import { ERAS as ANCIENT } from '../../../macedon/src/scenario/eras';
+
+/** What the Archives and the campaigns are divided by, the oldest first. The Civil War is one of them. */
+export const CIVIL_WAR = 'civil-war';
+export const ERAS: readonly { id: string; name: string }[] = [...ANCIENT, { id: CIVIL_WAR, name: 'America - Civil War' }];

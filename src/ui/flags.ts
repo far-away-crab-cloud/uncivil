@@ -9,7 +9,7 @@ import { getSideLetters } from './settings';
 import { MAP_Y, SIDE_COLORS, TILE } from './theme';
 import { SIDE } from '../engine/sides';
 import { FIRST } from '../engine/sides';
-import { SET_PEOPLES } from '@setting/ui/armySets';
+import { PEOPLES } from '@setting/ui/armySets';
 import { PICTURES } from '@setting/ui/pictures';
 
 const SHEET = 'flags';
@@ -36,7 +36,7 @@ function enlarged(scene: Phaser.Scene): boolean {
   canvas.context.imageSmoothingEnabled = false;
   canvas.context.drawImage(source, 0, 0, source.width * STEPS, source.height * STEPS);
   canvas.refresh();
-  SET_PEOPLES.forEach((people, row) => {
+  PEOPLES.forEach((people, row) => {
     for (let i = 0; i < WAVES; i++) canvas.add(`${people}${i}`, 0, i * FLAG.w * STEPS, row * FLAG.h * STEPS, FLAG.w * STEPS, FLAG.h * STEPS);
   });
   canvas.add('pole', 0, POLE.x * STEPS, 0, POLE.w * STEPS, POLE.h * STEPS);

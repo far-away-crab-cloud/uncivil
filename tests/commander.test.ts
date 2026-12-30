@@ -10,7 +10,7 @@ import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { marksOf, orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
 import { BATTLES } from '@setting/scenario/index';
-import { SIDES } from '@setting/sides';
+import { SIDES } from '../src/engine/sides';
 import { field, the, u } from './field';
 
 const [US, THEM] = SIDES;

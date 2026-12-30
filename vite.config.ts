@@ -3,6 +3,7 @@ import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } fr
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { alias, joined } from './trees';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
 /**
@@ -22,10 +23,6 @@ const SETTING = process.env.SETTING || process.env.npm_config_setting || 'uncivi
  */
 const TRIAL = !!process.env.ROOM;
 const ROOM = process.env.ROOM ?? (SETTING === 'uncivil' ? '' : SETTING);
-const TREES = {
-  '@setting': fileURLToPath(new URL(`./${SETTING}/src`, import.meta.url)),
-  '@core': fileURLToPath(new URL('./src', import.meta.url)),
-};
 
 // `npm run build` makes a normal multi-file build in dist/.
 // `npm run build:single` makes one self-contained index.html (handy for sharing).
@@ -137,8 +134,8 @@ const warSite: Plugin = {
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  resolve: { alias: TREES },
-  plugins: [...(SETTING === 'uncivil' ? [] : [warPage]), ...(TRIAL ? [notForSearch] : []), ...(mode === 'single' ? [viteSingleFile()] : [versionFile, fileList]), ...(SETTING !== 'uncivil' && !TRIAL && mode !== 'single' ? [warSite] : [])],
+  resolve: { alias: alias(SETTING) },
+  plugins: [...(SETTING === 'game' ? [joined] : []), ...(existsSync(ofWar('page.json')) ? [warPage] : []), ...(TRIAL ? [notForSearch] : []), ...(mode === 'single' ? [viteSingleFile()] : [versionFile, fileList]), ...(SETTING !== 'uncivil' && !TRIAL && mode !== 'single' ? [warSite] : [])],
   // the commit the site was built from, for bug reports (GitHub Actions sets GITHUB_SHA)
   define: { __ROOM__: JSON.stringify(ROOM), __WAR__: JSON.stringify(SETTING), __VERSION__: JSON.stringify(process.env.npm_package_version ?? ''), __BUILD__: JSON.stringify(`${commit} ${new Date().toISOString().slice(0, 10)}`) },
   build: {

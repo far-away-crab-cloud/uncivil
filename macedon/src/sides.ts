@@ -8,6 +8,8 @@ export type Side = 'macedon' | 'persia';
 
 /** Both, in the order of every list and table. The first is the one the score of a battle is counted for, and the one a new player leads. */
 export const SIDES: readonly [Side, Side] = ['macedon', 'persia'];
+/** The pairs of sides that this game has, one for each era. */
+export const PAIRS: readonly (readonly [Side, Side])[] = [SIDES];
 
 export type { SideFacts };
 

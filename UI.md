@@ -8,7 +8,7 @@ here changes, change it here in the same commit.
 
 - **Bright and bold, like a handheld game.** Everything has a thick navy edge (`EDGE`) and a hard shadow. Buttons are plates that lean to the
   right, with a darker lip at the foot (`drawPlate`); panels are cream with round corners (`panel`), dialog boxes have a blue frame, and headings sit on plaques.
-  Quiet blue and red stripes are behind the menus (`drawBackdrop`); the main menu has the bright ones, with the two generals, Grant and Lee. The colors are in
+  Quiet blue and red stripes are behind the menus (`drawBackdrop`); the main menu has the bright ones, with the two generals, Grant and Lee. A game may have a picture of its own over the whole main menu instead (`scene` in its `ui/pictures.ts`), as (Un)Civilisation has: the name goes over it, the buttons in one or two rows under the faces, and nothing may stand over a face, on a phone neither. The colors are in
   `src/ui/theme.ts` and `LOOKS` in `src/ui/widgets.ts`, and `uncivil/art/build_interface.py` makes the pieces. No brown, no wood.
 - **One pixel lettering** everywhere, through `lettering(size)`. Only newspaper headlines have a face of their own.
 - The screen is 1280 by 720 in the game's own measure, whatever the window. The map is on the left, with the side panel to

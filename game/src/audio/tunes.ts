@@ -1,0 +1,32 @@
+import * as ancient from '../../../macedon/src/audio/tunes';
+import * as civil from '../../../uncivil/src/audio/tunes';
+import { onEra } from '@core/engine/sides';
+import { ofEra } from '../era';
+import type { TuneDef } from '@core/audio/tune';
+
+// Each era has its own tunes.
+export let TITLE_TUNE: TuneDef = ofEra<TuneDef>(ancient.TITLE_TUNE, civil.TITLE_TUNE);
+export let CAMPAIGN_TUNE: TuneDef = ofEra<TuneDef>(ancient.CAMPAIGN_TUNE, civil.CAMPAIGN_TUNE);
+export let IDLE_TUNE: TuneDef = ofEra<TuneDef>(ancient.IDLE_TUNE, civil.IDLE_TUNE);
+export let DEFEAT_TUNE: TuneDef = ofEra<TuneDef>(ancient.DEFEAT_TUNE, civil.DEFEAT_TUNE);
+export let COSTLY_TUNE: TuneDef = ofEra<TuneDef>(ancient.COSTLY_TUNE, civil.COSTLY_TUNE);
+export let MENU_TUNES: TuneDef[] = ofEra<TuneDef[]>(ancient.MENU_TUNES, civil.MENU_TUNES);
+export let CAMPAIGN_TUNES: TuneDef[] = ofEra<TuneDef[]>(ancient.CAMPAIGN_TUNES, civil.CAMPAIGN_TUNES);
+export let MARCHES: TuneDef[] = ofEra<TuneDef[]>(ancient.MARCHES, civil.MARCHES);
+export let SUNG: TuneDef[] = ofEra<TuneDef[]>(ancient.SUNG, civil.SUNG);
+export let VALLEY_TUNE: TuneDef | null = ofEra<TuneDef | null>(ancient.VALLEY_TUNE, civil.VALLEY_TUNE);
+onEra(() => {
+  TITLE_TUNE = ofEra<TuneDef>(ancient.TITLE_TUNE, civil.TITLE_TUNE);
+  CAMPAIGN_TUNE = ofEra<TuneDef>(ancient.CAMPAIGN_TUNE, civil.CAMPAIGN_TUNE);
+  IDLE_TUNE = ofEra<TuneDef>(ancient.IDLE_TUNE, civil.IDLE_TUNE);
+  DEFEAT_TUNE = ofEra<TuneDef>(ancient.DEFEAT_TUNE, civil.DEFEAT_TUNE);
+  COSTLY_TUNE = ofEra<TuneDef>(ancient.COSTLY_TUNE, civil.COSTLY_TUNE);
+  MENU_TUNES = ofEra<TuneDef[]>(ancient.MENU_TUNES, civil.MENU_TUNES);
+  CAMPAIGN_TUNES = ofEra<TuneDef[]>(ancient.CAMPAIGN_TUNES, civil.CAMPAIGN_TUNES);
+  MARCHES = ofEra<TuneDef[]>(ancient.MARCHES, civil.MARCHES);
+  SUNG = ofEra<TuneDef[]>(ancient.SUNG, civil.SUNG);
+  VALLEY_TUNE = ofEra<TuneDef | null>(ancient.VALLEY_TUNE, civil.VALLEY_TUNE);
+});
+
+/** For the Sound screen, where all of them can be heard. */
+export const OF_ERAS = [ancient, civil];

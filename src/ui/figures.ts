@@ -11,11 +11,12 @@ import { turnGray } from './gray';
 import { headTop } from './headTop';
 import { keepApart } from './sheets';
 import { inkOn, labelColor } from './labelColors';
-import { isArmySet, SET_CELL, SET_COLUMNS, SET_PEOPLES, setColumn, type ArmySet } from '@setting/ui/armySets';
+import { isArmySet, SET_CELL, SET_SHEETS, type ArmySet, type UnitStyle } from '@setting/ui/armySets';
+import type { SetSheet } from './setSheet';
 import { getSideLetters, getUnitMotion, getUnitStyle } from './settings';
 import { SIDE_COLORS } from './theme';
 import { SIDE } from '../engine/sides';
-import { SIDES } from '../engine/sides';
+import { placeOf } from '../engine/sides';
 import { setPicture } from '@setting/ui/pictures';
 
 const COUNTERS = 'unit-counters';
@@ -30,12 +31,20 @@ export function loadSoldiers(scene: Phaser.Scene) {
   for (const key of Object.keys(POSES)) if (!scene.textures.exists(`${key}-poses`)) scene.load.image(`${key}-poses`, POSES[key]);
   if (COUNTERS_URL && !scene.textures.exists(COUNTERS)) scene.load.image(COUNTERS, COUNTERS_URL);
   const style = getUnitStyle();
-  if (isArmySet(style)) void loadSet(scene.game, style);
+  for (const sheet of SET_SHEETS) {
+    const set = setOf(sheet, style);
+    if (set) void loadSet(scene.game, set, sheet);
+  }
 }
 
 /** The sheets of the sets asked for so far. Each is fetched only once it is chosen; one that failed is tried again. */
-const sets = new Map<ArmySet, Promise<boolean>>();
-const setKey = (set: ArmySet) => `army-${set}`;
+const sets = new Map<string, Promise<boolean>>();
+const setKey = (set: ArmySet, sheet: SetSheet) => `army-${sheet.of}${set}`;
+/** The sheet that a people's soldiers are on. */
+const sheetOf = (people: string): SetSheet => SET_SHEETS.find((s) => s.peoples.includes(people)) ?? SET_SHEETS[0];
+/** The set a sheet's soldiers are shown in: the one chosen, or its first where it is one of several sheets and has not got that; null for the figures the game began with. */
+const setOf = (sheet: SetSheet, style: UnitStyle): ArmySet | null =>
+  isArmySet(style) && sheet.sets.includes(style) ? style : SET_SHEETS.length > 1 && !sheet.others?.includes(style) ? (sheet.sets[0] as ArmySet) : null;
 /** A set's pictures are doubled with hard edges, for the same reason as the figures above. */
 const SET_STEPS = 2;
 /** How wide a set's picture is on the map, more than the tile it stands on, and the row of it that its feet are on. */
@@ -44,42 +53,48 @@ const SET_GROUND = 61;
 /** How long each frame of a moving set stays, in ms. */
 const SET_BEAT = 170;
 
-function loadSet(game: Phaser.Game, set: ArmySet): Promise<boolean> {
-  let loading = sets.get(set);
+/** The style a side's or a people's soldiers are shown in. */
+export const styleOf = (people: string): UnitStyle => setOf(sheetOf(people), getUnitStyle()) ?? getUnitStyle();
+
+function loadSet(game: Phaser.Game, set: ArmySet, sheet: SetSheet): Promise<boolean> {
+  const key = setKey(set, sheet);
+  let loading = sets.get(key);
   if (!loading) {
-    loading = readSet(game, set).catch(() => {
-      sets.delete(set);
+    loading = readSet(game, set, sheet).catch(() => {
+      sets.delete(key);
       return false;
     });
-    sets.set(set, loading);
+    sets.set(key, loading);
   }
   return loading;
 }
 
-async function readSet(game: Phaser.Game, set: ArmySet): Promise<boolean> {
+async function readSet(game: Phaser.Game, set: ArmySet, sheet: SetSheet): Promise<boolean> {
+  const { columns, peoples } = sheet;
+  const key = setKey(set, sheet);
   const image = new Image();
-  image.src = setPicture(set);
+  image.src = setPicture(set, sheet.of);
   await image.decode();
   const px = SET_CELL * SET_STEPS;
   const rows = image.height / SET_CELL;
   const canvas = document.createElement('canvas');
-  canvas.width = px * SET_COLUMNS;
+  canvas.width = px * columns;
   canvas.height = px * rows;
   const ctx = canvas.getContext('2d');
   if (!ctx) return false;
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const texture = game.textures.addCanvas(setKey(set), canvas);
+  const texture = game.textures.addCanvas(key, canvas);
   if (!texture) return false;
-  for (let i = 0; i < rows * SET_COLUMNS; i++) texture.add(i, 0, (i % SET_COLUMNS) * px, Math.floor(i / SET_COLUMNS) * px, px, px);
+  for (let i = 0; i < rows * columns; i++) texture.add(i, 0, (i % columns) * px, Math.floor(i / columns) * px, px, px);
   keepApart(texture, 0.5);
-  const frames = rows / SET_PEOPLES.length;
+  const frames = rows / peoples.length;
   if (frames > 1)
-    for (let i = 0; i < SET_PEOPLES.length * SET_COLUMNS; i++) {
-      const first = (i % SET_COLUMNS) + Math.floor(i / SET_COLUMNS) * frames * SET_COLUMNS;
+    for (let i = 0; i < peoples.length * columns; i++) {
+      const first = (i % columns) + Math.floor(i / columns) * frames * columns;
       game.anims.create({
-        key: `${setKey(set)}-${i}`,
-        frames: Array.from({ length: frames }, (_, f) => ({ key: setKey(set), frame: first + f * SET_COLUMNS })),
+        key: `${key}-${i}`,
+        frames: Array.from({ length: frames }, (_, f) => ({ key, frame: first + f * columns })),
         frameRate: 1000 / SET_BEAT,
         repeat: -1,
       });
@@ -88,16 +103,18 @@ async function readSet(game: Phaser.Game, set: ArmySet): Promise<boolean> {
 }
 
 /** A unit's picture from a set that is loaded. */
-function setFigure(scene: Phaser.Scene, set: ArmySet, type: UnitType, side: Side, id: string | undefined, how: FigureLook): Phaser.GameObjects.Sprite {
+function setFigure(scene: Phaser.Scene, set: ArmySet, sheet: SetSheet, type: UnitType, side: Side, id: string | undefined, how: FigureLook): Phaser.GameObjects.Sprite {
   const pick = id === undefined ? 1 : poseOf(id, 997);
-  const column = setColumn(type, pick);
-  const rows = scene.textures.get(setKey(set)).getSourceImage().height / (SET_CELL * SET_STEPS);
-  const across = Math.max(0, SET_PEOPLES.indexOf(how.people ?? side));
-  const frames = rows / SET_PEOPLES.length;
+  const { columns, peoples } = sheet;
+  const key = setKey(set, sheet);
+  const column = sheet.column(type as never, pick);
+  const rows = scene.textures.get(key).getSourceImage().height / (SET_CELL * SET_STEPS);
+  const across = Math.max(0, peoples.indexOf(how.people ?? side));
+  const frames = rows / peoples.length;
   const size = how.boxed ? 42 : setSize(set);
   const y = how.boxed ? -1 : 15 - (SET_GROUND / SET_CELL - 0.5) * size;
-  const sprite = scene.add.sprite(0, y, setKey(set), column + across * frames * SET_COLUMNS).setDisplaySize(size, size);
-  const motion = `${setKey(set)}-${column + across * SET_COLUMNS}`;
+  const sprite = scene.add.sprite(0, y, key, column + across * frames * columns).setDisplaySize(size, size);
+  const motion = `${key}-${column + across * columns}`;
   if (how.moves && getUnitMotion() && scene.anims.exists(motion)) {
     // in step with the clock, so that a unit drawn anew goes on where it was, and not with its neighbors
     sprite.play({ key: motion, startFrame: (Math.floor(performance.now() / SET_BEAT) + pick) % frames });
@@ -105,7 +122,7 @@ function setFigure(scene: Phaser.Scene, set: ArmySet, type: UnitType, side: Side
   return sprite;
 }
 
-/** How a figure is shown: `moves` if its set does, `boxed` in a square as large as a tile, for lists and icons, `gray` once it has acted, and as whose soldier, if not its side's own (SET_PEOPLES). */
+/** How a figure is shown: `moves` if its set does, `boxed` in a square as large as a tile, for lists and icons, `gray` once it has acted, and as whose soldier, if not its side's own (PEOPLES in ui/armySets.ts). */
 export interface FigureLook {
   moves?: boolean;
   boxed?: boolean;
@@ -137,7 +154,7 @@ export function counterImage(scene: Phaser.Scene, type: UnitType, side: Side, si
     for (let n = 0; n < count; n++) texture?.add(n, 0, n * px, 0, px, px);
     if (texture) keepApart(texture, 0.5);
   }
-  const frame = SIDES.indexOf(side) * COUNTER_TYPES.length + i;
+  const frame = placeOf(side) * COUNTER_TYPES.length + i;
   return scene.add.image(0, 0, big, frame).setDisplaySize(size, size);
 }
 
@@ -232,21 +249,22 @@ export function headOf(figure: Phaser.GameObjects.Container): { x: number; y: nu
  */
 export function makeUnitFigure(scene: Phaser.Scene, type: UnitType, side: Side, id?: string, how: FigureLook = {}): Phaser.GameObjects.Container {
   const c = scene.add.container(0, 0);
-  const style = getUnitStyle();
-  if (isArmySet(style)) {
+  const sheet = sheetOf(how.people ?? side);
+  const set = setOf(sheet, getUnitStyle());
+  if (set) {
     const show = () => {
       const shadow = scene.add.graphics();
       if (!how.boxed) shadow.fillStyle(0x000000, 0.3).fillEllipse(0, 14, 40, 9);
-      const figure = setFigure(scene, style, type, side, id, how);
+      const figure = setFigure(scene, set, sheet, type, side, id, how);
       if (how.gray) turnGray(figure);
       c.add([shadow, figure]);
     };
-    if (scene.textures.exists(setKey(style))) {
+    if (scene.textures.exists(setKey(set, sheet))) {
       show();
       return c;
     }
     // the original figure stands in until the set is there
-    void loadSet(scene.game, style).then((there) => {
+    void loadSet(scene.game, set, sheet).then((there) => {
       if (!there || !c.active) return;
       c.removeAll(true);
       show();

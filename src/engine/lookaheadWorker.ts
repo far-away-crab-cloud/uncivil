@@ -2,6 +2,7 @@
 // played on from there the Union won, first after a few and then as the count grows. A newer battle replaces the last.
 
 import { playOn, unionShare, type End } from './lookahead';
+import { enterEra } from './sides';
 import type { GameState } from './types';
 
 export interface Ask {
@@ -37,6 +38,7 @@ async function run() {
   busy = true;
   while (next) {
     const { id, state } = next;
+    enterEra(state.active); // this thread has an era of its own
     next = null;
     const start = performance.now();
     let last = start;

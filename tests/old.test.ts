@@ -15,6 +15,8 @@ import { readReplay, replayCode } from '../src/replays';
 import { readSave } from '../src/saves';
 import { findBattle } from '@setting/scenario/index';
 import { randomBattle, randomBattleId } from '@setting/scenario/random';
+import { TITLE } from '@setting/title';
+import { notOurs } from '../src/war/title';
 import { playOut, start } from './playOut';
 
 const old = (name: string) => readFileSync(new URL(`./old/${name}`, import.meta.url), 'utf8');
@@ -47,7 +49,7 @@ describe('a replay from December 23, 2026', () => {
   it('is told apart from a save, and turned away when damaged', async () => {
     expect(await readReplay(old('save-2026-12-23.json'))).toContain('saved game');
     expect(await readReplay(old('replay-2026-12-23.json').replace('"v":1', '"v":2'))).toContain('damaged');
-    expect(await readReplay('hello')).toContain("isn't a Most Uncivil replay");
+    expect(await readReplay('hello')).toBe(notOurs(TITLE, 'replay'));
   });
 });
 

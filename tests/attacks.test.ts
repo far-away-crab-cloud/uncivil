@@ -5,7 +5,7 @@ import { nextAIAction } from '../src/engine/ai';
 import { otherSide } from '../src/engine/sides';
 import type { AIOrder, GameState, Side, UnitSpec } from '../src/engine/types';
 import { marksOf } from '../src/ui/orderWords';
-import { SIDES } from '@setting/sides';
+import { SIDES } from '../src/engine/sides';
 import { field, the, u } from './field';
 
 const open = Array.from({ length: 7 }, () => '.'.repeat(16));

@@ -10,7 +10,7 @@ import { planOf, spanOf, timelineSpan } from '@core/war/campaigns';
 import { peopleOf, wearersOf } from '@core/war/peoples';
 import { BATTLES } from '@setting/scenario/index';
 import { ZAMA } from '@setting/scenario/zama';
-import { SET_PEOPLES } from '@setting/ui/armySets';
+import { PEOPLES } from '@setting/ui/armySets';
 
 const game = (): GameState => createGame({ ...ZAMA, advanced: [...STANDARD_RULES] }, 202);
 const everyone = [...ZAMA.units, ...ZAMA.reinforcements.flatMap((r) => r.units)];
@@ -21,7 +21,7 @@ describe('the two sides', () => {
   it('are Romans and Carthaginians, with flags and soldiers of their own', () => {
     expect([sideIn(ZAMA, 'macedon').name, sideIn(ZAMA, 'persia').name]).toEqual(['Roman', 'Carthaginian']);
     expect([peopleOf(ZAMA, 'macedon'), peopleOf(ZAMA, 'persia')]).toEqual(['rome', 'carthage']);
-    for (const u of everyone) expect(SET_PEOPLES, u.id).toContain(u.people);
+    for (const u of everyone) expect(PEOPLES, u.id).toContain(u.people);
     for (const u of createGame(ZAMA, 1).units) expect(u.people, u.id).toBe(u.side === 'macedon' ? 'rome' : 'carthage');
     // the war's own sides stay as they are
     expect(SIDE.macedon.name).toBe('Macedonian');

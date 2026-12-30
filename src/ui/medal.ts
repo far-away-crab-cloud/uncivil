@@ -7,7 +7,7 @@ import { makeSideFlag } from './flags';
 import { getSideLetters } from './settings';
 import { lettering, SIDE_COLORS } from './theme';
 import { SIDE } from '../engine/sides';
-import { SIDES, forBoth } from '../engine/sides';
+import { forEvery, placeOf } from '../engine/sides';
 import { PICTURES } from '@setting/ui/pictures';
 
 const SHEET = PICTURES.medals;
@@ -22,7 +22,7 @@ const CAMPAIGNS = PICTURES.campaignMedals;
 /** The campaign on each column of its sheet. */
 const CAMPAIGN_ORDER = PICTURES.campaignMedalOrder;
 /** Frames of the honors sheet. */
-const CAMPAIGN_MEDAL = forBoth((s) => SIDES.indexOf(s));
+const CAMPAIGN_MEDAL = forEvery((s) => PICTURES.warMedals?.[s] ?? placeOf(s));
 const WREATH = 2;
 const BOX = 3;
 

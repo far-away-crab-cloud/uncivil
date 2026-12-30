@@ -44,3 +44,22 @@ jobs:
         with:
           path: test-times.json
           key: test-times-${{ github.run_id }}-${{ github.run_attempt }}
+
+  # Both wars in one game, (Un)Civilisation: its types, then the tests of both and its own (game/tests)
+  joined:
+    name: Vitest, all eras
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npx tsc --noEmit -p tsconfig.game.json
+      - run: npx vitest run --reporter=verbose --reporter=github-actions
+        env:
+          SETTING: game
+      - run: npx vite build
+        env:
+          SETTING: game

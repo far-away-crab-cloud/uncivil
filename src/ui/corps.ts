@@ -5,14 +5,13 @@ import type { GameState, Side } from '../engine/types';
 import { chainOver, leaderOf, type Command } from '../war/command';
 import { inkOn, labelColor } from './labelColors';
 import { lettering } from './theme';
-import { SIDES } from '../engine/sides';
-import { SECOND } from '../engine/sides';
+import { SIDES, placeOf } from '../engine/sides';
 
 /** Bright, and far apart in lightness as well as hue, so they read on both sides' tiles. */
 export const CORPS_COLORS = [0xffd84a, 0x4fc25c, 0xf6f2e6, 0xf08a2c, 0xb07ae0, 0x3fd0e0, 0xf27bb0, 0x9a6a3a];
 
 /** The standard color of a side's corps, by its place in the battle's list. The two sides start at different ones, so that no two first corps look alike. */
-export const corpsColor = (side: Side, n: number) => CORPS_COLORS[(n + (side === SECOND ? 4 : 0)) % CORPS_COLORS.length];
+export const corpsColor = (side: Side, n: number) => CORPS_COLORS[(n + placeOf(side) * 4) % CORPS_COLORS.length];
 
 export interface CorpsEntry {
   side: Side;

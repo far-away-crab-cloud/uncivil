@@ -2,6 +2,7 @@
 // uncivil/art/pixellab/build_sets.py makes the sheets; the first and the last of the list have their art elsewhere (unitPictures.ts, and src/ui/figures.ts shows them).
 
 import type { UnitType } from '@core/engine/types';
+import type { SetSheet } from '@core/ui/setSheet';
 
 export const ARMY_SETS = ['realistic', 'giants', 'comic', 'contrast', 'board', 'handheld', 'storybook', 'newspaper', 'skeletons', 'cats', 'crabs'] as const;
 export type ArmySet = (typeof ARMY_SETS)[number];
@@ -45,15 +46,18 @@ export const STYLE_NOTES: Record<UnitStyle, string> = {
 export const isArmySet = (s: UnitStyle): s is ArmySet => (ARMY_SETS as readonly string[]).includes(s);
 
 /** Whose soldiers the sheets have, from the top: the two sides'. */
-export const SET_PEOPLES: readonly string[] = ['union', 'confederate'];
+export const PEOPLES: readonly string[] = ['union', 'confederate'];
 
 /** Whose figure of which kind wears a crown in the picture itself: nobody's in this war. */
 export const wearsCrown = (_type: string, _people: string): boolean => false;
 
 /** The columns of a set's sheet. Its rows are the frames of the Union, then those of the Confederates. */
 const KINDS: readonly (UnitType | 'colors')[] = ['infantry', 'cavalry', 'dismounted', 'artillery', 'horse', 'sharpshooter', 'civilian', 'wagon', 'engineer', 'signal', 'ambulance', 'ordnance', 'ironclad', 'gunboat', 'mortar', 'colors'];
-export const SET_COLUMNS = KINDS.length;
 export const SET_CELL = 64;
 
 /** The column for a unit. One infantry unit in five shows its flag; `pick` is a number that is always the same for a unit. */
-export const setColumn = (type: UnitType, pick = 1): number => KINDS.indexOf(type === 'infantry' && pick % 5 === 0 ? 'colors' : type);
+const setColumn = (type: UnitType, pick = 1): number => KINDS.indexOf(type === 'infantry' && pick % 5 === 0 ? 'colors' : type);
+
+/** Its one sheet. */
+const SHEET: SetSheet = { of: '', sets: ARMY_SETS, peoples: PEOPLES, columns: KINDS.length, column: setColumn };
+export const SET_SHEETS: readonly SetSheet[] = [SHEET];

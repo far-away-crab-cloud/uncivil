@@ -17,7 +17,7 @@ import { SCENE_H, SCENE_W } from './storyScene';
 import { GAME_H, GAME_W, INK, INK_NUM, lettering } from './theme';
 import { makeButton, panel } from './widgets';
 import { onAction } from './controls';
-import { SIDES, SIDE, FIRST, SECOND } from '../engine/sides';
+import { ALL_SIDES, SIDE, FIRST, SECOND } from '../engine/sides';
 import { can } from '../engine/kinds';
 import { scenePicture, WALKS } from '@setting/ui/pictures';
 
@@ -160,7 +160,7 @@ interface Walker {
 const MAN = 12;
 
 function makeWalker(scene: Phaser.Scene, who: Exclude<Extra, null>, i: number): Walker | null {
-  const side = SIDES.find((s) => who.startsWith(s)) ?? SECOND;
+  const side = ALL_SIDES.find((s) => who.startsWith(s)) ?? SECOND;
   const kind = who.slice(side.length + 1);
   /** A figure whose row `foot` is on the line. */
   const figure = (key: string, h: number, foot: number) => {

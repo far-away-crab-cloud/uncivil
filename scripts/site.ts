@@ -39,7 +39,7 @@ import { PAPERS, realPicture } from '@setting/scenario/papers';
 import { everyone, type Person } from '@setting/scenario/people';
 import { everyPlace, type Place } from '@setting/scenario/places';
 import { SITE_WORDS as W } from '@setting/site';
-import { setColumn, SET_CELL, SET_PEOPLES } from '@setting/ui/armySets';
+import { PEOPLES, SET_CELL, SET_SHEETS } from '@setting/ui/armySets';
 import { portraitOf } from '@setting/ui/portraitSheets';
 import { UNIT_GROUPS, UNIT_NOTES } from '@setting/ui/unitNotes';
 import { anchorOf, esc, markdown } from './markdown';
@@ -610,7 +610,7 @@ export function battleList(top: string, heading: 'h2' | 'h3'): string {
 /** The set of unit pictures that the game shows unless another is chosen (USUAL_STYLE in src/ui/settings.ts), and its rows of frames for each side. */
 const UNIT_SHEET = `${W.tree}/src/assets/units/sets/giants.png`;
 
-const unitPicture = ({ side, people = side }: Wearer, type: UnitType): Cut => ({ from: UNIT_SHEET, x: setColumn(type) * SET_CELL, y: SET_PEOPLES.indexOf(people) * W.unitRows * SET_CELL, w: SET_CELL, h: SET_CELL, scale: 3, to: `units/${side}-${type}.png` });
+const unitPicture = ({ side, people = side }: Wearer, type: UnitType): Cut => ({ from: UNIT_SHEET, x: SET_SHEETS[0].column(type as never) * SET_CELL, y: PEOPLES.indexOf(people) * W.unitRows * SET_CELL, w: SET_CELL, h: SET_CELL, scale: 3, to: `units/${side}-${type}.png` });
 
 /** The kinds of unit in the battles on offer: a picture for each side, what the kind can do, how to use it, and where it fights. */
 function unitsPage(): { page: Page; cuts: Cut[] } {

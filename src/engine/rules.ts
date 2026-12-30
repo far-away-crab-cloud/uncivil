@@ -35,7 +35,7 @@ import {
   type UnitSpec,
   type UnitType,
 } from './types';
-import { SIDES, FIRST, SECOND, forBoth, sideIn, TheyIn, oneOrManyIn } from './sides';
+import { SIDES, FIRST, SECOND, enterEra, forBoth, sideIn, TheyIn, oneOrManyIn } from './sides';
 import { can } from './kinds';
 import { canAny, kindsThat, FOOT } from './kinds';
 import { HITS, WET } from '@setting/units';
@@ -83,6 +83,7 @@ function makeUnit(spec: UnitSpec): Unit {
 
 /** `extra`: units on top of the scenario's own, such as a campaign bonus. */
 export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[] = []): GameState {
+  enterEra(plain.firstSide);
   const terrain = parseMap(plain);
   const scenario = withOrdnance(plain, terrain);
   const state: GameState = {

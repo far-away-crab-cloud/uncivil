@@ -12,6 +12,8 @@ export type Side = 'union' | 'confederate';
  * ahead), the one a new player leads, and the one that stands in where no side is given.
  */
 export const SIDES: readonly [Side, Side] = ['union', 'confederate'];
+/** The pairs of sides that this game has, one for each era. */
+export const PAIRS: readonly (readonly [Side, Side])[] = [SIDES];
 
 export type { SideFacts };
 

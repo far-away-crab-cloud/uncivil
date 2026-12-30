@@ -9,6 +9,16 @@ they come up.
 - [ ] **Manassas Junction** still falls in 26 of 60 games the computer plays against itself at First Bull Run, 28 before the defenders had a commander, though they win 27 of them now and 15 then.
 - [ ] **One set of rules for both games:** what is left is the cover of the ground. Rather Ancient gives none in the open or on an objective, 2 stars on a hill and 1 in corn; the Civil War gives 1, 3, 3 and 2. With the ancient numbers, and the computer on both sides, the Union won First Bull Run 38 times in 40.
 
+## One game: (Un)Civilisation
+
+The Civil War becomes an era beside Alexander's and Rome's, in one game (README.md, One engine, more than one war).
+
+- [x] **One build that holds all eras** (`game/`, `npm run dev --setting=game`), with its own title picture and main menu. Not published.
+- [ ] **The campaign list and Select battle:** one list, oldest first by the first battle, without tabs for the sides, under the headings Alexander the Great, Rome and Carthage, and American Civil War. A row has the army's flag and its square or circle. It opens on the campaign in progress, else at the top. The timeline is of the war picked only, locks stay within a war, and it scrolls on a phone. `enterEra` has to be called when something of another era is shown.
+- [ ] **The Archives and the main menu:** the Civil War as a third era beside "Macedon - Alexander" and "Rome - Punic Wars", and one set of profiles, saves and achievements. Still of one era only: the tabs of Formations, the health and ground on Unit types, the first pages of the newspapers and who may wear what in `src/war/peoples.ts`, `planSide` and the standing in `src/campaign.ts`, the list of tunes, the crab's walk and its pictures, the trains, and the tutorial. "The Whole War" on Achievements means three wars there.
+- [ ] **Take out random battles.** They are switched off (`OFFERS_RANDOM`), yet bring their code, their draw of weather and their tests along. They come back later, built anew: nothing of the old ones needs saving. The weather stations stay: the real battles use them.
+- [ ] **Where it is published:** at `/next/`, in place of the Civil War alone, as soon as the campaigns and battles of all eras can be reached. `/macedon/` then serves nothing any more: its build goes out of `deploy.yml`, and its pages out of the site map. Mind the offline copy (`public/sw.js`): a browser that has played there keeps serving it to itself, so the worker has to be told to clear itself away. The top of the site stays the released game until a release.
+
 ## Always
 
 - **A new kind of unit goes on the Unit types screen in the same commit**, the ones that cannot fight included: civilians, wagons, ambulances, whatever comes next. Its description is in `UNIT_STATS` (`src/engine/data.ts`), and its group and tips in `uncivil/src/ui/unitNotes.ts`, with how it sounds in `unitLooks.ts` beside it. The build fails without them. It goes in the tutorial too, and needs a figure for each side.
