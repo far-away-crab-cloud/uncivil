@@ -9,7 +9,7 @@ const SETTING = process.env.SETTING || 'uncivil';
  * game/tests has what the joined game needs of its own.
  */
 const OF_ONE_GAME = {
-  'macedon/tests': ['armySets', 'eras', 'fall', 'files', 'gaugamela', 'hero', 'hits', 'ilipa', 'ownThings', 'roster', 'rulebook', 'site', 'tunes'],
+  'macedon/tests': ['armySets', 'battles', 'eras', 'fall', 'files', 'gaugamela', 'hero', 'hits', 'ilipa', 'ownThings', 'roster', 'rulebook', 'site', 'tunes'],
   tests: [
     'armySets', 'blocked', 'chins', 'ending', 'flags', 'formationNames', 'men', 'named', 'orderOfBattle', 'papers', 'placeNames', 'places', 'progress', 'readme',
     'realBattle', 'roster', 'rulebook', 'search', 'setting', 'site', 'startOver', 'store', 'terrainStyles', 'unbroken', 'under', 'weather',
