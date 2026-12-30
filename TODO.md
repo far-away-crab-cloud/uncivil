@@ -21,12 +21,16 @@ they come up.
   - [ ] Converging advance, by two ways to the same place.
   - [ ] Ambush, attack by night, and reconnaissance in force: all three wait for units that are not seen.
 - [ ] **The commander decides everything the computer does** ([TACTICS.md](TACTICS.md), What it is for): which tile each unit goes to, whom it attacks, who goes first and who waits. A unit decides nothing, and a way or the odds of an attack are only worked out for him. He thinks again after every move, since nobody knows how an attack will end. A piece at a time, each measured before the next, the time a turn takes too; and once that is done, some freedom is given back to units on purpose, where it makes them more interesting: leave one clear place for it. Whoever stands on a place moved in 2.12.1. Still decided unit by unit in `src/engine/ai.ts`, or by a battle:
-  - [ ] The tile and the target (`bestAction`), so that nobody takes the spot another needs.
+  - [ ] The tile and the target (`bestAction`). A tile that two want goes to the one who needs it most (`neediest`); the rest of the choice is still each unit's own.
+  - [ ] Whom those go for who are free of their posts in an army that keeps a place: each goes for the nearest. Seen at Cannae, where the end is a brawl. Tried twice and taken out: sending them against named enemies, those nearest to the place first, cost Carthage more than it gained, both with the order to strike (Rome won 5 of 12, and none without) and as a direction only (the lead in strength at the end fell from 351 to 35).
+  - [ ] Slingers at Cannae that stand about for the last five turns, one of them unhurt.
   - [ ] Who saves a place that is about to fall (`placeToHelp`, `sendToward`), and `reserveFor` and `alarm` on an order.
   - [ ] `press` on an order: how hard foot goes for a place past the fights on its way.
   - [ ] Which riders get down to take a place, and which come back (`changeHorses`).
   - [ ] Which bridges, breaches and gaps are opened, and how many (`WIDEST`, `MEN_A_BREACH`).
   - [ ] Which worn units are relieved, and by whom (`RELIEF`).
+- [ ] **What it costs an army to break,** after the commander decides everything. Broken units that are cut off surrender, and the losses of the retreat go by how surrounded the army is and how many fresh riders the winner has left. One rule for every era, no numbers for single battles.
+  - Gettysburg, where the beaten army got away, is right without it: 23,500 to 25,000 and 23,800 to 25,300 lost in four games, against about 23,000 and 23,000 to 28,000. At Austerlitz the French lose too many, for the Allies' bill has to come from the fighting alone, and about 12,000 of theirs were prisoners. Cannae is the other one to check.
 - [ ] **A chess clock for two players:** a total time for each and an increment, both set before the battle. End turn stops the clock and adds the increment, and the other's starts when his turn opens. Whoever runs out of time loses the battle.
 - [ ] **First Bull Run** has gone from 71% Union wins to about 30%, computer against computer, with the strategies of 2.8.0 to 2.11.0 (24 games).
 - [ ] **A Swiss tournament of strategies on each map,** on GitHub: opening strategy against opening strategy, to see which beats which and what each is answered with. A commander begins with the one he is given and may change it, and a pairing where one of them does not fit the ground is left out.
