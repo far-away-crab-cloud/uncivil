@@ -10,7 +10,7 @@ import { GIVE_CUT, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BEING, CONVERGE, COUNTER, DELAY, DRAW, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BEING, CONVERGE, COUNTER, CREST, DELAY, DRAW, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
 import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -758,6 +758,32 @@ describe('A rider who has come round and finds no room beside the enemy on the p
   });
 });
 
+describe('Waiting behind the crest', () => {
+  const [GUN] = ROSTER_ORDER.filter((k) => UNIT_STATS[k].guns);
+  const ridge = row.map((r, y) => (y >= 4 && y <= 7 ? `${r.slice(0, 15)}h${r.slice(16)}` : r));
+  const army = (guns: number, ours = 0, ground = ridge) =>
+    field(ground, [...[4, 5, 6, 7].map((y, i) => post(`h${i}`, 15, y)), ...[...Array(ours).keys()].map((i) => u(`o${i}`, US, 17, 10 + i, GUN)), ...[3, 4, 5, 6, 7, 8].map((y, i) => man(`e${i}`, THEM, 5, y)), ...[...Array(guns).keys()].map((i) => u(`c${i}`, THEM, 3, 4 + i, GUN))], { objectives: [camp], turnLimit: 20, firstSide: US });
+
+  it.runIf(GUN)('puts the foot behind the hills, and strikes who comes up', () => {
+    const s = army(2);
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'crest', go: false });
+    expect(Object.values(d.tasks).map((t) => t.place).sort()).toEqual(['16,4', '16,5', '16,6', '16,7']);
+    expect(orderWord(d, d.tasks.h0)).toBe('Hold');
+    Object.assign(the(s, 'e2'), { x: 14, y: 5 });
+    s.turn = 2;
+    const then = design(s);
+    expect(then.strategy).toMatchObject({ id: 'crest', go: true });
+    expect(Object.values(then.tasks).filter((t) => t.as === 'strike' && t.place === 'e2')).toHaveLength(CREST.pack);
+  });
+
+  it.runIf(GUN)('is not for an army with more guns than he has, nor without hills', () => {
+    expect(design(army(1)).strategy?.id).not.toBe('crest');
+    expect(design(army(2, 3)).strategy?.id).not.toBe('crest');
+    expect(design(army(2, 0, row)).strategy?.id).not.toBe('crest');
+  });
+});
+
 describe('Holding the narrows', () => {
   // water from top to bottom, but for the gap
   const pass = (open: number[], ground = '.') => row.map((r, y) => `${r.slice(0, 12)}${open.includes(y) ? ground : 'w'}${r.slice(13)}`);
@@ -917,6 +943,8 @@ describe('STRATEGIES.md and the game', () => {
     `a ${['', '', 'half', 'third', 'quarter'][FLANK.pinned]} of the enemy line, by strength`,
     `a tile within ${FLANK.near} of an enemy counts as ${FLANK.way.near} tiles longer, ${FLANK.way.pinned} if that enemy is pinned, and the enemy's own tile ${FLANK.way.on}`,
     `a tile past the other end counts as ${FLANK.way.other} tiles longer. Only an army ${FLANK.both} times as strong as the enemy line goes around both`,
+    `the enemy has at least ${CREST.guns} guns and no fewer than we have, at least ${CREST.foot} of our free infantry units have a hill within ${CREST.hill} tiles of their posts to stand behind, and no enemy is within ${CREST.clear} tiles`,
+    `the enemies within ${CREST.near} tiles of the hills, no more than ${CREST.pack} on the same one`,
     `at least ${NARROWS.odds} times as strong as ours, and every route from his units to the objectives we defend goes through a gap of ${NARROWS.width} tiles at most, at least ${NARROWS.away} tiles from those objectives`,
     `at least ${NARROWS.ranks} free units for each tile of the gap`,
     `at least ${MOBILE.force} free units, a line ${MOBILE.least} to ${MOBILE.most} times as strong as the enemy's and on average at least as fast as his, and no enemy within ${MOBILE.clear} tiles`,

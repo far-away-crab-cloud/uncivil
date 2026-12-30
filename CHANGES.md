@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.20.0
+
+- **New strategy: wait behind the crest.** Defending infantry stands behind the hills, out of the fire of the enemy's guns, and attacks whoever comes up to the top.
+
 ## 2.19.0
 
 - **New strategy: hold the narrows.** A much weaker defender fills the only way through, a pass, a bridge or a gap of up to 3 tiles, with his best infantry, and keeps the others close behind.
