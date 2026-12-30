@@ -211,7 +211,7 @@ export function flagOf(f: Formation, battle?: Scenario): Flag {
   const told = at.filter((a) => a.said);
   const from = f.side === 'union' && told.length ? told : at;
   const times = (a: Flag) => from.filter((b) => b.frame === a.frame && b.badge === a.badge).length;
-  const its = own ? flag(own[0]) : from.reduce<Flag | null>((best, a) => (!best || times(a) >= times(best) ? a : best), null) ?? flag(f.side);
+  const its = own ? flag(own[0]) : from.reduce<Flag | null>((best, a) => (!best || times(a) >= times(best) ? a : best), null) ?? flag(f.side === 'union' ? 'union' : 'confederate');
   known.set(key, its);
   return its;
 }

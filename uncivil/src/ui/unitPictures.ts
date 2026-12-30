@@ -3,8 +3,8 @@
 // src/ui/figures.ts, draw.ts and silhouettes.ts show them, and name no kind themselves.
 
 import * as Phaser from 'phaser';
-import type { Side, UnitType } from '@core/engine/types';
-import { UNIFORMS } from '../sides';
+import type { UnitType } from '@core/engine/types';
+import { UNIFORMS, type Side } from '../sides';
 
 // Units that have a pixel art figure (see assets/units/CREDITS.md). The drawings below stand in if one does not load.
 // Each one faces the way its side does: Union figures left, Confederate ones right.

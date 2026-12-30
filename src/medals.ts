@@ -8,7 +8,7 @@ import { wholePercent } from './engine/rules';
 import type { Side } from './engine/types';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 import { GOALS } from '@setting/scenario/medalGoals';
-import { SIDES, otherSide, forBoth } from './engine/sides';
+import { ALL_SIDES, otherSide } from './engine/sides';
 import { store } from './store';
 
 /** The best win from one side of a battle. */
@@ -62,7 +62,7 @@ function readMedals(saved: Record<string, Medal> | null) {
   // the tutorial was once at Fort Sumter: a medal won there is the tutorial's
   if (saved && !saved[TUTORIAL.id] && saved['sumter-1861']) saved = { ...saved, [TUTORIAL.id]: saved['sumter-1861'] };
   for (const { id } of MEDAL_BATTLES)
-    for (const side of SIDES) {
+    for (const side of ALL_SIDES) {
       const win = saved?.[id]?.[side];
       if (win && typeof win.stars === 'number' && win.stars >= 1 && win.stars <= MAX_STARS) keep(id, side, { stars: Math.floor(win.stars), left: typeof win.left === 'number' ? win.left : undefined });
     }
@@ -84,9 +84,10 @@ export type Honor = Record<Side, number>;
 const HONOR_KEY = 'uncivil.honors';
 const honors: Partial<Record<Side, Honor>> = {};
 function readHonors(saved: Partial<Record<Side, Honor>> | null) {
-  for (const side of SIDES) {
+  for (const side of ALL_SIDES) {
     const h = saved?.[side];
-    if (h && SIDES.every((s) => typeof h[s] === 'number')) honors[side] = forBoth((s) => h[s]);
+    const other = otherSide(side);
+    if (h && typeof h[side] === 'number' && typeof h[other] === 'number') honors[side] = { [side]: h[side], [other]: h[other] } as Honor;
   }
 }
 try {
@@ -102,12 +103,13 @@ export const honorFor = (side: Side): Honor | null => honors[side] ?? null;
 /** Points for the war medal, from all the campaigns of a side's armies. Null until all are won. */
 function medalPoints(side: Side): Honor | null {
   const needed = PLANS.filter((p) => p.side === side).map((p) => campaignOf(p.id));
-  const sum: Honor = forBoth(() => 0);
+  const pair = [side, otherSide(side)];
+  const sum = Object.fromEntries(pair.map((s) => [s, 0])) as Honor;
   for (const one of needed) {
     if (!one || one.side !== side || nextBattle(one)) return null;
     const { points, winner } = standing(one);
     if (winner !== side) return null;
-    for (const s of SIDES) sum[s] += points[s];
+    for (const s of pair) sum[s] += points[s];
   }
   return sum;
 }
@@ -146,7 +148,7 @@ export const savedMedals = (): { medals: unknown; honors: unknown } => JSON.pars
 /** Put in place the medals and honors from a save file, or none at all. Anything damaged is dropped. */
 export function replaceMedals(saved: { medals?: unknown; honors?: unknown } | null) {
   for (const k of Object.keys(medals)) delete medals[k];
-  for (const s of SIDES) delete honors[s];
+  for (const s of ALL_SIDES) delete honors[s];
   const object = (v: unknown) => (v && typeof v === 'object' ? v : null);
   readMedals(object(saved?.medals) as Record<string, Medal> | null);
   readHonors(object(saved?.honors));
@@ -179,7 +181,7 @@ export function medalsSavedElsewhere(key: string | null, saved: string | null) {
       readMedals(next);
     } else if (key === own(HONOR_KEY)) {
       const next = JSON.parse(saved ?? '{}') as Partial<Record<Side, Honor>> | null;
-      for (const s of SIDES) delete honors[s];
+      for (const s of ALL_SIDES) delete honors[s];
       readHonors(next);
     }
   } catch {
@@ -188,7 +190,7 @@ export function medalsSavedElsewhere(key: string | null, saved: string | null) {
 }
 
 /** How many medals have been won, from either side. */
-export const medalCount = (): number => Object.values(medals).reduce((n, m) => n + SIDES.filter((s) => m[s]).length, 0);
+export const medalCount = (): number => Object.values(medals).reduce((n, m) => n + ALL_SIDES.filter((s) => m[s]).length, 0);
 
 /** Keep a win if it is the best so far from that side. Returns whether it is. */
 function keep(battle: string, side: Side, win: Win): boolean {
@@ -202,7 +204,7 @@ function keep(battle: string, side: Side, win: Win): boolean {
 export const medalFor = (battle: string): Medal | null => medals[battle] ?? null;
 
 /** The most stars earned in a battle, from one side or from either. */
-export const starsFor = (battle: string, side?: Side): number => Math.max(0, ...(side ? [side] : SIDES).map((s) => medals[battle]?.[s]?.stars ?? 0));
+export const starsFor = (battle: string, side?: Side): number => Math.max(0, ...(side ? [side] : ALL_SIDES).map((s) => medals[battle]?.[s]?.stars ?? 0));
 
 /**
  * The medal for a campaign fought to its end: the average of the stars of its battles' medals, won leading `side`,

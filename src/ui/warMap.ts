@@ -10,7 +10,7 @@ import { makeButton } from './widgets';
 import { COUNTRY, REGIONS, type RegionId } from '@setting/ui/regions';
 import { inWords, onPoint, onTap, touching } from './touch';
 import { SIDE } from '../engine/sides';
-import { SIDES, isSide, forBoth } from '../engine/sides';
+import { SIDES, isSide, forEvery, placeOf } from '../engine/sides';
 
 export type Theater = 'East' | 'West';
 
@@ -56,7 +56,7 @@ const LANDS: [name: string, lat: number, lon: number, from: number, to: number, 
 export const MARKERS_KEY = 'battle-markers';
 export const MARKERS_URL = new URL('../assets/ui/battle-markers.png', import.meta.url).href;
 export const MARKER_FRAME = 48;
-const FRAME: Record<MarkerState, number> = { next: 0, open: 0, closed: 1, ...forBoth((s) => 2 + SIDES.indexOf(s)) };
+const FRAME: Record<MarkerState, number> = { next: 0, open: 0, closed: 1, ...forEvery((s) => 2 + placeOf(s)) };
 
 const SEA = 0x5b8b9d;
 const EDGE = 0x101c44;
@@ -88,7 +88,7 @@ export interface MapMarker {
   onClick?: () => void;
 }
 
-const FILL: Record<MarkerState, number> = { next: 0xffc21a, open: 0xffc21a, closed: 0xa5abbd, ...forBoth((s) => SIDE[s].onMap) };
+const FILL: Record<MarkerState, number> = { next: 0xffc21a, open: 0xffc21a, closed: 0xa5abbd, ...forEvery((s) => SIDE[s].onMap) };
 
 /** Where the map is looking, kept between visits to the campaign screen. Centre in whole-map units. */
 const view = { zoom: 1, cx: MAP_W / 2, cy: MAP_H / 2 };

@@ -1,0 +1,31 @@
+// The kinds of unit of both eras. None has the name of another, so what is asked by the kind is in one table. What the ground
+// does, and a few rules, go with the era that is being played (enterEra in src/engine/sides.ts).
+import type { TerrainInfo, UnitStats } from '@core/engine/data';
+import type { Hit } from '@core/engine/hits';
+import { onEra } from '@core/engine/sides';
+import type { Terrain } from '@core/engine/types';
+import * as ancient from '../../macedon/src/units';
+import * as civil from '../../uncivil/src/units';
+import { ofEra } from './era';
+
+export type UnitType = string;
+type Every<T> = Record<UnitType, T>;
+
+export const UNIT_STATS: Every<UnitStats> = { ...ancient.UNIT_STATS, ...civil.UNIT_STATS };
+export const HITS: Every<Hit> = { ...ancient.HITS, ...civil.HITS };
+export const BASE_DAMAGE: Every<Every<number>> = { ...ancient.BASE_DAMAGE, ...civil.BASE_DAMAGE };
+export const MEN: Every<number> = { ...ancient.MEN, ...civil.MEN };
+export const VOLLEYS: Partial<Every<number>> = { ...ancient.VOLLEYS, ...civil.VOLLEYS };
+export const FIRE_CHANCE: Partial<Every<number>> = { ...ancient.FIRE_CHANCE, ...civil.FIRE_CHANCE };
+export const CRAB_HURTS: Every<number> = { ...ancient.CRAB_HURTS, ...civil.CRAB_HURTS };
+
+const now = () => ofEra<typeof ancient | typeof civil>(ancient, civil);
+export let TERRAIN: Record<Terrain, TerrainInfo> = now().TERRAIN;
+export let FOOT: UnitType = now().FOOT;
+export let WET = now().WET;
+export let FALLS_SINCE = now().FALLS_SINCE;
+export let HITS_SINCE = now().HITS_SINCE;
+export let SUPPLY_WAGON: { type: UnitType; id: string; name: string; leader: string } | null = now().SUPPLY_WAGON;
+export let MEN_NOTE = now().MEN_NOTE;
+export let ROSTER_ORDER: readonly UnitType[] = now().ROSTER_ORDER;
+onEra(() => ({ TERRAIN, FOOT, WET, FALLS_SINCE, HITS_SINCE, SUPPLY_WAGON, MEN_NOTE, ROSTER_ORDER } = now()));

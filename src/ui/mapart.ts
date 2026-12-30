@@ -10,7 +10,7 @@ import { laidBridge, wallFull, wallLeft, worksStamp } from '../engine/works';
 import { getTerrainStyle, watchTerrain } from './settings';
 import { channels, colorsOf, GROUND_PATTERNS, toneOf, type TerrainSheet, type TerrainStyle } from './terrainStyles';
 import { MAP_X, MAP_Y, TILE } from './theme';
-import { OWN_TILES } from '@setting/ui/ownTiles';
+import { drawnWith, OWN_TILES } from '@setting/ui/ownTiles';
 
 const SHEET = 'map-tiles';
 const SHEET_URL = new URL('../assets/tiles/terrain.png', import.meta.url).href;
@@ -194,9 +194,9 @@ function withOwn(scene: Phaser.Scene, sheet: HTMLImageElement, style: TerrainSty
 }
 
 /** The sheets with everything green gone dry, each made once. */
-const drySheets = new Map<TerrainStyle, HTMLCanvasElement>();
-function dried(sheet: HTMLImageElement | HTMLCanvasElement, style: TerrainStyle): HTMLCanvasElement {
-  const made = drySheets.get(style);
+const drySheets = new Map<string, HTMLCanvasElement>();
+function dried(sheet: HTMLImageElement | HTMLCanvasElement, style: TerrainStyle, key: string): HTMLCanvasElement {
+  const made = drySheets.get(key);
   if (made) return made;
   const tint = style === 'original' ? DRY_TINT : channels(colorsOf(style).dry).map((v, i) => v / channels(colorsOf(style).ground)[i]);
   const canvas = document.createElement('canvas');
@@ -211,7 +211,7 @@ function dried(sheet: HTMLImageElement | HTMLCanvasElement, style: TerrainStyle)
     for (let k = 0; k < 3; k++) p[i + k] = Math.min(255, p[i + k] * tint[k]);
   }
   c.putImageData(image, 0, 0);
-  drySheets.set(style, canvas);
+  drySheets.set(key, canvas);
   return canvas;
 }
 
@@ -219,8 +219,8 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
   const { width, height, terrainNames, sandbar, dryWoods } = state.scenario;
   const styled = style === 'original' ? undefined : styleSheets.get(style);
   const engines = styled ?? (scene.textures.exists(SHEET) ? (scene.textures.get(SHEET).getSourceImage() as HTMLImageElement) : null);
-  const green = engines && withOwn(scene, engines, style);
-  const sheet = green && dryWoods ? dried(green, style) : green;
+  const green = engines && (drawnWith(state.scenario.firstSide) ? withOwn(scene, engines, style) : engines);
+  const sheet = green && dryWoods ? dried(green, style, `${style}${green === engines ? '' : '-own'}`) : green;
   const tone = (color: string) => toneOf(style, color);
   const at = (x: number, y: number): Terrain | null => {
     if (x < 0 || y < 0 || x >= width || y >= height) return null;

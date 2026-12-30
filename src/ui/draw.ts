@@ -6,9 +6,8 @@ import type { GameState, Side, Unit } from '../engine/types';
 import { makeCorpsFlag } from './corps';
 import { barsOf } from './digits';
 import { turnGray } from './gray';
-import { addSideTag, counterImage, drawUnitTile, makeUnitFigure } from './figures';
+import { addSideTag, counterImage, drawUnitTile, makeUnitFigure, styleOf } from './figures';
 import { addMap } from './mapart';
-import { getUnitStyle } from './settings';
 import { lettering, MAP_X, MAP_Y, SIDE_COLORS, TILE } from './theme';
 import { SIDE } from '../engine/sides';
 import { drawCounterSymbol } from '@setting/ui/unitPictures';
@@ -124,7 +123,7 @@ export type CorpsMark = { color: number; mark: string };
  * `spent`: it does not fire back again this turn (rules.ts). `firm`: it stands firm under its general, a shield.
  */
 export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true, corps?: CorpsMark, ready = false, stars = 0, key = false, spent = false, firm = false, volleys: number | null = null): Phaser.GameObjects.Container {
-  const c = getUnitStyle() === 'traditional' ? makeTraditionalUnit(scene, u, grayIfActed) : makeModernUnit(scene, u, grayIfActed);
+  const c = styleOf(u.people ?? u.side) === 'traditional' ? makeTraditionalUnit(scene, u, grayIfActed) : makeModernUnit(scene, u, grayIfActed);
   if (u.stunned || u.shaken) {
     // dazed: three small stars over its head
     const g = scene.add.graphics();
@@ -221,7 +220,7 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
   }
   if (stars) {
     // along the bottom, or over the strength if that is there: on a counter over its symbol too
-    const g = scene.add.graphics({ y: displayHp(u) === 10 ? 0 : getUnitStyle() === 'traditional' ? -35 : -18 });
+    const g = scene.add.graphics({ y: displayHp(u) === 10 ? 0 : styleOf(u.people ?? u.side) === 'traditional' ? -35 : -18 });
     const w = stars * 6 + 3;
     g.fillStyle(0x1a1a1a, 0.9).fillRoundedRect(-w / 2, 15, w, 8, 2);
     g.fillStyle(0xffd23c, 1);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TERRAIN } from '../src/engine/data';
 import { ADVANCED_RULES, attackRange, canFireAt, createGame, endTurn, getUnit, manhattan, parseMap, STANDARD_RULES } from '../src/engine/rules';
+import { enterEra } from '../src/engine/sides';
 import type { Scenario } from '../src/engine/types';
 import { annihilationVersion } from '../src/war/annihilation';
 import { COMMANDS, everyUnit } from '../src/war/command';
@@ -22,6 +23,7 @@ describe.each([TUTORIAL, ...BATTLES].map((sc) => [sc.id, sc] as const))('%s', (_
   });
 
   it('starts every unit on ground it can stand on, on a tile of its own, at no more than full strength', () => {
+    enterEra(sc.firstSide);
     const wrong = new Set<string>();
     for (const [name, v] of versions(sc)) {
       const ground = parseMap(v);

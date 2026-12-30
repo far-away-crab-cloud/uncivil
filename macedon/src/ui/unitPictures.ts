@@ -3,8 +3,8 @@
 
 import * as Phaser from 'phaser';
 import { can } from '@core/engine/kinds';
-import type { Side, UnitType } from '@core/engine/types';
-import { UNIFORMS } from '../sides';
+import type { UnitType } from '@core/engine/types';
+import { UNIFORMS, type Side } from '../sides';
 
 export const SPRITES: Record<string, string> = {};
 export const POSES: Record<string, string> = {};

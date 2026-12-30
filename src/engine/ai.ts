@@ -55,10 +55,12 @@ import { aidFor, aidLeft, mineReady, ramTiles, tilesWithin, wallLeft, workTiles 
 import { otherSide } from './sides';
 import { can } from './kinds';
 import { FOOT } from './kinds';
+import { ROSTER_ORDER } from '@setting/units';
 import { kindsThat } from './kinds';
 
 /** The kind that builds, for asking what ground its men can stand on. */
-const SAPPER = kindsThat('builds')[0] ?? FOOT;
+/** The kind of this era that builds, or men on foot where none does. */
+const sapper = () => kindsThat('builds').find((t) => ROSTER_ORDER.includes(t)) ?? FOOT;
 
 // --- distance fields --------------------------------------------------------
 
@@ -240,7 +242,7 @@ function planLanding(state: GameState, u: Unit): { action?: UnitAction; goto?: P
   if (!raft || u.side !== exit?.side || wayOut(state, u)) return null;
   const crews = state.units.filter((v) => v.side === u.side && can(v.type, 'builds')).sort((a, b) => manhattan(a.home, raft.at) - manhattan(b.home, raft.at));
   if (crews[0] !== u) return null;
-  const dry = (p: Point) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[SAPPER]);
+  const dry = (p: Point) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[sapper()]);
   if (dry(raft.at)) {
     // off the landing and the way onto it
     let aside = u.home;
@@ -467,7 +469,7 @@ function planEngineer(state: GameState, u: Unit, order: AIOrder): { action?: Uni
       const left = toBridge(state).sort((a, b) => manhattan(a, u.home) - manhattan(b, u.home));
       const next = left.find((p) => spots.some((q) => q.x === p.x && q.y === p.y));
       if (next && next.y === left[0].y) return { action: work('bridge', next) };
-      const from = left[0] && neighbors(state, left[0].x, left[0].y).filter((p) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[SAPPER])).sort((a, b) => manhattan(a, u.home) - manhattan(b, u.home))[0];
+      const from = left[0] && neighbors(state, left[0].x, left[0].y).filter((p) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[sapper()])).sort((a, b) => manhattan(a, u.home) - manhattan(b, u.home))[0];
       if (from) return { goto: from };
     }
     const inf = distanceField(state, FOOT, goalsFor(state, { ...u, type: FOOT }, order));

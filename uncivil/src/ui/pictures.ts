@@ -39,7 +39,7 @@ export const PICTURES: WarPictures = {
 };
 
 /** The sheet of one Army style. */
-export const setPicture = (set: ArmySet): string => new URL(`../assets/units/sets/${set}.png`, import.meta.url).href;
+export const setPicture = (set: ArmySet, _of?: string): string => new URL(`../assets/units/sets/${set}.png`, import.meta.url).href;
 
 const PLACES = import.meta.glob<string>('../assets/places/*.png', { eager: true, query: '?url', import: 'default' });
 /** The picture of a place of the Places screen, by its id, if it has one. */

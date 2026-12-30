@@ -3,7 +3,7 @@ import type { Scenario, Side } from '@core/engine/types';
 import type { Formation } from './orderOfBattle';
 
 /** What an army is called, to tell it from a garrison on the wall of armies (src/war/armyChart.ts). Here everything at the top is one. */
-export const ARMY_NAMED = /./;
+export const isArmy = (_f: { name: string }): boolean => true;
 
 export interface About {
   side?: Side;

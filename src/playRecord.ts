@@ -12,7 +12,7 @@ import { shareLeft, wholePercent } from './engine/rules';
 import type { GameState, WinReason } from './engine/types';
 import { battleAside, currentProfile, profiles } from './profiles';
 import { ZONES } from './zones';
-import { SIDE, SIDES, forBoth, isSide, type Side } from './engine/sides';
+import { SIDE, SIDES, forEvery, isSide, type Side } from './engine/sides';
 import { ROOM, store, WAR } from './store';
 
 declare const __BUILD__: string;
@@ -126,7 +126,7 @@ function here(): Where {
   };
 }
 
-const LED: Record<string, string> = { ...forBoth((s) => SIDE[s].name), hotseat: 'two players', watch: 'watching' };
+const LED: Record<string, string> = { ...forEvery((s) => SIDE[s].name), hotseat: 'two players', watch: 'watching' };
 const ENDED: Record<WinReason, string> = { objective: 'objective taken', turnLimit: 'time ran out', rout: 'an army broke', annihilation: 'an army wiped out', lesson: 'lesson done' };
 
 /** How the battle went, from the side of whoever led one army against the computer. */

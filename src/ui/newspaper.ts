@@ -54,7 +54,7 @@ export function loadPicture(scene: Phaser.Scene, p: PaperPicture) {
 
 /** Fetch a battle's pictures. */
 export async function loadPictures(scene: Phaser.Scene, battle: string) {
-  await Promise.all(Object.values(PAPERS[battle]?.pictures ?? {}).map((p) => loadPicture(scene, p)));
+  await Promise.all(Object.values(PAPERS[battle]?.pictures ?? {}).map((p) => p && loadPicture(scene, p)));
 }
 
 /** The extra edition that opens a campaign: the leader's side's paper, or both when the computer plays both sides. */

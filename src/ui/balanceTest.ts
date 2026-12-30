@@ -7,7 +7,9 @@ import { SIDES, FIRST, SECOND, isSide, forBoth } from '../engine/sides';
 
 type BattleResult = { winner: Side; reason?: string };
 
-export type Tally = Record<Side, number> & {
+export type Tally = {
+  /** Battles won, by side. */
+  won: Record<Side, number>;
   /** The turns the battles ended on, added up, for the average. */
   turns: number;
   /** How the battles ended: the side that won, a colon and how. */
@@ -16,7 +18,7 @@ export type Tally = Record<Side, number> & {
 
 const tallies = new Map<string, Tally>();
 
-const empty = (): Tally => ({ ...forBoth(() => 0), turns: 0, how: {} });
+const empty = (): Tally => ({ won: forBoth(() => 0), turns: 0, how: {} });
 
 export const getTally = (key: string): Tally => tallies.get(key) ?? empty();
 
@@ -27,7 +29,7 @@ export function resetTally(key: string) {
 /** Add one battle's result and return the new tally. */
 export function recordTest(key: string, result: BattleResult, turn: number): Tally {
   const t = tallies.get(key) ?? empty();
-  t[result.winner]++;
+  t.won[result.winner]++;
   t.turns += turn;
   const how = `${result.winner}:${result.reason ?? "other"}`;
   t.how[how] = (t.how[how] ?? 0) + 1;
@@ -37,10 +39,10 @@ export function recordTest(key: string, result: BattleResult, turn: number): Tal
 
 /** One line for the top of the battle screen. */
 export function tallyLine(t: Tally): string {
-  const n = t[FIRST] + t[SECOND];
+  const n = t.won[FIRST] + t.won[SECOND];
   if (!n) return 'Balance test: no results yet';
   const pct = (k: number) => Math.round((100 * k) / n);
-  return `Test: ${SIDES.map((s) => `${SIDE[s].name} ${t[s]} (${pct(t[s])}%)`).join('  ·  ')}  ·  ${n} battle${n === 1 ? '' : 's'}  ·  avg turn ${(t.turns / n).toFixed(1)}`;
+  return `Test: ${SIDES.map((s) => `${SIDE[s].name} ${t.won[s]} (${pct(t.won[s])}%)`).join('  ·  ')}  ·  ${n} battle${n === 1 ? '' : 's'}  ·  avg turn ${(t.turns / n).toFixed(1)}`;
 }
 
 /** How the battles ended, for the tally's tooltip. */

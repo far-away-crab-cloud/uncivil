@@ -33,7 +33,7 @@ import { loadCrabBar } from '../ui/crabBar';
 import { loadMedals } from '../ui/medal';
 import { loadMoments } from '../ui/storyScene';
 import { loadMapTiles } from '../ui/mapart';
-import { drawBackdrop, drawGenerals, drawTitle, loadBackdrop, LOGO } from '../ui/menu';
+import { drawBackdrop, drawGenerals, drawScene, drawTitle, loadBackdrop, LOGO } from '../ui/menu';
 import { PHONE_H, phoneScreen, type PhoneScreen } from '../ui/phoneMenu';
 import { loadInterface, makeButton, type Picture } from '../ui/widgets';
 import { fullscreenButton, installButton, installed, pressFullscreen, pressInstall, watchFullscreen } from '../ui/fullscreen';
@@ -104,18 +104,21 @@ export class TitleScene extends Phaser.Scene {
     this.asking = false;
     sendVisit(getPlayRecords()); // once for each time the page is loaded
     const phone = (this.phone = phoneScreen(this));
-    drawBackdrop(this, phone, 'stripes');
+    const picture = drawScene(this, phone);
+    this.under = picture?.under ?? null;
+    if (!picture) drawBackdrop(this, phone, 'stripes');
     const [left, right] = phone ? [phone.left, (GAME_W + phone.full) / 2] : [0, GAME_W];
     const foot = this.footTop();
     // on a phone the menu needs the left half, and on a tablet the generals would stand over it
-    drawGenerals(this, right, foot + 12, phone ? Math.min(foot - 36, (right - left) * 0.46) : 618);
+    if (!picture) drawGenerals(this, right, foot + 12, phone ? Math.min(foot - 36, (right - left) * 0.46) : 618);
     const k = (this.logo = phone ? Math.min(1.5, (foot * 0.3) / LOGO.h) : 1.5);
-    const logo = { left: left + (phone ? 24 : 40), top: phone ? 10 : 18, scale: k };
-    drawTitle(this, logo.left, logo.top, k);
-    this.add
-      .text(right - (phone ? 24 : 22), 12, TITLE.tagline, { ...lettering(phone ? 24 : 21), color: '#fffdf0' })
-      .setOrigin(1, 0)
-      .setStroke('#101c44', 5);
+    const name = { left: left + (phone ? 24 : 40), top: phone ? 10 : 18, scale: k };
+    if (!picture) drawTitle(this, name.left, name.top, k);
+    // where something may walk: over the game's name, or on the table in the picture
+    const logo = picture ? { left: GAME_W / 2 - 300, top: picture.under + 40 - 176, scale: 2 } : name;
+    const tagline = (this.tagline = this.add.text(right - (phone ? 24 : 22), 12, TITLE.tagline, { ...lettering(phone ? 24 : 21), color: '#fffdf0' }).setStroke('#101c44', 5));
+    if (picture) tagline.setOrigin(0.5, 1).setPosition(GAME_W / 2, foot - 4);
+    else tagline.setOrigin(1, 0);
     this.drawFoot(left, right);
 
     music.play('title');
@@ -153,6 +156,13 @@ export class TitleScene extends Phaser.Scene {
       stopCrabby();
     });
   }
+
+  /** Where the faces of the menu's picture end, if it has one that fills the screen: the buttons go under them. */
+  private under: number | null = null;
+  /** The rows of buttons under the picture's faces: how tall one is, with the space after it. */
+  private barPitch = () => (this.phone ? 77 : 62);
+  /** The line of text under the game's name. */
+  private tagline: Phaser.GameObjects.Text | null = null;
 
   /** How large the game's name is drawn. */
   private logo = 1;
@@ -252,6 +262,29 @@ export class TitleScene extends Phaser.Scene {
       const x = left + (n >= 0 && n % 2 ? half + gap : 0);
       const wide = n < 0 ? w : half;
       layer.add(makeButton(this, x, top + row * (h + gap), wide, h, item.label, item.go, { fontSize: 27, look: item.look, picture: item.picture, left: true, note: n < 0 ? item.note : undefined }));
+    });
+  }
+
+  /** The buttons in two rows at most, under the faces of the picture. */
+  private showBar(layer: Phaser.GameObjects.Container, items: Item[], help: ReturnType<typeof makeHelp>) {
+    const [from, to] = this.phone ? [this.phone.left + 24, this.phone.right - 24] : [24, GAME_W - 24];
+    const rows = items.length > 4 ? 2 : 1;
+    const gap = 12;
+    const pitch = this.barPitch();
+    const h = pitch - gap + 2;
+    // two rows on a phone need the room of the line of text, or they stand over a chin
+    const said = !this.phone || rows === 1;
+    this.tagline?.setVisible(said);
+    const top = this.footTop() - (said ? 28 : 2) - rows * pitch;
+    const first = rows === 2 ? Math.floor(items.length / 2) : items.length;
+    items.forEach((item, i) => {
+      const row = i < first ? 0 : 1;
+      const across = row ? items.length - first : first;
+      const w = Math.min(420, (to - from - gap * (across - 1)) / across);
+      const x = GAME_W / 2 - (across * (w + gap) - gap) / 2 + (row ? i - first : i) * (w + gap);
+      const y = top + row * pitch;
+      const onStretch = this.phone ? undefined : (out: boolean) => (out ? help.over(Math.min(x, GAME_W - 460), y - 6, item.hint) : help.hide());
+      layer.add(makeButton(this, x, y, w, h, item.label, item.go, { fontSize: this.phone ? 27 : 23, look: item.look, picture: item.picture, left: true, stretch: 0, onStretch }));
     });
   }
 
@@ -408,6 +441,11 @@ export class TitleScene extends Phaser.Scene {
     }
 
     this.drawLinks(layer, links, (x, y, hint) => help.over(x, y, hint), () => help.hide());
+    if (this.under !== null) {
+      this.showBar(layer, items, help);
+      help.raise();
+      return;
+    }
     if (this.phone) return this.showPhoneMenu(layer, items, this.phone);
     const top = 268;
     const pitch = Math.min(64, (this.footTop() - 8 - top) / items.length);

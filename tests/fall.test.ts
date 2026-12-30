@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { fallsWith, shakenBy } from '../src/engine/fall';
 import type { Scenario } from '../src/engine/types';
-import { SIDES } from '@setting/sides';
+import { SIDES } from '../src/engine/sides';
 import { field, the, u } from './field';
 
 const [WE, THEY] = SIDES;

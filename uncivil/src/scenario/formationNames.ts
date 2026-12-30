@@ -103,7 +103,7 @@ function matches(text: string, battle: Scenario | null): { index: number; said: 
 const CHOICES = /^ \((\[\d\](?:(?:, | or )\[\d\])*)\)/;
 
 /** What an army is called, to tell it from a garrison or a district on the wall of armies (src/war/armyChart.ts). */
-export const ARMY_NAMED = /^(Army|Western Army|Trans-Mississippi Army|.*'s army)\b/;
+export const isArmy = (f: { name: string }): boolean => /^(Army|Western Army|Trans-Mississippi Army|.*'s army)\b/.test(f.name);
 
 export interface About {
   /** Whom the text speaks for, or what it is about: this side's is meant where both had one. */

@@ -1,3 +1,10 @@
+// In the game of all eras (SETTING=game) each test begins in the era that it is about, as its own game would.
+import { expect } from 'vitest';
+import { PAIRS } from '@setting/sides';
+import { enterEra } from '../src/engine/sides';
+
+if (PAIRS.length > 1) enterEra(PAIRS[/[\\/]macedon[\\/]/.test(expect.getState().testPath ?? '') ? 0 : PAIRS.length - 1][0]);
+
 // The browser's storage, kept in memory. Each test file starts with it empty.
 const kept = new Map<string, string>();
 Object.defineProperty(globalThis, 'localStorage', {

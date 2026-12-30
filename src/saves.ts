@@ -14,8 +14,9 @@ import { findBattle } from '@setting/scenario/index';
 import type { BattleScene, SavedBattle } from './scenes/BattleScene';
 import { dropBattle, resumeBattle, startBattle, waitingBattle } from './scenes/resume';
 import { reloadOptions } from './ui/settings';
-import { SIDES, isSide } from './engine/sides';
+import { ALL_SIDES, SIDES, enterEra, isSide } from './engine/sides';
 import { TITLE } from '@setting/title';
+import { filesOf, notOurs } from './war/title';
 
 const GAME = TITLE.file;
 const VERSION = 2; // 2: several campaigns
@@ -87,7 +88,8 @@ const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((s)
 function battleOk(b: unknown): b is SavedBattle {
   if (!isObj(b) || !isObj(b.state)) return false;
   const now = typeof b.battle === 'string' ? findBattle(b.battle) : undefined;
-  if (!now || ![...SIDES, 'hotseat', 'watch'].includes(b.mode as string)) return false;
+  if (!now || ![...ALL_SIDES, 'hotseat', 'watch'].includes(b.mode as string)) return false;
+  enterEra(now.firstSide);
   // it has to fit the battle as it was when it began
   const sc = battleAsSaved(now, { state: b.state, replay: b.replay });
   const s = b.state;
@@ -115,9 +117,9 @@ export function readSave(text: string): SaveFile | string {
   try {
     f = JSON.parse(text);
   } catch {
-    return `That file isn't a ${TITLE.name} save.`;
+    return notOurs(TITLE, 'save');
   }
-  if (!isObj(f) || f.game !== GAME) return `That file isn't a ${TITLE.name} save.`;
+  if (!isObj(f) || !filesOf(TITLE).includes(f.game)) return notOurs(TITLE, 'save');
   if (!isInt(f.version) || f.version > VERSION) return 'That save comes from a newer version of the game.';
   if (f.battle != null && !battleOk(f.battle)) return 'The battle in that save is damaged, so nothing was loaded.';
   return { game: GAME, version: f.version, saved: typeof f.saved === 'string' ? f.saved : '', campaign: f.campaign ?? null, medals: f.medals ?? null, honors: f.honors ?? null, battle: (f.battle as SavedBattle) ?? null };

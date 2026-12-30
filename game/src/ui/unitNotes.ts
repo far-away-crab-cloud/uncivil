@@ -1,0 +1,6 @@
+import * as ancient from '../../../macedon/src/ui/unitNotes';
+import * as civil from '../../../uncivil/src/ui/unitNotes';
+
+export type UnitNotes = Omit<civil.UnitNotes, 'group'> & { group: string | null };
+export const UNIT_GROUPS: readonly string[] = [...ancient.UNIT_GROUPS, ...civil.UNIT_GROUPS];
+export const UNIT_NOTES: Record<string, UnitNotes> = { ...ancient.UNIT_NOTES, ...civil.UNIT_NOTES };

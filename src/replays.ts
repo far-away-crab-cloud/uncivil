@@ -8,11 +8,13 @@ import { findBattle } from '@setting/scenario/index';
 import { SIDES, isSide } from './engine/sides';
 import { store } from './store';
 import { TITLE } from '@setting/title';
+import { filesOf, notOurs } from './war/title';
 
 const KEY = 'uncivil.replays';
 /** The oldest go when there are more. */
 export const KEPT = 30;
 const GAME = `${TITLE.file}-replay`;
+const READS = filesOf(TITLE).map((f) => `${f as string}-replay`);
 /** What a replay in a bug report starts with. */
 const CODE = 'MU1:';
 
@@ -153,12 +155,12 @@ export async function readReplay(text: string): Promise<Replay | string> {
     if (code) v = await decode(code);
     else {
       const f = JSON.parse(text) as unknown;
-      if (isObj(f) && f.game === TITLE.file) return 'That is a saved game, not a replay. Load it from Profile on the main menu.';
-      if (isObj(f) && f.game === GAME) v = f.replay;
+      if (isObj(f) && filesOf(TITLE).includes(f.game)) return 'That is a saved game, not a replay. Load it from Profile on the main menu.';
+      if (isObj(f) && READS.includes(f.game as string)) v = f.replay;
     }
   } catch {
     /* not one of ours */
   }
-  if (!v) return `That file isn't a ${TITLE.name} replay.`;
+  if (!v) return notOurs(TITLE, 'replay');
   return replayOk(v) ? v : 'That replay is damaged, or comes from a newer version of the game.';
 }

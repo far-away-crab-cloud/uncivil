@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { createGame, stunChance } from '@core/engine/rules';
 import type { Scenario, Unit, UnitType } from '@core/engine/types';
 import { BATTLES } from '@setting/scenario/index';
-import { SIDES } from '@setting/sides';
+import { SIDES } from '@core/engine/sides';
 
 const [WE, THEY] = SIDES;
 const chance = (by: UnitType, on: UnitType, damage: number, more: Partial<Scenario> = {}) => {

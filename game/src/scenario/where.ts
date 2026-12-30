@@ -1,0 +1,4 @@
+import * as ancient from '../../../macedon/src/scenario/where';
+import * as civil from '../../../uncivil/src/scenario/where';
+
+export const BATTLE_PLACES: Record<string, [number, number]> = { ...ancient.BATTLE_PLACES, ...civil.BATTLE_PLACES };

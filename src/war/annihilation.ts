@@ -2,7 +2,7 @@
 // no routs. The first side to destroy every enemy unit wins.
 
 import type { DialogLine, Scenario, Side, UnitSpec } from '../engine/types';
-import { otherSide, forBoth, sideIn } from '../engine/sides';
+import { otherSide, forSidesOf, sideIn } from '../engine/sides';
 
 const orders = (s: Scenario, enemy: Side) => [
   `VICTORY: Destroy every ${sideIn(s, enemy).name} unit. There is no turn limit and nothing to capture.`,
@@ -37,8 +37,8 @@ export function annihilationVersion(s: Scenario): Scenario {
     // moored, they could be left facing forts out of their reach for good
     aground: s.aground?.filter((id) => !s.mortars?.includes(id)),
     turnLimit: Infinity,
-    routThreshold: forBoth(() => 0),
-    briefing: forBoth((side) => brief(side, otherSide(side))),
-    outro: forBoth((side) => ending(s, otherSide(side))),
+    routThreshold: forSidesOf(s, () => 0),
+    briefing: forSidesOf(s, (side) => brief(side, otherSide(side))),
+    outro: forSidesOf(s, (side) => ending(s, otherSide(side))),
   };
 }
