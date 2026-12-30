@@ -2,6 +2,14 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.16.0
+
+- **Surrounded units break out:** when at least 3 of the computer's units have no way out, they all attack the weakest spot of the ring together, and don't wait until they have to surrender.
+
+## 2.15.1
+
+- **All of the cavalry goes around the same end** of the enemy line in a pin and flank. Only a much stronger army goes around both.
+
 ## 2.15.0
 
 - **A delaying army falls back by halves:** one half holds and fights while the other goes back, and then the other way round. Before, all of it went back at once.

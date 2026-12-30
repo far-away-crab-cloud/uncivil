@@ -11,6 +11,7 @@
 // saved and loaded goes on the same way.
 
 import { MANNERS } from '@setting/scenario/manners';
+import { breakOut } from './breakOut';
 import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import { crabAlive } from './crab';
 import { can } from './kinds';
@@ -324,6 +325,7 @@ function draw(state: GameState, side: Side, staff: Staff): Design {
   else if (design.plan === 'siege') design.main = wantedBy(state, side)[0]?.id ?? null; // what batters and what lands goes by planSiege (ai.ts)
   answer(state, side, staff, design);
   if (design.plan === 'take' && !state.asOrdered) chase(state, side, design);
+  if (design.plan !== 'leave' && design.plan !== 'siege' && !state.asOrdered) breakOut(state, side, design);
   return design;
 }
 
