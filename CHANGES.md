@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.25.0
+
+- **Defenders close the gap:** when an enemy has broken into the computer's line, the units on both sides of him attack him in the same turn.
+
 ## 2.24.0
 
 - **New strategy: reserve behind the wing.** Against an enemy with much more cavalry, some of a defender's best infantry stands behind the end of the line that the cavalry will come around, and attacks it there.

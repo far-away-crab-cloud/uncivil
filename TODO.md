@@ -18,7 +18,7 @@ they come up.
   - [ ] Refused flank.
   - [ ] Covering a retreat.
   - [ ] Armies that meet with no place to take: advance guard, seize the heights, pursuit. First of these, as they have no strategy at all.
-  - [ ] Defenders: close the gap, answer to an envelopment.
+  - [ ] Defenders: answer to an envelopment.
   - [ ] Attacks without riders: attack in echelon.
   - [ ] Sieges: several places at once, relays, sally, cut off a sally.
   - [ ] Ambush, and attack by night: both wait for units that are not seen.

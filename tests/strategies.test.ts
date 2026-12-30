@@ -5,13 +5,14 @@ import { performAction } from '../src/engine/actions';
 import { DARES, DARES_TOGETHER, nextAIAction } from '../src/engine/ai';
 import { believed, LOOKS_SOFT, tempted, TEMPTING } from '../src/engine/belief';
 import { BREAKOUT } from '../src/engine/breakOut';
+import { brokenIn, closeGap, GAP } from '../src/engine/closeGap';
 import { AROUND, LURE, mannerOf, USUAL } from '../src/engine/commander';
 import { GIVE_CUT, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
 import { ANCHOR, APART, ASSAULT, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ENVELOP, FEINT, FLANK, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
-import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
+import type { Design, GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
 import { ROSTER_ORDER } from '@setting/units';
@@ -925,6 +926,36 @@ describe('The reserve behind the wing', () => {
   });
 });
 
+describe('Closing the gap', () => {
+  const line_ = [3, 4, 5, 7, 8, 9].map((y, i) => post(`h${i}`, 14, y));
+  const army = (foes: [number, number][], more: Partial<Scenario> = {}) => battle([...line_, ...foes.map(([x, y], i) => man(`e${i}`, THEM, x, y)), ...[2, 4, 6, 8].map((y, i) => man(`far${i}`, THEM, 3, y))], { objectives: [{ ...camp, x: 21, y: 1 }], ...more });
+  const at = (s: GameState, id: string, strategy?: string) => {
+    const d = { plan: 'keep', tasks: {}, ...(strategy ? { strategy: { id: strategy, go: false, since: 1 } } : {}) } as unknown as Design;
+    closeGap(s, US, d);
+    return Object.entries(d.tasks).filter(([, t]) => t.as === 'strike' && t.place === id).map(([u]) => u);
+  };
+
+  it('goes for whoever stands in the line, from both sides', () => {
+    const who = at(army([[14, 6]]), 'e0');
+    expect(who.length).toBe(GAP.pack);
+    expect(who).toEqual(expect.arrayContaining(['h2', 'h3']));
+  });
+
+  it('leaves alone whoever stands before the line or beside it, or has come with too many', () => {
+    expect(brokenIn(army([[12, 6]]), US)).toEqual([]);
+    expect(brokenIn(army([[14, 11]]), US)).toEqual([]);
+    expect(at(army([[14, 6], [15, 6]]), 'e0')).toHaveLength(GAP.pack);
+    expect(at(army([[15, 6], [14, 6], [16, 6]]), 'e0')).toEqual([]);
+  });
+
+  it('is part of what the commander does, and lets him in when a trap is set', () => {
+    const { tasks } = design(army([[14, 6]]));
+    expect(['h2', 'h3'].map((id) => tasks[id])).toEqual([{ place: 'e0', as: 'strike' }, { place: 'e0', as: 'strike' }]);
+    expect(Object.values(tasks).filter((t) => t.as === 'strike')).toHaveLength(GAP.pack);
+    expect(at(army([[14, 6]]), 'e0', 'envelop')).toEqual([]);
+  });
+});
+
 describe('Mobile defense', () => {
   const army = (foes: [number, number][], more: Partial<Scenario> = {}, ours = 6) =>
     battle([...Array.from({ length: ours }, (_, i) => post(`h${i}`, 14, 2 + i)), ...foes.map(([x, y], i) => man(`e${i}`, THEM, x, y))], { objectives: [camp], ...more });
@@ -1076,6 +1107,9 @@ describe('STRATEGIES.md and the game', () => {
     `about ${HOOK.behind} tiles behind that end`,
     `enemy cavalry is within ${HOOK.near} tiles of that end or of the reserve`,
     `no more than ${HOOK.pack} on the same unit`,
+    `with infantry units of ours within ${GAP.near} tiles on both sides of him, and he has no more than ${GAP.most} units there`,
+    `The units that go for him are ${GAP.odds} times as strong as those in the gap`,
+    `up to ${GAP.pack} units within ${GAP.near} tiles altogether`,
     `at least ${NARROWS.odds} times as strong as ours, and every route from his units to the objectives we defend goes through a gap of ${NARROWS.width} tiles at most, at least ${NARROWS.away} tiles from those objectives`,
     `at least ${NARROWS.ranks} free units for each tile of the gap`,
     `at least ${MOBILE.force} free units, a line ${MOBILE.least} to ${MOBILE.most} times as strong as the enemy's and on average at least as fast as his, and no enemy within ${MOBILE.clear} tiles`,
