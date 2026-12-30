@@ -2243,7 +2243,7 @@ export class BattleScene extends Phaser.Scene {
   private tallyText: Phaser.GameObjects.Text | null = null;
 
   private tallyLabel(): string {
-    return tallyLine(getTally(this.tallyKey));
+    return tallyLine(getTally(this.tallyKey), this.state.scenario);
   }
 
   /** The balance test's count, at the top left of the screen. Click it to start again; point at it for how they ended. */
@@ -2260,7 +2260,7 @@ export class BattleScene extends Phaser.Scene {
     };
     onPoint(text, () => {
       hideTip();
-      const t = this.add.text(text.x + 8, 56, tallyDetail(getTally(this.tallyKey)), { ...lettering(14), color: INK, lineSpacing: 2 });
+      const t = this.add.text(text.x + 8, 56, tallyDetail(getTally(this.tallyKey), this.state.scenario), { ...lettering(14), color: INK, lineSpacing: 2 });
       const bg = this.add.rectangle(text.x, 48, t.width + 16, t.height + 16, PAPER_FILL).setOrigin(0).setStrokeStyle(1.5, 0x101c44);
       tip = this.add.container(0, 0, [bg, t]).setDepth(210);
     }, hideTip);

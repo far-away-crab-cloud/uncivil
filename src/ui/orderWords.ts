@@ -1,6 +1,6 @@
 // The words of Show commander orders (commanderOrders.ts).
 
-import { SIDE } from '../engine/sides';
+import { sideIn } from '../engine/sides';
 import { nextSpots, standingOrder } from '../engine/ai';
 import { isLed, spotOf } from '../engine/commander';
 import { STRATEGIES } from '../engine/strategies';
@@ -50,7 +50,7 @@ export function orderLine(state: GameState, side: Side, design: Design, foe = fa
   const place = state.objectives.find((o) => o.id === design.main)?.name;
   const count = (as: Task['as']) => Object.values(design.tasks).filter((t) => t.as === as).length;
   const more = [...(count('help') ? [`${count('help')} sent to help`] : []), ...(count('strike') ? [`${count('strike')} to strike${design.plan === 'take' ? '' : ' back'}`] : [])];
-  const said = (about: string, parts: string[]) => `${SIDE[side].name} commander: ${about}${parts.length ? ` (${parts.join(', ')})` : ''}`;
+  const said = (about: string, parts: string[]) => `${sideIn(state.scenario, side).name} commander: ${about}${parts.length ? ` (${parts.join(', ')})` : ''}`;
   const strategy = STRATEGIES.find((s) => s.id === design.strategy?.id);
   const by = strategy && !(foe && isTrap(design)) ? `. Strategy: ${strategy.name}` : '';
   if (design.plan === 'keep') return said(`${design.strategy?.go ? 'counterattack' : (HOLDING[design.strategy?.id ?? ''] ?? 'hold the ground')}${by}`, more);

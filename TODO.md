@@ -12,12 +12,14 @@ they come up.
   - Cost a lot to guess wrong, either way: go for the center when it is a trap, and the wings crush you; go for the sides when it is not, and the center does.
   - Not be a pure gamble. There are tells for whoever looks: where the best troops and the riders stand, and whether the middle is thin because he is short of men or because he hides them on the wings. Hard but fun, not a chess engine: whoever wants to learn all 20 tells can, and nobody needs them to enjoy the battle.
 - [ ] **More strategies** ([STRATEGIES.md](STRATEGIES.md), Not in the game yet):
+  - [ ] Spoiling attack, on an army that is still gathering.
   - [ ] Massed battery, with the era of Napoleon.
   - [ ] Diversion, on top of what a general believes.
   - [ ] Raid on the camp, the wagons or the guns.
   - [ ] Refused flank.
   - [ ] Covering a retreat.
-  - [ ] Ambush, and attack by night: both wait for units that are not seen.
+  - [ ] Converging advance, by two ways to the same place.
+  - [ ] Ambush, attack by night, and reconnaissance in force: all three wait for units that are not seen.
 - [ ] **A Swiss tournament of strategies on each map,** on GitHub: opening strategy against opening strategy, to see which beats which and what each is answered with. A commander begins with the one he is given and may change it, and a pairing where one of them does not fit the ground is left out.
 - [ ] **Manassas Junction** still falls in 26 of 60 games the computer plays against itself at First Bull Run, 28 before the defenders had a commander, though they win 27 of them now and 15 then.
 - [ ] **One set of rules for both games:** what is left is the cover of the ground. Rather Ancient gives none in the open or on an objective, 2 stars on a hill and 1 in corn; the Civil War gives 1, 3, 3 and 2. With the ancient numbers, and the computer on both sides, the Union won First Bull Run 38 times in 40.

@@ -207,11 +207,14 @@ And from the makers of games:
 
 Everything on the list that this file began with is in. These are the next ones:
 
+- **Spoiling attack:** a defender hits an army that is still gathering, before its own attack is ready, and goes back to its posts. Attackers here do wait until they are strong enough, so there is something to spoil.
 - **Massed battery:** the guns stand together and fire at one spot for a turn or two, and the infantry waits until there is a hole to go into. Napoleon's way, so it comes with his era.
 - **Diversion:** a few units threaten a second place loudly enough that the enemy sends help there, and the real attack goes for the other. It works through what a general believes, and needs a battle with two places.
 - **Raid:** light horse goes around for the camp, the wagons or the guns, to make the enemy send units back. It is not meant to stay.
 - **Refused flank:** the line bends back at the end that is about to be turned, instead of being rolled up.
 - **Covering a retreat:** a beaten army goes back to its own edge or its camp while a few good units hold a narrow place behind it. Delay is for an army that still means to win; this one saves what is left.
+- **Converging advance:** two columns go for the same place by different ways, one at the front and one at the side or from behind. Neither goes in before the other is near, or an enemy between them beats them one at a time.
+- **Reconnaissance in force:** a few cheap units go forward to find out where the enemy's reserves and works are, before the army commits itself. It needs an enemy who is not all in sight, so it waits for the same rules as the next one.
 - **Ambush, and attack by night:** both need rules for units that are not seen, and are left until there are some.
 
 ## Where this comes from
