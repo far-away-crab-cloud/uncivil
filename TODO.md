@@ -18,11 +18,11 @@ they come up.
   - [ ] Refused flank.
   - [ ] Covering a retreat.
   - [ ] Armies that meet with no place to take: advance guard, seize the heights, pursuit. First of these, as they have no strategy at all.
-  - [ ] Defenders: mobile defense. A first version was taken out again: its strikers went in one by one, and with it Carthage won 4 of 8 games at Cannae, 6 of 8 with fewer strikers, and all 8 without. The manual wants open ground, an army at least as quick as the enemy, and one strike by everybody (FM 3-90, 10-3 and 10-34). Then close the gap, a reserve behind the wing, answer to an envelopment.
+  - [ ] Defenders: close the gap, a reserve behind the wing, answer to an envelopment.
   - [ ] Attacks without riders: center and one wing, attack in echelon.
   - [ ] Sieges: several places at once, relays, sally, cut off a sally.
   - [ ] Ambush, and attack by night: both wait for units that are not seen.
-  - [ ] 23 more from the second reading of the books (STRATEGIES.md, Found in the second reading). Chosen, in this order: mobile defense, hold the narrows, wait behind the crest, force a crossing, shifts on the wall.
+  - [ ] 23 more from the second reading of the books (STRATEGIES.md, Found in the second reading). Chosen, in this order: hold the narrows, wait behind the crest, force a crossing, shifts on the wall.
 - [ ] **The commander decides everything the computer does** ([TACTICS.md](TACTICS.md), What it is for): which tile each unit goes to, whom it attacks, who goes first and who waits. A unit decides nothing, and a way or the odds of an attack are only worked out for him. He thinks again after every move, since nobody knows how an attack will end. A piece at a time, each measured before the next, the time a turn takes too; and once that is done, some freedom is given back to units on purpose, where it makes them more interesting: leave one clear place for it. Whoever stands on a place moved in 2.12.1. Still decided unit by unit in `src/engine/ai.ts`, or by a battle:
   - [ ] The tile and the target (`bestAction`). A tile that two want goes to the one who needs it most (`neediest`); the rest of the choice is still each unit's own.
   - [ ] Whom those go for who are free of their posts in an army that keeps a place: each goes for the nearest. Seen at Cannae, where the end is a brawl. Tried twice and taken out: sending them against named enemies, those nearest to the place first, cost Carthage more than it gained, both with the order to strike (Rome won 5 of 12, and none without) and as a direction only (the lead in strength at the end fell from 351 to 35).

@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.18.0
+
+- **New strategy: mobile defense.** On open ground, half of a defending army holds the enemy and gives ground, and once he has come forward everyone strikes his weakest part together.
+
 ## 2.17.0
 
 - **New strategy: draw the defenders off.** Two quick units show themselves in front of an objective and run, and the army goes in once the defenders have gone after them. Computer generals fall for it too, but for those who are hard to deceive.

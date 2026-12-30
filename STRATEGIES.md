@@ -23,7 +23,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - A side that must hold all of its objectives uses none of them. When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that don't hold back units on foot: pin and flank, and the breakthrough. A second phase that has already started continues.
 - A defender's free units include those ordered to attack and those ordered to hold until a certain turn.
 - In historical mode (Options, Historical) units keep the orders the battle gave them, whatever the strategy: nobody leaves a post for pin and flank, and there is no counterstroke.
-- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay and keep out of reach, and also a strike at a river crossing once its trigger is met. Units with a role in one of these aren't called away to help elsewhere.
+- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense and spoiling attack, and also a strike at a river crossing once its trigger is met. Units with a role in one of these aren't called away to help elsewhere.
 - To add a strategy, add an entry to the list, a section here with the same name, its numbers in the test's list of facts, and two tests on an open field: one where it fits and one where it doesn't.
 
 ## What a general believes
@@ -214,6 +214,17 @@ A few quick units show themselves in front of the place and run. The others wait
 - **Then** everyone goes for the place.
 - **Kept secret** from a player who fights this army, like the double envelopment.
 
+### Mobile defense
+
+For a defender on open ground. Half of the free units hold the enemy and give ground, and once he has come forward the whole force strikes one part of him together, while he is still fresh. (FM 3-90, 10-2 to 10-4, 10-30 and 10-34)
+
+- **Fits:** at least 6 free units, a line 0.6 to 1 times as strong as the enemy's and on average at least as fast as his, and no enemy within 3 tiles of any of our units yet. Most of the free units stand on ground with 1 star of cover at most, and on average more than 3 tiles in front of the objectives they defend. Not in a siege, and not for units that can give ground in good order (warriors): they draw the enemy in where they stand.
+- **The strikers:** the half of the free units that is fastest, never a commander who fights in person. They don't change. They wait 3 tiles behind their posts.
+- **The others** hold their posts until an enemy is within 2 tiles of one of them, and then fall back 2 tiles together.
+- **Trigger:** a quarter of the enemy line, by strength, is within 3 tiles of the posts in front, and the strikers are 1.2 times as strong as its weakest part: one of those enemies and the ones next to him. There is no wait limit.
+- **Then** all free units attack: that part first, no more than 3 on the same enemy, and then the others who have come forward.
+- **Ends** when no enemy is near those posts, or our line is less than 0.6 times as strong as his.
+
 ### Spoiling attack
 
 For a defender. It hits an army that is still assembling, before that army is ready, then goes back to its posts.
@@ -303,7 +314,6 @@ For an attacker without the cavalry for pin and flank:
 
 For a defender who doesn't want to wait for a counterstroke that may never come:
 
-- **Mobile defense:** a third to a half of the army holds the enemy and may give ground, and the rest attacks once he has come forward, all together, when it is stronger than the part it goes for. It suits an army that is weaker but at least as quick, on open ground, with no one spot it must keep. (FM 3-90, 10-2, 10-3, 10-30 and 10-34)
 - **Close the gap:** when the enemy has just broken into the line, nearby units attack both sides of the gap in the same turn, before he can settle in. (FM 100-5, 666; FM 3-90, 5-127)
 - **A reserve behind the wing:** against an enemy with much more cavalry, some of the best infantry stands at an angle behind the end the cavalry will come around. Example: Caesar at Pharsalus. (Frontinus, II 3, 22)
 - **Answer to an envelopment:** don't follow him in. Two parts of the army attack his wings, and a third waits opposite the hollow in the middle. (Onasander, XXI 5 to 8)
