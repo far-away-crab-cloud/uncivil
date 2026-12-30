@@ -65,7 +65,7 @@ export function drawPlate(g: Phaser.GameObjects.Graphics, x: number, y: number, 
   g.fillStyle(face.fill, 1).fillPoints(leaning(x, y, w, h, b, Math.max(2, Math.round(h * 0.07))), true);
 }
 
-/** One of the menu's small pictures, centred on (x, y). Null if it isn't there. */
+/** One of the menu's small pictures, centered on (x, y). Null if it isn't there. */
 export function picture(scene: Phaser.Scene, name: Picture, x: number, y: number, scale = 2): Phaser.GameObjects.Image | null {
   if (name === 'soldier') {
     if (!scene.textures.exists(SOLDIER)) return null;
@@ -136,7 +136,7 @@ export function stretched(scene: Phaser.Scene, piece: Piece, x: number, y: numbe
   return scene.add.nineslice(Math.round(x), Math.round(y), SHEET, piece, Math.round(w), Math.round(h), k, k, k, k).setOrigin(0);
 }
 
-/** A small picture centred on (x, y). Null without the pixel art. */
+/** A small picture centered on (x, y). Null without the pixel art. */
 export function icon(scene: Phaser.Scene, name: keyof typeof ICONS, x: number, y: number): Phaser.GameObjects.Image | null {
   return hasArt(scene) ? scene.add.image(Math.round(x), Math.round(y), SHEET, name) : null;
 }
@@ -144,15 +144,15 @@ export function icon(scene: Phaser.Scene, name: keyof typeof ICONS, x: number, y
 const PLAQUES = { blue: 0x2358c4, red: 0xc23a2e, gold: 0xffd21f, brown: 0x2f4f9e };
 export type PlaqueLook = keyof typeof PLAQUES;
 
-/** The name of whoever is speaking, or the heading of a box, on a plate fixed across the box's top edge. `x` is its left side, or its middle if `centred`. `under` is a second line, in small. */
-export function plaque(scene: Phaser.Scene, x: number, edge: number, label: string, look: PlaqueLook, opts: { size?: number; centred?: boolean; max?: number; under?: string; /** these words, at its end, are underlined, and a click on the plaque does this */ open?: { words: string; go: () => void } } = {}): Phaser.GameObjects.Container & { right: number } {
+/** The name of whoever is speaking, or the heading of a box, on a plate fixed across the box's top edge. `x` is its left side, or its middle if `centered`. `under` is a second line, in small. */
+export function plaque(scene: Phaser.Scene, x: number, edge: number, label: string, look: PlaqueLook, opts: { size?: number; centered?: boolean; max?: number; under?: string; /** these words, at its end, are underlined, and a click on the plaque does this */ open?: { words: string; go: () => void } } = {}): Phaser.GameObjects.Container & { right: number } {
   const size = opts.size ?? 20;
   const t = scene.add.text(0, 0, label, { ...lettering(size, 'bold'), color: look === 'gold' ? INK : '#fff8e0' }).setOrigin(0.5);
   if (opts.max) t.setScale(Math.min(1, (opts.max - 36) / t.width));
   const second = opts.under ? scene.add.text(0, 0, opts.under, { ...lettering(11), color: look === 'gold' ? INK : '#c9d7f5' }).setOrigin(0.5) : null;
   const w = Math.round(Math.max(t.displayWidth, second?.width ?? 0)) + 36;
   const h = Math.round(size * 1.5) + (second ? 13 : 6);
-  const left = Math.round(opts.centred ? x - w / 2 : x);
+  const left = Math.round(opts.centered ? x - w / 2 : x);
   const top = Math.round(edge - h / 2);
   t.setPosition(left + w / 2, top + h / 2 - (second ? 6 : 0));
   second?.setPosition(left + w / 2, top + h - 12);

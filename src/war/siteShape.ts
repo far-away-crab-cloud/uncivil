@@ -68,7 +68,7 @@ export interface SiteWords {
     /** What a unit on the map stands for. */
     units: string;
     /** After what really happened. */
-    afterwards: string;
+    afterward: string;
   };
   /** The words for the picture under the game. */
   homePicture: (fought: string) => string;

@@ -23,8 +23,8 @@ it('has every formation and every place in one era only', () => {
 });
 
 it('has everybody of the battles in an era', () => {
-  for (const p of everyone()) expect(ERAS.some((e) => livedIn(e.id, p.character.id)), p.character.id).toBe(true);
-  const alone = (era: string) => everyone().map((p) => p.character.id).filter((id) => livedIn(era, id));
+  for (const p of everyone()) expect(ERAS.some((e) => livedIn(e.id, p)), p.character.id).toBe(true);
+  const alone = (era: string) => everyone().filter((p) => livedIn(era, p)).map((p) => p.character.id);
   expect(alone('hannibal')).toContain('hannibal');
   expect(alone('hannibal')).not.toContain('alexander');
   expect(alone('asia')).not.toContain('scipio');

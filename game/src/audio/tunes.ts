@@ -27,6 +27,3 @@ onEra(() => {
   SUNG = ofEra<TuneDef[]>(ancient.SUNG, civil.SUNG);
   VALLEY_TUNE = ofEra<TuneDef | null>(ancient.VALLEY_TUNE, civil.VALLEY_TUNE);
 });
-
-/** For the Sound screen, where all of them can be heard. */
-export const OF_ERAS = [ancient, civil];

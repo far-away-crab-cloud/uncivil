@@ -115,7 +115,8 @@ import { sendPlayRecord, type Played } from '../playRecord';
 import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
 import { fallSaid, type Fall } from '../engine/fall';
-import { GIVE_CUT, givesTo, gotAway, moraleForecast, nerveReplies } from '../engine/morale';
+import { loadChosenSets } from '../ui/figures';
+import { GIVE_CUT, givesTo, gotAway, moraleForecast, nerveReplies, runs } from '../engine/morale';
 import { errandTurns } from '../engine/errand';
 import { angleAsItStands, angleBonus, angleOf, FRONT_CUT, meetsPikes, faces, FACING_EDGE, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, turnsToFace } from '../engine/facing';
 import { awardMedal, goalsFor, MAX_STARS, type Award } from '../medals';
@@ -292,7 +293,7 @@ const LESSON_H = 19;
 /** How far the name on a speech box sticks out above it. */
 const PLATE = 18;
 const LETTERS_PER_SECOND = 90;
-/** The colour inside the panels. */
+/** The color inside the panels. */
 const PAPER_FILL = 0xfffdf0;
 const AI_PAUSE = 260;
 /** How many times faster than life a replay can go. */
@@ -746,6 +747,11 @@ export class BattleScene extends Phaser.Scene {
     return this.state;
   }
 
+  preload() {
+    // or the first moments of a battle would show other figures
+    loadChosenSets(this);
+  }
+
   create() {
     if (this.film) this.startFilm(this.film);
     if (this.player) {
@@ -970,7 +976,7 @@ export class BattleScene extends Phaser.Scene {
     const h = also ? 280 : 220;
     const x = (GAME_W - w) / 2;
     const y = (GAME_H - h) / 2;
-    const title = plaque(this, GAME_W / 2, y, question, 'brown', { size: 26, centred: true });
+    const title = plaque(this, GAME_W / 2, y, question, 'brown', { size: 26, centered: true });
     const text = this.add
       .text(GAME_W / 2, y + 86, about, { ...lettering(17), color: INK, align: 'center', lineSpacing: 3 })
       .setOrigin(0.5)
@@ -1096,7 +1102,7 @@ export class BattleScene extends Phaser.Scene {
     this.voiceLabel?.setText(inWords(this.voiceLabelText()));
     this.lineMs = 0;
     this.repeatLine();
-    if (this.styleShown !== unitLook() && this.mode === 'idle') this.rebuildUnits(); // otherwise the next move redraws them
+    this.freshLook();
   }
 
   // ---------------------------------------------------------------------------
@@ -1283,8 +1289,19 @@ export class BattleScene extends Phaser.Scene {
     const hint = this.hintPanel();
     hint.setText('');
     this.lessonG!.clear();
+    await this.showRouts(this.lesson.routs ?? []);
     await this.playDialog(this.lesson.lines);
     hint.setText(inWords(`Step ${this.step + 1} of ${steps.length}\n${this.lesson.hint}`));
+  }
+
+  /** A step may begin with the enemy running, as units do that are routed in a battle. */
+  private async showRouts(ids: string[]) {
+    const left = ids.map((id) => getUnit(this.state, id)).filter((u): u is Unit => !!u);
+    if (!left.length) return;
+    for (const u of left) runs(this.state, u);
+    this.rebuildUnits();
+    for (const u of left) this.popText(centerX(u.x), centerY(u.y) - 30, 'Routed!', '#ffd9a0');
+    await this.wait(900);
   }
 
   /** The tutorial's instructions box in the side panel, made the first time it is needed. */
@@ -1474,7 +1491,7 @@ export class BattleScene extends Phaser.Scene {
     // keeps clicks from reaching the buttons underneath
     layer.add(this.add.rectangle(x, y, w, h, 0x000000, 0).setOrigin(0).setInteractive());
     layer.add(dialogPanel(this, x, y, w, h));
-    layer.add(plaque(this, x + w / 2, y, canStillAct(ready.length), 'gold', { size: 18, centred: true }));
+    layer.add(plaque(this, x + w / 2, y, canStillAct(ready.length), 'gold', { size: 18, centered: true }));
     layer.add(
       this.add
         .text(x + w / 2, y + 56, inWords('Highlighted on the map. Click one to\ngive it orders, or end the turn anyway.'), { ...lettering(14), color: INK, align: 'center' })
@@ -1586,7 +1603,7 @@ export class BattleScene extends Phaser.Scene {
     const h = 200;
     const y = (GAME_H - h) / 2;
     layer.add(dialogPanel(this, x - w / 2, y, w, h));
-    layer.add(plaque(this, x, y, scenario.title, 'brown', { size: 40, centred: true, max: w - 40 }));
+    layer.add(plaque(this, x, y, scenario.title, 'brown', { size: 40, centered: true, max: w - 40 }));
     const led = isSide(replay.mode) ? `Fought as the ${sideIn(this.state.scenario, replay.mode).name}` : replay.mode === 'hotseat' ? 'Fought by two players' : 'Fought by the computer';
     const turns = film.options.from > 1 ? `\nFrom turn ${film.options.from}` : '';
     layer.add(this.add.text(x, y + h / 2 + 12, `${scenario.date}\n${led}${turns}`, { ...lettering(26), color: INK, align: 'center', lineSpacing: 6 }).setOrigin(0.5));
@@ -1697,7 +1714,7 @@ export class BattleScene extends Phaser.Scene {
     const y = (GAME_H - h) / 2;
     layer.add(dialogPanel(this, x, y, w, h));
     const headline = res ? `${sideIn(this.state.scenario, res.winner).name.toUpperCase()} VICTORY` : replay.crab ? 'CRAB VICTORY' : 'END OF THE REPLAY';
-    layer.add(plaque(this, middle, y, headline, res ? (SIDE[res.winner].look) : 'brown', { size: 32, centred: true }));
+    layer.add(plaque(this, middle, y, headline, res ? (SIDE[res.winner].look) : 'brown', { size: 32, centered: true }));
     const says = res ? `${sideIn(this.state.scenario, res.winner).name} victory on turn ${replay.turn}. ${inTime(res.detail)}` : replay.crab ? `The giant crab beat everybody on turn ${replay.turn}.` : `The battle was not over yet on turn ${replay.turn}.`;
     layer.add(this.add.text(middle, y + 48, says, { ...lettering(20), color: INK, align: 'center', lineSpacing: 3 }).setOrigin(0.5, 0).setWordWrapWidth(w - 70));
     if (this.film) {
@@ -2134,7 +2151,7 @@ export class BattleScene extends Phaser.Scene {
     const rw = x + w - 28 - rx;
     if (award) this.showAward(layer, award, res.winner, rx, y + 124, rw);
     if (res.reason !== 'lesson' && !crabbed) this.showCost(layer, rx, y + 36 + SCENE_H * 2, rw);
-    layer.add(plaque(this, GAME_W / 2, y, headline, SIDE[res.winner].look, { size: 36, centred: true }));
+    layer.add(plaque(this, GAME_W / 2, y, headline, SIDE[res.winner].look, { size: 36, centered: true }));
     let sub = res.reason === 'lesson' ? res.detail : `${sideIn(this.state.scenario, res.winner).name} victory on turn ${this.state.turn}. ${inTime(res.detail)}`;
     if (crabbed) sub += `\n\nThe giant crab came up in this battle, so it does not count: ${lost ? 'no harm done.' : human.length === 1 ? 'you won, but there is no medal for it.' : 'nothing is won or lost by it.'}${this.campaign ? ' The campaign goes on as if it had not been fought, so you can fight it again.' : ''}`;
     const said = this.add.text(rx, y + 40, sub, { ...lettering(award ? 18 : 22), color: INK, lineSpacing: 3 }).setWordWrapWidth(rw);
@@ -3925,6 +3942,11 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private pitBanks: Phaser.GameObjects.Graphics[] = [];
+
+  /** Draws the units again after another look was chosen: while the battle waits for an order or somebody talks, and not in the middle of a move, which draws them again at its end. */
+  private freshLook() {
+    if (this.styleShown !== unitLook() && (this.mode === 'idle' || this.dialogResolve)) this.rebuildUnits();
+  }
 
   private rebuildUnits() {
     this.styleShown = unitLook();
@@ -6234,7 +6256,7 @@ export class BattleScene extends Phaser.Scene {
     this.dialogLayer.add(drawMarkers(this, this.state, markers, box));
   }
 
-  /** Each character keeps one voice; irrational steps keep neighbours in the cast apart. */
+  /** Each character keeps one voice; irrational steps keep neighbors in the cast apart. */
   private voiceOf(speaker: string): Voice {
     if (speaker === CRAB_SPEAKER) return CRAB_VOICE;
     const cast = this.state.scenario.characters;
@@ -6278,8 +6300,8 @@ export class BattleScene extends Phaser.Scene {
     if (step !== this.stepOn) for (const b of this.stepBtns) b.setEnabled((this.stepOn = step));
     if (this.leaving) return;
     this.historyNote?.setVisible(!getSkipNotes());
-    // the unit style changed in the options: redraw the units once nothing is moving or being said
-    if (this.styleShown !== unitLook() && this.mode === 'idle' && !this.dialogResolve) this.rebuildUnits();
+    // the unit style changed in the options
+    this.freshLook();
     if (this.labelsShown !== labelVersion() && this.mode === 'idle' && !this.dialogResolve) {
       this.plateKey = '';
       this.rosterKey = '';
@@ -6362,7 +6384,7 @@ export class BattleScene extends Phaser.Scene {
       const less = 54;
       layer.add(dialogPanel(this, x, y, w, h));
       const heading = tutorial ? `Tutorial: ${this.state.scenario.title}` : `Orders: ${sideIn(this.state.scenario, side).name} Army`;
-      layer.add(plaque(this, GAME_W / 2, y, heading, SIDE[side].look, { size: 28, centred: true }));
+      layer.add(plaque(this, GAME_W / 2, y, heading, SIDE[side].look, { size: 28, centered: true }));
       const orderPage = (page: Phaser.GameObjects.Container) => {
         const text = withChoices(withNights(this.state.scenario, side).map((l) => `•  ${this.forPhone(l)}`).join('\n\n'), this.state.scenario, { side });
         const other = otherSide(side);
@@ -6698,7 +6720,7 @@ export class BattleScene extends Phaser.Scene {
     const x = (GAME_W - w) / 2;
     const y = (GAME_H - h) / 2;
     layer.add(dialogPanel(this, x, y, w, h));
-    layer.add(plaque(this, GAME_W / 2, y, 'CRAB VICTORY', 'red', { size: 36, centred: true }));
+    layer.add(plaque(this, GAME_W / 2, y, 'CRAB VICTORY', 'red', { size: 36, centered: true }));
     if (this.textures.exists(CRAB_FACE)) layer.add(this.add.image(x + 150, y + 150, CRAB_FACE).setScale(220 / 256));
     const rx = x + 290;
     const rw = x + w - 32 - rx;

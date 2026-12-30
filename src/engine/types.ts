@@ -622,6 +622,8 @@ export interface Scenario {
 export interface TutorialStep {
   /** A few words for the list of lessons in the side panel, about 32 letters at most. */
   title: string;
+  /** Units that lose their nerve and run as the step begins, before anybody speaks: those of them that are left. */
+  routs?: string[];
   /** Spoken before the step. */
   lines: DialogLine[];
   /** What to do, shown until it is done. */

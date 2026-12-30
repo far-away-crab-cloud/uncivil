@@ -1,0 +1,14 @@
+import { ERAS as ANCIENT } from '../../../macedon/src/scenario/eras';
+import { TUNE_SETS as ancient } from '../../../macedon/src/audio/tuneSets';
+import { TUNE_SETS as civil } from '../../../uncivil/src/audio/tuneSets';
+import type { TuneSet } from '@core/audio/tune';
+import { CIVIL_WAR } from '../scenario/eras';
+
+/** All the tunes of the game, and which eras each set is for: the ancient ones have one between them. */
+export const TUNE_SETS: readonly { eras: readonly string[]; tunes: TuneSet }[] = [
+  { eras: ANCIENT.map((e) => e.id), tunes: ancient[0].tunes },
+  { eras: [CIVIL_WAR], tunes: civil[0].tunes },
+];
+
+/** Of the fights heard far away on the menus, the share that is fought without guns (src/audio/farGuns.ts). */
+export const WITHOUT_GUNS = 0.25;

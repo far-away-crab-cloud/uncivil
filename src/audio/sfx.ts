@@ -6,6 +6,8 @@
 /** What a unit is heard as when it moves, when that is not footsteps; and when it strikes, when that is not a volley. The war says which of its kinds are which. */
 export type MoveSound = 'gallop' | 'steamer';
 export type StrikeSound = 'volley' | 'bayonet' | 'charge' | 'gun' | 'shot' | 'clash' | 'ride' | 'arrows' | 'stone';
+/** What is heard far away on the menus: recordings, by their names. */
+export type FarSound = 'cannon' | 'volley' | 'trumpet' | 'clash' | 'ride';
 import { setSinger, songTime, type SungLine } from './brevet';
 import { Clips } from './clips';
 import { music } from './music';
@@ -315,13 +317,13 @@ export class SfxSynth {
   }
 
   /**
-   * A gun or a volley from the armies across the field on the menus: a few hundred yards off, so the crack is a little duller than in a battle.
+   * A gun, a volley, or a fight without either from the armies across the field on the menus: a few hundred yards off, so the crack is a little duller than in a battle.
    * `side` is where it is, from -1 on the left to 1 on the right. Silent without its clips.
    */
-  acrossTheField(what: 'cannon' | 'volley', at: number, vol: number, side: number) {
+  acrossTheField(what: FarSound, at: number, vol: number, side: number) {
     const air = this.ctx.createBiquadFilter();
     air.type = 'lowpass';
-    air.frequency.value = what === 'cannon' ? 2800 : 5500;
+    air.frequency.value = what === 'volley' ? 5500 : what === 'cannon' ? 2800 : 1800; // steel close by is too sharp for a menu
     const pan = this.ctx.createStereoPanner();
     pan.pan.value = side;
     air.connect(pan).connect(this.out);

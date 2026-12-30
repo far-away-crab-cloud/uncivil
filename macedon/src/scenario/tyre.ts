@@ -25,7 +25,7 @@
 //   - The end. The Tyrians left the wall and made a stand at the shrine of Agenor (2.24.2). King Azemilcus, the chief men
 //     and some envoys from Carthage had gone into the temple of Heracles, who is Melqart, and were spared (2.24.5).
 //   - The numbers. Arrian has 8,000 Tyrians killed and about 30,000 sold, and of the Macedonians 20 Hypaspists in the assault
-//     and about 400 in the whole siege (2.24.4). Diodorus has more than 7,000 killed fighting and 2,000 crucified afterwards
+//     and about 400 in the whole siege (2.24.4). Diodorus has more than 7,000 killed fighting and 2,000 crucified afterward
 //     (17.46.4). Curtius has 6,000 killed, 2,000 crucified, and 15,000 smuggled out by the Sidonians in their ships (4.4.15
 //     to 4.4.17). The 400 is doubted by everybody.
 //   - Who was on the mole that day is not said. Curtius has Perdiccas and Craterus left in charge of the siege earlier, while
@@ -267,7 +267,7 @@ export const TYRE: Scenario = {
       when: (s) => left(s, 'macedon') < 0.5,
       lines: [
         { speaker: 'craterus', text: 'King, half of the men who went in have not come out, and the Tyrians are throwing things I have no name for.', to: 'alexander' },
-        { speaker: 'alexander', text: 'Then name them afterwards, Craterus, from inside.', to: 'craterus' },
+        { speaker: 'alexander', text: 'Then name them afterward, Craterus, from inside.', to: 'craterus' },
       ],
     },
     {

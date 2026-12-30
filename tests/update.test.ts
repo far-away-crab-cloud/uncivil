@@ -11,7 +11,7 @@ describe('the address a new version is asked for by', () => {
   it('does not grow when it is asked for twice', () => {
     expect(freshAddress(freshAddress('https://example.test/', 'abc1234'), 'def5678')).toBe('https://example.test/?v=def5678');
   });
-  it('is plain again afterwards', () => {
+  it('is plain again afterward', () => {
     expect(plainAddress('https://example.test/macedon/?v=abc1234')).toBe('https://example.test/macedon/');
     expect(plainAddress('https://example.test/?replay=7&v=abc1234#top')).toBe('https://example.test/?replay=7#top');
   });

@@ -54,7 +54,7 @@ export const SITE_WORDS: SiteWords = {
   battle: {
     onMap: () => 'Union and Confederate units',
     units: 'Each unit is a brigade, a regiment, a group of cannon or a ship of the real battle, with the officer who led it and the commander it was under.',
-    afterwards: 'In the game the battle may end differently. A newspaper reports your result afterwards, and historical mode shows where each unit really went.',
+    afterward: 'In the game the battle may end differently. A newspaper reports your result afterward, and historical mode shows where each unit really went.',
   },
   homePicture: (fought) => `${NAME}, a pixel art tactics game of the American Civil War: the map of ${fought} on turn 1, with Union and Confederate units, the objective and the side panel.`,
   rules: {

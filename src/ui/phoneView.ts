@@ -927,7 +927,7 @@ export class PhoneView {
       let y = Phaser.Math.Clamp(p.y, this.top + 40, H - 40);
       for (const c of Object.values(this.cards)) if (c.want && !this.isTall(c) && x > c.x - 30 && x < c.x + c.from.w * c.zoom + 30) y = Math.min(y, H - this.cardHeight(c) - off);
       if (this.dockBox && x > this.dockBox.x - 30) y = Math.min(y, this.dockBox.y - off);
-      if (this.arrows.some((a) => Math.hypot(a.x - x, a.y - y) < 50)) continue; // one arrow will do for neighbours
+      if (this.arrows.some((a) => Math.hypot(a.x - x, a.y - y) < 50)) continue; // one arrow will do for neighbors
       this.arrows.push({ x, y, reach: size === 34 ? 40 : 24, tile: t });
       const turn = Math.atan2(p.y - y, p.x - x);
       const at = (r: number, a: number) => ({ x: x + Math.cos(turn) * bob + Math.cos(turn + a) * r, y: CHROME_Y + y + Math.sin(turn) * bob + Math.sin(turn + a) * r });

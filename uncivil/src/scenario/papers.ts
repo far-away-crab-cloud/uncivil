@@ -1757,3 +1757,5 @@ export const PAPERS: Record<string, BattlePapers> = {
     },
   },
 };
+/** Every page of that kind in the game: one for each war. */
+export const OPENINGS = [OPENING];

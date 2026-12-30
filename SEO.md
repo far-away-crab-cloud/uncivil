@@ -70,7 +70,7 @@ A page made from one of the project's notes goes through `scripts/markdown.ts`, 
 
 ### Another war's pages
 
-None of this is published now: Rather Ancient became part of (Un)Civilisation, which is at `/next/` without pages, and `/macedon/` is gone. When (Un)Civilisation is released, the site at the top needs pages for all eras, made from this.
+None of this is published now: Rather Ancient became part of (Un)Civilization, which is at `/next/` without pages, and `/macedon/` is gone. When (Un)Civilization is released, the site at the top needs pages for all eras, made from this.
 
 Rather Ancient has the same pages from the same script: battles, commanders, places, units, music and how to play, with a sitemap of its own. They are made at the end of its own build (`SETTING=macedon npx vite build`, the plugin `war-site` in `vite.config.ts`).
 

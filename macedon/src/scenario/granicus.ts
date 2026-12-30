@@ -26,7 +26,7 @@
 // What ends it here: evening, with the satraps still on their bank, is a Persian victory. The attack began late in the day.
 //
 // Dialog is dramatized. What Alexander says to Parmenion before the battle is Arrian's report of it (1.13.6), in other words,
-// and Memnon's advice and Arsites's answer are Arrian's too (1.12.9 to 1.12.10). The words on the armour sent to Athens are as
+// and Memnon's advice and Arsites's answer are Arrian's too (1.12.9 to 1.12.10). The words on the armor sent to Athens are as
 // Arrian gives them (1.16.7). That the Macedonian kings did not go to war in the month of Daesius, and what Alexander did about
 // it, is Plutarch's (16.2). The rest is made up.
 //
@@ -234,7 +234,7 @@ export const GRANICUS: Scenario = {
 
   outro: {
     macedon: [
-      { speaker: 'alexander', text: 'Parmenion, send three hundred sets of Persian armour to Athens, for the temple of Athena. Have it written on them: Alexander, son of Philip, and the Greeks, except the Spartans, from the barbarians who live in Asia.', to: 'parmenion' },
+      { speaker: 'alexander', text: 'Parmenion, send three hundred sets of Persian armor to Athens, for the temple of Athena. Have it written on them: Alexander, son of Philip, and the Greeks, except the Spartans, from the barbarians who live in Asia.', to: 'parmenion' },
       { speaker: 'parmenion', text: 'Except the Spartans, King Alexander. They will enjoy that in Sparta.', to: 'alexander' },
       { speaker: 'narrator', text: 'In the real battle the Persian cavalry broke once its commanders were dead, and the hired Greeks were surrounded on their ridge: 2,000 of them were sent to Macedon in chains, to work the land. Arrian counts 115 Macedonian dead. Memnon got away. Arsites got away too, and killed himself, because the plan had been his.' },
     ],

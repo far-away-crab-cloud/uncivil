@@ -1,9 +1,9 @@
-// The select box at the top left of the Archives' screens, in a game with eras (src/war/eras.ts): which of them the screen shows,
-// or all. The choice is the same on every screen, and is kept while the game is open.
+// The select box for the era at the top left of the main menu and of the Archives' screens, in a game with eras (src/war/eras.ts):
+// which of them is shown, or all, and how many the screen has of each. The choice is the same everywhere, and is kept with the options.
 
 import * as Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
-import { ERAS } from '../war/eras';
+import { ERAS, eraShown, showEra } from '../war/eras';
 import { INK, lettering } from './theme';
 import { onTap } from './touch';
 import { GAME_H, GAME_W } from './theme';
@@ -37,21 +37,21 @@ export function openSelect(scene: Phaser.Scene, at: Place, big: boolean, items: 
 }
 
 /** The eras to choose from. Null is all of them. */
-const CHOICES: { id: string | null; name: string }[] = [...ERAS, { id: null, name: 'All eras' }];
-let picked: string | null = CHOICES[0].id;
-
-/** The era that the Archives show. Null for all of them, as in a game without eras. */
-export const eraShown = (): string | null => picked;
-export const showEra = (era: string | null) => void (picked = era);
+const CHOICES: { id: string | null; name: string; short: string }[] = [...ERAS, { id: null, name: 'All eras', short: 'All eras' }];
 
 export class EraBox {
   /** The box itself, for what takes its place, such as the field of a search. */
   readonly box: Phaser.GameObjects.Container;
   private menu: Phaser.GameObjects.Container | null = null;
 
-  constructor(private scene: Phaser.Scene, private at: Place, private big: boolean, private changed: () => void) {
+  constructor(private scene: Phaser.Scene, private at: Place, private big: boolean, private changed: () => void, private count?: (era: string | null) => number | string) {
     this.box = scene.add.container(0, 0);
     this.draw();
+  }
+
+  /** Each with how many the screen has of it, where it has said how to count them. */
+  private names(): string[] {
+    return CHOICES.map((e) => (this.count ? `${e.short} (${this.count(e.id)})` : e.name));
   }
 
   get open(): boolean {
@@ -67,14 +67,15 @@ export class EraBox {
     });
   }
 
-  private draw() {
+  /** Again, where something else than this box chose the era. */
+  draw() {
     const { x, y, w, h } = this.at;
-    const on = CHOICES.findIndex((e) => e.id === picked);
+    const on = CHOICES.findIndex((e) => e.id === eraShown());
     this.box.removeAll(true);
-    this.box.add(makeButton(this.scene, x, y, w, h, `${CHOICES[on].name}  ▼`, () => {
+    this.box.add(makeButton(this.scene, x, y, w, h, `${this.names()[on]}  ▼`, () => {
       if (this.menu) return this.close();
-      this.menu = openSelect(this.scene, this.at, this.big, CHOICES.map((e) => e.name), on, (i) => {
-        picked = CHOICES[i].id;
+      this.menu = openSelect(this.scene, this.at, this.big, this.names(), on, (i) => {
+        showEra(CHOICES[i].id);
         this.changed();
         this.scene.time.delayedCall(0, () => this.draw());
       }, () => this.close());

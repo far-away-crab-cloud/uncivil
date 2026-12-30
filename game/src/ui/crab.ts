@@ -4,6 +4,8 @@ import { onEra } from '@core/engine/sides';
 import { ofEra } from '../era';
 
 // The crab of the ancients is of bronze and speaks of their gods; the other is only itself.
+/** Of all eras: the first that is played has its own, and the main menu shows any. */
+export const CRABS = [ancient.CRAB_ART, civil.CRAB_ART];
 export let CRAB_ART = ofEra(ancient.CRAB_ART, civil.CRAB_ART);
 export let CRAB_NAME = ofEra(ancient.CRAB_NAME, civil.CRAB_NAME);
 export let CRAB_SHELL = ofEra(ancient.CRAB_SHELL, civil.CRAB_SHELL);

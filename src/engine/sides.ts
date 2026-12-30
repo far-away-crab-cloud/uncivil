@@ -38,6 +38,9 @@ export const otherSide = (s: Side): Side => OTHER.get(s) ?? FIRST;
 
 export const isSide = (v: unknown): v is Side => OTHER.has(v as Side);
 
+/** Both sides of the war that a side is in, whichever era is being played. */
+export const pairOf = (s: Side): readonly [Side, Side] => PAIRS.find((p) => p.includes(s)) ?? SIDES;
+
 /** Which of its two a side is: 0 for the first, 1 for the second. */
 export const placeOf = (s: Side): number => (PAIRS.some((p) => p[1] === s) ? 1 : 0);
 

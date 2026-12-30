@@ -89,7 +89,7 @@ function special(state: GameState): number {
   return v;
 }
 
-/** The measures the score is made of, each positive when it favours the first side. */
+/** The measures the score is made of, each positive when it favors the first side. */
 export function evalFeatures(state: GameState): number[] {
   const u = strength(state, FIRST) + coming(state, FIRST);
   const c = strength(state, SECOND) + coming(state, SECOND);

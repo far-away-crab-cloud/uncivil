@@ -76,7 +76,7 @@ test.describe('on a phone, to search', () => {
 
 test('the music has a screen of its own, with a search', async ({ game }) => {
   await game.press('Archives');
-  await game.press('Sound');
+  await game.press('Music and Sound');
   await game.at('music');
   await game.sees('Play');
   await game.glass();

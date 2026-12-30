@@ -10,7 +10,7 @@
 //   McCook: the lines from Macaulay's "Horatius", and "Surrender, you traitors!"
 //   Thomas: "One or two more such assaults would use up this army"
 //   Sherman: "Our loss is small, compared to some of those East"
-//   Martin: his offer to the men in front of him, as it was remembered afterwards
+//   Martin: his offer to the men in front of him, as it was remembered afterward
 // That McCook had been Sherman's law partner, that the guns at the angle were kept hidden, that Logan called his men back, and that
 // Martin stopped the shooting so that the wounded could be carried out of a fire is recorded. Everything else said here is made up.
 //

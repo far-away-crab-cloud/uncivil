@@ -11,6 +11,7 @@ import { createGame } from '../engine/rules';
 import type { GameState, Scenario, Side, Unit, UnitType } from '../engine/types';
 import { forcesOf, type Officer } from '../war/forces';
 import { BATTLES, findBattle, type PlayMode } from '@setting/scenario/index';
+import { eraOf, eraShown, playIn } from '../war/eras';
 import { conditions } from '../war/conditions';
 import { everyone } from '@setting/scenario/people';
 import { faceOf } from '@setting/scenario/places';
@@ -112,6 +113,7 @@ export class SelectScene extends Phaser.Scene {
     this.heading = null;
     const asked = BATTLES.findIndex((b) => b.id === data?.battle);
     if (this.list.includes(asked)) this.picked = asked;
+    else if (eraShown() && eraOf(BATTLES[this.picked].id) !== eraShown()) this.picked = this.list.find((i) => eraOf(BATTLES[i].id) === eraShown()) ?? this.picked;
     if (!this.list.includes(this.picked)) this.picked = this.list[0] ?? 0; // one that is not on the list for now
     const phone = this.phone = phoneScreen(this, () => ({ battle: BATTLES[this.picked].id, open: this.opened }));
     drawBackdrop(this, phone);
@@ -569,6 +571,7 @@ export class SelectScene extends Phaser.Scene {
 
   private starter = (id: string) => (mode: PlayMode) => {
     music.unlock();
+    playIn(id);
     const data: BattleOptions = { battle: id, mode, annihilation: getAnnihilation(), advanced: getAdvanced() };
     startOrAsk(this, data, this.phone, (open) => (this.asking = open));
   };

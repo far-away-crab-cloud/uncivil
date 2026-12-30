@@ -16,6 +16,8 @@ export interface Person {
   story: Story | null;
   /** They have a portrait, but are in no battle yet. */
   waiting?: boolean;
+  /** In a game with several eras, the one they belong to, where their battles do not say it. */
+  era?: string;
 }
 
 /** Wikipedia page and years, by character id. Years of birth are uncertain for nearly all of them. */

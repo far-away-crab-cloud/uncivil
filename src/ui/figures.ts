@@ -69,12 +69,31 @@ function loadSet(game: Phaser.Game, set: ArmySet, sheet: SetSheet): Promise<bool
   return loading;
 }
 
+/** The sheets of the chosen style that are not there yet, for a screen that is not to open without them. */
+export function loadChosenSets(scene: Phaser.Scene) {
+  for (const sheet of SET_SHEETS) {
+    const set = setOf(sheet, getUnitStyle());
+    if (!set || scene.textures.exists(setKey(set, sheet))) continue;
+    const raw = `${setKey(set, sheet)}-file`;
+    scene.load.once(`filecomplete-image-${raw}`, () => {
+      buildSet(scene.game, set, sheet, scene.textures.get(raw).getSourceImage() as HTMLImageElement);
+      scene.textures.remove(raw);
+    });
+    scene.load.image(raw, setPicture(set, sheet.of));
+  }
+}
+
 async function readSet(game: Phaser.Game, set: ArmySet, sheet: SetSheet): Promise<boolean> {
-  const { columns, peoples } = sheet;
-  const key = setKey(set, sheet);
   const image = new Image();
   image.src = setPicture(set, sheet.of);
   await image.decode();
+  return buildSet(game, set, sheet, image);
+}
+
+function buildSet(game: Phaser.Game, set: ArmySet, sheet: SetSheet, image: HTMLImageElement): boolean {
+  const { columns, peoples } = sheet;
+  const key = setKey(set, sheet);
+  if (game.textures.exists(key)) return true; // both ways to load it were under way
   const px = SET_CELL * SET_STEPS;
   const rows = image.height / SET_CELL;
   const canvas = document.createElement('canvas');
@@ -193,7 +212,7 @@ function spriteFigure(scene: Phaser.Scene, type: UnitType, side: Side, id?: stri
 
 /**
  * The tile under every unit. Each side has its own shape as well as its own
- * colour, so nobody has to tell blue from red: Union square, Confederate round.
+ * color, so nobody has to tell blue from red: Union square, Confederate round.
  */
 export function drawUnitTile(g: Phaser.GameObjects.Graphics, side: Side, face: number) {
   const layer = (color: number, alpha: number, half: number, dx = 0, dy = 0) => {

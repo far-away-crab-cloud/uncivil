@@ -1,12 +1,16 @@
-// Now and then on the menus, a cannon or a volley of muskets from two armies somewhere across a field.
+// Now and then on the menus, a cannon or a volley of muskets from two armies somewhere across a field, or, where an era has none, a
+// trumpet, swords on shields or riders. Those come in place of a cannon, not on top of it, so that it stays as quiet as it is.
 // They follow the Sounds tick box and volume.
 
+import { WITHOUT_GUNS } from '@setting/audio/tuneSets';
 import { music } from './music';
-import { sfx } from './sfx';
+import { sfx, type FarSound } from './sfx';
 
 /** How loud the loudest of them are. In a battle a cannon is 1.8. */
 const CANNON = 0.6;
 const VOLLEY = 0.55;
+/** Those without guns, and how loud the loudest of each is. */
+const BLADES: [FarSound, number][] = [['trumpet', 0.3], ['clash', 0.35], ['ride', 0.35]];
 /** How many of the times something is heard, it is a volley. */
 const VOLLEYS = 0.3;
 /** How often the other army answers a battery. */
@@ -34,6 +38,10 @@ export function startFarGuns() {
 function fire() {
   sfx.play(() => {}); // the first sound of a visit loads the clips
   const side = Math.random() < 0.5 ? 0 : 1;
+  if (Math.random() < WITHOUT_GUNS) {
+    const [what, loudest] = BLADES[Math.floor(Math.random() * BLADES.length)];
+    return later(1.5, what, loudest, side);
+  }
   if (Math.random() < VOLLEYS) return later(1.5, 'volley', VOLLEY, side);
   let wait = 1.5;
   const battery = (shots: number, from: number) => {
@@ -46,7 +54,7 @@ function fire() {
   if (Math.random() < ANSWERS) battery(Math.random() < 0.7 ? 1 : 2, 1 - side);
 }
 
-function later(seconds: number, what: 'cannon' | 'volley', loudest: number, army: number) {
+function later(seconds: number, what: FarSound, loudest: number, army: number) {
   const vol = loudest * (0.7 + Math.random() * 0.3);
   const side = ARMIES[army] + Math.random() * 0.2 - 0.1;
   window.setTimeout(() => {

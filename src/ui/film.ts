@@ -1,6 +1,6 @@
 // Saves a replay as a video. The game itself is stepped from picture to picture, as fast as the computer can draw and
 // compress them, so a video takes less time to make than to watch, and it can be made while another tab is in front.
-// The sound is made afterwards, from what the tape (audio/tape.ts) has noted.
+// The sound is made afterward, from what the tape (audio/tape.ts) has noted.
 
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';

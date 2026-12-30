@@ -207,7 +207,7 @@ export const STORIES: Record<string, Story> = {
     note: "A sugar broker. The first big battle of the war was fought on his farm at Bull Run, and a shell landed in General Beauregard's dinner. He moved his family 120 miles away, to a village where nothing happened, and General Lee surrendered in his parlor. The officers paid him for the tables, whether he wanted to sell or not. He lost the house two years later, and went to work for the tax office.",
   },
   rtaylor: {
-    note: "The only son of President Zachary Taylor, and once the brother-in-law of Jefferson Davis. He read military history at Yale when he should have been reading something else. General Jackson used his Louisianans whenever a hill had to be taken in a hurry, and he was made the youngest major general in the Confederacy. His memoirs are among the best of the war, and he moved to Winchester afterwards.",
+    note: "The only son of President Zachary Taylor, and once the brother-in-law of Jefferson Davis. He read military history at Yale when he should have been reading something else. General Jackson used his Louisianans whenever a hill had to be taken in a hurry, and he was made the youngest major general in the Confederacy. His memoirs are among the best of the war, and he moved to Winchester afterward.",
   },
   cswinder: {
     note: "As a young officer he was promoted for his courage aboard a ship in a hurricane. He got the Stonewall Brigade after General Jackson had arrested its last general, and was so strict that people said his own men would shoot him in the next battle. In the next battle, at Cedar Mountain, a Union shell killed him. He had left his sickbed against his doctor's orders.",
@@ -335,7 +335,7 @@ export const STORIES: Record<string, Story> = {
     note: 'Born in New Jersey, he went to West Point with General Grant, married in Mississippi, and fought for it. His guns on Little Kennesaw could fire at nearly all of the Union army. He was past 80 when his memoirs came out, and was still angry with several people.',
   },
   cockrell: {
-    note: "A Missouri lawyer whose brigade was thought to be one of the best on either side. It fought at Champion Hill, Vicksburg and Kennesaw, and was nearly destroyed at Franklin. He was a senator for thirty years afterwards.",
+    note: "A Missouri lawyer whose brigade was thought to be one of the best on either side. It fought at Champion Hill, Vicksburg and Kennesaw, and was nearly destroyed at Franklin. He was a senator for thirty years afterward.",
   },
   maney: {
     note: "His Tennesseans held the Dead Angle at Kennesaw Mountain. After the war he ran a railroad, became a Republican, and was the United States minister to four countries in South America, one after another.",
@@ -432,7 +432,7 @@ export const STORIES: Record<string, Story> = {
     note: 'In 1870 he and a friend made the first recorded climb of Mount Rainier. They spent the night in an ice cave at the top, kept warm by steam from the volcano. He climbed it again when he was 63.',
   },
   poe: {
-    note: "Congress would not make him a general, so he went back to being an engineer. He dug in at Knoxville, and strung telegraph wire between the tree stumps in front of Fort Sanders. Then he was General Sherman's, and oversaw the burning of Atlanta. Afterwards he built lighthouses on the Great Lakes, and the great lock at Sault Ste. Marie that has his name.",
+    note: "Congress would not make him a general, so he went back to being an engineer. He dug in at Knoxville, and strung telegraph wire between the tree stumps in front of Fort Sanders. Then he was General Sherman's, and oversaw the burning of Atlanta. Afterward he built lighthouses on the Great Lakes, and the great lock at Sault Ste. Marie that has his name.",
   },
   lawton: {
     note: 'A lawyer with a West Point education. After Antietam, where he was badly wounded, he had to find shoes for the whole Confederate army. There were not enough, and it was not for want of trying. Later he was president of the American Bar Association.',
@@ -882,7 +882,7 @@ export const STORIES: Record<string, Story> = {
   ajsmith: {
     note: 'In the Mexican War he briefly led the Mormon Battalion, volunteers who marched across the Southwest to California.',
   },
-  alexander: {
+  'porter-alexander': {
     note: 'He wrote two books about the war. The frank one was only meant for his family. He drafted it while working in Nicaragua, and it was published long after his death.',
   },
   anderson: {

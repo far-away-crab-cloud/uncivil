@@ -1,6 +1,7 @@
 // What a tune is, for whoever plays it. The tunes themselves belong to a war: uncivil/src/audio/tunes.ts has this one's.
 
 import type { Side } from '../engine/types';
+import type { Performance } from './arrange';
 
 /** Who plays it: fife and drums (fieldMusic.ts), the parlor band, one bugle (both in parlor.ts), a string band (stringBand.ts), Chamberlain and his men (brevet.ts), or a band that a war brings itself (its audio/ownBand.ts). */
 export type Style = 'fife' | 'parlor' | 'bugle' | 'strings' | 'patter' | 'own';
@@ -30,4 +31,20 @@ export interface TuneDef {
   abc: string;
   /** Optional second fife part, same length as the melody. */
   harmony?: string;
+}
+
+/** All the tunes of a war (its audio/tunes.ts and audio/crabTune.ts). */
+export interface TuneSet {
+  TITLE_TUNE: TuneDef;
+  CAMPAIGN_TUNE: TuneDef;
+  IDLE_TUNE: TuneDef;
+  DEFEAT_TUNE: TuneDef;
+  COSTLY_TUNE: TuneDef;
+  MENU_TUNES: TuneDef[];
+  CAMPAIGN_TUNES: TuneDef[];
+  MARCHES: TuneDef[];
+  SUNG: TuneDef[];
+  VALLEY_TUNE: TuneDef | null;
+  CRAB_TUNE: TuneDef;
+  crabPerformance: () => Performance;
 }

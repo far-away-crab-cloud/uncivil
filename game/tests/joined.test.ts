@@ -76,14 +76,14 @@ describe('the files of the two games it was made of', () => {
     expect(readSave(save(game))).toMatchObject({ version: 2 });
   });
   it('that of any other game is not', async () => {
-    expect(readSave(save('chess'))).toBe("That file isn't an (Un)Civilisation save.");
-    expect(await readReplay('{"game":"chess-replay","replay":{}}')).toContain('(Un)Civilisation');
+    expect(readSave(save('chess'))).toBe("That file isn't an (Un)Civilization save.");
+    expect(await readReplay('{"game":"chess-replay","replay":{}}')).toContain('(Un)Civilization');
   });
   it.each(['most-uncivil', 'rather-ancient'])('a save of %s is told apart from a replay', async (game) => {
     expect(await readReplay(save(game))).toContain('saved game');
   });
   it('writes files under its own name', () => {
-    expect(fileName({ v: 1, when: 0, battle: 'zama-202bc' } as Replay)).toBe('uncivilisation-replay-zama-202bc-1970-01-01');
+    expect(fileName({ v: 1, when: 0, battle: 'zama-202bc' } as Replay)).toBe('uncivilization-replay-zama-202bc-1970-01-01');
   });
 });
 

@@ -61,8 +61,8 @@ export const DRILL: Scenario = {
     { id: 'narrator', name: '331 BC', title: '', side: 'neutral' },
   ],
   briefing: {
-    macedon: ['A lesson: do each step as it is shown. Nothing here can be lost.'],
-    persia: ['A lesson: do each step as it is shown. Nothing here can be lost.'],
+    macedon: ['A brief introduction: follow the on-screen instructions and perform each action as indicated. You cannot lose in this tutorial mission.'],
+    persia: ['A brief introduction: follow the on-screen instructions and perform each action as indicated. You cannot lose in this tutorial mission.'],
   },
   events: [
     {
@@ -124,6 +124,7 @@ export const DRILL: Scenario = {
       },
       {
         title: 'End the turn',
+        routs: [SCOUTS, PICKET], // whoever the charge has left
         lines: [{ speaker: 'cleitus', text: 'They are running, King Alexander. We have some of them, and they are very willing to talk.', to: 'alexander' }],
         hint: 'Click End Turn.',
         task: { endTurn: true },
@@ -131,11 +132,6 @@ export const DRILL: Scenario = {
     ],
     enemy: {
       1: [{ unitId: SCOUTS, to: { x: 11, y: 7 }, targetId: PAEONIANS }],
-      // whoever is left runs, for the player to watch
-      2: [
-        { unitId: SCOUTS, to: { x: 15, y: 6 } },
-        { unitId: PICKET, to: { x: 13, y: 8 } },
-      ],
     },
   },
   outro: {

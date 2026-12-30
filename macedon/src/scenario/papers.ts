@@ -1,4 +1,4 @@
-// What is told of a battle afterwards. The Civil War's game prints newspapers; this war had none, so the same pages are the
+// What is told of a battle afterward. The Civil War's game prints newspapers; this war had none, so the same pages are the
 // report a herald reads out: one for each side that may have won, and what really happened.
 //
 // The reports are made up. The history is not: see gaugamela.ts for its sources and where they disagree.
@@ -118,7 +118,7 @@ export const PAPERS: Record<string, BattlePapers> = {
       macedon: {
         headline: 'The King Is Across the Granicus',
         deck: 'The satraps of the coast have lost their cavalry and their hired Greeks in one afternoon.',
-        text: 'The herald of the Macedonians announces: King Alexander has crossed the river Granicus in the face of the Persian cavalry, and driven it from the bank. The Greeks in Persian pay were surrounded on the ridge behind. Three hundred sets of Persian armour go to Athens, for the temple of Athena. The road to Sardis is open.',
+        text: 'The herald of the Macedonians announces: King Alexander has crossed the river Granicus in the face of the Persian cavalry, and driven it from the bank. The Greeks in Persian pay were surrounded on the ridge behind. Three hundred sets of Persian armor go to Athens, for the temple of Athena. The road to Sardis is open.',
       },
       persia: {
         headline: 'The Macedonian Is Thrown Back',
@@ -553,3 +553,5 @@ export const PAPERS: Record<string, BattlePapers> = {
     },
   },
 };
+/** Every page of that kind in the game: one for each war. */
+export const OPENINGS = [OPENING];

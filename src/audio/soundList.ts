@@ -4,7 +4,8 @@
 
 import { can } from '../engine/kinds';
 import type { UnitType } from '../engine/types';
-import { NOT_HEARD, UNIT_LOOKS } from '@setting/ui/unitLooks';
+import { kindsIn } from '../war/kindsIn';
+import { notHeard, UNIT_LOOKS } from '@setting/ui/unitLooks';
 import { SOUND_FILES } from '@setting/ui/pictures';
 import { UNIT_STATS } from '@setting/units';
 import type { SfxSynth, StrikeSound } from './sfx';
@@ -100,10 +101,10 @@ const HAPPENINGS: Omit<Sounding, 'unit'>[] = [
   },
 ];
 
-/** Everything that makes a sound in this war: its kinds of units first, then what happens in its battles. */
-export function soundings(): Sounding[] {
-  const kinds = (Object.keys(UNIT_STATS) as UnitType[]).map((type) => ({ id: type, name: UNIT_STATS[type].label, unit: true, sounds: ofKind(type) }));
-  return [...kinds, ...HAPPENINGS.filter((h) => !NOT_HEARD.includes(h.id)).map((h) => ({ ...h, unit: false }))];
+/** Everything that makes a sound in this war, or in one era of a game that has several: its kinds of units first, then what happens in its battles. */
+export function soundings(era: string | null = null): Sounding[] {
+  const kinds = kindsIn(era).map((type) => ({ id: type, name: UNIT_STATS[type].label, unit: true, sounds: ofKind(type) }));
+  return [...kinds, ...HAPPENINGS.filter((h) => !notHeard(era).includes(h.id)).map((h) => ({ ...h, unit: false }))];
 }
 
 /** The names in NOT_HEARD that a war may use. */

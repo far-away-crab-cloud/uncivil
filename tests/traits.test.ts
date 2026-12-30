@@ -76,7 +76,7 @@ describe('a kind that is strong to its front', () => {
 describe('a kind with one charge in it', () => {
   const two = () => field(open(7), [u('c', A, 3, 2, 'cavalry'), u('d', B, 4, 2), u('e', B, 3, 3, 'cavalry')]);
 
-  it('does its full damage once, and a fraction of it afterwards', () => {
+  it('does its full damage once, and a fraction of it afterward', () => {
     lend('cavalry', 'oneCharge');
     const s = two();
     const c = the(s, 'c');

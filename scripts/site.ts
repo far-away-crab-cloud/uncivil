@@ -379,7 +379,7 @@ ${paper.history.text.split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join('\n')}
 ${photo ? `<figure><img src="${shot!.file}.jpg" width="${photo.width}" height="${photo.height}" loading="lazy" alt="${esc(photo.alt)}"><figcaption>${esc(photo.alt)}</figcaption></figure>` : ''}
 <p>More about ${esc(fought)}: <a href="${esc(paper.wikipedia)}">Wikipedia</a>.</p>
 </div>
-<p>${W.battle.afterwards}</p>`
+<p>${W.battle.afterward}</p>`
     : ''
 }
 ${

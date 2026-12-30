@@ -13,7 +13,7 @@ const STEP = 60 / BPM / 4; // a sixteenth note
 const BAR = 16;
 
 export const CRAB_TUNE: TuneDef = {
-  id: 'crab',
+  id: 'bronze-crab',
   title: 'Boss Battle: Heavy Metal (Bronze)',
   note: 'Original composition, with the Song of Seikilos in the middle. Its composer cannot be reached for comment.',
   bpm: BPM,

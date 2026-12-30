@@ -24,7 +24,15 @@ const INK = 0x101c44;
 /** The symbol of a kind in a frame (`fx`, `fy` its corner, `fw` by `fh`): a spear for men on foot, a horse's stride for the mounted, an arrow for those who shoot. */
 export function drawCounterSymbol(g: Phaser.GameObjects.Graphics, type: UnitType, fx: number, fy: number, fw: number, fh: number): void {
   g.lineStyle(2, INK, 1);
-  if (can(type, 'horses')) g.lineBetween(fx, fy + fh, fx + fw, fy);
+  const [mx, my] = [fx + fw / 2, fy + fh / 2];
+  if (can(type, 'sails')) {
+    // a hull and a mast
+    g.beginPath().moveTo(fx + 3, my + 1).lineTo(fx + 6, fy + fh - 2).lineTo(fx + fw - 6, fy + fh - 2).lineTo(fx + fw - 3, my + 1).closePath().strokePath();
+    g.lineBetween(mx, my + 1, mx, fy + 2);
+  } else if (type === 'elephant') g.fillStyle(INK, 1).fillEllipse(mx - 1, my, 12, 8).fillRect(mx + 4, my - 1, 3, 7);
+  else if (type === 'engine') g.fillStyle(INK, 1).fillCircle(mx, my, 3.5);
+  else if (type === 'chariot' || type === 'bowchariot') g.lineBetween(fx, fy + fh, fx + fw, fy).strokeCircle(fx + 6, fy + 4, 2.5).strokeCircle(fx + fw - 6, fy + fh - 4, 2.5);
+  else if (can(type, 'horses')) g.lineBetween(fx, fy + fh, fx + fw, fy);
   else if (type === 'archer' || type === 'javelin' || type === 'slinger') {
     g.lineBetween(fx + 3, fy + fh / 2, fx + fw - 3, fy + fh / 2);
     g.lineBetween(fx + fw - 3, fy + fh / 2, fx + fw - 8, fy + fh / 2 - 4);

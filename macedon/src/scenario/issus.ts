@@ -20,7 +20,7 @@
 //   - The Cardaces. Arrian calls them hoplites; others take them for light infantry. They broke at the first charge either way.
 //   - The Persian commanders. Arrian names none but Darius. Nabarzanes with the cavalry by the sea, Thymondas with the Greeks
 //     and Aristomedes with the foot on the left are Curtius's (3.9.1 to 3.9.3), and Oxathres before the chariot is Diodorus's
-//     (17.34.2) and Curtius's (3.11.8). The armoured horse is Curtius's too (3.11.15).
+//     (17.34.2) and Curtius's (3.11.8). The armored horse is Curtius's too (3.11.15).
 //   - The stockade. Arrian has Darius fence the bank with a palisade where it was not steep (2.10.1). Nobody else mentions it.
 //   - Who wounded Alexander in the thigh. Chares said Darius himself; Plutarch doubts it, because Alexander's own letter about
 //     the battle did not say (Alexander 20.8 to 20.9).
@@ -122,10 +122,10 @@ export const ISSUS: Scenario = {
     // ---- Persia, the cavalry by the sea (the top of the map): Arrian 2.8.10; Curtius 3.9.1, 3.11.15 ----
     { id: 'p_nabarzanes', side: 'persia', type: 'lancer', name: "Nabarzanes's Horse", leader: 'Nabarzanes', x: 13, y: 1, order: guard(10, 1, 2) },
     { id: 'p_persians', side: 'persia', type: 'lancer', name: 'Persian Horse', leader: 'Officers of the Persians', x: 13, y: 2, order: guard(10, 2, 2) },
-    { id: 'p_armoured', side: 'persia', type: 'lancer', name: 'Armoured Horse', leader: 'Officers of the Great King', x: 13, y: 3, under: 'riders and horses covered in plates of iron, as Curtius describes them', order: guard(10, 3, 2) },
+    { id: 'p_armoured', side: 'persia', type: 'lancer', name: 'Armored Horse', leader: 'Officers of the Great King', x: 13, y: 3, under: 'riders and horses covered in plates of iron, as Curtius describes them', order: guard(10, 3, 2) },
     { id: 'p_medes', side: 'persia', type: 'lighthorse', name: 'Median Horse', leader: 'Officers of the Medes', x: 14, y: 2, order: guard(10, 2, 3) },
     { id: 'p_archers1', side: 'persia', type: 'archer', name: 'Persian Archers, Right', leader: 'Officers of the archers', x: 14, y: 3, order: guard(14, 3, 1) },
-    // ---- the centre, behind the steep bank and the stockade: Arrian 2.8.5 to 2.8.6 ----
+    // ---- the center, behind the steep bank and the stockade: Arrian 2.8.5 to 2.8.6 ----
     { id: 'p_cardaces1', side: 'persia', type: 'levy', name: 'Cardaces, Right', leader: 'Officers of the Cardaces', x: 13, y: 4, order: guard(13, 4, 1) },
     { id: 'p_greeks1', side: 'persia', type: 'hoplite', name: 'Hired Greeks, First', leader: 'Thymondas, son of Mentor', x: 13, y: 5, order: guard(13, 5, 1) },
     { id: 'p_greeks2', side: 'persia', type: 'hoplite', name: 'Hired Greeks, Second', leader: 'Amyntas, son of Antiochus', x: 13, y: 6, order: guard(13, 6, 1) },
@@ -214,7 +214,7 @@ export const ISSUS: Scenario = {
       trigger: 'afterAction',
       when: (s) => s.units.some((u) => u.side === 'persia' && u.type === 'lancer' && !u.routed && u.x <= 11 && u.y <= 4),
       lines: [
-        { speaker: 'narrator', text: 'The Persian cavalry is across the Pinarus by the sea, armoured men on armoured horses. The Thessalians give way in front of it and come back at its sides, which is how Thessalians fight.', places: ['The sea'], units: ['m_thessalians'] },
+        { speaker: 'narrator', text: 'The Persian cavalry is across the Pinarus by the sea, armored men on armored horses. The Thessalians give way in front of it and come back at its sides, which is how Thessalians fight.', places: ['The sea'], units: ['m_thessalians'] },
       ],
     },
     {

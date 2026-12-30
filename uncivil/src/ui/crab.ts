@@ -9,6 +9,8 @@ export const CRAB_ART = {
   portrait: new URL('../assets/crab/portrait.png', import.meta.url).href,
   laser: new URL('../assets/crab/laser.png', import.meta.url).href,
 };
+/** The crabs there are. */
+export const CRABS = [CRAB_ART];
 /** What it is called, after "The" or "A". */
 export const CRAB_NAME = 'Giant Enemy Crab';
 /** The color of its end of the eval bar, over a picture of old shell. Null leaves the shell as it is. */

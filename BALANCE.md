@@ -5,7 +5,7 @@ results for every battle are in the README, under "Balance notes".
 
 ## The goal
 
-The side that won the real battle should be favoured, but neither side should be sure of winning. In
+The side that won the real battle should be favored, but neither side should be sure of winning. In
 computer-vs-computer play that means the historical winner takes roughly 55–70% of games. The usual
 range is about 30–70% for the Union. A battle the Union lost badly in history, like Fredericksburg
 or Cold Harbor, sits near the bottom of that range, and one it won outright sits near the top.
@@ -150,7 +150,7 @@ computer-vs-computer games cannot measure. The simulator does not settle plans, 
 1. Note the battle's current 200-game result from the README.
 2. Make the change.
 3. Run 40 games to see the direction, then adjust.
-4. Run 200 games. Then run the other battles that share the changed units, AI behaviour or global
+4. Run 200 games. Then run the other battles that share the changed units, AI behavior or global
    knobs.
 5. If you changed a breaking point, update the briefing's "below X%" text and the README's victory
    section.

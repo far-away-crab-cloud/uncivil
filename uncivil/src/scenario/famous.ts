@@ -34,6 +34,6 @@ export const FAMOUS: Record<string, Bonus> = {
   armistead: { kind: 'attack', name: 'Hat on his sword' },
   relee: { kind: 'attack', name: 'Marse Robert' },
   mahone: { kind: 'attack', name: 'Hero of the Crater' },
-  alexander: { kind: 'guns', name: 'Chief of artillery' },
+  'porter-alexander': { kind: 'guns', name: 'Chief of artillery' },
   pegram: { kind: 'guns', name: 'Boy gunner' },
 };

@@ -47,9 +47,9 @@ export type { UnitStyle } from '@setting/ui/armySets';
 /**
  * The names that the two styles are kept under. A new name brings everybody to the default once, whatever they had before;
  * what they choose after that is kept. Both were changed when Big heads and Cartoon became the defaults, and the ground's again
- * when Realistic did.
+ * when Realistic did. The army's was again when Big heads and NATO counters became the only two in the game of all eras.
  */
-const ARMY_KEPT = 'armyLook';
+const ARMY_KEPT = 'armyStyle';
 const GROUND_KEPT = 'groundStyle';
 
 const USUAL_STYLE: UnitStyle = 'giants';
@@ -88,6 +88,15 @@ export const getNextUnit = (): boolean => nextUnit;
 export function setNextUnit(on: boolean) {
   nextUnit = on;
   keep('nextUnit', on);
+}
+
+/** The era that the game shows, by its id, 'all', or empty where nobody has chosen (src/war/eras.ts). */
+let era = '';
+export const getEra = (): string => era;
+
+export function setEra(id: string) {
+  era = id;
+  keep('era', id);
 }
 
 /** The ! on every unit that waits for an order: all through the turn, or only once the player has tried to end it with some left. */
@@ -488,6 +497,7 @@ export function reloadOptions() {
   sideLetters = flag('sideLetters', false);
   nextUnit = flag('nextUnit', true);
   actionAlert = flag('actionAlert', false);
+  era = typeof kept.era === 'string' ? kept.era : '';
   terrainStyle = TERRAIN_STYLES.find((s) => s === kept[GROUND_KEPT]) ?? USUAL_GROUND;
   historical = flag('historical', false);
   annihilation = flag('annihilation', false);

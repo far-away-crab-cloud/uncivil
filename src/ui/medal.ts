@@ -39,7 +39,7 @@ function honor(scene: Phaser.Scene, frame: number, x: number, y: number, scale: 
   return scene.add.image(Math.round(x), Math.round(y), 'honors', frame).setScale(scale).setVisible(loaded);
 }
 
-/** The medal for winning the war as `side`, centred on (x, y). One not won yet is a dark shape. */
+/** The medal for winning the war as `side`, centered on (x, y). One not won yet is a dark shape. */
 export function makeWarMedal(scene: Phaser.Scene, side: Side, won: boolean, x: number, y: number, scale: number): Phaser.GameObjects.Container {
   const c = scene.add.container(Math.round(x), Math.round(y));
   if (won) c.add(honor(scene, WREATH, 0, 13 * scale, scale + 1));
@@ -49,7 +49,7 @@ export function makeWarMedal(scene: Phaser.Scene, side: Side, won: boolean, x: n
   return c;
 }
 
-/** The medal for a campaign finished as `side`, centred on (x, y): bronze, silver or gold, or the plain gray one. `wreath` puts laurel round it. */
+/** The medal for a campaign finished as `side`, centered on (x, y): bronze, silver or gold, or the plain gray one. `wreath` puts laurel round it. */
 export function makeCampaignMedal(scene: Phaser.Scene, plan: string, side: Side, stars: number, x: number, y: number, scale: number, wreath = false): Phaser.GameObjects.Container {
   const c = scene.add.container(Math.round(x), Math.round(y));
   if (wreath && stars) c.add(honor(scene, WREATH, 0, 13 * scale, scale));
@@ -72,10 +72,10 @@ export function makeSideMark(scene: Phaser.Scene, side: Side, x: number, y: numb
   return scene.add.container(Math.round(x), Math.round(y), [makeSideFlag(scene, side, 0, 0), g, letter]);
 }
 
-/** The open medal box, centred on (x, y). */
+/** The open medal box, centered on (x, y). */
 export const makeMedalBox = (scene: Phaser.Scene, x: number, y: number, scale: number) => honor(scene, BOX, x, y, scale);
 
-/** The medal for a battle, with its centre at (x, y): bronze, silver or gold for 1 to 3 stars, or a plain gray one for 0. */
+/** The medal for a battle, with its center at (x, y): bronze, silver or gold for 1 to 3 stars, or a plain gray one for 0. */
 export function makeMedal(scene: Phaser.Scene, battle: string, stars: number, x: number, y: number, scale: number): Phaser.GameObjects.Image {
   const column = ORDER.indexOf(battle);
   const loaded = scene.textures.exists(KEY);
@@ -107,7 +107,7 @@ function starFrame(scene: Phaser.Scene, earned: boolean, scale: number): string 
   return name;
 }
 
-/** A single star, earned or still to earn, centred on (x, y), about 13 * scale pixels across. */
+/** A single star, earned or still to earn, centered on (x, y), about 13 * scale pixels across. */
 export function makeStar(scene: Phaser.Scene, earned: boolean, x: number, y: number, scale: number): Phaser.GameObjects.Image {
   const loaded = scene.textures.exists('stars');
   return scene.add.image(Math.round(x), Math.round(y), 'stars', loaded ? starFrame(scene, earned, scale) : undefined)
@@ -115,7 +115,7 @@ export function makeStar(scene: Phaser.Scene, earned: boolean, x: number, y: num
     .setVisible(loaded);
 }
 
-/** A row of three stars, `earned` of them bright, centred on (x, y). */
+/** A row of three stars, `earned` of them bright, centered on (x, y). */
 export function makeStars(scene: Phaser.Scene, earned: number, x: number, y: number, scale: number): Phaser.GameObjects.Image[] {
   const step = scale >= 3 ? 50 : scale >= 2 ? 30 : 23;
   return [0, 1, 2].map((i) => makeStar(scene, i < earned, x + (i - 1) * step, y, scale));

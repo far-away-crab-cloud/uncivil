@@ -13,7 +13,7 @@ const ENDING =
 const HANNIBAL_SIDES = ZAMA.sides;
 
 const HANNIBAL_ENDING =
-  'However your battle went, this is how the real war ended. Hannibal lost at Zama, and told Carthage to accept what was offered. It gave up its elephants, all but ten of its warships and everything outside Africa, and paid Rome for fifty years. Hannibal was driven out of Carthage seven years later and died in exile, by his own hand. Scipio died at about the same time, in a village, having quarrelled with Rome as well.';
+  'However your battle went, this is how the real war ended. Hannibal lost at Zama, and told Carthage to accept what was offered. It gave up its elephants, all but ten of its warships and everything outside Africa, and paid Rome for fifty years. Hannibal was driven out of Carthage seven years later and died in exile, by his own hand. Scipio died at about the same time, in a village, having quarreled with Rome as well.';
 
 export const PLANS: Plan[] = [
   {

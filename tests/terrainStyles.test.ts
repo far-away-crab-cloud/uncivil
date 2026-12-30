@@ -89,7 +89,7 @@ describe('the option', () => {
   it('brings those who had chosen while Cartoon was the default to Realistic, once', async () => {
     const options = await import('../src/ui/settings');
     localStorage.clear();
-    localStorage.setItem('uncivil.options', '{"armyLook":"cats","groundLook":"candy"}');
+    localStorage.setItem('uncivil.options', '{"armyStyle":"cats","groundLook":"candy"}');
     options.reloadOptions();
     expect([options.getUnitStyle(), options.getTerrainStyle()]).toEqual(['cats', 'realistic']);
     options.setTerrainStyle('cartoon');

@@ -93,7 +93,7 @@ export const LOOKS: Record<string, Look> = {
   jackson: { hair: DARK, beard: 'full', moustache: 'thick', hat: 'kepi', brow: 'stern' },
   bee: { hair: DARK, style: 'wavy', beard: 'goatee', moustache: 'droop', brow: 'worried' },
   evans: { face: 'gaunt', hair: BLACK_HAIR, style: 'receding', beard: 'short', moustache: 'curled', brow: 'stern' },
-  alexander: { hair: BROWN, style: 'short', beard: 'short', moustache: 'thick', brow: 'calm' },
+  'porter-alexander': { hair: BROWN, style: 'short', beard: 'short', moustache: 'thick', brow: 'calm' },
   kirbysmith: { hair: DARK, style: 'receding', beard: 'full', moustache: 'thick', glasses: true, brow: 'calm' },
   early: { face: 'gaunt', hair: GREY, beard: 'long', moustache: 'droop', hat: 'slouch', brow: 'stern', lined: true },
   hampton: { face: 'round', hair: DARK, style: 'wavy', beard: 'sideburns', moustache: 'thick', brow: 'stern' },

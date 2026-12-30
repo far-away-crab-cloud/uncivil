@@ -315,7 +315,7 @@ export const REAL: Record<string, RealBattle> = {
   'appomattox-1865': {
     strength: { union: side('about 63,000', 63285), confederate: side('about 26,000', 26000) },
     losses: { union: { total: 152, killed: 14, wounded: 74, missing: 64 }, confederate: { total: 'about 500, before the surrender' } },
-    note: 'All the men within reach. Gordon attacked with about 9,000, and some 28,000 Confederates were given paroles afterwards. From the American Battlefield Trust and the National Park Service.',
+    note: 'All the men within reach. Gordon attacked with about 9,000, and some 28,000 Confederates were given paroles afterward. From the American Battlefield Trust and the National Park Service.',
   },
 };
 

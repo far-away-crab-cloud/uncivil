@@ -4,11 +4,12 @@ import { PAPER_LOOK } from '@setting/ui/paperLook';
 import type { BattleRecord } from '../campaign';
 import { wholePercent } from '../engine/rules';
 import type { Scenario, Side } from '../engine/types';
-import { planOf } from '../war/campaigns';
+import { battlesIn, planOf } from '../war/campaigns';
 import { BATTLES, findBattle } from '@setting/scenario/index';
 import { MEANWHILE } from '@setting/scenario/meanwhile';
-import { CAMPAIGN_OPENING, OPENING, PAPERS, realPicture, type PaperPicture } from '@setting/scenario/papers';
-import { SIDES, otherSide, sideIn, oneOrManyIn } from '../engine/sides';
+import { CAMPAIGN_OPENING, OPENINGS, PAPERS, realPicture, type PaperPicture } from '@setting/scenario/papers';
+import { otherSide, pairOf, sideIn, oneOrManyIn } from '../engine/sides';
+import { eraOf, ERAS } from '../war/eras';
 import { SIDE } from '../engine/sides';
 
 export interface FrontPage {
@@ -73,7 +74,7 @@ export function frontPages(sc: Scenario, r: BattleRecord, last: string): FrontPa
       headline: report.headline,
       deck: report.deck,
       text: text.join('\n\n'),
-      box: left ? `STILL STANDING\n${SIDES.map((s) => `${sideIn(sc, s).name} ${percent(s)}`).join('  ·  ')}` : `${sideIn(sc, winner).name.toUpperCase()} VICTORY`,
+      box: left ? `STILL STANDING\n${pairOf(sc.firstSide).map((s) => `${sideIn(sc, s).name} ${percent(s)}`).join('  ·  ')}` : `${sideIn(sc, winner).name.toUpperCase()} VICTORY`,
       picture: papers.pictures[winner],
       next: asReal ? last : REALLY,
     });
@@ -90,23 +91,26 @@ export interface ArchiveRow {
   title: string;
   date: string;
   battle?: string;
+  /** In a game with several eras. */
+  era: string | null;
   papers: { caption: string; page: FrontPage }[];
 }
 
-/** Every newspaper in the game, in the order of the war. The one about the crab is not told of. */
+/** Every newspaper in the game, in the order of the war, one era after the other. The one about the crab is not told of. */
 export function archive(): ArchiveRow[] {
   const close = PAPER_LOOK.back;
-  const before: ArchiveRow = {
+  const before = OPENINGS.map((o): ArchiveRow => ({
     title: 'Before the war',
-    date: OPENING.date,
-    papers: SIDES.map((s) => ({
+    date: o.date,
+    era: eraOf(o.battle),
+    papers: pairOf(findBattle(o.battle)!.firstSide).map((s) => ({
       caption: SIDE[s].home,
-      page: { ...CAMPAIGN_OPENING[s], battle: findBattle(OPENING.battle), banner: OPENING.banner, picture: OPENING.picture, next: close },
+      page: { ...CAMPAIGN_OPENING[s], battle: findBattle(o.battle), banner: o.banner, picture: o.picture, next: close },
     })),
-  };
+  }));
   const battles = BATTLES.filter((b) => PAPERS[b.id]).map((b): ArchiveRow => {
     const papers: ArchiveRow['papers'] = [];
-    for (const winner of SIDES) {
+    for (const winner of pairOf(b.firstSide)) {
       const report = PAPERS[b.id].won?.[winner];
       // as a battle that ended so, of which nothing else is known
       if (report) papers.push({ caption: `If ${sideIn(b, winner).they} ${oneOrManyIn(b, winner, 'wins', 'win')}`, page: { ...frontPages(b, { winner }, close)[0], next: close } });
@@ -116,10 +120,15 @@ export function archive(): ArchiveRow[] {
       caption: 'What really happened',
       page: { battle: b, dateline: `${PAPERS[b.id].place}, ${b.date}`, wikipedia: PAPERS[b.id].wikipedia, banner: 'WHAT REALLY HAPPENED', headline, deck, text, box: losses, picture: realPicture(PAPERS[b.id]), next: close },
     });
-    return { title: b.title, date: b.date, battle: b.id, papers };
+    return { title: b.title, date: b.date, battle: b.id, era: eraOf(b.id), papers };
   });
-  const news = Object.entries(MEANWHILE).map(([plan, page]) => ({ caption: planOf(plan).name, page: { ...page, next: close } }));
+  const news = Object.entries(MEANWHILE).map(([plan, page]) => ({ era: planOf(plan).of ?? null, paper: { caption: planOf(plan).name, page: { ...page, battle: battlesIn(plan)[0], next: close } } }));
   const elsewhere: ArchiveRow[] = [];
-  for (let i = 0; i < news.length; i += 3) elsewhere.push({ title: 'News from elsewhere', date: 'At the start of a campaign', papers: news.slice(i, i + 3) });
-  return [before, ...battles, ...elsewhere];
+  const eras = ERAS.length ? ERAS.map((e) => e.id) : [null];
+  for (const era of eras) {
+    const its = news.filter((n) => !ERAS.length || n.era === era).map((n) => n.paper);
+    for (let i = 0; i < its.length; i += 3) elsewhere.push({ title: 'News from elsewhere', date: 'At the start of a campaign', era, papers: its.slice(i, i + 3) });
+  }
+  const all = [...before, ...battles, ...elsewhere];
+  return ERAS.length ? eras.flatMap((era) => all.filter((r) => r.era === era)) : all;
 }

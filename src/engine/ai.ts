@@ -111,7 +111,7 @@ export const setRallyRange = (v: number) => { RALLY_RANGE = v; };
 export let RESERVE_ALARM = 0;
 export const setReserveAlarm = (v: number) => { RESERVE_ALARM = v; };
 
-/** Units holding posts give them up when their side is about to lose. Off for testing the old behaviour. */
+/** Units holding posts give them up when their side is about to lose. Off for testing the old behavior. */
 export let LAST_STAND = true;
 export const setLastStand = (v: boolean) => { LAST_STAND = v; };
 /** How far above its breaking point an army is "close to breaking", as a share of the strength it fielded. */
