@@ -10,7 +10,7 @@ import { crabTarget, performAction, type UnitAction } from './actions';
 import { isShooter, throwsLeft } from './hits';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
-import { calledTo, designOf, taskOf } from './commander';
+import { AROUND, calledTo, designOf, taskOf } from './commander';
 import { FLANK, isPinned } from './strategies';
 import { inPersonWith } from './history';
 import { coverAt,
@@ -323,6 +323,19 @@ function leaderAt(state: GameState, u: Unit, at: Point): number {
   if (u.hp <= HURT) return threat * HEART;
   const men = state.units.filter((v) => v.side === u.side && v.id !== u.id && fights(v) && !v.routed && manhattan(v, at) <= 2).length;
   return Math.max(0, Math.min(threat, GUARD) - men) * UNGUARDED;
+}
+
+/** Whether an enemy stands on this place, and every tile beside him is taken by others, or cannot be reached this turn by one who is around him already. */
+function noRoomAt(state: GameState, u: Unit, at: Point, reach: ReturnType<typeof reachableTiles>): boolean {
+  const on = (x: number, y: number) => state.units.find((v) => v.x === x && v.y === y);
+  const holder = on(at.x, at.y);
+  if (!holder || holder.side === u.side) return false;
+  return [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => {
+    const [x, y] = [at.x + dx, at.y + dy];
+    if (x < 0 || y < 0 || x >= state.scenario.width || y >= state.scenario.height || !isFinite(TERRAIN[terrainAt(state, x, y)].cost[u.type])) return true;
+    const there = on(x, y);
+    return there ? there.id !== u.id : manhattan(u, at) <= AROUND && !reach.has(key(x, y));
+  });
 }
 
 /** Where this unit is trying to get to. `main`: the place that its army's commander goes for. */
@@ -860,6 +873,9 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   const leads = !crabAlive(state) && fights(u) && !isHeart(state, u) && !!inPersonWith(state.scenario, u);
   const here = field.get(key(u.x, u.y)) ?? 99;
   const reach = reachableTiles(state, u);
+  // an enemy on the place he goes for, and no room left beside him: anywhere around it is as near as he can get, so he fights there and does not queue
+  const full = (task?.as === 'take' || task?.as === 'flank') && !task.waits && task.place && noRoomAt(state, u, task.place, reach) ? task.place : null;
+  const nearby = full ? Math.min(...[...reach.values()].filter((n) => manhattan(n, full) <= AROUND).map((n) => field.get(key(n.x, n.y)) ?? 99)) : 0;
 
   const anchor: Point | null = order.kind === 'hold' ? u.home : order.kind === 'defend' ? { x: order.x, y: order.y } : null;
   const radius = 'radius' in order ? order.radius : 0;
@@ -926,7 +942,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       // Defend orders march toward the point first.
       if (order.kind === 'defend') pos += ((field.get(key(u.x, u.y)) ?? 99) - (field.get(key(tile.x, tile.y)) ?? 99)) * 0.8;
     } else {
-      const d = field.get(key(tile.x, tile.y)) ?? 99;
+      const d = full && manhattan(tile, full) <= AROUND ? nearby : field.get(key(tile.x, tile.y)) ?? 99;
       // the way off counts for far more than a fight, and so may an objective
       const press = order.kind === 'attack' && order.press && u.type === FOOT && state.objectives.some((o) => o.capturedBy === u.side && o.owner !== u.side) ? order.press : 1.5;
       pos += (here - d) * (order.kind === 'exit' ? (fights(u) ? 4 : 2.5) : press);
@@ -1008,7 +1024,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       if (task?.as === 'take' && task.place && !on && manhattan(t, u) > 2 && manhattan(t, task.place) > manhattan(u, task.place)) s -= ASTRAY;
       // those who wait to ride round him start no fight of their own, and once they ride they do not stop for whoever stands along the way
       if (round && task!.waits && manhattan(t, u) > 1) s -= FLANK.early;
-      if (round && !task!.waits && !on && !isHeart(state, t) && manhattan(t, u) > 1 && manhattan(t, round) > 2) s -= ASTRAY;
+      if (round && !task!.waits && !on && !isHeart(state, t) && manhattan(t, u) > 1 && manhattan(t, round) > (full ? AROUND : 2)) s -= ASTRAY;
       if (s > bestAttack) {
         bestAttack = s;
         bestTarget = t;
