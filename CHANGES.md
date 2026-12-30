@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.2.0
+
+- **Most Uncivil and Rather Ancient are one game: (Un)Civilisation.** It has the wars of Alexander, of Rome and Carthage, and the American Civil War. Rather Ancient is no longer at an address of its own.
+- **One list of campaigns** for all wars and both sides, the oldest first. Select battle has every battle in the same order.
+- **The ! on units that can still act** shows once you press End turn with some of them left. **Always show action alert**, under Colors and UI in the Options, shows it all through your turn.
+- **The old random battles are gone**, also those that were saved. New ones are planned.
+
 ## 2.1.0
 
 - **Ravines and swamps.** Only units on foot can cross them, slowly. Horses, guns and wagons have to go round, or use a road or a ford. A ravine is cover for whoever is down in it, and a swamp is not. Nobody's fire is blocked by either.

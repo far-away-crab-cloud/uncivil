@@ -81,7 +81,7 @@ export function armyTree(state: GameState, side: Side, ended: VeteranNews[] | nu
     }
   };
   walk(COMMANDS[sc.id] ?? [], 0);
-  // a random battle has a general on each side and no other officers
+  // where nobody's commands are written down, the general of the side has them all
   if (!rows.length) for (const c of sc.characters.filter((p) => p.side === side)) rows.push({ kind: 'command', depth: 0, name: c.name, post: c.title, stars: 0, person: c, command: null });
   const loose = [...left.values()];
   const under = rows.length ? 1 : 0;

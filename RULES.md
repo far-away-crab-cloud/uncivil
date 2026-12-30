@@ -639,13 +639,7 @@ First: who moves first, U for the Union and C for the Confederates.
 
 ### Conditions of single battles
 
-One random battle in four has dry woods, but never when there is snow on the ground. In one random battle in twenty something is on fire already when it starts, and in one in four where the woods are dry, but never in the rain or snow.
-
-A random battle is fought somewhere near one of the 20 cities that the weather of the battles is taken from, each as likely as the others, or with snow on the ground near one where it snows in that month. Its [weather](#weather) starts and changes by the climate of that place and month.
-
 The storms at Chantilly and New Market break on their turn whatever the weather would otherwise be, and it does not rain there before. They last to the end. So do the fog at Appomattox Court House and Fort Sanders until it lifts. At Fort Sumter the weather is always the real one from turn 5 to 7: rain, a thunderstorm in the night, and a clear morning. In dry woods it rains less than a third as often as elsewhere.
-
-A random battle starts before dawn, at dawn, in the morning, at noon, in the afternoon, late in the afternoon or in the evening, each as often as the others. One that starts in the morning lasts until night; in the others each turn takes three quarters of an hour, and on the turns that fall in the dark, fire from more than 1 tile away does 40% less.
 
 | Battle | What is different |
 | --- | --- |

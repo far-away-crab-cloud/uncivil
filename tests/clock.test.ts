@@ -4,7 +4,6 @@ import { moonAt } from '../src/engine/moon';
 import { BATTLE_PLACES } from '@setting/scenario/where';
 import { createGame, isNight } from '../src/engine/rules';
 import { BATTLES, findBattle } from '@setting/scenario/index';
-import { randomBattle, STARTS } from '@setting/scenario/random';
 
 const at = (id: string, turn: number) => ({ ...createGame(findBattle(id)!, 1), turn });
 
@@ -54,39 +53,6 @@ describe('the time of day', () => {
     for (const b of BATTLES) for (let turn = 1; turn <= b.turnLimit; turn++) {
       const m = timeOf(at(b.id, turn));
       if (m) expect(m.sky >= 0 && m.sky <= 1, `${b.title}, turn ${turn}`).toBe(true);
-    }
-  });
-});
-
-describe('a random battle', () => {
-  const battles = Array.from({ length: 400 }, (_, i) => randomBattle(i + 1));
-  const parts = (b: (typeof battles)[number]) => Array.from({ length: b.turnLimit }, (_, i) => timeOf({ ...createGame(b, 1), turn: i + 1 })!);
-
-  it('says what time it is on every turn', () => {
-    for (const b of battles) for (const m of parts(b)) expect(m.clock, b.title).toMatch(/^\d+(:(15|30|45))? [AP]M$/);
-    // and in words, for every part of the day
-    for (const b of battles) for (let turn = 1; turn <= b.turnLimit; turn++) expect(momentInWords({ ...createGame(b, 1), turn })[0], b.title).toMatch(/^Around \S+ [AP]M (before|at|in|late in) [a-z ]+$/);
-  });
-
-  it('starts at any time of day, each about as often, and the same every time', () => {
-    const first = battles.map((b) => parts(b)[0].part);
-    for (const part of STARTS) expect(first.filter((p) => p === part).length / battles.length, part).toBeGreaterThan(0.08);
-    expect(new Set(first)).toEqual(new Set(STARTS));
-    const [once, again] = [battles[6], randomBattle(7)];
-    expect([again.clock, again.nights, again.briefing]).toEqual([once.clock, once.nights, once.briefing]);
-  });
-
-  it('is dark on the turns that the clock says, and those only', () => {
-    for (const b of battles) {
-      parts(b).forEach((m, i) => expect(m.moon, `${b.title}, turn ${i + 1}: ${m.part}`).toBe(!!b.nights?.includes(i + 1)));
-    }
-  });
-
-  it('speaks of nightfall only if it ends with it', () => {
-    for (const b of battles) {
-      const said = JSON.stringify([b.blurb, b.briefing, b.nightfall]);
-      if (b.clock) expect(said, b.title).not.toMatch(/until night|before night|at night|nightfall|night falls/);
-      else expect(parts(b).at(-1)!.part).toBe('evening');
     }
   });
 });

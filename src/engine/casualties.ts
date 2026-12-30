@@ -83,7 +83,7 @@ export function recordLoss(state: GameState, s: Side, type: UnitType, hp: number
   if (destroyed) l.units += 1;
 }
 
-/** Men per man of the game's own reckoning, so the game's army is the real army's size; 1 in a random battle. */
+/** Men per man of the game's own reckoning, so the game's army is the real army's size; 1 where those are not known. */
 function scale(sc: Scenario, s: Side): number {
   const real = REAL[sc.id];
   if (!real) return 1;

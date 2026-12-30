@@ -14,7 +14,6 @@ import { TRASIMENE } from './trasimene';
 import { TREBIA } from './trebia';
 import { TYRE } from './tyre';
 import { ZAMA } from './zama';
-import { isRandomBattle, randomBattleById } from './random';
 import { DRILL } from './drill';
 
 export type PlayMode = Side | 'hotseat' | 'watch';
@@ -23,7 +22,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 export const TUTORIAL: Scenario = DRILL;
 export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA];
 
-export const findBattle = (id: string): Scenario | undefined => (isRandomBattle(id) ? randomBattleById(id) : [TUTORIAL, ...BATTLES].find((b) => b.id === id));
+export const findBattle = (id: string): Scenario | undefined => [TUTORIAL, ...BATTLES].find((b) => b.id === id);
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
 
 /** The campaign's story before each battle, told from one side. */

@@ -314,7 +314,7 @@ export const SUPPLY_WAGON: { type: UnitType; id: string; name: string; leader: s
 /**
  * Roughly how many men one unit at full strength stands for, by kind: an infantry brigade, a cavalry
  * brigade, a battalion of guns. Only the proportions matter in a real battle, where they are scaled to
- * the army's real size; a random battle uses them as they are.
+ * the army's real size.
  */
 /** The same in a sentence, for the battle summary of a battle with no real one beside it. */
 export const MEN_NOTE = 'an infantry brigade is about 1,500 men, a cavalry brigade 900 and a battalion of guns 300.';

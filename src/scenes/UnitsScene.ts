@@ -69,7 +69,7 @@ function seenIn(type: UnitType, era: string | null): string {
   if (seen) return seen;
   const battles = battlesOf(era); // those on the list of battles for now
   const names = battles.filter((b) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)].some((u) => u.type === type)).map((b) => b.title);
-  if (!names.length) return 'The tutorial, and some random battles';
+  if (!names.length) return 'The tutorial';
   if (names.length === battles.length) return era ? 'Every battle of this era' : 'Every battle';
   return names.length > 5 ? `${names.length} of the ${battles.length} battles` : names.join(', ');
 }

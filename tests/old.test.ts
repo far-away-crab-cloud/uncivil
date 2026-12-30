@@ -14,7 +14,6 @@ import { battleAsSaved, endOf, Player, Recorder, type Replay } from '../src/repl
 import { readReplay, replayCode } from '../src/replays';
 import { readSave } from '../src/saves';
 import { findBattle } from '@setting/scenario/index';
-import { randomBattle, randomBattleId } from '@setting/scenario/random';
 import { TITLE } from '@setting/title';
 import { notOurs } from '../src/war/title';
 import { playOut, start } from './playOut';
@@ -94,10 +93,6 @@ describe('a replay from before night fell', () => {
     const r = new Recorder(s, { battle: id, mode: 'watch', annihilation: false, advanced: s.scenario.advanced!, build: 'test' }).finish(null, 1);
     expect(new Player(r).begin()!.scenario.nights).toEqual([14, 15, 16]);
     expect(new Player({ ...r, fires: 4 }).begin()!.scenario.nights).toEqual([14]);
-    const n = Array.from({ length: 100 }, (_, i) => i + 1).find((x) => randomBattle(x).nights)!;
-    const random = new Recorder(start(randomBattle(n), 'standard', 1), { battle: randomBattleId(n), mode: 'watch', annihilation: false, advanced: [], build: 'test' }).finish(null, 1);
-    expect(new Player(random).begin()!.scenario.nights).toEqual(randomBattle(n).nights);
-    expect(new Player({ ...random, fires: 4 }).begin()!.scenario.nights).toBeUndefined();
   });
 });
 
@@ -136,18 +131,12 @@ describe('a replay from before the weather changed', () => {
   });
 
   it('has none, and one of today has the same as the battle', () => {
-    for (const id of ['atlanta-1864', randomBattleId(3)]) {
+    for (const id of ['atlanta-1864', 'gettysburg-1863']) {
       const r = record(id);
       expect(r.fires).toBe(59);
       expect(new Player(r).begin()!.sky).toEqual(start(findBattle(id)!, 'standard', 1).sky);
       expect(new Player({ ...r, fires: 6 }).begin()!.sky).toBeUndefined();
     }
-  });
-
-  it('rains all day in the random battles where it did', () => {
-    const wet = Array.from({ length: 300 }, (_, i) => new Player({ ...record(randomBattleId(i + 1)), fires: 6 }).begin()!.scenario).filter((b) => b.storm);
-    expect(wet.length).toBeGreaterThan(20);
-    for (const b of wet) expect([b.storm, b.startFires, b.dryWoods, b.snow || false]).toEqual([{ from: 1, cut: 0.2 }, undefined, undefined, false]);
   });
 });
 
@@ -172,17 +161,6 @@ describe('a replay from before stumps and wire made men easier to hit', () => {
     expect([8, 9].map((fires) => new Player({ ...r, fires: fires as Replay['fires'] }).begin()!.scenario.oldWire)).toEqual([true, undefined]);
     expect([9, 10].map((fires) => new Player({ ...r, fires: fires as Replay['fires'] }).begin()!.scenario.oldShower)).toEqual([true, undefined]);
     expect([10, 11].map((fires) => new Player({ ...r, fires: fires as Replay['fires'] }).begin()!.scenario.oldBlaze)).toEqual([true, undefined]);
-  });
-});
-
-describe('a replay of a random battle from before there was weather', () => {
-  it('has none', () => {
-    const seed = Array.from({ length: 100 }, (_, i) => i + 1).find((n) => randomBattle(n).dryWoods)!;
-    const id = randomBattleId(seed);
-    const s = start(findBattle(id)!, 'standard', 1);
-    const r = new Recorder(s, { battle: id, mode: 'watch', annihilation: false, advanced: s.scenario.advanced!, build: 'test' }).finish(null, 1);
-    expect(new Player(r).begin()!.scenario.dryWoods).toBe(true);
-    expect(new Player({ ...r, fires: 2 }).begin()!.scenario.dryWoods).toBeUndefined();
   });
 });
 

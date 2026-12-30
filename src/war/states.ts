@@ -18,7 +18,7 @@ export interface Where {
   short: string;
 }
 
-/** Null for a random battle, which is nowhere in particular. */
+/** Null for a battle that was nowhere in particular. */
 export function whereFought(battleId: string): Where | null {
   const place = PAPERS[battleId]?.place;
   const state = place?.split(', ').pop();

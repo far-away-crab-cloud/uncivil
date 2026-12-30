@@ -153,7 +153,7 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
         if (linked) linkNote(page);
         top += note.height + 10;
       } else {
-        text(x + 24, top, 'A random battle', 23, '#1d4aa8');
+        text(x + 24, top, 'Not a real battle', 23, '#1d4aa8');
         top += 32 * g;
         text(x + 24, top, 'There is no real battle to compare this one with.', 19, INK, inner - 48);
         top += 30;

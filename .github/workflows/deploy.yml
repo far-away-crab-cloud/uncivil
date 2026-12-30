@@ -1,8 +1,8 @@
 # Tests and builds the game, and publishes the site on GitHub Pages:
 #   /          the last release: the one that GitHub marks Latest, as it was built when it was published
-#   /next/     main, the next version, with saves of its own (src/store.ts)
-#   /macedon/  the second game, from main, with saves of its own
-# A push to main tests it and publishes the site again: /next/ and /macedon/ are new, and the released game is the same as before.
+#   /next/     main, the next version: all eras in one game (game/), with saves of its own (src/store.ts)
+#   /macedon/  nothing any more, but for a file that clears the old game out of browsers that kept it (gone/)
+# A push to main tests it and publishes the site again: /next/ is new, and the released game is the same as before.
 # Publishing a release on GitHub tests its tag, the screen tests too, builds it, and attaches what it built to the release (site.tar.gz).
 # Then main is asked to publish the site, and only unpacks that: it runs no code of a tag.
 # A pull request is tested and built, and publishes nothing.
@@ -107,7 +107,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-  # The whole site in one folder: the released game with its pages, and main's two games in folders of it
+  # The whole site in one folder: the released game with its pages, and main's game in a folder of it
   site:
     name: Build the site
     needs: [test, build]
@@ -152,10 +152,8 @@ jobs:
       - working-directory: next
         run: |
           npm ci --prefer-offline --no-audit --no-fund
-          ROOM=uncivil-next npx vite build --outDir ../released/dist/next
-      # With its own pages for search engines (vite.config.ts)
-      - working-directory: next
-        run: SETTING=macedon npx vite build --outDir ../released/dist/macedon
+          SETTING=game ROOM=uncivil-next npx vite build --outDir ../released/dist/next
+          cp -r gone/. ../released/dist/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: released/dist

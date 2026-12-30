@@ -107,8 +107,8 @@ export function evalFeatures(state: GameState): number[] {
 const danger = (m: number): number => Math.max(0, 1 - m / 0.25);
 
 /**
- * One per measure in evalFeatures, fitted by scripts/evalfit.ts. Only random battles have a special ending, which
- * the fit never sees, so its weight is set by hand.
+ * One per measure in evalFeatures, fitted by scripts/evalfit.ts. The fit never saw a special ending,
+ * so the weight of that is set by hand.
  */
 export const EVAL_WEIGHTS = [2.4, 1.3, 1, 2, 1.9];
 

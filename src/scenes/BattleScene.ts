@@ -124,7 +124,6 @@ import { BATTLES, battleById, type PlayMode } from '@setting/scenario/index';
 import { COMMIT, noteBattle, noteFact, noteReplay } from '../ui/bugReport';
 import { menLost } from '../engine/casualties';
 import { showSummary } from '../ui/summary';
-import { isRandomBattle } from '@setting/scenario/random';
 import { evaluate } from '../engine/eval';
 import type { Film } from '../ui/film';
 import { makeOutlook, type Outlook } from '../ui/outlook';
@@ -164,7 +163,6 @@ import { heldPlaces } from '../ui/heldPlaces';
 import { drawMarkers, drawPlaces, drawUnitOutlines, listenerOf, placesIn, type Marker, type Place } from '../ui/whereabouts';
 import { hazeNow, isHarsh, mire, weatherNow, weatherWords, wetPowder } from '../engine/weather';
 import { withClimate } from '@setting/scenario/climate';
-import { beforeWeather } from '@setting/scenario/random';
 import { WeatherTile } from '../ui/weatherTile';
 import { whereabouts } from '../ui/bubble';
 import { crabPerson, personCard } from '../ui/personCard';
@@ -709,7 +707,7 @@ export class BattleScene extends Phaser.Scene {
       scenario = { ...scenario, turnLimit: Math.min(scenario.turnLimit, scenario.history.times.length) };
     }
     // a battle saved before the weather changed goes on without
-    scenario = this.restore && !this.restore.state.sky ? beforeWeather(scenario) : withClimate(scenario);
+    if (!this.restore || this.restore.state.sky) scenario = withClimate(scenario);
     const campaign = this.campaign ? getCampaign() : null;
     // the campaign rules only count in a campaign
     const replay = this.playMode === 'watch' && getHistorical() && !!scenario.history;
@@ -2100,7 +2098,7 @@ export class BattleScene extends Phaser.Scene {
     const lost = human.length === 1 && human[0] !== res.winner;
     // a medal is for beating the computer, not for two players or for watching
     // and for the real battles only, not random ones. It is saved at once, in case the player leaves before the papers are out
-    const award = human.length === 1 && !lost && !crabbed && !isRandomBattle(this.battleId) ? awardMedal(this.battleId, res.winner, record, this.annihilation) : null;
+    const award = human.length === 1 && !lost && !crabbed ? awardMedal(this.battleId, res.winner, record, this.annihilation) : null;
     putBattleAside(null); // nothing left to resume
     await this.wait(900); // let the capture call or last volley finish
     sfx.play((s, t) => (lost ? s.defeat(t) : s.victory(t)));
@@ -4891,7 +4889,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private starGoals(side: Side): [number, number] | null {
-    return this.onlyHuman() === side && !isRandomBattle(this.battleId) ? goalsFor(this.battleId, side, this.annihilation) : null;
+    return this.onlyHuman() === side ? goalsFor(this.battleId, side, this.annihilation) : null;
   }
 
   /** Pointing at an army's bar says when it breaks, and how much more it can lose before that: and the player's own, what to keep for more stars. */

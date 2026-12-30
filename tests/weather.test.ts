@@ -2,12 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { momentOf, backTo, packState, unpackState } from '../src/engine/keep';
 import { attackRange, computeDamage, createGame, endTurn, spotter, stepCost } from '../src/engine/rules';
 import type { GameState, Scenario, Weather } from '../src/engine/types';
-import { chances, drift, effects, firstWeather, hourOf, isDamp, NEXT, temperature, turnWeather, warmth, WEATHER, WEATHERS } from '../src/engine/weather';
+import { chances, drift, effects, firstWeather, isDamp, NEXT, temperature, turnWeather, warmth, WEATHER, WEATHERS } from '../src/engine/weather';
 import { canBurn } from '../src/engine/wildfire';
 import { climateOf, STATIONS, withClimate, type StationId } from '@setting/scenario/climate';
 import { conditions } from '../src/war/conditions';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
-import { DRY_CHANCE, randomBattle } from '@setting/scenario/random';
 import { REAL_WEATHER } from '@setting/scenario/realWeather';
 
 const battle = (id: string) => withClimate(BATTLES.find((b) => b.id === id)!);
@@ -236,40 +235,8 @@ describe('historical mode', () => {
   });
 });
 
-describe('random battles', () => {
-  const battles = Array.from({ length: 600 }, (_, i) => randomBattle(i + 1));
-
-  it('are dry in some, never in the snow, and start in weather that the place and the hour can have', () => {
-    const open = battles.filter((b) => !b.snow);
-    expect(Math.abs(open.filter((b) => b.dryWoods).length / open.length - DRY_CHANCE)).toBeLessThan(0.06);
-    expect(battles.filter((b) => b.dryWoods && b.snow)).toEqual([]);
-    for (const b of battles) {
-      expect(chances(b, hourOf({ scenario: b, turn: 1 } as GameState))[b.startWeather!], b.title).toBeGreaterThan(0);
-      expect(createGame(b, 5).sky!.weather).toBe(b.startWeather);
-    }
-    expect(new Set(battles.map((b) => b.startWeather)).size).toBeGreaterThanOrEqual(5);
-  });
-
-  it('are the same every time', () => {
-    for (const n of [7, 22]) expect([randomBattle(n).startWeather, randomBattle(n).climate, randomBattle(n).dryWoods]).toEqual([battles[n - 1].startWeather, battles[n - 1].climate, battles[n - 1].dryWoods]);
-  });
-
-  it('say everything that was rolled in their description, and what matters in the orders', () => {
-    for (const b of battles) {
-      const says = conditions(b);
-      expect(says).toContain(`${WEATHER[b.startWeather!].name} to begin with`);
-      expect(says).toContain(b.climate!.city);
-      expect(/woods are dry/.test(says), b.title).toBe(!!b.dryWoods);
-      expect(/on fire already/.test(says), b.title).toBe(!!b.startFires);
-      expect(/Snow lies/.test(says), b.title).toBe(!!b.snow);
-      for (const orders of [b.briefing.union, b.briefing.confederate].map((o) => o.join())) {
-        expect(/woods are dry/.test(orders)).toBe(!!b.dryWoods);
-        expect(/raining|thunderstorm|fog|snowing/.test(orders), b.title).toBe(!['clear', 'cloudy'].includes(b.startWeather!));
-      }
-    }
-  });
-
-  it('do not start in the rain with something on fire', () => {
+describe('a battle with something on fire at the start', () => {
+  it('does not start in the rain', () => {
     const sc = { ...battle('petersburg-1864'), climate: climateOf('mobile', 6), startFires: [{ x: 0, y: 0 }] } as Scenario;
     for (let i = 0; i < 100; i++) expect(WEATHER[firstWeather(sc, 14, i / 100)].damp).toBeFalsy();
   });

@@ -71,7 +71,7 @@ export function climateOf(id: StationId, month: number): Climate {
 /** The month (0-11) that a battle was fought in. */
 export const monthOf = (date: string): number => MONTHS.findIndex((m) => date.startsWith(m.slice(0, 3)));
 
-/** The battle with weather that changes. A random battle has a climate already, and a lesson goes as planned. */
+/** The battle with weather that changes. One may have a climate of its own already, and a lesson goes as planned. */
 export function withClimate(sc: Scenario): Scenario {
   if (sc.climate || sc.tutorial) return sc;
   const id = BY_BATTLE[sc.id] ?? BY_STATE[whereFought(sc.id)?.short ?? ''];

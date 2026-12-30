@@ -15,7 +15,7 @@ import type { Scenario, Side, Terrain, UnitType } from '../src/engine/types';
 import { lineageName, MAX_STARS, STAR_DAMAGE, VETERAN_BONUS, VETERAN_COVER, VETERAN_REPLY } from '../src/engine/veterans';
 import { LOSS_POINTS, WIN_POINTS } from '../src/campaign';
 import { CHANGE, NEXT, WEATHER, WEATHERS } from '../src/engine/weather';
-import { STATIONS, withClimate } from '@setting/scenario/climate';
+import { withClimate } from '@setting/scenario/climate';
 import { outlookOf } from '../src/war/conditions';
 import { BATTLES } from '@setting/scenario/index';
 import { turnsInWords } from '../src/war/nights';
@@ -231,7 +231,6 @@ export const TABLES: Record<string, () => string> = { 'The brigades, guns and sh
 /** Every number in the text that is a constant in the code, in the words it has there. */
 export const FACTS: string[] = [
   `Each round there is a ${pct(CHANGE)} chance for each change that the table allows`,
-  `near one of the ${Object.keys(STATIONS).length} cities that the weather of the battles is taken from`,
   `Each point of toughness takes ${pct(TOUGH)} off`,
   `up to ${pct(HIT_LUCK)} more or less`,
   `fires back with ${pct(SIMULTANEOUS_FIRE)} of the health it had before the hit`,

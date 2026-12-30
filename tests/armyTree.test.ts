@@ -3,7 +3,6 @@ import { createGame } from '../src/engine/rules';
 import { lineageOf } from '../src/engine/veterans';
 import { armyTree } from '../src/war/armyTree';
 import { BATTLES } from '@setting/scenario/index';
-import { randomBattleById, randomBattleId } from '@setting/scenario/random';
 
 const battle = (id: string) => createGame(BATTLES.find((b) => b.id === id)!, 1);
 const unitsOf = (rows: ReturnType<typeof armyTree>) => rows.flatMap((r) => (r.kind === 'unit' ? [r] : []));
@@ -59,15 +58,5 @@ describe('the Units tab', () => {
     expect(row(3)).toMatchObject({ veteran: 3, news: { text: 'Gained a veteran star: takes 5% less damage', good: true } });
     s.units = s.units.filter((u) => u !== brigade);
     expect(row(0)).toMatchObject({ veteran: 0, state: 'Eliminated', news: { text: 'Lost its 2 veteran stars', good: false } });
-  });
-
-  it('puts all units of a random battle under its general', () => {
-    const s = createGame(randomBattleById(randomBattleId(7, {})), 1);
-    for (const side of ['union', 'confederate'] as const) {
-      const rows = armyTree(s, side);
-      expect(rows[0].kind).toBe('command');
-      expect(unitsOf(rows).length).toBeGreaterThan(3);
-      expect(unitsOf(rows).every((r) => r.depth > 0)).toBe(true);
-    }
   });
 });
