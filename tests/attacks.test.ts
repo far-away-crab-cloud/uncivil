@@ -62,6 +62,18 @@ describe.each(SIDES)('The plan of attack of the computer as %s', (side) => {
     expect(nextAIAction(s)).toMatchObject({ unitId: 'rider', then: 'work', work: 'dismount', to: { x: 6, y: 3 } });
   });
 
+  it('has riders get down on a place they keep, once the enemy comes near and before he is there', () => {
+    const foe = otherSide(side);
+    const ridge = { id: 'ridge', name: 'ridge', x: 1, y: 3, owner: side, capturedBy: foe };
+    const at = (x: number) => {
+      const s = field(open, [u('rider', side, 1, 3, 'cavalry'), u('foe', foe, x, 3)], { objectives: [ridge], advanced: ['dismount'] });
+      s.active = side;
+      return nextAIAction(s);
+    };
+    expect(at(6)).toMatchObject({ unitId: 'rider', then: 'work', work: 'dismount', to: { x: 1, y: 3 } });
+    for (const x of [2, 3, 14]) expect(at(x)?.then, `${x}`).not.toBe('work');
+  });
+
   it('uses none of the luck of the battle, and says the same when asked again', () => {
     const s = line(side);
     const luck = s.rngState;
