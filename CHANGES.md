@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.23.0
+
+- **New strategy: center and one wing.** An attacker without much cavalry hits the middle of the enemy line with his strongest units and one end of it with a wing, both at the same time.
+
 ## 2.22.0
 
 - **New strategy: shifts on the wall.** In a siege, worn units on the wall change places with fresh ones from inside the city.

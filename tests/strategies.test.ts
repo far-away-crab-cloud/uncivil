@@ -10,7 +10,7 @@ import { GIVE_CUT, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BEING, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
 import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -207,9 +207,9 @@ describe('The reserve strike', () => {
     expect(Object.values(d.tasks).filter((t) => t.as === 'reserve')).toHaveLength(2);
     s.turn = 5; // nobody has met the enemy yet: the turns of waiting have not begun
     expect(design(s).strategy).toMatchObject({ go: false, who: d.strategy!.who });
-    expect(design(battle([...eight(3).slice(0, 7), ...line(14)])).strategy).toBeUndefined();
+    expect(design(battle([...eight(3).slice(0, 7), ...line(14)])).strategy?.id).not.toBe('reserve');
     // nor when he needs every man at the front
-    expect(design(battle([...eight(3), ...line(14), guard('more', 15, 6)])).strategy).toBeUndefined();
+    expect(design(battle([...eight(3), ...line(14), guard('more', 15, 6)])).strategy?.id).not.toBe('reserve');
   });
 
   it('strikes together where the line is worn', () => {
@@ -857,6 +857,42 @@ describe('Forcing a crossing', () => {
   });
 });
 
+describe('The center and one wing', () => {
+  const his = [2, 3, 4, 5, 6, 7, 8].map((y, i) => guard(`g${i}`, 14, y));
+  const army = (n = 10, foes: UnitSpec[] = his) => battle([...Array.from({ length: n }, (_, i) => man(`f${i}`, US, 12, 1 + i)), ...foes, guard('last', 20, 6)]);
+  const blows = (s: GameState) => {
+    const d = design(s);
+    const at = Object.values(d.tasks).filter((t) => t.as === 'strike').map((t) => t.place);
+    return { id: d.strategy?.id, go: d.strategy?.go, who: d.strategy?.who, tasks: d.tasks, at: [...new Set(at)] };
+  };
+
+  it('strikes one end and the middle at the same time, a third of the army at each', () => {
+    const d = blows(army());
+    expect(d).toMatchObject({ id: 'center', go: false });
+    expect(d.who).toHaveLength(Math.ceil(10 / CENTER.wing));
+    const end = d.tasks[d.who![0]].place;
+    expect(['g0', 'g6']).toContain(end);
+    expect(d.at).toHaveLength(2);
+    const [middle] = d.at.filter((id) => id !== end);
+    expect(['g1', 'g2', 'g3', 'g4', 'g5']).toContain(middle);
+    expect(Object.values(d.tasks).filter((t) => t.place === middle)).toHaveLength(Math.ceil(10 / CENTER.middle));
+  });
+
+  it('goes on to the place with everybody once one of the two is worn', () => {
+    const s = army();
+    const { tasks, who } = blows(s);
+    const end = the(s, tasks[who![0]].place);
+    for (const e of s.units.filter((x) => x.side === THEM && manhattan(x, end) <= CENTER.stretch)) e.hp = CENTER.worn - 10;
+    s.turn = 2;
+    expect(blows(s)).toMatchObject({ id: 'center', go: true, at: [] });
+  });
+
+  it('is not for a few, nor against a short line', () => {
+    expect(blows(army(5)).id).not.toBe('center');
+    expect(blows(army(10, his.slice(2, 5))).id).not.toBe('center');
+  });
+});
+
 describe('Mobile defense', () => {
   const army = (foes: [number, number][], more: Partial<Scenario> = {}, ours = 6) =>
     battle([...Array.from({ length: ours }, (_, i) => post(`h${i}`, 14, 2 + i)), ...foes.map(([x, y], i) => man(`e${i}`, THEM, x, y))], { objectives: [camp], ...more });
@@ -998,6 +1034,11 @@ describe('STRATEGIES.md and the game', () => {
     `with ${SHIFTS.worn} health or less, for one with at least ${SHIFTS.gain} more that is no more than ${SHIFTS.turns} turns away`,
     `no more than a ${['', '', 'half', 'third', 'quarter'][SHIFTS.share]} of those on the wall in one turn`,
     `about ${SHIFTS.behind} tiles from the enemy`,
+    `at least ${CENTER.army} attacking units with fewer than ${FLANK.riders} cavalry units (with more, pin and flank is better), at least ${CENTER.least} times as strong as the whole enemy line, against a line at least ${CENTER.long} tiles long`,
+    `Only enemies within ${CENTER.apart} tiles of another one count as the line`,
+    `at least as strong as the enemies, who average more than ${CENTER.worn} health`,
+    `the ${['', '', 'half', 'third', 'quarter'][CENTER.wing]} of the army closest to the end`,
+    `the strongest ${['', '', 'half', 'third', 'quarter'][CENTER.middle]} of the others`,
     `at least ${NARROWS.odds} times as strong as ours, and every route from his units to the objectives we defend goes through a gap of ${NARROWS.width} tiles at most, at least ${NARROWS.away} tiles from those objectives`,
     `at least ${NARROWS.ranks} free units for each tile of the gap`,
     `at least ${MOBILE.force} free units, a line ${MOBILE.least} to ${MOBILE.most} times as strong as the enemy's and on average at least as fast as his, and no enemy within ${MOBILE.clear} tiles`,

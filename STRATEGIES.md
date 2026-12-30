@@ -236,6 +236,18 @@ For the garrison of a city under siege. Worn units on the wall change places wit
 - **The reserve:** units without a part in this go wherever help is needed, as in any defense.
 - **There is no trigger.** It goes on as long as the wall has somebody on it.
 
+### Center and one wing
+
+The strongest units attack the middle of the enemy line while a wing attacks one end of it at the same time, so the enemies in between are hit from two sides. Jomini calls it the most reasonable order of all. Examples: Wagram, Ligny. (XXXI)
+
+- **Fits:** at least 6 attacking units with fewer than 3 cavalry units (with more, pin and flank is better), at least 0.7 times as strong as the whole enemy line, against a line at least 4 tiles long. Only enemies within 2 tiles of another one count as the line. What matters is the strength at the two spots: at each we are at least as strong as the enemies, who average more than 60 health.
+- **The wing:** the third of the army closest to the end it goes for, the one where it has the bigger advantage. It doesn't change, and a commander who fights in person isn't part of it.
+- **The middle:** the strongest third of the others goes for the weakest spot of the line between its two ends.
+- **Everyone else** goes for the place, and keeps the rest of the enemy line busy.
+- **Trigger:** the enemies at one of the two spots average 60 health or less, or are gone. The wait limit counts from when one of our units is next to an enemy.
+- **Not picked** by an army that is strong enough for a [reserve strike](#reserve-strike).
+- **Then** everyone goes for the place.
+
 ### Mobile defense
 
 For a defender on open ground. Half of the free units hold the enemy and give ground, and once he has come forward the whole force strikes one part of him together, while he is still fresh. (FM 3-90, 10-2 to 10-4, 10-30 and 10-34)
@@ -351,7 +363,6 @@ For armies that meet with no objective to take, which have no strategy at all so
 
 For an attacker without the cavalry for pin and flank:
 
-- **Center and one wing:** the strongest units attack the middle while a wing attacks one end of the line at the same time. Jomini calls it the most reasonable order of all: the enemies in between are hit from two sides. Unlike the converging advance, it can start after the fighting has begun. (XXXI; Wagram, Ligny)
 - **Attack in echelon:** the army attacks from one end to the other, one part after the next, with the later parts going where the enemy line has thinned out. The first parts are bait: they draw his reserves to them, and lose the most. Longstreet and Hill did this on the second day of Gettysburg. It needs close timing, and seldom worked: for whole armies in the Civil War, 2 times in 11. (Salada and Wedo)
 
 For a defender who doesn't want to wait for a counterstroke that may never come:
