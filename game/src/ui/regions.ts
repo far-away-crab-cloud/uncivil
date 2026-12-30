@@ -9,3 +9,4 @@ export type RegionId = string;
 
 export let COUNTRY = ofEra(ancient.COUNTRY, civil.COUNTRY);
 onEra(() => (COUNTRY = ofEra(ancient.COUNTRY, civil.COUNTRY)));
+export const COUNTRIES = [...ancient.COUNTRIES, ...civil.COUNTRIES];

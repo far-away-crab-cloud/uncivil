@@ -20,3 +20,6 @@ export type RegionId = keyof typeof REGIONS;
 
 /** The small map in the corner: from Spain to India. */
 export const COUNTRY = { west: -10, east: 76, south: 10, north: 50, url: new URL('../assets/campaign/country.png', import.meta.url).href };
+
+/** Every such map of the game: one for each era. */
+export const COUNTRIES = [COUNTRY];

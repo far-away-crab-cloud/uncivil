@@ -7,7 +7,7 @@ import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { campaignOf, chooseCampaign, getCampaign, lockedBy, LOSS_POINTS, marching, nextBattle, nextPlan, openBattles, openIn, planSide, restartWar, standing, startCampaign, takeUpWar, theaterOf, victories, warSoFar, warStep, WIN_POINTS, type Campaign } from '../campaign';
 import type { Side } from '../engine/types';
-import { battlesIn, planOf, plansFor, spanOf, WAR, WAR_ORDER, type Plan } from '../war/campaigns';
+import { battlesIn, campaignList, listLines, planOf, spanOf, WAR, WAR_ORDER, type Listed, type Plan } from '../war/campaigns';
 import { HANDOVERS } from '@setting/scenario/openings';
 import { notOffered } from '@setting/scenario/openPlans';
 import { starsIn, wonOrLost } from '../medals';
@@ -17,16 +17,18 @@ import { playOpening } from '../ui/interlude';
 import { drawBackdrop, drawHeading } from '../ui/menu';
 import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
 import { campaignPages, showPapers } from '../ui/newspaper';
-import { phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
+import { phoneBar, phoneScreen, together, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
 import { getAdvanced, getAnnihilation, watchRules } from '../ui/settings';
-import { INK, INK_NUM, lettering, SIDE_COLORS } from '../ui/theme';
+import { INK, INK_NUM, lettering } from '../ui/theme';
 import { campaignState, fought } from '../ui/campaignWords';
 import { drawTimeline } from '../ui/timeline';
 import { onTap } from '../ui/touch';
-import { drawWarMap, loadMaps, MAP_H, MAP_W, MARKER_FRAME, MARKERS_KEY, MARKERS_URL, type MapMarker, type MarkerState } from '../ui/warMap';
-import { makeButton, markButton, panel } from '../ui/widgets';
+import { drawWarMap, loadMaps, MAP_H, MAP_W, MARKER_FRAME, MARKERS_KEY, MARKERS_URL, sideBadge, type MapMarker, type MarkerState } from '../ui/warMap';
+import { loadFlags, makeSideFlag } from '../ui/flags';
+import { peopleOf } from '../war/peoples';
+import { makeButton, makeScrollbar, panel } from '../ui/widgets';
 import { onAction, type Heard } from '../ui/controls';
-import { SIDES, SIDE, otherSide, sideIn, tabOf } from '../engine/sides';
+import { enterEra, SIDES, SIDE, otherSide, sideIn } from '../engine/sides';
 import { FIRST, forBoth, sidesWith, sidesWithIn } from '../engine/sides';
 
 const GREY = '#55607f';
@@ -41,11 +43,23 @@ const SIDE_X = MAP.x + MAP_W + 14;
 const TABS = { order: 'In order', map: 'The map', timeline: 'Timeline', battles: 'Battles' } as const;
 type Tab = keyof typeof TABS;
 
-/** A side's campaigns as the list has them: only those on offer. */
-const listed = (side: Side): Plan[] => plansFor(side);
+/** The campaign to show when none was asked for: the one in progress, or the next in the story of the one that is over, or else the first of the list. */
+function toShow(): string {
+  const now = getCampaign();
+  if (marching()) return WAR;
+  if (now && !notOffered(now.plan)) return nextBattle(now) ? now.plan : nextPlan(planSide(now)) ?? now.plan;
+  return campaignList()[0]?.plan.id ?? WAR;
+}
 
-/** The campaign to show for a side when none was asked for: the next in its story, or else the first in its list. */
-const firstOf = (side: Side): string => nextPlan(side) ?? listed(side)[0]?.id ?? WAR;
+/** The list: how high a line with a name of a war is, and the least and the most for one with campaigns. */
+interface ListLook {
+  across: number;
+  head: number;
+  least: number;
+  most: number;
+  size: number;
+  phone: boolean;
+}
 
 /** A campaign as it stands. The whole war is made up of `side`'s campaigns. */
 const progressOf = (plan: string, side: Side): Campaign | null => (plan === WAR ? warSoFar(side) : campaignOf(plan));
@@ -56,19 +70,21 @@ function stateOf(plan: Plan, side: Side): string {
     const step = warStep(side);
     if (step) return `Campaign ${step.at} of ${WAR_ORDER[side].length}`;
   }
-  const after = lockedBy(plan.id);
+  const after = lockedBy(plan.id) && planOf(lockedBy(plan.id)!);
   const c = progressOf(plan.id, side);
   const winner = c && !nextBattle(c) ? standing(c).winner : undefined;
   const over = !c || winner === undefined ? null : !c.side ? 'Finished' : !winner ? 'Finished, a draw' : winner === c.side ? '★ Finished, won' : '✕ Finished, lost';
-  return campaignState({ lockedAfter: after && `${planOf(after).army} ${planOf(after).numeral}`.trim(), begun: !!c, over });
+  return campaignState({ lockedAfter: after && (after.army === plan.army && after.numeral ? after.numeral : `${after.army} ${after.numeral}`.trim()), begun: !!c, over });
 }
 
 /** Choose a campaign: the list, and for each a map with the battles fought and the next one (in gray while it is locked), or the timeline of them all. */
 export class CampaignsScene extends Phaser.Scene {
   private picked = WAR;
-  /** Whose campaigns are listed. */
+  /** Whose the campaign shown is, or who leads the whole war. */
   private side: Side = FIRST;
   private tab: Tab = 'map';
+  /** The first line of the list in view, or null until it is known where the campaign shown is. */
+  private listTop: number | null = null;
   private page: Phaser.GameObjects.GameObject[] = [];
   private lens: Phaser.Cameras.Scene2D.Camera | null = null;
   private phone: PhoneScreen | null = null;
@@ -86,6 +102,7 @@ export class CampaignsScene extends Phaser.Scene {
 
   preload() {
     loadMaps(this);
+    loadFlags(this);
     if (!this.textures.exists(MARKERS_KEY)) this.load.spritesheet(MARKERS_KEY, MARKERS_URL, { frameWidth: MARKER_FRAME, frameHeight: MARKER_FRAME });
   }
 
@@ -97,10 +114,8 @@ export class CampaignsScene extends Phaser.Scene {
     this.sure = false;
     this.opened = data?.opened ?? !!data?.plan;
     this.tab = data?.tab ?? 'map';
-    const now = getCampaign();
-    this.side = data?.side ?? (data?.plan ? planOf(data.plan).side : null) ?? planSide(now);
-    const asked = data?.plan && !notOffered(data.plan) ? data.plan : null;
-    this.picked = asked ?? (now && nextBattle(now) && !notOffered(now.plan) && planSide(now) === this.side ? now.plan : (marching()?.side === this.side ? WAR : firstOf(this.side)));
+    this.listTop = null;
+    this.look(data?.plan && !notOffered(data.plan) ? data.plan : toShow(), data?.side ?? marching()?.side);
     if (this.picked === WAR && !data?.tab) this.tab = 'order';
     const phone = (this.phone = phoneScreen(this, () => ({ plan: this.picked, side: this.side, opened: this.opened, tab: this.tab })));
     drawBackdrop(this, phone);
@@ -123,9 +138,11 @@ export class CampaignsScene extends Phaser.Scene {
     });
     const step = (by: number) => (ev: Heard) => {
       ev.preventDefault(); // or the page scrolls as well
-      const plans = listed(this.side);
-      const i = Phaser.Math.Clamp(plans.findIndex((p) => p.id === this.picked) + by, 0, plans.length - 1);
-      if (!phone && !this.started && plans[i].id !== this.picked) this.go(phone, { plan: plans[i].id });
+      const all = campaignList();
+      const next = all[all.findIndex((l) => this.shows(l)) + by];
+      if (phone || this.started || !next) return;
+      this.listTop = null; // it may be out of view
+      this.go(phone, { plan: next.plan.id, side: next.side });
     };
     onAction(this, 'up', step(-1));
     onAction(this, 'down', step(1));
@@ -137,11 +154,22 @@ export class CampaignsScene extends Phaser.Scene {
     this.lens?.setVisible(!this.started && !this.optionsOpen());
   }
 
-  private go(phone: PhoneScreen | null, to: { plan?: string; opened?: boolean; tab?: Tab }) {
+  /** Turn to a campaign. Its two sides and its ground are those of its war. */
+  private look(plan: string, side?: Side) {
+    this.picked = plan;
+    this.side = planOf(plan).side ?? side ?? this.side;
+    enterEra(this.side);
+  }
+
+  private shows(l: Listed): boolean {
+    return l.plan.id === this.picked && l.side === this.side;
+  }
+
+  private go(phone: PhoneScreen | null, to: { plan?: string; side?: Side; opened?: boolean; tab?: Tab }) {
     // after this click has run its course: the page under it is about to go
     this.time.delayedCall(0, () => {
       const was = this.picked;
-      this.picked = to.plan ?? this.picked;
+      if (to.plan) this.look(to.plan, to.side);
       this.opened = to.opened ?? this.opened;
       this.tab = to.tab ?? this.tab;
       // the whole war opens on its campaigns, and nothing else has that page
@@ -151,23 +179,40 @@ export class CampaignsScene extends Phaser.Scene {
     });
   }
 
-  /** Go over to the other side's campaigns: to the one being played, if it is among them, or the next in its story. */
-  private turnTo(phone: PhoneScreen | null, side: Side) {
-    if (side === this.side) return;
-    const now = getCampaign();
-    this.side = side;
-    this.go(phone, { plan: now && nextBattle(now) && !notOffered(now.plan) && planSide(now) === side ? now.plan : firstOf(side) });
-  }
-
-  /** The two tabs over the list. The one shown has a gold frame. */
-  private sideTabs(phone: PhoneScreen | null, x: number, y: number, w: number, h: number) {
-    const gap = phone ? 20 : 8;
-    const each = (w - gap) / 2;
-    SIDES.forEach((side, i) => {
-      const at = x + i * (each + gap);
-      makeButton(this, at, y, each, h, tabOf(side), () => this.turnTo(phone, side), { look: SIDE[side].look, fontSize: phone ? 26 : 15 });
-      if (side === this.side) markButton(this.add.graphics(), at, y, each, h);
-    });
+  /** The campaigns of all wars, each war's under its name. It scrolls when they do not all fit. */
+  private drawList(x: number, y: number, w: number, h: number, look: ListLook, pick: (l: Listed) => void) {
+    const lines = listLines(look.across);
+    const heads = lines.filter((l) => typeof l === 'string').length;
+    const rowH = Phaser.Math.Clamp((h - heads * look.head) / (lines.length - heads), look.least, look.most);
+    const fits = heads * look.head + (lines.length - heads) * rowH <= h + 1;
+    const visible = fits ? lines.length : Math.floor(h / rowH);
+    const room = w - (fits ? 0 : 46);
+    const gap = look.phone ? 9 : 4;
+    const each = (room - (look.across - 1) * gap) / look.across;
+    const holder = this.add.container(0, 0);
+    const show = (top: number) => {
+      this.listTop = top;
+      holder.removeAll(true);
+      holder.add(
+        together(this, () => {
+          let ly = y;
+          for (const line of lines.slice(top)) {
+            const high = typeof line === 'string' ? look.head : rowH;
+            if (ly + high > y + h + 1) break;
+            if (typeof line === 'string') this.text(x + 4, ly + high / 2 + 1, line, look.size * 1.05, '#1d4aa8', 'bold').setOrigin(0, 0.5);
+            else line.forEach((l, i) => this.row(l, x + i * (each + gap), ly, each, rowH - gap, look, () => pick(l)));
+            ly += high;
+          }
+        }),
+      );
+    };
+    const last = Math.max(0, lines.length - visible);
+    const at = lines.findIndex((l) => typeof l !== 'string' && l.some((one) => this.shows(one)));
+    const start = Math.min(last, this.listTop ?? Math.max(0, at - Math.floor(visible / 2)));
+    show(start);
+    if (fits) return;
+    const over = () => !look.phone && this.input.activePointer.worldX > x + w;
+    makeScrollbar(this, x + room + 8, y, h, { total: lines.length, visible, drag: room, paused: over, onScroll: show }).scrollTo(start);
   }
 
   private draw(phone: PhoneScreen | null) {
@@ -186,9 +231,9 @@ export class CampaignsScene extends Phaser.Scene {
     return this.add.text(x, y, text, { ...lettering(size, style), color, lineSpacing: 3 });
   }
 
-  /** One campaign in the list: its name, when it was, and how far it has got. */
-  private row(plan: Plan, x: number, y: number, w: number, h: number, size: number, pick: () => void) {
-    const picked = plan.id === this.picked;
+  /** One campaign in the list: its army's flag and mark, its name, when it was, and how far it has got. */
+  private row({ plan, side }: Listed, x: number, y: number, w: number, h: number, { size, phone }: ListLook, pick: () => void) {
+    const picked = this.shows({ plan, side });
     const locked = closed(plan.id);
     const plain = 0xd9e2f7;
     const fill = (over: boolean) => box.setFillStyle(picked ? 0xffd84a : over ? 0xfff0a0 : plain, picked || over ? 1 : 0.55);
@@ -202,12 +247,19 @@ export class CampaignsScene extends Phaser.Scene {
     });
     // the battles fought, of all it has: 1/7, and 0/8 before it is begun
     const battles = battlesIn(plan.id);
-    const c = progressOf(plan.id, this.side);
+    const c = progressOf(plan.id, side);
+    const k = phone ? 1.7 : 1;
+    const flag = makeSideFlag(this, side, x + 6 * k, y + h / 2 - 12.5 * k, peopleOf(plan, side)) as Phaser.GameObjects.Image;
+    flag.setScale(flag.scale * k);
+    const left = x + 40 * k;
+    const room = w - 46 * k;
+    const badge = phone ? 22 : 13;
+    sideBadge(this, x + w - 6 * k - badge / 2, y + h * 0.31, side, badge);
     const count = fought(battles.filter((b) => c?.results[b.id]).length, battles.length);
-    const name = this.text(x + 10, y + h * 0.31, `${plan.name} (${count})`, size, locked ? GREY : INK, 'bold').setOrigin(0, 0.5);
-    name.setScale(Math.min(1, (w - 20) / name.width));
-    const says = this.text(x + 10, y + h * 0.72, `${spanOf(plan.id)}  ·  ${stateOf(plan, this.side)}`, size * 0.8, GREY).setOrigin(0, 0.5);
-    says.setScale(Math.min(1, (w - 20) / says.width));
+    const name = this.text(left, y + h * 0.31, `${plan.name} (${count})`, size, locked ? GREY : INK, 'bold').setOrigin(0, 0.5);
+    name.setScale(Math.min(1, (room - badge - 6) / name.width));
+    const says = this.text(left, y + h * 0.72, `${spanOf(plan.id)}  ·  ${stateOf(plan, side)}`, size * 0.8, GREY).setOrigin(0, 0.5);
+    says.setScale(Math.min(1, room / says.width));
   }
 
   /** The battles on the map: those fought, and those that can be fought next. All of them with the option for it. */
@@ -334,11 +386,7 @@ export class CampaignsScene extends Phaser.Scene {
 
   private drawDesktop() {
     panel(this, LIST.x, LIST.y, LIST.w, LIST.h);
-    const plans = listed(this.side);
-    const top = LIST.y + 54;
-    const rowH = Math.min(48, (LIST.h - 68) / plans.length);
-    this.sideTabs(null, LIST.x + 17, LIST.y + 15, LIST.w - 34, 30);
-    plans.forEach((p, i) => this.row(p, LIST.x + 14, top + i * rowH, LIST.w - 28, rowH - 4, 16, () => this.go(null, { plan: p.id })));
+    this.drawList(LIST.x + 12, LIST.y + 12, LIST.w - 24, LIST.h - 24, { across: 1, head: 25, least: 44, most: 52, size: 16, phone: false }, (l) => this.go(null, { plan: l.plan.id, side: l.side }));
 
     panel(this, BOX.x, BOX.y, BOX.w, BOX.h);
     (Object.keys(TABS) as Tab[]).filter((tab) => tab !== 'order' || this.picked === WAR).forEach((tab, n) => makeButton(this, MAP.x + n * 130, BOX.y + 11, 122, 32, TABS[tab], () => this.go(null, { tab }), { look: tab === this.tab ? 'gold' : 'cream', fontSize: 15 }));
@@ -462,17 +510,8 @@ export class CampaignsScene extends Phaser.Scene {
     const w = phone.w - 20;
     const h = PHONE_BOTTOM - PHONE_TOP;
     panel(this, x, PHONE_TOP, w, h);
-    // down the left column, then the right
-    const plans = listed(this.side);
-    const rows = Math.ceil(plans.length / 2);
-    const tabs = 80;
-    // a tablet has the room for taller rows: down to the foot of the page
-    const rowH = Math.min(130, (h - 28 - tabs) / rows);
-    const cell = (w - 32) / 2;
-    // both over the left column: one over each, they would look like the headings of the two
-    this.sideTabs(phone, x + 16, PHONE_TOP + 16, cell - 10, 66);
-    this.text(x + 16 + cell + 10, PHONE_TOP + 49, `${tabOf(this.side)}: ${plans.length} ${plans.length === 1 ? 'campaign' : 'campaigns'}`, 26, SIDE_COLORS[this.side].css, 'bold').setOrigin(0, 0.5);
-    plans.forEach((p, i) => this.row(p, x + 16 + Math.floor(i / rows) * cell, PHONE_TOP + 14 + tabs + (i % rows) * rowH, cell - 10, rowH - 9, 26, () => this.go(phone, { plan: p.id, opened: true })));
+    // two to a line, which are mostly the two sides of the same battles. A tablet has the room for taller ones
+    this.drawList(x + 16, PHONE_TOP + 14, w - 32, h - 28, { across: 2, head: 36, least: 68, most: 130, size: 26, phone: true }, (l) => this.go(phone, { plan: l.plan.id, side: l.side, opened: true }));
   }
 
   private drawPhoneTimeline(phone: PhoneScreen) {

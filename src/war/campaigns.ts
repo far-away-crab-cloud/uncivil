@@ -2,8 +2,10 @@
 // which leads through all of a side's campaigns (WAR_ORDER).
 
 import { yearName, yearOf } from '../engine/clock';
+import { otherSide } from '../engine/sides';
 import type { Scenario, Side } from '../engine/types';
 import { BATTLES } from '@setting/scenario/index';
+import { ERAS as NAMED } from '@setting/scenario/eras';
 import { notOffered } from '@setting/scenario/openPlans';
 import { PLANS, WAR_ORDER, YEAR_ONE } from '@setting/scenario/plans';
 
@@ -35,9 +37,36 @@ export const battlesFor = (id: string, side: Side | null | undefined): Scenario[
 
 /** The battles of a campaign by date, without any that are not in the game yet. */
 export const battlesIn = (id: string): Scenario[] => {
-  const { battles } = planOf(id);
-  return battles ? BATTLES.filter((b) => battles.includes(b.id)) : BATTLES;
+  const { battles, of } = planOf(id);
+  return battles ? BATTLES.filter((b) => battles.includes(b.id)) : of ? battlesOfWar(of) : BATTLES;
 };
+
+/** The battles of one war (Plan.of), in a game that has more than one: those that its campaigns have. */
+const battlesOfWar = (of: string): Scenario[] => BATTLES.filter((b) => PLANS.some((p) => p.of === of && p.battles?.includes(b.id)));
+
+/** A campaign in the list, and who leads it: either side can lead the whole war, so it is there for each. */
+export interface Listed {
+  plan: Plan;
+  side: Side;
+}
+
+/** The campaigns on offer, the oldest first, by their first battle. The whole war is after all that it is made of. */
+export function campaignList(): Listed[] {
+  const all = offeredPlans().map((plan) => ({ plan, first: battlesIn(plan.id)[0] }));
+  const when = (p: (typeof all)[number]) => (p.plan.battles ? whenFought(p.first) : Math.max(...battlesIn(p.plan.id).map(whenFought)));
+  return all.sort((a, b) => when(a) - when(b)).flatMap(({ plan, first }) => (plan.side ? [plan.side] : [first.firstSide, otherSide(first.firstSide)]).map((side) => ({ plan, side })));
+}
+
+/** The same under the names of their wars, in a game that has more than one, and `across` of them to a line. */
+export function listLines(across = 1): (string | Listed[])[] {
+  const list = campaignList();
+  const wars = [...new Set(list.map((l) => l.plan.of))];
+  return wars.flatMap((of) => {
+    const mine = list.filter((l) => l.plan.of === of);
+    const name = NAMED.find((e) => e.id === of);
+    return [...(name ? [name.war] : []), ...Array.from({ length: Math.ceil(mine.length / across) }, (_, i) => mine.slice(i * across, (i + 1) * across))];
+  });
+}
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -55,14 +84,14 @@ export function whenFought(b: Scenario): number {
  * of YEAR_ONE that is. `of` is the war (Plan.of), in a game that has more than one.
  */
 export function timelineSpan(of?: string): { from: number; months: number; years: string[] } {
-  const when = (of ? BATTLES.filter((b) => PLANS.some((p) => p.of === of && p.battles?.includes(b.id))) : BATTLES).map(whenFought);
+  const when = (of ? battlesOfWar(of) : BATTLES).map(whenFought);
   const first = Math.floor(Math.min(...when) / 12);
   const months = Math.ceil((Math.max(...when) - first * 12 + 2) / 6) * 6;
   return { from: first * 12, months, years: Array.from({ length: Math.ceil(months / 12) }, (_, i) => yearName(YEAR_ONE + first + i)) };
 }
 
 /** The month and the year, for a number of months after the start of the first year. */
-const monthName = (when: number): string => `${MONTHS[Math.floor(when) % 12]} ${yearName(YEAR_ONE + Math.floor(when / 12))}`;
+const monthName = (when: number): string => `${MONTHS[((Math.floor(when) % 12) + 12) % 12]} ${yearName(YEAR_ONE + Math.floor(when / 12))}`;
 
 /** From its first month to its last, for a campaign. */
 export function spanOf(id: string): string {
