@@ -28,6 +28,6 @@
     "unicorn/no-array-reverse": "off",
     "unicorn/prefer-add-event-listener": "off"
   },
-  // the second war and the game of all eras are checked against trees of their own (tsconfig.macedon.json, tsconfig.game.json), which this run does not see
-  "ignorePatterns": ["dist", "dist-*", "art", "e2e-results", "macedon", "game"]
+  // the other wars and the game of all eras are checked against trees of their own (tsconfig.macedon.json, tsconfig.game.json), which this run does not see
+  "ignorePatterns": ["dist", "dist-*", "art", "e2e-results", "macedon", "napoleon", "game"]
 }

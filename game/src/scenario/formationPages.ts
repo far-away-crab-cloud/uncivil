@@ -1,6 +1,7 @@
 import * as ancient from '../../../macedon/src/scenario/formationPages';
+import * as napoleon from '../../../napoleon/src/scenario/formationPages';
 import * as civil from '../../../uncivil/src/scenario/formationPages';
 import type { Formation } from './orderOfBattle';
-import { isCivil } from '../era';
+import { treeOf } from '../era';
 
-export const pageOf = (f: Formation): string | null => (isCivil(f.side) ? civil.pageOf(f as Parameters<typeof civil.pageOf>[0]) : ancient.pageOf(f as Parameters<typeof ancient.pageOf>[0]));
+export const pageOf = (f: Formation): string | null => (treeOf(f.side, ancient, napoleon, civil).pageOf(f as never));

@@ -16,12 +16,13 @@ import { everyone } from '@setting/scenario/people';
 import { UNIT_STYLES } from '@setting/ui/armySets';
 import { CRABS } from '@setting/ui/crab';
 import { everyone as ancients } from '../../macedon/src/scenario/people';
+import { everyone as napoleonic } from '../../napoleon/src/scenario/people';
 import { everyone as civil } from '../../uncivil/src/scenario/people';
 
 const ids = ERAS.map((e) => e.id);
 const WAR = ids.at(-1)!;
 
-it('has three eras, the oldest first', () => expect(ids).toEqual(['asia', 'hannibal', 'civil-war']));
+it('has four eras, the oldest first', () => expect(ids).toEqual(['asia', 'hannibal', 'napoleon', 'civil-war']));
 
 it('opens at the era of the campaign that somebody is in, until they pick one', () => {
   expect(eraShown()).toBe('asia');
@@ -36,11 +37,11 @@ it('opens at the era of the campaign that somebody is in, until they pick one', 
 });
 
 describe('People', () => {
-  it('has everybody of both games once, under an id of their own', () => {
+  it('has everybody of every tree once, under an id of their own', () => {
     const all = everyone().map((p) => p.character.id);
     expect(new Set(all).size).toBe(all.length);
-    const both = new Set(ancients().map((p) => p.character.id));
-    expect(civil().map((p) => p.character.id).filter((id) => both.has(id) && !/crab/.test(id))).toEqual([]);
+    const [old, french, own] = [ancients, napoleonic, civil].map((of) => of().map((p) => p.character.id).filter((id) => !/crab/.test(id)));
+    expect([...old, ...french].filter((id) => own.includes(id) || (old.includes(id) && french.includes(id)))).toEqual([]);
     for (const p of everyone()) expect(ids.some((e) => livedIn(e, p)), p.character.id).toBe(true);
   });
 
@@ -89,6 +90,8 @@ describe('Kinds of unit', () => {
     expect(civilKinds).not.toContain('elephant');
     expect(kindsOfWar('macedon').types).toContain('elephant');
     expect(kindsOfWar('macedon').types).not.toContain('gunboat');
+    expect(kindsOfWar('france').types).toContain('cuirassier');
+    expect(kindsOfWar('france').types).not.toContain('infantry');
     expect(UNIT_STYLES).toEqual(['giants', 'traditional']);
   });
 });

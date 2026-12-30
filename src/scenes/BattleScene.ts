@@ -514,6 +514,8 @@ export class BattleScene extends Phaser.Scene {
   private objFlags: { side: Side; flag: Phaser.GameObjects.Container }[] = [];
   /** The turns left, under the places to take or hold. Where there are none, objText has it. */
   private holdText: Phaser.GameObjects.Text | null = null;
+  /** How far everything under the objectives stands lower than usual: a battle with four of them needs a line more. */
+  private low = 0;
   private objFlash: Phaser.GameObjects.Container | null = null;
   private infoText!: Phaser.GameObjects.Text;
   /** The commander's portrait and name plate, or the corps key, above or below the info text. */
@@ -2495,7 +2497,7 @@ export class BattleScene extends Phaser.Scene {
       dialog: () => (this.dialogResolve && this.dialogBox ? { box: this.dialogBox, onMap: this.dialogMarks, hidden: this.dialogHidden } : null),
       detailsHeight: () => {
         if (this.mode === 'menu' || this.mode === 'endWarning' || this.mode === 'over' || !(this.hover || this.selected || this.stepped || this.crabFocus !== null)) return 0;
-        return this.infoText.y + this.infoText.height + 8 - (MAP_Y + 215);
+        return this.infoText.y + this.infoText.height + 8 - (MAP_Y + 215 + this.low);
       },
       brief: () => (this.lesson ? null : this.brief),
       needed: () => {
@@ -4797,10 +4799,11 @@ export class BattleScene extends Phaser.Scene {
       this.objText.setY(MAP_Y + 70);
       this.objRows = [];
       this.holdText = null;
+      this.low = 0;
       this.buildLessonRows(x + 16, MAP_Y + 91, w - 32);
     } else this.buildObjectiveRows(x + 16, MAP_Y + 145 + OBJ_LINE, w - 32);
-    this.add.rectangle(x + 12, MAP_Y + 212, w - 24, 1, 0x8a97bd).setOrigin(0);
-    this.infoText = this.add.text(x + 16, MAP_Y + 222, '', { ...lettering(14), color: INK, lineSpacing: 3 }).setWordWrapWidth(w - 32);
+    this.add.rectangle(x + 12, MAP_Y + 212 + this.low, w - 24, 1, 0x8a97bd).setOrigin(0);
+    this.infoText = this.add.text(x + 16, MAP_Y + 222 + this.low, '', { ...lettering(14), color: INK, lineSpacing: 3 }).setWordWrapWidth(w - 32);
     this.unitTable = this.add.container(0, 0).setDepth(1).setName('unit table'); // over the names, for what a heading means
     this.tableKey = '';
     this.groundLine = this.add.rectangle(x + 12, 0, w - 24, 1, 0x8a97bd).setOrigin(0).setVisible(false);
@@ -4935,6 +4938,7 @@ export class BattleScene extends Phaser.Scene {
       return row;
     });
     this.holdText = this.objRows.length ? this.add.text(x, y + (this.objRows.length + first) * OBJ_LINE, '', { ...lettering(13), color: INK }) : null;
+    this.low = this.objRows.length ? Math.max(0, Math.ceil(y + (this.objRows.length + first + 1) * OBJ_LINE - (MAP_Y + 212))) : 0;
   }
 
   /** Percent of its army the player has to keep for 2 and for 3 stars: only where a medal can be won, against the computer in a real battle. */
@@ -5231,7 +5235,7 @@ export class BattleScene extends Phaser.Scene {
       this.plateKey = '';
       this.infoPlate.removeAll(true);
     }
-    const under = MAP_Y + 222 + plate + this.showUnitHead(focus, MAP_Y + 222 + plate);
+    const under = MAP_Y + 222 + this.low + plate + this.showUnitHead(focus, MAP_Y + 222 + this.low + plate);
     const row = focus && !firing ? unitRow(this.state, focus) : null;
     const tall = (lines: number) => (row ? unitTableHeight(this, row, PANEL_W - 32, lines) + 8 : 0);
     let lines = NOTE_LINES;
@@ -5392,7 +5396,7 @@ export class BattleScene extends Phaser.Scene {
     while (!fit() && lines > 1 && row) top = under + tall(--lines);
     // (drawn once, when its size is known: a table drawn anew closes the heading that is pointed at)
     this.showUnitTable(firing ? null : focus, under, lines);
-    this.brief = focus && !firing ? { y: MAP_Y + 217 + plate, h: top - (MAP_Y + 217 + plate) } : null;
+    this.brief = focus && !firing ? { y: MAP_Y + 217 + this.low + plate, h: top - (MAP_Y + 217 + this.low + plate) } : null;
     // a unit with very much to say gets the line of the casualties too
     const clear = this.infoText.y + this.infoText.height <= MAP_Y + INFO_END;
     this.lossLine.setVisible(clear);
@@ -5540,7 +5544,7 @@ export class BattleScene extends Phaser.Scene {
     this.plateKey = key;
     this.infoPlate.removeAll(true);
     const x = PANEL_X + 16;
-    const y = MAP_Y + 222;
+    const y = MAP_Y + 222 + this.low;
     const w = PANEL_W - 32;
     if (this.textures.exists(CRAB_FACE)) {
       this.portraitButton([this.add.rectangle(x + 23, y + 30, 44, 56, 0x101c44).setStrokeStyle(2, 0x8b3a2a), this.add.image(x + 23, y + 30, CRAB_FACE).setScale(52 / 256)], x + 23, y + 30, crabPerson);
@@ -5587,7 +5591,7 @@ export class BattleScene extends Phaser.Scene {
     this.plateKey = key;
     this.infoPlate.removeAll(true);
     const x = PANEL_X + 16;
-    const y = MAP_Y + 222;
+    const y = MAP_Y + 222 + this.low;
     const w = PANEL_W - 32;
     // the flag of the unit's side, always in the upper left corner
     this.infoPlate.add(makeSideFlag(this, u.side, x, y, peopleOf(this.state.scenario, u.side)));

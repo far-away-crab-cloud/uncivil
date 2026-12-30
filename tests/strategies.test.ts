@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { DARES, DARES_TOGETHER, nextAIAction } from '../src/engine/ai';
-import { LOOKS_SOFT } from '../src/engine/belief';
+import { LOOKS_SOFT, TEMPTING } from '../src/engine/belief';
 import { AROUND, LURE, mannerOf, USUAL } from '../src/engine/commander';
 import { GIVE_CUT, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
@@ -545,6 +545,7 @@ describe('STRATEGIES.md and the game', () => {
 
   it.each([
     `an attack on its front does ${LOOKS_SOFT} times the usual damage. In truth it does ${Math.round(GIVE_CUT * 100)}% less`,
+    `such an attack is worth ${TEMPTING} points more to him`,
     `after ${USUAL.patience + LONGER} turns of waiting at most`,
     `at least ${FLANK.riders} units of riders and ${FLANK.pinners} on foot`,
     `an enemy within ${AROUND} tiles of the place`,
@@ -579,7 +580,7 @@ describe('STRATEGIES.md and the game', () => {
     `He is within ${ENVELOP.reach} tiles`,
     `is a ${['', '', 'half', 'third'][ENVELOP.middle]} of those on foot`,
     `within ${ENVELOP.pushed} tiles of its middle, that goes back ${ENVELOP.gives} tiles`,
-    `a ${['', '', 'half', 'third'][ENVELOP.part]} of his line, by strength, is within ${ENVELOP.into} tiles of where our middle stood`,
+    `a ${['', '', 'half', 'third', 'quarter'][ENVELOP.part]} of his line, by strength, is within ${ENVELOP.into} tiles of where our middle stood`,
     `strike whoever has come in, no more than ${ENVELOP.pack} at the same enemy`,
     `At least ${FEINT.force} units that can be spared from their posts, ${FEINT.riders} of them riders, and an enemy within ${FEINT.reach} tiles`,
     `ride out to ${FEINT.shows} tiles from his nearest rider`,

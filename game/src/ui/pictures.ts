@@ -1,10 +1,11 @@
 import * as ancient from '../../../macedon/src/ui/pictures';
+import * as napoleon from '../../../napoleon/src/ui/pictures';
 import * as civil from '../../../uncivil/src/ui/pictures';
 import type { WarPictures } from '@core/ui/warPictures';
 import { ALL_SIDES } from '@core/engine/sides';
 import type { ArmySet } from './armySets';
 
-// The sheets of both eras joined, the ancient one first: game/art/join.py.
+// The sheets of all eras joined, the oldest first: game/art/join.py.
 export const PICTURES: WarPictures = {
   menu: { ...civil.PICTURES.menu, generals: undefined, logo: new URL('../assets/menu/logo.png', import.meta.url).href },
   // the leaders of all ages at supper: Napoleon's hat is the highest, Churchill's chin the lowest
@@ -16,16 +17,16 @@ export const PICTURES: WarPictures = {
   campaignMedals: new URL('../assets/campaigns.png', import.meta.url).href,
   narrator: new URL('../assets/narrator.png', import.meta.url).href,
   balloon: civil.PICTURES.balloon,
-  moments: { ...ancient.PICTURES.moments, ...civil.PICTURES.moments },
-  medalOrder: [...ancient.PICTURES.medalOrder, ...civil.PICTURES.medalOrder],
-  campaignMedalOrder: [...ancient.PICTURES.campaignMedalOrder, ...civil.PICTURES.campaignMedalOrder],
+  moments: { ...ancient.PICTURES.moments, ...napoleon.MOMENTS, ...civil.PICTURES.moments },
+  medalOrder: [...ancient.PICTURES.medalOrder, ...napoleon.MEDAL_ORDER, ...civil.PICTURES.medalOrder],
+  campaignMedalOrder: [...ancient.PICTURES.campaignMedalOrder, ...napoleon.CAMPAIGN_MEDAL_ORDER, ...civil.PICTURES.campaignMedalOrder],
   // after the first two sides' medals, the wreath and the box
   warMedals: Object.fromEntries(ALL_SIDES.map((s, i) => [s, i < 2 ? i : i + 2])),
 };
 
-export const placePicture = (id: string): string | undefined => ancient.placePicture(id) ?? civil.placePicture(id);
+export const placePicture = (id: string): string | undefined => ancient.placePicture(id) ?? napoleon.placePicture(id) ?? civil.placePicture(id);
 export const scenePicture = (name: string): string | undefined => ancient.scenePicture(name) ?? civil.scenePicture(name);
 export const WALKS: Record<string, string> = { ...ancient.WALKS, ...civil.WALKS };
 export const SOUND_FILES: Record<string, string> = { ...ancient.SOUND_FILES, ...civil.SOUND_FILES };
 /** The sheet of one Army style, for the soldiers of an era (`of` in SET_SHEETS). */
-export const setPicture = (set: ArmySet, of?: string): string => (of ? ancient.setPicture('giants') : civil.setPicture(set));
+export const setPicture = (set: ArmySet, of?: string): string => (of === napoleon.SET_OF ? napoleon.SET_PICTURE : of ? ancient.setPicture('giants') : civil.setPicture(set));

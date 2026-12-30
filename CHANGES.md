@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.12.0
+
+- **A new era: Napoleon, with the Battle of Austerlitz.** Lead the French up out of the fog to the Pratzen heights, or the Russians and Austrians around the French right and onto the road to Vienna. There is a campaign for each side, in the list between Rome and Carthage and the Civil War, and more battles will join them.
+- **New units for it:** line infantry and light infantry with smoothbore muskets, guards and grenadiers, cuirassiers in steel, dragoons who can dismount, light cavalry, Cossacks, and foot and horse artillery.
+- **The trap at Cannae is hard to resist.** A computer's general goes for the front of a unit that is ready to give ground whenever he can reach it, though his attack does 40% less. A double envelopment closes sooner, once a quarter of the enemy's line is in it.
+- **Some generals cannot be deceived.** Napoleon is the first.
+
 ## 2.11.0
 
 - **Seven more strategies for the computer's commanders.** To take a place: **turning movement**, where a third of the army marches to a second place and the others attack when the enemy has to turn, and **assault on works**, with two waves at the weakest spot. To keep one: **double envelopment**, where the middle gives ground and the wings close; **feigned retreat**, against a general who is sure of himself; **strike an army halfway over a river**; and for the weaker side that wins when time runs out, **delay** and **stay in being**.

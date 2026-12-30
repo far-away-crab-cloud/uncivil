@@ -19,8 +19,9 @@ This file is where the strategies are decided: which there are, when each fits, 
 
 What a computer's general believes is kept apart from what is so (`src/engine/belief.ts`). He chooses his attacks by the first, and the fight goes by the second. That is how he can be deceived. A player always sees the true numbers, and so do his units when they pick a target for him.
 
-- **A unit ready to give ground looks weak.** He thinks that an attack on its front does 1.2 times the usual damage. In truth it does 40% less, and draws him in.
-- **To come:** ambushes and attacks by night can be built on this, and generals who are harder or easier to deceive.
+- **A unit ready to give ground looks weak.** He thinks that an attack on its front does 1.4 times the usual damage. In truth it does 40% less, and draws him in. It tempts him beyond that: such an attack is worth 30 points more to him, more than any other fight, so whoever can reach that front goes for it. Only the unit his army cannot fight on without stays out, those who are on their way around the enemy, and whoever can take or save a place.
+- **Some generals see through it.** `sees` in a general's manner (`scenario/manners.ts` of the war) goes from 0, he takes everything for what it looks like, to 1, he is never deceived. Napoleon has 1, and his page on the People screen says so: "I don't appreciate your ruse".
+- **To come:** ambushes and attacks by night can be built on this.
 
 ## In the game
 
@@ -131,7 +132,7 @@ The middle of a line gives ground on purpose, and both wings close behind whoeve
 - **Fits:** a side that keeps a place, with at least 4 units on foot and 2 of riders that can be spared from their posts, a line at least 0.8 times as strong as the enemy's, and one that is at least 2 tiles longer than his where he comes at it. He is within 6 tiles.
 - **The middle** is a third of those on foot: the stretch that is the weakest already, with somebody on either side of it. An enemy who looks for a thin spot comes there by himself, and nothing in the line looks odd.
 - **First** the whole line stands. Once somebody of his is within 2 tiles of its middle, that goes back 2 tiles, as a line does that is being pushed, and the wings stay. A kind that can give ground in good order (warriors) does that instead, one tile at each attack. If nobody comes, it never goes back.
-- **The moment:** a third of his line, by strength, is within 2 tiles of where our middle stood. It may never come.
+- **The moment:** a quarter of his line, by strength, is within 2 tiles of where our middle stood. It may never come.
 - **Nobody is told:** a player who fights against this army is not shown the name of the strategy until its second part begins. The same holds for the feigned retreat.
 - **Then** the wings and the riders strike whoever has come in, no more than 3 at the same enemy, and the riders the ones who are the deepest in.
 
@@ -204,7 +205,14 @@ And from the makers of games:
 
 ## Not in the game yet
 
-Everything on the list that this file began with is in. An ambush, and an attack by night, need rules for units that are not seen, and are left until there are some.
+Everything on the list that this file began with is in. These are the next ones:
+
+- **Massed battery:** the guns stand together and fire at one spot for a turn or two, and the infantry waits until there is a hole to go into. Napoleon's way, so it comes with his era.
+- **Diversion:** a few units threaten a second place loudly enough that the enemy sends help there, and the real attack goes for the other. It works through what a general believes, and needs a battle with two places.
+- **Raid:** light horse goes around for the camp, the wagons or the guns, to make the enemy send units back. It is not meant to stay.
+- **Refused flank:** the line bends back at the end that is about to be turned, instead of being rolled up.
+- **Covering a retreat:** a beaten army goes back to its own edge or its camp while a few good units hold a narrow place behind it. Delay is for an army that still means to win; this one saves what is left.
+- **Ambush, and attack by night:** both need rules for units that are not seen, and are left until there are some.
 
 ## Where this comes from
 

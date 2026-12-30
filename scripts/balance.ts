@@ -3,6 +3,7 @@
 //   npm run balance -- 200 all            -> of every battle in the game
 //   npm run balance -- 60 shiloh,corinth  -> 60 games of these, by the start of their ids
 //   npm run balance:ancient               -> the same for the ancient battles
+//   npm run balance:napoleon              -> the same for Napoleon's
 //   --jobs=3      processes at a time, at low priority
 //   --every=120   seconds between two reports of how far it has got
 //   --seed=5000   other luck than the usual (1000)
@@ -15,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
 import { createGame, endTurn, fireEvents, STANDARD_RULES } from '../src/engine/rules';
-import { SIDE, SIDES } from '../src/engine/sides';
+import { enterEra, SIDE, SIDES } from '../src/engine/sides';
 import { STRATEGIES } from '../src/engine/strategies';
 import { withClimate } from '@setting/scenario/climate';
 import { battlesIn } from '../src/war/campaigns';
@@ -23,6 +24,9 @@ import { BATTLES } from '@setting/scenario/index';
 import { OFFERED } from '@setting/scenario/openPlans';
 
 const CHUNK = 20;
+// in the game of all eras (tsconfig.game.json) the sides are those of the war of the first battle asked for
+const asked = BATTLES.find((b) => (process.argv[3] ?? '').split(',').some((id) => id && b.id.startsWith(id)));
+if (asked) enterEra(asked.firstSide);
 const [FIRST] = SIDES;
 /** Fair is a battle that the first side wins this often, in percent. */
 const FAIR = [30, 70];
@@ -54,7 +58,7 @@ function play({ battle, from, games }: Job): Done {
       n[0]++;
       if (begun) n[1]++;
     }
-    if (s.result?.winner === FIRST) won++;
+    if (s.result?.winner === SIDES[0]) won++;
   }
   return { battle, games, won, picks };
 }

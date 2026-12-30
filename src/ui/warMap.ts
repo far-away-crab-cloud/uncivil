@@ -1,7 +1,7 @@
 // The campaign's map of the war: the eastern United States in 1861-65, with a marker for every battle.
 
 import * as Phaser from 'phaser';
-import { CAPITALS } from '@setting/ui/capitals';
+import { capitalsFor } from '../war/capitals';
 import type { Side } from '../engine/types';
 import { BATTLE_PLACES } from '@setting/scenario/where';
 import { getSideLetters } from './settings';
@@ -136,6 +136,7 @@ function star(x: number, y: number, outer: number, inner: number): Phaser.Math.V
  * and goes back to it when `key` changes. A map higher than MAP_H shows less from side to side. Returns everything it made.
  */
 export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: MapMarker[], routes: string[][] = [], lens?: Phaser.Cameras.Scene2D.Camera, area?: { key: string; ids: string[] | null; map: RegionId }, high = MAP_H): Phaser.GameObjects.GameObject[] {
+  const cities = capitalsFor(area?.ids ?? markers.map((m) => m.id));
   /** The zoom at which the picture still fills the window. */
   const least = Math.max(1, high / MAP_H);
   /** Where a pointer is on the map, which a phone looks at through a camera of its own. */
@@ -268,7 +269,7 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
     const covered = (p: Phaser.Math.Vector2, m = 0) => small.visible && p.x > corner.x - m && p.y < corner.y + m;
 
     // the capitals stay where they are, with the name beside them; the battles make room for both
-    const capitals = CAPITALS.map((c) => ({ ...c, p: onScreen(base(c.at)) })).filter((c) => inside(c.p, 10) && !covered(c.p, 10));
+    const capitals = cities.map((c) => ({ ...c, p: onScreen(base(c.at)) })).filter((c) => inside(c.p, 10) && !covered(c.p, 10));
     const kept: { p: Phaser.Math.Vector2; r: number }[] = [];
     const names = capitals.map((c) => {
       const t = scene.add.text(0, c.p.y, c.name, { ...lettering(13, 'bold'), color: SIDE[c.side].inkOnMap }).setStroke('#fffdf0', 4);
@@ -508,7 +509,7 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
   const show = (theater?: Theater) => {
     turnTo('war');
     const which = markers.map((_, i) => i).filter((i) => markers[i].theater === theater);
-    if (theater && which.length) Object.assign(view, fit(which, 80, 50, theater === 'East' ? CAPITALS.map((c) => base(c.at)) : []));
+    if (theater && which.length) Object.assign(view, fit(which, 80, 50, theater === 'East' ? cities.map((c) => base(c.at)) : []));
     view.zoom = Math.max(least, Math.min(view.zoom, 4)); // a single battle needs some country around it
     render();
   };

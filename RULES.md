@@ -1,6 +1,6 @@
 # Rules of play
 
-The rules of (Un)Civilization, set out as for a tabletop game. What holds in every battle comes first, then what belongs to the Civil War, and then what belongs to the ancient eras.
+The rules of (Un)Civilization, set out as for a tabletop game. What holds in every battle comes first, then what belongs to the Civil War, to the ancient eras and to Napoleon's wars.
 
 **This is the place to change a rule.** Edit it here, then ask a Claude Code session to bring the game in line: an edit does not change the game by itself. Tests compare every table, and the numbers in the text, with the code, and name whatever differs. A rule changed in the code is changed here in the same commit. How that works is at [the end](#changing-a-rule).
 
@@ -9,7 +9,8 @@ Contents:
 - **The rules of every battle:** [1. The basics](#1-the-basics) · [2. The turn](#2-the-turn) · [3. The units](#3-the-units) · [4. Movement](#4-movement) · [5. Combat](#5-combat) · [6. Objectives](#6-objectives) · [7. What only some units can do](#7-what-only-some-units-can-do) · [8. Commanders](#8-commanders) · [9. Reinforcements](#9-reinforcements) · [10. Winning](#10-winning) · [11. Optional rules](#11-optional-rules) · [12. Campaigns](#12-campaigns) · [13. Difficulty](#13-difficulty)
 - **The Civil War:** [14. The brigades, guns and ships](#14-the-brigades-guns-and-ships) · [15. The ground](#15-the-ground) · [16. Special units](#16-special-units) · [17. Famous commanders](#17-famous-commanders) · [18. The battles](#18-the-battles)
 - **The ancient eras:** [19. The ancient units](#19-the-ancient-units) · [20. Ancient sieges](#20-ancient-sieges) · [21. Ancient damage](#21-ancient-damage) · [22. The ancient ground](#22-the-ancient-ground) · [23. The ancient commanders](#23-the-ancient-commanders) · [24. The ancient battles](#24-the-ancient-battles)
-- **The rest:** [25. The giant enemy crab](#25-the-giant-enemy-crab)
+- **Napoleon's wars:** [25. The Napoleonic units](#25-the-napoleonic-units) · [26. Napoleonic damage](#26-napoleonic-damage) · [27. The Napoleonic ground](#27-the-napoleonic-ground) · [28. The Napoleonic commanders](#28-the-napoleonic-commanders) · [29. The Napoleonic battles](#29-the-napoleonic-battles)
+- **The rest:** [30. The giant enemy crab](#30-the-giant-enemy-crab)
 
 # The rules of every battle
 
@@ -1101,11 +1102,129 @@ A battle can also be won by breaking the enemy army: it breaks when the health i
 
 An army that wins when time runs out does not break while its objective is untouched ([chapter 10](#10-winning)). At the Trebia and at Lake Trasimene some men are still to come when the battle begins, and it keeps that secret: a player alone against the computer is told only if they are the player's own.
 
+# Napoleon's wars
+
+The units, the ground, the commanders and the battles of Napoleon's wars.
+
+## 25. The Napoleonic units
+
+| Unit | Move | Range | Moves and attacks | Takes objectives | Nerve | Attacks before it runs out |
+| --- | --- | --- | --- | --- | --- | --- |
+| Line Infantry (Line) | 4 | 1–2 | yes | yes | 6 | 4 |
+| Light Infantry (Light) | 5 | 1–2 | yes | yes | 6 | 4 |
+| Guards and Grenadiers (Gren) | 4 | 1–2 | yes | yes | 8 | 4 |
+| Cuirassiers (Cui) | 6 | 1 | yes | no | 7 | – |
+| Dragoons (Dra) | 7 | 1 | yes | no | 6 | – |
+| Dragoons on Foot (DoF) | 4 | 1–2 | yes | yes | 6 | 4 |
+| Light Cavalry (LCav) | 8 | 1 | yes | no | 6 | – |
+| Cossacks (Cos) | 8 | 1 | yes | no | 5 | – |
+| Foot Artillery (Foot) | 4 | 2–3 | no | no | 7 | 3 |
+| Horse Artillery (Horse) | 5 | 2 | yes | no | 7 | 3 |
+
+- **Nerve** is how many times in 10 a unit holds when it is hit hard.
+- **Moves and attacks:** foot artillery may move, or fire, but not both in one turn. Horse artillery can do both, and fires back at range 2. From a hill, foot artillery reaches 1 tile farther.
+- **Mounted units** cannot take an objective. Dragoons can dismount: on foot they take objectives like infantry, and can mount up again. Either one ends their turn.
+- **Charge:** cuirassiers do 35% more damage, and all other cavalry 25%, when they attack 2 tiles or more from where they began the turn, at a target in the open. The rest is as in [facing](#facing).
+- **Muskets are smoothbores.** They reach 2 tiles, and do less there than the rifles of the Civil War. Light infantry aims, and is the other way about: more from 2 tiles away, and less hand to hand.
+
+## 26. Napoleonic damage
+
+The equation, and what each part of it is, are in [chapter 5](#damage). These are the numbers for it.
+
+### Napoleonic damage, armor and toughness
+
+| Unit | Class | Melee | Ranged | Armor | Toughness | Its damage to others |
+| --- | --- | --- | --- | --- | --- | --- |
+| Line Infantry | foot | 35 | 22 | 0 | 2 | – |
+| Light Infantry | foot | 29 | 26 | 0 | 2 | ranged: guns ×1.3 |
+| Guards and Grenadiers | foot | 42 | 25 | 0 | 3 | – |
+| Cuirassiers | horse | 34 | – | 4 | 2 | horse ×1.25, guns ×1.5, a charge +35% |
+| Dragoons | horse | 29 | – | 0 | 2 | horse ×1.25, guns ×1.5, a charge +25% |
+| Dragoons on Foot | foot | 25 | 17 | 0 | 2 | – |
+| Light Cavalry | horse | 25 | – | 0 | 2 | horse ×1.25, guns ×1.6, a charge +25% |
+| Cossacks | horse | 21 | – | 0 | 1 | horse ×1.1, guns ×1.6, a charge +25% |
+| Foot Artillery | guns | – | 36 | 0 | 1 | ranged: guns ×0.8 |
+| Horse Artillery | guns | – | 31 | 0 | 1 | ranged: guns ×0.8 |
+
+Of the cavalry only cuirassiers wear armor, a steel breastplate. The Russian heavy cavalry had laid theirs aside in 1805, so its regiments are dragoons here.
+
+### Napoleonic damage table: melee
+
+With the attacker at full power, on open ground, with average luck and no bonuses. Rows attack, columns are hit, and – is none at all.
+
+| Attacker | Line | Light | Gren | Cui | Dra | DoF | LCav | Cos | Foot | Horse |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Line Infantry | 28 | 28 | 25 | 25 | 28 | 28 | 28 | 32 | 32 | 32 |
+| Light Infantry | 23 | 23 | 20 | 20 | 23 | 23 | 23 | 26 | 26 | 26 |
+| Guards and Grenadiers | 34 | 34 | 29 | 30 | 34 | 34 | 34 | 38 | 38 | 38 |
+| Cuirassiers | 27 | 27 | 24 | 30 | 34 | 27 | 34 | 38 | 46 | 46 |
+| Dragoons | 23 | 23 | 20 | 25 | 29 | 23 | 29 | 33 | 39 | 39 |
+| Dragoons on Foot | 20 | 20 | 18 | 17 | 20 | 20 | 20 | 23 | 23 | 23 |
+| Light Cavalry | 20 | 20 | 18 | 21 | 25 | 20 | 25 | 28 | 36 | 36 |
+| Cossacks | 17 | 17 | 15 | 15 | 18 | 17 | 18 | 21 | 30 | 30 |
+
+### Napoleonic damage table: ranged
+
+| Attacker | Line | Light | Gren | Cui | Dra | DoF | LCav | Cos | Foot | Horse |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Line Infantry | 18 | 18 | 15 | 14 | 18 | 18 | 18 | 20 | 20 | 20 |
+| Light Infantry | 21 | 21 | 18 | 18 | 21 | 21 | 21 | 23 | 30 | 30 |
+| Guards and Grenadiers | 20 | 20 | 18 | 17 | 20 | 20 | 20 | 23 | 23 | 23 |
+| Dragoons on Foot | 14 | 14 | 12 | 10 | 14 | 14 | 14 | 15 | 15 | 15 |
+| Foot Artillery | 29 | 29 | 25 | 26 | 29 | 29 | 29 | 32 | 26 | 26 |
+| Horse Artillery | 25 | 25 | 22 | 22 | 25 | 25 | 25 | 28 | 22 | 22 |
+
+## 27. The Napoleonic ground
+
+The number is what a tile costs to enter, and – means that the unit cannot go there. Each ★ takes 10% off a hit on a unit there.
+
+| Terrain | Cover | Nerve | Line, Light, Gren, DoF | Cui, Dra, LCav, Cos | Foot, Horse |
+| --- | --- | --- | --- | --- | --- |
+| Fields | ★ | – | 1 | 1 | 1 |
+| Road | – | – | 1 | 1 | 1 |
+| Woods | ★★ | – | 1 | 2 | 2 |
+| Hill | ★★★ | – | 2 | 2 | 2 |
+| Brook | – | – | – | – | – |
+| Deep water | – | – | – | – | – |
+| Ford | – | – | 2 | 2 | 3 |
+| Bridge | – | – | 1 | 1 | 1 |
+| Farmhouse | ★★ | +1 | 1 | 1 | 1 |
+| Village | ★★★ | +1 | 1 | 1 | 1 |
+| Objective | ★★★ | – | 1 | 1 | 1 |
+
+## 28. The Napoleonic commanders
+
+A commander's units have more Nerve while the commander is on the field ([chapter 8](#8-commanders)). Some have an advantage of their own:
+
+| Commander | Known for | Their units | At |
+| --- | --- | --- | --- |
+| Marshal Soult | Up the Pratzen | +15% damage dealt | Austerlitz |
+| General Vandamme | Straight at them | +15% damage dealt | Austerlitz |
+| General Legrand | Every village twice | -15% damage taken | Austerlitz |
+| Marshal Davout | The Iron Marshal | -15% damage taken | Austerlitz |
+| General Friant | Seventy miles in two days | +1 move | Austerlitz |
+| Marshal Lannes | Always in front | +15% damage dealt | Austerlitz |
+| Marshal Murat | The best-dressed man in the army | +1 move | Austerlitz |
+| General Rapp | Bareheaded, with the Mamelukes | +15% damage dealt | Austerlitz |
+| General Kutuzov | In no hurry | -15% damage taken | Austerlitz |
+| General Dokhturov | Last to leave | -15% damage taken | Austerlitz |
+| Prince Bagration | The rear guard of an army | -15% damage taken | Austerlitz |
+
+Nobody can deceive Napoleon when the computer leads his army: a unit that is ready to give ground looks to him as tough as it is.
+
+## 29. The Napoleonic battles
+
+| Battle | First | Turns | Time runs out | Goals | Breaks below |
+| --- | --- | --- | --- | --- | --- |
+| Austerlitz | Allied | 14 | Allied | French: hold Pratzeberg and Stare Vinohrady; Allied: take Vienna road or Schlapanitz | French 20%, Allied 20% |
+
+**Austerlitz.** Fog until turn 2: fire from more than 1 tile away does 35% less. The French have to hold both ends of the Pratzen heights at once. The Allies need only one of their two places. Davout's men come up the road from Vienna on turns 3 and 4.
+
 # The rest
 
 For whoever has read this far.
 
-## 25. The giant enemy crab
+## 30. The giant enemy crab
 
 Only for whoever presses Get crabby. While it lives the war waits: the armies cannot attack each other, objectives cannot be taken, and its turns do not count toward the last one. It has 1000 health, and it is not small, it is just simply far away.
 
@@ -1113,7 +1232,7 @@ Only for whoever presses Get crabby. While it lives the war waits: the armies ca
 
 For whoever makes the game follow this file:
 
-1. Run `npx vitest run tests/rulebook.test.ts`, and for the ancient tables `SETTING=macedon npx vitest run macedon/tests/rulebook.test.ts`. They list every table cell and number that differs from the code, and with `UPDATE_RULES=1` they write the tables anew from the code. For the text, see what changed with `git diff RULES.md`, or `git log -p RULES.md` if it was committed already.
-2. Change the code: units, damage and terrain are in `uncivil/src/units.ts` and `macedon/src/units.ts`, the rest in `src/engine/`, and a battle's own numbers in its file in `scenario/` beside those.
-3. Change what else tells of it: the help in the game, the README, the tutorial, and CHANGES.md if it is major. The site's page How to play (`/rules/`) is made from this file, all but the battles, the ancient part and the crab, each time the site is built (`scripts/site.ts`), so it follows by itself; only its first steps, at the top of the page, are written there by hand. The page of the ancient game has chapter 7 and the ancient part. A sentence with a new number also stands in `tests/rulebook.ts`.
+1. Run `npx vitest run tests/rulebook.test.ts`, and for the ancient tables `SETTING=macedon npx vitest run macedon/tests/rulebook.test.ts`, and for Napoleon's `npx vitest run --project game napoleon/tests/rulebook.test.ts`. They list every table cell and number that differs from the code, and with `UPDATE_RULES=1` they write the tables anew from the code. For the text, see what changed with `git diff RULES.md`, or `git log -p RULES.md` if it was committed already.
+2. Change the code: units, damage and terrain are in `uncivil/src/units.ts`, `macedon/src/units.ts` and `napoleon/src/units.ts`, the rest in `src/engine/`, and a battle's own numbers in its file in `scenario/` beside those.
+3. Change what else tells of it: the help in the game, the README, the tutorial, and CHANGES.md if it is major. The site's page How to play (`/rules/`) is made from this file, all but the battles and the crab, each time the site is built (`scripts/site.ts`), so it follows by itself; only its first steps, at the top of the page, are written there by hand. The page of the ancient game has chapter 7 and the ancient part. A sentence with a new number also stands in `tests/rulebook.ts`.
 4. Measure the balance if it could tip battles ([BALANCE.md](BALANCE.md), [LEVELS.md](LEVELS.md)), and say so if it does.

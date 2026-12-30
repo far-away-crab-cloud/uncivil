@@ -1,10 +1,8 @@
 // A quote or an anecdote about somebody, for the People screen. Each note says who tells it: none of these writers was there, and
 // the nearest of them wrote three hundred years afterward.
-export interface Story {
-  /** In their own words, unless the note says otherwise. Without quote marks. */
-  quote?: string;
-  note: string;
-}
+import type { Story } from '@core/war/whoIsWho';
+
+export type { Story };
 
 export const STORIES: Record<string, Story> = {
   alexander: { quote: 'I will not steal my victory.', note: 'To Parmenion, who advised attacking the Persians by night. Plutarch, Life of Alexander 31.' },

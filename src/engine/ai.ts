@@ -3,6 +3,7 @@
 // it) and takes the best. Standing orders from the scenario (attack / hold /
 // defend) shape where units want to be.
 
+import { tempted } from './belief';
 import { standsFirm } from './bonus';
 import { keeps, nerveReplies, steadies } from './morale';
 import { safestFacing } from './facing';
@@ -1027,7 +1028,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       if (plan?.kind === 'attack' && t.id !== plan.targetId) continue;
       const on = objectiveAt(state, t.x, t.y);
       const { worth, damage, runs } = attackWorth(view, t, tile, overdue || (!!on && deciding.includes(on)));
-      let s = worth;
+      let s = worth + tempted(state, u, t, tile);
       if (sharp) s += (!attacks ? together(view, t, damage) : together(view, t, damage) * (attacks.target[u.id] === t.id ? 1 : ELSEWHERE) + (u.id in attacks.joint && attacks.target[u.id] === t.id ? AS_TOLD : 0)) * (1 - runs) + whim(state, u, t) + (shooter ? 0 : minds * relief(view, t, tile, damage));
       // civilians the other side must protect are what this battle is about
       if (!fights(t) && (state.scenario.protect?.side === t.side || (state.scenario.exit?.civilians && state.scenario.exit.side === t.side))) s += 12;

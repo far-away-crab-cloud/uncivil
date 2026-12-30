@@ -3,17 +3,29 @@
 //
 // Whatever is to be hidden from a general goes here, and is written down in STRATEGIES.md, What a general believes.
 
+import { MANNERS } from '@setting/scenario/manners';
 import { givesTo } from './morale';
-import { forecast, type Forecast } from './rules';
-import type { GameState, Point, Unit } from './types';
+import { forecast, isHeart, type Forecast } from './rules';
+import type { GameState, Point, Side, Unit } from './types';
 
 /** How many times its usual damage a general thinks an attack does to the front of a unit that is ready to give ground. In truth it does GIVE_CUT less. */
-export const LOOKS_SOFT = 1.2;
+export const LOOKS_SOFT = 1.4;
+/** How many points more an attack on such a front is worth to him: more than anything but a place that wins the battle. */
+export const TEMPTING = 30;
+
+/** How well the general of this side sees through what is meant to deceive him, 0 to 1. */
+const seesOf = (state: GameState, side: Side): number => MANNERS[state.scenario.chief?.[side] ?? '']?.sees ?? 0;
 
 /** What an attack looks like to a computer's general before it is made. */
 export function believed(state: GameState, attacker: Unit, defender: Unit, from: Point): Forecast {
   if (!givesTo(state, from, defender)) return forecast(state, attacker, defender, from);
+  const sees = seesOf(state, attacker.side);
+  if (sees >= 1) return forecast(state, attacker, defender, from);
   const plain = forecast(state, attacker, { ...defender, yields: undefined }, from);
-  const more = (n: number) => Math.min(defender.hp, Math.round(n * LOOKS_SOFT));
+  const more = (n: number) => Math.min(defender.hp, Math.round(n * (1 + (LOOKS_SOFT - 1) * (1 - sees))));
   return { ...plain, minDamage: more(plain.minDamage), maxDamage: more(plain.maxDamage) };
 }
+
+/** What the sight of a front that looks ready to break adds to an attack on it. Nobody stakes the unit his army cannot fight on without. */
+export const tempted = (state: GameState, attacker: Unit, defender: Unit, from: Point): number =>
+  !isHeart(state, attacker) && givesTo(state, from, defender) ? TEMPTING * (1 - seesOf(state, attacker.side)) : 0;
