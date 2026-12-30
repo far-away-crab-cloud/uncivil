@@ -15,6 +15,7 @@ import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import { crabAlive } from './crab';
 import { can } from './kinds';
 import { coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan } from './rules';
+import { pickStrategy } from './strategies';
 import type { AIOrder, Design, GameState, Objective, Point, Side, Task, Unit, UnitType } from './types';
 
 /** How an army is led. */
@@ -49,7 +50,7 @@ export interface Staff {
 }
 
 /** How near to a place an enemy counts as holding it. */
-const AROUND = 3;
+export const AROUND = 3;
 /** What a unit that marches this many turns to a place is late for: it is not waited for. */
 const TOO_FAR = 5;
 /** How many units make an attack at the least, where there are as many. */
@@ -61,9 +62,9 @@ const STAY = 5;
 const GONE_IN = 15;
 
 const strengthOf = (u: Unit): number => (UNIT_STATS[u.type].value * u.hp) / 100;
-const sum = (list: Unit[]): number => list.reduce((n, u) => n + strengthOf(u), 0);
+export const sum = (list: Unit[]): number => list.reduce((n, u) => n + strengthOf(u), 0);
 /** Those who can be sent to take or keep a place: whoever fights in the line. Guns, ships, engineers and signalmen are not. */
-const inLine = (u: Unit): boolean => fights(u) && !isBoat(u) && !u.routed && !UNIT_STATS[u.type].guns && !can(u.type, 'builds') && !can(u.type, 'signals');
+export const inLine = (u: Unit): boolean => fights(u) && !isBoat(u) && !u.routed && !UNIT_STATS[u.type].guns && !can(u.type, 'builds') && !can(u.type, 'signals');
 
 /** Places that this side wins by taking and has yet to take. */
 const wantedBy = (state: GameState, side: Side): Objective[] => state.objectives.filter((o) => o.capturedBy === side && o.owner !== side && !hasFallen(state, o));
@@ -275,6 +276,7 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
     let short = sum(coming) - sum(state.units.filter((u) => u.side === side && inLine(u) && !free.includes(u) && manhattan(u, o) <= AROUND));
     for (const { u } of nearest(o, 3)) {
       if (short <= 0 || spare <= 0) break;
+      if (before?.tasks[u.id]?.as === 'flank') continue; // who has a part in a strategy keeps it
       give(u, { place: o.id, as: 'keep' });
       short -= strengthOf(u);
       spare--;
@@ -336,6 +338,7 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
   design.near = force.length > 0 && force[0].t <= 2;
   design.go = last || (going && !drawnOff) || !main.need || up >= Math.min(main.need, strong * 0.8) || (!drawnOff && design.near && state.turn - design.since >= Math.min(manner.patience, Math.floor(left / 6)));
   design.sent = going && !drawnOff ? Math.max(before.sent, strong) : strong;
+  if (!last && !state.scenario.needsAll?.includes(side)) pickStrategy(state, side, design, main.o, force.map((x) => x.u));
   if (manner.reserve && !last && strong > design.sent * 0.75) for (const { u } of force.slice(force.length - Math.floor(force.length * manner.reserve))) design.tasks[u.id].as = 'reserve';
 }
 
@@ -356,7 +359,7 @@ export function taskOf(state: GameState, u: Unit, staff: Staff): { place?: Objec
   if (!design || !task) return null;
   if (task.as === 'fight') return { as: task.as, waits: !design.go };
   const place = state.objectives.find((o) => o.id === task.place);
-  return place ? { place, as: task.as, waits: task.as === 'reserve' || (task.as === 'take' && task.place === design.main && !design.go) } : null;
+  return place ? { place, as: task.as, waits: task.as === 'reserve' || (task.as === 'flank' && !design.strategy?.go) || (task.as === 'take' && task.place === design.main && !design.go) } : null;
 }
 
 /** Where a unit with a post has been called to this turn, and how far around it goes there. */

@@ -27,7 +27,9 @@ How the computer decides what a unit does: where it goes, whom it attacks, and w
 3. **Who goes.** The nearest, until they have the odds the general wants, 1.5 times those who hold the place. The rest take a second place if they are enough for it, or else join the main attack. A side that has to have all its places (`needsAll`) goes for them at the same time, every unit for the one nearest to it.
 4. **Now or later.** The army goes in when enough of it is together, one turn's march apart at most; when it has waited as long as the general has patience (2 turns, and never more than a sixth of the turns left); or when time is short. Until then its units stay off tiles that the enemy could hit.
 
-What each unit does is still scored tile by tile, below, with its task in mind: it makes for the place it was given, waits if the army does, and an attack on somebody who is farther from that place than itself, and more than 2 tiles away, is worth 3 points less. Guns, engineers and whoever has no task go along with the main attack.
+5. **With which strategy** ([STRATEGIES.md](STRATEGIES.md)): the one of a shared list that fits the ground, his army and the enemy best, or none. So far there is one, pin and flank.
+
+What each unit does is still scored tile by tile, below, with its task in mind: it makes for the place it was given, waits if the army does, and an attack on somebody who is farther from that place than itself, and more than 2 tiles away, is worth 3 points less. Guns, engineers and whoever has no task go along with the main attack. A unit that waits and that the enemy can get at already may attack from where it is, but goes no deeper among them.
 
 - **The orders written into a battle come first.** Only units with an `attack` order get a task. That is also the order of a unit that has none written down.
 - **It is nobody on the map.** The unit of a commander on the field gets its task like any other, and nothing changes here when he falls.
@@ -50,7 +52,7 @@ What each unit does is still scored tile by tile, below, with its task in mind: 
 Left alone are orders that say more than where to stand (to chase somebody, to give ground, a second order for later, an attacker's turn to go), whoever stands on a place to keep, and, but for the danger to a place, whoever is still on the way to a post.
 
 `setAnswers(false)` turns this part off, for measuring. The computer against itself, with it and without: at First Bull Run the Confederates won 27 and 15 of 60, and Manassas Junction fell in 26 and 28; at Seven Pines the Confederates, who attack there, won 13 and 15 of 20.
-- It does not yet look ahead, attack two places at once for the sake of splitting the enemy, or go round a flank on purpose.
+- It does not yet look ahead, attack two places at once for the sake of splitting the enemy.
 
 `setCommander(false)` turns it off, and `setCommander(side)` leaves it to one side, for measuring. The computer against itself: at First Bull Run the Union wins 84 of 120 games with it and 29 of 60 without, mostly by taking Manassas Junction; at Seven Pines the Confederates win 23 of 60 with it and 13 of 30 without.
 
@@ -107,6 +109,8 @@ has to be begun first.
 **Giving ground** (`giveWay`): the computer does it only where the battle's orders say so (`give` on a hold or defend order, until the turn it names), and only once an enemy could reach the unit on his next turn. So Hannibal's middle bends at Cannae, and warriors elsewhere stand and fight.
 
 **Heroes, pikes, elephants and chariots** have no rule of their own here. What they do to damage and to Nerve is in the forecast that every attack is weighed by, so the computer goes for the side of a phalanx, and keeps horses from elephants only as far as a likely rout costs it. It does not place a hero for the sake of the units beside him.
+
+**A commander who fights in person** (`leaderAt`, for a unit with an `inPerson` character) goes in with his men, not alone: a tile where 3 enemies could get at him costs points for each unit short of 3 within 2 tiles of him. At 50 health or less he keeps out of the enemy's reach, unless what he could do there is worth far more.
 
 **Rifle pits** (`pitsNow`): infantry of an army that has an objective of its own to keep digs them when it means to wait where it stands and the
 enemy is within 7 tiles. An army with none to keep does not: it has an objective to get to, or an enemy to catch. Cover is counted with the pits in it (`coverAt`), so a

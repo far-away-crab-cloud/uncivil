@@ -11,6 +11,8 @@ import { isShooter, throwsLeft } from './hits';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
 import { calledTo, designOf, taskOf } from './commander';
+import { isPinned } from './strategies';
+import { inPersonWith } from './history';
 import { coverAt,
   hasFallen,
   attackRange,
@@ -77,6 +79,13 @@ export function distanceField(state: GameState, type: UnitType, goals: Point[]):
   const cached = perMap.get(cacheKey);
   if (cached) return cached;
 
+  const dist = spread(state, type, goals);
+  perMap.set(cacheKey, dist);
+  return dist;
+}
+
+/** The way from every tile to the nearest goal, with what some tiles cost on top of their ground. */
+function spread(state: GameState, type: UnitType, goals: Point[], more?: Map<string, number>): Map<string, number> {
   const dist = new Map<string, number>();
   const frontier: { x: number; y: number; d: number }[] = [];
   for (const g of goals) {
@@ -90,15 +99,34 @@ export function distanceField(state: GameState, type: UnitType, goals: Point[]):
       // cost of stepping *from* n onto cur, approximated by cur's own cost
       const c = TERRAIN[terrainAt(state, n.x, n.y)].cost[type] + against(state, type, n, cur);
       if (!isFinite(c)) continue;
-      const nd = cur.d + c;
+      const nd = cur.d + c + (more?.get(key(n.x, n.y)) ?? 0);
       const k = key(n.x, n.y);
       if ((dist.get(k) ?? Infinity) <= nd) continue;
       dist.set(k, nd);
       frontier.push({ x: n.x, y: n.y, d: nd });
     }
   }
-  perMap.set(cacheKey, dist);
   return dist;
+}
+
+/** What a tile that an enemy stands on, or beside or near, is longer for riders who go round him: less where he is pinned. */
+const ROUND = { on: 8, near: 3, pinned: 1 };
+
+/** How far every tile is from a place for riders who go round the enemy's line instead of through it. */
+function fieldRound(state: GameState, u: Unit, to: Point): Map<string, number> {
+  const costs = new Map<string, number>();
+  for (const e of enemiesOf(state, u.side)) {
+    if (!fights(e) || e.routed || manhattan(e, to) <= 1) continue;
+    const near = isPinned(state, e) ? ROUND.pinned : ROUND.near;
+    for (let dy = -2; dy <= 2; dy++)
+      for (let dx = -2; dx <= 2; dx++) {
+        const d = Math.abs(dx) + Math.abs(dy);
+        if (d > 2) continue;
+        const k = key(e.x + dx, e.y + dy);
+        costs.set(k, (costs.get(k) ?? 0) + (d ? near : ROUND.on));
+      }
+  }
+  return spread(state, u.type, [to], costs);
 }
 
 /** What each star of cover given up is worth to a unit holding a post. */
@@ -282,6 +310,22 @@ const ELSEWHERE = 0.4;
 const WAITS = 3;
 /** What a fight away from the place a unit is to take counts less. */
 const ASTRAY = 3;
+/** What each tile more than 2 between riders who go round the enemy together costs. */
+const APART = 1.5;
+/** What an attack is worth less to them while they still wait for the enemy to be pinned. */
+const EARLY = 12;
+/** An army's commander: what each man short of a guard of 3 costs him where as many enemies could get at him, and how badly hurt he falls back. */
+const UNGUARDED = 3;
+const GUARD = 3;
+const HURT = 50;
+
+/** What a tile costs an army's commander who fights in person: he goes in with his men, not alone, and once badly hurt he falls back. */
+function leaderAt(state: GameState, u: Unit, at: Point): number {
+  const threat = threatAt(state, u, at);
+  if (u.hp <= HURT) return threat * HEART;
+  const men = state.units.filter((v) => v.side === u.side && v.id !== u.id && fights(v) && !v.routed && manhattan(v, at) <= 2).length;
+  return Math.max(0, Math.min(threat, GUARD) - men) * UNGUARDED;
+}
 
 /** Where this unit is trying to get to. `main`: the place that its army's commander goes for. */
 function goalsFor(state: GameState, u: Unit, order: AIOrder, main?: Objective): Point[] {
@@ -811,7 +855,11 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     if (post && post.x === u.x && post.y === u.y) return { unitId: u.id, to: post, then: 'wait' };
     goals = [post ?? u.home];
   }
-  const field = distanceField(state, u.type, goals);
+  const round = task?.as === 'flank' && task.place ? task.place : null;
+  const field = round ? fieldRound(state, u, round) : distanceField(state, u.type, goals);
+  // riders who go round keep together, and an army's commander keeps near his men
+  const pack = round ? state.units.filter((v) => v.id !== u.id && v.side === u.side && design!.tasks[v.id]?.as === 'flank') : [];
+  const leads = !crabAlive(state) && fights(u) && !isHeart(state, u) && !!inPersonWith(state.scenario, u);
   const here = field.get(key(u.x, u.y)) ?? 99;
   const reach = reachableTiles(state, u);
 
@@ -848,6 +896,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
 
   // whoever the enemy can already get at is in the fight, and waits for nobody
   const inReach = !!task?.waits && threatAt(state, u, u) > 0;
+  const threatHere = inReach ? threatAt(state, u, u) : 0;
   const view = outlook(state, u);
   const attacks = PLANNED.get(state);
   // On Normal and Hard it minds what the enemy could do to it next turn, unless the battle is about to be lost anyway.
@@ -884,9 +933,11 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       const press = order.kind === 'attack' && order.press && u.type === FOOT && state.objectives.some((o) => o.capturedBy === u.side && o.owner !== u.side) ? order.press : 1.5;
       pos += (here - d) * (order.kind === 'exit' ? (fights(u) ? 4 : 2.5) : press);
       // those who are to gather come up, but not to where the enemy could get at them one by one
-      if (task?.waits && !inReach) {
+      if (task?.waits) {
         const threat = threatAt(state, u, tile);
-        if (threat > 0) pos -= WAITS * (1 + threat);
+        // whoever he can get at already may fight where it is, but goes no deeper
+        if (inReach) pos -= WAITS * Math.max(0, threat - threatHere);
+        else if (threat > 0) pos -= WAITS * (1 + threat);
       }
     }
 
@@ -909,6 +960,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       // civilians, and engineers, who are too few to fight a line of battle
       pos -= threatAt(state, u, tile) * (can(u.type, 'builds') ? 2 : can(u.type, 'signals') || !fights(u) ? 3 : 0.4) * (1 - stars / 4);
     }
+    if (pack.length) pos -= Math.max(0, Math.min(...pack.map((v) => manhattan(v, tile))) - 2) * APART;
+    if (leads && !overdue) pos -= leaderAt(state, u, tile);
     // the unit its army cannot fight on without keeps out of what could be done to it next turn
     if (isHeart(state, u)) pos -= threatAt(state, u, tile) * HEART * (1 - stars / 4);
 
@@ -955,6 +1008,9 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       if (anchor && !engaged && !blindFire(state, u)) s -= 5;
       // a fight that does nothing for the place it is to take is worth less, unless he is beside it, or nearer to the place than it is
       if (task?.as === 'take' && task.place && !on && manhattan(t, u) > 2 && manhattan(t, task.place) > manhattan(u, task.place)) s -= ASTRAY;
+      // those who wait to ride round him start no fight of their own, and once they ride they do not stop for whoever stands along the way
+      if (round && task!.waits && manhattan(t, u) > 1) s -= EARLY;
+      if (round && !task!.waits && !on && !isHeart(state, t) && manhattan(t, u) > 1 && manhattan(t, round) > 2) s -= ASTRAY;
       if (s > bestAttack) {
         bestAttack = s;
         bestTarget = t;
@@ -1224,7 +1280,7 @@ function chooseAction(state: GameState): UnitAction | null {
   const joint = PLANNED.get(state)?.joint;
   const groupOf = (u: Unit) => joint?.[u.id] ?? 99;
   mine.sort((a, b) => {
-    const rank = (u: Unit) => (can(u.type, 'heals') || can(u.type, 'supplies') ? 2 : u === reserve ? 1.5 : UNIT_STATS[u.type].indirect ? 0 : can(u.type, 'rides') ? 1.2 : 1);
+    const rank = (u: Unit) => (can(u.type, 'heals') || can(u.type, 'supplies') ? 2 : u === reserve ? 1.5 : UNIT_STATS[u.type].indirect ? 0 : can(u.type, 'rides') ? (inPersonWith(state.scenario, u) ? 1.3 : 1.2) : 1); // a king after his horsemen, so that he goes where they are
     const ga = rank(a);
     const gb = rank(b);
     if (ga !== gb) return ga - gb;

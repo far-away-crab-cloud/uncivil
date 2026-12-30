@@ -3,11 +3,12 @@
 import { SIDE } from '../engine/sides';
 import { standingOrder } from '../engine/ai';
 import { isLed, spotOf } from '../engine/commander';
+import { STRATEGIES } from '../engine/strategies';
 import type { Design, GameState, Point, Side, Task, Unit } from '../engine/types';
 
 /** What it says on a unit. Those who are to take the main place wait until the army goes in. */
 export const orderWord = (design: Design, task: Task): string =>
-  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'fight' ? (design.go ? 'Attack' : 'Gather') : task.place === design.main && !design.go ? 'Gather' : 'Take';
+  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'flank' ? (design.strategy?.go ? 'Flank' : 'Gather') : task.as === 'fight' ? (design.go ? 'Attack' : 'Gather') : task.place === design.main && !design.go ? 'Gather' : 'Take';
 
 /** What the army is about, in one line. */
 export function orderLine(state: GameState, side: Side, design: Design): string {
@@ -20,7 +21,9 @@ export function orderLine(state: GameState, side: Side, design: Design): string 
   if (design.plan === 'siege') return said(place ? `break in and take ${place}` : 'break in', more);
   if (design.plan === 'fight') return said(design.go ? 'attack' : 'gather to attack', more);
   if (!place) return said('nothing left to take', more);
-  return said(`${design.go ? 'take' : 'gather for'} ${place}`, [`${count('take')} to attack`, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : []), ...more]);
+  const strategy = STRATEGIES.find((s) => s.id === design.strategy?.id)?.name;
+  const round = count('flank') ? [`${count('flank')} to flank${design.strategy?.go ? '' : ' later'}`] : [];
+  return said(`${design.go ? 'take' : 'gather for'} ${place}${strategy ? `. Strategy: ${strategy}` : ''}`, [`${count('take')} to attack`, ...round, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : []), ...more]);
 }
 
 /** The word on a unit, the place it is about, if it is to be anywhere but where it is, and where the enemy is whom it attacks this turn. */

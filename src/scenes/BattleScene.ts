@@ -4111,14 +4111,19 @@ export class BattleScene extends Phaser.Scene {
 
   /** Show commander orders: those of the computer that is moving, or that moved last. */
   private orderMarks!: Phaser.GameObjects.Container;
+  /** How far down the map the line about the whole army comes. */
+  private ordersTo = 0;
 
   private showOrders() {
     const { active } = this.state;
     // in a replay, those written down as they were given
     const designs = this.player ? ordersAt(this.player.replay, this.player.at) : this.state.designs;
     const side = [active, otherSide(active)].find((s) => (this.player ? designs?.[s] : this.controllers[s] === 'ai'));
-    if ((this.player ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result) drawOrders(this, this.orderMarks, { ...this.state, designs }, side);
-    else if (this.orderMarks.length) this.orderMarks.removeAll(true);
+    if ((this.player ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result) this.ordersTo = drawOrders(this, this.orderMarks, { ...this.state, designs }, side);
+    else {
+      this.ordersTo = 0;
+      if (this.orderMarks.length) this.orderMarks.removeAll(true);
+    }
   }
 
   private showPlans() {
@@ -4499,6 +4504,7 @@ export class BattleScene extends Phaser.Scene {
     // a message about no place in particular goes where a phone can see it
     if (this.phone?.active && y === MAP_Y + 40) ({ x, y } = this.phone.middle());
     const loose = y === MAP_Y + 40;
+    if (loose && this.ordersTo) y = Math.max(y, MAP_Y + this.ordersTo + 14);
     const number = /^[-+]\d/.test(text);
     const on = this.add.text(x, number ? y - 8 : y, text, number ? { ...NUMBER, color } : { ...lettering(18, 'bold'), color }).setOrigin(0.5).setDepth(60);
     if (!number) on.setStroke('#000000', 4);
@@ -4531,7 +4537,7 @@ export class BattleScene extends Phaser.Scene {
     return {
       left: Math.max(MAP_X, view.left),
       right: Math.min(MAP_X + this.state.scenario.width * TILE, view.right),
-      top: Math.max(MAP_Y, view.top),
+      top: Math.max(MAP_Y + this.ordersTo, view.top),
     };
   }
 
