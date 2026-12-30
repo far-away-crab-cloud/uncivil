@@ -7,7 +7,7 @@ import { AROUND, LURE, mannerOf, USUAL } from '../src/engine/commander';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { COUNTER, FLANK, LONGER, MIDDLE, RESERVE, STAY_BEHIND, STRATEGIES } from '../src/engine/strategies';
+import { ANCHOR, APART, COUNTER, FLANK, LONGER, MIDDLE, OBLIQUE, RESERVE, STAY_BEHIND, STOP, STRATEGIES } from '../src/engine/strategies';
 import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -187,6 +187,104 @@ describe('The reserve strike', () => {
   });
 });
 
+describe('The oblique order', () => {
+  const army = (more: UnitSpec[] = []) => battle([...[1, 2, 3, 4, 9, 10, 11].map((y) => man(`a${y}`, US, 12, y)), ...[2, 4, 6, 8, 10].map((y) => guard(`g${y}`, 14, y)), guard('last', 20, 6), ...more]);
+
+  it('sends one wing at an end of the line, and the other hangs back', () => {
+    const s = army();
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'oblique', go: false, who: ['a1', 'a2', 'a3', 'a4'] });
+    for (const id of ['a1', 'a2', 'a3', 'a4']) expect(d.tasks[id]).toEqual({ place: 'g2', as: 'strike' });
+    for (const id of ['a9', 'a10', 'a11']) expect(d.tasks[id].as).toBe('reserve');
+  });
+
+  it('brings the other wing in once that end gives way', () => {
+    const s = army();
+    design(s);
+    s.turn = 2;
+    s.units = s.units.filter((e) => e.id !== 'g2');
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'oblique', go: true });
+    expect(d.tasks.a11).toEqual({ place: 'hill', as: 'take' });
+  });
+
+  it('is not picked by the much stronger army, nor against more riders than it has', () => {
+    expect(design(army([5, 6, 7, 8].map((y) => man(`b${y}`, US, 12, y)))).strategy?.id).not.toBe('oblique');
+    expect(design(army([u('rider', THEM, 16, 6, RIDER)])).strategy?.id).not.toBe('oblique');
+  });
+});
+
+describe('Beating them one at a time', () => {
+  const army = (gap: number) => battle([...[3, 4, 5, 6, 7, 8, 9, 10].map((y) => man(`a${y}`, US, 11, y)), ...[0, 1].map((y) => guard(`n${y}`, 14, y + 2)), ...[0, 1].map((y) => guard(`s${y}`, 14, y + 3 + gap)), guard('last', 20, 6)]);
+
+  it('holds one part with a few, and goes at the other with the rest', () => {
+    const s = army(6);
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'apart', go: false });
+    const as = (what: string) => Object.entries(d.tasks).filter(([, t]) => t.as === what);
+    expect(as('reserve')).toHaveLength(2);
+    expect(as('strike')).toHaveLength(6);
+    expect(new Set(as('strike').map(([, t]) => t.place[0])).size).toBe(1);
+  });
+
+  it('is not picked against an enemy who stands together', () => {
+    expect(design(army(3)).strategy?.id).not.toBe('apart');
+  });
+
+  it('sends everybody for the place once one part is gone', () => {
+    const s = army(6);
+    const first = Object.values(design(s).tasks).find((t) => t.as === 'strike')!.place[0];
+    s.turn = 2;
+    s.units = s.units.filter((e) => !(e.side === THEM && e.id.startsWith(first)));
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'apart', go: true });
+    expect(new Set(Object.values(d.tasks).map((t) => t.as))).toEqual(new Set(['take']));
+  });
+});
+
+describe('Stopping in time', () => {
+  const won = { id: 'won', name: 'won', x: 8, y: 6, owner: US, capturedBy: US };
+  const army = (lost: boolean, foes = 6) => {
+    const s = battle([...[4, 6, 8].map((y) => man(`a${y}`, US, 9, y)), ...Array.from({ length: foes }, (_, i) => guard(`g${i}`, 18, 2 + i))], { objectives: [won, hill] });
+    if (lost) s.fielded[US] = 600;
+    return s;
+  };
+
+  it('holds what it has taken when the attack has spent itself, and says so', () => {
+    const s = army(true);
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'stop' });
+    for (const id of ['a4', 'a6', 'a8']) expect(d.tasks[id]).toEqual({ place: 'won', as: 'keep' });
+    expect(orderLine(s, US, d)).toBe(`${SIDE[US].name} commander: hold what is taken. Strategy: stop in time (3 to hold)`);
+  });
+
+  it('is not picked by a fresh army, nor by one that is still the stronger', () => {
+    expect(design(army(false)).strategy?.id).not.toBe('stop');
+    expect(design(army(true, 2)).strategy?.id).not.toBe('stop');
+  });
+});
+
+describe('Anchoring the line', () => {
+  const camp = { id: 'camp', name: 'camp', x: 20, y: 6, owner: US, capturedBy: THEM };
+  const post = (id: string, x: number, y: number, type = FOOT) => ({ ...u(id, US, x, y, type), order: { kind: 'defend', x, y, radius: 1 } as const });
+  const army = (from: number, foes: number) =>
+    battle([...[0, 1, 2, 3].map((i) => post(`h${i}`, 16, from + i * 2)), post('r0', 18, 1, RIDER), post('r1', 19, 1, RIDER), man('at', US, 20, 6), ...Array.from({ length: foes }, (_, i) => man(`e${i}`, THEM, 1 + (i % 2), i))], { objectives: [camp] });
+
+  it('sends the riders of the weaker army to the end that rests on nothing', () => {
+    const s = army(0, 12);
+    const d = design(s);
+    expect(d.strategy?.id).toBe('anchor');
+    expect([d.tasks.r0, d.tasks.r1]).toEqual([{ place: 'h3', as: 'help' }, { place: 'h3', as: 'help' }]);
+    turn(s);
+    expect(manhattan(the(s, 'r0'), the(s, 'h3'))).toBeLessThan(manhattan({ x: 18, y: 1 }, { x: 16, y: 6 }));
+  });
+
+  it('is not picked with both ends open, nor by an army that is as strong', () => {
+    expect(design(army(3, 12)).strategy?.id).not.toBe('anchor');
+    expect(design(army(0, 4)).strategy?.id).not.toBe('anchor');
+  });
+});
+
 describe('The counterstroke', () => {
   const camp = { id: 'camp', name: 'camp', x: 20, y: 6, owner: US, capturedBy: THEM };
   const holders = [2, 4, 6, 8, 10].map((y, i) => ({ ...man(`h${i}`, US, 18, y), order: { kind: 'defend', x: 18, y, radius: 1 } as const }));
@@ -272,6 +370,16 @@ describe('STRATEGIES.md and the game', () => {
     `the ${MIDDLE.bait} lightest units of riders`,
     `more than ${LURE.apart} tiles away from their foot`,
     `${LURE.pack} units for each and more the more he outnumbers him, if they are within ${LURE.reach} tiles`,
+    `at least ${OBLIQUE.army} units that go for the place, no more than ${OBLIQUE.most} times as strong as the enemy's whole line, against a line at least ${OBLIQUE.long} tiles long`,
+    `goes in is ${OBLIQUE.odds} times as strong as the end of his line: the last unit there and those within ${OBLIQUE.end} tiles of it`,
+    `the end they went for has ${OBLIQUE.worn} health or less`,
+    `in two groups of ${APART.group} units or more with at least ${APART.gap} tiles between them`,
+    `no more than ${APART.detour} tiles farther from us than the place is, and our main body is ${APART.odds} times as strong`,
+    `one unit in ${APART.screen}, those nearest to the farther group`,
+    `go for the nearer group, no more than ${APART.pack} at the same enemy`,
+    `has lost a ${['', '', 'half', 'third', 'quarter'][STOP.lost]} of its army, and has a line no more than ${STOP.odds} times as strong as the enemy's`,
+    `at least ${ANCHOR.foot} of ours on foot hold the line and at least ${ANCHOR.riders} units of riders`,
+    `water or rock that riders cannot cross, within ${ANCHOR.near} tiles`,
     `${RESERVE.army} units or more that go for the place`,
     `one unit in ${RESERVE.share}, the strongest`,
     `have ${RESERVE.worn} health or less on average`,

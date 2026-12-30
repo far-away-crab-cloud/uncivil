@@ -42,6 +42,33 @@ The strongest units go in together where the enemy's line is thinnest, and the r
 
 A general who is **sure of himself** (`confidence` in a `Manner`; Darius) reckons with his numbers: when he is 1.3 times as strong as the enemy, he asks for that much lower odds. And when riders of the enemy come more than 3 tiles away from their foot, he sends his own after them, 2 units for each and more the more he outnumbers him, if they are within 8 tiles and have no enemy beside them. A player can bait him too.
 
+### Oblique order
+
+One wing goes in with the best odds that can be had there, and the other hangs back out of reach, so that the enemy's far wing has nobody to fight. For an army that is not strong enough to win everywhere at once. Leuctra.
+
+- **Fits:** at least 6 units that go for the place, no more than 1.2 times as strong as the enemy's whole line, against a line at least 4 tiles long. He has no more riders than we have, or they would get around the wing that hangs back. The half that goes in is 1.5 times as strong as the end of his line: the last unit there and those within 2 tiles of it. Pin and flank and the breakthrough come before it.
+- **Which end:** the one where our near half is the stronger against what stands there.
+- **Who goes in:** the half of the army that is nearest to that end, the same ones all through. They go for the last unit of his line, then for the next one that is nearest to them. A commander who fights in person makes for the place itself.
+- **The moment:** the end they went for has 60 health or less on average, or the unit there is gone. The turns of waiting count from when the first of them is within 2 tiles of an enemy.
+- **Then** the wing that hung back comes in too, and everybody goes for the place.
+
+### Beat them one at a time
+
+An army that meets an enemy in two parts holds one with a few units, and goes at the other with the rest.
+
+- **Fits:** at least 6 units that go for the place, and an enemy in two groups of 2 units or more with at least 5 tiles between them, neither of them as strong as our army. The group that is nearer to us is no more than 3 tiles farther from us than the place is, and our main body is 1.5 times as strong as it. Pin and flank and the breakthrough come before it.
+- **Who does what:** one unit in 4, those nearest to the farther group, hang back out of its reach and keep between. The others go for the nearer group, no more than 3 at the same enemy. They stay the same ones all through.
+- **The moment:** the enemy no longer stands in two such groups. The turns of waiting count from when our main body is within 2 tiles of an enemy.
+- **Then** everybody goes for the place.
+
+### Stop in time
+
+An attack that has spent itself holds what it has taken, before the blow that comes back takes it away again.
+
+- **Fits:** a side that has taken at least one place and still wants another, has lost a third of its army, and has a line no more than 0.8 times as strong as the enemy's. It comes before everything else.
+- **What they do:** everybody who was to go on goes to the nearest place that was taken, and holds it.
+- **It ends** when our line is as strong as his, with men who have come up or by his losses. Then the attack goes on.
+
 ### Reserve strike
 
 The best units stay out of the fight until a part of the enemy's line is worn, and go in there together.
@@ -59,6 +86,14 @@ For a side that keeps a place. The army holds its ground until the attack on it 
 - **The moment:** the enemy has lost a third of his army and a larger share than we have, our line is 1.2 times as strong as his, and nobody is on the way to help him, as far as the arrows at the edge of the map say. It may never come, so nobody goes just because time has passed.
 - **What they do:** each strikes the nearest enemy, no more than 8 tiles off, and no more than 3 go for the same one. One in 3 of those within a turn of a place stays with it, the nearest.
 - **It ends** when our line is weaker than his. Then they go back to their posts.
+
+### Anchor the line
+
+For the weaker side, when it keeps a place. One end of its line rests on something nobody rides through, and its riders stand at the other.
+
+- **Fits:** the enemy's line is stronger than ours, at least 4 of ours on foot hold the line and at least 2 units of riders can be spared from their posts, and exactly one end of the line has the edge of the map, or water or rock that riders cannot cross, within 2 tiles. Not in a siege. It comes before the counterstroke for as long as the enemy is the stronger.
+- **What they do:** the riders go to the unit at the open end and stay within 2 tiles of it. Any who have an enemy within 2 tiles stay where they are and fight him.
+- **It has no second part.** Once the enemy is no longer the stronger, the counterstroke takes its place.
 
 ## What the books say
 
@@ -99,17 +134,13 @@ And from the makers of games:
 
 The most useful first. Each with when it fits, when it does not, and how it could work here.
 
-1. **Oblique order.** One wing, made stronger, goes in, and the other hangs back out of reach. Leuctra. *Fits* a smaller army with some very good units. *Not* against one with many riders, who get around the wing that hangs back. *Here:* the far half gathers while the near half goes in.
-2. **Double envelopment.** The middle gives ground on purpose, and both wings close behind whoever follows it. Cannae. *Fits* an army with riders on both sides, against a narrower one that comes at it. *Not* without a good deal more strength on the wings. *Here:* pin and flank goes around both ends already; what is missing is the middle that gives ground.
-3. **Anchor the line.** The weaker army stands with one end on a river, a hill or a town, and its horses at the other. *Fits* a defender with fewer men. *Here:* it is about where units stand, so it belongs to a side that keeps a place.
-4. **Turning movement.** A part of the army marches far around to a place behind the enemy, and he has to leave his ground. Chancellorsville. *Fits* a wide map with a second place to take. *Not* when either part could be beaten alone.
-5. **Feigned retreat.** Units fall back to draw the enemy off good ground, and others wait for him there. Hastings. *Fits* only an enemy who can be drawn, and a player seldom is.
-6. **Beat them one at a time.** An army between two parts of the enemy holds one with a few units, and goes at the other with the rest. *Fits* when the enemy stands in two groups, 5 tiles or more apart. *Not* when either is as strong as the whole army.
-7. **Stay in being.** The weaker army stays just out of reach, near the place, and strikes only at whoever is alone. *Fits* a side that wins when time runs out. *Not* where it has a place to hold. It may be dull to play against.
-8. **Stop in time.** An attack that has lost too much takes what it has and holds it. *Here:* `losses` in a `Manner` does half of it: they gather again, but do not dig in.
-9. **Assault on works.** The guns go for one stretch of a wall or a trench, a picked few go in there together without stopping to fire, a second wave follows close behind to hold what they take, and the others keep the rest of the defenders busy. Upton at Spotsylvania got in with twelve regiments in four lines, and was thrown out again because nobody came behind him. *Fits* an enemy in works whose place cannot be gone around. *Not* without a second wave. *Here:* the reserve strike and the breakthrough together, with the guns told where to fire.
-10. **Delay.** The weaker army sells ground for time: it holds a line until the enemy is about to close with it, falls back to the next one, and so on. *Fits* a side that wins when time runs out and has ground behind it.
-11. **Strike an army halfway over a river.** *Fits* a side that keeps a place behind a river with few crossings. *Here:* the counterstroke, with another moment: enemies on both banks.
+1. **Double envelopment.** The middle gives ground on purpose, and both wings close behind whoever follows it. Cannae. *Fits* an army with riders on both sides, against a narrower one that comes at it. *Not* without a good deal more strength on the wings. *Here:* pin and flank goes around both ends already; what is missing is the middle that gives ground.
+2. **Turning movement.** A part of the army marches far around to a place behind the enemy, and he has to leave his ground. Chancellorsville. *Fits* a wide map with a second place to take. *Not* when either part could be beaten alone.
+3. **Feigned retreat.** Units fall back to draw the enemy off good ground, and others wait for him there. Hastings. *Fits* only an enemy who can be drawn, and a player seldom is.
+4. **Stay in being.** The weaker army stays just out of reach, near the place, and strikes only at whoever is alone. *Fits* a side that wins when time runs out. *Not* where it has a place to hold. It may be dull to play against.
+5. **Assault on works.** The guns go for one stretch of a wall or a trench, a picked few go in there together without stopping to fire, a second wave follows close behind to hold what they take, and the others keep the rest of the defenders busy. Upton at Spotsylvania got in with twelve regiments in four lines, and was thrown out again because nobody came behind him. *Fits* an enemy in works whose place cannot be gone around. *Not* without a second wave. *Here:* the reserve strike and the breakthrough together, with the guns told where to fire.
+6. **Delay.** The weaker army sells ground for time: it holds a line until the enemy is about to close with it, falls back to the next one, and so on. *Fits* a side that wins when time runs out and has ground behind it.
+7. **Strike an army halfway over a river.** *Fits* a side that keeps a place behind a river with few crossings. *Here:* the counterstroke, with another moment: enemies on both banks.
 
 An ambush, and an attack by night, need rules for units that are not seen, and are left until there are some.
 

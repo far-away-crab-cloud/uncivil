@@ -134,6 +134,123 @@ function thinnest(look: Look): { at: Unit; strong: number; hp: number } | undefi
   return spots.find((s) => wedge.some((u) => before?.[u.id]?.as === 'strike' && before[u.id].place === s.at.id)) ?? spots.sort((a, b) => a.strong - b.strong || far(a.at) - far(b.at) || (a.at.id < b.at.id ? -1 : 1))[0];
 }
 
+/** The oblique order, in numbers. */
+export const OBLIQUE = {
+  /** How many units it takes, and how many times as strong as his whole line the army is at most: a stronger one goes in everywhere. */
+  army: 6,
+  most: 1.2,
+  /** How long his line has to be at the least, in tiles. */
+  long: 4,
+  /** How far from its last unit the end of a line reaches, how many times as strong as that the wing has to be, and the health that is left there on average when the others come in. */
+  end: 2,
+  odds: 1.5,
+  worn: 60,
+};
+
+/** The end of his line that a wing goes for: how strong and how worn it is. */
+const endAt = (foes: Unit[], at: Unit): { at: Unit; strong: number; hp: number } => {
+  const those = foes.filter((e) => manhattan(e, at) <= OBLIQUE.end);
+  return { at, strong: sum(those), hp: those.reduce((n, e) => n + e.hp, 0) / those.length };
+};
+/** The wing that goes in, and the end of his line it goes for: where the near half of the army is the stronger against what stands there. */
+function wingOf(look: Look): { wing: Unit[]; end: ReturnType<typeof endAt> } | undefined {
+  const { force } = look;
+  const { foes, along } = lineOf(look);
+  const row = [...foes].sort((a, b) => along(a) - along(b) || (a.id < b.id ? -1 : 1));
+  if (!row.length || along(row[row.length - 1]) - along(row[0]) + 1 < OBLIQUE.long) return undefined;
+  const [best] = [row[0], row[row.length - 1]]
+    .map((at) => {
+      const end = endAt(foes, at);
+      const wing = [...force].sort((a, b) => manhattan(a, at) - manhattan(b, at) || (a.id < b.id ? -1 : 1)).slice(0, Math.ceil(force.length / 2));
+      return { wing, end, odds: sum(wing) / end.strong };
+    })
+    .sort((a, b) => b.odds - a.odds);
+  return best.odds >= OBLIQUE.odds * look.care ? best : undefined;
+}
+/** The one the wing goes for now: the same as before while he stands, or else whichever end of his line is nearest to it. */
+function endFor(look: Look): ReturnType<typeof endAt> | undefined {
+  const { state, side, force, who } = look;
+  const wing = force.filter((u) => who?.includes(u.id));
+  const { foes, along } = lineOf(look);
+  if (!foes.length || !wing.length) return undefined;
+  const was = state.designs?.[side]?.tasks;
+  const same = foes.find((e) => wing.some((u) => was?.[u.id]?.as === 'strike' && was[u.id].place === e.id));
+  const row = [...foes].sort((a, b) => along(a) - along(b) || (a.id < b.id ? -1 : 1));
+  const far = (e: Unit) => wing.reduce((n, u) => n + manhattan(u, e), 0);
+  return endAt(foes, same ?? [row[0], row[row.length - 1]].sort((a, b) => far(a) - far(b))[0]);
+}
+
+/** Beating them one at a time, in numbers. */
+export const APART = {
+  /** How many units it takes, how many make a group of the enemy's, and how far apart the two are. */
+  army: 6,
+  group: 2,
+  gap: 5,
+  /** How much farther than the place the nearer group is at most, how many times as strong as it the main body has to be, and how many go for one enemy. */
+  detour: 3,
+  odds: 1.5,
+  pack: 3,
+  /** One unit in so many keeps the other group off. */
+  screen: 4,
+};
+
+/** The enemy's groups that count, the one nearest to these units first. */
+function groupsOf(foes: Unit[], to: Unit[]): Unit[][] {
+  const groups: Unit[][] = [];
+  for (const e of foes) {
+    const near = groups.filter((g) => g.some((f) => manhattan(f, e) < APART.gap));
+    for (const g of near) groups.splice(groups.indexOf(g), 1);
+    groups.push([e, ...near.flat()]);
+  }
+  return groups.filter((g) => g.length >= APART.group).sort((a, b) => between(to, a) - between(to, b));
+}
+const between = (these: Unit[], those: Unit[]): number => these.reduce((n, u) => n + Math.min(...those.map((e) => manhattan(u, e))), 0) / these.length;
+/** Who keeps the farther group off, and who goes for the nearer one. */
+function bodyOf(force: Unit[], far: Unit[]): Unit[] {
+  const off = (u: Unit) => Math.min(...far.map((e) => manhattan(u, e)));
+  return [...force].sort((a, b) => off(a) - off(b) || (a.id < b.id ? -1 : 1)).slice(Math.floor(force.length / APART.screen));
+}
+
+/** Stopping in time, in numbers. */
+export const STOP = {
+  /** One in so many of its own army has to be lost, and how strong its line is at most beside the enemy's. */
+  lost: 3,
+  odds: 0.8,
+};
+
+/** What a side has taken in this battle. */
+const taken = (state: GameState, side: Side) => state.objectives.filter((o) => o.owner === side && o.capturedBy === side);
+
+/** Anchoring the line, in numbers. */
+export const ANCHOR = {
+  /** How many on foot in the line, and how many units of riders to spare, it takes. */
+  foot: 4,
+  riders: 2,
+  /** How near the end of a line has to be to what nobody rides through. */
+  near: 2,
+};
+
+/** Who stands at the open end of our line, when the other one rests on what nobody rides through. */
+function openEnd({ state, side, foes }: Look): Unit | undefined {
+  const foot = onFoot(state.units.filter((u) => u.side === side && inLine(u)));
+  const [rider] = riders(state.units.filter((u) => u.side === side && inLine(u)));
+  if (foot.length < ANCHOR.foot || !rider || !foes.length) return undefined;
+  const middle = (list: Unit[], of: 'x' | 'y') => list.reduce((n, u) => n + u[of], 0) / list.length;
+  const along = Math.abs(middle(foot, 'x') - middle(foes, 'x')) >= Math.abs(middle(foot, 'y') - middle(foes, 'y')) ? 'y' : 'x';
+  const row = [...foot].sort((a, b) => a[along] - b[along] || (a.id < b.id ? -1 : 1));
+  const { width, height } = state.scenario;
+  const shut = (u: Unit, way: 1 | -1): boolean => {
+    for (let n = 1; n <= ANCHOR.near; n++) {
+      const at = { x: u.x, y: u.y, [along]: u[along] + n * way };
+      if (at.x < 0 || at.y < 0 || at.x >= width || at.y >= height || !isFinite(TERRAIN[terrainAt(state, at.x, at.y)].cost[rider.type])) return true;
+    }
+    return false;
+  };
+  const [first, last] = [row[0], row[row.length - 1]];
+  const [a, b] = [shut(first, -1), shut(last, 1)];
+  return a === b ? undefined : a ? last : first;
+}
+
 /** The reserve strike, in numbers. */
 export const RESERVE = {
   /** How many units it takes, and one in how many of them waits. */
@@ -226,6 +343,81 @@ export const STRATEGIES: Strategy[] = [
     },
   },
   {
+    // The oblique order: the near half of the army goes for one end of the enemy's line, and the other half hangs back until that end gives way
+    id: 'oblique',
+    name: 'oblique order',
+    plan: 'take',
+    fits: (look) => {
+      const { state, side, force, foes, has, who } = look;
+      if (has === 'oblique') return force.some((u) => who?.includes(u.id)) ? 0.45 : 0;
+      if (mannerOf(state, side).reserve || force.length < OBLIQUE.army || !foes.length || sum(force) > sum(foes) * OBLIQUE.most || riders(foes).length > riders(force).length) return 0;
+      return wingOf(look) ? 0.45 : 0;
+    },
+    begins: (look) => {
+      const { state, side, force, who, care } = look;
+      const end = endFor(look);
+      const was = state.designs?.[side]?.tasks;
+      return !end || end.hp <= OBLIQUE.worn / care || force.some((u) => who?.includes(u.id) && was?.[u.id]?.as === 'strike' && !state.units.some((e) => e.id === was[u.id].place && !e.routed));
+    },
+    counts: ({ force, foes, who }) => force.some((u) => who?.includes(u.id) && foes.some((e) => manhattan(e, u) <= 2)),
+    picks: (look) => wingOf(look)!.wing.map((u) => u.id).sort(),
+    tasks: (look, go) => {
+      const end = endFor(look);
+      if (go || !end) return [];
+      return look.force.flatMap((u): [Unit, Task][] => {
+        if (!look.who?.includes(u.id)) return [[u, { place: look.place.id, as: 'reserve' }]];
+        return look.in && !leads(look.state, u) ? [[u, { place: end.at.id, as: 'strike' }]] : [];
+      });
+    },
+  },
+  {
+    // Beat them one at a time: a few keep one part of a divided enemy off, and the rest go for the other
+    id: 'apart',
+    name: 'beat them one at a time',
+    plan: 'take',
+    fits: ({ state, side, place, force, foes, care, has, who }) => {
+      if (has === 'apart') return force.some((u) => who?.includes(u.id)) ? 0.48 : 0;
+      if (mannerOf(state, side).reserve || force.length < APART.army) return 0;
+      const groups = groupsOf(foes, force);
+      if (groups.length !== 2 || groups.some((g) => sum(g) >= sum(force))) return 0;
+      const way = force.reduce((n, u) => n + manhattan(u, place), 0) / force.length;
+      return between(force, groups[0]) <= way + APART.detour && sum(bodyOf(force, groups[1])) >= sum(groups[0]) * APART.odds * care ? 0.48 : 0;
+    },
+    begins: ({ force, foes, who }) => groupsOf(foes, force.filter((u) => who?.includes(u.id))).length < 2,
+    counts: ({ force, foes, who }) => force.some((u) => who?.includes(u.id) && foes.some((e) => manhattan(e, u) <= 2)),
+    picks: ({ force, foes }) => bodyOf(force, groupsOf(foes, force)[1]).map((u) => u.id).sort(),
+    tasks: ({ state, place, force, foes, in: goes, who }, go) => {
+      const body = force.filter((u) => who?.includes(u.id));
+      const [near] = groupsOf(foes, body);
+      if (go || !near) return [];
+      const sent = new Map<Unit, number>();
+      return force.flatMap((u): [Unit, Task][] => {
+        if (!who?.includes(u.id)) return [[u, { place: place.id, as: 'reserve' }]];
+        const [to] = near.filter((e) => (sent.get(e) ?? 0) < APART.pack).sort((a, b) => manhattan(a, u) - manhattan(b, u) || a.hp - b.hp || (a.id < b.id ? -1 : 1));
+        if (!goes || !to || leads(state, u)) return [];
+        sent.set(to, (sent.get(to) ?? 0) + 1);
+        return [[u, { place: to.id, as: 'strike' }]];
+      });
+    },
+  },
+  {
+    // Stop in time: an attack that has spent itself holds what it has taken
+    id: 'stop',
+    name: 'stop in time',
+    plan: 'take',
+    fits: ({ state, side, foes, has }) => {
+      if (!taken(state, side).length || shareLeft(state, side) > 1 - 1 / STOP.lost) return 0;
+      return sum(state.units.filter((u) => u.side === side && inLine(u))) < sum(foes) * (has === 'stop' ? 1 : STOP.odds) ? 2 : 0;
+    },
+    begins: () => true,
+    counts: () => false,
+    tasks: ({ state, side, force }) =>
+      force.map((u) => {
+        const [to] = taken(state, side).sort((a, b) => manhattan(a, u) - manhattan(b, u) || (a.id < b.id ? -1 : 1));
+        return [u, { place: to.id, as: 'keep' }];
+      }),
+  },
+  {
     // The reserve strikes: the best units wait until a part of the enemy's line is worn, and then go in there together
     id: 'reserve',
     name: 'reserve strike',
@@ -275,6 +467,23 @@ export const STRATEGIES: Strategy[] = [
         sent.set(to, (sent.get(to) ?? 0) + 1);
         return [[u, { place: to.id, as: 'strike' }]];
       });
+    },
+  },
+  {
+    // Anchor the line: one end of a weaker army's line rests on what nobody rides through, and its riders stand at the other
+    id: 'anchor',
+    name: 'anchor the line',
+    plan: 'keep',
+    fits: (look) => {
+      const { state, side, force, foes, has } = look;
+      if (state.scenario.walls || riders(force).length < (has === 'anchor' ? 1 : ANCHOR.riders)) return 0;
+      return sum(foes) > sum(state.units.filter((u) => u.side === side && inLine(u))) && openEnd(look) ? 0.6 : 0;
+    },
+    begins: () => false,
+    counts: () => false,
+    tasks: (look) => {
+      const end = openEnd(look)!;
+      return riders(look.force).filter((u) => !look.foes.some((e) => manhattan(e, u) <= 2)).map((u) => [u, { place: end.id, as: 'help' }]);
     },
   },
 ];

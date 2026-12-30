@@ -30,6 +30,7 @@ export function orderLine(state: GameState, side: Side, design: Design): string 
     ...(count('flank') ? [`${count('flank')} to ${design.strategy?.id === 'middle' ? 'ride through' : 'flank'}${design.strategy?.go ? '' : ' later'}`] : []),
     ...(count('bait') ? [`${count('bait')} as bait`] : []),
   ];
+  if (design.strategy?.id === 'stop') return said(`hold what is taken${by}`, [...(count('take') ? [`${count('take')} to attack`] : []), `${count('keep')} to hold`, ...more]);
   return said(`${design.go ? 'take' : 'assemble for'} ${place}${by}`, [`${count('take')} to attack`, ...round, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : []), ...more]);
 }
 
