@@ -17,7 +17,7 @@ they come up.
   - [ ] Raid on the camp, the wagons or the guns.
   - [ ] Refused flank.
   - [ ] Covering a retreat.
-  - [ ] Armies that meet with no place to take: advance guard, pursuit. Advance guard can wait: of 76 battles only Chaeronea, under Annihilation, starts with the armies far enough apart for seize the heights. The rest are in reach of each other within a turn or two.
+  - [ ] Armies that meet with no place to take: advance guard, pursuit. Pursuit was tried and taken out: cavalry in front of a fleeing unit doesn't stop it ([STRATEGIES.md](STRATEGIES.md)). Advance guard can wait: of 76 battles only Chaeronea, under Annihilation, starts with the armies far enough apart for seize the heights. The rest are in reach of each other within a turn or two.
   - [ ] Sieges: several places at once, relays, sally, cut off a sally.
   - [ ] Ambush, and attack by night: both wait for units that are not seen.
   - [ ] 19 more from the second reading of the books (STRATEGIES.md, Found in the second reading).
