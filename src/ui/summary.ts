@@ -35,7 +35,7 @@ export function showSummary(scene: Phaser.Scene, state: GameState, button = true
     const w = 1180;
     // a phone has the two battles on a page each, in larger letters
     const phone = button && wanted();
-    const h = phone ? Phaser.Math.Clamp(Math.floor(((w + 24) * scene.scale.height) / scene.scale.width) - 94, 500, 780) : 650;
+    const h = phone ? Phaser.Math.Clamp(Math.floor(((w + 24) * scene.scale.height) / scene.scale.width) - 94, 500, 780) : 620; // the button at its foot stands out under it, and has to be on the screen with its shadow
     const tall = h >= 700; // a tablet has room for both on one page
     const x = (GAME_W - w) / 2;
     const y = (GAME_H - h) / 2 + 12;

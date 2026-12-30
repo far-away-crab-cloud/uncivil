@@ -4,9 +4,9 @@
 //
 // STRATEGIES.md says what each does and with which numbers: it is changed there first, and tests/strategies.test.ts compares the two.
 
-import { AROUND, inLine, mannerOf, sum, USUAL } from './commander';
+import { AROUND, comingFor, inLine, mannerOf, sum, USUAL } from './commander';
 import { can } from './kinds';
-import { manhattan, shareLeft, strengthToCome } from './rules';
+import { manhattan, shareLeft } from './rules';
 import { otherSide } from './sides';
 import type { Design, GameState, Point, Side, Task, Unit } from './types';
 
@@ -162,7 +162,7 @@ export const STRATEGIES: Strategy[] = [
     begins: ({ state, side, foes, care }) => {
       const them = otherSide(side);
       const ours = sum(state.units.filter((u) => u.side === side && inLine(u)));
-      return shareLeft(state, them) <= 1 - (1 / COUNTER.lost) * care && shareLeft(state, side) > shareLeft(state, them) && ours >= sum(foes) * COUNTER.odds * care && !strengthToCome(state, them);
+      return shareLeft(state, them) <= 1 - (1 / COUNTER.lost) * care && shareLeft(state, side) > shareLeft(state, them) && ours >= sum(foes) * COUNTER.odds * care && !comingFor(state, side, them).length;
     },
     counts: () => false, // it may never come
     tasks: ({ force, foes }, go) => {
