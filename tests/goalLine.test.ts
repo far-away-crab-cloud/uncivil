@@ -18,7 +18,7 @@ describe('the objectives on a phone', () => {
   it('say who wins when the turns run out, and leave out what would prevent it when it does not fit', () => {
     expect(holdWords('Persians win', 12, 'unless Babylon falls')).toBe('★ Persians win in 12 turns unless Babylon falls');
     expect(holdWords('Persians win', 1)).toBe('★ Persians win in 1 turn');
-    expect(shortGoal(`★ Prospect Hill (Conf.)   ${holdWords('Confederates win', 9, 'unless Prospect Hill falls')}`, false)).toBe('★ Prospect Hill (Conf.) ★ Conf. win in 9 turns');
+    expect(shortGoal(`★ Babylon (held)   ${holdWords('Hold out: you win', 9, 'unless Babylon falls')}`, false)).toBe('★ Babylon (held) ★ You win in 9 turns');
   });
 
   it('tell the player what to do about a ship that must not be lost', () => {
