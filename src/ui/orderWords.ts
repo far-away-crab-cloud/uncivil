@@ -47,7 +47,7 @@ export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
 ];
 
 /** What a side is about that sells ground for time, or keeps away. */
-const HOLDING: Record<string, string> = { delay: 'sell ground for time', being: 'keep out of reach', spoil: 'attack before the enemy is ready' };
+const HOLDING: Record<string, string> = { delay: 'sell ground for time', being: 'play for time', spoil: 'attack before the enemy is ready' };
 
 /** What the army is about, in one line. `foe` when the one who reads it fights against that army: a trap has no name until it closes. */
 export function orderLine(state: GameState, side: Side, design: Design, foe = false): string {

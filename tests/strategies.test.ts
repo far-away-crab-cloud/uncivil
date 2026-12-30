@@ -364,7 +364,7 @@ describe('The turning movement', () => {
   });
 });
 
-describe('The assault on works', () => {
+describe('The assault on fortifications', () => {
   const dug = row.map((r, y) => (y >= 5 && y <= 7 ? `${r.slice(0, 18)}W${r.slice(19)}` : r));
   const army = (hp: number, map = dug) =>
     field(map, [...Array.from({ length: 8 }, (_, i) => man(`f${i}`, US, 13, 2 + i)), ...[5, 6, 7].map((y) => ({ ...guard(`w${y}`, 18, y), hp: y === 6 ? hp : 100 })), guard('last', 20, 6)], { objectives: [hill], turnLimit: 20, firstSide: US, routThreshold: { [US]: 0, [THEM]: 0 } as Record<Side, number> });
@@ -484,7 +484,7 @@ describe('Selling ground for time', () => {
   });
 });
 
-describe('Staying in being', () => {
+describe('Keeping out of reach', () => {
   const army = (foes: number) => battle([...[4, 6, 8].map((y, i) => post(`h${i}`, 12, y)), ...Array.from({ length: foes }, (_, i) => man(`e${i}`, THEM, 8 - (i % 2), 1 + i))], { objectives: [], turnLimitWinner: US });
 
   it('keeps the weaker army out of reach', () => {

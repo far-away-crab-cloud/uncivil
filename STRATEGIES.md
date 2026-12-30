@@ -22,7 +22,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - A side that must hold all of its objectives uses none of them. When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that don't hold back units on foot: pin and flank, and the breakthrough. A second phase that has already started continues.
 - A defender's free units include those ordered to attack and those ordered to hold until a certain turn.
 - In historical mode (Options, Historical) units keep the orders the battle gave them, whatever the strategy: nobody leaves a post for pin and flank, and there is no counterstroke.
-- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay and stay in being, and also a strike at a river crossing once its trigger is met. Units with a role in one of these aren't called away to help elsewhere.
+- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay and keep out of reach, and also a strike at a river crossing once its trigger is met. Units with a role in one of these aren't called away to help elsewhere.
 - To add a strategy, add an entry to the list, a section here with the same name, its numbers in the test's list of facts, and two tests on an open field: one where it fits and one where it doesn't.
 
 ## What a general believes
@@ -100,9 +100,9 @@ Part of the army marches around to a second objective behind the enemy. He has t
 - **Trigger:** a unit of the flanking force is within 3 tiles of the second objective, or has an enemy within 2 tiles. The wait limit counts from the start.
 - **Then** the others attack the first objective while the flanking force takes the second.
 
-### Assault on works
+### Assault on fortifications
 
-A few picked units attack one spot in a trench or wall together, and a second wave follows close behind to hold what they take. Upton broke in at Spotsylvania with twelve regiments in four lines, and was driven out again because nobody followed him.
+A few picked units attack one spot in a trench or wall together, and a second wave follows close behind to hold what they take. Upton broke in at Spotsylvania with twelve regiments in four lines, and was driven out again because he wasn't properly supported.
 
 - **Fits:** at least 8 attacking units, and at least 2 enemies in fortifications within 3 tiles of the place. Pin and flank is chosen ahead of it by an army that can go around.
 - **The two waves:** the 3 strongest units on foot, and the next 3 as the second wave. They don't change. They wait out of reach while the other units keep the rest of the defenders busy.
@@ -170,9 +170,9 @@ A weaker army trades ground for time. It holds a line until the enemy is about t
 - **What happens:** a unit with an enemy within 5 tiles, but none next to it, falls back 3 tiles toward that objective. No unit falls back closer to it than 3 tiles: there it stands and fights.
 - **No second phase.**
 
-### Stay in being
+### Keep out of reach
 
-A weaker army keeps out of reach, but close enough that the enemy can't ignore it. This is the "fleet in being".
+A weaker army stays away from the enemy, but close enough that the enemy can't ignore it. This is the "fleet in being".
 
 - **Fits:** a side with no objective to defend that wins when time runs out, whose line is no more than 0.6 times as strong as the enemy's, with at least 3 free units.
 - **What happens:** a unit with an enemy within 5 tiles moves 3 tiles farther away from him. It still attacks an enemy who is on his own, as any army does ([TACTICS.md](TACTICS.md)).
@@ -210,20 +210,21 @@ For a defender. It hits an army that is still assembling, before that army is re
 
 The advice a commander here can act on, in short:
 
-- **Know what decides the battle.** Put everything into the one place, or the one unit, that wins it: what the war colleges call the "center of gravity". Here that is the main objective, or the unit an army can't fight on without (`heart`).
+- **Know what decides the battle.** Put everything into the one place, or the one unit, that wins it: what the war colleges call the "center of gravity". Here that is the main objective, or the unit an army can't fight on without (`heart`). (Clausewitz, VIII 4)
 - **Be strong in one spot, and accept being thin elsewhere.** The attack that only pins the enemy gets few units and a wide front. The main attack gets the best troops, a narrow front, and the reserve behind it. (FM 100-5)
 - **A pinning attack makes the rest work.** It keeps the enemy in place and makes him send his reserve to the wrong side. Without it, he turns to face the units going around him. (FM 100-5)
 - **Keep a reserve, and commit all of it at once.** Send it where the fight is being won, or to a wing in danger. A few units at a time are wasted. Until it's clear where the main fight is, keep it in the middle. (FM 100-5, Vegetius)
-- **An attack runs out of strength.** Losses and distance use it up. After that point it should stop and hold what it has, or the counterattack will do more damage than the attack did. (Clausewitz)
-- **Defense is the stronger form of fighting, but it only keeps what you have.** So defend while you are weaker, and attack once you aren't: the "flashing sword of vengeance". (Clausewitz)
-- **Everything in war is simple, but the simplest thing is difficult.** A plan with two parts works more often than one with five. (Clausewitz)
-- **Going around the enemy is worth nothing in itself,** only for the fight it wins. (Clausewitz)
+- **An attack runs out of strength.** Losses and distance use it up. After that point it should stop and hold what it has, or the counterattack will do more damage than the attack did. (Clausewitz, VII 4, 5 and 22)
+- **Defense is the stronger form of fighting, but it only keeps what you have.** So defend while you are weaker, and attack once you aren't: the "flashing sword of vengeance". (Clausewitz, VI 1 and 5)
+- **Everything in war is simple, but the simplest thing is difficult.** So a plan with two parts works more often than one with five. (Clausewitz, I 7)
+- **Going around the enemy adds no strength.** It raises both what can be won and what can be lost. (Clausewitz, VI 24)
+- **Commit the reserve while the fight is still open.** Once it is lost, fresh troops don't save it. (Clausewitz, IV 7)
 - **Choose terrain that suits your troops:** open ground for cavalry; hills, woods and marsh for infantry. A weak army should put a river, a hill or a town at one end of its line, and all its cavalry at the other. (Vegetius)
-- **Only fight when you have the advantage in most things:** numbers, troop types, morale, terrain. Otherwise wait, raid, or let the enemy come to you. (Vegetius)
-- **Bring all arms to the decisive point together:** artillery, infantry and cavalry at the same spot in the same turn, as West Point taught before the Civil War. (Dennis Hart Mahan, after Jomini) The computer moves its units one by one, but the artillery does go first.
-- **The army in the middle can reach either side sooner** than the enemy can go around it. (Jomini, and Alfred Mahan at the Naval War College) Our defenders use this when they send help to an objective. An attacker can use it to beat one half of a divided enemy, then the other.
-- **Holding the middle is a means, not the goal:** the goal is still to be stronger where the battle is decided. (Alfred Mahan)
-- **An army ties the enemy down just by surviving.** The weaker side avoids the decisive fight, but stays close enough that the enemy can't ignore it: a "fleet in being". (Corbett) This suits a side that wins when time runs out.
+- **Only fight when you have the advantage in most things:** numbers, troop types, morale, terrain. Otherwise avoid a pitched battle, unless you are forced into one or a chance comes up. (Vegetius)
+- **Bring all arms to the decisive point together:** artillery, infantry and cavalry at the same spot in the same turn, as Jomini wants it for an attack (XXXI). The computer moves its units one by one, but the artillery does go first.
+- **The army in the middle can reach either side sooner** than the enemy can go around it. (Alfred Mahan, *Naval Strategy*) Our defenders use this when they send help to an objective. An attacker can use it to beat one half of a divided enemy, then the other.
+- **Holding the middle is a help, not the main thing.** It is of little use if the enemy on both sides is stronger. (Alfred Mahan, the same)
+- **An army ties the enemy down just by surviving.** The weaker side avoids the decisive fight, but stays close enough that the enemy can't ignore it: a "fleet in being". It has to stay active, and to have somewhere safe to fall back to. (Corbett, part III, chapter III) This suits a side that wins when time runs out.
 - **Leave a beaten enemy a way out,** and don't chase him with scattered units. Trapped men fight to the death. (Vegetius; Sun Tzu, VII 36)
 - **Pin him with the force he expects, and win with the one he doesn't.** (Sun Tzu, V 5) That is pin and flank.
 - **Attack where he is weak, and avoid where he is strong.** (Sun Tzu, VI 30)
@@ -232,16 +233,21 @@ The advice a commander here can act on, in short:
 - **Don't attack uphill, and don't chase an enemy who is only pretending to flee.** (Sun Tzu, VII 33 and 34)
 - **Attack an army when half of it is across the river.** (Sun Tzu, IX 4) That is a strategy here, for a defender behind a river.
 - **With twice his numbers, split him. With equal numbers, fight. With fewer, stay away.** (Sun Tzu, III 8 and 9)
-- **A formation for each situation,** from Japan's Warring States period: the arrowhead breaks through, the fish scales let a smaller army attack one narrow spot, and the crane's wing opens wide and closes around an enemy who comes in. Much of this was only written down in the peace that followed, and in real battles formations often fell apart.
+- **A formation for each situation,** from Japan's Warring States period: the arrowhead breaks through, and the fish scales let a smaller army attack one narrow spot. The crane's wing, as far as we know, opens wide and closes around an enemy who comes in; the source below only names it. Much of this was only put into rules in the peace that followed, and in real battles formations often fell apart.
 - **Holding still loses in the end.** A defender in a good position should wait there, then attack at the right moment. (Jomini, XXX) He also warns against bending back the end of a line: a strong reserve behind that end is often better, so think twice about the refused flank.
 - **Attack a long thin line in the middle and a short thick one at the end,** and attack both ends only when much stronger. (Jomini, XXXI)
 - **A flanking force mustn't leave the rest of the army to be beaten alone.** (Jomini, XXXII)
 - **Wear him down first, then send in fresh troops.** (Frontinus, II 1, 4 to 8) That is the reserve strike.
-- **Timing decides:** know when to attack and when not to, and once he starts to give way, don't let him recover. (Musashi)
+- **Timing decides:** know when to attack and when not to. (Musashi, the Ground book) Once he starts to collapse, go after him, or he may recover. (The Fire book)
+- **Never try the same thing a third time.** If an attack has failed twice, do something else. (Musashi, the Fire book)
+- **Strike at the corners.** What is strong is hard to push straight on; when a corner falls, the rest wavers. (Musashi, the same)
+- **If you can't tell what he is up to, act as if you were about to attack,** and he shows you. (Musashi, the same) That is reconnaissance in force.
+- **Pin with as little as possible, and go around with the most.** (FM 3-90, 2-62)
+- **Counterattack when he is most vulnerable,** often while he is still trying to get into the position. (FM 3-90, 5-126)
 
 And from game developers:
 
-- **Three layers:** measure the strength in each part of the map, choose what to do in each part, and only then give orders to units. A map of who is stronger on which tile shows the front line and its weak spots. So far ours only measures around objectives.
+- **Look at the map first, then decide:** measure the strength in each part of it, and choose for each whether to attack or to defend. (Strategic Command) A map of who is stronger on which tile shows the front line and its weak spots (an "influence map"). So far ours only measures around objectives.
 - **One set of strategies, and generals who differ by numbers** (how bold, how patient), not by code of their own. That is `Manner`.
 - **The player has to be able to see it coming and respond.** A plan that takes a turn or two to unfold, and is named in the commander's orders, is more fun than one that is just strong.
 
@@ -260,17 +266,17 @@ For armies that meet with no objective to take, which have no strategy at all so
 
 - **Advance guard:** the units in front stop and hold the best ground nearby. The others don't line up behind them, but gather on one side and attack there together. (Jomini, XXXIII; FM 100-5, 511 to 517)
 - **Seize the heights:** if there is high ground we can reach before the enemy, the nearest units take it first, and the attack comes down from it. (Frontinus, II 2, 3 and 4: Caesar against Pharnaces, Lucullus at Tigranocerta)
-- **Pursuit:** against an army that is getting away. Some units press it from behind, while the cavalry rides past it to cut off its way out. (FM 100-5, 581 to 593) Vegetius and Sun Tzu warn against this: a fully surrounded army fights to the death.
+- **Pursuit:** against an army that is getting away. Some units press it from behind, while the cavalry rides past it to cut off its way out. (FM 100-5, 582 and 583; FM 3-90, 7-13) Vegetius, Frontinus (II 6) and Sun Tzu warn against this: a fully surrounded army fights to the death, so leave it a way out and strike it as it runs.
 
 For an attacker without the cavalry for pin and flank:
 
 - **Center and one wing:** the strongest units attack the middle while a wing attacks one end of the line at the same time. Jomini calls it the most reasonable order of all: the enemies in between are hit from two sides. Unlike the converging advance, it can start after the fighting has begun. (XXXI; Wagram, Ligny)
-- **Attack in echelon:** the army attacks from one end to the other, one part after the next, with the later parts going where the enemy line has thinned out. Longstreet and Hill did this on the second day of Gettysburg. That it is meant to draw his reserves away hasn't been checked.
+- **Attack in echelon:** the army attacks from one end to the other, one part after the next, with the later parts going where the enemy line has thinned out. The first parts are bait: they draw his reserves to them, and lose the most. Longstreet and Hill did this on the second day of Gettysburg. It needs close timing, and seldom worked: for whole armies in the Civil War, 2 times in 11. (Salada and Wedo)
 
 For a defender who doesn't want to wait for a counterstroke that may never come:
 
-- **Mobile defense:** a third to a half of the army pins the enemy, and the rest attacks once he has come forward and exposed a flank, while he is still fresh. (FM 3-90: the striking force is half to two thirds)
-- **Close the gap:** when the enemy has just broken into the line, nearby units attack both sides of the gap in the same turn, before he can settle in. (FM 100-5, 666)
+- **Mobile defense:** a third to a half of the army holds the enemy and may give ground, and the rest attacks once he has come forward, all together, when it is stronger than the part it goes for. It suits an army that is weaker but at least as quick, on open ground, with no one spot it must keep. (FM 3-90, 10-2, 10-3, 10-30 and 10-34)
+- **Close the gap:** when the enemy has just broken into the line, nearby units attack both sides of the gap in the same turn, before he can settle in. (FM 100-5, 666; FM 3-90, 5-127)
 - **A reserve behind the wing:** against an enemy with much more cavalry, some of the best infantry stands at an angle behind the end the cavalry will come around. Example: Caesar at Pharsalus. (Frontinus, II 3, 22)
 - **Answer to an envelopment:** don't follow him in. Two parts of the army attack his wings, and a third waits opposite the hollow in the middle. (Onasander, XXI 5 to 8)
 
@@ -278,27 +284,31 @@ For sieges, where neither side has a strategy so far:
 
 - **Several places at once:** the siege engines work on one stretch of wall while other units attack a gate or breach far from it, so the defenders have to split up. (Onasander, XLII 3 to 6)
 - **Relays:** the army attacks in shifts, so each part gets to rest while the defenders never do. (Onasander, XLII 7 to 13)
-- **Sally:** the garrison comes out in force for a turn or two, attacks the siege engines, and gets back behind the wall before it is cut off. (Onasander, XL 3; Aeneas Tacticus)
+- **Sally:** the garrison comes out in force for a turn or two, attacks the siege engines, and gets back behind the wall before it is cut off. The best time is when the besiegers are eating, asleep or scattered. (Vegetius, IV 18 and 28; Onasander, XL 3)
+- **A second wall behind the breach:** units stand around the inside of a breach, so whoever comes through is caught between them. (Vegetius, IV 23)
+- **Hold the walls when he is inside:** the garrison keeps the walls, the towers and the high ground, and doesn't go down into the streets. (Vegetius, IV 25)
 - **Cut off a sally:** the besieger falls back in front of it, then gets between it and the gate. Example: Hannibal at Saguntum. (Frontinus, III 10, 4)
 
 ## Where this comes from
 
-- Vegetius, [De re militari, Book III](https://facultystaff.richmond.edu/~wstevens/history331texts/Vegetius.html): the seven orders of battle, reserves, ground. (Read in part, in an old translation.)
-- US Army, [FM 100-5, Operations, chapter 9](https://ibiblio.org/hyperwar/USA/ref/FM/FM100-5/FM-100-5-9.html): holding and main attack, envelopment, turning movement, penetration, reserves.
-- Sun Tzu, [The Art of War](https://www.gutenberg.org/files/132/132-h/132-h.htm), translated by Lionel Giles, 1910: chapters III to IX. (Read; the numbers above are chapter and verse.)
-- [Samurai battle formations](https://samuraihistoryculture.substack.com/p/samurai-battle-formations), and the [Koyo Gunkan](https://en.wikipedia.org/wiki/K%C5%8Dy%C5%8D_Gunkan) of the Takeda. (Search summaries only; which of the formations that chronicle itself describes is not checked.)
-- Miyamoto Musashi, [The Book of Five Rings](https://en.wikipedia.org/wiki/The_Book_of_Five_Rings), the Fire book. (A search summary, and general knowledge.) It is about the duel first, and says that the same holds for armies.
-- Clausewitz, [On War](https://gutenberg.org/files/1946/1946-h/1946-h.htm), Books I, VI and VII: friction, defense and its turn to the attack, the culminating point. (Search summaries, and general knowledge.)
-- US Army School of Advanced Military Studies, [Developing a Theory for Dynamic Campaign Planning](https://apps.dtic.mil/sti/html/tr/ADA194882/index.html): center of gravity, decisive points, culminating point. (Its summary only.)
-- US National Park Service, [Teaching Military Strategy at West Point Before the Civil War](https://www.nps.gov/articles/000/teaching-military-strategy-at-west-point-before-the-civil-war.htm), and [Dennis Hart Mahan](https://www.nps.gov/people/dennis-mahan.htm). Historians disagree on how much of Jomini the cadets took with them. (Search summaries only.)
-- Alfred Thayer Mahan, [Naval Strategy](https://www.marines.mil/Portals/1/Publications/FMFRP%2012-32%20%20Naval%20Strategy.pdf), his lectures at the Naval War College, and Julian Corbett, [Some Principles of Maritime Strategy](https://www.gutenberg.org/files/15076/15076.txt). (Search summaries only.) The college's own [Milan Vego](https://usnwc.edu/Faculty-and-Departments/Directory/Milan-Vego) wrote its textbook on operational art, which is not online.
-- University of Michigan, [lecture on strategy in games](https://web.eecs.umich.edu/~sugih/courses/eecs494/fall06/lectures/lecture19-strategy.pdf): influence maps. Game Developer, [Atriox's commander AI in Halo Wars 2](https://gamedeveloper.com/design/atriox-s-commander-ai-in-halo-wars-2): traits in tables. [Strategic Command](https://www.wikipedia.org/wiki/Strategic_Command_(video_game_series)): three layers. (Search summaries only.)
-- Attack on works: [Upton's attack at Spotsylvania](https://www.battlefields.org/learn/maps/spotsylvania-court-house-uptons-assault-may-10-1864) (American Battlefield Trust), [Vauban](https://en.wikipedia.org/wiki/Vauban) on sieges, and the US Army on breaching: [suppress, obscure, secure, reduce, assault](https://www.army.mil/article/286857). (Search summaries only.)
-- US Army, [FM 3-90, Tactics](https://irp.fas.org/doddir/army/fm3-90.pdf): the forms of attack (envelopment, penetration, turning movement, infiltration, frontal), and of defense, with delay and withdrawal. (A search summary only.)
-- Jomini, [The Art of War](https://www.gutenberg.org/files/13549/13549-h/13549-h.htm), translated by Mendell and Craighill: articles XXX to XXXIII. (Read.)
-- Frontinus, [Stratagems](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/Strategemata/2*.html), books II and III. (Read in part: II 1 to 3, and III 1 to 10, 4.)
-- Onasander, [The General](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Onasander/home.html): chapters 15 to 22 and 39 to 42. (Read.) Aeneas Tacticus, [Siege Defense](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Aeneas_Tacticus/F*.html). (Search summary only.)
-- US Army, [FM 100-5, chapter 10](https://ibiblio.org/hyperwar/USA/ref/FM/FM100-5/FM-100-5-10.html): defense. (Read in part, as was chapter 9 again: pursuit and closing a gap are from a summary of the page.)
-- US Army, [FM 3-90, chapter 10](https://www.globalsecurity.org/military/library/policy/army/fm/3-90/ch10.htm): mobile defense. (A search summary only: the page could not be opened.)
-- Salada and Wedo, [The En Échelon Attack in Historical Perspective](https://test.generalmeadesociety.org/wp-content/uploads/2017/01/Echelon-Attack-7-to-Society.pdf). (Search summary only.)
-- The battles named as examples, and the point about what is fun, are from general knowledge, not from these.
+Each entry says what was read. Whatever isn't marked otherwise was read in the text itself.
+
+- Vegetius, [De re militari, Book III](https://facultystaff.richmond.edu/~wstevens/history331texts/Vegetius.html): the whole book, in an old translation. [Book IV](https://www.thelatinlibrary.com/vegetius4.html), on sieges: chapters 1 to 30, in Latin.
+- Sun Tzu, [The Art of War](https://www.gutenberg.org/files/132/132-h/132-h.htm), translated by Lionel Giles, 1910: chapters III to IX. (The numbers above are chapter and verse.)
+- Frontinus, Stratagems, [Book II](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/Strategemata/2*.html): chapters 1 to 3 (most of the third), 6 and 13. [Book III](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/Strategemata/3*.html): chapters 1 to 9, 10 in part, and 17.
+- Onasander, [The General](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Onasander/home.html): chapters 15 to 22 and 39 to 42.
+- Aeneas Tacticus, [Siege Defense](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Aeneas_Tacticus/home.html): chapters 23 and 32 to 40. It has shifts for the defenders and ways to burn engines from the wall, and no sally against them.
+- Miyamoto Musashi, The Book of Five Rings, in the English translation that Feedbooks publishes: the Fire book, and the Ground book on timing. It is about the duel first, and says that the same holds for ten thousand a side.
+- [Samurai battle formations](https://samuraihistoryculture.substack.com/p/samurai-battle-formations): the whole page.
+- Jomini, [The Art of War](https://www.gutenberg.org/files/13549/13549-h/13549-h.htm), translated by Mendell and Craighill: articles XXX to XXXIII.
+- Clausewitz, [On War](https://www.gutenberg.org/ebooks/1946), translated by Graham: the chapters named above, and most of Books VI (1 to 10), VII (4 to 14) and VIII (1 to 5). Not the whole work.
+- Alfred Thayer Mahan, [Naval Strategy](https://www.marines.mil/Portals/1/Publications/FMFRP%2012-32%20%20Naval%20Strategy.pdf), his lectures at the Naval War College: only the passages on the central position and interior lines. Also the first chapter of [The Influence of Sea Power upon History](https://www.gutenberg.org/files/13529/13529-h/13529-h.htm), and part of the selections in [Mahan on Naval Warfare](https://www.gutenberg.org/ebooks/72412).
+- Julian Corbett, [Some Principles of Maritime Strategy](https://www.gutenberg.org/files/15076/15076-h/15076-h.htm): the section on the fleet in being.
+- US Army, FM 100-5, Operations, 1941, [chapter 9](https://ibiblio.org/hyperwar/USA/ref/FM/FM100-5/FM-100-5-9.html) on the offensive and [chapter 10](https://ibiblio.org/hyperwar/USA/ref/FM/FM100-5/FM-100-5-10.html) on the defensive: most of both.
+- US Army, [FM 3-90, Tactics](https://irp.fas.org/doddir/army/fm3-90.pdf), May 2023: most of chapter 10 on the mobile defense, and the parts on penetration, envelopment, turning movement, counterattack, spoiling attack, pursuit, defense in depth, reverse slope and delay.
+- US Army School of Advanced Military Studies, [Developing a Theory for Dynamic Campaign Planning](https://apps.dtic.mil/sti/html/tr/ADA194882/index.html): only the start of the part on the culminating point.
+- Terrence Salada and John Wedo, [The En Échelon Attack in Historical Perspective](https://test.generalmeadesociety.org/wp-content/uploads/2017/01/Echelon-Attack-7-to-Society.pdf): the parts on Lee's choice, and the results of the battles.
+- US National Park Service, [Teaching Military Strategy at West Point Before the Civil War](https://www.nps.gov/articles/000/teaching-military-strategy-at-west-point-before-the-civil-war.htm), and [Dennis Hart Mahan](https://www.nps.gov/people/dennis-mahan.htm): both pages. Jomini was taught there, though many cadets took little of him in.
+- Attack on works: [Upton's attack at Spotsylvania](https://www.battlefields.org/learn/maps/spotsylvania-court-house-uptons-assault-may-10-1864) (American Battlefield Trust), and the US Army on breaching, [suppress, obscure, secure, reduce, assault](https://www.army.mil/article/286857): both pages. [Vauban](https://en.wikipedia.org/wiki/Vauban) on sieges: the first half of the page.
+- University of Michigan, [lecture on strategy in games](https://web.eecs.umich.edu/~sugih/courses/eecs494/fall06/lectures/lecture19-strategy.pdf): the slides on influence maps. Game Developer, [Atriox's commander AI in Halo Wars 2](https://gamedeveloper.com/design/atriox-s-commander-ai-in-halo-wars-2), on traits in tables: the whole article. [Strategic Command](https://en.wikipedia.org/wiki/Strategic_Command_(video_game_series)): the whole page.
+- The battles named as examples without a source, how the crane's wing works, and the point about what is fun, are from general knowledge, not from these.

@@ -31,7 +31,7 @@ The major changes to how the game plays, by version, the latest first. The main 
 
 ## 2.11.0
 
-- **Seven more strategies for the computer's commanders.** To take a place: **turning movement**, where a third of the army marches to a second place and the others attack when the enemy has to turn, and **assault on works**, with two waves at the weakest spot. To keep one: **double envelopment**, where the middle gives ground and the wings close; **feigned retreat**, against a general who is sure of himself; **strike an army halfway over a river**; and for the weaker side that wins when time runs out, **delay** and **stay in being**.
+- **Seven more strategies for the computer's commanders.** To take a place: **turning movement**, where a third of the army marches to a second place and the others attack when the enemy has to turn, and **assault on fortifications**, with two waves at the weakest spot. To keep one: **double envelopment**, where the middle gives ground and the wings close; **feigned retreat**, against a general who is sure of himself; **strike an army halfway over a river**; and for the weaker side that wins when time runs out, **delay** and **keep out of reach**.
 - **A trap is not announced.** Show commander orders keeps the name of a double envelopment or a feigned retreat from a player who fights against it, until it closes.
 - **A computer's general can be deceived.** A unit that is ready to give ground looks weak to him, though his attack on it does 40% less.
 

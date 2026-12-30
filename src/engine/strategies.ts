@@ -365,7 +365,7 @@ function marchOf({ state, side, place, all: force, foes, care, who }: Look): { p
   return undefined;
 }
 
-/** The assault on works, in numbers. */
+/** The assault on fortifications, in numbers. */
 export const ASSAULT = {
   /** How many units it takes, how many go in first, and how many behind them. */
   army: 8,
@@ -736,9 +736,9 @@ export const STRATEGIES: Strategy[] = [
     },
   },
   {
-    // The assault on works: a picked few go in at one spot together, and a second wave close behind them
+    // The assault on fortifications: a picked few go in at one spot together, and a second wave close behind them
     id: 'assault',
-    name: 'assault on works',
+    name: 'assault on fortifications',
     plan: 'take',
     fits: ({ state, side, place, force, foes, has, who }) => {
       if (foes.filter((e) => dugIn(state, e) && manhattan(e, place) <= ASSAULT.around).length < (has === 'assault' ? 1 : ASSAULT.works)) return 0;
@@ -960,9 +960,9 @@ export const STRATEGIES: Strategy[] = [
     },
   },
   {
-    // Stay in being: the weaker army keeps out of reach, and near enough to be a danger
+    // Keep out of reach, the "fleet in being": the weaker army keeps out of reach, and near enough to be a danger
     id: 'being',
-    name: 'stay in being',
+    name: 'keep out of reach',
     plan: 'keep',
     early: 'start',
     fits: ({ state, side, force, foes, has }) => {
