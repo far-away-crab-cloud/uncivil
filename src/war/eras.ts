@@ -31,6 +31,11 @@ export const eraShown = (): string | null => {
   return id === 'all' ? null : (ERAS.find((e) => e.id === id) ?? ERAS[0])?.id ?? null;
 };
 export const showEra = (era: string | null): void => setEra(era ?? 'all');
+/** Whoever has not picked an era yet is shown that of the campaign they are in. */
+export const showEraOf = (plan: string): void => {
+  const era = PLANS.find((p) => p.id === plan)?.of;
+  if (!getEra() && ERAS.some((e) => e.id === era)) showEra(era!);
+};
 /** The sides, the ground and the words of the era that is shown, for a screen that speaks of them without a battle at hand. */
 export function enterShown(): void {
   const battle = eraShown() && BATTLES.find((b) => eraOf(b.id) === eraShown());

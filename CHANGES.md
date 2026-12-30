@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.4.0
+
+- **Whoever played Most Uncivil goes on in (Un)Civilization:** campaigns, medals, saved battles and replays are found as they were, and the main menu opens at the era of the campaign you are in.
+- **The website is about all three eras**, with a page for every ancient battle, its commanders, places, units and tunes beside those of the Civil War.
+
 ## 2.3.0
 
 - **Pick an era on the main menu**, at the top left. The Archives and Achievements show that era, or all of them, with a count beside each. Every one of their screens has the same choice.

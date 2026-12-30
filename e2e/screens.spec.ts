@@ -4,9 +4,9 @@ import { expect, test, type Game } from './game';
 const SCREENS: [scene: string, way: [string, ...(string | RegExp)[]], shows: string | RegExp][] = [
   ['select', ['Play game', 'Select battle'], /Fort Sumter/],
   ['campaigns', ['Play game', 'Campaigns'], /Army of the Potomac I\b/],
-  ['formations', ['Archives', 'Units'], /^All \(?\d+\)?$/], // "All (70)", and "All 70" on a phone
+  ['formations', ['Archives', 'Units'], /^Armies \(\d+\)/], // the first group of an era, with how many there are
   ['units', ['Archives', 'Unit types'], 'Infantry'],
-  ['people', ['Archives', 'People'], /^Union \(\d+\)$/],
+  ['people', ['Archives', 'People'], /^Union( \(\d+\))?$/],
   ['places', ['Archives', 'Places'], /^(1-\d+ of \d+|Places)$/], // how many there are, or on a phone the screen's name: not which come first
   ['music', ['Archives', 'Music and Sound'], 'Play'],
   ['sounds', ['Archives', 'Music and Sound', /^(Sound effects|Effects)$/], 'Attacks'], // the screen's second tab, a button on a phone
@@ -145,9 +145,11 @@ test('Fort Sumter can only be led as the Union, or watched', async ({ game }) =>
   await game.press('Play game');
   await game.press('Select battle');
   await game.at('select');
-  await game.press(/First Bull Run/);
+  // the list opens at the first battle of the era, with the ancient ones above it: the next one down can be led from either side
+  await game.sees(/^\d+\. Fort Sumter/);
+  await game.page.keyboard.press('ArrowDown');
   for (const way of ['Command the Union', 'Command the Confederacy', 'Two players (same screen)', 'Watch the computer play']) await game.sees(way);
-  await game.press(/^1\. Fort Sumter/);
+  await game.press(/^\d+\. Fort Sumter/);
   await expect.poll(() => game.shows('Command the Confederacy')).toBe(false);
   expect(await game.shows('Two players (same screen)')).toBe(false);
   await game.sees('Watch the computer play');

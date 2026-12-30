@@ -13,9 +13,9 @@ they come up.
 
 The Civil War becomes an era beside Alexander's and Rome's, in one game (README.md, One engine, more than one war).
 
-- [x] **One build that holds all eras** (`game/`, `npm run dev --setting=game`), with its own title picture and main menu. Not published.
+- [x] **One build that holds all eras** (`game/`), with its own title picture and main menu.
 - [x] **The campaign list and Select battle:** one list for both sides and all wars, the oldest first (`campaignList` in `src/war/campaigns.ts`).
-- [ ] **One test job, first of all:** only the joined game is tested, and "Vitest" and "Vitest, all eras" become one. The 40 test files that the joined run leaves out (`OF_ONE_GAME` in `vitest.config.ts`) count or check everything of one game: each is to go through all eras, or to say which era it is about (`enterEra`). Then the two separate runs go, and `npm test` and `npm run dev` mean the joined game. The Civil War's own build stays until a release is made from the joined one: `npm run build` still makes that and its pages.
+- [x] **One test job:** `npm test` runs everything under the joined game, but for the 40 files that count or check everything of one war, which run with that war alone in the same job (`vitest.config.ts`). `npm run dev` and `npm run build` mean the joined game.
 - [x] **The Archives, Achievements and the main menu, era by era:** the era is chosen once, at the top left of the main menu and of every screen, with a count beside each (`src/ui/eraBox.ts`, `src/war/eras.ts`). A new era brings its tabs, counts, tunes and dispatches from its own data.
 - [ ] **One set of profiles, saves and achievements** for all eras. The medal box of the war medals under "All eras" shows only the two sides of the era that was opened last.
 - [ ] **The tutorial:** the ancient one is everybody's, for the basics. The Civil War's camp becomes a short second lesson on what is new there (muskets and bayonets, cannon, digging in), offered when somebody begins their first Civil War campaign.
@@ -23,7 +23,7 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
 - [ ] **The crab who came in from the cold:** the main menu's crab. The cabin door opens, a crab shuffles in with snow on its shell, warms its claws and goes for somebody's cocoa. Then everybody at the table flaps a cut-out jaw, Python style, and mumbles gibberish at the others (`cutOutMouth` in `src/ui/cutoutMouth.ts` does it for portraits; each face in the title picture needs a mouth of its own cut). It covers no face and no button.
 - **Every era has a giant crab of its own**, with its own pictures and lines (`CRABS` in each tree's `ui/crab.ts`): a new era brings one, or its battles get another era's. Rome's boss music is still the bronze crab's.
 - [x] **Where it is published:** at `/next/`. `/macedon/` is gone, but for `gone/macedon/sw.js`, which clears the old game out of browsers that kept it.
-- [ ] **Before its release:** pages of the site for all eras (SEO.md, Another war's pages), a picture for shared links, what `index.html` says, and the saves of Most Uncivil's players at the top of the site, which its build has to find (`ROOM`).
+- [x] **Ready for its release:** the pages of the site are for all eras (SEO.md, Several eras), with a new picture for shared links, and the build finds what Most Uncivil's players saved at the top of the site. The next GitHub release makes it the game at the top.
 
 ## Always
 

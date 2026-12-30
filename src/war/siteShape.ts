@@ -31,7 +31,15 @@ export interface SideOnSite {
   page: (n: number, few: string) => PageWords;
 }
 
+/** What the pages say about one war: where its files are, and whatever is on the page of a battle or a side. */
+export type WarOnSite = Pick<SiteWords, 'tree' | 'year' | 'as' | 'sides' | 'unitRows' | 'players' | 'battle'> & {
+  /** Over its part of a page that has several wars: the units, the places, the music. */
+  heading?: string;
+};
+
 export interface SiteWords {
+  /** In a game of several wars, each of them, the oldest first. The site as a whole is about all of them. */
+  wars?: readonly WarOnSite[];
   name: string;
   /** Where the pages are. The address of every page begins with it. */
   site: string;
@@ -73,10 +81,10 @@ export interface SiteWords {
   /** The words for the picture under the game. */
   homePicture: (fought: string) => string;
   /**
-   * How to play. `part` is this war's part of RULES.md. `chapters` says what goes before it on the page: all the chapters that both games
+   * How to play. `part` is this war's part of RULES.md, or in a game of several wars each one's. `chapters` says what goes before it on the page: all the chapters that both games
    * share, or only the one of what some units alone can do, with a line about the rest.
    */
-  rules: PageWords & { steps: string[]; tutorial: string; part: string; chapters: 'all' | { heading: string; intro: string } };
+  rules: PageWords & { steps: string[]; tutorial: string; part: string | readonly string[]; chapters: 'all' | { heading: string; intro: string } };
   /** What changed in each version, for the war that the versions are counted by. */
   changes?: (latest: string) => PageWords;
   /** The page for a wrong address, which the whole website has one of: `description` and nothing for a war in a folder of it. */

@@ -26,6 +26,9 @@ export function orderLine(state: GameState, side: Side, design: Design): string 
 /** The word on a unit, the place it is about, if it is to be anywhere but where it is, and where the enemy is whom it attacks this turn. */
 export interface Mark { unit: Unit; word: string; to?: Point; target?: Point }
 
+/** What stands under the unit: its order, and that it attacks, where that is not the order itself. */
+export const underUnit = ({ word, target }: Mark): string => (target && word !== 'Attack' ? `${word},\nattacking` : word);
+
 /** The orders of a side as they are drawn: from its commander, and for whoever keeps the post the battle gave it, that. */
 export function marksOf(state: GameState, side: Side): { line: string; marks: Mark[] } | null {
   const design = isLed(state, side) ? state.designs?.[side] : undefined;

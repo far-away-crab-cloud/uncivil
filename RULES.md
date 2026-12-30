@@ -1,19 +1,19 @@
 # Rules of play
 
-The rules of both games on this engine, Most Uncivil (the Civil War) and Rather Ancient, set out as for a tabletop game. What they share comes first, and then what belongs to each.
+The rules of (Un)Civilization, set out as for a tabletop game. What holds in every battle comes first, then what belongs to the Civil War, and then what belongs to the ancient eras.
 
 **This is the place to change a rule.** Edit it here, then ask a Claude Code session to bring the game in line: an edit does not change the game by itself. Tests compare every table, and the numbers in the text, with the code, and name whatever differs. A rule changed in the code is changed here in the same commit. How that works is at [the end](#changing-a-rule).
 
 Contents:
 
-- **The rules of both games:** [1. The basics](#1-the-basics) · [2. The turn](#2-the-turn) · [3. The units](#3-the-units) · [4. Movement](#4-movement) · [5. Combat](#5-combat) · [6. Objectives](#6-objectives) · [7. What only some units can do](#7-what-only-some-units-can-do) · [8. Commanders](#8-commanders) · [9. Reinforcements](#9-reinforcements) · [10. Winning](#10-winning) · [11. Optional rules](#11-optional-rules) · [12. Campaigns](#12-campaigns) · [13. Difficulty](#13-difficulty)
+- **The rules of every battle:** [1. The basics](#1-the-basics) · [2. The turn](#2-the-turn) · [3. The units](#3-the-units) · [4. Movement](#4-movement) · [5. Combat](#5-combat) · [6. Objectives](#6-objectives) · [7. What only some units can do](#7-what-only-some-units-can-do) · [8. Commanders](#8-commanders) · [9. Reinforcements](#9-reinforcements) · [10. Winning](#10-winning) · [11. Optional rules](#11-optional-rules) · [12. Campaigns](#12-campaigns) · [13. Difficulty](#13-difficulty)
 - **The Civil War:** [14. The brigades, guns and ships](#14-the-brigades-guns-and-ships) · [15. The ground](#15-the-ground) · [16. Special units](#16-special-units) · [17. Famous commanders](#17-famous-commanders) · [18. The battles](#18-the-battles)
-- **Rather Ancient:** [19. The ancient units](#19-the-ancient-units) · [20. Ancient sieges](#20-ancient-sieges) · [21. Ancient damage](#21-ancient-damage) · [22. The ancient ground](#22-the-ancient-ground) · [23. The ancient commanders](#23-the-ancient-commanders) · [24. The ancient battles](#24-the-ancient-battles)
+- **The ancient eras:** [19. The ancient units](#19-the-ancient-units) · [20. Ancient sieges](#20-ancient-sieges) · [21. Ancient damage](#21-ancient-damage) · [22. The ancient ground](#22-the-ancient-ground) · [23. The ancient commanders](#23-the-ancient-commanders) · [24. The ancient battles](#24-the-ancient-battles)
 - **The rest:** [25. The giant enemy crab](#25-the-giant-enemy-crab)
 
-# The rules of both games
+# The rules of every battle
 
-Chapters 1 to 13 hold in both. Their examples are mostly from the Civil War.
+Chapters 1 to 13 hold in every era. Their examples are mostly from the Civil War.
 
 ## 1. The basics
 
@@ -78,7 +78,7 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 
 ### Stunning
 
-1. A hit by artillery, horse artillery or mortars, and in Rather Ancient by siege engines and siege ships, that takes at least 20% of the health the target had left can stun it for the rest of the turn. It then makes a saving throw: the chance to fail, and be stunned, is the share it lost. Infantry at full health that loses 27 of its 100 is stunned 27% of the time, and one that loses 19 never is.
+1. A hit by artillery, horse artillery or mortars, and in the ancient eras by siege engines and siege ships, that takes at least 20% of the health the target had left can stun it for the rest of the turn. It then makes a saving throw: the chance to fail, and be stunned, is the share it lost. Infantry at full health that loses 27 of its 100 is stunned 27% of the time, and one that loses 19 never is.
 2. The target still fires back at the guns that stunned it, if it can: the two volleys count as fired together.
 3. Only an attack stuns, not return fire. Ships do not stun and are not stunned, nor are artillery, mortars and sharpshooters.
 4. A unit stunned by artillery moves and attacks as usual on its own next turn.
@@ -133,7 +133,7 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 
 ### Fire
 
-1. An attack on a unit in a farmhouse, a village or among spiked logs can set that ground on fire. The chance is 35% for artillery, horse artillery and mortars, 10% for ships, 5% for infantry, sharpshooters, engineers and dismounted cavalry, and 3% for cavalry on horseback. Woods burn too, but only where they are dry, which the map shows in brown: see [single battles](#conditions-of-single-battles). An objective never burns, return fire starts no fires, and nothing catches fire in rain or snowfall. The rule holds in Rather Ancient too, but none of its units can start a fire yet.
+1. An attack on a unit in a farmhouse, a village or among spiked logs can set that ground on fire. The chance is 35% for artillery, horse artillery and mortars, 10% for ships, 5% for infantry, sharpshooters, engineers and dismounted cavalry, and 3% for cavalry on horseback. Woods burn too, but only where they are dry, which the map shows in brown: see [single battles](#conditions-of-single-battles). An objective never burns, return fire starts no fires, and nothing catches fire in rain or snowfall. The rule holds in the ancient eras too, but none of their units can start a fire yet.
 2. The fire goes on for 3 rounds. Each round it has a 25% chance to spread to each tile next to it that can burn, or 40% in a battle where the woods are dry, and burns there for 3 rounds of its own. Nobody can move onto it or through it. When it rains, each fire has a 50% chance each round to go out, and then the cover stays.
 3. A unit that ends its side's turn in the fire loses 1 health. Until the fire is out the ground still gives its cover, and blocks a line of fire.
 4. Then the cover is gone for good: woods become burnt woods, houses become ruins, and spiked logs are gone.
@@ -235,7 +235,7 @@ Those that apply are all multiplied together. Ancient cavalry has other numbers 
 
 ## 7. What only some units can do
 
-These rules are for kinds of unit, and of ground, that only some battles have. All of them are in use in Rather Ancient, and none in the Civil War. The table of [the ancient units](#19-the-ancient-units) says who has which.
+These rules are for kinds of unit, and of ground, that only some battles have. All of them are in use in the ancient eras, and none in the Civil War. The table of [the ancient units](#19-the-ancient-units) says who has which.
 
 1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
 2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.
@@ -261,7 +261,7 @@ These rules are for kinds of unit, and of ground, that only some battles have. A
 If the unit a commander is with is destroyed or routed by an attack or by the answer to one, the units under that commander make a nerve check at once:
 
 1. The commander has to be on the map with a unit of their own, one that has their name as its leader. A commander who leads no unit in person cannot fall.
-2. The units that the commander leads make the check. For a king or a hero, whom only Rather Ancient has, it is the whole army.
+2. The units that the commander leads make the check. For a king or a hero, whom only the ancient eras have, it is the whole army.
 3. Each holds as many times in 10 as its own Nerve says. Nothing counts for or against it: no commander, no friend beside it, no wall.
 4. A unit that fails within 3 tiles of where the commander stood is **routed**. One farther off is **pinned** and does not move on its side's next turn, or for the rest of this one if it is its side's turn and it has not moved yet.
 5. A unit that is routed by this sets off no more checks, unless it has a commander of its own with it.
@@ -330,7 +330,7 @@ Only for a battle against the computer. On Normal and Hard it also has its units
 
 # The Civil War
 
-The units, the ground, the commanders and the battles of Most Uncivil.
+The units, the ground, the commanders and the battles of the Civil War.
 
 ## 14. The brigades, guns and ships
 
@@ -764,9 +764,9 @@ How likely each kind of weather is on an average turn, from the days of rain and
 | Sailor's Creek | Richmond | 59% | 31% | <1% | 6% | 3% | 1% | 0% |
 | Appomattox Court House | Richmond | 58% | 30% | 3% | 8% | 1% | 1% | 0% |
 
-# Rather Ancient
+# The ancient eras
 
-The units, the ground, the sieges, the commanders and the battles of the ancient game.
+The units, the ground, the sieges, the commanders and the battles of the ancient eras.
 
 ## 19. The ancient units
 
@@ -917,7 +917,7 @@ The same for a target 2 tiles away or more, with the ranged damage as the base d
 
 ### Ancient factors
 
-These are for ancient units, and stand beside those that count in both games: direction, commanders, veteran stars, weather and difficulty ([the factors](#the-factors)).
+These are for ancient units, and stand beside those that count in every era: direction, commanders, veteran stars, weather and difficulty ([the factors](#the-factors)).
 
 | Factor | When | Number |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
-# Most Uncivil
+# (Un)Civilization
 
-A turn-based tactics game of the American Civil War, in the browser (Phaser, TypeScript, Vite).
+A turn-based tactics game of three eras (Alexander, Rome and Carthage, the American Civil War), in the browser (Phaser, TypeScript, Vite).
 
 Before you start on anything, read these:
 
@@ -14,7 +14,7 @@ What belongs to the American Civil War goes into `uncivil/`, and nothing new tha
 
 And when it concerns them:
 
-- [RULES.md](RULES.md): the rules of play of both games, as for a tabletop game: what they share first, then a part for each. The rules may be changed there first, and the code follows: when it was edited, or its test fails, do what its last section says. Changing a rule in the code changes it there, in the same commit.
+- [RULES.md](RULES.md): the rules of play, as for a tabletop game: what holds in every battle first, then a part for each war. The rules may be changed there first, and the code follows: when it was edited, or its test fails, do what its last section says. Changing a rule in the code changes it there, in the same commit.
 - [CHANGES.md](CHANGES.md): add major gameplay changes, at the top, under the version that brings them. No jokes, no small fixes.
 - [TACTICS.md](TACTICS.md): before changing how the computer chooses its moves.
 - [LEVELS.md](LEVELS.md): before touching the balance or the difficulty.

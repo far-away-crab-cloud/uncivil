@@ -1,10 +1,10 @@
 // The plain pages of the site, which search engines read (scripts/site.ts): one for each battle on offer, their list,
-// the commanders, the places, the rules, the page for a wrong address and the sitemap; and what the game's own page says about itself.
+// the commanders, the places, the rules, the page for a wrong address and the sitemap. The game's own page is about all eras: game/tests/site.test.ts.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { anchorOf, markdown } from '../scripts/markdown';
-import { addressOf, BOTH, datesOf, finishHome, jpegSize, madeFrom, openBattles, shotOf, SITE, siteMap, sitePages, slug, tuneLink, tuneSource } from '../scripts/site';
+import { addressOf, BOTH, datesOf, jpegSize, madeFrom, openBattles, shotOf, SITE, siteMap, sitePages, slug, tuneLink, tuneSource } from '../scripts/site';
 import { PLAYED_TUNES } from '../src/audio/allTunes';
 import { SITE_WORDS } from '@setting/site';
 import { askedBattle, battleLink } from '../src/battleLink';
@@ -320,7 +320,7 @@ describe('the page of the rules', () => {
     // the part for both games and this one's own
     const parts = readFileSync('RULES.md', 'utf8').split(/^# (.*)$/m);
     const chaptersOf = (part: string) => [...parts[parts.findIndex((p) => p.trim() === part) + 1].matchAll(/^## (\d+\. .*)$/gm)].map((m) => m[1].trim());
-    const chapters = [...chaptersOf(BOTH), ...chaptersOf(SITE_WORDS.rules.part)].filter((c) => !/The battles/.test(c));
+    const chapters = [...chaptersOf(BOTH), ...[SITE_WORDS.rules.part].flat().flatMap(chaptersOf)].filter((c) => !/The battles/.test(c));
     expect(chapters.length).toBeGreaterThan(10);
     for (const c of chapters) expect(seen, c).toContain(`<h3 id="${anchorOf(c)}">${c}</h3>`);
     expect(seen).toContain('<th scope="row">Infantry</th>');
@@ -393,36 +393,5 @@ describe('the sitemap', () => {
 
   it('is where robots.txt says it is', () => {
     expect(readFileSync('public/robots.txt', 'utf8')).toContain(`Sitemap: ${SITE}/sitemap.xml`);
-  });
-});
-
-describe("the game's own page", () => {
-  it('says what it is to search engines, and only what the game has', () => {
-    expect(titleOf(home)).toHaveLength(1);
-    expect(describedAs(home)).toHaveLength(1);
-    expect(one(home, /<link rel="canonical" href="([^"]*)"/g)).toEqual([`${SITE}/`]);
-    expect(home).toContain('name="google-site-verification"');
-    // the number of battles changes with the campaigns on offer: the build writes the list, and the words give no number
-    expect(home).not.toMatch(/\b61\b|random battle/i);
-    const data = dataOf(home);
-    const game = data.find((d) => d['@id'] === `${SITE}/#game`)!;
-    // a game alone gets no listing as software: it is a web application too
-    expect(game['@type']).toEqual(['VideoGame', 'WebApplication']);
-    expect(game.applicationCategory).toBe('GameApplication');
-    expect((game.offers as { price: string }).price).toBe('0');
-    // nobody has rated it, and a rating that is made up is against the rules of search engines
-    expect(game.aggregateRating).toBeUndefined();
-    expect(data.find((d) => d['@type'] === 'WebSite')).toMatchObject({ name: 'Most Uncivil', url: `${SITE}/` });
-  });
-
-  it('gets the battles and the version when it is built', () => {
-    const built = finishHome(home, '1.2.3', '2026-12-27', jpegSize);
-    for (const b of battles) expect(built, b.id).toContain(`<a href="./battles/${slug(b.title)}/">`);
-    expect(built).toContain('"softwareVersion": "1.2.3"');
-    expect(built).toContain('"dateModified": "2026-12-27"');
-    expect(built).toContain('<img src="battles/gettysburg/gettysburg-map.jpg" width="1280" height="720"');
-    expect(built).not.toContain('<!-- site:');
-    expect(dataOf(built).length).toBe(dataOf(home).length);
-    expect(() => finishHome('<html></html>', '1.2.3', '2026-12-27', jpegSize)).toThrow(/site:picture/);
   });
 });

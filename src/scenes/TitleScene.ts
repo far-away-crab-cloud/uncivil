@@ -1,4 +1,4 @@
-import { enterShown, ERAS, eraShown } from '../war/eras';
+import { enterShown, ERAS, eraShown, showEraOf } from '../war/eras';
 import { EraBox } from '../ui/eraBox';
 import { PAPER_LOOK } from '@setting/ui/paperLook';
 import type { Column } from '../ui/wayOut';
@@ -104,6 +104,7 @@ export class TitleScene extends Phaser.Scene {
 
   create(data?: { menu?: Column }) {
     this.asking = false;
+    showEraOf(getCampaign()?.plan ?? '');
     crabOf(eraShown());
     const phone = (this.phone = phoneScreen(this));
     const picture = drawScene(this, phone);

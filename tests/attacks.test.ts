@@ -4,7 +4,7 @@ import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
 import { otherSide } from '../src/engine/sides';
 import type { AIOrder, GameState, Side, UnitSpec } from '../src/engine/types';
-import { marksOf } from '../src/ui/orderWords';
+import { marksOf, underUnit } from '../src/ui/orderWords';
 import { SIDES } from '../src/engine/sides';
 import { field, the, u } from './field';
 
@@ -58,6 +58,10 @@ describe.each(SIDES)('The plan of attack of the computer as %s', (side) => {
     const first = nextAIAction(s)!;
     const aim = (id: string) => marksOf(s, side)!.marks.find((m) => m.unit.id === id)!.target;
     expect(aim(first.unitId)).toEqual({ x: the(s, 'weak').x, y: the(s, 'weak').y });
+    // under the unit it says so beside its order, but not twice
+    const mark = marksOf(s, side)!.marks.find((m) => m.unit.id === first.unitId)!;
+    expect(['Take', 'Attack'].map((word) => underUnit({ ...mark, word }))).toEqual(['Take,\nattacking', 'Attack']);
+    expect(underUnit({ ...mark, word: 'Take', target: undefined })).toBe('Take');
     performAction(s, first);
     if (s.units.some((x) => x.id === 'weak')) expect(aim(first.unitId)).toEqual({ x: the(s, 'weak').x, y: the(s, 'weak').y });
     s.units = s.units.filter((x) => x.id !== 'weak');

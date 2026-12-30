@@ -1,7 +1,7 @@
 // What the plain pages of the site say about this war (src/war/siteShape.ts). Wording: STYLE.md and SEO.md.
 import { sideIn } from '@core/engine/sides';
 import type { SiteWords } from '@core/war/siteShape';
-import { TITLE } from './title';
+import { TITLE } from '@setting/title';
 
 const NAME = TITLE.name;
 /** The game it shares an engine and a website with, whose rule book has the rules they share. */
@@ -85,7 +85,7 @@ export const SITE_WORDS: SiteWords = {
       '<strong>End your turn</strong> when every unit has its order, with the End Turn button or the E key. <strong>Undo</strong>, or U, takes back your last order.',
     ],
     tutorial: 'The game\'s own tutorial teaches the same on a small map: choose <strong>Play game</strong>, then <strong>Tutorial</strong>. What each battle asks of you is on <a href="../battles/">its page</a>, and what each kind of unit can do on the page of <a href="../units/">the units</a>.',
-    part: 'Rather Ancient',
+    part: 'The ancient eras',
     chapters: {
       heading: 'The rules of ancient battles',
       intro: `These are the rules that Most Uncivil, the first game on this engine, has no units for. Everything else is the same in both: moving, cover, damage, Nerve, facing and capturing are in <a href="${FIRST_GAME}/rules/">its rule book</a>. After them come the units, how a siege goes, who hurts whom, and what the ground costs.`,
