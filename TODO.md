@@ -12,11 +12,10 @@ they come up.
   - Cost a lot to guess wrong, either way: go for the center when it is a trap, and the wings crush you; go for the sides when it is not, and the center does.
   - Not be a pure gamble. There are tells for whoever looks: where the best troops and the riders stand, and whether the middle is thin because he is short of men or because he hides them on the wings. Hard but fun, not a chess engine: whoever wants to learn all 20 tells can, and nobody needs them to enjoy the battle.
 - [ ] **More strategies** ([STRATEGIES.md](STRATEGIES.md), Not in the game yet):
-  - [ ] An army that has to hold all of its objectives (`needsAll`, such as the French at Austerlitz) uses no strategy at all.
   - [ ] Diversion, on top of what a general believes.
   - [ ] Raid on the camp, the wagons or the guns.
   - [ ] Refused flank.
-  - [ ] Covering a retreat.
+  - [ ] Covering a retreat, and pursuit: both were tried and taken out, because nobody has to stop for a unit in front of him ([STRATEGIES.md](STRATEGIES.md)). They only make sense with Zones of control, which is an optional rule and off by default.
   - [ ] Armies that meet with no place to take: advance guard, pursuit. Pursuit was tried and taken out: cavalry in front of a fleeing unit doesn't stop it ([STRATEGIES.md](STRATEGIES.md)). Advance guard can wait: of 76 battles only Chaeronea, under Annihilation, starts with the armies far enough apart for seize the heights. The rest are in reach of each other within a turn or two.
   - [ ] Sieges: relays. Several places at once: Tyre is attacked from three sides already. A sally, and cutting one off, needs a city with a gate to come out of, and neither Tyre nor Syracuse has one.
   - [ ] Ambush, and attack by night: both wait for units that are not seen.

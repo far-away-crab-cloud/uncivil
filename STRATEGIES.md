@@ -20,9 +20,10 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - **No third try:** an attack strategy that has failed twice at the same place isn't chosen there again in that battle. It has failed when its second phase has started and it ends without the place being taken. Stop in time and reconnaissance in force don't count.
 - Each has two phases. The first starts right away, and the second when its trigger is met (`begins`). An attacker starts it after 3 turns of waiting at most (one more than the general's `patience`). Once the second phase has started, it doesn't go back.
 - The commanding general's personality (`Manner`) changes it: one who wants better odds than most before attacking (`care`) also wants better odds before the second phase, and is quicker to pick a strategy that avoids a fight: delay, keep out of reach, hold the narrows, or draw the defenders off.
-- A side that must hold all of its objectives uses none of them. When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that don't hold back units on foot: pin and flank, and the breakthrough. A second phase that has already started continues.
+- When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that don't hold back units on foot: pin and flank, the breakthrough, and cavalry takes the guns. A second phase that has already started continues.
 - A defender's free units include those ordered to attack and those ordered to hold until a certain turn.
 - In historical mode (Options, Historical) units keep the orders the battle gave them, whatever the strategy: nobody leaves a post for pin and flank, and there is no counterstroke.
+- **An army that has to hold all of its objectives,** like the French at Austerlitz, attacks them all at once. The units that go for the main one use a strategy, and the others go straight for theirs.
 - **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows, wait behind the crest, spoiling attack and second wall behind the breach, and also a strike at a river crossing, shifts on the wall and reserve behind the wing once their trigger is met. Units with a role in one of these aren't called away to help elsewhere.
 - To add a strategy, add an entry to the list, a section here with the same name, its numbers in the test's list of facts, and two tests on an open field: one where it fits and one where it doesn't.
 
@@ -138,7 +139,6 @@ Against fortifications. All the guns fire at one spot, and the infantry waits fo
 - **While waiting,** everyone else stands about 4 tiles from the enemy, next to the guns. Without infantry beside them the guns wouldn't go within range: an enemy who could reach a gun counts 2.5 points against a tile, and only 0.5 for a gun with a named target.
 - **Trigger:** a gun can fire at the target, and he and the enemies next to him average 60 health or less. The wait limit counts from when the first gun can fire at him.
 - **Then** the 4 strongest units on foot attack that spot, the rest go for the place, and the guns keep firing at the target.
-- An army that has to hold all of its objectives, like the French at Austerlitz, uses no strategy, so it doesn't use this one either.
 
 ### Reserve strike
 
@@ -429,13 +429,13 @@ The original list is all in the game. These are next:
 - **Diversion:** a few units threaten a second objective convincingly enough that the enemy sends help there, while the real attack goes for the other. It works through what a general believes, and needs a battle with two objectives.
 - **Raid:** light cavalry goes around for the camp, the wagons or the artillery, to make the enemy send units back. It isn't meant to stay.
 - **Refused flank:** the line bends back at the end that is about to be flanked, so it isn't rolled up.
-- **Covering a retreat:** a beaten army goes back to its map edge or its camp while a few good units hold a narrow spot behind it. Delay is for an army that still hopes to win; this one saves what is left.
+- **Covering a retreat:** a beaten army goes back to its map edge or its camp while a few good units hold a narrow spot behind it. Delay is for an army that still hopes to win; this one saves what is left. Built and taken out again, for an army that is leaving the map: without Zones of control nobody has to stop for the units that stay behind, so they hold nobody up and are only lost. With 3 of them fewer got away in three of four battles, and with 1 it was no better than without.
 - **Ambush and night attack:** both need rules for hidden units, so they wait until there are some.
 
 For armies that meet with no objective to take, which so far can only seize the heights:
 
 - **Advance guard:** the units in front stop and hold the best ground nearby. The others don't line up behind them, but gather on one side and attack there together. (Jomini, XXXIII; FM 100-5, 511 to 517)
-- **Pursuit:** against an army that is getting away. Some units press it from behind, while the cavalry rides past it to cut off its way out. (FM 100-5, 582 and 583; FM 3-90, 7-13) Vegetius, Frontinus (II 6) and Sun Tzu warn against this: a fully surrounded army fights to the death, so leave it a way out and strike it as it runs. Built and taken out again: nobody has to stop for a unit in front of him, so whoever is getting away walks around the cavalry, and just as many escape. In front of an enemy who isn't beaten, as at the Trebia, the cavalry is destroyed. It needs a way to stop somebody first.
+- **Pursuit:** against an army that is getting away. Some units press it from behind, while the cavalry rides past it to cut off its way out. (FM 100-5, 582 and 583; FM 3-90, 7-13) Vegetius, Frontinus (II 6) and Sun Tzu warn against this: a fully surrounded army fights to the death, so leave it a way out and strike it as it runs. Built and taken out again: unless Zones of control is on (an optional rule, off by default), nobody has to stop for a unit in front of him, so whoever is getting away walks around the cavalry, and just as many escape. In front of an enemy who isn't beaten, as at the Trebia, the cavalry is destroyed. It needs a way to stop somebody first.
 
 
 For sieges, where only the garrison has strategies so far:
