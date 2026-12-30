@@ -61,6 +61,21 @@ test('typing finds a battle in Select battle', async ({ game }) => battles(game,
 
 test('typing finds a medal in Achievements', async ({ game }) => medals(game));
 
+test('typing opens the search by itself, and no letter does anything else there', async ({ game }) => {
+  await game.press('Play game');
+  await game.press('Select battle');
+  await game.at('select');
+  await game.sees(/Fort Sumter \(SC\)/);
+  await expect(boxOf(game)).toHaveCount(0);
+  await game.page.keyboard.type('gettysburg');
+  await expect(boxOf(game)).toHaveValue('gettysburg');
+  await game.sees(/Gettysburg \(PA\)/);
+  await expect.poll(() => game.shows(/Fort Sumter \(SC\)/)).toBe(false);
+  await game.page.keyboard.press('Escape');
+  await game.page.keyboard.type('fm'); // full screen and the music have these keys elsewhere
+  await expect(boxOf(game)).toHaveValue('fm');
+});
+
 test('typing finds a replay', async ({ game }) => {
   await game.press('Archives');
   await game.press('Replays');

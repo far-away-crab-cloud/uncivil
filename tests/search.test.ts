@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { everyone } from '@setting/scenario/people';
-import { search } from '../src/ui/search';
+import { search, typedBy } from '../src/ui/search';
 import { battleOffered, offeredBattles, offeredPlans } from '../src/war/campaigns';
 import { BATTLES } from '@setting/scenario/index';
 import { OFFERED } from '@setting/scenario/openPlans';
@@ -8,6 +8,13 @@ import { findBattles } from '../src/ui/battleSearch';
 
 const people = everyone();
 const find = (typed: string) => search(people, typed, (p) => p.character.name, (p) => [p.character.title, p.years, ...p.about].join(' ')).map((p) => p.character.name);
+
+it('is opened by a letter or a digit, and by no other key', () => {
+  const key = (k: string, more = {}) => typedBy({ key: k, ctrlKey: false, altKey: false, metaKey: false, ...more });
+  expect(['g', 'G', '7', 'é'].map((k) => key(k))).toEqual(['g', 'G', '7', 'é']);
+  expect([' ', 'Enter', 'Escape', 'ArrowDown', 'F5', '/'].map((k) => key(k)).join('')).toBe('');
+  expect(key('r', { ctrlKey: true }) + key('c', { metaKey: true })).toBe('');
+});
 
 describe('the search on the People screen', () => {
   it('finds people by any part of their name, however it is typed', () => {

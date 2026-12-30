@@ -756,12 +756,13 @@ export interface GameState {
 
 /**
  * A unit's part in the commander's design: to take a place, to keep one, or to wait behind those who take it; to leave a post that
- * nobody threatens and help where somebody does, or strike an enemy who stands alone; or to go for the nearest enemy with the others.
+ * nobody threatens and help where somebody does, or strike an enemy who stands alone; to go for the nearest enemy with the others; or to ride
+ * off and draw a part of his line after them.
  */
 export interface Task {
   /** The id of an objective, or of the unit it is to help or to strike. Nothing for `fight`. */
   place: string;
-  as: 'take' | 'keep' | 'reserve' | 'help' | 'strike' | 'fight' | 'flank';
+  as: 'take' | 'keep' | 'reserve' | 'help' | 'strike' | 'fight' | 'flank' | 'bait';
 }
 
 /** What a side's commander means to do this turn (commander.ts). */

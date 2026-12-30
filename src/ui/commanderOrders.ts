@@ -5,7 +5,7 @@
 import type * as Phaser from 'phaser';
 import type { GameState, Point, Side } from '../engine/types';
 import { centerX, centerY } from './draw';
-import { marksOf, underUnit } from './orderWords';
+import { ASSEMBLE, marksOf, underUnit } from './orderWords';
 import { lettering, MAP_X, MAP_Y, TILE } from './theme';
 
 /** An arrow from a unit to the enemy it attacks, short of both of them. */
@@ -23,6 +23,18 @@ function aim(g: Phaser.GameObjects.Graphics, a: Point, b: Point): void {
   }
 }
 
+/** A ring on the tile where a unit means to move next, and a line to it. */
+function ring(g: Phaser.GameObjects.Graphics, a: Point, b: Point): void {
+  const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const r = TILE * 0.26;
+  const [x, y] = [b.x - ((b.x - a.x) * r) / d, b.y - ((b.y - a.y) * r) / d];
+  for (const [width, color, alpha] of [[6, 0x101c44, 0.6], [3, 0x8fe3ff, 0.95]]) {
+    g.lineStyle(width, color, alpha);
+    g.lineBetween(a.x, a.y, x, y);
+    g.strokeCircle(b.x, b.y, r);
+  }
+}
+
 /** Draw the orders of this side afresh in `layer`. Returns how far down from the top of the map the line about the whole army comes: other words keep below it. */
 export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, state: GameState, side: Side): number {
   layer.removeAll(true);
@@ -31,16 +43,17 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
   const g = scene.add.graphics();
   layer.add(g);
   for (const mark of orders.marks) {
-    const { unit: u, word, to = u, target } = mark;
+    const { unit: u, word, to = u, target, next } = mark;
     const [a, b] = [{ x: centerX(u.x), y: centerY(u.y) }, { x: centerX(to.x), y: centerY(to.y) }];
     const d = Math.hypot(b.x - a.x, b.y - a.y);
     // a whole line for those who go, a dashed one for those who wait
-    const step = word === 'Take' || word === 'Flank' || word === 'Help' || word === 'Strike' ? d : 14;
+    const step = [ASSEMBLE, 'Hold', 'Reserve'].includes(word) ? 14 : d;
     for (const [width, color] of [[4, 0x101c44], [2, 0xfff2c0]])
       for (let k = 0; k < d; k += step) {
         const e = Math.min(d, step === d ? d : k + 8);
         g.lineStyle(width, color, 0.75).lineBetween(a.x + ((b.x - a.x) * k) / d, a.y + ((b.y - a.y) * k) / d, a.x + ((b.x - a.x) * e) / d, a.y + ((b.y - a.y) * e) / d);
       }
+    if (next) ring(g, a, { x: centerX(next.x), y: centerY(next.y) });
     if (target) aim(g, a, { x: centerX(target.x), y: centerY(target.y) });
     layer.add(scene.add.text(a.x, a.y + TILE / 2 + 3, underUnit(mark), { ...lettering(12, 'bold'), color: '#fff2c0', align: 'center' }).setLineSpacing(-4).setOrigin(0.5, 1).setStroke('#101c44', 4));
   }

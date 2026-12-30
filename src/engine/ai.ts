@@ -169,7 +169,7 @@ function effectiveOrder(state: GameState, u: Unit): AIOrder {
   const as = design?.turn === state.turn ? design.tasks[u.id]?.as : undefined;
   if (order.kind === 'attack') {
     if (as !== 'strike') return order;
-  } else if (as === 'take' || as === 'flank' || as === 'reserve') return { kind: 'attack' }; // taken from its post for the main attack
+  } else if (as === 'take' || as === 'flank' || as === 'bait' || as === 'reserve') return { kind: 'attack' }; // taken from its post for the main attack
   const called = calledTo(state, u);
   return called ? { kind: 'defend', ...called } : order;
 }
@@ -866,10 +866,10 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     if (post && post.x === u.x && post.y === u.y) return { unitId: u.id, to: post, then: 'wait' };
     goals = [post ?? u.home];
   }
-  const round = task?.as === 'flank' && task.place ? task.place : null;
+  const round = (task?.as === 'flank' || task?.as === 'bait') && task.place ? task.place : null;
   const field = round ? fieldRound(state, u, round) : distanceField(state, u.type, goals);
   // riders who go round keep together, and an army's commander keeps near his men
-  const pack = round ? state.units.filter((v) => v.id !== u.id && v.side === u.side && design!.tasks[v.id]?.as === 'flank') : [];
+  const pack = round ? state.units.filter((v) => v.id !== u.id && v.side === u.side && design!.tasks[v.id]?.as === task!.as) : [];
   const leads = !crabAlive(state) && fights(u) && !isHeart(state, u) && !!inPersonWith(state.scenario, u);
   const here = field.get(key(u.x, u.y)) ?? 99;
   const reach = reachableTiles(state, u);
@@ -945,7 +945,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       const d = full && manhattan(tile, full) <= AROUND ? nearby : field.get(key(tile.x, tile.y)) ?? 99;
       // the way off counts for far more than a fight, and so may an objective
       const press = order.kind === 'attack' && order.press && u.type === FOOT && state.objectives.some((o) => o.capturedBy === u.side && o.owner !== u.side) ? order.press : 1.5;
-      pos += (here - d) * (order.kind === 'exit' ? (fights(u) ? 4 : 2.5) : press);
+      // (a commander who is badly hurt is done with going forward)
+      if (!(leads && u.hp <= HURT && order.kind === 'attack')) pos += (here - d) * (order.kind === 'exit' ? (fights(u) ? 4 : 2.5) : press);
       // those who are to gather come up, but not to where the enemy could get at them one by one
       if (task?.waits) {
         const threat = threatAt(state, u, tile);
@@ -1308,6 +1309,24 @@ function chooseAction(state: GameState): UnitAction | null {
   if (!crabs && pitsNow(state, mine[0], plan, nearestEnemy(mine[0]))) return { unitId: mine[0].id, to: { ...plan.to }, then: 'work', work: 'pit', at: { ...plan.to } };
   if (crabs) return plan;
   return (isSharp(state) && finisher(state, plan, mine)) || (hasRule(state, 'reprisal') && opener(state, plan, mine)) || plan;
+}
+
+/** About where each of these units would move on its next turn, as things stand now. Whoever would stay where it is, is not in it. The battle itself is not touched. */
+export function nextSpots(state: GameState, units: Unit[]): Map<string, Point> {
+  const spots = new Map<string, Point>();
+  if (!units.length || state.result) return spots;
+  const side = units[0].side;
+  const copy: GameState = { ...state, active: side, designs: { ...state.designs }, units: state.units.map((u) => (u.side === side ? { ...u, moved: false, acted: false } : { ...u })) };
+  for (const { id } of units) {
+    const u = copy.units.find((v) => v.id === id);
+    if (!u || u.routed || u.stunned || takesNoOrders(copy, u)) continue;
+    const { to } = planUnit(copy, u);
+    if (to.x === u.x && to.y === u.y) continue;
+    spots.set(id, { ...to });
+    // the next one finds that tile taken
+    Object.assign(u, { x: to.x, y: to.y, moved: true, acted: true });
+  }
+  return spots;
 }
 
 /**

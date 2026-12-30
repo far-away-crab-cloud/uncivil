@@ -1,7 +1,7 @@
 // The magnifying glass of a menu screen, and the box to type in that it opens.
 
 import * as Phaser from 'phaser';
-import { makeSearchBox, type SearchBox } from './search';
+import { makeSearchBox, typedBy, type SearchBox } from './search';
 import { makeButton, picture } from './widgets';
 
 interface FinderOptions {
@@ -23,11 +23,29 @@ export class Finder {
   constructor(private scene: Phaser.Scene, private opts: FinderOptions) {
     const place = () => this.place();
     scene.events.on(Phaser.Scenes.Events.UPDATE, place);
+    // whoever just starts typing means the search and no letter does anything else here. It is heard before the game and before any box over the page, which keeps its own keys
+    const onKey = (e: KeyboardEvent) => {
+      const letter = typedBy(e);
+      if (!letter || this.covered() || this.opts.hidden() || (e.target instanceof HTMLElement && e.target.matches('input, textarea, select'))) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!this.box) this.toggle();
+      this.box?.type(letter);
+    };
+    window.addEventListener('keydown', onKey, true);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       scene.events.off(Phaser.Scenes.Events.UPDATE, place);
+      window.removeEventListener('keydown', onKey, true);
       this.box?.remove();
       this.box = null;
     });
+  }
+
+  /** Whether a box of the page lies over the game. */
+  private covered(): boolean {
+    const { canvas } = this.scene.game;
+    const r = canvas.getBoundingClientRect();
+    return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) !== canvas;
   }
 
   get open(): boolean {

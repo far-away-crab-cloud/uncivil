@@ -62,7 +62,8 @@ here changes, change it here in the same commit.
 - It doesn't move while something lies over it (`paused`).
 - The up and down keys move through a list, and the chosen row stays in sight.
 - **The magnifying glass** opens a search box in place of the heading. The list narrows with each letter. It looks at names
-  first, then at what is said about them. Esc closes it and brings everything back. It comes after the other tabs or buttons (`Finder`).
+  first, then at what is said about them. Esc closes it and brings everything back. Whoever just starts typing
+  on such a screen means the search: it opens by itself, with that letter in it. So no letter or digit is a key for anything else there. It comes after the other tabs or buttons (`Finder`).
 - Nothing found is said in words, not shown as an empty box.
 - Tables may color what is good green and what is bad red, with a number or a mark that says the same.
 
