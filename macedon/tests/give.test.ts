@@ -3,7 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { performAction } from '@core/engine/actions';
 import { nextAIAction } from '@core/engine/ai';
+import { believed, LOOKS_SOFT } from '@core/engine/belief';
 import { can } from '@core/engine/kinds';
+import { attackWorth, outlook } from '@core/engine/targets';
 import { GIVE_CUT, givesTo } from '@core/engine/morale';
 import { createGame, endTurn, forecast, getUnit, STANDARD_RULES } from '@core/engine/rules';
 import type { GameState, Scenario, UnitSpec } from '@core/engine/types';
@@ -48,6 +50,17 @@ describe('giving ground', () => {
     // and he looks the way he went
     expect(getUnit(soft, 'legion')!.facing).toBe('e');
     expect(soft.log.join(' ')).toContain('gives ground and draws it on');
+  });
+
+  it('looks weak to a computer that means to attack it, and to nobody else', () => {
+    const [soft, hard] = [game([gauls, legion]), game([gauls, legion], false)];
+    const mean = (s: GameState, f = believed) => { const { minDamage, maxDamage } = f(s, getUnit(s, 'legion')!, getUnit(s, 'gauls')!, { x: 9, y: 5 }); return (minDamage + maxDamage) / 2; };
+    expect(mean(soft) / mean(hard, forecast)).toBeCloseTo(LOOKS_SOFT, 1);
+    expect(mean(hard)).toBe(mean(hard, forecast));
+    const worth = (s: GameState, fooled: boolean) => attackWorth(outlook(s, getUnit(s, 'legion')!, fooled), getUnit(s, 'gauls')!, { x: 9, y: 5 }).worth;
+    expect(worth(soft, true)).toBeGreaterThan(worth(soft, false));
+    // and the blow itself does what it does
+    expect(strike(soft).attack!.damage).toBeLessThan(mean(hard, forecast));
   });
 
   it('goes on doing it all turn long, and is over at its side\'s next turn', () => {

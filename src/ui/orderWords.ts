@@ -9,9 +9,12 @@ import type { Design, GameState, Point, Side, Task, Unit } from '../engine/types
 /** Those who come up and wait for the others. */
 export const ASSEMBLE = 'Assemble';
 
+/** Whether he has laid a trap that has not closed yet. */
+const isTrap = (design: Design): boolean => !design.strategy?.go && !!STRATEGIES.find((s) => s.id === design.strategy?.id)?.trap;
+
 /** What it says on a unit. Those who are to take the main place wait until the army goes in. */
 export const orderWord = (design: Design, task: Task): string =>
-  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'bait' ? 'Bait' : task.as === 'flank' ? (!design.strategy?.go ? ASSEMBLE : design.strategy.id === 'middle' ? 'Break through' : 'Flank') : task.as === 'fight' ? (design.go ? 'Attack' : ASSEMBLE) : task.place === design.main && !design.go ? ASSEMBLE : 'Take';
+  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'bait' ? 'Bait' : task.as === 'back' ? 'Fall back' : task.as === 'flank' ? (!design.strategy?.go ? ASSEMBLE : design.strategy.id === 'middle' ? 'Break through' : 'Flank') : task.as === 'fight' ? (design.go ? 'Attack' : ASSEMBLE) : task.place === design.main && !design.go ? ASSEMBLE : 'Take';
 
 export type LineKind = 'goes' | 'waits' | 'next' | 'attacks';
 
@@ -32,21 +35,25 @@ export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
   ['Flank', 'Goes around the enemy to the objective.'],
   ['Break through', 'Rides through a gap in the enemy\'s line to the objective.'],
   ['Bait', 'Draws enemies away from their line.'],
+  ['Fall back', 'Goes back, out of the enemy\'s reach.'],
   ['Hold', 'Keeps its place.'],
   ['Help', 'Goes to a place or a unit in danger.'],
   ['Reserve', 'Stays back until it is needed.'],
   ['Leave', 'Goes for the way out of the battle.'],
 ];
 
-/** What the army is about, in one line. */
-export function orderLine(state: GameState, side: Side, design: Design): string {
+/** What a side is about that sells ground for time, or keeps away. */
+const HOLDING: Record<string, string> = { delay: 'sell ground for time', being: 'keep out of reach' };
+
+/** What the army is about, in one line. `foe` when the one who reads it fights against that army: a trap has no name until it closes. */
+export function orderLine(state: GameState, side: Side, design: Design, foe = false): string {
   const place = state.objectives.find((o) => o.id === design.main)?.name;
   const count = (as: Task['as']) => Object.values(design.tasks).filter((t) => t.as === as).length;
   const more = [...(count('help') ? [`${count('help')} sent to help`] : []), ...(count('strike') ? [`${count('strike')} to strike${design.plan === 'take' ? '' : ' back'}`] : [])];
   const said = (about: string, parts: string[]) => `${SIDE[side].name} commander: ${about}${parts.length ? ` (${parts.join(', ')})` : ''}`;
-  const strategy = STRATEGIES.find((s) => s.id === design.strategy?.id)?.name;
-  const by = strategy ? `. Strategy: ${strategy}` : '';
-  if (design.plan === 'keep') return said(`${design.strategy?.go ? 'counterattack' : 'hold the ground'}${by}`, more);
+  const strategy = STRATEGIES.find((s) => s.id === design.strategy?.id);
+  const by = strategy && !(foe && isTrap(design)) ? `. Strategy: ${strategy.name}` : '';
+  if (design.plan === 'keep') return said(`${design.strategy?.go ? 'counterattack' : (HOLDING[design.strategy?.id ?? ''] ?? 'hold the ground')}${by}`, more);
   if (design.plan === 'leave') return said('get away', more);
   if (design.plan === 'siege') return said(place ? `break in and take ${place}` : 'break in', more);
   if (design.plan === 'fight') return said(design.go ? 'attack' : 'assemble to attack', more);
@@ -66,7 +73,7 @@ export interface Mark { unit: Unit; word: string; to?: Point; target?: Point; ne
 export const underUnit = ({ word, target }: Mark): string => (target && word !== 'Attack' ? `${word},\nattacking` : word);
 
 /** The orders of a side as they are drawn: from its commander, and for whoever keeps the post the battle gave it, that. */
-export function marksOf(state: GameState, side: Side): { line: string; marks: Mark[] } | null {
+export function marksOf(state: GameState, side: Side, foe = false): { line: string; marks: Mark[] } | null {
   const design = isLed(state, side) ? state.designs?.[side] : undefined;
   // he says nothing before his first turn
   if (!design) return null;
@@ -74,11 +81,12 @@ export function marksOf(state: GameState, side: Side): { line: string; marks: Ma
   for (const unit of state.units) {
     if (unit.side !== side || unit.routed) continue;
     const task = design.tasks[unit.id];
-    if (task) {
+    if (task && !(foe && task.as === 'bait' && isTrap(design))) {
       const to = spotOf(state, task.place);
       marks.push({ unit, word: orderWord(design, task), ...(to ? { to } : {}) });
       continue;
     }
+    if (task) continue;
     const { as, at } = standingOrder(state, unit);
     // under a commander, whoever has no task goes along with the main attack
     if (as === 'attack' && design.main) continue;
@@ -91,5 +99,5 @@ export function marksOf(state: GameState, side: Side): { line: string; marks: Ma
     const foe = state.units.find((e) => e.id === design.targets?.[m.unit.id]);
     if (foe) m.target = { x: foe.x, y: foe.y };
   }
-  return { line: orderLine(state, side, design), marks };
+  return { line: orderLine(state, side, design, foe), marks };
 }

@@ -4,6 +4,7 @@
 //
 // All of it is worked out from the battle as it stands and nothing else, so a battle that was saved and loaded goes on the same way.
 
+import { believed } from './belief';
 import { moveOf } from './bonus';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
 import { getDifficulty } from './difficulty';
@@ -116,13 +117,16 @@ export interface Outlook {
   /** What a loss of ours counts for, and one of the enemy's, by how near each army is to breaking. */
   care: number;
   press: number;
+  /** Whether a computer's general is asking, who can be deceived (belief.ts), or units that act for a player. */
+  fooled: boolean;
   /** What each unit could hit (`strikes`). */
   hits: Map<string, Set<string>>;
 }
 
-export const outlook = (state: GameState, u: Unit): Outlook => ({
+export const outlook = (state: GameState, u: Unit, fooled = true): Outlook => ({
   state,
   u,
+  fooled,
   danger: new Map(),
   helpers: new Map(),
   blows: new Map(),
@@ -187,7 +191,7 @@ export const HEART = 3;
 
 export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): { worth: number; damage: number; kill: number; runs: number } {
   const { state, u } = o;
-  const f = forecast(state, u, t, from);
+  const f = (o.fooled ? believed : forecast)(state, u, t, from);
   const damage = Math.min(t.hp, (f.minDamage + f.maxDamage) / 2);
   const kill = killChance(f, t.hp);
   const [mine, theirs] = [UNIT_STATS[u.type].value, UNIT_STATS[t.type].value];

@@ -11,6 +11,7 @@ import { isShooter, throwsLeft } from './hits';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
 import { AROUND, calledTo, designOf, taskOf } from './commander';
+import { bends } from './strategies';
 import { FLANK, isPinned } from './strategies';
 import { inPersonWith } from './history';
 import { coverAt,
@@ -169,7 +170,7 @@ function effectiveOrder(state: GameState, u: Unit): AIOrder {
   const as = design?.turn === state.turn ? design.tasks[u.id]?.as : undefined;
   if (order.kind === 'attack') {
     if (as !== 'strike') return order;
-  } else if (as === 'take' || as === 'flank' || as === 'bait' || as === 'reserve') return { kind: 'attack' }; // taken from its post for the main attack
+  } else if (as === 'take' || as === 'flank' || (as === 'bait' && !calledTo(state, u)) || as === 'reserve') return { kind: 'attack' }; // taken from its post for the main attack
   const called = calledTo(state, u);
   return called ? { kind: 'defend', ...called } : order;
 }
@@ -1272,11 +1273,12 @@ function relieveTheWorn(state: GameState, mine: Unit[]): UnitAction | null {
   return null;
 }
 
-/** A unit that is to give ground (AIOrder.give) does so where it stands, once an enemy could come at it on his next turn. */
+/** A unit that is to give ground, by its orders (AIOrder.give) or as the middle of a line that is to bend (strategies.ts), does so where it stands, once an enemy could come at it on his next turn. */
 function giveWay(state: GameState, mine: Unit[]): UnitAction | null {
   for (const u of mine) {
     const o = u.order;
-    if ((o.kind !== 'hold' && o.kind !== 'defend') || o.give === undefined || state.turn > o.give) continue;
+    const told = (o.kind === 'hold' || o.kind === 'defend') && o.give !== undefined && state.turn <= o.give;
+    if (!told && !bends(state, u)) continue;
     if (!workTiles(state, u, u, 'give').length || !enemiesOf(state, u.side).some((e) => fights(e) && !e.routed && manhattan(e, u) <= UNIT_STATS[e.type].move + 1)) continue;
     return { unitId: u.id, to: { x: u.x, y: u.y }, then: 'work', work: 'give', at: { x: u.x, y: u.y } };
   }

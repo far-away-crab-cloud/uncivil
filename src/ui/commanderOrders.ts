@@ -50,9 +50,9 @@ export function course(g: Phaser.GameObjects.Graphics, a: Point, b: Point, waits
 export const KEY_ROOM = 72;
 
 /** Draw the orders of this side afresh in `layer`. Returns how far down from the top of the map the line about the whole army comes: other words keep below it. */
-export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, state: GameState, side: Side): number {
+export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, state: GameState, side: Side, foe = false): number {
   layer.removeAll(true);
-  const orders = marksOf(state, side);
+  const orders = marksOf(state, side, foe);
   if (!orders) return 0;
   const g = scene.add.graphics();
   layer.add(g);

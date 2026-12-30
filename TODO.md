@@ -5,7 +5,9 @@ they come up.
 
 ## Next
 
-- [ ] **More for the computer's commander** (`src/engine/commander.ts`): ways of fighting for more generals, Alexander, Hannibal and Lee first; and more strategies: the list, with what to build first, is in [STRATEGIES.md](STRATEGIES.md), Not in the game yet.
+- [ ] **More for the computer's commander** (`src/engine/commander.ts`): ways of fighting for more generals, Alexander, Hannibal and Lee first.
+- [ ] **What a general believes** (`src/engine/belief.ts`, [STRATEGIES.md](STRATEGIES.md)) is an important idea for the tactics to come. Use it for an ambush, an attack by night, and generals who are harder to deceive (Napoleon) or easier (Darius).
+- [ ] **A Swiss tournament of strategies on each map,** on GitHub: opening strategy against opening strategy, to see which beats which and what each is answered with. A commander begins with the one he is given and may change it, and a pairing where one of them does not fit the ground is left out.
 - [ ] **Manassas Junction** still falls in 26 of 60 games the computer plays against itself at First Bull Run, 28 before the defenders had a commander, though they win 27 of them now and 15 then.
 - [ ] **One set of rules for both games:** what is left is the cover of the ground. Rather Ancient gives none in the open or on an objective, 2 stars on a hill and 1 in corn; the Civil War gives 1, 3, 3 and 2. With the ancient numbers, and the computer on both sides, the Union won First Bull Run 38 times in 40.
 

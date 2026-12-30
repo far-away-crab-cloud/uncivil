@@ -122,10 +122,12 @@ function planOf(state: GameState, side: Side): Design['plan'] {
   return state.units.some((u) => u.side === side && fights(u) && u.order.kind === 'attack') && !state.objectives.some((o) => o.owner === side && !hasFallen(state, o)) ? 'fight' : 'keep';
 }
 
-/** Where a task is: an objective, or the unit it is about. */
+/** Where a task is: an objective, the unit it is about, or a spot on the map. */
 export function spotOf(state: GameState, id: string): Point | null {
   const at = state.objectives.find((o) => o.id === id) ?? state.units.find((u) => u.id === id);
-  return at ? { x: at.x, y: at.y } : null;
+  if (at) return { x: at.x, y: at.y };
+  const [x, y] = id.split(',').map(Number);
+  return id.includes(',') && x >= 0 && y >= 0 ? { x, y } : null;
 }
 
 /** The strength that holds a place, for the cover it has: those who are there, and by half those who could be there next turn. */
@@ -193,11 +195,21 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   // a reserve comes only for a place (below), and whoever is still on the way to a post goes there first, unless it was called away from it
   const before = state.designs?.[side]?.tasks;
   const settled = ({ u, post }: (typeof posted)[number]): boolean =>
-    !(u.order?.kind === 'defend' && u.order.untilTurn !== undefined) && (manhattan(u, post) <= 2 || before?.[u.id]?.as === 'help' || before?.[u.id]?.as === 'strike');
-  let free = posted.filter((p) => settled(p) && idle(p));
+    !(u.order?.kind === 'defend' && u.order.untilTurn !== undefined) && (manhattan(u, post) <= 2 || ['help', 'strike', 'back', 'bait'].includes(before?.[u.id]?.as ?? ''));
   // a place to keep comes before any post: whoever could be there in a turn leaves only if it is safe without them
   const turnsOf = (u: Unit, at: Point) => (staff.field(u.type, [at]).get(key(u.x, u.y)) ?? Infinity) / UNIT_STATS[u.type].move;
   const guards = new Map(places.map((o) => [o, units.filter((u) => u.side === side && inLine(u) && turnsOf(u, o) <= 1)]));
+  // who stays with a place when the others leave their posts for a strategy: some of those within a turn of it, the nearest
+  const stay = new Set(places.flatMap((o) => [...guards.get(o)!].sort((a, b) => manhattan(a, o) - manhattan(b, o) || (a.id < b.id ? -1 : 1)).slice(0, Math.ceil(guards.get(o)!.length / STAY_BEHIND))));
+  // a trap is laid, and ground is given up, before anybody runs to help: those who have a part in it are not called away
+  const mine = new Set<Unit>();
+  const spares = (): Unit[] => posted.filter((p) => !design.tasks[p.u.id] && !dugIn(state, p.u) && settled(p) && !stay.has(p.u)).map((p) => p.u);
+  if (design.plan === 'keep' && !state.asOrdered) {
+    const force = spares();
+    const picked = pickStrategy(state, side, design, { id: '', x: 0, y: 0 }, force, true);
+    if (picked && (picked.early === 'start' || design.strategy?.go)) for (const u of force) mine.add(u);
+  }
+  let free = posted.filter((p) => !mine.has(p.u) && settled(p) && idle(p));
   // each enemy counts for one place only, the one he could be at first: or nobody would ever be sent from a place he has passed by
   const threats = new Map<Objective, Unit[]>(places.map((o) => [o, []]));
   for (const e of foes.filter(inLine)) {
@@ -247,7 +259,7 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
     const facing = (u: Unit): boolean => threats.get(o)!.some((e) => turns(e, u) <= NEAR);
     let short = sum(threats.get(o)!) - sum(units.filter((u) => u.side === side && inLine(u) && (coming[u.id]?.as === 'help' ? coming[u.id].place === o.id : (turnsOf(u, o) <= 1 && nearestPlace(u) === o) || facing(u)))) - sum(relief.filter((u) => turnsOf(u, o) <= 1));
     if (short <= 0) continue;
-    const pool = posted.filter((p) => !design.tasks[p.u.id] && !foes.some((e) => manhattan(e, p.u) <= 1) && !facing(p.u) && turnsOf(p.u, o) > 1 && turnsOf(p.u, o) <= CALL && spared(p.u, o)).sort((a, b) => turnsOf(a.u, o) - turnsOf(b.u, o) || (a.u.id < b.u.id ? -1 : 1));
+    const pool = posted.filter((p) => !mine.has(p.u) && !design.tasks[p.u.id] && !foes.some((e) => manhattan(e, p.u) <= 1) && !facing(p.u) && turnsOf(p.u, o) > 1 && turnsOf(p.u, o) <= CALL && spared(p.u, o)).sort((a, b) => turnsOf(a.u, o) - turnsOf(b.u, o) || (a.u.id < b.u.id ? -1 : 1));
     for (const { u } of pool) {
       if (short <= 0) break;
       if (!spared(u, o)) continue;
@@ -261,14 +273,12 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   const alone = foes.filter((e) => inLine(e) && coverAt(state, e.x, e.y) <= 1 && !foes.some((f) => f !== e && inLine(f) && manhattan(f, e) <= ALONE));
   for (const e of alone.sort((a, b) => strengthOf(a) - strengthOf(b) || (a.id < b.id ? -1 : 1))) {
     const able = posted
-      .filter((p) => !design.tasks[p.u.id] && !dugIn(state, p.u) && settled(p) && idle(p, e) && spared(p.u) && ((staff.field(p.u.type, [e]).get(key(p.u.x, p.u.y)) ?? Infinity) - 1) <= UNIT_STATS[p.u.type].move)
+      .filter((p) => !design.tasks[p.u.id] && (!mine.has(p.u) || design.strategy?.id === 'being') && !dugIn(state, p.u) && settled(p) && idle(p, e) && spared(p.u) && ((staff.field(p.u.type, [e]).get(key(p.u.x, p.u.y)) ?? Infinity) - 1) <= UNIT_STATS[p.u.type].move)
       .sort((a, b) => strengthOf(b.u) - strengthOf(a.u) || (a.u.id < b.u.id ? -1 : 1))
       .slice(0, PACK);
     if (able.length < 2 || sum(able.map((p) => p.u)) < strengthOf(e) * odds) continue;
     for (const { u } of able) design.tasks[u.id] = { place: e.id, as: 'strike' };
   }
-  // who stays with a place when the others leave their posts for a strategy: some of those within a turn of it, the nearest
-  const stay = new Set(places.flatMap((o) => [...guards.get(o)!].sort((a, b) => manhattan(a, o) - manhattan(b, o) || (a.id < b.id ? -1 : 1)).slice(0, Math.ceil(guards.get(o)!.length / STAY_BEHIND))));
   // once he goes around the enemy, or through him, the whole army is in it: those with a post too, even one to be kept until some turn, but for works. The riders go around whichever end
   // is the shorter way for them, so an army with riders on both wings closes on him from both sides
   if (!state.asOrdered && design.plan === 'take' && design.main && STRATEGIES.find((s) => s.id === design.strategy?.id)?.everyone)
@@ -278,10 +288,7 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
       design.tasks[u.id] = { place: design.main, as: can(u.type, 'rides') ? 'flank' : 'take' };
     }
   // those who can be spared from their posts, but not from works, nor those who stay with a place: the nearest to it
-  if (design.plan === 'keep' && !state.asOrdered) {
-    const spare = posted.filter((p) => !design.tasks[p.u.id] && !dugIn(state, p.u) && settled(p) && !stay.has(p.u)).map((p) => p.u);
-    pickStrategy(state, side, design, { id: '', x: 0, y: 0 }, spare);
-  }
+  if (design.plan === 'keep' && !state.asOrdered && !design.strategy) pickStrategy(state, side, design, { id: '', x: 0, y: 0 }, spares());
 }
 
 /**
@@ -439,7 +446,7 @@ export function taskOf(state: GameState, u: Unit, staff: Staff): { place?: Objec
 export function calledTo(state: GameState, u: Unit): (Point & { radius: number }) | null {
   const design = state.designs?.[u.side];
   const task = design?.turn === state.turn ? design.tasks[u.id] : undefined;
-  if (task?.as !== 'help' && task?.as !== 'strike') return null;
+  if (!task || !(['help', 'strike', 'back'].includes(task.as) || (task.as === 'bait' && task.place.includes(',')))) return null;
   const at = spotOf(state, task.place);
-  return at && { ...at, radius: task.as === 'help' ? 2 : 1 };
+  return at && { ...at, radius: task.as === 'help' ? 2 : task.as === 'strike' ? 1 : 0 };
 }

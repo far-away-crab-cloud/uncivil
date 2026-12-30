@@ -4146,7 +4146,7 @@ export class BattleScene extends Phaser.Scene {
     // in a replay, those written down as they were given
     const designs = this.player ? ordersAt(this.player.replay, this.player.at) : this.state.designs;
     const side = [active, otherSide(active)].find((s) => (this.player ? designs?.[s] : this.controllers[s] === 'ai'));
-    if ((this.player ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result) this.ordersTo = drawOrders(this, this.orderMarks, { ...this.state, designs }, side);
+    if ((this.player ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result) this.ordersTo = drawOrders(this, this.orderMarks, { ...this.state, designs }, side, !this.player && this.controllers[otherSide(side)] !== 'ai');
     else {
       this.ordersTo = 0;
       if (this.orderMarks.length) this.orderMarks.removeAll(true);

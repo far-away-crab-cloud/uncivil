@@ -760,9 +760,9 @@ export interface GameState {
  * off and draw a part of his line after them.
  */
 export interface Task {
-  /** The id of an objective, or of the unit it is to help or to strike. Nothing for `fight`. */
+  /** The id of an objective, or of the unit it is to help or to strike, or a spot on the map ("4,7") for `back` and for a `bait` that only shows itself. Nothing for `fight`. */
   place: string;
-  as: 'take' | 'keep' | 'reserve' | 'help' | 'strike' | 'fight' | 'flank' | 'bait';
+  as: 'take' | 'keep' | 'reserve' | 'help' | 'strike' | 'fight' | 'flank' | 'bait' | 'back';
 }
 
 /** What a side's commander means to do this turn (commander.ts). */

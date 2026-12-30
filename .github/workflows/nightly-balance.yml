@@ -1,4 +1,5 @@
-# Balance: 200 games of every battle in a campaign on offer (uncivil/src/scenario/openPlans.ts), the computer against itself, every night. It only reports:
+# Balance: 200 games of every battle in a campaign on offer (uncivil/src/scenario/openPlans.ts) and 40 of every ancient one, the computer against itself,
+# every night, with the strategies that each side picked. It only reports:
 # with --check it would fail when a battle is not fair, but the balance is being done over (BALANCE.md). The run's page has a table of all the battles.
 name: Nightly balance
 
@@ -18,6 +19,20 @@ permissions:
   contents: read
 
 jobs:
+  ancient:
+    name: Ancient battles
+    if: ${{ !inputs.battles }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run balance:ancient -- 40 all --jobs=4 --every=300
+
   balance:
     name: Balance
     runs-on: ubuntu-latest
