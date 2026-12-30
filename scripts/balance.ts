@@ -81,7 +81,7 @@ function lead() {
   const seed = option('seed', 1000);
   const jobs: Job[] = list.flatMap((b) => Array.from({ length: Math.ceil(games / CHUNK) }, (_, i) => ({ battle: b.id, from: seed + i * CHUNK, games: Math.min(CHUNK, games - i * CHUNK) })));
   const total = list.length * games;
-  const so = new Map(list.map((b) => [b.id, { games: 0, won: 0, picks: {} as Picks }]));
+  const so = new Map<string, Omit<Done, 'battle'>>(list.map((b) => [b.id, { games: 0, won: 0, picks: {} }]));
   const start = Date.now();
   let [done, battles, next, failed] = [0, 0, 0, false];
 
