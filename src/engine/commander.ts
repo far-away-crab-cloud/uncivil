@@ -82,6 +82,15 @@ export const sum = (list: Unit[]): number => list.reduce((n, u) => n + strengthO
 /** Those who can be sent to take or keep a place: whoever fights in the line. Guns, ships, engineers and signalmen are not. */
 export const inLine = (u: Unit): boolean => fights(u) && !isBoat(u) && !u.routed && !UNIT_STATS[u.type].guns && !can(u.type, 'builds') && !can(u.type, 'signals');
 
+/** Whether its orders send this unit to attack: from the start, or since the turn it was to wait for has come or those it was to wait for are gone. It is the commander's then like any other. */
+export const toldToGo = (state: GameState, u: Unit): boolean => {
+  const o = u.order;
+  if (o.kind !== 'hold' && o.kind !== 'defend') return o.kind === 'attack';
+  const then = o.kind === 'defend' ? o.then : undefined;
+  if (then && then.kind !== 'attack') return false;
+  return (o.untilTurn !== undefined && state.turn >= o.untilTurn) || (!!o.untilGone && !state.units.some((e) => o.untilGone!.includes(e.id)));
+};
+
 /** Who fights in the line and is still to come for `whose` army, where he would come on, and in how many turns: only what the arrows at the edge of the map tell a player who leads `side`. */
 export const comingFor = (state: GameState, side: Side, whose: Side): { u: Unit; turns: number }[] =>
   comingArrivals(state, side).filter((a) => a.side === whose).flatMap((a) => previewArrival(state, a.units).filter(inLine).map((u) => ({ u, turns: a.turns })));
@@ -101,7 +110,7 @@ function planOf(state: GameState, side: Side): Design['plan'] {
   if (exit || annihilation) return 'fight';
   if (walls && walls.side !== side) return 'siege';
   if (wantedBy(state, side).length) return walls ? 'keep' : 'take';
-  return state.units.some((u) => u.side === side && fights(u) && u.order.kind === 'attack') && !state.objectives.some((o) => o.owner === side && !hasFallen(state, o)) ? 'fight' : 'keep';
+  return state.units.some((u) => u.side === side && fights(u) && toldToGo(state, u)) && !state.objectives.some((o) => o.owner === side && !hasFallen(state, o)) ? 'fight' : 'keep';
 }
 
 /** Where a task is: an objective, the unit it is about, or a spot on the map. */
@@ -157,7 +166,7 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   const postOf = (u: Unit): Point | null => {
     const o = staff.orderOf(u);
     // an order that already sends it somewhere for a reason of its own stands, and so does one to chase somebody, to give ground, or to wait for a turn
-    if (o !== u.order || (o.kind !== 'hold' && o.kind !== 'defend') || o.hunt || o.give !== undefined) return null;
+    if (o !== u.order || (o.kind !== 'hold' && o.kind !== 'defend') || o.hunt || (o.give !== undefined && state.asOrdered)) return null;
     // who waits for a turn to attack, or has a second order to go to, is part of a plan; a defender's reserve is not
     if (o.kind === 'defend' && o.untilTurn !== undefined && (o.then || design.plan !== 'keep')) return null;
     return o.kind === 'hold' ? u.home : { x: o.x, y: o.y };
@@ -186,7 +195,7 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   // a trap is laid, and ground is given up, before anybody runs to help: those who have a part in it are not called away
   const mine = new Set<Unit>();
   // (and whoever was told to attack or to stay until some turn, in an army that keeps a place, is there for its strategy like the rest)
-  const sent = units.filter((u) => u.side === side && inLine(u) && design.plan === 'keep' && u.order.kind === 'attack' && staff.orderOf(u).kind === 'attack');
+  const sent = units.filter((u) => u.side === side && inLine(u) && design.plan === 'keep' && toldToGo(state, u) && staff.orderOf(u).kind === 'attack');
   const spares = (): Unit[] => {
     const at = new Set([...posted.filter((p) => settled(p) || (p.u.order.kind === 'defend' && p.u.order.untilTurn !== undefined && manhattan(p.u, p.post) <= 2)).map((p) => p.u), ...sent].filter((u) => !design.tasks[u.id] && !dugIn(state, u) && !stay.has(u)));
     return units.filter((u) => at.has(u));
@@ -287,7 +296,7 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   if (!state.asOrdered && design.plan === 'take' && design.main && STRATEGIES.find((s) => s.id === design.strategy?.id)?.everyone)
     for (const u of units) {
       const o = u.order;
-      if (u.side !== side || !inLine(u) || design.tasks[u.id] || dugIn(state, u) || stay.has(u) || staff.orderOf(u) !== o || (o.kind !== 'hold' && o.kind !== 'defend') || o.hunt || o.give !== undefined || (o.kind === 'defend' && o.then)) continue;
+      if (u.side !== side || !inLine(u) || design.tasks[u.id] || dugIn(state, u) || stay.has(u) || staff.orderOf(u) !== o || (o.kind !== 'hold' && o.kind !== 'defend') || o.hunt || (o.kind === 'defend' && o.then)) continue;
       design.tasks[u.id] = { place: design.main, as: can(u.type, 'rides') ? 'flank' : 'take' };
     }
   // those who can be spared from their posts, but not from works, nor those who stay with a place: the nearest to it

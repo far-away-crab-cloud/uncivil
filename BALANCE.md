@@ -5,10 +5,10 @@ results for every battle are in the README, under "Balance notes".
 
 ## The goal
 
-The side that won the real battle should be favored, but neither side should be sure of winning. In
-computer-vs-computer play that means the historical winner takes roughly 55–70% of games. The usual
-range is about 30–70% for the Union. A battle the Union lost badly in history, like Fredericksburg
-or Cold Harbor, sits near the bottom of that range, and one it won outright sits near the top.
+**The historical outcome is what it is.** When the computer plays both generals as they really were, a lopsided score is right: Varro
+loses at Cannae nearly every time. It isn't balanced away. What has to hold is that a person can win from either side by not making the
+mistake that was made. So a win rate between computers is a way to find something broken, such as a side that does nothing, a rule that
+doesn't work or a battle that comes out against history, and not a target. A battle is changed for a historical reason.
 
 **Balance starts over from version 0.9.0** (December 2026). Until then the game changed the strength of the armies behind the
 player's back, with tables of corrections for each rule, each mix of rules and each new feature, one on top of another. Every change to the rules or
@@ -21,10 +21,10 @@ a historical reason". A demi-brigade, a brigade worn down to a few hundred men, 
 beside the strength in the battle's file (`under`), and the player reads it on the unit's card. Never shave a few points off a whole army to move a percentage.
 
 **Both armies break below 20%**, in every battle but Fort Sumter, which is a gentle first one. An army that could not run, or could not be broken, has 0: the
-garrisons of Island No. 10, Fort Wagner and Mobile Bay, both sides at New Orleans, and Meade's army at Williamsport.
+garrisons of Island No. 10, Fort Wagner and Mobile Bay, both sides at New Orleans and Brandy Station, the Union at Gaines's Mill, and Meade's army at Williamsport.
 
-Balance for the **Normal** difficulty, with the standard rules (`STANDARD_RULES`): **Contested ground**, **One reprisal a turn** and
-**Dismounted cavalry**. The simulator plays with these unless told otherwise. Easy and Hard shift things on purpose. The other rules tip some
+Balance for the **Normal** difficulty, with the standard rules (`STANDARD_RULES`): **Contested ground**, **Return fire takes nerve**,
+**Dismounted cavalry**, **Morale** and **Facing**. The simulator plays with these unless told otherwise. Easy and Hard shift things on purpose. The other rules tip some
 battles, and that is accepted. First Bull Run is the benchmark: get it right first.
 
 Known from before: night, and any change to fire at a distance, tips the ships and forts most. An ambulance for one side only is worth 30 to 40
@@ -64,8 +64,8 @@ npm run balance -- 200 shiloh,corinth
 This prints each battle's Union percentage as it is done, marks those outside 30 to 70%, and says every
 two minutes how many games are left and about how long they will take. Without names it plays every
 battle. `--jobs=3` sets how many processors it uses, at low priority, and `--seed=5000` gives it other luck.
-For now only battles in the Army of the Potomac's campaigns are tested for balance (December 2026): skip the others until their campaigns open again.
-GitHub plays those every night (`.github/workflows/nightly-balance.yml`). It only reports while the balance is being done over; add `--check` there again to make it fail when a battle is not fair.
+For now only battles in the campaigns on offer are tested for balance, the Army of the Potomac's and the Army of Northern Virginia's (December 2026): skip the others until their campaigns open again.
+GitHub plays those every night, and every ancient battle and Austerlitz (`.github/workflows/nightly-balance.yml`). It only reports while the balance is being done over; add `--check` there again to make it fail when a battle is not fair.
 
 ### Balance test mode
 
@@ -159,7 +159,7 @@ computer-vs-computer games cannot measure. The simulator does not settle plans, 
 
 ## Pressing on to an objective
 
-The computer's infantry makes for the objective, but stops for any good fight on the way. An attack order with `press` weighs each tile nearer more than the usual 1.5. At Seven Pines, `press: 4` for all the Confederates took the games that end at Savage's Station from none to about four in ten, at 45-60% Union. It is touchy: 3.5 gave the Union 83%, and 5 gave it 7%. At the five battles below it only cost the attackers men. After using it, measure every mix of rules again, and the star goals: a side that wins by racing keeps far more of its army.
+The computer's infantry makes for the objective, but stops for any good fight on the way. An attack order with `press` weighs each tile nearer more than the usual 1.5. At Seven Pines, `press: 4` for all the Confederates took the games that end at Savage's Station from none to about four in ten, at 45-60% Union. It is touchy: 3.5 gave the Union 83%, and 5 gave it 7%. At the five battles below it only cost the attackers men. No battle uses it now, only old replays of Seven Pines. After using it, measure every mix of rules again, and the star goals: a side that wins by racing keeps far more of its army.
 
 ## Driving off whoever holds it
 

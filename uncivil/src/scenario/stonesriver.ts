@@ -59,6 +59,7 @@ export const STONES_RIVER: Scenario = {
   // the camps of McCook's corps, which the attack overran; just where each tent stood is a guess
   scenery: tents([3, 11], [4, 10], [6, 10], [8, 11], [9, 10]),
   firstSide: 'confederate',
+  chief: { union: 'rosecrans', confederate: 'bragg' },
   turnLimit: 14,
   turnLimitWinner: 'union',
   routThreshold: { union: 0.2, confederate: 0.2 },

@@ -73,6 +73,7 @@ export const PLUM_POINT: Scenario = {
     { text: 'Arkansas', x: 2.4, y: 9.4, area: [[0, 7, 7, 14]] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'chdavis', confederate: 'jemontgomery' },
   turnLimit: 10,
   turnLimitWinner: 'union',
   nightfall: 'The Cincinnati is still afloat, and the whole flotilla has steam up. The rams go back around the bend.',

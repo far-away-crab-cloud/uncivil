@@ -59,6 +59,7 @@ export const PERRYVILLE: Scenario = {
     { text: 'Perryville', x: 18.5, y: 10.6, area: [[18, 11, 19, 12, '*o']] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'buell', confederate: 'bragg' },
   turnLimit: 14,
   turnLimitWinner: 'union',
   nights: [13, 14],

@@ -71,6 +71,7 @@ export const OLUSTEE: Scenario = {
     { text: 'To Sanderson', aka: ['Sanderson'], x: 20, y: 4.4, area: [[18, 5, 21, 5]] },
   ],
   firstSide: 'union',
+  chief: { union: 'seymour', confederate: 'finegan' },
   turnLimit: 11,
   turnLimitWinner: 'confederate',
   nights: [11],

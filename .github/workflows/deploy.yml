@@ -1,7 +1,6 @@
 # Tests and builds the game, and publishes the site on GitHub Pages:
 #   /          the last release: the one that GitHub marks Latest, as it was built when it was published
 #   /next/     main, the next version: all eras in one game (game/), with saves of its own (src/store.ts)
-#   /macedon/  nothing any more, but for a file that clears the old game out of browsers that kept it (gone/)
 # A push to main tests it and publishes the site again: /next/ is new, and the released game is the same as before.
 # Publishing a release on GitHub tests its tag, the screen tests too, builds it, and attaches what it built to the release (site.tar.gz).
 # Then main is asked to publish the site, and only unpacks that: it runs no code of a tag.
@@ -153,7 +152,6 @@ jobs:
         run: |
           npm ci --prefer-offline --no-audit --no-fund
           SETTING=game ROOM=uncivil-next npx vite build --outDir ../released/dist/next
-          cp -r gone/. ../released/dist/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: released/dist

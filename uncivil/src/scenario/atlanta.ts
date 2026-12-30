@@ -59,7 +59,7 @@ export const ATLANTA: Scenario = {
     { text: 'Fayetteville Road', x: 19.4, y: 8, area: [[20, 5, 20, 14]] },
   ],
   firstSide: 'confederate',
-  chief: { confederate: 'hood' },
+  chief: { union: 'sherman', confederate: 'hood' },
   turnLimit: 16,
   turnLimitWinner: 'union',
   nights: [14, 15, 16],

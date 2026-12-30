@@ -68,6 +68,7 @@ export const SHILOH: Scenario = {
   // the camps of Grant's army, from the church to the landing; just where each tent stood is a guess
   scenery: tents([3, 6], [4, 9], [7, 9], [7, 6], [8, 10], [11, 10], [11, 9], [15, 5], [13, 4], [12, 2], [10, 3], [15, 2]),
   firstSide: 'confederate',
+  chief: { union: 'grant', confederate: 'asjohnston' },
   turnLimit: 14,
   turnLimitWinner: 'union',
   // The Confederates start below full strength: three days of mud and empty haversacks.

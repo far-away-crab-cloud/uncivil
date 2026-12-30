@@ -5,7 +5,7 @@ import { performAction } from '@core/engine/actions';
 import { nextAIAction } from '@core/engine/ai';
 import { believed, LOOKS_SOFT, tempted, TEMPTING } from '@core/engine/belief';
 import { can } from '@core/engine/kinds';
-import { attackWorth, outlook } from '@core/engine/targets';
+import { attackWorth, guardTarget, outlook } from '@core/engine/targets';
 import { GIVE_CUT, givesTo } from '@core/engine/morale';
 import { createGame, endTurn, forecast, getUnit, STANDARD_RULES } from '@core/engine/rules';
 import type { GameState, Scenario, UnitSpec } from '@core/engine/types';
@@ -16,7 +16,7 @@ import { ZAMA } from '@setting/scenario/zama';
 const unit = (id: string, side: UnitSpec['side'], type: UnitSpec['type'], x: number, y: number, more: Partial<UnitSpec> = {}): UnitSpec => ({ id, side, type, name: id, leader: 'Nobody', x, y, ...more });
 /** The Gauls of the second side, with the first side to move once they have been told to give ground. */
 function game(units: UnitSpec[], yields = true): GameState {
-  const field: Scenario = { ...ZAMA, id: 'field', map: Array.from({ length: 13 }, () => '.'.repeat(22)), objectives: [{ ...ZAMA.objectives[0] }], reinforcements: [], events: [], characters: [], units, firstSide: 'persia' };
+  const field: Scenario = { ...ZAMA, id: 'field', map: Array.from({ length: 13 }, () => '.'.repeat(22)), objectives: [{ ...ZAMA.objectives[0] }], reinforcements: [], events: [], characters: [], chief: {}, units, firstSide: 'persia' };
   const s = createGame({ ...field, advanced: [...STANDARD_RULES] }, 1);
   const gauls = getUnit(s, 'gauls')!;
   gauls.facing = 'w';
@@ -60,6 +60,12 @@ describe('giving ground', () => {
     const worth = (s: GameState, fooled: boolean) => attackWorth(outlook(s, getUnit(s, 'legion')!, fooled), getUnit(s, 'gauls')!, { x: 9, y: 5 }).worth;
     expect(worth(soft, true)).toBeGreaterThan(worth(soft, false));
     expect([soft, hard].map((s) => tempted(s, getUnit(s, 'legion')!, getUnit(s, 'gauls')!, { x: 9, y: 5 }))).toEqual([TEMPTING, 0]);
+    // a unit on guard is its player's, and no general of the computer's is deceived for it
+    const two = game([gauls, unit('levy', 'persia', 'levy', 9, 6, { hp: 60 }), legion]);
+    const [guard, by] = [getUnit(two, 'legion')!, (fooled: boolean) => ['gauls', 'levy'].sort((p, q) => worthOf(q, fooled) - worthOf(p, fooled))[0]];
+    const worthOf = (id: string, fooled: boolean) => attackWorth(outlook(two, guard, fooled), getUnit(two, id)!, { x: 9, y: 5 }).worth;
+    guard.guard = true;
+    expect([by(true), by(false), guardTarget(two, guard)?.id]).toEqual(['gauls', 'levy', 'levy']);
     // and the blow itself does what it does
     expect(strike(soft).attack!.damage).toBeLessThan(mean(hard, forecast));
   });
@@ -116,14 +122,16 @@ describe('giving ground', () => {
     expect(stampFor(s, g)).toBeNull();
   });
 
-  it('is what the computer does with a unit that has the order for it, while an enemy is near, and until the turn it says', () => {
+  it('is what the computer does in historical mode with a unit that has the order for it, while an enemy is near, and until the turn it says', () => {
     const order = { kind: 'hold', radius: 0, give: 2 } as const;
     const s = game([{ ...gauls, order }, legion], false);
+    s.asOrdered = true;
     endTurn(s);
     expect(nextAIAction(s)).toMatchObject({ unitId: 'gauls', then: 'work', work: 'give', at: { x: 10, y: 5 } });
     s.turn = 3;
     expect(nextAIAction(s)?.work).toBeUndefined();
     const far = game([{ ...gauls, order }, unit('legion', 'macedon', 'legion', 1, 5)], false);
+    far.asOrdered = true;
     endTurn(far);
     expect(nextAIAction(far)?.work).toBeUndefined();
   });

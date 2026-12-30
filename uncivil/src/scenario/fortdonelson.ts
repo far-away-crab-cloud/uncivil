@@ -59,6 +59,7 @@ export const FORT_DONELSON: Scenario = {
     { text: 'Lick Creek', x: 20, y: 5, area: [[19, 1, 21, 14, '~']] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'grant', confederate: 'floyd' },
   turnLimit: 14,
   turnLimitWinner: 'union',
   routThreshold: { union: 0.2, confederate: 0.2 },

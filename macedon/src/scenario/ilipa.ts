@@ -85,6 +85,7 @@ export const ILIPA = dressed({
     { text: 'The Roman camp', aka: ["Scipio's camp"], x: 1.4, y: 8.4, area: [[0, 4, 1, 8]] },
   ],
   firstSide: 'macedon',
+  chief: { macedon: 'scipio', persia: 'hasdrubal-gesco' },
   turnLimit: 10,
   // from sunrise to the storm, which came in the afternoon
   clock: { from: 6, each: 1 },

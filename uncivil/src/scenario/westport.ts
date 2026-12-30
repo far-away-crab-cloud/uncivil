@@ -66,6 +66,7 @@ export const WESTPORT: Scenario = {
     { text: 'Kansas', x: 0.8, y: 6.6 },
   ],
   firstSide: 'union',
+  chief: { union: 'curtis', confederate: 'price' },
   turnLimit: 11,
   turnLimitWinner: 'confederate',
   nightfall: 'The last Confederate wagon rolls south past the crossroads, and General Price goes after it.',

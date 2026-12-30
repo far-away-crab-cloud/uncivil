@@ -71,6 +71,7 @@ export const METAURUS = dressed({
     { text: 'The hill of the Gauls', aka: ['the hill'], x: 13, y: 12.5, area: [[9, 9, 17, 12]] },
   ],
   firstSide: 'macedon',
+  chief: { macedon: 'nero', persia: 'hasdrubal' },
   turnLimit: 10,
   clock: { from: 9, each: 1 },
   turnLimitWinner: 'persia',

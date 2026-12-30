@@ -69,6 +69,7 @@ export const NEW_MARKET: Scenario = {
     { text: "Smith's Creek", aka: ['the creek'], x: 17.4, y: 8.6, area: [[18, 0, 18, 14]] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'sigel', confederate: 'breckinridge' },
   turnLimit: 12,
   turnLimitWinner: 'union',
   noRoutWhileWaiting: ['union'],

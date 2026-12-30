@@ -80,6 +80,7 @@ export const WINCHESTER: Scenario = {
     { text: 'Abrams Creek', aka: ['the creek'], x: 13.4, y: 10.4, area: [[2, 10, 21, 10]] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'banks', confederate: 'jackson' },
   turnLimit: 10,
   turnLimitWinner: 'confederate',
   routThreshold: { union: 0.2, confederate: 0.2 },

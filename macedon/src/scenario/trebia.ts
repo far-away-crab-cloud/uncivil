@@ -75,6 +75,7 @@ export const TREBIA = dressed({
     { text: 'The stream bed', aka: ['a stream bed'], x: 8, y: 12.5, area: [[4, 11, 11, 12]] },
   ],
   firstSide: 'macedon',
+  chief: { macedon: 'sempronius', persia: 'hannibal' },
   turnLimit: 10,
   // from the middle of the morning to the dusk of the shortest day
   clock: { from: 9, each: 0.75 },

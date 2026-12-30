@@ -67,6 +67,7 @@ export const COLD_HARBOR: Scenario = {
     { text: 'Chickahominy River', x: 2, y: 13.6, area: [[0, 14, 3, 14]] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'grant', confederate: 'relee' },
   turnLimit: 15,
   turnLimitWinner: 'confederate',
   nights: [5, 15],

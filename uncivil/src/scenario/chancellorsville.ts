@@ -90,6 +90,7 @@ export const CHANCELLORSVILLE: Scenario = {
   // the camps of Howard's corps, whose men were cooking supper when Jackson came out of the woods; just where each tent stood is a guess
   scenery: tents([3, 5], [5, 5], [6, 5], [2, 7], [4, 7], [5, 7]),
   firstSide: 'union',
+  chief: { union: 'hooker', confederate: 'relee' },
   turnLimit: 17,
   turnLimitWinner: 'union',
   nights: [8, 9],

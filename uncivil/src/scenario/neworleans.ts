@@ -74,6 +74,7 @@ export const NEW_ORLEANS: Scenario = {
     { text: 'To New Orleans', aka: ['the city', 'New Orleans'], x: 1.8, y: 1.4, area: [[0, 2, 0, 6, 'w']] },
   ],
   firstSide: 'union',
+  chief: { union: 'farragut' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',
   nightfall: 'The sun is up, the gunners can see, and too few of the ships are past the forts.',

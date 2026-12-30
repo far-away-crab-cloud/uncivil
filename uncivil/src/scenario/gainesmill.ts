@@ -58,6 +58,7 @@ export const GAINES_MILL: Scenario = {
     { text: "Alexander's Bridge", aka: ['the bridge', 'the bridges'], x: 14, y: 14, area: [[13, 13, 13, 13]] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'porter', confederate: 'relee' },
   turnLimit: 14,
   turnLimitWinner: 'union',
   // Real: the Fifth Corps was driven off Turkey Hill at sunset and crossed the river in the night, in order, behind Sykes's regulars

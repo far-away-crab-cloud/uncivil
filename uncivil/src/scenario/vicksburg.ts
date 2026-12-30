@@ -72,6 +72,7 @@ export const VICKSBURG: Scenario = {
     { text: 'Mississippi River', aka: ['the river'], x: 1, y: 5, area: [[0, 0, 2, 14]] },
   ],
   firstSide: 'union',
+  chief: { union: 'grant', confederate: 'pemberton' },
   turnLimit: 13,
   turnLimitWinner: 'confederate',
   nightfall: 'The Confederate line held. General Grant sends for shovels, and the siege begins.',

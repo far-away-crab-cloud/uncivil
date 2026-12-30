@@ -1,5 +1,7 @@
 // What the generals of this war are like, for the computer that plays them and for their pages on the People screen: every trait from 1 to 5
-// (src/engine/manner.ts says what each level does). A battle names the general of each side in `chief`.
+// (src/engine/manner.ts says what each level does). A battle names the general of each side in `chief`. They are judged by the battles they are in
+// here, and what each is judged by stands above him, with what was read for it: mostly articles of the English Wikipedia. A trait it says nothing
+// about has its middle level, 3, or 1 for reserve and confidence. Of whom nothing is told that shows how he led, nobody has been rated.
 
 import type { Levels } from '@core/engine/manner';
 
@@ -11,4 +13,32 @@ export const MANNERS: Record<string, Levels> = {
   // At Issus he left the wide plain at Sochi, against the advice of Amyntas (Arrian 2.6), sure that Alexander would not dare to come. At Gaugamela
   // his left wing rode out after Alexander's horsemen and left the gap through which he was beaten (Arrian 3.14).
   darius: { sees: 1, timing: 1, courage: 2, tenacity: 2, odds: 3, patience: 3, losses: 5, reserve: 1, confidence: 5 },
+  // Slipped into Boeotia by a road nobody guarded, and attacked an army as large as his own on ground of its choosing (Battle of Chaeronea; how he fought is thinly told).
+  philip: { sees: 4, timing: 4, courage: 3, tenacity: 3, odds: 2, patience: 3, losses: 3, reserve: 1, confidence: 1 },
+  // Fell with the Sacred Band, which stood where it was to the last man (Theagenes of Thebes).
+  theagenes: { sees: 3, timing: 3, courage: 5, tenacity: 5, odds: 3, patience: 3, losses: 4, reserve: 1, confidence: 1 },
+  // Would not have a single house burned, against Memnon's advice to starve Alexander out, and fled when the line broke (Arrian 1.12, 1.16).
+  arsites: { sees: 2, timing: 3, courage: 2, tenacity: 2, odds: 2, patience: 3, losses: 4, reserve: 1, confidence: 4 },
+  // Built a wall across the pass and held it, but not the path around it, and got away with a few horsemen (Arrian 3.18).
+  ariobarzanes: { sees: 2, timing: 3, courage: 2, tenacity: 3, odds: 3, patience: 3, losses: 3, reserve: 1, confidence: 1 },
+  // Was deceived about the crossing, and then fought from his elephant until he could no more (Battle of the Hydaspes).
+  porus: { sees: 2, timing: 3, courage: 4, tenacity: 5, odds: 3, patience: 3, losses: 4, reserve: 1, confidence: 1 },
+  // Ran after the Numidians through an icy river before his men had eaten (Battle of the Trebia).
+  sempronius: { sees: 2, timing: 1, courage: 4, tenacity: 4, odds: 1, patience: 1, losses: 3, reserve: 1, confidence: 4 },
+  // Hurried after Hannibal along the lake without scouts (Battle of Lake Trasimene; Livy and Polybius don't agree on how he bore himself).
+  flaminius: { sees: 2, timing: 1, courage: 3, tenacity: 3, odds: 1, patience: 2, losses: 3, reserve: 1, confidence: 3 },
+  // Struck from ambush at the right hour, let his middle give ground, and kept his veterans for last at Zama (Trebia, Lake Trasimene, Cannae, Zama).
+  hannibal: { sees: 4, timing: 5, courage: 4, tenacity: 5, odds: 3, patience: 4, losses: 2, reserve: 3, confidence: 1 },
+  // Gave battle on the open plain against his colleague's advice, and packed his middle (Battle of Cannae; Livy and Polybius both blame him).
+  varro: { sees: 2, timing: 2, courage: 3, tenacity: 3, odds: 1, patience: 2, losses: 4, reserve: 1, confidence: 4 },
+  // Sat before Syracuse for months, and climbed in on the night of a feast (Siege of Syracuse).
+  marcellus: { sees: 3, timing: 4, courage: 3, tenacity: 4, odds: 3, patience: 5, losses: 4, reserve: 1, confidence: 1 },
+  // Left Hannibal without his noticing, marched to the Metaurus, and took his men from a wing where they could do nothing to one where they won it (Battle of the Metaurus).
+  nero: { sees: 4, timing: 5, courage: 4, tenacity: 4, odds: 3, patience: 2, losses: 2, reserve: 1, confidence: 1 },
+  // Didn't see in time that there were two consuls before him, lost his way at night, and rode into the Romans when all was lost (Battle of the Metaurus).
+  hasdrubal: { sees: 2, timing: 2, courage: 4, tenacity: 4, odds: 4, patience: 3, losses: 2, reserve: 1, confidence: 1 },
+  // Lined up for days at Ilipa before he struck at dawn, and called his men back in time at Zama. He had brought his wounded father out of a cavalry fight (Ilipa, Zama; Livy 21.46).
+  scipio: { sees: 4, timing: 5, courage: 4, tenacity: 4, odds: 3, patience: 5, losses: 3, reserve: 2, confidence: 1 },
+  // Lined up the same way day after day until he was caught without breakfast, and got away himself (Battle of Ilipa).
+  'hasdrubal-gesco': { sees: 2, timing: 2, courage: 2, tenacity: 2, odds: 3, patience: 3, losses: 4, reserve: 1, confidence: 3 },
 };

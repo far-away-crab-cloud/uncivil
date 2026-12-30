@@ -70,6 +70,7 @@ export const MEMPHIS: Scenario = {
     { text: 'The bluff', x: 16, y: 7.4, area: [[15, 7, 17, 13, 'h']] },
   ],
   firstSide: 'union',
+  chief: { union: 'chdavis', confederate: 'jemontgomery' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',
   nightfall: 'Coal has been found in Memphis. The River Defense Fleet has steam up, and is on its way to Vicksburg.',

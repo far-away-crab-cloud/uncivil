@@ -72,6 +72,7 @@ export const TRASIMENE = dressed({
     { text: "Hannibal's hill", x: 19.6, y: 3.6, area: [[18, 3, 21, 6, 'h']] },
   ],
   firstSide: 'persia',
+  chief: { macedon: 'flaminius', persia: 'hannibal' },
   turnLimit: LAST,
   // from dawn, for nearly three hours (Livy 22.6)
   clock: { from: 6, each: 1 / 3 },

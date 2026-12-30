@@ -89,6 +89,7 @@ export const SYRACUSE = dressed({
     { text: 'The market', aka: ['the market of Achradina', 'the middle of the city'], x: 14.5, y: 8.7, area: [[14, 8, 14, 8]] },
   ],
   firstSide: 'macedon',
+  chief: { macedon: 'marcellus' },
   turnLimit: LAST,
   clock: { from: 7, each: 0.75 },
   turnLimitWinner: 'persia',
