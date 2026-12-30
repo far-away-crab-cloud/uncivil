@@ -90,7 +90,7 @@ const DOES: UnitAction['then'][] = ['attack', 'capture', 'wait', 'work'];
 export const WORKS = ['bridge', 'burn', 'dig', 'mine', 'tend', 'douse', 'dismount', 'mount', 'spike', 'clear', 'pit', 'batter', 'land', 'relieve', 'give'] as const;
 
 export const PLANS: Design['plan'][] = ['take', 'keep', 'fight', 'siege', 'leave'];
-export const TASKS: Task['as'][] = ['take', 'keep', 'reserve', 'help', 'strike', 'fight', 'flank', 'bait'];
+export const TASKS: Task['as'][] = ['take', 'keep', 'reserve', 'help', 'strike', 'fight', 'flank', 'bait', 'back'];
 
 /** What each side's commander had ordered by this step, as Show commander orders draws it. */
 export function ordersAt(replay: Replay, step: number): Partial<Record<Side, Design>> {

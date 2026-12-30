@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.11.0
+
+- **Seven more strategies for the computer's commanders.** To take a place: **turning movement**, where a third of the army marches to a second place and the others attack when the enemy has to turn, and **assault on works**, with two waves at the weakest spot. To keep one: **double envelopment**, where the middle gives ground and the wings close; **feigned retreat**, against a general who is sure of himself; **strike an army halfway over a river**; and for the weaker side that wins when time runs out, **delay** and **stay in being**.
+- **A trap is not announced.** Show commander orders keeps the name of a double envelopment or a feigned retreat from a player who fights against it, until it closes.
+- **A computer's general can be deceived.** A unit that is ready to give ground looks weak to him, though his attack on it does 40% less.
+
 ## 2.10.1
 
 - **The computer's commander can change from break through the middle to pin and flank**, when a way around the enemy's line opens before his units have broken in.

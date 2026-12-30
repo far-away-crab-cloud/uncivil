@@ -35,7 +35,7 @@ export function engage(state: GameState, u: Unit, stops: Point[]): UnitAction | 
 
   // whoever is most worth an attack, of those it can get at now
   const spots = strikes(state, u);
-  const o = outlook(state, u);
+  const o = outlook(state, u, false);
   let best: { t: Unit; at: Point; worth: number } | null = null;
   for (const t of near) {
     const at = spots.get(t.id);

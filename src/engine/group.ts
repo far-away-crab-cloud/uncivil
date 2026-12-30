@@ -29,7 +29,7 @@ export function groupAttack(state: GameState, u: Unit, far: boolean, target?: st
   const spots = strikes(state, u, far ? 2 : 1);
   let id = target;
   if (id === undefined) {
-    const o = outlook(state, u);
+    const o = outlook(state, u, false);
     let most = -Infinity;
     for (const [foe, at] of spots) {
       const { worth } = attackWorth(o, state.units.find((e) => e.id === foe)!, at);
