@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { enterEra } from '@core/engine/sides';
 import { battlesIn, campaignList, listLines, spanOf, timelineSpan } from '@core/war/campaigns';
+import { capitalsFor } from '@core/war/capitals';
 import { WAR } from '@core/war/campaignShape';
 import { BATTLES } from '@setting/scenario';
 
@@ -37,4 +38,12 @@ it('Select battle has them all by date', () => {
   const year = (d: string) => (d.includes('BC') ? -Number(d.match(/(\d+) BC/)![1]) : Number(d.match(/\d{4}/)![0]));
   const years = BATTLES.map((b) => year(b.date));
   expect(years).toEqual([...years].sort((a, b) => a - b));
+});
+
+it('the map marks the capitals of the war it shows, and no other', () => {
+  const names = (id: string) => capitalsFor([id]).map((c) => c.name);
+  expect(names('austerlitz-1805')).toEqual(['Paris', 'Vienna']);
+  expect(names('zama-202bc')).toContain('Rome');
+  expect(names('zama-202bc')).not.toContain('Paris');
+  expect(names('bull-run-1861')).toContain('Richmond');
 });
