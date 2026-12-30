@@ -19,7 +19,7 @@ const battles = openBattles();
 const one = (html: string, find: RegExp) => [...html.matchAll(find)].map((m) => m[1]);
 const plain = (html: string) => html.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 const pageOf = (file: string) => plain(pages.find((p) => p.file === file)!.html);
-const seen = (html: string) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+const seen = (html: string) => html.split(/<\/?(?:script|style)\b[^>]*>/i).filter((_, i) => i % 2 === 0).join(''); // every other piece is inside one
 const SIDES = ['macedon', 'against-macedon', 'union', 'confederate'];
 
 describe('the pages of all eras', () => {

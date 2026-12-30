@@ -36,7 +36,7 @@ async function battles(game: Game, phone: boolean) {
   await game.at('select');
   // all of them are back, with the one picked in view
   await game.sees(/Gettysburg \(PA\)/);
-  await game.sees(/Williamsport \(MD\)/); // the battle after it
+  await game.sees(/Brandy Station \(VA\)/); // the battle before it
 }
 
 async function medals(game: Game) {
