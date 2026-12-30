@@ -67,6 +67,7 @@ export const THIRD_WINCHESTER: Scenario = {
     { text: 'Senseny Road', x: 14.5, y: 13.6, area: [[3, 13, 21, 13]] },
   ],
   firstSide: 'union',
+  chief: { union: 'sheridan', confederate: 'early' },
   turnLimit: 11,
   turnLimitWinner: 'confederate',
   nightfall: 'It is dark, and General Early is still in Winchester.',

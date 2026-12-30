@@ -69,6 +69,7 @@ export const FORT_FISHER: Scenario = {
     { text: 'Cape Fear River', aka: ['the river'], x: 12, y: 13.4, area: [[0, 13, 21, 14, 'w']] },
   ],
   firstSide: 'union',
+  chief: { union: 'ahterry', confederate: 'wlamb' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',
   nights: [6, 7, 8, 9, 10, 11, 12],

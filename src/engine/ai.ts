@@ -1291,12 +1291,13 @@ function relieveTheWorn(state: GameState, mine: Unit[]): UnitAction | null {
   return null;
 }
 
-/** A unit that is to give ground, by its orders (AIOrder.give) or as the middle of a line that is to bend (strategies.ts), does so where it stands, once an enemy could come at it on his next turn. */
+/** A unit that is to give ground, as the middle of a line that is to bend (strategies.ts) or, in historical mode, by its orders (AIOrder.give), does so where it stands, once an enemy could come at it on his next turn. */
 function giveWay(state: GameState, mine: Unit[]): UnitAction | null {
   for (const u of mine) {
     const o = u.order;
-    const told = (o.kind === 'hold' || o.kind === 'defend') && o.give !== undefined && state.turn <= o.give;
-    if (!told && !bends(state, u)) continue;
+    const told = state.asOrdered && (o.kind === 'hold' || o.kind === 'defend') && o.give !== undefined && state.turn <= o.give;
+    // (whom the commander sends to strike goes and strikes, whatever was written down for him)
+    if ((!told && !bends(state, u)) || state.designs?.[u.side]?.tasks[u.id]?.as === 'strike') continue;
     if (!workTiles(state, u, u, 'give').length || !enemiesOf(state, u.side).some((e) => fights(e) && !e.routed && manhattan(e, u) <= UNIT_STATS[e.type].move + 1)) continue;
     return { unitId: u.id, to: { x: u.x, y: u.y }, then: 'work', work: 'give', at: { x: u.x, y: u.y } };
   }

@@ -64,6 +64,7 @@ export const RESACA: Scenario = {
     { text: 'To Dalton', x: 12.6, y: 0.4, area: [[13, 0, 13, 2]] },
   ],
   firstSide: 'union',
+  chief: { union: 'sherman', confederate: 'johnston' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',
   nights: [12],

@@ -2,9 +2,15 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.34.0
+
+- **Everyone in command has traits now,** wherever the sources show how somebody led: 74 commanders of all four eras, on their pages on the People screen, and the computer plays by them.
+- **Hannibal closes the ring at Cannae.** The double envelopment is his own decision now: his cavalry beats the Roman cavalry first and then attacks from behind, and the Celts turn around and fight once the Romans are in. Hasdrubal has a fourth unit of cavalry, for ten thousand riders against six thousand. Any commander who defends can do the same.
+- **Select battle has the era at the top left,** as the Archives do.
+
 ## 2.33.0
 
-- **Commanders have traits:** judgment, timing, courage, tenacity, caution, patience, stubbornness, reserves and overconfidence, each from 1 to 5. The computer plays by them, and the commander's page on the People screen shows them. Alexander, Darius, McClellan, Hood, Napoleon and the Tsar have theirs so far.
+- **Commanders have traits:** judgment, timing, courage, tenacity, caution, patience, stubbornness, reserve and overconfidence, each from 1 to 5. The computer plays by them, and the commander's page on the People screen shows them. Alexander, Darius, McClellan, Hood, Napoleon and the Tsar have theirs so far.
 - A commander on the map in person may draw back when too many enemies come near him, and take those beside him with him. Darius does.
 - Alexander has a way of his own in all of his battles: he goes for a gap as soon as it opens, and keeps to it.
 

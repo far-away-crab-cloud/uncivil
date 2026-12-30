@@ -38,7 +38,7 @@ Chapters 1 to 13 hold in every era. Their examples are mostly from the Civil War
 
 ## 3. The units
 
-Each game has units of its own, with a table of what they can do: [the Civil War's](#14-the-brigades-guns-and-ships) and [the ancient ones](#19-the-ancient-units). The columns mean the same in both.
+Each game has units of its own, with a table of what they can do: [the Civil War's](#14-the-brigades-guns-and-ships), [the ancient ones](#19-the-ancient-units) and [Napoleon's](#25-the-napoleonic-units). The columns mean the same in all of them.
 
 Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale)); – is a unit that makes no nerve checks. A ship has a Nerve only for [firing back](#firing-back).
 
@@ -52,7 +52,7 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 3. Units on land cross a creek or deep water only by a bridge or a ford. At Williamsport the river falls during the battle, and a part of it becomes a ford. There is a ferry too, out in the river: a Confederate unit that ends its move at its landing goes over and off the map, and then the ferry is away until it has come back. It does not take engineers. Those have to build the landing first. Ships keep to deep water.
 4. Where there is a current, a step against it costs a ship 1 more.
 5. A ship that is aground or at anchor can fire, but not move.
-6. What each kind of ground costs and gives is in a table for each game: [the Civil War's](#terrain-table) and [the ancient one](#ancient-terrain-table).
+6. What each kind of ground costs and gives is in a table for each game: [the Civil War's](#terrain-table), [the ancient one](#ancient-terrain-table) and [Napoleon's](#27-the-napoleonic-ground).
 
 ## 5. Combat
 
@@ -192,7 +192,7 @@ The game works with fractions all the way, and rounds once, at the end, to a who
 
 ### The factors
 
-Those that apply are all multiplied together. Ancient cavalry has other numbers for its charge, and a few factors belong to ancient units alone: they are in [Ancient factors](#ancient-factors).
+Those that apply are all multiplied together. Ancient cavalry and Napoleon's cuirassiers have other numbers for their charge, and a few factors belong to ancient units alone: the ancient ones are in [Ancient factors](#ancient-factors), the cuirassiers' in [chapter 25](#25-the-napoleonic-units).
 
 | Factor | When | Number |
 | --- | --- | --- |
@@ -257,7 +257,6 @@ These rules are for kinds of unit, and of ground, that only some battles have. A
 4. A unit gets one commander's bonus: the nearest above it whose bonus is of use to it.
 5. A commander adds to the Nerve of the units they lead, while they are on the field: 1 for a named commander, 2 for one with an advantage in the table below, and 3 for one whose units **stand firm**. It counts when the units are hit hard ([morale](#morale)) and when they fire back ([firing back](#firing-back)), and it is lost when the commander leaves the field: the game says so by name. The unit's card has it in brackets after the unit's own Nerve: "6 (+3)".
 6. Standing firm is that 3, and nothing more on top of it.
-7. Under [generals' careers](#12-campaigns) a promoted commander adds 1 more and a relieved one 1 less, never less than 0 nor more than 3.
 
 ### When a commander falls
 
@@ -1111,18 +1110,18 @@ The units, the ground, the commanders and the battles of Napoleon's wars.
 
 ## 25. The Napoleonic units
 
-| Unit | Move | Range | Moves and attacks | Takes objectives | Nerve | Attacks before it runs out |
-| --- | --- | --- | --- | --- | --- | --- |
-| Line Infantry (Line) | 4 | 1–2 | yes | yes | 6 | 4 |
-| Light Infantry (Light) | 5 | 1–2 | yes | yes | 6 | 4 |
-| Guards and Grenadiers (Gren) | 4 | 1–2 | yes | yes | 8 | 4 |
-| Cuirassiers (Cui) | 6 | 1 | yes | no | 7 | – |
-| Dragoons (Dra) | 7 | 1 | yes | no | 6 | – |
-| Dragoons on Foot (DoF) | 4 | 1–2 | yes | yes | 6 | 4 |
-| Light Cavalry (LCav) | 8 | 1 | yes | no | 6 | – |
-| Cossacks (Cos) | 8 | 1 | yes | no | 5 | – |
-| Foot Artillery (Foot) | 4 | 2–3 | no | no | 7 | 3 |
-| Horse Artillery (Horse) | 5 | 2 | yes | no | 7 | 3 |
+| Unit | Move | Range | Moves and attacks | Takes objectives | Nerve |
+| --- | --- | --- | --- | --- | --- |
+| Line Infantry (Line) | 4 | 1–2 | yes | yes | 6 |
+| Light Infantry (Light) | 5 | 1–2 | yes | yes | 6 |
+| Guards and Grenadiers (Gren) | 4 | 1–2 | yes | yes | 8 |
+| Cuirassiers (Cui) | 6 | 1 | yes | no | 7 |
+| Dragoons (Dra) | 7 | 1 | yes | no | 6 |
+| Dragoons on Foot (DoF) | 4 | 1–2 | yes | yes | 6 |
+| Light Cavalry (LCav) | 8 | 1 | yes | no | 6 |
+| Cossacks (Cos) | 8 | 1 | yes | no | 5 |
+| Foot Artillery (Foot) | 4 | 2–3 | no | no | 7 |
+| Horse Artillery (Horse) | 5 | 2 | yes | no | 7 |
 
 - **Nerve** is how many times in 10 a unit holds when it is hit hard.
 - **Moves and attacks:** foot artillery may move, or fire, but not both in one turn. Horse artillery can do both, and fires back at range 2. From a hill, foot artillery reaches 1 tile farther.

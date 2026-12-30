@@ -70,6 +70,7 @@ export const IUKA: Scenario = {
     { text: 'Fulton Road', x: 19.6, y: 9.6, area: [[17, 3, 21, 12, '=B']] },
   ],
   firstSide: 'union',
+  chief: { union: 'rosecrans', confederate: 'price' },
   turnLimit: 11,
   turnLimitWinner: 'union',
   nights: [6, 7, 8, 9, 10],

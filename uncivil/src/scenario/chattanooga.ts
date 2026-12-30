@@ -68,6 +68,7 @@ export const CHATTANOOGA: Scenario = {
     { text: 'Rossville Gap', x: 16, y: 14 },
   ],
   firstSide: 'union',
+  chief: { union: 'grant', confederate: 'bragg' },
   turnLimit: 14,
   turnLimitWinner: 'confederate',
   nights: [14],

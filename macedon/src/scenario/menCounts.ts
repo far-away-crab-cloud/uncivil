@@ -59,7 +59,7 @@ const CANNAE: Record<string, number> = {
   m_velites1: 7000, m_velites2: 7000, m_hastati1: 6000, m_hastati2: 6000, m_hastati3: 6000, m_principes1: 6000, m_principes2: 6000, m_principes3: 6000, m_allies1: 8000, m_allies2: 8000,
   m_triarii1: 2000, m_triarii2: 2000, m_allied1: 2000, m_allied2: 2000, m_horse: 1900, m_paullus: 100,
   p_celts1: 5000, p_celts2: 5000, p_celts3: 5000, p_spaniards1: 3500, p_spaniards2: 3500, p_libyans1: 2500, p_libyans2: 2500, p_libyans3: 2500, p_libyans4: 2500, p_slingers1: 4000, p_slingers2: 4000,
-  p_horse1: 2100, p_horse2: 2100, p_horse3: 2100, p_numidians1: 1800, p_numidians2: 1800, p_hannibal: 100,
+  p_horse1: 1575, p_horse2: 1575, p_horse3: 1575, p_horse4: 1575, p_numidians1: 1800, p_numidians2: 1800, p_hannibal: 100,
 };
 // At the Trebia Polybius counts 16,000 Romans, 20,000 allies and 4,000 horse (3.72.11); and with Hannibal 20,000 in the line, 8,000 light foot, more than
 // 10,000 horse, and Mago's thousand and thousand (3.71.9 and 3.72.7). The Cenomani are Livy's, and nobody counts them.

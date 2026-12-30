@@ -62,6 +62,7 @@ export const CHAMPION_HILL: Scenario = {
     { text: 'Coker house', x: 11, y: 13 },
   ],
   firstSide: 'union',
+  chief: { union: 'grant', confederate: 'pemberton' },
   turnLimit: 15,
   turnLimitWinner: 'confederate',
   nights: [15],

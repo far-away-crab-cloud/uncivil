@@ -64,6 +64,7 @@ export const PRAIRIE_GROVE: Scenario = {
     { text: 'The church', x: 9, y: 12.7, area: [[9, 12, 9, 12]] },
   ],
   firstSide: 'union',
+  chief: { union: 'herron', confederate: 'hindman' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',
   nights: [12],

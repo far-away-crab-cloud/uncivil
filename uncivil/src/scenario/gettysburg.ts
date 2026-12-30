@@ -82,6 +82,7 @@ export const GETTYSBURG: Scenario = {
     { text: 'Chambersburg Pike', x: 2, y: 4, area: [[0, 4, 10, 4]] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'meade', confederate: 'relee' },
   turnLimit: 17,
   turnLimitWinner: 'union',
   // the Confederates too: General Pickett's division comes up on turn 11, for the third day, and the battle is not over before it has

@@ -74,6 +74,7 @@ export const MOBILE_BAY: Scenario = {
     { text: 'Gulf of Mexico', aka: ['the Gulf'], x: 4, y: 13.5, area: [[0, 12, 21, 14, 'w']] },
   ],
   firstSide: 'union',
+  chief: { union: 'farragut', confederate: 'buchanan' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',
   nightfall: "The Tennessee still flies her flag, and Admiral Farragut's coal and shells are running out.",

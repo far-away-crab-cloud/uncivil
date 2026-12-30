@@ -67,6 +67,7 @@ export const MALVERN_HILL: Scenario = {
     { text: 'James River', aka: ['the river', 'the James'], x: 4, y: 13.7, area: [[0, 13, 21, 14]] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'porter', confederate: 'relee' },
   turnLimit: 12,
   turnLimitWinner: 'union',
   nights: [10, 11, 12],

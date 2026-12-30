@@ -65,6 +65,7 @@ export const KENNESAW: Scenario = {
     { text: 'Marietta', x: 19, y: 6.2, area: [[18, 5, 19, 7, 't']] },
   ],
   firstSide: 'union',
+  chief: { union: 'sherman', confederate: 'johnston' },
   turnLimit: 13,
   turnLimitWinner: 'confederate',
   nights: [13],

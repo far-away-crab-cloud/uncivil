@@ -79,6 +79,7 @@ export const PEA_RIDGE: Scenario = {
     { text: 'Little Sugar Creek', aka: ['the creek'], x: 4, y: 13.6, area: [[0, 14, 21, 14, '~F']] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'curtis', confederate: 'vandorn' },
   turnLimit: 12,
   turnLimitWinner: 'union',
   nights: [7],

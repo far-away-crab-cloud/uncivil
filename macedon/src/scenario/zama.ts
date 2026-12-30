@@ -96,6 +96,7 @@ export const ZAMA = dressed({
     { text: "Scipio's camp", aka: ["the Romans' camp"], x: 1.2, y: 7.6, area: [[0, 6, 0, 7]] },
   ],
   firstSide: 'macedon',
+  chief: { macedon: 'scipio', persia: 'hannibal' },
   turnLimit: 11,
   // from the middle of the morning, when the elephants charged, to the middle of the afternoon
   clock: { from: 9.5, each: 0.5 },

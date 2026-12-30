@@ -70,6 +70,7 @@ export const PETERSBURG: Scenario = {
     { text: 'Norfolk Railroad', x: 17, y: 13.6, area: [[5, 14, 21, 14]] },
   ],
   firstSide: 'union',
+  chief: { union: 'wfsmith', confederate: 'beauregard' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',
   nights: [8, 9, 10, 11, 12],

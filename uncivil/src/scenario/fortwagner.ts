@@ -66,6 +66,7 @@ export const FORT_WAGNER: Scenario = {
     { text: 'To Charleston', x: 1.3, y: 3.6, area: [[0, 4, 2, 5]] },
   ],
   firstSide: 'union',
+  chief: { union: 'gillmore', confederate: 'taliaferro' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',
   noRoutWhileWaiting: ['union'],

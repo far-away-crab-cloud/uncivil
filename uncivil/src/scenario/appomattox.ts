@@ -68,6 +68,7 @@ export const APPOMATTOX: Scenario = {
     { text: 'Appomattox River', aka: ['the river'], x: 14.6, y: 1.4, area: [[12, 0, 21, 4, '~B']] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'sheridan', confederate: 'relee' },
   turnLimit: 9,
   turnLimitWinner: 'union',
   routThreshold: { union: 0.2, confederate: 0.2 },

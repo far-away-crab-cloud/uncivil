@@ -78,6 +78,7 @@ export const FORT_HENRY: Scenario = {
   // the camps outside the fort; just where each tent stood is a guess
   scenery: tents([7, 7], [11, 10], [9, 12]),
   firstSide: 'union',
+  chief: { union: 'grant', confederate: 'tilghman' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',
   nightfall: 'It is getting dark, and the flag is still up over Fort Henry.',

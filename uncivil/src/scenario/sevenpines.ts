@@ -105,6 +105,7 @@ export const SEVEN_PINES: Scenario = {
   // Casey's camps, behind his redoubt; just where each tent stood is a guess
   scenery: tents([8, 8], [8, 9], [10, 9], [8, 11], [7, 12]),
   firstSide: 'confederate',
+  chief: { union: 'mcclellan', confederate: 'johnston' },
   turnLimit: 13,
   turnLimitWinner: 'union',
   nights: [8],

@@ -69,6 +69,7 @@ export const CORINTH: Scenario = {
     { text: 'Kossuth Road', x: 4, y: 13.5, area: [[0, 13, 12, 13]] },
   ],
   firstSide: 'confederate',
+  chief: { union: 'rosecrans', confederate: 'vandorn' },
   turnLimit: 14,
   turnLimitWinner: 'union',
   routThreshold: { union: 0.2, confederate: 0.2 },

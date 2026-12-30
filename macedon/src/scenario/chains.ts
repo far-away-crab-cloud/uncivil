@@ -61,7 +61,7 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Celts', 'Celtic chief', 'p_celts1 p_celts2 p_celts3'),
       corps('Spaniards', 'Mago', 'p_spaniards1 p_spaniards2'),
       corps('Libyans', 'Libyan captain', 'p_libyans1 p_libyans2 p_libyans3 p_libyans4'),
-      corps('Heavy Horse', 'Captain of horse', 'p_horse1 p_horse2 p_horse3'),
+      corps('Heavy Horse', 'Captain of horse', 'p_horse1 p_horse2 p_horse3 p_horse4'),
       corps('Numidians', 'Maharbal', 'p_numidians1 p_numidians2'),
     ]),
   ],

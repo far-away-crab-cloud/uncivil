@@ -5,7 +5,7 @@
 // STRATEGIES.md says what each does and with which numbers: it is changed there first, and tests/strategies.test.ts compares the two.
 
 import { seesThrough } from './belief';
-import { AROUND, comingFor, inLine, mannerOf, sum } from './commander';
+import { AROUND, comingFor, inLine, mannerOf, sum, toldToGo } from './commander';
 import { TERRAIN, UNIT_STATS } from './data';
 import { inPersonWith } from './history';
 import { can } from './kinds';
@@ -88,6 +88,9 @@ const wedgeOf = (state: GameState, force: Unit[]): Unit[] => {
   return (foot.length >= MIDDLE.wedge ? foot : able).slice(0, MIDDLE.wedge);
 };
 const onFoot = (list: Unit[]) => list.filter((u) => !can(u.type, 'rides') && !can(u.type, 'horses'));
+
+/** Whether this side's general keeps some of these back himself (commander.ts, `reserve`): then there are too few for a strategy that divides them. */
+const holdsBack = (state: GameState, side: Side, force: Unit[]): boolean => Math.floor(force.length * mannerOf(state, side).reserve) > 0;
 
 /** Pin and flank, in numbers. */
 export const FLANK = {
@@ -469,6 +472,11 @@ export const ENVELOP = {
   part: 4,
   into: 2,
   pack: 3,
+  /** How far past where our middle stood he is still in the ring, and how near one behind him belongs to those the riders fall on from behind. */
+  ring: 8,
+  tail: 3,
+  /** How near those of his riders are whom ours go for first. */
+  clear: 9,
 };
 
 /** Our line on foot, from one end to the other, and which way it runs against the enemy. */
@@ -490,6 +498,16 @@ const comeIn = ({ state, foes, who }: Look): Unit[] => {
   const stood = state.units.filter((u) => who?.includes(u.id)).map(postOf);
   return foes.filter((e) => off(e, stood) <= ENVELOP.into);
 };
+/** Those of his who are in the ring once it closes: whoever has come in, and whoever has gone on past where our middle stood, as he is meant to. */
+const inRing = (look: Look): Unit[] => {
+  const { state, foes, who, force } = look;
+  const stood = state.units.filter((u) => who?.includes(u.id)).map(postOf);
+  if (!stood.length || !onFoot(force).length) return comeIn(look);
+  const { away } = ranks(look);
+  const deep = (p: Point) => p.x * away.x + p.y * away.y;
+  const line = Math.min(...stood.map(deep));
+  return foes.filter((e) => off(e, stood) <= ENVELOP.into || (deep(e) >= line && off(e, stood) <= ENVELOP.ring));
+};
 
 /** The feigned retreat, in numbers. */
 export const FEINT = {
@@ -501,6 +519,13 @@ export const FEINT = {
   shows: 4,
   near: 3,
   pack: 3,
+  /** How sure of himself (`confidence`) the enemy's general has to be to be drawn out at all. */
+  sure: 0.8,
+};
+/** How sure of himself the enemy's general is, or 0 for one who is not sure enough to be drawn out. */
+const drawnOut = (state: GameState, side: Side): number => {
+  const { confidence } = mannerOf(state, otherSide(side));
+  return confidence >= FEINT.sure ? confidence : 0;
 };
 /** The lightest riders, who ride out. */
 const lightest = ({ state, force }: Look): Unit[] => strongest(riders(force).filter((u) => !leads(state, u))).reverse().slice(0, FEINT.riders);
@@ -1145,7 +1170,7 @@ export const BATTERY = {
 
 /** The guns that go along with an attack: those on wheels, and not at a post. */
 const gunsIn = ({ state, side }: Look): Unit[] =>
-  state.units.filter((u) => u.side === side && !u.routed && UNIT_STATS[u.type].guns && !isBoat(u) && !isMortar(state, u) && u.order.kind === 'attack').sort((a, b) => (a.id < b.id ? -1 : 1));
+  state.units.filter((u) => u.side === side && !u.routed && UNIT_STATS[u.type].guns && !isBoat(u) && !isMortar(state, u) && toldToGo(state, u)).sort((a, b) => (a.id < b.id ? -1 : 1));
 
 /** The enemies in fortifications at the place. */
 const inWorks = ({ state, place, foes }: Look): Unit[] => foes.filter((e) => dugIn(state, e) && manhattan(e, place) <= BATTERY.near);
@@ -1317,7 +1342,7 @@ export const STRATEGIES: Strategy[] = [
       const { state, side, place, force, who } = look;
       const spot = thinnest(look);
       const rest = riders(force).filter((u) => !who?.includes(u.id));
-      const bait = !go && mannerOf(state, otherSide(side)).confidence ? rest.filter((u) => !leads(state, u)).sort((a, b) => sum([a]) - sum([b]) || (a.id < b.id ? -1 : 1)).slice(0, Math.min(MIDDLE.bait, rest.length - 1)) : [];
+      const bait = !go && drawnOut(state, side) ? rest.filter((u) => !leads(state, u)).sort((a, b) => sum([a]) - sum([b]) || (a.id < b.id ? -1 : 1)).slice(0, Math.min(MIDDLE.bait, rest.length - 1)) : [];
       return [
         ...(go || !look.in || !spot ? [] : force.filter((u) => who?.includes(u.id)).map((u): [Unit, Task] => [u, { place: spot.at.id, as: 'strike' }])),
         ...rest.map((u): [Unit, Task] => [u, { place: place.id, as: bait.includes(u) ? 'bait' : 'flank' }]),
@@ -1332,7 +1357,7 @@ export const STRATEGIES: Strategy[] = [
     fits: (look) => {
       const { state, side, force, foes, has, who } = look;
       if (has === 'oblique') return force.some((u) => who?.includes(u.id)) ? 0.45 : 0;
-      if (mannerOf(state, side).reserve || force.length < OBLIQUE.army || !foes.length || sum(force) > sum(foes) * OBLIQUE.most || riders(foes).length > riders(force).length) return 0;
+      if (holdsBack(state, side, force) || force.length < OBLIQUE.army || !foes.length || sum(force) > sum(foes) * OBLIQUE.most || riders(foes).length > riders(force).length) return 0;
       return wingOf(look) ? 0.45 : 0;
     },
     begins: (look) => {
@@ -1359,7 +1384,7 @@ export const STRATEGIES: Strategy[] = [
     plan: 'take',
     fits: ({ state, side, place, force, foes, care, has, who }) => {
       if (has === 'apart') return force.some((u) => who?.includes(u.id)) ? 0.48 : 0;
-      if (mannerOf(state, side).reserve || force.length < APART.army) return 0;
+      if (holdsBack(state, side, force) || force.length < APART.army) return 0;
       const groups = groupsOf(foes, force);
       if (groups.length !== 2 || groups.some((g) => sum(g) >= sum(force))) return 0;
       const way = force.reduce((n, u) => n + manhattan(u, place), 0) / force.length;
@@ -1408,7 +1433,7 @@ export const STRATEGIES: Strategy[] = [
     plan: 'take',
     fits: (look) => {
       const { state, side, all, has } = look;
-      if (has !== 'turning' && (mannerOf(state, side).reserve || all.length < TURNING.army)) return 0;
+      if (has !== 'turning' && (holdsBack(state, side, all) || all.length < TURNING.army)) return 0;
       return marchOf(look) ? 0.6 : 0;
     },
     begins: (look) => {
@@ -1437,7 +1462,7 @@ export const STRATEGIES: Strategy[] = [
     fits: ({ state, side, place, force, foes, has, who }) => {
       if (foes.filter((e) => dugIn(state, e) && manhattan(e, place) <= ASSAULT.around).length < (has === 'assault' ? 1 : ASSAULT.works)) return 0;
       if (has === 'assault') return force.some((u) => who?.includes(u.id)) ? 0.49 : 0;
-      return !mannerOf(state, side).reserve && force.length >= ASSAULT.army && onFoot(force).filter((u) => !leads(state, u)).length >= ASSAULT.wave + ASSAULT.second ? 0.49 : 0;
+      return !holdsBack(state, side, force) && force.length >= ASSAULT.army && onFoot(force).filter((u) => !leads(state, u)).length >= ASSAULT.wave + ASSAULT.second ? 0.49 : 0;
     },
     begins: (look) => (breachOf(look)?.hp ?? 0) <= ASSAULT.worn / look.care,
     counts: ({ force, foes, who }) => force.some((u) => !who?.includes(u.id) && off(u, foes) <= 2),
@@ -1512,7 +1537,7 @@ export const STRATEGIES: Strategy[] = [
     name: 'reserve strike',
     plan: 'take',
     // a general with a way of his own to keep a reserve does it that way, and whoever needs every man at the front keeps none
-    fits: ({ state, side, force, foes, has, who }) => (mannerOf(state, side).reserve ? 0 : has === 'reserve' ? (force.some((u) => who?.includes(u.id)) ? 0.4 : 0) : force.length >= RESERVE.army && sum(force) * (1 - 1 / RESERVE.share) >= sum(foes) ? 0.4 : 0),
+    fits: ({ state, side, force, foes, has, who }) => (holdsBack(state, side, force) ? 0 : has === 'reserve' ? (force.some((u) => who?.includes(u.id)) ? 0.4 : 0) : force.length >= RESERVE.army && sum(force) * (1 - 1 / RESERVE.share) >= sum(foes) ? 0.4 : 0),
     begins: (look) => stretches(look).some((s) => isWorn(look, s)),
     // (fresh men are not thrown into a fight that is being lost)
     counts: (look) => stretches(look).length > 0 && sum(look.force) >= sum(look.foes) * RESERVE.odds * look.care,
@@ -1582,13 +1607,14 @@ export const STRATEGIES: Strategy[] = [
       if (state.scenario.walls || !foes.length) return 0;
       if (has === 'envelop') {
         if (!force.some((u) => who?.includes(u.id)) || force.length < ENVELOP.foot) return 0;
-        return state.designs?.[side]?.strategy?.go && !comeIn(look).length ? 0 : 0.65;
+        return state.designs?.[side]?.strategy?.go && !inRing(look).length ? 0 : 0.65;
       }
       const foot = onFoot(force);
       if (foot.length < ENVELOP.foot || riders(force).length < ENVELOP.riders || riders(force).length <= riders(foes).length || sum(oursInLine(state, side)) < sum(foes) * ENVELOP.odds * care || !foot.some((u) => off(u, foes) <= ENVELOP.reach)) return 0;
-      const { row, along } = ranks(look);
-      const his = foes.map(along);
-      return along(postOf(row[row.length - 1])) - along(postOf(row[0])) >= Math.max(...his) - Math.min(...his) + ENVELOP.longer ? 0.65 : 0;
+      const { along } = ranks(look);
+      const ours = onFoot(oursInLine(state, side)).map((u) => along(postOf(u))); // the whole line, with those who stay with a place
+      const his = (onFoot(foes).length ? onFoot(foes) : foes).map(along); // his riders on the wings make his line no longer
+      return Math.max(...ours) - Math.min(...ours) >= Math.max(...his) - Math.min(...his) + ENVELOP.longer ? 0.65 : 0;
     },
     begins: (look) => sum(comeIn(look)) >= sum(look.foes) / ENVELOP.part,
     counts: () => false,
@@ -1605,8 +1631,10 @@ export const STRATEGIES: Strategy[] = [
       const { state, side, force, foes, who } = look;
       const middle = force.filter((u) => who?.includes(u.id));
       const was = gaveBy(state, side);
+      // his riders first: until they are gone nobody gets round behind him
+      const ride = strikes(riders(force), riders(foes), ENVELOP.pack, ENVELOP.clear);
       const pushed = go || middle.some((u) => was?.[u.id]?.as === 'back' || off(u, foes) <= ENVELOP.pushed);
-      if (!pushed || !onFoot(force).length) return [];
+      if (!pushed || !onFoot(force).length) return ride;
       const { away } = ranks(look);
       const given = new Set<string>();
       const goes = middle.flatMap((u): [Unit, Task][] => {
@@ -1615,11 +1643,17 @@ export const STRATEGIES: Strategy[] = [
         const to = { x: postOf(u).x + away.x * ENVELOP.gives, y: postOf(u).y + away.y * ENVELOP.gives };
         return [[u, back(spotFor(state, u, postOf(u), ENVELOP.gives, given, (p) => manhattan(p, to)))]];
       });
-      if (!go) return goes;
-      const into = comeIn(look);
-      const deep = [...into].sort((a, b) => off(a, middle) - off(b, middle)).slice(0, Math.ceil(into.length / 2));
+      if (!go) return [...goes, ...ride];
+      const into = inRing(look);
+      // the riders close it at the back: those of his on foot who came in last, and whoever is close behind them
+      const caught = onFoot(foes).filter((e) => into.includes(e) || off(e, into) <= ENVELOP.tail);
+      const depth = (e: Unit) => e.x * away.x + e.y * away.y;
+      const last = [...(caught.length ? caught : into)].sort((a, b) => depth(a) - depth(b) || (a.id < b.id ? -1 : 1)).slice(0, Math.max(1, Math.ceil(riders(force).length / 2)));
       const wings = force.filter((u) => !middle.includes(u));
-      return [...goes, ...strikes(onFoot(wings), into, ENVELOP.pack), ...strikes(riders(wings), deep, ENVELOP.pack)];
+      // and those of the middle who have gone back turn around and strike whoever is upon them
+      const gone = middle.filter((u) => was?.[u.id]?.as === 'back' || was?.[u.id]?.as === 'strike' || manhattan(u, postOf(u)) > 0);
+      const busy = new Set(ride.map(([u]) => u));
+      return [...ride, ...goes.filter(([u]) => !gone.includes(u)), ...strikes(gone, into, ENVELOP.pack, ENVELOP.into), ...strikes(onFoot(wings), into, ENVELOP.pack), ...strikes(riders(wings).filter((u) => !busy.has(u)), last, ENVELOP.pack)];
     },
   },
   {
@@ -1631,10 +1665,11 @@ export const STRATEGIES: Strategy[] = [
     early: 'start',
     fits: (look) => {
       const { state, side, force, foes, has, who } = look;
-      if (state.scenario.walls || !foes.length || !mannerOf(state, otherSide(side)).confidence) return 0;
-      if (has === 'feint') return force.some((u) => who?.includes(u.id)) && force.some((u) => !who?.includes(u.id)) && !(state.designs?.[side]?.strategy?.go && !followed(look).length) ? 0.62 : 0;
+      const fit = 0.62 * drawnOut(state, side); // the surer he is, the better
+      if (state.scenario.walls || !foes.length || !fit) return 0;
+      if (has === 'feint') return force.some((u) => who?.includes(u.id)) && force.some((u) => !who?.includes(u.id)) && !(state.designs?.[side]?.strategy?.go && !followed(look).length) ? fit : 0;
       const out = lightest(look);
-      return force.length >= FEINT.force && out.length >= FEINT.riders && out.some((u) => off(u, foes) <= FEINT.reach) ? 0.62 : 0;
+      return force.length >= FEINT.force && out.length >= FEINT.riders && out.some((u) => off(u, foes) <= FEINT.reach) ? fit : 0;
     },
     begins: (look) => followed(look).length > 0,
     counts: () => false,
@@ -1752,7 +1787,7 @@ export const STRATEGIES: Strategy[] = [
     fits: (look) => {
       const { state, side, force, foes, has, who } = look;
       if (has === 'converge') return force.some((u) => who?.includes(u.id)) ? 0.47 : 0;
-      if (mannerOf(state, side).reserve || force.length < CONVERGE.army || !foes.length || riders(force).length >= FLANK.riders || force.some((u) => off(u, foes) <= CONVERGE.met)) return 0;
+      if (holdsBack(state, side, force) || force.length < CONVERGE.army || !foes.length || riders(force).length >= FLANK.riders || force.some((u) => off(u, foes) <= CONVERGE.met)) return 0;
       return columnOf(look) ? 0.47 : 0;
     },
     begins: ({ state, side, force, foes, who }) => {
@@ -1818,7 +1853,7 @@ export const STRATEGIES: Strategy[] = [
       const { state, side, force, foes, care, has, who } = look;
       if (has === 'draw') return force.some((u) => who?.includes(u.id)) || state.designs?.[side]?.strategy?.go ? 0.52 : 0;
       const guards = guardsOf(look);
-      if (mannerOf(state, side).reserve || force.length < DRAW.army || guards.length < DRAW.least || guards.filter((e) => dugIn(state, e)).length * 2 >= guards.length) return 0;
+      if (holdsBack(state, side, force) || force.length < DRAW.army || guards.length < DRAW.least || guards.filter((e) => dugIn(state, e)).length * 2 >= guards.length) return 0;
       const them = { ...look, who: decoysOf(look).map((u) => u.id) };
       return sum(force) < sum(foes) * DRAW.most * care && sum(waiting(them)) < sum(guards) * DRAW.odds * care ? 0.52 : 0;
     },
@@ -1853,7 +1888,7 @@ export const STRATEGIES: Strategy[] = [
       if (!at) return 0;
       // it is done when half of the army is over
       if (has === 'crossing') return at.near.length > at.over.length && crossingsFor(look) ? 0.9 : 0;
-      if (mannerOf(state, side).reserve || force.length < CROSS.army || at.over.length > (at.near.length + at.over.length) / CROSS.over || !foes.some((e) => at.far.has(key(e.x, e.y)))) return 0;
+      if (holdsBack(state, side, force) || force.length < CROSS.army || at.over.length > (at.near.length + at.over.length) / CROSS.over || !foes.some((e) => at.far.has(key(e.x, e.y)))) return 0;
       return crossingsFor(look) ? 0.9 : 0;
     },
     spot: (look) => crossingsFor(look)?.here[0],
@@ -1940,7 +1975,7 @@ export const STRATEGIES: Strategy[] = [
     fits: (look) => {
       const { state, side, force, foes, care, has, who } = look;
       if (has === 'center') return force.some((u) => who?.includes(u.id)) ? 0.44 : 0;
-      if (mannerOf(state, side).reserve || force.length < CENTER.army || riders(force).length >= FLANK.riders || !foes.length || sum(force) < sum(foes) * CENTER.least) return 0;
+      if (holdsBack(state, side, force) || force.length < CENTER.army || riders(force).length >= FLANK.riders || !foes.length || sum(force) < sum(foes) * CENTER.least) return 0;
       // (who is strong enough to keep a reserve does that instead)
       if (sum(force) * (1 - 1 / RESERVE.share) >= sum(foes)) return 0;
       const spots = twoSpots(look);
@@ -2013,7 +2048,7 @@ export const STRATEGIES: Strategy[] = [
     fits: (look) => {
       const { state, side, force, foes, has, who } = look;
       if (has === 'echelon') return force.some((u) => who?.includes(u.id)) ? 0.43 : 0;
-      if (mannerOf(state, side).reserve || force.length < ECHELON.army || riders(force).length >= FLANK.riders || !foes.length || sum(force) < sum(foes) * ECHELON.least || sum(force) * (1 - 1 / RESERVE.share) >= sum(foes)) return 0;
+      if (holdsBack(state, side, force) || force.length < ECHELON.army || riders(force).length >= FLANK.riders || !foes.length || sum(force) < sum(foes) * ECHELON.least || sum(force) * (1 - 1 / RESERVE.share) >= sum(foes)) return 0;
       const line = lineOf(look);
       const at = line.foes.map(line.along);
       return at.length && Math.max(...at) - Math.min(...at) + 1 >= ECHELON.long ? 0.43 : 0;
@@ -2261,7 +2296,7 @@ export const STRATEGIES: Strategy[] = [
         placed.add(u);
       }
       // the guns have no part of their own in an attack, and would go on alone
-      const others = [...force, ...state.units.filter((u) => u.side === side && !u.routed && UNIT_STATS[u.type].guns && u.order.kind === 'attack' && !force.includes(u))].filter((u) => !placed.has(u));
+      const others = [...force, ...state.units.filter((u) => u.side === side && !u.routed && UNIT_STATS[u.type].guns && toldToGo(state, u) && !force.includes(u))].filter((u) => !placed.has(u));
       const front = off(look.at!, foes);
       return [...up, ...others.map((u): [Unit, Task] => [u, back(spotFor(state, u, look.at!, HEIGHTS.behind, given, (p) => off(p, hills) + (off(p, foes) < front ? HEIGHTS.behind * 2 : 0)))])];
     },

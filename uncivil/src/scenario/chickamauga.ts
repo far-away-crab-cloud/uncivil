@@ -66,6 +66,7 @@ export const CHICKAMAUGA: Scenario = {
     { text: "Thedford's Ford", x: 16, y: 12 },
   ],
   firstSide: 'union',
+  chief: { union: 'rosecrans', confederate: 'bragg' },
   turnLimit: 17,
   turnLimitWinner: 'union',
   nights: [7, 14, 15, 16, 17],
