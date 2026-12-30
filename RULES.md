@@ -202,6 +202,7 @@ Those that apply are all multiplied together. Ancient cavalry has other numbers 
 | Direction | the same, from behind it | × 1.6 |
 | Direction | anyone else, at the side of the target | × 1.15 |
 | Direction | anyone else, from behind it | × 1.3 |
+| Downhill | from a hill, attacking the next tile, at a target that is not on a hill, in a fort or on a wall | × 1.1 |
 | Commanders | the attacker is led by one known for attack | × 1.15 |
 | Commanders | the target is led by one known for defense | × 0.85 |
 | Veteran stars | the attacker has 1 or more | × 1.05 |
@@ -359,6 +360,7 @@ What the columns mean is in [chapter 3](#3-the-units).
 - **Ammunition** does not run out.
 - **Dismounted cavalry** are troopers who have left their horses behind and fight on foot, usually as light skirmishers with short-barreled carbines. They hit less hard than infantry, partly because one man in four stays back to hold the horses. Cavalry can dismount after moving, and mount up again later. Either ends its turn. It can take objectives only while dismounted.
 - **Range from high ground:** artillery and horse artillery on a hill or in a fort reach 1 tile further. Mortars do not.
+- **Attacking downhill:** a unit on a hill does 10% more damage to an enemy beside it who is not on a hill, in a fort or on a city wall. Only an attack does, not return fire, and it doesn't count against ships.
 
 ### Damage, armor and toughness
 

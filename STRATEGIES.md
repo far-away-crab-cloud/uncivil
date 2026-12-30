@@ -19,11 +19,11 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - Each strategy scores how well it fits (`fits`, from 0 to 1), based on the terrain, the available units and where the enemy is. The commander uses the best fit, or none, when he attacks a place (`take` in `src/engine/commander.ts`) or defends one (`answer`, same file).
 - **No third try:** an attack strategy that has failed twice at the same place isn't chosen there again in that battle. It has failed when its second phase has started and it ends without the place being taken. Stop in time and reconnaissance in force don't count.
 - Each has two phases. The first starts right away, and the second when its trigger is met (`begins`). An attacker starts it after 3 turns of waiting at most (one more than the general's `patience`). Once the second phase has started, it doesn't go back.
-- The commanding general's personality (`Manner`) changes it: one who wants better odds than most before attacking (`care`) also wants better odds before the second phase.
+- The commanding general's personality (`Manner`) changes it: one who wants better odds than most before attacking (`care`) also wants better odds before the second phase, and is quicker to pick a strategy that avoids a fight: delay, keep out of reach, hold the narrows, or draw the defenders off.
 - A side that must hold all of its objectives uses none of them. When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that don't hold back units on foot: pin and flank, and the breakthrough. A second phase that has already started continues.
 - A defender's free units include those ordered to attack and those ordered to hold until a certain turn.
 - In historical mode (Options, Historical) units keep the orders the battle gave them, whatever the strategy: nobody leaves a post for pin and flank, and there is no counterstroke.
-- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows, wait behind the crest and spoiling attack, and also a strike at a river crossing once its trigger is met. Units with a role in one of these aren't called away to help elsewhere.
+- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows, wait behind the crest and spoiling attack, and also a strike at a river crossing, shifts on the wall and reserve behind the wing once their trigger is met. Units with a role in one of these aren't called away to help elsewhere.
 - To add a strategy, add an entry to the list, a section here with the same name, its numbers in the test's list of facts, and two tests on an open field: one where it fits and one where it doesn't.
 
 ## What a general believes
@@ -258,6 +258,28 @@ For a defender against much more cavalry. Some of his best infantry stands at an
 - **Trigger:** enemy cavalry is within 3 tiles of that end or of the reserve. There is no wait limit.
 - **Then** the reserve attacks the cavalry there, no more than 2 on the same unit, and goes back to its place when there is none. The rest of the line holds.
 
+### Attack in echelon
+
+The army attacks from one end to the other, one part after the next, and the later parts go where the enemy line has thinned out. The first part is bait: it draws his reserves, and loses the most. Longstreet and Hill did this on the second day of Gettysburg. It needs close timing, and seldom worked: for whole armies in the Civil War, 2 times in 11. (Salada and Wedo)
+
+- **Fits:** at least 6 attacking units with fewer than 3 cavalry units, at least half as strong as the whole enemy line, against a line at least 6 tiles long. The oblique order, and the center and one wing, are chosen ahead of it, and an army that is strong enough for a [reserve strike](#reserve-strike) does that.
+- **The parts:** three, by their place along the line. The part at the end where we are closest to the enemy goes in first. They don't change, and a commander who fights in person isn't in any of them.
+- **When:** the first part attacks the closest enemies. From when it is within 2 tiles of an enemy, one more part goes in each turn, and nobody is called back. The parts that wait stay back.
+- **Where the later parts go:** the weakest enemy within 6 tiles of the part, counting those next to him, and no more than 3 units on the same enemy.
+- **Trigger:** 3 turns after the first part has met the enemy, or when the first part is gone. The wait limit counts from the same moment.
+- **Then** everyone goes for the place.
+
+### Answer to an envelopment
+
+When the middle of the enemy line hangs back to draw the army in, nobody follows it. Two parts attack his wings, and a third waits opposite the hollow. (Onasander, XXI 5 to 8)
+
+- **Fits:** at least 6 attacking units, against a line of at least 6 whose middle third is at least 2 tiles further back than both ends. The general also has to see it for what it is: he is never fooled ([what a general believes](#what-a-general-believes)), or his scouts have been close to every unit in that middle. Anyone else walks in.
+- **The parts:** thirds of the army, by their place along the line. They don't change.
+- **The two outer thirds** attack the end of his line on their side: the last unit there and those within 2 tiles of it, no more than 3 on the same one.
+- **The middle third** waits about 4 tiles from the enemy.
+- **Trigger:** the enemies at one of the ends average 60 health or less, or the middle doesn't hang back any more. The wait limit counts from when one of our units is next to an enemy.
+- **Then** everyone goes for the place.
+
 ### Mobile defense
 
 For a defender on open ground. Half of the free units hold the enemy and give ground, and once he has come forward the whole force strikes one part of him together, while he is still fresh. (FM 3-90, 10-2 to 10-4, 10-30 and 10-34)
@@ -379,13 +401,6 @@ For armies that meet with no objective to take, which have no strategy at all so
 - **Seize the heights:** if there is high ground we can reach before the enemy, the nearest units take it first, and the attack comes down from it. (Frontinus, II 2, 3 and 4: Caesar against Pharnaces, Lucullus at Tigranocerta)
 - **Pursuit:** against an army that is getting away. Some units press it from behind, while the cavalry rides past it to cut off its way out. (FM 100-5, 582 and 583; FM 3-90, 7-13) Vegetius, Frontinus (II 6) and Sun Tzu warn against this: a fully surrounded army fights to the death, so leave it a way out and strike it as it runs.
 
-For an attacker without the cavalry for pin and flank:
-
-- **Attack in echelon:** the army attacks from one end to the other, one part after the next, with the later parts going where the enemy line has thinned out. The first parts are bait: they draw his reserves to them, and lose the most. Longstreet and Hill did this on the second day of Gettysburg. It needs close timing, and seldom worked: for whole armies in the Civil War, 2 times in 11. (Salada and Wedo)
-
-For a defender who doesn't want to wait for a counterstroke that may never come:
-
-- **Answer to an envelopment:** don't follow him in. Two parts of the army attack his wings, and a third waits opposite the hollow in the middle. (Onasander, XXI 5 to 8)
 
 For sieges, where neither side has a strategy so far:
 

@@ -210,7 +210,7 @@ import { enterEra, SIDE, SIDES, sideIn, TheyIn, oneOrManyIn, bareSideIn } from '
 import { FIRST, SECOND, isSide, forBoth, sidesWithIn } from '../engine/sides';
 import { can } from '../engine/kinds';
 import { COST_KINDS, COST_SHIP, UNIT_LOOKS } from '@setting/ui/unitLooks';
-import { CAPTURE_HELP, captureHelpers, CHARGE_RUN, CHARGE_SPENT, chargeBonus, chargeSpent, RIDE_RUN } from '../engine/rules';
+import { CAPTURE_HELP, captureHelpers, CHARGE_RUN, CHARGE_SPENT, chargeBonus, chargeSpent, DOWNHILL, isDownhill, RIDE_RUN } from '../engine/rules';
 import { TITLE } from '@setting/title';
 import { WET } from '@setting/units';
 
@@ -5256,6 +5256,7 @@ export class BattleScene extends Phaser.Scene {
         const probe = { ...this.selected, ...this.dest };
         const gives = givesTo(this.state, this.dest, target);
         if (gives) out.push(`It gives ground: -${Math.round(GIVE_CUT * 100)}% damage, it steps back, and your unit follows it`);
+        if (isDownhill(this.state, probe, target)) out.push(`Downhill: +${Math.round(DOWNHILL * 100)}% damage`);
         const charge = chargeBonus(this.state, probe, target);
         if (charge) out.push(`A charge of ${hitOf(probe.type)?.charge ? CHARGE_RUN : RIDE_RUN} tiles or more: +${Math.round(charge * 100)}% damage`);
         const [least, most] = [f.minDamage, f.maxDamage].map((d) => Math.round(stunChance(this.state, probe, target, d, inCannonade(this.state, probe)) * 100));

@@ -6,17 +6,18 @@ import { DARES, DARES_TOGETHER, nextAIAction } from '../src/engine/ai';
 import { believed, LOOKS_SOFT, tempted, TEMPTING } from '../src/engine/belief';
 import { BREAKOUT } from '../src/engine/breakOut';
 import { brokenIn, closeGap, GAP } from '../src/engine/closeGap';
-import { AROUND, LURE, mannerOf, USUAL } from '../src/engine/commander';
+import { AROUND, LURE, mannerOf, spotOf, USUAL } from '../src/engine/commander';
 import { GIVE_CUT, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ENVELOP, FEINT, FLANK, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look } from '../src/engine/strategies';
 import type { Design, GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
 import { ROSTER_ORDER } from '@setting/units';
 import { field, parts, the, u } from './field';
+import { afterLosses, still } from './losses';
 
 const [US, THEM] = SIDES;
 // (of the war that the test runs with)
@@ -38,6 +39,17 @@ const turn = (s: GameState) => {
   for (let a = nextAIAction(s); a; a = nextAIAction(s)) performAction(s, a);
 };
 const flankers = (s: GameState) => Object.entries(design(s).tasks).filter(([, t]) => t.as === 'flank').map(([id]) => id).sort();
+
+/** What each strategy was asked, when it fitted, by the tests below: the last one of them puts it through losses. */
+const fitted = new Map<string, Look[]>();
+const real = STRATEGIES.map((s) => ({ ...s }));
+for (const [i, s] of STRATEGIES.entries())
+  s.fits = (look) => {
+    const fit = real[i].fits(look);
+    const those = fitted.get(s.id) ?? [];
+    if (fit && those.length < 12) fitted.set(s.id, [...those, still(look)]);
+    return fit;
+  };
 
 describe('Pin and flank', () => {
   it('is picked with enough foot and riders, who wait until the line is pinned', () => {
@@ -121,6 +133,13 @@ describe('Pin and flank, for those with a post', () => {
     turn(s);
     expect(the(s, 'r0').y).toBeGreaterThan(6);
     expect(the(s, 'n0').x).toBeLessThan(14);
+  });
+
+  it('does so on a line that lies the other way as well', () => {
+    const turned = (list: UnitSpec[]) => list.map((v) => ({ ...v, x: v.y, y: v.x }));
+    const tall = Array.from({ length: 24 }, () => '.'.repeat(13));
+    const s = field(tall, turned([...wings, ...line(14), ...[0, 1, 2].map((i) => guard(`b${i}`, 22, 5 + i))]), { objectives: [{ ...hill, x: 6, y: 20 }], turnLimit: 20, firstSide: US, routThreshold: { [US]: 0, [THEM]: 0 } as Record<Side, number> });
+    expect(design(s).strategy?.shut).toEqual([{ x: 0, y: 15 }, { x: 5, y: 23 }]);
   });
 
   it('goes around the only end that is open, whichever is nearer', () => {
@@ -956,6 +975,72 @@ describe('Closing the gap', () => {
   });
 });
 
+describe('The attack in echelon', () => {
+  // six against eight, who stand in a long line: too few for a wing or the middle
+  const his = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((y, i) => guard(`g${i}`, 14, y));
+  const army = (x = 11, n = 6, foes: UnitSpec[] = his) => battle([...Array.from({ length: n }, (_, i) => man(`f${i}`, US, x, 1 + i)), ...foes]);
+  const parts_ = (s: GameState) => {
+    const d = design(s);
+    return { id: d.strategy?.id, go: d.strategy?.go, by: (d.strategy?.who ?? []).map((id) => d.tasks[id]?.as) };
+  };
+
+  it('sends in one part more each turn once the first has met him', () => {
+    const s = army(12);
+    s.designs = { [US]: { turn: 0, plan: 'take', main: 'hill', go: true, since: 1, sent: 0, tasks: {}, strategy: { id: 'echelon', go: false, since: 1, who: ['f0', 'f1', 'f2', 'f3', 'f4', 'f5'] } } };
+    expect(parts_(s)).toEqual({ id: 'echelon', go: false, by: ['strike', 'strike', 'reserve', 'reserve', 'reserve', 'reserve'] });
+    s.turn = 2;
+    expect(parts_(s).by).toEqual(['strike', 'strike', 'strike', 'strike', 'reserve', 'reserve']);
+    // the first ones have been driven off: the others go on all the same
+    for (const id of ['f0', 'f1']) the(s, id).x = 2;
+    s.turn = 3;
+    expect(parts_(s).by.slice(2)).toEqual(['strike', 'strike', 'strike', 'strike']);
+    s.turn = 4;
+    expect(parts_(s)).toMatchObject({ id: 'echelon', go: true });
+  });
+
+  it('is picked by an army that is too weak for the others, not by a few or against a short line', () => {
+    expect(parts_(army()).id).toBe('echelon');
+    expect(parts_(army(11, 5)).id).not.toBe('echelon');
+    expect(parts_(army(11, 6, his.slice(0, 5))).id).not.toBe('echelon');
+  });
+});
+
+describe('The answer to an envelopment', () => {
+  // his line hangs back in the middle
+  const his = [[13, 2], [13, 3], [16, 4], [16, 5], [16, 6], [16, 7], [13, 8], [13, 9]].map(([x, y], i) => guard(`g${i}`, x, y));
+  const army = (found = true, foes: UnitSpec[] = his, n = 9) => {
+    const s = battle([...Array.from({ length: n }, (_, i) => man(`f${i}`, US, 9, 1 + i)), ...foes]);
+    s.designs = { [US]: { turn: 0, plan: 'take', main: 'hill', go: true, since: 0, sent: 0, tasks: {}, known: found ? foes.map((e) => e.id) : [] } } as GameState['designs'];
+    return s;
+  };
+
+  it('goes for both wings, and waits before the hollow', () => {
+    const d = design(army());
+    expect(d.strategy).toMatchObject({ id: 'hollow', go: false });
+    const at = (ids: string[]) => ids.map((id) => d.tasks[id]);
+    for (const t of at(['f0', 'f1', 'f2'])) expect([t.as, ['g0', 'g1'].includes(t.place)]).toEqual(['strike', true]);
+    for (const t of at(['f6', 'f7', 'f8'])) expect([t.as, ['g6', 'g7'].includes(t.place)]).toEqual(['strike', true]);
+    for (const t of at(['f3', 'f4', 'f5'])) expect(t.as).toBe('back');
+  });
+
+  it('is only for a general who knows what it is', () => {
+    expect(design(army(false)).strategy?.id).not.toBe('hollow');
+  });
+
+  it('is not for a straight line, or a few', () => {
+    expect(design(army(true, his.map((e) => ({ ...e, x: 14 })))).strategy?.id).not.toBe('hollow');
+    expect(design(army(true, his, 5)).strategy?.id).not.toBe('hollow');
+  });
+
+  it('goes in with everybody once a wing is worn', () => {
+    const s = army();
+    design(s);
+    for (const id of ['g0', 'g1']) the(s, id).hp = 40;
+    s.turn = 2;
+    expect(design(s).strategy).toMatchObject({ id: 'hollow', go: true });
+  });
+});
+
 describe('Mobile defense', () => {
   const army = (foes: [number, number][], more: Partial<Scenario> = {}, ours = 6) =>
     battle([...Array.from({ length: ours }, (_, i) => post(`h${i}`, 14, 2 + i)), ...foes.map(([x, y], i) => man(`e${i}`, THEM, x, y))], { objectives: [camp], ...more });
@@ -1037,6 +1122,27 @@ describe('Drawing the defenders off', () => {
   });
 });
 
+describe('The target of a strategy', () => {
+  const s = () => battle([...[1, 2, 3, 4, 9, 10, 11].map((y) => man(`a${y}`, US, 12, y)), ...[2, 4, 6, 8, 10].map((y) => guard(`g${y}`, 14, y)), guard('last', 20, 6)]);
+  const next = (over: Record<string, string>) => {
+    const t = s();
+    const first = design(t);
+    // some rule beside the strategy has sent them after somebody else in the meantime
+    for (const [id, place] of Object.entries(over)) t.designs![US]!.tasks[id] = { place, as: 'strike' };
+    t.turn = 2;
+    const second = design(t);
+    return [first, second].map((d) => [d.strategy?.id, ...(d.strategy?.who ?? []).map((id) => d.strategy?.tasks?.[id]?.place)]);
+  };
+
+  it('stays the same when another rule has sent its units elsewhere for a turn', () => {
+    const [was, is] = next({});
+    expect(is).toEqual(was);
+    const who = design(s()).strategy?.who ?? [];
+    expect(who.length).toBeGreaterThan(0);
+    for (const g of ['g4', 'g6', 'g10', 'last']) expect(next(Object.fromEntries(who.map((id) => [id, g])))[1], g).toEqual(was);
+  });
+});
+
 describe('Breaking out of a ring', () => {
   const inside = [[12, 6], [12, 5], [11, 6]];
   const around = [[10, 6], [11, 5], [12, 4], [13, 5], [13, 6], [12, 7], [11, 7]];
@@ -1067,7 +1173,50 @@ describe('Breaking out of a ring', () => {
   });
 });
 
+describe('The rest of the commander', () => {
+  const camp2 = { id: 'camp', name: 'camp', x: 5, y: 6, owner: US, capturedBy: THEM };
+  const holding = (posts: [number, number][]) => posts.map(([x, y], i): UnitSpec => ({ ...man(`h${i}`, US, x, y), order: { kind: 'hold', radius: 0 } }));
+  const guards = holding([[6, 5], [6, 7], [5, 4]]);
+
+  it('sends all it needs after one lone enemy, but not two groups that leave the place to a third', () => {
+    const struck = (posts: [number, number][], foes: [number, number, number][]) => {
+      const { tasks } = design(battle([...holding(posts), ...foes.map(([x, y, hp], i) => ({ ...man(`e${i}`, THEM, x, y), hp }))], { objectives: [camp2] }));
+      return posts.map((_, i) => tasks[`h${i}`]).filter((t) => t?.as === 'strike').map((t) => t.place);
+    };
+    expect(struck([[6, 5], [6, 7], [5, 4]], [[6, 2, 100]])).toEqual(['e0', 'e0', 'e0']);
+    const two = struck([[6, 3], [9, 4], [6, 7], [4, 3], [9, 9], [8, 4], [7, 8]], [[15, 2, 100], [16, 4, 40], [4, 2, 40], [5, 11, 100], [14, 4, 100]]);
+    expect(two).toHaveLength(2);
+    expect(new Set(two).size).toBe(1);
+  });
+
+  it('gives a unit that comes later in the turn a task without touching the plan that is there', () => {
+    const s = battle([...guards, man('e0', THEM, 16, 6)], { objectives: [camp2] });
+    nextAIAction(s);
+    const before = s.designs![US]!;
+    const copy = structuredClone(before);
+    s.units.push({ ...structuredClone(the(s, 'h0')), id: 'late', x: 1, y: 1 });
+    nextAIAction(s);
+    expect(before).toEqual(copy);
+    expect(s.designs![US]!.tasks.late).toEqual({ place: '', as: 'post' });
+  });
+
+  it('reads a spot on the map only from two whole numbers', () => {
+    const s = battle([...guards, man('e0', THEM, 16, 6)], { objectives: [camp2] });
+    expect(spotOf(s, '4,7')).toEqual({ x: 4, y: 7 });
+    expect(spotOf(s, 'camp')).toEqual({ x: 5, y: 6 });
+    for (const odd of [',5', '5,', ',', '-1,2', '1,2,3', '1.5,2', 'x,y', '']) expect(spotOf(s, odd), odd).toBeNull();
+  });
+});
+
 describe('STRATEGIES.md and the game', () => {
+  it('agree on which ones are chosen first', () => {
+    const [, said] = /\*\*Traps and fighting withdrawals are chosen first:\*\* ([^.]*)\./.exec(readFileSync('STRATEGIES.md', 'utf8'))!;
+    const [start, moment] = said.split(', and also ');
+    // (the river strike goes by a shorter name there)
+    const name = (s: (typeof STRATEGIES)[number]) => (s.id === 'river' ? 'a strike at a river crossing' : s.name);
+    for (const s of STRATEGIES) expect([start.includes(name(s)), moment.includes(name(s))], s.name).toEqual([s.early === 'start', s.early === 'moment']);
+  });
+
   const book = readFileSync('STRATEGIES.md', 'utf8').replace(/\r\n/g, '\n');
 
   it('have the same strategies', () => {
@@ -1110,6 +1259,14 @@ describe('STRATEGIES.md and the game', () => {
     `with infantry units of ours within ${GAP.near} tiles on both sides of him, and he has no more than ${GAP.most} units there`,
     `The units that go for him are ${GAP.odds} times as strong as those in the gap`,
     `up to ${GAP.pack} units within ${GAP.near} tiles altogether`,
+    `at least ${ECHELON.army} attacking units with fewer than ${FLANK.riders} cavalry units, at least ${ECHELON.least === 0.5 ? 'half' : ECHELON.least} as strong as the whole enemy line, against a line at least ${ECHELON.long} tiles long`,
+    `within ${ECHELON.met} tiles of an enemy, one more part goes in each turn`,
+    `within ${ECHELON.reach} tiles of the part, counting those next to him, and no more than ${ECHELON.pack} units on the same enemy`,
+    `${ECHELON.parts} turns after the first part has met the enemy`,
+    `at least ${HOLLOW.army} attacking units, against a line of at least ${HOLLOW.line} whose middle third is at least ${HOLLOW.deep} tiles further back`,
+    `the last unit there and those within ${HOLLOW.wing} tiles of it, no more than ${HOLLOW.pack} on the same one`,
+    `waits about ${HOLLOW.waits} tiles from the enemy`,
+    `the enemies at one of the ends average ${HOLLOW.worn} health or less`,
     `at least ${NARROWS.odds} times as strong as ours, and every route from his units to the objectives we defend goes through a gap of ${NARROWS.width} tiles at most, at least ${NARROWS.away} tiles from those objectives`,
     `at least ${NARROWS.ranks} free units for each tile of the gap`,
     `at least ${MOBILE.force} free units, a line ${MOBILE.least} to ${MOBILE.most} times as strong as the enemy's and on average at least as fast as his, and no enemy within ${MOBILE.clear} tiles`,
@@ -1195,5 +1352,14 @@ describe('STRATEGIES.md and the game', () => {
     `no more than ${COUNTER.reach} tiles away, with no more than ${COUNTER.pack} on the same one`,
   ])('agree that: %s', (fact) => {
     expect(book.includes(fact), `STRATEGIES.md no longer says "${fact}", which is what the code does`).toBe(true);
+  });
+});
+
+// (last, for it goes by what the tests above have shown each strategy: run them together)
+describe('Every strategy', () => {
+  it('copes with losses on the fields that were made for it', () => {
+    // (the walls are at Tyre: macedon/tests/shifts.test.ts)
+    expect(STRATEGIES.map((s) => s.id).filter((id) => !fitted.has(id))).toEqual(['shifts']);
+    expect([...new Set(real.flatMap((s) => (fitted.get(s.id) ?? []).flatMap((look) => afterLosses(s, look))))]).toEqual([]);
   });
 });

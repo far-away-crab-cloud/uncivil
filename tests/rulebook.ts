@@ -10,7 +10,7 @@ import { CONTACT } from '../src/engine/march';
 import { CAVALRY_ANGLE, FAR_REAR_NERVE, FRONT_CUT, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
 import { GIVE_CUT, CORNERED, holdChance, HORSES_FEAR, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, RIDES_DOWN, ROUT_AT, STAMPEDE } from '../src/engine/morale';
 import { PICKETS_SEE, RIDERS_SEE } from '../src/engine/plans';
-import { CHARGE_RUN, CHARGE_SPENT, DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
+import { CHARGE_RUN, CHARGE_SPENT, DOWNHILL, DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
 import type { Scenario, Side, Terrain, UnitType } from '../src/engine/types';
 import { lineageName, MAX_STARS, STAR_DAMAGE, VETERAN_BONUS, VETERAN_COVER, VETERAN_REPLY } from '../src/engine/veterans';
 import { LOSS_POINTS, WIN_POINTS } from '../src/campaign';
@@ -75,6 +75,7 @@ const factors = (): string =>
     ['Direction', 'the same, from behind it', times(1 + REAR_DAMAGE * CAVALRY_ANGLE)],
     ['Direction', 'anyone else, at the side of the target', times(1 + SIDE_DAMAGE)],
     ['Direction', 'anyone else, from behind it', times(1 + REAR_DAMAGE)],
+    ['Downhill', 'from a hill, attacking the next tile, at a target that is not on a hill, in a fort or on a wall', times(1 + DOWNHILL)],
     ['Commanders', 'the attacker is led by one known for attack', times(ATTACK_BONUS)],
     ['Commanders', 'the target is led by one known for defense', times(DEFEND_BONUS)],
     ['Veteran stars', 'the attacker has 1 or more', times(1 + VETERAN_BONUS)],

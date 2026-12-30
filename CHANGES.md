@@ -2,6 +2,19 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.28.0
+
+- **Attacking downhill does 10% more damage, in every era.** It counts for an attack from a hill on an enemy on the next tile who isn't on high ground himself.
+- Cautious computer generals are quicker to delay or to keep out of reach.
+
+## 2.27.0
+
+- **New strategy: answer to an envelopment.** A general who sees through a trap, or whose scouts have found it out, doesn't follow a line whose middle hangs back: he attacks both of its wings and waits in front of the hollow.
+
+## 2.26.0
+
+- **New strategy: attack in echelon.** An attacker without much cavalry goes in one part after the other, from one end of the line to the other, and the later parts go where the enemy has thinned out.
+
 ## 2.25.0
 
 - **Defenders close the gap:** when an enemy has broken into the computer's line, the units on both sides of him attack him in the same turn.
