@@ -307,6 +307,9 @@ touched the option. **Balance test** is not remembered.
 (at once, without a sound: the battle log tells what they did). Dialog, crabs and the end of a battle keep their own
 speed, and the tutorial and replays are not changed.
 
+A battle that the computer plays against itself has **Pause** where End Turn is, and Space does the same. It stops after the move that is
+being made, and Play goes on.
+
 While the computer moves, in your own battle, a watched one or a replay, click a unit of either side, or a crab, to read about it. It stays
 in the side panel, with a glowing box that goes along with it on the map, until you click another, an empty tile or the right button.
 

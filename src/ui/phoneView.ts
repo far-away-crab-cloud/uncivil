@@ -92,6 +92,8 @@ export interface PhoneHost {
   /** The words in the bar. */
   headline(): { title: string; color: string; goal: string; time: Moment | null; state: GameState };
   canEndTurn(): boolean;
+  /** What the button that ends the turn says: it pauses a battle between two computers. */
+  endLabel(): string;
   canGoBack(): boolean;
   /** Whether the last order can be taken back. Undo asks first. */
   canUndo(): boolean;
@@ -1081,7 +1083,7 @@ export class PhoneView {
     const reach = step || end ? host.reach() : null;
     const ask = hidden || !this.hasStrip ? null : host.asks();
     const corps = !hidden && this.showGoals ? host.corps() : [];
-    const says = hidden ? 'hidden' : [corps.map((c) => `${c.name}${c.on}`).join(),threats?.on, reach?.on, !!orders, deeds?.map((d) => d.label), ask?.title, sure?.label, pace?.label, back, undo, step, end, press, left, replay && [replay.button, replay.speed], this.foot].join('|');
+    const says = hidden ? 'hidden' : [corps.map((c) => `${c.name}${c.on}`).join(),threats?.on, reach?.on, !!orders, deeds?.map((d) => d.label), ask?.title, sure?.label, pace?.label, back, undo, step, end && host.endLabel(), press, left, replay && [replay.button, replay.speed], this.foot].join('|');
     if (says !== this.dockKey) {
       this.dockKey = says;
       this.putTipAway();
@@ -1151,7 +1153,7 @@ export class PhoneView {
         if (!replay) {
           if (sure) put(250, sure.label, sure.go, 'gold');
           if (end) {
-            put(214, 'End Turn', () => host.endTurn(), left ? undefined : 'gold');
+            put(214, host.endLabel(), () => host.endTurn(), left ? undefined : 'gold');
             if (press) this.dock.add((this.glow = markButton(scene.add.graphics(), right - 214, y, 214, KEY)));
           }
           if (step) {

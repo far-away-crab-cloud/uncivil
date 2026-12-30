@@ -624,6 +624,7 @@ export class BattleScene extends Phaser.Scene {
     this.player = data.replay ? new Player(data.replay) : null;
     this.from = data.from ?? { scene: 'title', label: 'Main menu' };
     this.paused = data.paused ?? false;
+    this.bannerUp = false;
     this.skip = data.skip ?? 0;
     this.playBar = null;
     this.goOn = null;
@@ -856,6 +857,11 @@ export class BattleScene extends Phaser.Scene {
     onAction(this, 'next', (e) => {
       if (this.player) return;
       if (this.dialogResolve) return this.hurryDialog();
+      if (this.canPause) {
+        e.preventDefault();
+        if (!this.optionsOpen() && !this.bannerUp) this.togglePause(); // it sends a banner away first
+        return;
+      }
       // nothing is being said: the key goes on to the next unit that waits for an order, and ends the turn when none does
       if (this.optionsOpen() || !this.canStep()) return;
       e.preventDefault();
@@ -1447,13 +1453,13 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private canEndTurn(): boolean {
-    if (this.player) return this.mode !== 'over'; // the phone's button pauses a replay
+    if (this.player || this.canPause) return this.mode !== 'over'; // the button pauses a replay, and a watched battle
     return !this.leaving && this.controllers[this.state.active] === 'human' && ['idle', 'selected', 'group', 'endWarning'].includes(this.mode);
   }
 
   /** End the turn, but warn first if units can still act. Asking again goes ahead. */
   private tryEndTurn() {
-    if (this.player) return this.togglePause();
+    if (this.player || this.canPause) return this.togglePause();
     if (!this.canEndTurn()) return;
     if (this.unitTask) return this.nudge(this.unitTask.to);
     const look = this.lookTask && getUnit(this.state, this.lookTask);
@@ -1639,7 +1645,7 @@ export class BattleScene extends Phaser.Scene {
     this.refreshPanel();
     for (;;) {
       if (this.ended() || this.film?.over) return;
-      if (this.paused) await new Promise<void>((go) => (this.goOn = go));
+      await this.whilePaused();
       this.showOrders(); // as he gave them for the move that comes now
       const { next, action, at } = player;
       if (!next) return this.replayOver();
@@ -1670,10 +1676,21 @@ export class BattleScene extends Phaser.Scene {
     };
   }
 
+  /** Whether this is a battle between two computers, which can be paused as a replay can. */
+  private get canPause(): boolean {
+    return this.playMode === 'watch' && !this.player && !this.film && !this.testing && !this.leaving && this.mode !== 'over';
+  }
+
+  /** Between two moves: goes on at once, or once Play is pressed. */
+  private async whilePaused() {
+    if (this.paused) await new Promise<void>((go) => (this.goOn = go));
+  }
+
   private togglePause() {
-    if (!this.player || this.mode === 'over') return;
+    if ((!this.player && !this.canPause) || this.mode === 'over') return;
     this.paused = !this.paused;
-    this.showReplayButtons();
+    if (this.player) this.showReplayButtons();
+    else this.showPauseButton();
     if (this.paused) return;
     this.goOn?.();
     this.goOn = null;
@@ -1715,6 +1732,14 @@ export class BattleScene extends Phaser.Scene {
     const button = (i: number, label: string, go: () => void, look?: 'gold') => makeButton(this, PANEL_X + 14 + wide.slice(0, i).reduce((a, b) => a + b * k + 8, 0), GAME_H - 70, wide[i] * k, 46, label, go, { fontSize: 16, look });
     if (this.film) return;
     this.replayButtons = [button(0, this.paused ? 'Play' : 'Pause', () => this.togglePause()), button(1, `${this.speed}x`, () => this.faster()), ...(orders ? [button(2, 'Orders', () => this.toggleOrders(), this.ordersOn() ? 'gold' : undefined)] : []), button(orders ? 3 : 2, 'Leave', () => this.leaveReplay())];
+  }
+
+  /** In a battle between two computers, in the place of End Turn and Undo, which nobody there needs. */
+  private pauseBtn: Button | null = null;
+  private showPauseButton() {
+    this.pauseBtn?.destroy();
+    this.endTurnBtn.setVisible(false);
+    this.pauseBtn = makeButton(this, PANEL_X + 14, GAME_H - 70, PANEL_W - 28, 46, this.paused ? 'Play' : 'Pause', () => this.togglePause(), { fontSize: 20, look: this.paused ? 'gold' : undefined });
   }
 
   /** The end of a replay: how it came out, and what next. */
@@ -1769,6 +1794,7 @@ export class BattleScene extends Phaser.Scene {
     if (!this.state.scenario.tutorial && !this.replaying()) settleDesign(this.state);
     for (;;) {
       this.showOrders(); // again after every move: the units are elsewhere, and an objective may have fallen
+      await this.whilePaused();
       if (this.ended()) return; // the crabs have won
       if (this.state.result) return this.gameOver();
       if (this.crabsCalled) {
@@ -2533,6 +2559,7 @@ export class BattleScene extends Phaser.Scene {
         return { title: `${this.turnLabel()}  ·  ${over ? `${sideIn(this.state.scenario, s).name} victory` : mine() ? `${bareSideIn(this.state.scenario, s)} to move` : `${TheyIn(this.state.scenario, s)} ${oneOrManyIn(this.state.scenario, s, 'is', 'are')} moving`}`, color: SIDE[s].inkOnBar, goal, time: timeOf(this.state), state: this.state };
       },
       canEndTurn: () => this.canEndTurn(),
+      endLabel: () => (this.canPause ? (this.paused ? 'Play' : 'Pause') : 'End Turn'),
       canGoBack: () => this.canGoBack,
       canUndo: () => this.canUndo(),
       canStep: () => this.canStep(),
@@ -4815,6 +4842,7 @@ export class BattleScene extends Phaser.Scene {
     this.lossText = this.add.text(x + 16, MAP_Y + INFO_END + 1, '', { ...lettering(14), color: INK });
     this.buildLog(x + 16, MAP_Y + INFO_END + 20, w - 32);
     this.endTurnBtn = makeButton(this, x + 14, GAME_H - 70, w - 146, 46, 'End Turn', () => this.tryEndTurn(), { fontSize: 20 });
+    this.pauseBtn = null;
     this.endMark = this.add.graphics().setVisible(false);
     markButton(this.endMark, x + 14, GAME_H - 70, w - 146, 46);
     if (this.player) {
@@ -4822,7 +4850,8 @@ export class BattleScene extends Phaser.Scene {
       this.showReplayButtons();
     } else {
       if (!this.state.scenario.tutorial) this.buildStepper();
-      this.undoBtn = makeButton(this, x + w - 124, GAME_H - 70, 110, 46, 'Undo', () => this.askToUndo(), { fontSize: 20 });
+      if (this.canPause) this.showPauseButton();
+      else this.undoBtn = makeButton(this, x + w - 124, GAME_H - 70, 110, 46, 'Undo', () => this.askToUndo(), { fontSize: 20 });
     }
   }
 
@@ -6363,7 +6392,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.typing.shown >= this.typing.full.length) this.finishTyping();
       else this.typing.text.setText(this.typing.full.slice(0, Math.floor(this.typing.shown)));
     }
-    const going = this.autoAdvancing() && !this.optionsOpen() && !(this.player && this.paused);
+    const going = this.autoAdvancing() && !this.optionsOpen() && !this.paused;
     if (going) this.lineMs += delta * pace;
     if (going && this.lineMs >= this.lineLasts() && !this.typing && !isSaying()) return this.advanceDialog();
     this.drawLineTimer();
@@ -7253,7 +7282,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Wait this long, or until a click, a tap or the space bar: for what the player may have read already. Without an end, it waits for one of those. */
+  private bannerUp = false;
   private waitOrGoOn(ms: number): Promise<void> {
+    this.bannerUp = true;
     return new Promise((r) => {
       const keys = this.input.keyboard;
       const timer = isFinite(ms) ? this.time.delayedCall(ms, () => end()) : null;
@@ -7261,6 +7292,7 @@ export class BattleScene extends Phaser.Scene {
         timer?.remove();
         this.input.off('pointerdown', end);
         keys?.off('keydown-SPACE', end);
+        this.time.delayedCall(0, () => (this.bannerUp = false)); // not yet: the same key press may still get to whatever else it does
         r();
       };
       this.input.on('pointerdown', end);
