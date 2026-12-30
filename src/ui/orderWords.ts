@@ -16,7 +16,7 @@ const isTrap = (design: Design): boolean => !design.strategy?.go && !!STRATEGIES
 const BAIT_WORDS: Record<string, string> = { recon: 'Scout', converge: 'Flank', shifts: 'Rest' };
 
 /** The strategies in which a unit is sent to a spot to stand there, not to get away. */
-const HOLDS = ['narrows', 'crest', 'shifts', 'hook', 'hollow'];
+const HOLDS = ['narrows', 'crest', 'shifts', 'hook', 'hollow', 'heights'];
 
 /** What it says on a unit. Those who are to take the main place wait until the army goes in. */
 export const orderWord = (design: Design, task: Task, unit?: string): string =>
@@ -86,7 +86,7 @@ export function orderLine(state: GameState, side: Side, design: Design, foe = fa
   if (design.plan === 'keep') return said(`${design.strategy?.id === 'spoil' && design.strategy.go ? 'go back to the posts' : design.strategy?.go ? 'counterattack' : (HOLDING[design.strategy?.id ?? ''] ?? 'hold the ground')}${by}`, more);
   if (design.plan === 'leave') return said('get away', more);
   if (design.plan === 'siege') return said(place ? `break in and take ${place}` : 'break in', more);
-  if (design.plan === 'fight') return said(design.go ? 'attack' : 'assemble to attack', more);
+  if (design.plan === 'fight') return said(`${design.go ? 'attack' : design.strategy ? 'take the high ground' : 'assemble to attack'}${by}`, more);
   if (!place) return said('nothing left to take', more);
   const round = [
     ...(count('flank') ? [`${count('flank')} to ${design.strategy?.id === 'middle' ? 'ride through' : 'flank'}${design.strategy?.go ? '' : ' later'}`] : []),

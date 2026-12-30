@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.29.0
+
+- **New strategy: seize the heights.** An army with no objective, as under Annihilation, takes the hills between the armies first if it can be there before the enemy, and attacks down from them. It is for armies that start well apart.
+
 ## 2.28.1
 
 - **Show commander orders shows only the strategy at first.** Under it are boxes for the rest, one for each kind of line and one for the words on the units.

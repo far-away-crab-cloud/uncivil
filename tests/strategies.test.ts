@@ -7,11 +7,11 @@ import { believed, LOOKS_SOFT, tempted, TEMPTING } from '../src/engine/belief';
 import { BREAKOUT } from '../src/engine/breakOut';
 import { brokenIn, closeGap, GAP } from '../src/engine/closeGap';
 import { AROUND, LURE, mannerOf, spotOf, USUAL } from '../src/engine/commander';
-import { GIVE_CUT, UNIT_STATS } from '../src/engine/data';
+import { GIVE_CUT, TERRAIN, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HEIGHTS, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look } from '../src/engine/strategies';
 import type { Design, GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -1173,6 +1173,63 @@ describe('Breaking out of a ring', () => {
   });
 });
 
+describe('Seizing the heights', () => {
+  /** Hills in the middle of an open field, at 9 to 11, and two armies on either side that only have to beat each other. */
+  const ground = row.map((r, y) => (y >= 5 && y <= 7 ? `${r.slice(0, 9)}hhh${r.slice(12)}` : r));
+  const his = [0, 1, 2, 3, 4].map((i) => man(`e${i}`, THEM, 21, 4 + i));
+  const [GUN] = ROSTER_ORDER.filter((k) => UNIT_STATS[k].guns && isFinite(TERRAIN.plain.cost[k]));
+  const meet = (units: UnitSpec[], more: Partial<Scenario> = {}, map = ground) => field(map, units, { objectives: [], annihilation: { ordersEnd: 20 }, turnLimit: 20, firstSide: US, routThreshold: { [US]: 0, [THEM]: 0 } as Record<Side, number>, ...more });
+  const isHill = (place: string) => ground[Number(place.split(',')[1])][Number(place.split(',')[0])] === 'h';
+
+  it('sends the foot up the hills, and holds everybody else near them, the guns too', () => {
+    const s = meet([...foot(3), ...riders(3, 11), u('gun', US, 2, 6, GUN), ...his]);
+    const d = design(s);
+    expect([d.plan, d.go, d.strategy?.id, d.strategy?.go]).toEqual(['fight', false, 'heights', false]);
+    expect(orderLine(s, US, d)).toContain('take the high ground. Strategy: seize the heights');
+    for (const { id } of foot(3)) expect([d.tasks[id].as, isHill(d.tasks[id].place)], id).toEqual(['back', true]);
+    for (const id of ['r0', 'r1', 'r2', 'gun']) expect([d.tasks[id].as, isHill(d.tasks[id].place)], id).toEqual(['back', false]);
+    const spots = Object.values(d.tasks).map((t) => t.place);
+    expect(new Set(spots).size).toBe(spots.length);
+  });
+
+  it('gets there, and goes down when the enemy comes, or when he has waited long enough', () => {
+    const s = meet([...foot(3), ...his.map((e) => ({ ...e, order: { kind: 'hold' as const, radius: 0 } }))]);
+    let up = 0;
+    let gone = 0;
+    for (let t = 1; t <= 9 && !gone; t++) {
+      turn(s);
+      if (s.designs![US]!.go) gone = t;
+      else up = Math.max(up, s.units.filter((v) => v.side === US && ground[v.y][v.x] === 'h').length);
+      endTurn(s);
+      endTurn(s);
+    }
+    expect(up).toBeGreaterThanOrEqual(3);
+    expect(gone).toBeGreaterThan(1);
+    const near = meet([...[0, 1, 2].map((i) => man(`f${i}`, US, 9 + i, 6)), man('e', THEM, 21, 6)]);
+    design(near);
+    Object.assign(the(near, 'e'), { x: 14, y: 6 });
+    near.turn = 2;
+    const d = design(near);
+    expect([d.go, d.strategy?.go, d.tasks.f0.as]).toEqual([true, true, 'fight']);
+  });
+
+  it('is not picked without hills, once the enemy is near or nearer to them, or when an army is getting away', () => {
+    expect(design(meet([...foot(3), ...his])).strategy?.id).toBe('heights');
+    expect(design(meet([...foot(3), ...his], {}, row)).strategy).toBeUndefined();
+    expect(design(meet([...foot(3), ...his.slice(1), man('e0', THEM, 5, 6)])).strategy).toBeUndefined();
+    expect(design(meet([...foot(3), ...his.map((e) => ({ ...e, x: 15 }))])).strategy).toBeUndefined();
+    expect(design(meet([...foot(3).slice(0, 2), ...his])).strategy).toBeUndefined();
+    expect(design(meet([...foot(3), ...his], { annihilation: { ordersEnd: 0 } })).strategy).toBeUndefined();
+    expect([10, 11].map((turnLimit) => design(meet([...foot(3), ...his], { turnLimit })).strategy?.id)).toEqual([undefined, 'heights']);
+    // he is too near to one of us, though not to the hills
+    const edge = (x: number) => design(meet([...foot(3), man('last', US, 3, 12), ...his, man('e9', THEM, x, 12)])).strategy?.id;
+    expect([edge(3 + HEIGHTS.apart), edge(18)]).toEqual([undefined, 'heights']);
+    // behind us, away from the enemy
+    expect(design(meet([...foot(14), ...his])).strategy).toBeUndefined();
+    expect(design(meet([...foot(3), ...his], { exit: { side: THEM, x: 23, y: 6, units: 1 } as unknown as Scenario['exit'] })).strategy).toBeUndefined();
+  });
+});
+
 describe('The rest of the commander', () => {
   const camp2 = { id: 'camp', name: 'camp', x: 5, y: 6, owner: US, capturedBy: THEM };
   const holding = (posts: [number, number][]) => posts.map(([x, y], i): UnitSpec => ({ ...man(`h${i}`, US, x, y), order: { kind: 'hold', radius: 0 } }));
@@ -1267,6 +1324,10 @@ describe('STRATEGIES.md and the game', () => {
     `the last unit there and those within ${HOLLOW.wing} tiles of it, no more than ${HOLLOW.pack} on the same one`,
     `waits about ${HOLLOW.waits} tiles from the enemy`,
     `the enemies at one of the ends average ${HOLLOW.worn} health or less`,
+    `at least ${HEIGHTS.foot} units on foot ordered to attack, no enemy within ${HEIGHTS.apart} tiles of any of our attacking units, and at least ${HEIGHTS.hills} hill tiles within ${HEIGHTS.around} tiles of each other that our infantry can reach within ${HEIGHTS.turns} turns and before any enemy, with no enemy within ${HEIGHTS.near} tiles of the middle one`,
+    `at least ${HEIGHTS.left} turns left`,
+    `wait within ${HEIGHTS.behind} tiles of them, not in front`,
+    `an enemy is within ${HEIGHTS.near} tiles of those hills, or within ${HEIGHTS.met} tiles of any of our units. The wait limit counts from when ${HEIGHTS.up === 0.5 ? 'half' : HEIGHTS.up} of the hill tiles we want are taken`,
     `at least ${NARROWS.odds} times as strong as ours, and every route from his units to the objectives we defend goes through a gap of ${NARROWS.width} tiles at most, at least ${NARROWS.away} tiles from those objectives`,
     `at least ${NARROWS.ranks} free units for each tile of the gap`,
     `at least ${MOBILE.force} free units, a line ${MOBILE.least} to ${MOBILE.most} times as strong as the enemy's and on average at least as fast as his, and no enemy within ${MOBILE.clear} tiles`,
