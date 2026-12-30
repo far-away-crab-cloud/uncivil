@@ -25,7 +25,7 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
 - [ ] **An era of Japan**, soon: which battles is not decided. Its crab could be the heikegani, the real one with the face of a drowned samurai on its shell. The strategies are for every era, and STRATEGIES.md has what Japan's own books and formations add.
 - **Every era has a giant crab of its own**, with its own pictures and lines (`CRABS` in each tree's `ui/crab.ts`): a new era brings one, or its battles get another era's. Rome's boss music is still the bronze crab's.
 - [x] **Where it is published:** at `/next/`. `/macedon/` is gone, but for `gone/macedon/sw.js`, which clears the old game out of browsers that kept it.
-- [x] **Ready for its release:** the pages of the site are for all eras (SEO.md, Several eras), with a new picture for shared links, and the build finds what Most Uncivil's players saved at the top of the site. The next GitHub release makes it the game at the top.
+- [x] **Ready for its release:** the pages of the site are for all eras (SEO.md, Several eras), with a new picture for shared links, and the build finds what Most Uncivil's players saved at the top of the site. It is the game at the top since the release of 2.7.3.
 
 ## Always
 

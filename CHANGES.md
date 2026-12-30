@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.9.0
+
+- **Four more strategies for the computer's commanders.** **Oblique order**, for an army that is not strong enough to win everywhere: one wing goes at the end of the enemy's line with good odds, and the other hangs back until that end gives way. **Beat them one at a time**, against an enemy in two parts: a few keep one part off while the rest go at the other. **Stop in time:** an attack that has spent itself holds what it has taken. **Anchor the line**, for a weaker defender: one end of the line rests on water, rock or the edge of the map, and the riders guard the other.
+
 ## 2.8.0
 
 - **A fourth strategy for the computer's commanders: break through the middle**, for a line that nobody can get around. The strongest units go in together where it is thinnest, and the riders go through behind them.
