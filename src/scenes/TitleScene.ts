@@ -1,5 +1,4 @@
-import { enterShown, ERAS, eraShown, showEraOf } from '../war/eras';
-import { EraBox } from '../ui/eraBox';
+import { enterShown, eraShown, showEraOf } from '../war/eras';
 import { PAPER_LOOK } from '@setting/ui/paperLook';
 import type { Column } from '../ui/wayOut';
 import * as Phaser from 'phaser';
@@ -123,14 +122,7 @@ export class TitleScene extends Phaser.Scene {
     if (picture) tagline.setOrigin(0.5, 1).setPosition(GAME_W / 2, foot - 4);
     else tagline.setOrigin(1, 0);
     this.drawFoot(left, right);
-    // over the picture, clear of the faces: what is under Archives and Achievements goes by it, and where the lists to play open
-    this.eras = null;
-    enterShown();
-    if (picture && ERAS.length) {
-      this.eras = new EraBox(this, phone ? { x: phone.left + 24, y: 12, w: 380, h: 66 } : { x: 24, y: 14, w: 370, h: 44 }, !!phone, enterShown);
-      this.eras.box.setDepth(40);
-    }
-
+    enterShown(); // the words of the era that the Archives and the lists to play open at
     music.play('title');
     this.options = addAudioControls(this, GAME_W - 134, 14, GAME_W - 22, GAME_H - 56, sampleVoice, undefined, { button: false });
     const [hold, free] = [() => this.pauseInput(true), () => this.pauseInput(false)];
@@ -144,7 +136,7 @@ export class TitleScene extends Phaser.Scene {
       if (panel && known) openSaveMenu(this);
       else tellRuleNews(hold, free);
     });
-    onAction(this, 'back', () => (this.eras?.open ? this.eras.close() : !this.asking && this.menu !== 'main' && this.showMenu('main')));
+    onAction(this, 'back', () => !this.asking && this.menu !== 'main' && this.showMenu('main'));
     // a screen that was opened from one of the second columns comes back to it (src/ui/wayOut.ts)
     // asked for once: a scene started with nothing is handed what it was started with the last time
     const column = data?.menu;
@@ -175,8 +167,6 @@ export class TitleScene extends Phaser.Scene {
   private saidUnder = (rows: number) => !this.phone || rows === 1;
   /** Where so many rows of buttons begin. */
   private barTop = (rows: number) => this.footTop() - (this.saidUnder(rows) ? 28 : 2) - rows * this.barPitch();
-  /** Which era is shown, in a game with several. */
-  private eras: EraBox | null = null;
   /** The line of text under the game's name. */
   private tagline: Phaser.GameObjects.Text | null = null;
 

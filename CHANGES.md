@@ -27,7 +27,7 @@ The major changes to how the game plays, by version, the latest first. The main 
 
 ## 2.3.0
 
-- **Pick an era on the main menu**, at the top left. The Archives and Achievements show that era, or all of them, with a count beside each. Every one of their screens has the same choice.
+- **Pick an era in the Archives and Achievements**, at the top left: they show that one, or all of them, with a count beside each. Every one of their screens has the same choice.
 - **Units:** a war with very many armies lists its garrisons, districts and armies of one battle together, under **Other Union commands** and **Other Confederate commands**.
 - **People** has a tab for each people of the era: Union and Confederate, Macedonian, Persian and Greek, Roman and Carthaginian.
 - **Dispatches** has the newspapers of the Civil War and the scrolls of the ancient wars together. **Music and Sound** has the tunes of every era.

@@ -1,4 +1,4 @@
-// The select box for the era at the top left of the main menu and of the Archives' screens, in a game with eras (src/war/eras.ts):
+// The select box for the era at the top left of the screens under Archives and Achievements, in a game with eras (src/war/eras.ts):
 // which of them is shown, or all, and how many the screen has of each. The choice is the same everywhere, and is kept with the options.
 
 import * as Phaser from 'phaser';

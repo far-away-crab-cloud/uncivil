@@ -16,7 +16,7 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
 - [x] **One build that holds all eras** (`game/`), with its own title picture and main menu.
 - [x] **The campaign list and Select battle:** one list for both sides and all wars, the oldest first (`campaignList` in `src/war/campaigns.ts`).
 - [x] **One test job:** `npm test` runs everything under the joined game, but for the 40 files that count or check everything of one war, which run with that war alone in the same job (`vitest.config.ts`). `npm run dev` and `npm run build` mean the joined game.
-- [x] **The Archives, Achievements and the main menu, era by era:** the era is chosen once, at the top left of the main menu and of every screen, with a count beside each (`src/ui/eraBox.ts`, `src/war/eras.ts`). A new era brings its tabs, counts, tunes and dispatches from its own data.
+- [x] **The Archives, Achievements and the main menu, era by era:** the era is chosen once, at the top left of any of their screens, with a count beside each (`src/ui/eraBox.ts`, `src/war/eras.ts`). A new era brings its tabs, counts, tunes and dispatches from its own data.
 - [ ] **One set of profiles, saves and achievements** for all eras. The medal box of the war medals under "All eras" shows only the two sides of the era that was opened last.
 - [ ] **The tutorial:** the ancient one is everybody's, for the basics. The Civil War's camp becomes a short second lesson on what is new there (muskets and bayonets, cannon, digging in), offered when somebody begins their first Civil War campaign.
 - [x] **Music:** picking a campaign changes the music to the tunes of its era. The main menu plays one of the title themes there are, of any era, picked at random each time the game opens.
