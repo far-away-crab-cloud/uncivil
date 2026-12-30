@@ -872,6 +872,23 @@ function crossingsFor(look: Look): { here: Point[]; there: Point[] } | undefined
   return there ? { here, there } : undefined;
 }
 
+/** Shifts on the wall, in numbers. */
+export const SHIFTS = {
+  /** How many on foot the garrison has at the least. */
+  foot: 6,
+  /** The health at which a unit on the wall is worn, how much more the one has that takes its place, and how many turns off that one is at most. */
+  worn: 60,
+  gain: 25,
+  turns: 3,
+  /** One in so many of those on the wall changes places in one turn, and how far behind the wall the worn ones rest. */
+  share: 3,
+  behind: 3,
+};
+const WALLS: Terrain[] = ['wall', 'breach'];
+const onWall = (state: GameState, p: Point): boolean => WALLS.includes(terrainAt(state, p.x, p.y));
+/** Everybody on foot in the garrison who can change places on the wall. */
+const garrison = ({ state, side }: Look): Unit[] => onFoot(oursInLine(state, side)).filter((u) => !leads(state, u));
+
 /** The spoiling attack, in numbers. */
 export const SPOIL = {
   /** How many units that can be spared it takes, how near a part of his line is, one in how many of it that is at most, and how many times as strong as it they are. */
@@ -1475,6 +1492,52 @@ export const STRATEGIES: Strategy[] = [
         // the first ones over take the best cover there is, and the others come up beside them
         return [u, spot(u, nearestOf(here, u)!, CROSS.holds + 1, (p) => (far.has(key(p.x, p.y)) ? 0 : 100) - coverAt(state, p.x, p.y) * (across ? 3 : 1) + Math.abs(off(p, here) - (across ? CROSS.holds : 1)) - Math.min(3, off(p, foes)))];
       });
+    },
+  },
+  {
+    // Shifts on the wall: the worn ones on it change places with fresh ones from inside the city
+    id: 'shifts',
+    name: 'shifts on the wall',
+    plan: 'keep',
+    early: 'moment',
+    fits: (look) => {
+      const { state, side, has } = look;
+      if (state.scenario.walls?.side !== side) return 0;
+      const men = garrison(look);
+      const up = men.filter((u) => onWall(state, u)).length;
+      return up > 0 && (has === 'shifts' || (men.length >= SHIFTS.foot && up < men.length)) ? 0.5 : 0;
+    },
+    begins: () => false,
+    counts: () => false,
+    tasks: (look) => {
+      const { state, side, foes } = look;
+      const homes = kept(state, side);
+      const was = state.designs?.[side]?.strategy?.id === 'shifts' ? state.designs[side].tasks : {};
+      const men = garrison(look);
+      const given = new Set<string>();
+      const spot = (as: 'back' | 'bait', p: Point): Task => ({ place: `${p.x},${p.y}`, as });
+      const rest = (u: Unit): Task => spot('bait', spotFor(state, u, u, SHIFTS.behind + 1, given, (p) => (onWall(state, p) ? 100 : 0) + (homes.length ? off(p, homes) : 0) / 4 - Math.min(SHIFTS.behind, off(p, foes)) * 5));
+      const up = men.filter((u) => onWall(state, u));
+      const tasks = new Map<Unit, Task>();
+      // who took over a stretch keeps it, and who gave one up rests as long as somebody else is on it
+      for (const u of men) {
+        const before = was[u.id];
+        const at = postOf(u);
+        if (onWall(state, u) && before?.as === 'back') tasks.set(u, spot('back', u));
+        else if (!onWall(state, u) && before?.as === 'bait' && u.hp <= SHIFTS.worn && up.some((v) => v.x === at.x && v.y === at.y)) tasks.set(u, rest(u));
+      }
+      const fresh = men.filter((u) => !onWall(state, u) && !tasks.has(u) && off(u, foes) > 1);
+      const worn = up.filter((u) => u.hp <= SHIFTS.worn).sort((a, b) => a.hp - b.hp || (a.id < b.id ? -1 : 1));
+      for (const u of worn.slice(0, Math.ceil(up.length / SHIFTS.share))) {
+        const turns = (v: Unit) => Math.ceil(manhattan(v, u) / UNIT_STATS[v.type].move);
+        const [v] = fresh.filter((w) => w.hp >= u.hp + SHIFTS.gain && turns(w) <= SHIFTS.turns && isFinite(TERRAIN[terrainAt(state, u.x, u.y)].cost[w.type])).sort((a, b) => turns(a) - turns(b) || sum([b]) - sum([a]) || (a.id < b.id ? -1 : 1));
+        if (!v) continue;
+        fresh.splice(fresh.indexOf(v), 1);
+        // (he holds the wall until the other one is near enough to take his place in the same turn)
+        tasks.set(v, spot('back', u));
+        if (turns(v) <= 1) tasks.set(u, rest(u));
+      }
+      return [...tasks];
     },
   },
   {

@@ -13,10 +13,10 @@ export const ASSEMBLE = 'Assemble';
 const isTrap = (design: Design): boolean => !design.strategy?.go && !!STRATEGIES.find((s) => s.id === design.strategy?.id)?.trap;
 
 /** Those who only go up to a spot, by the strategy: some of them are no bait. */
-const BAIT_WORDS: Record<string, string> = { recon: 'Scout', converge: 'Flank' };
+const BAIT_WORDS: Record<string, string> = { recon: 'Scout', converge: 'Flank', shifts: 'Rest' };
 
 /** The strategies in which a unit is sent to a spot to stand there, not to get away. */
-const HOLDS = ['narrows', 'crest'];
+const HOLDS = ['narrows', 'crest', 'shifts'];
 
 /** What it says on a unit. Those who are to take the main place wait until the army goes in. */
 export const orderWord = (design: Design, task: Task, unit?: string): string =>
@@ -44,6 +44,7 @@ export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
   ['Cross', 'Goes over the river, and holds the ground beyond it for the others.'],
   ['Bait', 'Draws enemies away from their line.'],
   ['Fall back', 'Goes back, out of the enemy\'s reach.'],
+  ['Rest', 'Leaves its place on the wall to a fresher unit.'],
   ['Hold', 'Keeps its place.'],
   ['Help', 'Goes to a place or a unit in danger.'],
   ['Reserve', 'Stays back until it is needed.'],

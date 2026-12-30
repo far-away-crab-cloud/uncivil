@@ -212,6 +212,8 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
     const force = spares();
     const picked = pickStrategy(state, side, design, { id: '', x: 0, y: 0 }, force, true);
     if (picked && (picked.early === 'start' || design.strategy?.go)) for (const u of force) mine.add(u);
+    // (and whoever it has given something to do has that to do)
+    for (const u of units) if (design.tasks[u.id]?.as === 'back' || design.tasks[u.id]?.as === 'bait') mine.add(u);
   }
   let free = posted.filter((p) => !mine.has(p.u) && settled(p) && idle(p));
   // each enemy counts for one place only, the one he could be at first: or nobody would ever be sent from a place he has passed by

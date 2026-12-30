@@ -225,6 +225,17 @@ A few units threaten one crossing of the river, and the rest of the army goes ov
 - **Then** the others cross. The first ones over make their stand up to 3 tiles beyond the crossing, in the best cover there is, and the next ones come up beside them.
 - **Ends** when half of the army is over. That doesn't count as a failure: the army picks the strategy that fits from there.
 
+### Shifts on the wall
+
+For the garrison of a city under siege. Worn units on the wall change places with fresh ones from inside, so that the same few don't have to hold it all the time. (Aeneas Tacticus, XXXVIII 1 and 2)
+
+- **Fits:** a defender with a city wall, at least 6 infantry units, and some of them on the wall and some not.
+- **Who changes:** a unit on the wall with 60 health or less, for one with at least 25 more that is no more than 3 turns away, has no enemy next to it and can stand on a wall (only a city's wall guards can; on a breach, any infantry). The most worn go first, and no more than a third of those on the wall in one turn.
+- **How:** the worn unit holds its place until the fresh one can get there in one turn. Then it goes back about 3 tiles from the enemy, and the fresh one takes its place and keeps it.
+- **Resting doesn't bring health back** in this game. It only keeps a worn unit from being destroyed. A unit that rests goes back to the wall when nobody is left in its place.
+- **The reserve:** units without a part in this go wherever help is needed, as in any defense.
+- **There is no trigger.** It goes on as long as the wall has somebody on it.
+
 ### Mobile defense
 
 For a defender on open ground. Half of the free units hold the enemy and give ground, and once he has come forward the whole force strikes one part of him together, while he is still fresh. (FM 3-90, 10-2 to 10-4, 10-30 and 10-34)
@@ -388,7 +399,6 @@ For either side:
 
 For sieges:
 
-- **Shifts on the wall:** a third of the garrison fights, a third rests, a third gets ready, and a picked reserve goes wherever help is needed. The answer to relays. (Aeneas Tacticus, XXXVIII 1 and 2)
 - **Trap inside the gate:** a few defenders go out, skirmish and run back in, and the enemies who follow are caught inside. (Aeneas Tacticus, XXXIX)
 - **Leave the siege, beat the relief:** when help comes to a besieged town, every unit that can be spared joins the covering force and attacks it, then goes back. (Jomini, XXVI)
 
