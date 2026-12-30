@@ -1102,10 +1102,11 @@ function chargeOf(look: Look): { at: Unit; who: Unit[]; foot: Unit[] } | undefin
   const all = state.units
     .filter((e) => e.side !== side && !e.routed && UNIT_STATS[e.type].guns && !isBoat(e) && !dugIn(state, e))
     .flatMap((at) => {
+      const guard = sum(foes.filter((e) => manhattan(e, at) <= CHARGE.guard));
       const who = near(riders(force).filter((u) => !leads(state, u) && manhattan(u, at) <= UNIT_STATS[u.type].move + 1), at).slice(0, CHARGE.most);
       const foot = near(onFoot(force).filter((u) => !leads(state, u) && manhattan(u, at) <= CHARGE.behind), at).slice(0, CHARGE.foot);
-      const guard = sum(foes.filter((e) => manhattan(e, at) <= CHARGE.guard));
-      return who.length >= CHARGE.riders && foot.length && sum([...who, ...foot]) >= guard * CHARGE.odds * care ? [{ at, who, foot, guard }] : [];
+      // (guns that nobody guards need nobody on foot to hold them)
+      return who.length >= CHARGE.riders && (foot.length || !guard) && sum([...who, ...foot]) >= guard * CHARGE.odds * care ? [{ at, who, foot, guard }] : [];
     });
   return all.find(({ at }) => Object.values(was ?? {}).some((t) => t.place === at.id)) ?? all.sort((a, b) => a.guard - b.guard || (a.at.id < b.at.id ? -1 : 1))[0];
 }

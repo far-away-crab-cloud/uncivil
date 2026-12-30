@@ -125,7 +125,7 @@ For the garrison of a city under siege. Units that aren't on the wall stand arou
 
 Cavalry charges a poorly guarded battery, with infantry right behind it to hold what it takes. Without the infantry it fails, as at Waterloo. (Jomini, XLV)
 
-- **Fits:** at least 2 cavalry units that can reach the same battery this turn, and at least 1 infantry unit within 4 tiles of it. The battery isn't in fortifications. Together they are at least 1.5 times as strong as the enemies within 2 tiles of the guns.
+- **Fits:** at least 2 cavalry units that can reach the same battery this turn, and at least 1 infantry unit within 4 tiles of it. A battery with no enemy within 2 tiles to guard it needs no infantry: the cavalry goes alone. The battery isn't in fortifications. Together they are at least 1.5 times as strong as the enemies within 2 tiles of the guns.
 - **Who goes:** the closest cavalry, 3 units at most, and the 2 closest infantry units behind them. A commander who fights in person isn't sent. Everyone else goes on attacking the objective.
 - **Which battery:** the one with the weakest guard. They stay on it until it is gone.
 - **There is no trigger:** they charge at once. It goes ahead of every other strategy, even one that has begun, because the chance is gone a turn later. The one it interrupts doesn't count as failed. Afterwards the commander picks a strategy again.
@@ -427,7 +427,7 @@ And from game developers:
 The original list is all in the game. These are next:
 
 - **Diversion:** a few units threaten a second objective convincingly enough that the enemy sends help there, while the real attack goes for the other. It works through what a general believes, and needs a battle with two objectives.
-- **Raid:** light cavalry goes around for the camp, the wagons or the artillery, to make the enemy send units back. It isn't meant to stay.
+- **Raid:** light cavalry goes around for the camp, the wagons or the artillery, to make the enemy send units back. It isn't meant to stay. Not worth a strategy of its own so far: in nearly every battle, what stands unguarded is a battery, and cavalry takes the guns goes for that. It would need a camp or wagons that matter.
 - **Refused flank:** the line bends back at the end that is about to be flanked, so it isn't rolled up.
 - **Covering a retreat:** a beaten army goes back to its map edge or its camp while a few good units hold a narrow spot behind it. Delay is for an army that still hopes to win; this one saves what is left. Built and taken out again, for an army that is leaving the map: without Zones of control nobody has to stop for the units that stay behind, so they hold nobody up and are only lost. With 3 of them fewer got away in three of four battles, and with 1 it was no better than without.
 - **Ambush and night attack:** both need rules for hidden units, so they wait until there are some.
