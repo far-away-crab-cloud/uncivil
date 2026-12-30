@@ -217,7 +217,7 @@ test('the labels on units take the colors that the player gives them, in the mid
   await game.press('To battle');
   await game.ready();
   await game.press('Options');
-  await game.press('Colors and UI assistance');
+  await game.press('Colors and UI');
   await game.press('Visual cue on unit');
   await game.press('Choose colors');
   const box = game.page.getByRole('dialog', { name: 'Unit label colors' });
@@ -247,7 +247,7 @@ test('the units have letters for their sides only while the option is on', async
   });
   expect(await letters()).toBe(0);
   await game.press('Options');
-  await game.press('Colors and UI assistance');
+  await game.press('Colors and UI');
   await game.press('Visual cue on unit');
   const units = await game.battle((b) => b.state.units.length);
   await expect.poll(letters).toBe(units);
@@ -255,9 +255,34 @@ test('the units have letters for their sides only while the option is on', async
   await expect.poll(letters).toBe(0);
 });
 
+test('the units that can still act get their ! when the turn is about to end, or always with the option for it', async ({ game }) => {
+  await game.option('Skip dialog');
+  await game.fight(BATTLE);
+  await game.press('To battle');
+  await game.ready();
+  const alerts = () => game.battle((b) => (b as unknown as { markLayer: Phaser.GameObjects.Container }).markLayer.list.filter((m) => (m as Phaser.GameObjects.Container).getByName('pin')).length);
+  expect(await alerts()).toBe(0);
+  await game.page.keyboard.press('e');
+  await game.sees(/units? can still act$/);
+  const waiting = await alerts();
+  expect(waiting).toBeGreaterThan(0);
+  // they keep it while the player plays on, until the turn is over
+  await game.press(/^Keep playing/);
+  await expect.poll(alerts).toBe(waiting);
+  await game.page.keyboard.press('e');
+  await game.press(/^End turn anyway/);
+  await expect.poll(() => game.battle((b) => b.state.turn), { timeout: 30_000 }).toBe(2);
+  await game.ready();
+  expect(await alerts()).toBe(0);
+  await game.press('Options');
+  await game.press('Colors and UI');
+  await game.press('Always show action alert');
+  await expect.poll(alerts).toBeGreaterThan(0);
+});
+
 test('a click on a window over the game does nothing in the game behind it', async ({ game }) => {
   await game.press('Options');
-  await game.press('Colors and UI assistance');
+  await game.press('Colors and UI');
   for (const [button, name] of [['Choose colors', 'Unit label colors'], ['Choose keys', 'Controls']]) {
     const spot = await game.press(button);
     const box = game.page.getByRole('dialog', { name });

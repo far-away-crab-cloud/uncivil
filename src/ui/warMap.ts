@@ -7,7 +7,7 @@ import { BATTLE_PLACES } from '@setting/scenario/where';
 import { getSideLetters } from './settings';
 import { lettering, INK } from './theme';
 import { makeButton } from './widgets';
-import { COUNTRY, REGIONS, type RegionId } from '@setting/ui/regions';
+import { COUNTRIES, COUNTRY, REGIONS, type RegionId } from '@setting/ui/regions';
 import { inWords, onPoint, onTap, touching } from './touch';
 import { SIDE } from '../engine/sides';
 import { SIDES, isSide, forEvery, placeOf } from '../engine/sides';
@@ -20,11 +20,12 @@ export const MAP_W = 688;
 export const MAP_H = 384;
 
 const mapKey = (id: RegionId) => `map-${id}`;
-const COUNTRY_KEY = 'map-country';
+/** That of the era being looked at. */
+const countryKey = () => `map-country-${COUNTRIES.findIndex((c) => c.url === COUNTRY.url)}`;
 /** Load the maps, in a scene's preload. */
 export function loadMaps(scene: Phaser.Scene) {
   for (const id of Object.keys(REGIONS) as RegionId[]) if (!scene.textures.exists(mapKey(id))) scene.load.image(mapKey(id), REGIONS[id].url);
-  if (!scene.textures.exists(COUNTRY_KEY)) scene.load.image(COUNTRY_KEY, COUNTRY.url);
+  COUNTRIES.forEach((c, i) => scene.textures.exists(`map-country-${i}`) || scene.load.image(`map-country-${i}`, c.url));
 }
 
 /** Where the battles beyond a map's edge are. */
@@ -152,7 +153,7 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
     return new Phaser.Math.Vector2(((lon - r.west) / (r.east - r.west)) * MAP_W, ((r.north - lat) / (r.north - r.south)) * MAP_H);
   };
   const made: Phaser.GameObjects.GameObject[] = [];
-  for (const id of [...(Object.keys(REGIONS) as RegionId[]).map(mapKey), COUNTRY_KEY]) if (scene.textures.exists(id)) scene.textures.get(id).setFilter(Phaser.Textures.FilterMode.NEAREST);
+  for (const id of [...(Object.keys(REGIONS) as RegionId[]).map(mapKey), countryKey()]) if (scene.textures.exists(id)) scene.textures.get(id).setFilter(Phaser.Textures.FilterMode.NEAREST);
 
   made.push(scene.add.rectangle(left, top, MAP_W, high, SEA).setOrigin(0));
   const image = scene.add.image(left, top, mapKey(region)).setOrigin(0);
@@ -162,7 +163,7 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
   made.push(pad);
 
   // the whole country in the corner, with a red box around what the map shows
-  const small = scene.add.image(left + MAP_W - 6, top + 6, COUNTRY_KEY).setOrigin(1, 0).setScale(2).setDepth(21).setInteractive({ useHandCursor: true });
+  const small = scene.add.image(left + MAP_W - 6, top + 6, countryKey()).setOrigin(1, 0).setScale(2).setDepth(21).setInteractive({ useHandCursor: true });
   const box = scene.add.graphics().setDepth(22);
   onTap(small, () => show());
   made.push(small, box);

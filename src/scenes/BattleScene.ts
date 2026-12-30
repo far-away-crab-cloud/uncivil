@@ -149,7 +149,7 @@ import { hasChin, talkingAt } from '../ui/chins';
 import { cutOutMouth } from '../ui/cutoutMouth';
 import { CROP, makeNewspaper, makePortrait } from '../ui/portraits';
 import { shake } from '../ui/shake';
-import { getBalanceTest, getCommanderOrders, getPlayRecords, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
+import { getActionAlert, getBalanceTest, getCommanderOrders, getPlayRecords, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
 import { commandLine } from '../war/command';
 import { bonusFor, BONUS_EFFECT, commanderOf, PROMOTION_BONUS, standsFirm, chargeOf, isLeaderless } from '../engine/bonus';
 import { corpsLabel, corpsOf, makeCorpsFlag, type CorpsEntry } from '../ui/corps';
@@ -425,6 +425,8 @@ export class BattleScene extends Phaser.Scene {
   private ghostUnits: Unit[] = [];
   /** The arrow that was clicked, whose ghosts stay until the player clicks elsewhere. */
   private pinned: Arrival | null = null;
+  /** Whether the player has tried to end this turn with units left: from then on they have their !, also where it is not always shown. */
+  private alerted = false;
   /** The "units can still act" panel and the highlights on those units. */
   private endWarning: Phaser.GameObjects.GameObject[] = [];
 
@@ -691,6 +693,7 @@ export class BattleScene extends Phaser.Scene {
     this.lessonSpot = '';
     this.lessonPoint = null;
     this.warned = [];
+    this.alerted = false;
     this.dialogMarks = new Set();
     this.dialogHidden = new Set();
   }
@@ -1445,6 +1448,10 @@ export class BattleScene extends Phaser.Scene {
   private openEndWarning(ready: Unit[]) {
     this.mode = 'endWarning';
     this.warned = ready;
+    if (!this.alerted) {
+      this.alerted = true;
+      this.rebuildUnits();
+    }
     this.refreshPanel();
 
     // under the soldiers, so that they and their pins stay in full view
@@ -1493,6 +1500,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async advanceTurn() {
+    this.alerted = false;
     this.clearToll();
     if (!this.held) this.forgetStep();
     this.mode = 'busy';
@@ -3929,7 +3937,7 @@ export class BattleScene extends Phaser.Scene {
     const commands = !this.player && this.controllers[this.state.active] === 'human';
     for (const u of this.state.units) {
       const mine = u.side === this.state.active;
-      const v = makeUnitCounter(this, u, mine, corpsOf(this.state).byUnit.get(u.id), commands && awaitsOrders(this.state, u), veteranStars(this.state, u), isKeyUnit(this.state, u), spent(this.state, u), hasRule(this.state, 'reprisal') && standsFirm(this.state, u), volleysLeft(this.state, u));
+      const v = makeUnitCounter(this, u, mine, corpsOf(this.state).byUnit.get(u.id), commands && (getActionAlert() || this.alerted) && awaitsOrders(this.state, u), veteranStars(this.state, u), isKeyUnit(this.state, u), spent(this.state, u), hasRule(this.state, 'reprisal') && standsFirm(this.state, u), volleysLeft(this.state, u));
       // its army's commander is with it in person: a crown on top of its head, clear of the face, unless the figure wears one already
       if (inPersonWith(this.state.scenario, u) && !wearsCrown(u.type, u.people ?? u.side)) {
         const figure = v.list[0];

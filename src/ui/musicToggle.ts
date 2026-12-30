@@ -21,7 +21,9 @@ import {
   getCommanderOrders,
   getScreenShake,
   getSideLetters,
+  getActionAlert,
   getNextUnit,
+  setActionAlert,
   setNextUnit,
   bannerOnSlider,
   getBannerTime,
@@ -205,6 +207,7 @@ let toldRinger = false;
 const LETTERS = 'Visual cue on unit';
 const RECORDS = 'Send play records';
 const NEXT = 'Go to the next unit';
+const ALERT = 'Always show action alert';
 const HELP: Record<string, string> = {
   Music: 'Tick to play music (or press {music}), and slide to set how loud it plays.',
   Sounds: 'Tick to hear the sounds of battle (or press {sounds}), and slide to set how loud they are.',
@@ -226,6 +229,7 @@ const HELP: Record<string, string> = {
   // in a game with eras a unit has the letter of its people, and not always that of the side
   [LETTERS]: `Puts a letter on every unit, flagpole and badge${ERAS.length ? '' : `: ${SIDES.map((s) => `${SIDE[s].letter} for the ${SIDE[s].cause}`).join(', ')}`}. It helps if you find the two sides hard to tell apart.`,
   [NEXT]: 'When an order ends a unit\'s turn, the nearest of your units that still waits for an order is selected, so you need not click it.',
+  [ALERT]: 'Puts a ! on each of your units that can still act, all through your turn. Off, the ! is there only once you press End turn while some units can still act.',
   'Label colors': 'Your own colors for the labels that tell units apart: the badge of the side, and the flags of the corps, for your units and for the enemy.',
   Difficulty: 'How hard the units hit. Easy: the computer\'s do 5% less damage and yours 2% more. Normal: all do the same. Hard: the computer\'s do 3% more. On Normal and Hard the computer also has its units attack together, and thinks of what you could do next. It counts from the next hit, and not in the tutorial, with two players or when the computer plays itself.',
   'Computer turns': 'How fast the computer\'s units move and fight. Fast: three times as fast. Instant: at once and without a sound; the battle log tells what they did. What is said still waits for you, and the tutorial and replays are not changed.',
@@ -432,7 +436,7 @@ function optionRows(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, he
   const label = (cy: number, text: string, note = HELP[text]) => {
     if (note) help.info(x + INFO_X, cy, note, 'left', INFO_X + 10);
     const t = scene.add.text(x + 28, cy, text, { ...lettering(15, 'bold'), color: INK }).setOrigin(0, 0.5);
-    if (t.width > INFO_X - 38) t.setFontSize(13).setWordWrapWidth(INFO_X - 38); // on two lines
+    if (t.width > INFO_X - 38) t.setWordWrapWidth(INFO_X - 38).setLineSpacing(-3); // on two lines
     return t;
   };
   const valueText = (cy: number) => scene.add.text(right - 28, cy, '', { ...lettering(14), color: INK }).setOrigin(1, 0.5);
@@ -499,7 +503,7 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
   // the rows top to bottom; '-' starts a new group, with a line above it
   const crabs = canDespawn(); // Despawn crab shows only while there is one
   const phone = hasTouch || phoneLayout(); // no use to a computer with a mouse
-  const order = ['music', 'sounds', 'speech', '-', 'dialog', 'history', 'colors', '-', 'style', 'terrain', 'time', 'shake', 'controls', ...(phone ? ['phone'] : []), 'computer', 'turns', 'banner', 'unitText', 'rules', 'records', '-', 'crabby', ...(crabs ? ['despawn'] : [])];
+  const order = ['music', 'sounds', 'speech', '-', 'dialog', 'history', 'colors', '-', 'style', 'terrain', 'shake', 'controls', ...(phone ? ['phone'] : []), 'computer', 'turns', 'banner', 'unitText', 'rules', 'records', '-', 'crabby', ...(crabs ? ['despawn'] : [])];
   const at: Record<string, number> = {};
   const lines: number[] = [];
   // rows close enough together that the whole panel, link and all, fits on the screen
@@ -656,18 +660,23 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
     rows.addSwitch(row(0), 'Historical mode', getHistorical, setHistorical, noHistory(battle));
     rows.addSwitch(row(1), 'Skip historical notes', getSkipNotes, setSkipNotes, noHistory(battle));
   });
-  submenu(at.colors, 'Colors and UI assistance', 4, (rows, row, sub, subX) => {
-    rows.addSwitch(row(1), LETTERS, getSideLetters, letters);
-    rows.addSwitch(row(3), NEXT, getNextUnit, setNextUnit);
-    rows.buttonRow(row(2), 'Label colors', 'Choose colors', () => openLabelBox(battle?.labels() ?? labelKinds(), () => battle?.refresh()));
-    sub.add(rows.label(row(0), 'Color filter'));
-    addColorChoice(scene, sub, subX + sliderX, row(0) - 13, w - sliderX - 28, 26); // its list lies over the rest
-  });
-
   const retime = (f: TimeFormat) => {
     setTimeFormat(f);
     battle?.refresh();
   };
+  const alerts = (on: boolean) => {
+    setActionAlert(on);
+    battle?.refresh();
+  };
+  submenu(at.colors, 'Colors and UI', 6, (rows, row, sub, subX) => {
+    rows.addSwitch(row(1), LETTERS, getSideLetters, letters);
+    rows.addSwitch(row(3), NEXT, getNextUnit, setNextUnit);
+    rows.addSwitch(row(4), ALERT, getActionAlert, alerts);
+    rows.pickRow(row(5), 'Time format', TIME_CHOICES, getTimeFormat, retime);
+    rows.buttonRow(row(2), 'Label colors', 'Choose colors', () => openLabelBox(battle?.labels() ?? labelKinds(), () => battle?.refresh()));
+    sub.add(rows.label(row(0), 'Color filter'));
+    addColorChoice(scene, sub, subX + sliderX, row(0) - 13, w - sliderX - 28, 26); // its list lies over the rest
+  });
   const chooseButton = (cy: number, fn: () => void) => makeButton(scene, x + sliderX, cy - 13, 80, 26, 'Choose', fn, { fontSize: 13 });
 
   const styleValue = valueText(at.style);
@@ -720,7 +729,6 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
       },
     }),
   ]);
-  pickRow(at.time, 'Time format', TIME_CHOICES, getTimeFormat, retime);
 
   // the advanced rules: a list of them beside the panel, each with its own tick box
   const rulesValue = valueText(at.rules);
@@ -969,10 +977,19 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
         });
       };
       page.add(makeButton(scene, control, row(3) - 28, right - control, 56, TERRAIN_NAMES[getTerrainStyle()], chooseTerrain, { fontSize: 19 }));
-      words(row(4), 'Time format', TIME_CHOICES, getTimeFormat, (f) => {
-        setTimeFormat(f);
-        battle?.refresh();
+      label(row(4), 'Unit text duration');
+      const lasts = value(row(4));
+      const tell = () => lasts.setText(`${getUnitTextSeconds()}s`);
+      const unitText = makeSlider(scene, 0, 0, (right - control - 110) / K, {
+        get: unitTextOnSlider,
+        set: (v) => {
+          slideUnitText(v);
+          tell();
+        },
+        reach: 46,
       });
+      place(control + 16, row(4), K).add(unitText);
+      tell();
       flip(row(6), RECORDS, getPlayRecords, setPlayRecords);
       flip(row(5), 'Phone layout', phoneLayout, (on) => {
         // these options go with the layout they are made for, once this tap is done with them
@@ -982,7 +999,7 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
         });
       });
     },
-    // and what helps with telling things apart: "Colors and UI assistance" on a computer
+    // and what helps with telling things apart: "Colors and UI" on a computer
     Colors: () => {
       label(row(0), 'Color filter');
       flip(row(1), LETTERS, getSideLetters, (on) => {
@@ -993,19 +1010,14 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
       page.add(makeButton(scene, control, row(2) - 28, right - control, 56, 'Choose', () => openLabelBox(battle?.labels() ?? labelKinds(), () => battle?.refresh()), { fontSize: 19 }));
       flip(row(3), 'Screen shake', getScreenShake, setScreenShake);
       flip(row(4), NEXT, getNextUnit, setNextUnit);
-      label(row(5), 'Unit text duration');
-      const lasts = value(row(5));
-      const tell = () => lasts.setText(`${getUnitTextSeconds()}s`);
-      const unitText = makeSlider(scene, 0, 0, (right - control - 110) / K, {
-        get: unitTextOnSlider,
-        set: (v) => {
-          slideUnitText(v);
-          tell();
-        },
-        reach: 46,
+      flip(row(5), ALERT, getActionAlert, (on) => {
+        setActionAlert(on);
+        battle?.refresh();
       });
-      place(control + 16, row(5), K).add(unitText);
-      tell();
+      words(row(6), 'Time format', TIME_CHOICES, getTimeFormat, (f) => {
+        setTimeFormat(f);
+        battle?.refresh();
+      });
       addColorChoice(scene, page, control, row(0) - 28, right - control, 56, 1.45); // last, for its list lies over the rest
     },
     Rules: () => {
@@ -1050,7 +1062,7 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
     Sound: () => 4,
     Dialog: () => 7,
     Game: () => 7,
-    Colors: () => 5,
+    Colors: () => 7,
     Rules: () => (ruleCount() * ruleStep()) / ROW + (fixed ? 0.9 : 0.4),
     Extras: () => (battle ? 4 : 3),
   };

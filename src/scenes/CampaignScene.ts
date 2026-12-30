@@ -39,7 +39,7 @@ import { unfinishedBattle } from '../saves';
 import { dropBattle, startBattle } from './resume';
 import { onAction } from '../ui/controls';
 import { startOrAsk } from '../ui/giveUp';
-import { SIDE, sideIn, type NamesSides } from '../engine/sides';
+import { enterEra, SIDE, sideIn, type NamesSides } from '../engine/sides';
 import { SIDES, FIRST, SECOND, isSide, bareSideIn, sidesWithIn } from '../engine/sides';
 
 /** Banner colour when no side is the player's. */
@@ -117,6 +117,7 @@ export class CampaignScene extends Phaser.Scene {
   create(data?: { ending?: boolean; pick?: string; results?: boolean }) {
     const c = getCampaign();
     if (!c) return void this.scene.start('campaigns');
+    enterEra(planSide(c));
     // one begun before it was taken off the menu waits in the save
     if (notOffered(c.plan)) return void this.scene.start('campaigns', { plan: c.plan });
     this.reading = false;

@@ -41,19 +41,16 @@ const theWar = async (game: Game) => {
 
 test('the whole war goes on from one campaign to the next', async ({ game }) => theWar(game));
 
-/** Only the campaigns on offer are in the list: the Army of the Potomac's for the Union, the Army of Northern Virginia's for the Confederacy. */
+/** Only the campaigns on offer are in the list: the Army of the Potomac's and the Army of Northern Virginia's, for both sides together. */
 const offered = async (game: Game, phone: boolean) => {
   test.skip(!notOffered('war'), 'every campaign is offered');
   await game.press('Play game');
   await game.press('Campaigns');
   await game.at('campaigns');
-  await game.press('Union');
-  for (const name of [/^Sherman and Thomas/, /^The Whole War/, /^Army of Northern Virginia I\b/]) expect(await game.shows(name)).toBe(false);
+  for (const name of [/^Sherman and Thomas/, /^The Whole War/, /^Army of Tennessee I\b/]) expect(await game.shows(name)).toBe(false);
   await game.press(/^Army of the Potomac I\b/);
   await game.sees('Lead the Union');
   if (phone) await game.press('Campaigns');
-  await game.press('Confederate');
-  for (const name of [/^Army of Tennessee I\b/, /^The Whole War/, /^Army of the Potomac I\b/]) expect(await game.shows(name)).toBe(false);
   await game.press(/^Army of Northern Virginia I\b/);
   await game.sees('Lead the Confederacy');
 };

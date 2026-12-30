@@ -90,8 +90,17 @@ export function setNextUnit(on: boolean) {
   keep('nextUnit', on);
 }
 
+/** The ! on every unit that waits for an order: all through the turn, or only once the player has tried to end it with some left. */
+let actionAlert = false;
+export const getActionAlert = (): boolean => actionAlert;
+
+export function setActionAlert(on: boolean) {
+  actionAlert = on;
+  keep('actionAlert', on);
+}
+
 /** All that the look of the units on the map depends on. */
-export const unitLook = (): string => `${unitStyle} ${unitMotion} ${sideLetters}`;
+export const unitLook = (): string => `${unitStyle} ${unitMotion} ${sideLetters} ${actionAlert}`;
 
 const USUAL_GROUND: TerrainStyle = 'realistic';
 let terrainStyle: TerrainStyle = USUAL_GROUND;
@@ -478,6 +487,7 @@ export function reloadOptions() {
   unitMotion = flag('unitMotion', true);
   sideLetters = flag('sideLetters', false);
   nextUnit = flag('nextUnit', true);
+  actionAlert = flag('actionAlert', false);
   terrainStyle = TERRAIN_STYLES.find((s) => s === kept[GROUND_KEPT]) ?? USUAL_GROUND;
   historical = flag('historical', false);
   annihilation = flag('annihilation', false);
