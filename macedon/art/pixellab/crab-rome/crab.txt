@@ -1,0 +1,14 @@
+Roman senator crab
+==================
+
+Made with PixelLab (edit_image) from the red crab's three pictures, uncivil/src/assets/crab: the same poses in the same places, so that
+the engine can show any of them. In use as macedon/src/assets/crab-rome/*.png, unchanged.
+
+What was asked for: "a giant Roman senator crab: it wears a white woollen toga with a broad purple stripe draped across its shell and over
+one shoulder, and a green laurel wreath on top of its shell. Its shell, claws and legs are smooth terracotta red, a gold ring on one claw.
+No khaki armor. Keep exactly the same pose, silhouette, size, position, pixel art style and dark outline." For the laser: "Keep the
+glowing blue eyes and the blue lightning crackling over it."
+
+  poses.png     384x256, four frames of 192x128: standing, scuttling, striking, hurt
+  portrait.png  256x256, for the speech box
+  laser.png     256x256, charging its laser eyes

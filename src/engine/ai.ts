@@ -676,10 +676,33 @@ function changeHorses(state: GameState, u: Unit): UnitAction | null {
 const MINDS_TAKING = 0.4;
 const MINDS_HOLDING = 0.5;
 
+/** How many of its men each tile of a breach lets through before the hole has to be wider, and how wide it ever has to be. */
+const MEN_A_BREACH = 3;
+const WIDE_BREACH = 3;
+
+/**
+ * Whether the hole in the wall in front of a unit that throws is wide enough: there is one, with a tile for every MEN_A_BREACH units of its
+ * side that are close by and still outside. Then its stones are better spent on whoever stands behind it.
+ */
+function breachWide(state: GameState, u: Unit): boolean {
+  const holes = tilesWithin(state, u, UNIT_STATS[u.type].maxRange + 1).filter((p) => terrainAt(state, p.x, p.y) === 'breach');
+  if (!holes.length) return false;
+  const near = state.units.filter((v) => v.side === u.side && !v.routed && (UNIT_STATS[v.type].canCapture || v.carries) && holes.some((p) => manhattan(v, p) <= UNIT_STATS[v.type].move + 1));
+  const foot = near.find((v) => !v.carries)?.type;
+  const goals = state.objectives.filter((o) => o.capturedBy === u.side && o.owner !== u.side);
+  // whoever is nearer to what they are after than the hole is has come through it
+  const field = foot && goals.length ? distanceField(state, foot, goals) : null;
+  const far = (p: Point) => field?.get(key(p.x, p.y)) ?? Infinity;
+  const door = Math.min(...holes.map(far));
+  const outside = near.filter((v) => v.carries || !field || far(v) >= door).length;
+  return holes.length >= Math.min(WIDE_BREACH, Math.ceil(outside / MEN_A_BREACH));
+}
+
 /**
  * A siege (works.ts). What can batter a wall goes for the weakest wall in the battle and batters it: every ram on the same
  * tile, so that one breach is made soon and not three late. A ship with troops aboard lands them where they can walk from
- * to what they are after, by the shortest way; until there is such a place it keeps out of reach where it is.
+ * to what they are after, by the shortest way; until there is such a place it keeps out of reach where it is. What throws stones
+ * leaves the wall alone once the hole in it is wide enough, as long as it has somebody worth a stone in range.
  */
 function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAction; goto?: Point[] } | null {
   const free = (p: Point) => (unitAt(state, p.x, p.y)?.id ?? u.id) === u.id;
@@ -715,8 +738,12 @@ function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAc
     return { action: { unitId: u.id, to: next ? { x: next.x, y: next.y } : { x: u.x, y: u.y }, then: 'wait' } };
   }
   if (!can(u.type, 'batters') || !state.scenario.walls || state.scenario.walls.side === u.side) return null; // the engines of a city throw at whoever comes
-  // what throws stones stays where it is and throws: moving would cost it the throw, and take it up to the men on the wall
   const { maxRange, indirect } = UNIT_STATS[u.type];
+  if (indirect && breachWide(state, u)) {
+    const shot = bestAction(state, u, undefined, undefined, { x: u.x, y: u.y });
+    if (shot?.then === 'attack') return { action: shot };
+  }
+  // what throws stones stays where it is and throws: moving would cost it the throw, and take it up to the men on the wall
   let hit: { from: Point; at: Point; left: number } | null = null;
   for (const from of indirect ? [{ x: u.x, y: u.y }] : stands)
     for (const at of workTiles(state, u, from, 'batter')) {

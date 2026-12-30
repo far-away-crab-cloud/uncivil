@@ -7,12 +7,42 @@ import { shake } from './shake';
 import { touching } from './touch';
 import { dialogPanel, plaque } from './widgets';
 import { pick } from './pick';
-import { CRAB_ART, CRAB_BALLAD, CRAB_COMMANDERS, CRAB_CORPS, CRAB_JOKES, CRAB_LINES, CRAB_METAL, CRAB_NAME, CRAB_RISING, CRAB_TRIUMPH, CRAB_UNITS, CRAB_WARNINGS, CRABS } from '@setting/ui/crab';
-import { onEra } from '../engine/sides';
+import { CRABS } from '@setting/ui/crab';
+import type { CrabFacts } from './crabFacts';
 
-// What it looks like and what is said, by it and of it, is the war's own.
-export * from '@setting/ui/crab';
-export { pick };
+// What it looks like and what is said, by it and of it, is the era's own.
+export { CRABS, pick };
+let now: CrabFacts = CRABS[0];
+export let {
+  CRAB_NAME,
+  CRAB_SHELL,
+  CRAB_METAL,
+  CRAB_CHARGING,
+  CRAB_FIRING,
+  CRAB_UNITS,
+  CRAB_CORPS,
+  CRAB_COMMANDERS,
+  CRAB_JOKES,
+  COMMANDER_CRAB_GONE,
+  COMMANDER_BACK_TO_WAR,
+  COMMANDER_RUDE_CRAB,
+  COMMANDER_CRAB_LINES,
+  crabHeadline,
+  CRAB_DECKS,
+  crabStory,
+  crabWitnesses,
+  crabClaimHeadline,
+  CRAB_CLAIM_DECKS,
+  crabClaimStory,
+  CRAB_RISING,
+  CRAB_LINES,
+  CRAB_WARNINGS,
+  CRAB_BALLAD,
+  CRAB_TRIUMPH,
+  CRAB_DYING,
+  CRAB_BIOS,
+  CRAB_HEARTS,
+} = now;
 
 /**
  * The giant crab's four poses: standing, scuttling, striking, hurt. Each is drawn 128 pixels square in a frame
@@ -66,21 +96,62 @@ export const CRAB_FX_FRAMES = {
 } as const;
 
 /** The names its pictures go by. Every crab has its own, or a battle of one era would show the crab of another. */
-export function crabKeys(art: typeof CRAB_ART) {
-  const n = CRABS.indexOf(art);
+export function crabKeys(crab: CrabFacts) {
+  const n = CRABS.indexOf(crab);
   const own = n > 0 ? `-${n}` : '';
   return { poses: `giant-crab${own}`, face: `giant-crab-portrait${own}`, laser: `giant-crab-laser${own}` };
 }
 
-/** The crab of the era that is played. */
-const nameCrab = () => ({ poses: CRAB_KEY, face: CRAB_FACE, laser: CRAB_LASER_POSE } = crabKeys(CRAB_ART));
-nameCrab();
-onEra(nameCrab);
+/** Its voice: a slow, grinding growl. */
+const growl = (): Voice => ({ pitch: CRAB_METAL ? 46 : 52, size: 1.3, speed: 0.75, rough: 0.95, seed: 7, crab: true });
+export let CRAB_VOICE = growl();
+
+/**
+ * From now on the crab is that of this era. A screen that may show it says so as it opens, and a battle again when it is taken up from
+ * the main menu. Without an era, where all of them are shown, it is any of them.
+ */
+export function crabOf(era: string | null): void {
+  now = era ? (CRABS.find((c) => c.eras.includes(era)) ?? CRABS[0]) : CRABS[Math.floor(Math.random() * CRABS.length)];
+  ({
+    CRAB_NAME,
+    CRAB_SHELL,
+    CRAB_METAL,
+    CRAB_CHARGING,
+    CRAB_FIRING,
+    CRAB_UNITS,
+    CRAB_CORPS,
+    CRAB_COMMANDERS,
+    CRAB_JOKES,
+    COMMANDER_CRAB_GONE,
+    COMMANDER_BACK_TO_WAR,
+    COMMANDER_RUDE_CRAB,
+    COMMANDER_CRAB_LINES,
+    crabHeadline,
+    CRAB_DECKS,
+    crabStory,
+    crabWitnesses,
+    crabClaimHeadline,
+    CRAB_CLAIM_DECKS,
+    crabClaimStory,
+    CRAB_RISING,
+    CRAB_LINES,
+    CRAB_WARNINGS,
+    CRAB_BALLAD,
+    CRAB_TRIUMPH,
+    CRAB_DYING,
+    CRAB_BIOS,
+    CRAB_HEARTS,
+  } = now);
+  ({ poses: CRAB_KEY, face: CRAB_FACE, laser: CRAB_LASER_POSE } = crabKeys(now));
+  CRAB_VOICE = growl();
+  unsaid = [];
+}
 
 /** Every crab there is: the main menu shows any of them. */
 export function loadCrab(scene: Phaser.Scene) {
-  for (const art of CRABS) {
-    const { poses, face, laser } = crabKeys(art);
+  for (const crab of CRABS) {
+    const art = crab.CRAB_ART;
+    const { poses, face, laser } = crabKeys(crab);
     if (!scene.textures.exists(poses)) scene.load.spritesheet(poses, art.poses, { frameWidth: CRAB_FRAME_W, frameHeight: CRAB_FRAME });
     if (!scene.textures.exists(face)) scene.load.image(face, art.portrait);
     if (!scene.textures.exists(laser)) scene.load.image(laser, art.laser);
@@ -131,9 +202,6 @@ export function crabLook(c: { id: number; look?: number }): CrabLook {
 
 /** One crab in so many recites its ballad. */
 const BALLAD_ODDS = 1 / 20;
-
-/** Its voice: a slow, grinding growl. */
-export const CRAB_VOICE: Voice = { pitch: CRAB_METAL ? 46 : 52, size: 1.3, speed: 0.75, rough: 0.95, seed: 7, crab: true };
 
 /** The voice for one of the crab's lines: a verse of its ballad is gurgled from beginning to end, other lines only begun. */
 export const crabVoice = (text: string, voice: Voice = CRAB_VOICE): Voice => (CRAB_BALLAD.includes(text) ? { ...voice, whole: true } : voice);
@@ -262,4 +330,4 @@ export function crabCameo(scene: Phaser.Scene, logo?: { left: number; top: numbe
 }
 
 /** Everything it has said, for the quote on its own page. */
-export const CRAB_SAYINGS = [...CRAB_RISING, ...CRAB_LINES, ...CRAB_WARNINGS, ...CRAB_TRIUMPH];
+export const crabSayings = (): string[] => [...CRAB_RISING, ...CRAB_LINES, ...CRAB_WARNINGS, ...CRAB_TRIUMPH];

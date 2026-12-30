@@ -299,14 +299,6 @@ phone layout, colors, keys, **Show all campaign battles** and **Unlock all campa
 Only what a player has changed is kept (`reloadOptions` in `src/ui/settings.ts`), so a new default reaches those who never
 touched the option. **Balance test** is not remembered.
 
-**Send play records** is on unless a player turns it off. When the game is opened (once, as the main menu first shows), when a battle begins, when one that was left is taken up again (**Resume battle**, or a save), and when it ends or is given up with **End battle**, the game posts a
-short record to a Google Form, as the bug reports are sent (`src/playRecord.ts`): the profile's name, a number made up once for that browser,
-the country the computer's clock is set for (found from its time zone in `src/zones.ts`, with no address looked up), the version, the
-campaign, the battle, the side led and how it went, the difficulty and rules, the browser, and at the end the game log and the replay. It shows
-which battles are played, which are left unfinished and how they end. Nothing is sent from a copy run on one's own computer or by the browser
-tests, nor from the balance test or while a replay is watched, nor from the next version at `/next/`. Another war's published game sends its records to the same form, with the war's folder before the version ("macedon 1.1.4 ..."). It is not announced in the Changes box, nor listed in CHANGES.md: the option and its note say what is sent. The form must stay published to
-anyone with the link; if a question of the form is changed, its `entry` number in `src/playRecord.ts` changes with it.
-
 **Always show action alert**, under **Colors and UI**, puts a gold ! on each of your units that can still act, all through your turn. It is off by default: then they get it only once you press End turn while some can still act, and keep it until the turn ends.
 
 **Time format**, under **Colors and UI**, shows times of day as **24H** (17:30, the default) or **12H** (5:30 PM), everywhere but in what people say in words. The battles are written with AM and PM, and `inTime` in `src/ui/settings.ts` turns them into what the player chose.
@@ -393,7 +385,7 @@ one that leaves, and when the last goes, a general on each side has a word about
 bar shows, even if its rule is off: the crabs, in orange from the top, against everyone else, both armies
 together, from the foot. Hovering over it gives the chances ("Everyone else 55% to win"). It weighs the
 crabs' strength, counted double, against both armies' (`crabShare` in `src/ui/evalBar.ts`).
-**Each war brings a crab of its own:** its pictures, name and every word it says or that is said of it are in `ui/crab.ts` of the war's tree, and its boss music in `audio/crabTune.ts`. What it does is the engine's. The ancient game's is a Giant Bronze Enemy Crab, which walks in jerks, creaks, rings when it is hit or its claws snap, and tolls like a great bell when it rises, smashes the ground or falls (`CRAB_METAL`).
+**Each era brings a crab of its own:** its pictures, name and every word it says or that is said of it are in `CRABS` in `ui/crab.ts` of the war's tree (`src/ui/crabFacts.ts` says what one is made of, and `crabOf` in `src/ui/crab.ts` picks it), and its boss music in `audio/crabTune.ts`. What it does is the engine's. Rome's is a Giant Enemy Crab Senator, in a toga, who speaks bad Latin. Alexander's is a Giant Bronze Enemy Crab, which walks in jerks, creaks, rings when it is hit or its claws snap, and tolls like a great bell when it rises, smashes the ground or falls (`CRAB_METAL`).
 
 The crab is too rude to be skipped: its lines, and the commanders' remarks about it, play even with
 Skip dialog on, and then the commanders often complain about its manners.
@@ -459,7 +451,7 @@ The game is then at
 ### Branches and releases
 
 - **Upstream first.** Every change goes into `main`. From there it is carried back, if it is needed, to `v1.x` or to an older branch of a release. A change is made on a release's branch alone only as an exception, where `main` has no use for it (the code it mends is gone there, say), and the pull request says that it is one: anything else made there would be lost in the next version.
-- **`main`** is the next version (its number is in `package.json`). Each time a pull request is merged and `main` passes its tests, the site is published again with `main` in the folder `/next/`, for trying out. The released game beside it does not change. `/next/` keeps its saves, options and offline files apart from the released game's (`src/store.ts`, `ROOM`), sends no play records, and asks search engines to leave it alone. It is all eras in one game (`game/`). Nothing is published at `/macedon/` any more, where Rather Ancient was: `gone/` has the one file left there, which clears the old game out of browsers that kept it for playing without a network.
+- **`main`** is the next version (its number is in `package.json`). Each time a pull request is merged and `main` passes its tests, the site is published again with `main` in the folder `/next/`, for trying out. The released game beside it does not change. `/next/` keeps its saves, options and offline files apart from the released game's (`src/store.ts`, `ROOM`), and asks search engines to leave it alone. It is all eras in one game (`game/`). Nothing is published at `/macedon/` any more, where Rather Ancient was: `gone/` has the one file left there, which clears the old game out of browsers that kept it for playing without a network.
 - **The released game**, at the top of the site, is the GitHub release marked **Latest**. It is built once, when the release is published, and what was built is attached to it (`site.tar.gz`).
 - **Nothing is pushed to `main` or `v1.x` directly.** A change reaches either by a pull request against it, which is tested like any other: a branch on a fork, the tests green, the history in one line. GitHub refuses a push to either.
 - **A release:**
@@ -1147,7 +1139,7 @@ Code in one tree imports code of the other by two names only, `@setting/...` for
 - What cannot be asked that way (the ground's numbers, the two sides now playing, the tunes, how the news arrives) goes with the era. `enterEra` in `src/engine/sides.ts` changes it when a battle, a save or a replay is opened, and `onEra` tells whoever has something to change. `SIDES`, `FIRST`, `SECOND` and `TERRAIN` are therefore not to be copied into a constant when a file is loaded: ask for them when they are needed. `forBoth` makes something for the two sides now playing, `forSidesOf` for those of a battle, and `forEvery` for all.
 - The sheets of flags, medals, standards, narrator's pictures and silhouettes are both wars' sheets joined: run `python game/art/join.py` after changing one of them. The figures stay on a sheet for each era (`SET_SHEETS`). Army style has two choices there, Big heads and NATO counters (`UNIT_STYLES` in `game/src/ui/armySets.ts`), and its window shows the units of the war being played (`kindsOfWar` in `src/war/kindsIn.ts`).
 - **The era that is shown** is chosen at the top left of the main menu and of the screens under Archives and Achievements (`src/ui/eraBox.ts`), and kept with the options. It may be all of them. The box and the tabs have counts. Everything comes from the era's own data: who lived in it and the tabs of People (`crowdsOf` in `src/war/eras.ts`), the levels of Units (`src/war/commands.ts`), its kinds of unit, its tunes (`TUNE_SETS` in each tree's `audio/tuneSets.ts`) and its papers, which are called Dispatches (`archive` in `src/ui/frontPages.ts`). Picking a campaign or a battle plays the tunes of its era, and the main menu opens with the title tunes of any.
-- Each war has a giant crab of its own, and the main menu, left alone, shows any of them (`CRABS` in `ui/crab.ts`).
+- Each era has a giant crab of its own, and the main menu, left alone, shows any of them (`CRABS` in `ui/crab.ts`).
 - `SETTING=game npx vitest run` runs the tests of both wars under it, but for those that count what a game has altogether (`vitest.config.ts`).
 
 **What is asked of a war** is in `src/war/`: what a campaign and a command are (`campaignShape.ts`, `commandShape.ts`), and everything that is worked out the same way for any war from its own lists: which campaigns and battles are offered (`campaigns.ts`), who leads whom (`command.ts`, `forces.ts`, `armyTree.ts`, `armyChart.ts`, `commands.ts`), how many men a unit had (`men.ts`), the weather forecast, the nights, the places named in a text, a battle to the last unit. The lists themselves stay with the war: `uncivil/src/scenario/plans.ts`, `chains.ts`, `menCounts.ts`. A second war is built with `SETTING=<its folder>` (`vite.config.ts`, `vitest.config.ts`), and `tsconfig.macedon.json` checks the engine against Macedon's tree.
@@ -1194,8 +1186,6 @@ src/
   saves.ts         Save files for the campaign and medals, and changing from one profile to another
   randomName.ts    A name for a player who can't think of one
   profiles.ts      Who is playing, and where in the browser their progress is kept
-  playRecord.ts    The record of a battle begun or ended that is sent to the game's maker, unless turned off
-  zones.ts         Which country each time zone is in (written by scripts/make_zones.py)
   audio/           Synthesized music (ABC reader, tune list, arranger, band, player) and sound effects
   scenes/          Phaser scenes: title, battle selection, campaign selection, campaign, battle, units, people, places, music and achievements
   ui/              Drawing (map tiles, counters, figures, portraits, the campaign maps and timeline), theme, buttons, settings
@@ -1239,7 +1229,6 @@ scripts/
   site-shots.ts  Takes the pictures in uncivil/site/shots from the built game
   simulate.ts    Headless AI-vs-AI balance testing
   balance.ts     The same for many battles at a time, with a report on the way
-  make_zones.py  Writes src/zones.ts, the country of each time zone, from the time zone database
 ```
 
 ### Adding a scenario

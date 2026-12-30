@@ -13,7 +13,7 @@ import { drawBackdrop, drawHeading } from '../ui/menu';
 import { enlarge, PHONE_END, phoneEnds, phoneScreen, PHONE_BOTTOM, PHONE_TOP, phoneBar, type PhoneScreen } from '../ui/phoneMenu';
 import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
 import { isDrawn, makePortrait, portraitIds } from '../ui/portraits';
-import { loadCrab, CRAB_SPEAKER } from '../ui/crab';
+import { crabOf, loadCrab, CRAB_SPEAKER } from '../ui/crab';
 import { CARD_MIDDLE, crabPerson, drawnTag, personCard } from '../ui/personCard';
 import { popPage } from '../ui/personPopup';
 import { placeCard } from '../ui/placeCard';
@@ -108,6 +108,7 @@ class ShelfScene extends Phaser.Scene {
   }
 
   create() {
+    crabOf(eraShown());
     this.grid = null;
     this.detail = null;
     this.song = null;

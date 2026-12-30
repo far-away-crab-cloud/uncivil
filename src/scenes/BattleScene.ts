@@ -7,7 +7,7 @@ import { batterOf, WORK_HELP, WORK_LABEL, wallFull, wallLeft, workOptions, workT
 import { mapTexture } from '../ui/mapart';
 import { pitBank } from '../ui/pitBank';
 import { MAX_CRABS, canHitCrab, crabAlive, crabAt, crabById, crabDistance, crabMiddle, crabsInReach, crabTiles, crabTurn, inSmash, liveCrabs, spawnCrab, CRAB_HIT, CRAB_HIT_LUCK, CRAB_HP, CRAB_MISSILE, CRAB_MOVE, CRAB_SIZE, CRAB_SMASH, CRAB_SMASH_LUCK, FIRE_DAMAGE, LASER_DAMAGE, type Burn, type Crab, type CrabHit, type CrabTurn } from '../engine/crab';
-import { crabAnims, CRAB_METAL, CRAB_NAME, COMMANDER_BACK_TO_WAR, COMMANDER_CRAB_GONE, COMMANDER_RUDE_CRAB, crabClaimHeadline, crabClaimStory, crabWitnesses, CRAB_CLAIM_DECKS, crabHeadline, crabStory, CRAB_DECKS, crabLook, pick, COMMANDER_CRAB_LINES, CRAB_ZAP, ZAP, CRAB_CHARGING, CRAB_FIRING, CRAB_FX, CRAB_LASER_POSE, LASER_POSE_SCALE, CRAB_DYING, CRAB_TRIUMPH, CRAB_VOICE, crabVoice, CRAB_FACE, CRAB_FRAME, CRAB_KEY, CRAB_LINES, CRAB_POSE, CRAB_SPEAKER, risingSpeech, verseMs } from '../ui/crab';
+import { crabAnims, crabOf, CRAB_METAL, CRAB_NAME, COMMANDER_BACK_TO_WAR, COMMANDER_CRAB_GONE, COMMANDER_RUDE_CRAB, crabClaimHeadline, crabClaimStory, crabWitnesses, CRAB_CLAIM_DECKS, crabHeadline, crabStory, CRAB_DECKS, crabLook, pick, COMMANDER_CRAB_LINES, CRAB_ZAP, ZAP, CRAB_CHARGING, CRAB_FIRING, CRAB_FX, CRAB_LASER_POSE, LASER_POSE_SCALE, CRAB_DYING, CRAB_TRIUMPH, CRAB_VOICE, crabVoice, CRAB_FACE, CRAB_FRAME, CRAB_KEY, CRAB_LINES, CRAB_POSE, CRAB_SPEAKER, risingSpeech, verseMs } from '../ui/crab';
 import { besideOrdnance, isOut, throwsRocks, volleysLeft, VOLLEYS } from '../engine/ammo';
 import { nextAIAction, settleDesign, settlePlans } from '../engine/ai';
 import { guardTarget } from '../engine/targets';
@@ -110,8 +110,7 @@ import { planOf as campaignPlan, WAR } from '../war/campaigns';
 import { campaignEdge, chooseCampaign, getCampaign, nextBattle, recordBattle, veteransIn, type BattleRecord } from '../campaign';
 import { putBattleAside } from '../profiles';
 import { battleAsSaved, ordersAt, Player, Recorder, turnsOf, type Replay, type StepKind } from '../replay';
-import { keepReplay, replayCode, replayOk } from '../replays';
-import { sendPlayRecord, type Played } from '../playRecord';
+import { keepReplay, replayOk } from '../replays';
 import { watchReplay } from './resume';
 import { veteranStars } from '../engine/veterans';
 import { fallSaid, type Fall } from '../engine/fall';
@@ -149,7 +148,7 @@ import { hasChin, talkingAt } from '../ui/chins';
 import { cutOutMouth } from '../ui/cutoutMouth';
 import { CROP, makeNewspaper, makePortrait } from '../ui/portraits';
 import { shake } from '../ui/shake';
-import { getActionAlert, getBalanceTest, getCommanderOrders, getPlayRecords, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
+import { getActionAlert, getBalanceTest, getCommanderOrders, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
 import { commandLine } from '../war/command';
 import { bonusFor, BONUS_EFFECT, commanderOf, PROMOTION_BONUS, standsFirm, chargeOf, isLeaderless } from '../engine/bonus';
 import { corpsLabel, corpsOf, makeCorpsFlag, type CorpsEntry } from '../ui/corps';
@@ -205,7 +204,8 @@ import { strikeTip } from '../ui/strikeTip';
 import { keyFor, onAction, type Place as PadPlace } from '../ui/controls';
 import { makeStamp } from '../ui/stamp';
 import type { Grid } from '../ui/gamepad';
-import { SIDE, SIDES, sideIn, TheyIn, oneOrManyIn, bareSideIn } from '../engine/sides';
+import { eraOf } from '../war/eras';
+import { enterEra, SIDE, SIDES, sideIn, TheyIn, oneOrManyIn, bareSideIn } from '../engine/sides';
 import { FIRST, SECOND, isSide, forBoth, sidesWithIn } from '../engine/sides';
 import { can } from '../engine/kinds';
 import { COST_KINDS, COST_SHIP, UNIT_LOOKS } from '@setting/ui/unitLooks';
@@ -352,8 +352,6 @@ export class BattleScene extends Phaser.Scene {
   private plan: string = WAR;
   /** A balance test: no dialog or music, the computer at full speed, and the battle starts again when it ends. */
   private testing = false;
-  /** How this battle is being played, for the record of it (playRecord.ts). */
-  private playedAs: Omit<Played, 'state' | 'replay'> = { mode: FIRST };
   /** Writes this battle down for a replay. */
   private recorder: Recorder | null = null;
   /** The replay being shown, if this is not a battle but a replay of one. */
@@ -726,16 +724,14 @@ export class BattleScene extends Phaser.Scene {
     // the difficulty setting is for a battle against the computer, not for watching, two players or the tutorial
     const m = this.playMode;
     this.state.computer = scenario.tutorial ? undefined : isSide(m) ? otherSide(m) : undefined;
+    crabOf(eraOf(scenario.id));
     const startedAs = [this.playMode, this.campaign ? 'campaign' : '', this.annihilation ? 'annihilation' : '', this.advanced.length ? `advanced:${this.advanced.join(',')}` : '', getHistorical() ? 'historical' : ''].filter(Boolean).join(' ');
     noteBattle(this.state, startedAs);
-    this.playedAs = { mode: this.playMode, campaign: this.campaign ? campaignPlan(this.plan).name : undefined, how: startedAs };
     if (this.restore) {
       this.takeUp(this.restore);
       noteFact('loaded from a save');
     }
     this.testing = getBalanceTest() && !this.campaign && !scenario.tutorial;
-    // a battle taken up again from a save says so
-    if (!this.testing) sendPlayRecord(this.restore ? 'resume' : 'start', { state: this.state, ...this.playedAs }, getPlayRecords());
     // a battle from an old save, without its first turns, cannot be replayed
     const soFar = this.restore?.replay;
     if (!scenario.tutorial && !this.testing && (!this.restore || replayOk(soFar))) {
@@ -956,7 +952,6 @@ export class BattleScene extends Phaser.Scene {
         ? ['campaign', { pick: this.battleId }, 'It will not count, and your campaign stays as it was. You can fight this battle again from the start.']
         : ['select', { battle: this.battleId }, 'It will not count, and you cannot come back to it.'];
     const end = () => {
-      if (!this.state.result) this.sendEnd(); // given up
       putBattleAside(null);
       this.scene.start(scene, data);
     };
@@ -1096,7 +1091,9 @@ export class BattleScene extends Phaser.Scene {
   private comeBack() {
     setOwnSide(this.ownSide);
     noteFact('resumed from the main menu');
-    if (!this.testing && !this.player && !this.state.result) sendPlayRecord('resume', { state: this.state, ...this.playedAs }, getPlayRecords());
+    // the menu's screens may have gone to another era meanwhile
+    enterEra(this.state.scenario.firstSide);
+    crabOf(eraOf(this.battleId));
     this.playMusic();
     this.quieten(this.testing);
     this.voiceLabel?.setText(inWords(this.voiceLabelText()));
@@ -2084,15 +2081,6 @@ export class BattleScene extends Phaser.Scene {
     if (/-w\d+$/.test(old)) this.textures.remove(old);
   }
 
-  /** Tell the game's maker how the battle went, or that it was given up, with its log and its replay (playRecord.ts). */
-  private sendEnd() {
-    if (this.testing || this.player) return;
-    const played = { state: this.state, ...this.playedAs };
-    const { recorder } = this;
-    const packed = recorder ? replayCode({ ...recorder.replay, when: recorder.replay.when || Date.now() }) : Promise.resolve(null);
-    void packed.then((replay) => sendPlayRecord('end', { ...played, replay }, getPlayRecords()));
-  }
-
   private async gameOver() {
     if (this.player) return this.replayOver();
     if (this.mode === 'over') return;
@@ -2105,7 +2093,6 @@ export class BattleScene extends Phaser.Scene {
     const left = (s: Side) => shareLeft(this.state, s);
     const record: BattleRecord = { ...res, turn: this.state.turn, left: forBoth(left) };
     if (this.testing) return this.nextTest(record);
-    this.sendEnd();
     const before = this.campaign && getCampaign();
     const unfinished = before && !!nextBattle(before);
     // a battle the giant crab came up in counts for nothing: no medal for a win, and nothing lost by a defeat
@@ -2517,7 +2504,7 @@ export class BattleScene extends Phaser.Scene {
         const s = over?.winner ?? this.state.active;
         const wagons = (this.state.scenario.protect || this.state.scenario.exit) && this.objText.text.split('\n')[1];
         const goal = over ? over.detail : this.objRows.length && !liveCrabs(this.state).length ? [...(wagons ? [wagons] : []), ...this.objRows.map((r, i) => heldBy(r.text.replace(FLAG_GAP, ' '), this.state.objectives[i].owner, getSideLetters(), this.state.scenario)), ...(this.holdText?.text ? [this.holdText.text] : [])].join('   ') : this.objText.text.split('\n★').slice(this.objText.text.includes('\n★') ? 1 : 0).map((t, i, all) => (all.length > 1 || i ? `★${t}` : t)).join('   ');
-        return { title: `${this.turnLabel()}  ·  ${over ? `${sideIn(this.state.scenario, s).name} victory` : mine() ? `${sideIn(this.state.scenario, s).name} to move` : `${TheyIn(this.state.scenario, s)} ${oneOrManyIn(this.state.scenario, s, 'is', 'are')} moving`}`, color: SIDE[s].inkOnBar, goal, time: timeOf(this.state), state: this.state };
+        return { title: `${this.turnLabel()}  ·  ${over ? `${sideIn(this.state.scenario, s).name} victory` : mine() ? `${bareSideIn(this.state.scenario, s)} to move` : `${TheyIn(this.state.scenario, s)} ${oneOrManyIn(this.state.scenario, s, 'is', 'are')} moving`}`, color: SIDE[s].inkOnBar, goal, time: timeOf(this.state), state: this.state };
       },
       canEndTurn: () => this.canEndTurn(),
       canGoBack: () => this.canGoBack,
@@ -4981,7 +4968,7 @@ export class BattleScene extends Phaser.Scene {
     const s = this.state.active;
     // by the name the battle gives the side: the second army is not the same people in every battle of a war
     const named = (side: Side) => sideIn(this.state.scenario, side).name;
-    this.headerText.setText(this.state.result ? `${named(this.state.result.winner)} victory` : `${named(s)} to move`);
+    this.headerText.setText(this.state.result ? `${named(this.state.result.winner)} victory` : `${bareSideIn(this.state.scenario, s)} to move`);
     this.drawHeadPlate(this.state.result?.winner ?? s);
     const ctrl = this.controllers[s] === 'human' ? 'Human' : 'Computer';
     const time = getHistorical() && historicalTime(this.state);

@@ -373,16 +373,6 @@ export function setScreenShake(on: boolean) {
   keep('screenShake', on);
 }
 
-/** Send play records: a short record of each battle as it begins and ends, for the game's maker (playRecord.ts). */
-let playRecords = true;
-
-export const getPlayRecords = (): boolean => playRecords;
-
-export function setPlayRecords(on: boolean) {
-  playRecords = on;
-  keep('playRecords', on);
-}
-
 /** Skip historical notes: historical mode still shows where units really went, without the explanations. */
 let skipNotes = false;
 
@@ -505,7 +495,6 @@ export function reloadOptions() {
   typeDialog = flag('typeDialog', true);
   skipDialog = flag('skipDialog', false);
   skipNotes = flag('skipNotes', false);
-  playRecords = flag('playRecords', true);
   screenShake = flag('screenShake', true);
   dialogSeconds = typeof kept.dialogSeconds === 'number' ? halfSeconds(kept.dialogSeconds) : 4;
   turnSpeed = kept.turnSpeed === 'fast' || kept.turnSpeed === 'instant' ? kept.turnSpeed : 'normal';

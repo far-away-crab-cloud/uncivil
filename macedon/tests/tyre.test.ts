@@ -253,6 +253,28 @@ describe('the computer in a siege', () => {
     }
     expect(first.find((a) => a.unitId === 'm_engines')).toMatchObject({ to: { x: 5, y: 6 }, then: 'work', work: 'batter', at: { x: 8, y: 5 } }); // with a guard on it
   });
+  /** What the engine does with a hole of so many tiles in the wall in front of it, and so many of its side's men waiting outside. */
+  const throwsAt = (map: string[], foes: UnitSpec[], waiting: number) => {
+    const men = Array.from({ length: waiting }, (_, i) => unit(`man${i}`, 'macedon', 'hoplite', 1 + i, 1));
+    const s = small([unit('eng', 'macedon', 'engine', 3, 0), ...men, ...foes], {
+      width: 8, height: 6, map, walls: { strength: 10 },
+      objectives: [{ id: 'o', name: 'The town', x: 0, y: 5, owner: 'persia', capturedBy: 'macedon' }],
+    });
+    for (const u of s.units) if (u.id.startsWith('man')) u.acted = true;
+    return nextAIAction(s);
+  };
+  const HOLE = ['........', '........', 'MMMbMMMM', '........', '........', '........'];
+  it('turns the engine on the units behind the wall once there is a way in', () => {
+    const foes = [unit('foe', 'persia', 'hoplite', 3, 4), unit('foe2', 'persia', 'hoplite', 4, 4)];
+    expect(throwsAt(HOLE, foes, 1)).toMatchObject({ unitId: 'eng', then: 'attack' });
+    expect(throwsAt(HOLE.map((row, y) => (y === 2 ? 'MMMMMMMM' : row)), foes, 1)).toMatchObject({ unitId: 'eng', work: 'batter' });
+  });
+  it('makes the hole wider while more are waiting than it lets through, and goes on with the wall when nobody is in range', () => {
+    const foes = [unit('foe', 'persia', 'hoplite', 3, 4), unit('foe2', 'persia', 'hoplite', 4, 4)];
+    expect(throwsAt(HOLE, foes, 5)).toMatchObject({ unitId: 'eng', work: 'batter' });
+    expect(throwsAt(HOLE.map((row, y) => (y === 2 ? 'MMMbbMMM' : row)), foes, 5)).toMatchObject({ unitId: 'eng', then: 'attack' });
+    expect(throwsAt(HOLE, [unit('foe', 'persia', 'hoplite', 7, 5)], 1)).toMatchObject({ unitId: 'eng', work: 'batter' });
+  });
   it('batters the weakest wall it can reach, and lands where the wall is down', () => {
     const s = small([unit('ram', 'macedon', 'ramship', 3, 0), unit('ship', 'macedon', 'transport', 5, 0, { carries: 'guard' }), unit('g', 'persia', 'hoplite', 3, 3)], {
       objectives: [{ id: 'o', name: 'The town', x: 2, y: 3, owner: 'persia', capturedBy: 'macedon' }],
