@@ -6,7 +6,7 @@
 // goes to make its attack, and whether it does better not to, is still worked out for it alone (ai.ts), with its target in mind.
 
 import { attackRange, coverAt, fights, inBounds, key, manhattan, neighbors, onTarget } from './rules';
-import { holderAt, taskOf, type Staff } from './commander';
+import { firesAt, holderAt, taskOf, type Staff } from './commander';
 import { attackWorth, decides, MATE, outlook, strikes, type Outlook } from './targets';
 import { UNIT_STATS } from './data';
 import { isShooter } from './hits';
@@ -59,7 +59,9 @@ export function planAttacks(state: GameState, side: Side, staff: Staff): Attacks
       const { worth, damage } = attackWorth(o, t, standsAt(state, u, t));
       if (damage > 0) list.set(t, { worth, damage });
     }
-    if (list.size) could.set(u, list);
+    // guns that are to fire at somebody do so, if they can reach him
+    const mark = [...list].filter(([t]) => t.id === firesAt(state, u));
+    if (list.size) could.set(u, mark.length ? new Map(mark) : list);
   }
   const target: Attacks['target'] = {};
   const joint: Attacks['joint'] = {};

@@ -8,7 +8,7 @@ import { seesThrough } from './belief';
 import { AROUND, comingFor, inLine, mannerOf, sum, USUAL } from './commander';
 import { TERRAIN, UNIT_STATS } from './data';
 import { can } from './kinds';
-import { coverAt, dugIn, hasFallen, holdOut, key, manhattan, shareLeft, terrainAt } from './rules';
+import { coverAt, dugIn, hasFallen, holdOut, isBoat, isMortar, key, manhattan, shareLeft, terrainAt } from './rules';
 import { otherSide } from './sides';
 import { getsDown } from './works';
 import type { Design, GameState, Point, Side, Task, Terrain, Unit } from './types';
@@ -1025,6 +1025,54 @@ function hollowOf(look: Look): { ends: [Unit, Unit]; middle: Unit[]; along: (p: 
 }
 const wingAt = (foes: Unit[], end: Unit): Unit[] => foes.filter((e) => manhattan(e, end) <= HOLLOW.wing);
 
+/** The massed battery, in numbers. */
+export const BATTERY = {
+  /** How many guns and how many others it takes, and in how many turns the guns have to be able to fire on average. */
+  guns: 2,
+  army: 5,
+  turns: 2,
+  /** How many enemies in fortifications there are at the least, and within how many tiles of the place: in the open the time it takes only helps him. */
+  works: 2,
+  near: 3,
+  /** How many turns there have to be left, for it takes some. */
+  left: 12,
+  /** An army with an enemy this near to anybody just attacks: to wait then only gives him time. */
+  apart: 3,
+  /** How far from the enemy the others wait. */
+  waits: 4,
+  /** The health that is left at the spot on average when the infantry goes in, and how many of the strongest do. */
+  worn: 60,
+  wave: 4,
+  /** How near to the spot a unit counts as standing there. */
+  around: 1,
+};
+
+/** The guns that go along with an attack: those on wheels, and not at a post. */
+const gunsIn = ({ state, side }: Look): Unit[] =>
+  state.units.filter((u) => u.side === side && !u.routed && UNIT_STATS[u.type].guns && !isBoat(u) && !isMortar(state, u) && u.order.kind === 'attack').sort((a, b) => (a.id < b.id ? -1 : 1));
+
+/** The enemies in fortifications at the place. */
+const inWorks = ({ state, place, foes }: Look): Unit[] => foes.filter((e) => dugIn(state, e) && manhattan(e, place) <= BATTERY.near);
+
+/** Who the guns fire at: the same one until he is gone, then whoever they can reach soonest in the fortifications, near the place, or anybody once those are empty. */
+function markOf(look: Look): { at: Unit; hp: number; soon: number } | undefined {
+  const { state, side, foes, place } = look;
+  const guns = gunsIn(look);
+  if (!guns.length || !foes.length) return undefined;
+  const was = gaveBy(state, side);
+  const soonTo = (e: Unit) => guns.reduce((n, g) => n + Math.max(0, manhattan(g, e) - UNIT_STATS[g.type].maxRange) / Math.max(1, UNIT_STATS[g.type].move), 0) / guns.length;
+  const score = (e: Unit) => soonTo(e) * 3 + coverAt(state, e.x, e.y) + e.hp / 50 + manhattan(e, place) * 0.2;
+  const at = foes.find((e) => guns.some((g) => was?.[g.id]?.as === 'strike' && was[g.id].place === e.id)) ?? (inWorks(look).length ? inWorks(look) : [...foes]).sort((a, b) => score(a) - score(b) || (a.id < b.id ? -1 : 1))[0];
+  const there = foes.filter((e) => manhattan(e, at) <= BATTERY.around);
+  return { at, hp: there.reduce((n, e) => n + e.hp, 0) / there.length, soon: soonTo(at) };
+}
+
+/** Whether a gun of his can fire at the one they are all to fire at. */
+const inRange = (look: Look): boolean => {
+  const mark = markOf(look);
+  return !!mark && gunsIn(look).some((g) => manhattan(g, mark.at) <= UNIT_STATS[g.type].maxRange);
+};
+
 /** Seize the heights, in numbers. */
 export const HEIGHTS = {
   /** How many units on foot and how many tiles of hill it takes, how near to each other those are, and in how many turns the first of them has to be there. */
@@ -1299,6 +1347,35 @@ export const STRATEGIES: Strategy[] = [
       const spot = breachOf(look);
       if (go && !spot) return [];
       return look.force.filter((u) => look.who?.includes(u.id)).map((u) => [u, go ? { place: spot!.at.id, as: 'strike' } : { place: look.place.id, as: 'reserve' }]);
+    },
+  },
+  {
+    // The massed battery: all the guns fire at one spot, and the foot waits until there is a gap to go into
+    id: 'battery',
+    name: 'massed battery',
+    plan: 'take',
+    fits: (look) => {
+      const { state, force, foes, has } = look;
+      const mark = markOf(look);
+      if (!mark || !force.length) return 0;
+      if (has === 'battery') return 0.495;
+      if (state.scenario.turnLimit - state.turn < BATTERY.left) return 0;
+      return inWorks(look).length >= BATTERY.works && gunsIn(look).length >= BATTERY.guns && force.length >= BATTERY.army && mark.soon <= BATTERY.turns && !force.some((u) => off(u, foes) <= BATTERY.apart) ? 0.495 : 0;
+    },
+    begins: (look) => inRange(look) && (markOf(look)?.hp ?? 0) <= BATTERY.worn / look.care,
+    counts: (look) => inRange(look),
+    tasks: (look, go) => {
+      const { state, force, foes } = look;
+      const mark = markOf(look);
+      if (!mark) return [];
+      const fire = gunsIn(look).map((g): [Unit, Task] => [g, { place: mark.at.id, as: 'strike' }]);
+      if (!go) {
+        // close beside the guns, which would not go up alone
+        const given = new Set<string>();
+        return [...fire, ...force.map((u): [Unit, Task] => [u, back(spotFor(state, u, u, UNIT_STATS[u.type].move, given, (p) => Math.abs(off(p, foes) - BATTERY.waits) * 10 + manhattan(p, mark.at)))])];
+      }
+      const wave = strongest(onFoot(force).filter((u) => !leads(state, u))).slice(0, BATTERY.wave);
+      return [...fire, ...wave.map((u): [Unit, Task] => [u, { place: mark.at.id, as: 'strike' }])];
     },
   },
   {

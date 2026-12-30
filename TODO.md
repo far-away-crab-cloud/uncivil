@@ -12,7 +12,7 @@ they come up.
   - Cost a lot to guess wrong, either way: go for the center when it is a trap, and the wings crush you; go for the sides when it is not, and the center does.
   - Not be a pure gamble. There are tells for whoever looks: where the best troops and the riders stand, and whether the middle is thin because he is short of men or because he hides them on the wings. Hard but fun, not a chess engine: whoever wants to learn all 20 tells can, and nobody needs them to enjoy the battle.
 - [ ] **More strategies** ([STRATEGIES.md](STRATEGIES.md), Not in the game yet):
-  - [ ] Massed battery, with the era of Napoleon.
+  - [ ] An army that has to hold all of its objectives (`needsAll`, such as the French at Austerlitz) uses no strategy at all.
   - [ ] Diversion, on top of what a general believes.
   - [ ] Raid on the camp, the wagons or the guns.
   - [ ] Refused flank.

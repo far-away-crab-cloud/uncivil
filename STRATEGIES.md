@@ -111,6 +111,17 @@ A few picked units attack one spot in a trench or wall together, and a second wa
 - **Trigger:** the weakest spot in the fortifications, an enemy there and those next to him, averages 70 health or less. Getting it that low is the artillery's job. The wait limit counts from when the other units are within 2 tiles of an enemy.
 - **Then** both waves attack that one spot, and move on to the next once it is empty.
 
+### Massed battery
+
+Against fortifications. All the guns fire at one spot, and the infantry waits for a gap to attack. Napoleon's method, and what a dug-in line needs: in the open the time it takes only helps the enemy.
+
+- **Fits:** at least 2 enemies in fortifications within 3 tiles of the place, at least 2 guns that go along with the attack, at least 5 other attacking units with no enemy within 3 tiles of any of them, and a target the guns can fire at within 2 turns, on average. It needs at least 12 turns left, because it holds the attack up by 3 or 4. It comes before the assault on fortifications, which is what an army without the guns or the time for this does.
+- **The target:** the enemy in those fortifications whom the guns can reach soonest, preferring one with little cover, low health and a position near the place. They stay on him until he is gone, then pick the next. A named target is worth 15 points more to a gun (`MARKED` in `src/engine/ai.ts`), and guns that can reach him are planned against nobody else (`src/engine/attacks.ts`).
+- **While waiting,** everyone else stands about 4 tiles from the enemy, next to the guns. Without infantry beside them the guns wouldn't go within range: an enemy who could reach a gun counts 2.5 points against a tile, and only 0.5 for a gun with a named target.
+- **Trigger:** a gun can fire at the target, and he and the enemies next to him average 60 health or less. The wait limit counts from when the first gun can fire at him.
+- **Then** the 4 strongest units on foot attack that spot, the rest go for the place, and the guns keep firing at the target.
+- An army that has to hold all of its objectives, like the French at Austerlitz, uses no strategy, so it doesn't use this one either.
+
 ### Reserve strike
 
 The best units stay out of the fight until part of the enemy line is worn down, then attack there together.
@@ -397,7 +408,6 @@ And from game developers:
 
 The original list is all in the game. These are next:
 
-- **Massed battery:** the artillery stands together and fires at one spot for a turn or two, and the infantry waits for a gap to attack. This was Napoleon's method, so it comes with his era.
 - **Diversion:** a few units threaten a second objective convincingly enough that the enemy sends help there, while the real attack goes for the other. It works through what a general believes, and needs a battle with two objectives.
 - **Raid:** light cavalry goes around for the camp, the wagons or the artillery, to make the enemy send units back. It isn't meant to stay.
 - **Refused flank:** the line bends back at the end that is about to be flanked, so it isn't rolled up.
