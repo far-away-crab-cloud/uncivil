@@ -10,7 +10,7 @@ import { GIVE_CUT, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ENVELOP, FEINT, FLANK, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
 import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -893,6 +893,38 @@ describe('The center and one wing', () => {
   });
 });
 
+describe('The reserve behind the wing', () => {
+  const his = (x = 4, y = 1, n = 3) => [...Array.from({ length: n }, (_, i) => u(`c${i}`, THEM, x, y + i, RIDER)), ...[5, 6, 7, 8].map((v, i) => man(`e${i}`, THEM, 4, v))];
+  const army = (foes = his(), more: UnitSpec[] = []) => battle([...Array.from({ length: 8 }, (_, i) => post(`h${i}`, 14, 3 + i)), ...more, ...foes], { objectives: [{ ...camp, x: 15, y: 6 }] });
+
+  it('stands behind the end that is nearest to his riders', () => {
+    const d = design(army());
+    expect(d.strategy).toMatchObject({ id: 'hook', go: false });
+    expect(d.strategy!.who).toHaveLength(2);
+    expect(d.strategy!.who).not.toContain('h0'); // the end of the line stays
+    for (const id of d.strategy!.who!) {
+      const [x, y] = d.tasks[id].place.split(',').map(Number);
+      expect(x).toBeGreaterThan(14);
+      expect(y).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it('strikes the riders who come around, and nobody else', () => {
+    const s = army();
+    design(s);
+    Object.assign(the(s, 'c0'), { x: 15, y: 1 });
+    s.turn = 2;
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'hook', go: true });
+    expect(d.strategy!.who!.map((id) => d.tasks[id])).toEqual([{ place: 'c0', as: 'strike' }, { place: 'c0', as: 'strike' }]);
+  });
+
+  it('is not picked against few riders, or with as many of our own', () => {
+    expect(design(army(his(4, 1, 2))).strategy?.id).not.toBe('hook');
+    expect(design(army(his(), [0, 1].map((i) => ({ ...u(`o${i}`, US, 16, 11 + i, RIDER), order: { kind: 'defend' as const, x: 16, y: 11 + i, radius: 2 } })))).strategy?.id).not.toBe('hook');
+  });
+});
+
 describe('Mobile defense', () => {
   const army = (foes: [number, number][], more: Partial<Scenario> = {}, ours = 6) =>
     battle([...Array.from({ length: ours }, (_, i) => post(`h${i}`, 14, 2 + i)), ...foes.map(([x, y], i) => man(`e${i}`, THEM, x, y))], { objectives: [camp], ...more });
@@ -1039,6 +1071,11 @@ describe('STRATEGIES.md and the game', () => {
     `at least as strong as the enemies, who average more than ${CENTER.worn} health`,
     `the ${['', '', 'half', 'third', 'quarter'][CENTER.wing]} of the army closest to the end`,
     `the strongest ${['', '', 'half', 'third', 'quarter'][CENTER.middle]} of the others`,
+    `at least ${HOOK.riders} cavalry units and at least ${HOOK.more} more than we have, and our line has at least ${HOOK.foot} infantry units`,
+    `a ${['', '', 'half', 'third', 'quarter'][HOOK.share]} of the infantry, the strongest free units, at least 2 and no more than ${HOOK.most}`,
+    `about ${HOOK.behind} tiles behind that end`,
+    `enemy cavalry is within ${HOOK.near} tiles of that end or of the reserve`,
+    `no more than ${HOOK.pack} on the same unit`,
     `at least ${NARROWS.odds} times as strong as ours, and every route from his units to the objectives we defend goes through a gap of ${NARROWS.width} tiles at most, at least ${NARROWS.away} tiles from those objectives`,
     `at least ${NARROWS.ranks} free units for each tile of the gap`,
     `at least ${MOBILE.force} free units, a line ${MOBILE.least} to ${MOBILE.most} times as strong as the enemy's and on average at least as fast as his, and no enemy within ${MOBILE.clear} tiles`,

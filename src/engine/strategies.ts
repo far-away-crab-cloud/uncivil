@@ -930,6 +930,34 @@ function twoSpots(look: Look): { end: Unit; middle: Unit; hp: number; strong: [n
 const wingTo = ({ state, force }: Look, end: Unit): Unit[] =>
   force.filter((u) => !leads(state, u)).sort((a, b) => manhattan(a, end) - manhattan(b, end) || (a.id < b.id ? -1 : 1)).slice(0, Math.ceil(force.length / CENTER.wing));
 
+/** The reserve behind the wing, in numbers. */
+export const HOOK = {
+  /** How many on foot the line has at the least, how many riders the enemy has, and how many more than we. */
+  foot: 6,
+  riders: 3,
+  more: 2,
+  /** One in so many of the line stands behind the wing, and no more of them than so many. */
+  share: 4,
+  most: 3,
+  /** How far behind the end of the line, and how near it or them his riders are when they strike. */
+  behind: 2,
+  near: 3,
+  pack: 2,
+};
+/** The end of our line that his riders will come around, the nearest one to them, and the way back and out from there. */
+function wingEnd(look: Look): { at: Unit; back: Point; out: Point } | undefined {
+  const { state, side, foes, who } = look;
+  const foot = onFoot(oursInLine(state, side)).filter((u) => !who?.includes(u.id));
+  const his = riders(foes);
+  if (foot.length < 2 || !his.length) return undefined;
+  const { row, along, away } = ranks({ ...look, force: foot });
+  const far = (u: Unit) => his.reduce((n, e) => n + manhattan(e, postOf(u)), 0);
+  const [first, last] = [row[0], row[row.length - 1]];
+  const at = far(first) <= far(last) ? first : last;
+  const way = at === first ? -1 : 1;
+  return { at, back: away, out: along({ x: 1, y: 0 }) ? { x: way, y: 0 } : { x: 0, y: way } };
+}
+
 /** The spoiling attack, in numbers. */
 export const SPOIL = {
   /** How many units that can be spared it takes, how near a part of his line is, one in how many of it that is at most, and how many times as strong as it they are. */
@@ -1613,6 +1641,45 @@ export const STRATEGIES: Strategy[] = [
       const sent = [...rest.filter((u) => was?.[u.id]?.as === 'strike'), ...rest.filter((u) => was?.[u.id]?.as !== 'strike')].slice(0, Math.ceil(force.length / CENTER.middle));
       // the others go for the place, and keep the rest of his line busy
       return force.flatMap((u): [Unit, Task][] => (who?.includes(u.id) ? [[u, { place: spots.end.id, as: 'strike' }]] : sent.includes(u) ? [[u, { place: spots.middle.id, as: 'strike' }]] : []));
+    },
+  },
+  {
+    // The reserve behind the wing: some of the best on foot stand behind the end that his riders will come around, and strike them there
+    id: 'hook',
+    name: 'reserve behind the wing',
+    plan: 'keep',
+    early: 'moment',
+    done: true,
+    fits: (look) => {
+      const { state, side, force, foes, has, who } = look;
+      if (state.scenario.walls || !wingEnd(look)) return 0;
+      if (has === 'hook') return force.some((u) => who?.includes(u.id)) ? 0.57 : 0;
+      const [ours, his] = [riders(oursInLine(state, side)).length, riders(foes).length];
+      const foot = onFoot(oursInLine(state, side));
+      return foot.length >= HOOK.foot && onFoot(force).length >= 2 && his >= HOOK.riders && his >= ours + HOOK.more ? 0.57 : 0;
+    },
+    begins: (look) => {
+      const { at } = wingEnd(look)!;
+      const those = look.force.filter((u) => look.who?.includes(u.id));
+      return riders(look.foes).some((e) => manhattan(e, at) <= HOOK.near || off(e, those) <= HOOK.near);
+    },
+    counts: () => false,
+    picks: (look) => {
+      const { state, side, force } = look;
+      const n = Math.max(2, Math.min(HOOK.most, Math.floor(onFoot(oursInLine(state, side)).length / HOOK.share)));
+      // the end itself stays where it is
+      return strongest(onFoot(force).filter((u) => u !== wingEnd(look)!.at && !leads(state, u))).slice(0, n).map((u) => u.id);
+    },
+    tasks: (look, go) => {
+      const { state, force, foes, who } = look;
+      const { at, back: b, out } = wingEnd(look)!;
+      const those = force.filter((u) => who?.includes(u.id));
+      const strike = go ? strikes(those, riders(foes).filter((e) => manhattan(e, at) <= HOOK.near + 1 || off(e, those) <= HOOK.near), HOOK.pack) : [];
+      const sent = new Set(strike.map(([u]) => u));
+      const given = new Set<string>();
+      const post = postOf(at);
+      const to = { x: post.x + b.x * HOOK.behind + out.x, y: post.y + b.y * HOOK.behind + out.y };
+      return [...strike, ...those.filter((u) => !sent.has(u)).map((u): [Unit, Task] => [u, back(spotFor(state, u, to, HOOK.behind, given, (p) => manhattan(p, to)))])];
     },
   },
   {

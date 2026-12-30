@@ -248,6 +248,16 @@ The strongest units attack the middle of the enemy line while a wing attacks one
 - **Not picked** by an army that is strong enough for a [reserve strike](#reserve-strike).
 - **Then** everyone goes for the place.
 
+### Reserve behind the wing
+
+For a defender against much more cavalry. Some of his best infantry stands at an angle behind the end of the line that the cavalry will come around, and attacks it there. Example: Caesar at Pharsalus. (Frontinus, II 3, 22)
+
+- **Fits:** the enemy has at least 3 cavalry units and at least 2 more than we have, and our line has at least 6 infantry units, 2 of them free. Not in a siege.
+- **Which end:** the one closest to the enemy's cavalry. The last unit of the line there stays where it is.
+- **The reserve:** a quarter of the infantry, the strongest free units, at least 2 and no more than 3. They don't change, and a commander who fights in person isn't one of them. They stand about 2 tiles behind that end, a little further out.
+- **Trigger:** enemy cavalry is within 3 tiles of that end or of the reserve. There is no wait limit.
+- **Then** the reserve attacks the cavalry there, no more than 2 on the same unit, and goes back to its place when there is none. The rest of the line holds.
+
 ### Mobile defense
 
 For a defender on open ground. Half of the free units hold the enemy and give ground, and once he has come forward the whole force strikes one part of him together, while he is still fresh. (FM 3-90, 10-2 to 10-4, 10-30 and 10-34)
@@ -368,7 +378,6 @@ For an attacker without the cavalry for pin and flank:
 For a defender who doesn't want to wait for a counterstroke that may never come:
 
 - **Close the gap:** when the enemy has just broken into the line, nearby units attack both sides of the gap in the same turn, before he can settle in. (FM 100-5, 666; FM 3-90, 5-127)
-- **A reserve behind the wing:** against an enemy with much more cavalry, some of the best infantry stands at an angle behind the end the cavalry will come around. Example: Caesar at Pharsalus. (Frontinus, II 3, 22)
 - **Answer to an envelopment:** don't follow him in. Two parts of the army attack his wings, and a third waits opposite the hollow in the middle. (Onasander, XXI 5 to 8)
 
 For sieges, where neither side has a strategy so far:
