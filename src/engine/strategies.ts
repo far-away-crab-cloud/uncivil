@@ -782,6 +782,45 @@ export function narrows({ state, side, foes }: Look): { gap: Point[]; behind: Se
   }
 }
 
+/** Waiting behind the crest, in numbers. */
+export const CREST = {
+  /** How many on foot it takes who have a hill in front of them, how far from their posts it is at most, and how many guns the enemy has at the least (and no fewer than we). */
+  foot: 3,
+  hill: 2,
+  guns: 2,
+  /** How near one of these hills no enemy is yet, how near one he has come up to it, and how near one those are who are struck. */
+  clear: 2,
+  up: 1,
+  near: 2,
+  pack: 3,
+};
+/** Who has a hill in front of him, seen from the enemy, and the tile behind it where no gun reaches him straight on. */
+function crests(look: Look): { u: Unit; hill: Point; to: Point }[] {
+  const { state, force, foes } = look;
+  const foot = onFoot(force).filter((u) => !leads(state, u));
+  if (!foot.length || !foes.length) return [];
+  const { away } = ranks(look);
+  const { width, height } = state.scenario;
+  const given = new Set<string>();
+  return foot.flatMap((u) => {
+    const post = postOf(u);
+    let best: { hill: Point; to: Point; far: number } | undefined;
+    for (let y = Math.max(0, post.y - CREST.hill); y <= Math.min(height - 1, post.y + CREST.hill); y++)
+      for (let x = Math.max(0, post.x - CREST.hill); x <= Math.min(width - 1, post.x + CREST.hill); x++) {
+        const to = { x: x + away.x, y: y + away.y };
+        if (manhattan({ x, y }, post) > CREST.hill || terrainAt(state, x, y) !== 'hill' || to.x < 0 || to.y < 0 || to.x >= width || to.y >= height || given.has(key(to.x, to.y))) continue;
+        const ground = TERRAIN[terrainAt(state, to.x, to.y)];
+        if (terrainAt(state, to.x, to.y) === 'hill' || ground.trap || !isFinite(ground.cost[u.type]) || state.objectives.some((o) => o.x === x && o.y === y)) continue;
+        const far = manhattan(to, post);
+        if (!best || far < best.far) best = { hill: { x, y }, to, far };
+      }
+    if (!best) return [];
+    given.add(key(best.to.x, best.to.y));
+    return [{ u, hill: best.hill, to: best.to }];
+  });
+}
+const gunsOf = (state: GameState, side: Side): number => state.units.filter((u) => u.side === side && UNIT_STATS[u.type].guns).length;
+
 /** The spoiling attack, in numbers. */
 export const SPOIL = {
   /** How many units that can be spared it takes, how near a part of his line is, one in how many of it that is at most, and how many times as strong as it they are. */
@@ -1426,6 +1465,35 @@ export const STRATEGIES: Strategy[] = [
         const near = nearestOf(gap, u)!;
         return [u, back(spotFor(state, u, near, 4, given, (p) => (ground.has(key(p.x, p.y)) ? 0 : 100) + off(p, gap)))];
       })];
+    },
+  },
+  {
+    // Wait behind the crest: the foot stands behind the hills, out of the fire of his guns, and goes for whoever comes up to the top
+    id: 'crest',
+    name: 'wait behind the crest',
+    plan: 'keep',
+    early: 'start',
+    done: true,
+    fits: (look) => {
+      const { state, side, foes, has } = look;
+      if (state.scenario.walls) return 0;
+      const ours = crests(look);
+      const hills = ours.map((c) => c.hill);
+      if (has === 'crest') return ours.length && (!state.designs?.[side]?.strategy?.go || foes.some((e) => off(e, hills) <= CREST.near)) ? 0.58 : 0;
+      return ours.length >= CREST.foot && gunsOf(state, otherSide(side)) >= Math.max(CREST.guns, gunsOf(state, side)) && !foes.some((e) => off(e, hills) <= CREST.clear) ? 0.58 : 0;
+    },
+    begins: (look) => {
+      const hills = crests(look).map((c) => c.hill);
+      return look.foes.some((e) => off(e, hills) <= CREST.up);
+    },
+    counts: () => false,
+    tasks: (look, go) => {
+      const ours = crests(look);
+      const hills = ours.map((c) => c.hill);
+      const strike = go ? strikes(ours.map((c) => c.u), look.foes.filter((e) => off(e, hills) <= CREST.near), CREST.pack) : [];
+      const sent = new Set(strike.map(([u]) => u));
+      // the guns, the riders and the light ones without a hill stay where they are, and wear him down as he comes
+      return [...strike, ...ours.filter((c) => !sent.has(c.u)).map((c): [Unit, Task] => [c.u, back(c.to)])];
     },
   },
   {

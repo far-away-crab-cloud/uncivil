@@ -23,7 +23,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - A side that must hold all of its objectives uses none of them. When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that don't hold back units on foot: pin and flank, and the breakthrough. A second phase that has already started continues.
 - A defender's free units include those ordered to attack and those ordered to hold until a certain turn.
 - In historical mode (Options, Historical) units keep the orders the battle gave them, whatever the strategy: nobody leaves a post for pin and flank, and there is no counterstroke.
-- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows and spoiling attack, and also a strike at a river crossing once its trigger is met. Units with a role in one of these aren't called away to help elsewhere.
+- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows, wait behind the crest and spoiling attack, and also a strike at a river crossing once its trigger is met. Units with a role in one of these aren't called away to help elsewhere.
 - To add a strategy, add an entry to the list, a section here with the same name, its numbers in the test's list of facts, and two tests on an open field: one where it fits and one where it doesn't.
 
 ## What a general believes
@@ -234,6 +234,17 @@ For a much weaker defender. His best infantry fills the only way through, a pass
 - **The others** stand close behind the gap, on our side of it.
 - **Ends** when there is a way around, for example when an enemy has got through.
 
+### Wait behind the crest
+
+The infantry stands behind the hills, where the enemy's guns can't hit it, and attacks whoever comes up to the top. Wellington's way. (Jomini, second appendix; FM 3-90, 9-101 to 9-104)
+
+- **Fits:** the enemy has at least 2 guns and no fewer than we have, at least 3 of our free infantry units have a hill within 2 tiles of their posts to stand behind, and no enemy is within 2 tiles of those hills yet. An army with more guns than the enemy does better on top. Not in a siege, not for units in fortifications, and not behind a hill that is an objective itself.
+- **The infantry:** one unit on the tile right behind each hill, seen from the enemy. A commander who fights in person stays at his post.
+- **The others,** guns and cavalry too, stay at their posts and wear the enemy down as he comes.
+- **Trigger:** an enemy is on one of those hills or next to one.
+- **Then** the infantry attacks the enemies within 2 tiles of the hills, no more than 3 on the same one. Whoever has nobody to attack stays behind his hill.
+- **Ends** when no enemy is near the hills any more. That doesn't count as a failure, and the infantry can wait there again.
+
 ### Spoiling attack
 
 For a defender. It hits an army that is still assembling, before that army is ready, then goes back to its posts.
@@ -342,7 +353,6 @@ Ideas from the parts of the books that hadn't been read before. None is built or
 
 For a defender:
 
-- **Wait behind the crest:** good infantry stands behind the top of a hill, out of sight and out of fire. Skirmishers and guns in front wear the attackers down, and when they reach the top, tired, the infantry fires once and charges. Wellington's way. (Jomini, second appendix; FM 3-90, 9-101 to 9-104)
 - **Hold the crossings lightly:** a few units at each ford or pass, and half of the army where the roads behind them meet, ready to hit whoever comes over. It needs about double his number there, and fails when there are too many ways in. It is where to stand before a strike at a river crossing. (Jomini, XXVIII; Clausewitz, VI 18; both mean campaigns)
 - **Strike him as he goes past:** the army stands together beside the enemy's way to the objective. If he marches on, all of it attacks his flank at once. Clausewitz admits that real cases are hard to find. (VI 28; he means campaigns)
 - **Meet him as he comes out:** the army waits behind a wood or hills that can only be crossed on a few roads, and attacks the first to come out. The river strike without a river. (Clausewitz, VI 21)
