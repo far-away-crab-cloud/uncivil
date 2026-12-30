@@ -192,6 +192,24 @@ describe('A commander who fights in person', () => {
   });
 });
 
+describe('A rider who has come round and finds no room beside the enemy on the place', () => {
+  const full = (beside: number) => {
+    const ring = [[19, 6], [21, 6], [20, 5], [20, 7]].slice(0, beside).map(([x, y], i) => man(`b${i}`, US, x, y));
+    const s = battle([guard('last', 20, 6), guard('other', 22, 7), ...ring, u('late', US, 19, 8, RIDER)]);
+    s.designs = { [US]: { turn: 1, plan: 'take', main: 'hill', go: true, since: 1, sent: 0, tasks: { late: { place: 'hill', as: 'flank' } }, strategy: { id: 'flank', go: true, since: 1 } } };
+    for (const v of s.units) v.acted = v.id !== 'late';
+    return nextAIAction(s);
+  };
+
+  it('fights somebody else around it and does not stand and wait', () => {
+    expect(full(4)).toMatchObject({ unitId: 'late', then: 'attack', targetId: 'other' });
+  });
+
+  it('goes for the one on the place while there is room', () => {
+    expect(full(3)).toMatchObject({ unitId: 'late', then: 'attack', targetId: 'last' });
+  });
+});
+
 describe('STRATEGIES.md and the game', () => {
   const book = readFileSync('STRATEGIES.md', 'utf8').replace(/\r\n/g, '\n');
 
