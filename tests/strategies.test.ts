@@ -3,13 +3,14 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
-import { AROUND, USUAL } from '../src/engine/commander';
+import { AROUND, LURE, mannerOf, USUAL } from '../src/engine/commander';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { COUNTER, FLANK, LONGER, RESERVE, STAY_BEHIND, STRATEGIES } from '../src/engine/strategies';
+import { COUNTER, FLANK, LONGER, MIDDLE, RESERVE, STAY_BEHIND, STRATEGIES } from '../src/engine/strategies';
 import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
+import { MANNERS } from '@setting/scenario/manners';
 import { ROSTER_ORDER } from '@setting/units';
 import { field, the, u } from './field';
 
@@ -74,8 +75,8 @@ describe('Pin and flank', () => {
   it('is named in the orders of the commander', () => {
     const s = battle([...foot(3), ...riders(3, 11), ...line(14)]);
     const d = design(s);
-    expect(orderLine(s, US, d)).toBe(`${SIDE[US].name} commander: ${d.go ? 'take' : 'gather for'} hill. Strategy: pin and flank (5 to attack, 3 to flank later)`);
-    expect([orderWord(d, d.tasks.r0), orderWord({ ...d, strategy: { id: 'flank', go: true, since: 1 } }, d.tasks.r0)]).toEqual(['Gather', 'Flank']);
+    expect(orderLine(s, US, d)).toBe(`${SIDE[US].name} commander: ${d.go ? 'take' : 'assemble for'} hill. Strategy: pin and flank (5 to attack, 3 to flank later)`);
+    expect([orderWord(d, d.tasks.r0), orderWord({ ...d, strategy: { id: 'flank', go: true, since: 1 } }, d.tasks.r0)]).toEqual(['Assemble', 'Flank']);
   });
 });
 
@@ -114,6 +115,45 @@ describe('Pin and flank, for those with a post', () => {
     const camp = { id: 'camp', name: 'camp', x: 1, y: 0, owner: US, capturedBy: THEM };
     const { tasks } = design(battle([...foot(8), ...riders(8, 11), ...north, ...line(14)], { objectives: [hill, camp] }));
     expect(['n0', 'n1', 'n2'].filter((id) => !tasks[id])).toHaveLength(1);
+  });
+});
+
+describe('Breaking through the middle', () => {
+  // from the top of the map to the bottom, two thick but for one spot
+  const wall = [0, 2, 4, 6, 8, 10, 12].flatMap((y) => [guard(`w${y}`, 14, y), ...(y === 4 ? [] : [guard(`v${y}`, 15, y)])]);
+  const strong = [2, 3, 4, 5].map((y) => man(`s${y}`, US, 12, y));
+  const weak = [0, 1, 2].map((i) => u(`r${i}`, US, 9, 3 + i, RIDER, 60 + i));
+  const army = (more: UnitSpec[] = []) => battle([...strong, ...weak, ...wall, guard('last', 20, 6), ...more]);
+
+  it('is picked for a line that nobody can get around, and goes for the thin spot', () => {
+    const { strategy, tasks } = design(army());
+    expect(strategy).toMatchObject({ id: 'middle', go: false, who: ['s2', 's3', 's4', 's5'] });
+    expect(['r0', 'r1', 'r2'].map((id) => tasks[id].as)).toEqual(['flank', 'flank', 'flank']);
+  });
+
+  it('is not picked where there is a way around', () => {
+    expect(design(battle([...strong, ...weak, ...line(14)])).strategy?.id).not.toBe('middle');
+  });
+
+  it('sends the riders through once the spot is worn', () => {
+    const s = army();
+    for (const e of s.units) if (e.side === THEM) e.hp = 50;
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'middle', go: true });
+    expect(orderWord(d, d.tasks.r0)).toBe('Break through');
+  });
+});
+
+describe('A general who is sure of himself', () => {
+  const sure = (id: string | undefined, more: UnitSpec[] = []) =>
+    battle([...foot(3), ...riders(5, 11), ...more, u('lone', THEM, 9, 12, RIDER), guard('last', 20, 6)], id ? { chief: { [US]: id } } : {});
+  const chasers = (s: GameState) => Object.values(design(s).tasks).filter((t) => t.as === 'strike' && t.place === 'lone').length;
+  const known = Object.keys(MANNERS).find((id) => MANNERS[id].confidence);
+
+  it.runIf(known)('asks for lower odds the more he outnumbers the enemy, and rides after a bait', () => {
+    expect(mannerOf(sure(known), US).odds).toBeLessThan(USUAL.odds);
+    expect(chasers(sure(known))).toBeGreaterThanOrEqual(LURE.pack);
+    expect(chasers(sure(undefined))).toBe(0);
   });
 });
 
@@ -226,6 +266,12 @@ describe('STRATEGIES.md and the game', () => {
     `a tile within ${FLANK.near} of an enemy counts as ${FLANK.way.near} tiles longer, ${FLANK.way.pinned} where he is pinned, and the one he stands on ${FLANK.way.on}`,
     `within ${FLANK.apart} tiles of each other (each tile more costs ${FLANK.straying} points)`,
     `is worth ${FLANK.early} points less to the riders`,
+    `at least ${MIDDLE.wedge + MIDDLE.riders} units that go for the place, ${MIDDLE.riders} of them riders`,
+    `the ${MIDDLE.wedge} are ${MIDDLE.odds} times as strong as an enemy there and those within ${MIDDLE.stretch} tiles of him`,
+    `at that spot have ${MIDDLE.worn} health or less`,
+    `the ${MIDDLE.bait} lightest units of riders`,
+    `more than ${LURE.apart} tiles away from their foot`,
+    `${LURE.pack} units for each and more the more he outnumbers him, if they are within ${LURE.reach} tiles`,
     `${RESERVE.army} units or more that go for the place`,
     `one unit in ${RESERVE.share}, the strongest`,
     `have ${RESERVE.worn} health or less on average`,

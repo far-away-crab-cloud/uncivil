@@ -34,7 +34,7 @@ What each unit does is still scored tile by tile, below, with its task in mind: 
 
 - **The orders written into a battle come first.** Only units with an `attack` order get a task. That is also the order of a unit that has none written down.
 - **It is nobody on the map.** The unit of a commander on the field gets its task like any other, and nothing changes here when he falls.
-- **A general's way of fighting** (`Manner`: odds, patience, losses, reserve) is in `scenario/manners.ts` of each war, and a battle names who leads in `chief`. So far McClellan at Antietam, and Hood at Atlanta, Jonesborough and Franklin.
+- **A general's way of fighting** (`Manner`: odds, patience, losses, reserve, confidence) is in `scenario/manners.ts` of each war, and a battle names who leads in `chief`. So far McClellan at Antietam, Hood at Atlanta, Jonesborough and Franklin, and Darius at Issus and Gaugamela.
 - **Every side has one** (`planOf`). Four more kinds of plan than taking a place:
   - **keep:** nothing to take, or a city with a wall. The posts of the battle are the plan, and `answer`, below, is what he adds.
   - **fight:** no place to take or to keep, a chase, or a fight to the end. Everyone goes for the nearest enemy (`meet`). Those who are ahead wait for the rest for as long as the general has patience, unless the enemy is upon them or getting away.

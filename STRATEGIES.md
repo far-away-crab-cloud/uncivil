@@ -29,6 +29,19 @@ The foot attacks the enemy's line and holds it there. The riders wait behind the
 - **Both ends:** each unit of riders goes around whichever end is the shorter way for it. With riders on both wings, that closes on the enemy from two sides, like a pincer.
 - **A commander who rides** goes with them, and moves last of them.
 
+### Break through the middle
+
+The strongest units go in together where the enemy's line is thinnest, and the riders go through behind them. For a line that nobody can get around, because it reaches from one edge of the map to the other, or its ends rest on water or hills.
+
+- **Fits:** at least 6 units that go for the place, 2 of them riders who are not among the 4 who go in, no way around either end of his line, and a thin spot in it: the 4 are 1.5 times as strong as an enemy there and those within 2 tiles of him. It comes before pin and flank.
+- **Who goes in:** the strongest 4 on foot, or of all if there are fewer on foot, the same ones all through. A commander who fights in person rides through behind them. They stay with one spot until nobody is left there.
+- **The moment:** the enemies at that spot have 60 health or less on average, or the one they went for is gone. The turns of waiting count from when the first of the 4 is within 2 tiles of an enemy.
+- **Then** the riders go for the place, by the way that keeps them farthest from the enemy (as in pin and flank), and the strongest go on to it as well.
+- **The bait:** against a general who is sure of himself, the 2 lightest units of riders go off around the end of his line at once, to draw his riders after them. A commander who fights in person is never bait.
+- **Nobody sits it out,** as in pin and flank.
+
+A general who is **sure of himself** (`confidence` in a `Manner`; Darius) reckons with his numbers: when he is 1.3 times as strong as the enemy, he asks for that much lower odds. And when riders of the enemy come more than 3 tiles away from their foot, he sends his own after them, 2 units for each and more the more he outnumbers him, if they are within 8 tiles and have no enemy beside them. A player can bait him too.
+
 ### Reserve strike
 
 The best units stay out of the fight until a part of the enemy's line is worn, and go in there together.
@@ -87,14 +100,18 @@ And from the makers of games:
 The most useful first. Each with when it fits, when it does not, and how it could work here.
 
 1. **Oblique order.** One wing, made stronger, goes in, and the other hangs back out of reach. Leuctra. *Fits* a smaller army with some very good units. *Not* against one with many riders, who get around the wing that hangs back. *Here:* the far half gathers while the near half goes in.
-2. **Break through the middle.** The strongest units go together at the thinnest stretch of the line, and the riders go through the gap. Alexander made his own at Gaugamela: he rode off to his right until the Persian left followed him and a gap opened, and drove a wedge into it, straight at Darius. So it may begin with a bait: a few riders draw a wing out. To fall for it takes a general who is too sure of himself: a trait to add to `Manner`, confidence, for Darius first. The more he outnumbers the enemy, the lower the odds he asks for, and the more readily his wings go after whoever rides off. He may also think less of bad ground, like Xerxes at Thermopylae, whose numbers were worth nothing in the pass. It goes by the general: Napoleon would hardly have taken the bait. At Austerlitz he laid it, with a right wing that looked weak, and then went up the middle. *Fits* a long, thin line whose ends rest on water or hills, so that there is no way around. *Not* against a deep one. *Here:* the same two parts as pin and flank, with the way through a gap. And for Darius: at Gaugamela the battle's orders keep his guards and Greeks at their posts for all of it, and his levies until turn 5 or 6, so his middle stands idle while his wings fight. A strategy of his own has to call them in.
-3. **Double envelopment.** The middle gives ground on purpose, and both wings close behind whoever follows it. Cannae. *Fits* an army with riders on both sides, against a narrower one that comes at it. *Not* without a good deal more strength on the wings. *Here:* pin and flank goes around both ends already; what is missing is the middle that gives ground.
-4. **Anchor the line.** The weaker army stands with one end on a river, a hill or a town, and its horses at the other. *Fits* a defender with fewer men. *Here:* it is about where units stand, so it belongs to a side that keeps a place.
-5. **Turning movement.** A part of the army marches far around to a place behind the enemy, and he has to leave his ground. Chancellorsville. *Fits* a wide map with a second place to take. *Not* when either part could be beaten alone.
-6. **Feigned retreat.** Units fall back to draw the enemy off good ground, and others wait for him there. Hastings. *Fits* only an enemy who can be drawn, and a player seldom is.
-7. **Beat them one at a time.** An army between two parts of the enemy holds one with a few units, and goes at the other with the rest. *Fits* when the enemy stands in two groups, 5 tiles or more apart. *Not* when either is as strong as the whole army.
-8. **Stay in being.** The weaker army stays just out of reach, near the place, and strikes only at whoever is alone. *Fits* a side that wins when time runs out. *Not* where it has a place to hold. It may be dull to play against.
-9. **Stop in time.** An attack that has lost too much takes what it has and holds it. *Here:* `losses` in a `Manner` does half of it: they gather again, but do not dig in.
+2. **Double envelopment.** The middle gives ground on purpose, and both wings close behind whoever follows it. Cannae. *Fits* an army with riders on both sides, against a narrower one that comes at it. *Not* without a good deal more strength on the wings. *Here:* pin and flank goes around both ends already; what is missing is the middle that gives ground.
+3. **Anchor the line.** The weaker army stands with one end on a river, a hill or a town, and its horses at the other. *Fits* a defender with fewer men. *Here:* it is about where units stand, so it belongs to a side that keeps a place.
+4. **Turning movement.** A part of the army marches far around to a place behind the enemy, and he has to leave his ground. Chancellorsville. *Fits* a wide map with a second place to take. *Not* when either part could be beaten alone.
+5. **Feigned retreat.** Units fall back to draw the enemy off good ground, and others wait for him there. Hastings. *Fits* only an enemy who can be drawn, and a player seldom is.
+6. **Beat them one at a time.** An army between two parts of the enemy holds one with a few units, and goes at the other with the rest. *Fits* when the enemy stands in two groups, 5 tiles or more apart. *Not* when either is as strong as the whole army.
+7. **Stay in being.** The weaker army stays just out of reach, near the place, and strikes only at whoever is alone. *Fits* a side that wins when time runs out. *Not* where it has a place to hold. It may be dull to play against.
+8. **Stop in time.** An attack that has lost too much takes what it has and holds it. *Here:* `losses` in a `Manner` does half of it: they gather again, but do not dig in.
+9. **Assault on works.** The guns go for one stretch of a wall or a trench, a picked few go in there together without stopping to fire, a second wave follows close behind to hold what they take, and the others keep the rest of the defenders busy. Upton at Spotsylvania got in with twelve regiments in four lines, and was thrown out again because nobody came behind him. *Fits* an enemy in works whose place cannot be gone around. *Not* without a second wave. *Here:* the reserve strike and the breakthrough together, with the guns told where to fire.
+10. **Delay.** The weaker army sells ground for time: it holds a line until the enemy is about to close with it, falls back to the next one, and so on. *Fits* a side that wins when time runs out and has ground behind it.
+11. **Strike an army halfway over a river.** *Fits* a side that keeps a place behind a river with few crossings. *Here:* the counterstroke, with another moment: enemies on both banks.
+
+An ambush, and an attack by night, need rules for units that are not seen, and are left until there are some.
 
 ## Where this comes from
 
@@ -108,4 +125,6 @@ The most useful first. Each with when it fits, when it does not, and how it coul
 - US National Park Service, [Teaching Military Strategy at West Point Before the Civil War](https://www.nps.gov/articles/000/teaching-military-strategy-at-west-point-before-the-civil-war.htm), and [Dennis Hart Mahan](https://www.nps.gov/people/dennis-mahan.htm). Historians disagree on how much of Jomini the cadets took with them. (Search summaries only.)
 - Alfred Thayer Mahan, [Naval Strategy](https://www.marines.mil/Portals/1/Publications/FMFRP%2012-32%20%20Naval%20Strategy.pdf), his lectures at the Naval War College, and Julian Corbett, [Some Principles of Maritime Strategy](https://www.gutenberg.org/files/15076/15076.txt). (Search summaries only.) The college's own [Milan Vego](https://usnwc.edu/Faculty-and-Departments/Directory/Milan-Vego) wrote its textbook on operational art, which is not online.
 - University of Michigan, [lecture on strategy in games](https://web.eecs.umich.edu/~sugih/courses/eecs494/fall06/lectures/lecture19-strategy.pdf): influence maps. Game Developer, [Atriox's commander AI in Halo Wars 2](https://gamedeveloper.com/design/atriox-s-commander-ai-in-halo-wars-2): traits in tables. [Strategic Command](https://www.wikipedia.org/wiki/Strategic_Command_(video_game_series)): three layers. (Search summaries only.)
+- Attack on works: [Upton's attack at Spotsylvania](https://www.battlefields.org/learn/maps/spotsylvania-court-house-uptons-assault-may-10-1864) (American Battlefield Trust), [Vauban](https://en.wikipedia.org/wiki/Vauban) on sieges, and the US Army on breaching: [suppress, obscure, secure, reduce, assault](https://www.army.mil/article/286857). (Search summaries only.)
+- US Army, [FM 3-90, Tactics](https://irp.fas.org/doddir/army/fm3-90.pdf): the forms of attack (envelopment, penetration, turning movement, infiltration, frontal), and of defense, with delay and withdrawal. (A search summary only.)
 - The battles named as examples, and the point about what is fun, are from general knowledge, not from these.

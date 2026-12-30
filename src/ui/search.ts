@@ -26,7 +26,12 @@ const CSS = `
 #search-box::-webkit-search-cancel-button { display: none; }
 `;
 
+/** What a key puts in a search box that nobody has clicked: a letter or a digit, and nothing for a shortcut or any other key. */
+export const typedBy = (e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'altKey' | 'metaKey'>): string => (!e.ctrlKey && !e.altKey && !e.metaKey && /^[\p{L}\p{N}]$/u.test(e.key) ? e.key : '');
+
 export interface SearchBox {
+  /** Go on typing in it, with this at the end of what is there. */
+  type(more: string): void;
   /** Over this part of the page, or out of sight with null. */
   place(at: { x: number; y: number; w: number; h: number } | null): void;
   /** Take the keys away from it, so that they are the game's again. */
@@ -67,6 +72,11 @@ export function makeSearchBox(changed: (typed: string) => void, close: () => voi
       input.style.display = at ? '' : 'none';
       if (!at) return;
       Object.assign(input.style, { left: `${at.x}px`, top: `${at.y}px`, width: `${at.w}px`, height: `${at.h}px`, fontSize: `${Math.max(16, at.h * 0.55)}px` }); // under 16 an iPhone zooms in
+    },
+    type(more) {
+      input.focus();
+      input.value += more;
+      changed(input.value);
     },
     leave: () => input.blur(),
     remove() {

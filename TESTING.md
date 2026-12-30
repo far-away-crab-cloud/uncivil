@@ -4,7 +4,7 @@
 
 - **Every feature and every fix comes with its tests**, new or updated, in the same commit. A fix gets a test that fails without it.
 - A test changes only when the behavior was meant to change, and the commit says so. If something could not be tested, say that too.
-- **No flaky tests, and no retries.** One that fails now and then is mended at its cause. A test waits for something to be true in the game, never for a length of time.
+- **No flaky tests, and no retries.** One that fails now and then, with nothing wrong in the game, is switched off and noted in [TODO.md](TODO.md), to be mended at its cause when there is time. Nothing waits for it. But first it has to be shown to be one: read what failed, and run that test alone, five times in one go, once (about two minutes). If it fails every time, it is no flake. If it passes at least once and what failed does not point to the game, it is switched off. No second round, and the whole suite is never run again to find out. A test waits for something to be true in the game, never for a length of time.
 - Files in `tests/old` are never made anew: they prove that old saves and replays still work.
 - **Until further notice (December 27, 2026), no battle outside the campaigns on offer is tested or balanced**: not played through, not measured, not tuned, and no new tests are written for it. The campaigns on offer are in `OFFERED` in `uncivil/src/scenario/openPlans.ts`. The tests those battles already have keep running, because they guard the engine all battles share, and a browser test may still use one of them as its ground (Glorieta Pass, Shiloh).
 

@@ -71,6 +71,7 @@ export const GAUGAMELA: Scenario = {
     { text: 'Iron spikes', aka: ['the spikes'], x: 8.5, y: 12.6, area: [[8, 13, 9, 14, 'k']] },
   ],
   firstSide: 'macedon',
+  chief: { persia: 'darius' },
   turnLimit: 14,
   turnLimitWinner: 'persia',
   routThreshold: { macedon: 0.2, persia: 0.2 },

@@ -5,8 +5,9 @@
 // STRATEGIES.md says what each does and with which numbers: it is changed there first, and tests/strategies.test.ts compares the two.
 
 import { AROUND, comingFor, inLine, mannerOf, sum, USUAL } from './commander';
+import { TERRAIN } from './data';
 import { can } from './kinds';
-import { manhattan, shareLeft } from './rules';
+import { manhattan, shareLeft, terrainAt } from './rules';
 import { otherSide } from './sides';
 import type { Design, GameState, Point, Side, Task, Unit } from './types';
 
@@ -21,6 +22,8 @@ export interface Look {
   foes: Unit[];
   /** How much more careful than most he is, from the odds he wants (Manner): 1 is the usual. */
   care: number;
+  /** Whether the army goes in, or still gathers. */
+  in: boolean;
   /** The strategy he has already: one that is under way takes fewer units to go on with. */
   has?: string;
   /** Those he has put aside for its second part. */
@@ -33,6 +36,8 @@ interface Strategy {
   name: string;
   /** Whether it is for going for a place or for keeping one. */
   plan: 'take' | 'keep';
+  /** Whether those with a post join in as well (answer in commander.ts). */
+  everyone?: boolean;
   /** How well it fits, from 0: not at all, to 1. */
   fits: (look: Look) => number;
   /** Whether its second part begins. Once it has, it goes on. */
@@ -46,6 +51,14 @@ interface Strategy {
 }
 
 const riders = (list: Unit[]) => list.filter((u) => can(u.type, 'rides'));
+const strongest = (list: Unit[]) => [...list].sort((a, b) => sum([b]) - sum([a]) || (a.id < b.id ? -1 : 1));
+const leads = (state: GameState, u: Unit) => state.scenario.characters.some((c) => c.inPerson && c.units?.includes(u.id));
+/** Those who open the gap: the strongest on foot, if there are enough of them, or else of all, but for a commander who fights in person. */
+const wedgeOf = (state: GameState, force: Unit[]): Unit[] => {
+  const able = strongest(force.filter((u) => !leads(state, u)));
+  const foot = able.filter((u) => !can(u.type, 'rides') && !can(u.type, 'horses'));
+  return (foot.length >= MIDDLE.wedge ? foot : able).slice(0, MIDDLE.wedge);
+};
 const onFoot = (list: Unit[]) => list.filter((u) => !can(u.type, 'rides') && !can(u.type, 'horses'));
 
 /** Pin and flank, in numbers. */
@@ -68,6 +81,58 @@ export const FLANK = {
 /** Whether an enemy on foot stands beside this unit: it cannot turn to anybody else without giving him its side. */
 export const isPinned = (state: GameState, e: Unit): boolean =>
   state.units.some((u) => u.side !== e.side && inLine(u) && !can(u.type, 'rides') && !can(u.type, 'horses') && manhattan(u, e) <= 1);
+
+/** Breaking through the middle, in numbers. */
+export const MIDDLE = {
+  /** How many units go in at the thin spot together, and how many riders it takes to go through behind them. */
+  wedge: 4,
+  riders: 2,
+  /** How far around an enemy those are who hold the same stretch with him, and how many times as strong as them the wedge has to be. */
+  stretch: 2,
+  odds: 1.5,
+  /** The health that is left there on average when the riders go. */
+  worn: 60,
+  /** How many of the lightest riders ride off as bait, against a general who is sure of himself. */
+  bait: 2,
+};
+
+/** Which way the enemy's line runs in front of a place: the enemies in it, and how far along it each tile is. */
+function lineOf({ place, force, foes }: Look): { foes: Unit[]; along: (p: Point) => number; deep: (p: Point) => number } {
+  const at = { x: force.reduce((n, u) => n + u.x, 0) / force.length, y: force.reduce((n, u) => n + u.y, 0) / force.length };
+  const sideways = Math.abs(at.x - place.x) >= Math.abs(at.y - place.y);
+  const [along, deep] = sideways ? [(p: Point) => p.y, (p: Point) => p.x] : [(p: Point) => p.x, (p: Point) => p.y];
+  const [from, to] = [Math.min(deep(at), deep(place)), Math.max(deep(at), deep(place))];
+  return { foes: foes.filter((e) => deep(e) >= from && deep(e) <= to), along, deep };
+}
+
+/** Whether the line in front of the place reaches so far that there is no way around either end of it for riders. */
+function noWayRound(look: Look): boolean {
+  const { state, force } = look;
+  const { foes, along, deep } = lineOf(look);
+  const [rider] = riders(force);
+  if (!foes.length || !rider) return false;
+  const at = foes.map(along);
+  const depth = Math.round(foes.reduce((n, e) => n + deep(e), 0) / foes.length);
+  const { width, height } = state.scenario;
+  const upright = along({ x: 0, y: 1 }) === 1;
+  const open = (n: number): boolean => isFinite(TERRAIN[upright ? terrainAt(state, depth, n) : terrainAt(state, n, depth)].cost[rider.type]);
+  for (let n = 0; n < (upright ? height : width); n++) if (open(n) && (n < Math.min(...at) - FLANK.near || n > Math.max(...at) + FLANK.near)) return false;
+  return true;
+}
+
+/** Where the line in front of the place is thinnest: the enemy there, and how strong and how worn he and those around him are. The spot they went for already stays the one while he stands. */
+function thinnest(look: Look): { at: Unit; strong: number; hp: number } | undefined {
+  const { state, side, force, who } = look;
+  const { foes } = lineOf(look);
+  const wedge = force.filter((u) => who?.includes(u.id));
+  const those = wedge.length ? wedge : force;
+  const [far, before] = [(e: Unit) => those.reduce((n, u) => n + manhattan(u, e), 0) / those.length, state.designs?.[side]?.tasks];
+  const spots = foes.map((at) => {
+    const near = foes.filter((e) => manhattan(e, at) <= MIDDLE.stretch);
+    return { at, strong: sum(near), hp: near.reduce((n, e) => n + e.hp, 0) / near.length };
+  });
+  return spots.find((s) => wedge.some((u) => before?.[u.id]?.as === 'strike' && before[u.id].place === s.at.id)) ?? spots.sort((a, b) => a.strong - b.strong || far(a.at) - far(b.at) || (a.at.id < b.at.id ? -1 : 1))[0];
+}
 
 /** The reserve strike, in numbers. */
 export const RESERVE = {
@@ -110,6 +175,7 @@ export const STRATEGIES: Strategy[] = [
     id: 'flank',
     name: 'pin and flank',
     plan: 'take',
+    everyone: true,
     fits: ({ place, force, foes, has }) => {
       const less = has === 'flank' ? 1 : 0;
       if (riders(force).length < FLANK.riders - less || onFoot(force).length < FLANK.pinners - less || !foes.some((e) => manhattan(e, place) <= AROUND)) return 0;
@@ -123,6 +189,41 @@ export const STRATEGIES: Strategy[] = [
     },
     counts: () => true,
     tasks: ({ place, force }) => riders(force).map((u) => [u, { place: place.id, as: 'flank' }]),
+  },
+  {
+    // Break through the middle: the strongest go together at the thinnest stretch of a line that nobody can get around, and the riders go through behind them
+    id: 'middle',
+    name: 'break through the middle',
+    plan: 'take',
+    everyone: true,
+    fits: (look) => {
+      const { state, force, has, who } = look;
+      if (has === 'middle') return riders(force).some((u) => !who?.includes(u.id)) ? 1 : 0;
+      if (force.length < MIDDLE.wedge + MIDDLE.riders || riders(force).length < MIDDLE.riders || !noWayRound(look)) return 0;
+      const wedge = wedgeOf(state, force);
+      const spot = thinnest(look);
+      return spot && sum(wedge) >= spot.strong * MIDDLE.odds * look.care && riders(force).filter((u) => !wedge.includes(u)).length >= MIDDLE.riders ? 1 : 0;
+    },
+    // (a gap is as good as a worn stretch: nobody is left of those they went for)
+    begins: (look) => {
+      const { state, side, force, who, care } = look;
+      const spot = thinnest(look);
+      const was = state.designs?.[side]?.tasks;
+      const wedge = force.filter((u) => who?.includes(u.id));
+      return !spot || spot.hp <= MIDDLE.worn / care || wedge.some((u) => was?.[u.id]?.as === 'strike' && !state.units.some((e) => e.id === was[u.id].place && !e.routed));
+    },
+    counts: ({ force, foes, who }) => force.some((u) => who?.includes(u.id) && foes.some((e) => manhattan(e, u) <= 2)),
+    picks: ({ state, force }) => wedgeOf(state, force).map((u) => u.id),
+    tasks: (look, go) => {
+      const { state, side, place, force, who } = look;
+      const spot = thinnest(look);
+      const rest = riders(force).filter((u) => !who?.includes(u.id));
+      const bait = !go && mannerOf(state, otherSide(side)).confidence ? rest.filter((u) => !leads(state, u)).sort((a, b) => sum([a]) - sum([b]) || (a.id < b.id ? -1 : 1)).slice(0, Math.min(MIDDLE.bait, rest.length - 1)) : [];
+      return [
+        ...(go || !look.in || !spot ? [] : force.filter((u) => who?.includes(u.id)).map((u): [Unit, Task] => [u, { place: spot.at.id, as: 'strike' }])),
+        ...rest.map((u): [Unit, Task] => [u, { place: place.id, as: bait.includes(u) ? 'bait' : 'flank' }]),
+      ];
+    },
   },
   {
     // The reserve strikes: the best units wait until a part of the enemy's line is worn, and then go in there together
@@ -185,7 +286,7 @@ export const LONGER = 1;
 export function pickStrategy(state: GameState, side: Side, design: Design, place: Point & { id: string }, force: Unit[]): void {
   const was = state.designs?.[side];
   const before = (was?.main ?? '') === place.id ? was?.strategy : undefined;
-  const look: Look = { state, side, place, force, foes: state.units.filter((e) => e.side !== side && inLine(e)), care: mannerOf(state, side).odds / USUAL.odds, has: before?.id, who: before?.who };
+  const look: Look = { state, side, place, force, foes: state.units.filter((e) => e.side !== side && inLine(e)), care: mannerOf(state, side).odds / USUAL.odds, in: design.go, has: before?.id, who: before?.who };
   const [best] = STRATEGIES.filter((s) => s.plan === design.plan).map((s) => ({ s, fit: s.fits(look) + (s.id === before?.id ? 0.5 : 0) }))
     .filter((x) => x.fit > (x.s.id === before?.id ? 0.5 : 0))
     .sort((a, b) => b.fit - a.fit);

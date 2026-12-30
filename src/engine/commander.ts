@@ -16,7 +16,7 @@ import { crabAlive } from './crab';
 import { can } from './kinds';
 import { comingArrivals, coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan, previewArrival } from './rules';
 import { otherSide } from './sides';
-import { pickStrategy, STAY_BEHIND } from './strategies';
+import { pickStrategy, STAY_BEHIND, STRATEGIES } from './strategies';
 import type { AIOrder, Design, GameState, Objective, Point, Side, Task, Unit, UnitType } from './types';
 
 /** How an army is led. */
@@ -29,10 +29,12 @@ export interface Manner {
   losses: number;
   /** The share of them that is kept back until the others have lost a quarter, or time is short. */
   reserve: number;
+  /** How sure he is of his own numbers: the more he outnumbers the enemy, the lower the odds he asks for, and the more of his riders go after whoever rides off to draw them. 0: not at all. */
+  confidence: number;
 }
 
 /** An army whose general has no way of his own. */
-export const USUAL: Manner = { odds: 1.5, patience: 2, losses: 1, reserve: 0 };
+export const USUAL: Manner = { odds: 1.5, patience: 2, losses: 1, reserve: 0, confidence: 0 };
 
 /** Off, or for one side only: for measuring what the commander changes. */
 let ON: boolean | Side = true;
@@ -42,7 +44,38 @@ export const setCommander = (v: boolean | Side) => { ON = v; };
 let ANSWERS = true;
 export const setAnswers = (v: boolean) => { ANSWERS = v; };
 
-export const mannerOf = (state: GameState, side: Side): Manner => ({ ...USUAL, ...MANNERS[state.scenario.chief?.[side] ?? ''] });
+export const mannerOf = (state: GameState, side: Side): Manner => {
+  const manner = { ...USUAL, ...MANNERS[state.scenario.chief?.[side] ?? ''] };
+  return manner.confidence ? { ...manner, odds: manner.odds / (1 + (more(state, side) - 1) * manner.confidence) } : manner;
+};
+
+/** How many times as strong as the enemy's line this side's is, and 1 for one that is not the stronger. */
+const more = (state: GameState, side: Side): number => {
+  const [ours, theirs] = [true, false].map((own) => sum(state.units.filter((u) => (u.side === side) === own && inLine(u))));
+  return Math.max(1, ours / Math.max(1, theirs));
+};
+
+/** Riders who have come away from their army, how far, and how far ours go after them. */
+export const LURE = { apart: 3, reach: 8, pack: 2 };
+
+/** One who is sure of himself sends riders after those who ride off to draw them, and has fewer where he needs them. */
+function chase(state: GameState, side: Side, design: Design): void {
+  const { confidence } = mannerOf(state, side);
+  if (!confidence) return;
+  const foes = state.units.filter((e) => e.side !== side && inLine(e));
+  const off = foes.filter((e) => can(e.type, 'rides') && !foes.some((f) => !can(f.type, 'rides') && manhattan(f, e) <= LURE.apart));
+  const sent = new Set<Unit>();
+  for (const e of off.sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const after = state.units
+      .filter((u) => u.side === side && inLine(u) && can(u.type, 'rides') && !sent.has(u) && ['take', 'flank'].includes(design.tasks[u.id]?.as ?? '') && manhattan(u, e) <= LURE.reach && !foes.some((f) => manhattan(f, u) <= 1))
+      .sort((a, b) => manhattan(a, e) - manhattan(b, e) || (a.id < b.id ? -1 : 1))
+      .slice(0, Math.round(LURE.pack * confidence * more(state, side)));
+    for (const u of after) {
+      design.tasks[u.id] = { place: e.id, as: 'strike' };
+      sent.add(u);
+    }
+  }
+}
 
 /** What ai.ts knows and this has to ask: a unit's order as it stands now, and how far every tile is from some places for a kind of unit. */
 export interface Staff {
@@ -236,9 +269,9 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   }
   // who stays with a place when the others leave their posts for a strategy: some of those within a turn of it, the nearest
   const stay = new Set(places.flatMap((o) => [...guards.get(o)!].sort((a, b) => manhattan(a, o) - manhattan(b, o) || (a.id < b.id ? -1 : 1)).slice(0, Math.ceil(guards.get(o)!.length / STAY_BEHIND))));
-  // once he goes around the enemy the whole army is in it: those with a post too, even one to be kept until some turn, but for works. The riders go around whichever end
+  // once he goes around the enemy, or through him, the whole army is in it: those with a post too, even one to be kept until some turn, but for works. The riders go around whichever end
   // is the shorter way for them, so an army with riders on both wings closes on him from both sides
-  if (!state.asOrdered && design.plan === 'take' && design.main && design.strategy?.id === 'flank')
+  if (!state.asOrdered && design.plan === 'take' && design.main && STRATEGIES.find((s) => s.id === design.strategy?.id)?.everyone)
     for (const u of units) {
       const o = u.order;
       if (u.side !== side || !inLine(u) || design.tasks[u.id] || dugIn(state, u) || stay.has(u) || staff.orderOf(u) !== o || (o.kind !== 'hold' && o.kind !== 'defend') || o.hunt || o.give !== undefined || (o.kind === 'defend' && o.then)) continue;
@@ -279,6 +312,7 @@ function draw(state: GameState, side: Side, staff: Staff): Design {
   else if (design.plan === 'fight') meet(state, side, staff, design);
   else if (design.plan === 'siege') design.main = wantedBy(state, side)[0]?.id ?? null; // what batters and what lands goes by planSiege (ai.ts)
   answer(state, side, staff, design);
+  if (design.plan === 'take' && !state.asOrdered) chase(state, side, design);
   return design;
 }
 
@@ -288,7 +322,7 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
   Object.assign(design, { main: null, go: false });
   const left = state.scenario.turnLimit + (state.crabTurns ?? 0) - state.turn;
   // who left a post for a strategy is in the attack from then on
-  const joined = (u: Unit): boolean => !state.asOrdered && ['take', 'flank'].includes(before?.tasks[u.id]?.as ?? '');
+  const joined = (u: Unit): boolean => !state.asOrdered && (['take', 'flank', 'bait'].includes(before?.tasks[u.id]?.as ?? '') || !!before?.strategy?.who?.includes(u.id));
   let free = state.units.filter((u) => u.side === side && inLine(u) && (staff.orderOf(u).kind === 'attack' || (staff.orderOf(u) === u.order && joined(u))));
   const turnsTo = (u: Unit, o: Point): number => (staff.field(u.type, [o]).get(key(u.x, u.y)) ?? Infinity) / UNIT_STATS[u.type].move;
   const nearest = (o: Point, most = Infinity) =>

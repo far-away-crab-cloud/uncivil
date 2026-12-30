@@ -2,6 +2,15 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.8.0
+
+- **A fourth strategy for the computer's commanders: break through the middle**, for a line that nobody can get around. The strongest units go in together where it is thinnest, and the riders go through behind them.
+- **Some generals are sure of themselves.** Darius counts on his numbers: he goes in sooner, and sends his riders after any of yours who ride away from their foot. So he can be baited, and Alexander tries it.
+- **Darius's middle no longer stands idle** at Gaugamela: when he attacks, his Greeks and his levies go too, but for those who stay with his chariot. In historical mode they keep to their posts.
+- **A commander who is badly hurt stops going forward.**
+- **Show commander orders** says Assemble instead of Gather, and a ring shows about where such a unit moves next.
+- **Start typing on any screen with a magnifying glass** and the search opens by itself.
+
 ## 2.7.0
 
 - **The computer's commanders reckon with men who are still to come**, as far as the arrows at the edge of the map tell a player: never with what a battle keeps secret from them. An army that is too weak waits a little longer for men of its own who are nearly there, and goes in early if help would reach the enemy first. A defender keeps enough men where enemies are about to arrive.

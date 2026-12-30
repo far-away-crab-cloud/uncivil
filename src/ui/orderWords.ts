@@ -1,14 +1,17 @@
 // The words of Show commander orders (commanderOrders.ts).
 
 import { SIDE } from '../engine/sides';
-import { standingOrder } from '../engine/ai';
+import { nextSpots, standingOrder } from '../engine/ai';
 import { isLed, spotOf } from '../engine/commander';
 import { STRATEGIES } from '../engine/strategies';
 import type { Design, GameState, Point, Side, Task, Unit } from '../engine/types';
 
+/** Those who come up and wait for the others. */
+export const ASSEMBLE = 'Assemble';
+
 /** What it says on a unit. Those who are to take the main place wait until the army goes in. */
 export const orderWord = (design: Design, task: Task): string =>
-  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'flank' ? (design.strategy?.go ? 'Flank' : 'Gather') : task.as === 'fight' ? (design.go ? 'Attack' : 'Gather') : task.place === design.main && !design.go ? 'Gather' : 'Take';
+  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'bait' ? 'Bait' : task.as === 'flank' ? (!design.strategy?.go ? ASSEMBLE : design.strategy.id === 'middle' ? 'Break through' : 'Flank') : task.as === 'fight' ? (design.go ? 'Attack' : ASSEMBLE) : task.place === design.main && !design.go ? ASSEMBLE : 'Take';
 
 /** What the army is about, in one line. */
 export function orderLine(state: GameState, side: Side, design: Design): string {
@@ -21,14 +24,17 @@ export function orderLine(state: GameState, side: Side, design: Design): string 
   if (design.plan === 'keep') return said(`${design.strategy?.go ? 'counterattack' : 'hold the ground'}${by}`, more);
   if (design.plan === 'leave') return said('get away', more);
   if (design.plan === 'siege') return said(place ? `break in and take ${place}` : 'break in', more);
-  if (design.plan === 'fight') return said(design.go ? 'attack' : 'gather to attack', more);
+  if (design.plan === 'fight') return said(design.go ? 'attack' : 'assemble to attack', more);
   if (!place) return said('nothing left to take', more);
-  const round = count('flank') ? [`${count('flank')} to flank${design.strategy?.go ? '' : ' later'}`] : [];
-  return said(`${design.go ? 'take' : 'gather for'} ${place}${by}`, [`${count('take')} to attack`, ...round, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : []), ...more]);
+  const round = [
+    ...(count('flank') ? [`${count('flank')} to ${design.strategy?.id === 'middle' ? 'ride through' : 'flank'}${design.strategy?.go ? '' : ' later'}`] : []),
+    ...(count('bait') ? [`${count('bait')} as bait`] : []),
+  ];
+  return said(`${design.go ? 'take' : 'assemble for'} ${place}${by}`, [`${count('take')} to attack`, ...round, ...(count('keep') ? [`${count('keep')} to hold`] : []), ...(count('reserve') ? [`${count('reserve')} in reserve`] : []), ...more]);
 }
 
-/** The word on a unit, the place it is about, if it is to be anywhere but where it is, and where the enemy is whom it attacks this turn. */
-export interface Mark { unit: Unit; word: string; to?: Point; target?: Point }
+/** The word on a unit, the place it is about, if it is to be anywhere but where it is, where the enemy is whom it attacks this turn, and for one who assembles, about where it moves next. */
+export interface Mark { unit: Unit; word: string; to?: Point; target?: Point; next?: Point }
 
 /** What stands under the unit: its order, and that it attacks, where that is not the order itself. */
 export const underUnit = ({ word, target }: Mark): string => (target && word !== 'Attack' ? `${word},\nattacking` : word);
@@ -52,7 +58,10 @@ export function marksOf(state: GameState, side: Side): { line: string; marks: Ma
     if (as === 'attack' && design.main) continue;
     marks.push({ unit, word: { attack: 'Attack', exit: 'Leave', post: 'Hold', help: 'Help' }[as], ...(at && (at.x !== unit.x || at.y !== unit.y) ? { to: at } : {}) });
   }
+  const next = nextSpots(state, marks.filter((m) => m.word === ASSEMBLE).map((m) => m.unit));
   for (const m of marks) {
+    const spot = next.get(m.unit.id);
+    if (spot) m.next = spot;
     const foe = state.units.find((e) => e.id === design.targets?.[m.unit.id]);
     if (foe) m.target = { x: foe.x, y: foe.y };
   }

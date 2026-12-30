@@ -65,8 +65,21 @@ describe("The computer's commander", () => {
   it('can be read on the map: a word for each unit, and a line for the army', () => {
     const s = strung();
     const d = design(s);
-    expect([orderWord(d, { place: 'hill', as: 'take' }), orderWord({ ...d, go: true }, { place: 'hill', as: 'take' }), orderWord(d, { place: 'x', as: 'keep' }), orderWord(d, { place: 'hill', as: 'reserve' })]).toEqual(['Gather', 'Take', 'Hold', 'Reserve']);
-    expect(orderLine(s, US, d)).toBe(`${SIDE[US].name} commander: gather for hill (4 to attack)`);
+    expect([orderWord(d, { place: 'hill', as: 'take' }), orderWord({ ...d, go: true }, { place: 'hill', as: 'take' }), orderWord(d, { place: 'x', as: 'keep' }), orderWord(d, { place: 'hill', as: 'reserve' })]).toEqual(['Assemble', 'Take', 'Hold', 'Reserve']);
+    expect(orderLine(s, US, d)).toBe(`${SIDE[US].name} commander: assemble for hill (4 to attack)`);
+  });
+
+  it('shows about where those who assemble move next, and leaves the battle as it is', () => {
+    const s = strung();
+    design(s);
+    const before = JSON.stringify([s.units, s.designs, s.rngState]);
+    const spots = new Map(marksOf(s, US)!.marks.map((m) => [m.unit.id, m.next]));
+    expect(JSON.stringify([s.units, s.designs, s.rngState])).toBe(before);
+    expect(spots.get('second')).toBeDefined();
+    for (const id of ['second', 'third', 'fourth']) expect(manhattan(spots.get(id) ?? the(s, id), { x: 14, y: 3 })).toBeLessThan(manhattan(the(s, id), { x: 14, y: 3 }));
+    expect(spots.has('g1')).toBe(false);
+    const rings = [...spots.values()].flatMap((p) => (p ? [`${p.x},${p.y}`] : []));
+    expect(new Set(rings).size).toBe(rings.length);
   });
 
   describe('and those who are still to come', () => {
