@@ -15,9 +15,12 @@ const isTrap = (design: Design): boolean => !design.strategy?.go && !!STRATEGIES
 /** Those who only go up to a spot, by the strategy: some of them are no bait. */
 const BAIT_WORDS: Record<string, string> = { recon: 'Scout', converge: 'Flank' };
 
+/** The strategies in which a unit is sent to a spot to stand there, not to get away. */
+const HOLDS = ['narrows'];
+
 /** What it says on a unit. Those who are to take the main place wait until the army goes in. */
 export const orderWord = (design: Design, task: Task): string =>
-  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'bait' ? (BAIT_WORDS[design.strategy?.id ?? ''] ?? 'Bait') : task.as === 'back' ? 'Fall back' : task.as === 'flank' ? (!design.strategy?.go ? ASSEMBLE : design.strategy.id === 'middle' ? 'Break through' : 'Flank') : task.as === 'fight' ? (design.go ? 'Attack' : ASSEMBLE) : task.place === design.main && !design.go ? ASSEMBLE : 'Take';
+  task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'bait' ? (BAIT_WORDS[design.strategy?.id ?? ''] ?? 'Bait') : task.as === 'back' ? (HOLDS.includes(design.strategy?.id ?? '') ? 'Hold' : 'Fall back') : task.as === 'flank' ? (!design.strategy?.go ? ASSEMBLE : design.strategy.id === 'middle' ? 'Break through' : 'Flank') : task.as === 'fight' ? (design.go ? 'Attack' : ASSEMBLE) : task.place === design.main && !design.go ? ASSEMBLE : 'Take';
 
 export type LineKind = 'goes' | 'waits' | 'next' | 'attacks';
 

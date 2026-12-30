@@ -23,7 +23,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - A side that must hold all of its objectives uses none of them. When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that don't hold back units on foot: pin and flank, and the breakthrough. A second phase that has already started continues.
 - A defender's free units include those ordered to attack and those ordered to hold until a certain turn.
 - In historical mode (Options, Historical) units keep the orders the battle gave them, whatever the strategy: nobody leaves a post for pin and flank, and there is no counterstroke.
-- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense and spoiling attack, and also a strike at a river crossing once its trigger is met. Units with a role in one of these aren't called away to help elsewhere.
+- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows and spoiling attack, and also a strike at a river crossing once its trigger is met. Units with a role in one of these aren't called away to help elsewhere.
 - To add a strategy, add an entry to the list, a section here with the same name, its numbers in the test's list of facts, and two tests on an open field: one where it fits and one where it doesn't.
 
 ## What a general believes
@@ -225,6 +225,15 @@ For a defender on open ground. Half of the free units hold the enemy and give gr
 - **Then** all free units attack: that part first, no more than 3 on the same enemy, and then the others who have come forward.
 - **Ends** when no enemy is near those posts, or our line is less than 0.6 times as strong as his.
 
+### Hold the narrows
+
+For a much weaker defender. His best infantry fills the only way through, a pass, a bridge or a gap, where no more enemies can fight than fit in. Example: Thermopylae. (Frontinus, II 2, 13; Sun Tzu, X 8)
+
+- **Fits:** the enemy line is at least 1.5 times as strong as ours, and every route from his units to the objectives we defend goes through a gap of 3 tiles at most, at least 2 tiles from those objectives. Enemy reinforcements that we know of count too: if they arrive behind the gap, there is a way around. We need at least 2 free units for each tile of the gap, and our infantry must be able to get there no later than he can. Not in a siege.
+- **In the gap,** or just behind it, where one enemy at a time can reach each of them: the strongest infantry, one unit on each tile. A unit that is there stays, and when one is lost, the strongest one left takes its place. Nobody makes a stand in a ford.
+- **The others** stand close behind the gap, on our side of it.
+- **Ends** when there is a way around, for example when an enemy has got through.
+
 ### Spoiling attack
 
 For a defender. It hits an army that is still assembling, before that army is ready, then goes back to its posts.
@@ -333,7 +342,6 @@ Ideas from the parts of the books that hadn't been read before. None is built or
 
 For a defender:
 
-- **Hold the narrows:** a much weaker army fills a pass, a bridge or a gap with its best infantry, so only as many enemies can fight as fit in. It fails when there is a way around. Example: Thermopylae. (Frontinus, II 2, 13; Sun Tzu, X 8)
 - **Wait behind the crest:** good infantry stands behind the top of a hill, out of sight and out of fire. Skirmishers and guns in front wear the attackers down, and when they reach the top, tired, the infantry fires once and charges. Wellington's way. (Jomini, second appendix; FM 3-90, 9-101 to 9-104)
 - **Hold the crossings lightly:** a few units at each ford or pass, and half of the army where the roads behind them meet, ready to hit whoever comes over. It needs about double his number there, and fails when there are too many ways in. It is where to stand before a strike at a river crossing. (Jomini, XXVIII; Clausewitz, VI 18; both mean campaigns)
 - **Strike him as he goes past:** the army stands together beside the enemy's way to the objective. If he marches on, all of it attacks his flank at once. Clausewitz admits that real cases are hard to find. (VI 28; he means campaigns)

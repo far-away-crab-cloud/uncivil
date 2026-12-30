@@ -10,7 +10,7 @@ import { GIVE_CUT, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BEING, CONVERGE, COUNTER, DELAY, DRAW, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, MOBILE, OBLIQUE, RECON, RESERVE, RIVER, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BEING, CONVERGE, COUNTER, DELAY, DRAW, ENVELOP, FEINT, FLANK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING } from '../src/engine/strategies';
 import type { GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -758,6 +758,37 @@ describe('A rider who has come round and finds no room beside the enemy on the p
   });
 });
 
+describe('Holding the narrows', () => {
+  // water from top to bottom, but for the gap
+  const pass = (open: number[], ground = '.') => row.map((r, y) => `${r.slice(0, 12)}${open.includes(y) ? ground : 'w'}${r.slice(13)}`);
+  const few = [4, 5, 6, 7].map((y, i) => post(`h${i}`, 15, y));
+  const many = [2, 3, 4, 5, 6, 7, 8, 9].map((y, i) => man(`e${i}`, THEM, 5, y));
+  const keep = (rows: string[], units: UnitSpec[] = [...few, ...many], more: Partial<Scenario> = {}) => field(rows, units, { objectives: [camp], turnLimit: 20, firstSide: US, ...more });
+
+  it('fills the gap with one unit on each tile, and keeps the others close behind', () => {
+    const d = design(keep(pass([5, 6])));
+    expect(d.strategy).toMatchObject({ id: 'narrows', go: false });
+    const at = Object.values(d.tasks).map((t) => t.place);
+    expect(at).toEqual(expect.arrayContaining(['13,5', '13,6']));
+    expect(new Set(at).size).toBe(4);
+    for (const p of at) expect(Number(p.split(',')[0])).toBeGreaterThanOrEqual(12);
+    expect(orderWord(d, Object.values(d.tasks)[0])).toBe('Hold');
+  });
+
+  it('is not picked where there is a way around, nor by an army that is not much weaker', () => {
+    expect(design(keep(pass([1, 5, 6, 11]))).strategy?.id).not.toBe('narrows');
+    expect(design(keep(pass([5, 6]), [...few, ...many.slice(0, 4)])).strategy?.id).not.toBe('narrows');
+    expect(design(keep(pass([5, 6]), [...few, ...many, man('past', THEM, 22, 1)])).strategy?.id).not.toBe('narrows');
+  });
+
+  it('counts two gaps far apart as one, and makes its stand behind a ford', () => {
+    const look = (s: GameState) => narrows({ state: s, side: US, foes: s.units.filter((x) => x.side === THEM) } as Parameters<typeof narrows>[0]);
+    expect(look(keep(pass([1, 11])))!.gap).toEqual([{ x: 13, y: 1 }, { x: 13, y: 11 }]);
+    expect(look(keep(pass([1, 3, 5, 7])))).toBeUndefined();
+    expect(look(keep(pass([6], 'F')))!.gap).toEqual([{ x: 13, y: 6 }]);
+  });
+});
+
 describe('Mobile defense', () => {
   const army = (foes: [number, number][], more: Partial<Scenario> = {}, ours = 6) =>
     battle([...Array.from({ length: ours }, (_, i) => post(`h${i}`, 14, 2 + i)), ...foes.map(([x, y], i) => man(`e${i}`, THEM, x, y))], { objectives: [camp], ...more });
@@ -886,6 +917,8 @@ describe('STRATEGIES.md and the game', () => {
     `a ${['', '', 'half', 'third', 'quarter'][FLANK.pinned]} of the enemy line, by strength`,
     `a tile within ${FLANK.near} of an enemy counts as ${FLANK.way.near} tiles longer, ${FLANK.way.pinned} if that enemy is pinned, and the enemy's own tile ${FLANK.way.on}`,
     `a tile past the other end counts as ${FLANK.way.other} tiles longer. Only an army ${FLANK.both} times as strong as the enemy line goes around both`,
+    `at least ${NARROWS.odds} times as strong as ours, and every route from his units to the objectives we defend goes through a gap of ${NARROWS.width} tiles at most, at least ${NARROWS.away} tiles from those objectives`,
+    `at least ${NARROWS.ranks} free units for each tile of the gap`,
     `at least ${MOBILE.force} free units, a line ${MOBILE.least} to ${MOBILE.most} times as strong as the enemy's and on average at least as fast as his, and no enemy within ${MOBILE.clear} tiles`,
     `with ${MOBILE.open} star of cover at most, and on average more than ${MOBILE.front} tiles in front`,
     `the ${['', '', 'half', 'third', 'quarter'][MOBILE.share]} of the free units that is fastest`,

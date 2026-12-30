@@ -713,6 +713,75 @@ const exposed = (look: Look): Unit[] => {
 };
 const pace = (list: Unit[]): number => list.reduce((n, u) => n + UNIT_STATS[u.type].move, 0) / list.length;
 
+/** Holding the narrows, in numbers. */
+export const NARROWS = {
+  /** How wide the gap is at most, how far from the places he keeps it is at the least, and how many times as strong as he is the enemy has to be. */
+  width: 3,
+  away: 2,
+  odds: 1.5,
+  /** How many units it takes for each tile of the gap. */
+  ranks: 2,
+};
+/**
+ * The few tiles that every way from the enemy to the places this side keeps goes through, the nearest to the places if there are more of them, and
+ * the ground behind them. Nothing if there are too many: then there is a way around. (It is a smallest cut, found with as many ways that share no
+ * tile as there are.)
+ */
+export function narrows({ state, side, foes }: Look): { gap: Point[]; behind: Set<string> } | undefined {
+  const homes = kept(state, side);
+  // (those who are still to come count too, as far as he knows of them)
+  const his = [...foes, ...comingFor(state, side, otherSide(side)).map((c) => c.u)];
+  if (!homes.length || !foes.length) return undefined;
+  const { width, height } = state.scenario;
+  const types = [...new Set(his.map((e) => e.type))];
+  const open = Array.from({ length: width * height }, (_, n) => types.some((t) => isFinite(TERRAIN[terrainAt(state, n % width, Math.floor(n / width))].cost[t])));
+  const at = (p: Point) => p.y * width + p.x;
+  const point = (n: number): Point => ({ x: n % width, y: Math.floor(n / width) });
+  // where nobody makes a stand: at the place itself, or in a ford
+  const wide = open.map((_, n) => off(point(n), homes) < NARROWS.away || !!TERRAIN[terrainAt(state, point(n).x, point(n).y)].trap);
+  const beside = (n: number) => {
+    const { x, y } = point(n);
+    return [x > 0 ? n - 1 : -1, x < width - 1 ? n + 1 : -1, y > 0 ? n - width : -1, y < height - 1 ? n + width : -1].filter((m) => m >= 0 && open[m]);
+  };
+  const goal = new Set(his.map(at));
+  const full = new Set<number>(); // the tiles that a way goes through
+  const flow = new Map<string, number>(); // and its steps
+  // each tile is two nodes, 2n to go in and 2n + 1 to go out
+  for (let ways = 0; ; ways++) {
+    const from = new Map<number, number>(homes.map((o) => [at(o) * 2 + 1, -1]));
+    const todo = [...from.keys()];
+    let end = -1;
+    for (const v of todo) {
+      const n = v >> 1;
+      if (goal.has(n)) {
+        end = v;
+        break;
+      }
+      const next = v & 1 ? [...beside(n).map((m) => m * 2), ...(full.has(n) ? [n * 2] : [])] : [...(wide[n] || !full.has(n) ? [n * 2 + 1] : []), ...beside(n).filter((m) => flow.get(`${m} ${n}`)).map((m) => m * 2 + 1)];
+      for (const w of next)
+        if (!from.has(w)) {
+          from.set(w, v);
+          todo.push(w);
+        }
+    }
+    if (end < 0) {
+      if (!ways) return undefined;
+      const gap = open.flatMap((_, n) => (from.has(n * 2) && !from.has(n * 2 + 1) ? [point(n)] : []));
+      return { gap, behind: new Set(todo.filter((v) => v & 1).map((v) => key(point(v >> 1).x, point(v >> 1).y))) };
+    }
+    if (ways === NARROWS.width) return undefined;
+    for (let v = end; from.get(v)! >= 0; v = from.get(v)!) {
+      const w = from.get(v)!;
+      const [a, b] = [w >> 1, v >> 1];
+      if (a === b) {
+        if (w & 1) full.delete(a);
+        else full.add(a);
+      } else if (w & 1) flow.set(`${a} ${b}`, (flow.get(`${a} ${b}`) ?? 0) + 1);
+      else flow.set(`${b} ${a}`, flow.get(`${b} ${a}`)! - 1);
+    }
+  }
+}
+
 /** The spoiling attack, in numbers. */
 export const SPOIL = {
   /** How many units that can be spared it takes, how near a part of his line is, one in how many of it that is at most, and how many times as strong as it they are. */
@@ -1319,6 +1388,44 @@ export const STRATEGIES: Strategy[] = [
         const to = { x: postOf(u).x + away.x * far, y: postOf(u).y + away.y * far };
         return [[u, back(spotFor(state, u, postOf(u), far, given, (p) => manhattan(p, to)))]];
       });
+    },
+  },
+  {
+    // Hold the narrows: a much weaker army fills the only way through, where no more of the enemy can fight than fit in
+    id: 'narrows',
+    name: 'hold the narrows',
+    plan: 'keep',
+    early: 'start',
+    fits: (look) => {
+      const { state, side, force, foes, care, has } = look;
+      if (state.scenario.walls || !onFoot(force).length) return 0;
+      if (has !== 'narrows' && sum(oursInLine(state, side)) * NARROWS.odds > sum(foes) * care) return 0;
+      const found = narrows(look);
+      if (!found) return 0;
+      if (has === 'narrows') return 0.75;
+      if (force.length < found.gap.length * NARROWS.ranks || onFoot(force).length < found.gap.length) return 0;
+      // he has to be there before the enemy
+      const soon = (list: Unit[], p: Point) => list.reduce((n, u) => Math.min(n, manhattan(u, p) / UNIT_STATS[u.type].move), Infinity);
+      return found.gap.every((p) => soon(onFoot(force), p) <= soon(foes, p)) ? 0.75 : 0;
+    },
+    begins: () => false,
+    counts: () => false,
+    tasks: (look) => {
+      const { state, force } = look;
+      const { gap, behind: ground } = narrows(look)!;
+      const given = new Set(gap.map((p) => `${p.x},${p.y}`));
+      const there = (p: Point) => force.find((u) => u.x === p.x && u.y === p.y);
+      // whoever stands in it stays, and the best on foot fill what is open
+      const best = strongest(onFoot(force).filter((u) => !gap.some((p) => p.x === u.x && p.y === u.y)));
+      const holders = gap.flatMap((p): [Unit, Task][] => {
+        const u = there(p) ?? best.shift();
+        return u ? [[u, back(p)]] : [];
+      });
+      const held = new Set(holders.map(([u]) => u));
+      return [...holders, ...force.filter((u) => !held.has(u)).map((u): [Unit, Task] => {
+        const near = nearestOf(gap, u)!;
+        return [u, back(spotFor(state, u, near, 4, given, (p) => (ground.has(key(p.x, p.y)) ? 0 : 100) + off(p, gap)))];
+      })];
     },
   },
   {
