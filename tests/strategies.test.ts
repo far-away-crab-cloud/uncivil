@@ -11,7 +11,7 @@ import { GIVE_CUT, TERRAIN, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BATTERY, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HEIGHTS, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RING, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BATTERY, BEING, CENTER, CHARGE, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HEIGHTS, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RING, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look } from '../src/engine/strategies';
 import type { Design, GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -1224,6 +1224,45 @@ describe('The massed battery', () => {
   });
 });
 
+describe('Cavalry takes the guns', () => {
+  const [GUN] = ROSTER_ORDER.filter((k) => UNIT_STATS[k].guns && isFinite(TERRAIN.plain.cost[k]));
+  const gun = { ...guard('gun', 12, 6), type: GUN };
+  const two = riders(9, 3).slice(0, 2);
+  const behind = [man('f0', US, 9, 6), man('f1', US, 9, 7)];
+
+  it('sends the riders at the guns, and foot behind them, and the guns are lost', () => {
+    const s = battle([...two, ...behind, man('f2', US, 2, 6), gun, guard('last', 19, 6)]);
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'charge', go: true });
+    for (const { id } of [...two, ...behind]) expect(d.tasks[id], id).toEqual({ place: 'gun', as: 'strike' });
+    expect(d.tasks.f2.as).toBe('take');
+    turn(s);
+    expect(s.units.find((v) => v.id === 'gun')?.hp ?? 0).toBeLessThan(60);
+  });
+
+  it('is not picked without foot behind them, with one rider, against works, or against a strong guard', () => {
+    const works = row.map((r, y) => (y === 6 ? `${r.slice(0, 12)}W${r.slice(13)}` : r));
+    const of = (units: UnitSpec[], map = row) => design(field(map, [...units, guard('last', 19, 6)], { objectives: [hill], turnLimit: 20, firstSide: US, routThreshold: { [US]: 0, [THEM]: 0 } as Record<Side, number> })).strategy?.id;
+    expect(of([...two, ...behind, gun])).toBe('charge');
+    expect(of([...two, man('f0', US, 12 - CHARGE.behind - 1, 6), gun])).not.toBe('charge');
+    expect(of([two[0], ...behind, gun])).not.toBe('charge');
+    expect(of([...two, ...behind, gun], works)).not.toBe('charge');
+    expect(of([...two, ...behind, gun, ...[4, 5, 7, 8].map((y, i) => guard(`g${i}`, 12, y))])).not.toBe('charge');
+  });
+
+  it('does not make a failure of what it breaks off', () => {
+    const after = (id: string) => {
+      const s = battle([...two, ...behind, gun, guard('last', 19, 6)]);
+      s.turn = 3;
+      s.designs = { [US]: { turn: 2, plan: 'take', main: 'hill', go: true, since: 1, sent: 0, tasks: {}, strategy: { id, go: true, since: 1 }, ran: { id: 'middle', place: 'hill' } } };
+      nextAIAction(s);
+      return s.designs[US]!.failed;
+    };
+    expect(after('charge')).toBeUndefined();
+    expect(Object.values(after('oblique') ?? {})).toEqual([1]);
+  });
+});
+
 describe('Seizing the heights', () => {
   /** Hills in the middle of an open field, at 9 to 11, and two armies on either side that only have to beat each other. */
   const ground = row.map((r, y) => (y >= 5 && y <= 7 ? `${r.slice(0, 9)}hhh${r.slice(12)}` : r));
@@ -1379,6 +1418,9 @@ describe('STRATEGIES.md and the game', () => {
     `at least ${HEIGHTS.left} turns left`,
     `wait within ${HEIGHTS.behind} tiles of them, not in front`,
     `an enemy is within ${HEIGHTS.near} tiles of those hills, or within ${HEIGHTS.met} tiles of any of our units. The wait limit counts from when ${HEIGHTS.up === 0.5 ? 'half' : HEIGHTS.up} of the hill tiles we want are taken`,
+    `at least ${CHARGE.riders} cavalry units that can reach the same battery this turn, and at least 1 infantry unit within ${CHARGE.behind} tiles of it`,
+    `at least ${CHARGE.odds} times as strong as the enemies within ${CHARGE.guard} tiles of the guns`,
+    `${CHARGE.most} units at most, and the ${CHARGE.foot} closest infantry units`,
     `at least ${BATTERY.works} enemies in fortifications within ${BATTERY.near} tiles of the place, at least ${BATTERY.guns} guns that go along with the attack, at least ${BATTERY.army} other attacking units with no enemy within ${BATTERY.apart} tiles of any of them, and a target the guns can fire at within ${BATTERY.turns} turns`,
     `he and the enemies next to him average ${BATTERY.worn} health or less`,
     `about ${BATTERY.waits} tiles from the enemy, next to the guns`,

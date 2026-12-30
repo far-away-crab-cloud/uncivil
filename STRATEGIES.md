@@ -120,6 +120,15 @@ For the garrison of a city under siege. Units that aren't on the wall stand arou
 - **There is no trigger.** It ends when an enemy is in the city, by the breach or through a harbor. From then on everyone defends as usual.
 - It goes before shifts on the wall, which goes on once nobody is needed behind a breach.
 
+### Cavalry takes the guns
+
+Cavalry charges a poorly guarded battery, with infantry right behind it to hold what it takes. Without the infantry it fails, as at Waterloo. (Jomini, XLV)
+
+- **Fits:** at least 2 cavalry units that can reach the same battery this turn, and at least 1 infantry unit within 4 tiles of it. The battery isn't in fortifications. Together they are at least 1.5 times as strong as the enemies within 2 tiles of the guns.
+- **Who goes:** the closest cavalry, 3 units at most, and the 2 closest infantry units behind them. A commander who fights in person isn't sent. Everyone else goes on attacking the objective.
+- **Which battery:** the one with the weakest guard. They stay on it until it is gone.
+- **There is no trigger:** they charge at once. It goes ahead of every other strategy, even one that has begun, because the chance is gone a turn later. The one it interrupts doesn't count as failed. Afterwards the commander picks a strategy again.
+
 ### Massed battery
 
 Against fortifications. All the guns fire at one spot, and the infantry waits for a gap to attack. Napoleon's method, and what a dug-in line needs: in the open the time it takes only helps the enemy.
@@ -455,7 +464,6 @@ For an attacker:
 - **Go past the strong point:** a few units watch a place that is too strong, and the rest go for another objective or through the line beside it. Example: Blenheim. (Clausewitz, VI 13; Jomini, XLIV)
 - **Give his best troops nothing to fight:** put the weakest units opposite his best and keep them back, and win with our best somewhere else. If his best are in the middle, attack with both wings. Examples: Pammenes, Scipio in Spain. (Frontinus, II 3, 3 to 5)
 - **Appear behind him:** a small group goes far around and shows itself in his rear once he is fully engaged in front. (Onasander, XXII 4; Frontinus, II 4, 2)
-- **Cavalry takes the guns:** the cavalry charges the batteries, with infantry right behind it to hold what it takes. Without the infantry it fails, as at Waterloo. (Jomini, XLV)
 - **Cross the fire in one rush:** wait outside the range of an enemy who lives by shooting until everybody is ready, then cover the whole distance at once. Example: Ventidius against the Parthians. (Frontinus, II 2, 5)
 
 For either side:

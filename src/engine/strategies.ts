@@ -1082,6 +1082,34 @@ function ringOf(look: Look): [Unit, Point][] {
   return all;
 }
 
+/** Cavalry takes the guns, in numbers. */
+export const CHARGE = {
+  /** How many riders it takes and how many go at the most, and how many on foot come behind them, from how near. */
+  riders: 2,
+  most: 3,
+  foot: 2,
+  behind: 4,
+  /** How near the guns those are who guard them, and how many times as strong as them everybody who goes has to be. */
+  guard: 2,
+  odds: 1.5,
+};
+
+/** The battery the riders can be at this turn, those who charge it, and those who follow. The same one until it is gone, or else the one with the weakest guard. */
+function chargeOf(look: Look): { at: Unit; who: Unit[]; foot: Unit[] } | undefined {
+  const { state, side, force, foes, care } = look;
+  const was = gaveBy(state, side);
+  const near = (list: Unit[], e: Unit) => [...list].sort((a, b) => manhattan(a, e) - manhattan(b, e) || (a.id < b.id ? -1 : 1));
+  const all = state.units
+    .filter((e) => e.side !== side && !e.routed && UNIT_STATS[e.type].guns && !isBoat(e) && !dugIn(state, e))
+    .flatMap((at) => {
+      const who = near(riders(force).filter((u) => !leads(state, u) && manhattan(u, at) <= UNIT_STATS[u.type].move + 1), at).slice(0, CHARGE.most);
+      const foot = near(onFoot(force).filter((u) => !leads(state, u) && manhattan(u, at) <= CHARGE.behind), at).slice(0, CHARGE.foot);
+      const guard = sum(foes.filter((e) => manhattan(e, at) <= CHARGE.guard));
+      return who.length >= CHARGE.riders && foot.length && sum([...who, ...foot]) >= guard * CHARGE.odds * care ? [{ at, who, foot, guard }] : [];
+    });
+  return all.find(({ at }) => Object.values(was ?? {}).some((t) => t.place === at.id)) ?? all.sort((a, b) => a.guard - b.guard || (a.at.id < b.at.id ? -1 : 1))[0];
+}
+
 /** The massed battery, in numbers. */
 export const BATTERY = {
   /** How many guns and how many others it takes, and in how many turns the guns have to be able to fire on average. */
@@ -1209,7 +1237,9 @@ export function learn(state: GameState, side: Side, design: Design): void {
   // an attack that ran and has ended, with the place still not ours, has failed
   const now = before?.plan === 'take' && before.main && before.strategy?.go ? { id: before.strategy.id, place: before.main } : undefined;
   const ran = before?.ran;
-  const lost = ran && (ran.id !== now?.id || ran.place !== now.place) && !STRATEGIES.find((s) => s.id === ran.id)?.done && state.objectives.some((o) => o.id === ran.place && o.owner !== side);
+  // (one that was only broken off, for a chance that lasts a turn, has not)
+  const next = STRATEGIES.find((s) => s.id === now?.id);
+  const lost = ran && !(next?.first && next.done) && (ran.id !== now?.id || ran.place !== now.place) && !STRATEGIES.find((s) => s.id === ran.id)?.done && state.objectives.some((o) => o.id === ran.place && o.owner !== side);
   const failed = lost ? { ...before?.failed, [tryOf(ran.id, ran.place)]: (before?.failed?.[tryOf(ran.id, ran.place)] ?? 0) + 1 } : before?.failed;
   if (failed) design.failed = failed;
   if (now) design.ran = now;
@@ -1417,6 +1447,23 @@ export const STRATEGIES: Strategy[] = [
     begins: () => false,
     counts: () => false,
     tasks: (look) => ringOf(look).map(([u, p]) => [u, back(p)]),
+  },
+  {
+    // Cavalry takes the guns: riders charge a battery that is badly guarded, and the foot is right behind them
+    id: 'charge',
+    name: 'cavalry takes the guns',
+    plan: 'take',
+    // (it takes a turn or two, and the chance is gone by the next)
+    first: true,
+    done: true,
+    quick: true,
+    fits: (look) => (chargeOf(look) ? 0.6 : 0),
+    begins: () => true,
+    counts: () => true,
+    tasks: (look) => {
+      const c = chargeOf(look);
+      return c ? [...c.who, ...c.foot].map((u) => [u, { place: c.at.id, as: 'strike' }]) : [];
+    },
   },
   {
     // The massed battery: all the guns fire at one spot, and the foot waits until there is a gap to go into
