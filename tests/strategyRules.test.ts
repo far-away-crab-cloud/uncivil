@@ -22,7 +22,7 @@ const dice = (seed: number) => () => {
   return seed / 2 ** 32;
 };
 /** A battlefield with two armies somewhere on it, and a place that one of them holds. */
-function anywhere(seed: number): GameState {
+function anywhere(seed: number, meeting = false): GameState {
   const roll = dice(seed * 7919 + 13);
   const n = (most: number) => Math.floor(roll() * most);
   const [width, height] = [18 + n(8), 11 + n(5)];
@@ -42,6 +42,12 @@ function anywhere(seed: number): GameState {
   const place = { id: 'hill', name: 'hill', x: width - 3 - n(5), y: 2 + n(height - 4), owner: THEM, capturedBy: US };
   const camp = { id: 'camp', name: 'camp', x: 2, y: 2 + n(height - 4), owner: US, capturedBy: US };
   const s = field(map, units, { objectives: roll() < 0.15 ? [{ ...place, owner: US, capturedBy: THEM }] : roll() < 0.25 ? [place, camp] : [place], turnLimit: 20, firstSide: US });
+  // two armies with nothing but each other
+  if (meeting) {
+    s.objectives = [];
+    s.scenario.annihilation = { ordersEnd: 20 };
+    for (const v of s.units) v.order = { kind: 'attack' };
+  }
   // (and one that has been beaten already)
   if (roll() < 0.25) for (const v of s.units) if (v.side === US) v.hp = Math.ceil(v.hp * 0.45);
   if (roll() < 0.4) endTurn(s);
@@ -67,8 +73,8 @@ beforeAll(() => {
       return list;
     };
   }
-  for (let seed = 0; seed < 90; seed++) {
-    const s = anywhere(seed);
+  for (let seed = 0; seed < 120; seed++) {
+    const s = anywhere(seed, seed >= 90);
     for (let t = 0; t < 4 && !s.result; t++) {
       for (let a = nextAIAction(s), i = 0; a && i < 60 && !s.result; a = nextAIAction(s), i++) performAction(s, a);
       if (!s.result) endTurn(s);
@@ -78,7 +84,7 @@ beforeAll(() => {
 afterAll(() => STRATEGIES.forEach((s) => Object.assign(s, of(s.id))));
 
 /** In their second part everyone simply goes for the place, so these give nobody a task any more. */
-const ALL_IN = ['apart', 'center', 'converge', 'draw', 'echelon', 'hollow', 'oblique', 'recon'];
+const ALL_IN = ['apart', 'center', 'converge', 'draw', 'echelon', 'heights', 'hollow', 'oblique', 'recon'];
 /** These wait at their posts until their moment comes, and may have nothing to say before it. */
 const AT_THEIR_POSTS = ['counter', 'envelop', 'river'];
 /** Ways to avoid a fight he is too weak for: the more careful he is, the sooner he takes one. All the others are attacks, for which he wants more. */
@@ -96,6 +102,7 @@ describe('Every strategy', () => {
     // (a counterstroke has nobody to go for while no enemy is within its reach)
     expect([...new Set(wrong.map((g) => `${g.id} ${g.go ? 'after' : 'before'}`))]).toEqual([]);
     expect(gave.some((g) => g.go)).toBe(true);
+    expect(gave.some((g) => g.id === 'heights' && !g.go)).toBe(true);
   });
 
   it('never sends two units to stand on the same tile', () => {
@@ -115,7 +122,8 @@ describe('Every strategy', () => {
       for (const i of [0, 1]) if (AVOIDS.includes(id) ? fits[i] && !fits[i + 1] : !fits[i] && fits[i + 1] && id !== 'center') wrong.add(`${id} fits`);
       const who = look.who ?? (fits[1] ? s.picks?.(look) : undefined);
       if (!fits[1] || (s.picks && !who?.length)) continue;
-      const begins = CARE.map((care) => s.begins({ ...look, care, who }));
+      const at = look.at ?? s.spot?.(look);
+      const begins = CARE.map((care) => s.begins({ ...look, care, who, at }));
       for (const i of [0, 1]) if (!begins[i] && begins[i + 1]) wrong.add(`${id} begins`);
     }
     expect([...wrong]).toEqual([]);
@@ -138,7 +146,7 @@ describe('Every strategy', () => {
       return [d.main, d.go, d.strategy, Object.entries(d.tasks).sort(([a], [b]) => (a < b ? -1 : 1))];
     };
     for (let seed = 0; seed < 60; seed++) {
-      const [a, b] = [anywhere(seed), anywhere(seed)];
+      const [a, b] = [anywhere(seed, seed > 45), anywhere(seed, seed > 45)];
       const roll = dice(seed + 1);
       b.units = b.units.map((v) => ({ v, n: roll() })).sort((x, y) => x.n - y.n).map((x) => x.v);
       expect(plan(b), `battlefield ${seed}`).toEqual(plan(a));

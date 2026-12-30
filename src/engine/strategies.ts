@@ -43,8 +43,8 @@ interface Strategy {
   id: string;
   /** As the commander's orders say it. */
   name: string;
-  /** Whether it is for going for a place or for keeping one. */
-  plan: 'take' | 'keep';
+  /** Whether it is for going for a place, for keeping one, or for an army that has none and goes for the enemy. */
+  plan: 'take' | 'keep' | 'fight';
   /** Whether those with a post join in as well (answer in commander.ts). */
   everyone?: boolean;
   /** Whether it holds nobody on foot back, so that there is time for it even when hardly any is left. */
@@ -1025,6 +1025,56 @@ function hollowOf(look: Look): { ends: [Unit, Unit]; middle: Unit[]; along: (p: 
 }
 const wingAt = (foes: Unit[], end: Unit): Unit[] => foes.filter((e) => manhattan(e, end) <= HOLLOW.wing);
 
+/** Seize the heights, in numbers. */
+export const HEIGHTS = {
+  /** How many units on foot and how many tiles of hill it takes, how near to each other those are, and in how many turns the first of them has to be there. */
+  foot: 3,
+  hills: 3,
+  around: 3,
+  turns: 3,
+  /** An army with an enemy this near to anybody just attacks, and so does one with fewer turns than this left. */
+  apart: 5,
+  left: 10,
+  /** An enemy this near to a unit of ours means that the fight is on, and one this near to the hills that it is time to go down. */
+  met: 2,
+  near: 3,
+  /** How much of the hills has to be taken before he counts the turns, and how near to them the others wait. */
+  up: 0.5,
+  behind: 4,
+};
+
+/** The tiles of hill around this one, the nearest first. */
+function hillsAt({ state }: Look, at: Point): Point[] {
+  const { width, height } = state.scenario;
+  const list: Point[] = [];
+  for (let y = Math.max(0, at.y - HEIGHTS.around); y <= Math.min(height - 1, at.y + HEIGHTS.around); y++)
+    for (let x = Math.max(0, at.x - HEIGHTS.around); x <= Math.min(width - 1, at.x + HEIGHTS.around); x++)
+      if (manhattan({ x, y }, at) <= HEIGHTS.around && terrainAt(state, x, y) === 'hill') list.push({ x, y });
+  return list.sort((a, b) => manhattan(a, at) - manhattan(b, at) || a.y - b.y || a.x - b.x);
+}
+
+/** The high ground worth having: where most of his foot has room, soon enough, before the enemy, and not away from him. */
+function heights(look: Look): Point | undefined {
+  const { state, force, foes } = look;
+  const foot = onFoot(force);
+  if (!foot.length || !foes.length) return undefined;
+  const soon = (list: Unit[], p: Point) => list.reduce((n, u) => Math.min(n, manhattan(u, p) / UNIT_STATS[u.type].move), Infinity);
+  const now = foot.map((u) => off(u, foes)).sort((a, b) => a - b)[Math.floor(foot.length / 2)];
+  let best: { at: Point; room: number; far: number } | undefined;
+  for (let y = 0; y < state.scenario.height; y++)
+    for (let x = 0; x < state.scenario.width; x++) {
+      const at = { x, y };
+      if (terrainAt(state, x, y) !== 'hill') continue;
+      const turns = soon(foot, at);
+      if (turns > HEIGHTS.turns || turns >= soon(foes, at) || off(at, foes) > now || off(at, foes) <= HEIGHTS.near) continue;
+      const room = Math.min(foot.length, hillsAt(look, at).length);
+      if (room < HEIGHTS.hills) continue;
+      const far = foot.reduce((n, u) => n + manhattan(u, at), 0);
+      if (!best || room > best.room || (room === best.room && far < best.far)) best = { at, room, far };
+    }
+  return best?.at;
+}
+
 /** The spoiling attack, in numbers. */
 export const SPOIL = {
   /** How many units that can be spared it takes, how near a part of his line is, one in how many of it that is at most, and how many times as strong as it they are. */
@@ -1962,6 +2012,53 @@ export const STRATEGIES: Strategy[] = [
       if (!go) return strikes(force, foes, SPOIL.pack, SPOIL.reach, keepsUp);
       const given = new Set<string>();
       return force.filter((u) => manhattan(u, postOf(u)) > 2).map((u) => [u, back(spotFor(state, u, postOf(u), 1, given, (p) => manhattan(p, postOf(u))))]);
+    },
+  },
+  {
+    // Seize the heights: an army that only has to beat the enemy takes the high ground between them first, and attacks down from it
+    id: 'heights',
+    name: 'seize the heights',
+    plan: 'fight',
+    done: true,
+    fits: (look) => {
+      const { state, force, foes, has } = look;
+      // (past that turn nobody waits for anything any more)
+      if (state.scenario.exit || state.turn > (state.scenario.annihilation?.ordersEnd ?? Infinity) || !foes.length || !force.length) return 0;
+      if (has === 'heights') return look.at ? 0.7 : 0;
+      // with the enemy within reach there is no time for it, nor in a battle that is soon over
+      if (state.scenario.turnLimit - state.turn < HEIGHTS.left) return 0;
+      return onFoot(force).length >= HEIGHTS.foot && !force.some((u) => off(u, foes) <= HEIGHTS.apart) && heights(look) ? 0.7 : 0;
+    },
+    spot: heights,
+    begins: (look) => {
+      const hills = hillsAt(look, look.at!);
+      return !hills.length || look.foes.some((e) => off(e, hills) <= HEIGHTS.near) || look.force.some((u) => off(u, look.foes) <= HEIGHTS.met);
+    },
+    counts: (look) => {
+      const hills = hillsAt(look, look.at!);
+      const wanted = Math.min(hills.length, onFoot(look.force).length);
+      return hills.filter((p) => look.force.some((u) => u.x === p.x && u.y === p.y)).length >= wanted * HEIGHTS.up;
+    },
+    tasks: (look, go) => {
+      if (go) return [];
+      const { state, side, force, foes } = look;
+      const hills = hillsAt(look, look.at!);
+      const given = new Set(hills.map((p) => `${p.x},${p.y}`));
+      // whoever stands on one stays, and the nearest on foot take what is open. He who leads and fights himself is kept for the attack
+      const foot = onFoot(force).filter((u) => !leads(state, u));
+      const there = (p: Point) => foot.find((u) => u.x === p.x && u.y === p.y);
+      const up: [Unit, Task][] = hills.flatMap((p) => (there(p) ? [[there(p)!, back(p)] as [Unit, Task]] : []));
+      const placed = new Set(up.map(([u]) => u));
+      for (const p of hills) {
+        const u = there(p) ? undefined : nearestOf(foot.filter((v) => !placed.has(v)), p);
+        if (!u) continue;
+        up.push([u, back(p)]);
+        placed.add(u);
+      }
+      // the guns have no part of their own in an attack, and would go on alone
+      const others = [...force, ...state.units.filter((u) => u.side === side && !u.routed && UNIT_STATS[u.type].guns && u.order.kind === 'attack' && !force.includes(u))].filter((u) => !placed.has(u));
+      const front = off(look.at!, foes);
+      return [...up, ...others.map((u): [Unit, Task] => [u, back(spotFor(state, u, look.at!, HEIGHTS.behind, given, (p) => off(p, hills) + (off(p, foes) < front ? HEIGHTS.behind * 2 : 0)))])];
     },
   },
 ];

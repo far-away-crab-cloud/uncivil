@@ -332,6 +332,8 @@ function meet(state: GameState, side: Side, staff: Staff, design: Design): void 
   design.sent = strong;
   const { patience } = mannerOf(state, side);
   design.go = (before?.plan === 'fight' && before.go) || !!state.scenario.exit || !!state.scenario.annihilation || up >= strong * 0.8 || force[0].t < 1 || (design.near && state.turn - design.since >= patience);
+  // a strategy says itself when they all go in
+  if (!state.asOrdered && pickStrategy(state, side, design, { id: '', x: 0, y: 0 }, force.map((x) => x.u))) design.go = design.strategy!.go;
 }
 
 function draw(now: GameState, side: Side, staff: Staff): Design {

@@ -16,7 +16,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 ## How a strategy is chosen
 
 - All strategies are in one list, `STRATEGIES`, shared by every army in every era. No battle names one, and none is made for a single map.
-- Each strategy scores how well it fits (`fits`, from 0 to 1), based on the terrain, the available units and where the enemy is. The commander uses the best fit, or none, when he attacks a place (`take` in `src/engine/commander.ts`) or defends one (`answer`, same file).
+- Each strategy scores how well it fits (`fits`, from 0 to 1), based on the terrain, the available units and where the enemy is. The commander uses the best fit, or none, when he attacks a place (`take` in `src/engine/commander.ts`), defends one (`answer`, same file) or has none and goes for the enemy (`meet`).
 - **No third try:** an attack strategy that has failed twice at the same place isn't chosen there again in that battle. It has failed when its second phase has started and it ends without the place being taken. Stop in time and reconnaissance in force don't count.
 - Each has two phases. The first starts right away, and the second when its trigger is met (`begins`). An attacker starts it after 3 turns of waiting at most (one more than the general's `patience`). Once the second phase has started, it doesn't go back.
 - The commanding general's personality (`Manner`) changes it: one who wants better odds than most before attacking (`care`) also wants better odds before the second phase, and is quicker to pick a strategy that avoids a fight: delay, keep out of reach, hold the narrows, or draw the defenders off.
@@ -320,6 +320,15 @@ For a defender. It hits an army that is still assembling, before that army is re
 - **Trigger:** the enemies within 3 tiles of our units are as strong as we are, or none are left within 6 tiles. The wait limit counts from the start, so it lasts 3 turns at most.
 - **Then** they return to their posts.
 
+### Seize the heights
+
+For an army that has no place to take or to defend, and only has to beat the enemy. It takes the high ground between the armies first, and attacks down from it. (Frontinus, II 2, 3 and 4: Caesar against Pharnaces, Lucullus at Tigranocerta)
+
+- **Fits:** at least 3 units on foot ordered to attack, no enemy within 5 tiles of any of our attacking units, and at least 3 hill tiles within 3 tiles of each other that our infantry can reach within 3 turns and before any enemy, with no enemy within 3 tiles of the middle one yet. An army never goes farther from the enemy for it. The commander takes the spot with the most hill tiles his infantry can fill, and of equal ones the closest. It needs at least 10 turns left, because it delays the attack by 3 or 4. Not when either army is trying to leave the map, and not under Annihilation once the battle's usual turn limit has passed: from then on everyone attacks. An army that starts close to the enemy, like Hannibal's at Lake Trasimene, attacks at once.
+- **What happens:** the closest units on foot take the hills, one on each tile. The rest, with the artillery and the cavalry, wait within 4 tiles of them, not in front.
+- **Trigger:** an enemy is within 3 tiles of those hills, or within 2 tiles of any of our units. The wait limit counts from when half of the hill tiles we want are taken.
+- **Then** everyone attacks. An attack from a hill on an enemy below does 10% more damage ([RULES.md](RULES.md)).
+
 ## For part of an army
 
 ### Break out
@@ -395,10 +404,9 @@ The original list is all in the game. These are next:
 - **Covering a retreat:** a beaten army goes back to its map edge or its camp while a few good units hold a narrow spot behind it. Delay is for an army that still hopes to win; this one saves what is left.
 - **Ambush and night attack:** both need rules for hidden units, so they wait until there are some.
 
-For armies that meet with no objective to take, which have no strategy at all so far:
+For armies that meet with no objective to take, which so far can only seize the heights:
 
 - **Advance guard:** the units in front stop and hold the best ground nearby. The others don't line up behind them, but gather on one side and attack there together. (Jomini, XXXIII; FM 100-5, 511 to 517)
-- **Seize the heights:** if there is high ground we can reach before the enemy, the nearest units take it first, and the attack comes down from it. (Frontinus, II 2, 3 and 4: Caesar against Pharnaces, Lucullus at Tigranocerta)
 - **Pursuit:** against an army that is getting away. Some units press it from behind, while the cavalry rides past it to cut off its way out. (FM 100-5, 582 and 583; FM 3-90, 7-13) Vegetius, Frontinus (II 6) and Sun Tzu warn against this: a fully surrounded army fights to the death, so leave it a way out and strike it as it runs.
 
 
