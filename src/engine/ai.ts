@@ -125,6 +125,11 @@ function fieldRound(state: GameState, u: Unit, to: Point): Map<string, number> {
         costs.set(k, (costs.get(k) ?? 0) + (d ? near : FLANK.way.on));
       }
   }
+  // all of them around the same end, unless the army is strong enough for both
+  const shut = state.designs?.[u.side]?.strategy?.shut;
+  if (shut)
+    for (let x = Math.min(shut[0].x, shut[1].x); x <= Math.max(shut[0].x, shut[1].x); x++)
+      for (let y = Math.min(shut[0].y, shut[1].y); y <= Math.max(shut[0].y, shut[1].y); y++) if (manhattan({ x, y }, to) > FLANK.near) costs.set(key(x, y), (costs.get(key(x, y)) ?? 0) + FLANK.way.other);
   return spread(state, u.type, [to], costs);
 }
 

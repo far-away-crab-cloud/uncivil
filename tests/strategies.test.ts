@@ -40,7 +40,7 @@ const flankers = (s: GameState) => Object.entries(design(s).tasks).filter(([, t]
 describe('Pin and flank', () => {
   it('is picked with enough foot and riders, who wait until the line is pinned', () => {
     const s = battle([...foot(3), ...riders(3, 11), ...line(14)]);
-    expect(design(s).strategy).toEqual({ id: 'flank', go: false, since: 1 });
+    expect(design(s).strategy).toMatchObject({ id: 'flank', go: false, since: 1 });
     expect(flankers(s)).toEqual(['r0', 'r1', 'r2']);
   });
 
@@ -59,7 +59,7 @@ describe('Pin and flank', () => {
 
   it('sends the riders round the line, together, once it is pinned', () => {
     const s = battle([...foot(13), ...riders(12, 11), ...line(14)]);
-    expect(design(s).strategy).toEqual({ id: 'flank', go: true, since: 1 });
+    expect(design(s).strategy).toMatchObject({ id: 'flank', go: true, since: 1 });
     const off = ['r0', 'r1', 'r2'].map((id) => manhattan(the(s, id), hill));
     turn(s);
     ['r0', 'r1', 'r2'].forEach((id, i) => expect(manhattan(the(s, id), hill), id).toBeLessThan(off[i]));
@@ -70,14 +70,14 @@ describe('Pin and flank', () => {
     const s = battle([...foot(3), ...riders(3, 11), ...line(14)]);
     s.designs = { [US]: { turn: 3, plan: 'take', main: 'hill', go: true, since: 1, sent: 0, tasks: {}, strategy: { id: 'flank', go: false, since: 1 } } };
     s.turn = 4;
-    expect(design(s).strategy).toEqual({ id: 'flank', go: true, since: 1 });
+    expect(design(s).strategy).toMatchObject({ id: 'flank', go: true, since: 1 });
   });
 
   it('goes on with one rider fewer', () => {
     const s = battle([...foot(3), ...riders(3, 11, 2), ...line(14)]);
     s.designs = { [US]: { turn: 1, plan: 'take', main: 'hill', go: true, since: 1, sent: 0, tasks: {}, strategy: { id: 'flank', go: true, since: 1 } } };
     s.turn = 2;
-    expect(design(s).strategy).toEqual({ id: 'flank', go: true, since: 1 });
+    expect(design(s).strategy).toMatchObject({ id: 'flank', go: true, since: 1 });
     expect(flankers(s)).toEqual(['r0', 'r1']);
   });
 
@@ -112,8 +112,25 @@ describe('Pin and flank, for those with a post', () => {
     expect([tasks.n0, tasks.n1, tasks.n2]).toEqual([undefined, undefined, undefined]);
   });
 
-  it('goes around both ends', () => {
-    const s = battle([...foot(13), ...riders(12, 12), post(u('n0', US, 12, 0, RIDER)), post(u('n1', US, 11, 0, RIDER)), ...line(14)]);
+  const wings = [...foot(13), ...riders(12, 12), post(u('n0', US, 12, 0, RIDER)), post(u('n1', US, 11, 0, RIDER))];
+  it('goes around one end with all of them, the one that is nearest to most', () => {
+    const s = battle([...wings, ...line(14), ...[0, 1, 2].map((i) => guard(`b${i}`, 22, 5 + i))]);
+    expect(design(s).strategy?.shut).toEqual([{ x: 15, y: 0 }, { x: 23, y: 5 }]);
+    turn(s);
+    expect(the(s, 'r0').y).toBeGreaterThan(6);
+    expect(the(s, 'n0').x).toBeLessThan(14);
+  });
+
+  it('goes around the only end that is open, whichever is nearer', () => {
+    const blocked = row.map((r, y) => (y > 8 ? `${r.slice(0, 13)}www${r.slice(16)}` : r));
+    const s = field(blocked, [...wings, ...line(14), ...[0, 1, 2].map((i) => guard(`b${i}`, 22, 5 + i))], { objectives: [hill], turnLimit: 20, firstSide: US });
+    expect(design(s).strategy).toMatchObject({ id: 'flank' });
+    expect(s.designs![US]!.strategy!.shut).toBeUndefined();
+  });
+
+  it('goes around both ends when it is far stronger', () => {
+    const s = battle([...wings, ...line(14).map((g) => ({ ...g, hp: 60 }))]);
+    expect(design(s).strategy?.shut).toBeUndefined();
     turn(s);
     expect(the(s, 'r0').y).toBeGreaterThan(6);
     expect(the(s, 'n0').y).toBeLessThan(6);
@@ -486,6 +503,23 @@ describe('Striking an army halfway over a river', () => {
     for (const id of ['h0', 'h1', 'h2']) expect(d.tasks[id]).toEqual({ place: 'e0', as: 'strike' });
   });
 
+  it('goes on once most of them are over, until they are all over and hold two crossings, or are too strong', () => {
+    const two = river.map((r, y) => (y === 9 ? `${r.slice(0, 12)}F${r.slice(13)}` : r));
+    const later = (over: number, map = river, hp = 60, more: [number, number][] = []) => {
+      const s = army(over, map);
+      for (const e of s.units.filter((v) => v.side === THEM)) e.hp = hp;
+      more.forEach(([x, y], i) => Object.assign(the(s, `e${i}`), { x, y }));
+      s.turn = 2;
+      s.designs = { [US]: { turn: 1, plan: 'keep', main: null, go: true, since: 1, sent: 0, tasks: {}, strategy: { id: 'river', go: true, since: 1 } } };
+      return design(s).strategy?.id;
+    };
+    expect(later(3)).toBe('river');
+    expect(later(4)).toBe('river'); // one crossing behind them all
+    expect(later(4, two, 60, [[13, 6], [13, 9]])).not.toBe('river');
+    expect(later(3, two, 60, [[13, 6], [13, 9]])).toBe('river');
+    expect(later(4, river, 100)).not.toBe('river'); // four against three
+  });
+
   it('is not picked once most of them are over, nor without a river', () => {
     expect(design(army(3)).strategy?.id).not.toBe('river');
     expect(design(army(0, row)).strategy?.id).not.toBe('river');
@@ -739,6 +773,9 @@ describe('STRATEGIES.md and the game', () => {
     `an enemy within ${AROUND} tiles of the place`,
     `a ${['', '', 'half', 'third', 'quarter'][FLANK.pinned]} of the enemy line, by strength`,
     `a tile within ${FLANK.near} of an enemy counts as ${FLANK.way.near} tiles longer, ${FLANK.way.pinned} if that enemy is pinned, and the enemy's own tile ${FLANK.way.on}`,
+    `a tile past the other end counts as ${FLANK.way.other} tiles longer. Only an army ${FLANK.both} times as strong as the enemy line goes around both`,
+    `goes on for as long as our free units are ${['', 'as strong'][RIVER.still]} as the enemies who are across`,
+    `the whole enemy line is across and holds ${RIVER.crossings} crossings`,
     `within ${FLANK.apart} tiles of each other (each extra tile costs ${FLANK.straying} points)`,
     `who isn't next to it ${FLANK.early} points lower`,
     `${DARES_TOGETHER} points of danger for every 100 health, where a lone unit only dismounts at ${DARES} or less`,

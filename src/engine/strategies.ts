@@ -60,6 +60,8 @@ interface Strategy {
   counts: (look: Look) => boolean;
   /** Who does the second part, if they have to be the same ones all the time. */
   picks?: (look: Look) => string[];
+  /** The end of the enemy's line that his riders do not go around. It stays the same once the second part has begun. */
+  shut?: (look: Look) => [Point, Point] | undefined;
   /** What those who do the second part are to do, before it begins and then. */
   tasks: (look: Look, go: boolean) => [Unit, Task][];
 }
@@ -82,9 +84,11 @@ export const FLANK = {
   pinners: 4,
   /** One in so many of the enemy's line, by strength, has to be pinned, or to have gone past our foot, before the riders go round it. */
   pinned: 3,
-  /** How near an enemy a tile is a longer way for them, and by how much: where he stands, near him, and near one who is pinned. */
+  /** How near an enemy a tile is a longer way for them, and by how much: where he stands, near him, near one who is pinned, and past the end they do not go around. */
   near: 2,
-  way: { on: 8, near: 3, pinned: 1 },
+  way: { on: 8, near: 3, pinned: 1, other: 20 },
+  /** How many times as strong as his line the army has to be for them to go around both ends. */
+  both: 1.5,
   /** How far apart they ride, and what each tile more costs. */
   apart: 2,
   straying: 1.5,
@@ -119,19 +123,47 @@ function lineOf({ place, force, foes }: Look): { foes: Unit[]; along: (p: Point)
   return { foes: foes.filter((e) => deep(e) >= from && deep(e) <= to), along, deep };
 }
 
-/** Whether the line in front of the place reaches so far that there is no way around either end of it for riders. */
-function noWayRound(look: Look): boolean {
+/** Whether riders can get around the line in front of the place, at its near end and at its far one (from the top or the left of the map), and where it is. */
+function waysRound(look: Look): { ends: [boolean, boolean]; from: number; to: number; tile: (n: number) => Point; along: (p: Point) => number } | undefined {
   const { state, force } = look;
   const { foes, along, deep } = lineOf(look);
   const [rider] = riders(force);
-  if (!foes.length || !rider) return false;
+  if (!foes.length || !rider) return undefined;
   const at = foes.map(along);
   const depth = Math.round(foes.reduce((n, e) => n + deep(e), 0) / foes.length);
   const { width, height } = state.scenario;
   const upright = along({ x: 0, y: 1 }) === 1;
-  const open = (n: number): boolean => isFinite(TERRAIN[upright ? terrainAt(state, depth, n) : terrainAt(state, n, depth)].cost[rider.type]);
-  for (let n = 0; n < (upright ? height : width); n++) if (open(n) && (n < Math.min(...at) - FLANK.near || n > Math.max(...at) + FLANK.near)) return false;
-  return true;
+  const tile = (n: number): Point => (upright ? { x: depth, y: n } : { x: n, y: depth });
+  const [from, to] = [Math.min(...at), Math.max(...at)];
+  const ends: [boolean, boolean] = [false, false];
+  for (let n = 0; n < (upright ? height : width); n++) {
+    if (!isFinite(TERRAIN[terrainAt(state, tile(n).x, tile(n).y)].cost[rider.type])) continue;
+    if (n < from - FLANK.near) ends[0] = true;
+    if (n > to + FLANK.near) ends[1] = true;
+  }
+  return { ends, from, to, tile, along };
+}
+/** Whether it reaches so far that there is no way around either end of it. */
+function noWayRound(look: Look): boolean {
+  const ways = waysRound(look);
+  return !!ways && !ways.ends[0] && !ways.ends[1];
+}
+/** The half of the line, and what lies past it, that the riders keep away from: all of them go around the end that is nearest to them together, unless the army is strong enough for both. */
+function otherEnd(look: Look): [Point, Point] | undefined {
+  const { state, side, place, foes, care } = look;
+  const ours = state.units.filter((u) => u.side === side && inLine(u));
+  const ways = waysRound(look);
+  if (!ways || !ways.ends[0] || !ways.ends[1] || sum(ours) >= sum(foes) * FLANK.both * care) return undefined;
+  const { from, to, tile, along } = ways;
+  const far = (n: number) => riders(ours).reduce((all, u) => all + Math.abs(along(u) - n), 0);
+  const middle = Math.round((from + to) / 2);
+  const { width, height } = state.scenario;
+  const last = (tile(0).x === tile(1).x ? height : width) - 1;
+  // (all the way back to the edge of the map: riders cross a narrower strip in one move, and then have it behind them)
+  const upright = tile(0).x === tile(1).x;
+  const back = upright ? (place.x < tile(0).x ? 0 : width - 1) : place.y < tile(0).y ? 0 : height - 1;
+  const deep = (n: number): Point => (upright ? { x: back, y: n } : { x: n, y: back });
+  return far(from) <= far(to) ? [tile(middle + 1), deep(last)] : [tile(0), deep(middle - 1)];
 }
 
 /** Where the line in front of the place is thinnest: the enemy there, and how strong and how worn he and those around him are. The spot they went for already stays the one while he stands. */
@@ -460,6 +492,10 @@ export const RIVER = {
   odds: 1.2,
   over: 2,
   pack: 3,
+  /** Once it has begun: how many times as strong as those who are over they still have to be, and with how many crossings in his hands a whole army that is over is safe. How near a crossing he is to hold it. */
+  still: 1,
+  crossings: 2,
+  holds: 1,
 };
 const CROSSINGS: Terrain[] = ['ford', 'bridge'];
 /** The enemies who are over the river or on a crossing, and those still on the other bank. Null where no water lies between. */
@@ -484,6 +520,27 @@ function banks({ state, side, foes }: Look): { over: Unit[]; beyond: Unit[] } | 
   if (!crossing) return null;
   const over = foes.filter((e) => bank.has(key(e.x, e.y)) || CROSSINGS.includes(terrainAt(state, e.x, e.y)));
   return { over, beyond: foes.filter((e) => !over.includes(e)) };
+}
+
+/** How many crossings the enemy holds: he is on one or beside it, and nobody of ours is on it. Tiles side by side are the same one. */
+function crossingsHeld({ state, side, foes }: Look): number {
+  const { width, height } = state.scenario;
+  const seen = new Set<string>();
+  let held = 0;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      if (seen.has(key(x, y)) || !CROSSINGS.includes(terrainAt(state, x, y))) continue;
+      const tiles: Point[] = [{ x, y }];
+      seen.add(key(x, y));
+      for (const p of tiles)
+        for (const [a, b] of [[p.x + 1, p.y], [p.x - 1, p.y], [p.x, p.y + 1], [p.x, p.y - 1]]) {
+          if (a < 0 || b < 0 || a >= width || b >= height || seen.has(key(a, b)) || !CROSSINGS.includes(terrainAt(state, a, b))) continue;
+          seen.add(key(a, b));
+          tiles.push({ x: a, y: b });
+        }
+      if (tiles.some((p) => off(p, foes) <= RIVER.holds) && !oursInLine(state, side).some((u) => tiles.some((p) => p.x === u.x && p.y === u.y))) held++;
+    }
+  return held;
 }
 
 /** Selling ground for time, in numbers. */
@@ -647,6 +704,7 @@ export const STRATEGIES: Strategy[] = [
       return sum(foes.filter((e) => isPinned(state, e) || manhattan(e, place) > line)) >= (sum(foes) / FLANK.pinned) * care;
     },
     counts: () => true,
+    shut: otherEnd,
     tasks: ({ place, force }) => riders(force).map((u) => [u, { place: place.id, as: 'flank' }]),
   },
   {
@@ -973,11 +1031,14 @@ export const STRATEGIES: Strategy[] = [
     plan: 'keep',
     early: 'moment',
     fits: (look) => {
-      const { state, side, force, foes, has } = look;
+      const { state, side, force, foes, care, has } = look;
       if (state.scenario.walls || force.length < (has === 'river' ? 1 : RIVER.force)) return 0;
       const there = banks(look);
-      if (!there?.beyond.length || sum(there.over) > sum(foes) / RIVER.over) return 0;
-      return state.designs?.[side]?.strategy?.go && has === 'river' && !there.over.length ? 0 : 0.8;
+      if (!there) return 0;
+      // once begun, it goes on until he has his whole army over and more than one crossing behind it, or is too strong for us
+      if (has === 'river' && state.designs?.[side]?.strategy?.go)
+        return there.over.length && sum(force) >= sum(there.over) * RIVER.still * care && (there.beyond.length || crossingsHeld(look) < RIVER.crossings) ? 0.8 : 0;
+      return there.beyond.length && sum(there.over) <= sum(foes) / RIVER.over ? 0.8 : 0;
     },
     begins: (look) => {
       const { over } = banks(look)!;
@@ -1160,7 +1221,8 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
   if (best.s.picks && !look.who?.length) return undefined;
   const since = kept?.since && (kept.go || best.s.counts(look)) ? kept.since : state.turn;
   const go = !!kept?.go || (best.s.counts(look) && state.turn - since >= mannerOf(state, side).patience + LONGER) || best.s.begins(look);
-  design.strategy = { id: best.s.id, since, go, ...(look.who ? { who: look.who } : {}) };
+  const shut = kept?.go ? kept.shut : best.s.shut?.(look);
+  design.strategy = { id: best.s.id, since, go, ...(look.who ? { who: look.who } : {}), ...(shut ? { shut } : {}) };
   for (const [u, task] of best.s.tasks(look, go)) design.tasks[u.id] = task;
   return best.s;
 }

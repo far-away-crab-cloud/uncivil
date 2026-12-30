@@ -46,7 +46,7 @@ Units on foot attack the enemy line and keep it busy. The cavalry waits behind t
 - **When the place is blocked:** if an enemy stands on it and every tile next to him is taken, cavalry that has arrived attacks any other enemy within 3 tiles of the place instead of queuing. The same goes for any unit sent to take a place (`noRoomAt` in `src/engine/ai.ts`).
 - **While waiting,** the cavalry values an attack on an enemy who isn't next to it 12 points lower.
 - **Everyone joins in.** Units with a post leave it, the cavalry to go around and the rest to attack, even those ordered to wait until a certain turn. Only three groups stay: units in fortifications, units with a second order for later, and the nearest third of the units within a turn of each objective we hold.
-- **Both ends:** each cavalry unit goes around whichever end is closer for it. With cavalry on both wings, that closes on the enemy from two sides, like pincers.
+- **One end, or both:** all of the cavalry goes around the same end of the line, the one that is nearer to most of it, and keeps to it once the second phase has started: a tile past the other end counts as 20 tiles longer. Only an army 1.5 times as strong as the enemy line goes around both, each unit around the end that is closer for it, like pincers. Attacking the center and both ends at once is a fatal error for anybody weaker (Jomini, XXI). When only one end is open, they take that one.
 - **Taking the place themselves:** cavalry that can dismount doesn't wait for the infantry. When it reaches the place and nobody is on it, one unit dismounts there and starts to take it on its next turn, while the others keep the enemy away. As a group they accept more risk: 5 points of danger for every 100 health, where a lone unit only dismounts at 3 or less. Breaking through the middle ends the same way.
 - **A mounted commander** goes with the cavalry and moves last.
 
@@ -161,7 +161,8 @@ A few cavalry units show themselves to the enemy and fall back, while the others
 - **Fits:** a defender behind water that can only be crossed at fords and bridges, with at least 3 free units, while some of the enemy are still on the other bank.
 - **Trigger:** at least one enemy is on our bank or on a crossing, no more than half of the enemy line is, and our free units are 1.2 times as strong as those who are.
 - **Then** all free units attack the enemies who are across, no more than 3 on the same one. Nobody crosses to the other side.
-- **Ends** when more than half of the enemy line is across, or when no enemy is on our bank.
+- **Once it has started,** it goes on for as long as our free units are as strong as the enemies who are across. An army with a single crossing behind it is in trouble even when all of it is over. (Clausewitz, VI 18)
+- **Ends** when the whole enemy line is across and holds 2 crossings, with somebody on each or next to it, when those across are stronger than we are, or when no enemy is on our bank.
 
 ### Delay
 
@@ -228,7 +229,7 @@ The advice a commander here can act on, in short:
 - **The army in the middle can reach either side sooner** than the enemy can go around it. (Alfred Mahan, *Naval Strategy*) Our defenders use this when they send help to an objective. An attacker can use it to beat one half of a divided enemy, then the other.
 - **Holding the middle is a help, not the main thing.** It is of little use if the enemy on both sides is stronger. (Alfred Mahan, the same)
 - **An army ties the enemy down just by surviving.** The weaker side avoids the decisive fight, but stays close enough that the enemy can't ignore it: a "fleet in being". It has to stay active, and to have somewhere safe to fall back to. (Corbett, part III, chapter III) This suits a side that wins when time runs out.
-- **Leave a beaten enemy a way out,** and don't chase him with scattered units. Trapped men fight to the death. (Vegetius; Sun Tzu, VII 36)
+- **Leave a beaten enemy a way out,** and don't chase him with scattered units. Trapped men fight to the death. (Vegetius; Sun Tzu, VII 36) Not true in this game: a unit with nowhere to go surrenders and never fights harder, so shutting an enemy in only gains prisoners.
 - **Pin him with the force he expects, and win with the one he doesn't.** (Sun Tzu, V 5) That is pin and flank.
 - **Attack where he is weak, and avoid where he is strong.** (Sun Tzu, VI 30)
 - **Make him come to you.** Threaten something he has to rush to defend, and he leaves his good position. (Sun Tzu, VI 5 and 11)
@@ -240,7 +241,7 @@ The advice a commander here can act on, in short:
 - **Holding still loses in the end.** A defender in a good position should wait there, then attack at the right moment. (Jomini, XXX) He also warns against bending back the end of a line: a strong reserve behind that end is often better, so think twice about the refused flank.
 - **Attack a long thin line in the middle and a short thick one at the end,** and attack both ends only when much stronger. (Jomini, XXXI)
 - **A flanking force mustn't leave the rest of the army to be beaten alone.** (Jomini, XXXII)
-- **Wear him down first, then send in fresh troops.** (Frontinus, II 1, 4 to 8) That is the reserve strike.
+- **Wear him down first, then send in fresh troops.** (Frontinus, II 1, 4, 5 and 7 to 9) That is the reserve strike.
 - **Timing decides:** know when to attack and when not to. (Musashi, the Ground book) Once he starts to collapse, go after him, or he may recover. (The Fire book)
 - **Never try the same thing a third time.** If an attack has failed twice, do something else. (Musashi, the Fire book)
 - **Strike at the corners.** What is strong is hard to push straight on; when a corner falls, the rest wavers. (Musashi, the same)
@@ -292,23 +293,67 @@ For sieges, where neither side has a strategy so far:
 - **Hold the walls when he is inside:** the garrison keeps the walls, the towers and the high ground, and doesn't go down into the streets. (Vegetius, IV 25)
 - **Cut off a sally:** the besieger falls back in front of it, then gets between it and the gate. Example: Hannibal at Saguntum. (Frontinus, III 10, 4)
 
+### Found in the second reading
+
+Ideas from the parts of the books that hadn't been read before. None is built or decided on. Where the author means a whole campaign, bringing it down to one map is our step, and the entry says so.
+
+For a defender:
+
+- **Hold the narrows:** a much weaker army fills a pass, a bridge or a gap with its best infantry, so only as many enemies can fight as fit in. It fails when there is a way around. Example: Thermopylae. (Frontinus, II 2, 13; Sun Tzu, X 8)
+- **Wait behind the crest:** good infantry stands behind the top of a hill, out of sight and out of fire. Skirmishers and guns in front wear the attackers down, and when they reach the top, tired, the infantry fires once and charges. Wellington's way. (Jomini, second appendix; FM 3-90, 9-101 to 9-104)
+- **Hold the crossings lightly:** a few units at each ford or pass, and half of the army where the roads behind them meet, ready to hit whoever comes over. It needs about double his number there, and fails when there are too many ways in. It is where to stand before a strike at a river crossing. (Jomini, XXVIII; Clausewitz, VI 18; both mean campaigns)
+- **Strike him as he goes past:** the army stands together beside the enemy's way to the objective. If he marches on, all of it attacks his flank at once. Clausewitz admits that real cases are hard to find. (VI 28; he means campaigns)
+- **Meet him as he comes out:** the army waits behind a wood or hills that can only be crossed on a few roads, and attacks the first to come out. The river strike without a river. (Clausewitz, VI 21)
+- **Whoever isn't attacked, attacks:** when the enemy goes for one end of the line, the other end goes forward against him, and when he goes for the middle, both do. (Sun Tzu, XI 29, who only gives the principle)
+- **Let him scatter first:** don't rush at an enemy who arrives in good order. Attack once he has split up, with the cavalry behind him. (Aeneas Tacticus, XVI 4 to 10, on raiders)
+
+For an attacker:
+
+- **Draw the defenders off:** a small force attacks the place and runs. When the defenders have gone after it, a second force takes the empty place. It needs only one objective, and an enemy who chases. (Frontinus, II 5, 8; Sun Tzu, X 11)
+- **Ambush the help:** attack something the enemy will want to save, and hit the help on its way, from the front and from behind. Example: Sertorius at Lauron. (Frontinus, II 5, 31)
+- **Force a crossing:** threaten several crossings, with half of the guns making noise at the wrong ones, and send the mass over at one. The first across take the nearest village or wood and hold it. Crossing in two places far apart lets him beat each half alone. (Jomini, XXVIII and XXXVII)
+- **Go past the strong point:** a few units watch a place that is too strong, and the rest go for another objective or through the line beside it. Example: Blenheim. (Clausewitz, VI 13; Jomini, XLIV)
+- **Give his best troops nothing to fight:** put the weakest units opposite his best and keep them back, and win with our best somewhere else. If his best are in the middle, attack with both wings. Examples: Pammenes, Scipio in Spain. (Frontinus, II 3, 3 to 5)
+- **Appear behind him:** a small group goes far around and shows itself in his rear once he is fully engaged in front. (Onasander, XXII 4; Frontinus, II 4, 2)
+- **Cavalry takes the guns:** the cavalry charges the batteries, with infantry right behind it to hold what it takes. Without the infantry it fails, as at Waterloo. (Jomini, XLV)
+- **Cross the fire in one rush:** wait outside the range of an enemy who lives by shooting until everybody is ready, then cover the whole distance at once. Example: Ventidius against the Parthians. (Frontinus, II 2, 5)
+
+For either side:
+
+- **Break out:** a surrounded army puts a third to two thirds of its strength against one spot in the ring, holds the gap open, and gets the rest through. The sooner the better, and not on the obvious way. Units that are hemmed in surrender, and the computer has no answer to that yet. (FM 3-90, C-36 to C-53; Jomini, note on the coup d'oeil; Sun Tzu, XI 10)
+- **Hammer and anvil:** against a surrounded enemy, some units block, best behind a river, and the rest drive him onto them. (FM 3-90, C-24)
+- **Exploit a success:** when an attack has worked, fresh units go straight on, before the enemy can form a new line. The danger is the enemy who hasn't fought yet. (FM 3-90, 6-1, 6-2 and 6-47)
+- **Move the battle to our kind of ground:** an army strong in cavalry or elephants draws the enemy onto the plain, and one strong on foot goes into rough ground. (Frontinus, II 2, 11; Onasander, XXXI 1)
+- **Send his elephants back at him:** light troops throw at the elephants and slip back behind a ditch or the line. Everybody attacks once the elephants run through their own side. Example: Panormus. (Frontinus, II 5, 4)
+
+For sieges:
+
+- **Shifts on the wall:** a third of the garrison fights, a third rests, a third gets ready, and a picked reserve goes wherever help is needed. The answer to relays. (Aeneas Tacticus, XXXVIII 1 and 2)
+- **Trap inside the gate:** a few defenders go out, skirmish and run back in, and the enemies who follow are caught inside. (Aeneas Tacticus, XXXIX)
+- **Leave the siege, beat the relief:** when help comes to a besieged town, every unit that can be spared joins the covering force and attacks it, then goes back. (Jomini, XXVI)
+
+To add to strategies we have or plan:
+
+- **Turn on the pursuers,** for delay and covering a retreat: stop and hit those who have run ahead of the rest. (Jomini, XXXVIII)
+- **Which end of his line to attack:** the one nearest his way out, or from which he is pushed against water. (Jomini, XIX and the note on the coup d'oeil)
+
 ## Where this comes from
 
-Each entry says what was read. Whatever isn't marked otherwise was read in the text itself.
+Each entry says what was read. Whatever isn't marked otherwise was read in the text itself. "Gone through" means that every line was read once in search of ideas, and that only the passages used here were read a second time and checked.
 
 - Vegetius, [De re militari, Book III](https://facultystaff.richmond.edu/~wstevens/history331texts/Vegetius.html): the whole book, in an old translation. [Book IV](https://www.thelatinlibrary.com/vegetius4.html), on sieges: chapters 1 to 30, in Latin.
-- Sun Tzu, [The Art of War](https://www.gutenberg.org/files/132/132-h/132-h.htm), translated by Lionel Giles, 1910: chapters III to IX. (The numbers above are chapter and verse.)
-- Frontinus, Stratagems, [Book II](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/Strategemata/2*.html): chapters 1 to 3 (most of the third), 6 and 13. [Book III](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/Strategemata/3*.html): chapters 1 to 9, 10 in part, and 17.
-- Onasander, [The General](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Onasander/home.html): chapters 15 to 22 and 39 to 42.
-- Aeneas Tacticus, [Siege Defense](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Aeneas_Tacticus/home.html): chapters 23 and 32 to 40. It has shifts for the defenders and ways to burn engines from the wall, and no sally against them.
+- Sun Tzu, [The Art of War](https://www.gutenberg.org/files/132/132-h/132-h.htm), translated by Lionel Giles, 1910: chapters III to IX. Chapters I, II and X to XIII gone through. (The numbers above are chapter and verse.)
+- Frontinus, Stratagems, [Book II](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/Strategemata/2*.html): all of it gone through. [Book III](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/Strategemata/3*.html): chapters 1 to 9, 10 in part, and 17.
+- Onasander, [The General](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Onasander/home.html): chapters 15 to 22 and 39 to 42, and the rest gone through.
+- Aeneas Tacticus, [Siege Defense](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Aeneas_Tacticus/home.html): all of it gone through. It has shifts for the defenders, ways to burn engines from the wall, and sallies against the besiegers' camp, but none against the engines.
 - Miyamoto Musashi, The Book of Five Rings, in the English translation that Feedbooks publishes: the Fire book, and the Ground book on timing. It is about the duel first, and says that the same holds for ten thousand a side.
 - [Samurai battle formations](https://samuraihistoryculture.substack.com/p/samurai-battle-formations): the whole page.
-- Jomini, [The Art of War](https://www.gutenberg.org/files/13549/13549-h/13549-h.htm), translated by Mendell and Craighill: articles XXX to XXXIII.
-- Clausewitz, [On War](https://www.gutenberg.org/ebooks/1946), translated by Graham: the chapters named above, and most of Books VI (1 to 10), VII (4 to 14) and VIII (1 to 5). Not the whole work.
+- Jomini, [The Art of War](https://www.gutenberg.org/files/13549/13549-h/13549-h.htm), translated by Mendell and Craighill: articles XXX to XXXIII. The rest of the book gone through; its drawings are missing from this copy.
+- Clausewitz, [On War](https://www.gutenberg.org/ebooks/1946), translated by Graham: the chapters named above, and most of Books VI (1 to 10), VII (4 to 14) and VIII (1 to 5). Chapters 11 to 30 of Book VI gone through. Not the whole work.
 - Alfred Thayer Mahan, [Naval Strategy](https://www.marines.mil/Portals/1/Publications/FMFRP%2012-32%20%20Naval%20Strategy.pdf), his lectures at the Naval War College: only the passages on the central position and interior lines. Also the first chapter of [The Influence of Sea Power upon History](https://www.gutenberg.org/files/13529/13529-h/13529-h.htm), and part of the selections in [Mahan on Naval Warfare](https://www.gutenberg.org/ebooks/72412).
 - Julian Corbett, [Some Principles of Maritime Strategy](https://www.gutenberg.org/files/15076/15076-h/15076-h.htm): the section on the fleet in being.
 - US Army, FM 100-5, Operations, 1941, [chapter 9](https://ibiblio.org/hyperwar/USA/ref/FM/FM100-5/FM-100-5-9.html) on the offensive and [chapter 10](https://ibiblio.org/hyperwar/USA/ref/FM/FM100-5/FM-100-5-10.html) on the defensive: most of both.
-- US Army, [FM 3-90, Tactics](https://irp.fas.org/doddir/army/fm3-90.pdf), May 2023: most of chapter 10 on the mobile defense, and the parts on penetration, envelopment, turning movement, counterattack, spoiling attack, pursuit, defense in depth, reverse slope and delay.
+- US Army, [FM 3-90, Tactics](https://irp.fas.org/doddir/army/fm3-90.pdf), May 2023: most of chapter 10 on the mobile defense, and the parts on penetration, envelopment, turning movement, counterattack, spoiling attack, pursuit, defense in depth, reverse slope and delay. Movement to contact, ambush, exploitation and encirclement gone through, mostly to the end of each. Not the whole manual.
 - US Army School of Advanced Military Studies, [Developing a Theory for Dynamic Campaign Planning](https://apps.dtic.mil/sti/html/tr/ADA194882/index.html): only the start of the part on the culminating point.
 - Terrence Salada and John Wedo, [The En Échelon Attack in Historical Perspective](https://test.generalmeadesociety.org/wp-content/uploads/2017/01/Echelon-Attack-7-to-Society.pdf): the parts on Lee's choice, and the results of the battles.
 - US National Park Service, [Teaching Military Strategy at West Point Before the Civil War](https://www.nps.gov/articles/000/teaching-military-strategy-at-west-point-before-the-civil-war.htm), and [Dennis Hart Mahan](https://www.nps.gov/people/dennis-mahan.htm): both pages. Jomini was taught there, though many cadets took little of him in.
