@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.19.0
+
+- **New strategy: hold the narrows.** A much weaker defender fills the only way through, a pass, a bridge or a gap of up to 3 tiles, with his best infantry, and keeps the others close behind.
+
 ## 2.18.0
 
 - **New strategy: mobile defense.** On open ground, half of a defending army holds the enemy and gives ground, and once he has come forward everyone strikes his weakest part together.
