@@ -11,7 +11,7 @@ import { GIVE_CUT, TERRAIN, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HEIGHTS, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BATTERY, BEING, CENTER, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HEIGHTS, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look } from '../src/engine/strategies';
 import type { Design, GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -1173,6 +1173,57 @@ describe('Breaking out of a ring', () => {
   });
 });
 
+describe('The massed battery', () => {
+  const [GUN] = ROSTER_ORDER.filter((k) => UNIT_STATS[k].guns && isFinite(TERRAIN.plain.cost[k]));
+  const guns = (x: number, n = 2) => [0, 1].slice(0, n).map((i) => u(`gun${i}`, US, x, 5 + i * 2, GUN));
+  const six = (x: number) => [...foot(x), man('f5', US, x, 9)];
+  const his = (hp = 100) => [5, 6, 7].map((y, i) => ({ ...guard(`g${i}`, 18, y), hp }));
+  /** Works in front of the hill, and the armies near them. */
+  const works = row.map((r, y) => (y >= 5 && y <= 7 ? `${r.slice(0, 18)}W${r.slice(19)}` : r));
+  const dug = (units: UnitSpec[], map = works) => field(map, units, { objectives: [hill], turnLimit: 20, firstSide: US, routThreshold: { [US]: 0, [THEM]: 0 } as Record<Side, number> });
+
+  it('has all the guns fire at one enemy, and holds the others back', () => {
+    const s = dug([...six(10), ...guns(12), ...his()]);
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'battery', go: false });
+    expect(d.tasks.gun0).toEqual({ place: expect.stringMatching(/^g\d$/), as: 'strike' });
+    expect(d.tasks.gun1).toEqual(d.tasks.gun0);
+    for (const { id } of six(10)) expect(d.tasks[id].as).toBe('back');
+    // and that is whom they hit, from a distance
+    const mark = d.tasks.gun0.place;
+    for (let t = 0; t < 2; t++) {
+      turn(s);
+      endTurn(s);
+      endTurn(s);
+    }
+    const hurt = s.units.filter((v) => v.side === THEM && v.hp < 100).map((v) => v.id);
+    expect(hurt).toContain(mark);
+    for (const g of ['gun0', 'gun1']) expect(manhattan(the(s, g), the(s, mark))).toBeGreaterThan(1);
+  });
+
+  it('sends the strongest in once the spot is worn, and the guns fire on', () => {
+    const s = dug([...six(12), ...guns(16), ...his(BATTERY.worn)]);
+    const d = design(s);
+    expect(d.strategy).toMatchObject({ id: 'battery', go: true });
+    const at = d.tasks.gun0.place;
+    expect(d.tasks.gun1).toEqual({ place: at, as: 'strike' });
+    expect(six(12).filter(({ id }) => d.tasks[id].as === 'strike' && d.tasks[id].place === at)).toHaveLength(BATTERY.wave);
+  });
+
+  it('is not picked with one gun, with guns too far away, or by an army that is near already', () => {
+    const of = (units: UnitSpec[], map = works) => design(dug([...units, ...his()], map)).strategy?.id;
+    expect(of([...six(10), ...guns(12)])).toBe('battery');
+    expect(of([...six(10), ...guns(12, 1)])).not.toBe('battery');
+    expect(of([...six(2), ...guns(1)])).not.toBe('battery');
+    expect(of([...six(10), ...guns(12), man('near', US, 18 - BATTERY.apart, 6)])).not.toBe('battery');
+    const short = dug([...six(10), ...guns(12), ...his()]);
+    short.scenario.turnLimit = BATTERY.left;
+    expect(design(short).strategy?.id).not.toBe('battery');
+    // nor against a line in the open
+    expect(of([...six(10), ...guns(12)], row)).not.toBe('battery');
+  });
+});
+
 describe('Seizing the heights', () => {
   /** Hills in the middle of an open field, at 9 to 11, and two armies on either side that only have to beat each other. */
   const ground = row.map((r, y) => (y >= 5 && y <= 7 ? `${r.slice(0, 9)}hhh${r.slice(12)}` : r));
@@ -1328,6 +1379,11 @@ describe('STRATEGIES.md and the game', () => {
     `at least ${HEIGHTS.left} turns left`,
     `wait within ${HEIGHTS.behind} tiles of them, not in front`,
     `an enemy is within ${HEIGHTS.near} tiles of those hills, or within ${HEIGHTS.met} tiles of any of our units. The wait limit counts from when ${HEIGHTS.up === 0.5 ? 'half' : HEIGHTS.up} of the hill tiles we want are taken`,
+    `at least ${BATTERY.works} enemies in fortifications within ${BATTERY.near} tiles of the place, at least ${BATTERY.guns} guns that go along with the attack, at least ${BATTERY.army} other attacking units with no enemy within ${BATTERY.apart} tiles of any of them, and a target the guns can fire at within ${BATTERY.turns} turns`,
+    `he and the enemies next to him average ${BATTERY.worn} health or less`,
+    `about ${BATTERY.waits} tiles from the enemy, next to the guns`,
+    `It needs at least ${BATTERY.left} turns left`,
+    `the ${BATTERY.wave} strongest units on foot attack that spot`,
     `at least ${NARROWS.odds} times as strong as ours, and every route from his units to the objectives we defend goes through a gap of ${NARROWS.width} tiles at most, at least ${NARROWS.away} tiles from those objectives`,
     `at least ${NARROWS.ranks} free units for each tile of the gap`,
     `at least ${MOBILE.force} free units, a line ${MOBILE.least} to ${MOBILE.most} times as strong as the enemy's and on average at least as fast as his, and no enemy within ${MOBILE.clear} tiles`,

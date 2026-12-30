@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.30.0
+
+- **New strategy: massed battery.** Against fortifications, an attacker with two or more guns has them all fire at one spot, with the infantry beside them, and attacks there once it is worn down.
+
 ## 2.29.0
 
 - **New strategy: seize the heights.** An army with no objective, as under Annihilation, takes the hills between the armies first if it can be there before the enemy, and attacks down from them. It is for armies that start well apart.

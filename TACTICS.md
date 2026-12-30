@@ -71,7 +71,7 @@ One unit acts at a time, and everything is worked out again after each. Guns go 
 Every tile the unit can reach, and every attack from there, gets points, and the best is done. This is known as utility scoring. The points are
 in strength: a full unit is worth its `value` in `UNIT_STATS`.
 
-**Where to stand:** cover, the way to the objective or the post, taking an objective, keeping guns away from infantry, and staying out of fires.
+**Where to stand:** cover, the way to the objective or the post, taking an objective, keeping guns away from infantry (much less so for guns the commander has given a target, as in a [massed battery](STRATEGIES.md#massed-battery)), and staying out of fires.
 
 **Whom to attack** (`attackWorth`), what is gained less what is lost:
 

@@ -11,7 +11,7 @@ import { crabTarget, performAction, type UnitAction } from './actions';
 import { isShooter, throwsLeft } from './hits';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
-import { AROUND, calledTo, designOf, holderAt, taskOf } from './commander';
+import { AROUND, calledTo, designOf, firesAt, holderAt, taskOf } from './commander';
 import { bends } from './strategies';
 import { FLANK, isPinned } from './strategies';
 import { inPersonWith } from './history';
@@ -939,6 +939,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   const threatHere = inReach ? threatAt(state, u, u) : 0;
   const view = outlook(state, u);
   const attacks = PLANNED.get(state);
+  const mark = firesAt(state, u);
   // On Normal and Hard it minds what the enemy could do to it next turn, unless the battle is about to be lost anyway.
   const sharp = isSharp(state);
   const lateIn = state.scenario.turnLimitWinner !== u.side && state.scenario.turnLimit - state.turn < 3 && !last;
@@ -992,7 +993,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       // Guns and sharpshooters stay out of reach of enemy infantry and want targets next turn.
       const adjEnemies = enemies.filter((e) => !UNIT_STATS[e.type].indirect && manhattan(e, tile) <= UNIT_STATS[e.type].move).length;
       // but not in a fight to the end that has gone on far too long: a battery that fled out of reach of ships would never come back
-      if (!overdue) pos -= adjEnemies * 2.5;
+      // (a battery that has been told whom to fire at goes up to do it, with the foot beside it)
+      if (!overdue) pos -= adjEnemies * (mark ? 0.5 : 2.5);
       const inRange = enemies.some((e) => {
         const d = manhattan(e, tile);
         return d >= stats.minRange && d <= Math.max(blindFire(state, u)?.range ?? 0, stats.maxRange + (gainsHeight(u.type) && isHigh(terrainAt(state, tile.x, tile.y)) ? 1 : 0)) && canFireAt(state, u, tile, e);
@@ -1045,6 +1047,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       if (!fights(t) && (state.scenario.protect?.side === t.side || (state.scenario.exit?.civilians && state.scenario.exit.side === t.side))) s += 12;
       // and so is anyone trying to get away
       if (state.scenario.exit && !state.scenario.exit.civilians && state.scenario.exit.side === t.side && (!state.scenario.exit.units || state.scenario.exit.units.includes(t.id))) s += 4;
+      // guns fire at whoever the commander has named, all of them at the same one
+      if (t.id === mark) s += MARKED;
       // Anyone capturing one of our objectives must be driven off.
       if (on && deciding.includes(on)) s += MATE;
       const tObj = on;
@@ -1076,6 +1080,9 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
 
 /** How many more points a turn another unit must take for a tired one to make way for it. */
 const RELIEF = 3;
+
+/** What it is worth more to guns to fire at the one the commander has named: more than another target nearly as good, less than an enemy on a place that decides the battle. */
+const MARKED = 15;
 
 /** How much farther than its own move an enemy that can capture is still a threat to a place. */
 export const POST_ALARM = 2;

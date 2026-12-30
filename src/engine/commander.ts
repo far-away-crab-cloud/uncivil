@@ -489,11 +489,18 @@ export function taskOf(state: GameState, u: Unit, staff: Staff): { place?: Objec
   return place ? { place, as: task.as, waits: task.as === 'reserve' || (task.as === 'flank' && !design.strategy?.go) || (task.as === 'take' && task.place === design.main && !design.go) } : null;
 }
 
+/** Whom the guns of a unit are to fire at, if the commander has named somebody. */
+export function firesAt(state: GameState, u: Unit): string | undefined {
+  const design = state.designs?.[u.side];
+  const task = design?.turn === state.turn && UNIT_STATS[u.type].guns ? design.tasks[u.id] : undefined;
+  return task?.as === 'strike' ? task.place : undefined;
+}
+
 /** Where a unit with a post has been called to this turn, and how far around it goes there. */
 export function calledTo(state: GameState, u: Unit): (Point & { radius: number }) | null {
   const design = state.designs?.[u.side];
   const task = design?.turn === state.turn ? design.tasks[u.id] : undefined;
   if (!task || !(['help', 'strike', 'back'].includes(task.as) || (task.as === 'bait' && task.place.includes(',')))) return null;
   const at = spotOf(state, task.place);
-  return at && { ...at, radius: task.as === 'help' ? 2 : task.as === 'strike' ? 1 : 0 };
+  return at && { ...at, radius: task.as === 'help' ? 2 : task.as === 'strike' ? (UNIT_STATS[u.type].guns ? UNIT_STATS[u.type].maxRange : 1) : 0 };
 }
