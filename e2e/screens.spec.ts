@@ -114,6 +114,17 @@ test.describe('the first time', () => {
     await game.sees('Profile: Ann');
     await expect(box).toHaveCount(0);
   });
+
+  test('a link opens without a name, which is asked for at the menu', async ({ game }) => {
+    const box = game.page.getByRole('dialog', { name: 'Who is playing?' });
+    for (const [link, scene] of [['./?show=people', 'people'], ['./?battle=gettysburg', 'select']]) {
+      await game.page.goto(link);
+      await game.at(scene);
+      await expect(box).toHaveCount(0);
+    }
+    await game.press('Main menu');
+    await expect(box).toBeVisible();
+  });
 });
 
 const colorFilter = async (game: Game, phone: boolean) => {

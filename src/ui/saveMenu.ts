@@ -40,6 +40,17 @@ export async function askWho(scene: Phaser.Scene, onOpen: () => void, onClose: (
   forgetful = !currentProfile();
 }
 
+/** For whoever came in by a link, past the main menu, and has no name yet: ask for one before a battle starts. Everybody else goes straight on. */
+export function namedFirst(scene: Phaser.Scene, go: () => void): void {
+  if (currentProfile() || forgetful) return go();
+  const hold = (on: boolean) => {
+    scene.input.enabled = !on;
+    if (on) scene.input.keyboard?.disableGlobalCapture();
+    else scene.input.keyboard?.enableGlobalCapture();
+  };
+  void askWho(scene, () => hold(true), () => hold(false)).then(go);
+}
+
 /** Whether the panel was asked for, and forget the request. */
 export function takeRequest(): boolean {
   const w = wanted;

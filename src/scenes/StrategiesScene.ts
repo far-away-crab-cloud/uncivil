@@ -6,6 +6,7 @@ import { onAction } from '../ui/controls';
 import { drawBackdrop, drawHeading } from '../ui/menu';
 import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
 import { phoneBar, phoneScreen, PHONE_BOTTOM, PHONE_TOP, together, type PhoneScreen } from '../ui/phoneMenu';
+import { takeShown, tellAddress } from '../screenLink';
 import { counter, loadStage, playStrategy, STAGE } from '../ui/strategyStage';
 import { STRATEGY_FILMS } from '../ui/strategyFilms';
 import { STRATEGY_TIPS } from '../ui/strategyTips';
@@ -41,8 +42,12 @@ export class StrategiesScene extends Phaser.Scene {
   private page: Phaser.GameObjects.Container | null = null;
   private bar!: Scrollbar;
   private ready = false;
+  /** Puts what is shown into the page's address. */
+  private tell = () => {};
 
   create() {
+    this.tell = () => {};
+    this.chosen = takeShown('strategies')?.open ?? this.chosen;
     this.list = null;
     this.page = null;
     this.top = 0;
@@ -74,6 +79,7 @@ export class StrategiesScene extends Phaser.Scene {
     onAction(this, 'down', () => step(1));
     onAction(this, 'back', () => toColumn(this, 'intel'));
     this.choose(this.chosen);
+    this.tell = tellAddress(this, 'strategies', () => ({ open: this.chosen }));
     void loadStage(this).then(() => {
       if (!this.scene.isActive()) return;
       this.ready = true;
@@ -89,6 +95,7 @@ export class StrategiesScene extends Phaser.Scene {
     else if (row >= this.top + this.at.visible) this.bar.scrollTo(row - this.at.visible + 1);
     this.showList();
     this.showPage();
+    this.tell();
   }
 
   private text(x: number, y: number, s: string, size: number, color = INK, style = '') {

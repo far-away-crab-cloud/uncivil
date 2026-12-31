@@ -22,10 +22,13 @@ import { crabSeen, getVolume } from '../ui/settings';
 import { lettering, GAME_H, GAME_W, INK } from '../ui/theme';
 import { Finder } from '../ui/finder';
 import { search } from '../ui/search';
-import { buttonEnds, makeButton, markButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
+import { tabRow, type Bar } from '../ui/tabRow';
+import { slug } from '../battleLink';
+import { keepShown, takeShown, tellAddress, type Shown } from '../screenLink';
+import { makeButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
 import { onTap } from '../ui/touch';
 import { onAction } from '../ui/controls';
-import { SIDES, SIDE, tabOf } from '../engine/sides';
+import { SIDES, tabOf } from '../engine/sides';
 import type { Side } from '../engine/types';
 import { crowdsOf, ERAS, eraOf, eraShown, livedIn, showEra, type Crowd } from '../war/eras';
 import { EraBox } from '../ui/eraBox';
@@ -96,6 +99,10 @@ class ShelfScene extends Phaser.Scene {
   private eras: EraBox | null = null;
   /** The tabs of the era that is shown. */
   private row1: Phaser.GameObjects.GameObject[] = [];
+  /** What the page's address asked for, until it is shown. */
+  private wanted: Shown | null = null;
+  /** Puts what is shown into the page's address. */
+  private tell = () => {};
   /** Chamberlain singing, over his page. */
   private song: Phaser.GameObjects.Container | null = null;
 
@@ -116,7 +123,9 @@ class ShelfScene extends Phaser.Scene {
     this.foot = null;
     this.tab = this.kind === 'people' ? 'all' : this.kind;
     this.row = this.tuneRow = 0;
-    this.arriving = this.kind === 'music';
+    this.wanted = takeShown(this.kind);
+    this.tell = () => {};
+    this.arriving = this.kind === 'music' && !this.wanted;
     this.people = everyone();
     this.places = everyPlace();
     // a portrait nobody has written up in scenario/people.ts still shows, under its id
@@ -126,7 +135,10 @@ class ShelfScene extends Phaser.Scene {
     // the crab, once Get crabby has been pressed in this session
     if (crabSeen())
       this.people.push(crabPerson());
-    const phone = (this.phone = phoneScreen(this));
+    const phone = (this.phone = phoneScreen(this, () => {
+      if (this.kind !== 'music') keepShown(this.kind, this.showing());
+      return {};
+    }));
     this.at = phone ? phoneLayout(phone) : DESKTOP;
     drawBackdrop(this, phone);
     this.heading = phone ? null : drawHeading(this, { people: 'People', places: 'Places', music: 'Music and Sound' }[this.kind]);
@@ -204,6 +216,38 @@ class ShelfScene extends Phaser.Scene {
     onAction(this, 'back', () => (this.eras?.open ? this.eras.close() : this.song ? this.closeSong() : this.detail ? this.closeDetail() : this.finder.open ? this.finder.close() : toColumn(this, 'intel')));
     this.fromTheTop();
     if (this.arriving) this.goToTune();
+    this.showWanted();
+    this.tell = tellAddress(this, this.kind, () => this.showing());
+  }
+
+  /** The tab and the page that are open, as an address has them. */
+  private showing(): Shown {
+    return { side: this.kind === 'people' && this.tab !== 'all' ? this.groups().find((g) => g.tab === this.tab)?.name : null, open: this.opened() };
+  }
+
+  /** What is open: a page, or the tune now playing, if it is on the list. */
+  private opened(): string | null {
+    if (this.kind !== 'music') return this.detail?.name || null;
+    const now = music.current?.id;
+    return this.allTunes().some((t) => t.id === now) ? now! : null;
+  }
+
+  /** The page, or the tune, that the address asked for. The tab was opened with the tabs. */
+  private showWanted() {
+    const open = this.wanted?.open;
+    this.wanted = null;
+    if (!open) return;
+    if (this.kind === 'music') {
+      const every = this.allTunes();
+      const at = every.findIndex((t) => t.id === open);
+      if (at >= 0) music.playChosen([...every.slice(at), ...every.slice(0, at)]);
+      return this.followTune();
+    }
+    // whoever is not on the tab is on the page of all of them
+    if (this.kind === 'people' && !this.shown().some((p) => p.character.id === open)) return;
+    const all = this.kind === 'places' ? this.shownPlaces() : this.shown();
+    const at = all.findIndex((p) => ('character' in p ? p.character.id : p.id) === open);
+    if (at >= 0) this.turnTo(all, at);
   }
 
   /** How many this screen has of an era, whatever was searched for. */
@@ -221,7 +265,7 @@ class ShelfScene extends Phaser.Scene {
       for (const o of this.row1) o.destroy();
       const before = new Set(this.children.list);
       if (this.kind === 'people') {
-        this.tab = 'all';
+        this.tab = this.askedTab();
         const x = at.x + at.w + glass + 20;
         this.tabRow({ x, y: at.y, w: (phone ? phone.right - PHONE_END - 4 : MENU_OPTIONS.x - 4) - x, h: at.h }, !!phone);
         this.heading?.setVisible(!eraShown());
@@ -246,6 +290,12 @@ class ShelfScene extends Phaser.Scene {
     tabs();
   }
 
+  /** The tab that the address asked for, or all. */
+  private askedTab(): Shelf {
+    const { side } = this.wanted ?? {};
+    return (side && this.groups().find((g) => slug(g.name) === side)?.tab) || 'all';
+  }
+
   /** The people of an era, or those on one of its tabs. */
   private ofEra(tab: Shelf, era: string): Person[] {
     return tab === 'all' ? this.people.filter((p) => livedIn(era, p)) : (crowdsOf(era, this.people).find((c) => c.name === tab)?.people ?? []);
@@ -266,6 +316,7 @@ class ShelfScene extends Phaser.Scene {
     const glass = phone ? 78 : 52;
     const bar = phone ? { x: phone.left + PHONE_END, y: 7, w: phone.w - 2 * PHONE_END - glass, h: 70 } : { x: 222, y: 18, w: MENU_OPTIONS.x - 4 - 222 - glass, h: 44 };
     if (phone) phoneEnds(this, phone, () => toColumn(this, 'intel'), () => options.toggle(0, 0));
+    this.tab = this.askedTab();
     this.tabRow(bar, !!phone);
     // in the place of the heading, or on a phone over the tabs
     this.finderAt = phone ? { x: bar.x, y: bar.y + 6, w: bar.w - 10, h: bar.h - 12 } : { x: 32, y: bar.y, w: 176, h: bar.h };
@@ -273,48 +324,20 @@ class ShelfScene extends Phaser.Scene {
     if (!phone) wayOut(this);
   }
 
-  /** The tabs from left to right, with the first one open. */
-  private tabRow(bar: { x: number; y: number; w: number; h: number }, phone: boolean) {
+  /** The tabs from left to right, with the one marked that is open. */
+  private tabRow(bar: Bar, phone: boolean) {
     const shown = this.groups();
-    if (!shown.length) return;
-    let labels = shown.map((g) => `${g.name} (${g.n})`);
-    // All in letters of one size, the largest that lets every label fit, and each tab as wide as its words need.
-    const ruler = this.add.text(0, 0, '').setVisible(false);
-    let size = phone ? 23 : 15;
-    let tabs: { label: string; x: number; w: number }[] = [];
-    for (; ; size--) {
-      // where the numbers would make the names too small to read on a phone, they go
-      if (phone && size < 17 && labels[0] !== shown[0].name) [labels, size] = [shown.map((g) => g.name), 21];
-      const words = labels.map((l) => ruler.setStyle(lettering(size, 'bold')).setText(l).width);
-      const spare = (bar.w - words.reduce((a, b) => a + b, 0)) / shown.length;
-      let x = bar.x;
-      tabs = labels.map((label, i) => {
-        const w = words[i] + spare - 8;
-        x += w + 8;
-        return { label, x: x - w - 8, w };
-      });
-      if (size <= 9 || tabs.every((t, i) => words[i] <= t.w - buttonEnds(t.w, bar.h))) break;
-    }
-    ruler.destroy();
-
-    const marks = this.add.graphics().setDepth(1);
-    const mark = (i: number) => {
+    tabRow(this, bar, phone, shown, Math.max(0, shown.findIndex((g) => g.tab === this.tab)), (i) => {
       this.tab = shown[i].tab;
-      markButton(marks.clear(), tabs[i].x, bar.y, tabs[i].w, bar.h);
-    };
-    shown.forEach(({ side }, i) => {
-      makeButton(this, tabs[i].x, bar.y, tabs[i].w, bar.h, tabs[i].label, () => {
-        mark(i);
-        this.fromTheTop();
-      }, { look: side ? SIDE[side].look : 'cream', fontSize: size });
+      this.fromTheTop();
     });
-    mark(0);
   }
 
   /** Show what is on this tab from its first row on. */
   private fromTheTop() {
     const listening = this.tab === 'music';
     this.tuneBar.reset(listening ? this.tunes().length : 1);
+    this.tell();
     this.bar.reset(listening ? 1 : Math.ceil((this.kind === 'places' ? this.shownPlaces().length / this.at.placeCols : this.shown().length / this.at.cols)));
   }
 
@@ -371,6 +394,7 @@ class ShelfScene extends Phaser.Scene {
     if (at >= 0 && at < this.tuneRow) this.tuneBar.scrollTo(at);
     else if (at >= this.tuneRow + this.at.tuneRows) this.tuneBar.scrollTo(at - this.at.tuneRows + 1);
     this.showRows();
+    this.tell();
   }
 
   private showTunes(grid: Phaser.GameObjects.Container) {
@@ -496,6 +520,7 @@ class ShelfScene extends Phaser.Scene {
   private closeDetail() {
     this.detail?.destroy();
     this.detail = null;
+    this.tell();
     music.play('title'); // the crab's boss music stops when its page is put away
   }
 
@@ -504,7 +529,12 @@ class ShelfScene extends Phaser.Scene {
     const places = this.kind === 'places';
     const all = places ? this.shownPlaces() : this.shown();
     const at = all.findIndex((p) => ('character' in p ? p.character.id : p.id) === this.detail?.name);
-    const next = (at + by + all.length) % all.length;
+    this.turnTo(all, (at + by + all.length) % all.length);
+  }
+
+  /** One of a list, with the row it is in on the screen behind its page. */
+  private turnTo(all: readonly (Person | Place)[], next: number) {
+    const places = this.kind === 'places';
     // keep whoever it is in view behind the panel
     const row = Math.floor(next / (places ? this.at.placeCols : this.at.cols));
     if (row < this.row) this.bar.scrollTo(row);
@@ -518,7 +548,7 @@ class ShelfScene extends Phaser.Scene {
     if (!('character' in p)) {
       this.detail = placeCard(this, p, { close: () => this.closeDetail(), open: (who) => popPage(this, who), turn: (by) => this.turnDetail(by) });
       if (this.phone) enlarge(this.detail, 1.25, CARD_MIDDLE);
-      return;
+      return this.tell();
     }
     // the crab's page brings its boss music
     if (p.character.id === CRAB_SPEAKER) music.play('crab');
@@ -532,6 +562,7 @@ class ShelfScene extends Phaser.Scene {
       },
     });
     if (this.phone) enlarge(this.detail, 1.25, CARD_MIDDLE);
+    this.tell();
   }
 }
 

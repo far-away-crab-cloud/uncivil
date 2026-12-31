@@ -6,7 +6,10 @@ import { CAPTURE_POINTS, PLUNGING, TERRAIN, UNIT_STATS } from '../engine/data';
 import { hitOf, isShooter, openHit, versusSaid, wholeHit } from '../engine/hits';
 import { gainsHeight, isBoat } from '../engine/rules';
 import type { Scenario, Terrain, UnitType } from '../engine/types';
-import { offeredBattles } from '../war/campaigns';
+import { battlesOf, fielded, sidesWith } from '../war/fielded';
+import { slug } from '../battleLink';
+import { takeShown, tellAddress } from '../screenLink';
+import { tabRow } from '../ui/tabRow';
 import { wearersOf } from '../war/peoples';
 import { addSideTag, makeUnitFigure } from '../ui/figures';
 import { drawBackdrop, drawHeading } from '../ui/menu';
@@ -18,8 +21,8 @@ import { UNIT_GROUPS, UNIT_NOTES } from '@setting/ui/unitNotes';
 import { makeButton, makeScrollbar, panel, type Scrollbar } from '../ui/widgets';
 import { onTap } from '../ui/touch';
 import { EraBox } from '../ui/eraBox';
-import { ERAS, eraOf, eraShown } from '../war/eras';
-import { enterEra } from '../engine/sides';
+import { ERAS, eraShown, sidesOf } from '../war/eras';
+import { enterEra, otherSide, sideIn } from '../engine/sides';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 import { onAction } from '../ui/controls';
 import { drawUnitTable, headingPicture, headingsOf } from '../ui/unitTable';
@@ -33,12 +36,10 @@ const ROWS: (string | { type: UnitType })[] = UNIT_GROUPS.flatMap((group) => [
   group,
   ...(Object.keys(UNIT_NOTES) as UnitType[]).filter((type) => UNIT_NOTES[type].group === group).map((type) => ({ type })),
 ]);
-/** The battles on offer: all, or those of one era. */
-const battlesOf = (era: string | null) => offeredBattles().filter((b) => !era || eraOf(b.id) === era);
-/** The list for an era: only the kinds of unit that fight in its battles, and the headings that have any of them. */
-function rowsFor(era: string | null): typeof ROWS {
+/** The list for an era, or for one side of it: only the kinds of unit that fight in its battles, and the headings that have any of them. */
+function rowsFor(era: string | null, side: string | null = null): typeof ROWS {
   if (!era) return ROWS;
-  const there = new Set(battlesOf(era).flatMap((b) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)].map((u) => u.type)));
+  const there = fielded(era, side);
   const kept = ROWS.filter((r) => typeof r === 'string' || there.has(r.type));
   return kept.filter((r, i) => typeof r !== 'string' || typeof (kept[i + 1] ?? '') !== 'string');
 }
@@ -84,7 +85,12 @@ export class UnitsScene extends Phaser.Scene {
 
   /** Kept while the game is open, so the screen comes back where it was left. */
   private era = eraShown();
+  /** The side whose units are listed, by its name in the era, or null for both. */
+  private side: string | null = null;
   private rows = rowsFor(this.era);
+  private tabs: Phaser.GameObjects.GameObject[] = [];
+  /** Puts what is shown into the page's address. */
+  private tell = () => {};
   private chosen: UnitType = this.types()[0];
   private top = 0;
   private phone: PhoneScreen | null = null;
@@ -95,14 +101,15 @@ export class UnitsScene extends Phaser.Scene {
   private bar!: Scrollbar;
   private eras: EraBox | null = null;
 
-  private types(): UnitType[] {
-    return this.rows.flatMap((r) => (typeof r === 'string' ? [] : [r.type]));
+  private types(rows = this.rows): UnitType[] {
+    return rows.flatMap((r) => (typeof r === 'string' ? [] : [r.type]));
   }
 
   /** The list for the era that the Archives show, and a kind that is in it. */
   private takeEra() {
     this.era = eraShown();
-    this.rows = rowsFor(this.era);
+    if (!this.era || !sidesOf(this.era).includes(this.side ?? '')) this.side = null;
+    this.rows = rowsFor(this.era, this.side);
     if (!this.types().includes(this.chosen)) this.chosen = this.types()[0];
   }
 
@@ -110,6 +117,10 @@ export class UnitsScene extends Phaser.Scene {
   private shownFor(type: UnitType) {
     const has = (b: Scenario) => [...b.units, ...b.reinforcements.flatMap((r) => r.units)].some((u) => u.type === type);
     const offered = battlesOf(this.era);
+    // on the tab of a side, its own alone
+    const theirs = offered.filter((b) => this.side && sidesWith(b, type).some((s) => sideIn(b, s).name === this.side));
+    const mine = theirs.length ? wearersOf(theirs, type).filter((w) => sidesWith(theirs[0], type).some((s) => s === w.side && sideIn(theirs[0], s).name === this.side)) : [];
+    if (mine.length) return mine;
     return wearersOf(offered.some(has) ? offered : [...BATTLES, TUTORIAL], type);
   }
 
@@ -117,6 +128,10 @@ export class UnitsScene extends Phaser.Scene {
     this.list = null;
     this.page = null;
     this.top = 0;
+    this.tell = () => {};
+    const wanted = takeShown('units');
+    if (wanted) this.side = sidesOf(eraShown() ?? '').find((s) => slug(s) === wanted.side) ?? null;
+    if (wanted?.open) this.chosen = wanted.open as UnitType;
     this.takeEra();
     const phone = (this.phone = phoneScreen(this));
     const h = PHONE_BOTTOM - PHONE_TOP;
@@ -151,11 +166,13 @@ export class UnitsScene extends Phaser.Scene {
     this.eras = null;
     if (ERAS.length) {
       this.eras = new EraBox(this, phone ? { x: phone.left + PHONE_END, y: 7, w: 380, h: 70 } : { x: LIST.x, y: 18, w: 370, h: 44 }, !!phone, () => {
-        this.takeEra();
-        this.bar.reset(this.rows.length);
-        this.choose(this.chosen);
+        this.side = null;
+        this.relist();
+        this.time.delayedCall(0, () => this.drawTabs(heading)); // after the click that chose it has run its course
       }, (era) => rowsFor(era).filter((r) => typeof r !== 'string').length);
       heading?.setX(LIST.x + 370 + 24);
+      this.tabs = [];
+      this.drawTabs(heading);
     }
     const step = (by: number) => {
       const types = this.types();
@@ -165,6 +182,35 @@ export class UnitsScene extends Phaser.Scene {
     onAction(this, 'down', () => step(1));
     onAction(this, 'back', () => (this.eras?.open ? this.eras.close() : toColumn(this, 'intel')));
     this.choose(this.chosen);
+    this.tell = tellAddress(this, 'units', () => ({ side: this.side, open: this.chosen }));
+  }
+
+  /** The list again, for another era or side. */
+  private relist() {
+    this.takeEra();
+    this.bar.reset(this.rows.length);
+    this.choose(this.chosen);
+  }
+
+  /** A tab for each side of the era that is shown, and one for all. All eras together have none, and the name of the screen in their place. */
+  private drawTabs(heading: Phaser.GameObjects.Text | null) {
+    for (const o of this.tabs) o.destroy();
+    const { era, phone } = this;
+    heading?.setVisible(!era);
+    const before = new Set(this.children.list);
+    if (era) {
+      const count = (side: string | null) => rowsFor(era, side).filter((r) => typeof r !== 'string').length;
+      const battles = battlesOf(era);
+      const sides = sidesOf(era);
+      const sideOf = (name: string) => battles.flatMap((b) => [b.firstSide, otherSide(b.firstSide)].filter((s) => sideIn(b, s).name === name))[0];
+      const x = (phone ? phone.left + PHONE_END + 380 : DESKTOP_LIST.x + 370) + 12;
+      const bar = phone ? { x, y: 7, w: phone.right - PHONE_END - 4 - x, h: 70 } : { x, y: 18, w: MENU_OPTIONS.x - 4 - x, h: 44 };
+      tabRow(this, bar, !!phone, [{ name: 'All', n: count(null) }, ...sides.map((name) => ({ name, n: count(name), side: sideOf(name) }))], this.side ? sides.indexOf(this.side) + 1 : 0, (i) => {
+        this.side = i ? sides[i - 1] : null;
+        this.relist();
+      });
+    }
+    this.tabs = this.children.list.filter((o) => !before.has(o));
   }
 
   private choose(type: UnitType) {
@@ -175,6 +221,7 @@ export class UnitsScene extends Phaser.Scene {
     else if (row >= this.top + this.at.visible) this.bar.scrollTo(row - this.at.visible + 1);
     this.showList();
     this.showPage();
+    this.tell();
   }
 
   private showList() {
@@ -268,14 +315,15 @@ export class UnitsScene extends Phaser.Scene {
         }
       });
     } else if (this.part === 'Damage') {
-      const rows = Math.ceil(this.types().length / 2);
+      const others = this.types(rowsFor(this.era)); // on the tab of a side too: it is the other one's that it fights
+      const rows = Math.ceil(others.length / 2);
       const rowH = (room - 34) / rows;
       const cw = w / 2 - 24;
       [0, 1].forEach((n) => {
         const x = left + n * (cw + 48);
         put(x + cw - 120, top - 4, 'does', 18, FAINT).setOrigin(1, 0);
         put(x + cw, top - 4, 'takes', 18, FAINT).setOrigin(1, 0);
-        this.types().slice(n * rows, (n + 1) * rows).forEach((other, i) => {
+        others.slice(n * rows, (n + 1) * rows).forEach((other, i) => {
           const y = top + 34 + (i + 0.5) * rowH;
           put(x, y, UNIT_STATS[other].label, 20).setOrigin(0, 0.5);
           put(x + cw - 120, y, damageRange(type, other), 20, INK, 'bold').setOrigin(1, 0.5);
@@ -463,8 +511,9 @@ export class UnitsScene extends Phaser.Scene {
     heading(dx, y0, 290, 'Damage in the open');
     put(dx + 220, y0 + 3, hitOf(type) && isShooter(type) ? 'shoots' : 'does', 13, FAINT).setOrigin(1, 0);
     put(dx + 290, y0 + 3, 'takes', 13, FAINT).setOrigin(1, 0);
-    const step = Math.min(25, (HEIGHT - 150 - 32 - 12) / this.types().length);
-    this.types().forEach((other, i) => {
+    const others = this.types(rowsFor(this.era)); // on the tab of a side too: it is the other one's that it fights
+    const step = Math.min(25, (HEIGHT - 150 - 32 - 12) / others.length);
+    others.forEach((other, i) => {
       const y = y0 + 32 + i * step;
       put(dx, y, UNIT_STATS[other].label, 16);
       put(dx + 220, y, damageRange(type, other), 16, INK, 'bold').setOrigin(1, 0);

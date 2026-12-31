@@ -1,3 +1,4 @@
+import { tellAddress } from '../screenLink';
 import { toColumn, wayOut } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
@@ -71,6 +72,9 @@ export class FormationsScene extends Phaser.Scene {
   private bars: Scrollbar[] = [];
   private box = { x: 30, y: 76, w: 1220, h: 568 };
 
+  /** Puts the era that is shown into the page's address. */
+  private tell = () => {};
+
   constructor() {
     super('formations');
   }
@@ -86,6 +90,7 @@ export class FormationsScene extends Phaser.Scene {
   }
 
   create() {
+    this.tell = tellAddress(this, 'armies');
     this.shown = this.menu = this.eras = null;
     this.level = this.levels().includes(this.level) ? this.level : 'Armies'; // another screen may have changed the era
     this.bars = [];
@@ -415,6 +420,7 @@ export class FormationsScene extends Phaser.Scene {
   }
 
   private draw() {
+    this.tell();
     this.shown?.destroy();
     this.bars = [];
     const c = (this.shown = this.add.container(0, 0));
