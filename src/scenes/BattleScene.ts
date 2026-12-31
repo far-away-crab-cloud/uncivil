@@ -149,7 +149,7 @@ import { hasChin, talkingAt } from '../ui/chins';
 import { cutOutMouth } from '../ui/cutoutMouth';
 import { CROP, makeNewspaper, makePortrait } from '../ui/portraits';
 import { shake } from '../ui/shake';
-import { getActionAlert, getPanelHidden, setPanelHidden, getBalanceTest, getCommanderOrders, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
+import { getActionAlert, getPanelHidden, setPanelHidden, getOrdersFolded, setOrdersFolded, getBalanceTest, getCommanderOrders, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
 import { commandLine } from '../war/command';
 import { bonusFor, BONUS_EFFECT, commanderOf, PROMOTION_BONUS, standsFirm, chargeOf, isLeaderless } from '../engine/bonus';
 import { corpsLabel, corpsOf, makeCorpsFlag, type CorpsEntry } from '../ui/corps';
@@ -158,7 +158,8 @@ import { labelKinds } from '../ui/labelKinds';
 import { drawBlocked } from '../ui/blocked';
 import { drawChain } from '../ui/chain';
 import { drawPlans } from '../ui/plans';
-import { barUnder, drawOrders, KEY_ROOM, type OrderSpot, spotAt } from '../ui/commanderOrders';
+import { drawOrders, FOLD_W, KEY_ROOM, type OrderSpot, spotAt } from '../ui/commanderOrders';
+import { barUnder } from '../ui/orderWords';
 import { ordersKey } from '../ui/ordersKey';
 import { breathe } from '../ui/breathe';
 import { heldPlaces } from '../ui/heldPlaces';
@@ -810,8 +811,9 @@ export class BattleScene extends Phaser.Scene {
     this.planArrows = this.add.graphics().setDepth(6);
     this.orderMarks = this.add.container(0, 0).setDepth(8);
     this.orderPlate = this.add.container(0, 0).setDepth(8);
-    const under = barUnder(scenario.height);
+    const under = this.ordersBar();
     this.keyButton = makeButton(this, MAP_X + 6, under === null ? MAP_Y + 3 : under + 6, KEY_ROOM - 10, 28, 'Key', () => this.showKey(), { fontSize: 16 }).setDepth(9).setVisible(false);
+    this.buildOrdersFold();
     const onMap = new Set(this.children.list);
     this.zoom = this.makeZoom();
     this.buildTopBar();
@@ -834,7 +836,7 @@ export class BattleScene extends Phaser.Scene {
       };
     }
     this.aroundMap = new Set(this.children.list.filter((o) => !onMap.has(o)));
-    this.zoom.over.add(this.orderPlate).add(this.keyButton);
+    this.zoom.over.add(this.orderPlate).add(this.keyButton).add(this.ordersFold.hide).add(this.ordersFold.back);
     this.buildPanelTab();
     this.buildDialog();
     this.rebuildUnits();
@@ -2541,7 +2543,7 @@ export class BattleScene extends Phaser.Scene {
       layers: () => [this.mapLayer, this.unitLayer, this.markLayer, this.aimLayer, this.ownLayer, this.overlay, this.marchLabels, this.tollMarks, this.fireLayer].flatMap((o) => o ?? []),
       whole: () => this.dialogResolve !== null || this.mode === 'over',
       still: () => this.mode === 'menu' || (this.mode === 'group' && !this.groupAim) || !!this.box || this.mode === 'endWarning' || this.optionsOpen() || (this.children.list as Phaser.GameObjects.Container[]).some((o) => o.depth >= 150 && o.visible && o !== (this.playBar as Phaser.GameObjects.Container | null)),
-      room: () => (this.panelAway() ? { w: GAME_W - MAP_X - 8, h: (this.orderPlate.length && barUnder(this.state.scenario.height)) ? this.state.scenario.height * TILE : GAME_H - 8 - MAP_Y } : null),
+      room: () => (this.panelAway() ? { w: GAME_W - MAP_X - 8, h: (this.orderPlate.length && this.ordersBar() !== null) ? this.state.scenario.height * TILE : GAME_H - 8 - MAP_Y } : null),
       off: () => this.phone.active || !!this.film || !!this.state.scenario.tutorial,
     });
   }
@@ -4230,17 +4232,40 @@ export class BattleScene extends Phaser.Scene {
 
   /** Show commander orders: those of the computer that is moving, or that moved last. */
   private orderMarks!: Phaser.GameObjects.Container;
-  /** What the whole army is about: in the bar under the map, or at the top of a map that leaves none. */
+  /** What the whole army is about: at the top of the map against the computer, and otherwise in the bar under it if there is one. */
   private orderPlate!: Phaser.GameObjects.Container;
   /** Opens the key to them, while they are shown. */
   private keyButton!: Phaser.GameObjects.Container;
+  /** The arrow beside the line that folds it away, and the one at the top of the map that brings it back, as the side panel has. */
+  private ordersFold!: { hide: Button; back: Button };
+
+  private buildOrdersFold() {
+    const arrow = (angle: number, to: boolean) => {
+      const b = makeButton(this, MAP_X + 6, MAP_Y + 3, FOLD_W - 4, 28, '>', () => {
+        setOrdersFolded(to);
+        this.showOrders();
+      }, { fontSize: 20 }).setDepth(9).setVisible(false);
+      for (const o of b.list) if (o instanceof Phaser.GameObjects.Text) o.setAngle(angle);
+      return b;
+    };
+    this.ordersFold = { hide: arrow(-90, true), back: arrow(90, false) };
+  }
+
   /** How far down the map the line about the whole army comes: not at all where it is under the map. */
   private ordersTo = 0;
   /** The parts of that line that light up their units, and the one under the pointer. */
   private orderSpots: OrderSpot[] = [];
   private orderLit?: string;
 
+  /** Whether a player fights against the computer, and nobody only watches. */
+  private againstComputer = () => !this.player && Object.values(this.controllers).includes('ai') && Object.values(this.controllers).includes('human');
+
+  /** Where the bar under the map begins, if the line about the whole army goes there. */
+  private ordersBar = () => barUnder(this.state.scenario.height, this.againstComputer());
+
   private showOrders() {
+    let right = 0;
+    const folded = getOrdersFolded() && !this.film;
     const { active } = this.state;
     // in a replay, those written down as they were given
     const designs = this.player ? ordersAt(this.player.replay, this.player.at) : this.state.designs;
@@ -4248,15 +4273,18 @@ export class BattleScene extends Phaser.Scene {
     // for a computer's screen only: a phone has no room for them
     if ((this.film || !this.phone.active) && (this.player ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result) {
       const at = this.overOrders(this.input.activePointer);
-      ({ to: this.ordersTo, spots: this.orderSpots } = drawOrders(this, this.orderMarks, this.orderPlate, { ...this.state, designs }, side, !this.player && this.controllers[otherSide(side)] !== 'ai', at));
+      ({ to: this.ordersTo, spots: this.orderSpots, right } = drawOrders(this, this.orderMarks, this.orderPlate, { ...this.state, designs }, side, this.againstComputer(), at, folded));
       this.orderLit = spotAt(this.orderSpots, at);
     }
     else {
       this.ordersTo = 0;
       this.orderSpots = [];
-      if (this.orderPlate.length) for (const o of [this.orderMarks, this.orderPlate]) o.removeAll(true);
+      if (this.orderPlate.length || this.orderMarks.length) for (const o of [this.orderMarks, this.orderPlate]) o.removeAll(true);
     }
     this.keyButton.setVisible(this.orderPlate.length > 0 && !this.film);
+    const top = this.ordersBar() === null && !this.film;
+    this.ordersFold.hide.setVisible(top && this.orderPlate.length > 0).setX(right + 4);
+    this.ordersFold.back.setVisible(top && folded && this.orderMarks.length > 0);
   }
 
   /** Where the pointer is for the line, which stays as it is when the map is brought closer. */

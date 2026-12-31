@@ -4,8 +4,8 @@ import type { Design, GameState } from '../src/engine/types';
 import { TASKS } from '../src/replay';
 import { STRATEGIES } from '../src/engine/strategies';
 import { STRATEGY_TIPS } from '../src/ui/strategyTips';
-import { strategyIn, groupSpans, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, orderParts, orderWord, shownOf, WORDS_KEY } from '../src/ui/orderWords';
-import { getOrderPart, setCommanderOrders, setOrderPart } from '../src/ui/settings';
+import { barUnder, strategyIn, groupSpans, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, orderParts, orderWord, shownOf, WORDS_KEY } from '../src/ui/orderWords';
+import { getOrderPart, getOrdersFolded, setCommanderOrders, setOrdersFolded, setOrderPart } from '../src/ui/settings';
 
 describe('The key to the orders', () => {
   const known = WORDS_KEY.map(([word]) => word);
@@ -40,6 +40,26 @@ describe('The note at the name of a strategy', () => {
     }
     expect(strategyIn('Their commander: hold the ground')).toBeUndefined();
     expect(strategyIn('Thinks they are in retreat (sure) : really - hold the ground, no strategy')).toBeUndefined();
+  });
+});
+
+describe('The line about the whole army', () => {
+  it('is at the top of every map against the computer, and under a low one for whoever watches', () => {
+    expect(barUnder(13)).toBeGreaterThan(0);
+    expect(barUnder(15)).toBeNull();
+    expect([12, 13, 14, 15].map((rows) => barUnder(rows, true))).toEqual([null, null, null, null]);
+  });
+});
+
+describe('The line folded away', () => {
+  it('is back when the orders are turned on', () => {
+    expect(getOrdersFolded()).toBe(false);
+    setOrdersFolded(true);
+    setCommanderOrders(false);
+    expect(getOrdersFolded()).toBe(true);
+    setCommanderOrders(true);
+    expect(getOrdersFolded()).toBe(false);
+    setCommanderOrders(false);
   });
 });
 

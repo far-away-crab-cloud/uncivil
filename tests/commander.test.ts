@@ -232,7 +232,12 @@ describe('The commander of an army that has nothing to take', () => {
     const s = lines([u('a', US, 11, 1), u('b', US, 12, 1), u('c', US, 13, 1), u('d', US, 14, 1)]);
     // he says nothing before his first turn
     expect(marksOf(s, THEM)).toBeNull();
+    // but whoever fights against him has the line from the start, and is told when he has no idea
+    expect(marksOf(s, THEM, true)).toMatchObject({ line: `${SIDE[THEM].name} commander: no orders yet`, marks: [], guesses: [] });
     design(s);
+    s.designs![THEM] = { ...s.designs![THEM]!, hunch: undefined };
+    expect(marksOf(s, THEM, true)!.thinks).toMatch(/^Can't tell what .+ (is|are) doing$/);
+    expect(marksOf(s, THEM)!.thinks).toBeUndefined();
     const said = marksOf(s, THEM)!;
     expect(said.line).toBe(`${SIDE[THEM].name} commander: hold the ground (2 sent to help)`);
     expect(said.marks.map((m) => [m.unit.id, m.word])).toEqual([['middle', 'Hold'], ['west', 'Help'], ['east', 'Help']]);

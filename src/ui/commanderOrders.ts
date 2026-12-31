@@ -1,12 +1,12 @@
 // Show commander orders, for testing: what the head of the computer's army (engine/commander.ts) has told each unit to do, and for
-// whoever has a post of its own from the battle, that. What the whole army is about stands in the bar under the map, or at the top of a map that leaves none. The rest has a tick box each (ORDER_PARTS in
+// whoever has a post of its own from the battle, that. What the whole army is about stands at the top of the map for whoever plays against it, and otherwise in the bar under the map if there is one. The rest has a tick box each (ORDER_PARTS in
 // orderWords.ts): a word on the unit, a line to the place it is about, a red arrow to the enemy it attacks this turn, and dotted
 // arrows from the enemy's units to where the commander thinks they will go (`expects` in engine/hunch.ts).
 
 import type * as Phaser from 'phaser';
 import type { GameState, Point, Side } from '../engine/types';
 import { centerX, centerY } from './draw';
-import { groupSpans, marksOf, type OrderGroup, shownOf, strategyIn, underUnit } from './orderWords';
+import { barUnder, groupSpans, marksOf, type OrderGroup, shownOf, strategyIn, underUnit } from './orderWords';
 import { getOrderPart } from './settings';
 import { STRATEGY_TIPS } from './strategyTips';
 import { GAME_H, INK, lettering, MAP_X, MAP_Y, PAPER, TILE } from './theme';
@@ -69,11 +69,8 @@ export function stays(g: Phaser.GameObjects.Graphics, a: Point): void {
 /** The room that the button for the key takes, to the left of the line. */
 export const KEY_ROOM = 72;
 
-/** Where the bar under a map of this many rows begins, if it has room for the line and what he thinks. Most maps go down to the edge of the screen. */
-export const barUnder = (rows: number): number | null => {
-  const foot = MAP_Y + rows * TILE;
-  return GAME_H - foot >= 50 ? foot : null;
-};
+/** How wide the arrow is that folds the line away, to the right of it at the top of the map. */
+export const FOLD_W = 40;
 
 /** A piece of the line that lights up its units or, for the name of a strategy, explains it (`tip`), and which part of the line it belongs to. */
 export interface OrderSpot { x: number; y: number; w: number; h: number; says: string; tip?: string }
@@ -122,22 +119,25 @@ function tipCard(scene: Phaser.Scene, { x, says, tip }: OrderSpot, above: number
 /**
  * Draw the orders of this side afresh: the line about the whole army on `plate`, the rest over the map in `layer`. Returns how far down from the top of the map
  * the line comes (other words keep below it; 0 when it is in the bar under the map), and where its parts are. The units of the one at `at`, where the pointer is, are framed, with their order, its line and their target, whatever boxes are ticked; at the name of a strategy there is a note about it.
+ * `folded` leaves out a line at the top of the map; `right` is where its plate ends.
  */
-export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, plate: Phaser.GameObjects.Container, state: GameState, side: Side, foe = false, at: Point | null = null): { to: number; spots: OrderSpot[] } {
+export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, plate: Phaser.GameObjects.Container, state: GameState, side: Side, foe = false, at: Point | null = null, folded = false): { to: number; spots: OrderSpot[]; right: number } {
   layer.removeAll(true);
   plate.removeAll(true);
   const orders = marksOf(state, side, foe);
-  if (!orders) return { to: 0, spots: [] };
+  if (!orders) return { to: 0, spots: [], right: 0 };
+  const bar = barUnder(state.scenario.height, foe);
+  const wrap = state.scenario.width * TILE - KEY_ROOM - 48 - (bar === null ? FOLD_W : 0);
   // on a plate, over the words of the units in the top row
-  const line = scene.add.text(MAP_X + KEY_ROOM + 12, 0, orders.line, { ...lettering(16, 'bold'), color: '#fff2c0' }).setWordWrapWidth(state.scenario.width * TILE - KEY_ROOM - 48);
+  const line = scene.add.text(MAP_X + KEY_ROOM + 12, 0, orders.line, { ...lettering(16, 'bold'), color: '#fff2c0' }).setWordWrapWidth(wrap);
   // and what he thinks the other side is doing, in a row of its own
-  const thinks = orders.thinks ? scene.add.text(line.x, 0, orders.thinks, { ...lettering(16, 'bold'), color: '#bfe9ff' }).setWordWrapWidth(state.scenario.width * TILE - KEY_ROOM - 48) : null;
+  const thinks = orders.thinks ? scene.add.text(line.x, 0, orders.thinks, { ...lettering(16, 'bold'), color: '#bfe9ff' }).setWordWrapWidth(wrap) : null;
   const [across, down] = [Math.max(line.width, thinks?.width ?? 0), line.height + (thinks?.height ?? 0)];
   // in the bar, or over the foot of the map for as much as does not fit; the last pixels are the thin line of a replay's bar
-  const bar = barUnder(state.scenario.height);
   line.y = bar === null ? MAP_Y + 6 : Math.min(bar + 7, GAME_H - 10 - down);
   thinks?.setY(line.y + line.height);
-  const spots = [...piecesOf(line, orders.groups).filter((s) => orders.groups.some((g) => g.says === s.says && g.who.length)), ...namedIn(line), ...(thinks ? namedIn(thinks) : [])];
+  const away = folded && bar === null;
+  const spots = away ? [] : [...piecesOf(line, orders.groups).filter((s) => orders.groups.some((g) => g.says === s.says && g.who.length)), ...namedIn(line), ...(thinks ? namedIn(thinks) : [])];
   const lit = spotAt(spots, at);
   const who = orders.groups.find((g) => g.says === lit)?.who ?? [];
 
@@ -159,11 +159,15 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
     if (target) aim(g, a, { x: centerX(target.x), y: centerY(target.y) });
     if (word) layer.add(scene.add.text(a.x, a.y + TILE / 2 + 3, underUnit(mark), { ...lettering(12, 'bold'), color: '#fff2c0', align: 'center' }).setLineSpacing(-4).setOrigin(0.5, 1).setStroke('#101c44', 4));
   }
+  if (away) {
+    for (const o of [line, thinks]) o?.destroy();
+    return { to: 0, spots, right: 0 };
+  }
   // a line under each part that can be pointed at, a thick one under the one that is
   const under = scene.add.graphics();
   for (const s of spots) under.lineStyle(s.says === lit ? 3 : 1, s.says === lit ? 0xffd24a : 0xfff2c0, s.says === lit ? 1 : 0.6).lineBetween(s.x, s.y + s.h - 1, s.x + s.w, s.y + s.h - 1);
   plate.add([scene.add.rectangle(line.x - 8, line.y - 4, across + 16, down + 8, 0x101c44, 0.85).setOrigin(0), under, line, ...(thinks ? [thinks] : [])]);
   const told = spots.find((s) => s.tip && s.says === lit);
   if (told) plate.add(tipCard(scene, told, bar === null ? null : line.y - 10, line.y + down + 10, MAP_X + state.scenario.width * TILE));
-  return { to: bar === null ? down + 12 : 0, spots };
+  return { to: bar === null ? down + 12 : 0, spots, right: line.x + across + 8 };
 }
