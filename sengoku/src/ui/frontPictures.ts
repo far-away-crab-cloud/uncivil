@@ -12,6 +12,8 @@ export const FRONT_PAGES: Record<string, (keyof typeof PAPER)[]> = {
   'okehazama-1560': ['fool', 'palanquin', 'umbrella', 'sake', 'spear', 'curtain', 'whitehorse', 'cloak', 'runner', 'gold', 'conch', 'ox', 'hurt'],
   'mikatagahara-1573': ['ieyasu', 'shingen', 'stones', 'goldfan', 'redhorse', 'antlers', 'takeda', 'redfoot', 'gun', 'white', 'sitting', 'drum'],
   'nagashino-1575': ['gun', 'redhorse', 'cloak', 'umbrella', 'redfoot', 'goldfan', 'takeda', 'samurai', 'antlers', 'spear', 'conch', 'hurt'],
+  'sekigahara-1600': ['ishida', 'goldfan', 'otani', 'redhorse', 'green', 'ieyasu', 'gun', 'antlers', 'sitting', 'conch', 'samurai', 'redfoot', 'runner', 'hurt'],
+  'nagakute-1584': ['ieyasu', 'packhorse', 'redhorse', 'goldfan', 'runner', 'gun', 'redfoot', 'drum', 'samurai', 'white', 'sitting', 'hurt'],
   'yamazaki-1582': ['hideyoshi', 'mitsuhide', 'gourd', 'bluebanner', 'samurai', 'gun', 'sitting', 'archer', 'packhorse', 'rider', 'white', 'hurt'],
 };
 export const FRONT_ANY: (keyof typeof PAPER)[] = ['runner'];

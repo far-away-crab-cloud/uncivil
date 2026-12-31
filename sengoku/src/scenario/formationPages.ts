@@ -7,6 +7,9 @@ const PAGES: Record<string, string> = {
   'warlord:Army of Takeda Shingen': 'Takeda_clan',
   'warlord:Army of Takeda Katsuyori': 'Takeda_clan',
   'unifier:Army of Hashiba Hideyoshi': 'Toyotomi_clan',
+  'warlord:Column of Ikeda Tsuneoki': 'Ikeda_clan',
+  'unifier:Army of the East': 'Battle_of_Sekigahara',
+  'warlord:Army of the West': 'Battle_of_Sekigahara',
   'warlord:Army of Akechi Mitsuhide': 'Akechi_clan',
   'warlord:Army of Imagawa Yoshimoto': 'Imagawa_clan',
 };

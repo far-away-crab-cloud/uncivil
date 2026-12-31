@@ -23,7 +23,6 @@ export const SHEETS: { key: string; url: string; who: string[] }[] = [
     ],
   },
   {
-    // the last two rows wait for Nagakute, but for Hori
     key: 'sengoku-portraits-3',
     url: new URL('../assets/portraits/portraits-3.png', import.meta.url).href,
     who: [
@@ -31,6 +30,16 @@ export const SHEETS: { key: string; url: string; who: string[] }[] = [
       'ikeda-tsuneoki', 'akechi-mitsuhide', 'saito-toshimitsu', 'mimaki-kaneaki',
       'mori-nagayoshi', 'hori-hidemasa', 'hidetsugu', 'ii-naomasa',
       'sakakibara-yasumasa', 'niwa-ujishige', 'oda-nobukatsu', 'ieyasu-old',
+    ],
+  },
+  {
+    key: 'sengoku-portraits-4',
+    url: new URL('../assets/portraits/portraits-4.png', import.meta.url).href,
+    who: [
+      'ishida-mitsunari', 'otani-yoshitsugu', 'shima-sakon', 'konishi-yukinaga',
+      'ukita-hideie', 'kobayakawa-hideaki', 'shimazu-yoshihiro', 'kikkawa-hiroie',
+      'ankokuji-ekei', 'mori-hidemoto', 'fukushima-masanori', 'kuroda-nagamasa',
+      'hosokawa-tadaoki', 'todo-takatora', 'ieyasu-1600', 'shimazu-toyohisa',
     ],
   },
 ];

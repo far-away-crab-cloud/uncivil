@@ -2,8 +2,8 @@
 import type { UnitType } from '../units';
 import type { SetSheet } from '@core/ui/setSheet';
 
-/** Whose soldiers the first sheet has, a row for each, from the top: the Oda; Nobunaga himself, on his black horse; the Imagawa; and Yoshimoto himself, on a white one. */
-const FIRST: readonly string[] = ['unifier', 'nobunaga', 'warlord', 'yoshimoto'];
+/** Whose soldiers the first sheet has, a row for each, from the top: the Oda; Nobunaga himself, on his black horse; the Imagawa; Yoshimoto himself, on a white one; and the Ikeda, who are the Imagawa under another flag. */
+const FIRST: readonly string[] = ['unifier', 'nobunaga', 'warlord', 'yoshimoto', 'ikeda'];
 /**
  * And the second, which has the lords of the later battles: the Tokugawa; Ieyasu himself, on his brown horse, and Honda Tadakatsu with his antlers among his samurai; the Takeda; and
  * Shingen himself, with the red armor of Yamagata Masakage among his samurai and horsemen, and the stone throwers among his archers;

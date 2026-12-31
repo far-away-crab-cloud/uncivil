@@ -5,6 +5,8 @@ export const PAPER_FILES: Record<string, string> = {
   'tokugawa-victory': new URL('../assets/papers/tokugawa-victory.jpg', import.meta.url).href,
   'takeda-victory': new URL('../assets/papers/takeda-victory.jpg', import.meta.url).href,
   'hashiba-victory': new URL('../assets/papers/hashiba-victory.jpg', import.meta.url).href,
+  'ikeda-victory': new URL('../assets/papers/ikeda-victory.jpg', import.meta.url).href,
+  'ishida-victory': new URL('../assets/papers/ishida-victory.jpg', import.meta.url).href,
   'akechi-victory': new URL('../assets/papers/akechi-victory.jpg', import.meta.url).href,
   'imagawa-victory': new URL('../assets/papers/imagawa-victory.jpg', import.meta.url).href,
 };

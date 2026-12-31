@@ -92,12 +92,13 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
   - What they need: a gate and a relief army for Acre, where the besiegers were besieged, and with them the siege strategies not built yet.
   - The chronicles of both sides exaggerate the size of armies: the notes say so. The killing of the prisoners at Acre is told plainly.
   - The jokes are about commanders and their egos, never about anybody's faith (HUMOR.md).
-- [ ] **Japan** (`sengoku/`): from Nobunaga to Ieyasu, and how there came to be a shogun again. Two campaigns: If the Cuckoo Does Not Sing for the three unifiers, and In the Way for the lords against them. **Okehazama (1560), Mikatagahara (1573), Nagashino (1575) and Yamazaki (1582) are in.**
-  - To come, in this order: **Nagakute** (1584), Ieyasu catches a column of Hideyoshi's on the march; **Sekigahara** (1600), in the fog, where whole contingents wait to see who wins and then change sides. The sides are named battle by battle: Hideyoshi and Ieyasu are both unifiers, and at Nagakute they fight each other.
+- [ ] **Japan** (`sengoku/`): from Nobunaga to Ieyasu, and how there came to be a shogun again. Two campaigns: If the Cuckoo Does Not Sing for the three unifiers, and In the Way for the lords against them. **Okehazama (1560), Mikatagahara (1573), Nagashino (1575), Yamazaki (1582), Nagakute (1584) and Sekigahara (1600) are in.** That is the whole first campaign.
+  - Not tried yet: a game of each by hand to its end.
+  - Good places for a general who can be deceived (`belief.ts`), to be talked about first: Shingen's army behind the slope at Mikatagahara, Sakai's night march at Nagashino, and the attack at breakfast at Nagakute.
   - Mounted samurai have no bows in these wars, on purpose: by 1560 riders mostly had spears, and the bows were on foot. The sources on Mikatagahara have no mounted archers with the Takeda either.
   - Left out: Anegawa (1570), because there is no reliable account of how it went, and Shizugatake (1583), which is thinly documented.
-  - What they need: units that change sides or stand and wait (Sekigahara), as one general mechanism.
-  - Pictures of a few more places are drawn already (`places-1.png` and `places-2.png` in `sengoku/art/pixellab/raw/`), portraits for Nagakute and Sekigahara too (`portraits-3.png`, `portraits-4.png`), and Ishida Mitsunari, Otani Yoshitsugu and the red men of Ii Naomasa are on the second sheet of soldiers, and the map reaches from Osaka to Mount Fuji.
+  - Units that wait and change sides (`wavering`) could be used elsewhere: the Saxons at Leipzig, or Stanley at Bosworth, if those are ever made.
+  - Drawn and not used yet: Inuyama Castle (`places-2.png` in `sengoku/art/pixellab/raw/`), and portraits of Ankokuji Ekei and Shimazu Toyohisa (`portraits-4.png`).
   - Then a second campaign, of the shogunate itself, still a proposal: Osaka in winter (1614) and in summer (1615), Shimabara (1637-38), and its fall in the Boshin War, from Toba-Fushimi (1868) on.
   - STRATEGIES.md has what Japan's own books and formations add. Left for each of them: playing it through by hand, and looking at it on a phone.
 - [ ] **After Japan, one of these two**, because both use most of what is there by then:

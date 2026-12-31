@@ -10,4 +10,8 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   'nagashino-1575': { unifier: [62, 78], warlord: [40, 58] },
   // Both are said to have lost about 3,000, which was a twelfth of Hideyoshi's and a fifth of Mitsuhide's, who lost everything else the same night
   'yamazaki-1582': { unifier: [60, 76], warlord: [42, 60] },
+  // Ieyasu is said to have lost fewer than 600 of 14,000, and the column 2,500 of 20,000
+  'nagakute-1584': { unifier: [60, 76], warlord: [42, 60] },
+  // Nobody knows what either side lost. The East is given 4,000 to 10,000 dead of some 80,000, and the West fell apart
+  'sekigahara-1600': { unifier: [55, 72], warlord: [42, 60] },
 };

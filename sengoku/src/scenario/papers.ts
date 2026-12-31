@@ -10,6 +10,10 @@ const TAKEDA: PaperPicture = { file: 'takeda-victory', caption: 'Lord Shingen si
 const FENCE: PaperPicture = { file: 'oda-victory', caption: 'Lord Nobunaga has won again. The fence is just out of the picture, on the left.' };
 const HASHIBA: PaperPicture = { file: 'hashiba-victory', caption: 'Lord Hideyoshi has won. The men who are sitting down have marched 125 miles, and ask not to be woken.' };
 const AKECHI: PaperPicture = { file: 'akechi-victory', caption: 'Lord Mitsuhide has won. He asked the artist twice whether it was really true.' };
+const MORNING: PaperPicture = { file: 'tokugawa-victory', caption: 'Lord Ieyasu has won, and would like to be somewhere else by noon.' };
+const IKEDA: PaperPicture = { file: 'ikeda-victory', caption: 'Lord Ikeda has won. It was his idea, and he has asked us to put that in the caption.' };
+const EAST: PaperPicture = { file: 'tokugawa-victory', caption: 'Lord Ieyasu has won, and has tied the strings of his helmet. He says that one does it afterward.' };
+const WEST: PaperPicture = { file: 'ishida-victory', caption: 'Lord Ishida has won, and is checking whether everything was as he had written it down. Beside him, on the litter, Lord Otani.' };
 
 export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
   unifier: {
@@ -157,5 +161,67 @@ export const PAPERS: Record<string, BattlePapers> = {
       losses: 'Each side is said to have lost about 3,000 men. Mitsuhide was killed that night by farmers with bamboo spears, on his way home.',
     },
     pictures: { unifier: HASHIBA, warlord: AKECHI },
+  },
+  'nagakute-1584': {
+    place: 'Nagakute, east of Nagoya',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Komaki_and_Nagakute',
+    realWinner: 'unifier',
+    won: {
+      unifier: {
+        headline: 'Surprise Attack Is Surprised',
+        deck: 'Lord Ieyasu got up earlier than the men who were marching around him.',
+        text: 'A column of 20,000 men, which was going to burn the home of Lord Tokugawa Ieyasu while he was out, met him on the way. It had marched past him in the night in the greatest secrecy, six miles of it, and some farmers mentioned it. Young Lord Hidetsugu, who commanded the rear, was at breakfast. Lord Ikeda, who commanded the front and whose idea it was, had stopped to storm a small castle that had been rude to him. Lord Ieyasu has gone back to his hill. When Lord Hideyoshi arrived with 30,000 men there was nobody there to fight, and it is said that he laughed, and then that he did not.',
+      },
+      warlord: {
+        headline: 'Lord Ikeda Was Right All Along',
+        deck: 'The road to Mikawa is open, and Lord Ieyasu is not at home.',
+        text: 'Lord Tokugawa Ieyasu, who could not be got down from his hill by 100,000 men in five weeks, came down for 20,000 in one night, and has been beaten at Nagakute. The idea was Lord Ikeda Tsuneoki\'s, and he has told us so himself, twice. The column will now go on to Mikawa. It would have been there yesterday, but for a very small castle on the way, about which Lord Ikeda does not wish to speak. Young Lord Hidetsugu sends word to his uncle that he has had his breakfast after all.',
+      },
+    },
+    onTime: {
+      warlord: {
+        headline: 'Lord Hideyoshi Arrives at Noon',
+        deck: 'Lord Ieyasu had the whole morning, and it was not enough.',
+        text: 'Lord Tokugawa Ieyasu had caught a column of 20,000 men on the road, in four pieces and partly at breakfast, and has let it get away. Lord Ikeda Tsuneoki held on at Nagakute until the dust of Lord Hideyoshi\'s 30,000 men could be seen in the north. Then Lord Ieyasu, who can count, went back to his hill. Lord Ikeda says that it all went according to his plan. Lord Hideyoshi has asked him to come and explain which part.',
+      },
+    },
+    history: {
+      headline: 'Ieyasu Beats Hideyoshi\'s Column at Nagakute',
+      deck: 'Ikeda Tsuneoki and Mori Nagayoshi are killed.',
+      text: "In the spring of 1584 Hideyoshi and Tokugawa Ieyasu faced each other north of Nagoya for weeks. Then 20,000 men under Ikeda Tsuneoki, Mori Nagayoshi, Hori Hidemasa and Hashiba Hidetsugu marched around Ieyasu toward his home province. He followed them in the night of May 17. At dawn his van scattered Hidetsugu's men in Hakusan Wood. Hori beat the pursuers, but withdrew when he saw Ieyasu's golden fan. Ikeda had stopped to storm Iwasaki Castle. At about ten in the morning Ieyasu attacked him and Mori at Nagakute, and after two hours both were dead.",
+      losses: 'The column is said to have lost about 2,500 men, and Ieyasu about 590. Before the end of the year they had made peace.',
+    },
+    pictures: { unifier: MORNING, warlord: IKEDA },
+  },
+  'sekigahara-1600': {
+    place: 'Sekigahara, on the road to Kyoto',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Sekigahara',
+    realWinner: 'unifier',
+    won: {
+      unifier: {
+        headline: 'Lord Ieyasu Has Japan',
+        deck: '160,000 men in one valley, and about half of them fought.',
+        text: 'Lord Tokugawa Ieyasu has beaten the army of the West at Sekigahara. He had begun by waiting, in 1549. Lord Fukushima, who had been promised the first shot, wishes to complain about Lord Ii, who fired it. Lord Kobayakawa, who watched for some time from Mount Matsuo, says that he always knew where he belonged. The Mori, 15,000 strong, were unfortunately at lunch. Lord Ishida had the better position, the better reasons and all the paperwork, and is being looked for in the mountains. Lord Ieyasu\'s son has sent word that he will be here in three days with 38,000 men.',
+      },
+      warlord: {
+        headline: 'Lord Ishida\'s Sums Come Out',
+        deck: 'The West has won at Sekigahara, exactly as he had written it down.',
+        text: 'Lord Ishida Mitsunari has beaten Lord Tokugawa Ieyasu at Sekigahara. He had stood on three sides of him, and has a drawing to prove it. Lord Otani, who had told him in July that it could not be done, says that he has never been so glad to be wrong. Lord Shimazu wishes it known that he won his own battle, which happened to be in the same place. Lord Kobayakawa was for the West from the beginning, and has shown us a paper with yesterday\'s date on it, on which the ink is wet. Lord Ishida thanked each lord by name, and then told him what he had done wrong.',
+      },
+    },
+    onTime: {
+      warlord: {
+        headline: 'Two O\'Clock, and the West Still Stands',
+        deck: 'Lord Ieyasu had come to finish it in a morning.',
+        text: 'The fog has gone, and so have a good many of the men who were in it, but Lord Ishida Mitsunari is still on Mount Sasao. Lord Tokugawa Ieyasu, who has waited all his life, had for once been in a hurry: there are 15,000 more men of the West a day\'s march away, and his son, who was to bring 38,000, is still in the mountains. Lord Ieyasu has no fingernails left. All over Japan the lords who had stayed at home, to see who would win, are getting out their pens.',
+      },
+    },
+    history: {
+      headline: 'Ieyasu Wins at Sekigahara',
+      deck: 'Kobayakawa changes sides, and the West falls apart.',
+      text: "On October 21, 1600 the armies of the East, under Tokugawa Ieyasu, and of the West, under Ishida Mitsunari, met in the valley of Sekigahara, some 80,000 men each, or more. When the fog lifted Ii Naomasa and Fukushima Masanori attacked Ukita. For some hours neither side could move the other. Then Kobayakawa Hideaki, who had stood on Mount Matsuo with 15,000 men, attacked Otani on his own side, and four more lords followed him. The Mori, behind Ieyasu, never moved. By two in the afternoon the West was in flight, and the Shimazu cut their way out through the front.",
+      losses: 'Estimates run from 4,000 to 10,000 dead for the East, and from 8,000 to 32,000 for the West. Three years later Ieyasu was shogun.',
+    },
+    pictures: { unifier: EAST, warlord: WEST },
   },
 };

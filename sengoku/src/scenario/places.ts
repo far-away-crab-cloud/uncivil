@@ -6,6 +6,8 @@ const O = 'okehazama-1560';
 const M = 'mikatagahara-1573';
 const N = 'nagashino-1575';
 const Y = 'yamazaki-1582';
+const K = 'nagakute-1584';
+const S = 'sekigahara-1600';
 const PLACES: { id: string; name: string; labels?: string[]; where: string; about: string; page: string; own: boolean; on: string }[] = [
   { id: 'okehazama', name: 'Okehazama', labels: ["Yoshimoto's Camp"], where: 'South-east of Nagoya, where the city meets the town of Toyoake', on: O,
     about: "Low hills with wet hollows between them, and houses on nearly all of it now. The old chronicle says that Yoshimoto camped on the hill, and later books say in the hollow. So there are two parks, half a mile apart, in two towns, each with a monument, and each quite sure. Both hold a festival for the battle every year.", page: 'Battle_of_Okehazama', own: true },
@@ -35,6 +37,22 @@ const PLACES: { id: string; name: string; labels?: string[]; where: string; abou
     about: 'In Japan a Tennozan is the moment at which everything is decided, in an election, an exam or a baseball season, because Hideyoshi and Mitsuhide are said to have raced for the top. No good source of the time mentions a race. It takes about an hour to walk up, through bamboo, and signs along the way tell the story anyway.', page: 'Battle_of_Yamazaki', own: false },
   { id: 'shoryuji', name: 'Shoryuji Castle', labels: ['Gobozuka'], where: 'At Nagaokakyo, southwest of Kyoto', on: Y,
     about: "A small castle in flat country, which could not hold a beaten army, and mostly did not have to: by midnight nearly all of it had gone home. Mitsuhide left through the back gate. His daughter Tama had been married here four years before. Where his camp was on that day, on the mound of Gobozuka, is still being argued about by two different mounds. The castle has a moat, a garden and a wedding procession every November.", page: 'Shōryūji_Castle', own: true },
+  { id: 'nagakute', name: 'Nagakute', labels: ['Nagakute', 'Fujigane Hill'], where: 'East of Nagoya', on: K,
+    about: "Low hills with ponds between them, where Ieyasu met the head of Hideyoshi's column. One of the ponds is called the Pond of Blood, because the Tokugawa are said to have washed their swords in it. It has been filled in, and is a park. Stones mark where Ikeda, his son and Mori fell, a few minutes' walk from each other. The town also has the only magnetic train in daily use in Japan, and a museum of cars.", page: 'Nagakute', own: true },
+  { id: 'hakusan', name: 'Hakusan Wood', labels: ['Hakusan Wood', 'Hikigane'], where: 'At Owariasahi and Nagoya, on the river Yada', on: K,
+    about: "A wood around a shrine, where Hidetsugu's 9,000 men stopped for breakfast on their second night on the road. The Tokugawa came from two sides before the rice was done. The wood is nearly all houses now. The shrine is still there, on its mound, and so is the river that they ran for.", page: 'Battle_of_Komaki_and_Nagakute', own: false },
+  { id: 'iwasaki', name: 'Iwasaki Castle', where: 'At Nisshin, southeast of Nagoya', on: K,
+    about: 'A small fort on a hill, on the road to Mikawa. The column could have marched around it. Its garrison fired at Ikeda as he rode by, and by one account hit his horse, and that was too much for him. It took him three hours. Since 1987 a tall white castle stands there, which is made of concrete, looks splendid, and never existed.', page: 'Battle_of_Komaki_and_Nagakute', own: false },
+  { id: 'sekigahara', name: 'Sekigahara', labels: ['Sekigahara', 'Mount Tenma'], where: 'Between Nagoya and Kyoto, in Gifu', on: S,
+    about: "The valley through which everybody has to go between the east of Japan and the west. The first gate there was built in the seventh century, and people still put the border between eastern and western cooking about here. The bullet train crosses it in two minutes, and in winter is late because of the snow. The hills have flags on them that say who stood where, and one can walk from lord to lord in a day.", page: 'Battle_of_Sekigahara', own: true },
+  { id: 'sasao', name: 'Mount Sasao', where: 'At the northern edge of the valley', on: S,
+    about: "A low hill from which one sees all of it, and where Ishida Mitsunari had his camp, with a double fence in front. It takes five minutes to climb. At the top there is a map with buttons that tells the battle over a loudspeaker. School classes press all of them at once.", page: 'Battle_of_Sekigahara', own: false },
+  { id: 'matsuo', name: 'Mount Matsuo', where: 'South of the valley, 960 feet high', on: S,
+    about: "There was an old fort on top, which had been mended for somebody else, and Kobayakawa Hideaki moved into it with 15,000 men on the day before the battle without asking anybody. It is the best seat in the valley. The path up takes forty minutes, which gives one time to think.", page: 'Battle_of_Sekigahara', own: false },
+  { id: 'nangu', name: 'Mount Nangu', where: 'East of the valley, beside the road to Nagoya', on: S,
+    about: "A long, steep mountain, 1,375 feet high, with an old shrine at its foot. Nearly 30,000 men of the West stood on it and behind it, and none of them fought. From most of it one cannot see Sekigahara, only hear it.", page: 'Battle_of_Sekigahara', own: false },
+  { id: 'momokubari', name: 'Momokubari', where: 'At the eastern end of the valley', on: S,
+    about: "The name means the Giving Out of Peaches. A prince who was fighting for the throne in 672 is said to have given one to each of his soldiers here, and then he won. Ieyasu knew the story, and put up his camp on the same hill. Two flat stones are shown on which he had his table and his seat.", page: 'Battle_of_Sekigahara', own: false },
 ];
 
 const byId = new Map(BATTLES.map((b) => [b.id, b]));
@@ -51,5 +69,5 @@ export function everyPlace(): Place[] {
 export const captionOf = (p: Place): string => p.name;
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { [O]: 'okehazama', [M]: 'mikatagahara', [N]: 'nagashino', [Y]: 'yamazaki' };
+const FACE: Record<string, string> = { [O]: 'okehazama', [M]: 'mikatagahara', [N]: 'nagashino', [Y]: 'yamazaki', [K]: 'nagakute', [S]: 'sekigahara' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);

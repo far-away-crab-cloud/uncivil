@@ -24,9 +24,20 @@ const YAMAZAKI: Record<string, number> = {
   a_mitsuhide: 1000, a_banner: 300, a_guard: 1200, a_teppo: 800, a_rider: 1000, a_saito: 900, a_saitoyari: 1100, a_ajiki: 2500, a_ise: 900, a_mimaki: 600, a_yumi: 700, a_matsuda: 900, a_namikawa: 700, a_matsudateppo: 400, a_tsuda: 1200, a_tsudayumi: 800, a_shoryuji: 1000,
 };
 
+const NAGAKUTE: Record<string, number> = {
+  t_mizuno: 1200, t_osuga: 900, t_niwa: 600, t_sakakibara: 1800, t_ieyasu: 500, t_fan: 200, t_guard: 800, t_ando: 700, t_mikawa: 1100, t_ii: 600, t_iifoot: 1300, t_iiteppo: 1100, o_nobukatsu: 1700, o_nobukatsuyari: 1300, t_iwasaki: 240,
+  h_hidetsugu: 2500, h_kinoshita: 2000, h_hasegawa: 2500, h_tanaka: 2000, h_hori: 1300, h_horiteppo: 700, h_horiyari: 1000, h_mori: 1300, h_morikiba: 600, h_moriyari: 1100, h_ikeda: 800, h_ikedateppo: 800, h_motosuke: 1400, h_terumasa: 1400, h_iga: 600,
+};
+
+const SEKIGAHARA: Record<string, number> = {
+  t_ieyasu: 4000, t_fan: 1000, t_guard: 6000, t_yari: 11000, t_teppo: 8000, t_honda: 500, f_kuroda: 3400, f_kurodateppo: 2000, f_hosokawa: 5000, f_kato: 3000, t_ii: 3600, t_tadayoshi: 3000, f_masanori: 3000, f_fukushimayari: 3000, f_todo: 2500, f_kyogoku: 3000, t_ikeda: 4500,
+  i_ishida: 1000, i_banner: 300, i_sakon: 1000, i_gamo: 1000, i_teppo: 700, s_yoshihiro: 800, s_teppo: 700, y_konishi: 2300, y_konishiteppo: 1700, u_hideie: 4500, u_akashi: 4500, u_teppo: 3500, u_yari: 4500, o_otani: 600, o_toda: 1500, w_wakisaka: 1000, w_ogawa: 3300,
+  k_hideaki: 4600, k_kiba: 2000, k_teppo: 3000, k_yari: 6000, m_kikkawa: 3000, m_hidemoto: 15000, m_ankokuji: 1800,
+};
+
 const rough = (men: number): Men => ({ men, least: men, most: men, rough: true });
 export const MEN_IN: Record<string, Map<string, Men>> = Object.fromEntries(
-  Object.entries({ 'okehazama-1560': OKEHAZAMA, 'mikatagahara-1573': MIKATAGAHARA, 'nagashino-1575': NAGASHINO, 'yamazaki-1582': YAMAZAKI }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
+  Object.entries({ 'okehazama-1560': OKEHAZAMA, 'mikatagahara-1573': MIKATAGAHARA, 'nagashino-1575': NAGASHINO, 'yamazaki-1582': YAMAZAKI, 'nagakute-1584': NAGAKUTE, 'sekigahara-1600': SEKIGAHARA }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
 );
 
 const TOTALS: Record<string, Record<Side, [number, number]>> = {
@@ -34,6 +45,8 @@ const TOTALS: Record<string, Record<Side, [number, number]>> = {
   'mikatagahara-1573': { unifier: [11000, 28000], warlord: [27000, 43000] },
   'nagashino-1575': { unifier: [38000, 72000], warlord: [15000, 20000] },
   'yamazaki-1582': { unifier: [20000, 40000], warlord: [10000, 16000] },
+  'nagakute-1584': { unifier: [13800, 14000], warlord: [20000, 20000] },
+  'sekigahara-1600': { unifier: [75000, 104000], warlord: [80000, 82000] },
 };
 export const TOTAL_IN = Object.keys(TOTALS);
 export const totalOf = (battle: string, side: string): [number, number] | undefined => TOTALS[battle]?.[side as Side];
