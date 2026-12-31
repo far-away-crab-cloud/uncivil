@@ -21,7 +21,7 @@ describe('The key to the orders', () => {
   });
 
   it('says what each kind of line is', () => {
-    expect(LINES_KEY.map((l) => l.kind)).toEqual(['goes', 'waits', 'next', 'attacks']);
+    expect(LINES_KEY.map((l) => l.kind)).toEqual(['goes', 'waits', 'next', 'attacks', 'guess']);
   });
 });
 
@@ -38,11 +38,11 @@ describe('The boxes under Show commander orders', () => {
   it('turn off by themselves, and are all ticked again when the orders are turned on', () => {
     const ticked = () => ORDER_PARTS.map((p) => p.part).filter(getOrderPart);
     setOrderPart('next', false);
-    expect(ticked()).toEqual(['goes', 'waits', 'attacks', 'words']);
+    expect(ticked()).toEqual(['goes', 'waits', 'attacks', 'guess', 'words']);
     setCommanderOrders(false);
-    expect(ticked()).toHaveLength(4);
-    setCommanderOrders(true);
     expect(ticked()).toHaveLength(5);
+    setCommanderOrders(true);
+    expect(ticked()).toHaveLength(6);
     setCommanderOrders(false);
   });
 

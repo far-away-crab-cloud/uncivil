@@ -12,6 +12,8 @@ export const PLAYED_TUNES: TuneDef[] = TUNE_SETS.flatMap((s) => played(s.tunes))
 /** The tunes of an era, or every tune in the game. */
 export const tunesIn = (era: string | null): TuneDef[] => TUNE_SETS.filter((s) => !era || s.eras.includes(era)).flatMap(({ tunes }) => [...played(tunes), ...tunes.SUNG, tunes.CRAB_TUNE]);
 export const ALL_TUNES: TuneDef[] = tunesIn(null);
+/** The eras that a tune is from: more than one where they share their music. */
+export const erasOfTune = (id: string | undefined): readonly string[] => [...new Set(TUNE_SETS.flatMap((s) => s.eras).filter((era) => tunesIn(era).some((t) => t.id === id)))];
 
 /** The giant crab's boss music, which goes round and round. Null for any other tune. */
 export const crabPiece = (def: TuneDef): Performance | null => TUNE_SETS.find((s) => s.tunes.CRAB_TUNE === def)?.tunes.crabPerformance() ?? null;

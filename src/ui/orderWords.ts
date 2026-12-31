@@ -3,7 +3,7 @@
 import { oneOrManyIn, otherSide, sideIn } from '../engine/sides';
 import { nextSpots, standingOrder } from '../engine/ai';
 import { hasPart, isLed, spotOf } from '../engine/commander';
-import { HUNCHES } from '../engine/hunch';
+import { expects, HUNCHES } from '../engine/hunch';
 import { STRATEGIES } from '../engine/strategies';
 import type { Design, GameState, Point, Side, Task, Unit } from '../engine/types';
 
@@ -23,7 +23,7 @@ const HOLDS = ['narrows', 'crest', 'shifts', 'hook', 'hollow', 'heights', 'batte
 export const orderWord = (design: Design, task: Task, unit?: string): string =>
   task.as === 'keep' ? 'Hold' : task.as === 'reserve' ? 'Reserve' : task.as === 'help' ? 'Help' : task.as === 'strike' ? 'Strike' : task.as === 'bait' ? (design.strategy?.id === 'crossing' && design.strategy.go && !design.strategy.who?.includes(unit ?? '') ? 'Cross' : BAIT_WORDS[design.strategy?.id ?? ''] ?? 'Bait') : task.as === 'back' ? (HOLDS.includes(design.strategy?.id ?? '') ? 'Hold' : 'Fall back') : task.as === 'flank' ? (!design.strategy?.go ? ASSEMBLE : design.strategy.id === 'middle' ? 'Break through' : 'Flank') : task.as === 'fight' ? (design.go ? 'Attack' : ASSEMBLE) : task.place === design.main && !design.go ? ASSEMBLE : 'Take';
 
-export type LineKind = 'goes' | 'waits' | 'next' | 'attacks';
+export type LineKind = 'goes' | 'waits' | 'next' | 'attacks' | 'guess';
 
 /** What the key (ordersKey.ts) says of the lines. */
 export const LINES_KEY: readonly { kind: LineKind; says: string }[] = [
@@ -31,6 +31,7 @@ export const LINES_KEY: readonly { kind: LineKind; says: string }[] = [
   { kind: 'waits', says: 'Dashed pale line: the same, but the unit waits or stays near its post.' },
   { kind: 'next', says: 'Blue line and ring: about where a unit that assembles moves next turn.' },
   { kind: 'attacks', says: 'Red arrow: the enemy that the unit attacks this turn.' },
+  { kind: 'guess', says: 'Dotted violet arrow: where the commander thinks an enemy unit will go.' },
 ];
 
 /** What can be shown of the orders on the map, besides the line about the whole army: a tick box each, under Show commander orders. */
@@ -41,6 +42,7 @@ export const ORDER_PARTS: readonly { part: OrderPart; name: string; help: string
   { part: 'waits', name: 'Waiting lines', help: 'A dashed pale line from each unit that waits or stays near its post (Assemble, Hold and Reserve) to the place its order is about.' },
   { part: 'next', name: 'Next moves', help: 'A blue line and a ring: about where each unit that assembles moves next turn.' },
   { part: 'attacks', name: 'Attack arrows', help: 'A red arrow from each unit to the enemy it attacks this turn.' },
+  { part: 'guess', name: 'Guessed enemy moves', help: 'A dotted violet arrow from each enemy unit to where the commander thinks it will go. He can be wrong. There are none when he has no idea, or thinks that they stay where they are.' },
   { part: 'words', name: 'Order on each unit', help: 'The order of each unit in a word or two under it, such as Take, Hold or Flank. Key, beside the line about the whole army, says what each word means.' },
 ];
 
@@ -119,7 +121,7 @@ export function orderLine(state: GameState, side: Side, design: Design, foe = fa
  * That is for whoever reads it: the general himself never learns it (hunch.ts goes by the signs on the map). Nothing if he has no idea.
  */
 export function hunchLine(state: GameState, side: Side, design: Design, reader = false): string | undefined {
-  const says = HUNCHES[design.hunch?.id ?? '']?.says;
+  const says = HUNCHES[design.hunch?.id ?? '']?.says.replace('{place}', state.objectives.find((o) => o.id === design.hunch?.at)?.name ?? 'the place');
   if (!says) return undefined;
   const [other, { sure }] = [otherSide(side), design.hunch!];
   const theirs = reader ? undefined : state.designs?.[other];
@@ -154,7 +156,7 @@ export interface Mark { unit: Unit; word: string; to?: Point; target?: Point; ne
 export const underUnit = ({ word, target }: Mark): string => (target && word !== 'Attack' ? `${word},\nattacking` : word);
 
 /** The orders of a side as they are drawn: from its commander, and for whoever keeps the post the battle gave it, that. */
-export function marksOf(state: GameState, side: Side, foe = false): { line: string; thinks?: string; groups: OrderGroup[]; marks: Mark[] } | null {
+export function marksOf(state: GameState, side: Side, foe = false): { line: string; thinks?: string; groups: OrderGroup[]; marks: Mark[]; guesses: { unit: Unit; to: Point }[] } | null {
   const design = isLed(state) ? state.designs?.[side] : undefined;
   // he says nothing before his first turn
   if (!design) return null;
@@ -180,5 +182,5 @@ export function marksOf(state: GameState, side: Side, foe = false): { line: stri
     const foe = state.units.find((e) => e.id === design.targets?.[m.unit.id]);
     if (foe) m.target = { x: foe.x, y: foe.y };
   }
-  return { line: orderLine(state, side, design, foe), thinks: hunchLine(state, side, design, foe), groups: orderParts(state, design, foe).groups, marks };
+  return { line: orderLine(state, side, design, foe), thinks: hunchLine(state, side, design, foe), groups: orderParts(state, design, foe).groups, marks, guesses: expects(state, side, design.hunch?.id, design.hunch?.at) };
 }

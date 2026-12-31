@@ -92,4 +92,13 @@ describe('The orders of the commander in a replay', () => {
     expect(replayOk(replay)).toBe(true);
     expect(ordersAt(replay, 99)).toEqual({});
   });
+
+  it('keep what he thought, and the place that was being overrun', async () => {
+    const { replay } = fought(1);
+    const head = replay.orders!.find(([, , h]) => h)!;
+    const [at, side] = head;
+    head[2]!.splice(5, 2, head[2]![5] ?? null, ['place', 0.95, 'camp']);
+    const back = (await readReplay((await replayCode(replay))!)) as Replay;
+    expect(ordersAt(back, at)[side]!.hunch).toMatchObject({ id: 'place', sure: 0.95, at: 'camp' });
+  });
 });

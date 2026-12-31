@@ -213,7 +213,7 @@ export function setCommanderOrders(on: boolean) {
 }
 
 /** What of the orders is drawn on the map besides the line about the whole army: all of it, until a box is unticked. As long as the option itself. */
-const PARTS: readonly OrderPart[] = ['goes', 'waits', 'next', 'attacks', 'words'];
+const PARTS: readonly OrderPart[] = ['goes', 'waits', 'next', 'attacks', 'guess', 'words'];
 const orderParts = new Set<OrderPart>(PARTS);
 
 export const getOrderPart = (part: OrderPart): boolean => orderParts.has(part);
