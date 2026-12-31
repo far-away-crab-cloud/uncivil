@@ -3,6 +3,7 @@
 
 import { boxLook } from './boxLook';
 import { campaigns } from '../campaign';
+import { CAPTURE_POINTS } from '../engine/data';
 import { shareLeft, wholePercent } from '../engine/rules';
 import type { GameState } from '../engine/types';
 import { medalFor } from '../medals';
@@ -105,7 +106,7 @@ function details() {
       ? `${s.scenario.title} (${s.scenario.id})${lastHow ? `, ${lastHow}` : ''}${s.crabbed ? ', a giant crab came up, so it does not count' : ''}${s.result ? `, over: ${s.result.winner} won (${s.result.reason}: ${s.result.detail})` : ', still going'}`
       : 'none yet',
     turn: s
-      ? `${s.turn}, ${s.active} to move; ${s.objectives.map((o) => `${o.name} held by ${o.owner}${o.capturePoints < 20 ? ` (${o.capturePoints} of 20 left)` : ''}`).join('; ')}`
+      ? `${s.turn}, ${s.active} to move; ${s.objectives.map((o) => `${o.name} held by ${o.owner}${o.capturePoints < CAPTURE_POINTS ? ` (${o.capturePoints} of ${CAPTURE_POINTS} left)` : ''}`).join('; ')}`
       : '',
     browser: `${navigator.userAgent}; screen ${screen.width}x${screen.height}, window ${innerWidth}x${innerHeight}`,
     // a long log would make the fallback link too long for some browsers

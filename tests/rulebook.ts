@@ -100,7 +100,7 @@ const factors = (): string =>
 export const EXAMPLES: { a: UnitType; d: UnitType; far?: true; hp: number; on: Terrain; stars: number; more?: number; why: string }[] = [
   { a: 'infantry', d: 'infantry', hp: 100, on: 'road', stars: 0, why: 'With the bayonet, on a road, without cover' },
   { a: 'infantry', d: 'infantry', far: true, hp: 100, on: 'plain', stars: 1, why: 'With muskets, 2 tiles away, in open fields (1 star)' },
-  { a: 'infantry', d: 'infantry', far: true, hp: 55, on: 'woods', stars: 2, why: 'The attacker has 6 health left: 60% power. The target is in woods (2 stars)' },
+  { a: 'infantry', d: 'infantry', far: true, hp: 55, on: 'woods', stars: 2, why: 'The attacker has 55 health left: 60% power. The target is in woods (2 stars)' },
   { a: 'artillery', d: 'infantry', far: true, hp: 100, on: 'plain', stars: 1, why: 'In open fields (1 star)' },
   { a: 'cavalry', d: 'artillery', hp: 100, on: 'plain', stars: 1, more: 1.25, why: 'A charge (+25%), in open fields (1 star)' },
   { a: 'sharpshooter', d: 'artillery', far: true, hp: 100, on: 'hill', stars: 3, why: 'The guns are on a hill (3 stars)' },
@@ -215,7 +215,7 @@ function conditions(): string {
     if (b.naval) says.push('A battle of ships: ships count toward when a side breaks');
     if (b.noRoutWhileWaiting?.length) says.push(`${b.noRoutWhileWaiting.length > 1 ? 'Neither side can' : `The ${NAME[b.noRoutWhileWaiting[0]]} cannot`} break while reinforcements are still to come`);
     for (const side of ['union', 'confederate'] as const) if (b.noRoutBefore?.[side]) says.push(`The ${NAME[side]} cannot break before turn ${b.noRoutBefore[side]}`);
-    for (const side of b.breaksAnyway ?? []) says.push(`The ${NAME[side]} can break while every objective it has to keep is at 20/20`);
+    for (const side of b.breaksAnyway ?? []) says.push(`The ${NAME[side]} can break while every objective it has to keep is at 200/200`);
     if (says.length) rows.push([b.title, says.join('. ')]);
   }
   return table([['Battle', 'What is different'], ...rows]);
@@ -258,8 +258,8 @@ export const FACTS: string[] = [
   `${LEAD.named} for a named commander, ${LEAD.known} for one with an advantage in the table below, and ${LEAD.firm} for one whose units **stand firm**`,
   '1 less while nobody commands its side',
   `have a Nerve of ${UNIT_STATS.ambulance.nerve} and check it like anyone`,
-  `has more than ${ROUT_AT / 10} health left`,
-  `if it has ${ROUT_AT / 10} health or less left, is **routed**`,
+  `has more than ${ROUT_AT} health left`,
+  `if it has ${ROUT_AT} health or less left, is **routed**`,
   `In the turn it was routed, only ${RIDES_DOWN.join(' and ')} can attack it`,
   'These make no nerve checks when they are hit: ships, civilians, and troops in a fort, earthworks or a sunken road',
   `${PITS_STEADY} more in rifle pits, or on a farmhouse or village tile: cover that men dug or built. Woods and hills give none`,
@@ -268,7 +268,7 @@ export const FACTS: string[] = [
   'nobody can capture that objective before the turn ends',
   `${REPLY_TIRES} less for each time after the first that it has already fired back this turn: a unit with Nerve 6 fires back 6 times in 10 at the second attacker, ${6 - REPLY_TIRES} times in 10 at the third and ${6 - 2 * REPLY_TIRES} times in 10 at the fourth`,
   `${REPLY_WORKS} more in a fort, earthworks or a sunken road`,
-  `it stays and loses ${CORNERED / 10} more health`,
+  `it stays and loses ${CORNERED} more health`,
   `if no enemy that can fight is within ${RALLY_REACH} tiles`,
   `${RALLY_REACH - 1} tiles for a veteran, and ${RALLY_REACH + 1} for a green unit`,
   `${SIDE_NERVE} less if it is attacked at its side, ${REAR_NERVE} less if it is attacked from behind, and ${FAR_REAR_NERVE} less if it is fired on from behind at a distance`,
@@ -281,11 +281,11 @@ export const FACTS: string[] = [
   `does the bonus of the Facing rule once more, ${pct(SIDE_DAMAGE * 2)} at the side and ${pct(REAR_DAMAGE * 2)} from behind, and for cavalry on horseback ${pct(SIDE_DAMAGE * (CAVALRY_ANGLE + 1))} and ${pct(REAR_DAMAGE * (CAVALRY_ANGLE + 1))}`,
   `whenever it answers an attack, it does ${pct(CHARGE_SPENT)} of it`,
   `has ${HORSES_FEAR} less Nerve while an enemy that frightens horses stands beside it`,
-  `each loses ${STAMPEDE / 10} health, but is never destroyed by it`,
+  `each loses ${STAMPEDE} health, but is never destroyed by it`,
   'On the enemy\'s turn a unit turns once: **to face the first enemy beside it that attacks it in that turn**',
   '**Fire from 2 or more tiles away turns nobody.**',
   'Cavalry on horseback that attacks an enemy beside it, 2 tiles or more from where it began its turn, does 25% more damage on top of that',
-  'Each friendly unit on one of the 4 tiles beside the place that could take it itself takes off 2 points more.',
+  'Each friendly unit on one of the 4 tiles beside the place that could take it itself takes off 20 points more.',
   'A unit that is stunned, **pinned**, or not ready for an attack, does not turn: it is taken as it stands',
   `or within ${SIGHT} tiles if that is more`,
   `is hit ${pct(trapped('crater'))} harder by anyone who is not in one too, among spiked logs ${pct(trapped('spikes'))}, and in stumps and wire ${pct(trapped('wire'))}`,
@@ -295,16 +295,16 @@ export const FACTS: string[] = [
   `within its longest range and ${EAGER} tiles more`,
   `move no further with one within ${CONTACT} tiles`,
   `+${pct(ATTACK_BONUS - 1)} damage dealt, -${pct(1 - DEFEND_BONUS)} damage taken`,
-  `gives back up to ${AID_STRENGTH / 10} health`,
+  `gives back up to ${AID_STRENGTH} health`,
   `its supplies can give back ${pct(AID_SHARE)} of the health its army has brought to the field so far`,
-  `Whoever stands on the mine loses ${BLAST_DAMAGE / 10} health, whoever is beside it ${BLAST_EDGE_DAMAGE / 10}`,
+  `Whoever stands on the mine loses ${BLAST_DAMAGE} health, whoever is beside it ${BLAST_EDGE_DAMAGE}`,
   `enemies within ${BLAST_REACH} tiles are stunned`,
-  `1 chance in ${Math.round(1 / MINE_CHANCE)} of striking a torpedo, which costs it ${MINE_DAMAGE / 10} health`,
+  `1 chance in ${Math.round(1 / MINE_CHANCE)} of striking a torpedo, which costs it ${MINE_DAMAGE} health`,
   `A ram hits ${RAM_BONUS} times as hard`,
   `Mortar boats fire ${MORTAR_RANGE.min} to ${MORTAR_RANGE.max} tiles`,
   `adds ${pct(FLANK_BONUS)} to the damage, up to ${pct(FLANK_BONUS * FLANK_MAX)}`,
   `Cavalry sees ${RIDERS_SEE} tiles, Signal Corps on a hill or in a fort ${SIGNAL_REACH}, any other unit ${PICKETS_SEE}`,
-  `after taking ${STAR_DAMAGE / 10} health off the enemy, by ${MAX_STARS} steps at most, and never above +${QUALITY_MOST}`,
+  `after taking ${STAR_DAMAGE} health off the enemy, by ${MAX_STARS} steps at most, and never above +${QUALITY_MOST}`,
   `From +1 it deals ${pct(VETERAN_BONUS)} more damage`,
   `From +2 it also fires back ${pct(VETERAN_REPLY)} harder`,
   `At +3 it also takes ${pct(VETERAN_COVER)} less damage`,

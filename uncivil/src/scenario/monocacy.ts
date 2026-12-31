@@ -290,7 +290,7 @@ export const MONOCACY: Scenario = {
     {
       id: 'capturing',
       trigger: 'afterAction',
-      when: (s) => { const o = s.objectives[0]; return o.capturePoints < 20 && o.owner !== o.capturedBy; },
+      when: (s) => { const o = s.objectives[0]; return o.capturePoints < 200 && o.owner !== o.capturedBy; },
       lines: [
         { speaker: 'ricketts', text: 'The Confederates are capturing the Washington road, General Wallace!', to: 'lewwallace', places: ['Washington Road'] },
         { speaker: 'lewwallace', text: 'Then get them off it for one more hour, General Ricketts. I came late to the battle of Shiloh, and nobody has ever let me forget it. Now it is General Early\'s turn to be late.', to: 'ricketts' },

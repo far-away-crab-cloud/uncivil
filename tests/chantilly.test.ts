@@ -10,7 +10,7 @@ const all = (sc = battle) => [...sc.units, ...sc.reinforcements.flatMap((r) => r
 const foot = (sc = battle) => all(sc).filter((u) => u.side === 'union' && u.type === 'infantry');
 
 describe('Chantilly', () => {
-  it('starts every Union regiment at 7/10 with the reason on its card, and the two brigades at full health', () => {
+  it('starts every Union regiment at 70 health with the reason on its card, and the two brigades at full health', () => {
     const regiments = foot().filter((u) => u.hp === 70);
     expect(regiments.length).toBe(13);
     expect(new Set(regiments.map((u) => u.under))).toEqual(new Set(['a regiment, not a brigade', 'two small regiments']));

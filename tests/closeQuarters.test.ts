@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { CAPTURE_POINTS } from '../src/engine/data';
+import { packState, unpackState } from '../src/engine/keep';
 import { CAPTURE_HELP, captureHelpers, captureRate, chargeBonus, computeDamage, endTurn, forecast, RIDE_BONUS, RIDE_RUN, ridesHome } from '../src/engine/rules';
 import type { GameState, Objective, Scenario, Terrain, UnitSpec } from '../src/engine/types';
 import { FIRST as A, SECOND as B } from '../src/engine/sides';
@@ -18,21 +19,21 @@ describe('taking a place with friends beside it', () => {
 
   it('takes its health in points alone', () => {
     const s = at([]);
-    expect(captureRate(s, the(s, 'a'))).toBe(6);
+    expect(captureRate(s, the(s, 'a'))).toBe(60);
     take(s);
-    expect(s.objectives[0].capturePoints).toBe(CAPTURE_POINTS - 6);
+    expect(s.objectives[0].capturePoints).toBe(CAPTURE_POINTS - 60);
   });
 
   it(`takes ${CAPTURE_HELP} more for each friendly unit beside it that could take it`, () => {
     const s = at([u('b', A, 2, 2), u('c', A, 3, 1, 'infantry', 30)]);
     expect(captureHelpers(s, the(s, 'a'), the(s, 'a')).map((v) => v.id).sort()).toEqual(['b', 'c']);
     take(s);
-    expect(s.objectives[0].capturePoints).toBe(CAPTURE_POINTS - 6 - 2 * CAPTURE_HELP);
+    expect(s.objectives[0].capturePoints).toBe(CAPTURE_POINTS - 60 - 2 * CAPTURE_HELP);
   });
 
   it('gets no help from cavalry on horseback, which cannot take a place itself', () => {
     const s = at([u('c', A, 3, 1, 'cavalry')]);
-    expect(captureRate(s, the(s, 'a'))).toBe(6);
+    expect(captureRate(s, the(s, 'a'))).toBe(60);
   });
 
   it('gets no help from guns, from the routed or the stunned, from the enemy, or from a unit two tiles off', () => {
@@ -50,15 +51,35 @@ describe('taking a place with friends beside it', () => {
     expect(s.objectives[0].owner).toBe(B);
   });
 
+  it('takes the health as it is, and rounded up to the next ten in a replay from before', () => {
+    const rate = (rules: Partial<Scenario>) => {
+      const s = at([], rules);
+      the(s, 'a').hp = 52;
+      return captureRate(s, the(s, 'a'));
+    };
+    expect([rate({}), rate({ oldPoints: true })]).toEqual([52, 60]);
+  });
+
+  it('is as far on in a saved battle as it was, also in one from when a place had 20 points', () => {
+    const s = at([]);
+    take(s);
+    const { whole, ...before } = packState(s);
+    expect(whole).toBe(CAPTURE_POINTS);
+    const [now, then] = [at([]), at([])];
+    unpackState(now, packState(s));
+    unpackState(then, { ...before, objectives: before.objectives.map((o) => ({ ...o, capturePoints: o.capturePoints / 10 })) });
+    expect([now, then].map((x) => x.objectives[0].capturePoints)).toEqual([CAPTURE_POINTS - 60, CAPTURE_POINTS - 60]);
+  });
+
   it('goes on with their help on the turns after, and had none in a replay from before', () => {
     const s = at([u('b', A, 2, 2)]);
     take(s);
     endTurn(s);
     endTurn(s);
     take(s);
-    expect(s.objectives[0].capturePoints).toBe(CAPTURE_POINTS - 2 * (6 + CAPTURE_HELP));
+    expect(s.objectives[0].capturePoints).toBe(CAPTURE_POINTS - 2 * (60 + CAPTURE_HELP));
     const old = at([u('b', A, 2, 2)], { oldPivot: true });
-    expect(captureRate(old, the(old, 'a'))).toBe(6);
+    expect(captureRate(old, the(old, 'a'))).toBe(60);
   });
 });
 

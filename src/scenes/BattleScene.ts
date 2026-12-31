@@ -13,7 +13,7 @@ import { nextAIAction, settleDesign, settlePlans } from '../engine/ai';
 import { guardTarget } from '../engine/targets';
 import { planHolds, planOf } from '../engine/plans';
 import { hasHistory, historicalEnding, historicalMove, historicalTime, inPersonWith, nextHistoricalAction, type HistoricalMove } from '../engine/history';
-import { MINE_CHANCE, MINE_DAMAGE, TERRAIN, trapped, UNIT_STATS } from '../engine/data';
+import { CAPTURE_POINTS, MINE_CHANCE, MINE_DAMAGE, TERRAIN, trapped, UNIT_STATS } from '../engine/data';
 import { hitOf } from '../engine/hits';
 import {
   holdsAll,
@@ -43,7 +43,6 @@ import {
   armorOf,
   isRam,
   RAM_BONUS,
-  displayHp,
   endTurn,
   endingOf,
   fireEvents,
@@ -112,7 +111,7 @@ import { isSaying, onVoicesChanged } from '../audio/speech';
 import { planOf as campaignPlan, WAR } from '../war/campaigns';
 import { campaignEdge, chooseCampaign, getCampaign, nextBattle, recordBattle, veteransIn, type BattleRecord } from '../campaign';
 import { putBattleAside } from '../profiles';
-import { battleAsSaved, ordersAt, Player, Recorder, turnsOf, type Replay, type StepKind } from '../replay';
+import { battleAsSaved, ordersAt, playFrom, Player, Recorder, turnsOf, type Replay, type StepKind } from '../replay';
 import { keepReplay, replayOk } from '../replays';
 import { watchReplay } from './resume';
 import { qualityOf } from '../engine/veterans';
@@ -248,6 +247,8 @@ export interface BattleOptions {
   from?: { scene: string; data?: object; label: string };
   /** The replay is being saved as a video. */
   film?: Film;
+  /** Play on from this step of a replay, as `side`. */
+  playOn?: { replay: Replay; at: number; side: Side };
 }
 
 /** A battle in progress, as kept in a save file. */
@@ -263,6 +264,8 @@ export interface SavedBattle {
   notesSeen: string[];
   /** The replay so far. */
   replay?: Replay;
+  /** It was taken up in the middle of a replay: it wins no medal. */
+  practice?: boolean;
 }
 
 const MOVE_MS = 90; // per tile
@@ -596,6 +599,8 @@ export class BattleScene extends Phaser.Scene {
     this.annihilation = data.annihilation ?? false;
     this.advanced = ruleList(data.advanced);
     this.restore = data.restore ?? null;
+    this.playOn = data.playOn ?? null;
+    this.practice = !!data.playOn || !!data.restore?.practice;
     this.recorder = null;
     this.undoPoint = null;
     this.undoBtn = null;
@@ -714,8 +719,22 @@ export class BattleScene extends Phaser.Scene {
     this.dialogHidden = new Set();
   }
 
+  /** Where in a replay this battle is taken up: it is not saved by itself, so a battle put aside stays there. */
+  private playOn: BattleOptions['playOn'] | null = null;
+  /** Whether it was taken up in a replay, also if it comes from a save file since: then it wins no medal. */
+  private practice = false;
+
   /** The battle to fight, by the rules it is fought by. */
   private makeBattle(): GameState {
+    const on = this.playOn && playFrom(this.playOn.replay, this.playOn.at, this.playOn.side);
+    if (on) {
+      this.state = on.state;
+      crabOf(eraOf(this.battleId));
+      noteBattle(this.state, `${this.playMode} from step ${on.replay.steps.length} of a replay`);
+      const recorder = (this.recorder = new Recorder(this.state, on.replay, on.replay));
+      noteReplay(() => ({ ...recorder.replay, when: recorder.replay.when || Date.now() }));
+      return this.state;
+    }
     let scenario = battleById(this.battleId);
     // a battle that was saved goes on as it was when it began: a unit or an objective that came later is not in it
     if (this.restore) scenario = battleAsSaved(scenario, this.restore);
@@ -968,12 +987,15 @@ export class BattleScene extends Phaser.Scene {
   private askToLeave() {
     if (this.player) return this.leaveReplay();
     if (this.state.result) return void this.scene.start('title'); // nothing left to come back to
-    this.ask('Go back to the main menu?', this.state.scenario.tutorial ? 'The tutorial will wait for you until you start a battle or close the game.' : 'The battle is saved as you play. You can resume it from the main menu, today or another day, until you start another one.', 'Main menu', () => this.scene.switch('title'), 'Keep fighting', ['Start this battle over', () => this.askToRestart()]);
+    this.ask('Go back to the main menu?', this.state.scenario.tutorial ? 'The tutorial will wait for you until you start a battle or close the game.' : this.playOn ? 'It waits for you until you start another battle or close the game. A battle taken up in a replay is not saved.' : 'The battle is saved as you play. You can resume it from the main menu, today or another day, until you start another one.', 'Main menu', () => this.scene.switch('title'), 'Keep fighting', ['Start this battle over', () => this.askToRestart()]);
   }
 
+  /** This battle from its beginning, or from where it was taken up in a replay. */
+  private sameAgain = (): BattleOptions => ({ battle: this.battleId, mode: this.playMode, campaign: this.campaign, plan: this.plan, annihilation: this.annihilation, advanced: this.advanced, playOn: this.playOn ?? undefined });
+
   private askToRestart() {
-    const again: BattleOptions = { battle: this.battleId, mode: this.playMode, campaign: this.campaign, plan: this.plan, annihilation: this.annihilation, advanced: this.advanced };
-    this.ask('Start this battle over?', 'It begins again at turn 1, and what has happened in it so far is lost.', 'Start over', () => this.scene.restart(again));
+    const again = this.sameAgain();
+    this.ask('Start this battle over?', `It begins again ${this.playOn ? 'where you took it up in the replay' : 'at turn 1'}, and what has happened in it so far is lost.`, 'Start over', () => this.scene.restart(again));
   }
 
   /** End battle, in the options: give it up without a result, and go back to the screen it was chosen on. */
@@ -985,7 +1007,7 @@ export class BattleScene extends Phaser.Scene {
         ? ['campaign', { pick: this.battleId }, 'It will not count, and your campaign stays as it was. You can fight this battle again from the start.']
         : ['select', { battle: this.battleId }, 'It will not count, and you cannot come back to it.'];
     const end = () => {
-      putBattleAside(null);
+      if (!this.playOn) putBattleAside(null);
       this.scene.start(scene, data);
     };
     if (this.state.result) return end();
@@ -1180,13 +1202,14 @@ export class BattleScene extends Phaser.Scene {
         state: packState(s),
         notesSeen: [...this.notesSeen],
         replay: this.recorder?.replay,
+        practice: this.practice || undefined,
       }),
     );
   }
 
   /** Save the battle in the browser, for whoever is playing, so that it can be resumed even after the page is closed. */
   private keep() {
-    if (this.player || this.testing) return;
+    if (this.player || this.testing || this.playOn) return;
     const now = this.snapshot;
     if (now) putBattleAside(now);
   }
@@ -1203,7 +1226,7 @@ export class BattleScene extends Phaser.Scene {
       return this.runReplay(this.player);
     }
     // a loaded battle goes on with the side whose turn it was
-    if (this.restore) return this.beginTurn([]);
+    if (this.restore || this.playOn) return this.beginTurn([]);
     const sides: Side[] = isSide(this.playMode) ? [this.playMode] : [...SIDES];
     if (!this.testing && !this.player) for (const s of sides) await this.showBriefing(s);
     if (this.film?.options.title) await this.filmTitle(this.film);
@@ -1767,6 +1790,16 @@ export class BattleScene extends Phaser.Scene {
     this.showReplayButtons();
   }
 
+  /** Replay from here: the battle is taken up as it stands now, and played on. */
+  private askToPlayOn() {
+    if (!this.player || this.mode === 'over') return;
+    const { replay, at } = this.player;
+    const as = (side: Side) => () => this.scene.restart({ battle: replay.battle, mode: side, annihilation: replay.annihilation, advanced: replay.advanced, playOn: { replay, at, side } } satisfies BattleOptions);
+    const [own, other] = [this.ownSide, otherSide(this.ownSide)];
+    const label = (s: Side) => `Play the ${sideIn(this.state.scenario, s).heads}`;
+    this.ask('Replay from here?', `You take over in turn ${this.state.turn}, against the computer. The replay stays as it is, and there is no medal for a win.`, label(other), as(other), 'Keep watching', [label(own), as(own)]); // the wide button is the side the player had
+  }
+
   private leaveReplay() {
     this.scene.start(this.from.scene, this.from.data);
   }
@@ -1782,7 +1815,8 @@ export class BattleScene extends Phaser.Scene {
     const k = (all - 8 * (wide.length - 1)) / wide.reduce((a, b) => a + b);
     const button = (i: number, label: string, go: () => void, look?: 'gold') => makeButton(this, PANEL_X + 14 + wide.slice(0, i).reduce((a, b) => a + b * k + 8, 0), GAME_H - 70, wide[i] * k, 46, label, go, { fontSize: 16, look });
     if (this.film) return;
-    this.replayButtons = [button(0, this.paused ? 'Play' : 'Pause', () => this.togglePause()), button(1, `${this.speed}x`, () => this.faster()), ...(orders ? [button(2, 'Orders', () => this.toggleOrders(), this.ordersOn() ? 'gold' : undefined)] : []), button(orders ? 3 : 2, 'Leave', () => this.leaveReplay())];
+    const here = makeButton(this, PANEL_X + 14, GAME_H - 70 - STEPPER, all, 32, 'Replay from here', () => this.askToPlayOn(), { fontSize: 16 });
+    this.replayButtons = [here, button(0, this.paused ? 'Play' : 'Pause', () => this.togglePause()), button(1, `${this.speed}x`, () => this.faster()), ...(orders ? [button(2, 'Orders', () => this.toggleOrders(), this.ordersOn() ? 'gold' : undefined)] : []), button(orders ? 3 : 2, 'Leave', () => this.leaveReplay())];
   }
 
   /** In a battle between two computers, in the place of End Turn and Undo, which nobody there needs. */
@@ -2016,7 +2050,7 @@ export class BattleScene extends Phaser.Scene {
       playEffect(this, 'explosion', mx, my, { scale: 1 });
       playEffect(this, 'splash', mx, my + 8, { scale: 1.2 });
       sfx.play((s, t) => s.destroyed(t));
-      this.popText(mx, my - 10, outcome.mine.sunk ? 'Torpedo! Sunk!' : `Torpedo! -${outcome.mine.damage}%`, '#ff8a70');
+      this.popText(mx, my - 10, outcome.mine.sunk ? 'Torpedo! Sunk!' : `Torpedo! -${outcome.mine.damage}`, '#ff8a70');
       if (outcome.mine.sunk) playEffect(this, 'wreck', mx, my);
       await this.wait(700);
     }
@@ -2117,7 +2151,7 @@ export class BattleScene extends Phaser.Scene {
     }
     for (const b of blast) {
       if (b.destroyed) playEffect(this, 'wreck', centerX(b.x), centerY(b.y));
-      this.popText(centerX(b.x), centerY(b.y) - 10, b.destroyed ? 'Gone!' : `-${b.damage}%`, '#ff8a70');
+      this.popText(centerX(b.x), centerY(b.y) - 10, b.destroyed ? 'Gone!' : `-${b.damage}`, '#ff8a70');
     }
     await this.wait(900);
   }
@@ -2218,8 +2252,8 @@ export class BattleScene extends Phaser.Scene {
     const lost = human.length === 1 && human[0] !== res.winner;
     // a medal is for beating the computer, not for two players or for watching
     // and for the real battles only, not random ones. It is saved at once, in case the player leaves before the papers are out
-    const award = human.length === 1 && !lost && !crabbed ? awardMedal(this.battleId, res.winner, record, this.annihilation) : null;
-    putBattleAside(null); // nothing left to resume
+    const award = human.length === 1 && !lost && !crabbed && !this.practice ? awardMedal(this.battleId, res.winner, record, this.annihilation) : null;
+    if (!this.playOn) putBattleAside(null); // nothing left to resume
     await this.wait(900); // let the capture call or last volley finish
     sfx.play((s, t) => (lost ? s.defeat(t) : s.victory(t)));
     // the marches stop for a defeat, and for a battle that left both armies badly cut up
@@ -2261,7 +2295,7 @@ export class BattleScene extends Phaser.Scene {
     // above a medal there is room for three lines: a longer account is written smaller, and never runs into the medal
     for (let size = parseInt(String(said.style.fontSize)); award && said.height > 78 && size > 14; ) said.setFontSize(--size);
     layer.add(said);
-    const again: BattleOptions = { battle: this.battleId, mode: this.playMode, campaign: this.campaign, plan: this.plan, annihilation: this.annihilation, advanced: this.advanced };
+    const again = this.sameAgain();
     const saved = this.campaign && getCampaign();
     // the last battle of a campaign leads to the end of the war
     const finale = !!unfinished && !!saved && !nextBattle(saved);
@@ -2703,7 +2737,7 @@ export class BattleScene extends Phaser.Scene {
       },
       options: (right, top) => this.showOptions(right, top),
       played: () => (this.player && !this.film ? this.played() : null),
-      replay: () => (this.player ? { button: this.paused ? 'Play' : 'Pause', speed: `Speed: ${this.speed}x`, faster: () => this.faster(), dialog: `Dialog: ${this.replayTalk ? 'on' : 'off'}`, talk: () => this.toggleTalk() } : null),
+      replay: () => (this.player ? { button: this.paused ? 'Play' : 'Pause', speed: `Speed: ${this.speed}x`, faster: () => this.faster(), dialog: `Dialog: ${this.replayTalk ? 'on' : 'off'}`, talk: () => this.toggleTalk(), playOn: () => this.askToPlayOn() } : null),
       leave: () => this.askToLeave(),
       log: () => this.shownLog(),
     });
@@ -3147,7 +3181,7 @@ export class BattleScene extends Phaser.Scene {
       items.push({
         label: 'Capture',
         fn: () => this.finishHumanAction({ unitId: u.id, to: d, then: 'capture' }),
-        help: `Start taking this objective. Each turn here takes the unit's health from 20 capture points${captureHelpers(this.state, probe, d).length ? `, and ${CAPTURE_HELP} more for each of the ${captureHelpers(this.state, probe, d).length} friendly units beside it that could take it` : ''}, and it goes on by itself until you give it another order. ${hasRule(this.state, 'contested') ? 'If the unit leaves, the enemy has to win them back.' : 'Moving off resets the count.'}`,
+        help: `Start taking this objective. Each turn here takes the unit's health from its ${CAPTURE_POINTS} capture points${captureHelpers(this.state, probe, d).length ? `, and ${CAPTURE_HELP} more for each of the ${captureHelpers(this.state, probe, d).length} friendly units beside it that could take it` : ''}, and it goes on by itself until you give it another order. ${hasRule(this.state, 'contested') ? 'If the unit leaves, the enemy has to win them back.' : 'Moving off resets the count.'}`,
       });
     } else {
       // no Capture in the menu, on the very place it came for: say why
@@ -4668,7 +4702,7 @@ export class BattleScene extends Phaser.Scene {
       const puff = this.add.circle(centerX(to.x), centerY(to.y), 10, 0xdddddd, 0.85).setDepth(42);
       void this.tween({ targets: puff, radius: 26, alpha: 0, duration: 500 }).then(() => puff.destroy());
     }
-    const [lost, dealt] = [`-${damage}%`, `-${counter}%`];
+    const [lost, dealt] = [`-${damage}`, `-${counter}`];
     // the two losses beside each other, when both have one
     const beside = counter > 0 && to.y === from.y && Math.abs(to.x - from.x) === 1;
     const [tx, fx] = beside ? sideBySide(centerX(to.x), centerX(from.x), Math.max(this.plateWidth(lost), this.plateWidth(dealt)), this.seen()) : [centerX(to.x), centerX(from.x)];
@@ -5274,12 +5308,12 @@ export class BattleScene extends Phaser.Scene {
       const { need, what } = sc.exit;
       const edge = sc.exit.x === 0 ? 'west' : 'east';
       const flag = sc.flagship && getUnit(this.state, sc.flagship.unit);
-      if (sc.flagship) this.objText.setText(`Objective, before night after turn ${sc.turnLimit}\n★ Stars out by ${sc.exit.by ?? `the ${edge} edge`}: ${awayCount(this.state)} of ${need}\n★ ${sc.flagship.name}: ${flag ? `health ${displayHp(flag)}/10` : 'lost'}`);
+      if (sc.flagship) this.objText.setText(`Objective, before night after turn ${sc.turnLimit}\n★ Stars out by ${sc.exit.by ?? `the ${edge} edge`}: ${awayCount(this.state)} of ${need}\n★ ${sc.flagship.name}: ${flag ? `health ${flag.hp}/100` : 'lost'}`);
       else this.objText.setText(`Objective, ${sc.dark || sc.nights || sc.clock ? `before turn ${sc.turnLimit} is over` : `before night after turn ${sc.turnLimit}`}\n★ ${what}: ${awayCount(this.state)} of ${need} ${sc.exit.did ? 'past' : 'away'}\n★ ${landingLeft(this.state).length ? (this.playMode === otherSide(sc.exit.side) ? 'They must bridge the way to the ferry' : 'First bridge the way to the ferry') : `Any with a star, by ${sc.raft ? 'the ferry or ' : ''}${sc.exit.by ?? `the ${edge} edge`}`}`);
     } else if (preciousUnit(sc)) {
       const { side, unit, name } = preciousUnit(sc)!;
       const ship = getUnit(this.state, unit);
-      this.objText.setText(`Objective, until turn ${sc.turnLimit} is over\n★ ${name}: ${ship ? `health ${displayHp(ship)}/10` : 'lost'}\n★ ${flagshipGoal(side, isSide(this.playMode) ? this.playMode : null, ship ? isBoat(ship) : !!sc.flagship, this.state.scenario)}`);
+      this.objText.setText(`Objective, until turn ${sc.turnLimit} is over\n★ ${name}: ${ship ? `health ${ship.hp}/100` : 'lost'}\n★ ${flagshipGoal(side, isSide(this.playMode) ? this.playMode : null, ship ? isBoat(ship) : !!sc.flagship, this.state.scenario)}`);
     } else if (sc.barracks) {
       const { side, lose } = sc.barracks;
       const powder = powderLeft(this.state);
@@ -5369,14 +5403,14 @@ export class BattleScene extends Phaser.Scene {
         // elsewhere the card beside the enemy says it is a forecast
         if (this.lesson) out.push('ATTACK FORECAST', this.selected.name, `  vs ${target.name}`);
         else out.push(`${this.selected.name} attacks`);
-        out.push(`Damage: ${f.minDamage}–${f.maxDamage}% (target has ${target.hp}%)`);
+        out.push(`Damage: ${f.minDamage}–${f.maxDamage} (target has ${target.hp})`);
         if (wallLine) out.push(wallLine);
         if (f.onTarget < 1) out.push(`Chance to hit: ${Math.round(f.onTarget * 100)}%. If not, it lands on a tile around it, and hits whoever is there, your own men too`);
         if (chargeSpent(this.state, this.selected)) out.push(`Its charge is made: ${Math.round(CHARGE_SPENT * 100)}% of the damage`);
         if (isOut(this.state, { ...this.selected, ...this.dest })) out.push(`${throwsRocks(this.state, this.selected) ? 'Rocks' : 'Bayonets'} only: half damage`);
         const flank = Math.min(FLANK_MAX, flankers(this.state, this.selected, target).length);
         if (flank && FLANK_BONUS) out.push(`Flanked by ${flank} unit${flank > 1 ? 's' : ''}: +${Math.round(flank * FLANK_BONUS * 100)}%`);
-        out.push(f.canCounter ? `Counterattack: up to ${f.counterMax}%${f.counterChance < 1 ? `, ${Math.round(f.counterChance * 10)} times in 10` : ''}${hasRule(this.state, 'reprisal') && !nerveReplies(this.state) && standsFirm(this.state, target) ? ' (stands firm)' : ''}` : chargeOf(this.state, this.selected) && manhattan(this.dest, target) === 1 ? 'No counterattack: bayonet charge' : target.stunned || target.shaken ? 'No counterattack: it is stunned' : spent(this.state, target) ? 'No counterattack: it has fired back already' : angleOf(this.state, this.dest, target) === 'rear' ? 'No counterattack: you are behind it' : 'No counterattack');
+        out.push(f.canCounter ? `Counterattack: up to ${f.counterMax}${f.counterChance < 1 ? `, ${Math.round(f.counterChance * 10)} times in 10` : ''}${hasRule(this.state, 'reprisal') && !nerveReplies(this.state) && standsFirm(this.state, target) ? ' (stands firm)' : ''}` : chargeOf(this.state, this.selected) && manhattan(this.dest, target) === 1 ? 'No counterattack: bayonet charge' : target.stunned || target.shaken ? 'No counterattack: it is stunned' : spent(this.state, target) ? 'No counterattack: it has fired back already' : angleOf(this.state, this.dest, target) === 'rear' ? 'No counterattack: you are behind it' : 'No counterattack');
         if (ridesBack(this.state, this.selected, this.dest, target)) out.push('Then it rides back to where it started');
         const angle = angleOf(this.state, this.dest, target);
         if (angle === 'rear') out.push(`From behind: +${Math.round(angleBonus(this.state, this.selected, 'rear', target) * 100)}% damage, and its Nerve is ${REAR_NERVE} less`);
@@ -5549,10 +5583,10 @@ export class BattleScene extends Phaser.Scene {
       if (this.threatsOn && !firing) out.push(near ? `${near} enemy unit${near > 1 ? 's' : ''} could strike here next turn` : this.threatened?.safe.has(key(h.x, h.y)) ? 'In range of the enemy, but cover is in the way' : 'Out of the enemy\'s reach');
       const fire = ablazeAt(this.state, h);
       if (fire && inHistory(this.state)) out.push('On fire, as it really was. In historical mode fires hurt and stop nobody.');
-      else if (fire) out.push(`On fire, for ${fire.turns} more ${fire.turns === 1 ? 'round' : 'rounds'}. Nobody can go in, and a unit that ends its turn here loses ${BURN_HURT / 10} of its 10 health.`);
+      else if (fire) out.push(`On fire, for ${fire.turns} more ${fire.turns === 1 ? 'round' : 'rounds'}. Nobody can go in, and a unit that ends its turn here loses ${BURN_HURT} health.`);
       else if (info.note && !focus) out.push(info.note);
       const laid = this.state.scenario.torpedoes;
-      if (t === 'mines') out.push(`${laid ? sideIn(this.state.scenario, otherSide(laid)).name : 'Enemy'} ships that stop here have 1 chance in ${Math.round(1 / MINE_CHANCE)} of striking one (-${MINE_DAMAGE}%).`);
+      if (t === 'mines') out.push(`${laid ? sideIn(this.state.scenario, otherSide(laid)).name : 'Enemy'} ships that stop here have 1 chance in ${Math.round(1 / MINE_CHANCE)} of striking one (-${MINE_DAMAGE} health).`);
     } else if (!focus && !crab) {
       const waiting = this.state.ferried === undefined && this.state.scenario.reinforcements.find((r) => r.ferry);
       if (waiting) out.push(`The ${sideIn(this.state.scenario, waiting.side).name} army can't cross the river until one of its gunboats is at ${waiting.ferry!.place}.`, '');
@@ -5560,7 +5594,7 @@ export class BattleScene extends Phaser.Scene {
       if (u && this.pointedWhat) {
         const ready = this.pointed.filter((v) => !this.hasActed(v)).length;
         out.push(this.pointedWhat, `${this.pointed.length} unit${this.pointed.length > 1 ? 's' : ''}${u.side === this.state.active ? `  ·  ${ready} can act` : ''}`);
-      } else if (this.pointed.length === 1) out.push(inPersonWith(this.state.scenario, u) ? `${u.name}, with ${inPersonWith(this.state.scenario, u)!.name}` : u.name, `Health ${displayHp(u)}/10  ·  ${u.guard ? 'on guard' : this.hasActed(u) ? 'done for this turn' : u.march ? 'marching' : keepsTaking(this.state, u) && u.side === this.state.active ? 'capturing' : u.side === this.state.active ? 'can act' : 'waiting'}`);
+      } else if (this.pointed.length === 1) out.push(inPersonWith(this.state.scenario, u) ? `${u.name}, with ${inPersonWith(this.state.scenario, u)!.name}` : u.name, `Health ${u.hp}/100  ·  ${u.guard ? 'on guard' : this.hasActed(u) ? 'done for this turn' : u.march ? 'marching' : keepsTaking(this.state, u) && u.side === this.state.active ? 'capturing' : u.side === this.state.active ? 'can act' : 'waiting'}`);
     }
     // a place that would be empty says what it is for
     const idle = !out.length && !focus && !crab && !this.phone?.active && !this.film; // (the panel is first drawn before there is a phone view)
@@ -5675,7 +5709,7 @@ export class BattleScene extends Phaser.Scene {
   private showUnitHead(u: Unit | undefined | null, y: number): number {
     const stamp = u ? stampFor(this.state, u) : null;
     const crowned = !!u && !!inPersonWith(this.state.scenario, u);
-    const key = u ? `${u.id}:${y}:${displayHp(u)}:${stamp}:${crowned}` : '';
+    const key = u ? `${u.id}:${y}:${u.hp}:${stamp}:${crowned}` : '';
     if (key !== this.headKey) {
       this.headKey = key;
       this.unitHead.removeAll(true);
@@ -5753,12 +5787,12 @@ export class BattleScene extends Phaser.Scene {
     return [
       crabLook(c).unit,
       `Health ${c.hp}/${CRAB_HP}  ·  Move ${CRAB_MOVE}`,
-      `★ Pinch ${CRAB_HIT}–${CRAB_HIT + CRAB_HIT_LUCK - 1}%, two at once`,
-      `★ Smash ${CRAB_SMASH}–${CRAB_SMASH + CRAB_SMASH_LUCK - 1}%  ·  ${soon(c.smashIn)}`,
-      `★ Missile ${CRAB_MISSILE}%  ·  ${soon(c.missileIn)}`,
-      `★ Fire breath ${FIRE_DAMAGE}%  ·  ${soon(c.breathIn)}`,
-      `★ Laser eyes ${LASER_DAMAGE}%  ·  ${soon(c.laserIn)}`,
-      `★ Shell: 3–6% a strike`,
+      `★ Pinch ${CRAB_HIT}–${CRAB_HIT + CRAB_HIT_LUCK - 1}, two at once`,
+      `★ Smash ${CRAB_SMASH}–${CRAB_SMASH + CRAB_SMASH_LUCK - 1}  ·  ${soon(c.smashIn)}`,
+      `★ Missile ${CRAB_MISSILE}  ·  ${soon(c.missileIn)}`,
+      `★ Fire breath ${FIRE_DAMAGE}  ·  ${soon(c.breathIn)}`,
+      `★ Laser eyes ${LASER_DAMAGE}  ·  ${soon(c.laserIn)}`,
+      `★ Shell: 3–6 a strike`,
     ];
   }
 
@@ -6053,7 +6087,7 @@ export class BattleScene extends Phaser.Scene {
     const two = text.height;
     const line = two - text.setText('Ag').height;
     this.logLineH = line;
-    const stepper = !this.player && !this.state.scenario.tutorial; // built after this
+    const stepper = !this.film && !this.state.scenario.tutorial; // built after this, or Replay from here
     this.logFoot = GAME_H - (stepper ? 72 + STEPPER : 74);
     this.logRoom = Math.floor((this.logFoot - y) / line);
     const h = this.logRoom * line;
@@ -6811,7 +6845,7 @@ export class BattleScene extends Phaser.Scene {
     if (hit.counter) {
       this.crabPose(c, CRAB_POSE.strike, 400);
       sfx.play((so, t) => so.strike(t, 'charge', 1));
-      this.popText(centerX(from.x), centerY(from.y) - 12, `-${hit.counter}%`, '#ff6b5a');
+      this.popText(centerX(from.x), centerY(from.y) - 12, `-${hit.counter}`, '#ff6b5a');
       await this.wait(300);
     }
     if (hit.attackerDestroyed) playEffect(this, 'wreck', centerX(from.x), centerY(from.y));
@@ -6921,7 +6955,7 @@ export class BattleScene extends Phaser.Scene {
     this.hasten(false);
     this.clearSelection();
     this.keepRecord();
-    if (!this.testing) putBattleAside(null);
+    if (!this.testing && !this.playOn) putBattleAside(null);
     this.state.log.push('The giant crab is victorious. Nobody is left to stop it.');
     this.refreshPanel();
     sfx.play((s, t) => s.defeat(t));
@@ -6953,7 +6987,7 @@ export class BattleScene extends Phaser.Scene {
       `The giant crab wiped out ${this.state.scenario.tutorial ? 'the camp of instruction' : 'everybody on the field'} on turn ${this.state.turn}, and scuttled back into the deep.` +
       `\n\nA battle the crab came up in does not count: no medal, and no harm done.${this.campaign ? ' The campaign goes on as if it had not been fought.' : ''}`;
     layer.add(this.add.text(rx, y + 44, sub, { ...lettering(18), color: INK, lineSpacing: 3 }).setWordWrapWidth(rw));
-    const again: BattleOptions = { battle: this.battleId, mode: this.playMode, campaign: this.campaign, plan: this.plan, annihilation: this.annihilation, advanced: this.advanced };
+    const again = this.sameAgain();
     const half = (rw - 12) / 2;
     layer.add(makeButton(this, rx, y + h - 82, half, 46, this.campaign ? 'Fight it again' : 'Play again', () => this.scene.restart(again)));
     const [label, next] = this.campaign ? ['Back to campaign', 'campaign'] : ['Main menu', 'title'];
@@ -7056,7 +7090,7 @@ export class BattleScene extends Phaser.Scene {
         sfx.play((so, t) => so.strike(t, 'charge', 1));
         this.ring(0.7, 0.1); // its claws snap shut
         this.shake(200, 0.008);
-        this.popText(centerX(at.x), centerY(at.y) - 12, `-${st.damage}%`, '#ff6b5a');
+        this.popText(centerX(at.x), centerY(at.y) - 12, `-${st.damage}`, '#ff6b5a');
         if (st.destroyed) playEffect(this, 'wreck', centerX(at.x), centerY(at.y));
         await this.wait(450);
       }
@@ -7127,7 +7161,7 @@ export class BattleScene extends Phaser.Scene {
     for (const h of hits) {
       const at = was.get(h.unitId);
       if (!at) continue;
-      this.popText(centerX(at.x), centerY(at.y) - 12, `-${h.damage}%`, '#ff6b5a');
+      this.popText(centerX(at.x), centerY(at.y) - 12, `-${h.damage}`, '#ff6b5a');
       if (h.destroyed) playEffect(this, 'wreck', centerX(at.x), centerY(at.y));
     }
     if (v) v.image.setFrame(this.crabRest(c));
@@ -7190,7 +7224,7 @@ export class BattleScene extends Phaser.Scene {
     for (const h of m.hits) {
       const at = was.get(h.unitId);
       if (!at) continue;
-      this.popText(centerX(at.x), centerY(at.y) - 12, `-${h.damage}%`, '#ff6b5a');
+      this.popText(centerX(at.x), centerY(at.y) - 12, `-${h.damage}`, '#ff6b5a');
       if (h.destroyed) playEffect(this, 'wreck', centerX(at.x), centerY(at.y));
     }
     await this.wait(800);
@@ -7282,7 +7316,7 @@ export class BattleScene extends Phaser.Scene {
   /** Fire after a unit moved or acted (engine/crab.ts fireTick): everyone it burned. */
   private async showBurns(burns: (Burn | Scorched)[]) {
     for (const b of burns) {
-      this.popText(centerX(b.at.x), centerY(b.at.y) - 12, `-${b.damage}% fire`, '#ff8c42');
+      this.popText(centerX(b.at.x), centerY(b.at.y) - 12, `-${b.damage} fire`, '#ff8c42');
       if (b.destroyed) playEffect(this, 'wreck', centerX(b.at.x), centerY(b.at.y));
     }
     if (burns.some((b) => b.destroyed)) sfx.play((s, t) => s.destroyed(t));
@@ -7315,7 +7349,7 @@ export class BattleScene extends Phaser.Scene {
     for (const h of br.hits) {
       const at = was.get(h.unitId);
       if (!at) continue;
-      this.popText(centerX(at.x), centerY(at.y) - 12, `-${h.damage}% fire`, '#ff8c42');
+      this.popText(centerX(at.x), centerY(at.y) - 12, `-${h.damage} fire`, '#ff8c42');
       if (h.destroyed) playEffect(this, 'wreck', centerX(at.x), centerY(at.y));
     }
     if (v) v.image.setFrame(this.crabRest(c));
@@ -7411,7 +7445,7 @@ export class BattleScene extends Phaser.Scene {
           const mine = hitAt.find((p) => p.t.x === at.x && p.t.y === at.y);
           if (mine && mine.k <= k) {
             shown.add(h.unitId);
-            this.popText(centerX(at.x), centerY(at.y) - 12, `-${h.damage}%`, zap ? '#7fd8ff' : '#ff4d4d');
+            this.popText(centerX(at.x), centerY(at.y) - 12, `-${h.damage}`, zap ? '#7fd8ff' : '#ff4d4d');
             if (zap) {
               const s = this.add.image(centerX(at.x), centerY(at.y), CRAB_ZAP, ZAP.blast).setScale(TILE / 80).setDepth(62).setBlendMode(Phaser.BlendModes.ADD);
               this.tweens.add({ targets: s, scale: TILE / 48, alpha: 0, duration: 450, onComplete: () => s.destroy() });

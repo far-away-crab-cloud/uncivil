@@ -2,8 +2,8 @@
 
 import type { GameState, Unit, UnitType } from '../engine/types';
 import { UNIT_STATS } from '../engine/data';
-import { hitOf, powerOf, throwsLeft } from '../engine/hits';
-import { CHARGE_RUN, keepsTaking, attackRange, displayHp, fights as canFight, hasRule, isAground, isBoat, neighbors, spent, takesNoOrders, unitAt } from '../engine/rules';
+import { hitIn, hitOf, powerOf, throwsLeft } from '../engine/hits';
+import { CHARGE_RUN, keepsTaking, attackRange, fights as canFight, hasRule, isAground, isBoat, neighbors, spent, takesNoOrders, unitAt } from '../engine/rules';
 import { isOut, throwsRocks, VOLLEYS, volleysLeft } from '../engine/ammo';
 import { powderLeft, usesPowder } from '../engine/blaze';
 import { aidLeft, aidTotal } from '../engine/works';
@@ -62,15 +62,15 @@ export function notesThatFit(row: Pick<UnitRow, 'notes' | 'standing'>, fits: (no
   return shown;
 }
 
-/** Why it did not start at full strength, or null if it did (or so nearly that its health reads 10). */
+/** Why it did not start at full strength, or null if it did. */
 export function whyUnder(state: GameState, unit: Pick<Unit, 'start' | 'under' | 'type' | 'side'>): string | null {
-  const start = displayHp({ hp: unit.start ?? 100 });
-  if (start >= 10) return null;
-  return `${state.turn > 1 ? 'Started' : 'Starts'} at ${start}/10: ${unit.under ?? UNIT_NOTES[unit.type].small ?? state.scenario.under?.[unit.side] ?? 'some of its men are missing'}`;
+  const start = unit.start ?? 100;
+  if (start >= 100) return null;
+  return `${state.turn > 1 ? 'Started' : 'Starts'} at ${start} health: ${unit.under ?? UNIT_NOTES[unit.type].small ?? state.scenario.under?.[unit.side] ?? 'some of its men are missing'}`;
 }
 
 function supplyLeft(state: GameState, unit: Unit, fights: boolean): string {
-  if (can(unit.type, 'heals')) return `${Math.ceil(aidLeft(state, unit) / 10)}/${aidTotal(state, unit) / 10}`;
+  if (can(unit.type, 'heals')) return `${aidLeft(state, unit)}/${aidTotal(state, unit)}`;
   if (usesPowder(state, unit)) return String(powderLeft(state));
   if (throwsRocks(state, unit)) return 'Rocks';
   const throws = throwsLeft(state, unit);
@@ -98,7 +98,7 @@ export function kindRow(type: UnitType): UnitRow {
   const from = hit?.damage ? Math.max(2, minRange) : minRange; // one that has nothing for hand to hand fires at the next tile too
   return {
     ...(hit ? { hit: { melee: hit.damage ? String(hit.damage) : '–', ranged: hit.far ? `${hit.far.damage} (${maxRange > from ? `${from}–${maxRange}` : maxRange})` : '–', armor: hit.armor, toughness: hit.toughness } } : {}),
-    health: '10/10',
+    health: '100',
     move: String(move),
     range: !maxRange ? '–' : minRange === maxRange ? String(maxRange) : `${minRange}–${maxRange}`,
     both: !maxRange || !move ? '–' : indirect ? 'N' : 'Y',
@@ -184,14 +184,14 @@ export function unitRow(state: GameState, unit: Unit, tells = true): UnitRow {
   if (throwsLeft(state, unit) === 0) notes.push('Has thrown all it had: hand to hand only');
   if (!fights && volleysLeft(state, unit) !== 0) always(hasMorale(state) ? `Cannot fight: no fire back${nerve ? '' : ', no nerve checks'}` : 'Cannot fight'); // or the panel says why: it is out of ammunition
   // a replay from before there were such numbers goes by others
-  const hit = state.scenario.oldHits ? null : hitOf(unit.type);
+  const hit = state.scenario.oldHits ? null : hitIn(state.scenario, unit.type);
   const power = powerOf(state, unit.hp);
   const left = (damage: number) => Math.round(damage * power);
-  const weaker = (damage?: number) => (damage ? `${Math.round(power * 100)}% power at ${displayHp(unit)} health: ${left(damage)} of ${damage}` : undefined);
+  const weaker = (damage?: number) => (damage ? `${Math.round(power * 100)}% power at ${unit.hp} health: ${left(damage)} of ${damage}` : undefined);
   return {
     ...(hit ? { hit: { melee: hit.damage && fights ? String(left(hit.damage)) : '–', ranged: hit.far && max > 1 ? `${left(hit.far.damage)} (${max > Math.max(hit.damage ? 2 : 1, min) ? `${Math.max(hit.damage ? 2 : 1, min)}–${max}` : max})` : '–', armor: hit.armor, toughness: hit.toughness } } : {}),
     ...(hit && power < 1 ? { powerNow: { melee: weaker(hit.damage), ranged: weaker(hit.far?.damage) } } : {}),
-    health: `${displayHp(unit)}/10`,
+    health: String(unit.hp),
     move: String(moveOf(state, unit)),
     range: !fights ? '–' : min === max ? String(min) : `${min}–${max}`,
     both: !fights || isAground(state, unit) ? '–' : stats.indirect ? 'N' : 'Y',

@@ -253,7 +253,7 @@ export const FORT_WAGNER: Scenario = {
     {
       id: 'capturing',
       trigger: 'afterAction',
-      when: (s) => { const o = s.objectives[0]; return o.capturePoints < 20 && o.owner !== o.capturedBy; },
+      when: (s) => { const o = s.objectives[0]; return o.capturePoints < 200 && o.owner !== o.capturedBy; },
       lines: [
         { speaker: 'gaillard', text: 'The Yankees are inside Battery Wagner, General Taliaferro! They are capturing the fort!', to: 'taliaferro', places: ['Battery Wagner'] },
         { speaker: 'taliaferro', text: 'I can see that, Colonel. I am standing on it.', to: 'gaillard' },

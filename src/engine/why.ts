@@ -30,7 +30,7 @@ function pressed(state: GameState): string[] {
     .filter((o) => o.owner !== o.capturedBy || hasFallen(state, o))
     .flatMap((o) => {
       if (o.owner === o.capturedBy) return [`${o.name} has fallen.`];
-      if (o.capturePoints < 20) return [`${o.name}: ${sideIn(state.scenario, o.capturedBy).they} ${oneOrManyIn(state.scenario, o.capturedBy, 'has', 'have')} taken ${Math.round((1 - o.capturePoints / 20) * 100)}% of it.`];
+      if (o.capturePoints < CAPTURE_POINTS) return [`${o.name}: ${sideIn(state.scenario, o.capturedBy).they} ${oneOrManyIn(state.scenario, o.capturedBy, 'has', 'have')} taken ${Math.round((1 - o.capturePoints / CAPTURE_POINTS) * 100)}% of it.`];
       return near(o.capturedBy, o, true) > near(o.owner, o, false) ? [`${o.name}: more ${sideIn(state.scenario, o.capturedBy).name} than ${sideIn(state.scenario, o.owner).name} troops are near it.`] : [];
     })
     .slice(0, 2);
@@ -44,7 +44,7 @@ export function breakingPoint(state: GameState, side: Side): string {
   const army = armyLeft(state, side);
   const lose = Math.max(0, army.left - below * army.of);
   const units = state.units.filter((u) => u.side === side && inLine(u, state.scenario)).length;
-  const health = Math.max(1, Math.ceil(lose / 10));
+  const health = Math.max(1, Math.ceil(lose));
   const average = Math.max(1, Math.round((lose * units) / Math.max(1, left)));
   const kept = shielding(state, side);
   const mark = `${Math.round(below * 100)}%`;
@@ -68,7 +68,7 @@ export const lossLine = (result: GameResult, turn: number, below: number): strin
 
 const FULL = `${CAPTURE_POINTS}/${CAPTURE_POINTS}`;
 
-/** "the courthouse is at 20/20", "Marye's Heights and Prospect Hill are at 20/20": what keeps an army from breaking. */
+/** "the courthouse is at 200/200", "Marye's Heights and Prospect Hill are at 200/200": what keeps an army from breaking. */
 export const whileFull = (kept: readonly Objective[], at = 'at'): string => `${namesOf(kept)} ${kept.length > 1 ? 'are' : 'is'} ${at} ${FULL}`;
 
 /** `ends`: of the battles played on, or null while there are none. */

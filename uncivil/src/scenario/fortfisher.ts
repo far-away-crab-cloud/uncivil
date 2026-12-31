@@ -274,7 +274,7 @@ export const FORT_FISHER: Scenario = {
     {
       id: 'magazine_shaken',
       trigger: 'afterAction',
-      when: (s) => s.objectives[0].capturePoints <= 10,
+      when: (s) => s.objectives[0].capturePoints <= 100,
       lines: [
         { speaker: 'nmcurtis', text: 'We are capturing the magazine! There is only one more mound to cross!' },
         { speaker: 'gpennypacker', text: 'You said that at the last six, General Curtis!' },

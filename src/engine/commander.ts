@@ -404,7 +404,7 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
         when = Math.max(when, t);
       }
       const late = when + 1 > left ? 30 : 0;
-      const rating = ((o.worth ?? 0) - when) * 3 + (CAPTURE_POINTS - o.capturePoints) * 0.5 - need * 0.1 - Math.max(0, need - there) * 0.3 - late + (before?.main !== o.id ? 0 : before.go ? GONE_IN : STAY);
+      const rating = ((o.worth ?? 0) - when) * 3 + ((CAPTURE_POINTS - o.capturePoints) / CAPTURE_POINTS) * 10 - need * 0.1 - Math.max(0, need - there) * 0.3 - late + (before?.main !== o.id ? 0 : before.go ? GONE_IN : STAY);
       return { o, need, rating };
     })
     .sort((a, b) => b.rating - a.rating || (a.o.id < b.o.id ? -1 : 1));

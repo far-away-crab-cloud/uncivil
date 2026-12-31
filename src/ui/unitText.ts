@@ -1,4 +1,4 @@
-// The words and numbers that come up over units in a battle ("Charge!", "-19%"): how long each stays, and what becomes of two in one place.
+// The words and numbers that come up over units in a battle ("Charge!", "-19"): how long each stays, and what becomes of two in one place.
 
 /** How long one takes to fade once its time is up, in thousandths of a second. */
 export const FADE_MS = 400;

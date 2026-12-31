@@ -3,8 +3,9 @@ import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
 import { crabTurn, liveCrabs, spawnCrab } from '../src/engine/crab';
 import { createGame, endTurn } from '../src/engine/rules';
+import { otherSide, SIDES } from '../src/engine/sides';
 import type { GameState } from '../src/engine/types';
-import { endOf, Player, Recorder, turnAt, turnOver, turnsOf, type Replay } from '../src/replay';
+import { endOf, playFrom, Player, Recorder, turnAt, turnOver, turnsOf, type Replay } from '../src/replay';
 import { withClimate } from '@setting/scenario/climate';
 import { findBattle } from '@setting/scenario/index';
 
@@ -78,4 +79,47 @@ it('the buttons of the bar go to the start of this turn, the one before and the 
   expect([0, 19, 20, 59].map((at) => turnAt(turns, at))).toEqual([1, 1, 2, 3]);
   expect([30, 21, 5, 1].map((at) => turnOver(turns, 60, at, -1))).toEqual([20, 0, 0, 0]);
   expect([0, 20, 45].map((at) => turnOver(turns, 60, at, 1))).toEqual([20, 40, 60]);
+});
+
+describe('playing on from a step of a replay', () => {
+  const replay = fought();
+  const at = Math.floor(replay.steps.length / 2);
+  const [side] = SIDES;
+
+  it('has the battle as it stood there, and leaves the replay as it is', () => {
+    const was = JSON.stringify(replay);
+    const { state, replay: cut } = playFrom(replay, at, side)!;
+    const p = new Player(replay);
+    const there = p.begin()!;
+    p.skipTo(there, at);
+    const looks = (s: GameState) => [s.turn, s.active, s.rngState, s.objectives, s.units.map((v) => [v.id, v.x, v.y, v.hp, v.acted])];
+    expect(looks(state)).toEqual(looks(there));
+    expect(state.computer).toBe(otherSide(side));
+    expect(cut).toMatchObject({ mode: side, result: null, turn: there.turn });
+    expect(cut.steps).toHaveLength(at);
+    expect(JSON.stringify(replay)).toBe(was);
+  });
+
+  it('is written down as one battle from its first turn, which can be watched again', () => {
+    const { state, replay: cut } = playFrom(replay, at, side)!;
+    const rec = new Recorder(state, cut, cut);
+    for (let i = 0; i < 6 && !state.result; i++) {
+      const action = nextAIAction(state);
+      const was = action && structuredClone(action);
+      if (action) performAction(state, action);
+      else endTurn(state);
+      rec.note(state, action ? 'a' : 'e', was ?? undefined);
+    }
+    const p = new Player(rec.finish(state.result, 2));
+    const again = p.begin()!;
+    p.skipTo(again, Infinity);
+    expect(p.drifted).toBe(0);
+    expect(again.units.map((v) => [v.id, v.x, v.y, v.hp])).toEqual(state.units.map((v) => [v.id, v.x, v.y, v.hp]));
+  });
+
+  it('goes back to before the blow that ended it, from its last step', () => {
+    const { state, replay: cut } = playFrom(replay, replay.steps.length, side)!;
+    expect(cut.steps).toHaveLength(replay.steps.length - 1);
+    expect(state.result).toBeNull();
+  });
 });

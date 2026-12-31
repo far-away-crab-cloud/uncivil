@@ -365,7 +365,7 @@ export const bannerMs = (watching: boolean, lines = 1): number => {
   return ms + (lines - 1) * 400;
 };
 
-/** How many seconds the words and numbers over units ("Charge!", "-19%") can be read before they fade. */
+/** How many seconds the words and numbers over units ("Charge!", "-19") can be read before they fade. */
 export const UNIT_TEXT_SECONDS = { min: 1, max: 5 };
 const USUAL_UNIT_TEXT = 2;
 let unitTextSeconds = USUAL_UNIT_TEXT;

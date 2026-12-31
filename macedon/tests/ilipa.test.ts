@@ -59,7 +59,7 @@ describe('how it ends', () => {
   it.each([['macedon', 'persia'], ['persia', 'macedon']] as const)('is lost by the %s side below a fifth of its strength, once the camp is touched', (loser, winner) => {
     const s = game();
     for (const u of s.units) if (u.side === loser) u.hp = 10;
-    s.objectives[0].capturePoints = 10;
+    s.objectives[0].capturePoints = 100;
     checkVictory(s);
     expect(s.result?.winner).toBe(winner);
   });

@@ -41,15 +41,15 @@ describe('Brandy Station', () => {
     }
   });
 
-  it("starts six of the seven Union cavalry brigades at 8/10, smaller than Stuart's, and says so on their cards and in both briefings", () => {
+  it("starts six of the seven Union cavalry brigades at 80 health, smaller than Stuart's, and says so on their cards and in both briefings", () => {
     const all = [...battle.units, ...battle.reinforcements.flatMap((r) => r.units)];
     const cavalry = all.filter((u) => u.side === 'union' && u.type === 'cavalry');
     expect(cavalry.map((u) => [u.id, u.hp ?? 100])).toEqual([['u_davis', 80], ['u_devin', 80], ['u_whiting', 100], ['u_wyndham', 80], ['u_kilpatrick', 80], ['u_cesnola', 80], ['u_igregg', 80]]);
     for (const u of cavalry.filter((v) => v.hp === 80)) expect(u.under, u.id).toBe("smaller than Stuart's brigades");
     // Stuart's own are untouched
     expect(all.filter((u) => u.side === 'confederate' && u.type === 'cavalry' && !u.under).every((u) => (u.hp ?? 100) === 100)).toBe(true);
-    expect(battle.briefing.union.join(' ')).toContain("Most of your cavalry brigades are smaller than General Stuart's: they start at 8/10.");
-    expect(battle.briefing.confederate.join(' ')).toContain('Most of the Union cavalry brigades are smaller than yours: they start at 8/10.');
+    expect(battle.briefing.union.join(' ')).toContain("Most of your cavalry brigades are smaller than General Stuart's: they start at 80 health.");
+    expect(battle.briefing.confederate.join(' ')).toContain('Most of the Union cavalry brigades are smaller than yours: they start at 80 health.');
   });
 
   it('has the two Confederate detachments on the map from the start, each with the reason for its health', () => {
@@ -90,7 +90,7 @@ describe('a replay of Brandy Station from before level 33', () => {
     expect([jones.x, jones.y, jones.order]).toEqual([12, 3, { kind: 'attack' }]);
   });
 
-  it('from before level 44 has armies that break below 20%, and every Union cavalry brigade at 10/10', () => {
+  it('from before level 44 has armies that break below 20%, and every Union cavalry brigade at full health', () => {
     const [old, now] = [then(43), then(44)];
     expect(old.routThreshold).toEqual({ union: 0.2, confederate: 0.2 });
     expect(old.noRoutWhileWaiting).toEqual(['union', 'confederate']);

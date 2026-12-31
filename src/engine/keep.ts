@@ -3,6 +3,7 @@
 import { forgetPresence } from './bonus';
 import { noLosses } from './casualties';
 import type { Crab } from './crab';
+import { CAPTURE_POINTS } from './data';
 import type { GameState } from './types';
 import { restoreWorks } from './works';
 
@@ -29,19 +30,21 @@ export type SavedState = Pick<GameState, 'units' | 'objectives' | 'turn' | 'acti
   escaped?: string[];
   losses?: GameState['losses'];
   dealt?: GameState['dealt'];
+  /** How many capture points a whole place had. Not in saves from when that was 20. */
+  whole?: number;
 };
 
 /** The battle, to be saved. */
 export const packState = (s: GameState): SavedState =>
   JSON.parse(
-    JSON.stringify({ units: s.units, objectives: s.objectives, turn: s.turn, active: s.active, fielded: s.fielded, rngState: s.rngState, nextUnitSerial: s.nextUnitSerial, log: s.log, crabs: s.crabs ?? [], crabSerial: s.crabSerial, crabbed: s.crabbed, crabTurns: s.crabTurns, fires: s.fires ?? [], works: s.works ?? [], blaze: s.blaze ?? [], ablaze: s.ablaze ?? [], shotsFired: s.shotsFired, firedEvents: [...s.firedEvents], escaped: s.escaped, ferried: s.ferried, raftTrip: s.raftTrip, away: s.away, losses: s.losses, dealt: s.dealt, plans: s.plans, designs: s.designs, sky: s.sky }),
+    JSON.stringify({ whole: CAPTURE_POINTS, units: s.units, objectives: s.objectives, turn: s.turn, active: s.active, fielded: s.fielded, rngState: s.rngState, nextUnitSerial: s.nextUnitSerial, log: s.log, crabs: s.crabs ?? [], crabSerial: s.crabSerial, crabbed: s.crabbed, crabTurns: s.crabTurns, fires: s.fires ?? [], works: s.works ?? [], blaze: s.blaze ?? [], ablaze: s.ablaze ?? [], shotsFired: s.shotsFired, firedEvents: [...s.firedEvents], escaped: s.escaped, ferried: s.ferried, raftTrip: s.raftTrip, away: s.away, losses: s.losses, dealt: s.dealt, plans: s.plans, designs: s.designs, sky: s.sky }),
   ) as SavedState;
 
 /** Put a saved battle in place of the fresh start in `state`. */
 export function unpackState(state: GameState, s: SavedState) {
   Object.assign(state, {
     units: s.units.map((u) => ({ ...u })),
-    objectives: s.objectives.map((o) => ({ ...o })),
+    objectives: s.objectives.map((o) => ({ ...o, capturePoints: (o.capturePoints * CAPTURE_POINTS) / (s.whole ?? 20) })),
     turn: s.turn,
     active: s.active,
     fielded: { ...s.fielded },

@@ -281,7 +281,7 @@ export const JONESBOROUGH: Scenario = {
     {
       id: 'flag_down',
       trigger: 'afterAction',
-      when: (s) => s.objectives[0].capturePoints <= 10,
+      when: (s) => s.objectives[0].capturePoints <= 100,
       lines: [
         { speaker: 'baird', text: 'We are over the wall, and capturing the angle! Bring everybody up, Colonel Este!', to: 'gpeste' },
         { speaker: 'cleburne', text: "The Yankees are capturing the angle! Turn the Texans around! Vaughan's men, come with me and throw them out!", to: '' },

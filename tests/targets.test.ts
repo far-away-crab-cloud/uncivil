@@ -91,12 +91,12 @@ const hill = (points: number, more: Parameters<typeof field>[1], active: 'union'
 };
 
 it('knows when the battle hangs on a place', () => {
-  const s = hill(20, [u('a', 'union', 0, 0), u('b', 'confederate', 8, 4)]);
+  const s = hill(200, [u('a', 'union', 0, 0), u('b', 'confederate', 8, 4)]);
   expect(decides(s, s.objectives[0])).toBe(false);
-  s.objectives[0].capturePoints = 10;
+  s.objectives[0].capturePoints = 100;
   expect(decides(s, s.objectives[0])).toBe(true);
   // but not while there is another that it needs as well
-  s.objectives.push({ ...s.objectives[0], id: 'other', x: 0, y: 4, capturePoints: 20 });
+  s.objectives.push({ ...s.objectives[0], id: 'other', x: 0, y: 4, capturePoints: 200 });
   expect(decides(s, s.objectives[0])).toBe(true);
   s.scenario = { ...s.scenario, needsAll: ['union'] };
   expect(decides(s, s.objectives[0])).toBe(false);
@@ -105,13 +105,13 @@ it('knows when the battle hangs on a place', () => {
 it('throws a worn-out unit at whoever is about to take the last place, at every level', () => {
   const line = [u('taker', 'union', 4, 2), u('friend', 'union', 4, 1), u('easier', 'union', 7, 4, 'infantry', 20), u('last', 'confederate', 6, 2, 'infantry', 30)];
   for (const d of ['easy', 'normal', 'hard'] as const) {
-    const s = against(hill(10, line, 'confederate'), d);
+    const s = against(hill(100, line, 'confederate'), d);
     expect(nextAIAction(s)).toMatchObject({ unitId: 'last', then: 'attack', targetId: 'taker' });
   }
 });
 
 it('goes on taking a place in the face of a whole line, when that wins the battle', () => {
-  const s = against(hill(10, [u('taker', 'union', 4, 2, 'infantry', 40), ...[0, 1, 2, 3, 4].map((y) => u(`f${y}`, 'confederate', 6, y))]), 'normal');
+  const s = against(hill(100, [u('taker', 'union', 4, 2, 'infantry', 40), ...[0, 1, 2, 3, 4].map((y) => u(`f${y}`, 'confederate', 6, y))]), 'normal');
   expect(nextAIAction(s)).toMatchObject({ unitId: 'taker', then: 'capture' });
 });
 

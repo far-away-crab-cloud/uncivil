@@ -273,7 +273,7 @@ export const NEW_MARKET: Scenario = {
     {
       id: 'capturing',
       trigger: 'afterAction',
-      when: (s) => { const o = s.objectives[0]; return o.capturePoints < 20 && o.owner !== o.capturedBy; },
+      when: (s) => { const o = s.objectives[0]; return o.capturePoints < 200 && o.owner !== o.capturedBy; },
       lines: [
         { speaker: 'sigel', text: 'The Confederates are capturing Bushong\'s Hill! How can they be here, Colonel Thoburn? There is a field of mud there!', to: 'thoburn', places: ["Bushong's Hill"] },
         { speaker: 'thoburn', text: 'They have walked across it, General Sigel. Some of them have no shoes on.', to: 'sigel' },

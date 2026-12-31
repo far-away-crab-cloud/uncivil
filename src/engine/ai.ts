@@ -25,7 +25,6 @@ import {
   isMortar,
   against,
   canFireFrom,
-  displayHp,
   fights,
   dugIn,
   hasRule,
@@ -1014,8 +1013,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       const d = full && manhattan(tile, full) <= AROUND ? nearby : field.get(key(tile.x, tile.y)) ?? 99;
       // the way off counts for far more than a fight, and so may an objective
       const press = order.kind === 'attack' && order.press && u.type === FOOT && state.objectives.some((o) => o.capturedBy === u.side && o.owner !== u.side) ? order.press : 1.5;
-      // (a commander who is badly hurt is done with going forward)
-      if (!(leads && u.hp <= HURT && order.kind === 'attack')) pos += (here - d) * (order.kind === 'exit' ? (fights(u) ? 4 : 2.5) : press);
+      // (a commander who is badly hurt is done with going forward, unless that would keep a fight to the end from ever ending)
+      if (!(leads && !overdue && u.hp <= HURT && order.kind === 'attack')) pos += (here - d) * (order.kind === 'exit' ? (fights(u) ? 4 : 2.5) : press);
       // those who are to gather come up, but not to where the enemy could get at them one by one
       if (task?.waits) {
         const threat = threatAt(state, u, tile);
@@ -1045,7 +1044,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     // Capturing
     const moved = { ...u, x: tile.x, y: tile.y };
     if (obj && plan?.kind !== 'attack' && canCapture(state, moved)) {
-      const continuing = tile.x === u.x && tile.y === u.y && obj.capturePoints < 20;
+      const continuing = tile.x === u.x && tile.y === u.y && obj.capturePoints < CAPTURE_POINTS;
       const s = pos + (continuing ? 60 : 40);
       offer(s, { unitId: u.id, to: tile, then: 'capture' });
     }
@@ -1097,8 +1096,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   return plan && best.score === -Infinity ? null : best.action;
 }
 
-/** How many more points a turn another unit must take for a tired one to make way for it. */
-const RELIEF = 3;
+/** How much more health another unit must have for a tired one to make way for it. */
+const RELIEF = 30;
 
 /** What it is worth more to guns to fire at the one the commander has named: more than another target nearly as good, less than an enemy on a place that decides the battle. */
 const MARKED = 15;
@@ -1127,7 +1126,7 @@ function postAUnit(state: GameState, mine: Unit[]): UnitAction | null {
       if (sent) return sent;
       continue;
     }
-    const fit = able.filter((v) => displayHp(v) >= 5);
+    const fit = able.filter((v) => v.hp > 40);
     const best = (fit.length ? fit : able).reduce((a, b) => {
       const d = fit.length ? manhattan(a, o) - manhattan(b, o) : 0;
       return d < 0 || (d === 0 && a.hp >= b.hp) ? a : b;
@@ -1177,7 +1176,7 @@ function sendToward(state: GameState, o: Objective): UnitAction | null {
 /** The strongest unit still to act that would go and take this objective now, if any. */
 function bestCapturer(state: GameState, o: Point, atLeast = 0): UnitAction | null {
   const able = state.units
-    .filter((v) => v.side === state.active && !v.acted && UNIT_STATS[v.type].canCapture && displayHp(v) >= atLeast && manhattan(v, o) <= UNIT_STATS[v.type].move)
+    .filter((v) => v.side === state.active && !v.acted && UNIT_STATS[v.type].canCapture && v.hp >= atLeast && manhattan(v, o) <= UNIT_STATS[v.type].move)
     .sort((a, b) => b.hp - a.hp);
   for (const v of able) {
     const plan = planUnit(state, v);
@@ -1201,7 +1200,7 @@ function changePlaces(state: GameState): UnitAction | null {
       continue;
     }
     if (u.side !== state.active || u.acted || !canCapture(state, u) || captureRate(state, u) >= o.capturePoints) continue;
-    if (!bestCapturer({ ...state, units: state.units.filter((v) => v !== u) }, o, displayHp(u) + RELIEF)) continue;
+    if (!bestCapturer({ ...state, units: state.units.filter((v) => v !== u) }, o, u.hp + RELIEF)) continue;
     const aside = planUnit(state, u, o);
     if (aside.to.x !== o.x || aside.to.y !== o.y) return aside; // it may have nowhere to go
   }

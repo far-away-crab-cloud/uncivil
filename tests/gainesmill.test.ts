@@ -25,7 +25,7 @@ describe("Gaines's Mill", () => {
     for (const u of s.units) if (u.side === 'union') u.hp = 5;
     s.turn = 10;
     // the enemy has begun to take the hill, which is when an army that wins on time can break elsewhere
-    s.objectives.find((o) => o.id === 'turkey')!.capturePoints = 10;
+    s.objectives.find((o) => o.id === 'turkey')!.capturePoints = 100;
     checkVictory(s);
     expect(s.result).toBeNull();
   });
@@ -36,7 +36,7 @@ describe("Gaines's Mill", () => {
     const s = begin(then);
     for (const u of s.units) if (u.side === 'union') u.hp = 5;
     s.turn = 10;
-    s.objectives.find((o) => o.id === 'turkey')!.capturePoints = 10;
+    s.objectives.find((o) => o.id === 'turkey')!.capturePoints = 100;
     checkVictory(s);
     expect(s.result).toMatchObject({ winner: 'confederate', reason: 'rout' });
     expect(battleBefore(battle(), 40).routThreshold.union).toBe(0);

@@ -1,5 +1,5 @@
 // Second Bull Run: the Union wins by saving its army. It wins when time runs out, if it still holds Henry Hill and has not broken,
-// and it can break although Henry Hill is at 20/20: it spends the battle attacking the unfinished railroad.
+// and it can break although Henry Hill is at 200/200: it spends the battle attacking the unfinished railroad.
 
 import { describe, expect, it } from 'vitest';
 import { canRout, checkVictory, createGame, endingOf, shielded, STANDARD_RULES } from '../src/engine/rules';
@@ -29,7 +29,7 @@ describe('Second Bull Run', () => {
 
   it('has a Union army that breaks at its mark with Henry Hill untouched', () => {
     const s = wrecked();
-    expect(s.objectives.find((o) => o.id === 'henryhill')).toMatchObject({ owner: 'union', capturePoints: 20 });
+    expect(s.objectives.find((o) => o.id === 'henryhill')).toMatchObject({ owner: 'union', capturePoints: 200 });
     expect(shielded(s, 'union')).toBe(false);
     expect(canRout(s, 'union')).toBe(true);
     checkVictory(s);

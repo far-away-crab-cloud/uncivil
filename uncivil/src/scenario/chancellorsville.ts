@@ -12,7 +12,7 @@
 // Hooker left it: it hardly fired a shot. It is not on the map (until 0.24.20 two of its brigades came on at the top on turn 9, and the
 // computer's Union used them as Hooker never did).
 //
-// The Union army can break although it holds Chancellorsville at 20/20 (0.24.20): before, a Confederate player who wrecked the Eleventh
+// The Union army can break although it holds Chancellorsville at 200/200 (0.24.20): before, a Confederate player who wrecked the Eleventh
 // Corps had won nothing by it, and could not win at all. Over 30 games each on Easy, with the standard rules: a player as the Union
 // wins 30, a player as the Confederates 17, and the computer against itself is 15 to 15. Every one is decided on turns 12 to 16.
 //
@@ -28,7 +28,7 @@ import { CHANCELLORSVILLE_HISTORY } from './chancellorsvilleHistory';
 
 /**
  * The battle as it was before 0.24.20, for the replays and saved battles of then: two brigades of General Reynolds's First Corps came on at
- * the top of the map on turn 9, and the Union army could not break while Chancellorsville was at 20/20.
+ * the top of the map on turn 9, and the Union army could not break while Chancellorsville was at 200/200.
  */
 export function chancellorsvilleBefore(sc: Scenario): Scenario {
   const reynolds: UnitSpec[] = [
@@ -96,7 +96,7 @@ export const CHANCELLORSVILLE: Scenario = {
   nights: [8, 9],
   routThreshold: { union: 0.2, confederate: 0.2 },
   // The Union army was driven from the crossroads with most of its men unbeaten: General Hooker gave it up. So it can break although
-  // Chancellorsville is still at 20/20, which is how General Jackson's attack on the Eleventh Corps can win the battle.
+  // Chancellorsville is still at 200/200, which is how General Jackson's attack on the Eleventh Corps can win the battle.
   breaksAnyway: ['union'],
   // Lee held Hooker's front with two divisions while Jackson marched around him: the battle is not over before Jackson has come out of the woods
   noRoutWhileWaiting: ['confederate'],

@@ -51,7 +51,7 @@ describe('who speaks', () => {
     const s = createGame(bullRun, 1);
     for (const [id, x, y] of put) Object.assign(s.units.find((u) => u.id === id)!, { x, y });
     const unit = s.units.find((u) => u.id === put[0][0])!;
-    if (kind === 'capture') s.objectives.find((o) => o.id === 'henry')!.capturePoints = 10;
+    if (kind === 'capture') s.objectives.find((o) => o.id === 'henry')!.capturePoints = 100;
     const events = fireEvents(s, 'afterAction', { kind, unit });
     return events.flatMap((e) => (typeof e.lines === 'function' ? e.lines(s) : e.lines)).map((l) => `${l.speaker}: ${l.text}`).join('\n');
   };

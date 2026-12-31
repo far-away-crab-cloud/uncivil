@@ -147,7 +147,7 @@ export interface PhoneHost {
   /** What the bar along the bottom shows in a replay. */
   played(): Played | null;
   /** While a replay is shown: what End Turn says and does instead, its speed, and whether it has the dialog. */
-  replay(): { button: string; speed: string; faster(): void; dialog: string; talk(): void } | null;
+  replay(): { button: string; speed: string; faster(): void; dialog: string; talk(): void; playOn(): void } | null;
 }
 
 /** One thing a unit can be told to do. */
@@ -423,7 +423,7 @@ export class PhoneView {
       ['Objectives', 'flag', () => (this.showGoals = true)],
       ['Battle log', 'quill', () => this.openLog()],
       ['Options', 'gear', () => host.options(GAME_W / 2 + 214, 24)],
-      ...(replay ? ([[replay.speed, 'spyglass', () => replay.faster()], [replay.dialog, 'quill', () => replay.talk()]] as [string, Picture, () => void][]) : []),
+      ...(replay ? ([[replay.speed, 'spyglass', () => replay.faster()], [replay.dialog, 'quill', () => replay.talk()], ['Replay from here', 'sabers', () => replay.playOn()]] as [string, Picture, () => void][]) : []),
       [replay ? 'Leave the replay' : 'Main menu', 'back', () => host.leave()],
       [replay ? 'Back to the replay' : 'Back to the battle', 'cannon', () => {}],
     ];

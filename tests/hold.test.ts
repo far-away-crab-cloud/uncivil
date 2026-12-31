@@ -68,7 +68,7 @@ describe('A unit that is driven back', () => {
 });
 
 describe('A unit on a place its side has to keep', () => {
-  const HILL = [{ id: 'o', name: 'Henry House Hill', x: 3, y: 1, owner: 'confederate' as const, capturedBy: 'union' as const, capturePoints: 20 }];
+  const HILL = [{ id: 'o', name: 'Henry House Hill', x: 3, y: 1, owner: 'confederate' as const, capturedBy: 'union' as const, capturePoints: 200 }];
   const make = (more: Partial<Scenario> = {}) => field(open(7), [u('a', 'union', 2, 1), u('b', 'union', 3, 0), u('d', 'confederate', 3, 1, 'infantry', 60)], { ...RULE, ...more, objectives: HILL.map((o) => ({ ...o })) });
   /** The first luck with which the attack drives it off. */
   const drivenOff = (more: Partial<Scenario> = {}) => {
@@ -105,7 +105,7 @@ describe('A unit on a place its side has to keep', () => {
     expect(s.objectives[0].driven).toBeUndefined();
     expect(canCapture(s, b)).toBe(true);
     expect(waitsToCapture(s, b)).toBeUndefined();
-    expect(objectiveStatus(s.objectives[0], true, true)).toBe('enemy on it 20/20');
+    expect(objectiveStatus(s.objectives[0], true, true)).toBe('enemy on it 200/200');
   });
 
   it('can walk straight back onto it on its own turn, if nobody has', () => {

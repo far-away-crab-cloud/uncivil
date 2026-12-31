@@ -307,7 +307,7 @@ export const PETERSBURG: Scenario = {
     {
       id: 'city_shaken',
       trigger: 'afterAction',
-      when: (s) => s.objectives[0].capturePoints <= 10,
+      when: (s) => s.objectives[0].capturePoints <= 100,
       lines: [
         { speaker: 'hinks', text: 'We are capturing the courthouse! I can read the clock!' },
         { speaker: 'hawise', text: 'Then read it aloud, sir! Every man here wants to know how long there is till midnight!' },

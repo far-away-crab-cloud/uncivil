@@ -16,6 +16,8 @@ export interface Hit {
   armor: number;
   /** Each point takes TOUGH off what gets through the armor. */
   toughness: number;
+  /** Its armor or toughness in a replay from before 2.77.0 (Scenario.oldGrit), if it was another. */
+  before?: { armor?: number; toughness?: number };
   /** The class of unit it is, in words: 'foot', 'ships'. */
   class: string;
   /** What its damage hand to hand is multiplied by against a class (`far` has its own): 0.5 is half, 0 is nothing at all. Classes that are not named take it as it is. */
@@ -35,14 +37,20 @@ export const HIT_LUCK = 0.1;
 
 /** The numbers of a kind, where this war has them. */
 export const hitOf = (type: UnitType): Hit | null => HITS?.[type] ?? null;
+/** The same in this battle: with the armor and toughness of then in an old replay. */
+export const hitIn = (scenario: { oldGrit?: boolean }, type: UnitType): Hit | null => {
+  const hit = hitOf(type);
+  return hit && scenario.oldGrit ? { ...hit, ...hit.before } : hit;
+};
 
 /**
  * What a hit takes off, not rounded. `luck` is 0 to 9: the table's way adds it to the number in the table, and the other
  * goes from HIT_LUCK less to HIT_LUCK more. `old`: a replay from before this war had HITS. `far`: from beyond the next tile.
+ * `oldGrit`: with the armor and toughness that the defender had before 2.77.0.
  */
-export function openHit(attacker: UnitType, defender: UnitType, luck: number, { old = false, far = false } = {}): number {
+export function openHit(attacker: UnitType, defender: UnitType, luck: number, { old = false, far = false, oldGrit = false } = {}): number {
   const by = hitOf(attacker);
-  const on = hitOf(defender);
+  const on = hitIn({ oldGrit }, defender);
   if (!by || !on || old) {
     const base = BASE_DAMAGE[attacker][defender];
     return base > 0 ? (base + luck) * DAMAGE_SCALE : 0;

@@ -147,7 +147,8 @@ export function rand(state: GameState): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-export const displayHp = (u: { hp: number }) => Math.ceil(u.hp / 10);
+/** What a unit counts for on an objective in one turn: its health. In a replay from before it was shown out of 100, that rounded up to the next ten. */
+export const holdingPoints = (state: Pick<GameState, 'scenario'>, u: { hp: number }): number => (state.scenario.oldPoints ? Math.ceil(u.hp / 10) * 10 : u.hp);
 
 export function inBounds(state: GameState, x: number, y: number): boolean {
   return x >= 0 && y >= 0 && x < state.scenario.width && y < state.scenario.height;
@@ -278,7 +279,7 @@ export const ADVANCED_RULES = [
   {
     id: 'contested',
     name: 'Contested ground',
-    help: "An objective part way through being taken doesn't go straight back to being held when the attackers leave it. Its owner has to win it back: at the end of the owner's turn, a unit standing on it wins back its health in points, and an empty one gets back 2. The attackers can pick up where they left off.",
+    help: "An objective part way through being taken doesn't go straight back to being held when the attackers leave it. Its owner has to win it back: at the end of the owner's turn, a unit standing on it wins back its health in points, and an empty one gets back 20. The attackers can pick up where they left off.",
   },
   {
     id: 'reprisal',
@@ -303,7 +304,7 @@ export const ADVANCED_RULES = [
   {
     id: 'morale',
     name: 'Morale',
-    help: 'Every unit that fights on land has a Nerve, from 1 to 9: how many times in 10 it holds when it is hit hard. Most infantry and cavalry have 6, guns and sharpshooters 7. A unit is hit hard when one attack takes a fifth or more of its health: that calls for a nerve check. If it does not hold, fire from 2 or more tiles away pins it, so that it cannot move on its next turn; an enemy beside it drives it back a tile; and with 3 health or less it is routed: it runs, and any attack destroys it, until no enemy is within 3 tiles. Ships, and troops in a fort, earthworks or a sunken road, never lose their nerve.',
+    help: 'Every unit that fights on land has a Nerve, from 1 to 9: how many times in 10 it holds when it is hit hard. Most infantry and cavalry have 6, guns and sharpshooters 7. A unit is hit hard when one attack takes a fifth or more of its health: that calls for a nerve check. If it does not hold, fire from 2 or more tiles away pins it, so that it cannot move on its next turn; an enemy beside it drives it back a tile; and with 30 health or less it is routed: it runs, and any attack destroys it, until no enemy is within 3 tiles. Ships, and troops in a fort, earthworks or a sunken road, never lose their nerve.',
   },
   {
     id: 'facing',
@@ -646,7 +647,7 @@ export function computeDamage(
   luck: number,
 ): number {
   const { oldHits, oldCover } = state.scenario;
-  const open = openHit(attacker.type, defender.type, luck, { old: oldHits, far: manhattan(attacker, defender) > 1 });
+  const open = openHit(attacker.type, defender.type, luck, { old: oldHits, far: manhattan(attacker, defender) > 1, oldGrit: state.scenario.oldGrit });
   if (open <= 0) return 0;
   if (defender.routed) return defenderHp; // they are ridden down, or give themselves up
   const power = powerOf(state, attackerHp);
@@ -972,9 +973,9 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
     ...(morale ? { morale } : {}),
   };
   state.log.push(
-    `${attacker.name} ${stray ? 'misses, and hits' : charge ? 'charges' : 'attacks'} ${defender.name}: -${damage}%${counter ? `, counter -${counter}%` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${gave ? `, gives ground${gave.followed ? ' and draws it on' : ''}` : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
+    `${attacker.name} ${stray ? 'misses, and hits' : charge ? 'charges' : 'attacks'} ${defender.name}: -${damage}${counter ? `, counter -${counter}` : ''}${quiet ? ', no fire back' : ''}${stunned ? ', stunned' : ''}${gave ? `, gives ground${gave.followed ? ' and draws it on' : ''}` : ''}${morale && morale.result !== 'held' ? `, ${MORALE_NEWS[morale.result]}` : ''}`,
   );
-  for (const t of morale?.trampled ?? []) state.log.push(`${defender.name} runs through ${state.units.find((u) => u.id === t.id)?.name ?? 'its own side'}: -${t.loss}%`);
+  for (const t of morale?.trampled ?? []) state.log.push(`${defender.name} runs through ${state.units.find((u) => u.id === t.id)?.name ?? 'its own side'}: -${t.loss}`);
   if (morale?.off) state.log.push(`${defender.name} ${morale.result === 'surrendered' ? 'gives up' : morale.result === 'routed' ? 'is routed from' : 'is driven off'} ${morale.off}.${state.scenario.oldNerve ? '' : ' Nobody can take it before the turn ends.'}`);
   attacker.acted = true;
   attacker.moved = true;
@@ -1008,7 +1009,7 @@ export function waitsToCapture(state: GameState, unit: Unit): Objective | undefi
 export const keepsTaking = (state: GameState, u: Unit): boolean => !!u.taking && canCapture(state, u);
 
 /** Each friendly unit beside an objective that could take it itself takes this many points more off it, when the unit on it captures. */
-export const CAPTURE_HELP = 2;
+export const CAPTURE_HELP = 20;
 
 /** The friendly units beside `at` that help a unit there to take the place: those of a kind that captures, not routed and not stunned. */
 export const captureHelpers = (state: GameState, unit: Pick<Unit, 'side' | 'id'>, at: Point): Unit[] =>
@@ -1018,8 +1019,8 @@ export const captureHelpers = (state: GameState, unit: Pick<Unit, 'side' | 'id'>
         .map((p) => unitAt(state, p.x, p.y))
         .filter((v): v is Unit => !!v && v.id !== unit.id && v.side === unit.side && v.hp > 0 && UNIT_STATS[v.type].canCapture && !v.routed && !v.stunned);
 
-/** The capture points a unit takes off the objective under it in one turn: its health, and CAPTURE_HELP for each helper beside it. Never the whole 20 at once. */
-export const captureRate = (state: GameState, unit: Unit, at: Point = unit): number => displayHp(unit) + CAPTURE_HELP * captureHelpers(state, unit, at).length;
+/** The capture points a unit takes off the objective under it in one turn: its health, and CAPTURE_HELP for each helper beside it. Never the whole 200 at once. */
+export const captureRate = (state: GameState, unit: Unit, at: Point = unit): number => holdingPoints(state, unit) + CAPTURE_HELP * captureHelpers(state, unit, at).length;
 
 export function capture(state: GameState, unit: Unit, outright = false): { done: boolean; left: number } {
   const obj = objectiveAt(state, unit.x, unit.y);
@@ -1050,7 +1051,7 @@ export function wait(_state: GameState, unit: Unit): void {
 }
 
 /** Points an objective gets back each turn with nobody on it, under the rule Contested ground. */
-export const DRIFT = 2;
+export const DRIFT = 20;
 
 /** Contested ground: at the end of its owner's turn, an objective wins back some of what the enemy has taken of it. */
 function winBack(state: GameState): void {
@@ -1059,7 +1060,7 @@ function winBack(state: GameState): void {
     if (o.owner !== state.active || o.owner === o.capturedBy || o.capturePoints >= CAPTURE_POINTS) continue;
     const u = unitAt(state, o.x, o.y);
     if (u && u.side !== o.owner) continue;
-    const by = u && fights(u) ? Math.max(DRIFT, displayHp(u)) : DRIFT;
+    const by = u && fights(u) ? Math.max(DRIFT, holdingPoints(state, u)) : DRIFT;
     const safe = shielded(state, o.owner);
     o.capturePoints = Math.min(CAPTURE_POINTS, o.capturePoints + by);
     const now = o.capturePoints === CAPTURE_POINTS ? 'safe again' : `${o.capturePoints} of ${CAPTURE_POINTS}`;
@@ -1100,7 +1101,7 @@ function counterattack(state: GameState): void {
     const u = unitAt(state, o.x, o.y);
     if (!u || u.side !== state.active || !fights(u)) continue;
     o.owner = state.active;
-    o.capturePoints = hasRule(state, 'contested') ? Math.min(CAPTURE_POINTS, displayHp(u)) : CAPTURE_POINTS;
+    o.capturePoints = hasRule(state, 'contested') ? Math.min(CAPTURE_POINTS, holdingPoints(state, u)) : CAPTURE_POINTS;
     state.log.push(`${u.name} wins back ${o.name}!`);
     breakNews(state, o, o.owner, false);
   }
@@ -1146,7 +1147,7 @@ export function stillKept(state: GameState, winner: Side): Objective[] {
   return state.scenario.contest ? [] : state.objectives.filter((o) => o.capturedBy !== winner && o.owner === winner);
 }
 
-/** "Turkey Hill (4/20)", "A (20/20) or B (12/20)": objectives with their capture points, as the side panel has them. */
+/** "Turkey Hill (40/200)", "A (200/200) or B (120/200)": objectives with their capture points, as the side panel has them. */
 /** A place's name as it stands inside a sentence: "The ridge" is "the ridge" there. */
 export const inSentence = (name: string): string => name.replace(/^The /, 'the ');
 
@@ -1578,7 +1579,7 @@ export const neverBreaks = (state: GameState, side: Side): boolean => !state.sce
 
 /**
  * Whether a side can be routed yet. Some armies cannot before all of their men are up, and the one that wins when
- * time runs out cannot while every objective it has to keep is at 20/20. Nor can one that has taken all it needs, before the enemy's turn to win it back is over.
+ * time runs out cannot while every objective it has to keep is at 200/200. Nor can one that has taken all it needs, before the enemy's turn to win it back is over.
  */
 export function canRout(state: GameState, side: Side): boolean {
   if (state.turn < (state.scenario.noRoutBefore?.[side] ?? 0)) return false;

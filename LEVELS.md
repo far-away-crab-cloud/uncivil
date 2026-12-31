@@ -88,7 +88,7 @@ the turn limit, or stars that ask for more.
   at: Gettysburg, Confederates 11 and Union 1; Petersburg, Five Forks and Chantilly, Union 12 of 12; Brandy Station, Union 24 of 24;
   First Bull Run, Union 8 and Confederates 4; the Crater, Union 7 and Confederates 5; Spotsylvania, Confederates 10 and Union 2.
 - *December 27, 2026, Seven Pines, the goal (0.24.9):* the Confederates had to take Savage's Station, 13 tiles behind the Union front, and the
-  Union army could not break while it stood at 20/20. With `press: 4` one brigade ran there alone on turn 7 or 8 and was driven off by turn 10.
+  Union army could not break while it stood at 200/200. With `press: 4` one brigade ran there alone on turn 7 or 8 and was driven off by turn 10.
   The goal is now both the crossroads at Seven Pines and Fair Oaks Station (`needsAll`), with no `press`. With the computer on both sides,
   24 games: before, Confederates 1 (the station, turn 8) and Union 23 on time; after, Confederates 9 (both places on turn 12 once, the Union army
   broken on turn 13 eight times) and Union 15 on time. Seven Pines is taken in 16 games, first on turns 11 to 13, and Fair Oaks Station in
@@ -111,7 +111,7 @@ the turn limit, or stars that ask for more.
   none. One brigade more or less moves the result by about one game in eight, so a battle can be far out for want of two units. Four were added.
   The script then won it from both sides: as the Confederates on turn 12 (Union 19%, Confederates 38%), as the Union on turn 14 (30% to 6%).
 - *December 26, 2026, Easy, Army of the Potomac II as the Union, by a script that plays like a careless player:* five of six won, each by
-  breaking the enemy. With the rule that an army holding its objective at 20/20 cannot break, Antietam took two turns longer and left the
+  breaking the enemy. With the rule that an army holding its objective at 200/200 cannot break, Antietam took two turns longer and left the
   Union 23% instead of 35%: attacking a place costs more now, and the star goals of such battles (`src/medals.ts`) were set before it.
   Chancellorsville went from 4 turns to 14, Gettysburg from 10 to 15. Easy is still easy enough: the one loss, Williamsport, was the
   script digging rifle pits while Lee crossed the river.
@@ -124,7 +124,7 @@ the turn limit, or stars that ask for more.
   were on Chancellorsville itself. A single game says how a battle goes, not how it is balanced: the computer playing itself still gives the
   Union 30 of 30 there.
 - *The same day, Army of the Potomac III as the Union:* five of eight won. The Wilderness went to the last turn. Spotsylvania, Petersburg and
-  the Crater were lost on time: at Petersburg the Confederates had 6% of their army left, and one unit of 1 health on the courthouse at 20/20.
+  the Crater were lost on time: at Petersburg the Confederates had 6% of their army left, and one unit of 1 health on the courthouse at 200/200.
   A place that is held ends the battle for the holder however little is left to hold it, so the attacker has to go for the objective from the
   first turn and not for the army.
 - *The same day, after 0.20.2, the last two battles as the Confederates:* Sailor's Creek won on turn 9 of 12 with six units away, Appomattox on

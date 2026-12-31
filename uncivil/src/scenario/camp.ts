@@ -359,7 +359,7 @@ export const CAMP: Scenario = {
         title: 'Ambulances: tend the wounded',
         lines: [
           { speaker: 'hancock', text: 'The 5th Wisconsin has had a hard fight, and the umpires have ruled a good many of them out.' },
-          { speaker: 'narrator', text: 'An ambulance can move, then tend the wounded of a unit beside it, which gets back up to 2 health, never more than it started with. Its supplies run out in the end, but the bigger your army, the more it carries.' },
+          { speaker: 'narrator', text: 'An ambulance can move, then tend the wounded of a unit beside it, which gets back up to 20 health, never more than it started with. Its supplies run out in the end, but the bigger your army, the more it carries.' },
           { speaker: 'narrator', text: 'The unit must not have attacked this turn, and it rests until the next. Ambulances cannot fight, and are easily taken, so keep them behind the line.' },
         ],
         hint: 'Move the Ambulances to the gold tile, beside the 5th Wisconsin. Then choose Tend wounded.',
@@ -369,7 +369,7 @@ export const CAMP: Scenario = {
         title: 'Infantry: start a capture',
         lines: [
           { speaker: 'mcclellan', text: 'The crossroads is empty. Take it!' },
-          { speaker: 'narrator', text: 'In most battles you win by taking marked places. Only infantry can, and cavalry on foot. Move onto one and choose Capture: each turn takes away points by its health, from 20. Move off, and the enemy begins to win them back.' },
+          { speaker: 'narrator', text: 'In most battles you win by taking marked places. Only infantry can, and cavalry on foot. Move onto one and choose Capture: each turn takes away its health, from 200 points. Move off, and the enemy begins to win them back.' },
         ],
         hint: "Move the 6th Maine onto Bailey's Cross Roads (gold outline), then choose Capture.",
         task: { unit: MAINE, to: CROSSROADS, capture: true },
@@ -380,7 +380,7 @@ export const CAMP: Scenario = {
           { speaker: 'hancock', text: 'Hold there, Maine. One more turn will do it.' },
           { speaker: 'narrator', text: 'In a battle every unit has a front: the small arrow in the corner of its tile points that way. It turns to face the first enemy that attacks it in a turn. The next one may find its side, for 15% more damage, or its rear, for 30% more and no fire back. The order Face turns a unit.' },
           { speaker: 'narrator', text: 'Every unit there has a Nerve from 1 to 9: infantry has 6. When one attack takes a fifth of its health, it holds that many times in 10. A commander on the field adds to it: the card shows that in brackets.' },
-          { speaker: 'narrator', text: 'If it does not hold, it is pinned for a turn, or driven back a tile. With 3 health or less it is routed, and runs.' },
+          { speaker: 'narrator', text: 'If it does not hold, it is pinned for a turn, or driven back a tile. With 30 health or less it is routed, and runs.' },
           { speaker: 'narrator', text: 'A unit fires back at the first enemy that attacks it in a turn. At the second, infantry fires back 6 times in 10, and at the third 4 times in 10. So several attacks on one unit in the same turn pay.' },
         ],
         hint: 'Press End Turn.',

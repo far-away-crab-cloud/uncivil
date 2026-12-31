@@ -164,7 +164,7 @@ export const BRANDY_STATION: Scenario = {
   briefing: {
     union: [
       "You are Brig. Gen. Alfred Pleasonton. You command the cavalry of the Union army, and two brigades of infantry. Maj. Gen. Joseph Hooker, who commands the whole army, wants Maj. Gen. Jeb Stuart's Confederate cavalry scattered and destroyed.",
-      "Brig. Gen. John Buford's half of your force crosses the Rappahannock River at Beverly's Ford, at the top of the map. Brig. Gen. David Gregg's half arrives at Kelly's Ford, in the southeast, on turn 6: it lost two hours gathering its brigades, and more on the road. Colonel Alfred Duffié's division follows it on turn 7. Most of your cavalry brigades are smaller than General Stuart's: they start at 8/10.",
+      "Brig. Gen. John Buford's half of your force crosses the Rappahannock River at Beverly's Ford, at the top of the map. Brig. Gen. David Gregg's half arrives at Kelly's Ford, in the southeast, on turn 6: it lost two hours gathering its brigades, and more on the road. Colonel Alfred Duffié's division follows it on turn 7. Most of your cavalry brigades are smaller than General Stuart's: they start at 80 health.",
       'The two halves should meet on Fleetwood Hill, in the middle of the map, behind the Confederate camps. Stuart has made it his headquarters.',
       'VICTORY: If you hold Fleetwood Hill at nightfall, after turn 14 (stand on it, or have more health within 2 tiles of it), then you have won.',
       'DEFEAT: If the Confederates hold Fleetwood Hill at nightfall, then your corps must go back over the river and you will lose. Neither army can break in this battle, whatever it loses: only Fleetwood Hill decides it.',
@@ -172,7 +172,7 @@ export const BRANDY_STATION: Scenario = {
     confederate: [
       "You are Maj. Gen. Jeb Stuart. Your cavalry is camped around Brandy Station, after parading for General Lee yesterday. At dawn, Yankees come out of the fog at Beverly's Ford, at the top of the map.",
       "A second Union column is on its way to Kelly's Ford, in the southeast, and arrives there on turns 6 and 7. Only Brig. Gen. Beverly Robertson's brigade watches that way, and Fleetwood Hill behind you has a single howitzer, a short cannon, on it.",
-      "Brig. Gen. Fitzhugh Lee's brigade, led today by Colonel Thomas Munford, arrives from the west on turn 5. Most of the Union cavalry brigades are smaller than yours: they start at 8/10.",
+      "Brig. Gen. Fitzhugh Lee's brigade, led today by Colonel Thomas Munford, arrives from the west on turn 5. Most of the Union cavalry brigades are smaller than yours: they start at 80 health.",
       'VICTORY: If you hold Fleetwood Hill at nightfall, after turn 14 (stand on it, or have more health within 2 tiles of it), then you have won.',
       'DEFEAT: If the Union holds Fleetwood Hill at nightfall, then you will lose. Neither army can break in this battle, whatever it loses: only Fleetwood Hill decides it.',
     ],

@@ -406,14 +406,14 @@ export interface Scenario {
   oldTend?: boolean;
   /** For replays from when a unit that got away no longer counted toward its army. */
   oldAway?: boolean;
-  /** A replay from before an army could not break with every objective it has to keep at 20/20 (0.18.0). */
+  /** A replay from before an army could not break with every objective it has to keep at 200/200 (0.18.0). */
   oldBreak?: boolean;
   /** A replay from before guns fired over earthworks, trenches and fort walls (0.24.23): there they stop every shot. */
   oldWalls?: boolean;
   /** A replay from before cavalry on horseback did twice the damage of others at a side and from behind (0.24.26). */
   oldRide?: boolean;
   /**
-   * Sides that break at their mark although they win when time runs out and every objective they have to keep is at 20/20: an army
+   * Sides that break at their mark although they win when time runs out and every objective they have to keep is at 200/200: an army
    * that spends the battle attacking, and can be wrecked far from the place it keeps. The Union at Second Bull Run.
    */
   breaksAnyway?: Side[];
@@ -450,6 +450,10 @@ export interface Scenario {
   oldSlope?: boolean;
   /** A replay from before an army that had taken all it needed could not break while the enemy had its turn to win it back. */
   oldHeld?: boolean;
+  /** A replay from before a unit took its exact health off a place: rounded up to the next ten. */
+  oldPoints?: boolean;
+  /** Fought before five kinds of unit had another armor or toughness (`before` in hits.ts). */
+  oldGrit?: boolean;
   /** A replay from before green and veteran units: a unit's own Nerve and a campaign's stars counted apart, and a raw army hit as hard as any. */
   oldQuality?: boolean;
   /** A replay from before a unit that was hemmed in surrendered: it fought on, or stood where it was. */

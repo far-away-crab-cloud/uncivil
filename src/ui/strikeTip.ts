@@ -3,7 +3,7 @@ import type Phaser from 'phaser';
 import { INK, PAPER, lettering } from './theme';
 
 export interface Blow {
-  /** The target's health now, and the least and the most that it loses, in percent. */
+  /** The target's health now, and the least and the most that it loses, out of 100. */
   health: number;
   least: number;
   most: number;
@@ -45,8 +45,8 @@ export function strikeTip(scene: Phaser.Scene, x: number, y: number, tile: numbe
   return scene.add
     .container(left, Math.max(room.top + 4, Math.min(room.bottom - H - 8, y - H / 2)), [
       g,
-      line(8, `Hits ${least === most ? most : `${least}–${most}`} of its ${health}%`, 16, INK, true),
-      line(47, blow.chance !== undefined && blow.chance < 1 ? `Chance to hit: ${Math.round(blow.chance * 100)}%` : back === null ? (blow.why ?? 'Cannot hit back') : `Hits back: up to ${back}%`, 14),
+      line(8, `Hits ${least === most ? most : `${least}–${most}`} of its ${health}`, 16, INK, true),
+      line(47, blow.chance !== undefined && blow.chance < 1 ? `Chance to hit: ${Math.round(blow.chance * 100)}%` : back === null ? (blow.why ?? 'Cannot hit back') : `Hits back: up to ${back}`, 14),
       line(66, blow.click, 13, '#7a4f00', true),
     ])
     .setName('strike tip');

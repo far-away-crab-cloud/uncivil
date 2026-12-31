@@ -93,7 +93,7 @@ function linesOf(f: Formation, now?: Scenario): Line[] {
   out.push({ text: f.outings.length > 1 ? `${f.outings.length} battles` : 'Battle', head: true });
   for (const { battle, units } of f.outings) {
     const u = units[0];
-    const more = !unit ? `${units.length} unit${units.length === 1 ? '' : 's'}` : [menOf(battle.id, u) ? menSaid(battle.id, u).slice(1, -1) : 'number of men unknown', (u.hp ?? 100) < 100 ? `starts at ${Math.max(1, Math.round((u.hp ?? 100) / 10))}/10${u.under ? `: ${u.under}` : ''}` : ''].filter(Boolean).join(', ');
+    const more = !unit ? `${units.length} unit${units.length === 1 ? '' : 's'}` : [menOf(battle.id, u) ? menSaid(battle.id, u).slice(1, -1) : 'number of men unknown', (u.hp ?? 100) < 100 ? `starts at ${u.hp} health${u.under ? `: ${u.under}` : ''}` : ''].filter(Boolean).join(', ');
     const total = f.level === 'Armies' ? totalSaid(battle.id, f.side) : null;
     out.push({ text: `${battle.title}, ${battle.date}: ${more}.${total ? ` The whole side had ${total}.` : ''}`, battle });
   }

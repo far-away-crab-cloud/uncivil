@@ -310,7 +310,7 @@ export const THIRD_WINCHESTER: Scenario = {
     {
       id: 'redoubt_shaken',
       trigger: 'afterAction',
-      when: (s) => s.objectives[0].capturePoints <= 10,
+      when: (s) => s.objectives[0].capturePoints <= 100,
       lines: [
         { speaker: 'sheridan', text: 'We are capturing the redoubt! Come on, boys, over the wall, every man that can still climb!' },
         { speaker: 'early', text: 'The Yankees are capturing the redoubt! Nobody is to leave! Sit down behind that wall and be unpleasant!' },

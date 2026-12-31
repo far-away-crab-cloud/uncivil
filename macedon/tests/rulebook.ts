@@ -65,11 +65,11 @@ const power = (hp: number): number => powerOf({ scenario: {} }, hp);
 /** Attacks as they come in a battle: `hp` is out of 100, and `more` is whatever else counts. rulebook.test.ts has the game itself do each of them. */
 export const IN_BATTLE: { a: UnitType; d: UnitType; far?: true; hp: number; stars: number; more?: number; why: string }[] = [
   { a: 'legion', d: 'warband', hp: 100, stars: 0, why: 'Full power, in the open' },
-  { a: 'legion', d: 'warband', hp: 55, stars: 0, why: 'The legionaries have 6 health left: 60% power' },
+  { a: 'legion', d: 'warband', hp: 55, stars: 0, why: 'The legionaries have 55 health left: 60% power' },
   { a: 'legion', d: 'warband', hp: 100, stars: 2, why: 'The warriors stand in woods (2 stars)' },
   { a: 'lancer', d: 'legion', hp: 100, stars: 0, more: 1.3, why: 'A charge (+30%)' },
-  { a: 'lancer', d: 'legion', hp: 45, stars: 0, more: 1.3, why: 'A charge, with 5 health left: 60% power' },
-  { a: 'archer', d: 'levy', far: true, hp: 75, stars: 2, why: 'Archers with 8 health left, 80% power, at levies in woods' },
+  { a: 'lancer', d: 'legion', hp: 45, stars: 0, more: 1.3, why: 'A charge, with 45 health left: 60% power' },
+  { a: 'archer', d: 'levy', far: true, hp: 75, stars: 2, why: 'Archers with 75 health left, 80% power, at levies in woods' },
 ];
 export const inBattle = (e: (typeof IN_BATTLE)[number]): number => openHit(e.a, e.d, 4.5, { far: e.far }) * power(e.hp) * (1 - e.stars / 10) * (e.more ?? 1);
 const battleSums = (): string =>
@@ -118,7 +118,7 @@ export function every(way: keyof typeof EVERY, luck: number = EVERY[way].luck): 
   const rest: Row[] = [
     ['Toughness', 1 - on.toughness / 10, `the ${whom} have ${on.toughness}: 1 - ${on.toughness} / 10. From ${card}`],
     ['Class multiplier', versus![on.class]!, `${who} against ${on.class}. From ${list}`],
-    ['Power', power(hp), `the ${who} have ${hp} of 100 health left: ${Math.ceil(hp / 10)} on the card`],
+    ['Power', power(hp), `the ${who} have ${hp} of 100 health left`],
     ['Cover', far ? 1 - stars / 10 : 1, far ? `the ${whom} are in woods, with ${stars} stars: 1 - ${stars} / 10. From [the terrain table](#ancient-terrain-table)` : 'none: they are in the open, or there would be no charge'],
     ['Luck', 1 - HIT_LUCK + (luck * 2 * HIT_LUCK) / 9, `drawn by the game for each attack, from 0.9 to 1.1: this is the ${luck ? 'best' : 'worst'} there is`],
     ['Charge', far ? 1 : 1 + by.charge!, far ? 'none: only for an attack on the next tile' : `${who}, from ${CHARGE_RUN} tiles or more away`],

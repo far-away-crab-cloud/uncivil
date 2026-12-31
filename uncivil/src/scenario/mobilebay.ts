@@ -130,7 +130,7 @@ export const MOBILE_BAY: Scenario = {
     union: [
       "You are Rear Admiral David Farragut. Your fleet lies outside Mobile Bay, at the bottom of the map: four monitors (low ironclads with their cannon in turrets), and wooden ships lashed together in pairs so that each can carry the other through.",
       'The way in lies between two forts. Torpedoes (mines) close all of it but a gap, and the gap is under the cannon of Fort Morgan, on the right.',
-      'A ship that stops among the torpedoes has 1 chance in 5 of striking one, which costs her 80% of her health: enough to sink most of them. Most have been under water too long to go off. Nobody can tell you which.',
+      'A ship that stops among the torpedoes has 1 chance in 5 of striking one, which costs her 80 of her 100 health: enough to sink most of them. Most have been under water too long to go off. Nobody can tell you which.',
       'Behind the forts, in the bay, is the CSS Tennessee, the strongest ironclad that the South has built. Your monitors can hurt her. Your wooden ships had better be many, and close.',
       "Maj. Gen. Gordon Granger's soldiers are ashore on Dauphin Island, on the left, to keep Fort Gaines busy.",
       'VICTORY: If you sink the CSS Tennessee, or shoot at her until she surrenders, then you have won. Her armor takes 55% off the damage of every hit.',

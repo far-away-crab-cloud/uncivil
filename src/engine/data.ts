@@ -98,7 +98,7 @@ export const MAP_LEGEND: Record<string, Terrain> = {
 /** How many stars of cover a mortar's shells ignore, coming down from above. */
 export const PLUNGING = 2;
 
-export const CAPTURE_POINTS = 20;
+export const CAPTURE_POINTS = 200;
 
 /** How far a mortar boat throws its shells (Scenario.mortars). */
 export const MORTAR_RANGE = { min: 3, max: 7 };

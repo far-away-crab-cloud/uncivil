@@ -272,7 +272,7 @@ export const FORT_SANDERS: Scenario = {
     {
       id: 'capturing',
       trigger: 'afterAction',
-      when: (s) => { const o = s.objectives[0]; return o.capturePoints < 20 && o.owner !== o.capturedBy; },
+      when: (s) => { const o = s.objectives[0]; return o.capturePoints < 200 && o.owner !== o.capturedBy; },
       lines: [
         { speaker: 'ferrero', text: 'Lieutenant Benjamin! There are Confederates in the fort!', to: 'snbenjamin', places: ['Fort Sanders'] },
         { speaker: 'snbenjamin', text: 'Yes, General Ferrero. They are capturing it. I was going to come and tell you.', to: 'ferrero' },

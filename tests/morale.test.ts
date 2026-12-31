@@ -164,7 +164,7 @@ describe('The test of nerve', () => {
     expect(fallBackTile(watched, the(watched, 'd'), the(watched, 'a'))!.x).toBe(3); // straight back is beside another enemy
   });
 
-  it('costs a unit with nowhere to go 1 health more', () => {
+  it('costs a unit with nowhere to go 10 health more', () => {
     const corner = () => field(['..'], [u('a', 'union', 0, 0), u('d', 'confederate', 1, 0)], RULE);
     const failed = outcomes(corner).filter((o) => o.result.morale && o.result.morale.result !== 'held');
     expect(failed.length).toBeGreaterThan(10);
@@ -193,7 +193,7 @@ describe('The test of nerve', () => {
     expect(reachableTiles(s, d).size).toBeGreaterThan(1);
   });
 
-  it('routs a unit that fails with 3 health or less left', () => {
+  it('routs a unit that fails with 30 health or less left', () => {
     const weak = () => field(open(9), [u('a', 'union', 2, 1), u('d', 'confederate', 3, 1, 'infantry', 45), u('far', 'confederate', 8, 1)], RULE);
     const failed = outcomes(weak).filter((o) => o.after && o.result.morale && o.result.morale.result !== 'held');
     expect(failed.length).toBeGreaterThan(10);

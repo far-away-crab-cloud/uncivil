@@ -31,7 +31,7 @@ interface Heading {
 }
 const COLUMNS: Heading[] = [
   { of: 'move', letter: 'M', name: 'Movement', short: 'tiles it can go in a turn on open ground', means: 'Movement: how far it can go in a turn. Rough ground costs more', w: 30, frame: 0 },
-  { of: 'health', letter: '+', name: 'Health', short: 'out of 10. A unit that has less hits less hard', means: 'Health, out of 10. With less of it, a unit also hits less hard', w: 40, frame: 1 },
+  { of: 'health', letter: '+', name: 'Health', short: 'out of 100. A unit that has less hits less hard', means: 'Health, out of 100. With less of it, a unit also hits less hard', w: 40, frame: 1 },
   { of: 'range', letter: 'R', name: 'Range', short: 'how many tiles away it can attack', means: 'Range: how many tiles away it can attack', w: 36, frame: 2 },
   { of: 'both', letter: 'A+', name: 'Move and attack', short: 'whether it can do both in the same turn', means: 'Attack move: whether it can move and then attack in the same turn', w: 36, frame: 3 },
   { of: 'nerve', letter: 'N', name: 'Nerve', short: 'times in 10 it holds when it is hit hard', means: 'Nerve, from 1 to 9: how many times in 10 it holds when one attack takes a fifth of its health. The number in brackets is its commander\'s, and is lost when the commander leaves the field', w: 40, frame: 5, hits: true },
@@ -40,7 +40,7 @@ const COLUMNS: Heading[] = [
 ];
 /** What a war with base damage, armor and toughness has besides. */
 const HITS: Heading[] = [
-  { of: 'melee', letter: 'Me', name: 'Melee damage', short: 'what it takes off a unit in the next tile, of 100 health', means: 'Melee: its damage, out of 100 health, to a unit in the next tile, before the armor and toughness of that unit count. It goes down by a fifth at 8, 6, 4 and 2 health', w: 0, frame: 0, hits: true },
+  { of: 'melee', letter: 'Me', name: 'Melee damage', short: 'what it takes off a unit in the next tile, of 100 health', means: 'Melee: its damage, out of 100 health, to a unit in the next tile, before the armor and toughness of that unit count. It goes down by a fifth at 80, 60, 40 and 20 health', w: 0, frame: 0, hits: true },
   { of: 'ranged', letter: 'Ra', name: 'Ranged damage', short: 'the same from farther away. In brackets: how many tiles', means: 'Ranged: its damage, out of 100 health, from a distance, before the armor and toughness of its target count. The number in brackets is how many tiles away it can be', w: 0, frame: 1, hits: true },
   { of: 'armor', letter: 'Ar', name: 'Armor', short: 'taken off every hit on it. 0 is none, 10 is full plate', means: 'Armor: this much is taken off the base damage of every hit on it, melee or ranged', w: 0, frame: 2, hits: true },
   { of: 'toughness', letter: 'To', name: 'Toughness', short: `each point takes ${Math.round(TOUGH * 100)}% off what gets through the armor`, means: `Toughness: each point takes ${Math.round(TOUGH * 100)}% off what gets through its armor, melee or ranged`, w: 0, frame: 3, hits: true },

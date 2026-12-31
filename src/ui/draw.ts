@@ -4,7 +4,7 @@ import { thirstOf } from '../engine/thirst';
 import { can } from '../engine/kinds';
 import { drawQuality } from './qualitySign';
 import * as Phaser from 'phaser';
-import { displayHp, type Arrival } from '../engine/rules';
+import type { Arrival } from '../engine/rules';
 import type { GameState, Side, Unit } from '../engine/types';
 import { makeCorpsFlag } from './corps';
 import { barsOf } from './digits';
@@ -245,7 +245,7 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
   if (quality && !can(u.type, 'noncombatant')) {
     // at the bottom, or over the strength if that is there: on a counter over its symbol too
     const g = scene.add.graphics().setName('quality');
-    drawQuality(g, 0, displayHp(u) === 10 ? 15 : styleOf(u.people ?? u.side) === 'traditional' ? -18 : 2, quality);
+    drawQuality(g, 0, u.hp >= 100 ? 15 : styleOf(u.people ?? u.side) === 'traditional' ? -18 : 2, quality);
     c.add(g);
   }
   if (corps) c.add(makeCorpsFlag(scene, 22, -15, corps, 'right').setName(CORPS).setVisible(false));
@@ -362,10 +362,7 @@ function makeTraditionalUnit(scene: Phaser.Scene, u: Unit, grayIfActed: boolean)
   c.add(g);
   c.setData(FRONT, c.length);
   addSideTag(scene, c, u.side, u.people);
-  const hp = displayHp(u);
-  if (hp < 10) {
-    addStrength(scene, c, hp);
-  }
+  if (u.hp < 100) addStrength(scene, c, u.hp);
   if (gray && !art) g.setAlpha(0.65);
   return c;
 }
@@ -377,9 +374,6 @@ function makeModernUnit(scene: Phaser.Scene, u: Unit, grayIfActed: boolean): Pha
   c.add(makeUnitFigure(scene, u.type, u.side, u.id, { moves: !gray, gray, people: u.people }));
   c.setData(FRONT, c.length);
   addSideTag(scene, c, u.side, u.people);
-  const hp = displayHp(u);
-  if (hp < 10) {
-    addStrength(scene, c, hp);
-  }
+  if (u.hp < 100) addStrength(scene, c, u.hp);
   return c;
 }

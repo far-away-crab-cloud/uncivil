@@ -101,7 +101,7 @@ describe('how it ends', () => {
       checkVictory(s);
       expect(s.result).toBeNull();
     }
-    s.objectives[0].capturePoints = 10;
+    s.objectives[0].capturePoints = 100;
     checkVictory(s);
     expect(s.result?.winner).toBe(winner);
   });

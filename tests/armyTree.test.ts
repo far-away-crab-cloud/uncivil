@@ -24,7 +24,7 @@ describe('the Units tab', () => {
   it('puts a unit under its own commander, and says what is special about it', () => {
     const rows = armyTree(battle('shiloh-1862'), 'confederate');
     expect(rows[0]).toMatchObject({ kind: 'command', depth: 0, stars: 4 });
-    expect(unitsOf(rows).find((r) => r.unit.id === 'c_cleburne')).toMatchObject({ state: '9/10', notes: ['Starts at 9/10: three days in the mud, with little to eat'] });
+    expect(unitsOf(rows).find((r) => r.unit.id === 'c_cleburne')).toMatchObject({ state: '90 health', notes: ['Starts at 90 health: three days in the mud, with little to eat'] });
   });
 
   it('tells who is still coming, who was destroyed and who got away', () => {

@@ -444,7 +444,7 @@ export const BULL_RUN: Scenario = {
       lines: (s) => {
         const henry = s.objectives.find((o) => o.id === 'henry');
         const lines: DialogLine[] =
-          henry && henry.capturePoints < 20
+          henry && henry.capturePoints < 200
             ? [
                 { speaker: officer(s, HENRY).id, text: `General McDowell, my ${officer(s, HENRY).command} is on Henry House Hill! If we can capture and hold it, the Union has won the battle!`, places: ['Henry House'] },
                 { speaker: 'jackson', text: 'Drive the Yankees off Henry House Hill before they capture it. Every man forward!', places: ['Henry House'] },

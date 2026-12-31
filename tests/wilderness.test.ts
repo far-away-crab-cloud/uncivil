@@ -14,7 +14,7 @@ describe('The Wilderness', () => {
     const s = createGame({ ...battle(), advanced: [...STANDARD_RULES], reinforcements: [] }, 3);
     for (const u of s.units) if (u.side === 'union') u.hp = 10;
     s.turn = 13;
-    expect(s.objectives[0]).toMatchObject({ name: 'Brock Road crossroads', owner: 'union', capturePoints: 20 });
+    expect(s.objectives[0]).toMatchObject({ name: 'Brock Road crossroads', owner: 'union', capturePoints: 200 });
     expect([shielded(s, 'union'), canRout(s, 'union')]).toEqual([false, true]);
     checkVictory(s);
     expect(s.result).toMatchObject({ winner: 'confederate', reason: 'rout' });
