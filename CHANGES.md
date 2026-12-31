@@ -2,6 +2,14 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.65.0
+
+- **New battle: Friedland, 1807.** General Bennigsen crosses a river to finish off one French corps. Lannes holds him in the high rye until Napoleon comes, and then the Russians have a river at their backs and one bridge to go home by.
+
+## 2.64.0
+
+- **New battle: Marengo, 1800.** The Austrians come out of Alessandria with 30,000 men and surprise a First Consul who has sent his troops in all directions to look for them. Hold until Desaix comes back in the evening, or be at San Giuliano before he is.
+
 ## 2.63.0
 
 - **New battle: the Pyramids, 1798.** Five French squares march on Cairo in July, and Murad Bey charges them with six thousand Mamluks. Lead either of them.

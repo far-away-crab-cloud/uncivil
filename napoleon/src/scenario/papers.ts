@@ -8,6 +8,7 @@ const TSAR: PaperPicture = { file: 'austerlitz-allies', caption: 'The Allies aft
 
 const ITALY: PaperPicture = { file: 'austerlitz-france', caption: 'The French army in the field, as our own artist saw it. He has given General Bonaparte some of the hats of a later year.' };
 const AUSTRIANS: PaperPicture = { file: 'austerlitz-allies', caption: 'The armies against the French, as our own artist saw them. He was not there, and had only the uniforms of a later year.' };
+const RUSSIANS: PaperPicture = { file: 'austerlitz-allies', caption: 'The Russian army, as our own artist remembers it from Austerlitz. He has not been able to get a new sketch.' };
 const EGYPT: PaperPicture = { file: 'austerlitz-france', caption: 'The army in Egypt, as our own artist imagines it. He has been told about the heat, but not about the sand.' };
 const BEYS: PaperPicture = { file: 'austerlitz-allies', caption: 'The armies against the French. Our own artist has not been to Egypt, and has sent what he had.' };
 
@@ -34,6 +35,68 @@ export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
 export const OPENING = { battle: 'rivoli-1797', date: 'January, 1797', banner: 'BULLETIN', picture: ITALY };
 
 export const PAPERS: Record<string, BattlePapers> = {
+  'friedland-1807': {
+    place: 'Friedland, East Prussia',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Friedland',
+    realWinner: 'france',
+    won: {
+      france: {
+        headline: 'The Emperor Celebrates Marengo Again',
+        deck: 'The Russian army has been beaten at Friedland. Some of it can swim.',
+        text: 'The Emperor and King has beaten General Bennigsen at Friedland, seven years to the day after Marengo. He mentioned this to the troops several times. The enemy had been good enough to stand with a river on three sides. Marshal Ney took the town, which was on fire, and the bridges, which were also on fire. Marshal Lannes, who had been there since three in the morning, was there too.',
+      },
+      allies: {
+        headline: 'General Bennigsen Unbeaten',
+        deck: 'He has now said so twice, and this time others agree.',
+        text: 'General Bennigsen crossed the Alle on the fourteenth to have a look at one French corps, and met five. The Imperial army stood its ground all the same. The general directed the battle from the town, where he had been put to bed. He is said to feel much better. The Emperor Napoleon had told his troops that it was a lucky day, and has not told them which day he will try next.',
+      },
+    },
+    onTime: {
+      allies: {
+        headline: 'The Russians Go Home by the Bridge',
+        deck: 'It is still there, and so are most of them.',
+        text: 'The Russian army stood in front of Friedland from three in the morning until dark, with the whole French army before it and the river behind. It then went back across the bridge that it had come by. General Bennigsen calls it a victory. The Emperor Napoleon calls it a retreat. The burghers of Friedland would like everybody to call it finished.',
+      },
+    },
+    history: {
+      headline: 'Friedland Won in One Evening',
+      deck: 'The Russians, with their backs to a river, are driven into it.',
+      text: 'Marshal Lannes held off a growing Russian army from three in the morning. The Emperor Napoleon came at noon, and saw that the enemy was in a bend of the river with a stream down the middle. At about half past five he sent Marshal Ney forward on the right. He was checked at first by the Russian horse. General Dupont came up beside him, and General Sénarmont took some thirty guns forward until they were a hundred paces from the enemy. By eight the town and the bridges were burning. The Russian right wing had to look for a ford in the dark.',
+      losses: 'The French lost 8,000 to 12,000 men, and the Russians 20,000 or more, with 80 guns. Eleven days later the two emperors met on a raft at Tilsit.',
+    },
+    pictures: { france: HEIGHTS, allies: RUSSIANS },
+  },
+  'marengo-1800': {
+    place: 'The plain of Marengo, near Alessandria',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Marengo',
+    realWinner: 'france',
+    won: {
+      france: {
+        headline: 'Two Battles in One Day',
+        deck: 'The First Consul has won the second. The first is not to be mentioned.',
+        text: 'The First Consul has destroyed the army of General Melas on the plain of Marengo. The retreat of four miles in the afternoon was a maneuver, and had been meant from the start. Those who thought at the time that they were running away have been told so. General Desaix arrived exactly when he had been sent for, though he had been sent somewhere else. The Austrian chief of staff has been taken, with his calculations.',
+      },
+      allies: {
+        headline: 'General Melas Goes Home Through the French',
+        deck: 'The First Consul loses a battle, and with it perhaps the post.',
+        text: 'The Imperial army has beaten the French on the plain of Marengo, and the road to Vienna is open. General Melas, who is seventy-one, lost two horses and had one arm bruised. General Zach reports that the day went according to the table, but for the last quarter of an hour. In Paris several gentlemen are said to have been discussing for a week who should be First Consul next. They may now do so aloud.',
+      },
+    },
+    onTime: {
+      france: {
+        headline: 'The French Are Still on the Plain',
+        deck: 'General Melas had already written to Vienna that they were not.',
+        text: 'Night has fallen on the plain of Marengo, and the Austrians have not got through. Both armies are where they are because nobody can walk any farther. More French troops are coming in from every side, some of whom had been sent out in the morning to look for the enemy. They have been told that he has been found.',
+      },
+    },
+    history: {
+      headline: 'Marengo Won at the Last Minute',
+      deck: 'Desaix is dead. The war in Italy is over in a day.',
+      text: 'General Melas came out of Alessandria with 30,000 men and surprised the French, who were scattered. General Victor and General Lannes held the brook at Marengo until about half past two. The Consular Guard was lost on the open plain. General Melas went back to town, and General Zach followed the French with the grenadiers in a long column. At about five General Desaix attacked it from the front, with all the guns that were left. General Kellermann rode into its side with some four hundred men, and it broke. The rest of the army ran for the bridges.',
+      losses: 'The French lost 5,600 to 7,700 men, and the Austrians more than 9,000. The next day General Melas agreed to give up northern Italy as far as the Mincio.',
+    },
+    pictures: { france: ITALY, allies: AUSTRIANS },
+  },
   'pyramids-1798': {
     place: 'Embabeh, across the Nile from Cairo',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Pyramids',

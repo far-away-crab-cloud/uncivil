@@ -13,6 +13,12 @@ export const MANNERS: Record<string, Levels> = {
   // Brave to a fault, and sure that nobody on foot could stand in his way. He charged at once, with everybody, and when it had failed he was gone the same
   // evening. For three years after that nobody could catch him.
   murad: { sees: 2, timing: 2, courage: 5, tenacity: 2, odds: 1, patience: 1, losses: 2, reserve: 1, confidence: 5 },
+  // Seventy-one, brave, and slow. He took a week to believe that there was an army behind him, and at three in the afternoon he believed that he had won,
+  // and went home. Two horses had been shot under him by then.
+  melas: { sees: 2, timing: 2, courage: 4, tenacity: 2, odds: 3, patience: 3, losses: 3, reserve: 2, confidence: 5 },
+  // He attacked where nobody expected it, and more than once, and at Eylau he could not be moved. But he put his army into a bend of a river with one
+  // way out because he was sure that he had only one corps in front of him, and stayed there for hours after he should have known better.
+  bennigsen: { sees: 2, timing: 2, courage: 4, tenacity: 4, odds: 2, patience: 2, losses: 4, reserve: 2, confidence: 4 },
   // He had won before he began, as he and those about him saw it: he sent three columns off the heights to get around an enemy whom they
   // took to be retreating (Stutterheim, Langeron). The battle was his to order, whatever General Kutuzov thought.
   tsar: { sees: 1, timing: 1, courage: 3, tenacity: 2, odds: 2, patience: 3, losses: 5, reserve: 1, confidence: 4 },

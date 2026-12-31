@@ -1265,6 +1265,14 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | General Rampon | Over the bank | +15% damage dealt | The Pyramids |
 | Murad Bey | First into it | +15% damage dealt | The Pyramids |
 | Ayyub Bey | The best horse in Egypt | +1 move | The Pyramids |
+| First Consul Bonaparte | Began as a gunner | +1 artillery range | Marengo |
+| General Victor | Behind the brook | -15% damage taken | Marengo |
+| General Lannes | Always in front | +15% damage dealt | Marengo |
+| General Kellermann | At the right minute | +15% damage dealt | Marengo |
+| General Desaix | To win another | +15% damage dealt | Marengo |
+| General Marmont | Close enough to see them | +1 artillery range | Marengo |
+| General Hadik | Straight at the brook | +15% damage dealt | Marengo |
+| General Ott | Around by the north | +1 move | Marengo |
 | Marshal Soult | Up the Pratzen | +15% damage dealt | Austerlitz |
 | General Vandamme | Straight at them | +15% damage dealt | Austerlitz |
 | General Legrand | Every village twice | -15% damage taken | Austerlitz |
@@ -1276,6 +1284,12 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | General Kutuzov | In no hurry | -15% damage taken | Austerlitz |
 | General Dokhturov | Last to leave | -15% damage taken | Austerlitz |
 | Prince Bagration | The rear guard of an army | -15% damage taken | Austerlitz |
+| Emperor Napoleon | The anniversary of Marengo | +1 artillery range | Friedland |
+| Marshal Lannes | In the high rye | -15% damage taken | Friedland |
+| General Grouchy | First to Heinrichsdorf | +1 move | Friedland |
+| Marshal Ney | Neither right nor left | +15% damage dealt | Friedland |
+| Prince Bagration | The rear guard of an army | -15% damage taken | Friedland |
+| General Dokhturov | Last to leave | -15% damage taken | Friedland |
 
 Nobody can deceive Napoleon when the computer leads his army: a unit that is ready to give ground looks to him as tough as it is.
 
@@ -1285,11 +1299,17 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 | --- | --- | --- | --- | --- | --- |
 | Rivoli | French | 11 | French | French: take ; Austrian: hold Rivoli and Osteria | French 20%, Austrian 20% |
 | The Pyramids | French | 10 | Mamluk | French: hold Embabeh and Biktil; Mamluk: take  | French 20%, Mamluk 20% |
+| Marengo | Austrian | 12 | French | French: take ; Austrian: hold Marengo and San Giuliano | French 20%, Austrian 20% |
 | Austerlitz | Allied | 14 | Allied | French: hold Pratzeberg and Stare Vinohrady; Allied: take Vienna road or Schlapanitz | French 20%, Allied 20% |
+| Friedland | Russian | 11 | Russian | French: take Friedland; Russian: hold Posthenen and Heinrichsdorf | French 20%, Russian 20% |
 
 **Rivoli.** The Austrians have to hold both Rivoli and Osteria at once. The cliffs beside the gorge stop everybody, but can be fired over. Masséna comes on turn 3, Lusignan behind the French on turn 5, and Rey behind him on turn 8. The French army cannot break until all of its men have come.
 
 **The Pyramids.** The French infantry fights in [squares](#7-what-only-some-units-can-do). The French have to hold both Embabeh and Biktil at once. The guns of Embabeh stand on frames, and the computer never moves them.
+
+**Marengo.** The Austrians have to hold both Marengo and San Giuliano at once. The brook in front of Marengo can be crossed only at one bridge and two fords. Bonaparte comes with the Guard on turn 4, and Desaix on turn 8. Neither army can break until all of its men have come.
+
+**Friedland.** The French need only the town. The Russians have to hold both Posthenen and Heinrichsdorf at once, or keep the town until dark. The mill stream can be crossed only at the bridge and the fords. The Emperor comes with Ney on turn 5, and Victor on turn 6. Neither army can break until all of its men have come. After that the Russians can, even while the town is at 20/20.
 
 **Austerlitz.** Fog until turn 2: fire from more than 1 tile away does 35% less. The French have to hold both ends of the Pratzen heights at once. The Allies need only one of their two places. Davout's men come up the road from Vienna on turns 3 and 4.
 
@@ -1299,7 +1319,9 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 | --- | --- | --- |
 | Rivoli | 4th Light Infantry (+1); 17th Light Infantry (+1); 32nd Regiment of the Line (+1); 18th Regiment of the Line (+1); 75th Regiment of the Line (+1) | Liptay's Brigade, First (−1); Liptay's Brigade, Second (−1); Koblos's Brigade, First (−1); Koblos's Brigade, Second (−1); Ocskay's Brigade, First (−1); Reuss's Brigade, First (−1); Reuss's Brigade, Second (−1); Lusignan's Brigade, First (−1); Lusignan's Brigade, Second (−1) |
 | The Pyramids | Reynier's Square, Front (+1); Dugua's Square, Front (+1); Dugua's Square, Rear (+1); Vial's Square, Front (+1); Bon's Square (+1); Rampon's Column (+1); Murad Bey's Own (+2); Murad Bey's Household (+1); Ayyub Bey's Mamluks (+1); Mamluks of the Older Houses (+1) | Villagers of the Delta (−2); Villagers of the Nile (−2); Guns of Embabeh, North (−1); Guns of Embabeh, Corner (−1); Guns of Embabeh, West (−1) |
+| Marengo | Kellermann's Heavy Cavalry (+2); Grenadiers of the Consular Guard (+1); Horse of the Consular Guard (+1); 9th Light Infantry (+1) | – |
 | Austerlitz | Morand's Brigade (+1); Thiébault's Brigade (+1); Grenadiers and Chasseurs of the Guard (+1); Horse of the Guard (+2); Preobrazhensky Guards (+1); Semenovsky and Izmailovsky Guards (+1); Horse Guards (+2); Friant's Men (Heudelet) (+1); Friant's Men (Lochet) (+1); Friant's Men (Kister) (+1) | Jurczek's Brigade (−1) |
+| Friedland | Sénarmont's Battery (+1) | – |
 
 # The Crusades
 

@@ -183,7 +183,7 @@ def flags():
 
 # ---- the medals -----------------------------------------------------------------------------------------------------------
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle or a campaign to a column.
-RIBBONS = {'rivoli': ((40, 130, 80), (244, 238, 222)), 'pyramids': ((222, 176, 84), (30, 60, 150)), 'austerlitz': ((190, 36, 48), (244, 238, 222)), 'napoleon': ((30, 60, 150), (240, 196, 60)), 'coalition': ((240, 150, 40), (36, 30, 30))}
+RIBBONS = {'rivoli': ((40, 130, 80), (244, 238, 222)), 'pyramids': ((222, 176, 84), (30, 60, 150)), 'marengo': ((112, 60, 130), (244, 238, 222)), 'friedland': ((40, 110, 150), (240, 210, 110)), 'austerlitz': ((190, 36, 48), (244, 238, 222)), 'napoleon': ((30, 60, 150), (240, 196, 60)), 'coalition': ((240, 150, 40), (36, 30, 30))}
 
 
 def medal(what, metal, size=(44, 64)):
@@ -225,6 +225,25 @@ def medal(what, metal, size=(44, 64)):
             d.polygon([(x - h, y), (x, y - h), (x + 2, y)], fill=light, outline=dark)
             d.polygon([(x + 2, y), (x, y - h), (x + h, y)], fill=dark)
         d.line((cx - 11, cy + 7, cx + 11, cy + 7), fill=dark, width=2)
+    elif what == 'marengo':
+        # the chicken
+        d.ellipse((cx - 7, cy - 1, cx + 5, cy + 7), fill=light, outline=dark)
+        d.polygon([(cx - 6, cy + 2), (cx - 12, cy - 6), (cx - 8, cy - 7), (cx - 3, cy)], fill=dark)
+        d.polygon([(cx, cy + 2), (cx + 3, cy - 7), (cx + 7, cy - 7), (cx + 6, cy + 3)], fill=light, outline=dark)
+        d.rectangle((cx + 3, cy - 10, cx + 6, cy - 8), fill=dark)
+        d.polygon([(cx + 8, cy - 7), (cx + 11, cy - 5), (cx + 8, cy - 4)], fill=dark)
+        d.point((cx + 5, cy - 6), fill=dark)
+        for x in (cx - 2, cx + 2):
+            d.line((x, cy + 7, x, cy + 11), fill=dark)
+            d.line((x, cy + 11, x + 2, cy + 11), fill=dark)
+    elif what == 'friedland':
+        # the bridge, on fire, over the river
+        d.rectangle((cx - 11, cy + 2, cx + 11, cy + 4), fill=dark)
+        for x in (cx - 8, cx, cx + 8):
+            d.line((x, cy + 4, x, cy + 9), fill=dark, width=2)
+        for x, h in ((cx - 7, 8), (cx, 12), (cx + 7, 7)):
+            d.polygon([(x - 3, cy + 1), (x, cy + 1 - h), (x + 3, cy + 1)], fill=light, outline=dark)
+        d.line((cx - 11, cy + 11, cx + 11, cy + 11), fill=light)
     elif what == 'austerlitz':
         # the sun over the heights
         for k in range(7):
@@ -244,7 +263,7 @@ def medal(what, metal, size=(44, 64)):
     return im
 
 
-BATTLE_MEDALS = ['rivoli', 'pyramids', 'austerlitz']
+BATTLE_MEDALS = ['rivoli', 'pyramids', 'marengo', 'austerlitz', 'friedland']
 
 
 def medals():
@@ -340,6 +359,9 @@ PLACES = {'pratzen-heights': 'pratzen', 'goldbach': 'goldbach', 'satschan-pond':
 PLACES_2 = ['rivoli', 'san-marco', 'osteria', 'pyramids', 'embabeh', 'cairo', 'marengo', 'marengo-plain', 'castel-ceriolo']
 
 
+PLACES_3 = ['friedland', 'sortlack-wood', 'posthenen', 'great-redoubt', 'fleches', 'borodino', 'hougoumont', 'la-haye-sainte', 'plancenoit']
+
+
 def generated():
     for n in range(1, 7):
         save(raw('raw', f'portraits-{n}.png'), 'portraits', f'portraits-{n}.png')
@@ -349,6 +371,10 @@ def generated():
     sheet, across, down = raw('raw', 'places-2.png').convert('RGB'), (0, 188, 388), (0, 141, 291)
     for i, name in enumerate(PLACES_2):
         x, y = across[i % 3] + (8 if i % 3 == 1 else 2), down[i // 3] + (6 if i // 3 == 1 else 1)
+        save(sheet.crop((x, y, x + 184, y + 138)), 'places', f'{name}.png')
+    sheet, across, down = raw('raw', 'places-3.png').convert('RGB'), (0, 188, 388), (0, 141, 291)
+    for i, name in enumerate(PLACES_3):
+        x, y = across[i % 3] + (8 if i % 3 == 1 else 2), down[i // 3] + (6 if i // 3 == 1 else 2)
         save(sheet.crop((x, y, x + 184, y + 138)), 'places', f'{name}.png')
     for side in ('france', 'allies'):
         save(raw('raw', f'{side}-victory.png'), 'scenes', f'{side}-victory.png')

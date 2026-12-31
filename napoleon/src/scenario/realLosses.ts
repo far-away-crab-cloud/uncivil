@@ -24,6 +24,28 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'General Bonaparte wrote to Paris that he had lost 20 or 30 killed. For once that was right.',
   },
+  'friedland-1807': {
+    strength: {
+      france: { text: '80,000 in the evening, of whom 65,000 fought, with 118 guns', men: 65000 },
+      allies: { text: '46,000 to 60,000, with 120 guns', men: 53000 },
+    },
+    losses: {
+      france: { total: '8,000 to 12,000' },
+      allies: { total: '20,000 or more, with 80 guns' },
+    },
+    note: 'Nobody could count the Russians afterward, because many of them were in the river.',
+  },
+  'marengo-1800': {
+    strength: {
+      france: { text: '22,000 at first, and 28,000 to 30,000 in the evening, with 33 guns', men: 28000 },
+      allies: { text: '30,379, of whom 2,300 were sent away, with 92 guns or more', men: 28000 },
+    },
+    losses: {
+      france: { total: '5,600 to 7,700' },
+      allies: { total: 'about 9,400; up to 14,000 by French accounts' },
+    },
+    note: 'The official report on the battle was written three times, and the earlier ones were ordered to be burned. One copy was kept by an officer who did not say so for years.',
+  },
   'austerlitz-1805': {
     strength: {
       france: { text: '65,000 to 75,000, of whom perhaps 45,000 really fought (Thiers)', men: 73000 },
