@@ -167,6 +167,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'All the numbers are from Caesar. The Nervii had enough men three years later to besiege a Roman camp, so the last one cannot be right.',
   },
+  'gergovia-52bc': {
+    strength: {
+      macedon: { text: 'not counted; six legions, perhaps 25,000 to 30,000, and the Aedui, up to 10,000', men: 32000 },
+      persia: { text: 'not counted; often given as 30,000, which is a guess, and perhaps many more', men: 40000 },
+    },
+    losses: {
+      macedon: { total: 'nearly 700 soldiers and 46 centurions (Caesar)' },
+      persia: { total: 'not told' },
+    },
+    note: 'Both of the Roman numbers are from Caesar, who does not say how many of the Aedui were killed. A legion had sixty centurions, and they went first.',
+  },
   'bibracte-58bc': {
     strength: {
       macedon: { text: 'not counted; six legions, perhaps 25,000 to 30,000, and 4,000 horse (Caesar)', men: 30000 },

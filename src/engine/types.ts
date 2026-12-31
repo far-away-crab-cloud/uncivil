@@ -390,6 +390,8 @@ export interface Scenario {
   wagonRing?: boolean;
   /** What is `wire` on its map is hedges of thorns, high enough to hide a man. Only for looks. */
   thornHedges?: boolean;
+  /** What is `wire` on its map is a low wall of rough stones. Only for looks. */
+  stoneWalls?: boolean;
   /** A sandbar: the ground is sand with a little grass on it, and what the legend calls a river is a wide salt marsh with reeds. */
   sandbar?: boolean;
   /** A battle in the desert: the ground is sand with a little grass on it, and the woods are palms. Only for looks. */

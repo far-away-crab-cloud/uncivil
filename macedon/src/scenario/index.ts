@@ -2,6 +2,7 @@
 import type { Scenario, Side } from '@core/engine/types';
 import { BIBRACTE } from './bibracte';
 import { SABIS } from './sabis';
+import { GERGOVIA } from './gergovia';
 import { CANNAE } from './cannae';
 import { CHAERONEA } from './chaeronea';
 import { GAUGAMELA } from './gaugamela';
@@ -22,7 +23,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, SABIS];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, SABIS, GERGOVIA];
 
 export const findBattle = (id: string): Scenario | undefined => [TUTORIAL, ...BATTLES].find((b) => b.id === id);
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -112,6 +113,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'Caesar has spent the winter over the Alps, and has left his legions in Gaul, where nobody had invited them. In the north the Belgae took it badly. Their peoples swore to stand together, and Caesar raised two more legions and went to meet them. They ran short of food before he did, and went home, each to defend their own. He has taken them one at a time since. The Nervii are next, and have sent to tell him that they will not be sending anybody.',
     persia:
       'All the Belgae swore to stand together against Rome. They met, there was not enough to eat, and they all went home again. The Suessiones have given in, and the Bellovaci, and the Ambiani. The Nervii have told them what they think of that. With the Atrebates and the Viromandui they are waiting in the woods over the Sabis. The Aduatuci are on the way. Some Gauls who had been marching with Caesar came over in the night, and have told Boduognatus how his column goes: legion, carts, legion, carts.',
+  },
+  [GERGOVIA.id]: {
+    macedon:
+      'Five years have gone by. Caesar has been over the Rhine twice and over to Britain twice, and most of Gaul has been told that it is at peace. In the winter all of it rose at once, behind Vercingetorix of the Arverni. He burns every farm and town that Caesar could eat from. One town begged to be left standing: Avaricum. Caesar took it, and his men killed nearly everybody in it. He has given four legions to Labienus, to go north, and has followed Vercingetorix south with the other six.',
+    persia:
+      'In the winter all of Gaul agreed at last on something, and it was Vercingetorix. He is young, and strict. No open battles, he said: burn the barns, burn the towns, and let Caesar go hungry. They burned more than twenty towns in one day. The Bituriges wept for Avaricum until he let them keep it. Caesar took it, and of forty thousand people hardly eight hundred got away. They came to him in the night, and he took them in. He did not say that he had told them so. Now he is at home, on his own mountain, and Caesar has followed him.',
   },
   [ZAMA.id]: {
     macedon:

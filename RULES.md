@@ -1055,6 +1055,7 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Ford | – | – | 2 | 2 | 3 | 2 | – | 2 |
 | Bridge | – | – | 1 | 1 | 1 | 1 | – | 1 |
 | Village | ★★★ | +1 | 1 | 1 | 2 | 1 | – | 1 |
+| Sunken road | ★★★ | – | 1 | 1 | 2 | 1 | – | 1 |
 | Wall | ★★★ | – | 1 | 2 | – | – | – | 1 |
 | Iron spikes | -💀💀 | – | 2 | – | – | – | – | 2 |
 | Stakes | -💀 | – | 2 | – | – | – | – | 2 |
@@ -1128,6 +1129,9 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Caesar | Knows the centurions by name | -15% damage taken | – | The Sabis |
 | Labienus | Downhill | +15% damage dealt | – | The Sabis |
 | Boduognatus | All at once | +15% damage dealt | – | The Sabis |
+| Caesar | Knows when to stop | -15% damage taken | – | Gergovia |
+| Lucius Fabius | First into the town | +15% damage dealt | – | Gergovia |
+| Vercingetorix | All of Gaul | +15% damage dealt | – | Gergovia |
 
 ## 24. The ancient battles
 
@@ -1151,6 +1155,7 @@ A battle can also be won by breaking the enemy army: it breaks when the health i
 | Zama | Roman | 11 | Carthaginian | Roman: take Hannibal's camp | 20% each |
 | Bibracte | Roman | 12 | Helvetian | Roman: take The ring of wagons; Helvetian: take Caesar's baggage | 20% each |
 | The Sabis | Belgic | 10 | Roman | Belgic: hold Caesar's camp and The baggage | 20% each |
+| Gergovia | Roman | 11 | Gallic | Roman: take Gergovia | 20% each |
 
 An army that wins when time runs out does not break while its objective is untouched ([chapter 10](#10-winning)). At the Trebia, at Lake Trasimene and at Bibracte some men are still to come when the battle begins, and it keeps that secret: a player alone against the computer is told only if they are the player's own.
 
@@ -1172,6 +1177,7 @@ An army that wins when time runs out does not break while its objective is untou
 | Zama | Hastati, Fifth Legion (+1); Hastati, Sixth Legion (+1); Principes, Fifth Legion (+1); Principes, Sixth Legion (+1); Triarii, Fifth Legion (+1); Triarii, Sixth Legion (+1); Hannibal's Veterans, Right (+1); Hannibal's Veterans, Middle (+1); Hannibal's Veterans, Left (+1) | – |
 | Bibracte | Seventh Legion, Left (+1); Seventh Legion, Right (+1); Seventh Legion, Third Line (+1); Eighth Legion, Left (+1); Eighth Legion, Right (+1); Eighth Legion, Third Line (+1); Ninth Legion, Left (+1); Ninth Legion, Right (+1); Ninth Legion, Third Line (+1); Tenth Legion, Left (+1); Tenth Legion, Right (+1); Tenth Legion, Third Line (+1) | Eleventh Legion, Left (−1); Eleventh Legion, Right (−1); Twelfth Legion, Left (−1); Twelfth Legion, Right (−1) |
 | The Sabis | Ninth Legion, Left (+1); Ninth Legion, Right (+1); Tenth Legion, Left (+1); Tenth Legion, Right (+1); Eighth Legion, Left (+1); Eighth Legion, Right (+1); Seventh Legion, Left (+1); Seventh Legion, Right (+1); Nervii, First (+1); Nervii, Second (+1); Nervii, Third (+1); Nervii, Fourth (+1); Nervii, Fifth (+1); Nervii, Sixth (+1); Nervii, Seventh (+1); Nervii, Eighth (+1); Nervii, Ninth (+1) | Thirteenth Legion, Left (−1); Thirteenth Legion, Right (−1); Fourteenth Legion, Left (−1); Fourteenth Legion, Right (−1) |
+| Gergovia | Eighth Legion, Left (+1); Eighth Legion, Right (+1); Eleventh Legion, Left (+1); Eleventh Legion, Right (+1); Tenth Legion, Left (+2); Tenth Legion, Right (+2); Thirteenth Legion, Left (+1); Thirteenth Legion, Right (+1) | Mule Drivers in Helmets, First (−3); Mule Drivers in Helmets, Second (−3) |
 
 # Napoleon's wars
 

@@ -101,9 +101,9 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
   - Drawn and not used yet: Inuyama Castle (`places-2.png` in `sengoku/art/pixellab/raw/`), and portraits of Ankokuji Ekei and Shimazu Toyohisa (`portraits-4.png`).
   - Then a second campaign, of the shogunate itself, still a proposal: Osaka in winter (1614) and in summer (1615), Shimabara (1637-38), and its fall in the Boshin War, from Toba-Fushimi (1868) on.
   - STRATEGIES.md has what Japan's own books and formations add. Left for each of them: playing it through by hand, and looking at it on a phone.
-- [ ] **Caesar in Gaul** (`macedon/`, the era `gaul`). Done: the campaigns, his legionaries, Bibracte (58 BC) and the Sabis (57 BC). Not tried yet: a game of each by hand to its end. Still to come, one by one, sources first:
-  - A place for a general who can be deceived (`belief.ts`), to be talked about first: the quiet woods at the Sabis, if the battle began an hour earlier.
-  - [ ] Gergovia (52 BC), which Caesar lost, with muleteers dressed as cavalry;
+- [ ] **Caesar in Gaul** (`macedon/`, the era `gaul`). Done: the campaigns, his legionaries, Bibracte (58 BC), the Sabis (57 BC) and Gergovia (52 BC). Not tried yet: a game of each by hand to its end. Still to come, one by one, sources first:
+  - Places for a general who can be deceived (`belief.ts`), to be talked about first: the quiet woods at the Sabis, if the battle began an hour earlier, and the mule drivers at Gergovia. There the Gauls are fooled whoever leads them (`errand`); a general with better Judgment could turn back a turn sooner.
+  - Vercingetorix has the figure on horseback of the older chiefs, with a white beard. He was young: he needs one of his own.
   - [ ] Alesia (52 BC), besieged while besieging: the relief army of Acre, and Vergasillaunus hidden behind a hill;
   - [ ] perhaps Ariovistus (58 BC), in Alsace;
   - [ ] the toga crab has the art of the war with Hannibal and words of its own (`crabGaul.ts`); a growling carnyx for the sounds.

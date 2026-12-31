@@ -881,6 +881,25 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         break;
       }
       case 'wire': {
+        if (state.scenario.stoneWalls) {
+          // rough stones piled on each other, joined to the next piece of wall
+          const on = (dx: number) => at(x + dx, y) === 'wire';
+          const [l, r] = [on(-1) ? 0 : 1, on(1) ? 16 : 15];
+          px(x, y, l, 6, r - l, 6.5, '#2b2926');
+          // the stones of each row are as wide and as high as they happen to be, the big ones at the bottom
+          for (let row = 0; row < 3; row++) {
+            for (let a = l, i = 0; a < r - 0.5; i++) {
+              const [wide, up, hue] = [0, 1, 2].map((k) => hash(x, y, i * 5 + row * 40 + k + 230));
+              const w = Math.min(r - a, 1.5 + row * 0.5 + Math.round(wide * 4) / 2);
+              const top = 4.5 + row * 2.5 + Math.round(up * 2) / 2;
+              px(x, y, a, top - 0.5, w, 3, '#2b2926');
+              px(x, y, a, top, w - 0.5, 2, ['#8d8a82', '#a09c92', '#7a776f', '#8f8674'][Math.floor(hue * 4)]);
+              px(x, y, a, top, w - 1, 0.5, '#bdb9ad');
+              a += w;
+            }
+          }
+          break;
+        }
         if (state.scenario.thornHedges) {
           // bent young trees with brambles through them, joined to the next piece of hedge
           const on = (dx: number, dy: number) => at(x + dx, y + dy) === 'wire';
