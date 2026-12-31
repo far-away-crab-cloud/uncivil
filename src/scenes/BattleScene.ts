@@ -148,7 +148,7 @@ import { hasChin, talkingAt } from '../ui/chins';
 import { cutOutMouth } from '../ui/cutoutMouth';
 import { CROP, makeNewspaper, makePortrait } from '../ui/portraits';
 import { shake } from '../ui/shake';
-import { getActionAlert, getBalanceTest, getCommanderOrders, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
+import { getActionAlert, getPanelHidden, setPanelHidden, getBalanceTest, getCommanderOrders, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
 import { commandLine } from '../war/command';
 import { bonusFor, BONUS_EFFECT, commanderOf, PROMOTION_BONUS, standsFirm, chargeOf, isLeaderless } from '../engine/bonus';
 import { corpsLabel, corpsOf, makeCorpsFlag, type CorpsEntry } from '../ui/corps';
@@ -797,7 +797,10 @@ export class BattleScene extends Phaser.Scene {
     this.markLayer = this.add.container(0, 0);
     this.ownLayer = this.add.graphics();
     this.followMarks = [];
-    const moveMarks = () => this.followMarks.forEach((follow) => follow());
+    const moveMarks = () => {
+      this.followMarks.forEach((follow) => follow());
+      this.drawPanelTab();
+    };
     this.events.on(Phaser.Scenes.Events.PRE_RENDER, moveMarks);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.PRE_RENDER, moveMarks));
     this.arrivalLayer = this.add.container(0, 0).setDepth(6);
@@ -828,7 +831,8 @@ export class BattleScene extends Phaser.Scene {
       };
     }
     this.aroundMap = new Set(this.children.list.filter((o) => !onMap.has(o)));
-    if (under !== null) this.aroundMap.add(this.orderPlate).add(this.keyButton);
+    this.zoom.over.add(this.orderPlate).add(this.keyButton);
+    this.buildPanelTab();
     this.buildDialog();
     this.rebuildUnits();
     this.refreshPanel();
@@ -2519,9 +2523,37 @@ export class BattleScene extends Phaser.Scene {
       layers: () => [this.mapLayer, this.unitLayer, this.markLayer, this.aimLayer, this.ownLayer, this.overlay, this.marchLabels, this.tollMarks, this.fireLayer].flatMap((o) => o ?? []),
       whole: () => this.dialogResolve !== null || this.mode === 'over',
       still: () => this.mode === 'menu' || (this.mode === 'group' && !this.groupAim) || !!this.box || this.mode === 'endWarning' || this.optionsOpen() || (this.children.list as Phaser.GameObjects.Container[]).some((o) => o.depth >= 150 && o.visible && o !== (this.playBar as Phaser.GameObjects.Container | null)),
+      room: () => (this.panelAway() ? { w: GAME_W - MAP_X - 8, h: (this.orderPlate.length && barUnder(this.state.scenario.height)) ? this.state.scenario.height * TILE : GAME_H - 8 - MAP_Y } : null),
       off: () => this.phone.active || !!this.film || !!this.state.scenario.tutorial,
     });
   }
+
+  /** The arrow on the edge of the side panel that hides it, and brings it back from the edge of the screen. */
+  private panelTab: { hide: Button; back: Button } | null = null;
+
+  private buildPanelTab() {
+    this.panelTab = null;
+    // a finger can't drag the larger map here (a phone has its own view), and a lesson needs the panel
+    if (this.film || touching() || this.state.scenario.tutorial) return;
+    const tab = (x: number, label: string, to: boolean) => {
+      const b = makeButton(this, x, MAP_Y + 300, 24, 52, label, () => {
+        setPanelHidden(to);
+        this.drawPanelTab();
+      }, { fontSize: 20 }).setDepth(49);
+      this.zoom.over.add(b);
+      return b;
+    };
+    this.panelTab = { hide: tab(PANEL_X - 18, '>', true), back: tab(GAME_W - 26, '<', false) };
+    this.drawPanelTab();
+  }
+
+  private drawPanelTab() {
+    this.panelTab?.hide.setVisible(!this.panelAway() && !this.phone?.active);
+    this.panelTab?.back.setVisible(this.panelAway());
+  }
+
+  /** Whether the side panel is hidden now. It comes back while something is asked there, and while the whole map has to be seen, as when someone talks. */
+  private panelAway = () => !!this.panelTab && getPanelHidden() && !this.phone?.active && !this.dialogResolve && this.mode !== 'over' && this.mode !== 'endWarning';
 
   /** Bring tiles into view, on a phone or on a map that is zoomed in. */
   private show(tiles: Point[], margin = 1) {
@@ -3185,10 +3217,9 @@ export class BattleScene extends Phaser.Scene {
     words.destroy();
     const h = touching() ? 48 : 38;
     // on the unit's right, unless that hides whom it can strike or where it can work
-    const sc = this.state.scenario;
     this.zoom.reveal([d]);
     const seen = (t: Point) => this.zoom.onScreen(t.x, t.y);
-    const spots = besideTile(seen(d), w, items.length * (h + 4), { x: MAP_X, y: MAP_Y, w: sc.width * TILE, h: sc.height * TILE }, 32);
+    const spots = besideTile(seen(d), w, items.length * (h + 4), this.zoom.pane(), 32);
     const place = (list: { x: number; y: number }[], worth: number) => list.map((t) => ({ x: seen(t).x + seen(t).w / 2, y: seen(t).y + seen(t).h / 2, worth }));
     const needed = place(tiles, 25);
     const { x: mx, y: my, flipped } = spots[bestCorner(spots, needed, seen(d).w * 0.3)];
@@ -4210,10 +4241,8 @@ export class BattleScene extends Phaser.Scene {
     this.keyButton.setVisible(this.orderPlate.length > 0 && !this.film);
   }
 
-  /** Where the pointer is for the line: under the map it stays as it is when the map is brought closer. */
-  private overOrders(p: Phaser.Input.Pointer): Point | null {
-    return barUnder(this.state.scenario.height) === null ? this.underPointer(p) : { x: p.x, y: p.y };
-  }
+  /** Where the pointer is for the line, which stays as it is when the map is brought closer. */
+  private overOrders = (p: Phaser.Input.Pointer): Point => ({ x: p.x, y: p.y });
 
   private showPlans() {
     if (this.controllers[this.state.active] === 'human' && this.state.plans?.side !== this.state.active && !crabAlive(this.state) && !this.state.result) drawPlans(this.planArrows, this.state);
@@ -4632,7 +4661,7 @@ export class BattleScene extends Phaser.Scene {
     return {
       left: Math.max(MAP_X, view.left),
       right: Math.min(MAP_X + this.state.scenario.width * TILE, view.right),
-      top: Math.max(MAP_Y + this.ordersTo, view.top),
+      top: Math.max(MAP_Y, view.top) + this.ordersTo / this.cameras.main.zoom,
     };
   }
 
@@ -4662,14 +4691,14 @@ export class BattleScene extends Phaser.Scene {
     const waits = !isFinite(bannerMs(watching));
     const more = [this.skyNews, this.lesson ? null : lastTurns(this.state, this.onlyHuman()), waits ? (touching() ? 'Tap to go on' : 'Click or press Space to go on') : null].filter(Boolean);
     const label = `${this.turnLabel()}${isNight(this.state) ? ', night' : ''}  ·  ${sideIn(this.state.scenario, s).name}${this.film ? '' : `  ·  ${this.player ? 'Replay' : who}`}${more.map((m) => `\n${m}`).join('')}`;
-    const mapW = this.state.scenario.width * TILE;
-    const cy = MAP_Y + (this.state.scenario.height * TILE) / 2;
+    const { x: left, y: top, w: mapW, h: mapH } = this.zoom.pane();
+    const cy = top + mapH / 2;
     const high = 70 + 32 * more.length;
     const parts = this.phone.active
       ? this.phone.news(label, SIDE_COLORS[s].dark, high)
       : [
-          this.add.rectangle(MAP_X + mapW / 2, cy, mapW, high, SIDE_COLORS[s].dark, 0.85).setDepth(80),
-          this.add.text(MAP_X + mapW / 2, cy, label, { ...lettering(28, 'bold'), color: '#ffffff', align: 'center' }).setOrigin(0.5).setDepth(81),
+          this.add.rectangle(left + mapW / 2, cy, mapW, high, SIDE_COLORS[s].dark, 0.85).setDepth(80),
+          this.add.text(left + mapW / 2, cy, label, { ...lettering(28, 'bold'), color: '#ffffff', align: 'center' }).setOrigin(0.5).setDepth(81),
         ];
     // a long line is drawn smaller, never cut
     const words = parts[1] as Phaser.GameObjects.Text;

@@ -3,23 +3,34 @@ import { MAP_X, MAP_Y, TILE } from './theme';
 
 export interface Spot { x: number; y: number }
 export interface Size { width: number; height: number }
+/** The window on the screen that the map is seen through. */
+export interface Pane { x: number; y: number; w: number; h: number }
 
 /** The closest there is: a little help in a crowd, not another scale of the game. */
 export const CLOSEST = 2;
 
 /** The zoom after a turn of the wheel by `dy`, as the browser tells it. */
-export const turned = (z: number, dy: number): number => {
-  const to = Math.min(CLOSEST, Math.max(1, z * Math.exp(-Math.max(-100, Math.min(100, dy)) * 0.0015)));
-  return to < 1.02 ? 1 : to;
+export const turned = (z: number, dy: number, least = 1): number => {
+  const to = Math.min(CLOSEST, Math.max(least, z * Math.exp(-Math.max(-100, Math.min(100, dy)) * 0.0015)));
+  return to < least + 0.02 ? least : to;
 };
 
+/** The window at the usual size: the map itself, beside the side panel. */
+export const usual = (size: Size): Pane => ({ x: MAP_X, y: MAP_Y, w: size.width * TILE, h: size.height * TILE });
+
+/** The window while the side panel is hidden: as much of this room as the map fills at this zoom, so that nothing beside the map comes into view. */
+export const widened = (size: Size, room: { w: number; h: number }, z: number): Pane => ({ x: MAP_X, y: MAP_Y, w: Math.min(room.w, size.width * TILE * z), h: Math.min(room.h, size.height * TILE * z) });
+
+/** The zoom at which the map is as wide as the room. */
+export const filling = (size: Size, room: { w: number }): number => Math.max(1, room.w / (size.width * TILE));
+
 /** The middle of the window that the map is seen through, on the screen. */
-export const middleOf = (size: Size): Spot => ({ x: MAP_X + (size.width * TILE) / 2, y: MAP_Y + (size.height * TILE) / 2 });
+export const middleOf = (size: Size, { x, y, w, h }: Pane = usual(size)): Spot => ({ x: x + w / 2, y: y + h / 2 });
 
 /** The nearest to `at` that the middle of the view can be. Units reach a little over the top and the left edge of the map, so the view does too. */
-export function keepIn(at: Spot, z: number, size: Size): Spot {
+export function keepIn(at: Spot, z: number, size: Size, pane = usual(size)): Spot {
   const more = Math.min(1, (z - 1) * 4);
-  const [w, h] = [(size.width * TILE) / 2 / z, (size.height * TILE) / 2 / z];
+  const [w, h] = [pane.w / 2 / z, pane.h / 2 / z];
   const fit = (v: number, from: number, to: number, half: number) => (to - from <= 2 * half ? (from + to) / 2 : Math.min(to - half, Math.max(from + half, v)));
   return {
     x: fit(at.x, MAP_X - 16 * more, MAP_X + size.width * TILE + 4 * more, w),
@@ -28,22 +39,22 @@ export function keepIn(at: Spot, z: number, size: Size): Spot {
 }
 
 /** The place on the map under a place on the screen, with the view's middle at `at`. */
-export const underneath = (p: Spot, at: Spot, z: number, size: Size): Spot => {
-  const m = middleOf(size);
+export const underneath = (p: Spot, at: Spot, z: number, size: Size, pane = usual(size)): Spot => {
+  const m = middleOf(size, pane);
   return { x: at.x + (p.x - m.x) / z, y: at.y + (p.y - m.y) / z };
 };
 
 /** The view's middle that keeps what is under the mouse there, when the zoom goes from `z` to `to`. */
-export function zoomedAt(p: Spot, at: Spot, z: number, to: number, size: Size): Spot {
-  const spot = underneath(p, at, z, size);
-  const m = middleOf(size);
-  return keepIn({ x: spot.x - (p.x - m.x) / to, y: spot.y - (p.y - m.y) / to }, to, size);
+export function zoomedAt(p: Spot, at: Spot, z: number, to: number, size: Size, pane = usual(size)): Spot {
+  const spot = underneath(p, at, z, size, pane);
+  const m = middleOf(size, pane);
+  return keepIn({ x: spot.x - (p.x - m.x) / to, y: spot.y - (p.y - m.y) / to }, to, size, pane);
 }
 
 /** The view's middle, moved no more than it takes to have these tiles in view. If there is no room for them all, the first one. */
-export function showing(tiles: Spot[], at: Spot, z: number, size: Size, margin = 0.5): Spot {
+export function showing(tiles: Spot[], at: Spot, z: number, size: Size, pane = usual(size), margin = 0.5): Spot {
   if (!tiles.length) return at;
-  const [w, h] = [(size.width * TILE) / 2 / z, (size.height * TILE) / 2 / z];
+  const [w, h] = [pane.w / 2 / z, pane.h / 2 / z];
   const box = (list: Spot[]) => {
     const [xs, ys] = [list.map((t) => t.x), list.map((t) => t.y)];
     return { l: MAP_X + (Math.min(...xs) - margin) * TILE, r: MAP_X + (Math.max(...xs) + 1 + margin) * TILE, t: MAP_Y + (Math.min(...ys) - margin) * TILE, b: MAP_Y + (Math.max(...ys) + 1 + margin) * TILE };
@@ -52,7 +63,7 @@ export function showing(tiles: Spot[], at: Spot, z: number, size: Size, margin =
   if (b.r - b.l > 2 * w || b.b - b.t > 2 * h) b = box(tiles.slice(0, 1));
   const x = Math.max(b.r - w, Math.min(b.l + w, at.x));
   const y = Math.max(b.b - h, Math.min(b.t + h, at.y));
-  return keepIn({ x, y }, z, size);
+  return keepIn({ x, y }, z, size, pane);
 }
 
 /** The half of a map `width` tiles wide with the fewer of these columns in it, for a box that would cover them: the right one if they are even. */

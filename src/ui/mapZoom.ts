@@ -1,8 +1,9 @@
 // The mouse wheel on a computer brings the map of a battle closer, up to twice its size, and a drag moves it. The side panel, the bars
-// and the boxes stay as they are. At the usual size there is one camera, as if this file were not here. A phone has its own way (phoneView.ts).
+// and the boxes stay as they are. While the side panel is hidden the map fills
+// its room as well, and is never smaller than that. At the usual size there is one camera, as if this file were not here. A phone has its own way (phoneView.ts).
 
 import * as Phaser from 'phaser';
-import { keepIn, middleOf, showing, type Size, type Spot, turned, underneath, zoomedAt } from './mapView';
+import { filling, keepIn, middleOf, type Pane, showing, type Size, type Spot, turned, underneath, usual, widened, zoomedAt } from './mapView';
 import { GAME_H, GAME_W, MAP_X, MAP_Y, TILE } from './theme';
 import { makeButton } from './widgets';
 
@@ -16,6 +17,8 @@ export interface ZoomHost {
   whole: () => boolean;
   /** Whether something lies over the map, or belongs to a place on it, that must not move now. */
   still: () => boolean;
+  /** How much room the map has while the side panel is hidden, or null while the panel is there. */
+  room: () => { w: number; h: number } | null;
   /** Whether it cannot be zoomed at all here. */
   off: () => boolean;
 }
@@ -37,6 +40,8 @@ export class MapZoom {
   /** Where the player was looking when the turn ended. */
   private left: Spot | null = null;
   private back: Phaser.GameObjects.Container | null = null;
+  /** The room that the cameras were made for. */
+  private made = '';
 
   constructor(private scene: Phaser.Scene, private host: ZoomHost) {
     this.home = this.at = middleOf(host.size);
@@ -55,24 +60,43 @@ export class MapZoom {
     return !!this.cams;
   }
 
-  /** Whether a place on the screen is in the window that the map is seen through. */
+  /** The least that the map is zoomed: as wide as its room. */
+  private get least() {
+    const room = this.host.off() ? null : this.host.room();
+    return room ? filling(this.host.size, room) : 1;
+  }
+
+  /** The zoom that the player chose, or the least there is. */
+  private get chosen() {
+    return Math.max(this.want, this.least);
+  }
+
+  /** The window that the map is seen through, on the screen. */
+  pane(z = this.chosen): Pane {
+    const room = this.host.off() ? null : this.host.room();
+    return room ? widened(this.host.size, room, z) : usual(this.host.size);
+  }
+
+  /** Whether a place on the screen is in that window. */
   private inside(p: Spot) {
-    const { width, height } = this.host.size;
-    return p.x >= MAP_X && p.y >= MAP_Y && p.x < MAP_X + width * TILE && p.y < MAP_Y + height * TILE;
+    const { x, y, w, h } = this.pane(this.z);
+    return p.x >= x && p.y >= y && p.x < x + w && p.y < y + h;
   }
 
   /** The place on the map under the mouse, or null beside the map. */
   under(p: Spot): Spot | null {
-    return this.inside(p) ? underneath(p, this.at, this.z, this.host.size) : null;
+    return this.inside(p) ? underneath(p, this.at, this.z, this.host.size, this.pane(this.z)) : null;
   }
 
   private wheel(p: Phaser.Input.Pointer, dy: number) {
     const { host } = this;
     if (!dy || host.off() || host.whole() || host.still() || !this.inside(p)) return;
-    const to = turned(this.want, dy);
-    if (to === this.want) return;
-    this.home = zoomedAt(p, this.at, this.z, to, host.size);
-    this.want = this.z = to;
+    const { least, chosen } = this;
+    const to = turned(chosen, dy, least);
+    if (to === chosen) return;
+    this.home = zoomedAt(p, this.at, this.z, to, host.size, this.pane(to));
+    this.want = to === least ? 1 : to;
+    this.z = to;
     this.at = this.home;
     this.held = null;
     this.left = null;
@@ -87,7 +111,9 @@ export class MapZoom {
 
   /** Whether the mouse is on the button that brings the whole map back. */
   private onButton(p: Spot) {
-    const right = MAP_X + this.host.size.width * TILE;
+    if (!this.back?.visible) return false;
+    const { x, w } = this.pane();
+    const right = x + w;
     return p.x >= right - 134 && p.x < right - 8 && p.y >= MAP_Y + 8 && p.y < MAP_Y + 40;
   }
 
@@ -97,7 +123,7 @@ export class MapZoom {
   }
 
   comeBack() {
-    if (this.left && this.want > 1) this.home = keepIn(this.left, this.want, this.host.size);
+    if (this.left && this.chosen > 1) this.home = keepIn(this.left, this.chosen, this.host.size, this.pane());
     this.left = null;
   }
 
@@ -110,7 +136,7 @@ export class MapZoom {
     if (!h.moved && Math.hypot(p.x - h.x, p.y - h.y) < 8) return false;
     h.moved = true;
     this.left = null;
-    this.home = this.at = keepIn({ x: h.home.x - (p.x - h.x) / this.z, y: h.home.y - (p.y - h.y) / this.z }, this.want, this.host.size);
+    this.home = this.at = keepIn({ x: h.home.x - (p.x - h.x) / this.z, y: h.home.y - (p.y - h.y) / this.z }, this.chosen, this.host.size, this.pane());
     return true;
   }
 
@@ -123,20 +149,20 @@ export class MapZoom {
 
   /** Bring tiles into view, with as little movement as it takes. */
   reveal(tiles: Spot[]) {
-    if (this.want > 1 && !this.held?.moved) this.home = showing(tiles, this.home, this.want, this.host.size);
+    if (this.chosen > 1 && !this.held?.moved) this.home = showing(tiles, this.home, this.chosen, this.host.size, this.pane());
   }
 
   /** A tile of the map, where it is on the screen, or will be in a moment. */
   onScreen(x: number, y: number): { x: number; y: number; w: number; h: number } {
-    const m = middleOf(this.host.size);
-    const z = this.want;
+    const z = this.chosen;
+    const m = middleOf(this.host.size, this.pane());
     return { x: m.x + (MAP_X + x * TILE - this.home.x) * z, y: m.y + (MAP_Y + y * TILE - this.home.y) * z, w: TILE * z, h: TILE * z };
   }
 
   /** The part of the map in view. */
   inView(): { left: number; top: number; right: number; bottom: number } {
-    const { width, height } = this.host.size;
-    const [w, h] = [(width * TILE) / 2 / this.want, (height * TILE) / 2 / this.want];
+    const pane = this.pane();
+    const [w, h] = [pane.w / 2 / this.chosen, pane.h / 2 / this.chosen];
     return { left: this.home.x - w, top: this.home.y - h, right: this.home.x + w, bottom: this.home.y + h };
   }
 
@@ -146,18 +172,22 @@ export class MapZoom {
       this.want = this.z = 1;
       return this.stop();
     }
-    const goal = host.whole() ? 1 : this.want;
+    const { least } = this;
+    const goal = host.whole() ? 1 : this.chosen;
     this.z += (goal - this.z) * 0.25;
     if (Math.abs(goal - this.z) < 0.004) this.z = goal;
     if (this.z === 1) return this.stop();
-    const to = keepIn(this.home, this.z, host.size);
-    this.at = this.held?.moved ? this.home : keepIn({ x: this.at.x + (to.x - this.at.x) * 0.25, y: this.at.y + (to.y - this.at.y) * 0.25 }, this.z, host.size);
+    const pane = this.pane(this.z);
+    const to = keepIn(this.home, this.z, host.size, pane);
+    this.at = this.held?.moved ? this.home : keepIn({ x: this.at.x + (to.x - this.at.x) * 0.25, y: this.at.y + (to.y - this.at.y) * 0.25 }, this.z, host.size, pane);
+    const room = JSON.stringify(host.room());
+    if (this.cams && this.made !== room) this.drop();
+    this.made = room;
     const { around, top } = (this.cams ??= this.start());
-    this.back?.setVisible(goal > 1 && !host.still());
+    this.back?.setVisible(goal > least && !host.still()).setX(pane.x + pane.w - MAP_X - host.size.width * TILE);
 
     const main = scene.cameras.main;
-    const { width, height } = host.size;
-    main.setViewport(MAP_X, MAP_Y, width * TILE, height * TILE).setZoom(this.z).centerOn(this.at.x, this.at.y);
+    main.setViewport(pane.x, pane.y, pane.w, pane.h).setZoom(this.z).centerOn(this.at.x, this.at.y);
     // who sees what
     const beside = around.reduce((ids, c) => ids | c.id, 0);
     const layers = new Set(host.layers());
@@ -174,21 +204,28 @@ export class MapZoom {
     const { width, height } = this.host.size;
     const [right, foot] = [MAP_X + width * TILE, MAP_Y + height * TILE];
     const part = (x: number, y: number, w: number, h: number) => scene.cameras.add(x, y, w, h).setScroll(x, y);
-    const around = [part(0, 0, GAME_W, MAP_Y), part(0, MAP_Y, MAP_X, GAME_H - MAP_Y), part(right, MAP_Y, GAME_W - right, GAME_H - MAP_Y)];
-    if (foot < GAME_H) around.push(part(MAP_X, foot, right - MAP_X, GAME_H - foot));
+    const around = [part(0, 0, GAME_W, MAP_Y), part(0, MAP_Y, MAP_X, GAME_H - MAP_Y)];
+    // while the side panel is hidden, no camera sees it, and so it takes no clicks either
+    const room = this.host.room();
+    if (!room) around.push(part(right, MAP_Y, GAME_W - right, GAME_H - MAP_Y));
+    if (foot < GAME_H && (!room || MAP_Y + room.h <= foot)) around.push(part(MAP_X, foot, right - MAP_X, GAME_H - foot));
     this.back = scene.add.container(0, 0, [makeButton(scene, right - 134, MAP_Y + 8, 126, 32, 'Whole map', () => (this.want = 1), { fontSize: 15 })]).setDepth(49);
     return { around, top: scene.cameras.add(0, 0, GAME_W, GAME_H) };
+  }
+
+  private drop() {
+    for (const c of this.cams ? [...this.cams.around, this.cams.top] : []) this.scene.cameras.remove(c);
+    this.cams = null;
+    this.back?.destroy();
+    this.back = null;
   }
 
   /** Back to the one camera. */
   private stop() {
     if (!this.cams) return;
     const { scene } = this;
-    for (const c of [...this.cams.around, this.cams.top]) scene.cameras.remove(c);
-    this.cams = null;
+    this.drop();
     this.held = null;
-    this.back?.destroy();
-    this.back = null;
     if (this.want === 1) this.home = middleOf(this.host.size);
     this.at = middleOf(this.host.size);
     for (const o of scene.children.list as Phaser.GameObjects.Graphics[]) o.cameraFilter = 0;

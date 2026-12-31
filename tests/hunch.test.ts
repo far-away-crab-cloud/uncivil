@@ -166,4 +166,25 @@ describe('A hunch', () => {
     expect(say('envelop', 0.9)).toMatch(/\(sure\)$/);
     expect(hunchLine(s, US, {} as Design)).toBeUndefined();
   });
+
+  it('is followed by what the other side is really about, for the reader alone', () => {
+    const s = battle(straight);
+    const mine = { hunch: { id: 'envelop', sure: 0.3, seen: {}, stood: {} } } as unknown as Design;
+    const theirs = (strategy?: Design['strategy']) => ({ plan: 'keep', main: null, go: false, tasks: {}, strategy }) as unknown as Design;
+    s.designs = { [THEM]: theirs({ id: 'counter', go: false, since: 1 }) };
+    expect(hunchLine(s, US, mine)).toMatch(new RegExp(`\\(a guess\\) : really - ${STRATEGIES.find((x) => x.id === 'counter')!.name}$`));
+    // whoever plays that side knows what he is about himself
+    expect(hunchLine(s, US, mine, true)).toMatch(/\(a guess\)$/);
+    s.designs = { [THEM]: theirs() };
+    expect(hunchLine(s, US, mine)).toMatch(/: really - hold the ground, no strategy$/);
+  });
+
+  it('is the same whatever the other side has really picked', () => {
+    const with_ = (id?: string) => {
+      const s = battle(hollow);
+      if (id) s.designs = { [THEM]: { turn: 0, plan: 'keep', main: null, go: false, tasks: {}, strategy: { id, go: false, since: 0 } } } as GameState['designs'];
+      return guess(s, US);
+    };
+    for (const { id } of STRATEGIES) expect(with_(id)).toEqual(with_());
+  });
 });

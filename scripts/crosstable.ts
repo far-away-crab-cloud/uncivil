@@ -10,6 +10,17 @@ export function outOfTen(scores: Scores, a: string, b: string): number | undefin
   return games ? (10 * ((one?.points ?? 0) + (two ? two.games - two.points : 0))) / games : undefined;
 }
 
+/** The scores of several tournaments as one. The same two may stand the other way round in another. */
+export function together(all: readonly Scores[]): Scores {
+  const out: Scores = {};
+  for (const [pair, { points, games }] of all.flatMap((s) => Object.entries(s))) {
+    const other = pair.split(' ').reverse().join(' ');
+    const [key, won] = out[other] ? [other, games - points] : [pair, points];
+    out[key] = { points: (out[key]?.points ?? 0) + won, games: (out[key]?.games ?? 0) + games };
+  }
+  return out;
+}
+
 /** Why two have not met: both only defend, one of them never fits this field, or nobody has played it yet. */
 export type Gap = 'defense' | 'ground' | 'open';
 export const GAPS: Record<Gap, { mark: string; says: string }> = {
