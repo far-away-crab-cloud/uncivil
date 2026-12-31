@@ -2,6 +2,16 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.58.0
+
+- **New battle: Hattin, 1187.** The whole army of the Kingdom of Jerusalem is on a dry plateau in July. The nearest water is at the springs of Hattin and in the Sea of Galilee, and Saladin is in front of both.
+- **Thirst.** A unit without water has less Nerve and does less damage, and still less after turn 5. A drop beside it shows it. Once it begins a turn beside a river, a brook or a lake, it has drunk and is as good as new.
+
+## 2.57.0
+
+- **New battle: Montgisard, 1177,** the first of the Crusades. King Baldwin of Jerusalem is sixteen, and has 375 knights against the whole army of Saladin, whose wings are just changing places. Both campaigns begin with it now.
+- **Saladin's flight ends it.** If the unit he leads himself is destroyed or routed, his army goes with him. He has to hold on until those who have gone to raid come back.
+
 ## 2.56.0
 
 - **A new era: the Crusades.** Saladin against Richard the Lionheart, with a campaign for each side: The Lionheart, and Horns of a Dilemma for Saladin. The first battle is Arsuf, 1191. More are to come.

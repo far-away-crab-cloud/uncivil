@@ -250,7 +250,7 @@ Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuiras
 
 ## 7. What only some units can do
 
-These rules are for kinds of unit, and of ground, that only some battles have. All but the last are in use in the ancient eras, and none in the Civil War. The table of [the ancient units](#19-the-ancient-units) says who has which.
+These rules are for kinds of unit, and of ground, that only some battles have. All but the last two are in use in the ancient eras, and none in the Civil War. The table of [the ancient units](#19-the-ancient-units) says who has which.
 
 1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
 2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.
@@ -261,6 +261,7 @@ These rules are for kinds of unit, and of ground, that only some battles have. A
 7. **Line relief.** A kind that fights in lines can, after moving, **Relieve** a unit of its own side beside it that fights in lines too and has less health: the two change places. The relieved unit may already have moved and attacked this turn. Neither can be routed. Both are done for the turn, and nobody attacks them for changing places.
 8. **Giving ground.** A kind that can give way in good order can, after moving, **Give ground**. It is then done for the turn. Until its side's next turn, an attack by an enemy beside it that meets its front does 40% less damage, and calls for no nerve check. It fires back as usual, and then steps back one tile, chosen as for a unit that is driven back ([morale](#morale)). The attacker goes after it, onto the tile it left, if he can stand there. This happens at every such attack in the turn. An attack at its side, from behind or from a distance is like any other, also where the unit turns to face it: what counts is the way it stood before, and so is every attack while it is pinned or stunned, stands behind works, or has no free tile to go to. A place its side has to keep, when it steps back from one, cannot be captured before the turn ends. The other side is not told that it is ready for this, and reads that it was driven back.
 9. **Shoot and ride back.** A kind that shoots from the saddle goes back to where it began the turn after an attack from more than 1 tile away, if it needed no more than half its Move to get there. The target answers before that, if it can reach it. Only the mounted bowmen of [the Crusades](#30-the-units-of-the-crusades) do it.
+10. **Thirst.** In a battle that says so, one army is without water. A unit of it that has begun 1 to 4 turns away from water is thirsty: 1 less Nerve, and 10% less damage. From the fifth such turn on it is parched: 2 less Nerve, and 20% less damage. The battle says how many of these turns the army has behind it when it begins. A unit that begins its turn on or beside a river, a brook, a ford or a lake has drunk: it has neither, and counts from nothing again.
 
 ## 8. Commanders
 
@@ -1361,6 +1362,7 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Ford | – | – | 2 | 2 | 3 |
 | Town | ★★★ | +1 | 1 | 1 | 1 |
 | Orchard | ★ | – | 1 | 2 | 2 |
+| Deep sand | – | – | 2 | 3 | 3 |
 | Marsh | – | – | 3 | – | – |
 | Objective | ★★ | – | 1 | 1 | 1 |
 
@@ -1370,6 +1372,19 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 
 | Commander | Known for | Their units | At |
 | --- | --- | --- | --- |
+| King Baldwin | Sixteen, and in front | +15% damage dealt | Montgisard |
+| Raynald of Châtillon | Fifteen years in a dungeon | +15% damage dealt | Montgisard |
+| Odo of Saint-Amand | Straight for the Sultan | +15% damage dealt | Montgisard |
+| Saladin | A thousand men in saffron | -15% damage taken | Montgisard |
+| Taqi al-Din | He rode at the Templars | +15% damage dealt | Montgisard |
+| Ivelin the Armenian | Ahead of everybody | +1 move | Montgisard |
+| King Guy | Three charges from the hill | -15% damage taken | Hattin |
+| Raymond of Tripoli | He got through | +1 move | Hattin |
+| Gerard de Ridefort | He never counted the enemy | +15% damage dealt | Hattin |
+| Raynald of Châtillon | Nothing to hope for | +15% damage dealt | Hattin |
+| Saladin | He could wait | -15% damage taken | Hattin |
+| Taqi al-Din | Between them and the spring | -15% damage taken | Hattin |
+| Gokbori | The Blue Wolf | +15% damage dealt | Hattin |
 | King Richard | The Lionheart | +15% damage dealt | Arsuf |
 | Garnier de Nablus | It must be endured | -15% damage taken | Arsuf |
 | Robert de Sablé | Always in the van | -15% damage taken | Arsuf |
@@ -1385,7 +1400,13 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 
 | Battle | First | Turns | Time runs out | Goals | Breaks below |
 | --- | --- | --- | --- | --- | --- |
+| Montgisard | Crusader | 10 | Ayyubid | Crusader: take Montgisard; Ayyubid: take The road to Ascalon | Crusader 20%, Ayyubid 20% |
+| Hattin | Crusader | 12 | Ayyubid | Crusader: take The springs of Hattin or Tiberias; Ayyubid: take  | Crusader 20%, Ayyubid 20% |
 | Arsuf | Ayyubid | 12 | Ayyubid | Crusader: hold Arsuf and Saladin's hillock; Ayyubid: take The baggage | Crusader 20%, Ayyubid 20% |
+
+**Montgisard.** The battle is over at once if the Sultan's Guard, which Saladin leads himself, is destroyed or routed. Six units of his horsemen are not ready on turn 1: they do not strike back, and lose that turn.
+
+**Hattin.** The Crusaders are [thirsty](#7-what-only-some-units-can-do) from the start, and parched from turn 5. They win with either of the two places. Some brush between the armies is on fire on turn 1.
 
 **Arsuf.** The Crusaders have to hold Arsuf and Saladin's hillock at once. Saladin's army cannot break until one of the two has begun to be taken ([chapter 10](#10-winning)).
 
@@ -1393,6 +1414,8 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 
 | Battle | Veterans | Green |
 | --- | --- | --- |
+| Montgisard | Knights Templar (+1); The Sultan's Guard (+1); Mamluks in Saffron (+1) | Horsemen of Egypt, First (−1); Horsemen of Egypt, Second (−1); Horsemen of Egypt, Third (−1); Horsemen of Egypt, Fourth (−1) |
+| Hattin | Knights Templar (+1); Knights Hospitaller (+1); Taqi al-Din's Horsemen (+1); The Sultan's Guard (+1); Royal Mamluks (+1) | Volunteers on Foot (−1); Volunteers (−1) |
 | Arsuf | Richard's Household Knights (+1); Taqi al-Din's Yellow Banners (+1); The Sultan's Guard (+1); Royal Mamluks (+1) | – |
 
 # The rest

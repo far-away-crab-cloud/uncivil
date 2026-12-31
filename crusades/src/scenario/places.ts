@@ -2,8 +2,18 @@
 import type { Place } from '../../../uncivil/src/scenario/places';
 import { BATTLES } from './index';
 
+const M = 'montgisard-1177';
+const H = 'hattin-1187';
 const A = 'arsuf-1191';
 const PLACES: { id: string; name: string; labels?: string[]; where: string; about: string; page: string; own: boolean; on: string }[] = [
+  { id: 'montgisard', name: 'Montgisard', where: 'Probably the hill of Gezer, five miles south-east of Ramla', on: M,
+    about: 'Nobody knows for certain where it was. The likeliest place is the hill of Gezer, which had been a city for three thousand years by then, and was given to King Solomon as a wedding present, says the Bible. In 1177 there was a small castle on it. The ruins of the old city have been dug up since 1902.', page: 'Gezer', own: true },
+  { id: 'cane-marsh', name: "The Starlings' Marsh", labels: ['The reeds'], where: 'Twelve miles or more south of the battlefield', on: M,
+    about: "William of Tyre calls it the cane brake of the starlings. The chase ended here when it got dark. Saladin's men had thrown their armor into the reeds, so that nobody should have it. The victors came back the next day and fished it out. Where the marsh was is not known. The map of the battle has reeds much nearer, by the stream.", page: 'Battle_of_Montgisard', own: false },
+  { id: 'horns-of-hattin', name: 'Horns of Hattin', labels: ['The Horns of Hattin'], where: 'Five miles west of the Sea of Galilee', on: H,
+    about: 'An old volcano with two low peaks, the Horns, and between them the hollow where its crater was. The army of the Kingdom ended up here in July 1187. Saladin had a small dome built on it afterward to give thanks for his victory. Some of its foundations are still there. The view over the lake is very good, which was of no help.', page: 'Horns_of_Hattin', own: true },
+  { id: 'tiberias', name: 'Tiberias', where: 'On the western shore of the Sea of Galilee', on: H,
+    about: "A Roman town with hot springs, named for the Emperor Tiberius. In 1187 it belonged to Count Raymond's wife, Eschiva. Saladin took the town in an hour, and she held out in the castle by the lake. After Hattin she surrendered, and he let her go to Tripoli with everything she owned. It is on the map of the battle nearer than it is.", page: 'Tiberias', own: true },
   { id: 'arsuf', name: 'Arsuf', where: 'On the coast, ten miles north of Tel Aviv', on: A,
     about: 'A Greek town, Apollonia, long before it was a fortress on a cliff above the sea. In 1191 its walls were down: Saladin had them pulled to pieces so that nobody could use them. The castle whose ruins stand there now was built fifty years later, and lasted 24 years. The moat and thousands of stone balls are still there.', page: 'Apollonia–Arsuf', own: true },
   { id: 'wood-of-arsuf', name: 'Wood of Arsuf', where: 'It ran along the plain, a few miles from the sea', on: A,
@@ -26,5 +36,5 @@ export function everyPlace(): Place[] {
 export const captionOf = (p: Place): string => p.name;
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { [A]: 'arsuf' };
+const FACE: Record<string, string> = { [M]: 'montgisard', [H]: 'horns-of-hattin', [A]: 'arsuf' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);

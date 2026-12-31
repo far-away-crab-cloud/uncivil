@@ -84,9 +84,9 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
   - Sources first: who was to blame is still argued about (Raglan, Airey, Nolan, Lucan, Cardigan).
   - Its front pages in the look of the paper prints and wood engravings of the time (the Illustrated London News), as a trial: if it does not work, they go back to the look of the others. The battle itself is big-head pixel art, as everywhere.
   - Russians, Cossacks, hussars and horse artillery are there from Austerlitz, and works and rifles from the Civil War. New are the British and the Turks, the uniforms of 1854, the people, the map, and a crab.
-- [ ] **The Crusades** (`crusades/`): Saladin against Richard the Lionheart, with a campaign for each side; Saladin's is **Horns of a Dilemma**. Built one battle at a time. Arsuf (1191) is in.
-  - Then, in the order they were fought: Montgisard (1177), Hattin (1187), Jerusalem (1187, defended by Balian of Ibelin), Acre (1189-91), Arsuf, Jaffa (1192).
-  - What each needs: thirst for Hattin, which is hard to make fun for both sides; a gate and a relief army for Acre, where the besiegers were besieged, and with them the siege strategies not built yet.
+- [ ] **The Crusades** (`crusades/`): Saladin against Richard the Lionheart, with a campaign for each side; Saladin's is **Horns of a Dilemma**. Built one battle at a time. Montgisard (1177), Hattin (1187) and Arsuf (1191) are in.
+  - Then, in the order they were fought: Jerusalem (1187, defended by Balian of Ibelin), Acre (1189-91), Jaffa (1192).
+  - What they need: a gate and a relief army for Acre, where the besiegers were besieged, and with them the siege strategies not built yet.
   - The chronicles of both sides exaggerate the size of armies: the notes say so. The killing of the prisoners at Acre is told plainly.
   - The jokes are about commanders and their egos, never about anybody's faith (HUMOR.md).
 - [ ] **Japan, right after the Crusades**: the lead up to 1600, and how there came to be a shogun again. One campaign of three men, Nobunaga, Hideyoshi and Ieyasu, from the last Ashikaga shogun, driven out in 1573, to Ieyasu, named shogun in 1603.

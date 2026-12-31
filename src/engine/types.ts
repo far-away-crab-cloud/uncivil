@@ -117,6 +117,8 @@ export interface Unit {
   under?: string;
   /** It has attacked on this turn of its side's, so its wounded cannot be tended until the next. */
   fired?: boolean;
+  /** Turns it has begun away from water, in a battle where its army has none (thirst.ts). Missing once it has drunk. */
+  dry?: number;
   /** An ambulance has tended it on this turn of its side's: a second one cannot. */
   nursed?: boolean;
   /** An ambulance: the strength (0-100 for a whole unit) it has brought back to the wounded so far. */
@@ -454,6 +456,8 @@ export interface Scenario {
   oldShower?: boolean;
   /** A replay from when a fire in the barracks spread at the start of the fort's turn, in the rain too, and rain did not stop hot shot (before 0.6.22). */
   oldBlaze?: boolean;
+  /** An army without water: `side`, the turns without that it has behind it when it comes onto the field, and wells to drink at besides the rivers and lakes (thirst.ts). */
+  thirst?: { side: Side; dry: number; wells?: Point[] };
   /** Tiles that are on fire when the battle starts. */
   startFires?: Point[];
   /**

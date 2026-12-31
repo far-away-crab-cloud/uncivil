@@ -2,9 +2,10 @@
 // where each came from. The sheets that every era has one of are joined by game/art/join.py.
 export const MOMENTS: Record<string, string> = {
   'crusader-victory': new URL('../assets/scenes/crusader-victory.png', import.meta.url).href,
+  'kingdom-victory': new URL('../assets/scenes/kingdom-victory.png', import.meta.url).href,
   'ayyubid-victory': new URL('../assets/scenes/ayyubid-victory.png', import.meta.url).href,
 };
-export const MEDAL_ORDER = ['arsuf-1191'];
+export const MEDAL_ORDER = ['montgisard-1177', 'hattin-1187', 'arsuf-1191'];
 export const CAMPAIGN_MEDAL_ORDER = ['lionheart', 'saladin'];
 
 /** The sheet of the big heads, and what tells it from those of the other eras (`of` in ui/armySets.ts). */

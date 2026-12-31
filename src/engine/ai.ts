@@ -56,6 +56,7 @@ import { planOf, scout, tellsPlans } from './plans';
 import type { AIOrder, GameState, Objective, Point, Side, Terrain, Unit, UnitPlan, UnitType } from './types';
 import { planAttacks, type Attacks } from './attacks';
 import { attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, outlook, relief, strikes, together, whim } from './targets';
+import { drinksAt, thirstOf } from './thirst';
 import { ablazeAt } from './wildfire';
 import { aidFor, aidLeft, getsDown, mineReady, ramTiles, tilesWithin, wallLeft, workTiles } from './works';
 import { otherSide } from './sides';
@@ -912,7 +913,9 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
 
   // under the Ammunition rule, one that is running out wants to be beside a wagon when its next turn starts
   const volleys = volleysLeft(state, u);
-  const thirst = volleys === null || volleys > 2 ? 0 : [7, 3, 1][volleys];
+  const short = volleys === null || volleys > 2 ? 0 : [7, 3, 1][volleys];
+  // and one without water wants to begin its next turn beside some
+  const thirst = [0, 2, 4][thirstOf(u)];
 
   // a fight to the end that has gone on far too long: stop minding what it costs
   const last = state.scenario.annihilation;
@@ -995,7 +998,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     if (tile.x !== u.x || tile.y !== u.y) pos -= mineRisk(state, u, tile) * stats.value * 0.7;
     if (terrainAt(state, tile.x, tile.y) === 'crater') pos -= 3; // a trap
     if (ablazeAt(state, tile)) pos -= 8; // get out of the fire
-    if (thirst && besideOrdnance(state, u.side, tile)) pos += thirst;
+    if (short && besideOrdnance(state, u.side, tile)) pos += short;
+    if (thirst && drinksAt(state, tile)) pos += thirst;
     if (holding && stars < coverHere) pos -= (coverHere - stars) * COVER_KEPT;
 
     if (anchor) {

@@ -2,6 +2,7 @@ import { NEWS } from '@setting/scenario/news';
 import { BAYONET, isOut, resupply, spendVolley, withOrdnance } from './ammo';
 import { ATTACK_BONUS, careerFactor, chargeOf, DEFEND_BONUS, hasBonus, moveOf, standsFirm } from './bonus';
 import { qualityWith, veteranFactor } from './veterans';
+import { drink, dryAtFirst, THIRST_CUT, thirstOf } from './thirst';
 import { GIVE_CUT, giveGround, givesTo, gotAway, hasMorale, leadNews, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
 import { beginErrand, marchErrands } from './errand';
 import { angleAsItStands, angleDamage, angleOf, faceAll, faceAtFirst, guardsFace, meetAttack, meetsPikes } from './facing';
@@ -62,6 +63,7 @@ export function parseMap(scenario: Scenario): Terrain[][] {
 
 function makeUnit(spec: UnitSpec, scenario: Scenario): Unit {
   const quality = qualityWith(scenario, spec);
+  const dry = dryAtFirst(scenario.thirst, spec.side);
   return {
     id: spec.id,
     side: spec.side,
@@ -73,6 +75,7 @@ function makeUnit(spec: UnitSpec, scenario: Scenario): Unit {
     hp: spec.hp ?? 100,
     start: spec.hp ?? 100,
     ...(quality && { quality }),
+    ...(dry && { dry }),
     ...(spec.under && { under: spec.under }),
     ...(spec.carries && { carries: spec.carries }),
     ...(spec.people && { people: spec.people }),
@@ -669,6 +672,7 @@ export function computeDamage(
     (attacker.side === state.active ? angleDamage(state, attacker, defender) : 1) * // an attack, not the fire that answers one
     (isDownhill(state, attacker, defender) ? 1 + DOWNHILL : 1) *
     veteranFactor(state, attacker, defender) *
+    (1 - THIRST_CUT[thirstOf(attacker)]) *
     (isOut(state, attacker) ? BAYONET : 1) *
     (chargeSpent(state, attacker) ? CHARGE_SPENT : 1) *
     (1 + chargeBonus(state, attacker, defender)) *
@@ -1260,6 +1264,7 @@ export function endTurn(state: GameState): TurnStartInfo {
       beginErrand(state, u);
       u.moved = u.acted = !!u.stunned || takesNoOrders(state, u);
       resupply(state, u);
+      drink(state, u);
       delete u.fired;
       delete u.nursed;
       delete u.yields;
