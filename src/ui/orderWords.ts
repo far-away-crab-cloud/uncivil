@@ -114,13 +114,18 @@ export function orderLine(state: GameState, side: Side, design: Design, foe = fa
   return `${sideIn(state.scenario, side).name} commander: ${about}${groups.length ? ` (${groups.map((g) => g.says).join(', ')})` : ''}`;
 }
 
-/** What he thinks the other side is doing, right or wrong, and how sure he is of it. Nothing if he has no idea. */
-export function hunchLine(state: GameState, side: Side, design: Design): string | undefined {
+/**
+ * What he thinks the other side is doing, right or wrong, and how sure he is of it, and after it what that side is really about, where a computer leads it.
+ * That is for whoever reads it: the general himself never learns it (hunch.ts goes by the signs on the map). Nothing if he has no idea.
+ */
+export function hunchLine(state: GameState, side: Side, design: Design, reader = false): string | undefined {
   const says = HUNCHES[design.hunch?.id ?? '']?.says;
   if (!says) return undefined;
-  const [foe, { sure }] = [otherSide(side), design.hunch!];
-  const are = oneOrManyIn(state.scenario, foe, 'is', 'are');
-  return `Thinks ${sideIn(state.scenario, foe).they} ${are} ${are === 'is' ? says.replace('their', 'its') : says} (${sure < 0.5 ? 'a guess' : sure < 0.8 ? 'fairly sure' : 'sure'})`;
+  const [other, { sure }] = [otherSide(side), design.hunch!];
+  const theirs = reader ? undefined : state.designs?.[other];
+  const really = theirs ? ` : really - ${STRATEGIES.find((s) => s.id === theirs.strategy?.id)?.name ?? `${orderParts(state, theirs).about}, no strategy`}` : '';
+  const are = oneOrManyIn(state.scenario, other, 'is', 'are');
+  return `Thinks ${sideIn(state.scenario, other).they} ${are} ${are === 'is' ? says.replace('their', 'its') : says} (${sure < 0.5 ? 'a guess' : sure < 0.8 ? 'fairly sure' : 'sure'})${really}`;
 }
 
 /** Where each group stands in the line as it is written, which may run over several rows: its row, and from which letter to which. */
@@ -175,5 +180,5 @@ export function marksOf(state: GameState, side: Side, foe = false): { line: stri
     const foe = state.units.find((e) => e.id === design.targets?.[m.unit.id]);
     if (foe) m.target = { x: foe.x, y: foe.y };
   }
-  return { line: orderLine(state, side, design, foe), thinks: hunchLine(state, side, design), groups: orderParts(state, design, foe).groups, marks };
+  return { line: orderLine(state, side, design, foe), thinks: hunchLine(state, side, design, foe), groups: orderParts(state, design, foe).groups, marks };
 }

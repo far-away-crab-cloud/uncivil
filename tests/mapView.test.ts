@@ -1,6 +1,6 @@
 // The map of a battle brought closer with the mouse wheel.
 import { describe, expect, it } from 'vitest';
-import { CLOSEST, emptierSide, inSight, keepIn, sideBySide, middleOf, showing, turned, underneath, zoomedAt } from '../src/ui/mapView';
+import { CLOSEST, emptierSide, filling, inSight, keepIn, sideBySide, middleOf, showing, turned, underneath, widened, zoomedAt } from '../src/ui/mapView';
 import { MAP_X, MAP_Y, TILE } from '../src/ui/theme';
 
 const size = { width: 22, height: 15 };
@@ -43,6 +43,38 @@ describe('zooming with the wheel', () => {
     expect(seen({ x: 18, y: 12 }, to, 2) && seen({ x: 16, y: 11 }, to, 2)).toBe(true);
     // no room for both: the first
     expect(seen({ x: 21, y: 14 }, showing([{ x: 21, y: 14 }, { x: 0, y: 0 }], at, 2, size), 2)).toBe(true);
+  });
+});
+
+describe('the map while the side panel is hidden', () => {
+  const room = { w: 1264, h: 660 };
+  const least = filling(size, room);
+
+  it('is as wide as its room, and no smaller', () => {
+    expect(size.width * TILE * least).toBeCloseTo(room.w);
+    expect(widened(size, room, least)).toEqual({ x: MAP_X, y: MAP_Y, ...room });
+    expect(turned(least, 100, least)).toBe(least);
+    expect(turned(least, -100, least)).toBeGreaterThan(least);
+  });
+
+  it('shows nothing beside the map, at any zoom on the way there', () => {
+    for (const z of [1, 1.1, least, 2])
+      for (const x of [-9999, 9999]) {
+        const pane = widened(size, room, z);
+        const at = keepIn({ x, y: 0 }, z, size, pane);
+        expect(at.x + pane.w / 2 / z).toBeLessThanOrEqual(MAP_X + size.width * TILE + 4.01); // the panel begins at 8
+        expect(at.x - pane.w / 2 / z).toBeGreaterThanOrEqual(MAP_X - 16.01);
+      }
+  });
+
+  it('has every corner of the map within reach', () => {
+    const pane = widened(size, room, least);
+    for (const [x, y] of [[0, 0], [21, 0], [0, 14], [21, 14]]) {
+      const at = showing([{ x, y }], keepIn({ x: 500, y: 380 }, least, size, pane), least, size, pane);
+      const t = tile(x, y);
+      expect(Math.abs(t.x - at.x) + TILE / 2).toBeLessThanOrEqual(pane.w / 2 / least + 0.01);
+      expect(Math.abs(t.y - at.y) + TILE / 2).toBeLessThanOrEqual(pane.h / 2 / least + 0.01);
+    }
   });
 });
 

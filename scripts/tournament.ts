@@ -6,6 +6,7 @@
 //   --only=flank,middle,envelop        -> only these strategies
 //   --write       put the sheet into STRATEGIES.md; --empty does that without playing
 //   --json=file   the scores in a file as well
+//   --from=a,b    play nothing: put the scores in these files together, such as those of two fields, and write the sheet into STRATEGIES.md
 //   --qualify=4   games in which a strategy has to show that it is picked on this field at all
 //
 // On GitHub: .github/workflows/tournament.yml. The numbers say how good the computer is with a strategy here, not how good it was in history.
@@ -24,7 +25,7 @@ import { otherSide, SIDES } from '../src/engine/sides';
 import { STRATEGIES } from '../src/engine/strategies';
 import type { Objective, Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
 import { ROSTER_ORDER } from '@setting/units';
-import { type Gap, GAPS, sheet, type Scores } from './crosstable';
+import { type Gap, GAPS, sheet, together, type Scores } from './crosstable';
 
 /** No strategy at all: what everybody else is measured against. */
 const NONE = 'none';
@@ -154,6 +155,12 @@ async function lead() {
   const only = option('only')?.split(',');
   const bothDefend = (a: string, b: string) => planOf(a) === 'keep' && planOf(b) === 'keep';
   if (args.includes('--empty')) return write(sheet(Object.fromEntries(STRATEGIES.map((s) => [s.id, nameOf(s)])), {}, (a, b) => (bothDefend(a, b) ? 'defense' : 'open')));
+  const files = option('from')?.split(',').map((f) => JSON.parse(readFileSync(f, 'utf8')) as { fit: string[]; scores: Scores });
+  if (files) {
+    const all = Object.fromEntries([...STRATEGIES.map((s) => [s.id, nameOf(s)]), [NONE, 'no strategy']]);
+    const played = new Set(files.flatMap((f) => f.fit));
+    return write(sheet(all, together(files.map((f) => f.scores)), (a, b) => (bothDefend(a, b) ? 'defense' : played.has(a) && played.has(b) ? 'open' : 'ground')));
+  }
   const asked = STRATEGIES.filter((s) => s.plan !== 'fight' && (!only || only.includes(s.id)));
 
   // first whether each one is picked here at all: one that never fits this ground would only be no strategy under another name

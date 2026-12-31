@@ -387,6 +387,16 @@ export function setScreenShake(on: boolean) {
   keep('screenShake', on);
 }
 
+/** Whether the side panel of a battle is hidden, for more of the map (its arrow, on a computer). */
+let panelHidden = false;
+
+export const getPanelHidden = (): boolean => panelHidden;
+
+export function setPanelHidden(on: boolean) {
+  panelHidden = on;
+  keep('panelHidden', on);
+}
+
 /** Skip historical notes: historical mode still shows where units really went, without the explanations. */
 let skipNotes = false;
 
@@ -510,6 +520,7 @@ export function reloadOptions() {
   skipDialog = flag('skipDialog', false);
   skipNotes = flag('skipNotes', false);
   screenShake = flag('screenShake', true);
+  panelHidden = flag('panelHidden', false);
   dialogSeconds = typeof kept.dialogSeconds === 'number' ? halfSeconds(kept.dialogSeconds) : 4;
   turnSpeed = kept.turnSpeed === 'fast' || kept.turnSpeed === 'instant' ? kept.turnSpeed : 'normal';
   bannerTime = asBannerTime(kept.bannerTime);
