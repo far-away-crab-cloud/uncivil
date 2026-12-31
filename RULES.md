@@ -1618,6 +1618,7 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Rice paddy | – | – | 2 | 3 |
 | Mountain | – | – | – | – |
 | Ravine | ★ | – | 2 | – |
+| Bog | – | – | 3 | – |
 | Objective | ★★ | – | 1 | 1 |
 
 ## 38. The commanders of Japan
@@ -1650,6 +1651,28 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Baba Nobuharu | Last to leave | -15% damage taken | Nagashino |
 | Yamagata Masakage | The red armor | +15% damage dealt | Nagashino |
 | Naito Masatoyo | All the same | +15% damage dealt | Nagashino |
+| Hashiba Hideyoshi | His great chance | +15% damage dealt | Yamazaki |
+| Kuroda Kanbei | Thought of it before | -15% damage taken | Yamazaki |
+| Takayama Ukon | His own doorstep | -15% damage taken | Yamazaki |
+| Ikeda Tsuneoki | For his foster brother | +15% damage dealt | Yamazaki |
+| Saito Toshimitsu | Too late to stop | +15% damage dealt | Yamazaki |
+| Mimaki Kaneaki | Get away, my lord | -15% damage taken | Yamazaki |
+| Tokugawa Ieyasu | Had waited for this | +15% damage dealt | Nagakute |
+| Ii Naomasa | The red devils | +15% damage dealt | Nagakute |
+| Sakakibara Yasumasa | Before breakfast | +15% damage dealt | Nagakute |
+| Niwa Ujishige | Not past here | -15% damage taken | Nagakute |
+| Mori Nagayoshi | The Demon | +15% damage dealt | Nagakute |
+| Hori Hidemasa | Let them come close | -15% damage taken | Nagakute |
+| Tokugawa Ieyasu | Has waited longer than this | -15% damage taken | Sekigahara |
+| Fukushima Masanori | The first spear | +15% damage dealt | Sekigahara |
+| Ii Naomasa | The red devils | +15% damage dealt | Sekigahara |
+| Kuroda Nagamasa | For Ishida in person | +15% damage dealt | Sekigahara |
+| Honda Tadakatsu | Never been wounded | -15% damage taken | Sekigahara |
+| Ishida Mitsunari | Everything on the list | -15% damage taken | Sekigahara |
+| Shima Sakon | His voice alone | +15% damage dealt | Sekigahara |
+| Shimazu Yoshihiro | We fight our own battle | -15% damage taken | Sekigahara |
+| Ukita Hideie | For Hideyoshi's son | -15% damage taken | Sekigahara |
+| Otani Yoshitsugu | Knew it, and came | -15% damage taken | Sekigahara |
 
 ## 39. The battles of Japan
 
@@ -1658,12 +1681,27 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Okehazama | Oda | 12 | Imagawa | Oda: take Yoshimoto's Camp; Imagawa: take Nakajima Fort | Oda 20%, Imagawa 20% |
 | Mikatagahara | Tokugawa | 12 | Takeda | Tokugawa: take Hoda Slope; Takeda: take Hamamatsu Castle | Tokugawa 20%, Takeda 20% |
 | Nagashino | Oda | 12 | Oda | Oda: hold Tobigasu and Katsuyori's Camp; Takeda: hold Nagashino Castle and Nobunaga's Camp | Oda 20%, Takeda 20% |
+| Yamazaki | Hashiba | 12 | Akechi | Hashiba: take Gobozuka; Akechi: hold Yamazaki and Mount Tennozan | Hashiba 20%, Akechi 20% |
+| Nagakute | Tokugawa | 12 | Hashiba | Tokugawa: take Nagakute; Hashiba: hold Iwasaki Castle and Fujigane Hill | Tokugawa 20%, Hashiba 20% |
+| Sekigahara | East | 14 | West | East: take Mount Sasao; West: take Momokubari | East 20%, West 20% |
 
 **Okehazama.** The battle is over at once if Yoshimoto's Household, which he leads himself, is destroyed. All of his army is at lunch, but for the samurai of Ii Naomori and Matsui Munenobu and the garrison of Narumi Castle: it loses turns 1 and 2, and does not strike back until the end of turn 4. There is a thunderstorm on turns 2 and 3. Two more units come to the Imagawa from the south on turn 8.
 
 **Mikatagahara.** Either general can be killed, and that ends the battle at once: Tokugawa Ieyasu leads his Horse Guards himself, and Takeda Shingen his Household. It snows on turns 3 and 4, and the sun sets at about five, on turn 5. Two more units come to the Takeda from the north on turn 3.
 
 **Nagashino.** Each side has two places to take, and wins at once with both: Tobigasu and Katsuyori's Camp for the Oda and Tokugawa, Nagashino Castle and Nobunaga's Camp for the Takeda. Oda Nobunaga leads his Horse Guards himself, and if they are destroyed the battle is lost. Takeda Katsuyori got away, and here his army fights on without him. No horse can cross the horse fence. Units on foot can, but are easier to hit on it, and bows and matchlocks shoot over it.
+
+**Yamazaki.** Either general can be killed, and that ends the battle at once: Hashiba Hideyoshi leads his Household himself, and Akechi Mitsuhide his Horse Guards. The Akechi need both Yamazaki and Mount Tennozan to win by places, and nobody is on the mountain at the beginning. It rains on turns 1 to 3 and 7 and 8. Three more units come to the Hashiba from the west on turn 3.
+
+**Nagakute.** Either general can be killed, and that ends the battle at once: Tokugawa Ieyasu leads his Horse Guards himself, and Ikeda Tsuneoki his Household. The Hashiba need both Iwasaki Castle and Fujigane Hill to win by places. Hashiba Hidetsugu's four units in Hakusan Wood are at breakfast on turn 1: they do not hit back, and sit out their own turn. Turn 1 is before sunrise, and shots from farther than the next tile do less damage.
+
+**Sekigahara.** Tokugawa Ieyasu leads his Horse Guards himself, and if they are destroyed the East has lost. Turns 1 and 2 are in fog: shots from farther than the next tile do less damage.
+
+Nine units of the West have three dots over them: they wait to see who wins. They take no orders, and count for neither army, though they fight back when they are attacked. When they make up their minds they look at which army has more of its strength left.
+
+- Kobayakawa's four units on Mount Matsuo look at the start of turn 6, and the two lords beside Otani at the start of turn 7. If the West has as much left as the East, or more, they fight for the West. If not, they change sides, and count as units of the East from then on.
+- The three units of the Mori on Mount Nangu look at the start of every turn from turn 7 on. They come down when the West has as much left as the East, or more, and never change sides.
+- Whoever is attacked before that makes up his mind when the turn ends. The Mori then fight for the West in any case.
 
 ### Green and veteran units of Japan
 
@@ -1672,6 +1710,9 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Okehazama | Nobunaga's Horse Guards (+1); Nobunaga's Foot Guards (+1); The Uninvited (+1) | Spears of Iinoya (−1); Archers of the Van (−1); Gunners of the Van (−1); Men of Kuno (−1); Men of Yui (−1); Men of Kanbara (−1); Archers of Sunpu (−1) |
 | Mikatagahara | Ieyasu's Horse Guards (+1); Ishikawa Kazumasa's Men (+1); Honda Tadakatsu's Men (+1); Sakai Tadatsugu's Men (+1); Yamagata's Red Horsemen (+1); Yamagata's Red Samurai (+1); Baba Nobuharu's Men (+1); Shingen's Household (+1) | Sakuma Nobumori's Spears (−1); Takigawa Kazumasu's Gunners (−1) |
 | Nagashino | Okubo Tadayo's Gunners (+1); Honda Tadakatsu's Men (+1); Garrison of Nagashino (+1); Baba Nobuharu's Men (+1); Naito Masatoyo's Men (+1); Obata's Red Horsemen (+1); Yamagata's Red Horsemen (+1); Yamagata's Red Samurai (+1) | Archers of the Forts (−1) |
+| Yamazaki | Takayama Ukon's Men (+1); Nakagawa Kiyohide's Men (+1); Hideyoshi's Household (+1); Saito Toshimitsu's Men (+1); Mimaki Kaneaki's Men (+1) | Ajiki Sadayuki's Spears (−1); Tsuda Nobuharu's Spears (−1) |
+| Nagakute | Ieyasu's Horse Guards (+1); Ii Naomasa's Red Horsemen (+1); Ii Naomasa's Red Samurai (+1); Garrison of Iwasaki (+1); Hori Hidemasa's Men (+1); Mori Nagayoshi's Men (+1) | Hidetsugu's Household (−1); Kinoshita Sukehisa's Spears (−1); Hasegawa Hidekazu's Spears (−1) |
+| Sekigahara | Honda Tadakatsu's Men (+1); Ii Naomasa's Red Horsemen (+1); Fukushima Masanori's Men (+1); Shima Sakon's Spears (+1); Shimazu Yoshihiro's Men (+1); Gunners of Satsuma (+1); Otani Yoshitsugu's Men (+1) | Wakisaka Yasuharu's Spears (−1); Ogawa Suketada's Spears (−1) |
 
 # The rest
 

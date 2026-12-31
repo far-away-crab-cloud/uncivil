@@ -97,7 +97,7 @@ export const TERRAIN: Record<Terrain, TerrainInfo> = {
   ruins: { label: 'Ruins', defense: 0, cost: cost(1, 1) },
   spikes: { label: 'Caltrops', trap: 2, defense: 0, cost: cost(2, I) },
   wire: { label: 'Horse fence', trap: 1, note: 'Posts and rails tied together with rope. No horse can cross it.', defense: 0, cost: cost(2, I) },
-  mud: { label: 'Rice paddy', paddy: true, note: 'A field under water, in June. Everybody wades, and horses hate it.', defense: 0, cost: cost(2, 3) },
+  mud: { label: 'Rice paddy', paddy: true, note: 'A field under water, in early summer. Everybody wades, and horses hate it.', defense: 0, cost: cost(2, 3) },
   rock: { label: 'Cliff', note: 'Rock too steep to climb. Nobody can cross it, but units can shoot over it.', defense: 0, cost: NONE },
   mountain: { label: 'Mountain', note: 'Nobody can cross it or shoot over it.', defense: 0, cost: NONE },
   boulders: { label: 'Boulders', note: 'Only units on foot can climb in among them.', defense: 2, cost: cost(2, I) },

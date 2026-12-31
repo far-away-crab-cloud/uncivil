@@ -2,6 +2,19 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.73.0
+
+- **New battle: Sekigahara, 1600.** The last battle of the Japanese campaign, in the fog, with 160,000 men in one valley. Tokugawa Ieyasu for the East, Ishida Mitsunari for the West. Both campaigns of Japan now go from Okehazama to the end.
+- **Lords who wait to see who wins.** Nine units at Sekigahara have three dots over them. They take no orders and count for neither army. When their turn comes they look at which army has more of its strength left, and join in or change sides. Attack one of them, and they make up their minds at once.
+
+## 2.72.0
+
+- **New battle: Nagakute, 1584.** Hideyoshi and Tokugawa Ieyasu have sat opposite each other for weeks. Then 20,000 of Hideyoshi's men march around Ieyasu by night, to burn his home behind him, and he goes after them. The end of the column is at breakfast, the head of it has stopped to storm a small castle, and at noon Hideyoshi will be there himself.
+
+## 2.71.0
+
+- **New battle: Yamazaki, 1582.** Akechi Mitsuhide has killed Oda Nobunaga, and has ruled for eleven days. Hashiba Hideyoshi has made peace with one enemy and marched 125 miles to meet the next. Between them there are a village one cart wide, a mountain that both want, and a way along the river that only one of them has thought of.
+
 ## 2.70.0
 
 - **New battle: Nagashino, 1575.** Takeda Katsuyori has the finest horsemen in Japan. Oda Nobunaga has a thousand matchlocks, and a fence that no horse can cross. In the night Sakai Tadatsugu has gone over the mountains, and stands behind the Takeda.

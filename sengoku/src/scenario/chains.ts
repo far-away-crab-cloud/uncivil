@@ -54,4 +54,49 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('The Forts of Tobigasu', 'Kawakubo Nobuzane', 'k_kawakubo k_saegusa k_fort'),
     ]),
   ],
+  'yamazaki-1582': [
+    army('Army of Hashiba Hideyoshi', 'Hashiba Hideyoshi', 'h_hideyoshi h_gourd', [
+      corps('The Van', 'Takayama Ukon', 'h_takayama h_takayamayari h_nakagawa h_nakagawateppo'),
+      corps('Left Wing, at the Mountain', 'Kuroda Kanbei', 'h_kuroda h_hidenaga h_mikoda'),
+      corps('Right Wing, along the River', 'Ikeda Tsuneoki', 'h_ikeda h_motosuke h_kato'),
+      corps('Second Line', 'Hachisuka Masakatsu', 'h_hachisuka h_nakamura'),
+      corps('Up the Road', 'Hori Hidemasa', 'h_hori h_niwa h_nobutaka'),
+    ]),
+    army('Army of Akechi Mitsuhide', 'Akechi Mitsuhide', 'a_mitsuhide a_banner a_guard a_teppo a_rider', [
+      corps('Center', 'Saito Toshimitsu', 'a_saito a_saitoyari a_ajiki'),
+      corps('Men of the Last Shogun', 'Ise Sadaoki', 'a_ise a_mimaki a_yumi'),
+      corps('Right Wing, at the Mountain', 'Matsuda Masachika', 'a_matsuda a_namikawa a_matsudateppo'),
+      corps('Left Wing, by the River', 'Tsuda Nobuharu', 'a_tsuda a_tsudayumi'),
+      corps('Shoryuji Castle', 'Miyake Tsunatomo', 'a_shoryuji'),
+    ]),
+  ],
+  'nagakute-1584': [
+    army('Army of Tokugawa Ieyasu', 'Tokugawa Ieyasu', 't_ieyasu t_fan t_guard t_ando t_mikawa', [
+      corps('Those Who Went Ahead', 'Sakakibara Yasumasa', 't_sakakibara t_mizuno t_osuga t_niwa'),
+      corps('Left Wing, the Red Men', 'Ii Naomasa', 't_ii t_iifoot t_iiteppo'),
+      corps('The Oda', 'Oda Nobukatsu', 'o_nobukatsu o_nobukatsuyari'),
+      corps('Iwasaki Castle', 'Niwa Ujishige', 't_iwasaki'),
+    ]),
+    army('Column of Ikeda Tsuneoki', 'Ikeda Tsuneoki', 'h_ikeda h_ikedateppo h_motosuke h_terumasa h_iga', [
+      corps('Second in the Column', 'Mori Nagayoshi', 'h_mori h_morikiba h_moriyari'),
+      corps('Third in the Column', 'Hori Hidemasa', 'h_hori h_horiteppo h_horiyari'),
+      corps('Last in the Column', 'Hashiba Hidetsugu', 'h_hidetsugu h_kinoshita h_hasegawa h_tanaka'),
+    ]),
+  ],
+  'sekigahara-1600': [
+    army('Army of the East', 'Tokugawa Ieyasu', 't_ieyasu t_fan t_guard t_yari t_teppo', [
+      corps('Right, toward Mount Sasao', 'Kuroda Nagamasa', 'f_kuroda f_kurodateppo f_hosokawa f_kato'),
+      corps('The Tokugawa in Front', 'Ii Naomasa', 't_ii t_tadayoshi t_honda'),
+      corps('Left, on the Kyoto Road', 'Fukushima Masanori', 'f_masanori f_fukushimayari f_todo f_kyogoku'),
+      corps('Rear, before Mount Nangu', 'Ikeda Terumasa', 't_ikeda'),
+    ]),
+    army('Army of the West', 'Ishida Mitsunari', 'i_ishida i_banner i_sakon i_gamo i_teppo', [
+      corps('The Shimazu', 'Shimazu Yoshihiro', 's_yoshihiro s_teppo'),
+      corps('The Middle', 'Ukita Hideie', 'u_hideie u_akashi u_teppo u_yari y_konishi y_konishiteppo'),
+      corps('On the Kyoto Road', 'Otani Yoshitsugu', 'o_otani o_toda'),
+      corps('Beside Otani', 'Wakisaka Yasuharu', 'w_wakisaka w_ogawa'),
+      corps('On Mount Matsuo', 'Kobayakawa Hideaki', 'k_hideaki k_kiba k_teppo k_yari'),
+      corps('On Mount Nangu', 'Mori Hidemoto', 'm_hidemoto m_kikkawa m_ankokuji'),
+    ]),
+  ],
 };

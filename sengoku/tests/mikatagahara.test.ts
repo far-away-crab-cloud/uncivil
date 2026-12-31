@@ -28,6 +28,6 @@ it('is won with the slope, and lost with the castle', () => {
 it('has one Ieyasu, who was seventeen at Okehazama', () => {
   const him = everyone().filter((p) => p.wikipedia?.endsWith('Tokugawa_Ieyasu'));
   expect(him).toHaveLength(1);
-  expect([him[0].character.name, him[0].character.face]).toEqual(['Tokugawa Ieyasu', undefined]);
+  expect([him[0].character.name, him[0].character.face]).toEqual(['Tokugawa Ieyasu', 'ieyasu-1600']);
   expect(him[0].about.length).toBeGreaterThan(1);
 });

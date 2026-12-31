@@ -99,6 +99,8 @@ export interface Unit {
   facing?: Facing;
   /** Where the battle has sent it, for this turn of its side: it takes no other orders, and marches there by itself when the turn ends (errand.ts). */
   errand?: Point;
+  /** It stands and watches who is winning, takes no orders, and counts for neither army until it has made up its mind (wavering.ts). */
+  waits?: true;
   /** A player's marching orders: where the unit marches on to by itself at the end of its side's turns (march.ts). */
   march?: Point;
   /** Places a marching unit goes by way of first, in order. It stops at one only to capture it. */
@@ -570,6 +572,13 @@ export interface Scenario {
    * counted from that turn, which is 0. `goes` is what the log says of a unit that went, in place of "marches off, as ordered".
    */
   errand?: { side: Side; units: Record<string, Point>; from: number; until: number; why: string; after?: 'mine'; goes?: string };
+  /**
+   * Contingents that stand and watch who is winning (wavering.ts). They take no orders and count for neither army. At the start of turn `decides`, or as soon as one of them has been attacked,
+   * they look which army has more of its strength left. If it is their own, or both have as much, they join in. If not they go over to the other side (`behind: 'over'`), or go on watching
+   * and look again every turn ('watch'), unless they were attacked. `name` begins what the log says, which goes on with `joins` or `goes`; `why` opens the note on their cards; `people` is
+   * whose soldiers they are drawn as once they have gone over.
+   */
+  wavering?: { name: string; units: string[]; decides: number; behind: 'over' | 'watch'; joins: string; goes: string; why: string; people?: string }[];
   /** A great cannonade: on its own turns `from` to `until` the field and horse artillery of `side` shoots 1 tile farther, and always stuns whoever it hits (rules.ts). */
   cannonade?: { side: Side; from: number; until: number };
   /** These units have shot away their last cartridge, and throw rocks on the turns `from` to `until`, whatever the Ammunition rule says: they fight only what is beside them, at half strength (ammo.ts). */

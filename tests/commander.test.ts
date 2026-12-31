@@ -325,7 +325,12 @@ describe('Nobody is without a commander', () => {
       s.units.push(...createGame({ ...b, units: b.reinforcements.flatMap((r) => r.units), reinforcements: [] }, 1).units);
       s.active = side;
       settleDesign(s);
-      expect(s.units.filter((x) => x.side === side && !s.designs?.[side]?.tasks[x.id]).map((x) => x.id)).toEqual([]);
+      const without = () => s.units.filter((x) => x.side === side && !s.designs?.[side]?.tasks[x.id]);
+      // only those who have not made up their minds whose side they are on have none, and they have theirs as soon as they do (wavering.ts)
+      expect(without().filter((x) => !x.waits).map((x) => x.id)).toEqual([]);
+      for (const x of s.units) delete x.waits;
+      settleDesign(s);
+      expect(without().map((x) => x.id)).toEqual([]);
     }
   });
 

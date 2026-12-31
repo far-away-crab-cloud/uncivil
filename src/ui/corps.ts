@@ -70,7 +70,8 @@ export function corpsOf(state: GameState) {
   for (const side of SIDES) {
     const mine = list.filter((e) => e.side === side);
     for (const e of mine) e.mark = ownNumeral(e.command.name) ?? '';
-    const used = new Set(mine.map((e) => e.mark));
+    // (where some may go over to the other side, no letter is on both)
+    const used = new Set((state.scenario.wavering ? list : mine).map((e) => e.mark));
     for (const e of mine.filter((k) => !k.mark)) {
       const word = corpsLabel(state, e).replace(/[^A-Za-z]/g, '');
       const one = word.slice(0, 1).toUpperCase();

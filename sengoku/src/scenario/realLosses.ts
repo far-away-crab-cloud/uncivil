@@ -35,5 +35,38 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'The figure for the Takeda is that of the Shincho-ko ki, and most historians think it is too high. What nobody doubts is the list of the generals: Yamagata, Baba, Naito, Hara, Tsuchiya, Saegusa and two of the Sanada, all on one day.',
   },
+  'yamazaki-1582': {
+    strength: {
+      unifier: { text: '20,000 to 40,000', men: 36500 },
+      warlord: { text: '10,000 to 16,000', men: 16000 },
+    },
+    losses: {
+      unifier: { total: 'about 3,300 killed' },
+      warlord: { total: 'about 3,000 killed' },
+    },
+    note: 'Both figures are what is said, and nobody says who counted. In the night after it Mitsuhide\'s army went home by itself: some 700 were left in Shoryuji Castle.',
+  },
+  'nagakute-1584': {
+    strength: {
+      unifier: { text: 'about 14,000', men: 14000 },
+      warlord: { text: '20,000', men: 20000 },
+    },
+    losses: {
+      unifier: { total: 'about 590 killed' },
+      warlord: { total: 'about 2,500 killed' },
+    },
+    note: 'One account has 10,000 dead for the column, which would be half of it. The 240 men of Iwasaki Castle, who were nearly all killed, are probably not in the 590.',
+  },
+  'sekigahara-1600': {
+    strength: {
+      unifier: { text: '75,000 to 104,000', men: 75000 },
+      warlord: { text: 'about 80,000', men: 81900 },
+    },
+    losses: {
+      unifier: { total: '4,000 to 10,000 killed' },
+      warlord: { total: '8,000 to 32,000 killed' },
+    },
+    note: 'Nobody counted, and the estimates are far apart. Of the 80,000 men of the West more than half never fought for it: they stood on Mount Nangu, or changed sides.',
+  },
 };
 export const PAGES: Record<string, Record<string, string>> = {};

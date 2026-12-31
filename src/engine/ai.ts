@@ -64,6 +64,7 @@ import { can } from './kinds';
 import { FOOT } from './kinds';
 import { ROSTER_ORDER } from '@setting/units';
 import { kindsThat } from './kinds';
+import { withoutWaiting } from './wavering';
 
 /** The kind that builds, for asking what ground its men can stand on. */
 /** The kind of this era that builds, or men on foot where none does. */
@@ -1266,9 +1267,19 @@ const digsNow = (state: GameState, u: Unit, plan: UnitAction, enemy: number): bo
 const pitsNow = (state: GameState, u: Unit, plan: UnitAction, enemy: number): boolean =>
   can(u.type, 'digs') && plan.then === 'wait' && plan.to.x === u.x && plan.to.y === u.y && enemy <= 7 && state.objectives.some((o) => o.owner === u.side && o.capturedBy !== u.side) && workTiles(state, u, u, 'pit').length > 0;
 
+/** What `think` makes of the battle without those who wait to see who wins (wavering.ts). What it remembers is kept. */
+function asSeen<T>(state: GameState, think: (seen: GameState) => T): T {
+  const seen = withoutWaiting(state);
+  const out = think(seen);
+  if (seen !== state) Object.assign(state, { rngState: seen.rngState, ...(seen.designs && { designs: seen.designs }) });
+  return out;
+}
+
 /** Pick the next unit to act (or null when the side is done). */
-export function nextAIAction(state: GameState): UnitAction | null {
-  const attacks = isSharp(state) && !crabAlive(state) && settleDesign(state) ? planAttacks(state, state.active, { ...staffOf(state), orderOf: (u) => effectiveOrder(state, u) }) : null;
+export const nextAIAction = (state: GameState): UnitAction | null => asSeen(state, pickAction);
+
+function pickAction(state: GameState): UnitAction | null {
+  const attacks = isSharp(state) && !crabAlive(state) && designFor(state) ? planAttacks(state, state.active, { ...staffOf(state), orderOf: (u) => effectiveOrder(state, u) }) : null;
   if (attacks) PLANNED.set(state, attacks);
   const action = chooseAction(state);
   PLANNED.delete(state);
@@ -1355,7 +1366,8 @@ function neediest(state: GameState, plan: UnitAction, mine: Unit[]): UnitAction 
 }
 
 /** What the commander of the side to move means to do this turn. Settled before anyone moves; asking again changes nothing. */
-export const settleDesign = (state: GameState) => designOf(state, state.active, staffOf(state));
+export const settleDesign = (state: GameState) => asSeen(state, designFor);
+const designFor = (state: GameState) => designOf(state, state.active, staffOf(state));
 
 function chooseAction(state: GameState): UnitAction | null {
   const mine = state.units.filter((u) => u.side === state.active && !u.acted);

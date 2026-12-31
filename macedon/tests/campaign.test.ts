@@ -13,7 +13,8 @@ describe('the campaigns', () => {
   it('are shown on a timeline of the years of their war, with every battle on it', () => {
     for (const plan of PLANS.filter((p) => p.battles)) {
       const { from, months, years } = timelineSpan(plan.of);
-      expect(years.length, plan.id).toBeLessThan(20);
+      // (Japan's wars take the longest, 1560 to 1600; a wrong date would make it far more)
+      expect(years.length, plan.id).toBeLessThan(45);
       for (const b of battlesIn(plan.id)) {
         expect(whenFought(b), b.id).toBeGreaterThanOrEqual(from);
         expect(whenFought(b), b.id).toBeLessThan(from + months);

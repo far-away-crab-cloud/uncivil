@@ -15,7 +15,7 @@ export const WAR_ON_SITE: WarOnSite = {
     unifier: {
       folder: 'nobunaga',
       short: 'Nobunaga',
-      heading: 'Oda Nobunaga, Tokugawa Ieyasu and their men',
+      heading: 'Nobunaga, Hideyoshi, Ieyasu and their men',
       label: 'Oda',
       page: (n, few) => ({
         title: `Oda Nobunaga, Tokugawa Ieyasu: ${n} samurai portraits | ${NAME}`,

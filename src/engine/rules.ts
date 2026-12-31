@@ -6,6 +6,7 @@ import { inSquare, squareAtFirst, squareFactor } from './squares';
 import { drink, dryAtFirst, THIRST_CUT, thirstOf } from './thirst';
 import { GIVE_CUT, giveGround, givesTo, gotAway, hasMorale, leadNews, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
 import { beginErrand, marchErrands } from './errand';
+import { type Mind, contingentOf, makeUpMinds } from './wavering';
 import { angleAsItStands, angleDamage, angleOf, faceAll, faceAtFirst, guardsFace, meetAttack, meetsPikes } from './facing';
 import { noLosses, recordLoss } from './casualties';
 import { hazeNow, isBlinding, isHarsh, mire, openSky, turnWeather, wetPowder } from './weather';
@@ -81,6 +82,7 @@ function makeUnit(spec: UnitSpec, scenario: Scenario): Unit {
     ...(spec.under && { under: spec.under }),
     ...(spec.carries && { carries: spec.carries }),
     ...(spec.people && { people: spec.people }),
+    ...(contingentOf(scenario, spec.id) && { waits: true as const }),
     moved: false,
     acted: false,
     order: spec.order ?? { kind: 'attack' },
@@ -752,10 +754,10 @@ export function isHitched(state: GameState, u: Pick<Unit, 'id'>): boolean {
   return !!hitched && state.turn >= hitched.from && state.turn <= hitched.until && hitched.units.includes(u.id);
 }
 
-/** Whether this unit sits out its own turn now: nobody has told it that an attack is coming (Scenario.unready), or it has been sent somewhere and goes when the turn ends (Scenario.errand). */
-export function takesNoOrders(state: GameState, u: Pick<Unit, 'id' | 'errand'>): boolean {
+/** Whether this unit sits out its own turn now: nobody has told it that an attack is coming (Scenario.unready), it has been sent somewhere and goes when the turn ends (Scenario.errand), or it waits to see who wins (Scenario.wavering). */
+export function takesNoOrders(state: GameState, u: Pick<Unit, 'id' | 'errand' | 'waits'>): boolean {
   const { unready } = state.scenario;
-  return !!u.errand || (!!unready && state.turn <= unready.from && unready.units.includes(u.id));
+  return !!u.errand || !!u.waits || (!!unready && state.turn <= unready.from && unready.units.includes(u.id));
 }
 
 /** Whether this unit is not ready for an attack now, and does not fire back (Scenario.unready): on the enemy's turns only. */
@@ -1195,6 +1197,8 @@ export interface TurnStartInfo {
   rallied?: string[];
   /** Units that the battle had sent somewhere, and that marched on as the turn of their side ended: by which tiles (errand.ts). */
   marched?: { id: string; path: Point[] }[];
+  /** Contingents that have made up their minds (wavering.ts). */
+  minds?: Mind[];
 }
 
 /** The river is low enough to wade in places. What engineers have bridged stays as it is. */
@@ -1248,6 +1252,7 @@ export function endTurn(state: GameState): TurnStartInfo {
   }
   state.active = next;
   for (const o of state.objectives) delete o.driven;
+  const minds = makeUpMinds(state);
   for (const u of state.units) {
     delete u.replied;
     delete u.replies;
@@ -1305,7 +1310,7 @@ export function endTurn(state: GameState): TurnStartInfo {
   checkVictory(state);
   const events = state.result ? [] : fireEvents(state, 'turnStart');
   leadNews(state);
-  return { arrived, events, scorched, spread, ...(weather ? { weather } : {}), ...(nerve.fled.length ? { fled: nerve.fled } : {}), ...(nerve.rallied.length ? { rallied: nerve.rallied } : {}), ...(nerve.gaveUp.length ? { gaveUp: nerve.gaveUp } : {}), ...(marched.length ? { marched } : {}) };
+  return { arrived, events, scorched, spread, ...(weather ? { weather } : {}), ...(nerve.fled.length ? { fled: nerve.fled } : {}), ...(nerve.rallied.length ? { rallied: nerve.rallied } : {}), ...(nerve.gaveUp.length ? { gaveUp: nerve.gaveUp } : {}), ...(marched.length ? { marched } : {}), ...(minds.length ? { minds } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -1325,9 +1330,10 @@ export const fights = (u: { type: string }): boolean => !NONCOMBATANTS.includes(
  * Units that count toward an army's strength, and so toward whether it breaks: its fighting men, but not engineers
  * or signal corps, who are too few to hold a line, and whose safety behind it should not keep an army from breaking.
  * Boats only count in a battle of ships, and when they have troops aboard: those are the army.
+ * Whoever waits to see who wins is in nobody's army yet.
  */
-export const inLine = (u: { type: string; carries?: string }, sc: { naval?: boolean }): boolean =>
-  fights(u) && !canAny(u.type, 'builds', 'signals') && (!!sc.naval || !isBoat(u) || !!u.carries);
+export const inLine = (u: { type: string; carries?: string; waits?: true }, sc: { naval?: boolean }): boolean =>
+  fights(u) && !u.waits && !canAny(u.type, 'builds', 'signals') && (!!sc.naval || !isBoat(u) || !!u.carries);
 
 export const isBoat = (u: { type: string }): boolean => can(u.type, 'sails');
 

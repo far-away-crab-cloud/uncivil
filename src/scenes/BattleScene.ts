@@ -118,6 +118,7 @@ import { fallSaid, type Fall } from '../engine/fall';
 import { loadChosenSets } from '../ui/figures';
 import { GIVE_CUT, givesTo, gotAway, moraleForecast, nerveReplies, runs } from '../engine/morale';
 import { errandTurns } from '../engine/errand';
+import { contingentOf } from '../engine/wavering';
 import { angleAsItStands, angleBonus, angleOf, FRONT_CUT, meetsPikes, faces, FACING_EDGE, FACING_WORD, FACINGS, FAR_REAR_NERVE, hasFacing, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, turnsToFace } from '../engine/facing';
 import { awardMedal, goalsFor, MAX_STARS, type Award } from '../medals';
 import { annihilationVersion } from '../war/annihilation';
@@ -1589,6 +1590,8 @@ export class BattleScene extends Phaser.Scene {
     for (const p of info.gaveUp ?? []) this.popText(centerX(p.x), centerY(p.y) - 30, 'Surrenders!', '#ffd9a0');
     for (const f of info.fled ?? []) this.popText(centerX(f.from.x), centerY(f.from.y) - 30, 'Runs!', '#ffd9a0');
     await this.seenToGo(info.fled ?? []);
+    for (const m of info.minds ?? [])
+      for (const u of m.units.map((id) => getUnit(this.state, id))) if (u) this.popText(centerX(u.x), centerY(u.y) - 30, m.over ? 'Changes sides!' : 'Joins in!', '#ffe9a0');
     for (const id of info.rallied ?? []) {
       const u = getUnit(this.state, id);
       if (u) this.popText(centerX(u.x), centerY(u.y) - 30, 'Rallied!', '#c8f0a8');
@@ -4071,6 +4074,14 @@ export class BattleScene extends Phaser.Scene {
         const head = figure instanceof Phaser.GameObjects.Container ? headOf(figure) : { x: 0, y: -TILE * 0.5 };
         v.add(drawCrown(this, head.x - 9, head.y - 10, 18, 13));
       }
+      // it waits to see who wins: three dots over its head, as of somebody who thinks it over
+      if (u.waits) {
+        const figure = v.list[0];
+        const head = figure instanceof Phaser.GameObjects.Container ? headOf(figure) : { x: 0, y: -TILE * 0.5 };
+        const bubble = this.add.graphics({ x: head.x, y: head.y - 9 }).fillStyle(0xfdf9e8, 1).fillRoundedRect(-13, -6, 26, 12, 5).lineStyle(1.5, 0x1c2340, 1).strokeRoundedRect(-13, -6, 26, 12, 5).fillStyle(0x1c2340, 1);
+        for (const x of [-7, 0, 7]) bubble.fillCircle(x, 0, 2);
+        v.add(bubble);
+      }
       // troops aboard: their kind on a small plate at the ship's stern, so a full ship is told from any other at a glance
       const aboard = u.carries && makeSilhouette(this, u.carries, 13, 0x1c2340);
       if (aboard) {
@@ -5441,6 +5452,8 @@ export class BattleScene extends Phaser.Scene {
       if (isLeaderless(this.state, focus.side)) out.push(`Nobody is in command, to turn ${this.state.scenario.leaderless!.until}: 1 tile less`);
       if (isHitched(this.state, focus)) out.push(`On the road, hitched to the horses: cannot fire before turn ${this.state.scenario.hitched!.until + 1}`);
       const { unready, errand } = this.state.scenario;
+      const waits = focus.waits && contingentOf(this.state.scenario, focus.id);
+      if (waits) out.push(`${waits.why}: takes no orders, and makes up its mind on turn ${Math.max(waits.decides, this.state.turn + 1)}, or when attacked`);
       if (focus.errand && errand) out.push(`${errand.why}: no other orders before turn ${(errandTurns(this.state)?.until ?? errand.until) + 1}`);
       if (unready?.units.includes(focus.id) && this.state.turn <= unready.until) out.push(`${unready.why}: ${this.state.turn <= unready.from ? `takes no orders before turn ${unready.from + 1}, and ` : ''}cannot fire back when attacked on ${turnsInWords(Array.from({ length: unready.until - unready.from + 1 }, (_, i) => unready.from + i))}`);
       if (inCannonade(this.state, focus)) out.push(`The great cannonade, to turn ${this.state.scenario.cannonade!.until}: +1 range, and every hit stuns`);
@@ -5846,8 +5859,11 @@ export class BattleScene extends Phaser.Scene {
 
   private corpsHere() {
     const { list, byUnit } = corpsOf(this.state);
-    const here = new Set(this.state.units.map((u) => byUnit.get(u.id)));
-    return SIDES.map((side) => ({ side, rows: list.filter((e) => e.side === side && here.has(e)) }));
+    // (by the side they are on now: some may have gone over to the other)
+    return SIDES.map((side) => {
+      const here = new Set(this.state.units.filter((u) => u.side === side).map((u) => byUnit.get(u.id)));
+      return { side, rows: list.filter((e) => here.has(e)) };
+    });
   }
 
   /** Whose units the side panel lists: the player's, also while the computer moves, or in a replay the side that is moving. */
