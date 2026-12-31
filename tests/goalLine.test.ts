@@ -30,11 +30,11 @@ describe('the objectives on a phone', () => {
   });
 
   it('name that ship and what to do with her in one', () => {
-    const goal = (what: string) => `★ CSS Tennessee: health 100/100   ★ ${what}   ★ Confederates win in 11 turns`;
-    expect(shortGoal(goal('Sink her to win'), false)).toBe('★ Sink CSS Tennessee (100/100) ★ Conf. win in 11 turns');
-    expect(shortGoal(goal('You lose if she sinks'), false)).toBe('★ Save CSS Tennessee (100/100) ★ Conf. win in 11 turns');
-    expect(shortGoal(goal('Confederates lose if she sinks'), false)).toBe('★ CSS Tennessee: health 100/100 ★ Conf. lose if she sinks ★ Conf. win in 11 turns');
-    expect(shortGoal("★ Fort Henry's guns: health 70/100   ★ Destroy them to win", false)).toBe("★ Destroy Fort Henry's guns (70/100)");
+    const goal = (what: string) => `★ CSS Tennessee: 100 health left   ★ ${what}   ★ Confederates win in 11 turns`;
+    expect(shortGoal(goal('Sink her to win'), false)).toBe('★ Sink CSS Tennessee (100 health) ★ Conf. win in 11 turns');
+    expect(shortGoal(goal('You lose if she sinks'), false)).toBe('★ Save CSS Tennessee (100 health) ★ Conf. win in 11 turns');
+    expect(shortGoal(goal('Confederates lose if she sinks'), false)).toBe('★ CSS Tennessee: 100 health left ★ Conf. lose if she sinks ★ Conf. win in 11 turns');
+    expect(shortGoal("★ Fort Henry's guns: 70 health left   ★ Destroy them to win", false)).toBe("★ Destroy Fort Henry's guns (70 health)");
   });
 
   it('leave out what the turns left say already', () => {

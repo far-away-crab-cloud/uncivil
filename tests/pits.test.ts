@@ -155,7 +155,7 @@ describe('what the player is told', () => {
   });
 
   it('says what to keep for more stars', () => {
-    expect(starGoals([50, 65])).toBe('Keep 50% for 2 stars, 65% for 3 stars');
+    expect(starGoals([50, 65])).toBe('\nYellow triangles: stars for winning\nShort one: win with 50% left for 2 stars\nTall one: win with 65% left for 3 stars');
   });
 });
 

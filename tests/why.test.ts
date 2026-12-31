@@ -39,7 +39,7 @@ describe('why the eval bar stands where it does', () => {
     s.units = men;
     for (const u of men) u.hp = 80;
     s.fielded.union = 1000;
-    expect(breakingPoint(s, 'union')).toBe('Will break or rout below 35%\nAbout 450 more health, or 6 average units');
+    expect(breakingPoint(s, 'union')).toBe('Will break or rout below 35% (black mark)\nAbout 450 more health, or 6 average units');
     expect(breakingPoint(s, 'confederate')).toBe('Will not break or rout');
     s.scenario.noRoutWhileWaiting = ['union'];
     expect(breakingPoint(s, 'union')).toContain('Not before all of its men are up');

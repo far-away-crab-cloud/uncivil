@@ -57,11 +57,11 @@ export function breakingPoint(state: GameState, side: Side): string {
   const before = state.scenario.noRoutBefore?.[side] ?? 0;
   const waits = state.turn < before ? `\nNot before turn ${before}` : state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side) ? '\nNot before all of its men are up' : '';
   const again = kept.length && kept.every((o) => o.owner === side) ? `\nCannot break once ${whileFull(kept, 'back at')}` : '';
-  return `Will break or rout below ${mark}\nAbout ${health} more health, or ${average} average unit${average === 1 ? '' : 's'}${waits}${again}`;
+  return `Will break or rout below ${mark} (black mark)\nAbout ${health} more health, or ${average} average unit${average === 1 ? '' : 's'}${waits}${again}`;
 }
 
-/** What to keep of an army for more stars, for the note on its bar: "Keep 50% for 2 stars, 65% for 3 stars". */
-export const starGoals = ([two, three]: readonly [number, number]): string => `Keep ${two}% for 2 stars, ${three}% for 3 stars`;
+/** What to keep of an army for more stars, for the note on its bar: what its yellow triangles stand for. */
+export const starGoals = ([two, three]: readonly [number, number]): string => `\nYellow triangles: stars for winning\nShort one: win with ${two}% left for 2 stars\nTall one: win with ${three}% left for 3 stars`;
 
 /**
  * Why the player lost, to be read over the winner's newspaper: the turn, what ended the battle, and for an army that broke the mark it fell below.
