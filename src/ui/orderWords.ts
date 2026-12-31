@@ -14,10 +14,10 @@ export const ASSEMBLE = 'Assemble';
 const isTrap = (design: Design): boolean => !design.strategy?.go && !!STRATEGIES.find((s) => s.id === design.strategy?.id)?.trap;
 
 /** Those who only go up to a spot, by the strategy: some of them are no bait. */
-const BAIT_WORDS: Record<string, string> = { recon: 'Scout', converge: 'Flank', shifts: 'Rest' };
+const BAIT_WORDS: Record<string, string> = { recon: 'Scout', behind: 'Go around', anvil: 'Block', divert: 'Threaten', converge: 'Flank', shifts: 'Rest' };
 
 /** The strategies in which a unit is sent to a spot to stand there, not to get away. */
-const HOLDS = ['narrows', 'crest', 'shifts', 'hook', 'hollow', 'wings', 'heights', 'battery', 'ring'];
+const HOLDS = ['narrows', 'crest', 'shifts', 'hook', 'hollow', 'wings', 'refuse', 'lightly', 'heights', 'battery', 'ring'];
 
 /** What it says on a unit. Those who are to take the main place wait until the army goes in. */
 export const orderWord = (design: Design, task: Task, unit?: string): string =>
@@ -64,6 +64,9 @@ export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
   ['Flank', 'Goes around the enemy to the objective.'],
   ['Break through', 'Rides through a gap in the enemy\'s line to the objective.'],
   ['Scout', 'Goes up to the enemy to find out what he is up to.'],
+  ['Go around', 'Goes far around the enemy, to attack him from behind.'],
+  ['Block', 'Stands across the enemy\'s way out.'],
+  ['Threaten', 'Shows itself near another objective, so that the enemy sends help there.'],
   ['Cross', 'Goes over the river, and holds the ground beyond it for the others.'],
   ['Bait', 'Draws enemies away from their line.'],
   ['Fall back', 'Goes back, out of the enemy\'s reach.'],
