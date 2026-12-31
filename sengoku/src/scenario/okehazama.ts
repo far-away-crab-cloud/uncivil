@@ -73,7 +73,7 @@ export const OKEHAZAMA: Scenario = {
     { text: 'Zenshoji Fort', aka: ['Zenshoji'], x: 4, y: 4, area: [[3, 3, 4, 4]] },
     { text: 'Narumi Castle', aka: ['Narumi'], x: 2, y: 1, area: [[1, 0, 3, 1]] },
   ],
-  scenery: [{ kind: 'tents', x: 18, y: 6 }, { kind: 'tents', x: 16, y: 9 }],
+  scenery: [{ kind: 'tents', x: 18, y: 6 }, { kind: 'tents', x: 15, y: 8 }],
   firstSide: 'unifier',
   // the riders of Nobunaga's own guard were younger sons whom he had picked himself, and drilled for years
   // Maeda had been known for his spear since he was a boy. The farmers of three provinces were called up in spring
