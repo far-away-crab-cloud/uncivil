@@ -44,10 +44,8 @@ describe('The note at the name of a strategy', () => {
 });
 
 describe('The line about the whole army', () => {
-  it('is at the top of every map against the computer, and under a low one for whoever watches', () => {
-    expect(barUnder(13)).toBeGreaterThan(0);
-    expect(barUnder(15)).toBeNull();
-    expect([12, 13, 14, 15].map((rows) => barUnder(rows, true))).toEqual([null, null, null, null]);
+  it('is under a low map, and at the top of one that goes down to the edge of the screen', () => {
+    expect([12, 13, 14, 15].map((rows) => barUnder(rows) !== null)).toEqual([true, true, true, false]);
   });
 });
 

@@ -209,10 +209,10 @@ export function marksOf(state: GameState, side: Side, foe = false): { line: stri
 }
 
 /**
- * Where the bar under a map of this many rows begins, if the line and what he thinks go there: null if they go at the top of the map. That is where
- * they are for whoever plays against him (`foe`), and on a map that goes down to the edge of the screen, as most do.
+ * Where the bar under a map of this many rows begins, for the line and what he thinks: null if they go at the top of the map,
+ * which is where they are on a map that goes down to the edge of the screen, as most do.
  */
-export const barUnder = (rows: number, foe = false): number | null => {
+export const barUnder = (rows: number): number | null => {
   const foot = MAP_Y + rows * TILE;
-  return !foe && GAME_H - foot >= 50 ? foot : null;
+  return GAME_H - foot >= 50 ? foot : null;
 };
