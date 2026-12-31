@@ -6,7 +6,8 @@
 //   --only=flank,middle,envelop        -> only these strategies
 //   --write       put the sheet into STRATEGIES.md; --empty does that without playing
 //   --json=file   the scores in a file as well
-//   --from=a,b    play nothing: put the scores in these files together, such as those of two fields, and write the sheet into STRATEGIES.md
+//   --share=3/10  only the third part of ten, for ten computers at once; --from puts the parts together
+//   --from=a,b    play nothing: put the scores in these files together, such as those of two fields, and write the sheet into STRATEGIES.md (and with --json into one file)
 //   --trial       only that, for every strategy on this field
 //   --qualify=4   games in which a strategy has to show that anybody gets a part in it on this field
 //
@@ -26,7 +27,7 @@ import { otherSide, SIDES } from '../src/engine/sides';
 import { STRATEGIES } from '../src/engine/strategies';
 import type { Objective, Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
 import { ROSTER_ORDER } from '@setting/units';
-import { type Gap, GAPS, sheet, together, type Scores } from './crosstable';
+import { type Gap, GAPS, shareOf, sheet, together, type Scores } from './crosstable';
 
 /** No strategy at all: what everybody else is measured against. */
 const NONE = 'none';
@@ -180,11 +181,25 @@ async function lead() {
   const only = option('only')?.split(',');
   const bothDefend = (a: string, b: string) => planOf(a) === 'keep' && planOf(b) === 'keep';
   if (args.includes('--empty')) return write(sheet(Object.fromEntries(STRATEGIES.map((s) => [s.id, nameOf(s)])), {}, (a, b) => (bothDefend(a, b) ? 'defense' : 'open')));
-  const files = option('from')?.split(',').map((f) => JSON.parse(readFileSync(f, 'utf8')) as { fit: string[]; scores: Scores });
+  const files = option('from')?.split(',').map((f) => JSON.parse(readFileSync(f, 'utf8')) as { field: string; games: number; fit: string[]; scores: Scores });
+  const legend = Object.values(GAPS).map((g) => `${g.mark}: ${g.says}`).join('. ');
+  const report = (where: string, each: number, table: string) => {
+    const text = `# Strategies against each other: ${where}\n\nPoints out of 10 for the strategy in the row, from ${each} games of each pair. ${legend}.\n\n${table}\n`;
+    console.log(text);
+    // a share's own sheet is full of gaps: only the whole one goes on the page of the run
+    if (process.env.GITHUB_STEP_SUMMARY && !option('share')) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+  };
+  const keep = (where: string, each: number, fit: string[], scores: Scores) => option('json') && writeFileSync(option('json')!, JSON.stringify({ field: where, games: each, fit, scores }));
   if (files) {
     const all = Object.fromEntries([...STRATEGIES.map((s) => [s.id, nameOf(s)]), [NONE, 'no strategy']]);
     const played = new Set(files.flatMap((f) => f.fit));
-    return write(sheet(all, together(files.map((f) => f.scores)), (a, b) => (bothDefend(a, b) ? 'defense' : played.has(a) && played.has(b) ? 'open' : 'ground')));
+    const scores = together(files.map((f) => f.scores));
+    const table = sheet(all, scores, (a, b) => (bothDefend(a, b) ? 'defense' : played.has(a) && played.has(b) ? 'open' : 'ground'));
+    const fields = [...new Set(files.map((f) => f.field))];
+    const each = fields.reduce((n, x) => n + files.find((f) => f.field === x)!.games, 0);
+    report(fields.join(', '), each, table);
+    keep(fields.join(', '), each, [...played], scores);
+    return write(table);
   }
   const asked = STRATEGIES.filter((s) => s.plan !== 'fight' && (!only || only.includes(s.id)));
 
@@ -201,16 +216,15 @@ async function lead() {
   console.log(`-- carried out here: ${fit.map((s) => s.id).join(', ')}`);
   const names = Object.fromEntries([...(only ? asked : STRATEGIES).map((s) => [s.id, nameOf(s)]), [NONE, 'no strategy']]);
   const ids = [...fit.map((s) => s.id), NONE];
-  const jobs = ids.flatMap((a, i) => ids.slice(i + 1).filter((b) => canMeet(a, b)).map((b): Job => ({ field, a, b, from: 100, games })));
-  console.log(`-- ${fit.length} strategies can be carried out on this field, ${jobs.length} pairs of ${games} games`);
+  const pairs = ids.flatMap((a, i) => ids.slice(i + 1).filter((b) => canMeet(a, b)).map((b): Job => ({ field, a, b, from: 100, games })));
+  const jobs = option('share') ? shareOf(pairs, option('share')!) : pairs;
+  console.log(`-- ${fit.length} strategies can be carried out on this field, ${pairs.length} pairs of ${games} games${jobs.length < pairs.length ? `, ${jobs.length} of them here` : ''}`);
   const scores: Scores = Object.fromEntries((await playAll(jobs, processes, every)).map((d) => [`${d.a} ${d.b}`, { points: d.points, games: d.games }]));
 
   const gap = (a: string, b: string): Gap => (bothDefend(a, b) ? 'defense' : ids.includes(a) && ids.includes(b) ? 'open' : 'ground');
-  const text = `# Strategies against each other: ${field}\n\nPoints out of 10 for the strategy in the row, from ${games} games of each pair. ${Object.values(GAPS).map((g) => `${g.mark}: ${g.says}`).join('. ')}.\n\n${sheet(names, scores, gap)}\n`;
-  console.log(text);
+  report(field, games, sheet(names, scores, gap));
   if (args.includes('--write')) write(sheet(names, scores, gap));
-  if (option('json')) writeFileSync(option('json')!, JSON.stringify({ field, games, plans: Object.fromEntries(STRATEGIES.map((s) => [s.id, s.plan])), names, fit: ids, scores }));
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+  keep(field, games, ids, scores);
 }
 
 if (process.argv.includes('--worker')) {
