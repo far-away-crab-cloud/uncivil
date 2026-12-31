@@ -56,6 +56,18 @@ export function shownOf({ word, to, target, next }: Mark, on: (part: OrderPart) 
   return { ...(to && on(line) ? { line } : {}), ...(next && on('next') ? { next } : {}), ...(target && on('attacks') ? { target } : {}), word: on('words') };
 }
 
+/** How many rows of these heights fit in `room` when a list is scrolled to its end: what its scrollbar has to count with, so that the last one can be seen. */
+export function fitAtEnd(heights: readonly number[], room: number): number {
+  let n = 0;
+  let left = room;
+  for (const h of [...heights].reverse()) {
+    left -= h;
+    if (left < 0) break;
+    n++;
+  }
+  return Math.max(1, n);
+}
+
 /** And of the words under the units: every one there is. */
 export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
   [ASSEMBLE, 'Comes up, and waits for the others out of the enemy\'s reach.'],
