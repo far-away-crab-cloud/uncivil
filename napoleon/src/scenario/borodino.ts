@@ -159,7 +159,7 @@ export const BORODINO: Scenario = {
       ],
     },
     {
-      // most of them never came: the one who knew where they stood had been killed in the redoubt
+      // many of them never came: it was said that only Kutaisov had known where they stood, though others disputed it
       turn: 8, side: 'allies', from: 'east',
       units: [
         { id: 'a_guns4', side: 'allies', type: 'horsegun', name: 'Horse Guns of the Reserve', leader: 'Gunners of the Guard', x: 19, y: 5 },
@@ -183,7 +183,7 @@ export const BORODINO: Scenario = {
     { id: 'yermolov', name: 'General Yermolov', title: "Barclay's chief of staff, on his way somewhere else", side: 'allies', at: 'a_tolstoy', units: ['a_likhachev', 'a_kaptsevich'] },
     { id: 'tuchkov', name: 'General Tuchkov', title: 'Third Corps, on the old road', side: 'allies', units: ['a_strogonov', 'a_konovnitsyn'] },
     { id: 'platov', name: 'Ataman Platov', title: 'Cossacks of the Don', side: 'allies', units: ['a_platov', 'a_uvarov'], bonus: { kind: 'march', name: 'Around the back' } },
-    { id: 'kutaisov', name: 'General Kutaisov', title: 'All the guns of the army, aged 28', side: 'allies', units: ['a_guns1', 'a_guns2', 'a_guns4'], bonus: { kind: 'guns', name: 'Until they sit on the cannon' } },
+    { id: 'kutaisov', name: 'General Kutaisov', title: 'All the guns of the army, aged 27', side: 'allies', units: ['a_guns1', 'a_guns2', 'a_guns4'], bonus: { kind: 'guns', name: 'Until they sit on the cannon' } },
     { id: 'narrator', name: '1812', title: '', side: 'neutral' },
   ],
 
@@ -255,7 +255,7 @@ export const BORODINO: Scenario = {
       when: (s) => s.turn >= 2 && !!at(s, 'a_likhachev') && s.objectives[0].capturePoints < 20,
       lines: [
         { speaker: 'yermolov', text: 'I was only bringing some guns to the left. Why is everybody running the other way?', to: 'raevsky', places: ['Great Redoubt'] },
-        { speaker: 'raevsky', text: 'Because the French are in my redoubt, and I have a bad leg.', to: 'yermolov' },
+        { speaker: 'raevsky', text: 'Because the French are in my redoubt.', to: 'yermolov' },
         { speaker: 'yermolov', text: 'Are you coming, General Kutaisov?', to: 'kutaisov' },
         { speaker: 'kutaisov', text: 'I am supposed to look after six hundred guns.', to: 'yermolov' },
         { speaker: 'yermolov', text: 'Eighteen of them are in there.', to: 'kutaisov', units: ['a_guns2'] },
