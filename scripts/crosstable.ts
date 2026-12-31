@@ -10,6 +10,13 @@ export function outOfTen(scores: Scores, a: string, b: string): number | undefin
   return games ? (10 * ((one?.points ?? 0) + (two ? two.games - two.points : 0))) / games : undefined;
 }
 
+/** One machine's share of the pairs, such as '3/10' for the third of ten. They are dealt out like cards, so that the slow ones do not all go to one machine. */
+export function shareOf<T>(all: readonly T[], share: string): T[] {
+  const [mine, of] = share.split('/').map(Number);
+  if (!(Number.isInteger(mine) && Number.isInteger(of) && mine >= 1 && mine <= of)) throw new Error(`${share} is not a share. Write 3/10 for the third of ten.`);
+  return all.filter((_, i) => i % of === mine - 1);
+}
+
 /** The scores of several tournaments as one. The same two may stand the other way round in another. */
 export function together(all: readonly Scores[]): Scores {
   const out: Scores = {};

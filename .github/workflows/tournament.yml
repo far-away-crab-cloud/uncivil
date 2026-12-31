@@ -1,5 +1,5 @@
-# The strategies of the computer's commanders against each other (scripts/tournament.ts), started by hand. The run's page has the score sheet,
-# and the scores are kept with it as a file.
+# The strategies of the computer's commanders against each other (scripts/tournament.ts), started by hand. Ten machines each play a tenth
+# of the pairs, and the last job puts them together: the run's page has the score sheet, and the scores are kept with it as a file.
 name: Tournament
 
 on:
@@ -17,10 +17,14 @@ permissions:
   contents: read
 
 jobs:
-  tournament:
-    name: Tournament
+  play:
+    name: Part ${{ matrix.part }} of 10
     runs-on: ubuntu-latest
     timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,10 +33,36 @@ jobs:
           cache: npm
       - run: npm ci --prefer-offline --no-audit --no-fund
       # through the environment, so that nothing typed in the form is run as a command
-      - run: npm run tournament -- "$GAMES" "$FIELD" --jobs=4 --every=300 --json=scores.json
+      - run: npm run tournament -- "$GAMES" "$FIELD" --share="$PART/10" --jobs=4 --every=300 --json="part-$PART.json"
         env:
           GAMES: ${{ inputs.games }}
           FIELD: ${{ inputs.field }}
+          PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: part-${{ matrix.part }}
+          path: part-${{ matrix.part }}.json
+
+  scores:
+    name: Scores
+    needs: play
+    # also when a part has failed: its pairs then have a question mark
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - run: npm run tournament -- --from="$(ls parts/*.json | paste -sd, -)" --json=scores.json
       - uses: actions/upload-artifact@v7
         with:
           name: scores

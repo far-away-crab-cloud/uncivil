@@ -53,6 +53,11 @@ they come up.
 - [ ] **Pin and flank loses to nearly everything**, even to an army with no strategy (0.8 points of 10, STRATEGIES.md, Which strategy beats which): find out what goes wrong, and begin it again or take it out.
 - [ ] **Cannae's briefing for the Romans explains the trick** (the Celts give ground, the Libyans wait on both sides), which the game itself no longer tells. Decide what it should say.
 - [ ] **An entry in the tournament that answers**, as tit for tat does (STRATEGIES.md, Tit for tat): it guesses what the enemy is doing and picks what beats that in the table. Then see whether it beats every fixed strategy.
+- [ ] **Train a small neural network on the computer's own games** (to talk through first). The games are played on processors, as in the tournament; the training can run on a graphics card with CUDA, such as an NVIDIA 2060.
+  - A first step that is small: a network that looks at a position and says who will win. It could check the eval bar, or help a commander to weigh his strategies.
+  - It has to stay fun to play against and in character: the traits decide how a general plays, and a network that only wants to win would make them all the same. It is not to become a Stockfish.
+  - It must run in the browser, on a phone too, without a graphics card and without slowing the turns down.
+  - To settle: what it is for, what it sees of the map, and how many games it needs. A change of the rules makes old games, and what was learned from them, out of date.
 - [ ] **More of the tournament of strategies** (`scripts/tournament.ts`): fields for those that need a river, a wall or a narrow way. After pin and flank is mended, look at the hunches again (`HUNCHES` in `src/engine/hunch.ts`): a general who expects to be surrounded, or a weight on one wing, now leans toward pin and flank, which the scores speak against.
 - [ ] **Manassas Junction** still falls in 26 of 60 games the computer plays against itself at First Bull Run, 28 before the defenders had a commander, though they win 27 of them now and 15 then.
 - [ ] **One set of rules for both games:** what is left is the cover of the ground. Rather Ancient gives none in the open or on an objective, 2 stars on a hill and 1 in corn; the Civil War gives 1, 3, 3 and 2. With the ancient numbers, and the computer on both sides, the Union won First Bull Run 38 times in 40.

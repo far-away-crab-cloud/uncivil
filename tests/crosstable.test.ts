@@ -1,6 +1,6 @@
 // The score sheet of the strategy tournament (scripts/crosstable.ts).
 import { expect, it } from 'vitest';
-import { outOfTen, sheet, together, type Scores } from '../scripts/crosstable';
+import { outOfTen, shareOf, sheet, together, type Scores } from '../scripts/crosstable';
 
 const scores: Scores = { 'a b': { points: 15, games: 20 }, 'c a': { points: 5, games: 20 } };
 const names = { a: 'First', b: 'Second', c: 'Third', d: 'Fourth' };
@@ -17,6 +17,14 @@ it('puts two tournaments together, whichever way round a pair stands in them', (
   expect(outOfTen(both, 'a', 'b')).toBe(5);
   expect(outOfTen(both, 'a', 'c')).toBe(7.5);
   expect(outOfTen(both, 'b', 'c')).toBe(4);
+});
+
+it('deals every pair out to one machine, and as evenly as it can', () => {
+  const pairs = Array.from({ length: 23 }, (_, i) => i);
+  const shares = Array.from({ length: 5 }, (_, i) => shareOf(pairs, `${i + 1}/5`));
+  expect(shares.flat().sort((a, b) => a - b)).toEqual(pairs);
+  expect(shares.map((s) => s.length)).toEqual([5, 5, 5, 4, 4]);
+  for (const wrong of ['0/5', '6/5', '3', 'x/5']) expect(() => shareOf(pairs, wrong), wrong).toThrow('not a share');
 });
 
 it('has everybody on the sheet, the best first, with a dash on the diagonal and a mark in every gap', () => {
