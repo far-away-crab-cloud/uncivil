@@ -4,11 +4,11 @@
 //   npm run tournament -- 40 hills     -> 40 games of every pair on another field (FIELDS)
 //   --jobs=3      processes at a time, at low priority
 //   --only=flank,middle,envelop        -> only these strategies
-//   --write       put the sheet into STRATEGIES.md; --empty does that without playing
-//   --draw        only the picture in color (docs/strategies.svg) again, from the table that is in STRATEGIES.md
+//   --write       put the sheet into STRATEGIES.md
+//   --draw        only the pictures in color (docs/strategies-plain.svg and so on) and the averages again, from the tables that are in STRATEGIES.md
 //   --json=file   the scores in a file as well
 //   --share=3/10  only the third part of ten, for ten computers at once; --from puts the parts together
-//   --from=a,b    play nothing: put the scores in these files together, such as those of two fields, and write the sheet into STRATEGIES.md (and with --json into one file)
+//   --from=a,b    play nothing: write the sheets of the fields in these files into STRATEGIES.md, those of one field put together (and with --json into one file)
 //   --trial       only that, for every strategy on this field
 //   --qualify=4   games in which a strategy has to show that anybody gets a part in it on this field
 //
@@ -28,10 +28,12 @@ import { otherSide, SIDES } from '../src/engine/sides';
 import { STRATEGIES } from '../src/engine/strategies';
 import type { Objective, Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
 import { ROSTER_ORDER } from '@setting/units';
-import { type Gap, GAPS, picture, shareOf, sheet, together, type Scores } from './crosstable';
+import { averages, type Gap, GAPS, picture, shareOf, sheet, together, type Scores } from './crosstable';
 
 /** No strategy at all: what everybody else is measured against. */
 const NONE = 'none';
+/** The same, for an army that has to keep its camp. */
+const GUARD = 'guard';
 const [WIDE, HIGH] = [24, 13];
 /** The ground, the same from both ends. */
 const FIELDS: Record<string, (x: number, y: number) => string> = {
@@ -45,7 +47,7 @@ interface Done { a: string; b: string; games: number; points: number; picked: [n
 
 const RIDER = kindsThat('rides').find((k) => ROSTER_ORDER.includes(k))!;
 const GUNS = ROSTER_ORDER.find((k) => UNIT_STATS[k].guns && !can(k, 'sails'))!;
-const planOf = (id: string) => STRATEGIES.find((s) => s.id === id)?.plan;
+const planOf = (id: string) => (id === GUARD ? 'keep' : STRATEGIES.find((s) => s.id === id)?.plan);
 /** One that keeps what it has can only meet one that attacks. */
 const canMeet = (a: string, b: string): boolean => a !== b && !(planOf(a) === 'keep' && planOf(b) === 'keep');
 
@@ -164,13 +166,22 @@ function playAll(jobs: Job[], processes: number, every: number, each?: (d: Done)
 }
 
 const nameOf = (s: { name: string; plan: string }): string => `${s.name}${s.plan === 'keep' ? ' (defense)' : ''}`;
-/** Puts the sheet into STRATEGIES.md, in place of the one that is there, and the same in color into the picture over it. */
-function write(table: string): void {
-  const doc = readFileSync('STRATEGIES.md', 'utf8');
-  const [from, to] = ['<!-- sheet -->', '<!-- /sheet -->'].map((m) => doc.indexOf(m));
-  if (from < 0 || to < from) throw new Error('STRATEGIES.md has no place for the sheet.');
-  writeFileSync('STRATEGIES.md', `${doc.slice(0, from)}<!-- sheet -->\n${table}\n${doc.slice(to)}`);
-  writeFileSync('docs/strategies.svg', picture(table));
+/** The sheets in STRATEGIES.md, by field. Each has its place there, between <!-- sheet plain --> and <!-- /sheet plain -->. */
+const sheetsIn = (doc: string): Record<string, string> => Object.fromEntries([...doc.replaceAll('\r', '').matchAll(/<!-- sheet (\w+) -->\n([\s\S]*?)\n?<!-- \/sheet \1 -->/g)].map((m) => [m[1], m[2]]));
+/** Puts these sheets into STRATEGIES.md, in place of those that are there, the same in color into the pictures over them, and what each strategy averages on every field. */
+function write(tables: Record<string, string>): void {
+  let doc = readFileSync('STRATEGIES.md', 'utf8');
+  const put = (mark: string, text: string) => {
+    const [from, to] = [`<!-- ${mark} -->`, `<!-- /${mark} -->`].map((m) => doc.indexOf(m));
+    if (from < 0 || to < from) return console.log(`-- STRATEGIES.md has no place for the ${mark}.`);
+    doc = `${doc.slice(0, from)}<!-- ${mark} -->\n${text}\n${doc.slice(to)}`;
+  };
+  for (const [field, table] of Object.entries(tables)) {
+    put(`sheet ${field}`, table);
+    writeFileSync(`docs/strategies-${field}.svg`, picture(table));
+  }
+  put('averages', averages(sheetsIn(doc)));
+  writeFileSync('STRATEGIES.md', doc);
 }
 
 async function lead() {
@@ -182,8 +193,7 @@ async function lead() {
   const [processes, every, qualify] = [Number(option('jobs') ?? 3), Number(option('every') ?? 120), Number(option('qualify') ?? 4)];
   const only = option('only')?.split(',');
   const bothDefend = (a: string, b: string) => planOf(a) === 'keep' && planOf(b) === 'keep';
-  if (args.includes('--empty')) return write(sheet(Object.fromEntries(STRATEGIES.map((s) => [s.id, nameOf(s)])), {}, (a, b) => (bothDefend(a, b) ? 'defense' : 'open')));
-  if (args.includes('--draw')) return write(/<!-- sheet -->\n([\s\S]*?)\n<!-- \/sheet -->/.exec(readFileSync('STRATEGIES.md', 'utf8').replaceAll('\r', ''))![1]);
+  if (args.includes('--draw')) return write(Object.fromEntries(Object.entries(sheetsIn(readFileSync('STRATEGIES.md', 'utf8'))).filter(([, t]) => t)));
   const files = option('from')?.split(',').map((f) => JSON.parse(readFileSync(f, 'utf8')) as { field: string; games: number; fit: string[]; scores: Scores });
   const legend = Object.values(GAPS).map((g) => `${g.mark}: ${g.says}`).join('. ');
   const report = (where: string, each: number, table: string) => {
@@ -194,15 +204,18 @@ async function lead() {
   };
   const keep = (where: string, each: number, fit: string[], scores: Scores) => option('json') && writeFileSync(option('json')!, JSON.stringify({ field: where, games: each, fit, scores }));
   if (files) {
-    const all = Object.fromEntries([...STRATEGIES.map((s) => [s.id, nameOf(s)]), [NONE, 'no strategy']]);
-    const played = new Set(files.flatMap((f) => f.fit));
-    const scores = together(files.map((f) => f.scores));
-    const table = sheet(all, scores, (a, b) => (bothDefend(a, b) ? 'defense' : played.has(a) && played.has(b) ? 'open' : 'ground'));
-    const fields = [...new Set(files.map((f) => f.field))];
-    const each = fields.reduce((n, x) => n + files.find((f) => f.field === x)!.games, 0);
-    report(fields.join(', '), each, table);
-    keep(fields.join(', '), each, [...played], scores);
-    return write(table);
+    const all = Object.fromEntries([...STRATEGIES.map((s) => [s.id, nameOf(s)]), [NONE, 'no strategy'], [GUARD, 'no strategy (defense)']]);
+    // a field that was played in parts, or twice, is one sheet
+    const tables: Record<string, string> = {};
+    for (const at of new Set(files.map((x) => x.field))) {
+      const those = files.filter((x) => x.field === at);
+      const played = new Set(those.flatMap((x) => x.fit));
+      const scores = together(those.map((x) => x.scores));
+      tables[at] = sheet(all, scores, (a, b) => (bothDefend(a, b) ? 'defense' : played.has(a) && played.has(b) ? 'open' : 'ground'));
+      report(at, those[0].games, tables[at]);
+      keep(at, those[0].games, [...played], scores);
+    }
+    return write(tables);
   }
   const asked = STRATEGIES.filter((s) => s.plan !== 'fight' && (!only || only.includes(s.id)));
 
@@ -217,8 +230,8 @@ async function lead() {
   for (const d of trial) if (d.error) console.log(`-- ${d.a} cannot be carried out here: ${d.error}`);
   // everybody is on the sheet, those who cannot play here as well
   console.log(`-- carried out here: ${fit.map((s) => s.id).join(', ')}`);
-  const names = Object.fromEntries([...(only ? asked : STRATEGIES).map((s) => [s.id, nameOf(s)]), [NONE, 'no strategy']]);
-  const ids = [...fit.map((s) => s.id), NONE];
+  const names = Object.fromEntries([...(only ? asked : STRATEGIES).map((s) => [s.id, nameOf(s)]), [NONE, 'no strategy'], [GUARD, 'no strategy (defense)']]);
+  const ids = [...fit.map((s) => s.id), NONE, GUARD];
   const pairs = ids.flatMap((a, i) => ids.slice(i + 1).filter((b) => canMeet(a, b)).map((b): Job => ({ field, a, b, from: 100, games })));
   const jobs = option('share') ? shareOf(pairs, option('share')!) : pairs;
   console.log(`-- ${fit.length} strategies can be carried out on this field, ${pairs.length} pairs of ${games} games${jobs.length < pairs.length ? `, ${jobs.length} of them here` : ''}`);
@@ -226,7 +239,7 @@ async function lead() {
 
   const gap = (a: string, b: string): Gap => (bothDefend(a, b) ? 'defense' : ids.includes(a) && ids.includes(b) ? 'open' : 'ground');
   report(field, games, sheet(names, scores, gap));
-  if (args.includes('--write')) write(sheet(names, scores, gap));
+  if (args.includes('--write')) write({ [field]: sheet(names, scores, gap) });
   keep(field, games, ids, scores);
 }
 
