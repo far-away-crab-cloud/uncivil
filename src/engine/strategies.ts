@@ -67,6 +67,8 @@ interface Strategy {
   first?: boolean;
   /** Whether its end is no failure: it has done what it is for. */
   done?: boolean;
+  /** Whether it can be done at all, for one that needs something to be there: a river, a hill, his riders. Whoever is told to do it (Look, told) is asked only this, and `fits` always asks for more. */
+  able?: (look: Look) => boolean;
   /** How well it fits, from 0: not at all, to 1. */
   fits: (look: Look) => number;
   /** Whether its second part begins. Once it has, it goes on. */
@@ -1396,7 +1398,7 @@ export const STRATEGIES: Strategy[] = [
       return !end || end.hp <= OBLIQUE.worn / care || force.some((u) => who?.includes(u.id) && was?.[u.id]?.as === 'strike' && !state.units.some((e) => e.id === was[u.id].place && !e.routed));
     },
     counts: ({ force, foes, who }) => force.some((u) => who?.includes(u.id) && foes.some((e) => manhattan(e, u) <= 2)),
-    picks: (look) => wingOf(look)!.wing.map((u) => u.id).sort(),
+    picks: (look) => (wingOf(look)?.wing ?? []).map((u) => u.id).sort(),
     tasks: (look, go) => {
       const end = endFor(look);
       if (go || !end) return [];
@@ -1639,6 +1641,7 @@ export const STRATEGIES: Strategy[] = [
     plan: 'keep',
     trap: true,
     early: 'start',
+    able: ({ force, foes }) => foes.length > 0 && onFoot(force).length >= ENVELOP.foot,
     fits: (look) => {
       const { state, side, force, foes, care, has, who } = look;
       if (state.scenario.walls || !foes.length) return 0;
@@ -1700,6 +1703,7 @@ export const STRATEGIES: Strategy[] = [
     plan: 'keep',
     trap: true,
     early: 'start',
+    able: (look) => look.foes.length > 0 && look.force.length > (look.who ? look.force.filter((u) => look.who!.includes(u.id)).length : lightest(look).length),
     fits: (look) => {
       const { state, side, force, foes, has, who } = look;
       const fit = 0.62 * drawnOut(state, side); // the surer he is, the better
@@ -1737,6 +1741,7 @@ export const STRATEGIES: Strategy[] = [
     name: 'strike an army halfway over a river',
     plan: 'keep',
     early: 'moment',
+    able: (look) => !!banks(look),
     fits: (look) => {
       const { state, side, force, foes, care, has } = look;
       if (state.scenario.walls || force.length < (has === 'river' ? 1 : RIVER.force)) return 0;
@@ -1919,6 +1924,7 @@ export const STRATEGIES: Strategy[] = [
     name: 'force a crossing',
     plan: 'take',
     done: true,
+    able: (look) => !!crossingsFor(look),
     fits: (look) => {
       const { state, side, force, foes, has } = look;
       if (!foes.length || state.scenario.walls || !force.length) return 0;
@@ -2049,6 +2055,7 @@ export const STRATEGIES: Strategy[] = [
     plan: 'keep',
     early: 'moment',
     done: true,
+    able: (look) => !!wingEnd(look) && (!!look.who || onFoot(oursInLine(look.state, look.side)).length >= HOOK.foot),
     fits: (look) => {
       const { state, side, force, foes, has, who } = look;
       if (state.scenario.walls || !wingEnd(look)) return 0;
@@ -2209,6 +2216,7 @@ export const STRATEGIES: Strategy[] = [
     name: 'hold the narrows',
     plan: 'keep',
     early: 'start',
+    able: (look) => !!narrows(look),
     fits: (look) => {
       const { state, side, force, foes, care, has } = look;
       if (state.scenario.walls || !onFoot(force).length) return 0;
@@ -2301,6 +2309,7 @@ export const STRATEGIES: Strategy[] = [
     name: 'seize the heights',
     plan: 'fight',
     done: true,
+    able: (look) => !!(look.at ?? heights(look)),
     fits: (look) => {
       const { state, force, foes, has } = look;
       // (past that turn nobody waits for anything any more)

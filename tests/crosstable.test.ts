@@ -1,7 +1,7 @@
 // The score sheet of the strategy tournament (scripts/crosstable.ts).
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { averages, outOfTen, picture, shareOf, sheet, together, type Scores } from '../scripts/crosstable';
+import { assumed, averages, outOfTen, picture, shareOf, sheet, together, type Scores } from '../scripts/crosstable';
 
 const scores: Scores = { 'a b': { points: 15, games: 20 }, 'c a': { points: 5, games: 20 } };
 const names = { a: 'First', b: 'Second', c: 'Third', d: 'Fourth' };
@@ -28,13 +28,14 @@ it('deals every pair out to one machine, and as evenly as it can', () => {
   for (const wrong of ['0/5', '6/5', '3', 'x/5']) expect(() => shareOf(pairs, wrong), wrong).toThrow('not a share');
 });
 
-it('has everybody on the sheet, the best first, with a dash on the diagonal and a mark in every gap', () => {
-  const rows = sheet(names, scores, (a, b) => ([a, b].includes('d') ? 'ground' : 'defense')).split('\n').slice(2).map((r) => r.split('|').slice(1, -1).map((c) => c.trim()));
+it('has everybody on the sheet, the best first, half of the points against itself, and a mark in every gap', () => {
+  const rows = sheet(names, scores, (a, b) => ([a, b].includes('d') ? 'ground' : a === b && a !== 'c' ? 'open' : 'defense')).split('\n').slice(2).map((r) => r.split('|').slice(1, -1).map((c) => c.trim()));
+  // (the third only defends, so it would never meet itself, and what one takes from itself is in no average)
   expect(rows).toEqual([
-    ['1', 'First', '–', '7.5', '7.5', 'G', '**7.5**'],
-    ['2', 'Second', '2.5', '–', 'D', 'G', '**2.5**'],
-    ['3', 'Third', '2.5', 'D', '–', 'G', '**2.5**'],
-    ['4', 'Fourth', 'G', 'G', 'G', '–', ''],
+    ['1', 'First', '5.0', '7.5', '7.5', 'G', '**7.5**'],
+    ['2', 'Second', '2.5', '5.0', 'D', 'G', '**2.5**'],
+    ['3', 'Third', '2.5', 'D', 'D', 'G', '**2.5**'],
+    ['4', 'Fourth', 'G', 'G', 'G', 'G', ''],
   ]);
 });
 
@@ -59,6 +60,22 @@ it('splits the cells of one that both attacks and defends, and has it in one row
   expect(drawn).not.toContain('defense</tspan>');
 });
 
+it('has what one takes from itself by who moves first, once that is played, and in no average', () => {
+  const played = together([{ ...scores, 'a a': { points: 6, games: 10 } }, { 'a a': { points: 8, games: 10 } }]);
+  const table = sheet(names, played);
+  expect(table).toContain('| First | 7.0 / 3.0 | 7.5 | 7.5 |');
+  expect(table).toContain('**7.5**');
+  const drawn = picture(table);
+  expect(drawn).toMatch(/font-size="10">7\.0<\/text><text[^>]*text-anchor="end">3\.0</);
+  expect(drawn).toContain('moves first');
+});
+
+it('says under the picture what the scores assume', () => {
+  const drawn = picture(sheet(names, scores), assumed('plain', '20 games of each pair, version 1.2.3'));
+  for (const says of ['Flat, open ground', 'Equal armies', 'version 1.2.3']) expect(drawn).toContain(says);
+  expect(picture(sheet(names, scores))).not.toContain('assume');
+});
+
 it('says what each averages on every field, against attacks and against defenses, the defenses first', () => {
   const kinds = { a: 'First', b: 'Second', k: 'Keeper (defense)' };
   const plain: Scores = { 'a b': { points: 15, games: 20 }, 'a k': { points: 5, games: 20 } };
@@ -71,6 +88,10 @@ it('has the pictures and the averages in STRATEGIES.md made from the tables that
   const tables = Object.fromEntries([...doc.matchAll(/<!-- sheet (\w+) -->\n([\s\S]*?)\n<!-- \/sheet \1 -->/g)].map((m) => [m[1], m[2]]));
   expect(Object.keys(tables)).toContain('plain');
   // if this fails: npm run tournament -- --draw
-  for (const [field, table] of Object.entries(tables)) expect(read(`docs/strategies-${field}.svg`), field).toBe(picture(table));
+  for (const [field, table] of Object.entries(tables)) {
+    const played = new RegExp(`<!-- played ${field} -->\\s*([^<]*?)\\s*<!--`).exec(doc)?.[1];
+    expect(played, field).toMatch(/^\d+ games of each pair, version \S/);
+    expect(read(`docs/strategies-${field}.svg`), field).toBe(picture(table, assumed(field, played!)));
+  }
   expect(doc).toContain(averages(tables));
 });

@@ -105,6 +105,35 @@ describe('Every strategy', () => {
     expect(gave.some((g) => g.id === 'heights' && !g.go)).toBe(true);
   });
 
+  it('can be told to do any of them on any field, whether it fits there or not', () => {
+    const broken = new Set<string>();
+    // (every strategy that was asked there, as the tournament forces it: scripts/tournament.ts)
+    for (const { id, look } of asked) {
+      const s = of(id);
+      if (!look.force.length) continue;
+      try {
+        const told: Look = { ...look, told: true, has: undefined, who: undefined, at: undefined };
+        s.fits(told);
+        if (s.able && !s.able(told)) continue;
+        told.at = s.spot?.(told);
+        told.who = s.picks?.(told);
+        if (s.picks && !told.who?.length) continue;
+        if (s.able && !s.able(told)) broken.add(`${id}: can be done, and then not with those it has picked`);
+        s.counts(told);
+        s.shut?.(told);
+        for (const go of [s.begins(told), true]) s.tasks(told, go);
+      } catch (e) {
+        broken.add(`${id}: ${(e as Error).message}`);
+      }
+    }
+    expect([...broken]).toEqual([]);
+  });
+
+  it('never fits where it cannot be done at all', () => {
+    const wrong = asked.filter(({ id, look, fit }) => fit > 0 && of(id).able && !of(id).able!(look));
+    expect([...new Set(wrong.map((a) => a.id))]).toEqual([]);
+  });
+
   it('never sends two units to stand on the same tile', () => {
     const twice = gave.filter(({ tasks }) => {
       const spots = tasks.filter((t) => t.as === 'back' || t.as === 'bait').map((t) => t.place).filter((p) => p.includes(','));
