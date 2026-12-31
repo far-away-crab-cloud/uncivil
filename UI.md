@@ -117,7 +117,7 @@ here changes, change it here in the same commit.
   words under it say when it is pointed at. The hand of the dial goes with the sun.
 - **The side panel** has, from the top, whose turn it is, the turns, the objectives, then the unit that was picked or the list of units.
   Each army's bar has a black mark where it breaks. The mark is open in the middle while that army cannot break, and the line under the bars then
-  names the objectives that keep it from breaking, with their points, in two lines at most. In a battle with a way off the map, the zone in which those who leave keep their army from breaking has a dashed yellow edge. The player's own bar has two gold notches on its top edge, at
+  names the objectives that keep it from breaking, with their points, in two lines at most. To the player who has to take them it says what to do: "Carthaginians cannot break until you start to take Hannibal's standard." In a battle with a way off the map, the zone in which those who leave keep their army from breaking has a dashed yellow edge. The player's own bar has two gold notches on its top edge, at
   what to keep of the army for 2 and for 3 stars, the second one taller; the note on the bar says what the triangles are and gives both as numbers. Only where a medal can be won.
   Whose turn it is stands on a plate in that side's color, with its square or circle. The headings of the objectives and the casualties are on pale
   blue bands. Where nothing is pointed at, it says what the space is for.
@@ -157,7 +157,7 @@ here changes, change it here in the same commit.
   and the places under it.
 - **The last line of the objectives says who wins when the turns run out**, and what would prevent it where that fits on the line: "Persians win in 12 turns unless Babylon falls" (`unlessFallen` in `src/engine/why.ts`, `holdWords` in `src/ui/goalLine.ts`).
 - A phone has all the objectives in one line. When it does not fit it gets fewer words, never letters too small to read: `shortGoal` in `src/ui/goalLine.ts`.
-- Where a ship decides the battle, the objective says what the player has to do about her: "Sink her to win" or "You lose if she sinks", and on a phone "Sink CSS Tennessee (100/100)" (`src/ui/goalLine.ts`).
+- Where one unit decides the battle, the objective says in one line what the player has to do about it, with the health it has: "Flaminius must survive: 100 health left" or "Sink CSS Tennessee (100 health)" (`src/ui/goalLine.ts`).
 - **The arrow keys, and the arrows over End Turn, go only to units that still wait for an order** (`nextInOrder`), and are grayed out when none does.
 - **After an order that ends a unit's turn, the nearest unit that still waits for one is selected** (`nextToOrder`), unless **Go to the next unit** is off in the options. Not in the tutorial, and not while a dialog is up. Undo selects the unit whose order was taken back, by the same option: it is the one to give other orders to.
 - **What happened while the player could only watch is marked on the map** when the turn begins: health lost and units gone, until the first order. The marks step aside while a unit is chosen, and never cover the ! of a unit still to act.

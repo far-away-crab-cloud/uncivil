@@ -101,7 +101,7 @@ import { PlayBar } from '../ui/playBar';
 import { turnsInWords, withNights } from '../war/nights';
 import { remark } from '@setting/scenario/remarks';
 import { drawSkulls } from '../ui/skulls';
-import { breakingPoint, enoughOut, lastTurns, lossLine, starGoals, unlessFallen, whileFull } from '../engine/why';
+import { breakingPoint, enoughOut, lastTurns, lossLine, starGoals, unlessFallen, untilTaken, whileFull } from '../engine/why';
 import { CRAB_BAR, makeCrabBar } from '../ui/crabBar';
 import { makeEvalBar } from '../ui/evalBar';
 import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, linePlaces, lineStep, waterNear, worksThere } from '../engine/line';
@@ -199,7 +199,7 @@ import { sheltered, strikes, threats } from '../engine/approach';
 import { ROOM } from '../ui/phoneMenu';
 import { besideTile, bestCorner } from '../ui/cardPlace';
 import { MapZoom } from '../ui/mapZoom';
-import { atStart, flagshipGoal, fromTo, heldBy, holdWords, objectiveStatus, preciousUnit, sideDoes } from '../ui/goalLine';
+import { atStart, fromTo, heldBy, holdWords, objectiveStatus, preciousUnit, sideDoes, survivalGoal } from '../ui/goalLine';
 import { makeFog, type Fog } from '../ui/fog';
 import { emptierSide, inSight, sideBySide } from '../ui/mapView';
 import { placeText, shownAt, type Shown } from '../ui/unitText';
@@ -5292,8 +5292,8 @@ export class BattleScene extends Phaser.Scene {
     });
     this.barText.setText(lines.join('\n'));
     this.tellBreak?.();
-    // which army cannot break, and the objectives that keep it from breaking, by their names
-    const held = safe ? `${sideIn(this.state.scenario, safe).heads} cannot break while ${winning(this.state, safe) ? `they have ${prizes(this.state, safe)}` : shielded(this.state, safe) ? whileFull(shielding(this.state, safe)) : enoughOut(this.state.scenario)}.` : '';
+    // which army cannot break, and the objectives that keep it from breaking, by their names: to the player who has to take them, as what to do
+    const held = safe && this.onlyHuman() === otherSide(safe) && !winning(this.state, safe) && shielded(this.state, safe) ? untilTaken(sideIn(this.state.scenario, safe).heads, shielding(this.state, safe)) : safe ? `${sideIn(this.state.scenario, safe).heads} cannot break while ${winning(this.state, safe) ? `they have ${prizes(this.state, safe)}` : shielded(this.state, safe) ? whileFull(shielding(this.state, safe)) : enoughOut(this.state.scenario)}.` : '';
     // and the army that cannot break at all, which has no mark on its bar
     const never = SIDES.filter((s) => neverBreaks(this.state, s));
     const unbroken = never.length > 1 ? 'Neither army can break in this battle.' : never.length ? `${sideIn(this.state.scenario, never[0]).heads} cannot break in this battle.` : '';
@@ -5332,9 +5332,9 @@ export class BattleScene extends Phaser.Scene {
       if (sc.flagship) this.objText.setText(`Objective, before night after turn ${sc.turnLimit}\n★ Stars out by ${sc.exit.by ?? `the ${edge} edge`}: ${awayCount(this.state)} of ${need}\n★ ${sc.flagship.name}: ${flag ? `${flag.hp} health left` : 'lost'}`);
       else this.objText.setText(`Objective, ${sc.dark || sc.nights || sc.clock ? `before turn ${sc.turnLimit} is over` : `before night after turn ${sc.turnLimit}`}\n★ ${what}: ${awayCount(this.state)} of ${need} ${sc.exit.did ? 'past' : 'away'}\n★ ${landingLeft(this.state).length ? (this.playMode === otherSide(sc.exit.side) ? 'They must bridge the way to the ferry' : 'First bridge the way to the ferry') : `Any with a star, by ${sc.raft ? 'the ferry or ' : ''}${sc.exit.by ?? `the ${edge} edge`}`}`);
     } else if (preciousUnit(sc)) {
-      const { side, unit, name } = preciousUnit(sc)!;
-      const ship = getUnit(this.state, unit);
-      this.objText.setText(`Objective, until turn ${sc.turnLimit} is over\n★ ${name}: ${ship ? `${ship.hp} health left` : 'lost'}\n★ ${flagshipGoal(side, isSide(this.playMode) ? this.playMode : null, ship ? isBoat(ship) : !!sc.flagship, this.state.scenario)}`);
+      const it = preciousUnit(sc)!;
+      const unit = getUnit(this.state, it.unit);
+      this.objText.setText(`Objective, until turn ${sc.turnLimit} is over\n★ ${unit ? survivalGoal(it, isSide(this.playMode) ? this.playMode : null, isBoat(unit), unit.hp) : `${it.name}: lost`}`);
     } else if (sc.barracks) {
       const { side, lose } = sc.barracks;
       const powder = powderLeft(this.state);

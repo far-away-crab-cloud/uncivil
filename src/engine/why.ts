@@ -75,6 +75,9 @@ const FULL = `${CAPTURE_POINTS}/${CAPTURE_POINTS}`;
 /** "the courthouse is at 200/200", "Marye's Heights and Prospect Hill are at 200/200": what keeps an army from breaking. */
 export const whileFull = (kept: readonly Objective[], at = 'at'): string => `${namesOf(kept)} ${kept.length > 1 ? 'are' : 'is'} ${at} ${FULL}`;
 
+/** The same for the player who has to take them, and what to do about it: "Persians cannot break until you start to take the hill." */
+export const untilTaken = (heads: string, kept: readonly Objective[]): string => `${heads} cannot break until you start to take ${kept.length > 1 ? `one of these: ${namesOf(kept)}` : namesOf(kept)}.`;
+
 /** `ends`: of the battles played on, or null while there are none. */
 export function why(state: GameState, ends: readonly End[] | null, reader: Side | null = null): string[] {
   const sc = state.scenario;

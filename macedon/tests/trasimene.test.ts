@@ -54,7 +54,7 @@ describe('what the orders say', () => {
 
 describe('the objective box', () => {
   it('names the consul, whom Rome cannot lose, and no commander where there is a place to take', () => {
-    expect(preciousUnit(TRASIMENE)).toEqual({ side: 'macedon', unit: 'm_flaminius', name: "Flaminius's Escort" });
+    expect(preciousUnit(TRASIMENE)).toEqual({ side: 'macedon', unit: 'm_flaminius', name: "Flaminius's Escort", who: 'Flaminius' });
     expect(preciousUnit({ ...TRASIMENE, annihilation: { ordersEnd: 0 } })).toBeNull();
     expect(preciousUnit(GAUGAMELA)).toBeNull();
   });
