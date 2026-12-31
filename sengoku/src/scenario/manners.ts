@@ -14,6 +14,9 @@ export const MANNERS: Record<string, Levels> = {
   // Thirty years of war in the mountains, and hardly a battle that he did not choose himself. He let the enemy come, kept his best men back, and struck when the other
   // line was thin. It is told of him that he sat on his stool at Kawanakajima, and fended off a sword with his fan.
   shingen: { sees: 4, timing: 5, courage: 4, tenacity: 4, odds: 4, patience: 5, losses: 3, reserve: 4, confidence: 2 },
+  // He was brave, quick, and in his father's shadow. He won for two years, by going forward, and at Nagashino he went forward against the advice of every general he had. He kept the rest together
+  // for seven years after it, so he was no fool.
+  katsuyori: { sees: 2, timing: 3, courage: 5, tenacity: 4, odds: 2, patience: 2, losses: 4, reserve: 2, confidence: 4 },
   // He had taken three provinces a castle at a time, with treaties, and rarely in a hurry. On the last day two forts fell to him before ten, and he sat down to
   // have songs sung with the enemy in sight. He fought with his own sword at the end.
   yoshimoto: { sees: 2, timing: 3, courage: 4, tenacity: 3, odds: 4, patience: 4, losses: 3, reserve: 4, confidence: 5 },

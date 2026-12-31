@@ -10,7 +10,7 @@ import { laidBridge, wallFull, wallLeft, worksStamp } from '../engine/works';
 import { getTerrainStyle, watchTerrain } from './settings';
 import { channels, colorsOf, GROUND_PATTERNS, toneOf, type TerrainSheet, type TerrainStyle } from './terrainStyles';
 import { MAP_X, MAP_Y, TILE } from './theme';
-import { OWN_TILES, ownTilesOf } from '@setting/ui/ownTiles';
+import { OWN_FENCES, OWN_TILES, ownTilesOf } from '@setting/ui/ownTiles';
 
 const SHEET = 'map-tiles';
 const SHEET_URL = new URL('../assets/tiles/terrain.png', import.meta.url).href;
@@ -877,6 +877,25 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         break;
       }
       case 'wire': {
+        if (whose && OWN_FENCES.includes(whose)) {
+          // a fence of posts and rails tied together, higher than a horse can jump: a length of it on each tile, a little aslant, so that it is seen from the side
+          const along = at(x + 1, y) === 'wire' || at(x - 1, y) === 'wire';
+          const posts = [0, 1, 2, 3, 4].map((i) => (along ? [1 + i * 3.25, 9 + i * 0.5] : [4 + i * 1.75, 4 + i * 2.75]));
+          const rail = (up: number) => {
+            for (const [c, d] of [['#2a1d14', 1.5], ['#9b6d42', 0.5]] as const)
+              for (let i = 0; i <= 32; i++) {
+                const [a, b] = [0, 1].map((k) => posts[0][k] + ((posts[4][k] - posts[0][k]) * i) / 32);
+                px(x, y, a - d / 2, b - up - d / 2, d, d, c);
+              }
+          };
+          for (const [a, b] of posts) {
+            px(x, y, a - 0.75, b - 6, 2, 7, '#2a1d14');
+            px(x, y, a - 0.25, b - 5.5, 1, 6, '#b98a55');
+          }
+          rail(1.5);
+          rail(4);
+          break;
+        }
         // stumps, and a strand of telegraph wire from each to the next, on into the tiles beside it
         const stumps = [[3, 4], [11, 3], [7, 10], [13, 12]];
         const strand = (a: number, b: number, c: number, d: number) => {

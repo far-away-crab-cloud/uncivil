@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.70.0
+
+- **New battle: Nagashino, 1575.** Takeda Katsuyori has the finest horsemen in Japan. Oda Nobunaga has a thousand matchlocks, and a fence that no horse can cross. In the night Sakai Tadatsugu has gone over the mountains, and stands behind the Takeda.
+
 ## 2.69.0
 
 - **New battle: Mikatagahara, 1573.** Takeda Shingen marches past the castle of Tokugawa Ieyasu with 27,000 men, and Ieyasu, for once, does not wait. He has 11,000, dusk is an hour away, and it is about to snow. If either general is killed, the battle is over.

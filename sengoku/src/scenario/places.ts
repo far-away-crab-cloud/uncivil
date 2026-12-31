@@ -4,6 +4,7 @@ import { BATTLES } from './index';
 
 const O = 'okehazama-1560';
 const M = 'mikatagahara-1573';
+const N = 'nagashino-1575';
 const PLACES: { id: string; name: string; labels?: string[]; where: string; about: string; page: string; own: boolean; on: string }[] = [
   { id: 'okehazama', name: 'Okehazama', labels: ["Yoshimoto's Camp"], where: 'South-east of Nagoya, where the city meets the town of Toyoake', on: O,
     about: "Low hills with wet hollows between them, and houses on nearly all of it now. The old chronicle says that Yoshimoto camped on the hill, and later books say in the hollow. So there are two parks, half a mile apart, in two towns, each with a monument, and each quite sure. Both hold a festival for the battle every year.", page: 'Battle_of_Okehazama', own: true },
@@ -21,6 +22,12 @@ const PLACES: { id: string; name: string; labels?: string[]; where: string; abou
     about: "A crack in the plateau, some thirty feet deep. The Takeda camped beside it on the night after the battle, and were shot at out of the dark. A later story says that the Tokugawa stretched a white cloth across it to look like a bridge, and that many Takeda rode onto it. No old account knows of any cloth. The people of the town have danced there for the dead of both armies ever since, every summer.", page: 'Battle_of_Mikatagahara', own: false },
   { id: 'azukimochi', name: 'Azukimochi', where: 'A part of Hamamatsu, on the road over the plateau', on: M,
     about: "The name means red bean rice cake. Ieyasu is said to have stopped here in the middle of his flight to eat some at a tea stall. When he saw the Takeda coming he rode off without paying, and the old woman of the stall ran after him, caught him, and got her money. The place where she did is called Zenitori, Taking the Money. Nobody believes the story, and there is a bus stop for each.", page: 'Battle_of_Mikatagahara', own: false },
+  { id: 'nagashino', name: 'Nagashino Castle', where: 'In the fork of two rivers at Shinshiro, in Aichi', on: N,
+    about: 'A small castle on a high point between two rivers, with a cliff on two sides, and on the third a ditch and a great deal of determination. Five hundred men held it for weeks. A year later it was given up for a better one. The ditch and the banks are still there, and a museum, and the railroad runs straight through the middle. Every May people in armor fire old matchlocks there, with much more noise than aim.', page: 'Nagashino_Castle', own: true },
+  { id: 'shitaragahara', name: 'Shitaragahara', labels: ['Rengogawa'], where: 'Two and a half miles west of Nagashino Castle', on: N,
+    about: "The plain where the great battle was, and hardly a plain at all: a narrow strip of rice fields between low hills, with a brook in the middle that one can jump over. Nobunaga liked it because nobody could see how many men he had. A piece of his fence has been put up again beside the brook, a hundred yards of it, from the oldest pictures. The big mound close by, where the villagers are said to have buried the dead of both armies, has had a feast of fire every August since.", page: 'Battle_of_Nagashino', own: true },
+  { id: 'tobigasu', name: 'Tobigasu', where: 'Across the river from Nagashino Castle', on: N,
+    about: "The name means Kite's Nest. The Takeda had five forts here, to look down into the castle, and nobody was looking the other way. Sakai Tadatsugu came over the mountains behind them with 4,000 men, by a path on which one had to pull the next up by a rope, in the dark. By eight in the morning all five were burning.", page: 'Battle_of_Nagashino', own: false },
 ];
 
 const byId = new Map(BATTLES.map((b) => [b.id, b]));
@@ -37,5 +44,5 @@ export function everyPlace(): Place[] {
 export const captionOf = (p: Place): string => p.name;
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { [O]: 'okehazama', [M]: 'mikatagahara' };
+const FACE: Record<string, string> = { [O]: 'okehazama', [M]: 'mikatagahara', [N]: 'nagashino' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);

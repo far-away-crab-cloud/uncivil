@@ -24,5 +24,16 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Every account counts differently. The Mikawa Monogatari, which the brother of one of the generals wrote, says that Ieyasu came home with five men, and that the others found their way back in the night.',
   },
+  'nagashino-1575': {
+    strength: {
+      unifier: { text: 'about 38,000, 8,000 of them Tokugawa; some lists have 72,000', men: 38000 },
+      warlord: { text: '15,000, of whom 12,000 fought at the fence', men: 15000 },
+    },
+    losses: {
+      unifier: { total: 'not known' },
+      warlord: { total: 'up to 10,000 killed' },
+    },
+    note: 'The figure for the Takeda is that of the Shincho-ko ki, and most historians think it is too high. What nobody doubts is the list of the generals: Yamagata, Baba, Naito, Hara, Tsuchiya, Saegusa and two of the Sanada, all on one day.',
+  },
 };
 export const PAGES: Record<string, Record<string, string>> = {};

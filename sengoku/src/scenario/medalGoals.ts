@@ -6,4 +6,6 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   'okehazama-1560': { unifier: [50, 68], warlord: [55, 72] },
   // Ieyasu came home with five men, so anybody who keeps half of them has done better. Shingen lost few, and had Nobunaga still in front of him
   'mikatagahara-1573': { unifier: [40, 58], warlord: [58, 75] },
+  // Nobunaga had a fence to stay behind, and should bring most of them home. Katsuyori lost two thirds of his
+  'nagashino-1575': { unifier: [62, 78], warlord: [40, 58] },
 };
