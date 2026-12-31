@@ -28,6 +28,7 @@ export const STRATEGY_TIPS: Record<string, string> = {
   hook: 'Some of the best infantry stands behind the end of the line that the enemy\'s cavalry will come around, and attacks it there.',
   echelon: 'The army attacks one part after the next, from one end of the line to the other. The later parts go where the enemy has thinned out.',
   hollow: 'The middle of the enemy line hangs back to draw the army in. Nobody follows it: two parts attack his wings, and a third waits.',
+  wings: 'The enemy\'s best infantry is in the middle, and gets nobody to fight. A few weak units only threaten it, and the best attack both ends.',
   mobile: 'Half of the army holds the enemy and falls back. Once he has come forward, all of it attacks one part of him together.',
   narrows: 'The best infantry fills the only way through, where no more enemies can fight than fit in.',
   crest: 'The infantry stands behind the hills, where the enemy\'s guns cannot hit it, and attacks whoever comes over the top.',

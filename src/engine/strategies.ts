@@ -65,6 +65,8 @@ interface Strategy {
   early?: 'start' | 'moment';
   /** Whether it goes ahead of all the others, even of one that has begun. */
   first?: boolean;
+  /** Whether it keeps some out of the fight itself: they are the reserve then, for a general who holds one back. */
+  spares?: boolean;
   /** Whether its end is no failure: it has done what it is for. */
   done?: boolean;
   /** Whether it can be done at all, for one that needs something to be there: a river, a hill, his riders. Whoever is told to do it (Look, told) is asked only this, and `fits` always asks for more. */
@@ -1092,6 +1094,57 @@ function hollowOf(look: Look): { ends: [Unit, Unit]; middle: Unit[]; along: (p: 
 }
 const wingAt = (foes: Unit[], end: Unit): Unit[] => foes.filter((e) => manhattan(e, end) <= HOLLOW.wing);
 
+/** Winning on the wings, in numbers. */
+export const WINGS = {
+  /** How many units it takes, and how many the enemy has in his line at the least. */
+  army: 6,
+  line: 6,
+  /** How many times as good as those at either end his foot in the middle is: the one in the middle when they are put in order, by what its kind is worth, so that an elephant or a hero among them changes nothing. */
+  best: 1.2,
+  /** How many times as strong as the third of his line in front of it each wing is. */
+  odds: 1,
+  /** One in so many of the army only threatens his middle, how far from him it stops, and how far from there somebody of ours counts who stands there anyway. */
+  share: 4,
+  waits: 3,
+  there: 6,
+  /** How many go for one enemy, and the health that is left on average at either end when the others go in as well. */
+  pack: 3,
+  worn: 60,
+};
+/** His line in thirds, if its best are in the middle: those at either end, and those between them. */
+function strongMiddle(look: Look): { ends: [Unit[], Unit[]]; middle: Unit[]; along: (p: Point) => number } | undefined {
+  const { force, told, has } = look;
+  const { foes, along } = lineOf(look);
+  if (foes.length < (has === 'wings' ? 3 : WINGS.line) || !force.length) return undefined;
+  const row = [...foes].sort((a, b) => along(a) - along(b) || (a.id < b.id ? -1 : 1));
+  const third = Math.floor(row.length / 3);
+  const ends: [Unit[], Unit[]] = [row.slice(0, third), row.slice(-third)];
+  const middle = row.slice(third, -third);
+  const good = (list: Unit[]) => {
+    const worth = onFoot(list).map((u) => UNIT_STATS[u.type].value).sort((a, b) => a - b);
+    return worth[Math.floor(worth.length / 2)] ?? Infinity;
+  };
+  // (an end with nobody on foot is no reason to go there: riders get out of the way)
+  return told || has === 'wings' || (onFoot(middle).length > 0 && ends.every((e) => good(middle) >= good(e) * WINGS.best)) ? { ends, middle, along } : undefined;
+}
+/** Ours who only have to threaten his middle: those who stand in front of it anyway and are not going for the place, or else the weakest on foot of those who do. */
+function screenOf(look: Look, his: { middle: Unit[]; along: (p: Point) => number }): Unit[] {
+  const { state, side, force } = look;
+  const at = his.middle.map(his.along);
+  const posted = onFoot(oursInLine(state, side)).filter((u) => !force.includes(u) && his.along(u) >= Math.min(...at) - 1 && his.along(u) <= Math.max(...at) + 1 && off(u, his.middle) <= WINGS.waits + WINGS.there);
+  const n = Math.max(2, Math.ceil(force.length / WINGS.share));
+  if (posted.length >= 2) return posted;
+  return onFoot(force).filter((u) => !leads(state, u)).sort((a, b) => sum([a]) - sum([b]) || off(a, his.middle) - off(b, his.middle) || (a.id < b.id ? -1 : 1)).slice(0, n);
+}
+/** Whether his best stand in the middle and we can beat both ends of his line. Nobody goes for that middle then, neither to break through it nor to pin it. */
+const winsOnWings = (look: Look): boolean => STRATEGIES.find((s) => s.id === 'wings')!.fits(look) > 0;
+/** All the others in two parts, by the end of his line that is on their side. */
+const wingsOf = ({ state, force }: Look, screen: string[], { middle, along }: { middle: Unit[]; along: (p: Point) => number }): [Unit[], Unit[]] => {
+  const rest = force.filter((u) => !screen.includes(u.id) && !leads(state, u));
+  const at = middle.reduce((n, e) => n + along(e), 0) / middle.length;
+  return [rest.filter((u) => along(u) < at), rest.filter((u) => along(u) >= at)];
+};
+
 /** The second wall behind a breach, in numbers. */
 export const RING = {
   /** How many turns away the men are at the most, and how many stand around one tile of it. */
@@ -1323,9 +1376,11 @@ export const STRATEGIES: Strategy[] = [
     plan: 'take',
     quick: true,
     everyone: true,
-    fits: ({ state, place, force, foes, has }) => {
+    fits: (look) => {
+      const { state, place, force, foes, has } = look;
       const less = has === 'flank' ? 1 : 0;
       if (riders(force).length < FLANK.riders - less || onFoot(force).length < FLANK.pinners - less || (!foes.some((e) => manhattan(e, place) <= AROUND) && !(foes.length && riders(force).some((u) => getsDown(state, u))))) return 0;
+      if (!less && winsOnWings(look)) return 0;
       // the more of his line stands away from the place, the more there is to go round
       return 0.5 + 0.5 * (sum(foes.filter((e) => manhattan(e, place) > AROUND)) / sum(foes));
     },
@@ -1355,6 +1410,7 @@ export const STRATEGIES: Strategy[] = [
         return riders(force).some((u) => !who?.includes(u.id)) && (broken || noWayRound(look) || !round.fits(look)) ? 1 : 0;
       }
       if (force.length < MIDDLE.wedge + MIDDLE.riders || riders(force).length < MIDDLE.riders || !noWayRound(look)) return 0;
+      if (winsOnWings(look)) return 0;
       const wedge = wedgeOf(state, force);
       const spot = thinnest(look);
       return spot && sum(wedge) >= spot.strong * MIDDLE.odds * look.care && riders(force).filter((u) => !wedge.includes(u)).length >= MIDDLE.riders ? 1 : 0;
@@ -2159,6 +2215,50 @@ export const STRATEGIES: Strategy[] = [
       const given = new Set<string>();
       const waits = of(who.slice(third, -third)).map((u): [Unit, Task] => [u, back(spotFor(state, u, u, UNIT_STATS[u.type].move, given, (p) => Math.abs(Math.min(HOLLOW.waits + 1, off(p, foes)) - HOLLOW.waits) * 10 + off(p, his.middle) / 4))]);
       return [...waits, ...(look.in ? [...strikes(of(who.slice(0, third)), wingAt(foes, his.ends[0]), HOLLOW.pack), ...strikes(of(who.slice(-third)), wingAt(foes, his.ends[1]), HOLLOW.pack)] : [])];
+    },
+  },
+  {
+    // Winning on the wings: his best stand in the middle, and get nobody to fight. The weakest come up and only threaten them, and the best beat both ends
+    id: 'wings',
+    name: 'win on the wings',
+    plan: 'take',
+    // (only the weakest hang back, and the others go in at once)
+    quick: true,
+    spares: true,
+    fits: (look) => {
+      const { force, care, has } = look;
+      const his = strongMiddle(look);
+      if (!his) return 0;
+      if (has === 'wings') return force.length >= WINGS.army / 2 ? 0.56 : 0;
+      if (force.length < WINGS.army) return 0;
+      const screen = screenOf(look, his);
+      if (screen.length < 2) return 0;
+      const wings = wingsOf(look, screen.map((u) => u.id), his);
+      return wings.every((w, i) => sum(w) >= sum(his.ends[i]) * WINGS.odds * care) ? 0.56 : 0;
+    },
+    begins: (look) => {
+      const { state, side, care } = look;
+      const his = strongMiddle(look);
+      const was = gaveBy(state, side);
+      const left = (those: Unit[]) => those.reduce((n, e) => n + e.hp, 0) / those.length;
+      return !his || his.ends.some((e) => left(e) <= WINGS.worn / care) || Object.values(was ?? {}).some((t) => t.as === 'strike' && !state.units.some((e) => e.id === t.place && !e.routed));
+    },
+    counts: ({ force, foes }) => force.some((u) => off(u, foes) <= 1),
+    picks: (look) => {
+      const his = strongMiddle(look);
+      return his ? screenOf(look, his).map((u) => u.id) : [];
+    },
+    tasks: (look, go) => {
+      const { state, force, foes, who } = look;
+      const his = strongMiddle(look);
+      if (go || !his || !who) return [];
+      const given = new Set<string>();
+      // in front of his middle, and no nearer than he could wish
+      const threat = force.filter((u) => who.includes(u.id)).map((u): [Unit, Task] => {
+        const to = nearestOf(his.middle, u)!;
+        return [u, back(spotFor(state, u, u, UNIT_STATS[u.type].move, given, (p) => Math.abs(Math.min(off(p, foes), WINGS.waits + 6) - WINGS.waits) * 10 + (off(p, foes) < WINGS.waits ? 50 : 0) + manhattan(p, to) / 4))];
+      });
+      return [...threat, ...(look.in ? wingsOf(look, who, his).flatMap((w, i) => strikes(w, his.ends[i], WINGS.pack)) : [])];
     },
   },
   {
