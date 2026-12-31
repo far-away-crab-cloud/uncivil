@@ -35,6 +35,13 @@ const LIVES: Record<string, [page: string, years: string]> = {
   hideyoshi: ['Toyotomi_Hideyoshi', '1537–1598'],
   'okudaira-sadamasa': ['Okudaira_Nobumasa', '1555–1615'],
   'torii-suneemon': ['Torii_Suneemon', 'died 1575'],
+  'kuroda-kanbei': ['Kuroda_Yoshitaka', '1546–1604'],
+  'takayama-ukon': ['Takayama_Ukon', '1552–1615'],
+  'nakagawa-kiyohide': ['Nakagawa_Kiyohide', '1542–1583'],
+  'hori-hidemasa': ['Hori_Hidemasa', '1553–1590'],
+  'akechi-mitsuhide': ['Akechi_Mitsuhide', 'about 1528–1582'],
+  'saito-toshimitsu': ['Saitō_Toshimitsu', '1534–1582'],
+  'mimaki-kaneaki': ['Battle_of_Yamazaki', 'died 1582'],
   'ii-naomori': ['Ii_Naomori', '1506 or 1526–1560'],
   'matsui-munenobu': [OKEHAZAMA, 'died 1560'],
   'asahina-yasutomo': [OKEHAZAMA, 'active 1560–1569'],
@@ -49,5 +56,5 @@ export const { everyone, personNamed, personOf, namedIn } = whoIsWho({
   stories: STORIES,
   surname,
   // the name of the family belongs to the link
-  titles: 'Oda|Mori|Ikeda|Hayashi|Sassa|Maeda|Hattori|Imagawa|Matsudaira|Tokugawa|Sakai|Ishikawa|Honda|Okubo|Natsume|Sakuma|Hirate|Takeda|Yamagata|Baba|Naito|Oyamada|Hashiba|Okudaira|Torii|Okabe|Ii|Matsui|Asahina',
+  titles: 'Oda|Mori|Ikeda|Hayashi|Sassa|Maeda|Hattori|Imagawa|Matsudaira|Tokugawa|Sakai|Ishikawa|Honda|Okubo|Natsume|Sakuma|Hirate|Takeda|Yamagata|Baba|Naito|Oyamada|Hashiba|Okudaira|Torii|Kuroda|Takayama|Nakagawa|Hori|Akechi|Saito|Mimaki|Okabe|Ii|Matsui|Asahina',
 });

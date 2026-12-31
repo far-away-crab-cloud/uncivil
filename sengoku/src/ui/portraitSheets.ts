@@ -6,7 +6,7 @@ export const SHEETS: { key: string; url: string; who: string[] }[] = [
     key: 'sengoku-portraits-1',
     url: new URL('../assets/portraits/portraits-1.png', import.meta.url).href,
     who: [
-      'nobunaga', 'mori-yoshinari', 'ikeda-tsuneoki', 'maeda-toshiie',
+      'nobunaga', 'mori-yoshinari', 'ikeda-tsuneoki-young', 'maeda-toshiie',
       'hattori-koheita', 'mori-shinsuke', 'sassa-narimasa', 'hayashi-hidesada',
       'yoshimoto', 'motoyasu', 'okabe-motonobu', 'matsui-munenobu',
       'ii-naomori', 'asahina-yasutomo', 'palanquin-bearer', 'old-ashigaru',
@@ -23,12 +23,12 @@ export const SHEETS: { key: string; url: string; who: string[] }[] = [
     ],
   },
   {
-    // all but the first wait for Yamazaki and Nagakute
+    // the last two rows wait for Nagakute, but for Hori
     key: 'sengoku-portraits-3',
     url: new URL('../assets/portraits/portraits-3.png', import.meta.url).href,
     who: [
       'hideyoshi', 'kuroda-kanbei', 'takayama-ukon', 'nakagawa-kiyohide',
-      'ikeda-tsuneoki-old', 'akechi-mitsuhide', 'saito-toshimitsu', 'mimaki-kaneaki',
+      'ikeda-tsuneoki', 'akechi-mitsuhide', 'saito-toshimitsu', 'mimaki-kaneaki',
       'mori-nagayoshi', 'hori-hidemasa', 'hidetsugu', 'ii-naomasa',
       'sakakibara-yasumasa', 'niwa-ujishige', 'oda-nobukatsu', 'ieyasu-old',
     ],

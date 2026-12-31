@@ -5,6 +5,7 @@ import { BATTLES } from './index';
 const O = 'okehazama-1560';
 const M = 'mikatagahara-1573';
 const N = 'nagashino-1575';
+const Y = 'yamazaki-1582';
 const PLACES: { id: string; name: string; labels?: string[]; where: string; about: string; page: string; own: boolean; on: string }[] = [
   { id: 'okehazama', name: 'Okehazama', labels: ["Yoshimoto's Camp"], where: 'South-east of Nagoya, where the city meets the town of Toyoake', on: O,
     about: "Low hills with wet hollows between them, and houses on nearly all of it now. The old chronicle says that Yoshimoto camped on the hill, and later books say in the hollow. So there are two parks, half a mile apart, in two towns, each with a monument, and each quite sure. Both hold a festival for the battle every year.", page: 'Battle_of_Okehazama', own: true },
@@ -28,6 +29,12 @@ const PLACES: { id: string; name: string; labels?: string[]; where: string; abou
     about: "The plain where the great battle was, and hardly a plain at all: a narrow strip of rice fields between low hills, with a brook in the middle that one can jump over. Nobunaga liked it because nobody could see how many men he had. A piece of his fence has been put up again beside the brook, a hundred yards of it, from the oldest pictures. The big mound close by, where the villagers are said to have buried the dead of both armies, has had a feast of fire every August since.", page: 'Battle_of_Nagashino', own: true },
   { id: 'tobigasu', name: 'Tobigasu', where: 'Across the river from Nagashino Castle', on: N,
     about: "The name means Kite's Nest. The Takeda had five forts here, to look down into the castle, and nobody was looking the other way. Sakai Tadatsugu came over the mountains behind them with 4,000 men, by a path on which one had to pull the next up by a rope, in the dark. By eight in the morning all five were burning.", page: 'Battle_of_Nagashino', own: false },
+  { id: 'yamazaki', name: 'Yamazaki', labels: ['Enmyoji River'], where: 'Between Kyoto and Osaka, on the old road', on: Y,
+    about: "The narrowest place between Kyoto and the west, where mountain and river leave room for a road, and today also for two railroads, a highway and the fastest trains in Japan. Three rivers meet here, and in the morning there is mist. Whoever wanted Kyoto had to come through. In 1923 the country's first whisky distillery was built here, because of the water.", page: 'Battle_of_Yamazaki', own: true },
+  { id: 'tennozan', name: 'Mount Tennozan', where: 'Above Yamazaki, 890 feet high', on: Y,
+    about: 'In Japan a Tennozan is the moment at which everything is decided, in an election, an exam or a baseball season, because Hideyoshi and Mitsuhide are said to have raced for the top. No good source of the time mentions a race. It takes about an hour to walk up, through bamboo, and signs along the way tell the story anyway.', page: 'Battle_of_Yamazaki', own: false },
+  { id: 'shoryuji', name: 'Shoryuji Castle', labels: ['Gobozuka'], where: 'At Nagaokakyo, southwest of Kyoto', on: Y,
+    about: "A small castle in flat country, which could not hold a beaten army, and mostly did not have to: by midnight nearly all of it had gone home. Mitsuhide left through the back gate. His daughter Tama had been married here four years before. Where his camp was on that day, on the mound of Gobozuka, is still being argued about by two different mounds. The castle has a moat, a garden and a wedding procession every November.", page: 'Shōryūji_Castle', own: true },
 ];
 
 const byId = new Map(BATTLES.map((b) => [b.id, b]));
@@ -44,5 +51,5 @@ export function everyPlace(): Place[] {
 export const captionOf = (p: Place): string => p.name;
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { [O]: 'okehazama', [M]: 'mikatagahara', [N]: 'nagashino' };
+const FACE: Record<string, string> = { [O]: 'okehazama', [M]: 'mikatagahara', [N]: 'nagashino', [Y]: 'yamazaki' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);

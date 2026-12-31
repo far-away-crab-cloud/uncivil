@@ -1618,6 +1618,7 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Rice paddy | – | – | 2 | 3 |
 | Mountain | – | – | – | – |
 | Ravine | ★ | – | 2 | – |
+| Bog | – | – | 3 | – |
 | Objective | ★★ | – | 1 | 1 |
 
 ## 38. The commanders of Japan
@@ -1650,6 +1651,12 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Baba Nobuharu | Last to leave | -15% damage taken | Nagashino |
 | Yamagata Masakage | The red armor | +15% damage dealt | Nagashino |
 | Naito Masatoyo | All the same | +15% damage dealt | Nagashino |
+| Hashiba Hideyoshi | His great chance | +15% damage dealt | Yamazaki |
+| Kuroda Kanbei | Thought of it before | -15% damage taken | Yamazaki |
+| Takayama Ukon | His own doorstep | -15% damage taken | Yamazaki |
+| Ikeda Tsuneoki | For his foster brother | +15% damage dealt | Yamazaki |
+| Saito Toshimitsu | Too late to stop | +15% damage dealt | Yamazaki |
+| Mimaki Kaneaki | Get away, my lord | -15% damage taken | Yamazaki |
 
 ## 39. The battles of Japan
 
@@ -1658,12 +1665,15 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Okehazama | Oda | 12 | Imagawa | Oda: take Yoshimoto's Camp; Imagawa: take Nakajima Fort | Oda 20%, Imagawa 20% |
 | Mikatagahara | Tokugawa | 12 | Takeda | Tokugawa: take Hoda Slope; Takeda: take Hamamatsu Castle | Tokugawa 20%, Takeda 20% |
 | Nagashino | Oda | 12 | Oda | Oda: hold Tobigasu and Katsuyori's Camp; Takeda: hold Nagashino Castle and Nobunaga's Camp | Oda 20%, Takeda 20% |
+| Yamazaki | Hashiba | 12 | Akechi | Hashiba: take Gobozuka; Akechi: hold Yamazaki and Mount Tennozan | Hashiba 20%, Akechi 20% |
 
 **Okehazama.** The battle is over at once if Yoshimoto's Household, which he leads himself, is destroyed. All of his army is at lunch, but for the samurai of Ii Naomori and Matsui Munenobu and the garrison of Narumi Castle: it loses turns 1 and 2, and does not strike back until the end of turn 4. There is a thunderstorm on turns 2 and 3. Two more units come to the Imagawa from the south on turn 8.
 
 **Mikatagahara.** Either general can be killed, and that ends the battle at once: Tokugawa Ieyasu leads his Horse Guards himself, and Takeda Shingen his Household. It snows on turns 3 and 4, and the sun sets at about five, on turn 5. Two more units come to the Takeda from the north on turn 3.
 
 **Nagashino.** Each side has two places to take, and wins at once with both: Tobigasu and Katsuyori's Camp for the Oda and Tokugawa, Nagashino Castle and Nobunaga's Camp for the Takeda. Oda Nobunaga leads his Horse Guards himself, and if they are destroyed the battle is lost. Takeda Katsuyori got away, and here his army fights on without him. No horse can cross the horse fence. Units on foot can, but are easier to hit on it, and bows and matchlocks shoot over it.
+
+**Yamazaki.** Either general can be killed, and that ends the battle at once: Hashiba Hideyoshi leads his Household himself, and Akechi Mitsuhide his Horse Guards. The Akechi need both Yamazaki and Mount Tennozan to win by places, and nobody is on the mountain at the beginning. It rains on turns 1 to 3 and 7 and 8. Three more units come to the Hashiba from the west on turn 3.
 
 ### Green and veteran units of Japan
 
@@ -1672,6 +1682,7 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Okehazama | Nobunaga's Horse Guards (+1); Nobunaga's Foot Guards (+1); The Uninvited (+1) | Spears of Iinoya (−1); Archers of the Van (−1); Gunners of the Van (−1); Men of Kuno (−1); Men of Yui (−1); Men of Kanbara (−1); Archers of Sunpu (−1) |
 | Mikatagahara | Ieyasu's Horse Guards (+1); Ishikawa Kazumasa's Men (+1); Honda Tadakatsu's Men (+1); Sakai Tadatsugu's Men (+1); Yamagata's Red Horsemen (+1); Yamagata's Red Samurai (+1); Baba Nobuharu's Men (+1); Shingen's Household (+1) | Sakuma Nobumori's Spears (−1); Takigawa Kazumasu's Gunners (−1) |
 | Nagashino | Okubo Tadayo's Gunners (+1); Honda Tadakatsu's Men (+1); Garrison of Nagashino (+1); Baba Nobuharu's Men (+1); Naito Masatoyo's Men (+1); Obata's Red Horsemen (+1); Yamagata's Red Horsemen (+1); Yamagata's Red Samurai (+1) | Archers of the Forts (−1) |
+| Yamazaki | Takayama Ukon's Men (+1); Nakagawa Kiyohide's Men (+1); Hideyoshi's Household (+1); Saito Toshimitsu's Men (+1); Mimaki Kaneaki's Men (+1) | Ajiki Sadayuki's Spears (−1); Tsuda Nobuharu's Spears (−1) |
 
 # The rest
 

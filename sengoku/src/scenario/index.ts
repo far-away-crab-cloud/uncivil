@@ -4,8 +4,9 @@ import { dressed } from '@core/war/peoples';
 import { MIKATAGAHARA } from './mikatagahara';
 import { NAGASHINO } from './nagashino';
 import { OKEHAZAMA } from './okehazama';
+import { YAMAZAKI } from './yamazaki';
 
-export const BATTLES: Scenario[] = [OKEHAZAMA, MIKATAGAHARA, NAGASHINO].map(dressed);
+export const BATTLES: Scenario[] = [OKEHAZAMA, MIKATAGAHARA, NAGASHINO, YAMAZAKI].map(dressed);
 
 export const findBattle = (id: string): Scenario | undefined => BATTLES.find((b) => b.id === id);
 
@@ -28,5 +29,11 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       "Shingen is dead. It was supposed to be a secret, so everybody knew within a month. Nobunaga has used the time: he has sent the shogun away, and there will not be another for thirty years. He has dealt with most of his enemies one by one, and bought every matchlock he could find. Ieyasu has got back some of what he lost. One of the castles he got back is Nagashino, a small one in the hills. He has given it to a man of twenty who used to belong to the Takeda, and the Takeda want both of them back.",
     warlord:
       "Takeda Shingen is dead, and his son Katsuyori has the army. He has done well with it. Last year he took a castle that his father never could. His father's old generals congratulated him, and shook their heads. Now Tokugawa Ieyasu has given the castle of Nagashino to a boy named Okudaira, who had belonged to the Takeda and changed sides. Katsuyori has brought 15,000 men to talk to him about it. It is a small castle. It should not take long.",
+  },
+  [YAMAZAKI.id]: {
+    unifier:
+      "The Takeda are gone, and Oda Nobunaga has a third of Japan and most of its attention. He has sent his generals out in all directions to fetch the rest. Hashiba Hideyoshi, who once carried his sandals, is in the west, drowning a castle: he has dammed up a river around it. Akechi Mitsuhide is told to go and help him. On the night of June 20 he marches his 13,000 men out of his castle, and at the fork in the road he turns the other way, to Kyoto, where Nobunaga is staying in a temple with a few pages. By the morning there is nobody left who gives orders.",
+    warlord:
+      "You have served Oda Nobunaga for fourteen years. He has given you a castle and two provinces, and has shouted at you before guests. He is in Kyoto tonight, in a temple, with a hundred men. All his other generals are at the ends of the country, and you have 13,000 men on the road and orders to go west. There are some fifty theories about why Akechi Mitsuhide turned left at the fork instead. He gave no reason. In the morning Nobunaga is dead, and Mitsuhide sits down to write to everybody. He thinks that he has about two months.",
   },
 };

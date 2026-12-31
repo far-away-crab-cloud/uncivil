@@ -35,5 +35,16 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'The figure for the Takeda is that of the Shincho-ko ki, and most historians think it is too high. What nobody doubts is the list of the generals: Yamagata, Baba, Naito, Hara, Tsuchiya, Saegusa and two of the Sanada, all on one day.',
   },
+  'yamazaki-1582': {
+    strength: {
+      unifier: { text: '20,000 to 40,000', men: 36500 },
+      warlord: { text: '10,000 to 16,000', men: 16000 },
+    },
+    losses: {
+      unifier: { total: 'about 3,300 killed' },
+      warlord: { total: 'about 3,000 killed' },
+    },
+    note: 'Both figures are what is said, and nobody says who counted. In the night after it Mitsuhide\'s army went home by itself: some 700 were left in Shoryuji Castle.',
+  },
 };
 export const PAGES: Record<string, Record<string, string>> = {};

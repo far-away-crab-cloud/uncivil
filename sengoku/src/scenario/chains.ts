@@ -54,4 +54,20 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('The Forts of Tobigasu', 'Kawakubo Nobuzane', 'k_kawakubo k_saegusa k_fort'),
     ]),
   ],
+  'yamazaki-1582': [
+    army('Army of Hashiba Hideyoshi', 'Hashiba Hideyoshi', 'h_hideyoshi h_gourd', [
+      corps('The Van', 'Takayama Ukon', 'h_takayama h_takayamayari h_nakagawa h_nakagawateppo'),
+      corps('Left Wing, at the Mountain', 'Kuroda Kanbei', 'h_kuroda h_hidenaga h_mikoda'),
+      corps('Right Wing, along the River', 'Ikeda Tsuneoki', 'h_ikeda h_motosuke h_kato'),
+      corps('Second Line', 'Hachisuka Masakatsu', 'h_hachisuka h_nakamura'),
+      corps('Up the Road', 'Hori Hidemasa', 'h_hori h_niwa h_nobutaka'),
+    ]),
+    army('Army of Akechi Mitsuhide', 'Akechi Mitsuhide', 'a_mitsuhide a_banner a_guard a_teppo a_rider', [
+      corps('Center', 'Saito Toshimitsu', 'a_saito a_saitoyari a_ajiki'),
+      corps('Men of the Last Shogun', 'Ise Sadaoki', 'a_ise a_mimaki a_yumi'),
+      corps('Right Wing, at the Mountain', 'Matsuda Masachika', 'a_matsuda a_namikawa a_matsudateppo'),
+      corps('Left Wing, by the River', 'Tsuda Nobuharu', 'a_tsuda a_tsudayumi'),
+      corps('Shoryuji Castle', 'Miyake Tsunatomo', 'a_shoryuji'),
+    ]),
+  ],
 };

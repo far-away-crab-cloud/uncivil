@@ -7,11 +7,11 @@ import type { Scenario } from '@core/engine/types';
 import type { Formation } from './orderOfBattle';
 
 /** In the order of the picture sengoku/src/assets/flags/standards.png. */
-export const FRAMES = ['oda', 'imagawa', 'tokugawa', 'takeda'] as const;
+export const FRAMES = ['oda', 'imagawa', 'tokugawa', 'takeda', 'hashiba', 'akechi'] as const;
 export type Frame = (typeof FRAMES)[number];
 
 /** Whose army it is, by its name (chains.ts) or by the battle. */
-const WHOSE: [RegExp, Frame][] = [[/Tokugawa|mikatagahara-1573 unifier/, 'tokugawa'], [/Takeda|(mikatagahara-1573|nagashino-1575) warlord/, 'takeda']];
+const WHOSE: [RegExp, Frame][] = [[/Tokugawa|mikatagahara-1573 unifier/, 'tokugawa'], [/Takeda|(mikatagahara-1573|nagashino-1575) warlord/, 'takeda'], [/Hashiba|yamazaki-1582 unifier/, 'hashiba'], [/Akechi|yamazaki-1582 warlord/, 'akechi']];
 export const flagOf = (f: Formation, battle?: Scenario): { frame: Frame; said: string | null } => {
   const about = `${f.name} ${battle?.id ?? ''} ${f.side}`;
   return { frame: WHOSE.find(([is]) => is.test(about))?.[1] ?? (f.side === 'unifier' ? 'oda' : 'imagawa'), said: null };

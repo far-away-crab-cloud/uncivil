@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.71.0
+
+- **New battle: Yamazaki, 1582.** Akechi Mitsuhide has killed Oda Nobunaga, and has ruled for eleven days. Hashiba Hideyoshi has made peace with one enemy and marched 125 miles to meet the next. Between them there are a village one cart wide, a mountain that both want, and a way along the river that only one of them has thought of.
+
 ## 2.70.0
 
 - **New battle: Nagashino, 1575.** Takeda Katsuyori has the finest horsemen in Japan. Oda Nobunaga has a thousand matchlocks, and a fence that no horse can cross. In the night Sakai Tadatsugu has gone over the mountains, and stands behind the Takeda.

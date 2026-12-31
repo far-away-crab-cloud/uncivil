@@ -147,7 +147,7 @@ export const OKEHAZAMA: Scenario = {
   characters: [
     { id: 'nobunaga', name: 'Oda Nobunaga', title: 'Lord of most of Owari. Has not explained himself', side: 'unifier', units: ['o_nobunaga', 'o_guard', 'o_umbrella'], inPerson: true, king: true, bonus: { kind: 'attack', name: 'Straight up the hill' } },
     { id: 'mori-yoshinari', name: 'Mori Yoshinari', title: 'Has served him for five years, and wondered for five years', side: 'unifier', units: ['o_mori', 'o_yari1'], bonus: { kind: 'attack', name: 'First through the gate' } },
-    { id: 'ikeda-tsuneoki', name: 'Ikeda Tsuneoki', title: 'His mother was Nobunaga\'s nurse', side: 'unifier', units: ['o_ikeda', 'o_yari2'] },
+    { id: 'ikeda-tsuneoki', face: 'ikeda-tsuneoki-young', name: 'Ikeda Tsuneoki', title: 'His mother was Nobunaga\'s nurse', side: 'unifier', units: ['o_ikeda', 'o_yari2'] },
     { id: 'hayashi-hidesada', name: 'Hayashi Hidesada', title: 'First adviser. Rarely asked', side: 'unifier', units: ['o_hayashi', 'o_teppo', 'o_yumi'] },
     { id: 'sassa-narimasa', name: 'Sassa Narimasa', title: 'His brother led the attack at noon', side: 'unifier', units: ['o_sassa'], bonus: { kind: 'attack', name: 'For his brother' } },
     { id: 'maeda-toshiie', name: 'Maeda Toshiie', title: 'Banished last year. Came anyway', side: 'unifier', units: ['o_maeda'], bonus: { kind: 'attack', name: 'Wants his job back' } },

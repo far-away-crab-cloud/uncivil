@@ -8,6 +8,8 @@ const IMAGAWA: PaperPicture = { file: 'imagawa-victory', caption: 'Lord Yoshimot
 const TOKUGAWA: PaperPicture = { file: 'tokugawa-victory', caption: 'Lord Ieyasu has won, and is thinking about what could have gone wrong. The one with the antlers is Honda Tadakatsu.' };
 const TAKEDA: PaperPicture = { file: 'takeda-victory', caption: 'Lord Shingen sits down. The hair on his helmet is a yak\'s, and came all the way from Tibet.' };
 const FENCE: PaperPicture = { file: 'oda-victory', caption: 'Lord Nobunaga has won again. The fence is just out of the picture, on the left.' };
+const HASHIBA: PaperPicture = { file: 'hashiba-victory', caption: 'Lord Hideyoshi has won. The men who are sitting down have marched 125 miles, and ask not to be woken.' };
+const AKECHI: PaperPicture = { file: 'akechi-victory', caption: 'Lord Mitsuhide has won. He asked the artist twice whether it was really true.' };
 
 export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
   unifier: {
@@ -124,5 +126,36 @@ export const PAPERS: Record<string, BattlePapers> = {
       losses: 'The Takeda are said to have lost as many as 10,000 men, Yamagata, Baba, Naito and most of the other old generals among them. What it cost Nobunaga and Ieyasu nobody counted. Katsuyori held on until 1582.',
     },
     pictures: { unifier: FENCE, warlord: TAKEDA },
+  },
+  'yamazaki-1582': {
+    place: 'Yamazaki, on the road to Kyoto',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Yamazaki',
+    realWinner: 'unifier',
+    won: {
+      unifier: {
+        headline: 'He Cannot Have Been There, and Was',
+        deck: 'Lord Hideyoshi was 125 miles away, and has won at Yamazaki.',
+        text: 'Lord Hashiba Hideyoshi, who last month was putting a castle under water in the far west, has beaten Lord Akechi Mitsuhide on the road to Kyoto. Lord Mitsuhide had expected him in about two months. Lord Hideyoshi says that the walk did everybody good. Lord Takayama and Lord Nakagawa each led the van, and each asks us to say so. Lord Mitsuhide\'s reign over Japan has ended after eleven days. Those lords who had written to him that they were not well have recovered, and are writing to Lord Hideyoshi.',
+      },
+      warlord: {
+        headline: 'Lord Mitsuhide Is Still in Charge',
+        deck: 'It has been eleven days, and people are getting used to it.',
+        text: 'Lord Akechi Mitsuhide has beaten Lord Hashiba Hideyoshi at Yamazaki, with 16,000 men against 36,000. Lord Hideyoshi had come 125 miles in the rain to avenge the late Lord Nobunaga, and had to pass one by one through a village that is one cart wide. Lord Mitsuhide waited on the other side of a brook. He is a careful man, and had nearly given up hope. This evening forty-one lords have called on him, all of whom had been about to come earlier. He has asked each of them how he is feeling.',
+      },
+    },
+    onTime: {
+      warlord: {
+        headline: 'Road to Kyoto Closed',
+        deck: 'Lord Hideyoshi has marched 125 miles, and is a mile and a half short.',
+        text: 'Night has fallen at Yamazaki, and Lord Akechi Mitsuhide is still sitting on his mound. Lord Hashiba Hideyoshi, who had hurried here from the far west with 36,000 men, spent the evening trying to get them through one village. Lord Takayama had shut the gate of it behind him, so as to be first. Lord Mitsuhide holds the capital, the bridge and the letters of a great many lords who had wanted to see how it would go. They have seen it. The messengers have asked for fresh horses.',
+      },
+    },
+    history: {
+      headline: 'Hideyoshi Wins at Yamazaki',
+      deck: 'Eleven days after the death of Nobunaga.',
+      text: "On June 21, 1582 Akechi Mitsuhide had killed Oda Nobunaga in Kyoto. Hashiba Hideyoshi was besieging a castle 125 miles to the west. He made peace, marched back, and on July 2 stood at Yamazaki, between Mount Tennozan and the river Yodo, with some 36,000 men against 16,000. At about four in the afternoon, in the rain, Ise Sadaoki and Saito Toshimitsu attacked his van as it came out of the village, and Hori Hidemasa came to its help. Then Ikeda Tsuneoki crossed the brook beside the river, and the Akechi left gave way. Within two hours the army was in flight.",
+      losses: 'Each side is said to have lost about 3,000 men. Mitsuhide was killed that night by farmers with bamboo spears, on his way home.',
+    },
+    pictures: { unifier: HASHIBA, warlord: AKECHI },
   },
 };

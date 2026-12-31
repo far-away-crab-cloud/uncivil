@@ -8,4 +8,6 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   'mikatagahara-1573': { unifier: [40, 58], warlord: [58, 75] },
   // Nobunaga had a fence to stay behind, and should bring most of them home. Katsuyori lost two thirds of his
   'nagashino-1575': { unifier: [62, 78], warlord: [40, 58] },
+  // Both are said to have lost about 3,000, which was a twelfth of Hideyoshi's and a fifth of Mitsuhide's, who lost everything else the same night
+  'yamazaki-1582': { unifier: [60, 76], warlord: [42, 60] },
 };

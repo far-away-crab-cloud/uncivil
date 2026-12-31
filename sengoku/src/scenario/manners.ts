@@ -17,6 +17,11 @@ export const MANNERS: Record<string, Levels> = {
   // He was brave, quick, and in his father's shadow. He won for two years, by going forward, and at Nagashino he went forward against the advice of every general he had. He kept the rest together
   // for seven years after it, so he was no fool.
   katsuyori: { sees: 2, timing: 3, courage: 5, tenacity: 4, odds: 2, patience: 2, losses: 4, reserve: 2, confidence: 4 },
+  // Nobody in Japan was as quick. He made peace, marched and was there while the others were still asking what had happened. He liked best to win without a battle, by water, hunger, money or
+  // talking, and when he fought he had the greater army. He ended by believing that he could have China.
+  hideyoshi: { sees: 4, timing: 5, courage: 3, tenacity: 4, odds: 3, patience: 3, losses: 2, reserve: 4, confidence: 3 },
+  // A careful planner, good at sieges, at gunnery and at governing. He planned the one night perfectly, and hardly anything after it, and then waited for answers to his letters.
+  'akechi-mitsuhide': { sees: 3, timing: 2, courage: 3, tenacity: 3, odds: 4, patience: 4, losses: 3, reserve: 3, confidence: 2 },
   // He had taken three provinces a castle at a time, with treaties, and rarely in a hurry. On the last day two forts fell to him before ten, and he sat down to
   // have songs sung with the enemy in sight. He fought with his own sword at the end.
   yoshimoto: { sees: 2, timing: 3, courage: 4, tenacity: 3, odds: 4, patience: 4, losses: 3, reserve: 4, confidence: 5 },

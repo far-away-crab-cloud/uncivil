@@ -19,15 +19,21 @@ const NAGASHINO: Record<string, number> = {
   k_katsuyori: 1000, k_standard: 200, k_baba: 600, k_babayari: 700, k_sanada: 900, k_tsuchiya: 700, k_anayama: 900, k_naito: 1000, k_hara: 900, k_teppo: 600, k_nobukado: 1000, k_obata: 900, k_yamagata: 600, k_yamagatafoot: 1000, k_yumi: 500, k_kosaka: 1100, k_muroga: 900, k_kawakubo: 400, k_saegusa: 400, k_fort: 200,
 };
 
+const YAMAZAKI: Record<string, number> = {
+  h_takayama: 800, h_takayamayari: 1200, h_nakagawa: 1500, h_nakagawateppo: 1000, h_kuroda: 2000, h_hidenaga: 3000, h_mikoda: 1000, h_ikeda: 2000, h_motosuke: 1000, h_kato: 2000, h_hideyoshi: 3500, h_gourd: 500, h_hachisuka: 4000, h_nakamura: 3000, h_hori: 3000, h_niwa: 3000, h_nobutaka: 4000,
+  a_mitsuhide: 1000, a_banner: 300, a_guard: 1200, a_teppo: 800, a_rider: 1000, a_saito: 900, a_saitoyari: 1100, a_ajiki: 2500, a_ise: 900, a_mimaki: 600, a_yumi: 700, a_matsuda: 900, a_namikawa: 700, a_matsudateppo: 400, a_tsuda: 1200, a_tsudayumi: 800, a_shoryuji: 1000,
+};
+
 const rough = (men: number): Men => ({ men, least: men, most: men, rough: true });
 export const MEN_IN: Record<string, Map<string, Men>> = Object.fromEntries(
-  Object.entries({ 'okehazama-1560': OKEHAZAMA, 'mikatagahara-1573': MIKATAGAHARA, 'nagashino-1575': NAGASHINO }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
+  Object.entries({ 'okehazama-1560': OKEHAZAMA, 'mikatagahara-1573': MIKATAGAHARA, 'nagashino-1575': NAGASHINO, 'yamazaki-1582': YAMAZAKI }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
 );
 
 const TOTALS: Record<string, Record<Side, [number, number]>> = {
   'okehazama-1560': { unifier: [2000, 3000], warlord: [5000, 7000] },
   'mikatagahara-1573': { unifier: [11000, 28000], warlord: [27000, 43000] },
   'nagashino-1575': { unifier: [38000, 72000], warlord: [15000, 20000] },
+  'yamazaki-1582': { unifier: [20000, 40000], warlord: [10000, 16000] },
 };
 export const TOTAL_IN = Object.keys(TOTALS);
 export const totalOf = (battle: string, side: string): [number, number] | undefined => TOTALS[battle]?.[side as Side];

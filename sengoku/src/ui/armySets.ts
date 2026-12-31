@@ -6,9 +6,11 @@ import type { SetSheet } from '@core/ui/setSheet';
 const FIRST: readonly string[] = ['unifier', 'nobunaga', 'warlord', 'yoshimoto'];
 /**
  * And the second, which has the lords of the later battles: the Tokugawa; Ieyasu himself, on his brown horse, and Honda Tadakatsu with his antlers among his samurai; the Takeda; and
- * Shingen himself, with the red armor of Yamagata Masakage among his samurai and horsemen, and the stone throwers among his archers.
+ * Shingen himself, with the red armor of Yamagata Masakage among his samurai and horsemen, and the stone throwers among his archers;
+ * Hideyoshi, who is the household guard of his own men, and his golden gourd; Akechi Mitsuhide, on his white horse; and for Sekigahara Ishida Mitsunari, with Otani Yoshitsugu on his litter among his
+ * samurai and the gunners of the Shimazu, and the red armor again as Ii Naomasa's men wore it.
  */
-const LATER: readonly string[] = ['tokugawa', 'ieyasu', 'takeda', 'shingen'];
+const LATER: readonly string[] = ['tokugawa', 'ieyasu', 'takeda', 'shingen', 'hashiba', 'akechi', 'ishida', 'ii'];
 export const PEOPLES: readonly string[] = [...FIRST, ...LATER];
 
 /** The columns of the sheet, as KINDS in sengoku/art/build_art.py: every kind, then the man with the colors. */
