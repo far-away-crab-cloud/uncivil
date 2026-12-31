@@ -4,7 +4,7 @@ export const MOMENTS: Record<string, string> = {
   'france-victory': new URL('../assets/scenes/france-victory.png', import.meta.url).href,
   'allies-victory': new URL('../assets/scenes/allies-victory.png', import.meta.url).href,
 };
-export const MEDAL_ORDER = ['rivoli-1797', 'pyramids-1798', 'marengo-1800', 'austerlitz-1805', 'friedland-1807'];
+export const MEDAL_ORDER = ['rivoli-1797', 'pyramids-1798', 'marengo-1800', 'austerlitz-1805', 'friedland-1807', 'borodino-1812'];
 export const CAMPAIGN_MEDAL_ORDER = ['napoleon', 'coalition'];
 
 /** The sheet of the big heads, and what tells it from those of the other eras (`of` in ui/armySets.ts). */

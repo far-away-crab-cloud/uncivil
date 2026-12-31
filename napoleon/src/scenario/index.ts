@@ -1,12 +1,13 @@
 // The battles of Napoleon's wars, in the order they were fought.
 import type { Scenario, Side } from '@core/engine/types';
 import { AUSTERLITZ } from './austerlitz';
+import { BORODINO } from './borodino';
 import { FRIEDLAND } from './friedland';
 import { MARENGO } from './marengo';
 import { PYRAMIDS } from './pyramids';
 import { RIVOLI } from './rivoli';
 
-export const BATTLES: Scenario[] = [RIVOLI, PYRAMIDS, MARENGO, AUSTERLITZ, FRIEDLAND];
+export const BATTLES: Scenario[] = [RIVOLI, PYRAMIDS, MARENGO, AUSTERLITZ, FRIEDLAND, BORODINO];
 
 export const findBattle = (id: string): Scenario | undefined => BATTLES.find((b) => b.id === id);
 
@@ -35,6 +36,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       "Prussia had watched Austerlitz from the side, and declared war on the Emperor Napoleon by itself a year later. It lasted six days, for most purposes. But the Russians were still coming, and there was a winter in Poland, with mud that took the boots off, and a battle at Eylau, in a snowstorm, that nobody won and that some fifty thousand men did not come back from. Now it is June. The rye is up, the roads are dry, and the Emperor is looking for General Bennigsen, who beat him last time, or says so.",
     allies:
       "After Austerlitz everybody made peace but the Tsar. Then the King of Prussia joined him, and lost his whole country in a few weeks, and there was only General Bennigsen left. In February, at Eylau, he stood in a snowstorm all day against the Emperor Napoleon and was still standing in the evening. Nobody had done that before. So when somebody tells him, in June, that there is one French corps by itself on the other side of the river Alle, he is in the mood for it.",
+  },
+  [BORODINO.id]: {
+    france:
+      "The friendship of Tilsit lasted five years. The Tsar went on buying English sugar, and in June 1812 the Emperor Napoleon crossed the Niemen with some half a million men, of whom about half were French. He meant to win one great battle near the border and be home for the autumn. There was no battle. The Russians went back, and burned what they could not carry. The horses died first. Now the army is a third of what it was, and between it and Moscow there are, at last, some Russians who are not leaving.",
+    allies:
+      "All summer the Russian army has gone backward. It was the right thing to do, and General Barclay, who did it, is the most hated man in the country for it. So the Tsar has sent old General Kutuzov, whom he cannot stand, because everybody asked for him. General Kutuzov has looked at the map and gone on going backward. But one cannot give up Moscow without a battle. He has stopped at a village called Borodino, and the men have put on clean shirts.",
   },
   [AUSTERLITZ.id]: {
     france:

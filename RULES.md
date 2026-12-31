@@ -1290,6 +1290,17 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Marshal Ney | Neither right nor left | +15% damage dealt | Friedland |
 | Prince Bagration | The rear guard of an army | -15% damage taken | Friedland |
 | General Dokhturov | Last to leave | -15% damage taken | Friedland |
+| Emperor Napoleon | Five hundred guns | +1 artillery range | Borodino |
+| Marshal Davout | The Iron Marshal | -15% damage taken | Borodino |
+| Marshal Ney | In front of everybody | +15% damage dealt | Borodino |
+| King Murat | The best-dressed man in the army | +1 move | Borodino |
+| General Caulaincourt | In by the back door | +15% damage dealt | Borodino |
+| General Kutuzov | In no hurry | -15% damage taken | Borodino |
+| General Barclay | In full dress uniform | -15% damage taken | Borodino |
+| Prince Bagration | The rear guard of an army | -15% damage taken | Borodino |
+| General Raevsky | Raevsky's redoubt | -15% damage taken | Borodino |
+| Ataman Platov | Around the back | +1 move | Borodino |
+| General Kutaisov | Until they sit on the cannon | +1 artillery range | Borodino |
 
 Nobody can deceive Napoleon when the computer leads his army: a unit that is ready to give ground looks to him as tough as it is.
 
@@ -1302,6 +1313,7 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 | Marengo | Austrian | 12 | French | French: take ; Austrian: hold Marengo and San Giuliano | French 20%, Austrian 20% |
 | Austerlitz | Allied | 14 | Allied | French: hold Pratzeberg and Stare Vinohrady; Allied: take Vienna road or Schlapanitz | French 20%, Allied 20% |
 | Friedland | Russian | 11 | Russian | French: take Friedland; Russian: hold Posthenen and Heinrichsdorf | French 20%, Russian 20% |
+| Borodino | French | 12 | Russian | French: hold Great Redoubt and The flèches; Russian: take  | French 20%, Russian 20% |
 
 **Rivoli.** The Austrians have to hold both Rivoli and Osteria at once. The cliffs beside the gorge stop everybody, but can be fired over. Masséna comes on turn 3, Lusignan behind the French on turn 5, and Rey behind him on turn 8. The French army cannot break until all of its men have come.
 
@@ -1310,6 +1322,8 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 **Marengo.** The Austrians have to hold both Marengo and San Giuliano at once. The brook in front of Marengo can be crossed only at one bridge and two fords. Bonaparte comes with the Guard on turn 4, and Desaix on turn 8. Neither army can break until all of its men have come.
 
 **Friedland.** The French need only the town. The Russians have to hold both Posthenen and Heinrichsdorf at once, or keep the town until dark. The mill stream can be crossed only at the bridge and the fords. The Emperor comes with Ney on turn 5, and Victor on turn 6. Neither army can break until all of its men have come. After that the Russians can, even while the town is at 20/20.
+
+**Borodino.** The French have to hold both the Great Redoubt and the flèches at once. The Kolocha can be crossed only at the bridge and the fords, and the ravine of the Semyonovka slows everybody down like a ford. Neither army can break until all of its men have come. Only the guns of the French Guard are in the battle.
 
 **Austerlitz.** Fog until turn 2: fire from more than 1 tile away does 35% less. The French have to hold both ends of the Pratzen heights at once. The Allies need only one of their two places. Davout's men come up the road from Vienna on turns 3 and 4.
 
@@ -1322,6 +1336,7 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 | Marengo | Kellermann's Heavy Cavalry (+2); Grenadiers of the Consular Guard (+1); Horse of the Consular Guard (+1); 9th Light Infantry (+1) | – |
 | Austerlitz | Morand's Brigade (+1); Thiébault's Brigade (+1); Grenadiers and Chasseurs of the Guard (+1); Horse of the Guard (+2); Preobrazhensky Guards (+1); Semenovsky and Izmailovsky Guards (+1); Horse Guards (+2); Friant's Men (Heudelet) (+1); Friant's Men (Lochet) (+1); Friant's Men (Kister) (+1) | Jurczek's Brigade (−1) |
 | Friedland | Sénarmont's Battery (+1) | – |
+| Borodino | Morand's Division (+1); The Guard's Twelve-Pounders (+1); Compans's First Line (+1); Friant's Division (+1) | Neverovsky's Division (−1) |
 
 # The Crusades
 
