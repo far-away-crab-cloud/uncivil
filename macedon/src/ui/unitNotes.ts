@@ -89,6 +89,16 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
       'It hurts elephants more than other heavy infantry does. It can take an objective.',
     ],
   },
+  cohort: {
+    group: 'Foot',
+    arms: { melee: 'Gladius: a short sword for thrusting', ranged: 'Pilum: a heavy javelin. Each man has two', armor: 'A long curved shield, a plain bronze helmet and a shirt of mail' },
+    card: 'Changes places with a worn unit',
+    tips: [
+      `Throw its javelins from 2 tiles away, ${HITS.cohort.far!.throws} times in a battle: most units cannot answer. Its card counts them under the javelins.`,
+      'Keep a second line behind the first. When a unit in front is worn, attack with it, then choose Relieve with a fresher one next to it.',
+      'Steadier than the legionaries of the war with Hannibal, and it hurts cavalry more, with the javelin held as a spear. It can take an objective.',
+    ],
+  },
   triarii: {
     group: 'Foot',
     arms: { melee: 'Long spear and sword', armor: 'A tall curved shield, bronze helmet, and for most a shirt of mail' },

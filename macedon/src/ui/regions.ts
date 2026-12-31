@@ -9,11 +9,15 @@ const ASIA = { west: 20.0, east: 76.0, south: 20.5, north: 45.98, url: new URL('
 /** The western Mediterranean, for the war with Hannibal. */
 const WEST = { west: -8.0, east: 20.5, south: 34.2, north: 46.4, url: new URL('../assets/campaign/map-west.png', import.meta.url).href };
 
+/** Gaul, from the ocean to the Alps, for Caesar. */
+const GAUL = { west: -8.0, east: 12.5, south: 43.2, north: 51.0, url: new URL('../assets/campaign/map-gaul.png', import.meta.url).href };
+
 export const REGIONS = {
   // the engine asks for a map of the whole war by this name
   war: ASIA,
   asia: ASIA,
   west: WEST,
+  gaul: GAUL,
   assyria: ASSYRIA,
 };
 export type RegionId = keyof typeof REGIONS;

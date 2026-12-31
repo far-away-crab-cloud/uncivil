@@ -484,6 +484,40 @@ export const PAPERS: Record<string, BattlePapers> = {
       persia: { file: 'ilipa', caption: 'General Scipio in Spain, three years earlier: he gives a prisoner back to the man she is to marry. John Leech, about 1850.' },
     },
   },
+  'bibracte-58bc': {
+    place: 'Bibracte, in the country of the Aedui',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Bibracte',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Caesar Has Protected Gaul',
+        deck: 'The Helvetii are to go home, and rebuild it.',
+        text: 'Governor Gaius Julius Caesar informs the Senate that near Bibracte he has defended the province against the Helvetii, who had left it. They attacked him up a hill, where he had been waiting for them. He took their wagons after dark. Governor Caesar regrets the necessity. He adds that there are some Germans a little farther on, and that he does not like the look of them either.',
+      },
+      persia: {
+        headline: 'The Helvetii Are on Their Way Again',
+        deck: 'Governor Caesar has turned back to look for grain.',
+        text: 'It is told in every village of the Aedui that the Helvetii have beaten the new Roman governor near Bibracte, and have gone on to the west with all their wagons. Chief Divico says that this makes two. The governor was last seen on foot. He had sent his horse away before the battle, and it has not come back.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Caesar Did Not Reach the Wagons',
+        deck: 'It got dark, and the Helvetii left.',
+        text: 'It is told in every village of the Aedui that the legions fought the Helvetii until nobody could see, and that the wagons were gone in the morning. Governor Caesar has written to the Senate that the enemy was driven from the field. The ruts go west, and are very deep.',
+      },
+    },
+    history: {
+      headline: 'Caesar Beats the Helvetii near Bibracte',
+      deck: 'It went on until late in the night, at the wagons.',
+      text: 'The Helvetii, a people of what is now Switzerland, had set out for the west of Gaul with their families. Caesar followed them for two weeks. When he turned aside to Bibracte for grain, they turned as well and attacked him. He drew up four old legions on a hillside and two new ones on the top. The Helvetii came up in close order, and the Romans\' javelins pinned their shields together. They were pushed back to a hill of their own. Then the Boii and the Tulingi, some fifteen thousand men, came at the Romans\' right, and Caesar\'s third line turned to meet them while the first two fought on. It ended at the ring of wagons, long after dark. Caesar sent those who were left home again.',
+      losses: 'Caesar does not say how many of his own men he lost, only that he needed three days for the wounded and the dead. Of 368,000 people who had set out, he says, 110,000 went home. Many historians think that the first number is far too high. Plutarch says that women and children fought at the wagons too, and were killed there.',
+    },
+    pictures: {
+      macedon: { file: 'caesar-victory', caption: 'The legions before the wagons of the Helvetii. Drawn for this game.' },
+      persia: { file: 'gaul-victory', caption: 'The Helvetii after the battle, with a horn and a boar. Drawn for this game.' },
+    },
+  },
   'zama-202bc': {
     place: 'Zama, Africa',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Zama',

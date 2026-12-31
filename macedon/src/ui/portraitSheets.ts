@@ -61,6 +61,17 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
       'flaminius', 'nero', 'livius', 'epicydes',
     ],
   },
+  {
+    // Caesar's war in Gaul, and the two who tell of it. Some wait for their battles. There are old portraits of Caesar and Cicero, and none of anybody else here that is sure.
+    key: 'portraits-6',
+    url: new URL('../assets/portraits/portraits-6.png', import.meta.url).href,
+    who: [
+      'caesar', 'labienus', 'pollio', 'cicero',
+      'publius-crassus', 'baculus', 'antony', 'muleteer',
+      'divico', 'vercingetorix', 'boduognatus', 'commius',
+      'ariovistus', 'diviciacus', 'boii-chief', 'horn-blower',
+    ],
+  },
 ];
 
 /** Where someone's portrait is: the sheet's file, and the part of it to cut out. Null for someone who is drawn in code. */

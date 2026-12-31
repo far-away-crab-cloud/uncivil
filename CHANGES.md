@@ -2,6 +2,14 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.74.0
+
+- **A new era: Caesar in Gaul.** Its first battle is Bibracte, 58 BC. The Helvetii are moving to the ocean with their families and all their wagons, and Gaius Julius Caesar has followed them for two weeks to protect everybody from them. Lead his six legions on a hillside, or lead Divico and the Helvetii up it.
+- **Two campaigns begin with it,** Purely Defensive for Caesar and In Three Parts for the Gauls. More battles follow.
+- **A new kind of unit: Caesar's legionaries.** Every man has mail, a plain helmet, a long shield and two javelins to throw. They are steadier than the legionaries of the war with Hannibal, relieve each other in the same way, and hurt cavalry more.
+- **Show chain of command arrows** is a new option, under Colors and UI, and it is off. The stars over a unit's commanders and the lines between them are shown only with it on.
+- **Point at a commander's portrait** in the side panel, and the unit that he is with flashes on the map.
+
 ## 2.73.0
 
 - **New battle: Sekigahara, 1600.** The last battle of the Japanese campaign, in the fog, with 160,000 men in one valley. Tokugawa Ieyasu for the East, Ishida Mitsunari for the West. Both campaigns of Japan now go from Okehazama to the end.

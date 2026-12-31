@@ -1,5 +1,6 @@
 // The battles of this war, in the order they were fought.
 import type { Scenario, Side } from '@core/engine/types';
+import { BIBRACTE } from './bibracte';
 import { CANNAE } from './cannae';
 import { CHAERONEA } from './chaeronea';
 import { GAUGAMELA } from './gaugamela';
@@ -20,7 +21,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE];
 
 export const findBattle = (id: string): Scenario | undefined => [TUTORIAL, ...BATTLES].find((b) => b.id === id);
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -98,6 +99,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'It is the thirteenth year of the war with Hannibal. While he marches about Italy, the war in Spain has gone back and forth. Two Scipios, father and uncle of this one, were killed there within a month of each other. Nobody of any standing wanted the command after them. Publius Scipio asked for it at twenty-four, took New Carthage in a day, and has made friends of half the Spanish chiefs. One Carthaginian army is left in the country, under Hasdrubal son of Gesco. It is camped near Ilipa.',
     persia:
       'Spain pays for the war: its silver hires the soldiers and its people are the soldiers. Hannibal set out from here twelve years ago. Since then a Roman hardly old enough to vote for has taken New Carthage, with the silver in it, and has been so polite to the Spanish chiefs that they are changing sides. Hasdrubal son of Gesco and Mago, the youngest of Hannibal\'s brothers, have raised one more army, the largest yet, and have come down to Ilipa to finish the matter.',
+  },
+  [BIBRACTE.id]: {
+    macedon:
+      'Rome has owned the south coast of Gaul for sixty years, and has left the rest to the Gauls. Gaius Julius Caesar, consul last year, has it as his province, together with two others and a great many debts. The Helvetii, who live between the Alps and the Jura, want to move to the ocean. Caesar has kept them out of the province with a wall. They are going round it, and he has decided that this is a threat as well. He has raised two new legions, and has followed them for two weeks.',
+    persia:
+      'The Helvetii are shut in by the Rhine, the Jura and the lake of Geneva, with Germans over the river, and for two years they have been getting ready to leave. They have burned their towns and villages, and all the grain that they could not carry, so that nobody would think of going back. The new governor of the Roman province asked for two weeks to think about letting them through, and built a wall. They have gone round by the mountains instead. He is still behind them.',
   },
   [ZAMA.id]: {
     macedon:

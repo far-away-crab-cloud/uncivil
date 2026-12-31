@@ -22,6 +22,8 @@ import {
   getSideLetters,
   getActionAlert,
   getNextUnit,
+  getChainShown,
+  setChainShown,
   setActionAlert,
   setNextUnit,
   bannerOnSlider,
@@ -207,6 +209,7 @@ let toldRinger = false;
 /** What each option does, shown when the pointer is over its (i) icon. */
 const LETTERS = 'Visual cue on unit';
 const NEXT = 'Go to the next unit';
+const CHAIN = 'Show chain of command arrows';
 const ALERT = 'Always show action alert';
 const HELP: Record<string, string> = {
   Music: 'Tick to play music (or press {music}), and slide to set how loud it plays.',
@@ -229,6 +232,7 @@ const HELP: Record<string, string> = {
   // in a game with eras a unit has the letter of its people, and not always that of the side
   [LETTERS]: `Puts a letter on every unit, flagpole and badge${ERAS.length ? '' : `: ${SIDES.map((s) => `${SIDE[s].letter} for the ${SIDE[s].cause}`).join(', ')}`}. It helps if you find the two sides hard to tell apart.`,
   [NEXT]: 'When an order ends a unit\'s turn, the nearest of your units that still waits for an order is selected, so you need not click it.',
+  [CHAIN]: 'Click a unit, and stars mark its commanders on the map, with lines from each to the next: gold ones up to whoever leads the army, and white ones to the others beside them.',
   [ALERT]: 'Puts a ! on each of your units that can still act, all through your turn. Off, the ! is there only once you press End turn while some units can still act.',
   'Label colors': 'Your own colors for the labels that tell units apart: the badge of the side, and the flags of the corps, for your units and for the enemy.',
   Difficulty: 'How hard the units hit. Easy: the computer\'s do 5% less damage and yours 2% more. Normal: all do the same. Hard: the computer\'s do 3% more. On Normal and Hard the computer also has its units attack together, and thinks of what you could do next. It counts from the next hit, and not in the tutorial, with two players or when the computer plays itself.',
@@ -672,11 +676,16 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
     setActionAlert(on);
     battle?.refresh();
   };
-  submenu(at.colors, 'Colors and UI', 6, (rows, row, sub, subX) => {
+  const chain = (on: boolean) => {
+    setChainShown(on);
+    battle?.refresh();
+  };
+  submenu(at.colors, 'Colors and UI', 7, (rows, row, sub, subX) => {
     rows.addSwitch(row(1), LETTERS, getSideLetters, letters);
     rows.addSwitch(row(3), NEXT, getNextUnit, setNextUnit);
     rows.addSwitch(row(4), ALERT, getActionAlert, alerts);
-    rows.pickRow(row(5), 'Time format', TIME_CHOICES, getTimeFormat, retime);
+    rows.addSwitch(row(5), CHAIN, getChainShown, chain);
+    rows.pickRow(row(6), 'Time format', TIME_CHOICES, getTimeFormat, retime);
     rows.buttonRow(row(2), 'Label colors', 'Choose colors', () => openLabelBox(battle?.labels() ?? labelKinds(), () => battle?.refresh()));
     sub.add(rows.label(row(0), 'Color filter'));
     addColorChoice(scene, sub, subX + sliderX, row(0) - 13, w - sliderX - 28, 26); // its list lies over the rest
@@ -1016,24 +1025,29 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
     },
     // and what helps with telling things apart: "Colors and UI" on a computer
     Colors: () => {
-      label(row(0), 'Color filter');
-      flip(row(1), LETTERS, getSideLetters, (on) => {
+      const line = (i: number) => y + 62 + (i * ROW * 6) / 7; // one more than the other pages have
+      label(line(0), 'Color filter');
+      flip(line(1), LETTERS, getSideLetters, (on) => {
         setSideLetters(on);
         battle?.refresh();
       });
-      label(row(2), 'Label colors');
-      page.add(makeButton(scene, control, row(2) - 28, right - control, 56, 'Choose', () => openLabelBox(battle?.labels() ?? labelKinds(), () => battle?.refresh()), { fontSize: 19 }));
-      flip(row(3), 'Screen shake', getScreenShake, setScreenShake);
-      flip(row(4), NEXT, getNextUnit, setNextUnit);
-      flip(row(5), ALERT, getActionAlert, (on) => {
+      label(line(2), 'Label colors');
+      page.add(makeButton(scene, control, line(2) - 28, right - control, 56, 'Choose', () => openLabelBox(battle?.labels() ?? labelKinds(), () => battle?.refresh()), { fontSize: 19 }));
+      flip(line(3), 'Screen shake', getScreenShake, setScreenShake);
+      flip(line(4), NEXT, getNextUnit, setNextUnit);
+      flip(line(5), ALERT, getActionAlert, (on) => {
         setActionAlert(on);
         battle?.refresh();
       });
-      words(row(6), 'Time format', TIME_CHOICES, getTimeFormat, (f) => {
+      flip(line(6), CHAIN, getChainShown, (on) => {
+        setChainShown(on);
+        battle?.refresh();
+      });
+      words(line(7), 'Time format', TIME_CHOICES, getTimeFormat, (f) => {
         setTimeFormat(f);
         battle?.refresh();
       });
-      addColorChoice(scene, page, control, row(0) - 28, right - control, 56, 1.45); // last, for its list lies over the rest
+      addColorChoice(scene, page, control, line(0) - 28, right - control, 56, 1.45); // last, for its list lies over the rest
     },
     Rules: () => {
       const wide = (right - left - 2 * 34) / 3;

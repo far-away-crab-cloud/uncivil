@@ -19,7 +19,7 @@ const table = (rows: (string | number)[][]): string => rows.flatMap((r, i) => [`
 
 const SHORT: Record<UnitType, string> = {
   pike: 'Pha', guard: 'Gua', hoplite: 'Hop', levy: 'Lev', lancer: 'HC', trooper: 'HoF', lighthorse: 'LC', horsearcher: 'HAr', javelin: 'Jav', archer: 'Arc', chariot: 'Cha', bowchariot: 'ICh', elephant: 'Ele', galley: 'Gal', ramship: 'SSh', transport: 'TSh',
-  garrison: 'WG', engine: 'Eng', hero: 'Hero', legion: 'Leg', triarii: 'Tri', warband: 'War', slinger: 'Sli',
+  garrison: 'WG', engine: 'Eng', hero: 'Hero', legion: 'Leg', cohort: 'CLe', triarii: 'Tri', warband: 'War', slinger: 'Sli',
 };
 
 /** What a trait means to whoever plays. Those that are only for the code are left out. */

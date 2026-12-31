@@ -156,6 +156,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'No two ancient writers agree, and none of them was there. The Macedonian figures are believed to be low and the Persian ones far too high.',
   },
+  'bibracte-58bc': {
+    strength: {
+      macedon: { text: 'not counted; six legions, perhaps 25,000 to 30,000, and 4,000 horse (Caesar)', men: 30000 },
+      persia: { text: '92,000 with weapons (Caesar); 12,000 to 50,000 by modern estimates', men: 50000 },
+    },
+    losses: {
+      macedon: { total: 'not told; Caesar stayed three days for the wounded and the dead' },
+      persia: { total: 'not told; about 130,000 people were left that evening, and 110,000 went home, of 368,000 who had set out (Caesar)' },
+    },
+    note: 'Most of the 368,000 were women, children and old people. Caesar has the numbers from lists in Greek letters that he found in the camp, he says. Many historians think that they are far too high.',
+  },
 };
 
 /** Pages other than Wikipedia that a note names as its source, by battle. */

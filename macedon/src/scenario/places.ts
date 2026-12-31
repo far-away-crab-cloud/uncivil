@@ -125,6 +125,26 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Battle_of_Zama', own: false,
   },
   {
+    id: 'ring-of-wagons', name: 'The ring of wagons', where: 'Behind the line of the Helvetii', on: 'bibracte-58bc',
+    about: 'The Helvetii had walked from the lake of Geneva with three months\' flour and everything that they owned. When the fighting began they drew the wagons together, and at the end of it they stood on them and threw their javelins from there, and from between the wheels. It was long after dark when Caesar\'s men got in.',
+    page: 'Battle_of_Bibracte', own: false,
+  },
+  {
+    id: 'caesars-baggage', name: "Caesar's baggage", where: 'On top of the hill, behind the legions', on: 'bibracte-58bc',
+    about: 'Caesar had all the packs brought to one place, and the men of the line on top dig a ditch around it. Colonel Stoffel dug on a hill near Montmort in 1886, and found a ditch that may be it.',
+    page: 'Battle_of_Bibracte', own: false,
+  },
+  {
+    id: 'helvetian-hill', name: 'The hill of the Helvetii', where: 'About a mile from where the battle began', on: 'bibracte-58bc',
+    about: 'The Helvetii went back to it when they could no longer stand at the bottom of the other one, and the Romans came up after them. Then the Boii and the Tulingi arrived on the Romans\' right, and those on the hill came down again.',
+    page: 'Battle_of_Bibracte', own: false,
+  },
+  {
+    id: 'road-to-bibracte', name: 'The road to Bibracte', where: 'Bibracte is Mont Beuvray, in Burgundy', on: 'bibracte-58bc',
+    about: 'Bibracte was the chief town of the Aedui, on top of a mountain, behind a wall of timber, earth and stone more than three miles long. Caesar turned off toward it to find grain, because they had promised him some and it had not come. He spent the winter there six years later, and is thought to have finished his book in it. It has been dug up since 1867.',
+    page: 'Bibracte', own: true,
+  },
+  {
     id: 'chaeronea', name: 'Chaeronea', where: 'Boeotia, in central Greece', on: 'chaeronea-338bc',
     about: 'A small town under a rocky hill, at the narrowest part of the plain on the road from the north into Boeotia. Plutarch was born there four hundred years later, and wrote much of what is known of the battle. The stone lion over the grave of the dead was found in pieces in 1818 and stands there again.',
     page: 'Chaeronea', own: true,
@@ -282,7 +302,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes' };
+const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

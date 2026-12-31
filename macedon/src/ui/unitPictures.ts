@@ -16,7 +16,7 @@ export const SILHOUETTE_SHEET: { url: string; cell: number; height: number; widt
   url: new URL('../assets/units/silhouettes.png', import.meta.url).href,
   cell: 64,
   height: 32,
-  widths: { pike: 18, guard: 30, hoplite: 30, levy: 23, lancer: 29, lighthorse: 32, horsearcher: 30, javelin: 27, archer: 28, chariot: 43, elephant: 33, galley: 33, ramship: 31, transport: 33, garrison: 30, engine: 43, hero: 27, legion: 20, triarii: 18, warband: 24, slinger: 22, bowchariot: 34, trooper: 30 },
+  widths: { pike: 18, guard: 30, hoplite: 30, levy: 23, lancer: 29, lighthorse: 32, horsearcher: 30, javelin: 27, archer: 28, chariot: 43, elephant: 33, galley: 33, ramship: 31, transport: 33, garrison: 30, engine: 43, hero: 27, legion: 20, triarii: 18, warband: 24, slinger: 22, bowchariot: 34, trooper: 30, cohort: 37 },
 };
 
 const INK = 0x101c44;

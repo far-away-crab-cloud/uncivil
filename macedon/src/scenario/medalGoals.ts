@@ -31,4 +31,6 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   // Polybius counts more than 1,500 Roman dead at Zama (15.14.9)
   'zama-202bc': { macedon: [55, 75], persia: [45, 60] },
   'hydaspes-326bc': { macedon: [65, 80], persia: [45, 60] },
+  // Caesar doesn't say what he lost at Bibracte, only that he stayed three days for the wounded and the dead (1.26). It was long and hard, he says
+  'bibracte-58bc': { macedon: [50, 68], persia: [40, 55] },
 };

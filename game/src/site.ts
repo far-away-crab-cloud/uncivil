@@ -19,7 +19,7 @@ export const SITE_WORDS: SiteWords = {
   website: SITE,
   tree: 'game',
   wars: [
-    { ...ANCIENT, heading: 'Alexander, Rome and Carthage' },
+    { ...ANCIENT, heading: 'Alexander, Rome and Carthage, Caesar in Gaul' },
     CRUSADES,
     SENGOKU,
     NAPOLEON,
@@ -27,7 +27,7 @@ export const SITE_WORDS: SiteWords = {
   ],
   sides: { ...ANCIENT.sides, ...CRUSADES.sides, ...SENGOKU.sides, ...NAPOLEON.sides, ...CIVIL.sides },
   players: { ...ANCIENT.players, ...CIVIL.players },
-  footer: `${NAME} is a free turn-based tactics game of six eras: Alexander the Great, Rome and Carthage, the Crusades, Japan's Warring States, Napoleon, and the American Civil War. It plays in a browser, on a computer or a phone, with nothing to download and no account. <a href="{top}">Play it here.</a> <a href="{top}changes/">What is new.</a>`,
+  footer: `${NAME} is a free turn-based tactics game of seven eras: Alexander the Great, Rome and Carthage, Caesar in Gaul, the Crusades, Japan's Warring States, Napoleon, and the American Civil War. It plays in a browser, on a computer or a phone, with nothing to download and no account. <a href="{top}">Play it here.</a> <a href="{top}changes/">What is new.</a>`,
   people: ({ all, of }) => ({
     title: `The commanders: ${all} people from Alexander to Lee in pixel art | ${NAME}`,
     description: `Everyone who leads or speaks in the battles of ${NAME}: ${sum(of, ANCIENT.sides)} people of the wars of Alexander, Rome and Carthage, ${sum(of, CRUSADES.sides)} of the Crusades, ${sum(of, SENGOKU.sides)} of Japan's Warring States, ${sum(of, NAPOLEON.sides)} of Napoleon's, and ${of.union} Union and ${of.confederate} Confederate officers, each with a pixel art portrait, a story, and the battles they are in.`,
@@ -51,8 +51,8 @@ export const SITE_WORDS: SiteWords = {
   }),
   battles: (n, first, last, [from, to]) => ({
     title: `${n} historical battles you can play, ${first.title} to ${last.title.replace(/ Court House$/, '')} | ${NAME}`,
-    description: `The ${n} battles of ${NAME}, from ${first.title} (${from}) to ${last.title} (${to}): Alexander the Great, Rome and Carthage, the Crusades, Japan's Warring States, Napoleon, and the American Civil War. What each one is, who fights it, and how it is won. Free to play in your browser.`,
-    intro: `${NAME} has ${n} battles to play for now, in the order they were fought, from ${from} to ${to}. They belong to the campaigns of six eras: Alexander the Great, the war between Rome and Carthage, the Crusades, Japan's Warring States, Napoleon's wars, and the American Civil War in Virginia, Maryland and Pennsylvania. Nearly all can be fought from either side, in a campaign or by themselves.`,
+    description: `The ${n} battles of ${NAME}, from ${first.title} (${from}) to ${last.title} (${to}): Alexander the Great, Rome and Carthage, Caesar in Gaul, the Crusades, Japan's Warring States, Napoleon, and the American Civil War. What each one is, who fights it, and how it is won. Free to play in your browser.`,
+    intro: `${NAME} has ${n} battles to play for now, in the order they were fought, from ${from} to ${to}. They belong to the campaigns of seven eras: Alexander the Great, the war between Rome and Carthage, Caesar in Gaul, the Crusades, Japan's Warring States, Napoleon's wars, and the American Civil War in Virginia, Maryland and Pennsylvania. Nearly all can be fought from either side, in a campaign or by themselves.`,
   }),
   homePicture: (fought) => `${NAME}, a pixel art tactics game: the map of ${fought} on turn 1, with units of both armies, the objective and the side panel.`,
   rules: {
@@ -66,8 +66,8 @@ export const SITE_WORDS: SiteWords = {
   },
   changes: (latest) => ({
     title: `What is new in ${NAME}: the changes, version by version`,
-    description: `Every major change to ${NAME}, the free tactics game of six eras, from version ${latest} back to the first: new eras, battles, rules and units, and what the computer does differently.`,
+    description: `Every major change to ${NAME}, the free tactics game of seven eras, from version ${latest} back to the first: new eras, battles, rules and units, and what the computer does differently.`,
     intro: `The major changes to how the game plays, by version, the latest first. The latest is ${latest}. Until version 2.2.0 the game was called Most Uncivil, and was about the American Civil War alone. The game shows the same list on its main menu, under Changes.`,
   }),
-  lost: `There is no page at this address. ${NAME} is a free tactics game of six eras, from Alexander to the American Civil War.`,
+  lost: `There is no page at this address. ${NAME} is a free tactics game of seven eras, from Alexander to the American Civil War.`,
 };

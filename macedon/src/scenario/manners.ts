@@ -41,4 +41,11 @@ export const MANNERS: Record<string, Levels> = {
   scipio: { sees: 4, timing: 5, courage: 4, tenacity: 4, odds: 3, patience: 5, losses: 3, reserve: 2, confidence: 1 },
   // Lined up the same way day after day until he was caught without breakfast, and got away himself (Battle of Ilipa).
   'hasdrubal-gesco': { sees: 2, timing: 2, courage: 2, tenacity: 2, odds: 3, patience: 3, losses: 4, reserve: 1, confidence: 3 },
+  // Caesar at Bibracte: turned his third line about in the middle of the battle to meet a second enemy, and sent away the horses. Fast everywhere, often with too few
+  // men and too little grain, and at Gergovia once too often (Gallic War 1.24 to 1.26, 7.44 to 7.51; Suetonius, Caesar 57 to 60, who says that he
+  // fought without choosing his moment as readily as by plan, and could put a broken line back in order alone).
+  caesar: { sees: 4, timing: 5, courage: 5, tenacity: 5, odds: 2, patience: 2, losses: 3, reserve: 3, confidence: 3 },
+  // Divico at Bibracte, if he led there: the Helvetii took Caesar's turning aside for fear, and went up a hill at four legions; they fell back to their own in
+  // good order, and fought at the wagons into the night (Gallic War 1.23 to 1.26). In the embassy he is all pride (1.13 to 1.14).
+  divico: { sees: 2, timing: 3, courage: 4, tenacity: 5, odds: 2, patience: 3, losses: 4, reserve: 2, confidence: 4 },
 };

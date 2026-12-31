@@ -1,0 +1,9 @@
+Bibracte: picture on the scroll
+===============================
+
+Shows:  The legions before the ring of wagons.
+Battle: Bibracte, 58 BC
+Used:   on the scroll after the battle
+By:     made with PixelLab for this game
+Rights: this game's own
+From:   PixelLab, macedon/art/pixellab/raw/caesar-victory.png, printed in brown by macedon/art/build_art.py
