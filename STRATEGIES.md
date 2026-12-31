@@ -406,15 +406,17 @@ Every strategy against every other, like the score sheet of a chess tournament. 
 - **G** (yellow) one of them needs ground that those fields don't have, such as a river or a wall.
 - **?** (purple) not played yet.
 
-Each side is told its strategy and has to carry it out from the first turn, even where no general would choose it. The scores below are older than that rule: they are from version 2.35.0, when a side still waited until its strategy fitted, and are being played again, with 20 games of each pair on an open plain and 20 on a field with hills, put together. The reserve behind the wing and waiting behind the crest were only picked among the hills. `scripts/tournament.ts` plays them (`npm run tournament -- 20 hills --json=hills.json`), and with `--from=plain.json,hills.json` it writes the sheet here. They say how well the computer does with a strategy on those fields with equal armies, not how good it was in history.
+Each side is told its strategy and has to carry it out from the first turn, even where no general would choose it. The scores are from version 2.36.1: 20 games of each pair on an open plain, with equal armies. That is few: a cell can be 2 points off by luck alone. Seven strategies need a hill, a river, a wall or a narrow way, and have not been played yet. The scores say how well the computer does with a strategy on this field, not how good it was in history. `scripts/tournament.ts` plays them, on GitHub on ten machines at once, and writes the table here (`npm run tournament -- --from=scores.json`).
 
 What they show:
 
-- **Defending beats attacking** when the armies are equal: every defense that was played averages above every attack.
-- **A double envelopment and a counterstroke** beat every attack there is, with at least 7.5 points of 10.
-- **Pin and flank is worse than no strategy at all**: 0.8 points of 10 against it. Something is wrong with how the computer carries it out.
-- **Breaking through the middle** gets almost nothing from an army that lets itself be broken into: 0.3 of 10 against a double envelopment.
-- **The oblique order beats waiting behind the crest**, 9 points to 1: the only attack that clearly beats a defense.
+- **Defending beats attacking** when the armies are equal. Seven of the nine defenses average between 6.8 and 9.1. A defense only ever meets attacks, though, so its average cannot be compared with that of an attack.
+- **The counterstroke** is the strongest: no attack takes more than 3 points of 10 from it. Anchoring the line, with 8.9, comes next.
+- **The oblique order and reconnaissance in force** are the best attacks, with 6.4 each. Against no strategy at all they take 6.5 and 6.
+- **No other attack averages more than having no strategy**, which gets 5.4.
+- **Pin and flank, breaking through the middle and the massed battery** are far worse than no strategy: they take 1, 0 and 0 points of 10 from it. The massed battery is for fortifications, and there are none here. The other two should work on a plain, so something is wrong with how the computer carries them out.
+- **Delay and keeping out of reach** lose nearly every game, most likely because they give up ground, and the game is about a camp that has to be held. They are meant to gain time, which these scores do not count.
+- **The odd one:** stopping in time beats the oblique order 10 to 0, and is below average against most others.
 
 ![The table in color: green for more than half of the points, red for less](docs/strategies.svg)
 
@@ -424,39 +426,39 @@ What they show:
 <!-- sheet -->
 | # | Strategy | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | Average |
 | ---: | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| 1 | counterstroke (defense) | – | D | D | D | D | 7.5 | 8.3 | 8.8 | 9.3 | 9.0 | 10.0 | 10.0 | D | G | G | G | G | G | G | D | D | G | D | D | G | G | D | G | D | D | G | D | G | **9.0** |
-| 2 | double envelopment (defense) | D | – | D | D | D | 8.0 | 8.0 | 9.0 | 9.0 | 9.0 | 9.8 | 9.8 | D | G | G | G | G | G | G | D | D | G | D | D | G | G | D | G | D | D | G | D | G | **8.9** |
-| 3 | reserve behind the wing (defense) | D | D | – | D | D | 7.5 | 7.5 | 7.5 | 9.5 | 7.0 | 10.0 | 9.0 | D | G | G | G | G | G | G | D | D | G | D | D | G | G | D | G | D | D | G | D | G | **8.3** |
-| 4 | wait behind the crest (defense) | D | D | D | – | D | 1.0 | 7.5 | 6.5 | 7.5 | 6.5 | 9.0 | 9.5 | D | G | G | G | G | G | G | D | D | G | D | D | G | G | D | G | D | D | G | D | G | **6.8** |
-| 5 | mobile defense (defense) | D | D | D | D | – | 5.3 | 4.5 | 3.5 | 5.3 | 5.3 | 8.8 | 7.8 | D | G | G | G | G | G | G | D | D | G | D | D | G | G | D | G | D | D | G | D | G | **5.8** |
-| 6 | oblique order | 2.5 | 2.0 | 2.5 | 9.0 | 4.8 | – | 5.0 | 5.5 | 5.0 | 6.8 | 6.5 | 9.3 | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | **5.3** |
-| 7 | cavalry takes the guns | 1.8 | 2.0 | 2.5 | 2.5 | 5.5 | 5.0 | – | 6.3 | 5.3 | 6.3 | 7.5 | 9.3 | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | **4.9** |
-| 8 | reconnaissance in force | 1.3 | 1.0 | 2.5 | 3.5 | 6.5 | 4.5 | 3.8 | – | 3.5 | 7.3 | 7.0 | 9.5 | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | **4.6** |
-| 9 | no strategy | 0.8 | 1.0 | 0.5 | 2.5 | 4.8 | 5.0 | 4.8 | 6.5 | – | 7.0 | 7.0 | 9.3 | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | **4.5** |
-| 10 | draw the defenders off | 1.0 | 1.0 | 3.0 | 3.5 | 4.8 | 3.3 | 3.8 | 2.8 | 3.0 | – | 5.8 | 9.5 | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | **3.8** |
-| 11 | break through the middle | 0.0 | 0.3 | 0.0 | 1.0 | 1.3 | 3.5 | 2.5 | 3.0 | 3.0 | 4.3 | – | 3.5 | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | **2.0** |
-| 12 | pin and flank | 0.0 | 0.3 | 1.0 | 0.5 | 2.3 | 0.8 | 0.8 | 0.5 | 0.8 | 0.5 | 6.5 | – | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | **1.3** |
-| 13 | anchor the line (defense) | D | D | D | D | D | G | G | G | G | G | G | G | – | G | G | G | G | G | G | D | D | G | D | D | G | G | D | G | D | D | G | D | G |  |
-| 14 | answer to an envelopment | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G |  |
-| 15 | assault on fortifications | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G |  |
-| 16 | attack in echelon | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G |  |
-| 17 | beat them one at a time | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G |  |
-| 18 | center and one wing | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G |  |
-| 19 | converging advance | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G | G | G | G | G | G | G | G | G | G | G | G | G |  |
-| 20 | delay (defense) | D | D | D | D | D | G | G | G | G | G | G | G | D | G | G | G | G | G | G | – | D | G | D | D | G | G | D | G | D | D | G | D | G |  |
-| 21 | feigned retreat (defense) | D | D | D | D | D | G | G | G | G | G | G | G | D | G | G | G | G | G | G | D | – | G | D | D | G | G | D | G | D | D | G | D | G |  |
-| 22 | force a crossing | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G | G | G | G | G | G | G | G | G | G |  |
-| 23 | hold the narrows (defense) | D | D | D | D | D | G | G | G | G | G | G | G | D | G | G | G | G | G | G | D | D | G | – | D | G | G | D | G | D | D | G | D | G |  |
-| 24 | keep out of reach (defense) | D | D | D | D | D | G | G | G | G | G | G | G | D | G | G | G | G | G | G | D | D | G | D | – | G | G | D | G | D | D | G | D | G |  |
-| 25 | massed battery | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G | G | G | G | G | G | G |  |
-| 26 | reserve strike | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G | G | G | G | G | G |  |
-| 27 | second wall behind the breach (defense) | D | D | D | D | D | G | G | G | G | G | G | G | D | G | G | G | G | G | G | D | D | G | D | D | G | G | – | G | D | D | G | D | G |  |
-| 28 | seize the heights | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G | G | G | G |  |
-| 29 | shifts on the wall (defense) | D | D | D | D | D | G | G | G | G | G | G | G | D | G | G | G | G | G | G | D | D | G | D | D | G | G | D | G | – | D | G | D | G |  |
-| 30 | spoiling attack (defense) | D | D | D | D | D | G | G | G | G | G | G | G | D | G | G | G | G | G | G | D | D | G | D | D | G | G | D | G | D | – | G | D | G |  |
-| 31 | stop in time | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G |  |
-| 32 | strike an army halfway over a river (defense) | D | D | D | D | D | G | G | G | G | G | G | G | D | G | G | G | G | G | G | D | D | G | D | D | G | G | D | G | D | D | G | – | G |  |
-| 33 | turning movement | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – |  |
+| 1 | counterstroke (defense) | – | D | D | D | D | D | D | 7.5 | 8.0 | 9.0 | 7.5 | 9.5 | 8.5 | 10.0 | 9.0 | 9.0 | 7.0 | 9.5 | 10.0 | 10.0 | 9.5 | 10.0 | D | 10.0 | 10.0 | D | G | D | D | G | D | D | D | **9.1** |
+| 2 | anchor the line (defense) | D | – | D | D | D | D | D | 9.0 | 7.0 | 9.5 | 8.0 | 6.5 | 9.0 | 8.5 | 9.5 | 9.5 | 7.5 | 8.5 | 10.0 | 9.0 | 10.0 | 9.5 | D | 10.0 | 10.0 | D | G | D | D | G | D | D | D | **8.9** |
+| 3 | reserve behind the wing (defense) | D | D | – | D | D | D | D | 5.5 | 7.0 | 8.5 | 10.0 | 8.5 | 4.5 | 9.0 | 7.0 | 9.0 | 7.0 | 10.0 | 10.0 | 10.0 | 5.5 | 9.5 | D | 10.0 | 10.0 | D | G | D | D | G | D | D | D | **8.3** |
+| 4 | feigned retreat (defense) | D | D | D | – | D | D | D | 7.0 | 8.0 | 9.0 | 8.5 | 7.5 | 7.0 | 9.5 | 5.0 | 8.0 | 8.0 | 9.5 | 8.0 | 10.0 | 7.5 | 7.5 | D | 9.0 | 10.0 | D | G | D | D | G | D | D | D | **8.2** |
+| 5 | double envelopment (defense) | D | D | D | D | – | D | D | 4.5 | 8.5 | 7.0 | 8.0 | 8.5 | 5.5 | 6.5 | 7.5 | 7.0 | 7.5 | 9.0 | 9.5 | 10.0 | 7.5 | 9.0 | D | 10.0 | 10.0 | D | G | D | D | G | D | D | D | **8.0** |
+| 6 | spoiling attack (defense) | D | D | D | D | D | – | D | 7.5 | 6.5 | 6.0 | 7.5 | 6.5 | 6.0 | 7.5 | 4.5 | 8.0 | 5.5 | 8.0 | 7.5 | 7.5 | 7.0 | 9.0 | D | 10.0 | 9.5 | D | G | D | D | G | D | D | D | **7.3** |
+| 7 | mobile defense (defense) | D | D | D | D | D | D | – | 5.0 | 3.0 | 4.5 | 4.5 | 4.0 | 8.5 | 6.0 | 5.5 | 5.5 | 9.5 | 6.5 | 8.0 | 7.5 | 9.5 | 9.0 | D | 9.5 | 10.0 | D | G | D | D | G | D | D | D | **6.8** |
+| 8 | oblique order | 2.5 | 1.0 | 4.5 | 3.0 | 5.5 | 2.5 | 5.0 | – | 5.0 | 6.5 | 5.5 | 6.5 | 7.0 | 6.0 | 8.5 | 9.5 | 8.0 | 0.0 | 8.5 | 7.5 | 8.5 | 9.5 | 9.5 | 10.0 | 10.0 | 10.0 | G | G | G | G | G | G | G | **6.4** |
+| 9 | reconnaissance in force | 2.0 | 3.0 | 3.0 | 2.0 | 1.5 | 3.5 | 7.0 | 5.0 | – | 7.5 | 6.5 | 6.0 | 5.5 | 7.0 | 7.0 | 5.5 | 8.5 | 8.0 | 5.5 | 8.0 | 9.5 | 9.0 | 9.0 | 10.0 | 10.0 | 10.0 | G | G | G | G | G | G | G | **6.4** |
+| 10 | attack in echelon | 1.0 | 0.5 | 1.5 | 1.0 | 3.0 | 4.0 | 5.5 | 3.5 | 2.5 | – | 4.5 | 6.0 | 6.5 | 5.5 | 4.5 | 7.5 | 6.5 | 5.0 | 6.5 | 6.5 | 6.5 | 8.5 | 10.0 | 10.0 | 9.5 | 10.0 | G | G | G | G | G | G | G | **5.4** |
+| 11 | cavalry takes the guns | 2.5 | 2.0 | 0.0 | 1.5 | 2.0 | 2.5 | 5.5 | 4.5 | 3.5 | 5.5 | – | 5.0 | 5.5 | 5.0 | 6.0 | 4.5 | 7.0 | 7.5 | 4.5 | 6.5 | 7.0 | 9.0 | 8.5 | 10.0 | 10.0 | 10.0 | G | G | G | G | G | G | G | **5.4** |
+| 12 | no strategy | 0.5 | 3.5 | 1.5 | 2.5 | 1.5 | 3.5 | 6.0 | 3.5 | 4.0 | 4.0 | 5.0 | – | 5.0 | 4.0 | 5.5 | 6.0 | 6.0 | 6.5 | 5.0 | 6.0 | 6.5 | 9.0 | 9.5 | 10.0 | 10.0 | 10.0 | G | G | G | G | G | G | G | **5.4** |
+| 13 | draw the defenders off | 1.5 | 1.0 | 5.5 | 3.0 | 4.5 | 4.0 | 1.5 | 3.0 | 4.5 | 3.5 | 4.5 | 5.0 | – | 5.5 | 5.0 | 6.0 | 2.5 | 8.5 | 6.5 | 6.0 | 5.0 | 9.0 | 9.5 | 9.5 | 9.5 | 10.0 | G | G | G | G | G | G | G | **5.4** |
+| 14 | center and one wing | 0.0 | 1.5 | 1.0 | 0.5 | 3.5 | 2.5 | 4.0 | 4.0 | 3.0 | 4.5 | 5.0 | 6.0 | 4.5 | – | 4.5 | 7.0 | 7.0 | 5.0 | 8.0 | 6.0 | 6.0 | 9.0 | 8.0 | 10.0 | 10.0 | 10.0 | G | G | G | G | G | G | G | **5.2** |
+| 15 | reserve strike | 1.0 | 0.5 | 3.0 | 5.0 | 2.5 | 5.5 | 4.5 | 1.5 | 3.0 | 5.5 | 4.0 | 4.5 | 5.0 | 5.5 | – | 4.5 | 5.5 | 4.0 | 4.5 | 7.5 | 7.5 | 8.5 | 8.5 | 9.0 | 9.5 | 10.0 | G | G | G | G | G | G | G | **5.2** |
+| 16 | beat them one at a time | 1.0 | 0.5 | 1.0 | 2.0 | 3.0 | 2.0 | 4.5 | 0.5 | 4.5 | 2.5 | 5.5 | 4.0 | 4.0 | 3.0 | 5.5 | – | 5.0 | 6.0 | 7.5 | 6.0 | 6.0 | 10.0 | 10.0 | 10.0 | 10.0 | 10.0 | G | G | G | G | G | G | G | **5.0** |
+| 17 | turning movement | 3.0 | 2.5 | 3.0 | 2.0 | 2.5 | 4.5 | 0.5 | 2.0 | 1.5 | 3.5 | 3.0 | 4.0 | 7.5 | 3.0 | 4.5 | 5.0 | – | 4.0 | 5.5 | 2.5 | 6.0 | 7.5 | 8.0 | 9.5 | 10.0 | 10.0 | G | G | G | G | G | G | G | **4.6** |
+| 18 | stop in time | 0.5 | 1.5 | 0.0 | 0.5 | 1.0 | 2.0 | 3.5 | 10.0 | 2.0 | 5.0 | 2.5 | 3.5 | 1.5 | 5.0 | 6.0 | 4.0 | 6.0 | – | 3.5 | 4.5 | 5.0 | 8.5 | 8.0 | 9.0 | 10.0 | 10.0 | G | G | G | G | G | G | G | **4.5** |
+| 19 | answer to an envelopment | 0.0 | 0.0 | 0.0 | 2.0 | 0.5 | 2.5 | 2.0 | 1.5 | 4.5 | 3.5 | 5.5 | 5.0 | 3.5 | 2.0 | 5.5 | 2.5 | 4.5 | 6.5 | – | 5.0 | 4.0 | 10.0 | 9.0 | 10.0 | 10.0 | 10.0 | G | G | G | G | G | G | G | **4.4** |
+| 20 | assault on fortifications | 0.0 | 1.0 | 0.0 | 0.0 | 0.0 | 2.5 | 2.5 | 2.5 | 2.0 | 3.5 | 3.5 | 4.0 | 4.0 | 4.0 | 2.5 | 4.0 | 7.5 | 5.5 | 5.0 | – | 10.0 | 8.5 | 7.0 | 10.0 | 8.5 | 10.0 | G | G | G | G | G | G | G | **4.3** |
+| 21 | converging advance | 0.5 | 0.0 | 4.5 | 2.5 | 2.5 | 3.0 | 0.5 | 1.5 | 0.5 | 3.5 | 3.0 | 3.5 | 5.0 | 4.0 | 2.5 | 4.0 | 4.0 | 5.0 | 6.0 | 0.0 | – | 8.5 | 9.5 | 9.0 | 9.0 | 10.0 | G | G | G | G | G | G | G | **4.1** |
+| 22 | pin and flank | 0.0 | 0.5 | 0.5 | 2.5 | 1.0 | 1.0 | 1.0 | 0.5 | 1.0 | 1.5 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 0.0 | 2.5 | 1.5 | 0.0 | 1.5 | 1.5 | – | 7.0 | 9.0 | 8.0 | 10.0 | G | G | G | G | G | G | G | **2.2** |
+| 23 | delay (defense) | D | D | D | D | D | D | D | 0.5 | 1.0 | 0.0 | 1.5 | 0.5 | 0.5 | 2.0 | 1.5 | 0.0 | 2.0 | 2.0 | 1.0 | 3.0 | 0.5 | 3.0 | – | 4.0 | 3.5 | D | G | D | D | G | D | D | D | **1.6** |
+| 24 | break through the middle | 0.0 | 0.0 | 0.0 | 1.0 | 0.0 | 0.0 | 0.5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.5 | 0.0 | 1.0 | 0.0 | 0.5 | 1.0 | 0.0 | 0.0 | 1.0 | 1.0 | 6.0 | – | 5.5 | 10.0 | G | G | G | G | G | G | G | **1.1** |
+| 25 | massed battery | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.5 | 0.0 | 0.0 | 0.0 | 0.5 | 0.0 | 0.0 | 0.5 | 0.0 | 0.5 | 0.0 | 0.0 | 0.0 | 0.0 | 1.5 | 1.0 | 2.0 | 6.5 | 4.5 | – | 9.0 | G | G | G | G | G | G | G | **1.1** |
+| 26 | keep out of reach (defense) | D | D | D | D | D | D | D | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | D | 0.0 | 1.0 | – | G | D | D | G | D | D | D | **0.1** |
+| 27 | force a crossing | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G | G | G | G | G |  |
+| 28 | hold the narrows (defense) | D | D | D | D | D | D | D | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | D | G | G | D | G | – | D | G | D | D | D |  |
+| 29 | second wall behind the breach (defense) | D | D | D | D | D | D | D | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | D | G | G | D | G | D | – | G | D | D | D |  |
+| 30 | seize the heights | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – | G | G | G |  |
+| 31 | shifts on the wall (defense) | D | D | D | D | D | D | D | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | D | G | G | D | G | D | D | G | – | D | D |  |
+| 32 | strike an army halfway over a river (defense) | D | D | D | D | D | D | D | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | D | G | G | D | G | D | D | G | D | – | D |  |
+| 33 | wait behind the crest (defense) | D | D | D | D | D | D | D | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | D | G | G | D | G | D | D | G | D | D | – |  |
 <!-- /sheet -->
 
 </details>
