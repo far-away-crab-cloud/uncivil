@@ -3,7 +3,7 @@
 
 import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import type { End } from './lookahead';
-import { armyLeft, hasFallen, holdOut, holdsAll, inSentence, namesOf, stillKept, withPoints, neverBreaks, pendingReinforcements, shielded, shielding, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
+import { armyLeft, hasFallen, holdOut, holdsAll, inSentence, namesOf, stillKept, withPoints, neverBreaks, pendingReinforcements, shielded, shielding, winning, prizes, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
 import { otherSide, type GameResult, type GameState, type Objective, type Scenario, type Side } from './types';
 import { SIDES, FIRST, SECOND, sideIn, oneOrManyIn } from './sides';
 
@@ -49,6 +49,7 @@ export function breakingPoint(state: GameState, side: Side): string {
   const kept = shielding(state, side);
   const mark = `${Math.round(below * 100)}%`;
   if (shielded(state, side)) return `Cannot break while ${whileFull(kept)}\nOnce ${kept.length > 1 ? 'one of them' : 'it'} is below ${FULL}: breaks below ${mark}`;
+  if (winning(state, side)) return `Cannot break while it has ${prizes(state, side)}\nThe enemy has one turn to win ${state.objectives.filter((o) => o.capturedBy === side && hasFallen(state, o)).length > 1 ? 'one' : 'it'} back`;
   const before = state.scenario.noRoutBefore?.[side] ?? 0;
   const waits = state.turn < before ? `\nNot before turn ${before}` : state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side) ? '\nNot before all of its men are up' : '';
   const again = kept.length && kept.every((o) => o.owner === side) ? `\nCannot break once ${whileFull(kept, 'back at')}` : '';
@@ -77,7 +78,7 @@ export function why(state: GameState, ends: readonly End[] | null, reader: Side 
   out.push(
     SIDES.map((s) => {
       const left = wholePercent(shareLeft(state, s));
-      const breaks = neverBreaks(state, s) ? 'cannot break in this battle' : shielded(state, s) ? `cannot break while ${whileFull(shielding(state, s))}` : `breaks below ${Math.round(sc.routThreshold[s] * 100)}%`;
+      const breaks = neverBreaks(state, s) ? 'cannot break in this battle' : shielded(state, s) ? `cannot break while ${whileFull(shielding(state, s))}` : winning(state, s) ? `cannot break while it has ${prizes(state, s)}` : `breaks below ${Math.round(sc.routThreshold[s] * 100)}%`;
       return `${sideIn(sc, s).name} army: ${left}% left${sc.annihilation ? '' : `, ${breaks}`}.`;
     }).join('\n'),
   );

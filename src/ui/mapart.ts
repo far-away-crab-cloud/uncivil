@@ -881,6 +881,24 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         break;
       }
       case 'wire': {
+        if (state.scenario.thornHedges) {
+          // bent young trees with brambles through them, joined to the next piece of hedge
+          const on = (dx: number, dy: number) => at(x + dx, y + dy) === 'wire';
+          const [l, r] = [on(-1, 0) ? 0 : 1, on(1, 0) ? 16 : 15];
+          px(x, y, l, 5, r - l, 9, '#1c2414');
+          px(x, y, l, 6, r - l, 6.5, '#37482a');
+          for (let i = 0; i < 9; i++) {
+            const [a, b] = [l + hash(x, y, i + 210) * (r - l - 3), 3.5 + hash(x, y, i + 220) * 7];
+            px(x, y, a, b, 3, 2.5, i % 3 ? '#43582f' : '#546b38');
+            px(x, y, a + 0.5, b, 1.5, 0.5, '#71864a');
+          }
+          for (let i = 0; i < 4; i++) {
+            const a = l + 1 + (i * (r - l - 4)) / 3.5;
+            for (let k = 0; k < 6; k++) px(x, y, a + k * 0.6, 12 - k * (1.1 + (i % 2) * 0.3), 0.75, 0.75, '#7a5b3a');
+            px(x, y, a + 1.5, 8.5, 0.5, 0.5, '#c8a98a');
+          }
+          break;
+        }
         if (whose && OWN_FENCES.includes(whose)) {
           // a fence of posts and rails tied together, higher than a horse can jump: a length of it on each tile, a little aslant, so that it is seen from the side
           const along = at(x + 1, y) === 'wire' || at(x - 1, y) === 'wire';

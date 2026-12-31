@@ -1035,7 +1035,7 @@ export function capture(state: GameState, unit: Unit, outright = false): { done:
     obj.owner = unit.side;
     done = true;
     state.log.push(`${unit.name} seizes ${obj.name}!`);
-    if (holdsAll(state) === unit.side && !state.scenario.tutorial) state.log.push(`${TheyIn(state.scenario, otherSide(unit.side))} ${oneOrManyIn(state.scenario, otherSide(unit.side), 'has', 'have')} one turn to win it back.`);
+    if (holdsAll(state) === unit.side && !state.scenario.tutorial) state.log.push(`${TheyIn(state.scenario, otherSide(unit.side))} ${oneOrManyIn(state.scenario, otherSide(unit.side), 'has', 'have')} one turn to win it back.${winning(state, unit.side) && !neverBreaks(state, unit.side) ? ` Until then the ${sideIn(state.scenario, unit.side).name} army cannot break.` : ''}`);
   } else {
     state.log.push(`${unit.name} is taking ${obj.name} (${obj.capturePoints} of ${CAPTURE_POINTS} left)`);
   }
@@ -1105,6 +1105,7 @@ function counterattack(state: GameState): void {
     breakNews(state, o, o.owner, false);
   }
   if (holdsAll(state) === otherSide(state.active)) placeFell(state);
+  else if (!state.scenario.oldHeld) checkVictory(state); // an army that only its prize kept from breaking has lost it
 }
 
 export function resetAbandonedCaptures(state: GameState): void {
@@ -1563,16 +1564,25 @@ export function shielded(state: GameState, side: Side): boolean {
   return kept.length > 0 && kept.every((o) => o.owner === side && o.capturePoints >= CAPTURE_POINTS);
 }
 
+/** Whether an army holds all the places it needs, and the enemy has its one turn to win one back. It cannot break until that turn is over. */
+export const winning = (state: GameState, side: Side): boolean => {
+  const sc = state.scenario;
+  return !sc.oldHeld && !sc.tutorial && !sc.annihilation && !state.result && holdsAll(state) === side;
+};
+
+/** The names of the places that it holds then, for the notes. */
+export const prizes = (state: GameState, side: Side): string => namesOf(state.objectives.filter((o) => o.capturedBy === side && hasFallen(state, o)));
+
 /** Whether an army cannot break in this battle at all, whatever it loses: Porter's corps at Gaines's Mill, Meade's army at Williamsport. */
 export const neverBreaks = (state: GameState, side: Side): boolean => !state.scenario.annihilation && !state.scenario.tutorial && !state.scenario.routThreshold[side];
 
 /**
  * Whether a side can be routed yet. Some armies cannot before all of their men are up, and the one that wins when
- * time runs out cannot while every objective it has to keep is at 20/20.
+ * time runs out cannot while every objective it has to keep is at 20/20. Nor can one that has taken all it needs, before the enemy's turn to win it back is over.
  */
 export function canRout(state: GameState, side: Side): boolean {
   if (state.turn < (state.scenario.noRoutBefore?.[side] ?? 0)) return false;
-  return !(state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side)) && !shielded(state, side);
+  return !(state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side)) && !shielded(state, side) && !winning(state, side);
 }
 
 /** "Marye's Heights and Prospect Hill", as a sentence names the objectives that keep an army from breaking. */

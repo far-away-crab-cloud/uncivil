@@ -61,7 +61,7 @@ describe('a hero', () => {
 
   it('is in every battle a person who is on the field himself, and the Units screen has him', () => {
     for (const sc of [TUTORIAL, ...BATTLES]) for (const u of sc.units) if (u.type === 'hero') expect(inPersonWith(sc, u)?.name, `${sc.id} ${u.id}`).toBeDefined();
-    expect(BATTLES.filter((sc) => sc.units.some((u) => u.type === 'hero')).map((sc) => sc.id)).toEqual(BATTLES.filter((sc) => !sc.walls).map((sc) => sc.id)); // a siege has none
+    expect(BATTLES.filter((sc) => sc.units.some((u) => u.type === 'hero')).map((sc) => sc.id)).toEqual(BATTLES.filter((sc) => !sc.walls && sc.id !== 'sabis-57bc').map((sc) => sc.id)); // a siege has none, and at the Sabis both commanders fought on foot
     expect(UNIT_GROUPS).toContain(UNIT_NOTES.hero.group);
   });
 

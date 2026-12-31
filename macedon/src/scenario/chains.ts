@@ -181,4 +181,19 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Boii and Tulingi', 'Chief of the Boii', 'p_boii1 p_boii2 p_tulingi p_boiilight'),
     ]),
   ],
+  // Caesar 2.23 for who stood where, 2.25 for Baculus, and 2.19 and 2.26 for the two legions with the baggage. Labienus took the camp over the river with the Tenth (2.26)
+  'sabis-57bc': [
+    army("Caesar's Army", 'Caesar', 'm_caesar m_seventh1 m_seventh2 m_horse1 m_horse2 m_slingers m_numidians', [
+      corps('Left Wing', 'Labienus', 'm_ninth1 m_ninth2 m_tenth1 m_tenth2'),
+      corps('Center', 'Officers of Caesar', 'm_eighth1 m_eighth2 m_eleventh1 m_eleventh2'),
+      corps('Twelfth Legion', 'Sextius Baculus', 'm_twelfth1 m_twelfth2'),
+      corps('Behind the Baggage', 'Officers of Caesar', 'm_thirteenth1 m_thirteenth2 m_fourteenth1 m_fourteenth2'),
+      corps('In the Camp', 'Camp servant', 'm_servants'),
+    ]),
+    army('Army of the Belgae', 'Boduognatus', 'p_boduognatus p_horse', [
+      corps('The Nervii', 'Boduognatus', 'p_nervii1 p_nervii2 p_nervii3 p_nervii4 p_nervii5 p_nervii6 p_nervii7 p_nervii8 p_nervii9'),
+      corps('Young Men of the Nervii', 'Hedge layer', 'p_young'),
+      corps('The Allies', 'Officers of Boduognatus', 'p_atrebates1 p_atrebates2 p_atrebates3 p_viromandui1 p_viromandui2 p_young2'),
+    ]),
+  ],
 };

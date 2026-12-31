@@ -20,7 +20,7 @@ const HANNIBAL_ENDING =
 const GALLIC_SIDES = { macedon: BIBRACTE.sides!.macedon!, persia: { ...BIBRACTE.sides!.persia!, name: 'Gallic', they: 'the Gauls', theirs: "the Gauls'", heads: 'Gauls', cause: 'Gallic army', brief: 'Gaul', letter: 'G', home: 'In Gaul' } };
 
 const GALLIC_ENDING =
-  'However your battle went, this is how the real war went on. The Helvetii were sent home. Caesar stayed in Gaul for eight years, and conquered all of it. Plutarch says that a million people were killed and a million more were made slaves. Nobody could count them, but it was a great many. Then the Senate told him to give up his army, and he brought it to Rome instead.';
+  'However your battle went, this is how the real war went on. The Helvetii were sent home, and the Nervii were nearly wiped out. Caesar stayed in Gaul for eight years, and conquered all of it. Plutarch says that a million people were killed and a million more were made slaves. Nobody could count them, but it was a great many. Then the Senate told him to give up his army, and he brought it to Rome instead.';
 
 export const PLANS: Plan[] = [
   {
@@ -81,9 +81,9 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: 'macedon',
     sides: GALLIC_SIDES,
-    battles: ['bibracte-58bc'],
+    battles: ['bibracte-58bc', 'sabis-57bc'],
     map: 'gaul',
-    about: 'Caesar in Gaul, from 58 BC. Lead his legions against the Helvetii, who are on their way to somewhere else. The other battles of the war are still to come.',
+    about: 'Caesar in Gaul, from 58 BC. Lead his legions against the Helvetii, who are on their way to somewhere else, and against the Nervii, who are at home. The other battles of the war are still to come.',
     ending: GALLIC_ENDING,
   },
   {
@@ -94,9 +94,9 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: 'persia',
     sides: GALLIC_SIDES,
-    battles: ['bibracte-58bc'],
+    battles: ['bibracte-58bc', 'sabis-57bc'],
     map: 'gaul',
-    about: 'Caesar in Gaul, from 58 BC. Lead the peoples whom he came to protect, and first the Helvetii, with their wagons and their families. The other battles of the war are still to come.',
+    about: 'Caesar in Gaul, from 58 BC. Lead the peoples whom he came to protect, and first the Helvetii, with their wagons and their families, and then the Nervii in their woods. The other battles of the war are still to come.',
     ending: GALLIC_ENDING,
   },
   {

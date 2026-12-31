@@ -145,6 +145,31 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Bibracte', own: true,
   },
   {
+    id: 'the-sabis', name: 'The Sabis', where: 'A river in the north of Gaul', on: 'sabis-57bc',
+    about: 'Caesar calls the river the Sabis, and says that it was some three feet deep. For centuries everybody took it for the Sambre. Since 1955 most have it on the Selle, a smaller river to the west, near the village of Saulzoir. At the end of his story he makes it a very wide one.',
+    page: 'Selle_(Scheldt_tributary)', own: true,
+  },
+  {
+    id: 'camp-at-the-sabis', name: "Caesar's camp", where: 'On the hill over the Sabis', on: 'sabis-57bc',
+    about: 'A Roman army dug a camp with a ditch and a wall every evening, and left it in the morning. This one had been measured out, and the first ditch begun, when the Belgae came. Later that day the Nervii were in it, and the servants ran out by the back gate.',
+    page: 'Battle_of_the_Sabis', own: false,
+  },
+  {
+    id: 'the-hedges', name: 'The hedges', where: 'All over the country of the Nervii', on: 'sabis-57bc',
+    about: 'The Nervii had few horsemen, and had grown hedges against those of their neighbors. They cut into young trees, bent them down, and let brambles and thorns grow through the branches, until it was like a wall that nobody could get through, or even see through. In the battle one legion could not see the next.',
+    page: 'Nervii', own: false,
+  },
+  {
+    id: 'the-baggage', name: 'The baggage', where: 'On the road behind the hill', on: 'sabis-57bc',
+    about: 'The Belgae had been told that each legion marched with its own carts behind it, and meant to fall on the first legion before the second could come up. Near an enemy Caesar did it another way: six legions first, then all the carts together, and two legions behind them. The first carts coming over the hill were the sign to attack.',
+    page: 'Battle_of_the_Sabis', own: false,
+  },
+  {
+    id: 'the-woods', name: 'The woods', where: 'On the hill across the river', on: 'sabis-57bc',
+    about: 'The whole army of the Belgae stood in these woods in line of battle, and waited. Below them was a meadow with a few horsemen on it. When Caesar\'s own horse chased these into the trees, it did not follow them in, and did not say why.',
+    page: 'Battle_of_the_Sabis', own: false,
+  },
+  {
     id: 'chaeronea', name: 'Chaeronea', where: 'Boeotia, in central Greece', on: 'chaeronea-338bc',
     about: 'A small town under a rocky hill, at the narrowest part of the plain on the road from the north into Boeotia. Plutarch was born there four hundred years later, and wrote much of what is known of the battle. The stone lion over the grave of the dead was found in pieces in 1818 and stands there again.',
     page: 'Chaeronea', own: true,
@@ -302,7 +327,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons' };
+const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'sabis-57bc': 'the-sabis' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

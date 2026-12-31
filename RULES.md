@@ -248,6 +248,7 @@ Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuiras
 2. Once it does, the other side has its next turn to win one back: at the end of that turn a unit of theirs that can fight has to be standing on it. Whoever took it has to be driven off first.
 3. If they do, the place is theirs again, with as many capture points as the unit has health, and the battle goes on. If not, it is over.
 4. If the last turn ends before they had their turn, the place counts as taken.
+5. **From the moment a side holds all it needs until that turn is over, its army cannot break.** It can still be wiped out, or lose its king or commander where the battle hangs on one. If a place is won back, and the army is below its mark by then, it breaks at once.
 
 ## 7. What only some units can do
 
@@ -310,6 +311,8 @@ A battle ends at once when one of these is true:
 3. The other army breaks at its mark whatever it holds.
 4. An army with no objective to keep breaks at its mark, as does every army where the battle is for [contested ground at the end](#18-the-battles) or has no objectives.
 5. At Second Bull Run the Union army breaks at its mark although it wins when time runs out and holds Henry Hill at 20/20: it spends the battle attacking the unfinished railroad, far from that hill ([conditions of single battles](#conditions-of-single-battles)). At Chancellorsville the Union army breaks at its mark although it holds Chancellorsville at 20/20: the attack that decides the battle falls on the Eleventh Corps, at the other end of its line. At the Wilderness the Union army breaks at its mark although it holds the Brock Road crossroads at 20/20: the flank attack along the unfinished railroad wrecks its line without touching the crossroads.
+
+Nor does an army break that has taken all the places it needs, while the enemy has its one turn to win one back ([the counterattack](#winning-by-objectives-and-the-counterattack)).
 
 In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up, or before a certain turn. And a few armies cannot break at all, whatever they lose: "never" in [the table](#18-the-battles), as for the Union at Gaines's Mill and at Williamsport, and for both sides at Brandy Station, where only Fleetwood Hill at nightfall decides. The side panel says "The Union cannot break in this battle."
 
@@ -1054,6 +1057,7 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Village | ★★★ | +1 | 1 | 1 | 2 | 1 | – | 1 |
 | Wall | ★★★ | – | 1 | 2 | – | – | – | 1 |
 | Iron spikes | -💀💀 | – | 2 | – | – | – | – | 2 |
+| Stakes | -💀 | – | 2 | – | – | – | – | 2 |
 | Soft ground | – | – | 2 | 3 | – | 3 | – | 2 |
 | Cliff | – | – | – | – | – | – | – | – |
 | Mountain | – | – | – | – | – | – | – | – |
@@ -1121,6 +1125,9 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Labienus | Looks to the right | -15% damage taken | – | Bibracte |
 | Divico | Has done this before | +15% damage dealt | – | Bibracte |
 | Chief of the Boii | The open side | +15% damage dealt | – | Bibracte |
+| Caesar | Knows the centurions by name | -15% damage taken | – | The Sabis |
+| Labienus | Downhill | +15% damage dealt | – | The Sabis |
+| Boduognatus | All at once | +15% damage dealt | – | The Sabis |
 
 ## 24. The ancient battles
 
@@ -1143,6 +1150,7 @@ A battle can also be won by breaking the enemy army: it breaks when the health i
 | Ilipa | Roman | 10 | Carthaginian | Roman: take Hasdrubal's camp | 20% each |
 | Zama | Roman | 11 | Carthaginian | Roman: take Hannibal's camp | 20% each |
 | Bibracte | Roman | 12 | Helvetian | Roman: take The ring of wagons; Helvetian: take Caesar's baggage | 20% each |
+| The Sabis | Belgic | 10 | Roman | Belgic: hold Caesar's camp and The baggage | 20% each |
 
 An army that wins when time runs out does not break while its objective is untouched ([chapter 10](#10-winning)). At the Trebia, at Lake Trasimene and at Bibracte some men are still to come when the battle begins, and it keeps that secret: a player alone against the computer is told only if they are the player's own.
 
@@ -1163,6 +1171,7 @@ An army that wins when time runs out does not break while its objective is untou
 | The Metaurus | Nero's Picked Men, First (+1); Nero's Picked Men, Second (+1) | – |
 | Zama | Hastati, Fifth Legion (+1); Hastati, Sixth Legion (+1); Principes, Fifth Legion (+1); Principes, Sixth Legion (+1); Triarii, Fifth Legion (+1); Triarii, Sixth Legion (+1); Hannibal's Veterans, Right (+1); Hannibal's Veterans, Middle (+1); Hannibal's Veterans, Left (+1) | – |
 | Bibracte | Seventh Legion, Left (+1); Seventh Legion, Right (+1); Seventh Legion, Third Line (+1); Eighth Legion, Left (+1); Eighth Legion, Right (+1); Eighth Legion, Third Line (+1); Ninth Legion, Left (+1); Ninth Legion, Right (+1); Ninth Legion, Third Line (+1); Tenth Legion, Left (+1); Tenth Legion, Right (+1); Tenth Legion, Third Line (+1) | Eleventh Legion, Left (−1); Eleventh Legion, Right (−1); Twelfth Legion, Left (−1); Twelfth Legion, Right (−1) |
+| The Sabis | Ninth Legion, Left (+1); Ninth Legion, Right (+1); Tenth Legion, Left (+1); Tenth Legion, Right (+1); Eighth Legion, Left (+1); Eighth Legion, Right (+1); Seventh Legion, Left (+1); Seventh Legion, Right (+1); Nervii, First (+1); Nervii, Second (+1); Nervii, Third (+1); Nervii, Fourth (+1); Nervii, Fifth (+1); Nervii, Sixth (+1); Nervii, Seventh (+1); Nervii, Eighth (+1); Nervii, Ninth (+1) | Thirteenth Legion, Left (−1); Thirteenth Legion, Right (−1); Fourteenth Legion, Left (−1); Fourteenth Legion, Right (−1) |
 
 # Napoleon's wars
 
