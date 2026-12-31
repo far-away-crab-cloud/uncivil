@@ -5150,7 +5150,7 @@ export class BattleScene extends Phaser.Scene {
     this.objFlags = [];
     this.repointObjective = null;
     const sc = this.state.scenario;
-    if (sc.exit || sc.flagship || sc.protect || sc.contest) this.watchObjectiveText();
+    if (sc.exit || sc.flagship || sc.protect || sc.contest || preciousUnit(sc)) this.watchObjectiveText();
     const first = sc.protect || sc.exit ? 1 : 0; // after the line about the wagons, or about those who got away
     this.objRows = this.state.objectives.map((o, i) => {
       const row = this.add.text(x, y + (i + first) * OBJ_LINE, '', { ...lettering(13), color: INK }).setFixedSize(w, OBJ_LINE).setInteractive({ useHandCursor: true });
@@ -5329,12 +5329,12 @@ export class BattleScene extends Phaser.Scene {
       const { need, what } = sc.exit;
       const edge = sc.exit.x === 0 ? 'west' : 'east';
       const flag = sc.flagship && getUnit(this.state, sc.flagship.unit);
-      if (sc.flagship) this.objText.setText(`Objective, before night after turn ${sc.turnLimit}\n★ Stars out by ${sc.exit.by ?? `the ${edge} edge`}: ${awayCount(this.state)} of ${need}\n★ ${sc.flagship.name}: ${flag ? `health ${flag.hp}/100` : 'lost'}`);
+      if (sc.flagship) this.objText.setText(`Objective, before night after turn ${sc.turnLimit}\n★ Stars out by ${sc.exit.by ?? `the ${edge} edge`}: ${awayCount(this.state)} of ${need}\n★ ${sc.flagship.name}: ${flag ? `${flag.hp} health left` : 'lost'}`);
       else this.objText.setText(`Objective, ${sc.dark || sc.nights || sc.clock ? `before turn ${sc.turnLimit} is over` : `before night after turn ${sc.turnLimit}`}\n★ ${what}: ${awayCount(this.state)} of ${need} ${sc.exit.did ? 'past' : 'away'}\n★ ${landingLeft(this.state).length ? (this.playMode === otherSide(sc.exit.side) ? 'They must bridge the way to the ferry' : 'First bridge the way to the ferry') : `Any with a star, by ${sc.raft ? 'the ferry or ' : ''}${sc.exit.by ?? `the ${edge} edge`}`}`);
     } else if (preciousUnit(sc)) {
       const { side, unit, name } = preciousUnit(sc)!;
       const ship = getUnit(this.state, unit);
-      this.objText.setText(`Objective, until turn ${sc.turnLimit} is over\n★ ${name}: ${ship ? `health ${ship.hp}/100` : 'lost'}\n★ ${flagshipGoal(side, isSide(this.playMode) ? this.playMode : null, ship ? isBoat(ship) : !!sc.flagship, this.state.scenario)}`);
+      this.objText.setText(`Objective, until turn ${sc.turnLimit} is over\n★ ${name}: ${ship ? `${ship.hp} health left` : 'lost'}\n★ ${flagshipGoal(side, isSide(this.playMode) ? this.playMode : null, ship ? isBoat(ship) : !!sc.flagship, this.state.scenario)}`);
     } else if (sc.barracks) {
       const { side, lose } = sc.barracks;
       const powder = powderLeft(this.state);

@@ -61,8 +61,8 @@ export const shortGoal = (line: string, letters: boolean, battle?: NamesSides): 
     .replace(/( in \d+ turns?) unless [^★]+$/, '$1')
     .replace(new RegExp(`(burned|scattered): (\\d+) of (\\d+) \\((?:${SIDES.map((s) => sideIn(battle, s).name).join('|')}) wins\\)`), '$1 $2/$3')
     .replace(/ {2,}★/g, ' ★')
-    .replace(/★ ([^★]+): health (\d+\/\d+) ★ (Sink|Destroy) (?:her|them) to win/, '★ $3 $1 ($2)')
-    .replace(/★ ([^★]+): health (\d+\/\d+) ★ You lose if (?:she sinks|they are destroyed)/, '★ Save $1 ($2)')
+    .replace(/★ ([^★]+): (\d+) health left ★ (Sink|Destroy) (?:her|them) to win/, '★ $3 $1 ($2 health)')
+    .replace(/★ ([^★]+): (\d+) health left ★ You lose if (?:she sinks|they are destroyed)/, '★ Save $1 ($2 health)')
     // the turns left say the rest
     .replace(new RegExp(`: (${SIDES.map((s) => bareSideIn(battle, s)).join('|')}) holds? it ★ Whoever holds it \\S+(?: \\S+)? wins(?= ★ .* in \\d)`), (_, s: string) => ` (${brief(SIDES.find((x) => bareSideIn(battle, x) === s)!, letters, battle)})`)
     .replace(new RegExp(`\\((?:${SIDES.map((s) => bareSideIn(battle, s)).join('|')}) loses? at (\\d+)\\)`), '(lose at $1)')

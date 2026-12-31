@@ -196,7 +196,7 @@ test("pointing at an army's bar says when it breaks", async ({ game }) => {
     return { x: z.x + z.width / 2, y: z.y + z.height / 2 };
   }));
   await game.pointAt(at[0].x, at[0].y);
-  await game.sees(/^Will break or rout below \d+% About \d+ more health, or \d+ average units/);
+  await game.sees(/^Will break or rout below \d+% \(black mark\) About \d+ more health, or \d+ average units/);
   await game.pointAt(at[1].x, at[1].y);
   // the Confederates win when time runs out, and nobody has begun to take Sharpsburg
   await game.sees(/^Cannot break while Sharpsburg is at (\d+)\/\1 Once it is below \1\/\1: breaks below \d+%/);
