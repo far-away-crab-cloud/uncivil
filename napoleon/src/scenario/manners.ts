@@ -7,6 +7,9 @@ export const MANNERS: Record<string, Levels> = {
   // He waited for the Allies to leave the heights, then sent two divisions at one place, and kept the Guard and the grenadiers in hand all day: of
   // 20 battalions in reserve not one fired a shot (Stutterheim). He is hard to deceive: he sees a trap for what it is.
   napoleon: { sees: 5, timing: 5, courage: 4, tenacity: 5, odds: 4, patience: 3, losses: 3, reserve: 3, confidence: 1 },
+  // At Rivoli he sent six columns over the mountains by six roads, none of which could help another, and one of them was on the wrong side of a river.
+  // He was brave, and went on for a second day when he had lost the first.
+  alvinczi: { sees: 2, timing: 2, courage: 4, tenacity: 4, odds: 3, patience: 3, losses: 3, reserve: 1, confidence: 3 },
   // He had won before he began, as he and those about him saw it: he sent three columns off the heights to get around an enemy whom they
   // took to be retreating (Stutterheim, Langeron). The battle was his to order, whatever General Kutuzov thought.
   tsar: { sees: 1, timing: 1, courage: 3, tenacity: 2, odds: 2, patience: 3, losses: 5, reserve: 1, confidence: 4 },

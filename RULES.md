@@ -1240,6 +1240,8 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Bridge | – | – | 1 | 1 | 1 |
 | Farmhouse | ★★ | +1 | 1 | 1 | 1 |
 | Village | ★★★ | +1 | 1 | 1 | 1 |
+| Cliff | – | – | – | – | – |
+| Mountain | – | – | – | – | – |
 | Objective | ★★★ | – | 1 | 1 | 1 |
 
 ## 28. The Napoleonic commanders
@@ -1248,6 +1250,14 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 
 | Commander | Known for | Their units | At |
 | --- | --- | --- | --- |
+| General Bonaparte | Began as a gunner | +1 artillery range | Rivoli |
+| General Joubert | On foot, with a musket | -15% damage taken | Rivoli |
+| General Masséna | Wide awake | +15% damage dealt | Rivoli |
+| Major Lasalle | Twenty-six men and a pipe | +15% damage dealt | Rivoli |
+| General Koblos | Up the middle | +15% damage dealt | Rivoli |
+| General Liptay | Around the left | +15% damage dealt | Rivoli |
+| General Quosdanovich | Up out of the gorge | +15% damage dealt | Rivoli |
+| General Lusignan | Behind them already | +1 move | Rivoli |
 | Marshal Soult | Up the Pratzen | +15% damage dealt | Austerlitz |
 | General Vandamme | Straight at them | +15% damage dealt | Austerlitz |
 | General Legrand | Every village twice | -15% damage taken | Austerlitz |
@@ -1266,7 +1276,10 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 
 | Battle | First | Turns | Time runs out | Goals | Breaks below |
 | --- | --- | --- | --- | --- | --- |
+| Rivoli | French | 11 | French | French: take ; Austrian: hold Rivoli and Osteria | French 20%, Austrian 20% |
 | Austerlitz | Allied | 14 | Allied | French: hold Pratzeberg and Stare Vinohrady; Allied: take Vienna road or Schlapanitz | French 20%, Allied 20% |
+
+**Rivoli.** The Austrians have to hold both Rivoli and Osteria at once. The cliffs beside the gorge stop everybody, but can be fired over. Masséna comes on turn 3, Lusignan behind the French on turn 5, and Rey behind him on turn 8. The French army cannot break until all of its men have come.
 
 **Austerlitz.** Fog until turn 2: fire from more than 1 tile away does 35% less. The French have to hold both ends of the Pratzen heights at once. The Allies need only one of their two places. Davout's men come up the road from Vienna on turns 3 and 4.
 
@@ -1274,6 +1287,7 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 
 | Battle | Veterans | Green |
 | --- | --- | --- |
+| Rivoli | 4th Light Infantry (+1); 17th Light Infantry (+1); 32nd Regiment of the Line (+1); 18th Regiment of the Line (+1); 75th Regiment of the Line (+1) | Liptay's Brigade, First (−1); Liptay's Brigade, Second (−1); Koblos's Brigade, First (−1); Koblos's Brigade, Second (−1); Ocskay's Brigade, First (−1); Reuss's Brigade, First (−1); Reuss's Brigade, Second (−1); Lusignan's Brigade, First (−1); Lusignan's Brigade, Second (−1) |
 | Austerlitz | Morand's Brigade (+1); Thiébault's Brigade (+1); Grenadiers and Chasseurs of the Guard (+1); Horse of the Guard (+2); Preobrazhensky Guards (+1); Semenovsky and Izmailovsky Guards (+1); Horse Guards (+2); Friant's Men (Heudelet) (+1); Friant's Men (Lochet) (+1); Friant's Men (Kister) (+1) | Jurczek's Brigade (−1) |
 
 # The Crusades
@@ -1440,7 +1454,7 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 
 **Montgisard.** The battle is over at once if the Sultan's Guard, which Saladin leads himself, is destroyed or routed. Six units of his horsemen are not ready on turn 1: they do not strike back, and lose that turn.
 
-**Jaffa.** The tent pegs in front of the Crusader line stop horses. Men on foot pick their way through, and are hit 20% harder there. Two more units come to Richard on turn 5. When the computer leads Saladin's army, it attacks in waves, on turns 1, 2 and 4.
+**Jaffa.** The tent pegs in front of the Crusader line stop horses. Men on foot pick their way through, and are hit 10% harder there. Two more units come to Richard on turn 5. When the computer leads Saladin's army, it attacks in waves, on turns 1, 2 and 4.
 
 **Hattin.** The Crusaders are [thirsty](#7-what-only-some-units-can-do) from the start, and parched from turn 5. They win with either of the two places. Some brush between the armies is on fire on turn 1.
 

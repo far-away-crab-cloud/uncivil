@@ -155,7 +155,7 @@ def flags():
 
 # ---- the medals -----------------------------------------------------------------------------------------------------------
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle or a campaign to a column.
-RIBBONS = {'austerlitz': ((190, 36, 48), (244, 238, 222)), 'napoleon': ((30, 60, 150), (240, 196, 60)), 'coalition': ((240, 150, 40), (36, 30, 30))}
+RIBBONS = {'rivoli': ((40, 130, 80), (244, 238, 222)), 'austerlitz': ((190, 36, 48), (244, 238, 222)), 'napoleon': ((30, 60, 150), (240, 196, 60)), 'coalition': ((240, 150, 40), (36, 30, 30))}
 
 
 def medal(what, metal, size=(44, 64)):
@@ -182,7 +182,16 @@ def medal(what, metal, size=(44, 64)):
     d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=main, outline=OUTLINE)
     d.arc((cx - r + 2, cy - r + 2, cx + r - 2, cy + r - 2), 200, 320, fill=light)
     d.arc((cx - r + 2, cy - r + 2, cx + r - 2, cy + r - 2), 20, 140, fill=dark)
-    if what == 'austerlitz':
+    if what == 'rivoli':
+        # the ring of hills, and the river in its gorge beside them
+        for k in range(4):
+            x = cx - 10 + k * 4
+            y = cy - 3 - (0, 3, 3, 0)[k]
+            d.polygon([(x - 3, y + 5), (x, y), (x + 3, y + 5)], fill=dark)
+        d.line((cx + 7, cy - 10, cx + 5, cy - 3, cx + 8, cy + 3, cx + 6, cy + 10), fill=dark, width=3)
+        d.rectangle((cx - 7, cy + 5, cx - 1, cy + 9), fill=dark)
+        d.polygon([(cx - 8, cy + 5), (cx - 4, cy + 1), (cx, cy + 5)], fill=light)
+    elif what == 'austerlitz':
         # the sun over the heights
         for k in range(7):
             ang = math.pi + k * math.pi / 6
@@ -201,8 +210,11 @@ def medal(what, metal, size=(44, 64)):
     return im
 
 
+BATTLE_MEDALS = ['rivoli', 'austerlitz']
+
+
 def medals():
-    for name, whats in (('medals', ['austerlitz']), ('campaigns', ['napoleon', 'coalition'])):
+    for name, whats in (('medals', BATTLE_MEDALS), ('campaigns', ['napoleon', 'coalition'])):
         sheet = Image.new('RGBA', (44 * len(whats), 192), (0, 0, 0, 0))
         for row, metal in enumerate(base.METALS):
             for col, what in enumerate(whats):
@@ -290,12 +302,19 @@ def atlas(box, size, name, colored):
 # ---- what PixelLab drew, as it came -----------------------------------------------------------------------------------------
 PLACES = {'pratzen-heights': 'pratzen', 'goldbach': 'goldbach', 'satschan-pond': 'ponds', 'santon': 'santon'}
 
+PLACES_2 = ['rivoli', 'san-marco', 'osteria', 'pyramids', 'embabeh', 'cairo', 'marengo', 'marengo-plain', 'castel-ceriolo']
+
 
 def generated():
-    for n in (1, 2):
+    for n in range(1, 7):
         save(raw('raw', f'portraits-{n}.png'), 'portraits', f'portraits-{n}.png')
     for to, name in PLACES.items():
         save(raw('raw', f'place-{name}.png').convert('RGB'), 'places', f'{to}.png')
+    # nine more on one sheet, which are not quite of one size
+    sheet, across, down = raw('raw', 'places-2.png').convert('RGB'), (0, 188, 388), (0, 141, 291)
+    for i, name in enumerate(PLACES_2):
+        x, y = across[i % 3] + (8 if i % 3 == 1 else 2), down[i // 3] + (6 if i // 3 == 1 else 1)
+        save(sheet.crop((x, y, x + 184, y + 138)), 'places', f'{name}.png')
     for side in ('france', 'allies'):
         save(raw('raw', f'{side}-victory.png'), 'scenes', f'{side}-victory.png')
         # and in gray, as the bulletin prints it

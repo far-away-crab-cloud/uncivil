@@ -72,10 +72,10 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
 - [ ] **The tutorial:** the ancient one is everybody's, for the basics. The Civil War's camp becomes a short second lesson on what is new there (muskets and bayonets, cannon, digging in), offered when somebody begins their first Civil War campaign.
 - [x] **Music:** picking a campaign changes the music to the tunes of its era. The main menu plays one of the title themes there are, of any era, picked at random each time the game opens.
 - [ ] **The crab who came in from the cold:** the main menu's crab. The cabin door opens, a crab shuffles in with snow on its shell, warms its claws and goes for somebody's cocoa. Then everybody at the table flaps a cut-out jaw, Python style, and mumbles gibberish at the others (`cutOutMouth` in `src/ui/cutoutMouth.ts` does it for portraits; each face in the title picture needs a mouth of its own cut). It covers no face and no button.
-- [ ] **An era of Napoleon** (`napoleon/`). Austerlitz is in, with a campaign of that one battle for each side.
+- [ ] **An era of Napoleon** (`napoleon/`). Rivoli and Austerlitz are in, with a campaign of them for each side.
   - A general who sees through a trap says so to whoever set it: "I don't appreciate your ruse, sir", and to Joan of Arc, one day, "Maid of Orleans". Nobody at Austerlitz sets one yet.
   - Prussia's flag has an eagle with one head. Wellington comes with Waterloo.
-  - Proposed campaign, in order: Rivoli (1797), the Pyramids (1798), Marengo (1800), Austerlitz (1805), Friedland (1807), Borodino (1812), Waterloo (1815). Austerlitz is built first.
+  - Proposed campaign, in order: Rivoli (1797), the Pyramids (1798), Marengo (1800), Austerlitz (1805), Friedland (1807), Borodino (1812), Waterloo (1815). Built so far: Rivoli and Austerlitz.
   - These battles are documented unit by unit. Order of battle, ground, times and commanders come from named sources, looked up before anything is built, and noted in the scenario file. Where sources disagree (how many drowned in the Satschan ponds), the notes say so. Whatever is made up for play is marked as made up.
   - Chicken Marengo in the victory dialog of Marengo: the story that it was cooked for Napoleon after the battle is probably a later one.
 - [ ] **The Crimean War, an era of its own, with Balaclava** (October 25, 1854), after the commander decides everything. Two campaigns: **Someone Had Blundered** for the British, French and Turks (Tennyson's line), and **The Road to Balaclava** for the Russians.

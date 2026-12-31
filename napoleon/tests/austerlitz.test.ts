@@ -60,7 +60,7 @@ describe.each(BATTLES.map((b) => [b.title, b] as const))('%s', (_, sc) => {
     for (const l of speak) for (const who of [l.speaker, l.to].filter(Boolean)) expect(sc.characters.map((c) => c.id), who).toContain(who);
     for (const l of speak) for (const u of l.units ?? []) expect(ids).toContain(u);
     for (const c of sc.characters.filter((x) => x.side !== 'neutral')) expect(faces, c.id).toContain(c.id);
-    for (const known of Object.keys(QUALITY)) expect(all(sc).map((u) => `${u.side}:${u.name}`), known).toContain(known);
+    for (const known of Object.keys(QUALITY)) expect(BATTLES.flatMap(all).map((u) => `${u.side}:${u.name}`), known).toContain(known);
   });
 
   it('has what is told before it, after it and about it', () => {

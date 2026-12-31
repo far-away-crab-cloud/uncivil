@@ -6,29 +6,63 @@ import type { Side } from '../sides';
 const HEIGHTS: PaperPicture = { file: 'austerlitz-france', caption: 'The French on the Pratzen Heights, as our own artist saw them. He was not there.' };
 const TSAR: PaperPicture = { file: 'austerlitz-allies', caption: 'The Allies after the battle, as our own artist saw them. He was not there.' };
 
+const ITALY: PaperPicture = { file: 'austerlitz-france', caption: 'The French army in the field, as our own artist saw it. He has given General Bonaparte some of the hats of a later year.' };
+const AUSTRIANS: PaperPicture = { file: 'austerlitz-allies', caption: 'The armies against the French, as our own artist saw them. He was not there, and had only the uniforms of a later year.' };
+
 export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
   france: {
-    dateline: 'Brünn, in Moravia, December 1, 1805',
-    headline: 'The Emperor Among His Soldiers',
-    deck: 'The enemy is on the heights, and has been left there on purpose.',
-    text: 'His Majesty went through the camps on foot last night to see without being seen. He was recognized at the first fire. The soldiers twisted the straw they were to sleep on into torches, tens of thousands of them, and lit his way back, shouting that it was a year to the day since he was crowned. The enemy took the lights for the beginning of a retreat. The army has slept on the ground, without straw.',
-    box: 'A grenadier has promised the Emperor that he will not have to fight tomorrow except with his eyes.',
-    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Austerlitz',
+    dateline: 'Verona, January 13, 1797',
+    headline: 'General Bonaparte Leaves in the Middle of the Night',
+    deck: 'The Austrians have been seen on every road at once. He says that only one of them is the right one.',
+    text: 'All day long the riders came in to General Bonaparte in Verona, and every one of them had met the main army of the Austrians, each on another road. He sent them out again, and had his supper. At ten at night came a letter from General Joubert at Rivoli. The General read it twice, asked for his horse, and was gone. General Masséna\'s division, which had just lain down, has been told to get up.',
+    box: 'Shoes are expected any day. The Army of Italy has been told so since March.',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Rivoli',
   },
   allies: {
-    dateline: 'Krzenowitz, in Moravia, December 1, 1805',
-    headline: 'Two Emperors Will Attack in the Morning',
-    deck: 'Bonaparte has given up the heights and is thought to be retreating.',
-    text: 'The armies of the Tsar Alexander and the Emperor Francis stand on the Pratzen Heights, which the French left without a fight. Prince Dolgorukov, who was sent to speak with Bonaparte, found a small man in a dirty coat who was plainly afraid. General Weyrother will read the plan to the generals tonight at one. It is a thorough plan. General Kutuzov has asked them all to get some sleep, and is setting an example.',
-    box: 'Great fires were seen in the French camp toward midnight. It is believed that they are burning what they cannot carry.',
-    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Austerlitz',
+    dateline: 'Caprino, below Monte Baldo, January 13, 1797',
+    headline: 'Six Columns Close on Rivoli',
+    deck: 'One French division, surrounded on every side but the one that it came from.',
+    text: 'The army of General Alvinczi has come down over the snow of Monte Baldo with its guns taken off their wheels, and then without its guns. The French under General Joubert are falling back before it. General Lusignan has gone to close the road behind them. It is thought that they will leave in the night, if they are sensible. Mantua, where the garrison is on its last horses, can expect to see us within the week.',
+    box: 'General Bonaparte is known to be in Verona, a whole night\'s ride away.',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Rivoli',
   },
 };
 
 /** Where the page that opens the war belongs: its first battle, when, the word in its banner, and its picture. */
-export const OPENING = { battle: 'austerlitz-1805', date: 'December, 1805', banner: 'BULLETIN', picture: HEIGHTS };
+export const OPENING = { battle: 'rivoli-1797', date: 'January, 1797', banner: 'BULLETIN', picture: ITALY };
 
 export const PAPERS: Record<string, BattlePapers> = {
+  'rivoli-1797': {
+    place: 'The plateau of Rivoli, above the Adige',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Rivoli',
+    realWinner: 'france',
+    won: {
+      france: {
+        headline: 'Six Columns, One After Another',
+        deck: 'The army that was to save Mantua needs saving itself.',
+        text: 'General Bonaparte has beaten the army of General Alvinczi on the plateau of Rivoli. It came in six columns, so he beat it six times, except for the one on the far bank of the river, which was not able to attend. General Lusignan cut off our retreat at eleven in the morning. As nobody wanted to retreat, this was not noticed until noon. Major Lasalle has captured a battalion, and would like to know what to feed it.',
+      },
+      allies: {
+        headline: 'Mantua Will Be Saved',
+        deck: 'The French driven off the plateau. General Bonaparte was seen looking for the road to Verona.',
+        text: 'The army of General Alvinczi has taken Rivoli and the inn of Osteria. General Quosdanovich has led his guns up out of the gorge at last, and has asked never to be sent into one again. General Lusignan was waiting on the road to Verona, as he had been told to be. The garrison of Mantua has been informed, and has asked whether there is anything to eat.',
+      },
+    },
+    onTime: {
+      france: {
+        headline: 'The Plateau of Rivoli Holds',
+        deck: 'The Austrians came from every side, and at nightfall were still doing so.',
+        text: 'It is dark on the plateau of Rivoli, and the French are still on it. General Alvinczi has not got his guns out of the gorge, or his columns into one place. General Masséna\'s men, who marched all last night, have been told that they may lie down. They have also been told to leave their shoes on.',
+      },
+    },
+    history: {
+      headline: 'Bonaparte Wins at Rivoli',
+      deck: 'Three weeks later Mantua gave up, and the war in Italy was won.',
+      text: 'General Bonaparte reached Rivoli at two in the morning, and had General Joubert attack before dawn. The Austrians in the center pushed the French back and broke their left, until General Masséna arrived. A column with the guns and horses fought its way up out of the gorge of the Adige, was shot to pieces at the top, and was thrown back when two powder wagons exploded in it. Then the center gave way too. General Lusignan, who had marched around the French to cut them off, was caught between them and General Rey.',
+      losses: 'The French lost 3,000 to 5,000 men. The Austrians lost 12,000 to 14,000 of 28,000 in two days, most of them as prisoners.',
+    },
+    pictures: { france: ITALY, allies: AUSTRIANS },
+  },
   'austerlitz-1805': {
     place: 'Austerlitz, Moravia',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Austerlitz',
