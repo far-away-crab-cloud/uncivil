@@ -402,10 +402,10 @@ Every strategy against every other, like the score sheet of a chess tournament. 
 
 - **–** the same strategy.
 - **D** both only defend, so nobody would attack.
-- **G** one of them is never picked on the fields they were played on.
+- **G** one of them needs ground that those fields don't have, such as a river or a wall.
 - **?** not played yet.
 
-The scores are from version 2.35.0, with 20 games of each pair on an open plain and 20 on a field with hills, put together. The reserve behind the wing and waiting behind the crest were only picked among the hills. `scripts/tournament.ts` plays them (`npm run tournament -- 20 hills --json=hills.json`), and with `--from=plain.json,hills.json` it writes the sheet here. They say how well the computer does with a strategy on those fields with equal armies, not how good it was in history.
+Each side is told its strategy and has to carry it out from the first turn, even where no general would choose it. The scores below are older than that rule: they are from version 2.35.0, when a side still waited until its strategy fitted, and are being played again, with 20 games of each pair on an open plain and 20 on a field with hills, put together. The reserve behind the wing and waiting behind the crest were only picked among the hills. `scripts/tournament.ts` plays them (`npm run tournament -- 20 hills --json=hills.json`), and with `--from=plain.json,hills.json` it writes the sheet here. They say how well the computer does with a strategy on those fields with equal armies, not how good it was in history.
 
 What they show:
 
@@ -452,6 +452,17 @@ What they show:
 | 32 | strike an army halfway over a river (defense) | D | D | D | D | D | G | G | G | G | G | G | G | D | G | G | G | G | G | G | D | D | G | D | D | G | G | D | G | D | D | G | – | G |  |
 | 33 | turning movement | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – |  |
 <!-- /sheet -->
+
+## Tit for tat
+
+This is an old idea in game theory. Around 1980 Robert Axelrod, a political scientist, asked for computer programs that play the prisoner's dilemma, and let every one of them play every other many times over. In each round both sides choose, without knowing the other's choice, whether to cooperate or to betray. The simplest program won: tit for tat, sent in by Anatol Rapoport. It cooperates first, and from then on does whatever the other side did last. He held a second tournament with more than 60 entries, who all knew how the first had ended, and it won again.
+
+- **What is the same here:** everybody plays everybody, each with one strategy, and the average says who does well against the whole field and not only against one enemy.
+- **What is different:** tit for tat answers what the other side does. The strategies in this table are fixed for the whole battle. And a battle has one winner, so there is nothing to gain from cooperating.
+- **What it warns of:** the best average depends on who else is in the tournament. Later studies found that tit for tat doesn't win under every set of rules and scores, and the same goes for the top of this table.
+- **To come:** an entry that answers. It guesses what the enemy is doing ([what he thinks the other side is doing](#what-he-thinks-the-other-side-is-doing)), looks up what beats that in this table, and does it. If it does better than every fixed strategy, the hunches are worth having.
+
+Sources: [a study of whether Axelrod's second tournament can be repeated](https://arxiv.org/abs/2510.15438) and [a study of how much tit for tat owes to the design of the tournament](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0134128). Read so far: the summaries only.
 
 ## For part of an army
 

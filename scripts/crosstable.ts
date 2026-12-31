@@ -21,11 +21,11 @@ export function together(all: readonly Scores[]): Scores {
   return out;
 }
 
-/** Why two have not met: both only defend, one of them never fits this field, or nobody has played it yet. */
+/** Why two have not met: both only defend, one of them needs ground that this field does not have, or nobody has played it yet. */
 export type Gap = 'defense' | 'ground' | 'open';
 export const GAPS: Record<Gap, { mark: string; says: string }> = {
   defense: { mark: 'D', says: 'both only defend, so nobody would attack' },
-  ground: { mark: 'G', says: 'one of them is never picked on this field' },
+  ground: { mark: 'G', says: 'one of them needs ground that this field does not have' },
   open: { mark: '?', says: 'not played yet' },
 };
 
