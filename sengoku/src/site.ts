@@ -35,7 +35,7 @@ export const WAR_ON_SITE: WarOnSite = {
     },
   },
   unitRows: 4,
-  players: {},
+  players: { own: 'Koto, bamboo flute and drums.' },
   battle: {
     onMap: (b) => `${sideIn(b, 'unifier').name} and ${sideIn(b, 'warlord').name} units`,
     units: 'No list of either army is left. The lords were there, and how many men each of them had is an estimate.',
