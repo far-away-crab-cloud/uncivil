@@ -153,7 +153,7 @@ export function setAnnihilation(on: boolean) {
 /** The advanced rules a new battle or campaign starts with. Campaigns save their own choice. */
 let advanced: AdvancedRule[] = [];
 
-// the loose ones, such as Show all campaign battles, stay as the player left them
+// the loose ones, such as Unlock all campaigns, stay as the player left them
 const LOOSE_KEY = 'uncivil.rule.';
 function looseRules(): AdvancedRule[] {
   try {

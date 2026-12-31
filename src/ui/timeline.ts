@@ -5,7 +5,7 @@
 import * as Phaser from 'phaser';
 import { battlesOf, campaignOf, lockedBy, nextBattle, warSoFar } from '../campaign';
 import { battlesIn, planOf, timelineSpan, WAR, whenFought, type Plan } from '../war/campaigns';
-import { battlesOnTimeline, nameLines, plansOnTimeline } from './timelineNames';
+import { battlesOnTimeline, namedYears, nameLines, plansOnTimeline } from './timelineNames';
 import type { Side } from '../engine/types';
 import { sfx } from '../audio/sfx';
 import { GAME_W, INK, INK_NUM, lettering, PAPER, SIDE_COLORS } from './theme';
@@ -82,10 +82,14 @@ export function drawTimeline(scene: Phaser.Scene, x: number, y: number, w: numbe
     g.lineStyle(2, 0x8a5a00, 0.9).lineBetween(x0, y + head, x0, y + head + inner).lineBetween(x0 + bw, y + head, x0 + bw, y + head + inner);
   }
   g.lineStyle(1, 0x8a97bd, 0.8);
-  YEARS.forEach((year, i) => {
+  const years = YEARS.map((year) => text(0, y + 2, year, 16, '#55607f', 'bold'));
+  const named = namedYears(YEARS, 12 * month, Math.max(...years.map((t) => t.width)) + 10 * k);
+  years.forEach((t, i) => {
     const line = left + i * 12 * month;
+    if (!named.includes(i)) return t.destroy();
     g.lineBetween(line, y, line, y + h - foot);
-    text(line + 5 * k, y + 2, year, 16, '#55607f', 'bold');
+    if (line + 5 * k + t.width > x + w) t.destroy();
+    else t.setX(line + 5 * k);
   });
 
   // every battle, between the two sides' rows: a line from the one to the other, and its name on the first line of names that has room

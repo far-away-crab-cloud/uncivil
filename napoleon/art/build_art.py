@@ -1,10 +1,10 @@
 """Makes the pictures of Napoleon's wars in napoleon/src/assets from the sheets in napoleon/art/pixellab and from what is drawn here.
 
 Run from the repo root: python napoleon/art/build_art.py, and then python game/art/join.py
-Needs Pillow. What it writes, and from what, is in napoleon/src/assets/CREDITS.md. How a figure is stood on its feet, and how land is
-colored, is as in macedon/art/build_art.py, from which this takes it.
+Needs Pillow. What it writes, and from what, is in napoleon/src/assets/CREDITS.md. How a figure is stood on its feet
+is as in macedon/art/build_art.py, from which this takes it. The campaign maps are drawn by game/art/maps/build_maps.py.
 """
-import math, os, random, sys
+import math, os, sys
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,8 +13,8 @@ import build_art as base
 
 RAW = os.path.join(HERE, 'pixellab')
 base.OUT = os.path.join(HERE, '..', 'src', 'assets')
-save, to_px, ground, standing, own_parts = base.save, base.to_px, base.ground, base.standing, base.own_parts
-OUTLINE, GOLD, GOLD_DARK, WATER, WATER_DARK = base.OUTLINE, base.GOLD, base.GOLD_DARK, base.WATER, base.WATER_DARK
+save, standing, own_parts = base.save, base.standing, base.own_parts
+OUTLINE, GOLD, GOLD_DARK = base.OUTLINE, base.GOLD, base.GOLD_DARK
 
 
 def raw(*path):
@@ -294,80 +294,6 @@ def medals():
     save(sheet, 'medals', 'honors.png')
 
 
-# ---- the maps -------------------------------------------------------------------------------------------------------------
-# Europe and Egypt, from Lisbon to Moscow and Cairo, as (latitude, longitude), roughly: nobody is to find their way by it.
-EMPIRE = dict(west=-10.0, east=46.0, south=28.5, north=59.0)
-COUNTRY = dict(west=-12.0, east=48.0, south=28.0, north=62.0)
-MAINLAND = [
-    (70, 28), (59.9, 29.5), (59.4, 26), (59.3, 23.6), (58.4, 24.4), (57.0, 24.2), (57.7, 22.4), (56.5, 21.0), (55.3, 21.1), (54.8, 19.9), (54.4, 19.2), (54.5, 18.6), (54.8, 18.3), (54.4, 16.5), (54.0, 14.6), (54.4, 13.3), (54.1, 12.1), (54.0, 11.0), (54.8, 10.0),
-    (55.6, 9.8), (56.4, 10.9), (57.7, 10.6), (57.1, 8.6), (55.5, 8.1), (53.9, 8.8), (53.5, 7.0), (53.2, 5.2), (52.0, 4.1), (51.3, 3.0), (50.9, 1.7), (49.7, 0.2), (49.4, -0.2), (49.7, -1.4), (48.7, -1.6), (48.8, -3.2), (48.4, -4.7), (47.5, -2.6), (46.2, -1.4), (44.6, -1.2), (43.4, -1.7),
-    (43.4, -4), (43.7, -8), (42, -8.9), (38.7, -9.4), (37, -8.9), (37.0, -7.4), (36.0, -5.6), (36.7, -4.4), (36.75, -2.2), (37.6, -0.8), (38.8, 0.2), (39.5, -0.3), (40.7, 0.8), (41.4, 2.2), (42.3, 3.2), (43.0, 3.1), (43.5, 4.0), (43.3, 5.2), (43.1, 6.3), (43.8, 7.7),
-    (44.4, 8.9), (43.9, 10.2), (43.0, 10.5), (41.8, 12.2), (40.8, 14.2), (40.1, 15.2), (38.3, 15.7), (37.95, 16.0), (39.0, 17.1), (39.6, 16.8), (40.3, 16.7), (39.9, 18.4), (41.1, 16.9), (41.9, 16.1), (42.0, 14.9), (43.6, 13.5), (44.9, 12.5), (45.7, 13.2), (44.9, 13.9), (45.1, 14.6), (43.5, 16.3), (42.4, 18.5),
-    (41.3, 19.5), (39.7, 20.0), (38.3, 21.4), (36.6, 22.4), (36.5, 23.1), (37.9, 23.0), (37.7, 24.0), (39.2, 23.0), (40.5, 22.9), (40.1, 24.2), (40.9, 24.8), (40.7, 26.1), (40.2, 26.2), (39.4, 26.8), (38.2, 26.6), (36.8, 28.0), (36.2, 30.5), (36.1, 33.5), (36.8, 35.5), (30, 34.5), (28, 60), (70, 60)]
-SHAPES = [
-    MAINLAND,
-    [(50.1, -5.6), (51.2, -3.2), (51.6, -5.1), (53.3, -4.4), (53.9, -2.9), (55.0, -5.0), (58.6, -5.0), (58.6, -3.1), (57.6, -1.9), (56.0, -3.0), (55.0, -1.4), (53.5, 0.1), (52.8, 0.4), (52.6, 1.7), (51.4, 1.3), (50.7, 0.3), (50.6, -2.0), (50.2, -3.6)],  # Britain
-    [(51.5, -9.8), (52.2, -6.4), (54.5, -5.6), (55.2, -7.3), (54.2, -10.0), (53.3, -9.8)],  # Ireland
-    [(62, 5), (59, 5.5), (58.0, 7.5), (59.2, 10.6), (57.5, 11.9), (55.4, 13.0), (55.5, 14.3), (56.1, 16.0), (58.7, 17.3), (60, 18.8), (62, 17.5)],  # Sweden and Norway
-    [(55.9, 12.5), (55.0, 12.0), (55.2, 11.2), (55.8, 11.0)], [(55.6, 10.3), (55.0, 10.6), (55.3, 9.8)],
-    *base.LANDS[2:5],
-    [(36.9, -10), (35.8, -5.9), (35.2, -3.0), (36.7, 3.0), (37.3, 9.6), (36.4, 10.7), (34.3, 10.1), (32.8, 13.2), (30.3, 19.5), (32.8, 22), (31.2, 29.5), (31.3, 33), (20, 34), (20, -10)],
-    [(35.6, 23.6), (35.3, 26.2), (35.0, 24.8)], [(35.2, 32.4), (35.5, 34.4), (34.8, 33.0)],
-]
-WATERS = [
-    [(46.5, 30.8), (46.0, 33.5), (44.5, 33.5), (45.0, 36.5), (47.1, 39), (45.2, 37), (43.2, 39.9), (41.2, 41), (42, 35), (41.2, 31), (41.5, 28.5), (43.5, 28), (45, 29.6)],  # the Black Sea
-    [(41.0, 28.9), (40.4, 27.5), (40.6, 29.2)],
-]
-RANGES = [
-    ([(44.2, 7.3), (45.9, 7.2), (46.7, 10.0), (47.2, 13.5)], 1.1, 1.0),  # the Alps
-    ([(44.4, 8.8), (44.0, 10.8), (42.4, 13.4), (40.8, 15.3)], 0.8, 0.8),  # the Apennines
-    ([(43.0, -1.4), (42.5, 2.4)], 0.8, 0.9), ([(43.1, -6.5), (43.0, -3.5)], 0.8, 0.7), ([(41.9, -2.6), (40.3, -1.2)], 1.4, 0.6),
-    ([(45.2, 3.2), (44.2, 3.6)], 1.2, 0.55), ([(48.2, 7.0), (47.8, 8.2)], 0.7, 0.45),
-    ([(50.3, 12.8), (50.7, 15.5), (50.0, 17.4)], 0.6, 0.6), ([(48.8, 13.4), (49.6, 12.6)], 0.5, 0.5),  # round Bohemia
-    ([(49.2, 18.6), (49.2, 20.4), (48.4, 24.2), (46.6, 25.8), (45.4, 25.0), (45.3, 22.6)], 0.9, 0.9),  # the Carpathians
-    ([(45.3, 15.4), (43.2, 19.0), (41.6, 21.0), (39.2, 21.8)], 1.3, 0.85), ([(43.0, 22.8), (42.8, 25.8)], 0.7, 0.7), ([(39.0, 29.5), (38.8, 36.0)], 2.4, 0.7), ([(44.0, 40.5), (43.0, 43.0)], 1.0, 0.9),
-]
-SANDS = [([(39.6, -3.0), (39.0, -1.4)], 1.5, 0.5), ([(33.5, -2), (32.5, 9), (30.0, 14), (29.5, 27)], 4.5, 1.0), ([(29.0, 33.5), (31.5, 38), (32.5, 46)], 4.0, 1.0)]
-RIVERS = [
-    [(47.9, 8.4), (48.4, 10.0), (49.0, 12.1), (48.3, 14.3), (48.2, 16.4), (47.8, 18.9), (45.8, 18.9), (44.8, 20.4), (43.7, 23.0), (44.1, 27.0), (45.3, 29.3)],  # the Danube
-    [(47.6, 8.5), (47.6, 7.6), (49.0, 8.3), (50.0, 8.2), (51.2, 6.8), (51.9, 4.8)],  # the Rhine
-    [(50.1, 14.4), (51.0, 13.7), (52.1, 11.6), (53.5, 10.0), (53.9, 8.9)], [(49.9, 18.2), (51.1, 17.0), (52.3, 14.5), (53.9, 14.4)],  # the Elbe, the Oder
-    [(50.0, 19.9), (52.2, 21.0), (53.0, 18.6), (54.3, 18.9)], [(53.5, 26.5), (53.7, 23.8), (54.9, 23.9), (55.3, 21.4)],  # the Vistula, the Niemen
-    [(44.7, 7.1), (45.1, 9.7), (44.95, 12.4)], [(48.0, 4.5), (48.9, 2.3), (49.4, 0.4)], [(45.8, 4.8), (43.4, 4.7)], [(45.5, 4.2), (47.9, 1.9), (47.3, -2.0)], [(42.9, -3.9), (41.7, -0.9), (40.7, 0.8)],
-    [(28.0, 30.8), (30.05, 31.2), (31.4, 30.4)], [(30.05, 31.2), (31.4, 31.8)],  # the Nile
-    [(55.8, 33.7), (54.8, 32.0), (53.0, 30.3), (50.4, 30.6), (48.5, 35.0), (46.6, 32.7)], [(55.5, 35.8), (55.7, 37.6), (54.9, 39.5)],  # the Dnieper, the Moskva
-]
-
-
-def atlas(box, size, name, colored):
-    w, h = size
-    rnd = random.Random(1805)
-    im = Image.new('RGB', size, WATER)
-    land = Image.new('L', size, 0)
-    ld = ImageDraw.Draw(land)
-    for shape in SHAPES:
-        ld.polygon([to_px(box, w, h, *p) for p in shape], fill=255)
-    for shape in WATERS:
-        ld.polygon([to_px(box, w, h, *p) for p in shape], fill=0)
-    px, on = im.load(), land.load()
-    for y in range(h):
-        for x in range(w):
-            if not on[x, y]:
-                if any(0 <= x + i < w and 0 <= y + j < h and on[x + i, y + j] for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    px[x, y] = WATER_DARK
-                continue
-            lon = box['west'] + x / w * (box['east'] - box['west'])
-            lat = box['north'] - y / h * (box['north'] - box['south'])
-            px[x, y] = ground(lat, lon, RANGES, SANDS, rnd, 1.7) if colored else (190, 176, 118)
-    d = ImageDraw.Draw(im)
-    if colored:
-        for pts in RIVERS:
-            line = [to_px(box, w, h, *p) for p in pts]
-            d.line(line, fill=WATER_DARK, width=2)
-            d.line(line, fill=WATER, width=1)
-    save(im, 'campaign', name)
-
-
 # ---- what PixelLab drew, as it came -----------------------------------------------------------------------------------------
 PLACES = {'pratzen-heights': 'pratzen', 'goldbach': 'goldbach', 'satschan-pond': 'ponds', 'santon': 'santon'}
 
@@ -411,5 +337,3 @@ if __name__ == '__main__':
     notices()
     flags()
     medals()
-    atlas(EMPIRE, (344, 192), 'map-empire.png', True)
-    atlas(COUNTRY, (80, 44), 'country.png', False)

@@ -1,10 +1,10 @@
 """Makes the pictures of the Crusades in crusades/src/assets from the sheets in crusades/art/pixellab and from what is drawn here.
 
 Run from the repo root: python crusades/art/build_art.py, and then python game/art/join.py
-Needs Pillow. What it writes, and from what, is in crusades/src/assets/CREDITS.md. How a figure is stood on its feet, and how land is
-colored, is as in macedon/art/build_art.py, from which this takes it.
+Needs Pillow. What it writes, and from what, is in crusades/src/assets/CREDITS.md. How a figure is stood on its feet
+is as in macedon/art/build_art.py, from which this takes it. The campaign maps are drawn by game/art/maps/build_maps.py.
 """
-import math, os, random, sys
+import math, os, sys
 from PIL import Image, ImageDraw, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,8 +13,8 @@ import build_art as base
 
 RAW = os.path.join(HERE, 'pixellab')
 base.OUT = os.path.join(HERE, '..', 'src', 'assets')
-save, to_px, ground, standing, own_parts = base.save, base.to_px, base.ground, base.standing, base.own_parts
-OUTLINE, GOLD, GOLD_DARK, WATER, WATER_DARK = base.OUTLINE, base.GOLD, base.GOLD_DARK, base.WATER, base.WATER_DARK
+save, standing, own_parts = base.save, base.standing, base.own_parts
+OUTLINE, GOLD, GOLD_DARK = base.OUTLINE, base.GOLD, base.GOLD_DARK
 
 
 def raw(*path):
@@ -277,69 +277,6 @@ def medals():
     save(sheet, 'medals', 'honors.png')
 
 
-# ---- the maps -------------------------------------------------------------------------------------------------------------
-# The coast from Tripoli to Gaza and the land behind it, and for the corner the sea from Sicily to Mesopotamia: (latitude, longitude), roughly.
-KINGDOM = dict(west=32.3, east=38.27, south=30.9, north=34.23)
-COUNTRY = dict(west=10.0, east=48.0, south=24.0, north=45.5)
-COAST = [(36.0, 35.95), (35.52, 35.77), (35.0, 35.88), (34.45, 35.81), (34.25, 35.66), (33.90, 35.48), (33.56, 35.37), (33.27, 35.19), (33.09, 35.10), (32.93, 35.07), (32.83, 35.03), (32.83, 34.96), (32.50, 34.89), (32.20, 34.81), (32.05, 34.75), (31.67, 34.55), (31.50, 34.42), (31.32, 34.22), (31.12, 33.80), (31.08, 33.10), (31.22, 32.70), (31.27, 32.30), (31.45, 31.80), (31.60, 31.10), (31.45, 30.40), (31.20, 29.90)]
-ASIA_MINOR = [(36.0, 35.95), (36.6, 36.2), (36.55, 35.4), (36.8, 34.6), (36.2, 33.7), (36.1, 32.6), (36.85, 30.8), (36.2, 30.4), (36.7, 28.6), (37.0, 27.4), (38.3, 26.4), (39.4, 26.9), (40.1, 26.2), (40.4, 27.9), (41.0, 29.0), (41.2, 31.4), (42.0, 35.0), (41.2, 36.8), (41.0, 40.0), (41.8, 41.7), (43.3, 40.0), (46, 38), (46, 60), (20, 60), (20, 0), (32.8, 12.0), (32.4, 15.2), (30.4, 18.0), (30.8, 20.0), (32.6, 21.5), (32.9, 23.0), (31.6, 25.1), (31.0, 28.9)]
-SHAPES = [
-    ASIA_MINOR + COAST[::-1],
-    [(35.0, 32.3), (35.1, 33.0), (35.35, 33.2), (35.7, 34.55), (35.0, 34.0), (34.6, 33.0), (34.75, 32.4)],  # Cyprus
-    [(35.6, 23.6), (35.3, 26.2), (35.0, 24.8)],
-    [(46, 14), (45.6, 13.8), (45.1, 14.6), (43.5, 16.3), (42.4, 18.5), (41.3, 19.5), (39.7, 20.0), (38.3, 21.4), (36.6, 22.4), (36.5, 23.1), (37.9, 23.0), (37.7, 24.0), (39.2, 23.0), (40.5, 22.9), (40.1, 24.2), (40.9, 24.8), (40.7, 26.1), (41.0, 28.9), (41.5, 28.5), (43.5, 28.0), (46, 30)],
-    [(46, 12), (44.9, 12.5), (43.6, 13.5), (42.0, 14.9), (41.9, 16.1), (41.1, 16.9), (39.9, 18.4), (40.3, 16.7), (39.6, 16.8), (39.0, 17.1), (37.95, 16.0), (38.3, 15.7), (40.1, 15.2), (40.8, 14.2), (41.8, 12.2), (43.0, 10.5), (46, 8)],
-    [(38.2, 15.6), (36.7, 15.1), (37.6, 12.5), (38.1, 13.3)],
-]
-WATERS = [
-    [(32.90, 35.53), (32.85, 35.64), (32.71, 35.59), (32.80, 35.51)],  # the Sea of Galilee
-    [(31.76, 35.55), (31.50, 35.56), (31.20, 35.52), (31.03, 35.46), (31.15, 35.38), (31.48, 35.42), (31.70, 35.47)],  # the Dead Sea
-    [(29.95, 32.6), (28.0, 33.4), (24, 35.4), (24, 37.6), (28.0, 35.1), (27.8, 34.4), (28.8, 33.2)],  # the Red Sea
-]
-RANGES = [
-    ([(34.4, 36.1), (33.9, 35.85), (33.5, 35.6), (33.1, 35.4)], 0.22, 1.0),  # Lebanon
-    ([(34.3, 36.6), (33.7, 36.1), (33.4, 35.85)], 0.16, 0.9),  # the range behind it, and Hermon
-    ([(32.9, 35.4), (32.4, 35.2), (31.9, 35.15), (31.4, 35.05)], 0.2, 0.7),  # Galilee, Samaria, Judea
-    ([(32.7, 35.75), (32.0, 35.8), (31.2, 35.75), (30.8, 35.6)], 0.22, 0.75),  # beyond the Jordan
-    ([(37.0, 31.0), (37.0, 33.8), (38.0, 36.5), (38.4, 42.0), (37.0, 45.0)], 0.9, 0.9),
-]
-SANDS = [([(33.4, 37.6), (32.0, 37.6), (30.8, 37.0)], 1.0, 0.8), ([(31.0, 33.2), (30.7, 34.6)], 0.45, 0.8), ([(30, 27), (27, 30)], 4.0, 0.9), ([(31, 40), (27, 42)], 5.0, 0.9)]
-RIVERS = [
-    [(33.2, 35.62), (32.9, 35.6)], [(32.7, 35.57), (32.2, 35.55), (31.77, 35.54)],  # the Jordan
-    [(33.7, 35.9), (33.33, 35.55), (33.32, 35.25)], [(32.1, 34.95), (32.1, 34.79)],  # the Litani, the Auja
-    [(24, 32.9), (26.2, 32.7), (28.0, 30.8), (30.0, 31.2), (31.4, 31.8)], [(39, 39), (36.8, 38), (35.3, 40.2), (33.4, 43.3), (31, 47)], [(37.9, 40.2), (36.3, 43.1), (33.3, 44.4), (31, 47.4)],
-]
-
-
-def atlas(box, size, name, colored):
-    w, h = size
-    rnd = random.Random(1191)
-    im = Image.new('RGB', size, WATER)
-    land = Image.new('L', size, 0)
-    ld = ImageDraw.Draw(land)
-    for shape in SHAPES:
-        ld.polygon([to_px(box, w, h, *p) for p in shape], fill=255)
-    for shape in WATERS:
-        ld.polygon([to_px(box, w, h, *p) for p in shape], fill=0)
-    px, on = im.load(), land.load()
-    for y in range(h):
-        for x in range(w):
-            if not on[x, y]:
-                if any(0 <= x + i < w and 0 <= y + j < h and on[x + i, y + j] for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    px[x, y] = WATER_DARK
-                continue
-            lon = box['west'] + x / w * (box['east'] - box['west'])
-            lat = box['north'] - y / h * (box['north'] - box['south'])
-            px[x, y] = ground(lat, lon, RANGES, SANDS, rnd, 1.7) if colored else (190, 176, 118)
-    d = ImageDraw.Draw(im)
-    if colored:
-        for pts in RIVERS:
-            line = [to_px(box, w, h, *p) for p in pts]
-            d.line(line, fill=WATER_DARK, width=2)
-            d.line(line, fill=WATER, width=1)
-    save(im, 'campaign', name)
-
-
 # ---- what PixelLab drew, as it came -----------------------------------------------------------------------------------------
 PLACES = {'arsuf': 'arsuf', 'wood-of-arsuf': 'wood', 'rochetaillee': 'river'}
 
@@ -376,5 +313,3 @@ if __name__ == '__main__':
     notices()
     flags()
     medals()
-    atlas(KINGDOM, (344, 192), 'map-kingdom.png', True)
-    atlas(COUNTRY, (80, 44), 'country.png', False)
