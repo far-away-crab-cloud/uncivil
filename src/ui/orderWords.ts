@@ -14,10 +14,10 @@ export const ASSEMBLE = 'Assemble';
 const isTrap = (design: Design): boolean => !design.strategy?.go && !!STRATEGIES.find((s) => s.id === design.strategy?.id)?.trap;
 
 /** Those who only go up to a spot, by the strategy: some of them are no bait. */
-const BAIT_WORDS: Record<string, string> = { recon: 'Scout', behind: 'Go around', anvil: 'Block', divert: 'Threaten', converge: 'Flank', shifts: 'Rest' };
+const BAIT_WORDS: Record<string, string> = { recon: 'Scout', behind: 'Go around', anvil: 'Block', help: 'Ambush', guard: 'Gather', divert: 'Threaten', converge: 'Flank', shifts: 'Rest' };
 
 /** The strategies in which a unit is sent to a spot to stand there, not to get away. */
-const HOLDS = ['narrows', 'crest', 'shifts', 'hook', 'hollow', 'wings', 'refuse', 'lightly', 'heights', 'battery', 'ring'];
+const HOLDS = ['narrows', 'crest', 'shifts', 'hook', 'hollow', 'wings', 'refuse', 'lightly', 'ground', 'inside', 'guard', 'heights', 'battery', 'ring'];
 
 /** What it says on a unit. Those who are to take the main place wait until the army goes in. */
 export const orderWord = (design: Design, task: Task, unit?: string): string =>
@@ -66,6 +66,8 @@ export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
   ['Scout', 'Goes up to the enemy to find out what he is up to.'],
   ['Go around', 'Goes far around the enemy, to attack him from behind.'],
   ['Block', 'Stands across the enemy\'s way out.'],
+  ['Ambush', 'Waits on the way that the enemy\'s help will take.'],
+  ['Gather', 'Goes to where the army comes together before it attacks.'],
   ['Threaten', 'Shows itself near another objective, so that the enemy sends help there.'],
   ['Cross', 'Goes over the river, and holds the ground beyond it for the others.'],
   ['Bait', 'Draws enemies away from their line.'],

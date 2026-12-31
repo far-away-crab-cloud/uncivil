@@ -2,6 +2,30 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.54.0
+
+- **New strategy: hold the walls when he is inside.** When a besieger has broken in, the garrison keeps the walls and the houses, and stays off the streets.
+
+## 2.53.0
+
+- **New strategy: advance guard.** When two armies meet with no objective, the units in front hold good ground, and the others gather on one side and attack together.
+
+## 2.52.0
+
+- **New strategy: his army first.** A stronger army with enough time beats the enemy's army before it goes for the objective, when no other attack fits.
+
+## 2.51.0
+
+- **New strategy: ambush the help.** Part of the army attacks an objective, and the rest waits for the enemies who come to save it.
+
+## 2.50.0
+
+- **New strategy: move to our kind of ground.** A defender on foot goes into the woods or onto the hills nearby when the enemy is strong in cavalry.
+
+## 2.49.0
+
+- **New strategy: send his elephants back at him.** Whoever can throw or shoot goes for the elephants, and the rest of the army waits until they have run.
+
 ## 2.48.0
 
 - **New strategy: hammer and anvil.** A few quick units stand across the enemy's way out, and the rest of a much stronger army drives him onto them.

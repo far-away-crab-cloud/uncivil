@@ -24,7 +24,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - A defender's free units include those ordered to attack and those ordered to hold until a certain turn.
 - In historical mode (Options, Historical) units keep the orders the battle gave them, whatever the strategy: nobody leaves a post for pin and flank, and there is no counterstroke.
 - **An army that has to hold all of its objectives,** like the French at Austerlitz, attacks them all at once. The units that go for the main one use a strategy, and the others go straight for theirs.
-- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows, wait behind the crest, spoiling attack, hold the crossings lightly and second wall behind the breach, and also a strike at a river crossing, shifts on the wall, strike with the free wing, strike him as he goes past and reserve behind the wing once their trigger is met. Units with a role in one of these aren't called away to help elsewhere.
+- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows, wait behind the crest, spoiling attack, hold the crossings lightly, move to our kind of ground, hold the walls when he is inside and second wall behind the breach, and also a strike at a river crossing, shifts on the wall, strike with the free wing, strike him as he goes past and reserve behind the wing once their trigger is met. Units with a role in one of these aren't called away to help elsewhere.
 - To add a strategy, add an entry to the list, a section here with the same name, its numbers in the test's list of facts, and two tests on an open field: one where it fits and one where it doesn't.
 
 ## What a commander is like
@@ -330,6 +330,36 @@ A few quick units go around and stand across the enemy's way out, and the rest o
 - **Trigger:** half of the anvil is within 3 tiles of that spot. The wait limit counts from the start, because they may never get there.
 - **Then** the others, the hammer, attack the objective.
 
+### Send his elephants back at him
+
+Whoever can throw or shoot goes for the elephants, and everybody else keeps away from them. An elephant that runs tramples its own side's units beside it. Examples: Panormus, and Zama. (Frontinus, II 5, 4)
+
+- **Fits:** at least 3 of our attacking units can throw or shoot and aren't on horses, against at least 2 elephants, one of them within 8 tiles. Not in a siege. It goes before every other attack, because the elephants come first.
+- **Those who throw or shoot** attack the nearest elephant, no more than 4 on the same one.
+- **Meanwhile** the others stay out of reach.
+- **Trigger:** only the wait limit, which counts from the start. Then everybody goes in.
+- **Ends** when there are no elephants left near them, and the commander picks another strategy.
+
+### Ambush the help
+
+Part of the army attacks something the enemy will want to save, and the rest waits on the way that his help will take. Example: Sertorius at Lauron. (Frontinus, II 5, 31)
+
+- **Fits:** at least 8 attacking units. The enemies within 3 tiles of the objective are few: the army is 3 times as strong as they are. At least half of the enemy line is beyond the objective, seen from us, and within 12 tiles of it. Not in a siege.
+- **Who attacks the objective:** the units closest to it, until they are 1.5 times as strong as those who hold it. The others are the ambush, and that doesn't change.
+- **Where the ambush waits:** 3 tiles from the objective, on the way to it, in cover if there is any.
+- **Trigger:** an enemy who doesn't hold the objective is within 4 tiles of that spot. The wait limit counts from the start, because nobody may come.
+- **Then** the ambush attacks those who are coming, no more than 3 on the same one. If nobody is, it joins the attack on the objective.
+- **It isn't hidden:** there are no rules for that yet.
+
+### His army first
+
+A stronger army with enough time doesn't go straight for the objective. It beats the enemy's army first, and the objective falls to it afterwards. Examples: Scipio at Ilipa and Hannibal at Cannae, who were after the army. (Clausewitz, I 2 and IV 11)
+
+- **Fits:** at least 6 attacking units, 1.2 times as strong as the enemy line, and at least 10 turns left. More than half of the enemy line is in the open and more than 3 tiles from the objective. Not in a siege, and not for an army that has to take every objective. It is only for when no other attack fits.
+- **Trigger:** it begins at once.
+- **Then** each unit attacks the nearest enemy, no more than 3 on the same one.
+- **Ends** when the enemy is as strong as we are, or with fewer than 6 turns left. Then the army goes for the objective.
+
 ### Force a crossing
 
 A few units threaten one crossing of the river, and the rest of the army goes over at another. (Jomini, XXVIII and XXXVII)
@@ -467,6 +497,25 @@ One unit stands at each bridge or ford, and half of the army where the ways behi
 - **In the middle:** half of the units that can be spared, halfway between the crossings and the objective. The rest stay at their posts.
 - **Trigger:** none. As soon as an enemy is on a crossing or over it, this strategy ends, and the strike at a river takes its place.
 
+### Move to our kind of ground
+
+An army on foot doesn't wait on the plain for an enemy who is strong in cavalry. It goes into the woods or onto the hills beside it, where horses are slow. (Frontinus, II 2, 11; Onasander, XXXI 1, who also has an army strong in cavalry draw the enemy onto the plain: that isn't in the game)
+
+- **Fits:** at least 4 infantry units that can be spared, less than half of them posted on ground that slows horses or guns down, and enough such ground within 4 tiles of their posts. Cavalry makes up at least a third of the enemy line, and is at least 2 times as strong as ours. No enemy is within 3 tiles yet. Not for an army with elephants, which horses are afraid of on any ground, and not in a siege.
+- **Who goes:** the infantry, each unit to the nearest free tile of that kind, no more than 4 tiles from its post.
+- **Trigger:** none. They stay there, and attack whoever is within their reach.
+- **Ends** when cavalry makes up less than a third of the enemy line.
+
+### Hold the walls when he is inside
+
+The enemy has broken in, and the city isn't lost yet. The garrison keeps the walls and the houses, throws and shoots from there, and doesn't go down into the streets to meet him. (Vegetius, IV 25)
+
+- **Fits:** a siege in which the enemy is in the city. As long as he isn't, it is the [second wall behind the breach](#second-wall-behind-the-breach).
+- **On the wall:** whoever is up there stays.
+- **In the streets:** everybody else on foot goes to the nearest wall or house, no more than 4 tiles away. Whoever is on the objective stays on it.
+- **Trigger:** none. They attack whoever is within their reach.
+- **Ends** when no enemy is in the city any more.
+
 ### Mobile defense
 
 For a defender on open ground. Half of the free units hold the enemy and give ground, and once he has come forward the whole force strikes one part of him together, while he is still fresh. (FM 3-90, 10-2 to 10-4, 10-30 and 10-34)
@@ -506,6 +555,16 @@ For a defender. It hits an army that is still assembling, before that army is re
 - **What happens:** they attack that part, no more than 3 on the same enemy, and each only an enemy who is no faster than it is, so that it can get back.
 - **Trigger:** the enemies within 3 tiles of our units are as strong as we are, or none are left within 6 tiles. The wait limit counts from the start, so with a usual general it lasts 3 turns at most.
 - **Then** they return to their posts.
+
+### Advance guard
+
+Two armies meet with no objective to take. The units in front stop on the best ground nearby and hold it. The others don't line up behind them, but gather on one side and attack from there together. (Jomini, XXXIII; FM 100-5, 511 to 517)
+
+- **Fits:** at least 6 units, the first within 9 tiles of the enemy but not within 3, and the last at least 5 tiles farther from him than the first. At least 6 turns are left. When there are heights to take, [seize the heights](#seize-the-heights) goes first.
+- **In front:** the third of the army that is closest to the enemy. It doesn't change. Each unit takes the best cover within 3 tiles.
+- **The others** gather 4 tiles to one side of them, where most of them are closer already.
+- **Trigger:** 75% of the others are within 3 tiles of that spot. The wait limit counts from the start.
+- **Then** everybody attacks.
 
 ### Seize the heights
 
@@ -702,45 +761,30 @@ And from game developers:
 
 ## Not in the game yet
 
-The original list is all in the game. These are next:
+The original list is all in the game, and so is what could be built of the second one. These are left, and each says what it waits for:
 
 - **Raid:** light cavalry goes around for the camp, the wagons or the artillery, to make the enemy send units back. It isn't meant to stay. Not worth a strategy of its own so far: in nearly every battle, what stands unguarded is a battery, and cavalry takes the guns goes for that. It would need a camp or wagons that matter.
 - **Covering a retreat:** a beaten army goes back to its map edge or its camp while a few good units hold a narrow spot behind it. Delay is for an army that still hopes to win; this one saves what is left. Built and taken out again, for an army that is leaving the map: without Zones of control nobody has to stop for the units that stay behind, so they hold nobody up and are only lost. With 3 of them fewer got away in three of four battles, and with 1 it was no better than without.
 - **Ambush and night attack:** both need rules for hidden units, so they wait until there are some.
 
-For armies that meet with no objective to take, which so far can only seize the heights:
+For armies that meet with no objective to take:
 
-- **Advance guard:** the units in front stop and hold the best ground nearby. The others don't line up behind them, but gather on one side and attack there together. (Jomini, XXXIII; FM 100-5, 511 to 517)
 - **Pursuit:** against an army that is getting away. Some units press it from behind, while the cavalry rides past it to cut off its way out. (FM 100-5, 582 and 583; FM 3-90, 7-13) Vegetius, Frontinus (II 6) and Sun Tzu warn against this: a fully surrounded army fights to the death, so leave it a way out and strike it as it runs. Built and taken out again: unless Zones of control is on (an optional rule, off by default), nobody has to stop for a unit in front of him, so whoever is getting away walks around the cavalry, and just as many escape. In front of an enemy who isn't beaten, as at the Trebia, the cavalry is destroyed. It needs a way to stop somebody first.
-
 
 For sieges, where only the garrison has strategies so far:
 
 - **Several places at once:** the siege engines work on one stretch of wall while other units attack a gate or breach far from it, so the defenders have to split up. (Onasander, XLII 3 to 6)
-- **Relays:** the army attacks in shifts, so each part gets to rest while the defenders never do. (Onasander, XLII 7 to 13)
 - **Sally:** the garrison comes out in force for a turn or two, attacks the siege engines, and gets back behind the wall before it is cut off. The best time is when the besiegers are eating, asleep or scattered. (Vegetius, IV 18 and 28; Onasander, XL 3)
-- **Hold the walls when he is inside:** the garrison keeps the walls, the towers and the high ground, and doesn't go down into the streets. (Vegetius, IV 25)
 - **Cut off a sally:** the besieger falls back in front of it, then gets between it and the gate. Example: Hannibal at Saguntum. (Frontinus, III 10, 4)
 
 In the game already, without a strategy of its own:
 
 - **Cross the fire in one rush:** every attacker waits out of the enemy's reach until most of the army has come up, and then goes in together. Example: Ventidius against the Parthians. (Frontinus, II 2, 5)
+- **Relays:** a worn unit in the front line changes places with a fresher one behind it, in every attack and so in a siege too. The defenders do the same with shifts on the wall. (Onasander, XLII 7 to 13)
 
 ### Found in the second reading
 
-Ideas from the parts of the books that hadn't been read before. None is built or decided on. Where the author means a whole campaign, bringing it down to one map is our step, and the entry says so.
-
-For a defender:
-
-
-For an attacker:
-
-- **Ambush the help:** attack something the enemy will want to save, and hit the help on its way, from the front and from behind. Example: Sertorius at Lauron. (Frontinus, II 5, 31)
-
-For either side:
-
-- **Move the battle to our kind of ground:** an army strong in cavalry or elephants draws the enemy onto the plain, and one strong on foot goes into rough ground. (Frontinus, II 2, 11; Onasander, XXXI 1)
-- **Send his elephants back at him:** light troops throw at the elephants and slip back behind a ditch or the line. Everybody attacks once the elephants run through their own side. Example: Panormus. (Frontinus, II 5, 4)
+Ideas from the parts of the books that hadn't been read before. Most of them are strategies above by now. These need a city with a gate, or an army that comes to its relief, and no map has either.
 
 For sieges:
 

@@ -45,4 +45,10 @@ export const STRATEGY_TIPS: Record<string, string> = {
   lightly: 'One unit at each crossing, and half of the army in the middle behind them, ready for whoever comes over.',
   exploit: 'The attack has worked. The fresh units go straight on before the enemy can form a new line, and the tired ones follow.',
   anvil: 'A few quick units stand across the enemy\'s way out, and the rest of the army drives him onto them.',
+  elephants: 'Whoever can throw or shoot goes for the elephants, and the others wait. Elephants that run trample their own side.',
+  ground: 'The enemy is strong in cavalry. The infantry goes into the woods or onto the hills nearby, where cavalry is slow.',
+  help: 'Part of the army attacks something the enemy will want to save. The others wait for the help on its way there.',
+  army: 'The army is stronger and has time. It goes for the enemy\'s army, and takes the objective when that is beaten.',
+  guard: 'The first units to meet the enemy hold the best ground nearby. The others gather on one side of them and attack from there.',
+  inside: 'The enemy is in the city. The garrison keeps the walls and the houses, and nobody goes down into the streets to meet him.',
 };
