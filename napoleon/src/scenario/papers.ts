@@ -9,6 +9,8 @@ const TSAR: PaperPicture = { file: 'austerlitz-allies', caption: 'The Allies aft
 const ITALY: PaperPicture = { file: 'austerlitz-france', caption: 'The French army in the field, as our own artist saw it. He has given General Bonaparte some of the hats of a later year.' };
 const AUSTRIANS: PaperPicture = { file: 'austerlitz-allies', caption: 'The armies against the French, as our own artist saw them. He was not there, and had only the uniforms of a later year.' };
 const RUSSIANS: PaperPicture = { file: 'austerlitz-allies', caption: 'The Russian army, as our own artist remembers it from Austerlitz. He has not been able to get a new sketch.' };
+const HUNDRED_DAYS: PaperPicture = { file: 'austerlitz-france', caption: 'The Emperor and his army, from a plate that our artist had put away in 1814 and has got out again.' };
+const WELLY: PaperPicture = { file: 'austerlitz-allies', caption: 'The Allied army, as our own artist imagines it. He has been told that some of it wears red.' };
 const EGYPT: PaperPicture = { file: 'austerlitz-france', caption: 'The army in Egypt, as our own artist imagines it. He has been told about the heat, but not about the sand.' };
 const BEYS: PaperPicture = { file: 'austerlitz-allies', caption: 'The armies against the French. Our own artist has not been to Egypt, and has sent what he had.' };
 
@@ -35,6 +37,37 @@ export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
 export const OPENING = { battle: 'rivoli-1797', date: 'January, 1797', banner: 'BULLETIN', picture: ITALY };
 
 export const PAPERS: Record<string, BattlePapers> = {
+  'waterloo-1815': {
+    place: 'Mont-Saint-Jean, near Waterloo',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Waterloo',
+    realWinner: 'allies',
+    won: {
+      france: {
+        headline: 'The Emperor Sleeps in Brussels',
+        deck: 'The Duke of Wellington is looking for a ship. This newspaper never doubted it.',
+        text: 'The Emperor and King has beaten the English at Mont-Saint-Jean and taken the road to Brussels. The Duke of Wellington was found behind a hill, and has been removed from it. Marshal Ney led the attack on five horses, one after another. Some Prussians arrived in the afternoon and have been asked to come back another day. Marshal Grouchy is expected. Our readers will remember that in March we called the Emperor a monster, a tiger and a tyrant. This was a printing error.',
+      },
+      allies: {
+        headline: 'Bonaparte Beaten',
+        deck: 'The Duke stood still until he had won. The Prussians came for the last act.',
+        text: "The Duke of Wellington and Marshal Blücher have destroyed Bonaparte's army near Waterloo, which is where the Duke wrote his report, and not where the battle was. The French Guard came up the hill in the evening and went down it again. Hougoumont was held all day, with the gate shut. Lord Uxbridge has lost a leg, and has been most polite about it. The Duke has told a lady in Brussels that it was the nearest-run thing one ever saw.",
+      },
+    },
+    onTime: {
+      allies: {
+        headline: 'The Ridge Held Until Night',
+        deck: 'The Duke asked for darkness or the Prussians, and has been given both.',
+        text: 'It was too dark to go on at Mont-Saint-Jean, and the Duke of Wellington was where he had been in the morning. So were a good many others, who will not be moving. The French still have an army, but it has the Prussians on one side of it and the forest road in front, and there is no other army behind it. Marshal Grouchy has sent to ask whether he has missed anything.',
+      },
+    },
+    history: {
+      headline: 'Waterloo: the End of the Hundred Days',
+      deck: 'Wellington holds, Blücher comes, and the Guard goes back.',
+      text: 'The French began at half past eleven, against Hougoumont, which held. At about half past one General d\'Erlon\'s corps went up the ridge east of the road, and the British heavy cavalry broke it and rode on too far. At four Marshal Ney led the horse against infantry in squares, again and again. General Bülow\'s Prussians came out of the wood and fought for Plancenoit. La Haye Sainte fell in the evening. At half past seven the Guard attacked, was shot down on the ridge, and went back. General Zieten arrived on the left, and the Duke of Wellington waved his hat. The French army broke up in the dark.',
+      losses: 'The French lost some 25,000 men killed and wounded, Wellington 15,000 to 17,000, and the Prussians about 7,000. The Emperor Napoleon gave up the throne on the twenty-second.',
+    },
+    pictures: { france: HUNDRED_DAYS, allies: WELLY },
+  },
   'borodino-1812': {
     place: 'Borodino, seventy miles from Moscow',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Borodino',

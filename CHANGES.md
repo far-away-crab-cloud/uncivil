@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.67.0
+
+- **New battle: Waterloo, 1815.** The French have until dark to take La Haye Sainte and the crossroads behind Wellington's ridge, and the Prussians are on their way. With the British and the Prussians come redcoats, Foot Guards, Highlanders and the Union Brigade.
+- **The two campaigns of Napoleon's wars are complete,** with seven battles each, from Rivoli to Waterloo.
+
 ## 2.66.0
 
 - **New battle: Borodino, 1812.** Napoleon has a cold, and the Russians have dug in before Moscow. The French have to hold the great redoubt and the flèches at once before evening. General Kutuzov only has to be there still.

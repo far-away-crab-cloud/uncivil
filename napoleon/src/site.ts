@@ -27,9 +27,9 @@ export const WAR_ON_SITE: WarOnSite = {
       short: 'Against Napoleon',
       heading: 'Commanders against Napoleon',
       page: (n, few) => ({
-        title: `Kutuzov, Bagration and the Tsar: ${n} portraits and stories | ${NAME}`,
-        description: `The ${n} Russian and Austrian commanders who fought Napoleon in ${NAME}, among them ${few}: a pixel art portrait of each, the years they lived, a story about them, and the battles where they fight in the game.`,
-        intro: `The ${n} Russians and Austrians who fought Napoleon in the battles of ${NAME}. Each has a portrait in the game, speaks before and during the battles, and leads the units named here. The portraits are new ones, made after what the paintings of the time show.`,
+        title: `Wellington, Blücher and Kutuzov: ${n} portraits and stories | ${NAME}`,
+        description: `The ${n} commanders who fought Napoleon in ${NAME}, from Austria, Egypt, Russia, Britain and Prussia, among them ${few}: a pixel art portrait of each, the years they lived, a story about them, and the battles where they fight in the game.`,
+        intro: `The ${n} Austrians, Mamluks, Russians, British and Prussians who fought Napoleon in the battles of ${NAME}. Each has a portrait in the game, speaks before and during the battles, and leads the units named here. The portraits are new ones, made after what the paintings of the time show.`,
       }),
     },
   },
