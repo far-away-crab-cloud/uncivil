@@ -16,9 +16,21 @@ const AUSTERLITZ: Record<string, number> = {
   a_preobrazhensky: 2200, a_semenovsky: 4500, a_horseguards: 1700, a_guardhussars: 1000, a_guardguns: 500,
 };
 
-const rough = (men: number): Men => ({ men, least: men, most: men, rough: true });
-export const MEN_IN: Record<string, Map<string, Men>> = { 'austerlitz-1805': new Map(Object.entries(AUSTERLITZ).map(([id, n]) => [id, rough(n)])) };
+// The French regiments and the Austrian brigades are Wikipedia's figures; how a brigade was shared out among its units is this game's estimate.
+const RIVOLI: Record<string, number> = {
+  f_4th: 790, f_17th: 780, f_33rd: 1960, f_14th: 1360, f_85th: 1390, f_29th: 1260, f_39th: 980, f_guns1: 300, f_guns2: 350, f_leclerc: 420, f_lasalle: 200, f_32nd: 1850, f_18th: 1600, f_75th: 2370, f_25th: 1230, f_59th: 1410, f_59th2: 1400, f_12th: 530,
+  a_liptay1: 2000, a_liptay2: 2000, a_liptay3: 1060, a_koblos1: 1500, a_koblos2: 1500, a_koblos3: 1130, a_ocskay1: 2000, a_ocskay2: 1520, a_reuss1: 1900, a_reuss2: 2500, a_reuss3: 2500, a_horse: 880, a_guns: 400,
+  a_vuk1: 1400, a_vuk2: 1400, a_lus1: 1800, a_lus2: 1800, a_lus3: 950,
+};
 
-const TOTALS: Record<string, Record<Side, [number, number]>> = { 'austerlitz-1805': { france: [65000, 75000], allies: [73000, 95000] } };
+const rough = (men: number): Men => ({ men, least: men, most: men, rough: true });
+export const MEN_IN: Record<string, Map<string, Men>> = Object.fromEntries(
+  Object.entries({ 'rivoli-1797': RIVOLI, 'austerlitz-1805': AUSTERLITZ }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
+);
+
+const TOTALS: Record<string, Record<Side, [number, number]>> = {
+  'rivoli-1797': { france: [19000, 23000], allies: [27000, 29000] },
+  'austerlitz-1805': { france: [65000, 75000], allies: [73000, 95000] },
+};
 export const TOTAL_IN = Object.keys(TOTALS);
 export const totalOf = (battle: string, side: string): [number, number] | undefined => TOTALS[battle]?.[side as Side];

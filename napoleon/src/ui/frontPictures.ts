@@ -6,6 +6,7 @@ export const PAPER = {
 
 /** The pictures of each battle, one a turn, round and round. */
 export const FRONT_PAGES: Record<string, (keyof typeof PAPER)[]> = {
+  'rivoli-1797': ['tent', 'line', 'austrian', 'gun', 'drummer', 'hussar', 'austrianColors', 'line', 'austrianDrummer', 'wounded', 'gun', 'drummer'],
   'austerlitz-1805': ['drummer', 'tent', 'austrian', 'russian', 'line', 'gun', 'cossack', 'cuirassier', 'russianGun', 'hussar', 'guard', 'eagle', 'russianColors', 'wounded'],
 };
 export const FRONT_ANY: (keyof typeof PAPER)[] = ['drummer'];

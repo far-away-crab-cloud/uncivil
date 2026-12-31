@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.62.0
+
+- **New battle: Rivoli, 1797.** General Bonaparte is twenty-seven, and six Austrian columns are closing on one French division above the Adige. Hold the plateau until the others have marched all night to get there, or take it before they do.
+- **Both campaigns of Napoleon's wars begin with it.**
+
 ## 2.61.0
 
 - **New battle: Jaffa, 1192.** Saladin has ridden all night to catch King Richard in his tent. Richard has a line of men on their knees behind a row of tent pegs, and about a dozen horses.

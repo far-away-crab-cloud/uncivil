@@ -2,8 +2,15 @@
 import type { Place } from '../../../uncivil/src/scenario/places';
 import { BATTLES } from './index';
 
+const R = 'rivoli-1797';
 const A = 'austerlitz-1805';
 const PLACES: { id: string; name: string; labels?: string[]; where: string; about: string; page: string; own: boolean; on: string }[] = [
+  { id: 'rivoli', name: 'Rivoli', labels: ['Rivoli', 'Trambasore Heights'], where: 'Between Lake Garda and the Adige, north-west of Verona', on: R,
+    about: 'A village on a plateau like an amphitheater, with the hills as the seats. The French put up a column here in 1807, and the Austrians knocked it down again in 1814. The Rue de Rivoli in Paris is named for it, and a good many shops on it for that street.', page: 'Rivoli_Veronese', own: true },
+  { id: 'san-marco', name: 'San Marco', where: 'On the edge of the gorge above Osteria', on: R,
+    about: 'A chapel on a ridge, from which one could look down on the road through the gorge. Both armies wanted it, and it changed hands three times in a morning. There is a fort on the ridge now, which the Austrians built fifty years later, facing the other way.', page: 'Battle_of_Rivoli', own: false },
+  { id: 'osteria', name: 'Osteria', labels: ['Osteria', 'The Adige'], where: 'At the top of the road out of the gorge', on: R,
+    about: 'An inn where the road from the Tyrol climbs out of the gorge of the Adige. Everything that had wheels had to come past it. Some 7,000 Austrians stood on that road one behind another when two powder wagons blew up in the middle.', page: 'Battle_of_Rivoli', own: false },
   { id: 'pratzen-heights', name: 'Pratzen Heights', labels: ['Pratzen Heights', 'Pratzeberg', 'Stare Vinohrady', 'Pratzen'], where: 'In Moravia, now in the Czech Republic, south-east of Brno', on: A,
     about: 'A long bare ridge of plowed clay, with a summit at each end and the village of Pratzen in the dip between them. The Emperor Napoleon held it two days before the battle, and left it. A chapel on the southern summit, the Mound of Peace, has stood there since 1912 for the dead of all three armies.', page: 'Prace_(Brno-Country_District)', own: false },
   { id: 'goldbach', name: 'Goldbach', where: 'It runs south in front of the French line to the ponds', on: A,
@@ -42,5 +49,5 @@ export function everyPlace(): Place[] {
 export const captionOf = (p: Place): string => p.name;
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { [A]: 'pratzen-heights' };
+const FACE: Record<string, string> = { [R]: 'rivoli', [A]: 'pratzen-heights' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);

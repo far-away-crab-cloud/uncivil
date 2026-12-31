@@ -22,4 +22,46 @@ export const SHEETS: { key: string; url: string; who: string[] }[] = [
       'kienmayer', 'kollowrat', 'miller', 'cossack-ataman',
     ],
   },
+  {
+    // the first is Napoleon as he looked in Italy and Egypt: `face` on his character
+    key: 'napoleon-portraits-3',
+    url: new URL('../assets/portraits/portraits-3.png', import.meta.url).href,
+    who: [
+      'bonaparte', 'joubert', 'massena', 'lasalle',
+      'leclerc', 'desaix', 'kellermann', 'marmont',
+      'alvinczi', 'lusignan', 'quosdanovich', 'vukassovich',
+      'murad', 'ibrahim', 'ayyub', 'jabarti',
+    ],
+  },
+  {
+    key: 'napoleon-portraits-4',
+    url: new URL('../assets/portraits/portraits-4.png', import.meta.url).href,
+    who: [
+      'victor', 'rey', 'reynier', 'bon',
+      'dugua', 'rampon', 'ney', 'mortier',
+      'melas', 'zach', 'ott', 'hadik',
+      'kaim', 'liptay', 'koblos', 'ocskay',
+    ],
+  },
+  {
+    key: 'napoleon-portraits-5',
+    url: new URL('../assets/portraits/portraits-5.png', import.meta.url).href,
+    who: [
+      'grouchy', 'eugene', 'poniatowski', 'caulaincourt',
+      'erlon', 'reille', 'lobau', 'cambronne',
+      'bennigsen', 'gorchakov', 'barclay', 'raevsky',
+      'tuchkov', 'platov', 'kutaisov', 'yermolov',
+    ],
+  },
+  {
+    // the last row is nobody in particular
+    key: 'napoleon-portraits-6',
+    url: new URL('../assets/portraits/portraits-6.png', import.meta.url).href,
+    who: [
+      'wellington', 'uxbridge', 'picton', 'orange',
+      'ponsonby', 'hill', 'macdonell', 'baring',
+      'blucher', 'gneisenau', 'bulow', 'ziethen',
+      'old-guard', 'piper', 'cantiniere', 'farmer',
+    ],
+  },
 ];

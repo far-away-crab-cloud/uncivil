@@ -2,6 +2,17 @@
 import type { RealBattle } from '@core/engine/casualties';
 
 export const REAL: Record<string, RealBattle> = {
+  'rivoli-1797': {
+    strength: {
+      france: { text: '10,000 at dawn, and 19,000 to 23,000 by the afternoon', men: 22000 },
+      allies: { text: '28,022, counted by brigade', men: 28000 },
+    },
+    losses: {
+      france: { total: '3,200 killed and wounded and 1,000 captured; 5,000 by another count' },
+      allies: { total: '12,000 to 14,000 on both days, 8,000 to 10,000 of them prisoners, and 40 guns' },
+    },
+    note: 'More than 5,000 of the prisoners were taken on the second day, on a mountain path that was too narrow for an army in a hurry.',
+  },
   'austerlitz-1805': {
     strength: {
       france: { text: '65,000 to 75,000, of whom perhaps 45,000 really fought (Thiers)', men: 73000 },
