@@ -1,0 +1,182 @@
+// Which strategy beats which: each side is held to one of them (or to none) on the same field with the same army, everybody meets everybody,
+// and the sheet has the points out of 10 (crosstable.ts). Every pair changes ends, and who moves first.
+//   npm run tournament                 -> 20 games of every pair on the plain
+//   npm run tournament -- 40 hills     -> 40 games of every pair on another field (FIELDS)
+//   --jobs=3      processes at a time, at low priority
+//   --only=flank,middle,envelop        -> only these strategies
+//   --write       put the sheet into STRATEGIES.md; --empty does that without playing
+//   --json=file   the scores in a file as well
+//   --qualify=4   games in which a strategy has to show that it is picked on this field at all
+//
+// On GitHub: .github/workflows/tournament.yml. The numbers say how good the computer is with a strategy here, not how good it was in history.
+
+import { fork } from 'node:child_process';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { constants, setPriority } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { performAction } from '../src/engine/actions';
+import { nextAIAction } from '../src/engine/ai';
+import { sum } from '../src/engine/commander';
+import { UNIT_STATS } from '../src/engine/data';
+import { can, FOOT, kindsThat } from '../src/engine/kinds';
+import { createGame, endTurn, STANDARD_RULES } from '../src/engine/rules';
+import { otherSide, SIDES } from '../src/engine/sides';
+import { STRATEGIES } from '../src/engine/strategies';
+import type { Objective, Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
+import { ROSTER_ORDER } from '@setting/units';
+import { type Gap, GAPS, sheet, type Scores } from './crosstable';
+
+/** No strategy at all: what everybody else is measured against. */
+const NONE = 'none';
+const [WIDE, HIGH] = [24, 13];
+/** The ground, the same from both ends. */
+const FIELDS: Record<string, (x: number, y: number) => string> = {
+  plain: () => '.',
+  hills: (x, y) => ((x === 7 || x === WIDE - 8) && y >= 4 && y <= 8 ? 'h' : (x === 11 || x === 12) && (y < 3 || y > 9) ? 'f' : '.'),
+};
+const TURNS = 16;
+
+interface Job { field: string; a: string; b: string; from: number; games: number }
+interface Done { a: string; b: string; games: number; points: number; picked: [number, number] }
+
+const RIDER = kindsThat('rides').find((k) => ROSTER_ORDER.includes(k))!;
+const GUNS = ROSTER_ORDER.find((k) => UNIT_STATS[k].guns && !can(k, 'sails'))!;
+const planOf = (id: string) => STRATEGIES.find((s) => s.id === id)?.plan;
+/** One that keeps what it has can only meet one that attacks. */
+const canMeet = (a: string, b: string): boolean => a !== b && !(planOf(a) === 'keep' && planOf(b) === 'keep');
+
+/** An army behind its camp, at the left end or the right one. */
+function army(side: Side, left: boolean): UnitSpec[] {
+  const at = (n: number) => (left ? n : WIDE - 1 - n);
+  const one = (id: string, type: UnitType, x: number, y: number): UnitSpec => ({ id: `${side}-${id}`, side, type, x: at(x), y, hp: 100, name: id, leader: '' });
+  return [
+    ...Array.from({ length: 7 }, (_, i) => one(`foot${i}`, FOOT, 5, 3 + i)),
+    // one who guards the camp, and two in the second line
+    { ...one('guard', FOOT, 2, 6), order: { kind: 'hold', radius: 0 } },
+    ...[5, 7].map((y, i) => one(`second${i}`, FOOT, 3, y)),
+    ...[0, 1, 2].map((y, i) => one(`rider${i}`, RIDER, 4, y)),
+    ...[10, 11, 12].map((y, i) => one(`rider${i + 3}`, RIDER, 4, y)),
+    ...[4, 8].map((y, i) => one(`guns${i}`, GUNS, 4, y)),
+  ];
+}
+
+/** A battle between the two: a camp each, or only one, for whoever keeps what he has. */
+function battle(field: string, a: Side, plans: Record<Side, string>, aLeft: boolean, first: Side): Scenario {
+  const camp = (side: Side): Objective => ({ id: `camp-${side}`, name: 'Camp', x: (side === a) === aLeft ? 2 : WIDE - 3, y: 6, owner: side, capturedBy: otherSide(side) }) as Objective;
+  const keeper = SIDES.find((s) => planOf(plans[s]) === 'keep');
+  const wins = keeper ?? otherSide(first);
+  const blank = Object.fromEntries(SIDES.map((s) => [s, []]));
+  return {
+    id: 'tournament', title: 'Tournament', date: '', blurb: '', width: WIDE, height: HIGH, map: Array.from({ length: HIGH }, (_, y) => Array.from({ length: WIDE }, (_, x) => FIELDS[field](x, y)).join('')),
+    labels: [], units: SIDES.flatMap((s) => army(s, (s === a) === aLeft)), reinforcements: [], objectives: (keeper ? [keeper] : [...SIDES]).map(camp), firstSide: first, turnLimit: TURNS, turnLimitWinner: wins, turnLimitText: '',
+    routThreshold: Object.fromEntries(SIDES.map((s) => [s, 0.2])), characters: [], events: [], briefing: blank, outro: blank, advanced: [...STANDARD_RULES],
+  } as unknown as Scenario;
+}
+
+let held: Partial<Record<Side, string>> = {};
+/** From here on a side is offered its own strategy and no other. */
+function hold(): void {
+  for (const s of STRATEGIES) {
+    const fits = s.fits.bind(s);
+    s.fits = (look) => (held[look.side] === s.id ? fits(look) : 0);
+  }
+}
+
+function play({ field, a, b, from, games }: Job): Done {
+  const out: Done = { a, b, games, points: 0, picked: [0, 0] };
+  for (let g = from; g < from + games; g++) {
+    // both ends, and both sides first, in every four games
+    const [A, B] = g % 2 ? [SIDES[1], SIDES[0]] : [SIDES[0], SIDES[1]];
+    const plans = { [A]: a, [B]: b } as Record<Side, string>;
+    held = plans;
+    const s = createGame(battle(field, A, plans, g % 2 === 0, g % 4 < 2 ? SIDES[0] : SIDES[1]), g);
+    const used = new Set<Side>();
+    for (let n = 0; !s.result && n < 6000; n++) {
+      const act = nextAIAction(s);
+      if (act) performAction(s, act);
+      else {
+        if (s.designs?.[s.active]?.strategy) used.add(s.active);
+        endTurn(s);
+      }
+    }
+    [A, B].forEach((side, i) => (out.picked[i] += Number(used.has(side))));
+    // with a camp each nobody has won when time runs out: then it goes by what is left of the armies
+    const keeper = [a, b].some((id) => planOf(id) === 'keep');
+    const [left, right] = [A, B].map((side) => sum(s.units.filter((u) => u.side === side)));
+    if (s.result && (s.result.reason !== 'turnLimit' || keeper)) out.points += Number(s.result.winner === A);
+    else out.points += Math.abs(left - right) < 0.1 * Math.max(left, right) ? 0.5 : Number(left > right);
+  }
+  return out;
+}
+
+/** Plays all of these, a few at a time in processes of their own. */
+function playAll(jobs: Job[], processes: number, every: number): Promise<Done[]> {
+  return new Promise((resolve, reject) => {
+    const out: Done[] = [];
+    let next = 0;
+    const start = Date.now();
+    const timer = setInterval(() => console.log(`-- ${out.length} of ${jobs.length} done, about ${out.length ? Math.ceil(((Date.now() - start) * (jobs.length - out.length)) / out.length / 60000) : '?'} min to go`), every * 1000);
+    const workers = Array.from({ length: Math.min(processes, jobs.length) }, () => fork(fileURLToPath(import.meta.url), ['--worker']));
+    let busy = workers.length;
+    for (const w of workers) {
+      const give = () => (next < jobs.length ? w.send(jobs[next++]) : w.disconnect());
+      w.on('message', (d: Done) => {
+        out.push(d);
+        give();
+      });
+      w.on('exit', (code) => {
+        if (code) reject(new Error(`A process stopped with code ${code}; its games are missing.`));
+        if (--busy) return;
+        clearInterval(timer);
+        resolve(out);
+      });
+      give();
+    }
+  });
+}
+
+const nameOf = (s: { name: string; plan: string }): string => `${s.name}${s.plan === 'keep' ? ' (defense)' : ''}`;
+/** Puts the sheet into STRATEGIES.md, in place of the one that is there. */
+function write(table: string): void {
+  const doc = readFileSync('STRATEGIES.md', 'utf8');
+  const [from, to] = ['<!-- sheet -->', '<!-- /sheet -->'].map((m) => doc.indexOf(m));
+  if (from < 0 || to < from) throw new Error('STRATEGIES.md has no place for the sheet.');
+  writeFileSync('STRATEGIES.md', `${doc.slice(0, from)}<!-- sheet -->\n${table}\n${doc.slice(to)}`);
+}
+
+async function lead() {
+  const args = process.argv.slice(2);
+  const plain = args.filter((x) => !x.startsWith('--'));
+  const option = (name: string) => args.find((x) => x.startsWith(`--${name}=`))?.split('=')[1];
+  const [games, field] = [Number(plain[0] ?? 20), plain[1] ?? 'plain'];
+  if (!FIELDS[field]) throw new Error(`No field called ${field}. Try: ${Object.keys(FIELDS).join(', ')}`);
+  const [processes, every, qualify] = [Number(option('jobs') ?? 3), Number(option('every') ?? 120), Number(option('qualify') ?? 4)];
+  const only = option('only')?.split(',');
+  const bothDefend = (a: string, b: string) => planOf(a) === 'keep' && planOf(b) === 'keep';
+  if (args.includes('--empty')) return write(sheet(Object.fromEntries(STRATEGIES.map((s) => [s.id, nameOf(s)])), {}, (a, b) => (bothDefend(a, b) ? 'defense' : 'open')));
+  const asked = STRATEGIES.filter((s) => s.plan !== 'fight' && (!only || only.includes(s.id)));
+
+  // first whether each one is picked here at all: one that never fits this ground would only be no strategy under another name
+  const trial = await playAll(asked.map((s) => ({ field, a: s.id, b: NONE, from: 0, games: qualify })), processes, every);
+  const fit = asked.filter((s) => trial.find((d) => d.a === s.id)!.picked[0] >= qualify / 2);
+  // everybody is on the sheet, those who cannot play here as well
+  console.log(`-- picked here: ${fit.map((s) => s.id).join(', ')}`);
+  const names = Object.fromEntries([...(only ? asked : STRATEGIES).map((s) => [s.id, nameOf(s)]), [NONE, 'no strategy']]);
+  const ids = [...fit.map((s) => s.id), NONE];
+  const jobs = ids.flatMap((a, i) => ids.slice(i + 1).filter((b) => canMeet(a, b)).map((b): Job => ({ field, a, b, from: 100, games })));
+  console.log(`-- ${fit.length} strategies fit this field, ${jobs.length} pairs of ${games} games`);
+  const scores: Scores = Object.fromEntries((await playAll(jobs, processes, every)).map((d) => [`${d.a} ${d.b}`, { points: d.points, games: d.games }]));
+
+  const gap = (a: string, b: string): Gap => (bothDefend(a, b) ? 'defense' : ids.includes(a) && ids.includes(b) ? 'open' : 'ground');
+  const text = `# Strategies against each other: ${field}\n\nPoints out of 10 for the strategy in the row, from ${games} games of each pair. ${Object.values(GAPS).map((g) => `${g.mark}: ${g.says}`).join('. ')}.\n\n${sheet(names, scores, gap)}\n`;
+  console.log(text);
+  if (args.includes('--write')) write(sheet(names, scores, gap));
+  if (option('json')) writeFileSync(option('json')!, JSON.stringify({ field, games, plans: Object.fromEntries(STRATEGIES.map((s) => [s.id, s.plan])), names, fit: ids, scores }));
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+}
+
+if (process.argv.includes('--worker')) {
+  setPriority(constants.priority.PRIORITY_LOW);
+  hold();
+  process.on('message', (j: Job) => process.send!(play(j)));
+} else await lead();

@@ -1,8 +1,9 @@
 // The words of Show commander orders (commanderOrders.ts).
 
-import { sideIn } from '../engine/sides';
+import { oneOrManyIn, otherSide, sideIn } from '../engine/sides';
 import { nextSpots, standingOrder } from '../engine/ai';
 import { hasPart, isLed, spotOf } from '../engine/commander';
+import { HUNCHES } from '../engine/hunch';
 import { STRATEGIES } from '../engine/strategies';
 import type { Design, GameState, Point, Side, Task, Unit } from '../engine/types';
 
@@ -113,6 +114,15 @@ export function orderLine(state: GameState, side: Side, design: Design, foe = fa
   return `${sideIn(state.scenario, side).name} commander: ${about}${groups.length ? ` (${groups.map((g) => g.says).join(', ')})` : ''}`;
 }
 
+/** What he thinks the other side is doing, right or wrong, and how sure he is of it. Nothing if he has no idea. */
+export function hunchLine(state: GameState, side: Side, design: Design): string | undefined {
+  const says = HUNCHES[design.hunch?.id ?? '']?.says;
+  if (!says) return undefined;
+  const [foe, { sure }] = [otherSide(side), design.hunch!];
+  const are = oneOrManyIn(state.scenario, foe, 'is', 'are');
+  return `Thinks ${sideIn(state.scenario, foe).they} ${are} ${are === 'is' ? says.replace('their', 'its') : says} (${sure < 0.5 ? 'a guess' : sure < 0.8 ? 'fairly sure' : 'sure'})`;
+}
+
 /** Where each group stands in the line as it is written, which may run over several rows: its row, and from which letter to which. */
 export function groupSpans(rows: readonly string[], groups: readonly OrderGroup[]): { group: OrderGroup; row: number; from: number; to: number }[] {
   // the groups are the last thing in the line, so they are looked for from its end; a break stands where a space was, and may have left that at the end of its row
@@ -139,7 +149,7 @@ export interface Mark { unit: Unit; word: string; to?: Point; target?: Point; ne
 export const underUnit = ({ word, target }: Mark): string => (target && word !== 'Attack' ? `${word},\nattacking` : word);
 
 /** The orders of a side as they are drawn: from its commander, and for whoever keeps the post the battle gave it, that. */
-export function marksOf(state: GameState, side: Side, foe = false): { line: string; groups: OrderGroup[]; marks: Mark[] } | null {
+export function marksOf(state: GameState, side: Side, foe = false): { line: string; thinks?: string; groups: OrderGroup[]; marks: Mark[] } | null {
   const design = isLed(state) ? state.designs?.[side] : undefined;
   // he says nothing before his first turn
   if (!design) return null;
@@ -165,5 +175,5 @@ export function marksOf(state: GameState, side: Side, foe = false): { line: stri
     const foe = state.units.find((e) => e.id === design.targets?.[m.unit.id]);
     if (foe) m.target = { x: foe.x, y: foe.y };
   }
-  return { line: orderLine(state, side, design, foe), groups: orderParts(state, design, foe).groups, marks };
+  return { line: orderLine(state, side, design, foe), thinks: hunchLine(state, side, design), groups: orderParts(state, design, foe).groups, marks };
 }

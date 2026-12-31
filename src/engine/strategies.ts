@@ -4,6 +4,7 @@
 //
 // STRATEGIES.md says what each does and with which numbers: it is changed there first, and tests/strategies.test.ts compares the two.
 
+import { actsOn, sway } from './hunch';
 import { seesThrough } from './belief';
 import { AROUND, comingFor, inLine, mannerOf, sum, toldToGo } from './commander';
 import { TERRAIN, UNIT_STATS } from './data';
@@ -36,6 +37,8 @@ export interface Look {
   who?: string[];
   /** The spot it is about, if it has to stay the same one all the time. */
   at?: Point;
+  /** What he thinks the other side is up to, once he is sure enough to act on it (hunch.ts). */
+  thinks?: string;
 }
 
 /** What the strategy itself told everyone to do last turn. Not what they did in the end: whoever is surrounded, or sent after riders, has another task by then, and his enemy is not the one it goes for. */
@@ -1056,8 +1059,9 @@ function hollowOf(look: Look): { ends: [Unit, Unit]; middle: Unit[]; along: (p: 
   const [first, middle, last] = [row.slice(0, third), row.slice(third, -third), row.slice(-third)];
   const mean = (list: Unit[]) => list.reduce((n, u) => n + deep(u), 0) / list.length;
   const way = Math.sign(mean(row) - mean(force)) || 1;
-  const back = (part: Unit[]) => (mean(middle) - mean(part)) * way;
-  return Math.min(back(first), back(last)) >= HOLLOW.deep ? { ends: [row[0], row[row.length - 1]], middle, along } : undefined;
+  // most of the middle, not one of them on a hill behind the line
+  const back = (part: Unit[]) => middle.filter((e) => (deep(e) - mean(part)) * way >= HOLLOW.deep).length > middle.length / 2;
+  return back(first) && back(last) ? { ends: [row[0], row[row.length - 1]], middle, along } : undefined;
 }
 const wingAt = (foes: Unit[], end: Unit): Unit[] => foes.filter((e) => manhattan(e, end) <= HOLLOW.wing);
 
@@ -2088,7 +2092,7 @@ export const STRATEGIES: Strategy[] = [
       if (has === 'hollow') return force.length >= HOLLOW.army / 2 ? 0.95 : 0;
       if (force.length < HOLLOW.army) return 0;
       const his = hollowOf(look);
-      return his && seesThrough(state, side, his.middle) ? 0.95 : 0;
+      return his && (look.thinks === 'envelop' || seesThrough(state, side, his.middle)) ? 0.95 : 0;
     },
     begins: (look) => {
       const his = hollowOf(look);
@@ -2321,9 +2325,15 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
   // what has begun is not given up for one that would only wait
   if (early && before?.go && !STRATEGIES.find((s) => s.id === before.id)?.early) return undefined;
   const all = state.units.filter((u) => u.side === side && design.tasks[u.id]?.as === 'take');
-  const look: Look = { state, side, place, force, all, foes: state.units.filter((e) => e.side !== side && inLine(e)), care: mannerOf(state, side).odds / USUAL.odds, in: design.go, has: before?.id, who: before?.who, at: before?.at };
+  const look: Look = { state, side, place, force, all, foes: state.units.filter((e) => e.side !== side && inLine(e)), care: mannerOf(state, side).odds / USUAL.odds, in: design.go, thinks: actsOn(state, side, design.hunch), has: before?.id, who: before?.who, at: before?.at };
+  // what he thinks the other side is up to counts for what fits at all, but not against what has begun
+  const fitOf = (s: Strategy): number => {
+    const mine = s.id === before?.id;
+    const fit = s.fits(mine ? look : { ...look, who: undefined, at: undefined });
+    return (fit > 0 && !(mine && before.go) ? Math.max(0, fit + sway(look.thinks, s.id)) : fit) + (mine ? mannerOf(state, side).keeps : 0);
+  };
   // (those who were put aside for one strategy mean nothing to another)
-  const [best] = STRATEGIES.filter((s) => s.plan === design.plan && !!s.early === early && (!hurry || s.quick || (s.id === before?.id && before.go)) && (s.id === before?.id || (design.failed?.[tryOf(s.id, place.id)] ?? 0) < TRIES)).map((s) => ({ s, fit: s.fits(s.id === before?.id ? look : { ...look, who: undefined, at: undefined }) + (s.id === before?.id ? mannerOf(state, side).keeps : 0) }))
+  const [best] = STRATEGIES.filter((s) => s.plan === design.plan && !!s.early === early && (!hurry || s.quick || (s.id === before?.id && before.go)) && (s.id === before?.id || (design.failed?.[tryOf(s.id, place.id)] ?? 0) < TRIES)).map((s) => ({ s, fit: fitOf(s) }))
     .filter((x) => x.fit > (x.s.id === before?.id ? mannerOf(state, side).keeps : 0))
     .sort((a, b) => Number(!!b.s.first) - Number(!!a.s.first) || b.fit - a.fit);
   if (!best) return undefined;

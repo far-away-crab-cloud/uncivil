@@ -19,6 +19,7 @@ import { mannerFor, type Way } from './manner';
 import { comingArrivals, coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan, previewArrival } from './rules';
 import { otherSide } from './sides';
 import { giveWay } from './tenacity';
+import { guess } from './hunch';
 import { learn, pickStrategy, STAY_BEHIND, STRATEGIES } from './strategies';
 import type { AIOrder, Design, GameState, Objective, Point, Side, Task, Unit, UnitType } from './types';
 
@@ -332,6 +333,7 @@ function draw(now: GameState, side: Side, staff: Staff): Design {
   const state = { ...now, units: [...now.units].sort((a, b) => (a.id < b.id ? -1 : 1)) };
   const design: Design = { turn: state.turn, plan: planOf(state, side), main: null, go: true, since: state.turn, sent: 0, tasks: {} };
   learn(state, side, design);
+  if (!state.asOrdered && ['take', 'keep', 'fight'].includes(design.plan)) design.hunch = guess(state, side);
   if (design.plan === 'take') take(state, side, staff, design);
   else if (design.plan === 'fight') meet(state, side, staff, design);
   else if (design.plan === 'siege') design.main = wantedBy(state, side)[0]?.id ?? null; // what batters and what lands goes by planSiege (ai.ts)

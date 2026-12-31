@@ -119,6 +119,13 @@ jobs:
       - id: released
         run: |
           tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          # one that has just been published gets its site only once its tests have passed: until then it is the one before, as it is on the site
+          case "$tag" in
+            v0.*|v1.*) ;;
+            *) if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx site.tar.gz; then
+                 tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" --jq '[.[] | select((.draft or .prerelease | not) and any(.assets[]; .name == "site.tar.gz"))][0].tag_name // ""')
+               fi ;;
+          esac
           case "$tag" in
             '') echo 'There is no release'; exit 1 ;;
             v0.*|v1.*) echo 'old=true' >> "$GITHUB_OUTPUT" ;;

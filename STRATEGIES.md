@@ -52,6 +52,26 @@ What a computer general believes is tracked separately from what is true (`src/e
 - **Some generals see through it.** Judgment runs from 1, who believes everything he sees, to 5, who is never fooled. Napoleon has 5, and his page on the People screen says so: "I don't appreciate your ruse".
 - **To come:** ambushes and night attacks can be built on this.
 
+## What he thinks the other side is doing
+
+Each turn a computer general guesses what the other side is up to, and lets it count when he picks his own strategy (`src/engine/hunch.ts`). He never looks into the enemy's orders. He goes by signs on the map, and he can read them wrong. For now he sees every enemy unit; when fog of war comes, only what he can see will count.
+
+| Sign | What there is to see | Read right | Read wrong |
+| --- | --- | --- | --- |
+| Hollow | Most of the middle third of the enemy line is 2 tiles or more behind both ends | They want to surround him | They are weak in the middle |
+| Back | The enemy line has moved back 1 tile or more on average since last turn, not counting units it lost | They only pretend to retreat | They are in retreat |
+| Round | 3 or more cavalry units are 2 tiles or more beyond the end of his line | They come around his wing | They only hold their ground |
+| Middle | 60% of their strength or more is in the middle third of their line | They want to break through the middle | They only hold their ground |
+| Wing | 60% of their strength or more is in one outer third | They put their weight on one wing | They want to break through the middle |
+
+- **It takes a line.** With fewer than 6 enemy units in the line there are no signs.
+- **One roll per sign.** When a new sign appears, the battle's own luck decides whether he reads it right. The chance is 35% with Judgment 1 and 95% with Judgment 5, so even Napoleon can be fooled. Overconfidence takes away up to 60% of that chance: he shrugs off what he doesn't want to see. A general without traits reads signs like Judgment 3.
+- **He keeps the hunch until a new sign appears.** A sign he has seen in the last 3 turns isn't new: lines sway back and forth in a fight, and that tells nobody anything. Each turn that he still sees the sign he gets surer: by 20% with Judgment 1, up to 50% with Judgment 5, and never above 95%.
+- **He acts on it when he is sure enough,** and Caution says when: at 33% with Caution 1, 50% with Caution 3, 67% with Caution 5.
+- **What it changes:** strategies that answer what he expects fit better, by 0.1 to 0.3, and those that would play into it fit worse. It never makes a strategy possible that doesn't fit the ground, with one exception: a general who expects to be surrounded can pick the [answer to an envelopment](#answer-to-an-envelopment) without seeing through the trap otherwise. A strategy whose second phase has begun isn't touched. The numbers are in `HUNCHES`.
+- **Show commander orders** says what he thinks in a second line, also when he is wrong.
+- In historical mode there are no hunches, because there are no strategies.
+
 ## In the game
 
 ### Pin and flank
@@ -319,7 +339,7 @@ The army attacks from one end to the other, one part after the next, and the lat
 
 When the middle of the enemy line hangs back to draw the army in, nobody follows it. Two parts attack his wings, and a third waits opposite the hollow. (Onasander, XXI 5 to 8)
 
-- **Fits:** at least 6 attacking units, against a line of at least 6 whose middle third is at least 2 tiles further back than both ends. The general also has to see it for what it is: he is never fooled ([what a general believes](#what-a-general-believes)), or his scouts have been close to every unit in that middle. Anyone else walks in.
+- **Fits:** at least 6 attacking units, against a line of at least 6 in which most of the middle third is at least 2 tiles further back than both ends. The general also has to see it for what it is: he is never fooled ([what a general believes](#what-a-general-believes)), he expects to be surrounded ([what he thinks the other side is doing](#what-he-thinks-the-other-side-is-doing)), or his scouts have been close to every unit in that middle. Anyone else walks in.
 - **The parts:** thirds of the army, by their place along the line. They don't change.
 - **The two outer thirds** attack the end of his line on their side: the last unit there and those within 2 tiles of it, no more than 3 on the same one.
 - **The middle third** waits about 4 tiles from the enemy.
@@ -374,6 +394,54 @@ For an army that has no place to take or to defend, and only has to beat the ene
 - **What happens:** the closest units on foot take the hills, one on each tile. The rest, with the artillery and the cavalry, wait within 4 tiles of them, not in front.
 - **Trigger:** an enemy is within 3 tiles of those hills, or within 2 tiles of any of our units. The wait limit counts from when half of the hill tiles we want are taken.
 - **Then** everyone attacks. An attack from a hill on an enemy below does 10% more damage ([RULES.md](RULES.md)).
+
+## Which strategy beats which
+
+Every strategy against every other, like the score sheet of a chess tournament. A win is 1 point and a draw is a half, and each cell has the points that the strategy in the row took from the one in the column, scaled to 10: 7.5 is three quarters of the points. The numbers at the top are those of the rows. The average is over those it has met.
+
+- **–** the same strategy.
+- **D** both only defend, so nobody would attack.
+- **G** one of them is never picked on the field they were played on.
+- **?** not played yet.
+
+`npm run tournament -- --write` plays them and writes the scores here (`scripts/tournament.ts`). They say how well the computer does with a strategy on that field with equal armies, not how good it was in history.
+
+<!-- sheet -->
+| # | Strategy | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | Average |
+| ---: | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
+| 1 | anchor the line (defense) | – | ? | ? | ? | ? | ? | ? | ? | ? | D | D | D | ? | D | ? | D | D | ? | D | ? | ? | ? | D | ? | D | ? | D | D | ? | D | ? | D |  |
+| 2 | answer to an envelopment | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 3 | assault on fortifications | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 4 | attack in echelon | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 5 | beat them one at a time | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 6 | break through the middle | ? | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 7 | cavalry takes the guns | ? | ? | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 8 | center and one wing | ? | ? | ? | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 9 | converging advance | ? | ? | ? | ? | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 10 | counterstroke (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | – | D | D | ? | D | ? | D | D | ? | D | ? | ? | ? | D | ? | D | ? | D | D | ? | D | ? | D |  |
+| 11 | delay (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | D | – | D | ? | D | ? | D | D | ? | D | ? | ? | ? | D | ? | D | ? | D | D | ? | D | ? | D |  |
+| 12 | double envelopment (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | D | D | – | ? | D | ? | D | D | ? | D | ? | ? | ? | D | ? | D | ? | D | D | ? | D | ? | D |  |
+| 13 | draw the defenders off | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 14 | feigned retreat (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | D | D | D | ? | – | ? | D | D | ? | D | ? | ? | ? | D | ? | D | ? | D | D | ? | D | ? | D |  |
+| 15 | force a crossing | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 16 | hold the narrows (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | D | D | D | ? | D | ? | – | D | ? | D | ? | ? | ? | D | ? | D | ? | D | D | ? | D | ? | D |  |
+| 17 | keep out of reach (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | D | D | D | ? | D | ? | D | – | ? | D | ? | ? | ? | D | ? | D | ? | D | D | ? | D | ? | D |  |
+| 18 | massed battery | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 19 | mobile defense (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | D | D | D | ? | D | ? | D | D | ? | – | ? | ? | ? | D | ? | D | ? | D | D | ? | D | ? | D |  |
+| 20 | oblique order | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 21 | pin and flank | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 22 | reconnaissance in force | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 23 | reserve behind the wing (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | D | D | D | ? | D | ? | D | D | ? | D | ? | ? | ? | – | ? | D | ? | D | D | ? | D | ? | D |  |
+| 24 | reserve strike | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? | ? | ? |  |
+| 25 | second wall behind the breach (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | D | D | D | ? | D | ? | D | D | ? | D | ? | ? | ? | D | ? | – | ? | D | D | ? | D | ? | D |  |
+| 26 | seize the heights | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | – | ? | ? | ? | ? | ? | ? |  |
+| 27 | shifts on the wall (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | D | D | D | ? | D | ? | D | D | ? | D | ? | ? | ? | D | ? | D | ? | – | D | ? | D | ? | D |  |
+| 28 | spoiling attack (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | D | D | D | ? | D | ? | D | D | ? | D | ? | ? | ? | D | ? | D | ? | D | – | ? | D | ? | D |  |
+| 29 | stop in time | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | – | ? | ? | ? |  |
+| 30 | strike an army halfway over a river (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | D | D | D | ? | D | ? | D | D | ? | D | ? | ? | ? | D | ? | D | ? | D | D | ? | – | ? | D |  |
+| 31 | turning movement | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | – | ? |  |
+| 32 | wait behind the crest (defense) | D | ? | ? | ? | ? | ? | ? | ? | ? | D | D | D | ? | D | ? | D | D | ? | D | ? | ? | ? | D | ? | D | ? | D | D | ? | D | ? | – |  |
+<!-- /sheet -->
 
 ## For part of an army
 

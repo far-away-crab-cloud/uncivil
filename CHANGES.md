@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.35.0
+
+- **Commanders guess what the other side is up to.** Each turn they look for signs on the map, such as a middle that hangs back or cavalry beyond the end of the line, and pick their own strategy with that in mind. They can be wrong: judgment makes a general read a sign right more often, overconfidence makes him shrug it off, and caution makes him wait until he is sure.
+- **Show commander orders** says in a second line what the commander thinks the other side is doing, also when he is wrong.
+
 ## 2.34.0
 
 - **Everyone in command has traits now,** wherever the sources show how somebody led: 74 commanders of all four eras, on their pages on the People screen, and the computer plays by them.
