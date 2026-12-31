@@ -386,6 +386,8 @@ export interface Scenario {
   fortSumter?: Point;
   /** The wide water is the sea: sandy beaches and surf, wharves and trestles over the water, and brick forts. */
   coast?: boolean;
+  /** The wall on its map (`fort`) is a ring of wagons, drawn from the war's own tiles. Only for looks. */
+  wagonRing?: boolean;
   /** A sandbar: the ground is sand with a little grass on it, and what the legend calls a river is a wide salt marsh with reeds. */
   sandbar?: boolean;
   /** A battle in the desert: the ground is sand with a little grass on it, and the woods are palms. Only for looks. */

@@ -827,6 +827,7 @@ The units, the ground, the sieges, the commanders and the battles of the ancient
 | Wall guards (WG) | 4 | 1–3 | yes | yes | 6 | Stands on a city wall |
 | Siege engines (Eng) | 1 | 2–6 | no | no | 6 | Batters walls, Throws over cover, Stones scatter, Stuns |
 | Legionaries (Leg) | 3 | 1–2 | yes | yes | 6 | Line relief |
+| Caesar's legionaries (CLe) | 3 | 1–2 | yes | yes | 7 | Line relief |
 | Triarii (Tri) | 3 | 1 | yes | yes | 8 | Line relief |
 | Warriors (War) | 4 | 1 | yes | yes | 5 | Gives ground |
 | Slingers (Sli) | 4 | 1–3 | no | no | 5 | – |
@@ -840,7 +841,7 @@ The units, the ground, the sieges, the commanders and the battles of the ancient
 - **Special:** what these words mean is in [chapter 7](#7-what-only-some-units-can-do).
 - **Charge:** heavy cavalry and heroes do 30% more damage hand to hand, warriors 25% and light cavalry 15%, when they attack 2 tiles or more from where they began the turn. There is no charge into the front of a phalanx. The rest is as in [facing](#facing).
 - **Indian chariots** have archers aboard and no scythes. They shoot 2 tiles, can move and shoot in one turn, and have no single charge.
-- **Two throws:** legionaries can throw their javelins at a unit 2 tiles away, twice in a battle. They throw only when they attack, not in answer. The ammunition column of their card counts the throws, and after the second they have the sword only.
+- **Two throws:** legionaries, Hannibal's enemies and Caesar's alike, can throw their javelins at a unit 2 tiles away, twice in a battle. They throw only when they attack, not in answer. The ammunition column of their card counts the throws, and after the second they have the sword only.
 
 ## 20. Ancient sieges
 
@@ -885,6 +886,7 @@ The equation, and what each part of it is, are in [chapter 5](#damage). These ar
 | Wall guards | foot | 14 | 14 | 2 | 1 | ships ×1.5 |
 | Siege engines | engines | – | 70 | 3 | 3 | ignores armor and toughness |
 | Legionaries | foot | 21 | 14, 2 times a battle | 4 | 2 | ships ×0.5, melee: elephants ×1.25 |
+| Caesar's legionaries | foot | 21 | 14, 2 times a battle | 4 | 2 | ships ×0.5, melee: horse ×1.25 |
 | Triarii | foot | 21 | – | 4 | 1 | horse ×1.25, ships ×0.5 |
 | Warriors | foot | 18 | – | 0 | 3 | ships ×0.5, a charge +25% |
 | Slingers | light troops | 8 | 13 | 0 | 1 | – |
@@ -894,30 +896,31 @@ The equation, and what each part of it is, are in [chapter 5](#damage). These ar
 
 What the equation gives for each pair in the next tile, with the attacker at full power, on open ground, with average luck and no bonuses: all but its first line is then 1. Rows attack, columns are hit, and – is none at all.
 
-| Attacker | Pha | Gua | Hop | Lev | HC | HoF | LC | HAr | Jav | Arc | Cha | ICh | Ele | Gal | SSh | TSh | WG | Eng | Leg | Tri | War | Sli | Hero |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Phalanx | 13 | 14 | 14 | 17 | 14 | 15 | 16 | 16 | 16 | 18 | 16 | 14 | 12 | 6 | 6 | 6 | 16 | 12 | 13 | 14 | 14 | 18 | 11 |
-| Guards | 13 | 14 | 15 | 18 | 14 | 16 | 17 | 17 | 17 | 19 | 17 | 15 | 13 | 6 | 6 | 6 | 17 | 13 | 14 | 15 | 15 | 19 | 12 |
-| Hoplites | 13 | 14 | 14 | 17 | 14 | 15 | 16 | 16 | 16 | 18 | 16 | 14 | 12 | 6 | 6 | 6 | 16 | 12 | 13 | 14 | 14 | 18 | 11 |
-| Levies | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 4 | 4 | 4 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Heavy cavalry | 14 | 15 | 16 | 19 | 15 | 17 | 18 | 18 | 18 | 20 | 18 | 15 | 7 | – | – | – | 18 | 13 | 14 | 16 | 15 | 20 | 13 |
-| Horsemen on foot | 11 | 11 | 12 | 14 | 11 | 13 | 14 | 14 | 14 | 15 | 14 | 12 | 10 | 5 | 5 | 5 | 14 | 10 | 10 | 12 | 12 | 15 | 9 |
-| Light cavalry | 8 | 9 | 9 | 11 | 12 | 10 | 14 | 14 | 14 | 16 | 14 | 13 | 5 | – | – | – | 11 | 11 | 8 | 9 | 9 | 16 | 10 |
-| Horse archers | 6 | 6 | 5 | 8 | 6 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | – | – | – | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
-| Javelineers | 6 | 6 | 5 | 8 | 6 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | 6 | 6 | 6 | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
-| Archers | 4 | 4 | 4 | 6 | 4 | 5 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 4 | 6 | 7 | 3 |
-| Scythed chariots | 13 | 13 | 14 | 18 | 9 | 15 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | – | – | – | 16 | 8 | 12 | 14 | 15 | 13 | 7 |
-| Indian chariots | 6 | 6 | 5 | 8 | 6 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | – | – | – | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
-| Elephants | 11 | 12 | 13 | 15 | 18 | 14 | 22 | 22 | 11 | 12 | 14 | 13 | 11 | – | – | – | 14 | 11 | 11 | 13 | 13 | 12 | 15 |
-| War galleys | 7 | 7 | 7 | 10 | 7 | 8 | 10 | 10 | 10 | 11 | 10 | 8 | 7 | 14 | 14 | 14 | 9 | 6 | 6 | 7 | 8 | 11 | 6 |
-| Siege ships | 4 | 4 | 4 | 6 | 4 | 5 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 7 | 7 | 7 | 75 | 4 | 3 | 4 | 6 | 7 | 3 |
-| Troop ships | 5 | 5 | 5 | 7 | 5 | 5 | 7 | 7 | 7 | 8 | 7 | 6 | 5 | 5 | 5 | 5 | 6 | 4 | 4 | 5 | 6 | 8 | 4 |
-| Wall guards | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 13 | 13 | 13 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Legionaries | 13 | 14 | 15 | 18 | 14 | 16 | 17 | 17 | 17 | 19 | 17 | 15 | 16 | 6 | 6 | 6 | 17 | 13 | 14 | 15 | 15 | 19 | 12 |
-| Triarii | 13 | 14 | 15 | 18 | 18 | 16 | 21 | 21 | 17 | 19 | 17 | 15 | 13 | 6 | 6 | 6 | 17 | 13 | 14 | 15 | 15 | 19 | 15 |
-| Warriors | 11 | 12 | 13 | 15 | 12 | 14 | 14 | 14 | 14 | 16 | 14 | 13 | 11 | 5 | 5 | 5 | 14 | 11 | 11 | 13 | 13 | 16 | 10 |
-| Slingers | 4 | 4 | 4 | 6 | 4 | 5 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 4 | 6 | 7 | 3 |
-| Hero | 16 | 18 | 19 | 22 | 18 | 20 | 20 | 20 | 20 | 23 | 20 | 18 | 11 | – | – | – | 21 | 15 | 17 | 19 | 18 | 23 | 15 |
+| Attacker | Pha | Gua | Hop | Lev | HC | HoF | LC | HAr | Jav | Arc | Cha | ICh | Ele | Gal | SSh | TSh | WG | Eng | Leg | CLe | Tri | War | Sli | Hero |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Phalanx | 13 | 14 | 14 | 17 | 14 | 15 | 16 | 16 | 16 | 18 | 16 | 14 | 12 | 6 | 6 | 6 | 16 | 12 | 13 | 13 | 14 | 14 | 18 | 11 |
+| Guards | 13 | 14 | 15 | 18 | 14 | 16 | 17 | 17 | 17 | 19 | 17 | 15 | 13 | 6 | 6 | 6 | 17 | 13 | 14 | 14 | 15 | 15 | 19 | 12 |
+| Hoplites | 13 | 14 | 14 | 17 | 14 | 15 | 16 | 16 | 16 | 18 | 16 | 14 | 12 | 6 | 6 | 6 | 16 | 12 | 13 | 13 | 14 | 14 | 18 | 11 |
+| Levies | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 4 | 4 | 4 | 11 | 8 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Heavy cavalry | 14 | 15 | 16 | 19 | 15 | 17 | 18 | 18 | 18 | 20 | 18 | 15 | 7 | – | – | – | 18 | 13 | 14 | 14 | 16 | 15 | 20 | 13 |
+| Horsemen on foot | 11 | 11 | 12 | 14 | 11 | 13 | 14 | 14 | 14 | 15 | 14 | 12 | 10 | 5 | 5 | 5 | 14 | 10 | 10 | 10 | 12 | 12 | 15 | 9 |
+| Light cavalry | 8 | 9 | 9 | 11 | 12 | 10 | 14 | 14 | 14 | 16 | 14 | 13 | 5 | – | – | – | 11 | 11 | 8 | 8 | 9 | 9 | 16 | 10 |
+| Horse archers | 6 | 6 | 5 | 8 | 6 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | – | – | – | 7 | 5 | 5 | 5 | 5 | 7 | 9 | 4 |
+| Javelineers | 6 | 6 | 5 | 8 | 6 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | 6 | 6 | 6 | 7 | 5 | 5 | 5 | 5 | 7 | 9 | 4 |
+| Archers | 4 | 4 | 4 | 6 | 4 | 5 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 3 | 4 | 6 | 7 | 3 |
+| Scythed chariots | 13 | 13 | 14 | 18 | 9 | 15 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | – | – | – | 16 | 8 | 12 | 12 | 14 | 15 | 13 | 7 |
+| Indian chariots | 6 | 6 | 5 | 8 | 6 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | – | – | – | 7 | 5 | 5 | 5 | 5 | 7 | 9 | 4 |
+| Elephants | 11 | 12 | 13 | 15 | 18 | 14 | 22 | 22 | 11 | 12 | 14 | 13 | 11 | – | – | – | 14 | 11 | 11 | 11 | 13 | 13 | 12 | 15 |
+| War galleys | 7 | 7 | 7 | 10 | 7 | 8 | 10 | 10 | 10 | 11 | 10 | 8 | 7 | 14 | 14 | 14 | 9 | 6 | 6 | 6 | 7 | 8 | 11 | 6 |
+| Siege ships | 4 | 4 | 4 | 6 | 4 | 5 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 7 | 7 | 7 | 75 | 4 | 3 | 3 | 4 | 6 | 7 | 3 |
+| Troop ships | 5 | 5 | 5 | 7 | 5 | 5 | 7 | 7 | 7 | 8 | 7 | 6 | 5 | 5 | 5 | 5 | 6 | 4 | 4 | 4 | 5 | 6 | 8 | 4 |
+| Wall guards | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 13 | 13 | 13 | 11 | 8 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Legionaries | 13 | 14 | 15 | 18 | 14 | 16 | 17 | 17 | 17 | 19 | 17 | 15 | 16 | 6 | 6 | 6 | 17 | 13 | 14 | 14 | 15 | 15 | 19 | 12 |
+| Caesar's legionaries | 13 | 14 | 15 | 18 | 18 | 16 | 21 | 21 | 17 | 19 | 17 | 15 | 13 | 6 | 6 | 6 | 17 | 13 | 14 | 14 | 15 | 15 | 19 | 15 |
+| Triarii | 13 | 14 | 15 | 18 | 18 | 16 | 21 | 21 | 17 | 19 | 17 | 15 | 13 | 6 | 6 | 6 | 17 | 13 | 14 | 14 | 15 | 15 | 19 | 15 |
+| Warriors | 11 | 12 | 13 | 15 | 12 | 14 | 14 | 14 | 14 | 16 | 14 | 13 | 11 | 5 | 5 | 5 | 14 | 11 | 11 | 11 | 13 | 13 | 16 | 10 |
+| Slingers | 4 | 4 | 4 | 6 | 4 | 5 | 6 | 6 | 6 | 7 | 6 | 6 | 5 | 5 | 5 | 5 | 5 | 4 | 3 | 3 | 4 | 6 | 7 | 3 |
+| Hero | 16 | 18 | 19 | 22 | 18 | 20 | 20 | 20 | 20 | 23 | 20 | 18 | 11 | – | – | – | 21 | 15 | 17 | 17 | 19 | 18 | 23 | 15 |
 
 ### Worked examples: melee
 
@@ -933,17 +936,18 @@ What the equation gives for each pair in the next tile, with the attacker at ful
 
 The same for a target 2 tiles away or more, with the ranged damage as the base damage.
 
-| Attacker | Pha | Gua | Hop | Lev | HC | HoF | LC | HAr | Jav | Arc | Cha | ICh | Ele | Gal | SSh | TSh | WG | Eng | Leg | Tri | War | Sli | Hero |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Horse archers | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | – | – | – | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Javelineers | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 17 | 15 | 13 | 8 | 8 | 8 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Archers | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 17 | 15 | 13 | 8 | 8 | 8 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Indian chariots | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | – | – | – | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Elephants | 6 | 6 | 5 | 8 | 6 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | – | – | – | 7 | 5 | 5 | 5 | 7 | 9 | 4 |
-| Wall guards | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 13 | 13 | 13 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Siege engines | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 |
-| Legionaries | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 4 | 4 | 4 | 11 | 8 | 8 | 9 | 10 | 13 | 7 |
-| Slingers | 8 | 8 | 8 | 11 | 8 | 9 | 10 | 10 | 10 | 12 | 10 | 9 | 8 | 8 | 8 | 8 | 10 | 7 | 7 | 8 | 9 | 12 | 6 |
+| Attacker | Pha | Gua | Hop | Lev | HC | HoF | LC | HAr | Jav | Arc | Cha | ICh | Ele | Gal | SSh | TSh | WG | Eng | Leg | CLe | Tri | War | Sli | Hero |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Horse archers | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | – | – | – | 11 | 8 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Javelineers | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 17 | 15 | 13 | 8 | 8 | 8 | 11 | 8 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Archers | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 17 | 15 | 13 | 8 | 8 | 8 | 11 | 8 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Indian chariots | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | – | – | – | 11 | 8 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Elephants | 6 | 6 | 5 | 8 | 6 | 6 | 8 | 8 | 8 | 9 | 8 | 7 | 6 | – | – | – | 7 | 5 | 5 | 5 | 5 | 7 | 9 | 4 |
+| Wall guards | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 13 | 13 | 13 | 11 | 8 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Siege engines | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 | 70 |
+| Legionaries | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 4 | 4 | 4 | 11 | 8 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Caesar's legionaries | 8 | 9 | 9 | 12 | 9 | 10 | 11 | 11 | 11 | 13 | 11 | 10 | 8 | 4 | 4 | 4 | 11 | 8 | 8 | 8 | 9 | 10 | 13 | 7 |
+| Slingers | 8 | 8 | 8 | 11 | 8 | 9 | 10 | 10 | 10 | 12 | 10 | 9 | 8 | 8 | 8 | 8 | 10 | 7 | 7 | 7 | 8 | 9 | 12 | 6 |
 
 ### Worked examples: ranged
 
@@ -1037,7 +1041,7 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 
 ### Ancient terrain table
 
-| Terrain | Cover | Nerve | Pha, Gua, Hop, Lev, HoF, Jav, Arc, Leg, Tri, War, Sli | HC, LC, HAr, Hero | Cha, ICh, Eng | Ele | Gal, SSh, TSh | WG |
+| Terrain | Cover | Nerve | Pha, Gua, Hop, Lev, HoF, Jav, Arc, Leg, CLe, Tri, War, Sli | HC, LC, HAr, Hero | Cha, ICh, Eng | Ele | Gal, SSh, TSh | WG |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Plain | – | – | 1 | 1 | 1 | 1 | – | 1 |
 | Road | – | – | 1 | 1 | 1 | 1 | – | 1 |
@@ -1113,6 +1117,10 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Centurion of the Fifth | Has been waiting for this for fourteen years | -15% damage taken | – | Zama |
 | Hannibal | Seventeen years together | -15% damage taken | – | Zama |
 | Celtic chief | Has been paid in advance | +15% damage dealt | – | Zama |
+| Caesar | Will be writing about this | +15% damage dealt | – | Bibracte |
+| Labienus | Looks to the right | -15% damage taken | – | Bibracte |
+| Divico | Has done this before | +15% damage dealt | – | Bibracte |
+| Chief of the Boii | The open side | +15% damage dealt | – | Bibracte |
 
 ## 24. The ancient battles
 
@@ -1134,8 +1142,9 @@ A battle can also be won by breaking the enemy army: it breaks when the health i
 | The Metaurus | Roman | 10 | Carthaginian | Roman: take Hasdrubal's camp | 20% each |
 | Ilipa | Roman | 10 | Carthaginian | Roman: take Hasdrubal's camp | 20% each |
 | Zama | Roman | 11 | Carthaginian | Roman: take Hannibal's camp | 20% each |
+| Bibracte | Roman | 12 | Helvetian | Roman: take The ring of wagons; Helvetian: take Caesar's baggage | 20% each |
 
-An army that wins when time runs out does not break while its objective is untouched ([chapter 10](#10-winning)). At the Trebia and at Lake Trasimene some men are still to come when the battle begins, and it keeps that secret: a player alone against the computer is told only if they are the player's own.
+An army that wins when time runs out does not break while its objective is untouched ([chapter 10](#10-winning)). At the Trebia, at Lake Trasimene and at Bibracte some men are still to come when the battle begins, and it keeps that secret: a player alone against the computer is told only if they are the player's own.
 
 ### Green and veteran units of the ancient battles
 
@@ -1153,6 +1162,7 @@ An army that wins when time runs out does not break while its objective is untou
 | Cannae | Libyans, Right, First (+1); Libyans, Right, Second (+1); Libyans, Left, First (+1); Libyans, Left, Second (+1) | – |
 | The Metaurus | Nero's Picked Men, First (+1); Nero's Picked Men, Second (+1) | – |
 | Zama | Hastati, Fifth Legion (+1); Hastati, Sixth Legion (+1); Principes, Fifth Legion (+1); Principes, Sixth Legion (+1); Triarii, Fifth Legion (+1); Triarii, Sixth Legion (+1); Hannibal's Veterans, Right (+1); Hannibal's Veterans, Middle (+1); Hannibal's Veterans, Left (+1) | – |
+| Bibracte | Seventh Legion, Left (+1); Seventh Legion, Right (+1); Seventh Legion, Third Line (+1); Eighth Legion, Left (+1); Eighth Legion, Right (+1); Eighth Legion, Third Line (+1); Ninth Legion, Left (+1); Ninth Legion, Right (+1); Ninth Legion, Third Line (+1); Tenth Legion, Left (+1); Tenth Legion, Right (+1); Tenth Legion, Third Line (+1) | Eleventh Legion, Left (−1); Eleventh Legion, Right (−1); Twelfth Legion, Left (−1); Twelfth Legion, Right (−1) |
 
 # Napoleon's wars
 

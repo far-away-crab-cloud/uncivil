@@ -22,7 +22,7 @@ export const SITE_WORDS: SiteWords = {
       short: 'Macedon and Rome',
       heading: 'Commanders of Macedon and Rome',
       page: (n, few) => ({
-        title: `Alexander, Scipio and their commanders: ${n} portraits and stories | ${NAME}`,
+        title: `Alexander, Scipio, Caesar and their commanders: ${n} portraits and stories | ${NAME}`,
         description: `The ${n} commanders of the Macedonian and Roman armies in ${NAME}, among them ${few}: a pixel art portrait of each, the years they lived, a story about them, and the battles where they fight in the game.`,
         intro: `The ${n} people of the Macedonian and Roman armies in the battles of ${NAME}. Each has a portrait in the game, speaks before and during the battles, and leads the units named here. Nobody knows what most of them looked like, and the portraits are made up.`,
       }),
@@ -34,7 +34,7 @@ export const SITE_WORDS: SiteWords = {
       page: (n, few) => ({
         title: `Darius, Porus, Hannibal and other commanders: ${n} portraits and stories | ${NAME}`,
         description: `The ${n} commanders who fought against Macedon or Rome in ${NAME}, among them ${few}: a pixel art portrait of each, the years they lived, a story about them, and the battles where they fight in the game.`,
-        intro: `The ${n} people who fought Philip and Alexander, or Rome, in the battles of ${NAME}: Greeks at Chaeronea, Persians and the Greeks in their pay, the king of Tyre, Porus of India, and Hannibal and his army. Each has a portrait in the game, speaks before and during the battles, and leads the units named here. Nobody knows what most of them looked like, and the portraits are made up.`,
+        intro: `The ${n} people who fought Philip and Alexander, or Rome, in the battles of ${NAME}: Greeks at Chaeronea, Persians and the Greeks in their pay, the king of Tyre, Porus of India, Hannibal and his army, and the Gauls. Each has a portrait in the game, speaks before and during the battles, and leads the units named here. Nobody knows what most of them looked like, and the portraits are made up.`,
       }),
     },
   },
@@ -50,7 +50,7 @@ export const SITE_WORDS: SiteWords = {
   }),
   units: (kinds) => ({
     title: `The units: phalanx, elephants, scythed chariots and ${kinds.length - 3} more kinds of ancient unit | ${NAME}`,
-    description: `The ${kinds.length} kinds of unit in the battles of ${NAME}, from the Macedonian phalanx and heavy cavalry to elephants, scythed chariots and siege engines: a pixel art picture of each, how far it moves and shoots, and how to use it.`,
+    description: `The ${kinds.length} kinds of unit in the battles of ${NAME}, from the Macedonian phalanx and heavy cavalry to Caesar's legionaries, elephants, scythed chariots and siege engines: a pixel art picture of each, how far it moves and shoots, and how to use it.`,
     intro: `The battles of ${NAME} are fought with ${kinds.length} kinds of unit. A unit of foot on the map is about 1,500 men, and a unit of horse about 600. Here is each kind as the game draws it, for the Macedonians or the Romans and for the armies against them, with what it can do and how to use it.`,
   }),
   unitsEnd: '',
@@ -64,7 +64,7 @@ export const SITE_WORDS: SiteWords = {
   battles: (n, first, last, [from, to]) => ({
     title: `${n} ancient battles you can play, ${first.title} to ${last.title.replace(/^The /, 'the ')} | ${NAME}`,
     description: `The ${n} battles of ${NAME}, from ${first.title} (${from}) to ${last.title.replace(/^The /, 'the ')} (${to}): what each one is, who fights it, and how it is won. Free to play in your browser.`,
-    intro: `${NAME} has ${n} battles, in the order they were fought between ${from} and ${to}, from Greece to India, Italy and Africa. Two campaigns follow the wars of Alexander the Great, one with the army of Macedon and one with those who fought it, and two the war between Rome and Carthage, from the Trebia to Zama. Each battle can also be fought by itself, from either side.`,
+    intro: `${NAME} has ${n} battles, in the order they were fought between ${from} and ${to}, from Greece to India, Italy, Africa and Gaul. Two campaigns follow the wars of Alexander the Great, one with the army of Macedon and one with those who fought it, and two the war between Rome and Carthage, from the Trebia to Zama. Two more follow Caesar in Gaul, and begin at Bibracte. Each battle can also be fought by itself, from either side.`,
   }),
   battle: {
     onMap: (b) => `${sideIn(b, 'macedon').name} and ${sideIn(b, 'persia').name} units`,

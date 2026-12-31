@@ -4,4 +4,5 @@
 export const ERAS: readonly { id: string; name: string; war: string }[] = [
   { id: 'asia', name: 'Macedon - Alexander', war: 'Alexander the Great' },
   { id: 'hannibal', name: 'Rome - Punic Wars', war: 'Rome and Carthage' },
+  { id: 'gaul', name: 'Rome - Gallic War', war: 'Caesar in Gaul' },
 ];

@@ -91,6 +91,15 @@ export function setNextUnit(on: boolean) {
   keep('nextUnit', on);
 }
 
+/** Show chain of command arrows: the stars over the commanders of the clicked unit, and the lines between them. */
+let chainShown = false;
+export const getChainShown = (): boolean => chainShown;
+
+export function setChainShown(on: boolean) {
+  chainShown = on;
+  keep('chainShown', on);
+}
+
 /** The era that the game shows, by its id, 'all', or empty where nobody has chosen (src/war/eras.ts). */
 let era = '';
 export const getEra = (): string => era;
@@ -520,6 +529,7 @@ export function reloadOptions() {
   unitMotion = flag('unitMotion', true);
   sideLetters = flag('sideLetters', false);
   nextUnit = flag('nextUnit', true);
+  chainShown = flag('chainShown', false);
   actionAlert = flag('actionAlert', false);
   era = typeof kept.era === 'string' ? kept.era : '';
   terrainStyle = TERRAIN_STYLES.find((s) => s === kept[GROUND_KEPT]) ?? USUAL_GROUND;

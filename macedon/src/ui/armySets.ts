@@ -21,17 +21,17 @@ export const STYLE_NOTES: Record<UnitStyle, string> = {
 export const isArmySet = (s: UnitStyle): s is ArmySet => (ARMY_SETS as readonly string[]).includes(s);
 
 /** Whose soldiers the sheet has, a row for each, from the top: the two sides' own, then those that a battle names (`people` in its `sides`). */
-export const PEOPLES: readonly string[] = ['macedon', 'persia', 'rome', 'carthage'];
+export const PEOPLES: readonly string[] = ['macedon', 'persia', 'rome', 'carthage', 'caesar', 'gaul'];
 
 /** Whose figure of which kind wears a crown in the picture itself, so that the game draws no second one over it: the Great King in his chariot. */
 export const wearsCrown = (type: UnitType, people: string): boolean => type === 'hero' && people === 'persia';
 
 /** The columns of the sheet, as KINDS in macedon/art/build_art.py: every kind, then the man with the standard. */
-const KINDS: readonly (UnitType | 'colors')[] = ['pike', 'guard', 'hoplite', 'levy', 'lancer', 'lighthorse', 'horsearcher', 'javelin', 'archer', 'chariot', 'elephant', 'galley', 'ramship', 'transport', 'garrison', 'engine', 'hero', 'legion', 'triarii', 'warband', 'slinger', 'bowchariot', 'trooper', 'colors'];
+const KINDS: readonly (UnitType | 'colors')[] = ['pike', 'guard', 'hoplite', 'levy', 'lancer', 'lighthorse', 'horsearcher', 'javelin', 'archer', 'chariot', 'elephant', 'galley', 'ramship', 'transport', 'garrison', 'engine', 'hero', 'legion', 'triarii', 'warband', 'slinger', 'bowchariot', 'trooper', 'cohort', 'colors'];
 export const SET_CELL = 64;
 
-/** One levy in five is shown by its standard, and one unit of legionaries. */
-const setColumn = (type: UnitType, pick = 1): number => KINDS.indexOf((type === 'levy' || type === 'legion') && pick % 5 === 0 ? 'colors' : type);
+/** One levy in five is shown by its standard, and one unit in five of legionaries. */
+const setColumn = (type: UnitType, pick = 1): number => KINDS.indexOf((type === 'levy' || type === 'legion' || type === 'cohort') && pick % 5 === 0 ? 'colors' : type);
 
 /** Its one sheet. */
 const SHEET: SetSheet = { of: '', sets: ARMY_SETS, peoples: PEOPLES, columns: KINDS.length, column: setColumn };

@@ -27,7 +27,7 @@ function versions(sc: Scenario): [string, Scenario][] {
 it('places its battles in time by their dates, years before Christ included', () => {
   for (const sc of BATTLES) {
     expect(whenFought(sc), sc.id).toBeGreaterThanOrEqual(0);
-    expect(whenFought(sc), sc.id).toBeLessThan(12 * 140);
+    expect(whenFought(sc), sc.id).toBeLessThan(12 * 300);
   }
   for (const id of OFFERED) expect(spanOf(id), id).toMatch(/BC/);
 });
@@ -152,7 +152,7 @@ describe('the pictures on the scrolls', () => {
     const credits = readFileSync(`${at}/CREDITS.md`, 'utf8');
     const files = [...Object.values(PAPERS).flatMap((p) => Object.values(p.pictures).map((x) => x.file)), OPENING.picture.file];
     expect(files.length).toBeGreaterThan(3);
-    const lacking = files.filter((f) => !existsSync(`${at}/${f}.jpg`) || !/^From: +https:/m.test(existsSync(`${at}/${f}.txt`) ? readFileSync(`${at}/${f}.txt`, 'utf8') : '') || !credits.includes(`\`${f}.jpg\``) || !PAPER_FILES[f]);
+    const lacking = files.filter((f) => !existsSync(`${at}/${f}.jpg`) || !/^From: +(https:|PixelLab)/m.test(existsSync(`${at}/${f}.txt`) ? readFileSync(`${at}/${f}.txt`, 'utf8') : '') || !credits.includes(`\`${f}.jpg\``) || !PAPER_FILES[f]);
     expect(lacking).toEqual([]);
   });
 

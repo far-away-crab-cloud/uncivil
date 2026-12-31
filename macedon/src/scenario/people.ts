@@ -67,6 +67,13 @@ const LIVES: Record<string, [page: string, years: string]> = {
   oxathres: ['Oxyathres_of_Persia', 'fourth century BC'],
   thymondas: ['Thymondas', 'fourth century BC'],
   amyntas: ['Amyntas_(son_of_Antiochus)', 'died c. 332 BC'],
+  caesar: ['Julius_Caesar', '100–44 BC'],
+  labienus: ['Titus_Labienus', 'c. 100–45 BC'],
+  baculus: ['Publius_Sextius_Baculus', 'first century BC'],
+  diviciacus: ['Diviciacus_(Aedui)', 'first century BC'],
+  divico: ['Divico', 'second and first centuries BC'],
+  pollio: ['Gaius_Asinius_Pollio', '75 BC–AD 4'],
+  cicero: ['Cicero', '106–43 BC'],
 };
 
 /** A name as it is sorted and matched: these people have one. */

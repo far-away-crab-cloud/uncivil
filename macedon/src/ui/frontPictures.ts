@@ -4,6 +4,7 @@ export const PAPER = {
   herald: 0, tent: 1, standard: 2, king: 3, pike: 4, lancer: 5, javelin: 6, rest: 7,
   persianHerald: 8, persianTent: 9, persianStandard: 10, greatKing: 11, chariot: 12, elephant: 13, persianLancer: 14, camel: 15,
   romanHerald: 16, scipio: 17, legion: 18, eagle: 19, numidian: 20, wounded: 21, punicHerald: 22, hannibal: 23, celt: 24, warElephant: 25, veteran: 26, tanit: 27,
+  caesarsHorn: 28, caesar: 29, caesarsLegion: 30, caesarsEagle: 31, mule: 32, caesarsWounded: 33, carnyx: 34, divico: 35, gaul: 36, boar: 37, wagon: 38, gaulsHorse: 39,
 };
 
 /** The pictures of each battle, one a turn, round and round. */
@@ -22,6 +23,7 @@ export const FRONT_PAGES: Record<string, (keyof typeof PAPER)[]> = {
   'cannae-216bc': ['romanHerald', 'hannibal', 'legion', 'numidian', 'veteran', 'eagle', 'tanit', 'punicHerald', 'wounded'],
   'ilipa-206bc': ['romanHerald', 'scipio', 'warElephant', 'legion', 'veteran', 'numidian', 'eagle', 'tanit', 'punicHerald', 'wounded'],
   'zama-202bc': ['romanHerald', 'warElephant', 'hannibal', 'legion', 'celt', 'scipio', 'numidian', 'veteran', 'eagle', 'tanit', 'punicHerald', 'wounded'],
+  'bibracte-58bc': ['caesarsHorn', 'gaul', 'caesar', 'wagon', 'divico', 'caesarsLegion', 'carnyx', 'mule', 'boar', 'gaulsHorse', 'caesarsEagle', 'caesarsWounded'],
   'gaugamela-331bc': ['herald', 'greatKing', 'pike', 'chariot', 'king', 'elephant', 'lancer', 'persianLancer', 'javelin', 'persianStandard', 'standard', 'camel', 'persianHerald', 'rest'],
 };
 export const FRONT_ANY: (keyof typeof PAPER)[] = ['herald'];

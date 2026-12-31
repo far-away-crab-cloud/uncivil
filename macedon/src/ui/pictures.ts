@@ -25,12 +25,14 @@ export const PICTURES: WarPictures = {
     'persia-victory': new URL('../assets/scenes/persia-victory.png', import.meta.url).href,
     'rome-victory': new URL('../assets/scenes/rome-victory.png', import.meta.url).href,
     'carthage-victory': new URL('../assets/scenes/carthage-victory.png', import.meta.url).href,
+    'caesar-victory': new URL('../assets/scenes/caesar-victory.png', import.meta.url).href,
+    'gaul-victory': new URL('../assets/scenes/gaul-victory.png', import.meta.url).href,
     defeat: DEFEAT,
     // no war ends here yet
     surrender: DEFEAT,
   },
-  medalOrder: ['scouts-331bc', 'granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc', 'chaeronea-338bc', 'tyre-332bc', 'zama-202bc', 'ilipa-206bc', 'cannae-216bc', 'trebia-218bc', 'trasimene-217bc', 'metaurus-207bc', 'syracuse-213bc'],
-  campaignMedalOrder: ['alexander', 'darius', 'war:macedon', 'war:persia', 'rome', 'carthage'],
+  medalOrder: ['scouts-331bc', 'granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc', 'chaeronea-338bc', 'tyre-332bc', 'zama-202bc', 'ilipa-206bc', 'cannae-216bc', 'trebia-218bc', 'trasimene-217bc', 'metaurus-207bc', 'syracuse-213bc', 'bibracte-58bc'],
+  campaignMedalOrder: ['alexander', 'darius', 'war:macedon', 'war:persia', 'rome', 'carthage', 'caesar', 'gaul'],
 };
 
 /** The sheet of one Army style. */

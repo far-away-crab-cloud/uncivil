@@ -101,8 +101,13 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
   - Drawn and not used yet: Inuyama Castle (`places-2.png` in `sengoku/art/pixellab/raw/`), and portraits of Ankokuji Ekei and Shimazu Toyohisa (`portraits-4.png`).
   - Then a second campaign, of the shogunate itself, still a proposal: Osaka in winter (1614) and in summer (1615), Shimabara (1637-38), and its fall in the Boshin War, from Toba-Fushimi (1868) on.
   - STRATEGIES.md has what Japan's own books and formations add. Left for each of them: playing it through by hand, and looking at it on a phone.
-- [ ] **Next: Julius Caesar** and the end of the Republic. Which battles, and in how many campaigns, is still to be decided; sources first, and Caesar's own books are one side's story.
-  - Himself in command: Alesia (52 BC, besieged while besieging: the relief army of Acre), Dyrrhachium (48 BC, which he lost) and Pharsalus (48 BC). The other battles of Gaul are to be looked through.
+- [ ] **Caesar in Gaul** (`macedon/`, the era `gaul`). Done: the campaigns, his legionaries, and Bibracte (58 BC). Still to come, one by one, sources first:
+  - [ ] the Sabis (57 BC): the Nervii come out of the woods while the legions are building their camp. On the Selle near Saulzoir, as most now have it, and not the Sambre;
+  - [ ] Gergovia (52 BC), which Caesar lost, with muleteers dressed as cavalry;
+  - [ ] Alesia (52 BC), besieged while besieging: the relief army of Acre, and Vergasillaunus hidden behind a hill;
+  - [ ] perhaps Ariovistus (58 BC), in Alsace;
+  - [ ] the toga crab has the art of the war with Hannibal and words of its own (`crabGaul.ts`); a growling carnyx for the sounds.
+- [ ] **Caesar's Civil War**, the campaign after it: Dyrrhachium (48 BC, which he lost), Pharsalus (48 BC), Thapsus and Munda. His own books are one side's story.
   - Around him: Carrhae (53 BC, horse archers again), Philippi (42 BC) and Actium (31 BC).
   - In the civil war Romans fight Romans, so the two sides have to look clearly different.
   - The legionaries of Rome and Carthage are a start, but they are of 150 years earlier: what had changed by his time comes from the sources.

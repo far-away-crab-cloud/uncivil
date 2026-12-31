@@ -1,6 +1,8 @@
 // Who commanded whom: the army, corps and division of every unit, by battle id.
 
-import type { GameState, Point, Unit } from '../engine/types';
+import { sameMan } from '../engine/bonus';
+import { inPersonWith } from '../engine/history';
+import type { Character, GameState, Point, Unit } from '../engine/types';
 import { COMMANDS } from '@setting/scenario/chains';
 import { successors, type Command, type Succession } from './commandShape';
 
@@ -68,4 +70,16 @@ export function seatOf(state: GameState, c: Command): Unit | Point | null {
   // leave the division commanders their own units where there are enough to go round
   const divisions = c.under.map((d) => present(everyUnit(d))).filter((d) => d.length);
   return divisions.find((d) => d.length > 1)?.[1] ?? divisions[0]?.[0] ?? null;
+}
+
+/** The unit that a commander of `u` is with, if he is on the field: his own, or the one that the stars of his command are on. */
+export function standsWith(state: GameState, ch: Character, u: Unit): Unit | undefined {
+  const own = state.units.find((k) => k.id === ch.at || inPersonWith(state.scenario, k)?.id === ch.id);
+  if (own) return own;
+  if (ch.at) return undefined; // somewhere without a unit
+  for (const c of chainOver(state, u.id)) {
+    const seat = sameMan(leaderOf(state, c), ch.name) ? seatOf(state, c) : null;
+    if (seat && 'id' in seat) return seat as Unit;
+  }
+  return undefined;
 }

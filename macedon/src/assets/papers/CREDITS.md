@@ -1,6 +1,6 @@
 # Pictures on the scrolls
 
-All of these come from Wikimedia Commons, which lists them as public domain or CC0 (given to the public domain). They are cropped, reduced and turned gray for the game, which prints them as pixel art in a few inks (`src/ui/paperArt.ts`). Each has a `.txt` beside it that says what it shows and where it is used.
+All but the last two come from Wikimedia Commons, which lists them as public domain or CC0 (given to the public domain). They are cropped, reduced and turned gray for the game, which prints them as pixel art in a few inks (`src/ui/paperArt.ts`). Each has a `.txt` beside it that says what it shows and where it is used.
 
 | File | By | Status | Source |
 | --- | --- | --- | --- |
@@ -24,3 +24,5 @@ All of these come from Wikimedia Commons, which lists them as public domain or C
 | `ilipa.jpg` | John Leech, for The Comic History of Rome by Gilbert Abbott a Beckett, about 1850, p. 188 | Public domain | [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Comic_History_of_Rome_p_188_Considerate_Conduct_of_Scipio_Africanus.jpg>) |
 | `zama.jpg` | Cornelis Cort, after Giulio Romano, 1550 to 1578; Metropolitan Museum of Art | CC0 | [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:The_Battle_Between_Scipio_and_Hannibal_at_Zama_MET_DP874322.jpg>) |
 | `crab.jpg` | Ernst Haeckel, Kunstformen der Natur, 1904, plate 86 (Decapoda), cropped | Public domain | [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Haeckel_Decapoda.jpg>) |
+| `caesar-victory.jpg` | Made with PixelLab for this game | This game's own | `macedon/art/pixellab/raw/caesar-victory.png` |
+| `gaul-victory.jpg` | Made with PixelLab for this game | This game's own | `macedon/art/pixellab/raw/gaul-victory.png` |

@@ -75,6 +75,8 @@ const TRESTLE = 81;
 const CLIFFS = { rock: 84, clay: 88, boulders: 92, snow: 96 };
 /** How far the foot of a cliff stands out into the water, in pixels of a tile. */
 const CLIFF_FOOT = 7;
+/** A wagon in a ring of them (Scenario.wagonRing). Only a war's own tiles have one. */
+const WAGON = 151;
 const SCENERY = { lighthouse: 82, cotton: 83, tents: 150 };
 /** The row of the beach tiles that lies on the shoreline: below it they turn to grass. */
 const BEACH_LAND = 21;
@@ -680,7 +682,9 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         const same = (dx: number, dy: number) => at(x + dx, y + dy) === 'fort';
         const beside = same(-1, 0) || same(1, 0);
         const above = same(0, -1) || same(0, 1);
-        if (brick) {
+        if (state.scenario.wagonRing) {
+          tile(WAGON, x, y, 0, 1.1);
+        } else if (brick) {
           if (!inFort(x, y)) g.drawImage(brick, FORT_SIZE.w, fortRow, S, S, x * size, y * size, size, size);
         } else if (coast) {
           // a brick fort: earth inside, and a wall with a pale coping along every outer side

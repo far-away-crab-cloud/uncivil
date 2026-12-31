@@ -24,6 +24,7 @@ export const UNIT_LOOKS: Record<UnitType, UnitLook> = {
   garrison: { strikes: 'clash', far: 'arrows' },
   engine: { strikes: 'stone' },
   legion: { strikes: 'clash', far: 'arrows' },
+  cohort: { strikes: 'clash', far: 'arrows' },
   triarii: { strikes: 'clash' },
   warband: { strikes: 'clash' },
   slinger: { strikes: 'clash', far: 'arrows' },

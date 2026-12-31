@@ -150,8 +150,8 @@ import { hasChin, talkingAt } from '../ui/chins';
 import { cutOutMouth } from '../ui/cutoutMouth';
 import { CROP, makeNewspaper, makePortrait } from '../ui/portraits';
 import { shake } from '../ui/shake';
-import { getActionAlert, getPanelHidden, setPanelHidden, getOrdersFolded, setOrdersFolded, getBalanceTest, getCommanderOrders, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
-import { commandLine } from '../war/command';
+import { getActionAlert, getChainShown, getPanelHidden, setPanelHidden, getOrdersFolded, setOrdersFolded, getBalanceTest, getCommanderOrders, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
+import { commandLine, standsWith } from '../war/command';
 import { bonusFor, BONUS_EFFECT, commanderOf, PROMOTION_BONUS, standsFirm, chargeOf, isLeaderless } from '../engine/bonus';
 import { corpsLabel, corpsOf, makeCorpsFlag, type CorpsEntry } from '../ui/corps';
 import { labelVersion, setOwnSide } from '../ui/labelColors';
@@ -451,6 +451,8 @@ export class BattleScene extends Phaser.Scene {
   /** What they are together, such as a kind or a corps; nothing for a unit pointed at by itself. */
   private pointedWhat = '';
   private unitFlash: Phaser.GameObjects.Container | null = null;
+  /** The same box while it is there for the commander whose portrait is pointed at. */
+  private hisFlash: Phaser.GameObjects.Container | null = null;
   private stepped: string | null = null;
   /** While the computer plays: the unit in `stepped`, or the crab in `crabFocus`, stays in the side panel wherever the pointer and the units go. */
   private held = false;
@@ -609,6 +611,7 @@ export class BattleScene extends Phaser.Scene {
     this.listed = null;
     this.pointed = [];
     this.unitFlash = null;
+    this.hisFlash = null;
     this.stepped = null;
     this.held = false;
     this.stepBtns = [];
@@ -1067,13 +1070,30 @@ export class BattleScene extends Phaser.Scene {
     }).setDepth(245);
   }
 
-  /** A portrait in the side panel, its middle at (x, y), raised like a button: it opens the page of whoever it is. */
-  private portraitButton(picture: Phaser.GameObjects.GameObject[], x: number, y: number, who: () => Person) {
+  /** A portrait in the side panel, its middle at (x, y), raised like a button: it opens the page of whoever it is. While it is pointed at, the unit that he is with flashes on the map. */
+  private portraitButton(picture: Phaser.GameObjects.GameObject[], x: number, y: number, who: () => Person, unit?: () => Unit | undefined) {
     const [w, h] = [52, 64];
     const board = (piece: 'gold' | 'brown') => stretched(this, piece, x - w / 2, y - h / 2, w, h) ?? this.add.rectangle(x - w / 2, y - h / 2, w, h, piece === 'gold' ? 0xffd84a : 0x2f4f9e).setOrigin(0).setStrokeStyle(2, 0x101c44);
     const lit = board('gold').setVisible(false);
     const zone = this.add.zone(x, y, w, h).setInteractive({ useHandCursor: true }).setName('portrait button');
-    zone.on('pointerover', () => lit.setVisible(true)).on('pointerout', () => lit.setVisible(false));
+    const found = (on: boolean) => {
+      lit.setVisible(on);
+      const his = on ? unit?.() : undefined;
+      if (his) {
+        this.flashUnits([his]);
+        this.hisFlash = this.unitFlash;
+      } else if (this.hisFlash) {
+        // whatever flashed before goes on, unless something else has taken its place
+        if (this.hisFlash === this.unitFlash) this.flashUnits(this.steppedUnit() ? [this.steppedUnit()!] : this.keptUnits());
+        this.hisFlash = null;
+      }
+    };
+    zone.on('pointerover', () => found(true)).on('pointerout', () => found(false));
+    // the plate is cleared for another unit while the pointer is still on it
+    zone.once('destroy', () => {
+      if (this.hisFlash && this.hisFlash === this.unitFlash) this.flashUnits([]);
+      this.hisFlash = null;
+    });
     zone.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
       ev.stopPropagation(); // the unit stays selected
       this.showPerson(who());
@@ -4204,7 +4224,7 @@ export class BattleScene extends Phaser.Scene {
     this.chainLayer?.destroy();
     this.chainLayer = null;
     const u = this.chainUnit;
-    if (!u || !['idle', 'selected'].includes(this.mode)) return;
+    if (!u || !getChainShown() || !['idle', 'selected'].includes(this.mode)) return;
     this.chainLayer = drawChain(this, this.state, u, (u === this.selected && this.dest) || u).setDepth(7);
   }
 
@@ -4919,6 +4939,7 @@ export class BattleScene extends Phaser.Scene {
         this.voiceLabel?.setText(inWords(this.voiceLabelText()));
         this.tellTime();
         this.showOrders();
+        this.showChain();
       },
       end: () => this.askToEnd(),
       labels: () => labelKinds(this.ownSide, this.state),
@@ -5766,7 +5787,7 @@ export class BattleScene extends Phaser.Scene {
     this.portraitButton([makePortrait(this, ch, x + w - 23, y + 30, 54)], x + w - 23, y + 30, () => {
       const known = everyone().find((p) => p.character.id === ch.id);
       return known ?? { character: ch, tab: ch.side === 'neutral' ? 'people' : ch.side, years: '', wikipedia: null, about: [`${this.state.scenario.title}: ${ch.title}`], story: null };
-    });
+    }, () => standsWith(this.state, ch, u));
     if (corps) this.infoPlate.add(makeCorpsFlag(this, x + w + 3, y + 4, corps, 'right'));
     const tx = x - 2;
     const tw = w - 52;
@@ -5941,7 +5962,7 @@ export class BattleScene extends Phaser.Scene {
     if (!this.held || !this.stepped) return;
     if (!this.steppedUnit()) return this.letGo(); // it is gone
     const v = this.views.get(this.stepped);
-    if (v && !this.pointed.length) this.unitFlash?.setPosition(v.x - this.flashFrom.x, v.y - this.flashFrom.y);
+    if (v && !this.pointed.length && !this.hisFlash) this.unitFlash?.setPosition(v.x - this.flashFrom.x, v.y - this.flashFrom.y);
   }
 
   private letGo() {

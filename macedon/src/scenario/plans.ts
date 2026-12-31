@@ -1,6 +1,7 @@
 // The campaigns (src/war/campaigns.ts has what is asked of them): one for each side of each war, of the battles made so far.
 import type { Side } from '@core/engine/types';
 import { WAR, type Plan } from '@core/war/campaignShape';
+import { BIBRACTE } from './bibracte';
 import { ZAMA } from './zama';
 
 /** The year its battles are placed in time from: 338 BC, the year of Chaeronea. */
@@ -14,6 +15,12 @@ const HANNIBAL_SIDES = ZAMA.sides;
 
 const HANNIBAL_ENDING =
   'However your battle went, this is how the real war ended. Hannibal lost at Zama, and told Carthage to accept what was offered. It gave up its elephants, all but ten of its warships and everything outside Africa, and paid Rome for fifty years. Hannibal was driven out of Carthage seven years later and died in exile, by his own hand. Scipio died at about the same time, in a village, having quarreled with Rome as well.';
+
+/** What the two sides are called over the whole war in Gaul: it was not only the Helvetii. */
+const GALLIC_SIDES = { macedon: BIBRACTE.sides!.macedon!, persia: { ...BIBRACTE.sides!.persia!, name: 'Gallic', they: 'the Gauls', theirs: "the Gauls'", heads: 'Gauls', cause: 'Gallic army', brief: 'Gaul', letter: 'G', home: 'In Gaul' } };
+
+const GALLIC_ENDING =
+  'However your battle went, this is how the real war went on. The Helvetii were sent home. Caesar stayed in Gaul for eight years, and conquered all of it. Plutarch says that a million people were killed and a million more were made slaves. Nobody could count them, but it was a great many. Then the Senate told him to give up his army, and he brought it to Rome instead.';
 
 export const PLANS: Plan[] = [
   {
@@ -67,6 +74,32 @@ export const PLANS: Plan[] = [
     ending: HANNIBAL_ENDING,
   },
   {
+    id: 'caesar',
+    name: 'Purely Defensive',
+    army: "Caesar's Legions",
+    of: 'gaul',
+    numeral: '',
+    side: 'macedon',
+    sides: GALLIC_SIDES,
+    battles: ['bibracte-58bc'],
+    map: 'gaul',
+    about: 'Caesar in Gaul, from 58 BC. Lead his legions against the Helvetii, who are on their way to somewhere else. The other battles of the war are still to come.',
+    ending: GALLIC_ENDING,
+  },
+  {
+    id: 'gaul',
+    name: 'In Three Parts',
+    army: 'The Gauls',
+    of: 'gaul',
+    numeral: '',
+    side: 'persia',
+    sides: GALLIC_SIDES,
+    battles: ['bibracte-58bc'],
+    map: 'gaul',
+    about: 'Caesar in Gaul, from 58 BC. Lead the peoples whom he came to protect, and first the Helvetii, with their wagons and their families. The other battles of the war are still to come.',
+    ending: GALLIC_ENDING,
+  },
+  {
     id: WAR,
     name: 'The Whole War',
     army: 'The war for Asia',
@@ -80,4 +113,4 @@ export const PLANS: Plan[] = [
 ];
 
 /** The order of the campaigns when the whole war is played. */
-export const WAR_ORDER: Record<Side, string[]> = { macedon: ['alexander', 'rome'], persia: ['darius', 'carthage'] };
+export const WAR_ORDER: Record<Side, string[]> = { macedon: ['alexander', 'rome', 'caesar'], persia: ['darius', 'carthage', 'gaul'] };

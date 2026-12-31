@@ -46,6 +46,7 @@ describe.each(CRABS.map((c) => [c.CRAB_NAME, c] as const))('the %s', (_name, cra
 it('keeps bronze, heels and Alexander out of the senator\'s speeches, and the toga out of the bronze one\'s', () => {
   const said = (era: string) => JSON.stringify(Object.values(CRABS.find((c) => c.eras.includes(era))!));
   expect(said('hannibal')).not.toMatch(/bronze|hephaestus|talos|\bheels?\b|alexander|darius|persia/i);
+  expect(said('gaul')).not.toMatch(/hannibal|carthag|elephant|bronze|alexander/i);
   expect(said('asia')).not.toMatch(/\btoga|senator|consul has/i);
 });
 

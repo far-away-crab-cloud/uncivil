@@ -166,4 +166,19 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Right Wing', 'Mazaeus', 'p_syrians p_medes p_armenians p_cappadocians p_parthians p_hyrcanians p_albanians p_chariots4'),
     ]),
   ],
+  // Caesar 1.24 to 1.26 for the lines, and 1.25 for the Boii and Tulingi. Who had which legion he does not say: Labienus had two of them, and the
+  // hill above the enemy, on a march some days before (1.21)
+  'bibracte-58bc': [
+    army("Caesar's Army", 'Caesar', 'm_caesar m_cretans m_slingers', [
+      corps('Left of the Line', 'Officers of Caesar', 'm_seventh1 m_seventh2 m_seventh3 m_eighth1 m_eighth2 m_eighth3'),
+      corps('Right of the Line', 'Labienus', 'm_ninth1 m_ninth2 m_ninth3 m_tenth1 m_tenth2 m_tenth3'),
+      corps('On the Hilltop', 'Sextius Baculus', 'm_eleventh1 m_eleventh2 m_twelfth1 m_twelfth2'),
+      corps('Horse of the Gauls', 'Diviciacus', 'm_aedui m_gauls'),
+    ]),
+    army('Army of the Helvetii', 'Divico', 'p_divico p_nobles p_horse1 p_horse2 p_javelins', [
+      corps('The Helvetii', 'Divico', 'p_helvetii1 p_helvetii2 p_helvetii3 p_helvetii4 p_helvetii5 p_helvetii6 p_helvetii7 p_helvetii8'),
+      corps('At the Wagons', 'Horn blower', 'p_wagons1 p_wagons2 p_wagons3'),
+      corps('Boii and Tulingi', 'Chief of the Boii', 'p_boii1 p_boii2 p_tulingi p_boiilight'),
+    ]),
+  ],
 };
