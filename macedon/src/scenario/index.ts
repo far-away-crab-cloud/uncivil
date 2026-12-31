@@ -1,6 +1,7 @@
 // The battles of this war, in the order they were fought.
 import type { Scenario, Side } from '@core/engine/types';
 import { BIBRACTE } from './bibracte';
+import { SABIS } from './sabis';
 import { CANNAE } from './cannae';
 import { CHAERONEA } from './chaeronea';
 import { GAUGAMELA } from './gaugamela';
@@ -21,7 +22,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, SABIS];
 
 export const findBattle = (id: string): Scenario | undefined => [TUTORIAL, ...BATTLES].find((b) => b.id === id);
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -105,6 +106,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'Rome has owned the south coast of Gaul for sixty years, and has left the rest to the Gauls. Gaius Julius Caesar, consul last year, has it as his province, together with two others and a great many debts. The Helvetii, who live between the Alps and the Jura, want to move to the ocean. Caesar has kept them out of the province with a wall. They are going round it, and he has decided that this is a threat as well. He has raised two new legions, and has followed them for two weeks.',
     persia:
       'The Helvetii are shut in by the Rhine, the Jura and the lake of Geneva, with Germans over the river, and for two years they have been getting ready to leave. They have burned their towns and villages, and all the grain that they could not carry, so that nobody would think of going back. The new governor of the Roman province asked for two weeks to think about letting them through, and built a wall. They have gone round by the mountains instead. He is still behind them.',
+  },
+  [SABIS.id]: {
+    macedon:
+      'Caesar has spent the winter over the Alps, and has left his legions in Gaul, where nobody had invited them. In the north the Belgae took it badly. Their peoples swore to stand together, and Caesar raised two more legions and went to meet them. They ran short of food before he did, and went home, each to defend their own. He has taken them one at a time since. The Nervii are next, and have sent to tell him that they will not be sending anybody.',
+    persia:
+      'All the Belgae swore to stand together against Rome. They met, there was not enough to eat, and they all went home again. The Suessiones have given in, and the Bellovaci, and the Ambiani. The Nervii have told them what they think of that. With the Atrebates and the Viromandui they are waiting in the woods over the Sabis. The Aduatuci are on the way. Some Gauls who had been marching with Caesar came over in the night, and have told Boduognatus how his column goes: legion, carts, legion, carts.',
   },
   [ZAMA.id]: {
     macedon:

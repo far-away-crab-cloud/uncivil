@@ -32,5 +32,7 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   'zama-202bc': { macedon: [55, 75], persia: [45, 60] },
   'hydaspes-326bc': { macedon: [65, 80], persia: [45, 60] },
   // Caesar doesn't say what he lost at Bibracte, only that he stayed three days for the wounded and the dead (1.26). It was long and hard, he says
+  // nor at the Sabis, but in one legion hardly a centurion was unhurt (2.25)
+  'sabis-57bc': { macedon: [45, 62], persia: [40, 55] },
   'bibracte-58bc': { macedon: [50, 68], persia: [40, 55] },
 };

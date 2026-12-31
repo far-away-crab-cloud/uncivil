@@ -48,4 +48,7 @@ export const MANNERS: Record<string, Levels> = {
   // Divico at Bibracte, if he led there: the Helvetii took Caesar's turning aside for fear, and went up a hill at four legions; they fell back to their own in
   // good order, and fought at the wagons into the night (Gallic War 1.23 to 1.26). In the embassy he is all pride (1.13 to 1.14).
   divico: { sees: 2, timing: 3, courage: 4, tenacity: 5, odds: 2, patience: 3, losses: 4, reserve: 2, confidence: 4 },
+  // Boduognatus at the Sabis: kept a whole army still in the woods until the first carts were seen, let it go at one moment, and brought the Nervii in close order to the one place that
+  // was open. They held no one back, and did not give up (Gallic War 2.17 to 2.27).
+  boduognatus: { sees: 3, timing: 4, courage: 5, tenacity: 5, odds: 2, patience: 4, losses: 5, reserve: 1, confidence: 3 },
 };

@@ -101,8 +101,8 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
   - Drawn and not used yet: Inuyama Castle (`places-2.png` in `sengoku/art/pixellab/raw/`), and portraits of Ankokuji Ekei and Shimazu Toyohisa (`portraits-4.png`).
   - Then a second campaign, of the shogunate itself, still a proposal: Osaka in winter (1614) and in summer (1615), Shimabara (1637-38), and its fall in the Boshin War, from Toba-Fushimi (1868) on.
   - STRATEGIES.md has what Japan's own books and formations add. Left for each of them: playing it through by hand, and looking at it on a phone.
-- [ ] **Caesar in Gaul** (`macedon/`, the era `gaul`). Done: the campaigns, his legionaries, and Bibracte (58 BC). Still to come, one by one, sources first:
-  - [ ] the Sabis (57 BC): the Nervii come out of the woods while the legions are building their camp. On the Selle near Saulzoir, as most now have it, and not the Sambre;
+- [ ] **Caesar in Gaul** (`macedon/`, the era `gaul`). Done: the campaigns, his legionaries, Bibracte (58 BC) and the Sabis (57 BC). Not tried yet: a game of each by hand to its end. Still to come, one by one, sources first:
+  - A place for a general who can be deceived (`belief.ts`), to be talked about first: the quiet woods at the Sabis, if the battle began an hour earlier.
   - [ ] Gergovia (52 BC), which Caesar lost, with muleteers dressed as cavalry;
   - [ ] Alesia (52 BC), besieged while besieging: the relief army of Acre, and Vergasillaunus hidden behind a hill;
   - [ ] perhaps Ariovistus (58 BC), in Alsace;

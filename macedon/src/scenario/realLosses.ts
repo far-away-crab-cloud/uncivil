@@ -156,6 +156,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'No two ancient writers agree, and none of them was there. The Macedonian figures are believed to be low and the Persian ones far too high.',
   },
+  'sabis-57bc': {
+    strength: {
+      macedon: { text: 'not counted; eight legions, some 30,000 to 45,000 with the horse and the light troops', men: 40000 },
+      persia: { text: 'up to 75,000, as the Remi had told Caesar; probably fewer', men: 60000 },
+    },
+    losses: {
+      macedon: { total: 'not told' },
+      persia: { total: 'the greater part of the Nervii: of 60,000 not quite 500 could still carry weapons, as their old men told Caesar' },
+    },
+    note: 'All the numbers are from Caesar. The Nervii had enough men three years later to besiege a Roman camp, so the last one cannot be right.',
+  },
   'bibracte-58bc': {
     strength: {
       macedon: { text: 'not counted; six legions, perhaps 25,000 to 30,000, and 4,000 horse (Caesar)', men: 30000 },

@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.75.0
+
+- **New battle: the Sabis, 57 BC.** The second of Caesar in Gaul. The Belgae come over the river while his legions are still digging their camp. Four of the legions cannot act on turn 1, or fight back.
+- To win, the Belgae have to hold both the camp and the baggage. Hedges of thorns cut the hill in three, and no horse can cross them.
+- **An army that has taken all it needs cannot break** during the one turn that the enemy has to win it back. Before, an attack anywhere else could still break it, with the battle all but won.
+
 ## 2.74.0
 
 - **A new era: Caesar in Gaul.** Its first battle is Bibracte, 58 BC. The Helvetii are moving to the ocean with their families and all their wagons, and Gaius Julius Caesar has followed them for two weeks to protect everybody from them. Lead his six legions on a hillside, or lead Divico and the Helvetii up it.

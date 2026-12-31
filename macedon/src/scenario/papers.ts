@@ -484,6 +484,40 @@ export const PAPERS: Record<string, BattlePapers> = {
       persia: { file: 'ilipa', caption: 'General Scipio in Spain, three years earlier: he gives a prisoner back to the man she is to marry. John Leech, about 1850.' },
     },
   },
+  'sabis-57bc': {
+    place: 'The Sabis, in the country of the Nervii',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Sabis',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Caesar Has Not Been Surprised',
+        deck: 'He was digging at the time.',
+        text: 'Governor Gaius Julius Caesar informs the Senate that he has beaten the Nervii by the river Sabis. They came out of a wood while his men were building a camp. He asks that nobody call it a surprise. He took part in the battle himself, with a shield, and wishes it to be known that he will give the shield back. The Senate has voted fifteen days of thanksgiving, which is more than anybody has had before.',
+      },
+      persia: {
+        headline: 'The Nervii Have the Camp and the Carts',
+        deck: 'Forty jars of wine were poured into the river.',
+        text: 'The horsemen of the Treveri have come home and told everybody that Governor Caesar is beaten, and has lost his camp and all his baggage. For once they had it right. Chief Boduognatus says that the woods did most of it. The ditch that the Romans dug is a good one, and the Nervii will keep it.',
+      },
+    },
+    onTime: {
+      macedon: {
+        headline: 'All Eight Legions Are on the Hill',
+        deck: 'The camp has been finished.',
+        text: 'Governor Gaius Julius Caesar informs the Senate that the Nervii came up a hill at him while he was building a camp, and that he held it until his last two legions arrived. The camp now has all of its wall. The horsemen of the Treveri, who had told everybody that he was beaten, are asked to go round again.',
+      },
+    },
+    history: {
+      headline: 'Caesar Beats the Nervii at the Sabis',
+      deck: 'They came out of the woods while his legions were digging.',
+      text: 'In his second year in Gaul Caesar marched against the Belgae in the north. By a river called the Sabis six legions were building a camp when the Nervii, the Atrebates and the Viromandui came out of the woods on the other side, all at once. There was no time even for helmets. On the left the Ninth and Tenth Legions drove the Atrebates back over the river, and in the middle the Viromandui were beaten too. That left the camp open. The Nervii took it, and closed round the Twelfth and the Seventh. Caesar took a shield from one of his men and went to the front. Then the two legions behind the baggage arrived, and the Tenth came back from the other side. The Nervii fought on until hardly any were left.',
+      losses: 'Caesar does not say how many of his own men he lost. The old men of the Nervii told him that of 60,000 fighting men not quite 500 could still carry weapons, and of 600 in their council three were left. Three years later they besieged a Roman camp, so there must have been more. He let those who gave in keep their land.',
+    },
+    pictures: {
+      macedon: { file: 'caesar-victory', caption: 'The legions before the wagons of the Helvetii, a year earlier. Drawn for this game.' },
+      persia: { file: 'gaul-victory', caption: 'Gauls after a battle, with a horn and a boar. Drawn for this game.' },
+    },
+  },
   'bibracte-58bc': {
     place: 'Bibracte, in the country of the Aedui',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Bibracte',

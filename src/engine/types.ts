@@ -388,6 +388,8 @@ export interface Scenario {
   coast?: boolean;
   /** The wall on its map (`fort`) is a ring of wagons, drawn from the war's own tiles. Only for looks. */
   wagonRing?: boolean;
+  /** What is `wire` on its map is hedges of thorns, high enough to hide a man. Only for looks. */
+  thornHedges?: boolean;
   /** A sandbar: the ground is sand with a little grass on it, and what the legend calls a river is a wide salt marsh with reeds. */
   sandbar?: boolean;
   /** A battle in the desert: the ground is sand with a little grass on it, and the woods are palms. Only for looks. */
@@ -446,6 +448,8 @@ export interface Scenario {
   oldGive?: boolean;
   /** Fought before an attack from a hill did more damage to whoever stands lower beside it. */
   oldSlope?: boolean;
+  /** A replay from before an army that had taken all it needed could not break while the enemy had its turn to win it back. */
+  oldHeld?: boolean;
   /** A replay from before green and veteran units: a unit's own Nerve and a campaign's stars counted apart, and a raw army hit as hard as any. */
   oldQuality?: boolean;
   /** A replay from before a unit that was hemmed in surrendered: it fought on, or stood where it was. */
