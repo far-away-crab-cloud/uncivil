@@ -1,3 +1,4 @@
+import { tellAddress } from '../screenLink';
 import { PAPER_LOOK } from '@setting/ui/paperLook';
 import { toColumn, wayOut } from '../ui/wayOut';
 import * as Phaser from 'phaser';
@@ -42,6 +43,9 @@ export class NewspapersScene extends Phaser.Scene {
   /** Counts the times the list was drawn: what still arrives for an older one is thrown away. */
   private drawn = 0;
 
+  /** Puts the era that is shown into the page's address. */
+  private tell = () => {};
+
   constructor() {
     super('newspapers');
   }
@@ -50,6 +54,7 @@ export class NewspapersScene extends Phaser.Scene {
     this.shown = null;
     this.bar = null;
     this.reading = false;
+    this.tell = tellAddress(this, 'news');
     this.rows = this.all = archive();
     const phone = (this.phone = phoneScreen(this));
     this.box = phone ? { x: phone.left + 10, y: PHONE_TOP, w: phone.w - 20, h: PHONE_BOTTOM - PHONE_TOP } : { x: 30, y: 76, w: 1220, h: 568 };
@@ -105,6 +110,7 @@ export class NewspapersScene extends Phaser.Scene {
     const found = new Set(findBattles(typed, true).map((i) => BATTLES[i].id));
     this.rows = this.ofEra().filter((r) => !typed || (r.battle && found.has(r.battle)));
     this.fill(0);
+    this.tell();
   }
 
   /** The bar for as many rows as there are, and the rows from `top` on. */

@@ -5,9 +5,10 @@ import { ERAS as NAMED } from '@setting/scenario/eras';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 import { PLANS } from '@setting/scenario/plans';
 import { yearName, yearOf } from '../engine/clock';
-import { enterEra, sideIn } from '../engine/sides';
+import { enterEra, otherSide, sideIn } from '../engine/sides';
 import type { Side } from '../engine/types';
 import type { Person } from '@setting/scenario/people';
+import { offeredBattles } from './campaigns';
 import { getEra, setEra } from '../ui/settings';
 
 /** From the first battle to the last: "338-326 BC". */
@@ -41,6 +42,14 @@ export function enterShown(): void {
   const battle = eraShown() && BATTLES.find((b) => eraOf(b.id) === eraShown());
   if (battle) enterEra(battle.firstSide);
 }
+/** The sides of an era by the names that its battles on offer give them, the first side's before the other's. */
+export function sidesOf(era: string): string[] {
+  const battles = offeredBattles().filter((b) => eraOf(b.id) === era);
+  const first = battles[0]?.firstSide;
+  const names = (mine: boolean) => battles.flatMap((b) => [b.firstSide, otherSide(b.firstSide)].filter((s) => (s === first) === mine).map((s) => sideIn(b, s).name));
+  return [...new Set([...names(true), ...names(false)])];
+}
+
 /** Whoever plays in an era is shown it from then on, unless they want to see all. */
 export const playIn = (battle: string): void => {
   if (eraShown()) showEra(eraOf(battle));

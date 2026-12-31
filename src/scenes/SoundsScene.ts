@@ -2,6 +2,7 @@
 // or something that happens in a battle; on the right its sounds, each with a Play button and, where it is a recording with
 // more than one take, a button for each take. The first tab is the music (ShelfScene).
 
+import { tellAddress } from '../screenLink';
 import * as Phaser from 'phaser';
 import { listening } from '../audio/clips';
 import { music } from '../audio/music';
@@ -50,6 +51,7 @@ export class SoundsScene extends Phaser.Scene {
     this.list = [];
     this.side = [];
     this.all = soundings(eraShown());
+    tellAddress(this, 'sounds'); // another era starts the screen again
     this.picked = Math.min(this.picked, this.all.length - 1);
     const phone = phoneScreen(this);
     const box = phone ? { x: phone.left + 10, y: PHONE_TOP, w: phone.w - 20, h: PHONE_BOTTOM - PHONE_TOP } : { x: 30, y: 76, w: 1220, h: 568 };

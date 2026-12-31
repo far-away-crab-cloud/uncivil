@@ -5,6 +5,7 @@ import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { takeAskedBattle } from '../battleLink';
+import { takeAskedScreen } from '../screenLink';
 import { getCampaign, inMarch, marching, nextBattle, warStep } from '../campaign';
 import { planOf, WAR } from '../war/campaigns';
 import { notOffered } from '@setting/scenario/openPlans';
@@ -102,6 +103,12 @@ export class TitleScene extends Phaser.Scene {
 
   create(data?: { menu?: Column }) {
     this.asking = false;
+    // the address asked for a battle (a link from its page on the site), a screen of the Archives or a campaign: straight there. Nobody has
+    // to give a name for that: the game asks when they come to this menu, or start a battle (namedFirst)
+    const battle = takeAskedBattle();
+    if (battle) return void this.scene.start('select', { battle, open: true });
+    const linked = takeAskedScreen();
+    if (linked) return void this.scene.start(linked);
     showEraOf(getCampaign()?.plan ?? '');
     crabOf(eraShown());
     const phone = (this.phone = phoneScreen(this));
@@ -130,9 +137,6 @@ export class TitleScene extends Phaser.Scene {
     const panel = takeRequest();
     const known = currentProfile()?.id;
     void askWho(this, hold, free).then(() => {
-      // the address asked for a battle (a link from its page on the site): on to Select battle, with that battle open
-      const asked = takeAskedBattle();
-      if (asked) return this.scene.start('select', { battle: asked, open: true });
       if (currentProfile()?.id !== known) this.showMenu('main'); // with the name on it
       if (panel && known) openSaveMenu(this);
       else tellRuleNews(hold, free);

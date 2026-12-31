@@ -1,3 +1,4 @@
+import { takeShown, tellAddress } from '../screenLink';
 import { toColumn, wayOut } from '../ui/wayOut';
 import * as Phaser from 'phaser';
 import { withChoices } from '@setting/scenario/formationNames';
@@ -97,6 +98,8 @@ export class CampaignsScene extends Phaser.Scene {
   private sure = false;
   private optionsOpen: () => boolean = () => false;
   private openOptions = () => {};
+  /** Puts the campaign that is shown into the page's address. */
+  private tell = () => {};
 
   constructor() {
     super('campaigns');
@@ -114,6 +117,9 @@ export class CampaignsScene extends Phaser.Scene {
     this.lens = null;
     this.started = false;
     this.sure = false;
+    const linked = takeShown('campaigns')?.open;
+    if (linked) data = { plan: linked };
+    this.tell = tellAddress(this, 'campaigns', () => ({ open: this.picked === WAR ? null : this.picked }));
     this.opened = data?.opened ?? !!data?.plan;
     this.tab = data?.tab ?? 'map';
     this.listTop = null;
@@ -218,6 +224,7 @@ export class CampaignsScene extends Phaser.Scene {
   }
 
   private draw(phone: PhoneScreen | null) {
+    this.tell();
     for (const o of this.page) o.destroy();
     if (this.lens) this.cameras.remove(this.lens);
     this.lens = null;
