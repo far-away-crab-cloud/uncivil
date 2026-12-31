@@ -100,4 +100,24 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Reserve', 'Lavrov', 'a_guard a_horseguard a_guns4', [], { at: { x: 18, y: 6 } }),
     ], { at: { x: 16, y: 0 } }),
   ],
+  'waterloo-1815': [
+    army('Army of the North', 'Napoleon', '', [
+      corps('First Corps', "d'Erlon", 'f_quiot f_quiot2 f_donzelot f_donzelot2 f_marcognet f_durutte f_jacquinot f_guns2 f_guns3'),
+      corps('Second Corps', 'Reille', 'f_jerome f_soye f_foy f_foy2 f_bachelu f_pire f_guns1'),
+      corps('Sixth Corps', 'Lobau', 'f_simmer f_jeanin f_domon'),
+      corps('Cavalry Corps', 'Ney', 'f_milhaud f_kellermann f_guns5'),
+      corps('Imperial Guard', 'Cambronne', 'f_young f_grenadiers f_chasseurs f_lefebvre f_guyot f_guns4'),
+    ], { at: ['f_guns4'] }),
+    army('Allied Army', 'Wellington', '', [
+      corps('First Corps', 'Orange', 'a_macdonell a_byng a_maitland a_halkett a_kielmansegge a_ompteda a_baring a_nassau a_bylandt a_dutch a_guns1'),
+      corps('Second Corps', 'Hill', 'a_adam a_plat'),
+      corps('Reserve', 'Picton', 'a_kempt a_pack a_vincke a_lambert a_brunswick a_guns2'),
+      corps('Cavalry', 'Uxbridge', 'a_somerset a_ponsonby a_trip a_grant a_vivian a_guns3'),
+      army('Prussian Army', 'Blücher', '', [
+        corps('Fourth Corps', 'Bülow', 'p_losthin p_hiller p_horse p_guns p_hacke p_ryssel', [], { at: { x: 21, y: 8 } }),
+        corps('Second Corps', 'Pirch', 'p_tippelskirch p_krafft', [], { at: { x: 21, y: 11 } }),
+        corps('First Corps', 'Zieten', 'p_steinmetz p_roder', [], { at: { x: 21, y: 4 } }),
+      ], { at: { x: 21, y: 10 } }),
+    ], { at: ['a_maitland'] }),
+  ],
 };

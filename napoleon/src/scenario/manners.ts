@@ -22,6 +22,9 @@ export const MANNERS: Record<string, Levels> = {
   // He never wanted the battle, gave few orders in it, and left the field the next night with an army that he could still use. He knew that waiting was the
   // better weapon. At Austerlitz he had been right, and had not been asked.
   kutuzov: { sees: 4, timing: 2, courage: 2, tenacity: 5, odds: 4, patience: 5, losses: 4, reserve: 3, confidence: 1 },
+  // He chose the ground a year before, stood behind the hill, spent his reserves a battalion at a time and was at every place where it was going wrong. He did not
+  // attack until the evening, and he had not beaten Napoleon before, so he waited for the Prussians.
+  wellington: { sees: 4, timing: 4, courage: 4, tenacity: 5, odds: 4, patience: 5, losses: 4, reserve: 4, confidence: 1 },
   // He had won before he began, as he and those about him saw it: he sent three columns off the heights to get around an enemy whom they
   // took to be retreating (Stutterheim, Langeron). The battle was his to order, whatever General Kutuzov thought.
   tsar: { sees: 1, timing: 1, courage: 3, tenacity: 2, odds: 2, patience: 3, losses: 5, reserve: 1, confidence: 4 },

@@ -1301,6 +1301,19 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | General Raevsky | Raevsky's redoubt | -15% damage taken | Borodino |
 | Ataman Platov | Around the back | +1 move | Borodino |
 | General Kutaisov | Until they sit on the cannon | +1 artillery range | Borodino |
+| Emperor Napoleon | The Emperor's daughters | +1 artillery range | Waterloo |
+| Marshal Ney | Five horses in one day | +15% damage dealt | Waterloo |
+| General d'Erlon | Straight up the hill | +15% damage dealt | Waterloo |
+| General Lobau | My sheep is a lion | -15% damage taken | Waterloo |
+| General Cambronne | One word | -15% damage taken | Waterloo |
+| The Duke of Wellington | On the other side of the hill | -15% damage taken | Waterloo |
+| Lord Uxbridge | At a gallop | +15% damage dealt | Waterloo |
+| General Picton | Umbrella and top hat | +15% damage dealt | Waterloo |
+| General Ponsonby | Does not stop | +15% damage dealt | Waterloo |
+| Colonel Macdonell | Shuts the gate | -15% damage taken | Waterloo |
+| Major Baring | To the last cartridge | -15% damage taken | Waterloo |
+| Marshal Blücher | Marshal Forwards | +1 move | Waterloo |
+| General Bülow | By way of Plancenoit | +15% damage dealt | Waterloo |
 
 Nobody can deceive Napoleon when the computer leads his army: a unit that is ready to give ground looks to him as tough as it is.
 
@@ -1314,6 +1327,7 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 | Austerlitz | Allied | 14 | Allied | French: hold Pratzeberg and Stare Vinohrady; Allied: take Vienna road or Schlapanitz | French 20%, Allied 20% |
 | Friedland | Russian | 11 | Russian | French: take Friedland; Russian: hold Posthenen and Heinrichsdorf | French 20%, Russian 20% |
 | Borodino | French | 12 | Russian | French: hold Great Redoubt and The flèches; Russian: take  | French 20%, Russian 20% |
+| Waterloo | French | 13 | Allied | French: hold Mont-Saint-Jean and La Haye Sainte; Allied: take  | French 20%, Allied 20% |
 
 **Rivoli.** The Austrians have to hold both Rivoli and Osteria at once. The cliffs beside the gorge stop everybody, but can be fired over. Masséna comes on turn 3, Lusignan behind the French on turn 5, and Rey behind him on turn 8. The French army cannot break until all of its men have come.
 
@@ -1324,6 +1338,8 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 **Friedland.** The French need only the town. The Russians have to hold both Posthenen and Heinrichsdorf at once, or keep the town until dark. The mill stream can be crossed only at the bridge and the fords. The Emperor comes with Ney on turn 5, and Victor on turn 6. Neither army can break until all of its men have come. After that the Russians can, even while the town is at 20/20.
 
 **Borodino.** The French have to hold both the Great Redoubt and the flèches at once. The Kolocha can be crossed only at the bridge and the fords, and the ravine of the Semyonovka slows everybody down like a ford. Neither army can break until all of its men have come. Only the guns of the French Guard are in the battle.
+
+**Waterloo.** The French have to hold both La Haye Sainte and Mont-Saint-Jean at once before dark. The Prussians come from the east on turns 8, 9, 10 and 11. The Allies cannot break until all of them have come; the French can break at any time.
 
 **Austerlitz.** Fog until turn 2: fire from more than 1 tile away does 35% less. The French have to hold both ends of the Pratzen heights at once. The Allies need only one of their two places. Davout's men come up the road from Vienna on turns 3 and 4.
 
@@ -1337,6 +1353,7 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 | Austerlitz | Morand's Brigade (+1); Thiébault's Brigade (+1); Grenadiers and Chasseurs of the Guard (+1); Horse of the Guard (+2); Preobrazhensky Guards (+1); Semenovsky and Izmailovsky Guards (+1); Horse Guards (+2); Friant's Men (Heudelet) (+1); Friant's Men (Lochet) (+1); Friant's Men (Kister) (+1) | Jurczek's Brigade (−1) |
 | Friedland | Sénarmont's Battery (+1) | – |
 | Borodino | Morand's Division (+1); The Guard's Twelve-Pounders (+1); Compans's First Line (+1); Friant's Division (+1) | Neverovsky's Division (−1) |
+| Waterloo | Foy's First Brigade (+1); Foy's Second Brigade (+1); Bachelu's Division (+1); Quiot's First Brigade (+1); Quiot's Second Brigade (+1); Donzelot's First Brigade (+1); Donzelot's Second Brigade (+1); Marcognet's Division (+1); Milhaud's Cuirassiers (+1); Kellermann's Cuirassiers (+1); Light Horse of the Guard (+1); Heavy Horse of the Guard (+1); Grenadiers of the Old Guard (+2); Chasseurs of the Old Guard (+2); Horse Guns of the Guard (+1); Baring's German Riflemen (+1); Byng's Foot Guards (+1); Maitland's Foot Guards (+1); Kempt's Brigade and the 95th Rifles (+1) | Kielmansegge's Hanoverians (−1); Bylandt's Dutch and Belgians (−1); Best's and Vincke's Hanoverians (−1); Trip's Dutch Carabiniers (−1); Brunswickers (−1); Chassé's Dutch and Belgians (−1); Hiller's Brigade (−1); Ryssel's Brigade (−1) |
 
 # The Crusades
 

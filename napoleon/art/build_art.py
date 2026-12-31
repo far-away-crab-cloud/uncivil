@@ -80,7 +80,8 @@ def silhouettes():
 # Small printed sheets, 66x48, four to a row, in the order of PAPER in napoleon/src/ui/frontPictures.ts.
 NOTICES = [('france', 'drummer'), ('france', 'fusilier'), ('france', 'guardsman'), ('france', 'cuirassier'), ('france', 'fieldgun'), ('france', 'colors'), ('france', 'wounded'), ('france', 'tent'),
            ('allies', 'fusilier'), ('allies', 'cossack'), ('allies', 'fieldgun'), ('allies', 'colors'), ('austria', 'fusilier'), ('austria', 'colors'), ('austria', 'hussar'), ('austria', 'drummer'),
-           ('egypt', 'cuirassier'), ('egypt', 'cossack'), ('egypt', 'drummer'), ('egypt', 'guardsman'), ('egypt', 'colors'), ('egypt', 'boat')]
+           ('egypt', 'cuirassier'), ('egypt', 'cossack'), ('egypt', 'drummer'), ('egypt', 'guardsman'), ('egypt', 'colors'), ('egypt', 'boat'),
+           ('britain', 'fusilier'), ('britain', 'guardsman'), ('britain', 'dragoon'), ('britain', 'colors'), ('prussia', 'fusilier'), ('prussia', 'colors')]
 PAPER, PRINT, INK = (236, 226, 200, 255), (206, 194, 164, 255), (48, 40, 34, 255)
 
 
@@ -183,7 +184,7 @@ def flags():
 
 # ---- the medals -----------------------------------------------------------------------------------------------------------
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle or a campaign to a column.
-RIBBONS = {'rivoli': ((40, 130, 80), (244, 238, 222)), 'pyramids': ((222, 176, 84), (30, 60, 150)), 'marengo': ((112, 60, 130), (244, 238, 222)), 'borodino': ((90, 90, 96), (190, 36, 48)), 'friedland': ((40, 110, 150), (240, 210, 110)), 'austerlitz': ((190, 36, 48), (244, 238, 222)), 'napoleon': ((30, 60, 150), (240, 196, 60)), 'coalition': ((240, 150, 40), (36, 30, 30))}
+RIBBONS = {'rivoli': ((40, 130, 80), (244, 238, 222)), 'pyramids': ((222, 176, 84), (30, 60, 150)), 'marengo': ((112, 60, 130), (244, 238, 222)), 'waterloo': ((170, 30, 50), (40, 60, 130)), 'borodino': ((90, 90, 96), (190, 36, 48)), 'friedland': ((40, 110, 150), (240, 210, 110)), 'austerlitz': ((190, 36, 48), (244, 238, 222)), 'napoleon': ((30, 60, 150), (240, 196, 60)), 'coalition': ((240, 150, 40), (36, 30, 30))}
 
 
 def medal(what, metal, size=(44, 64)):
@@ -236,6 +237,15 @@ def medal(what, metal, size=(44, 64)):
         for x in (cx - 2, cx + 2):
             d.line((x, cy + 7, x, cy + 11), fill=dark)
             d.line((x, cy + 11, x + 2, cy + 11), fill=dark)
+    elif what == 'waterloo':
+        # the lion on its mound
+        d.polygon([(cx - 12, cy + 11), (cx, cy - 4), (cx + 12, cy + 11)], fill=dark)
+        d.rectangle((cx - 4, cy - 7, cx + 4, cy - 4), fill=light, outline=dark)
+        d.rectangle((cx - 5, cy - 11, cx + 3, cy - 9), fill=dark)
+        d.ellipse((cx + 1, cy - 14, cx + 6, cy - 9), fill=dark)
+        for x in (cx - 5, cx + 3):
+            d.line((x, cy - 9, x, cy - 7), fill=dark)
+        d.line((cx - 5, cy - 11, cx - 8, cy - 13), fill=dark)
     elif what == 'borodino':
         # three arrowheads, one behind another
         for y in (-9, -2, 5):
@@ -268,7 +278,7 @@ def medal(what, metal, size=(44, 64)):
     return im
 
 
-BATTLE_MEDALS = ['rivoli', 'pyramids', 'marengo', 'austerlitz', 'friedland', 'borodino']
+BATTLE_MEDALS = ['rivoli', 'pyramids', 'marengo', 'austerlitz', 'friedland', 'borodino', 'waterloo']
 
 
 def medals():

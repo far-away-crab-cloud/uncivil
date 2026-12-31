@@ -12,6 +12,8 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   'friedland-1807': { france: [62, 76], allies: [40, 54] },
   // The French lost 28,000 to 42,000 of some 110,000 who fought at Borodino, and the Russians 40,000 to 53,000 of some 122,000
   'borodino-1812': { france: [56, 70], allies: [48, 62] },
+  // The French lost some 25,000 of 73,000 at Waterloo, and the Allies 22,000 to 24,000 of some 110,000
+  'waterloo-1815': { france: [48, 62], allies: [58, 72] },
   // The French lost some 9,000 of 73,000 at Austerlitz, and the Allies a third or more of 85,000
   'austerlitz-1805': { france: [60, 78], allies: [50, 66] },
 };

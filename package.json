@@ -2,7 +2,7 @@
   "name": "uncivil",
   "private": true,
   "license": "SEE LICENSE IN NOTICE",
-  "version": "2.66.0",
+  "version": "2.67.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,7 +19,7 @@
     "balance:ancient": "tsx --tsconfig tsconfig.macedon.json scripts/balance.ts",
     "tournament": "tsx scripts/tournament.ts",
     "balance:crusades": "tsx --tsconfig tsconfig.game.json scripts/balance.ts 40 montgisard,hattin,jerusalem,acre,arsuf,jaffa",
-    "balance:napoleon": "tsx --tsconfig tsconfig.game.json scripts/balance.ts 40 rivoli,pyramids,marengo,austerlitz,friedland,borodino",
+    "balance:napoleon": "tsx --tsconfig tsconfig.game.json scripts/balance.ts 40 rivoli,pyramids,marengo,austerlitz,friedland,borodino,waterloo",
     "lint": "oxlint --type-aware"
   },
   "dependencies": {

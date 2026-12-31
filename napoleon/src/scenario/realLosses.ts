@@ -46,6 +46,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Some seventy generals were killed or wounded. Both sides said that they had won.',
   },
+  'waterloo-1815': {
+    strength: {
+      france: { text: 'about 73,000, with some 250 guns', men: 73000 },
+      allies: { text: "68,000 to 74,000 of Wellington's with some 150 guns, and up to 50,000 Prussians by evening", men: 118000 },
+    },
+    losses: {
+      france: { total: '24,000 to 26,000 killed and wounded, and some thousands taken' },
+      allies: { total: "22,000 to 24,000: 15,000 to 17,000 of Wellington's, and about 7,000 Prussians" },
+    },
+    note: 'Nearly 50,000 men and many thousands of horses lay on some two and a half square miles.',
+  },
   'marengo-1800': {
     strength: {
       france: { text: '22,000 at first, and 28,000 to 30,000 in the evening, with 33 guns', men: 28000 },

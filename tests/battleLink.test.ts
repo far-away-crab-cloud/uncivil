@@ -22,7 +22,7 @@ describe('the address that opens a battle', () => {
   it('opens nothing for no battle, one that the game does not have, or one that is put away', () => {
     expect(askedBattle('')).toBeNull();
     expect(askedBattle('?battle=')).toBeNull();
-    expect(askedBattle('?battle=waterloo')).toBeNull();
+    expect(askedBattle('?battle=no-such-battle')).toBeNull();
     expect(askedBattle('?battles=gettysburg')).toBeNull();
     for (const b of away) expect(askedBattle(battleLink(b.title)), b.title).toBeNull();
   });

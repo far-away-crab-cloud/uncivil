@@ -6,8 +6,9 @@ import { FRIEDLAND } from './friedland';
 import { MARENGO } from './marengo';
 import { PYRAMIDS } from './pyramids';
 import { RIVOLI } from './rivoli';
+import { WATERLOO } from './waterloo';
 
-export const BATTLES: Scenario[] = [RIVOLI, PYRAMIDS, MARENGO, AUSTERLITZ, FRIEDLAND, BORODINO];
+export const BATTLES: Scenario[] = [RIVOLI, PYRAMIDS, MARENGO, AUSTERLITZ, FRIEDLAND, BORODINO, WATERLOO];
 
 export const findBattle = (id: string): Scenario | undefined => BATTLES.find((b) => b.id === id);
 
@@ -42,6 +43,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       "The friendship of Tilsit lasted five years. The Tsar went on buying English sugar, and in June 1812 the Emperor Napoleon crossed the Niemen with some half a million men, of whom about half were French. He meant to win one great battle near the border and be home for the autumn. There was no battle. The Russians went back, and burned what they could not carry. The horses died first. Now the army is a third of what it was, and between it and Moscow there are, at last, some Russians who are not leaving.",
     allies:
       "All summer the Russian army has gone backward. It was the right thing to do, and General Barclay, who did it, is the most hated man in the country for it. So the Tsar has sent old General Kutuzov, whom he cannot stand, because everybody asked for him. General Kutuzov has looked at the map and gone on going backward. But one cannot give up Moscow without a battle. He has stopped at a village called Borodino, and the men have put on clean shirts.",
+  },
+  [WATERLOO.id]: {
+    france:
+      "Russia was the end of it, but it took two more years. In 1814 the Allies were in Paris, and the Emperor Napoleon was given the island of Elba, with an army of a thousand men and a flag with bees on it. He put up street lamps and was bored. In March 1815 he went home. The King sent regiments to arrest him, and one after another they changed sides. Marshal Ney, who had promised an iron cage, did too. Now the Emperor has crossed into Belgium with the last army that France can give him, and has beaten the Prussians at Ligny.",
+    allies:
+      "The great men of Europe were in Vienna, dancing, and dividing up what the Emperor Napoleon had left, when they heard that he had come back for it. They all promised armies. Two were there in time: Marshal Blücher's Prussians, and the Duke of Wellington's, which is made up of whatever was at hand. On Thursday the Duke was at a ball in Brussels when he was told that the French were over the border. On Friday the Prussians were beaten at Ligny. They have gone back to the north, instead of home to the east. It is the most important thing that anybody does all week.",
   },
   [AUSTERLITZ.id]: {
     france:

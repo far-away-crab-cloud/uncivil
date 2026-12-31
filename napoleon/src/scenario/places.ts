@@ -8,6 +8,7 @@ const M = 'marengo-1800';
 const A = 'austerlitz-1805';
 const F = 'friedland-1807';
 const B = 'borodino-1812';
+const W = 'waterloo-1815';
 const PLACES: { id: string; name: string; labels?: string[]; where: string; about: string; page: string; own: boolean; on: string }[] = [
   { id: 'rivoli', name: 'Rivoli', labels: ['Rivoli', 'Trambasore Heights'], where: 'Between Lake Garda and the Adige, north-west of Verona', on: R,
     about: 'A village on a plateau like an amphitheater, with the hills as the seats. The French put up a column here in 1807, and the Austrians knocked it down again in 1814. The Rue de Rivoli in Paris is named for it, and a good many shops on it for that street.', page: 'Rivoli_Veronese', own: true },
@@ -39,6 +40,12 @@ const PLACES: { id: string; name: string; labels?: string[]; where: string; abou
     about: 'The Russians call it the Raevsky battery. It had some eighteen guns in it. It was open at the back, which is how the cavalry got in. Prince Bagration was buried there in 1839, beside a tall monument.', page: 'Battle_of_Borodino', own: false },
   { id: 'fleches', name: 'The flèches', labels: ['The flèches', 'Semyonovskaya'], where: 'A mile south of the redoubt', on: B,
     about: 'Three earthworks shaped like arrowheads, dug in a hurry in loose soil. They were taken and lost so often that the sources do not agree how many times. A convent stands there now.', page: 'Bagration_flèches', own: true },
+  { id: 'hougoumont', name: 'Hougoumont', where: 'In front of the right of the ridge', on: W,
+    about: 'A small country house with a farm, a chapel, a garden wall and an orchard. It was attacked all day, and was meant only to keep the English busy. It kept a French corps busy instead. The haystacks and the house burned. The rest is still there, and so is the gate.', page: 'Hougoumont', own: true },
+  { id: 'la-haye-sainte', name: 'La Haye Sainte', where: 'On the Brussels road, just below the ridge', on: W,
+    about: 'A farm with a white wall and a barn, whose door had been burned for firewood the night before. Major Baring\'s riflemen had to stop the hole up with the dead. It is still a farm, and still belongs to somebody.', page: 'La_Haye_Sainte', own: true },
+  { id: 'plancenoit', name: 'Plancenoit', labels: ['Plancenoit', 'Paris Wood'], where: 'Behind the French right', on: W,
+    about: 'A village around a church on a small hill. The Prussians and the Young Guard took it from each other some five times, house by house and grave by grave. Whoever has it can see the road by which the French would have to leave.', page: 'Plancenoit', own: true },
   { id: 'pratzen-heights', name: 'Pratzen Heights', labels: ['Pratzen Heights', 'Pratzeberg', 'Stare Vinohrady', 'Pratzen'], where: 'In Moravia, now in the Czech Republic, south-east of Brno', on: A,
     about: 'A long bare ridge of plowed clay, with a summit at each end and the village of Pratzen in the dip between them. The Emperor Napoleon held it two days before the battle, and left it. A chapel on the southern summit, the Mound of Peace, has stood there since 1912 for the dead of all three armies.', page: 'Prace_(Brno-Country_District)', own: false },
   { id: 'goldbach', name: 'Goldbach', where: 'It runs south in front of the French line to the ponds', on: A,
@@ -77,5 +84,5 @@ export function everyPlace(): Place[] {
 export const captionOf = (p: Place): string => p.name;
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { [R]: 'rivoli', [P]: 'pyramids', [M]: 'marengo', [F]: 'friedland', [B]: 'great-redoubt', [A]: 'pratzen-heights' };
+const FACE: Record<string, string> = { [R]: 'rivoli', [P]: 'pyramids', [M]: 'marengo', [F]: 'friedland', [B]: 'great-redoubt', [W]: 'la-haye-sainte', [A]: 'pratzen-heights' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
