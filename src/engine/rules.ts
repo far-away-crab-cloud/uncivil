@@ -1,7 +1,7 @@
 import { NEWS } from '@setting/scenario/news';
 import { BAYONET, isOut, resupply, spendVolley, withOrdnance } from './ammo';
 import { ATTACK_BONUS, careerFactor, chargeOf, DEFEND_BONUS, hasBonus, moveOf, standsFirm } from './bonus';
-import { veteranFactor } from './veterans';
+import { qualityWith, veteranFactor } from './veterans';
 import { GIVE_CUT, giveGround, givesTo, gotAway, hasMorale, leadNews, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
 import { beginErrand, marchErrands } from './errand';
 import { angleAsItStands, angleDamage, angleOf, faceAll, faceAtFirst, guardsFace, meetAttack, meetsPikes } from './facing';
@@ -60,7 +60,8 @@ export function parseMap(scenario: Scenario): Terrain[][] {
   });
 }
 
-function makeUnit(spec: UnitSpec): Unit {
+function makeUnit(spec: UnitSpec, scenario: Scenario): Unit {
+  const quality = qualityWith(scenario, spec);
   return {
     id: spec.id,
     side: spec.side,
@@ -71,6 +72,7 @@ function makeUnit(spec: UnitSpec): Unit {
     y: spec.y,
     hp: spec.hp ?? 100,
     start: spec.hp ?? 100,
+    ...(quality && { quality }),
     ...(spec.under && { under: spec.under }),
     ...(spec.carries && { carries: spec.carries }),
     ...(spec.people && { people: spec.people }),
@@ -108,7 +110,7 @@ export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[]
   for (const spec of [...scenario.units, ...extra]) {
     // a campaign's bonus unit may have been given a place that somebody already has
     const spot = unitAt(state, spec.x, spec.y) && freeTileNear(state, spec.x, spec.y, spec.type);
-    const u = makeUnit({ ...spec, ...spot });
+    const u = makeUnit({ ...spec, ...spot }, scenario);
     state.units.push(u);
     if (inLine(u, scenario)) state.fielded[u.side] += u.hp;
   }
@@ -299,7 +301,7 @@ export const ADVANCED_RULES = [
     id: 'veterans',
     name: 'Veteran brigades',
     campaign: true,
-    help: 'A brigade that fights in more than one battle earns a veteran star each time it comes through a battle after dealing real damage, up to three. The first star adds 5% to the damage it deals, with the second it fires back 10% harder, and with the third it takes 5% less damage. A brigade that is destroyed loses its stars.',
+    help: 'A brigade that fights in more than one battle gets better each time it comes through a battle after dealing real damage: its quality goes up by 1, to Veteran +3 at most. Each step adds 1 to its Nerve. From +1 it deals 5% more damage, from +2 it also fires back 10% harder, and at +3 it also takes 5% less damage. A brigade that is destroyed loses what it earned.',
   },
   {
     id: 'attrition',
@@ -1279,7 +1281,7 @@ export function endTurn(state: GameState): TurnStartInfo {
       if (getUnit(state, spec.id)) continue;
       const spot = freeTileNear(state, spec.x, spec.y, spec.type);
       if (!spot) continue;
-      const u = makeUnit({ ...spec, x: spot.x, y: spot.y });
+      const u = makeUnit({ ...spec, x: spot.x, y: spot.y }, state.scenario);
       state.units.push(u);
       faceAtFirst(state, u);
       if (inLine(u, sc)) state.fielded[u.side] += u.hp;
@@ -1519,7 +1521,7 @@ export function previewArrival(state: GameState, specs: UnitSpec[]): Unit[] {
   const ghosts: Unit[] = [];
   for (const spec of specs) {
     const spot = freeTileNear({ ...state, units: [...state.units, ...ghosts] }, spec.x, spec.y, spec.type);
-    if (spot) ghosts.push(makeUnit({ ...spec, ...spot }));
+    if (spot) ghosts.push(makeUnit({ ...spec, ...spot }, state.scenario));
   }
   return ghosts;
 }

@@ -54,8 +54,8 @@ describe('RULES.md and the game', () => {
     expect(TERRAIN[e.on].defense).toBe(e.stars);
     const [a, d] = [s.units.find((u) => u.side === s.active)!, s.units.find((u) => u.side !== s.active)!];
     const from = 10 + (e.far ? 2 : 1);
-    Object.assign(a, { type: e.a, x: from, y: 6, hp: e.hp, facing: 'w', began: { x: from + (e.more ? 3 : 0), y: 6 } });
-    Object.assign(d, { type: e.d, x: 10, y: 6, hp: 100, facing: 'e' });
+    Object.assign(a, { type: e.a, x: from, y: 6, hp: e.hp, facing: 'w', quality: 0, began: { x: from + (e.more ? 3 : 0), y: 6 } });
+    Object.assign(d, { type: e.d, x: 10, y: 6, hp: 100, facing: 'e', quality: 0 });
     s.units = [a, d];
     s.sky = { ...s.sky!, weather: 'clear' };
     // average luck is between the 4 and the 5 of 0 to 9

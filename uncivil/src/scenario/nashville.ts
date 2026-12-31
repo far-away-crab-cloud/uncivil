@@ -64,6 +64,11 @@ export const NASHVILLE: Scenario = {
     { text: 'Lunette', x: 18, y: 6 },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the black regiments were nearly all in their first battle, and the Texans had been Cleburne's
+    u_morgan: -1, u_thompson: -1, c_houghton: 1,
+  },
   chief: { union: 'thomas', confederate: 'hood' },
   turnLimit: 14,
   turnLimitWinner: 'confederate',

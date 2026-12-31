@@ -6,7 +6,7 @@ import { FIRM, nerveReplies } from '../engine/morale';
 import type { Character, GameState, Side, UnitSpec } from '../engine/types';
 import type { VeteranNews } from '../campaign';
 import { menSaid } from './men';
-import { lineageOf, STAR_GIVES, veteranStars } from '../engine/veterans';
+import { lineageOf, QUALITY_MOST, qualityAtFirst, qualityName, qualityOf, qualityWith, stepGives } from '../engine/veterans';
 import { whyUnder } from '../ui/unitRow';
 import { COMMANDS, everyUnit, leaderOf, type Command } from './command';
 import { personOf } from '@setting/scenario/leaders';
@@ -24,16 +24,17 @@ export type TreeRow =
       state: string;
       /** On the field, still to come (or never came), or lost. */
       fate: 'here' | 'coming' | 'lost' | 'away';
+      /** How good it is for its kind, from -3 to 3 (veterans.ts). */
       veteran: number;
       /** What is special about it: why it is below full strength, or that it stands firm. */
       notes: string[];
       /** How many men it really had, about: "(approx 1,100 men)"; after the battle "(approx 550 of 1,100 men)", by the health it lost. */
       men: string;
-      /** The veteran star that this battle won it, or the stars that it cost. */
+      /** The step up that it earned in this battle of a campaign, or that what it had earned is lost. */
       news: { text: string; good: boolean } | null;
     };
 
-/** One side's units under their commanders, whoever has the higher rank first. A commander's own units come before those of the officers under them. `ended`: the battle is over, so each unit says how it came out of it, and here is what it did to the veteran stars. `reader`: the side whose player reads it, who is not told of what is secret. */
+/** One side's units under their commanders, whoever has the higher rank first. A commander's own units come before those of the officers under them. `ended`: the battle is over, so each unit says how it came out of it, and here is what it did to the veterans. `reader`: the side whose player reads it, who is not told of what is secret. */
 export function armyTree(state: GameState, side: Side, ended: VeteranNews[] | null = null, reader: Side | null = null): TreeRow[] {
   const sc = state.scenario;
   const comes = new Map<string, number>();
@@ -64,10 +65,11 @@ export function armyTree(state: GameState, side: Side, ended: VeteranNews[] | nu
     const under = whyUnder(state, live ?? { start: u.hp, under: u.under, type: u.type, side });
     if (under) notes.push(under);
     if (live && hasRule(state, 'reprisal') && standsFirm(state, live)) notes.push(!nerveReplies(state) ? 'Stands firm: fires back at all' : state.scenario.oldLead ? `Stands firm: +${FIRM} Nerve` : 'Stands firm');
-    const had = veteranStars(state, u);
+    const now = live ? qualityOf(live) : qualityWith(sc, u);
     const change = fate === 'coming' ? undefined : ended?.find((v) => v.lineage === lineageOf(u));
-    const news = !change ? null : change.stars ? { text: `Gained a veteran star: ${STAR_GIVES[change.stars - 1]}`, good: true } : { text: `Lost its ${had > 1 ? `${had} veteran stars` : 'veteran star'}`, good: false };
-    rows.push({ kind: 'unit', depth, unit: u, person: personNamed(sc, side, u.leader)?.character ?? null, state: health, fate, veteran: change ? change.stars : had, notes, news, men });
+    const next = change ? Math.min(QUALITY_MOST, qualityAtFirst(sc, u) + change.stars) : now;
+    const news = !change ? null : change.stars ? { text: `Quality up to ${qualityName(next)}: ${stepGives(next)}`, good: true } : { text: 'What it had earned in the campaign is lost', good: false };
+    rows.push({ kind: 'unit', depth, unit: u, person: personNamed(sc, side, u.leader)?.character ?? null, state: health, fate, veteran: next, notes, news, men });
   };
   const walk = (list: Command[], depth: number) => {
     // sort keeps those of one rank in the order of the battle's list

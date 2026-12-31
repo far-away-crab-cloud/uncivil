@@ -86,6 +86,11 @@ export const AUSTERLITZ: Scenario = {
     { text: 'Satschan pond', aka: ['the ponds'], x: 7.5, y: 14, area: [[2, 14, 9, 14, 'w']] },
   ],
   firstSide: 'allies',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Friant's men came some 70 miles in two days, and went straight into the fight
+    f_heudelet: 1, f_lochet: 1, f_kister: 1,
+  },
   // the plan was Weyrother's and the wish to fight the Tsar's: Kutuzov had the command and did not use it (Danilevsky, Langeron)
   chief: { france: 'napoleon', allies: 'tsar' },
   // 40 minutes a turn, from the march of the columns at seven to dark, soon after four

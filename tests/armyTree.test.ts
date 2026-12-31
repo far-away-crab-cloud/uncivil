@@ -48,15 +48,14 @@ describe('the Units tab', () => {
     expect(unitsOf(armyTree(s, 'confederate', [])).map((r) => r.state)).toContain('1% left');
   });
 
-  it('says which veteran stars were gained and lost', () => {
+  it('says who got better in a campaign, and who was lost', () => {
     const s = battle('antietam-1862');
     const brigade = s.units.find((u) => u.name.startsWith('Iron Brigade'))!;
     const k = lineageOf(brigade)!;
-    s.scenario = { ...s.scenario, veterans: { [k]: 2 } };
     const row = (stars?: number) => unitsOf(armyTree(s, 'union', stars === undefined ? [] : [{ lineage: k, stars }])).find((r) => r.unit.id === brigade.id)!;
     expect(row()).toMatchObject({ veteran: 2, news: null });
-    expect(row(3)).toMatchObject({ veteran: 3, news: { text: 'Gained a veteran star: takes 5% less damage', good: true } });
+    expect(row(1)).toMatchObject({ veteran: 3, news: { text: 'Quality up to Veteran +3: takes 5% less damage', good: true } });
     s.units = s.units.filter((u) => u !== brigade);
-    expect(row(0)).toMatchObject({ veteran: 0, state: 'Eliminated', news: { text: 'Lost its 2 veteran stars', good: false } });
+    expect(row(0)).toMatchObject({ state: 'Eliminated', news: { text: 'What it had earned in the campaign is lost', good: false } });
   });
 });

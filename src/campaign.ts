@@ -3,7 +3,7 @@
 import { hasPlayed, own } from './profiles';
 import { dueTurn, GAME_NEWS, ruleList, rulesNow, type AdvancedRule } from './engine/rules';
 import type { GameState, Scenario, Side, UnitSpec, WinReason } from './engine/types';
-import { lineageOf, MAX_STARS, STAR_DAMAGE } from './engine/veterans';
+import { lineageOf, MAX_STARS, QUALITY_MOST, qualityAtFirst, qualityWith, STAR_DAMAGE } from './engine/veterans';
 import { BATTLES } from '@setting/scenario/index';
 import { battlesFor, planOf, PLANS, WAR, WAR_ORDER, whenFought } from './war/campaigns';
 import { notOffered } from '@setting/scenario/openPlans';
@@ -46,7 +46,7 @@ export interface Campaign {
 export interface VeteranNews {
   /** Lineage: the side, a colon and the brigade's name. */
   lineage: string;
-  /** Stars now; 0 when the brigade was destroyed and lost the ones it had. */
+  /** How many steps up it has earned by now; 0 when the brigade was destroyed and lost them. */
   stars: number;
 }
 
@@ -273,7 +273,7 @@ export const campaignRule = (c: Campaign, rule: AdvancedRule): boolean => c.adva
  * Note how a battle of the campaign ended, and what it did to the veterans. `state` is the battle
  * as it ended. The battle fought last can be fought again as if the first time had not happened. An older one fought
  * again only changes its result: its brigades have been through other battles since.
- * Returns the veteran stars that it won and cost.
+ * Returns the steps of quality that it won and cost.
  */
 export function recordBattle(id: string, result: BattleRecord, state?: GameState): VeteranNews[] {
   const campaign = getCampaign();
@@ -327,6 +327,7 @@ function updateVeterans(c: Campaign, state: GameState): VeteranNews[] {
     const k = lineageOf({ side: u.side, name: u.name, type: u.type });
     if (k) dealt.set(k, (dealt.get(k) ?? 0) + (state.dealt[u.id] ?? 0));
   }
+  const start = new Map([...state.scenario.units, ...state.scenario.reinforcements.flatMap((r) => r.units)].map((u) => [lineageOf(u), qualityAtFirst(state.scenario, u)]));
   for (const k of lineagesIn(state.scenario, state)) {
     if (!RECURRING.has(k)) continue;
     const had = c.veterans[k] ?? 0;
@@ -334,12 +335,18 @@ function updateVeterans(c: Campaign, state: GameState): VeteranNews[] {
     if (done === undefined) {
       if (had) news.push({ lineage: k, stars: 0 });
       delete c.veterans[k];
-    } else if (done >= STAR_DAMAGE && had < MAX_STARS) {
+    } else if (done >= STAR_DAMAGE && had < MAX_STARS && (start.get(k) ?? 0) + had < QUALITY_MOST) {
       c.veterans[k] = had + 1;
       news.push({ lineage: k, stars: had + 1 });
     }
   }
   return news;
+}
+
+/** How good a brigade that has earned something is in a battle it fights in, with that. */
+export function qualityIn(battle: Scenario, lineage: string, stars: number): number {
+  const u = [...battle.units, ...battle.reinforcements.flatMap((r) => r.units)].find((v) => lineageOf(v) === lineage);
+  return u ? qualityWith({ ...battle, veterans: { [lineage]: stars } }, u) : stars;
 }
 
 /** The veterans that fight in a battle, with their stars. */

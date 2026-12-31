@@ -72,6 +72,11 @@ export const TRASIMENE = dressed({
     { text: "Hannibal's hill", x: 19.6, y: 3.6, area: [[18, 3, 21, 6, 'h']] },
   ],
   firstSide: 'persia',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the Libyans had been with Hannibal through Spain and over the Alps
+    p_libyans1: 1, p_libyans2: 1,
+  },
   chief: { macedon: 'flaminius', persia: 'hannibal' },
   turnLimit: LAST,
   // from dawn, for nearly three hours (Livy 22.6)

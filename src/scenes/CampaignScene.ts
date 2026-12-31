@@ -3,8 +3,9 @@ import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { getAdvanced, watchRules } from '../ui/settings';
-import { battlesOf, calendarNote, campaignEdge, campaignOf, campaignRule, endCampaign, getCampaign, inMarch, lastFought, lockedBy, marching, nextPlan, planSide, LOSS_POINTS, nextBattle, openBattles, pointsFor, theaterOf, standing, veteransIn, victories, warSoFar, warStep, WIN_POINTS, type Campaign } from '../campaign';
-import { lineageName, STAR_GIVES } from '../engine/veterans';
+import { battlesOf, calendarNote, campaignEdge, campaignOf, campaignRule, endCampaign, getCampaign, inMarch, lastFought, lockedBy, marching, nextPlan, planSide, LOSS_POINTS, nextBattle, openBattles, pointsFor, qualityIn, theaterOf, standing, veteransIn, victories, warSoFar, warStep, WIN_POINTS, type Campaign } from '../campaign';
+import { battleById } from '@setting/scenario';
+import { lineageName, qualityName, stepGives } from '../engine/veterans';
 import { changesGame, wholePercent } from '../engine/rules';
 import type { Scenario, Side, WinReason } from '../engine/types';
 import { planOf, WAR, WAR_ORDER } from '../war/campaigns';
@@ -69,20 +70,21 @@ const historyNote = (b: NamesSides & { id: string }, winner: Side): string => {
 };
 
 /**
- * The veterans, for the story before a battle: stars won and lost in the battle before, and who brings stars to
+ * The veterans, for the story before a battle: who got better and who was lost in the battle before, and who brings what they earned to
  * this one. Only the player's side, or both when the computer plays both. Empty without the rule.
  */
 function veteranNote(c: Campaign, next: Scenario): string {
   if (!campaignRule(c, 'veterans')) return '';
   const mine = (k: string) => !c.side || k.startsWith(c.side + ':');
-  const label = (k: string, stars: number) => `${c.side ? '' : `${SIDE_COLORS[k.split(':')[0] as Side].name} `}${lineageName(k)}${stars ? ' ' + '★'.repeat(stars) : ''}`;
+  const label = (k: string) => `${c.side ? '' : `${SIDE_COLORS[k.split(':')[0] as Side].name} `}${lineageName(k)}`;
   const parts: string[] = [];
-  const earned = c.veteranNews.filter((v) => v.stars && mine(v.lineage));
+  const fought = battleById(c.order.at(-1) ?? next.id);
+  const earned = c.veteranNews.filter((v) => v.stars && mine(v.lineage)).map((v) => ({ ...v, now: qualityIn(fought, v.lineage, v.stars) }));
   const lost = c.veteranNews.filter((v) => !v.stars && mine(v.lineage));
-  if (earned.length) parts.push(`New veteran stars: ${earned.map((v) => `${label(v.lineage, v.stars)} (${STAR_GIVES[v.stars - 1]})`).join(', ')}.`);
-  if (lost.length) parts.push(`Destroyed, and their stars lost: ${lost.map((v) => label(v.lineage, 0)).join(', ')}.`);
+  if (earned.length) parts.push(`Better than before: ${earned.map((v) => `${label(v.lineage)}, ${qualityName(v.now)} (${stepGives(v.now)})`).join('; ')}.`);
+  if (lost.length) parts.push(`Destroyed, and what they had earned is lost: ${lost.map((v) => label(v.lineage)).join(', ')}.`);
   const here = Object.entries(veteransIn(c, next)).filter(([k]) => mine(k));
-  if (here.length) parts.push(`Veterans in this battle: ${here.map(([k, n]) => label(k, n)).join(', ')}.`);
+  if (here.length) parts.push(`They bring their experience to this battle: ${here.map(([k, n]) => `${label(k)}, ${qualityName(qualityIn(next, k, n))}`).join('; ')}.`);
   return parts.join(' ');
 }
 

@@ -9,7 +9,6 @@ import { TYRE } from '@setting/scenario/tyre';
 import { HITS } from '@setting/units';
 import { powerOf } from '@core/engine/hits';
 import { computeDamage, createGame, STANDARD_RULES } from '@core/engine/rules';
-import { lineageOf } from '@core/engine/veterans';
 import { GAUGAMELA } from '@setting/scenario/gaugamela';
 import { EVERY, every, IN_BATTLE, inBattle, TABLES } from './rulebook';
 
@@ -25,6 +24,9 @@ function span(heading: string): [number, number] {
   return [from, from + end];
 }
 
+/** With nobody better or worse than the rest of their kind, so that the numbers of a kind are what is compared. */
+const PLAIN = { ...GAUGAMELA, quality: Object.fromEntries(GAUGAMELA.units.map((u) => [u.id, 0])) };
+
 describe('The ancient part of RULES.md and the game', () => {
   if (process.env.UPDATE_RULES) {
     for (const [heading, table] of Object.entries(TABLES)) rules = rules.slice(0, span(heading)[0]) + table() + rules.slice(span(heading)[1]);
@@ -34,7 +36,7 @@ describe('The ancient part of RULES.md and the game', () => {
     expect(rules.slice(...span(heading)).split('\n')).toEqual(TABLES[heading]().split('\n'));
   });
   it.each(IN_BATTLE.map((e) => [`${e.a} on ${e.d}: ${e.why}`, e] as const))('agree on the example of %s', (_, e) => {
-    const s = createGame({ ...GAUGAMELA, characters: [], advanced: [...STANDARD_RULES] }, 1);
+    const s = createGame({ ...PLAIN, characters: [], advanced: [...STANDARD_RULES] }, 1);
     s.terrain = s.terrain.map((row) => row.map(() => (e.stars ? ('woods' as const) : ('plain' as const))));
     if (e.stars) expect(TERRAIN.woods.defense).toBe(e.stars);
     const [a, d] = [s.units.find((u) => u.side === 'macedon')!, s.units.find((u) => u.side === 'persia')!];
@@ -55,7 +57,7 @@ describe('The ancient part of RULES.md and the game', () => {
     const [mine, theirs] = GAUGAMELA.units.filter((u) => u.side === 'macedon' && !u.name.includes('Greek'));
     const foe = GAUGAMELA.units.find((u) => u.side === 'persia')!;
     const led = { id: 'led', side: far ? foe.side : mine.side, name: 'Somebody Else', title: '', units: [far ? foe.id : mine.id], bonus: { kind: far ? ('defend' as const) : ('attack' as const), name: '' } };
-    const s = createGame({ ...GAUGAMELA, characters: [led as (typeof GAUGAMELA.characters)[number]], advanced: [...STANDARD_RULES, 'flanking'], veterans: { [lineageOf(far ? foe : mine)!]: far ? 3 : 1 } }, 1);
+    const s = createGame({ ...PLAIN, quality: { ...PLAIN.quality, [far ? foe.id : mine.id]: far ? 3 : 1 }, characters: [led as (typeof GAUGAMELA.characters)[number]], advanced: [...STANDARD_RULES, 'flanking'] }, 1);
     s.terrain = s.terrain.map((row) => row.map(() => (far ? ('woods' as const) : ('plain' as const))));
     s.sky = { ...s.sky!, weather: far ? 'rain' : 'clear' };
     s.difficulty = 'easy';
@@ -77,7 +79,7 @@ describe('The ancient part of RULES.md and the game', () => {
   });
   it('agree that power goes down in steps of 20%, but by tenths in a replay from before 1.24.0', () => {
     const hits = (oldPower?: true) => {
-      const s = createGame({ ...GAUGAMELA, characters: [], advanced: [...STANDARD_RULES], oldPower }, 1);
+      const s = createGame({ ...PLAIN, characters: [], advanced: [...STANDARD_RULES], oldPower }, 1);
       s.terrain = s.terrain.map((row) => row.map(() => 'plain' as const));
       const [a, d] = [s.units.find((u) => u.side === 'macedon')!, s.units.find((u) => u.side === 'persia')!];
       Object.assign(a, { type: 'legion', x: 11, y: 6, facing: 'w', began: { x: 11, y: 6 } });
@@ -92,7 +94,7 @@ describe('The ancient part of RULES.md and the game', () => {
   });
   it('agree that a star of cover does as much for a unit that has little health left, but not in a replay from before 1.23.0', () => {
     const hit = (hp: number, oldCover?: true) => {
-      const s = createGame({ ...GAUGAMELA, characters: [], advanced: [...STANDARD_RULES], oldCover }, 1);
+      const s = createGame({ ...PLAIN, characters: [], advanced: [...STANDARD_RULES], oldCover }, 1);
       s.terrain = s.terrain.map((row) => row.map(() => 'woods' as const));
       const [a, d] = [s.units.find((u) => u.side === 'macedon')!, s.units.find((u) => u.side === 'persia')!];
       Object.assign(a, { type: 'legion', x: 11, y: 6, hp: 100, facing: 'w', began: { x: 11, y: 6 } });

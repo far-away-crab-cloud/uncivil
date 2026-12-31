@@ -86,6 +86,11 @@ export const WILDERNESS: Scenario = {
     { text: 'Unfinished railroad', aka: ['the railroad bed'], x: 4, y: 13, area: [[0, 13, 12, 13]] },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the Iron Brigade had other regiments and many new men in it by now, and broke here for the first time. Custer's Wolverines and Rosser's Laurel Brigade had a name for themselves
+    u_cutler: 1, u_custer: 1, c_rosser: 1,
+  },
   chief: { union: 'grant', confederate: 'relee' },
   turnLimit: 16,
   turnLimitWinner: 'union',

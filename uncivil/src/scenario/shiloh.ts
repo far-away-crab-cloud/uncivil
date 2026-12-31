@@ -68,6 +68,11 @@ export const SHILOH: Scenario = {
   // the camps of Grant's army, from the church to the landing; just where each tent stood is a guess
   scenery: tents([3, 6], [4, 9], [7, 9], [7, 6], [8, 10], [11, 10], [11, 9], [15, 5], [13, 4], [12, 2], [10, 3], [15, 2]),
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Sherman's and Prentiss's divisions were new regiments, some with their muskets for a few days only. Bragg's corps had been drilled on the Gulf, but had not fought
+    u_mcdowell: -1, u_buckland: -1, u_hildebrand: -1, u_stuart: -1, u_peabody: -1, u_miller: -1, c_gladden: -1, c_chalmers: -1, c_jackson: -1, c_anderson: -1, c_gibson: -1, c_pond: -1,
+  },
   chief: { union: 'grant', confederate: 'asjohnston' },
   turnLimit: 14,
   turnLimitWinner: 'union',

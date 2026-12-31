@@ -84,6 +84,11 @@ export const FIVE_FORKS: Scenario = {
     { text: 'Dinwiddie Court House', aka: ['Dinwiddie'], x: 10.5, y: 14, area: [[10, 14, 11, 14]] },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the Wolverines, whom Custer had led, and what was left of the Iron Brigade among drafted men
+    u_stagg: 1, u_kellogg: 1,
+  },
   chief: { union: 'sheridan', confederate: 'pickett' },
   turnLimit: 14,
   turnLimitWinner: 'confederate',

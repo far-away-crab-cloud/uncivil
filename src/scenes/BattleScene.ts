@@ -112,7 +112,7 @@ import { putBattleAside } from '../profiles';
 import { battleAsSaved, ordersAt, Player, Recorder, turnsOf, type Replay, type StepKind } from '../replay';
 import { keepReplay, replayOk } from '../replays';
 import { watchReplay } from './resume';
-import { veteranStars } from '../engine/veterans';
+import { qualityOf } from '../engine/veterans';
 import { fallSaid, type Fall } from '../engine/fall';
 import { loadChosenSets } from '../ui/figures';
 import { GIVE_CUT, givesTo, gotAway, moraleForecast, nerveReplies, runs } from '../engine/morale';
@@ -4057,7 +4057,7 @@ export class BattleScene extends Phaser.Scene {
     const commands = !this.player && this.controllers[this.state.active] === 'human';
     for (const u of this.state.units) {
       const mine = u.side === this.state.active;
-      const v = makeUnitCounter(this, this.tells(u) ? u : { ...u, yields: undefined }, mine, corpsOf(this.state).byUnit.get(u.id), commands && (getActionAlert() || this.alerted) && awaitsOrders(this.state, u), veteranStars(this.state, u), isKeyUnit(this.state, u), spent(this.state, u), hasRule(this.state, 'reprisal') && standsFirm(this.state, u), volleysLeft(this.state, u));
+      const v = makeUnitCounter(this, this.tells(u) ? u : { ...u, yields: undefined }, mine, corpsOf(this.state).byUnit.get(u.id), commands && (getActionAlert() || this.alerted) && awaitsOrders(this.state, u), qualityOf(u), isKeyUnit(this.state, u), spent(this.state, u), hasRule(this.state, 'reprisal') && standsFirm(this.state, u), volleysLeft(this.state, u));
       // its army's commander is with it in person: a crown on top of its head, clear of the face, unless the figure wears one already
       if (inPersonWith(this.state.scenario, u) && !wearsCrown(u.type, u.people ?? u.side)) {
         const figure = v.list[0];

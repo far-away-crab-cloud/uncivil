@@ -1,10 +1,11 @@
 // The table of what a unit can do, in the side panel: movement, health, range, moving and attacking in one
-// turn, Nerve, veteran stars, ammunition, notes.
+// turn, Nerve, quality, ammunition, notes.
 
 import type * as Phaser from 'phaser';
 import { STAR_GIVES } from '../engine/veterans';
 import { TOUGH } from '../engine/hits';
 import { notesThatFit, type UnitRow } from './unitRow';
+import { drawQuality } from './qualitySign';
 import { INK, INK_NUM, lettering } from './theme';
 
 const URL_ = new URL('../assets/ui/attributes.png', import.meta.url).href;
@@ -34,7 +35,7 @@ const COLUMNS: Heading[] = [
   { of: 'range', letter: 'R', name: 'Range', short: 'how many tiles away it can attack', means: 'Range: how many tiles away it can attack', w: 36, frame: 2 },
   { of: 'both', letter: 'A+', name: 'Move and attack', short: 'whether it can do both in the same turn', means: 'Attack move: whether it can move and then attack in the same turn', w: 36, frame: 3 },
   { of: 'nerve', letter: 'N', name: 'Nerve', short: 'times in 10 it holds when it is hit hard', means: 'Nerve, from 1 to 9: how many times in 10 it holds when one attack takes a fifth of its health. The number in brackets is its commander\'s, and is lost when the commander leaves the field', w: 40, frame: 5, hits: true },
-  { of: 'veteran', letter: '★', name: 'Veteran stars', short: 'earned in the battles of a campaign, 3 at most', means: `Veterans: stars earned in earlier battles of a campaign. ★ ${STAR_GIVES[0]}, ★★ also ${STAR_GIVES[1]}, ★★★ also ${STAR_GIVES[2]}`, w: 36, frame: 4 },
+  { of: 'veteran', letter: '±', name: 'Quality', short: 'green, regular or veteran, from −3 to +3', means: `Quality: how good it is for its kind, from −3 for the greenest to +3 for the best there were. Each step is 1 Nerve. From +1 also ${STAR_GIVES[0]}, from +2 ${STAR_GIVES[1]}, at +3 ${STAR_GIVES[2]}. Veterans get better in a campaign`, w: 36, frame: 4 },
   { of: 'supply', letter: 'A', name: 'Ammunition', short: 'how many times it can fire, where that is counted', means: 'Ammunition left. ∞ means it cannot run out in this battle', w: 38, frame: 5 },
 ];
 /** What a war with base damage, armor and toughness has besides. */
@@ -144,12 +145,19 @@ export function drawUnitTable(scene: Phaser.Scene, into: Phaser.GameObjects.Cont
       if (said === '∞') value.setFontFamily('sans-serif').setFontSize(24).setY(top + HEAD - 2); // the pixel letters have only a dot for it
       value.setScale(Math.min(1, (cw - 6) / Math.max(1, value.width)));
       const zone = scene.add.zone(cx, top, cw, columns).setOrigin(0).setInteractive().setName(`heading ${c.of}`);
-      explain(zone, medical(c) ? MEDICAL : c.of === 'nerve' && row.nerveNow ? `${row.nerveNow}.\n${c.means}` : (c.of === 'melee' || c.of === 'ranged') && row.powerNow?.[c.of] ? `${row.powerNow[c.of]}.\n${c.means}` : c.means);
+      explain(zone, medical(c) ? MEDICAL : c.of === 'nerve' && row.nerveNow ? `${row.nerveNow}.\n${c.means}` : c.of === 'veteran' && row.veteranNow ? `${row.veteranNow}.\n${c.means}` : (c.of === 'melee' || c.of === 'ranged') && row.powerNow?.[c.of] ? `${row.powerNow[c.of]}.\n${c.means}` : c.means);
       // yes and no are a green check mark and a red X
       const answer = said;
       if (c.of === 'both' && (answer === 'Y' || answer === 'N') && scene.textures.exists(KEY)) {
         value.setVisible(false);
         into.add(scene.add.image(Math.round(mid), top + HEAD + 13, KEY, FRAME[answer]).setScale(0.62).setTint(answer === 'Y' ? 0x2e7d32 : 0xb3261e).setName(answer === 'Y' ? 'yes' : 'no'));
+      }
+      if (c.of === 'veteran' && row.veteranNow) {
+        // the sign that is on its counter, and how far it goes
+        const sign = scene.add.graphics().setName('quality');
+        value.setX(mid + 9);
+        drawQuality(sign, Math.round(mid - 8), top + HEAD + 13, Number(row.veteran.replace('−', '-')));
+        into.add(sign);
       }
       into.add([picture, value, zone]);
       cx += cw;

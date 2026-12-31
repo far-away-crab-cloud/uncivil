@@ -68,6 +68,11 @@ export const CHATTANOOGA: Scenario = {
     { text: 'Rossville Gap', x: 16, y: 14 },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // not Lee's Texas Brigade, but the Texans of Cleburne's division, who were nearly as well known
+    c_smith: 1,
+  },
   chief: { union: 'grant', confederate: 'bragg' },
   turnLimit: 14,
   turnLimitWinner: 'confederate',

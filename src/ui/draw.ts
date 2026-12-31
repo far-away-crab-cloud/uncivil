@@ -1,5 +1,7 @@
 // Draws what is on the map: counters, flags and arrows. The ground itself is in mapart.ts.
 
+import { can } from '../engine/kinds';
+import { drawQuality } from './qualitySign';
 import * as Phaser from 'phaser';
 import { displayHp, type Arrival } from '../engine/rules';
 import type { GameState, Side, Unit } from '../engine/types';
@@ -118,11 +120,11 @@ export type CorpsMark = { color: number; mark: string };
 
 /**
  * A unit on the map in the chosen style. `grayIfActed` takes its colors once it has acted; `ready` puts a gold ! on its
- * upper left corner while it waits for orders. `stars`: its veteran stars, along the bottom.
+ * upper left corner while it waits for orders. `quality`: how good it is for its kind, a chevron at the bottom.
  * `volleys`: what it has left under the Ammunition rule, marked once it is down to its last.
  * `spent`: it does not fire back again this turn (rules.ts). `firm`: it stands firm under its general, a shield.
  */
-export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true, corps?: CorpsMark, ready = false, stars = 0, key = false, spent = false, firm = false, volleys: number | null = null): Phaser.GameObjects.Container {
+export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true, corps?: CorpsMark, ready = false, quality = 0, key = false, spent = false, firm = false, volleys: number | null = null): Phaser.GameObjects.Container {
   const c = styleOf(u.people ?? u.side) === 'traditional' ? makeTraditionalUnit(scene, u, grayIfActed) : makeModernUnit(scene, u, grayIfActed);
   if (u.stunned || u.shaken) {
     // dazed: three small stars over its head
@@ -218,13 +220,10 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
     if (!volleys) g.lineStyle(2, 0x1a1a1a, 1).lineBetween(11, -7, 21, 4).lineBetween(21, -7, 11, 4);
     c.add(g);
   }
-  if (stars) {
-    // along the bottom, or over the strength if that is there: on a counter over its symbol too
-    const g = scene.add.graphics({ y: displayHp(u) === 10 ? 0 : styleOf(u.people ?? u.side) === 'traditional' ? -35 : -18 });
-    const w = stars * 6 + 3;
-    g.fillStyle(0x1a1a1a, 0.9).fillRoundedRect(-w / 2, 15, w, 8, 2);
-    g.fillStyle(0xffd23c, 1);
-    for (let i = 0; i < stars; i++) g.fillPoints(starPoints((i - (stars - 1) / 2) * 6, 19.2, 3.6), true);
+  if (quality && !can(u.type, 'noncombatant')) {
+    // at the bottom, or over the strength if that is there: on a counter over its symbol too
+    const g = scene.add.graphics().setName('quality');
+    drawQuality(g, 0, displayHp(u) === 10 ? 15 : styleOf(u.people ?? u.side) === 'traditional' ? -18 : 2, quality);
     c.add(g);
   }
   if (corps) c.add(makeCorpsFlag(scene, 22, -15, corps, 'right').setName(CORPS).setVisible(false));

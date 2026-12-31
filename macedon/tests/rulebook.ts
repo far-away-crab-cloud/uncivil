@@ -7,7 +7,7 @@ import { HIT_LUCK, hitOf, openHit, powerOf, versusSaid } from '@core/engine/hits
 import { CAVALRY_ANGLE, FRONT_CUT, REAR_DAMAGE, SIDE_DAMAGE } from '@core/engine/facing';
 import { HITS as DIFFICULTY } from '@core/engine/difficulty';
 import { CHARGE_RUN, CHARGE_SPENT, FLANK_BONUS, parseMap } from '@core/engine/rules';
-import { VETERAN_BONUS, VETERAN_COVER } from '@core/engine/veterans';
+import { qualityAtFirst, VETERAN_BONUS, VETERAN_COVER } from '@core/engine/veterans';
 import { WEATHER } from '@core/engine/weather';
 import { sideIn } from '@core/engine/sides';
 import type { Scenario, Side, Terrain, UnitType } from '@core/engine/types';
@@ -124,7 +124,7 @@ export function every(way: keyof typeof EVERY, luck: number = EVERY[way].luck): 
     ['Charge', far ? 1 : 1 + by.charge!, far ? 'none: only for an attack on the next tile' : `${who}, from ${CHARGE_RUN} tiles or more away`],
     ['Direction', far ? 1 : 1 + SIDE_DAMAGE * CAVALRY_ANGLE, far ? 'none: only for an attack on the next tile' : `cavalry at the side of the ${whom}, who have turned to another enemy`],
     ['Commanders', far ? DEFEND_BONUS : ATTACK_BONUS, far ? `the commander of the ${whom} is known for defense` : `the commander of the ${who} is known for attack`],
-    ['Veteran stars', far ? 1 - VETERAN_COVER : 1 + VETERAN_BONUS, far ? `the ${whom} have 3 stars from earlier battles of a campaign` : `the ${who} have 1 star from an earlier battle of a campaign`],
+    ['Quality', far ? 1 - VETERAN_COVER : 1 + VETERAN_BONUS, far ? `the ${whom} are veterans, +3` : `the ${who} are veterans, +1`],
     ['Weather', far ? 1 - WEATHER.rain.wet! : 1, far ? 'it rains' : 'none: it counts only for ranged attacks'],
     ['Special rules', far ? 1 : 1 + FLANK_BONUS, far ? 'none applies' : `the Flanking rule is turned on, and one friend of the ${who} is beside the ${whom}`],
     ['Difficulty', far ? DIFFICULTY.easy.dealt : DIFFICULTY.easy.taken, far ? 'Easy, and the computer attacks' : 'Easy, and the player attacks the computer'],
@@ -192,4 +192,17 @@ const battles = (): string =>
     }),
   ]);
 
-export const TABLES: Record<string, () => string> = { 'The ancient units': units, 'Ancient damage, armor and toughness': hits, 'Ancient factors': factors, 'Every number: a melee attack': () => everyTable('melee'), 'Every number: a ranged attack': () => everyTable('ranged'), 'Ancient damage table: melee': () => damage(TYPES.filter((t) => hitOf(t)!.damage), false), 'Ancient damage table: ranged': () => damage(TYPES.filter((t) => hitOf(t)!.far), true), 'Worked examples: melee': melee, 'Worked examples: ranged': ranged, 'Worked examples: power, cover and a charge': battleSums, 'Ancient terrain table': terrain, 'Famous ancient commanders': commanders, 'The ancient battles': battles };
+/** Who is green and who is a veteran in each battle that has any (src/engine/veterans.ts). */
+function qualities(): string {
+  const say = (q: number) => (q > 0 ? `+${q}` : `−${-q}`);
+  const rows = BATTLES.filter((b) => !b.tutorial).flatMap((b) => {
+    const all = [...b.units, ...b.reinforcements.flatMap((r) => r.units)];
+    const own = all.map((u) => ({ name: u.name, q: qualityAtFirst({ ...b, raw: undefined }, u) }));
+    const list = (green: boolean) => own.filter((u) => (green ? u.q < 0 : u.q > 0)).map((u) => `${u.name} (${say(u.q)})`).join('; ');
+    const green = [list(true), ...(b.raw ? [`everybody else (${say(-b.raw)})`] : [])].filter(Boolean).join('; ');
+    return list(false) || green ? [[b.title, list(false) || '–', green || '–']] : [];
+  });
+  return table([['Battle', 'Veterans', 'Green'], ...rows]);
+}
+
+export const TABLES: Record<string, () => string> = { 'The ancient units': units, 'Ancient damage, armor and toughness': hits, 'Ancient factors': factors, 'Every number: a melee attack': () => everyTable('melee'), 'Every number: a ranged attack': () => everyTable('ranged'), 'Ancient damage table: melee': () => damage(TYPES.filter((t) => hitOf(t)!.damage), false), 'Ancient damage table: ranged': () => damage(TYPES.filter((t) => hitOf(t)!.far), true), 'Worked examples: melee': melee, 'Worked examples: ranged': ranged, 'Worked examples: power, cover and a charge': battleSums, 'Ancient terrain table': terrain, 'Famous ancient commanders': commanders, 'The ancient battles': battles, 'Green and veteran units of the ancient battles': qualities };

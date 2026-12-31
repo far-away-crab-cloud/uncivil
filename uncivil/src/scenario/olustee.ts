@@ -71,6 +71,11 @@ export const OLUSTEE: Scenario = {
     { text: 'To Sanderson', aka: ['Sanderson'], x: 20, y: 4.4, area: [[18, 5, 21, 5]] },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the 8th had hardly been taught to load and fire
+    u_8usct: -1,
+  },
   chief: { union: 'seymour', confederate: 'finegan' },
   turnLimit: 11,
   turnLimitWinner: 'confederate',

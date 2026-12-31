@@ -87,21 +87,20 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 ### Morale
 
 1. Every unit that fights on land has a **Nerve**, from 1 to 9 ([the units](#3-the-units)): how many times in 10 it holds when it is hit hard. It is never 0 and never 10, whatever counts for or against a unit: no unit is sure to run, and none is sure to hold. A few brigades have one of their own ([below](#brigades-known-for-their-nerve)), and in [some battles](#conditions-of-single-battles) both armies are raw.
-2. A unit that loses at least 20% of the health it had to one attack makes a **nerve check**, after it has fired back. It holds as many times in 10 as its Nerve says: Nerve 6 holds 60% of the time, 7 70% and 8 80%.
+2. A unit that loses at least 20% of the health it had to one attack makes a **nerve check**, after it has fired back. It holds as many times in 10 as its Nerve says: Nerve 6 holds 60% of the time, 7 70% and 8 80%. Its Nerve is that of its kind, and more or less for a [veteran or a green unit](#quality).
 3. For the check its Nerve counts as follows, but never less than 1 nor more than 9:
    - 1 less if the attack took at least 40% of its health;
    - 1 less with two or more enemies that can fight beside it;
    - 1 less if it is attacked at its side, 2 less if it is attacked from behind, and 1 less if it is fired on from behind at a distance ([facing](#facing));
    - 1 more with a friend that can fight beside it;
    - 1 more in rifle pits, or on a farmhouse or village tile: cover that men dug or built. Woods and hills give none. The [terrain table](#terrain-table) has what each kind of ground gives, and of rifle pits and the ground under them only the greater counts;
-   - 1 more for each [veteran star](#12-campaigns);
    - as many more as its commander's number, from 1 to 3, while the commander is on the field ([commanders](#8-commanders));
    - 1 less while nobody commands its side.
 4. A unit that fails the check, and has more than 3 health left, is
    - **pinned**, if the attacker is 2 or more tiles away: on its side's next turn it may act where it stands, but not move, and until that turn is over it does not turn to face an attack ([facing](#facing));
    - **driven back**, if the attacker is beside it: it goes one tile away from the attacker, to a free tile that it can stand on, out of the enemy's reach if it can be. If its own men stand in the way, it passes through one of them to the free tile straight behind him. If there is neither, it stays and loses 1 more health, or surrenders if it is hemmed in (rule 5).
 5. A unit that fails the check, if it has 3 health or less left, is **routed**: it runs as far from the enemy as half its move takes it, rounded up, and its orders are forgotten. If half its move is not enough for any tile beside it, it runs one tile.
-   - At the start of each of its side's turns it rallies, and can act at once, if no enemy that can fight is within 3 tiles. If one is, it runs on and does nothing else.
+   - At the start of each of its side's turns it rallies, and can act at once, if no enemy that can fight is within 3 tiles: 2 tiles for a veteran, and 4 for a green unit. If one is, it runs on and does nothing else.
    - It does not fire back, takes no objectives, and has no zone of control.
    - An attack on it destroys it.
    - In the turn it was routed, only cavalry can attack it: it has got away for now. From its side's next turn on, anyone can.
@@ -111,6 +110,17 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
    - Wagons, ambulances and the Signal Corps do not fight, but have a Nerve of 5 and check it like anyone. Routed, an ambulance tends nobody and a signal station reports nothing.
    - Not in a battle whose goal is to protect them or to get them away ([the battles](#18-the-battles)): there none of that side's make nerve checks.
 8. There is no morale in the tutorial, nor in historical mode. A replay, or a battle that was saved, from before this rule goes on without it.
+
+### Quality
+
+1. A unit is green, regular or a veteran for its kind: its **quality** goes from −3 for the greenest to +3 for the best there were, and is 0 for most. The battle says so, by what history says of the unit. Its counter shows a green chevron with a − or a gold one with a +.
+2. Each step up adds 1 to its Nerve, and each step down takes 1 off. Its own Nerve is never less than 1 nor more than 9.
+3. From +1 it deals 5% more damage. From +2 it also fires back 10% harder. At +3 it also takes 5% less damage.
+4. A green unit deals 5% less damage, however green it is.
+5. Routed, a veteran rallies sooner and a green unit later ([morale](#morale)).
+6. In a campaign with veteran brigades, a unit gets better from battle to battle ([campaigns](#12-campaigns)).
+
+Who they are: [the Civil War](#green-and-veteran-units), [the ancient battles](#green-and-veteran-units-of-the-ancient-battles) and [the Napoleonic ones](#green-and-veteran-units-of-the-napoleonic-battles).
 
 ### Facing
 
@@ -172,7 +182,7 @@ damage = (base damage - armor) × (1 - toughness / 10) × class multiplier
          × power
          × (1 - stars of cover / 10)
          × luck
-         × charge × direction × commanders × veteran stars
+         × charge × direction × commanders × quality
          × weather × special rules × difficulty
 ```
 
@@ -205,9 +215,10 @@ Those that apply are all multiplied together. Ancient cavalry and Napoleon's cui
 | Downhill | from a hill, attacking the next tile, at a target that is not on a hill, in a fort or on a wall | × 1.1 |
 | Commanders | the attacker is led by one known for attack | × 1.15 |
 | Commanders | the target is led by one known for defense | × 0.85 |
-| Veteran stars | the attacker has 1 or more | × 1.05 |
-| Veteran stars | it has 2 or more, and is answering an attack | × 1.1 more |
-| Veteran stars | the target has 3 | × 0.95 |
+| Quality | the attacker is a veteran, +1 or more | × 1.05 |
+| Quality | it is +2 or more, and is answering an attack | × 1.1 more |
+| Quality | the attacker is green, −1 or less | × 0.95 |
+| Quality | the target is +3 | × 0.95 |
 | Weather | ranged, in rain or a thunderstorm | × 0.8 |
 | Weather | ranged, in torrential rain | × 0.6 |
 | Weather | ranged, in fog or at night | × 0.6 |
@@ -313,10 +324,7 @@ The armies start with the same strength whichever of these rules are on.
 ## 12. Campaigns
 
 1. A campaign is one army's battles in order. It goes on whether they are won or lost. A win is worth 3 points and a defeat 1.
-2. **Veteran brigades:** a brigade that fights in more than one battle earns a star each time it comes through one after taking 2 health off the enemy, up to 3 stars. If it is destroyed it loses them.
-   - With ★ it deals 5% more damage.
-   - With ★★ it also fires back 10% harder.
-   - With ★★★ it also takes 5% less damage.
+2. **Veteran brigades:** a brigade that fights in more than one battle gets better by one step of [quality](#quality) each time it comes through one after taking 2 health off the enemy, by 3 steps at most, and never above +3. If it is destroyed it loses what it earned.
 
 ## 13. Difficulty
 
@@ -424,28 +432,48 @@ With average luck.
 | Sharpshooters on artillery | The guns are on a hill (3 stars) | (22 - 0) × (1 - 1 / 10) × 1.8 × (1 - 3 / 10) = 24.95 | 25 |
 | Infantry on ironclads | Rifles against iron | (25 - 10) × (1 - 4 / 10) = 9 | 9 |
 
-### Brigades known for their nerve
+### Green and veteran units
 
-| Brigade | Side | Nerve |
+| Battle | Veterans | Green |
 | --- | --- | --- |
-| Iron Brigade | Union | 8 |
-| The Iron Brigade | Union | 8 |
-| Black Hat Brigade | Union | 8 |
-| Irish Brigade | Union | 8 |
-| Vermont Brigade | Union | 8 |
-| U.S. Regulars | Union | 8 |
-| The Regulars | Union | 8 |
-| Lightning Brigade | Union | 8 |
-| Stonewall Brigade | Confederate | 8 |
-| Texas Brigade | Confederate | 8 |
-| Orphan Brigade | Confederate | 8 |
-| The Orphan Brigade | Confederate | 8 |
-| Louisiana Tigers | Confederate | 8 |
-| VMI Cadets | Confederate | 7 |
-| Georgia Militia | Confederate | 3 |
-| N.C. Junior Reserves | Confederate | 3 |
+| First Bull Run | – | everybody else (−1) |
+| Wilson's Creek | U.S. Regulars (Steele) (+2); U.S. Regulars (Plummer) (+2) | everybody else (−1) |
+| Shiloh | – | 1st Brigade (McDowell) (−1); 4th Brigade (Buckland) (−1); 3rd Brigade (Hildebrand) (−1); 1st Brigade (Peabody) (−1); 2nd Brigade (Miller) (−1); 2nd Brigade (Stuart) (−1); 1st Brigade (Gladden) (−1); 2nd Brigade (Chalmers) (−1); 3rd Brigade (Jackson) (−1); 2nd Brigade (Anderson) (−1); 1st Brigade (Gibson) (−1); 3rd Brigade (Pond) (−1) |
+| Seven Pines | Texas Brigade (Hood) (+2); Irish Brigade (Meagher) (+2) | Casey's 3rd Brigade (Palmer) (−1); Casey's 2nd Brigade (Wessells) (−1); Casey's 1st Brigade (Naglee) (−1) |
+| Gaines's Mill | Sykes's 3rd Brigade (Warren) (+1); Sykes's 2nd Brigade (Chapman) (+2); Sykes's 1st Brigade (Buchanan) (+2); Irish Brigade (Meagher) (+2); Whiting's Texas Brigade (Hood) (+2); Stonewall Brigade (Winder) (+2) | – |
+| Malvern Hill | Sykes's 3rd Brigade (Warren) (+1); Sykes's 1st Brigade (Buchanan) (+2); Sykes's 2nd Brigade (Lovell) (+2); Irish Brigade (Meagher) (+2); Stonewall Brigade (Winder) (+2) | – |
+| Second Bull Run | Black Hat Brigade (Gibbon) (+2); Stonewall Brigade (Baylor) (+2); Texas Brigade (Wofford) (+2); Regulars (Buchanan) (+2); Regulars (Chapman) (+2); Zouaves (Warren) (+1) | – |
+| Chantilly | Stonewall Brigade (Grigsby) (+2) | – |
+| Antietam | Iron Brigade (Gibbon) (+2); Louisiana Tigers (Hays) (+2); Stonewall Brigade (Grigsby) (+2); Texas Brigade (Wofford) (+2); Irish Brigade (Meagher) (+2) | 1st Brigade (Crawford) (−1); 3rd Brigade (Weber) (−1) |
+| Perryville | – | Jackson's 33rd Brigade (Terrill) (−1); Jackson's 34th Brigade (Webster) (−1) |
+| Fredericksburg | Irish Brigade (+2); Texas Brigade (Robertson) (+2); Stonewall Brigade (Paxton) (+2); Iron Brigade (Meredith) (+2) | Humphreys's 1st Brigade (Tyler) (−1); Humphreys's 2nd Brigade (Allabach) (−1) |
+| Stones River | Rousseau's Regulars (Shepherd) (+2); Breckinridge's Orphan Brigade (Hanson) (+2) | – |
+| Chancellorsville | Stonewall Brigade (Paxton) (+2) | – |
+| Gettysburg | Iron Brigade (Meredith) (+2); Irish Brigade (Kelly) (+2); U.S. Regulars (Day) (+2); Louisiana Tigers (Hays) (+2); Texas Brigade (Robertson) (+2) | – |
+| Williamsport | – | W. F. Smith's Militia (−2) |
+| Chickamauga | U.S. Regulars (King) (+2); Lightning Brigade (Wilder) (+2); Texas Brigade (Robertson) (+2); Orphan Brigade (Helm) (+2) | – |
+| Chattanooga | Texas Brigade (Smith) (+1) | – |
+| Olustee | – | 8th U.S. Colored Troops (−1) |
+| The Wilderness | Iron Brigade (Cutler) (+1); Vermont Brigade (Grant) (+2); Stonewall Brigade (Walker) (+2); Laurel Brigade (Rosser) (+1); Michigan Brigade (Custer) (+1); Texas Brigade (Gregg) (+2) | – |
+| Spotsylvania | Wadsworth's Iron Brigade (Cutler) (+1); Getty's Vermont Brigade (L. Grant) (+2); Field's Texas Brigade (Gregg) (+2); Stonewall Brigade (Walker) (+2) | – |
+| New Market | VMI Cadets (+1) | – |
+| Resaca | – | Hovey's Recruits (McQuiston) (−1); Hovey's Recruits (Swaine) (−1) |
+| Cold Harbor | Torbert's Michigan Brigade (Custer) (+1); Neill's Vermont Brigade (L. Grant) (+2); Barlow's Irish Brigade (Byrnes) (+1) | – |
+| Petersburg | – | Archer's Militia (−3) |
+| Monocacy | – | 144th and 149th Ohio, Hundred Days Men (−2); 11th Maryland, Hundred Days Men (−2) |
+| Atlanta | Orphan Brigade (Lewis) (+2); Govan's Arkansans (+1); Lowrey's Brigade (+1); Granbury's Texans (Smith) (+1) | Georgia Militia (Smith) (−3) |
+| The Crater | – | Ferrero's 1st Brigade, U.S.C.T. (Sigfried) (−1); Ferrero's 2nd Brigade, U.S.C.T. (H. Thomas) (−1) |
+| Jonesborough | The Regulars (Edie) (+2); Granbury's Texans (+1); The Orphan Brigade (Lewis) (+2) | – |
+| Third Winchester | Getty's Vermonters (Warner) (+2) | – |
+| Cedar Creek | Vermont Brigade (+2); Michigan Brigade (Kidd) (+1) | – |
+| Westport | The Iron Brigade (Thompson) (+1) | Dietzler's Kansas Militia (−2); Grant's Topeka Militia (−2); Tyler's Recruits, mostly unarmed (−2) |
+| Franklin | Cleburne's Division (Govan) (+1); Cleburne's Texans (Granbury) (+1); Cleburne's Division (Lowrey) (+1); French's Missourians (Cockrell) (+1) | – |
+| Nashville | Granbury's Texans (Broughton) (+1) | 1st Colored Brigade (Morgan) (−1); 2nd Colored Brigade (Thompson) (−1) |
+| Bentonville | – | N.C. Junior Reserves (−3) |
+| Five Forks | Michigan Brigade (Stagg) (+1); Iron Brigade (Kellogg) (+1) | – |
+| Sailor's Creek | Michigan Brigade (Stagg) (+1); Miles's Irish Brigade (Nugent) (+1) | – |
 
-A brigade goes by its name without its commander's, so the Iron Brigade is the same under Gibbon and under Meredith.
+A brigade goes by its name without its commander's, so the Iron Brigade is the same under Gibbon and under Meredith, unless a battle says otherwise.
 
 ## 15. The ground
 
@@ -647,8 +675,8 @@ The storms at Chantilly and New Market break on their turn whatever the weather 
 | Battle | What is different |
 | --- | --- |
 | Fort Sumter | Dark until turn 1: fire from more than 1 tile away does 40% less. Night on turn 6: fire from more than 1 tile away does 40% less. The rain on turn 5 puts out the fires in the barracks. The weather is settled: rain on turn 5, thunderstorm on turn 6, clear on turn 7. The guns of the Union have powder for 24 shots between them |
-| First Bull Run | Both armies are raw: every unit without a Nerve of its own has 1 less |
-| Wilson's Creek | Both armies are raw: every unit without a Nerve of its own has 1 less |
+| First Bull Run | Both armies are raw: every unit without a quality of its own is −1 |
+| Wilson's Creek | Both armies are raw: every unit without a quality of its own is −1 |
 | Fort Henry | The Union cannot break while reinforcements are still to come |
 | Fort Donelson | The Union cannot break while reinforcements are still to come |
 | Pea Ridge | Night on turn 7: fire from more than 1 tile away does 40% less |
@@ -924,7 +952,7 @@ The same for a target 2 tiles away or more, with the ranged damage as the base d
 
 ### Ancient factors
 
-These are for ancient units, and stand beside those that count in every era: direction, commanders, veteran stars, weather and difficulty ([the factors](#the-factors)).
+These are for ancient units, and stand beside those that count in every era: direction, commanders, quality, weather and difficulty ([the factors](#the-factors)).
 
 | Factor | When | Number |
 | --- | --- | --- |
@@ -957,7 +985,7 @@ Light cavalry charges legionaries in the open:
 | Charge | × 1.15 | light cavalry, from 2 tiles or more away | 8.501 |
 | Direction | × 1.3 | cavalry at the side of the legionaries, who have turned to another enemy | 11.051 |
 | Commanders | × 1.15 | the commander of the light cavalry is known for attack | 12.709 |
-| Veteran stars | × 1.05 | the light cavalry have 1 star from an earlier battle of a campaign | 13.344 |
+| Quality | × 1.05 | the light cavalry are veterans, +1 | 13.344 |
 | Weather | × 1 | none: it counts only for ranged attacks | 13.344 |
 | Special rules | × 1.1 | the Flanking rule is turned on, and one friend of the light cavalry is beside the legionaries | 14.679 |
 | Difficulty | × 1.02 | Easy, and the player attacks the computer | 14.972 |
@@ -979,7 +1007,7 @@ Archers shoot at elephants in woods, in the rain:
 | Charge | × 1 | none: only for an attack on the next tile | 5.443 |
 | Direction | × 1 | none: only for an attack on the next tile | 5.443 |
 | Commanders | × 0.85 | the commander of the elephants is known for defense | 4.627 |
-| Veteran stars | × 0.95 | the elephants have 3 stars from earlier battles of a campaign | 4.395 |
+| Quality | × 0.95 | the elephants are veterans, +3 | 4.395 |
 | Weather | × 0.8 | it rains | 3.516 |
 | Special rules | × 1 | none applies | 3.516 |
 | Difficulty | × 0.95 | Easy, and the computer attacks | 3.34 |
@@ -1108,6 +1136,23 @@ An army that wins when time runs out does not break while its objective is untou
 
 The units, the ground, the commanders and the battles of Napoleon's wars.
 
+### Green and veteran units of the ancient battles
+
+| Battle | Veterans | Green |
+| --- | --- | --- |
+| Chaeronea | Sacred Band (+2) | Athenians, First (−1); Athenians, Second (−1); Athenians, Third (−1) |
+| The Granicus | Agrianians (+2); Companions (+1); Royal Squadron (+1); Thessalians (+1) | – |
+| Issus | Thessalians (+1); Companions (+1); Royal Squadron (+1); Agrianians (+2) | – |
+| Tyre | Royal Hypaspists (+2); Hypaspists (+2) | – |
+| Gaugamela | Royal Squadron (+1); Companions (+1); Thessalians (+1); Agrianians (+2); Old Mercenaries (+1); Greek Mercenaries, Right (+1); Greek Mercenaries, Left (+1) | – |
+| The Persian Gates | Royal Squadron (+1); Agrianians (+2) | – |
+| The Hydaspes | Agrianians (+2); Royal Squadron (+1) | – |
+| The Trebia | Libyans, First (+1); Libyans, Second (+1) | – |
+| Lake Trasimene | Libyans, First (+1); Libyans, Second (+1) | – |
+| Cannae | Libyans, Right, First (+1); Libyans, Right, Second (+1); Libyans, Left, First (+1); Libyans, Left, Second (+1) | – |
+| The Metaurus | Nero's Picked Men, First (+1); Nero's Picked Men, Second (+1) | – |
+| Zama | Hastati, Fifth Legion (+1); Hastati, Sixth Legion (+1); Principes, Fifth Legion (+1); Principes, Sixth Legion (+1); Triarii, Fifth Legion (+1); Triarii, Sixth Legion (+1); Hannibal's Veterans, Right (+1); Hannibal's Veterans, Middle (+1); Hannibal's Veterans, Left (+1) | – |
+
 ## 25. The Napoleonic units
 
 | Unit | Move | Range | Moves and attacks | Takes objectives | Nerve |
@@ -1225,6 +1270,12 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 # The rest
 
 For whoever has read this far.
+
+### Green and veteran units of the Napoleonic battles
+
+| Battle | Veterans | Green |
+| --- | --- | --- |
+| Austerlitz | Morand's Brigade (+1); Thiébault's Brigade (+1); Grenadiers and Chasseurs of the Guard (+1); Horse of the Guard (+2); Preobrazhensky Guards (+1); Semenovsky and Izmailovsky Guards (+1); Horse Guards (+2); Friant's Men (Heudelet) (+1); Friant's Men (Lochet) (+1); Friant's Men (Kister) (+1) | Jurczek's Brigade (−1) |
 
 ## 30. The giant enemy crab
 

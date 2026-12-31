@@ -64,6 +64,11 @@ export const RESACA: Scenario = {
     { text: 'To Dalton', x: 12.6, y: 0.4, area: [[13, 0, 13, 2]] },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // recruits, whom the army called Hovey's Babies
+    u_mcquiston: -1, u_swaine: -1,
+  },
   chief: { union: 'sherman', confederate: 'johnston' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',

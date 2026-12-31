@@ -67,6 +67,11 @@ export const COLD_HARBOR: Scenario = {
     { text: 'Chickahominy River', x: 2, y: 13.6, area: [[0, 14, 3, 14]] },
   ],
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // known brigades by their full names. The Irish Brigade had been filled up with new men
+    u_lagrant: 2, u_byrnes: 1, u_custer: 1,
+  },
   chief: { union: 'grant', confederate: 'relee' },
   turnLimit: 15,
   turnLimitWinner: 'confederate',

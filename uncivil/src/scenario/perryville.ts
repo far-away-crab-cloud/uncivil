@@ -59,6 +59,11 @@ export const PERRYVILLE: Scenario = {
     { text: 'Perryville', x: 18.5, y: 10.6, area: [[18, 11, 19, 12, '*o']] },
   ],
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Jackson's division was new regiments from end to end, in their first battle
+    u_terrill: -1, u_webster: -1,
+  },
   chief: { union: 'buell', confederate: 'bragg' },
   turnLimit: 14,
   turnLimitWinner: 'union',

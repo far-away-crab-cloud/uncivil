@@ -96,6 +96,11 @@ export const ZAMA = dressed({
     { text: "Scipio's camp", aka: ["the Romans' camp"], x: 1.2, y: 7.6, area: [[0, 6, 0, 7]] },
   ],
   firstSide: 'macedon',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the Sixth was at Cannae too, like the Fifth (Livy 29.24)
+    m_hastati3: 1, m_principes3: 1, m_triarii1: 1, m_triarii2: 1,
+  },
   chief: { macedon: 'scipio', persia: 'hannibal' },
   turnLimit: 11,
   // from the middle of the morning, when the elephants charged, to the middle of the afternoon

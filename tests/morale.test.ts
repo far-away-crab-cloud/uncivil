@@ -1,7 +1,10 @@
 // Morale: a unit that is hit hard holds as many times in 10 as its Nerve says, and is pinned, driven back or routed if it does not.
+import { QUALITY } from '@setting/scenario/knownBrigades';
+import { BATTLES } from '@setting/scenario/index';
+import { QUALITY_MOST, worthOf } from '../src/engine/veterans';
 import { describe, expect, it } from 'vitest';
 import { UNIT_STATS } from '../src/engine/data';
-import { CORNERED, fallBackTile, gotAway, hasMorale, holdChance, KNOWN, NERVE_LEAST, NERVE_MOST, nerveOf, moraleForecast, moraleNeeds, ROUT_AT } from '../src/engine/morale';
+import { CORNERED, fallBackTile, gotAway, hasMorale, holdChance, NERVE_LEAST, NERVE_MOST, nerveOf, moraleForecast, moraleMods, moraleNeeds, rallies, ROUT_AT } from '../src/engine/morale';
 import { attack, canCapture, canCounter, endTurn, forecast, manhattan, reachableTiles, STANDARD_RULES, targetsFrom, unitAt } from '../src/engine/rules';
 import { otherSide, SIDES } from '../src/engine/sides';
 import { attackWorth, outlook } from '../src/engine/targets';
@@ -28,25 +31,45 @@ function outcomes(make: () => GameState, a = 'a', d = 'd') {
 describe('Nerve', () => {
   it('is a number for each kind of unit, those who follow the army too, and none for civilians', () => {
     const s = field(open(3), [], RULE);
-    const of = (type: UnitType) => nerveOf(s, { side: 'union', name: 'x', type });
+    const of = (type: UnitType) => nerveOf(s, { side: 'union', type });
     expect((['infantry', 'cavalry', 'dismounted', 'engineer'] as const).map(of)).toEqual([6, 6, 6, 6]);
     expect((['artillery', 'horse', 'mortar', 'sharpshooter'] as const).map(of)).toEqual([7, 7, 7, 7]);
     expect((['civilian', 'wagon', 'signal', 'ambulance', 'ordnance'] as const).map(of)).toEqual([0, 5, 5, 5, 5]);
     expect((['ironclad', 'gunboat'] as const).map(of)).toEqual([8, 7]); // for firing back only
   });
 
-  it('is their own for brigades known for their nerve, whoever leads them', () => {
-    const s = field(open(3), [], RULE);
-    expect(nerveOf(s, { side: 'union', name: 'Iron Brigade (Meredith)', type: 'infantry' })).toBe(8);
-    expect(nerveOf(s, { side: 'confederate', name: 'Georgia Militia (Smith)', type: 'infantry' })).toBe(3);
-    expect(nerveOf(s, { side: 'confederate', name: 'Iron Brigade', type: 'infantry' })).toBe(6); // the other side has none of that name
-    for (const n of Object.values(KNOWN)) expect(n >= NERVE_LEAST && n <= NERVE_MOST).toBe(true);
+  const [mine, theirs] = SIDES;
+  it('is higher for a veteran and lower for a green unit, whether the battle says so or the whole of history', () => {
+    const units = [named(u('iron', mine, 0, 0), 'Iron Brigade (Meredith)'), named(u('militia', theirs, 1, 0), 'Georgia Militia (Smith)'), named(u('other', theirs, 2, 0), 'Iron Brigade'), u('here', mine, 3, 0), u('raw', mine, 4, 0)];
+    const nerves = (more: Partial<Scenario>) => { const s = field(open(5), units, { ...RULE, ...more }); return s.units.map((v) => nerveOf(s, v)); };
+    expect(nerves({})).toEqual([8, 3, 6, 6, 6]); // the other side has none of that name
+    // what the battle says comes first, and a raw army is one below, but not those who have a quality of their own
+    expect(nerves({ quality: { iron: 1, here: 2 }, raw: 1 })).toEqual([7, 3, 5, 8, 5]);
+    // and never goes out of bounds
+    for (const n of Object.values(QUALITY)) expect(Number.isInteger(n) && n !== 0 && Math.abs(n) <= QUALITY_MOST).toBe(true);
+    expect(nerves({ quality: { here: 2 }, veterans: { [`${mine}:here`]: 3 } })[3]).toBe(9);
   });
 
-  it('is lower in a raw army, but not for a brigade with its own', () => {
-    const s = field(open(3), [], { ...RULE, raw: 1 });
-    expect(nerveOf(s, { side: 'union', name: 'x', type: 'infantry' })).toBe(5);
-    expect(nerveOf(s, { side: 'confederate', name: 'Stonewall Brigade', type: 'infantry' })).toBe(8);
+  it('counts when the commander looks at how strong a unit is', () => {
+    const s = field(open(5), [u('good', mine, 0, 0), u('same', mine, 1, 0), u('green', mine, 2, 0)], { ...RULE, quality: { good: 2, green: -2 } });
+    const [good, same, green] = s.units.map(worthOf);
+    expect(good).toBeGreaterThan(same);
+    expect(same).toBeGreaterThan(green);
+  });
+
+  it('goes with how near the enemy may be for a routed unit to rally', () => {
+    const near = (quality: number, tiles: number) => { const s = field(open(9), [u('a', mine, 0, 0), u('d', theirs, tiles, 0)], { ...RULE, quality: { a: quality } }); return rallies(s, the(s, 'a')); };
+    expect([near(1, 3), near(0, 3), near(0, 4), near(-1, 4), near(-1, 5)]).toEqual([true, false, true, false, true]);
+  });
+
+  it('is said of units that are in the battle, by every battle that says it, and is counted apart in a replay from before', () => {
+    for (const b of BATTLES) for (const [id, q] of Object.entries(b.quality ?? {})) {
+      expect([...b.units, ...b.reinforcements.flatMap((r) => r.units)].some((v) => v.id === id), `${b.id}: ${id}`).toBe(true);
+      expect(Math.abs(q), `${b.id}: ${id}`).toBeLessThanOrEqual(QUALITY_MOST);
+    }
+    const s = field(open(3), [named(u('a', mine, 0, 0), 'Iron Brigade')], { ...RULE, oldQuality: true, veterans: { [`${mine}:Iron Brigade`]: 1 } });
+    expect(nerveOf(s, the(s, 'a'))).toBe(8);
+    expect(moraleMods(s, the(s, 'a'), 0.2)).toContainEqual({ n: 1, why: 'a veteran star' });
   });
 
   it('is how many times in 10 the unit holds, and never none or all of them', () => {
@@ -95,9 +118,9 @@ describe('The test of nerve', () => {
     expect(moraleNeeds(wagons, the(wagons, 'd'), 20, 100)).toBe(6);
   });
 
-  it('counts a veteran star for the unit', () => {
+  it('counts what the unit earned in a campaign', () => {
     const s = field(open(7), [u('a', 'union', 2, 1), named(u('d', 'confederate', 3, 1), 'Texas Brigade (Hood)')], { ...RULE, veterans: { 'confederate:Texas Brigade': 2 } });
-    expect(moraleNeeds(s, the(s, 'd'), 20, 100)).toBe(9); // 8 and 2 stars, and 9 is the most
+    expect(moraleNeeds(s, the(s, 'd'), 20, 100)).toBe(9); // 8 of its own and 2 more, and 9 is the most
   });
 
   it('is never made by ships, by civilians, or behind works', () => {

@@ -65,6 +65,11 @@ export const JONESBOROUGH: Scenario = {
     { text: 'To Lovejoy\'s Station', x: 19.6, y: 14.2, area: [[18, 13, 18, 14]] },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the Texans of Cleburne's division, the best in the Army of Tennessee
+    c_granbury: 1,
+  },
   chief: { union: 'sherman', confederate: 'hood' },
   turnLimit: 10,
   turnLimitWinner: 'confederate',

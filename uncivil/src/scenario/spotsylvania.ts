@@ -61,6 +61,11 @@ export const SPOTSYLVANIA: Scenario = {
     { text: 'Po River', x: 2, y: 12, area: [[0, 9, 4, 14, '~F']] },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // known brigades by their full names. The Iron Brigade had other regiments and many new men in it by now
+    u_cutler: 1, u_lagrant: 2, c_gregg: 2,
+  },
   chief: { union: 'grant', confederate: 'relee' },
   turnLimit: 14,
   turnLimitWinner: 'confederate',

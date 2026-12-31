@@ -110,6 +110,11 @@ export const TYRE: Scenario = {
     { text: 'The temple of Melqart', aka: ['the temple', 'the temple of Heracles'], x: 12.5, y: 6.6, area: [[12, 6, 12, 6]] },
   ],
   firstSide: 'macedon',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the hypaspists, here aboard ship: nobody else was first on the wall (Arrian 2.23)
+    m_admetus: 2, m_royal: 2,
+  },
   chief: { macedon: 'alexander' },
   turnLimit: 14,
   // a calm day, from first light: Arrian 2.23.1

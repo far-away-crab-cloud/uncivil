@@ -7,6 +7,7 @@ import { hitOf, openHit, versusSaid } from '@core/engine/hits';
 import { parseMap } from '@core/engine/rules';
 import { sideIn } from '@core/engine/sides';
 import type { Side, Terrain } from '@core/engine/types';
+import { qualityAtFirst } from '@core/engine/veterans';
 import { BATTLES } from '../src/scenario/index';
 import { SIDES } from '../src/sides';
 import { UNIT_STATS, type UnitType } from '../src/units';
@@ -66,6 +67,19 @@ const battles = (): string =>
     }),
   ]);
 
+/** Who is green and who is a veteran in each battle that has any (src/engine/veterans.ts). */
+function qualities(): string {
+  const say = (q: number) => (q > 0 ? `+${q}` : `−${-q}`);
+  const rows = BATTLES.filter((b) => !b.tutorial).flatMap((b) => {
+    const all = [...b.units, ...b.reinforcements.flatMap((r) => r.units)];
+    const own = all.map((u) => ({ name: u.name, q: qualityAtFirst({ ...b, raw: undefined }, u) }));
+    const list = (green: boolean) => own.filter((u) => (green ? u.q < 0 : u.q > 0)).map((u) => `${u.name} (${say(u.q)})`).join('; ');
+    const green = [list(true), ...(b.raw ? [`everybody else (${say(-b.raw)})`] : [])].filter(Boolean).join('; ');
+    return list(false) || green ? [[b.title, list(false) || '–', green || '–']] : [];
+  });
+  return table([['Battle', 'Veterans', 'Green'], ...rows]);
+}
+
 export const TABLES: Record<string, () => string> = {
   'The Napoleonic units': units,
   'Napoleonic damage, armor and toughness': hits,
@@ -74,4 +88,5 @@ export const TABLES: Record<string, () => string> = {
   'The Napoleonic ground': ground,
   'The Napoleonic commanders': commanders,
   'The Napoleonic battles': battles,
+  'Green and veteran units of the Napoleonic battles': qualities,
 };

@@ -78,6 +78,8 @@ export interface Unit {
   name: string;
   /** The officer leading the unit, shown in the info panel. */
   leader: string;
+  /** How good it is for its kind, from -3 to 3; nothing for a regular unit (veterans.ts). */
+  quality?: number;
   x: number;
   y: number;
   /** Strength 0-100. Displayed as 1-10 like Advance Wars style games. */
@@ -434,6 +436,8 @@ export interface Scenario {
   oldGive?: boolean;
   /** Fought before an attack from a hill did more damage to whoever stands lower beside it. */
   oldSlope?: boolean;
+  /** A replay from before green and veteran units: a unit's own Nerve and a campaign's stars counted apart, and a raw army hit as hard as any. */
+  oldQuality?: boolean;
   /** A replay from before a unit that was hemmed in surrendered: it fought on, or stood where it was. */
   oldYield?: boolean;
   /** A replay from before a routed unit ran half as far as it can march: it ran as far as it could. */
@@ -586,7 +590,9 @@ export interface Scenario {
   unarmed?: string[];
   /** Units with spare rifles, all loaded: they fire back at full strength, whatever the attack did to them. */
   rifles?: string[];
-  /** Both armies are raw: what is taken off the Nerve of every unit that has none of its own (morale.ts). */
+  /** How good units are for their kind, by id, from -3 for the greenest to 3 for the best there were (veterans.ts). By what history says of them, never to balance a battle. */
+  quality?: Record<string, number>;
+  /** Both armies are raw: every unit that has no quality of its own is this far below a regular one (veterans.ts). */
   raw?: number;
   /** Boats with a heavy mortar, which throws shells far (MORTAR_RANGE), but only at the land. Give them in `aground` too. */
   mortars?: string[];

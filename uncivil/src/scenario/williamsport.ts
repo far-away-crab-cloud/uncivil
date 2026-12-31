@@ -80,6 +80,11 @@ export const WILLIAMSPORT: Scenario = {
     { text: 'Potomac River', aka: ['the river', 'the Potomac'], x: 9, y: 14.3, area: [[2, 0, 16, 14, 'w']] },
   ],
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Pennsylvania and New York militia, called out for a few weeks
+    u_militia: -2,
+  },
   chief: { union: 'meade', confederate: 'relee' },
   turnLimit: 15,
   turnLimitWinner: 'union',

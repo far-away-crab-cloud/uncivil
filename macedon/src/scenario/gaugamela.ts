@@ -71,6 +71,11 @@ export const GAUGAMELA: Scenario = {
     { text: 'Iron spikes', aka: ['the spikes'], x: 8.5, y: 12.6, area: [[8, 13, 9, 14, 'k']] },
   ],
   firstSide: 'macedon',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // "the old mercenaries", Arrian calls them (3.12)
+    m_cleander: 1,
+  },
   chief: { macedon: 'alexander', persia: 'darius' },
   turnLimit: 14,
   turnLimitWinner: 'persia',

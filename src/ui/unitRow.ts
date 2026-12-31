@@ -7,7 +7,7 @@ import { CHARGE_RUN, keepsTaking, attackRange, displayHp, fights as canFight, ha
 import { isOut, throwsRocks, VOLLEYS, volleysLeft } from '../engine/ammo';
 import { powderLeft, usesPowder } from '../engine/blaze';
 import { aidLeft, aidTotal } from '../engine/works';
-import { STAR_GIVES, veteranStars } from '../engine/veterans';
+import { qualityGives, qualityName, qualityOf } from '../engine/veterans';
 import { leadOf, moveOf, standsFirm } from '../engine/bonus';
 import { angleOf, FACING_WORD, hasFacing, REAR_NERVE, SIDE_NERVE, toward, turnsToFace } from '../engine/facing';
 import { shakenBy } from '../engine/fall';
@@ -29,8 +29,10 @@ export interface UnitRow {
   nerve: string;
   /** What that comes to where it stands, and why it is more or less: said when Nerve is pointed at. */
   nerveNow?: string;
-  /** A star for each it has earned in a campaign, or nothing. */
+  /** How good it is for its kind: "+2" for a veteran, "−1" for a green unit, – for a regular one. */
   veteran: string;
+  /** What that does, said when it is pointed at. */
+  veteranNow?: string;
   /** Volleys, shots or medical supplies left; ∞ where nothing is counted, – for a unit that has none to use. */
   supply: string;
   /** Whether those are medical supplies. */
@@ -164,8 +166,7 @@ export function unitRow(state: GameState, unit: Unit, tells = true): UnitRow {
   if (watching) always(`If it falls: nerve check for ${watching} unit${watching > 1 ? 's' : ''}`);
   // the arrow on the map says the same: the words are for when it cannot turn again
   if (unit.facing && hasFacing(state) && !unit.routed) (unit.faced ? (n: string) => notes.push(n) : always)(`Faces ${FACING_WORD[unit.facing]}${unit.faced ? ': cannot turn again this turn' : ''}`);
-  const stars = veteranStars(state, unit);
-  if (stars) always(`Veterans: ${STAR_GIVES.slice(0, stars).join(', ')}`);
+  const quality = qualityOf(unit);
   // where what is said of Nerve has it among what counts, it is not said twice
   if (hasRule(state, 'reprisal') && standsFirm(state, unit) && !nerveNow?.includes('stands firm') && !(nerveReplies(state) && !state.scenario.oldLead)) notes.push(nerveReplies(state) ? `Stands firm: +${FIRM} Nerve` : 'Stands firm: fires back at all');
   if (nerveReplies(state) && spent(state, unit)) notes.push('No more fire back this turn');
@@ -192,7 +193,8 @@ export function unitRow(state: GameState, unit: Unit, tells = true): UnitRow {
     // the unit's own, and what its commander adds while on the field: nerveNow has what it comes to where it stands
     nerve: !nerve || (now === null && !isBoat(unit)) ? '–' : `${nerve}${led ? ` (+${led.n})` : ''}`,
     ...(nerveNow ? { nerveNow } : {}),
-    veteran: '★'.repeat(stars),
+    veteran: !quality ? '–' : quality > 0 ? `+${quality}` : `−${-quality}`,
+    ...(quality ? { veteranNow: `${qualityName(quality)}: ${qualityGives(quality).join(', ')}` } : {}),
     supply: supplyLeft(state, unit, fights),
     medical: can(unit.type, 'heals'),
     notes,

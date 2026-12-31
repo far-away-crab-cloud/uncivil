@@ -67,6 +67,11 @@ export const CEDAR_CREEK: Scenario = {
   // the camps of the Union army, asleep when the attack began; just where each tent stood is a guess
   scenery: tents([11, 11], [11, 10], [11, 9], [8, 9], [8, 8], [9, 7], [7, 7], [9, 5], [9, 3]),
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the Wolverines, whom Custer had led
+    u_kidd: 1,
+  },
   chief: { union: 'sheridan', confederate: 'early' },
   turnLimit: 16,
   turnLimitWinner: 'union',

@@ -71,6 +71,11 @@ export const METAURUS = dressed({
     { text: 'The hill of the Gauls', aka: ['the hill'], x: 13, y: 12.5, area: [[9, 9, 17, 12]] },
   ],
   firstSide: 'macedon',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Nero took the best of his army along (Livy 27.43)
+    m_nero1: 1, m_nero2: 1,
+  },
   chief: { macedon: 'nero', persia: 'hasdrubal' },
   turnLimit: 10,
   clock: { from: 9, each: 1 },
