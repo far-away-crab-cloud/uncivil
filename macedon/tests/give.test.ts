@@ -119,6 +119,8 @@ describe('giving ground', () => {
     const s = game([gauls, legion]);
     const g = getUnit(s, 'gauls')!;
     expect(unitRow(s, g).notes.join(' ')).toContain('Gives ground');
+    // whoever fights it is not told
+    expect(unitRow(s, g, false).notes.join(' ')).not.toContain('Gives ground');
     expect(stampFor(s, g)).toBeNull();
   });
 

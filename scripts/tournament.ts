@@ -1,5 +1,5 @@
 // Which strategy beats which: each side is held to one of them (or to none) on the same field with the same army, everybody meets everybody,
-// and the sheet has the points out of 10 (crosstable.ts). Every pair changes ends, and who moves first.
+// and the sheet has the points out of 10 (crosstable.ts). It has to carry its strategy out whether a general would pick it there or not. Every pair changes ends, and who moves first.
 //   npm run tournament                 -> 20 games of every pair on the plain
 //   npm run tournament -- 40 hills     -> 40 games of every pair on another field (FIELDS)
 //   --jobs=3      processes at a time, at low priority
@@ -7,7 +7,8 @@
 //   --write       put the sheet into STRATEGIES.md; --empty does that without playing
 //   --json=file   the scores in a file as well
 //   --from=a,b    play nothing: put the scores in these files together, such as those of two fields, and write the sheet into STRATEGIES.md
-//   --qualify=4   games in which a strategy has to show that it is picked on this field at all
+//   --trial       only that, for every strategy on this field
+//   --qualify=4   games in which a strategy has to show that anybody gets a part in it on this field
 //
 // On GitHub: .github/workflows/tournament.yml. The numbers say how good the computer is with a strategy here, not how good it was in history.
 
@@ -38,7 +39,7 @@ const FIELDS: Record<string, (x: number, y: number) => string> = {
 const TURNS = 16;
 
 interface Job { field: string; a: string; b: string; from: number; games: number }
-interface Done { a: string; b: string; games: number; points: number; picked: [number, number] }
+interface Done { a: string; b: string; games: number; points: number; picked: [number, number]; took: number; error?: string }
 
 const RIDER = kindsThat('rides').find((k) => ROSTER_ORDER.includes(k))!;
 const GUNS = ROSTER_ORDER.find((k) => UNIT_STATS[k].guns && !can(k, 'sails'))!;
@@ -75,28 +76,50 @@ function battle(field: string, a: Side, plans: Record<Side, string>, aLeft: bool
 }
 
 let held: Partial<Record<Side, string>> = {};
-/** From here on a side is offered its own strategy and no other. */
+/** The sides whose strategy has run its course in this battle. */
+const over = new Set<Side>();
+/**
+ * From here on a side has its own strategy and no other, and has it from the first turn, whether a general would pick it here or not. Only when its
+ * second part has begun and it says itself that it has ended, it is up to the strategy again whether it begins once more.
+ */
 function hold(): void {
   for (const s of STRATEGIES) {
     const fits = s.fits.bind(s);
-    s.fits = (look) => (held[look.side] === s.id ? fits(look) : 0);
+    s.fits = (look) => {
+      if (held[look.side] !== s.id) return 0;
+      const fit = fits({ ...look, told: true });
+      if (look.has === s.id && look.state.designs?.[look.side]?.strategy?.go && !fit) over.add(look.side);
+      return over.has(look.side) ? fit : 1;
+    };
+    // and he knows that he was told to, so that he does it as well as this field allows (Look, told)
+    const { picks, spot, shut } = s;
+    const [begins, counts, tasks] = [s.begins.bind(s), s.counts.bind(s), s.tasks.bind(s)];
+    s.begins = (look) => begins({ ...look, told: true });
+    s.counts = (look) => counts({ ...look, told: true });
+    s.tasks = (look, go) => tasks({ ...look, told: true }, go);
+    if (picks) s.picks = (look) => picks.call(s, { ...look, told: true });
+    if (spot) s.spot = (look) => spot.call(s, { ...look, told: true });
+    if (shut) s.shut = (look) => shut.call(s, { ...look, told: true });
   }
 }
 
 function play({ field, a, b, from, games }: Job): Done {
-  const out: Done = { a, b, games, points: 0, picked: [0, 0] };
+  const out: Done = { a, b, games, points: 0, picked: [0, 0], took: 0 };
+  const start = Date.now();
   for (let g = from; g < from + games; g++) {
     // both ends, and both sides first, in every four games
     const [A, B] = g % 2 ? [SIDES[1], SIDES[0]] : [SIDES[0], SIDES[1]];
     const plans = { [A]: a, [B]: b } as Record<Side, string>;
     held = plans;
+    over.clear();
     const s = createGame(battle(field, A, plans, g % 2 === 0, g % 4 < 2 ? SIDES[0] : SIDES[1]), g);
     const used = new Set<Side>();
     for (let n = 0; !s.result && n < 6000; n++) {
       const act = nextAIAction(s);
       if (act) performAction(s, act);
       else {
-        if (s.designs?.[s.active]?.strategy) used.add(s.active);
+        // it has done something once anybody has a part in it
+        if (Object.keys(s.designs?.[s.active]?.strategy?.tasks ?? {}).length) used.add(s.active);
         endTurn(s);
       }
     }
@@ -107,11 +130,12 @@ function play({ field, a, b, from, games }: Job): Done {
     if (s.result && (s.result.reason !== 'turnLimit' || keeper)) out.points += Number(s.result.winner === A);
     else out.points += Math.abs(left - right) < 0.1 * Math.max(left, right) ? 0.5 : Number(left > right);
   }
+  out.took = Date.now() - start;
   return out;
 }
 
 /** Plays all of these, a few at a time in processes of their own. */
-function playAll(jobs: Job[], processes: number, every: number): Promise<Done[]> {
+function playAll(jobs: Job[], processes: number, every: number, each?: (d: Done) => void): Promise<Done[]> {
   return new Promise((resolve, reject) => {
     const out: Done[] = [];
     let next = 0;
@@ -123,6 +147,7 @@ function playAll(jobs: Job[], processes: number, every: number): Promise<Done[]>
       const give = () => (next < jobs.length ? w.send(jobs[next++]) : w.disconnect());
       w.on('message', (d: Done) => {
         out.push(d);
+        each?.(d);
         give();
       });
       w.on('exit', (code) => {
@@ -163,15 +188,21 @@ async function lead() {
   }
   const asked = STRATEGIES.filter((s) => s.plan !== 'fight' && (!only || only.includes(s.id)));
 
-  // first whether each one is picked here at all: one that never fits this ground would only be no strategy under another name
+  if (args.includes('--trial')) {
+    await playAll(asked.map((s) => ({ field, a: s.id, b: NONE, from: 0, games: qualify })), processes, every, (d) =>
+      console.log(`${d.a.padEnd(9)} ${planOf(d.a)!.padEnd(5)} units had a part in it in ${d.picked[0]} of ${d.games} games, points ${d.points}, ${Math.round(d.took / 1000)} s${d.error ? `  ERROR ${d.error}` : ''}`));
+    return;
+  }
+  // first whether each one gives anybody a part here: one that needs a river or a wall that is not there would only be no strategy under another name
   const trial = await playAll(asked.map((s) => ({ field, a: s.id, b: NONE, from: 0, games: qualify })), processes, every);
   const fit = asked.filter((s) => trial.find((d) => d.a === s.id)!.picked[0] >= qualify / 2);
+  for (const d of trial) if (d.error) console.log(`-- ${d.a} cannot be carried out here: ${d.error}`);
   // everybody is on the sheet, those who cannot play here as well
-  console.log(`-- picked here: ${fit.map((s) => s.id).join(', ')}`);
+  console.log(`-- carried out here: ${fit.map((s) => s.id).join(', ')}`);
   const names = Object.fromEntries([...(only ? asked : STRATEGIES).map((s) => [s.id, nameOf(s)]), [NONE, 'no strategy']]);
   const ids = [...fit.map((s) => s.id), NONE];
   const jobs = ids.flatMap((a, i) => ids.slice(i + 1).filter((b) => canMeet(a, b)).map((b): Job => ({ field, a, b, from: 100, games })));
-  console.log(`-- ${fit.length} strategies fit this field, ${jobs.length} pairs of ${games} games`);
+  console.log(`-- ${fit.length} strategies can be carried out on this field, ${jobs.length} pairs of ${games} games`);
   const scores: Scores = Object.fromEntries((await playAll(jobs, processes, every)).map((d) => [`${d.a} ${d.b}`, { points: d.points, games: d.games }]));
 
   const gap = (a: string, b: string): Gap => (bothDefend(a, b) ? 'defense' : ids.includes(a) && ids.includes(b) ? 'open' : 'ground');
@@ -185,5 +216,13 @@ async function lead() {
 if (process.argv.includes('--worker')) {
   setPriority(constants.priority.PRIORITY_LOW);
   hold();
-  process.on('message', (j: Job) => process.send!(play(j)));
+  process.on('message', (j: Job) => {
+    let done: Done;
+    try {
+      done = play(j);
+    } catch (e) {
+      done = { ...j, points: 0, picked: [0, 0], took: 0, error: (e as Error).stack?.split('\n').slice(0, 3).join(' ') };
+    }
+    process.send!(done);
+  });
 } else await lead();

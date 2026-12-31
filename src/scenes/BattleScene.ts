@@ -179,6 +179,7 @@ import { armyTiles } from '../ui/turnView';
 import { makeSilhouette } from '../ui/silhouettes';
 import { stampFor, unitRow } from '../ui/unitRow';
 import { drawUnitTable, NOTE_LINES, unitTableHeight } from '../ui/unitTable';
+import { withoutRuse } from '../ui/ruse';
 import { drawUnits } from '../ui/unitsPage';
 import { makeTabs } from '../ui/tabs';
 import { everyone, personNamed, type Person } from '@setting/scenario/people';
@@ -1720,9 +1721,19 @@ export class BattleScene extends Phaser.Scene {
 
   private ordersOn = () => this.replayOrders ?? getCommanderOrders();
 
+  /** Whether it may be seen that this unit is about to give ground on purpose: whoever leads it knows, and everybody with the commander orders shown. */
+  private tells = (u: Unit): boolean => this.ordersOn() || u.side === (this.reader ?? (this.playMode === 'watch' ? null : this.state.active));
+
+  /** The battle log, without what the player is not to know (ruse.ts). */
+  private shownLog(): string[] {
+    const { log } = this.state;
+    return this.ordersOn() ? log : withoutRuse(log, (name) => this.state.units.some((u) => u.name === name && this.tells(u)));
+  }
+
   /** The Orders button of a replay, if there are any in it. */
   private toggleOrders() {
     this.replayOrders = !this.ordersOn();
+    this.rebuildUnits(); // (who is ready to give ground is marked with them on only)
     this.showOrders();
     this.showReplayButtons();
   }
@@ -2000,7 +2011,7 @@ export class BattleScene extends Phaser.Scene {
       if (outcome.attack.quiet && !outcome.attack.defenderDestroyed) said.push(['No fire back!', '#ffd9a0']);
       if (failed) said.push([({ pinned: 'Pinned!', back: 'Driven back!', cornered: 'Nowhere to go!', routed: 'Routed!', surrendered: 'Surrenders!' } as Record<string, string>)[failed.result], '#ffd9a0']);
       const { gave } = outcome.attack;
-      if (gave) said.push(['Gives ground!', '#ffd9a0']);
+      if (gave && !(failed?.result === 'back' && !this.ordersOn())) said.push([this.ordersOn() ? 'Gives ground!' : 'Driven back!', '#ffd9a0']);
       if (outcome.attack.quiet || failed?.to || gave) this.rebuildUnits(); // the crossed-out circle, or it has gone from where it stood
       // those who go are drawn where they stood, and are then seen to go. Whoever runs because of a fallen commander waits for the news of it (showFall)
       for (const r of (outcome.falls ?? []).flatMap((f) => f.ran)) this.views.get(r.id)?.setPosition(centerX(r.from.x), centerY(r.from.y));
@@ -2109,6 +2120,8 @@ export class BattleScene extends Phaser.Scene {
     }
     if (kind === 'give') {
       this.rebuildUnits();
+      const u = unitAt(this.state, x, y);
+      if (u && !this.tells(u)) return;
       this.popText(cx, cy - 10, 'Ready to give ground', '#f2d98c');
       return this.wait(300);
     }
@@ -2660,7 +2673,7 @@ export class BattleScene extends Phaser.Scene {
       played: () => (this.player && !this.film ? this.played() : null),
       replay: () => (this.player ? { button: this.paused ? 'Play' : 'Pause', speed: `Speed: ${this.speed}x`, faster: () => this.faster(), dialog: `Dialog: ${this.replayTalk ? 'on' : 'off'}`, talk: () => this.toggleTalk() } : null),
       leave: () => this.askToLeave(),
-      log: () => this.state.log,
+      log: () => this.shownLog(),
     });
   }
 
@@ -4044,7 +4057,7 @@ export class BattleScene extends Phaser.Scene {
     const commands = !this.player && this.controllers[this.state.active] === 'human';
     for (const u of this.state.units) {
       const mine = u.side === this.state.active;
-      const v = makeUnitCounter(this, u, mine, corpsOf(this.state).byUnit.get(u.id), commands && (getActionAlert() || this.alerted) && awaitsOrders(this.state, u), veteranStars(this.state, u), isKeyUnit(this.state, u), spent(this.state, u), hasRule(this.state, 'reprisal') && standsFirm(this.state, u), volleysLeft(this.state, u));
+      const v = makeUnitCounter(this, this.tells(u) ? u : { ...u, yields: undefined }, mine, corpsOf(this.state).byUnit.get(u.id), commands && (getActionAlert() || this.alerted) && awaitsOrders(this.state, u), veteranStars(this.state, u), isKeyUnit(this.state, u), spent(this.state, u), hasRule(this.state, 'reprisal') && standsFirm(this.state, u), volleysLeft(this.state, u));
       // its army's commander is with it in person: a crown on top of its head, clear of the face, unless the figure wears one already
       if (inPersonWith(this.state.scenario, u) && !wearsCrown(u.type, u.people ?? u.side)) {
         const figure = v.list[0];
@@ -5305,7 +5318,7 @@ export class BattleScene extends Phaser.Scene {
         else if (turnsToFace(this.state, target, this.dest) && angleAsItStands(this.state, this.dest, target)) out.push('It turns to face this attack, once a turn');
         const probe = { ...this.selected, ...this.dest };
         const gives = givesTo(this.state, this.dest, target);
-        if (gives) out.push(`It gives ground: -${Math.round(GIVE_CUT * 100)}% damage, it steps back, and your unit follows it`);
+        if (gives && this.tells(target)) out.push(`It gives ground: -${Math.round(GIVE_CUT * 100)}% damage, it steps back, and your unit follows it`);
         if (isDownhill(this.state, probe, target)) out.push(`Downhill: +${Math.round(DOWNHILL * 100)}% damage`);
         const charge = chargeBonus(this.state, probe, target);
         if (charge) out.push(`A charge of ${hitOf(probe.type)?.charge ? CHARGE_RUN : RIDE_RUN} tiles or more: +${Math.round(charge * 100)}% damage`);
@@ -5334,7 +5347,7 @@ export class BattleScene extends Phaser.Scene {
       this.infoPlate.removeAll(true);
     }
     const under = MAP_Y + 222 + this.low + plate + this.showUnitHead(focus, MAP_Y + 222 + this.low + plate);
-    const row = focus && !firing ? unitRow(this.state, focus) : null;
+    const row = focus && !firing ? unitRow(this.state, focus, this.tells(focus)) : null;
     const tall = (lines: number) => (row ? unitTableHeight(this, row, PANEL_W - 32, lines) + 8 : 0);
     let lines = NOTE_LINES;
     let top = under + tall(lines);
@@ -5558,7 +5571,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** The table of what the unit can do, and the height it takes up. It is drawn anew only when something in it changes, so that a heading being pointed at stays open. */
   private showUnitTable(u: Unit | undefined | null, y: number, lines = NOTE_LINES): number {
-    const row = u ? unitRow(this.state, u) : null;
+    const row = u ? unitRow(this.state, u, this.tells(u)) : null;
     const key = row ? `${u!.id}:${y}:${lines}:${JSON.stringify(row)}` : '';
     if (key !== this.tableKey) {
       this.tableKey = key;
@@ -6047,7 +6060,8 @@ export class BattleScene extends Phaser.Scene {
 
   /** Take in what is new in the log. It shows the end, unless the player has scrolled back: then it stays there until the other side moves. */
   private refreshLog() {
-    const { log, turn, active } = this.state;
+    const { turn, active } = this.state;
+    const log = this.shownLog();
     const old = this.logWrapped;
     const before = this.logLines().length;
     // an undo or a replay can also take messages away

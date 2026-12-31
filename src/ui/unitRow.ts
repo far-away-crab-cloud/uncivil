@@ -107,7 +107,8 @@ export function kindRow(type: UnitType): UnitRow {
   };
 }
 
-export function unitRow(state: GameState, unit: Unit): UnitRow {
+/** `tells`: whether the reader may know that it is about to give ground on purpose. */
+export function unitRow(state: GameState, unit: Unit, tells = true): UnitRow {
   const { min, max } = attackRange(state, unit, unit);
   const fights = max >= min;
   const stats = UNIT_STATS[unit.type];
@@ -120,7 +121,7 @@ export function unitRow(state: GameState, unit: Unit): UnitRow {
   };
   const under = whyUnder(state, unit);
   if (under) always(under);
-  if (unit.yields) notes.push(`Gives ground: attacks on its front do ${Math.round(GIVE_CUT * 100)}% less, and draw the attacker on`);
+  if (unit.yields && tells) notes.push(`Gives ground: attacks on its front do ${Math.round(GIVE_CUT * 100)}% less, and draw the attacker on`);
   if (unit.guard) notes.push('On guard: attacks what comes in range');
   // (in the other side's turn it says nothing: every unit of the side that waits has done)
   else if (unit.acted && unit.side === state.active && !takesNoOrders(state, unit)) notes.push('Done this turn');
