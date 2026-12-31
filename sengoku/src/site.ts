@@ -15,12 +15,12 @@ export const WAR_ON_SITE: WarOnSite = {
     unifier: {
       folder: 'nobunaga',
       short: 'Nobunaga',
-      heading: 'Oda Nobunaga and his men',
+      heading: 'Oda Nobunaga, Tokugawa Ieyasu and their men',
       label: 'Oda',
       page: (n, few) => ({
-        title: `Oda Nobunaga and his samurai: ${n} portraits and stories | ${NAME}`,
-        description: `Oda Nobunaga and the samurai who fought for him in ${NAME}, ${n} people, among them ${few}: a pixel art portrait of each, the years they lived, a story about them, and the battles where they fight in the game.`,
-        intro: `The ${n} people of the army of Oda Nobunaga in the battles of ${NAME}. Each has a portrait in the game, and speaks before and during the battles. ${NEW}`,
+        title: `Oda Nobunaga, Tokugawa Ieyasu: ${n} samurai portraits | ${NAME}`,
+        description: `Oda Nobunaga, Tokugawa Ieyasu and their samurai in ${NAME}, ${n} people, among them ${few}: a pixel art portrait of each, the years they lived, a story about them, and the battles where they fight in the game.`,
+        intro: `The ${n} people of the armies of Oda Nobunaga and Tokugawa Ieyasu in the battles of ${NAME}. Each has a portrait in the game, and speaks before and during the battles. ${NEW}`,
       }),
     },
     warlord: {
@@ -28,9 +28,9 @@ export const WAR_ON_SITE: WarOnSite = {
       short: 'Against Nobunaga',
       heading: 'The lords against Nobunaga',
       page: (n, few) => ({
-        title: `Imagawa Yoshimoto and his lords: ${n} portraits and stories | ${NAME}`,
-        description: `The ${n} samurai lords who fought Oda Nobunaga in ${NAME}, among them ${few}: a pixel art portrait of each, the years they lived, a story about them, and the battles where they fight in the game.`,
-        intro: `The ${n} people who fought against Oda Nobunaga in the battles of ${NAME}, young Tokugawa Ieyasu among them. Each has a portrait in the game, and speaks before and during the battles. ${NEW}`,
+        title: `Takeda Shingen, Imagawa Yoshimoto: ${n} portraits | ${NAME}`,
+        description: `The ${n} samurai lords who fought Nobunaga and Ieyasu in ${NAME}, among them ${few}: a pixel art portrait of each, the years they lived, a story about them, and the battles where they fight in the game.`,
+        intro: `The ${n} people who fought against Oda Nobunaga and Tokugawa Ieyasu in the battles of ${NAME}. Each has a portrait in the game, and speaks before and during the battles. ${NEW}`,
       }),
     },
   },

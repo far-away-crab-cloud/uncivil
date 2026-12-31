@@ -3,13 +3,17 @@
 export const MOMENTS: Record<string, string> = {
   'unifier-victory': new URL('../assets/scenes/oda-victory.png', import.meta.url).href,
   'warlord-victory': new URL('../assets/scenes/imagawa-victory.png', import.meta.url).href,
+  'tokugawa-victory': new URL('../assets/scenes/tokugawa-victory.png', import.meta.url).href,
+  'takeda-victory': new URL('../assets/scenes/takeda-victory.png', import.meta.url).href,
 };
-export const MEDAL_ORDER = ['okehazama-1560'];
+export const MEDAL_ORDER = ['okehazama-1560', 'mikatagahara-1573'];
 export const CAMPAIGN_MEDAL_ORDER = ['cuckoo', 'in-the-way'];
 
-/** The sheet of the big heads, and what tells it from those of the other eras (`of` in ui/armySets.ts). */
-export const SET_OF = 'sengoku-';
-export const SET_PICTURE = new URL('../assets/units/sets/giants.png', import.meta.url).href;
+/** The sheets of the big heads, by what tells them from those of the other eras (`of` in ui/armySets.ts). */
+export const SET_PICTURES: Record<string, string> = {
+  'sengoku-': new URL('../assets/units/sets/giants.png', import.meta.url).href,
+  'sengoku-later-': new URL('../assets/units/sets/giants-later.png', import.meta.url).href,
+};
 
 const PLACES = import.meta.glob<string>('../assets/places/*.png', { eager: true, query: '?url', import: 'default' });
 /** The picture of a place of the Places screen, by its id, if it has one. */

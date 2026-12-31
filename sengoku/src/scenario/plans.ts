@@ -8,7 +8,7 @@ export const YEAR_ONE = 1560;
 const ENDING =
   'However your battle went, this is how the real wars ended. Nobunaga marched to Kyoto in 1568 with a shogun in his baggage, and five years later sent him home: there was no shogun for thirty years. He had a third of Japan when one of his own generals killed him in 1582. Hideyoshi, who had begun as his sandal bearer, caught that general within two weeks, and had all of Japan by 1590. He died and left a boy of five. In 1600 the lords met at Sekigahara to settle who would look after the boy, and Tokugawa Ieyasu won. Three years later he was shogun. He had waited since Okehazama.';
 
-const BATTLES = ['okehazama-1560'];
+const BATTLES = ['okehazama-1560', 'mikatagahara-1573'];
 
 export const PLANS: Plan[] = [
   {

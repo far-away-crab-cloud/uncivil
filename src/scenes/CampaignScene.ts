@@ -40,6 +40,7 @@ import { unfinishedBattle } from '../saves';
 import { dropBattle, startBattle } from './resume';
 import { onAction } from '../ui/controls';
 import { startOrAsk } from '../ui/giveUp';
+import { namedFirst } from '../ui/saveMenu';
 import { enterEra, SIDE, sideIn, type NamesSides } from '../engine/sides';
 import { SIDES, FIRST, SECOND, isSide, bareSideIn, sidesWithIn } from '../engine/sides';
 
@@ -593,7 +594,7 @@ export class CampaignScene extends Phaser.Scene {
     const march = () => {
       music.unlock();
       const data: BattleOptions = { battle: next.id, mode: c.side ?? 'watch', campaign: true, plan: c.plan, annihilation: c.annihilation, advanced: c.advanced };
-      startBattle(this, data);
+      namedFirst(this, () => startBattle(this, data));
     };
     if (phone) {
       const bw = SW - 40;

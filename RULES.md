@@ -1608,10 +1608,13 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Pine woods | ★★ | – | 1 | 3 |
 | Hill | ★★ | – | 2 | 2 |
 | River | – | – | – | – |
+| Sea | – | – | – | – |
 | Bridge | – | – | 1 | 1 |
+| Farm | ★★ | +1 | 1 | 1 |
 | Village | ★★ | +1 | 1 | 1 |
 | Palisade | ★★★ | – | 1 | 2 |
 | Rice paddy | – | – | 2 | 3 |
+| Ravine | ★ | – | 2 | – |
 | Objective | ★★ | – | 1 | 1 |
 
 ## 38. The commanders of Japan
@@ -1627,20 +1630,32 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Ii Naomori | Holds the road | -15% damage taken | Okehazama |
 | Matsui Munenobu | Will not leave | -15% damage taken | Okehazama |
 | Okabe Motonobu | Does not hand over castles | -15% damage taken | Okehazama |
+| Sakai Tadatsugu | Seen worse | -15% damage taken | Mikatagahara |
+| Honda Tadakatsu | Not a scratch | +15% damage dealt | Mikatagahara |
+| Okubo Tadayo | After dark | +15% damage dealt | Mikatagahara |
+| Hirate Hirohide | Stays | -15% damage taken | Mikatagahara |
+| Takeda Shingen | As a mountain | -15% damage taken | Mikatagahara |
+| Takeda Katsuyori | Me first | +15% damage dealt | Mikatagahara |
+| Yamagata Masakage | The red armor | +15% damage dealt | Mikatagahara |
+| Baba Nobuharu | Knows a trap | -15% damage taken | Mikatagahara |
 
 ## 39. The battles of Japan
 
 | Battle | First | Turns | Time runs out | Goals | Breaks below |
 | --- | --- | --- | --- | --- | --- |
 | Okehazama | Oda | 12 | Imagawa | Oda: take Yoshimoto's Camp; Imagawa: take Nakajima Fort | Oda 20%, Imagawa 20% |
+| Mikatagahara | Tokugawa | 12 | Takeda | Tokugawa: take Hoda Slope; Takeda: take Hamamatsu Castle | Tokugawa 20%, Takeda 20% |
 
 **Okehazama.** The battle is over at once if Yoshimoto's Household, which he leads himself, is destroyed. All of his army is at lunch, but for the samurai of Ii Naomori and Matsui Munenobu and the garrison of Narumi Castle: it loses turns 1 and 2, and does not strike back until the end of turn 4. There is a thunderstorm on turns 2 and 3. Two more units come to the Imagawa from the south on turn 8.
+
+**Mikatagahara.** Either general can be killed, and that ends the battle at once: Tokugawa Ieyasu leads his Horse Guards himself, and Takeda Shingen his Household. It snows on turns 3 and 4, and the sun sets at about five, on turn 5. Two more units come to the Takeda from the north on turn 3.
 
 ### Green and veteran units of Japan
 
 | Battle | Veterans | Green |
 | --- | --- | --- |
 | Okehazama | Nobunaga's Horse Guards (+1); Nobunaga's Foot Guards (+1); The Uninvited (+1) | Spears of Iinoya (−1); Archers of the Van (−1); Gunners of the Van (−1); Men of Kuno (−1); Men of Yui (−1); Men of Kanbara (−1); Archers of Sunpu (−1) |
+| Mikatagahara | Ieyasu's Horse Guards (+1); Ishikawa Kazumasa's Men (+1); Honda Tadakatsu's Men (+1); Sakai Tadatsugu's Men (+1); Yamagata's Red Horsemen (+1); Yamagata's Red Samurai (+1); Baba Nobuharu's Men (+1); Shingen's Household (+1) | Sakuma Nobumori's Spears (−1); Takigawa Kazumasu's Gunners (−1) |
 
 # The rest
 

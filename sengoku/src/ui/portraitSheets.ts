@@ -12,4 +12,15 @@ export const SHEETS: { key: string; url: string; who: string[] }[] = [
       'ii-naomori', 'asahina-yasutomo', 'palanquin-bearer', 'old-ashigaru',
     ],
   },
+  {
+    // the last two wait for Nagashino
+    key: 'sengoku-portraits-2',
+    url: new URL('../assets/portraits/portraits-2.png', import.meta.url).href,
+    who: [
+      'ieyasu', 'sakai-tadatsugu', 'ishikawa-kazumasa', 'honda-tadakatsu',
+      'okubo-tadayo', 'natsume-yoshinobu', 'sakuma-nobumori', 'hirate-hirohide',
+      'shingen', 'katsuyori', 'yamagata-masakage', 'baba-nobuharu',
+      'naito-masatoyo', 'oyamada-nobushige', 'torii-suneemon', 'okudaira-sadamasa',
+    ],
+  },
 ];

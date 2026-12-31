@@ -1,2 +1,3 @@
-// Where each battle was fought, as latitude and longitude, for the map of the war. Okehazama is the hill between its two parks, in Nagoya and in Toyoake.
-export const BATTLE_PLACES: Record<string, [number, number]> = { 'okehazama-1560': [35.05, 136.97] };
+// Where each battle was fought, as latitude and longitude, for the map of the war. Okehazama is the hill between its two parks, in Nagoya and in Toyoake. Mikatagahara is the
+// monument at Nearai, above the slope at Hoda: there are three other places that claim the battle.
+export const BATTLE_PLACES: Record<string, [number, number]> = { 'okehazama-1560': [35.05, 136.97], 'mikatagahara-1573': [34.79, 137.7] };

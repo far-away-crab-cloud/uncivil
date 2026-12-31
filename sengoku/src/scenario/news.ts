@@ -1,6 +1,11 @@
 // What whoever has played this game before is told once, in the box New Changes (src/ui/ruleNews.ts), the latest first. Big things only.
 export const NEWS: readonly { id: string; name: string; text: string }[] = [
   {
+    id: 'mikatagahara-2026-12-31',
+    name: 'New battle: Mikatagahara, 1573',
+    text: "Takeda Shingen marches past the castle of Tokugawa Ieyasu, and Ieyasu does not wait.\nIt snows, it gets dark, and either general can be killed.",
+  },
+  {
     id: 'okehazama-2026-12-31',
     name: 'Japan has begun',
     text: "A new era: Japan's Warring States, with its first battle, Okehazama, 1560.\nLead Oda Nobunaga up the hill in the rain, or Imagawa Yoshimoto, who is having lunch on it.",

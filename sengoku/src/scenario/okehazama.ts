@@ -161,7 +161,7 @@ export const OKEHAZAMA: Scenario = {
     { id: 'matsui-munenobu', name: 'Matsui Munenobu', title: 'Lord of Futamata, with 200 of his own', side: 'warlord', units: ['i_matsui', 'i_matsuiyari', 'i_yui'], bonus: { kind: 'defend', name: 'Will not leave' } },
     { id: 'okabe-motonobu', name: 'Okabe Motonobu', title: 'Holds Narumi Castle, behind the Oda lines', side: 'warlord', units: ['i_okabe', 'i_okabeyumi'], bonus: { kind: 'defend', name: 'Does not hand over castles' } },
     { id: 'asahina-yasutomo', name: 'Asahina Yasutomo', title: 'Took the fort of Washizu this morning', side: 'warlord', units: ['i_asahina', 'i_asahinayari'] },
-    { id: 'motoyasu', name: 'Matsudaira Motoyasu', title: 'Seventeen. Took the fort of Marune this morning. Later known as Tokugawa Ieyasu', side: 'warlord', at: { x: 9, y: 14 } },
+    { id: 'ieyasu', face: 'motoyasu', name: 'Matsudaira Motoyasu', title: 'Seventeen. Took the fort of Marune this morning. Later known as Tokugawa Ieyasu', side: 'warlord', at: { x: 9, y: 14 } },
     { id: 'palanquin-bearer', name: 'A Palanquin Bearer', title: 'Front left', side: 'warlord', at: 'i_standard' },
     { id: 'narrator', name: '1560', title: '', side: 'neutral' },
   ],
@@ -276,7 +276,7 @@ export const OKEHAZAMA: Scenario = {
       when: () => false, // fired by their arrival
       lines: [
         { speaker: 'asahina-yasutomo', text: 'We have taken Washizu, my lord, and have come back for the songs.', to: 'yoshimoto', units: ['i_asahina', 'i_asahinayari'] },
-        { speaker: 'motoyasu', text: 'I shall stay at Otaka with the rice, if nobody minds, and wait. I am good at it.', to: 'asahina-yasutomo' },
+        { speaker: 'ieyasu', text: 'I shall stay at Otaka with the rice, if nobody minds, and wait. I am good at it.', to: 'asahina-yasutomo' },
       ],
     },
     {
@@ -305,14 +305,14 @@ export const OKEHAZAMA: Scenario = {
       { speaker: 'narrator', text: "So it was in the real battle. When the rain stopped, the Oda ran up the hill, and the Imagawa van fell back into its own camp. Yoshimoto left his palanquin behind and withdrew with 300 men around him. After four or five attacks there were 50. Hattori Koheita speared him and was cut in the knee, and Mori Shinsuke took his head.", places: ["Yoshimoto's Camp"] },
       { speaker: 'okabe-motonobu', text: 'I shall give you Narumi Castle when you give me back my lord. Not before.', to: 'nobunaga' },
       { speaker: 'narrator', text: "Nobunaga sent him Yoshimoto's head, with an escort, and Okabe took it home. The Imagawa never recovered." },
-      { speaker: 'motoyasu', text: 'My own castle of Okazaki is empty. The Imagawa have run away from it. Well. If they are throwing it away, I had better pick it up.', to: 'asahina-yasutomo' },
+      { speaker: 'ieyasu', text: 'My own castle of Okazaki is empty. The Imagawa have run away from it. Well. If they are throwing it away, I had better pick it up.', to: 'asahina-yasutomo' },
       { speaker: 'narrator', text: 'Matsudaira Motoyasu was seventeen, and had grown up as a hostage of the Imagawa. Two years later he and Nobunaga were allies. He changed his name to Tokugawa Ieyasu, and forty years after Okehazama all of Japan was his.' },
     ],
     warlord: [
       { speaker: 'yoshimoto', text: 'So that was the Fool of Owari. A pity. I should have liked to ask him what the plan was. Is there any lunch left?', to: 'matsui-munenobu' },
       { speaker: 'narrator', text: "In the real battle there was no more lunch. When the rain stopped, the Oda ran up the hill, and the Imagawa van fell back into its own camp. Yoshimoto left his palanquin behind and withdrew with 300 men around him, then with 50. He cut the first man who reached him in the knee. The second took his head.", places: ["Yoshimoto's Camp"] },
       { speaker: 'narrator', text: 'His son Ujizane had a gift for poetry and for kicking a ball, and lost all three provinces within nine years. He outlived nearly everybody in this story, and was still being asked to write poems.' },
-      { speaker: 'motoyasu', text: 'I was at Otaka the whole time, with the rice. I waited until I was quite sure. Then I went home.', to: 'asahina-yasutomo' },
+      { speaker: 'ieyasu', text: 'I was at Otaka the whole time, with the rice. I waited until I was quite sure. Then I went home.', to: 'asahina-yasutomo' },
       { speaker: 'narrator', text: 'Matsudaira Motoyasu was seventeen, and had grown up as a hostage of the Imagawa. He changed his name to Tokugawa Ieyasu, and forty years after Okehazama all of Japan was his.' },
     ],
   },

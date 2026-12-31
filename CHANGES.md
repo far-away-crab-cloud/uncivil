@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.69.0
+
+- **New battle: Mikatagahara, 1573.** Takeda Shingen marches past the castle of Tokugawa Ieyasu with 27,000 men, and Ieyasu, for once, does not wait. He has 11,000, dusk is an hour away, and it is about to snow. If either general is killed, the battle is over.
+- **Japan's campaigns have two battles each.** With the Takeda come the red armor of Yamagata Masakage and stone throwers, and with the Tokugawa the golden fan and Honda Tadakatsu's antlers. The maps have Japanese houses.
+
 ## 2.68.0
 
 - **A new era: Japan's Warring States.** Its first battle is Okehazama, 1560. Oda Nobunaga has 2,000 men and a cloudburst, and Imagawa Yoshimoto has a hill, 25,000 men somewhere, and a good lunch. If Yoshimoto is killed, his army goes home.
