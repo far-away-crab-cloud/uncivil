@@ -425,6 +425,7 @@ export class TitleScene extends Phaser.Scene {
       items.push(
         { label: 'Units', picture: 'flag', hint: 'Every army, corps, division, brigade and battery in the game: what it was made up of, who led it and where it fought.', go: () => start('formations') },
         { label: 'Unit types', picture: 'soldier', hint: 'Every kind of unit on both sides: what it is good at, and its base stats.', go: () => start('units') },
+        { label: 'Strategies', picture: 'orders', hint: 'Every strategy that a commander may choose, each played out in a small moving picture.', go: () => start('strategies') },
         { label: 'People', picture: 'portrait', hint: 'Everybody in the game: the commanders of both sides, politicians and others, with a page about each.', go: () => start('people') },
         { label: 'Places', picture: 'map', hint: 'The places on the battle maps, each with a picture, and what happened there.', go: () => start('places') },
         { label: 'Music and Sound', picture: 'bugle', hint: 'Every tune in the game and every sound effect, to listen to.', go: () => start('music') },

@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.36.0
+
+- **The Archives have a page on strategies:** all 32 that a commander may choose, each explained in a sentence or two and played out in a small moving picture with map symbols.
+- **Show commander orders:** point at the name of a strategy to see what it is.
+
 ## 2.35.0
 
 - **Commanders guess what the other side is up to.** Each turn they look for signs on the map, such as a middle that hangs back or cavalry beyond the end of the line, and pick their own strategy with that in mind. They can be wrong: judgment makes a general read a sign right more often, overconfidence makes him shrug it off, and caution makes him wait until he is sure.
