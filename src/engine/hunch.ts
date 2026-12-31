@@ -24,6 +24,9 @@ export const SIGNS = {
   weight: 0.6,
   /** After how many turns without it a sign is a new one again: lines sway in a fight, and that tells nobody anything. */
   gone: 3,
+  /** Within how many tiles of a place of his, and how many enemies there have to be at the least. */
+  near: 3,
+  there: 3,
 };
 /** The odds that a sign is read right: with no judgment, how much the best adds, and the share that full overconfidence takes off. */
 export const READS = { least: 0.35, more: 0.6, vain: 0.6 };
@@ -50,6 +53,8 @@ export const HUNCHES: Record<string, { says: string; sways: Record<string, numbe
   flank: { says: 'coming around his wing', sways: { hook: 0.3, anchor: 0.1, turning: -0.2 } },
   middle: { says: 'massing to break through the middle', sways: { envelop: 0.2, mobile: 0.2 } },
   wing: { says: 'putting their weight on one wing', sways: { hook: 0.2, flank: 0.2, spoil: 0.1 } },
+  /** Nothing to read here: he sees it. `{place}` is the objective. */
+  place: { says: 'overrunning {place}', sways: {} },
   holds: { says: 'only holding their ground', sways: { battery: 0.1, turning: 0.1, hook: -0.2 } },
 };
 
@@ -58,17 +63,69 @@ const seenBy = (state: GameState, side: Side): Unit[] => state.units.filter((e) 
 
 const mean = (list: Unit[], of: (u: Unit) => number): number => list.reduce((n, u) => n + of(u), 0) / list.length;
 
+/** How two lines face each other, along the longer way between them: how deep on the map and how far along the line a place is, which way the enemy is, and his units from one end to the other. */
+function facing(foes: Unit[], ours: Unit[]) {
+  const [dx, dy] = [mean(foes, (u) => u.x) - mean(ours, (u) => u.x), mean(foes, (u) => u.y) - mean(ours, (u) => u.y)];
+  const across = Math.abs(dx) >= Math.abs(dy);
+  const [deep, along, way] = across ? [(p: Point) => p.x, (p: Point) => p.y, Math.sign(dx) || 1] : [(p: Point) => p.y, (p: Point) => p.x, Math.sign(dy) || 1];
+  return { deep, along, way, across, row: [...foes].sort((a, b) => along(a) - along(b) || (a.id < b.id ? -1 : 1)) };
+}
+
+/**
+ * Where he expects the enemy's units to go, if what he thinks (an id of HUNCHES) is right. For whoever reads his orders: he does not go by it himself.
+ * Only of units that he can see, and of nobody when he expects them to stay where they are.
+ */
+export function expects(state: GameState, side: Side, id: string | undefined, at?: string): { unit: Unit; to: Point }[] {
+  const foes = seenBy(state, side);
+  const ours = state.units.filter((u) => u.side === side && inLine(u));
+  if (!id || !foes.length || !ours.length) return [];
+  const { deep, along, way, across, row } = facing(foes, ours);
+  const { width, height } = state.scenario;
+  const within = (n: number, a: number, b: number) => Math.min(Math.max(n, Math.min(a, b)), Math.max(a, b));
+  const place = (d: number, a: number): Point => {
+    const [x, y] = across ? [d, a] : [a, d];
+    return { x: within(Math.round(x), 0, width - 1), y: within(Math.round(y), 0, height - 1) };
+  };
+  const [line, from, to] = [mean(ours, deep), Math.min(...ours.map(along)), Math.max(...ours.map(along))];
+  const wide = (to - from) / 3;
+  const third = Math.floor(row.length / 3);
+  const [first, middle, last] = [row.slice(0, third), row.slice(third, row.length - third), row.slice(row.length - third)];
+  // to behind our line, around its near end or its far one, beside each other
+  const round = (units: Unit[], end: number) => units.map((unit, i) => ({ unit, to: place(line - (1 + (i % 3)) * way, end) }));
+  const hp = (units: Unit[]) => units.reduce((n, u) => n + u.hp, 0);
+  switch (id) {
+    case 'place': {
+      const o = state.objectives.find((p) => p.id === at);
+      return o ? foes.filter((e) => Math.max(Math.abs(e.x - o.x), Math.abs(e.y - o.y)) <= 2 * SIGNS.near && (e.x !== o.x || e.y !== o.y)).map((unit) => ({ unit, to: { x: o.x, y: o.y } })) : [];
+    }
+    case 'envelop':
+      return [...round(first, from - 1), ...round(last, to + 1)];
+    case 'flank': {
+      const riders = foes.filter((e) => can(e.type, 'rides'));
+      return [...round(riders.filter((e) => along(e) < from), from), ...round(riders.filter((e) => along(e) > to), to)];
+    }
+    case 'middle':
+      return middle.map((unit) => ({ unit, to: place(line - way, within(along(unit), from + wide, to - wide)) }));
+    case 'wing': {
+      const near = hp(first) >= hp(last);
+      return (near ? first : last).map((unit) => ({ unit, to: place(line, near ? within(along(unit), from, from + wide) : within(along(unit), to - wide, to)) }));
+    }
+    case 'feint':
+    case 'leaves':
+      return row.map((unit) => ({ unit, to: place(deep(unit) + 3 * way, along(unit)) })).filter(({ unit, to: t }) => t.x !== unit.x || t.y !== unit.y);
+    default:
+      return [];
+  }
+}
+
 /** The signs there are this turn, the most telling first. `was`: where his units stood last turn. */
 export function signsOf(state: GameState, side: Side, was?: Hunch['stood']): Sign[] {
   const foes = seenBy(state, side);
   const ours = state.units.filter((u) => u.side === side && inLine(u));
   if (foes.length < SIGNS.line || !ours.length) return [];
-  const [dx, dy] = [mean(foes, (u) => u.x) - mean(ours, (u) => u.x), mean(foes, (u) => u.y) - mean(ours, (u) => u.y)];
-  // the lines face each other along the longer way between them
-  const [deep, along, way] = Math.abs(dx) >= Math.abs(dy) ? [(p: Point) => p.x, (p: Point) => p.y, Math.sign(dx) || 1] : [(p: Point) => p.y, (p: Point) => p.x, Math.sign(dy) || 1];
+  const { deep, along, way, row } = facing(foes, ours);
   const out: Sign[] = [];
 
-  const row = [...foes].sort((a, b) => along(a) - along(b) || (a.id < b.id ? -1 : 1));
   const third = Math.floor(row.length / 3);
   const middle = row.slice(third, -third);
   // (most of the middle, not one of them on a hill behind the line)
@@ -105,11 +162,30 @@ function roll(state: GameState, side: Side, sign: Sign): number {
   return ((h ^ (h >>> 13)) >>> 0) / 2 ** 32;
 }
 
+/** The objective of his that the enemy is overrunning: more of them are around it, by strength, than of his own. The one with the most of them, if there are several. */
+export function overrun(state: GameState, side: Side): string | undefined {
+  const around = (o: Point, units: Unit[]) => units.filter((u) => Math.max(Math.abs(u.x - o.x), Math.abs(u.y - o.y)) <= SIGNS.near);
+  const hp = (units: Unit[]) => units.reduce((n, u) => n + u.hp, 0);
+  const [foes, ours] = [seenBy(state, side), state.units.filter((u) => u.side === side && inLine(u))];
+  return state.objectives
+    .filter((o) => o.owner === side && o.capturedBy !== side)
+    .map((o) => ({ id: o.id, foes: around(o, foes), ours: hp(around(o, ours)) }))
+    .filter((p) => p.foes.length >= SIGNS.there && hp(p.foes) > p.ours)
+    .sort((a, b) => hp(b.foes) - hp(a.foes))[0]?.id;
+}
+
 /** What he thinks this turn: what he thought before, a little surer if he still sees why, or something else when there is a new sign. */
 export function guess(state: GameState, side: Side): Hunch {
   const known = state.designs?.[side];
-  const before = known?.hunch;
-  if (before && known.turn === state.turn) return before;
+  if (known?.hunch && known.turn === state.turn) return known.hunch;
+  const at = overrun(state, side);
+  // (once a place is no longer overrun, he looks at the signs afresh)
+  const before = known?.hunch?.id === 'place' ? { ...known.hunch, id: undefined, sign: undefined, sure: 0, at: undefined, seen: at ? known.hunch.seen : {} } : known?.hunch;
+  const read = readSigns(state, side, before);
+  return at ? { ...read, id: 'place', sign: undefined, sure: SURE.most, at } : read;
+}
+
+function readSigns(state: GameState, side: Side, before: Hunch | undefined): Hunch {
   const way = mannerFor(state.scenario.chief?.[side]);
   const signs = signsOf(state, side, before?.stood);
   const stood: Hunch['stood'] = Object.fromEntries(seenBy(state, side).map((e) => [e.id, [e.x, e.y]]));

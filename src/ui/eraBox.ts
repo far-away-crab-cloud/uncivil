@@ -44,14 +44,14 @@ export class EraBox {
   readonly box: Phaser.GameObjects.Container;
   private menu: Phaser.GameObjects.Container | null = null;
 
-  constructor(private scene: Phaser.Scene, private at: Place, private big: boolean, private changed: () => void, private count?: (era: string | null) => number | string) {
+  constructor(private scene: Phaser.Scene, private at: Place, private big: boolean, private changed: () => void, private count?: (era: string | null) => number | string, private current?: (era: string) => boolean) {
     this.box = scene.add.container(0, 0);
     this.draw();
   }
 
-  /** Each with how many the screen has of it, where it has said how to count them. */
+  /** Each with how many the screen has of it, where it has said how to count them, and with a word on the one that has what is going on now, such as the tune. */
   private names(): string[] {
-    return CHOICES.map((e) => (this.count ? `${e.short} (${this.count(e.id)})` : e.name));
+    return CHOICES.map((e) => `${this.count ? `${e.short} (${this.count(e.id)})` : e.name}${e.id && this.current?.(e.id) ? ' (current)' : ''}`);
   }
 
   get open(): boolean {

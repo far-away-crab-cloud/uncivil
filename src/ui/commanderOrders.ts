@@ -1,6 +1,7 @@
 // Show commander orders, for testing: what the head of the computer's army (engine/commander.ts) has told each unit to do, and for
 // whoever has a post of its own from the battle, that. What the whole army is about stands in the bar under the map, or at the top of a map that leaves none. The rest has a tick box each (ORDER_PARTS in
-// orderWords.ts): a word on the unit, a line to the place it is about, and a red arrow to the enemy it attacks this turn.
+// orderWords.ts): a word on the unit, a line to the place it is about, a red arrow to the enemy it attacks this turn, and dotted
+// arrows from the enemy's units to where the commander thinks they will go (`expects` in engine/hunch.ts).
 
 import type * as Phaser from 'phaser';
 import type { GameState, Point, Side } from '../engine/types';
@@ -45,6 +46,18 @@ export function course(g: Phaser.GameObjects.Graphics, a: Point, b: Point, waits
       const e = Math.min(d, waits ? k + 8 : d);
       g.lineStyle(width, color, 0.75).lineBetween(a.x + ((b.x - a.x) * k) / d, a.y + ((b.y - a.y) * k) / d, a.x + ((b.x - a.x) * e) / d, a.y + ((b.y - a.y) * e) / d);
     }
+}
+
+/** Where a general thinks an enemy goes: dots, and an arrowhead that is open, in a color that no order has. */
+export function suspect(g: Phaser.GameObjects.Graphics, a: Point, b: Point): void {
+  const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const [ux, uy] = [(b.x - a.x) / d, (b.y - a.y) / d];
+  const at = (along: number, off: number): Point => ({ x: a.x + ux * along - uy * off, y: a.y + uy * along + ux * off });
+  for (const [more, color] of [[2, 0x101c44], [0, 0xd59bff]]) {
+    g.fillStyle(color, 0.95);
+    for (let k = TILE * 0.35; k < d - 14; k += 11) g.fillCircle(at(k, 0).x, at(k, 0).y, 2.5 + more);
+    g.lineStyle(3 + 2 * more, color, 0.95).strokeTriangle(at(d, 0).x, at(d, 0).y, at(d - 13, 8).x, at(d - 13, 8).y, at(d - 13, -8).x, at(d - 13, -8).y);
+  }
 }
 
 /** The room that the button for the key takes, to the left of the line. */
@@ -97,6 +110,8 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
   const g = scene.add.graphics();
   layer.add(g);
   for (const u of state.units) if (who.includes(u.id)) frame(g, { x: centerX(u.x), y: centerY(u.y) });
+  // under the orders themselves: they are what is certain
+  if (getOrderPart('guess')) for (const { unit, to } of orders.guesses) suspect(g, { x: centerX(unit.x), y: centerY(unit.y) }, { x: centerX(to.x), y: centerY(to.y) });
   for (const mark of orders.marks) {
     const { unit: u, to = u } = mark;
     const { line, next, target, word } = shownOf(mark, (part) => who.includes(u.id) || getOrderPart(part));

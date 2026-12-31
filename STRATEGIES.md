@@ -64,12 +64,13 @@ Each turn a computer general guesses what the other side is up to, and lets it c
 | Middle | 60% of their strength or more is in the middle third of their line | They want to break through the middle | They only hold their ground |
 | Wing | 60% of their strength or more is in one outer third | They put their weight on one wing | They want to break through the middle |
 
+- **A place that is being overrun needs no reading.** When at least 3 enemy units are within 3 tiles of an objective he has to hold, and are stronger there than his own units, he says so, and is sure of it. That replaces whatever he thought before, and it doesn't change which strategy he picks.
 - **It takes a line.** With fewer than 6 enemy units in the line there are no signs.
 - **One roll per sign.** When a new sign appears, the battle's own luck decides whether he reads it right. The chance is 35% with Judgment 1 and 95% with Judgment 5, so even Napoleon can be fooled. Overconfidence takes away up to 60% of that chance: he shrugs off what he doesn't want to see. A general without traits reads signs like Judgment 3.
 - **He keeps the hunch until a new sign appears.** A sign he has seen in the last 3 turns isn't new: lines sway back and forth in a fight, and that tells nobody anything. Each turn that he still sees the sign he gets surer: by 20% with Judgment 1, up to 50% with Judgment 5, and never above 95%.
 - **He acts on it when he is sure enough,** and Caution says when: at 33% with Caution 1, 50% with Caution 3, 67% with Caution 5.
 - **What it changes:** strategies that answer what he expects fit better, by 0.1 to 0.3, and those that would play into it fit worse. It never makes a strategy possible that doesn't fit the ground, with one exception: a general who expects to be surrounded can pick the [answer to an envelopment](#answer-to-an-envelopment) without seeing through the trap otherwise. A strategy whose second phase has begun isn't touched. The numbers are in `HUNCHES`.
-- **Show commander orders** says what he thinks in a second line, also when he is wrong, and after it what the enemy is really doing: "(a guess) : really - pin and flank". That is for whoever watches. The general never learns it. Against a player it is left out.
+- **Show commander orders** says what he thinks in a second line, also when he is wrong, and after it what the enemy is really doing: "(a guess) : really - pin and flank". That is for whoever watches. The general never learns it. Against a player it is left out. Dotted violet arrows show where he thinks each enemy unit will go. There are none when he thinks they are weak in the middle or only hold their ground, since nobody moves then.
 - In historical mode there are no hunches, because there are no strategies.
 
 ## In the game

@@ -1,6 +1,6 @@
 // The Archives of the game of all eras: each era has its own people, armies, kinds of unit, tunes and dispatches, and all eras together have them all.
 import { describe, expect, it } from 'vitest';
-import { ALL_TUNES, tunesIn } from '@core/audio/allTunes';
+import { ALL_TUNES, erasOfTune, tunesIn } from '@core/audio/allTunes';
 import { createGame, getUnit } from '@core/engine/rules';
 import { enterEra } from '@core/engine/sides';
 import { runs } from '@core/engine/morale';
@@ -116,6 +116,9 @@ it('has tunes and dispatches for each era, and all of them together', () => {
     expect(pages.some((r) => r.era === era), era).toBe(true);
   }
   expect(new Set(ids.flatMap((era) => tunesIn(era)))).toEqual(new Set(ALL_TUNES));
+  // and every tune knows its own
+  for (const t of ALL_TUNES) expect(erasOfTune(t.id), t.title).toEqual(expect.arrayContaining(ids.filter((era) => tunesIn(era).includes(t))));
+  expect(erasOfTune(undefined)).toEqual([]);
   expect(pages.every((r) => ids.includes(r.era!))).toBe(true);
 });
 

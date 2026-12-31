@@ -3,7 +3,7 @@ import { SOUND_TABS, soundTabs } from './SoundsScene';
 import * as Phaser from 'phaser';
 import { ALL_TUNES, music, tuneLength } from '../audio/music';
 import { BREVET_TUNE } from '../audio/brevet';
-import { isCrabTune, tunesIn } from '../audio/allTunes';
+import { erasOfTune, isCrabTune, tunesIn } from '../audio/allTunes';
 import { brevetSong } from '../ui/brevetSong';
 import type { TuneDef } from '../audio/tune';
 import { sfx } from '../audio/sfx';
@@ -27,7 +27,7 @@ import { onTap } from '../ui/touch';
 import { onAction } from '../ui/controls';
 import { SIDES, SIDE, tabOf } from '../engine/sides';
 import type { Side } from '../engine/types';
-import { crowdsOf, ERAS, eraOf, eraShown, livedIn, type Crowd } from '../war/eras';
+import { crowdsOf, ERAS, eraOf, eraShown, livedIn, showEra, type Crowd } from '../war/eras';
 import { EraBox } from '../ui/eraBox';
 
 const FAINT = '#55607f';
@@ -116,6 +116,7 @@ class ShelfScene extends Phaser.Scene {
     this.foot = null;
     this.tab = this.kind === 'people' ? 'all' : this.kind;
     this.row = this.tuneRow = 0;
+    this.arriving = this.kind === 'music';
     this.people = everyone();
     this.places = everyPlace();
     // a portrait nobody has written up in scenario/people.ts still shows, under its id
@@ -133,7 +134,10 @@ class ShelfScene extends Phaser.Scene {
     const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, 206, GAME_H - 52, () => sfx.speak('Form line of battle!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 }), undefined, { size: MENU_OPTIONS, button: !phone });
     const off = music.onChange(() => {
       if (music.current?.id !== BREVET_TUNE.id) sfx.hush(); // nobody sings on after the band has stopped
-      if (this.tab === 'music') this.followTune();
+      if (this.tab !== 'music') return;
+      this.eras?.draw();
+      if (this.arriving) this.goToTune();
+      else this.followTune();
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       off();
@@ -199,6 +203,7 @@ class ShelfScene extends Phaser.Scene {
     onAction(this, 'down', () => step(1, 1));
     onAction(this, 'back', () => (this.eras?.open ? this.eras.close() : this.song ? this.closeSong() : this.detail ? this.closeDetail() : this.finder.open ? this.finder.close() : toColumn(this, 'intel')));
     this.fromTheTop();
+    if (this.arriving) this.goToTune();
   }
 
   /** How many this screen has of an era, whatever was searched for. */
@@ -228,7 +233,7 @@ class ShelfScene extends Phaser.Scene {
       this.time.delayedCall(0, tabs);
       if (this.kind === 'people') this.tab = 'all';
       this.fromTheTop();
-    }, (era) => this.inEra(era));
+    }, (era) => this.inEra(era), this.kind === 'music' ? (era) => erasOfTune(music.current?.id).includes(era) : undefined);
     if (this.kind === 'music') {
       this.heading?.setVisible(false);
       if (phone) makeButton(this, at.x + at.w + 12, 7, 176, 70, 'Effects', () => this.scene.start('sounds'), { fontSize: 23 });
@@ -341,6 +346,23 @@ class ShelfScene extends Phaser.Scene {
     const [one, many] = this.kind === 'music' ? ['tune', 'tunes'] : this.kind === 'places' ? ['place', 'places'] : ['person', 'people'];
     const says = `Nothing here for "${this.finder.typed.trim()}".${elsewhere ? `\nThere ${elsewhere === 1 ? `is 1 ${one}` : `are ${elsewhere} ${many}`} under All${ERAS.length ? ' eras' : ''}.` : ''}`;
     grid.add(this.add.text(GAME_W / 2, 320, says, { ...lettering(26, 'bold'), color: FAINT, align: 'center' }).setOrigin(0.5));
+  }
+
+  /** Whether the music page has just been opened, and no tune has been playing on it yet. */
+  private arriving = false;
+
+  /** Open the page at the tune now playing, in its own era if another one is shown. */
+  private goToTune() {
+    const eras = erasOfTune(music.current?.id);
+    if (!eras.length) return;
+    this.arriving = false;
+    const era = eraShown();
+    if (era && !eras.includes(era)) {
+      showEra(eras[0]);
+      this.eras?.draw();
+      this.fromTheTop();
+    }
+    this.followTune();
   }
 
   /** The music has changed: show it, with the tune now playing in view. */

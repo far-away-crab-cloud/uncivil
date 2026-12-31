@@ -2,7 +2,7 @@
 // what each line and each word on the units means. The words are in orderWords.ts, and the marks are drawn as on the map (commanderOrders.ts).
 
 import type * as Phaser from 'phaser';
-import { aim, course, ring } from './commanderOrders';
+import { aim, course, ring, suspect } from './commanderOrders';
 import { LINES_KEY, WORDS_KEY, type LineKind } from './orderWords';
 import { GAME_H, GAME_W, INK, lettering } from './theme';
 import { dialogPanel, makeButton, plaque } from './widgets';
@@ -12,6 +12,7 @@ const SAMPLE: Record<LineKind, (g: Phaser.GameObjects.Graphics, a: Phaser.Types.
   waits: (g, a, b) => course(g, at(a), at(b), true),
   next: (g, a, b) => ring(g, at(a), at(b)),
   attacks: (g, a, b) => aim(g, at(a), at(b)),
+  guess: (g, a, b) => suspect(g, at(a), at(b)),
 };
 const at = (p: Phaser.Types.Math.Vector2Like) => ({ x: p.x ?? 0, y: p.y ?? 0 });
 
@@ -24,7 +25,7 @@ export function ordersKey(scene: Phaser.Scene, close: () => void): Phaser.GameOb
     stop(p, x, y, ev);
     close();
   });
-  const [w, h] = [860, 648];
+  const [w, h] = [860, 664];
   const [x, y] = [(GAME_W - w) / 2, (GAME_H - h) / 2 + 8];
   // over the box itself a click does nothing
   const box = scene.add.zone(x, y, w, h).setOrigin(0).setInteractive().on('pointerdown', stop);
@@ -34,15 +35,15 @@ export function ordersKey(scene: Phaser.Scene, close: () => void): Phaser.GameOb
   let ty = y + 62;
   for (const { kind, says } of LINES_KEY) {
     // on a strip as dark as the map, where the pale lines can be seen
-    g.fillStyle(0x4f7a3a, 1).fillRoundedRect(x + 34, ty - 17, 130, 34, 5);
+    g.fillStyle(0x4f7a3a, 1).fillRoundedRect(x + 34, ty - 15, 130, 30, 5);
     SAMPLE[kind](g, { x: x + 46, y: ty }, { x: x + 148, y: ty });
     layer.add(words(x + 184, ty, says).setWordWrapWidth(w - 218));
-    ty += 41;
+    ty += 33;
   }
   ty += 4;
   for (const [word, says] of WORDS_KEY) {
     layer.add([words(x + 34, ty, word, true), words(x + 184, ty, says).setWordWrapWidth(w - 218)]);
-    ty += 28;
+    ty += 24;
   }
   layer.add(makeButton(scene, GAME_W / 2 - 100, y + h - 58, 200, 44, 'Close', close, { fontSize: 18 }));
   return layer;
