@@ -29,15 +29,33 @@ const PYRAMIDS: Record<string, number> = {
   a_murad: 900, a_guard: 900, a_ayyub: 850, a_elders: 850, a_young1: 850, a_young2: 850, a_young3: 800, a_bedouin1: 1000, a_bedouin2: 1000, a_janissaries: 2500, a_albanians: 2000, a_villagers1: 5000, a_villagers2: 4500, a_guns1: 350, a_guns2: 350, a_guns3: 300,
 };
 
+// Regiments and brigades by Wikipedia's order of battle. The gunners are this game's estimate.
+const MARENGO: Record<string, number> = {
+  f_44th: 2250, f_101st: 930, f_43rd: 2330, f_96th: 2070, f_24th: 2170, f_guns1: 200, f_kellermann: 570, f_6th: 1410, f_40th: 2140, f_22nd: 1530, f_28th: 1580, f_champeaux: 400, f_duvignau: 840,
+  f_guardfoot: 870, f_guardhorse: 360, f_19th: 670, f_70th: 1410, f_72nd: 1900, f_9th: 1830, f_30th: 1200, f_59th: 1820, f_guns2: 420,
+  a_frimont: 1290, a_julien: 2210, a_bellegarde: 1470, a_pilati: 1360, a_guns1: 200, a_oreilly: 2230, a_nauendorf: 770, a_debriey: 1640, a_knesevich: 3300, a_guns2: 400, a_gottesheim: 810, a_retz: 2000, a_sticker: 2600,
+  a_guns3: 250, a_guns4: 350, a_guns5: 250, a_lattermann: 2120, a_weidenfeld: 2240, a_nobili: 1870, a_vogelsang: 2190,
+};
+
+// The page counts battalions and squadrons only: these are this game's estimates, at some 600 men to a battalion and 130 to a squadron.
+const FRIEDLAND: Record<string, number> = {
+  f_ruffin: 2600, f_conroux: 2600, f_albert: 2400, f_skirmish: 1800, f_milet: 850, f_carrie: 850, f_besser: 1000, f_guns1: 500, f_nansouty: 2400, f_dupas: 5200, f_guns2: 400, f_vedel: 2700, f_harispe: 2700, f_poles: 3900,
+  f_marchand: 3600, f_marcognet: 4200, f_bisson1: 2800, f_bisson2: 5000, f_latour: 2400, f_colbert: 1200, f_dupont1: 3500, f_dupont2: 3600, f_senarmont: 700, f_lahoussaye: 1700,
+  a_baggovut: 4200, a_raevsky: 2500, a_raevsky2: 2500, a_markov: 2400, a_markov2: 2400, a_guns1: 800, a_grodno: 2300, a_engelhardt: 3400, a_essen: 2200, a_essen2: 2200, a_guns3: 900, a_uvarov: 3000, a_cossacks: 1500, a_lvov: 2250, a_lvov2: 2250, a_ostermann: 2100, a_sukin: 2100, a_titov: 2800, a_titov2: 2800, a_horse: 2500,
+  a_guard: 2500, a_guard2: 2500, a_guns2: 500, a_kologrivov: 2200,
+};
+
 const rough = (men: number): Men => ({ men, least: men, most: men, rough: true });
 export const MEN_IN: Record<string, Map<string, Men>> = Object.fromEntries(
-  Object.entries({ 'rivoli-1797': RIVOLI, 'pyramids-1798': PYRAMIDS, 'austerlitz-1805': AUSTERLITZ }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
+  Object.entries({ 'rivoli-1797': RIVOLI, 'pyramids-1798': PYRAMIDS, 'marengo-1800': MARENGO, 'austerlitz-1805': AUSTERLITZ, 'friedland-1807': FRIEDLAND }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
 );
 
 const TOTALS: Record<string, Record<Side, [number, number]>> = {
   'rivoli-1797': { france: [19000, 23000], allies: [27000, 29000] },
   'pyramids-1798': { france: [20000, 25000], allies: [21000, 25000] },
+  'marengo-1800': { france: [28000, 30000], allies: [28000, 30400] },
   'austerlitz-1805': { france: [65000, 75000], allies: [73000, 95000] },
+  'friedland-1807': { france: [56000, 65000], allies: [46000, 60000] },
 };
 export const TOTAL_IN = Object.keys(TOTALS);
 export const totalOf = (battle: string, side: string): [number, number] | undefined => TOTALS[battle]?.[side as Side];

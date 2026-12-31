@@ -26,6 +26,13 @@ const describedAs = (html: string) => one(html, /<meta name="description" conten
 /** What a page tells search engines about itself, as schema.org objects. */
 const dataOf = (html: string) => one(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g).flatMap((json) => (JSON.parse(json) as { '@graph': Record<string, unknown>[] })['@graph']);
 
+/** The page without its scripts and styles: what a reader can see, tags and all. */
+const shownOf = (html: string) =>
+  html
+    .split(/<(?=(?:script|style)\b)/i)
+    .map((part, n) => (n ? part.slice(part.search(/<\/(?:script|style)\b/i)) : part))
+    .join('');
+
 describe('the names of the pages', () => {
   it('are made of the battle names, in small letters with hyphens', () => {
     expect(slug("Gaines's Mill")).toBe('gaines-mill');
@@ -62,7 +69,7 @@ describe('the pages of the battles', () => {
   it('says of each battle what the game has: the commanders, the orders of the sides that can be led, the units and what really happened', () => {
     for (const b of battles) {
       const { html } = pageOf(`battles/${slug(b.title)}/index.html`);
-      const text = html.replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+      const text = html.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
       expect(html, b.id).toContain(`<h1>${b.title.replace(/&/g, '&amp;')}</h1>`);
       for (const c of b.characters.filter((ch) => ch.side !== 'neutral')) expect(text, `${b.id}: ${c.name}`).toContain(c.name);
       for (const u of b.units) expect(text, `${b.id}: ${u.name}`).toContain(u.name);
@@ -102,7 +109,7 @@ describe('the pages of the battles', () => {
   });
 
   it('sends the reader to the game with that battle open', () => {
-    for (const b of battles) expect(pageOf(`battles/${slug(b.title)}/index.html`).html, b.title).toContain(`<a class="play" href="../../${battleLink(b.title)}">Play ${b.title.replace(/'/g, "'")} now</a>`);
+    for (const b of battles) expect(pageOf(`battles/${slug(b.title)}/index.html`).html, b.title).toContain(`<a class="play" href="../../${battleLink(b.title)}">Play ${b.title} now</a>`);
   });
 
   it('shows the map as the game draws it, with words for those who cannot see it', () => {
@@ -251,7 +258,7 @@ describe('the page of the units', () => {
   });
 
   it('names no battle that is put away', () => {
-    const seen = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+    const seen = shownOf(html);
     for (const b of BATTLES.filter((x) => !battles.includes(x))) expect(seen, b.title).not.toContain(b.title);
   });
 });
@@ -314,7 +321,7 @@ describe('the notes as pages', () => {
 
 describe('the page of the rules', () => {
   const rules = pageOf('rules/index.html').html;
-  const seen = rules.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+  const seen = shownOf(rules);
 
   it('is the rule book as it stands, chapter by chapter', () => {
     // the part for both games and this one's own

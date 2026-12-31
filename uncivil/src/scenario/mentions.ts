@@ -38,7 +38,7 @@ export interface Mention {
 const pattern = new RegExp(
   `\\b(?:${Object.keys(NAMES)
     .sort((a, b) => b.length - a.length) // the whole name before the last one
-    .map((n) => n.replace(/\./g, '\\.'))
+    .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
     .join('|')})\\b`,
   'g',
 );

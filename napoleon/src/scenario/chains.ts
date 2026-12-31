@@ -30,6 +30,22 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Garrison of Embabeh', 'Janissaries', 'a_janissaries a_albanians a_villagers1 a_villagers2 a_guns1 a_guns2 a_guns3'),
     ]),
   ],
+  'marengo-1800': [
+    army('Army of the Reserve', 'Bonaparte', 'f_guardfoot f_guardhorse', [
+      corps("Victor's Divisions", 'Victor', 'f_44th f_101st f_43rd f_96th f_24th f_guns1'),
+      corps("Lannes's Divisions", 'Lannes', 'f_6th f_40th f_22nd f_28th'),
+      corps('Reserve Cavalry', 'Kellermann', 'f_kellermann f_champeaux f_duvignau'),
+      corps("Monnier's Division", 'Monnier', 'f_19th f_70th f_72nd', [], { at: { x: 20, y: 8 } }),
+      corps("Desaix's Division", 'Desaix', 'f_9th f_30th f_59th f_guns2', [], { at: { x: 21, y: 7 } }),
+    ], { at: { x: 21, y: 7 } }),
+    army('Army of Italy', 'Melas', '', [
+      corps('Advance Guard and First Line', 'Hadik', 'a_frimont a_julien a_bellegarde a_pilati a_guns1'),
+      corps('Right Wing', "O'Reilly", 'a_oreilly a_nauendorf'),
+      corps('Second Line', 'Kaim', 'a_debriey a_knesevich a_guns2', [], { at: { x: 2, y: 7 } }),
+      corps('Reserve', 'Morzin', 'a_lattermann a_weidenfeld a_nobili a_guns4 a_guns5', [], { at: { x: 2, y: 7 } }),
+      corps('Left Wing', 'Ott', 'a_gottesheim a_retz a_sticker a_vogelsang a_guns3', [], { at: { x: 3, y: 4 } }),
+    ], { at: ['a_pilati'] }),
+  ],
   'austerlitz-1805': [
     army('Grande Armée', 'Napoleon', '', [
       corps('Imperial Guard', 'Bessières', 'f_guard f_guardhorse f_guardguns'),
@@ -47,5 +63,21 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Right Wing', 'Bagration', 'a_engelhardt a_nkamensky a_dolgorukov a_wittgenstein a_voropaitsky a_cossacks a_guns5'),
       corps('Russian Imperial Guard', 'Constantine', 'a_preobrazhensky a_semenovsky a_horseguards a_guardhussars a_guardguns'),
     ], { at: ['a_repninsky', 'a_berg'] }),
+  ],
+  'friedland-1807': [
+    army('Grande Armée', 'Napoleon', '', [
+      corps('Reserve Corps', 'Lannes', 'f_ruffin f_conroux f_albert f_skirmish f_guns1 f_vedel f_harispe'),
+      corps('Cavalry', 'Grouchy', 'f_milet f_carrie f_besser f_nansouty'),
+      corps('Eighth Corps', 'Mortier', 'f_dupas f_poles f_guns2', [], { at: { x: 0, y: 3 } }),
+      corps('Sixth Corps', 'Ney', 'f_marchand f_marcognet f_bisson1 f_bisson2 f_latour f_colbert', [], { at: { x: 1, y: 11 } }),
+      corps('First Corps', 'Victor', 'f_dupont1 f_dupont2 f_senarmont f_lahoussaye', [], { at: { x: 1, y: 8 } }),
+    ], { at: { x: 1, y: 10 } }),
+    army('Russian Army', 'Bennigsen', '', [
+      corps('Left Wing', 'Bagration', 'a_baggovut a_raevsky a_raevsky2 a_markov a_markov2 a_guns1 a_grodno a_lvov a_lvov2 a_ostermann a_sukin a_horse'),
+      corps('Right Wing', 'Gorchakov', 'a_guns3 a_uvarov a_cossacks a_titov a_titov2 a_kologrivov', [
+        corps('Center', 'Dokhturov', 'a_engelhardt a_essen a_essen2'),
+      ]),
+      corps('Reserve', 'Malutin', 'a_guard a_guard2 a_guns2', [], { at: { x: 18, y: 8 } }),
+    ], { at: { x: 17, y: 8 } }),
   ],
 };

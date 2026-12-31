@@ -4,7 +4,9 @@ import { BATTLES } from './index';
 
 const R = 'rivoli-1797';
 const P = 'pyramids-1798';
+const M = 'marengo-1800';
 const A = 'austerlitz-1805';
+const F = 'friedland-1807';
 const PLACES: { id: string; name: string; labels?: string[]; where: string; about: string; page: string; own: boolean; on: string }[] = [
   { id: 'rivoli', name: 'Rivoli', labels: ['Rivoli', 'Trambasore Heights'], where: 'Between Lake Garda and the Adige, north-west of Verona', on: R,
     about: 'A village on a plateau like an amphitheater, with the hills as the seats. The French put up a column here in 1807, and the Austrians knocked it down again in 1814. The Rue de Rivoli in Paris is named for it, and a good many shops on it for that street.', page: 'Rivoli_Veronese', own: true },
@@ -18,6 +20,18 @@ const PLACES: { id: string; name: string; labels?: string[]; where: string; abou
     about: 'A village with a bank and a ditch around it, and some 40 guns that could not be turned. When the French broke in, the garrison found that the only way out was the Nile. It is a part of the city now, and one of the most crowded.', page: 'Imbaba', own: true },
   { id: 'cairo', name: 'Cairo', labels: ['Cairo', 'The Nile'], where: 'On the east bank', on: P,
     about: 'The largest city in Africa, with some 250,000 people. The French moved in on July 24, lit the streets, numbered the houses and opened an institute for the scholars. In October the city rose against them.', page: 'Cairo', own: true },
+  { id: 'marengo', name: 'Marengo', labels: ['Marengo', 'Fontanone'], where: 'A farm and a few houses, two miles from Alessandria', on: M,
+    about: 'It was the brook in front of it that mattered, which had steep banks and mud. In 1847 a chemist who had made money with a cough medicine built a palace there in memory of the battle. There is a museum in it now. First Consul Bonaparte called his gray horse Marengo, and its skeleton is in London.', page: 'Battle_of_Marengo', own: false },
+  { id: 'marengo-plain', name: 'San Giuliano', labels: ['San Giuliano', 'Cascina Grossa'], where: 'On the road to Tortona', on: M,
+    about: 'The French went back this far, four miles, in fairly good order. There is a rise in the ground here, hardly to be seen, with vines. It was enough to hide General Desaix\'s men behind until the Austrian column was close.', page: 'Battle_of_Marengo', own: false },
+  { id: 'castel-ceriolo', name: 'Castel Ceriolo', where: 'North of Marengo, by a ford', on: M,
+    about: 'General Ott had been told that there was a French army here, and there was not. So he turned right and became the only one that day who arrived behind anybody.', page: 'Battle_of_Marengo', own: false },
+  { id: 'friedland', name: 'Friedland', labels: ['Friedland', 'The Alle'], where: 'On the river Alle, now the Lava, south-east of Königsberg', on: F,
+    about: 'A small Prussian town with a wall and a church, in a bend of the river. It has been called Pravdinsk since 1946, and is in Russia, so that the Russians have it after all. The church is the one that stood there during the battle.', page: 'Pravdinsk', own: true },
+  { id: 'sortlack-wood', name: 'Sortlack Wood', labels: ['Sortlack Wood', 'Sortlack'], where: 'South-west of the town', on: F,
+    about: 'Skirmishers fought here from three in the morning, tree by tree. In the afternoon Marshal Ney hid a whole corps behind it. The signal for him to come out was twenty guns firing all together.', page: 'Battle_of_Friedland', own: false },
+  { id: 'posthenen', name: 'Posthenen', labels: ['Posthenen', 'Mill stream'], where: 'On the road from the west', on: F,
+    about: 'Marshal Lannes held it all morning, and the Emperor Napoleon had a look at the Russians from here through his glass. The stream that starts near it cut their army in two. They had put four little bridges over it, and that was not enough.', page: 'Battle_of_Friedland', own: false },
   { id: 'pratzen-heights', name: 'Pratzen Heights', labels: ['Pratzen Heights', 'Pratzeberg', 'Stare Vinohrady', 'Pratzen'], where: 'In Moravia, now in the Czech Republic, south-east of Brno', on: A,
     about: 'A long bare ridge of plowed clay, with a summit at each end and the village of Pratzen in the dip between them. The Emperor Napoleon held it two days before the battle, and left it. A chapel on the southern summit, the Mound of Peace, has stood there since 1912 for the dead of all three armies.', page: 'Prace_(Brno-Country_District)', own: false },
   { id: 'goldbach', name: 'Goldbach', where: 'It runs south in front of the French line to the ponds', on: A,
@@ -56,5 +70,5 @@ export function everyPlace(): Place[] {
 export const captionOf = (p: Place): string => p.name;
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { [R]: 'rivoli', [P]: 'pyramids', [A]: 'pratzen-heights' };
+const FACE: Record<string, string> = { [R]: 'rivoli', [P]: 'pyramids', [M]: 'marengo', [F]: 'friedland', [A]: 'pratzen-heights' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);

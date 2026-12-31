@@ -1056,7 +1056,7 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
           }, stuck, { w: 44, h: Math.min(48, Math.floor(step / K)) });
         }),
       );
-      if (fixed) page.add(scene.add.text((left + right) / 2, y + 92 + ruleCount() * step - 14, fixed.why.replace('\n', ' '), { ...lettering(18), color: '#55607f' }).setOrigin(0.5));
+      if (fixed) page.add(scene.add.text((left + right) / 2, y + 92 + ruleCount() * step - 14, fixed.why.replace(/\n/g, ' '), { ...lettering(18), color: '#55607f' }).setOrigin(0.5));
     },
     Extras: () => {
       const press = (cy: number, name: string, act: () => void) => {

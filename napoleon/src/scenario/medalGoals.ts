@@ -6,6 +6,10 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   'rivoli-1797': { france: [55, 72], allies: [50, 66] },
   // The French lost 300 of 20,000 at the Pyramids, and the beys some thousands
   'pyramids-1798': { france: [65, 80], allies: [45, 60] },
+  // The French lost 5,600 to 7,700 of 28,000 at Marengo, and the Austrians more than 9,000 of 28,000
+  'marengo-1800': { france: [50, 66], allies: [50, 64] },
+  // The French lost 8,000 to 12,000 of the 65,000 who fought at Friedland, and the Russians 20,000 or more of 50,000
+  'friedland-1807': { france: [62, 76], allies: [40, 54] },
   // The French lost some 9,000 of 73,000 at Austerlitz, and the Allies a third or more of 85,000
   'austerlitz-1805': { france: [60, 78], allies: [50, 66] },
 };
