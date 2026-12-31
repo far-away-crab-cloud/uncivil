@@ -7,6 +7,7 @@ import { CHARGE_RUN, keepsTaking, attackRange, displayHp, fights as canFight, ha
 import { isOut, throwsRocks, VOLLEYS, volleysLeft } from '../engine/ammo';
 import { powderLeft, usesPowder } from '../engine/blaze';
 import { aidLeft, aidTotal } from '../engine/works';
+import { drinksAt, THIRST_CUT, THIRST_NERVE, thirstOf } from '../engine/thirst';
 import { qualityGives, qualityName, qualityOf } from '../engine/veterans';
 import { leadOf, moveOf, standsFirm } from '../engine/bonus';
 import { angleOf, FACING_WORD, hasFacing, REAR_NERVE, SIDE_NERVE, toward, turnsToFace } from '../engine/facing';
@@ -124,6 +125,8 @@ export function unitRow(state: GameState, unit: Unit, tells = true): UnitRow {
   const under = whyUnder(state, unit);
   if (under) always(under);
   if (unit.yields && tells) notes.push(`Gives ground: attacks on its front do ${Math.round(GIVE_CUT * 100)}% less, and draw the attacker on`);
+  const dry = thirstOf(unit);
+  if (dry) notes.push(`${dry > 1 ? 'Parched' : 'Thirsty'}: −${THIRST_NERVE[dry]} Nerve, −${Math.round(THIRST_CUT[dry] * 100)}% damage. ${drinksAt(state, unit) ? 'Drinks next turn' : 'Drinks if it starts a turn by water'}`);
   if (unit.guard) notes.push('On guard: attacks what comes in range');
   // (in the other side's turn it says nothing: every unit of the side that waits has done)
   else if (unit.acted && unit.side === state.active && !takesNoOrders(state, unit)) notes.push('Done this turn');

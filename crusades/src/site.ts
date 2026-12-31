@@ -19,7 +19,7 @@ export const WAR_ON_SITE: WarOnSite = {
       label: 'Crusader',
       page: (n, few) => ({
         title: `Richard the Lionheart and his knights: ${n} portraits and stories | ${NAME}`,
-        description: `The ${n} commanders of the Third Crusade in ${NAME}, among them ${few}: a pixel art portrait of each, the years they lived, a story about them, and the battles where they fight in the game.`,
+        description: `The ${n} commanders of the Crusaders in ${NAME}, among them ${few}: a pixel art portrait of each, the years they lived, a story about them, and the battles where they fight in the game.`,
         intro: `The ${n} people of the Crusader army in the battles of ${NAME}. Each has a portrait in the game, speaks before and during the battles, and leads the units named here. ${MADE_UP}`,
       }),
     },

@@ -1,34 +1,98 @@
 // What is told of a battle afterward: a page of the chronicle of whichever side has won, and what really happened. The chronicles are made up. The
-// history is not: arsuf.ts has its sources and where they disagree.
+// history is not: the notes at the top of each battle have its sources and where they disagree.
 import type { BattlePapers, OpeningPaper, PaperPicture } from '../../../uncivil/src/scenario/papers';
 import type { Side } from '../sides';
 
+const KINGDOM: PaperPicture = { file: 'kingdom', caption: 'The army of the Kingdom, at the end of a long day. The gentleman on foot had a horse this morning.' };
+const KINGDOM_DRINKS: PaperPicture = { file: 'kingdom', caption: 'The army of the Kingdom beside a brook. It is a small brook, and there was more in it this morning.' };
 const KING: PaperPicture = { file: 'arsuf-crusader', caption: 'King Richard after the battle. The king has seen the picture and asked for more beard.' };
 const SULTAN: PaperPicture = { file: 'arsuf-ayyubid', caption: 'Saladin with his banners. The camel at the back wished to be named, and is called Patience.' };
 
 export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
   crusader: {
-    dateline: 'On the shore south of the Salt River, September 6, 1191',
-    headline: 'The Army Marches for Jaffa',
-    deck: 'Sixty miles in two weeks. The king says that slow is the point.',
-    text: 'The army has lain two nights by the Rochetaillée and will go on to Arsuf in the morning. King Richard has met al-Adil, the brother of Saladin, between the lines, with Humphrey of Toron to interpret. King Richard asked for the whole country. Al-Adil asked him whether he was feeling well. They parted politely. The baggage goes by the sea, the foot on the land side, and the knights in the middle, where they complain. Tarantulas were met with on the way. The army beats its shields and pots at night to keep them off, and nobody sleeps, tarantulas included.',
-    box: 'Nobody is to charge before the six trumpets. This has been read out in four languages.',
-    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Arsuf',
+    dateline: 'In Ascalon, November 24, 1177',
+    headline: 'The King Is Shut Up in Ascalon',
+    deck: 'Saladin has gone on without him. The king is said to be thinking.',
+    text: 'King Baldwin has reached Ascalon with the relic of the Cross and some 375 knights, a few hours before the army of Saladin. The Sultan looked at the walls, and marched on toward Jerusalem. He left nobody to watch the gate. Several people here have noticed this. Ramla has been burned. The people of Lydda are on the roof of their church. In Jerusalem everybody has moved into the Tower of David, which was not built for everybody. The king is sixteen, and has been told by his doctors to rest. He has asked for his horse.',
+    box: 'The Templars at Gaza are asked to come along the shore. They are to be quiet about it.',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Montgisard',
   },
   ayyubid: {
-    dateline: 'In the wood of Arsuf, September 6, 1191',
-    headline: 'The Sultan Has Chosen His Ground',
-    deck: 'The Franks must pass between the wood and the sea.',
-    text: 'The Sultan Saladin has ridden over the ground himself and is content with it. King Richard has asked to meet the Sultan\'s brother, al-Adil, and has demanded the whole country back. Al-Adil kept him talking as long as he could, so that the last of the Turkomans could come up. The horsemen have shot at the column every day since Acre. Men have been seen in it who walk along with ten arrows in their coats. The archers would like it to be known that they are doing what they can.',
-    box: 'The arrows are on the camels. Whoever has none left is to ask a camel.',
-    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Arsuf',
+    dateline: 'On the road to Ramla, November 24, 1177',
+    headline: 'Nobody Is in the Way',
+    deck: 'The Sultan passes Ascalon and leaves the young king at home.',
+    text: 'The army has marched from Egypt past Gaza and past Ascalon, and has met nobody who wanted to stop it. The King of Jerusalem is behind the walls of Ascalon. He is sixteen, and ill, and the emirs agree that he will stay there. The baggage was left at al-Arish so as to be quicker. Whoever wishes to raid may raid. Ivelin the Armenian is at Ramla already, and it can be seen from here by the smoke. Those who have caught sheep are asked to bring them to the road, and to remember that it is a war.',
+    box: 'Will the emir who was to watch Ascalon please tell the Sultan who he is.',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Montgisard',
   },
 };
 
 /** Where the page that opens the war belongs: its first battle, when, the word in its banner, and its picture. */
-export const OPENING = { battle: 'arsuf-1191', date: 'September, 1191', banner: 'CHRONICLE', picture: KING };
+export const OPENING = { battle: 'montgisard-1177', date: 'November, 1177', banner: 'CHRONICLE', picture: KINGDOM };
 
 export const PAPERS: Record<string, BattlePapers> = {
+  'montgisard-1177': {
+    place: 'Montgisard, in the plain south of Ramla',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Montgisard',
+    realWinner: 'crusader',
+    won: {
+      crusader: {
+        headline: 'The King Has Beaten Saladin',
+        deck: 'He was sixteen this morning as well, but nobody mentions it now.',
+        text: 'King Baldwin has met the whole army of Saladin at Montgisard with 375 knights, and has driven it off the field. It was changing its wings round when he came in sight, and was still doing it when he arrived. The Templars rode for the Sultan himself. The bishop of Bethlehem was in front all day with the relic of the Cross, and says that he will be glad to sit down. The road to Egypt is covered with armor that somebody wanted to be rid of. In Jerusalem they may come out of the tower.',
+      },
+      ayyubid: {
+        headline: 'The Boy King Beaten in the Plain',
+        deck: 'He came out of Ascalon after all. The Sultan had not planned for that, but was ready for it, nearly.',
+        text: 'The King of Jerusalem came out of Ascalon behind the army with every knight he had, and charged it while the wings were changing places. It was a bad half hour. Then those who had gone raiding came back, and he had the whole army around him. The road to Jerusalem is open. The Sultan has thanked his guard, has praised the king\'s courage, and has asked again who was to watch the gate.',
+      },
+    },
+    onTime: {
+      ayyubid: {
+        headline: 'Night Falls on Montgisard',
+        deck: 'The Sultan is where he was. The king is tired, and a long way from home.',
+        text: 'The knights of Jerusalem charged all afternoon, and the Sultan is still at the foot of his hill. It is dark now, and the raiders are coming in with their torches from three sides. King Baldwin has done more than anybody asked of him. In the morning he will be asked for it again.',
+      },
+    },
+    history: {
+      headline: 'Baldwin Wins at Montgisard',
+      deck: 'Saladin was sure of himself, and paid for it.',
+      text: "Saladin had passed Ascalon without leaving anybody to watch it, and let his men scatter to raid. Baldwin came out, was joined by the Templars from Gaza, and followed him along the shore. He found him near Ramla in the early afternoon of November 25, with his wings changing places. The knights charged at once. It was even for a while. Taqi al-Din rode against them and lost his son. Then the army broke, and Saladin's guard died around him so that he could get away. The chase went on for twelve miles, until dark. Those who got into the desert had ten days of cold rain in front of them, and no baggage: it had been robbed while they were away.",
+      losses: 'The Hospital in Jerusalem wrote of 1,100 killed and 750 wounded on the side that won. Most of the army of Saladin did not come home.',
+    },
+    pictures: { crusader: KINGDOM, ayyubid: SULTAN },
+  },
+  'hattin-1187': {
+    place: 'The Horns of Hattin, west of the Sea of Galilee',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Hattin',
+    realWinner: 'ayyubid',
+    won: {
+      crusader: {
+        headline: 'The Army Has Reached Water',
+        deck: 'It fought the whole of Saladin\'s army to get there. It would have fought two.',
+        text: 'King Guy has broken through at Hattin after a night and a day without water. The army is lying in it at this moment, and cannot be spoken to. Count Raymond says that he was against it from the beginning, and that he is glad it went well. The Master of the Temple says that he was for it from the beginning, and that he is not surprised. The king has thanked them both, and has asked to be left alone with a bucket.',
+      },
+      ayyubid: {
+        headline: 'The Army of the Kingdom Is No More',
+        deck: 'The king, his brother and the Master of the Temple are in the tent of the Sultan.',
+        text: 'The Sultan Saladin has destroyed the army of the Kingdom of Jerusalem at the Horns of Hattin. He did it with patience, seventy camels and the month of July. King Guy has surrendered and has been given something to drink. Raynald of Châtillon has met the Sultan at last, as he had been promised. The gates of Tiberias have been opened by the countess, who has been sent home with all her goods and an escort. There is now nobody between here and the sea.',
+      },
+    },
+    onTime: {
+      ayyubid: {
+        headline: 'They Have Not Reached the Water',
+        deck: 'The knights came on until noon. Then it was too hot to come on.',
+        text: 'The army of King Guy is sitting on the plateau of Hattin, in sight of the largest lake in the country. It has tried all morning to get to it. The men on foot have laid down their arms one company after the other, and have asked for a drink before asking for terms. The Sultan has let them have it.',
+      },
+    },
+    history: {
+      headline: 'Saladin Wins at Hattin',
+      deck: 'A whole kingdom lost in a day, for want of water.',
+      text: "The army left the springs of Saffuriya on July 3 to relieve Tiberias, and was shot at all the way until it stopped on the dry plateau by Lubia. It had no water that night, and in the morning the grass was set on fire. Count Raymond charged on the right, was let through, and could not come back. The men on foot climbed the Horns of Hattin and would not come down. The king put up his red tent there, and his knights charged down three times. In the afternoon Saladin's men reached the tent. They found the king and his knights sitting on the ground, too tired to hold their swords.",
+      losses: 'Nearly the whole army was killed or taken. Raynald of Châtillon was killed by Saladin himself. Two days later some 200 Templars and Hospitallers were beheaded, and the men on foot were sold as slaves.',
+    },
+    pictures: { crusader: KINGDOM_DRINKS, ayyubid: SULTAN },
+  },
   'arsuf-1191': {
     place: 'Arsuf, on the coast of Palestine',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Arsuf',

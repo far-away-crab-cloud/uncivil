@@ -6,6 +6,7 @@ const PAGES: Record<string, string> = {
   'crusader:Sergeants of the Temple': 'Knights_Templar',
   'crusader:Knights Hospitaller': 'Knights_Hospitaller',
   'crusader:Sergeants of the Hospital': 'Knights_Hospitaller',
+  'crusader:Army of the Kingdom': 'Kingdom_of_Jerusalem',
   'crusader:Turcopoles': 'Turcopole',
   'ayyubid:Army of Saladin': 'Ayyubid_army',
   'ayyubid:Royal Mamluks': 'Mamluk',

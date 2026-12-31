@@ -11,6 +11,7 @@ import { angleNerve, angleAsItStands, angleOf, faceAtFirst } from './facing';
 import { dugIn, fights, hasRule, isBoat, key, manhattan, neighbors, objectiveAt, pathFromReach, pitAt, pitsCount, rand, reachableTiles, stepCost, terrainAt, unitAt } from './rules';
 import type { GameState, Objective, Point, Unit, UnitType } from './types';
 import { qualityOf, veteranStars } from './veterans';
+import { THIRST_NERVE, thirstOf } from './thirst';
 import { kindsThat } from './kinds';
 import { can } from './kinds';
 
@@ -123,6 +124,7 @@ export function moraleMods(state: GameState, defender: Unit, share: number, from
     // the commander's number comes first: it is shown beside the unit's own
     ...(lead ? [{ n: lead.n, why: surname(lead.who.name), lead: true }] : []),
     ...(!old && isLeaderless(state, defender.side) ? [{ n: -1, why: 'nobody in command' }] : []),
+    ...(thirstOf(defender) ? [{ n: -THIRST_NERVE[thirstOf(defender)], why: thirstOf(defender) > 1 ? 'parched' : 'thirsty' }] : []),
     ...(share >= MORALE_HARD ? [{ n: -1, why: 'a heavy blow' }] : []),
     ...(angle ? [angle] : []),
     ...(can(defender.type, 'horses') && beside.some((u) => u.side !== defender.side && can(u.type, 'frightensHorses')) ? [{ n: -HORSES_FEAR, why: 'its horses are frightened' }] : []),

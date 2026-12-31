@@ -1,5 +1,6 @@
 // Draws what is on the map: counters, flags and arrows. The ground itself is in mapart.ts.
 
+import { thirstOf } from '../engine/thirst';
 import { can } from '../engine/kinds';
 import { drawQuality } from './qualitySign';
 import * as Phaser from 'phaser';
@@ -218,6 +219,16 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
     if (!volleys) g.fillStyle(0xffd23c, 1).fillRect(11, -7, 10, 11);
     g.fillStyle(volleys ? 0xfff8e0 : 0x1a1a1a, 1).fillRect(14, -3, 4, 6).fillRect(15, -5, 2, 2);
     if (!volleys) g.lineStyle(2, 0x1a1a1a, 1).lineBetween(11, -7, 21, 4).lineBetween(21, -7, 11, 4);
+    c.add(g);
+  }
+  const dry = thirstOf(u);
+  if (dry) {
+    // a drop of water on its right, under its compass: half full for a thirsty unit, and empty for a parched one
+    const g = scene.add.graphics({ x: 17, y: compass ? 6 : -3 }).setName('thirst');
+    const drop = (r: number, color: number) => g.fillStyle(color, 1).fillCircle(0, 2, r).fillTriangle(-r * 0.92, 0.6, r * 0.92, 0.6, 0, -2 - r * 1.3);
+    drop(7, 0x1a1a1a);
+    drop(4.6, 0xfff8e0);
+    if (dry === 1) g.fillStyle(0x2f7fd6, 1).slice(0, 2, 4.6, 0, Math.PI, false).fillPath();
     c.add(g);
   }
   if (quality && !can(u.type, 'noncombatant')) {
