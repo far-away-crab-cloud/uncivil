@@ -240,7 +240,7 @@ const HELP: Record<string, string> = {
   'End battle': 'Gives this battle up, without a result, and goes back to where you chose it: the campaign, or the list of battles.',
   'Giant enemy crab': 'For fun. A giant enemy crab bursts out of the ground somewhere on the map, hostile to everyone. Until it is dead the two armies cannot fight each other and must fight it, objectives cannot be taken, and the turn limit waits; then the battle goes on where it stopped. A battle the crab came up in does not count: no medal or campaign credit for a win, and no harm done by a defeat. Press it in a battle and the crab comes at once, cutting off any dialog, even while the computer moves. Press again for more, up to three at once; when one dies, another can be called. On the title screen it just says hello.',
   'Balance test': 'For testing how even a battle is. Battles run with no dialog, music or screen shake, the computer moves as fast as it can, and each battle starts again as soon as it ends. A count of the results shows at the top left. Not for campaigns or the tutorial. Takes effect in the next battle, and lasts until the page is closed.',
-  'Show commander orders': 'Shows at the top of the map what the computer\'s commander is about on each of its turns: the strategy, the objective, and how many units do what. Point at a number of units to see which ones. Tick the boxes under it for the lines and words on the map. Works in any battle, at once, and lasts until the page is closed.',
+  'Show commander orders': 'Shows under the map, or at the top of a map that fills the screen, what the computer\'s commander is about on each of its turns: the strategy, the objective, and how many units do what. Point at a number of units to see which ones. Untick the boxes under it for fewer lines and words on the map. Works in any battle, at once, and lasts until the page is closed.',
   'Advanced rules': 'Optional extra rules and Annihilation, and at the bottom what is there for testing. Choose which ones a new battle or campaign uses. A battle or campaign keeps the ones it began with.',
 };
 
@@ -297,7 +297,7 @@ interface RuleRow {
 }
 
 /** The rules in the list, then under the heading Testing what is there for trying the game out rather than playing it: that is never locked. */
-function ruleSections(fixed?: FixedRules): { rows: RuleRow[]; testing: RuleRow[] } {
+function ruleSections(fixed?: FixedRules, phone = false): { rows: RuleRow[]; testing: RuleRow[] } {
   const row = (rule: (typeof ADVANCED_RULES)[number]): RuleRow => ({
     name: rule.name,
     help: rule.help,
@@ -313,8 +313,8 @@ function ruleSections(fixed?: FixedRules): { rows: RuleRow[]; testing: RuleRow[]
     ],
     testing: [
       ...choices.filter((r) => LOOSE_RULES.includes(r.id)).map(row),
-      { name: 'Show commander orders', help: HELP['Show commander orders'], on: getCommanderOrders, set: setCommanderOrders, loose: true, opens: true },
-      ...(getCommanderOrders() ? ORDER_PARTS.map(({ part, name, help }) => ({ name, help, on: () => getOrderPart(part), set: (v: boolean) => setOrderPart(part, v), loose: true, under: true })) : []),
+      ...(phone ? [] : [{ name: 'Show commander orders', help: HELP['Show commander orders'], on: getCommanderOrders, set: setCommanderOrders, loose: true, opens: true }]),
+      ...(getCommanderOrders() && !phone ? ORDER_PARTS.map(({ part, name, help }) => ({ name, help, on: () => getOrderPart(part), set: (v: boolean) => setOrderPart(part, v), loose: true, under: true })) : []),
       { name: 'Balance test', help: HELP['Balance test'], on: getBalanceTest, set: setBalanceTest, loose: true },
     ],
   };
@@ -795,7 +795,7 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
   const ROW = Math.min(76, Math.floor((H - y - 62) / 7));
   /** The rules of every battle in two columns, and those for campaigns in a third, with the test under them. */
   const ruleLists = (): (RuleRow | null)[][] => {
-    const { rows, testing } = ruleSections(fixed);
+    const { rows, testing } = ruleSections(fixed, true);
     const half = Math.ceil(rows.length / 2);
     return [rows.slice(0, half), rows.slice(half), testing];
   };

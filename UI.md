@@ -231,7 +231,7 @@ here changes, change it here in the same commit.
 - Beside the list each says whether it was part of a campaign, which bonus unit was there, and which advanced rules were in use, also when there were none.
 - A bar along the foot of the map shows how far it has come, with a mark for each turn. Click or drag to go anywhere. With a mouse on it, it says which turn a click goes to. Pause, speed and dialog are beside it. It is higher on a phone or tablet, for a finger, and solid: nothing of the map shows through it. The box of whoever speaks stands above it, and never over it.
 - Units can be clicked and looked at, as in a battle.
-- Orders, beside Pause and the speed and in a phone's menu, puts what the computer's commander ordered on the map. It is gold while that is on, and only there if the replay has any.
+- Orders, beside Pause and the speed on a computer, puts what the computer's commander ordered on the map. It is gold while that is on, and only there if the replay has any. A phone has neither it nor Show commander orders: there is no room for the words. The line about the whole army stands in the bar under the map, or at the top where the map goes down to the edge of the screen.
 
 ## Keys, controllers and phones
 

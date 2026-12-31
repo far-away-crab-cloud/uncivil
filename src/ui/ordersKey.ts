@@ -1,4 +1,4 @@
-// The key of Show commander orders: a button at the top left of the map while the orders are on it, and the box that it opens, which says
+// The key of Show commander orders: a button beside the line about the whole army while the orders are shown, and the box that it opens, which says
 // what each line and each word on the units means. The words are in orderWords.ts, and the marks are drawn as on the map (commanderOrders.ts).
 
 import type * as Phaser from 'phaser';

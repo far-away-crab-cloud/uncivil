@@ -206,12 +206,15 @@ let commanderOrders = false;
 
 export const getCommanderOrders = (): boolean => commanderOrders;
 
+/** Turning them on ticks every box under the option: the player takes away what is too much. */
 export function setCommanderOrders(on: boolean) {
   commanderOrders = on;
+  if (on) for (const part of PARTS) orderParts.add(part);
 }
 
-/** What of the orders is drawn on the map besides the line at the top: nothing, until it is ticked. As long as the option itself. */
-const orderParts = new Set<OrderPart>();
+/** What of the orders is drawn on the map besides the line about the whole army: all of it, until a box is unticked. As long as the option itself. */
+const PARTS: readonly OrderPart[] = ['goes', 'waits', 'next', 'attacks', 'words'];
+const orderParts = new Set<OrderPart>(PARTS);
 
 export const getOrderPart = (part: OrderPart): boolean => orderParts.has(part);
 
