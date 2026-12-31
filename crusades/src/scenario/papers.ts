@@ -5,6 +5,7 @@ import type { Side } from '../sides';
 
 const KINGDOM: PaperPicture = { file: 'kingdom', caption: 'The army of the Kingdom, at the end of a long day. The gentleman on foot had a horse this morning.' };
 const KINGDOM_DRINKS: PaperPicture = { file: 'kingdom', caption: 'The army of the Kingdom beside a brook. It is a small brook, and there was more in it this morning.' };
+const CITY: PaperPicture = { file: 'kingdom', caption: 'The army of the Kingdom, as it was ten years ago. We had no picture of the bakers.' };
 const KING: PaperPicture = { file: 'arsuf-crusader', caption: 'King Richard after the battle. The king has seen the picture and asked for more beard.' };
 const SULTAN: PaperPicture = { file: 'arsuf-ayyubid', caption: 'Saladin with his banners. The camel at the back wished to be named, and is called Patience.' };
 
@@ -92,6 +93,37 @@ export const PAPERS: Record<string, BattlePapers> = {
       losses: 'Nearly the whole army was killed or taken. Raynald of Châtillon was killed by Saladin himself. Two days later some 200 Templars and Hospitallers were beheaded, and the men on foot were sold as slaves.',
     },
     pictures: { crusader: KINGDOM_DRINKS, ayyubid: SULTAN },
+  },
+  'jerusalem-1187': {
+    place: 'Jerusalem, at the northeast corner of the wall',
+    wikipedia: 'https://en.wikipedia.org/wiki/Siege_of_Jerusalem_(1187)',
+    realWinner: 'ayyubid',
+    won: {
+      crusader: {
+        headline: 'Jerusalem Holds',
+        deck: 'The Sultan has been stopped by the guilds of the city, in alphabetical order.',
+        text: 'The army that beat every knight in the kingdom has been thrown back from the wall of Jerusalem by its bakers, butchers, carpenters and smiths. Sir Balian of Ibelin says that he only came to fetch his wife. She has gone home without him. The smiths ask us to say that they are open again from Monday, and that there may be a wait.',
+      },
+      ayyubid: {
+        headline: 'The Sultan Is in Jerusalem',
+        deck: 'The wall fell at the northeast corner. The miner says that he had told them so.',
+        text: "The Sultan Saladin has taken the city of Jerusalem. His miners dug out the wall, propped it up with beams and burned the beams. The men on foot went in over the stones, and by evening they were at the market. The Sultan has forbidden all robbery and all killing, and has put guards in the streets to see to it. Everybody who can pay may leave. His treasurer has asked what is to be done about those who cannot, and is said not to have liked the answer.",
+      },
+    },
+    onTime: {
+      crusader: {
+        headline: 'Still Standing at Sunset',
+        deck: 'There is a hole in the wall, and there are people in the hole.',
+        text: 'Jerusalem has held for another day. Sir Balian has gone out to the tent of the Sultan with a white flag and a list of things that he will set fire to if they cannot agree. It is expected that they will agree. The patriarch has offered a large reward to anybody who will guard the breach tonight, and is still offering it.',
+      },
+    },
+    history: {
+      headline: 'Jerusalem Surrenders to Saladin',
+      deck: 'The gates were opened on October 2, on terms.',
+      text: "Saladin moved to the north side of the city on September 26. His miners brought down a piece of the wall three days later, and a sortie failed to drive them off. Nobody could be found to guard the breach. Balian of Ibelin went out to ask for terms. Saladin had sworn to take the city by the sword, but Balian threatened to burn it, and he agreed to a ransom: ten dinars for a man, five for a woman and one for a child. In 1099 the Crusaders had killed thousands here. Saladin let nobody be harmed.",
+      losses: 'Balian paid for 7,000 of the poor. Saladin, his brother al-Adil and others let thousands go for nothing. About 15,000 people could not pay, and were sold as slaves.',
+    },
+    pictures: { crusader: CITY, ayyubid: SULTAN },
   },
   'arsuf-1191': {
     place: 'Arsuf, on the coast of Palestine',

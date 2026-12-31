@@ -24,6 +24,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'A visitor saw the bones on the field a year later. Baha ad-Din was told by somebody he trusted of a man who led thirty prisoners along by himself, tied to one tent rope.',
   },
+  'jerusalem-1187': {
+    strength: {
+      crusader: { text: 'a few thousand townsmen and refugees, and at first fewer than 14 knights', men: 6000 },
+      ayyubid: { text: 'about 20,000', men: 20000 },
+    },
+    losses: {
+      crusader: { total: 'not known; some 15,000 people who could not pay were sold as slaves' },
+      ayyubid: { total: 'not known' },
+    },
+    note: 'Baha ad-Din was told that there were 60,000 people in the city, and that 3,000 Muslim prisoners were let out of it. The ransoms came to 220,000 dinars. Saladin gave them all away.',
+  },
   'arsuf-1191': {
     strength: {
       crusader: { text: '11,000 to 25,000 by modern estimates, about 1,200 of them knights', men: 20000 },

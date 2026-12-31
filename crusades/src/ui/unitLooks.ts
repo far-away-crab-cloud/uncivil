@@ -14,6 +14,9 @@ export const UNIT_LOOKS: Record<UnitType, UnitLook> = {
   mamluk: { moves: 'gallop', strikes: 'ride', far: 'arrows', over: ['horses'], dust: 0.6 },
   raider: { moves: 'gallop', strikes: 'ride', over: ['horses'], dust: 0.55 },
   standard: { strikes: 'clash', dust: 0.4 },
+  wallguard: { strikes: 'clash', far: 'arrows' },
+  miner: { strikes: 'clash' },
+  mangonel: { strikes: 'stone' },
 };
 
 /** What is never heard in this war: no trains, and nobody throws rocks. */

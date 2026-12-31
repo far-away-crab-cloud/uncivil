@@ -1294,6 +1294,9 @@ The units, the ground, the commanders and the battles of the Crusades.
 | Mamluks (Mam) | 6 | 1–2 | yes | no | 7 |
 | Raiders (Raid) | 8 | 1 | yes | no | 5 |
 | Great Standard (Std) | 3 | 1 | yes | no | 9 |
+| Wall guards (Wall) | 4 | 1–2 | yes | yes | 6 |
+| Miners (Min) | 4 | 1 | yes | no | 6 |
+| Mangonels (Mang) | 1 | 2–5 | no | no | 6 |
 
 - **Nerve** is how many times in 10 a unit holds when it is hit hard.
 - **Shoot and ride back:** mounted bowmen who move, attack from more than 1 tile away, and needed no more than half their Move to get there, go back at once to where they began the turn. The target answers first, if it can reach them. They stay where they are if they are routed, or if somebody else stands there by then.
@@ -1320,51 +1323,60 @@ The equation, and what each part of it is, are in [chapter 5](#damage). These ar
 | Mamluks | horse | 20 | 13 | 3 | 2 | a charge +20% |
 | Raiders | horse | 18 | – | 0 | 2 | foot ×0.75, a charge +15% |
 | Great Standard | foot | 18 | – | 3 | 4 | – |
+| Wall guards | foot | 14 | 14 | 2 | 1 | – |
+| Miners | foot | 12 | – | 3 | 1 | – |
+| Mangonels | engines | – | 60 | 3 | 3 | ignores armor and toughness |
 
 ### Damage table of the Crusades: melee
 
 With the attacker at full power, on open ground, with average luck and no bonuses. Rows attack, columns are hit, and – is none at all.
 
-| Attacker | Spear | XBow | Bow | KnF | Kn | Bro | MBow | Mam | Raid | Std |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Spearmen | 14 | 15 | 17 | 12 | 15 | 15 | 19 | 16 | 19 | 10 |
-| Crossbowmen | 7 | 8 | 10 | 6 | 6 | 6 | 9 | 6 | 9 | 5 |
-| Foot bowmen | 5 | 5 | 7 | 3 | 3 | 3 | 6 | 4 | 6 | 3 |
-| Knights on foot | 15 | 17 | 19 | 14 | 14 | 14 | 17 | 14 | 17 | 11 |
-| Knights | 17 | 19 | 21 | 15 | 15 | 15 | 18 | 16 | 18 | 12 |
-| Brother knights | 17 | 19 | 21 | 15 | 15 | 15 | 18 | 16 | 18 | 12 |
-| Mounted bowmen | 6 | 7 | 9 | 5 | 5 | 5 | 8 | 6 | 8 | 4 |
-| Mamluks | 14 | 16 | 18 | 13 | 13 | 13 | 16 | 14 | 16 | 10 |
-| Raiders | 10 | 11 | 16 | 8 | 11 | 11 | 14 | 12 | 14 | 7 |
-| Great Standard | 13 | 14 | 16 | 11 | 11 | 11 | 14 | 12 | 14 | 9 |
+| Attacker | Spear | XBow | Bow | KnF | Kn | Bro | MBow | Mam | Raid | Std | Wall | Min | Mang |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Spearmen | 14 | 15 | 17 | 12 | 15 | 15 | 19 | 16 | 19 | 10 | 15 | 14 | 11 |
+| Crossbowmen | 7 | 8 | 10 | 6 | 6 | 6 | 9 | 6 | 9 | 5 | 8 | 7 | 6 |
+| Foot bowmen | 5 | 5 | 7 | 3 | 3 | 3 | 6 | 4 | 6 | 3 | 5 | 5 | 4 |
+| Knights on foot | 15 | 17 | 19 | 14 | 14 | 14 | 17 | 14 | 17 | 11 | 17 | 16 | 13 |
+| Knights | 17 | 19 | 21 | 15 | 15 | 15 | 18 | 16 | 18 | 12 | 19 | 18 | 14 |
+| Brother knights | 17 | 19 | 21 | 15 | 15 | 15 | 18 | 16 | 18 | 12 | 19 | 18 | 14 |
+| Mounted bowmen | 6 | 7 | 9 | 5 | 5 | 5 | 8 | 6 | 8 | 4 | 7 | 6 | 5 |
+| Mamluks | 14 | 16 | 18 | 13 | 13 | 13 | 16 | 14 | 16 | 10 | 16 | 15 | 12 |
+| Raiders | 10 | 11 | 16 | 8 | 11 | 11 | 14 | 12 | 14 | 7 | 11 | 10 | 11 |
+| Great Standard | 13 | 14 | 16 | 11 | 11 | 11 | 14 | 12 | 14 | 9 | 14 | 14 | 11 |
+| Wall guards | 10 | 11 | 13 | 8 | 8 | 8 | 11 | 9 | 11 | 7 | 11 | 10 | 8 |
+| Miners | 8 | 9 | 11 | 6 | 6 | 6 | 10 | 7 | 10 | 5 | 9 | 8 | 6 |
 
 ### Damage table of the Crusades: ranged
 
-| Attacker | Spear | XBow | Bow | KnF | Kn | Bro | MBow | Mam | Raid | Std |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Crossbowmen | 13 | 14 | 16 | 11 | 11 | 11 | 14 | 12 | 14 | 9 |
-| Foot bowmen | 10 | 11 | 13 | 8 | 8 | 8 | 11 | 9 | 11 | 7 |
-| Mounted bowmen | 10 | 11 | 13 | 8 | 8 | 8 | 11 | 9 | 11 | 7 |
-| Mamluks | 9 | 10 | 12 | 7 | 7 | 7 | 10 | 8 | 10 | 6 |
+| Attacker | Spear | XBow | Bow | KnF | Kn | Bro | MBow | Mam | Raid | Std | Wall | Min | Mang |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Crossbowmen | 13 | 14 | 16 | 11 | 11 | 11 | 14 | 12 | 14 | 9 | 14 | 14 | 11 |
+| Foot bowmen | 10 | 11 | 13 | 8 | 8 | 8 | 11 | 9 | 11 | 7 | 11 | 10 | 8 |
+| Mounted bowmen | 10 | 11 | 13 | 8 | 8 | 8 | 11 | 9 | 11 | 7 | 11 | 10 | 8 |
+| Mamluks | 9 | 10 | 12 | 7 | 7 | 7 | 10 | 8 | 10 | 6 | 10 | 9 | 7 |
+| Wall guards | 10 | 11 | 13 | 8 | 8 | 8 | 11 | 9 | 11 | 7 | 11 | 10 | 8 |
+| Mangonels | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 |
 
 ## 32. The ground of the Crusades
 
 The number is what a tile costs to enter, and – means that the unit cannot go there. Each ★ takes 10% off a hit on a unit there.
 
-| Terrain | Cover | Nerve | Spear, XBow, Bow, KnF | Kn, Bro, MBow, Mam, Raid | Std |
-| --- | --- | --- | --- | --- | --- |
-| Plain | – | – | 1 | 1 | 1 |
-| Road | – | – | 1 | 1 | 1 |
-| Woods | ★★ | – | 1 | 2 | 3 |
-| Hillock | ★★ | – | 2 | 2 | 2 |
-| Stream | – | – | – | – | – |
-| Sea | – | – | – | – | – |
-| Ford | – | – | 2 | 2 | 3 |
-| Town | ★★★ | +1 | 1 | 1 | 1 |
-| Orchard | ★ | – | 1 | 2 | 2 |
-| Deep sand | – | – | 2 | 3 | 3 |
-| Marsh | – | – | 3 | – | – |
-| Objective | ★★ | – | 1 | 1 | 1 |
+| Terrain | Cover | Nerve | Spear, XBow, Bow, KnF, Min | Kn, Bro, MBow, Mam, Raid | Std, Mang | Wall |
+| --- | --- | --- | --- | --- | --- | --- |
+| Plain | – | – | 1 | 1 | 1 | 1 |
+| Road | – | – | 1 | 1 | 1 | 1 |
+| Woods | ★★ | – | 1 | 2 | 3 | 1 |
+| Hillock | ★★ | – | 2 | 2 | 2 | 2 |
+| Stream | – | – | – | – | – | – |
+| Sea | – | – | – | – | – | – |
+| Ford | – | – | 2 | 2 | 3 | 2 |
+| Town | ★★★ | +1 | 1 | 1 | 1 | 1 |
+| Orchard | ★ | – | 1 | 2 | 2 | 1 |
+| Deep sand | – | – | 2 | 3 | 3 | 2 |
+| Ravine | ★ | – | 2 | – | – | 2 |
+| Marsh | – | – | 3 | – | – | 3 |
+| City wall | ★★★ | +1 | – | – | – | 1 |
+| Objective | ★★ | – | 1 | 1 | 1 | 1 |
 
 ## 33. The commanders of the Crusades
 
@@ -1385,6 +1397,9 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Saladin | He could wait | -15% damage taken | Hattin |
 | Taqi al-Din | Between them and the spring | -15% damage taken | Hattin |
 | Gokbori | The Blue Wolf | +15% damage dealt | Hattin |
+| Balian of Ibelin | Let off his promise | -15% damage taken | Jerusalem |
+| Saladin | In no hurry | -15% damage taken | Jerusalem |
+| Miner of Aleppo | Knows where to dig | +15% damage dealt | Jerusalem |
 | King Richard | The Lionheart | +15% damage dealt | Arsuf |
 | Garnier de Nablus | It must be endured | -15% damage taken | Arsuf |
 | Robert de Sablé | Always in the van | -15% damage taken | Arsuf |
@@ -1402,11 +1417,14 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | --- | --- | --- | --- | --- | --- |
 | Montgisard | Crusader | 10 | Ayyubid | Crusader: take Montgisard; Ayyubid: take The road to Ascalon | Crusader 20%, Ayyubid 20% |
 | Hattin | Crusader | 12 | Ayyubid | Crusader: take The springs of Hattin or Tiberias; Ayyubid: take  | Crusader 20%, Ayyubid 20% |
+| Jerusalem | Ayyubid | 14 | Crusader | Crusader: take ; Ayyubid: take The Market | Crusader 20%, Ayyubid 20% |
 | Arsuf | Ayyubid | 12 | Ayyubid | Crusader: hold Arsuf and Saladin's hillock; Ayyubid: take The baggage | Crusader 20%, Ayyubid 20% |
 
 **Montgisard.** The battle is over at once if the Sultan's Guard, which Saladin leads himself, is destroyed or routed. Six units of his horsemen are not ready on turn 1: they do not strike back, and lose that turn.
 
 **Hattin.** The Crusaders are [thirsty](#7-what-only-some-units-can-do) from the start, and parched from turn 5. They win with either of the two places. Some brush between the armies is on fire on turn 1.
+
+**Jerusalem.** The city's wall has a strength of 30, and of 18 at the northeast corner. Mangonels and miners bring it down, up to 5 a turn for each unit. Only wall guards can stand on it. Where it falls there is a breach, and men on foot can climb in. Three more units come to Saladin on turn 3.
 
 **Arsuf.** The Crusaders have to hold Arsuf and Saladin's hillock at once. Saladin's army cannot break until one of the two has begun to be taken ([chapter 10](#10-winning)).
 
@@ -1416,6 +1434,7 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | --- | --- | --- |
 | Montgisard | Knights Templar (+1); The Sultan's Guard (+1); Mamluks in Saffron (+1) | Horsemen of Egypt, First (−1); Horsemen of Egypt, Second (−1); Horsemen of Egypt, Third (−1); Horsemen of Egypt, Fourth (−1) |
 | Hattin | Knights Templar (+1); Knights Hospitaller (+1); Taqi al-Din's Horsemen (+1); The Sultan's Guard (+1); Royal Mamluks (+1) | Volunteers on Foot (−1); Volunteers (−1) |
+| Jerusalem | Miners of Aleppo (+1); Royal Mamluks on Foot (+1); The Sultan's Guard (+1); Miners of Khurasan (+1) | Knights Since Yesterday (−1); Bakers of Jerusalem (−1); Refugees of Nablus (−1); Volunteers (−1) |
 | Arsuf | Richard's Household Knights (+1); Taqi al-Din's Yellow Banners (+1); The Sultan's Guard (+1); Royal Mamluks (+1) | – |
 
 # The rest

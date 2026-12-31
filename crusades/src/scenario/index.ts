@@ -3,9 +3,10 @@ import type { Scenario, Side } from '@core/engine/types';
 import { dressed } from '@core/war/peoples';
 import { ARSUF } from './arsuf';
 import { HATTIN } from './hattin';
+import { JERUSALEM } from './jerusalem';
 import { MONTGISARD } from './montgisard';
 
-export const BATTLES: Scenario[] = [MONTGISARD, HATTIN, ARSUF].map(dressed);
+export const BATTLES: Scenario[] = [MONTGISARD, HATTIN, JERUSALEM, ARSUF].map(dressed);
 
 export const findBattle = (id: string): Scenario | undefined => BATTLES.find((b) => b.id === id);
 
@@ -22,6 +23,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       "Ten years after Montgisard, King Baldwin is dead. His sister's husband, Guy of Lusignan, is king, and half of the barons think that he should not be. There was a truce with Saladin until Raynald of Châtillon robbed a caravan, and would not give it back. Now Saladin has crossed the Jordan with everybody he can find. The king has emptied every castle to meet him: 1,200 knights, and more men on foot than the kingdom has ever seen. They were at the springs of Saffuriya, with plenty to drink. Then came the news that Saladin had taken Tiberias.",
     ayyubid:
       "Saladin has Egypt, Damascus, Aleppo, and the word of Mosul. The Kingdom of Jerusalem is in the middle of it all, and quarrels with itself. Raynald of Châtillon has broken the truce and robbed a caravan, and Saladin has sworn to kill him for it. But an army that sits beside its own springs cannot be beaten. So Saladin has taken the town of Tiberias, with the wife of Count Raymond in its castle, and has waited to see whether the knights would come for her. They have come. It is July, and there is no water on the way.",
+  },
+  [JERUSALEM.id]: {
+    crusader:
+      "Three months after Hattin there is almost nothing left of the kingdom. King Guy is a prisoner. Acre, Jaffa and Ascalon have opened their gates, and Tyre is holding out by the sea. Everybody who could walk has fled to Jerusalem, where there are more people than houses, and hardly a man who has ever held a sword. Balian of Ibelin got away from Hattin. Saladin let him through to fetch his family. When the people saw him in the street, they would not let him leave.",
+    ayyubid:
+      "In three months Saladin has taken nearly every town between Egypt and Tripoli, most of them without a fight. Now he has come to Jerusalem, which the Crusaders took in 1099. He offered to spare everybody if the gates were opened. They answered that they would rather die in it. The whole Muslim world has its eyes on him, and half of its scholars have come to his camp to watch.",
   },
   [ARSUF.id]: {
     crusader:

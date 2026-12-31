@@ -43,6 +43,8 @@ const LIVES: Record<string, [page: string, years: string]> = {
   isa: ['Battle_of_Montgisard', 'died 1189'],
   gokbori: ['Gökböri', '1154–1233'],
   imad: ['Imad_al-Din_al-Isfahani', '1125–1201'],
+  heraclius: ['Heraclius_of_Jerusalem', 'c. 1128–1190 or 1191'],
+  'maria-comnena': ['Maria_Komnene,_Queen_of_Jerusalem', 'c. 1154–1217'],
   ivelin: ['Battle_of_Montgisard', 'active 1177'],
   'baha-al-din': ['Baha_ad-Din_ibn_Shaddad', '1145–1234'],
 };

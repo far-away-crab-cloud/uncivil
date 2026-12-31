@@ -24,14 +24,22 @@ const HATTIN: Record<string, number> = {
   s_turk4: 1500, s_gokbori: 1500, s_turk5: 1500, s_leftfoot: 1500, s_volunteers: 1000, s_tiberias: 1500, s_tiberiasbow: 1000, s_west1: 1500, s_west2: 1200,
 };
 
+const JERUSALEM: Record<string, number> = {
+  c_wall1: 600, c_wall2: 600, c_wall3: 600, c_wall4: 600, c_wall5: 500, c_balian: 14, c_squires: 60, c_crossbows1: 300, c_sergeants: 300, c_townsmen1: 1000, c_townsmen2: 1000,
+  c_heraclius: 200, c_mangonel: 100,
+  s_mangonel1: 300, s_mangonel2: 300, s_mangonel3: 300, s_miners1: 500, s_miners2: 500, s_bow1: 1000, s_bow2: 1000, s_bow3: 1000, s_bow4: 1000, s_foot1: 2000, s_foot2: 2000, s_foot3: 2000, s_foot4: 2000,
+  s_mamluks1: 1500, s_afdal: 1500, s_volunteers: 2000, s_guard: 1000, s_drums: 200, s_adil: 1500, s_foot5: 2000, s_foot6: 1500,
+};
+
 const rough = (men: number): Men => ({ men, least: men, most: men, rough: true });
 export const MEN_IN: Record<string, Map<string, Men>> = Object.fromEntries(
-  Object.entries({ 'montgisard-1177': MONTGISARD, 'hattin-1187': HATTIN, 'arsuf-1191': ARSUF }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
+  Object.entries({ 'montgisard-1177': MONTGISARD, 'hattin-1187': HATTIN, 'jerusalem-1187': JERUSALEM, 'arsuf-1191': ARSUF }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
 );
 
 const TOTALS: Record<string, Record<Side, [number, number]>> = {
   'montgisard-1177': { crusader: [2900, 4500], ayyubid: [15000, 26000] },
   'hattin-1187': { crusader: [16000, 20000], ayyubid: [20000, 40000] },
+  'jerusalem-1187': { crusader: [3000, 8000], ayyubid: [18000, 25000] },
   'arsuf-1191': { crusader: [11000, 25000], ayyubid: [25000, 35000] },
 };
 export const TOTAL_IN = Object.keys(TOTALS);

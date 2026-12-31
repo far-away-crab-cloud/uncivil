@@ -26,6 +26,17 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('The Left Wing', 'Gokbori', 's_gokbori s_turk5 s_leftfoot s_volunteers s_west1 s_west2'),
     ]),
   ],
+  'jerusalem-1187': [
+    army('The Defenders of Jerusalem', 'Balian of Ibelin', 'c_balian c_heraclius', [
+      corps('On the Wall', 'A master smith', 'c_wall1 c_wall2 c_wall3 c_wall4 c_wall5 c_mangonel'),
+      corps('Behind It', 'Balian of Ibelin', 'c_squires c_crossbows1 c_sergeants c_townsmen1 c_townsmen2'),
+    ]),
+    army('Army of Saladin', 'Saladin', 's_guard s_drums s_mamluks1', [
+      corps('At the North Wall', 'An emir of the foot', 's_mangonel1 s_mangonel2 s_miners1 s_bow1 s_bow2 s_bow3 s_foot1 s_foot2 s_foot3 s_foot6 s_volunteers'),
+      corps('The Men from Egypt', 'Al-Adil', 's_adil s_foot5'),
+      corps('On the Mount of Olives', 'Al-Afdal', 's_afdal s_mangonel3 s_miners2 s_bow4 s_foot4'),
+    ]),
+  ],
   'arsuf-1191': [
     army('Army of the Crusade', 'King Richard', 'c_richard', [
       corps('The Van', 'Robert de Sablé', 'c_templars c_templefoot c_vancross c_turcopoles c_bretons c_angevinfoot'),
