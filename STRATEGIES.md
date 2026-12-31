@@ -401,9 +401,10 @@ For an army that has no place to take or to defend, and only has to beat the ene
 Every strategy against every other, like the score sheet of a chess tournament. A win is 1 point and a draw is a half, and each cell has the points that the strategy in the row took from the one in the column, scaled to 10: 7.5 is three quarters of the points. The numbers at the top are those of the rows. The average is over those it has met.
 
 - **–** the same strategy.
-- **D** both only defend, so nobody would attack.
-- **G** one of them needs ground that those fields don't have, such as a river or a wall.
-- **?** not played yet.
+- **Green** more than half of the points, and **red** less: the further from 5, the stronger the color.
+- **D** (gray) both only defend, so nobody would attack.
+- **G** (yellow) one of them needs ground that those fields don't have, such as a river or a wall.
+- **?** (purple) not played yet.
 
 Each side is told its strategy and has to carry it out from the first turn, even where no general would choose it. The scores below are older than that rule: they are from version 2.35.0, when a side still waited until its strategy fitted, and are being played again, with 20 games of each pair on an open plain and 20 on a field with hills, put together. The reserve behind the wing and waiting behind the crest were only picked among the hills. `scripts/tournament.ts` plays them (`npm run tournament -- 20 hills --json=hills.json`), and with `--from=plain.json,hills.json` it writes the sheet here. They say how well the computer does with a strategy on those fields with equal armies, not how good it was in history.
 
@@ -414,6 +415,11 @@ What they show:
 - **Pin and flank is worse than no strategy at all**: 0.8 points of 10 against it. Something is wrong with how the computer carries it out.
 - **Breaking through the middle** gets almost nothing from an army that lets itself be broken into: 0.3 of 10 against a double envelopment.
 - **The oblique order beats waiting behind the crest**, 9 points to 1: the only attack that clearly beats a defense.
+
+![The table in color: green for more than half of the points, red for less](docs/strategies.svg)
+
+<details>
+<summary>The whole table as text, with those who have not met anybody yet</summary>
 
 <!-- sheet -->
 | # | Strategy | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | Average |
@@ -452,6 +458,8 @@ What they show:
 | 32 | strike an army halfway over a river (defense) | D | D | D | D | D | G | G | G | G | G | G | G | D | G | G | G | G | G | G | D | D | G | D | D | G | G | D | G | D | D | G | – | G |  |
 | 33 | turning movement | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | – |  |
 <!-- /sheet -->
+
+</details>
 
 ## Tit for tat
 

@@ -5,6 +5,7 @@
 //   --jobs=3      processes at a time, at low priority
 //   --only=flank,middle,envelop        -> only these strategies
 //   --write       put the sheet into STRATEGIES.md; --empty does that without playing
+//   --draw        only the picture in color (docs/strategies.svg) again, from the table that is in STRATEGIES.md
 //   --json=file   the scores in a file as well
 //   --share=3/10  only the third part of ten, for ten computers at once; --from puts the parts together
 //   --from=a,b    play nothing: put the scores in these files together, such as those of two fields, and write the sheet into STRATEGIES.md (and with --json into one file)
@@ -27,7 +28,7 @@ import { otherSide, SIDES } from '../src/engine/sides';
 import { STRATEGIES } from '../src/engine/strategies';
 import type { Objective, Scenario, Side, UnitSpec, UnitType } from '../src/engine/types';
 import { ROSTER_ORDER } from '@setting/units';
-import { type Gap, GAPS, shareOf, sheet, together, type Scores } from './crosstable';
+import { type Gap, GAPS, picture, shareOf, sheet, together, type Scores } from './crosstable';
 
 /** No strategy at all: what everybody else is measured against. */
 const NONE = 'none';
@@ -163,12 +164,13 @@ function playAll(jobs: Job[], processes: number, every: number, each?: (d: Done)
 }
 
 const nameOf = (s: { name: string; plan: string }): string => `${s.name}${s.plan === 'keep' ? ' (defense)' : ''}`;
-/** Puts the sheet into STRATEGIES.md, in place of the one that is there. */
+/** Puts the sheet into STRATEGIES.md, in place of the one that is there, and the same in color into the picture over it. */
 function write(table: string): void {
   const doc = readFileSync('STRATEGIES.md', 'utf8');
   const [from, to] = ['<!-- sheet -->', '<!-- /sheet -->'].map((m) => doc.indexOf(m));
   if (from < 0 || to < from) throw new Error('STRATEGIES.md has no place for the sheet.');
   writeFileSync('STRATEGIES.md', `${doc.slice(0, from)}<!-- sheet -->\n${table}\n${doc.slice(to)}`);
+  writeFileSync('docs/strategies.svg', picture(table));
 }
 
 async function lead() {
@@ -181,6 +183,7 @@ async function lead() {
   const only = option('only')?.split(',');
   const bothDefend = (a: string, b: string) => planOf(a) === 'keep' && planOf(b) === 'keep';
   if (args.includes('--empty')) return write(sheet(Object.fromEntries(STRATEGIES.map((s) => [s.id, nameOf(s)])), {}, (a, b) => (bothDefend(a, b) ? 'defense' : 'open')));
+  if (args.includes('--draw')) return write(/<!-- sheet -->\n([\s\S]*?)\n<!-- \/sheet -->/.exec(readFileSync('STRATEGIES.md', 'utf8').replaceAll('\r', ''))![1]);
   const files = option('from')?.split(',').map((f) => JSON.parse(readFileSync(f, 'utf8')) as { field: string; games: number; fit: string[]; scores: Scores });
   const legend = Object.values(GAPS).map((g) => `${g.mark}: ${g.says}`).join('. ');
   const report = (where: string, each: number, table: string) => {
