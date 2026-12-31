@@ -6,3 +6,5 @@ import * as sengoku from '../../../sengoku/src/ui/ownTiles';
 export const OWN_TILES: Record<string, string> = { ...ancient.OWN_TILES, ...sengoku.OWN_TILES };
 /** The one that the battles of these sides are drawn with: null for the engine's own. */
 export const ownTilesOf = (firstSide: string): string | null => (isSengoku(firstSide) ? 'japan' : isCivil(firstSide) || isNapoleon(firstSide) ? null : 'ancient');
+/** Whose horse fences are of posts and rails, where the engine draws telegraph wire. */
+export const OWN_FENCES: readonly string[] = [...ancient.OWN_FENCES, ...sengoku.OWN_FENCES];

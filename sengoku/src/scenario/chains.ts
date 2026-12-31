@@ -35,4 +35,23 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Back up the Slope', 'Anayama Nobutada', 'k_anayama k_anayamayari'),
     ]),
   ],
+  'nagashino-1575': [
+    army('Army of Oda Nobunaga', 'Oda Nobunaga', 'o_nobunaga o_umbrella o_nobutada', [
+      corps('The Fence, North', 'Hashiba Hideyoshi', 'o_hashiba o_sakuma'),
+      corps('The Fence, Middle', 'Niwa Nagahide', 'o_takigawa o_niwa o_shibata'),
+      corps('The Gunners', 'Sassa Narimasa', 'o_sassa o_maeda o_nonomura'),
+    ]),
+    army('Army of Tokugawa Ieyasu', 'Tokugawa Ieyasu', 't_ieyasu t_fan', [
+      corps('The Fence, South', 'Ishikawa Kazumasa', 't_ishikawa t_okubo t_honda'),
+      corps('Over the Mountains', 'Sakai Tadatsugu', 't_sakai t_sakaiyari t_matsudaira o_kanamori'),
+      corps('Nagashino Castle', 'Okudaira Sadamasa', 't_okudaira t_castleguns'),
+    ]),
+    army('Army of Takeda Katsuyori', 'Takeda Katsuyori', 'k_katsuyori k_standard', [
+      corps('Right Wing', 'Baba Nobuharu', 'k_baba k_babayari k_sanada k_tsuchiya k_anayama'),
+      corps('Center', 'Naito Masatoyo', 'k_naito k_hara k_teppo k_nobukado k_obata'),
+      corps('Left Wing', 'Yamagata Masakage', 'k_yamagata k_yamagatafoot k_yumi'),
+      corps('At the Castle', 'Kosaka Masazumi', 'k_kosaka k_muroga'),
+      corps('The Forts of Tobigasu', 'Kawakubo Nobuzane', 'k_kawakubo k_saegusa k_fort'),
+    ]),
+  ],
 };

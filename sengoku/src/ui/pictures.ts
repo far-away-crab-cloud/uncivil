@@ -6,7 +6,7 @@ export const MOMENTS: Record<string, string> = {
   'tokugawa-victory': new URL('../assets/scenes/tokugawa-victory.png', import.meta.url).href,
   'takeda-victory': new URL('../assets/scenes/takeda-victory.png', import.meta.url).href,
 };
-export const MEDAL_ORDER = ['okehazama-1560', 'mikatagahara-1573'];
+export const MEDAL_ORDER = ['okehazama-1560', 'mikatagahara-1573', 'nagashino-1575'];
 export const CAMPAIGN_MEDAL_ORDER = ['cuckoo', 'in-the-way'];
 
 /** The sheets of the big heads, by what tells them from those of the other eras (`of` in ui/armySets.ts). */

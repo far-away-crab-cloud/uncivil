@@ -7,6 +7,7 @@ const ODA: PaperPicture = { file: 'oda-victory', caption: 'Lord Nobunaga after t
 const IMAGAWA: PaperPicture = { file: 'imagawa-victory', caption: 'Lord Yoshimoto at his ease. The palanquin bearers are just outside the picture, lying down.' };
 const TOKUGAWA: PaperPicture = { file: 'tokugawa-victory', caption: 'Lord Ieyasu has won, and is thinking about what could have gone wrong. The one with the antlers is Honda Tadakatsu.' };
 const TAKEDA: PaperPicture = { file: 'takeda-victory', caption: 'Lord Shingen sits down. The hair on his helmet is a yak\'s, and came all the way from Tibet.' };
+const FENCE: PaperPicture = { file: 'oda-victory', caption: 'Lord Nobunaga has won again. The fence is just out of the picture, on the left.' };
 
 export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
   unifier: {
@@ -92,5 +93,36 @@ export const PAPERS: Record<string, BattlePapers> = {
       losses: "Ieyasu lost one or two thousand men, and the Takeda a few hundred. Shingen died in May 1573, and his army went home. It was the worst defeat of Ieyasu's life.",
     },
     pictures: { unifier: TOKUGAWA, warlord: TAKEDA },
+  },
+  'nagashino-1575': {
+    place: 'Nagashino, in the province of Mikawa',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Nagashino',
+    realWinner: 'unifier',
+    won: {
+      unifier: {
+        headline: 'Fence Defeats Cavalry',
+        deck: 'Lord Nobunaga had asked everybody to bring a post and some rope.',
+        text: 'The army of Lord Takeda Katsuyori, the best in Japan until this morning, has been beaten at Shitaragahara by Lord Oda Nobunaga, Lord Tokugawa Ieyasu, a thousand matchlocks, and a fence. The horsemen of Kai came on in good order, one lord after another, and were received by gunners who had been told to wait until they were quite sure. Lord Sakai had gone for a walk in the mountains during the night, and burned five forts on the way home. The garrison of Nagashino has asked for rice. The price of posts in Mikawa has doubled, and that of horses has fallen.',
+      },
+      warlord: {
+        headline: 'Lord Katsuyori Goes Through',
+        deck: 'His advisers had recommended going home.',
+        text: 'Lord Takeda Katsuyori has beaten the Oda and the Tokugawa together, 15,000 men against 38,000. Lord Nobunaga had put up a fence at Shitaragahara, and stood behind it with a thousand matchlocks, waiting for the Takeda to be impressed. They got down from their horses, climbed over it, and asked for him. It takes a man some time to load a matchlock, and he likes to be left alone while he does it. Lord Baba, who is sixty, said that the late Lord Shingen could not have done it better. He was asked to say so again, louder.',
+      },
+    },
+    onTime: {
+      unifier: {
+        headline: 'Nagashino Is Saved',
+        deck: 'The Takeda had until three o\'clock, and then it was three o\'clock.',
+        text: 'The castle of Nagashino has been relieved, after weeks in which five hundred men held it against 15,000. Lord Takeda Katsuyori attacked the army of relief all day, and at three in the afternoon it was still there. So was its fence, of which Lord Oda Nobunaga is now very proud. Young Okudaira Sadamasa came out to thank everybody, and asked whether somebody had thought of bringing lunch. The foot soldier Torii Suneemon, who told them that help would come and died for it, was right about the day.',
+      },
+    },
+    history: {
+      headline: 'The Takeda Are Broken at Nagashino',
+      deck: 'A thousand guns behind a fence.',
+      text: "In June 1575 Takeda Katsuyori besieged Nagashino Castle with 15,000 men. Oda Nobunaga and Tokugawa Ieyasu came to relieve it with 38,000, stopped at the brook Rengogawa, two and a half miles to the west, and put up fences against horses. In the night Sakai Tadatsugu took 4,000 men over the mountains, and at dawn he burned the five forts of Tobigasu behind the Takeda. Katsuyori's generals had advised him to go home. He attacked instead, from early in the morning until about two in the afternoon, and his men were shot down by about a thousand picked gunners.",
+      losses: 'The Takeda are said to have lost as many as 10,000 men, Yamagata, Baba, Naito and most of the other old generals among them. What it cost Nobunaga and Ieyasu nobody counted. Katsuyori held on until 1582.',
+    },
+    pictures: { unifier: FENCE, warlord: TAKEDA },
   },
 };

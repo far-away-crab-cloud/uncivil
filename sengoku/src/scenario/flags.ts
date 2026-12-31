@@ -11,7 +11,7 @@ export const FRAMES = ['oda', 'imagawa', 'tokugawa', 'takeda'] as const;
 export type Frame = (typeof FRAMES)[number];
 
 /** Whose army it is, by its name (chains.ts) or by the battle. */
-const WHOSE: [RegExp, Frame][] = [[/Tokugawa|mikatagahara-1573 unifier/, 'tokugawa'], [/Takeda|mikatagahara-1573 warlord/, 'takeda']];
+const WHOSE: [RegExp, Frame][] = [[/Tokugawa|mikatagahara-1573 unifier/, 'tokugawa'], [/Takeda|(mikatagahara-1573|nagashino-1575) warlord/, 'takeda']];
 export const flagOf = (f: Formation, battle?: Scenario): { frame: Frame; said: string | null } => {
   const about = `${f.name} ${battle?.id ?? ''} ${f.side}`;
   return { frame: WHOSE.find(([is]) => is.test(about))?.[1] ?? (f.side === 'unifier' ? 'oda' : 'imagawa'), said: null };

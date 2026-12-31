@@ -203,7 +203,7 @@ def flags():
 
 # ---- the medals -----------------------------------------------------------------------------------------------------------
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle or a campaign to a column.
-RIBBONS = {'okehazama': ((40, 60, 80), (238, 190, 60)), 'mikatagahara': ((228, 232, 240), (60, 70, 100)), 'cuckoo': ((178, 40, 34), (240, 200, 90)), 'in-the-way': ((40, 80, 160), (240, 238, 230))}
+RIBBONS = {'okehazama': ((40, 60, 80), (238, 190, 60)), 'mikatagahara': ((228, 232, 240), (60, 70, 100)), 'nagashino': ((168, 36, 32), (70, 120, 60)), 'cuckoo': ((178, 40, 34), (240, 200, 90)), 'in-the-way': ((40, 80, 160), (240, 238, 230))}
 
 
 def medal(what, metal, size=(44, 64)):
@@ -236,6 +236,12 @@ def medal(what, metal, size=(44, 64)):
         for x in (-10, 10):
             d.line((cx + x, cy + 4, cx + x, cy + 8), fill=dark)
             d.polygon([(cx + x - 2, cy + 3), (cx + x, cy - 2), (cx + x + 2, cy + 3)], fill=light)
+    elif what == 'nagashino':
+        # a fence of posts and rails
+        for y in (-3, 3):
+            d.line((cx - 12, cy + y, cx + 12, cy + y), fill=dark, width=2)
+        for x in (-9, -3, 3, 9):
+            d.polygon([(cx + x - 1, cy + 9), (cx + x - 1, cy - 7), (cx + x, cy - 9), (cx + x + 1, cy - 7), (cx + x + 1, cy + 9)], fill=light)
     elif what == 'cuckoo':
         # a cuckoo on a branch, with its beak shut
         d.polygon([(cx - 11, cy + 4), (cx - 3, cy - 4), (cx + 4, cy - 6), (cx + 7, cy - 2), (cx + 3, cy + 4), (cx - 4, cy + 5)], fill=dark)
@@ -257,7 +263,7 @@ def medal(what, metal, size=(44, 64)):
 
 
 def medals():
-    for name, whats in (('medals', ['okehazama', 'mikatagahara']), ('campaigns', ['cuckoo', 'in-the-way'])):
+    for name, whats in (('medals', ['okehazama', 'mikatagahara', 'nagashino']), ('campaigns', ['cuckoo', 'in-the-way'])):
         sheet = Image.new('RGBA', (44 * len(whats), 192), (0, 0, 0, 0))
         for row, metal in enumerate(base.METALS):
             for col, what in enumerate(whats):
@@ -270,11 +276,11 @@ def medals():
 
 
 # ---- what PixelLab drew, as it came -----------------------------------------------------------------------------------------
-# The places of the sheet places-1, three to a row. Those with no name yet wait for their battles: Nagashino Castle, its fences,
+# The places of the sheet places-1, three to a row. Those with no name yet wait for their battles:
 # Tennozan, the hill of Komaki and the valley of Sekigahara. The third is the shrine at Atsuta
-PLACES = ['okehazama', 'nakajima', None, 'mikatagahara', None, None, None, 'zenshoji', None]
-# and those of places-2: a fort of the Takeda above Nagashino, Yamazaki, a pond at Nagakute, Inuyama Castle, Ishida's hill and Matsuo wait
-PLACES_2 = ['hoda', 'saigagake', 'azukimochi', None, None, None, None, None, None]
+PLACES = ['okehazama', 'nakajima', None, 'mikatagahara', 'nagashino', 'shitaragahara', None, 'zenshoji', None]
+# and those of places-2: Yamazaki, a pond at Nagakute, Inuyama Castle, Ishida's hill and Matsuo wait
+PLACES_2 = ['hoda', 'saigagake', 'azukimochi', 'tobigasu', None, None, None, None, None]
 
 
 # the banners of the sheet standards-2, by column and row, in the order of FRAMES in sengoku/src/scenario/flags.ts after the first two
@@ -282,7 +288,7 @@ BANNERS = {'tokugawa': (0, 0), 'takeda': (1, 0)}
 
 
 def generated():
-    for n in (1, 2):
+    for n in (1, 2, 3):
         save(raw('raw', f'portraits-{n}.png'), 'portraits', f'portraits-{n}.png')
     for sheet, names in ((raw('raw', 'places-1.png').convert('RGB'), PLACES), (raw('raw', 'places-2.png').convert('RGB'), PLACES_2)):
       for i, name in enumerate(names):
