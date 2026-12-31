@@ -67,6 +67,11 @@ export const THIRD_WINCHESTER: Scenario = {
     { text: 'Senseny Road', x: 14.5, y: 13.6, area: [[3, 13, 21, 13]] },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the Vermont Brigade by another name
+    u_warner: 2,
+  },
   chief: { union: 'sheridan', confederate: 'early' },
   turnLimit: 11,
   turnLimitWinner: 'confederate',

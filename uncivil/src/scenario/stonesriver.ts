@@ -59,6 +59,11 @@ export const STONES_RIVER: Scenario = {
   // the camps of McCook's corps, which the attack overran; just where each tent stood is a guess
   scenery: tents([3, 11], [4, 10], [6, 10], [8, 11], [9, 10]),
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the regular army, and the Orphan Brigade by its full name
+    u_shepherd: 2, c_hanson: 2,
+  },
   chief: { union: 'rosecrans', confederate: 'bragg' },
   turnLimit: 14,
   turnLimitWinner: 'union',

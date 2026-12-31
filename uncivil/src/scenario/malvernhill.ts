@@ -67,6 +67,11 @@ export const MALVERN_HILL: Scenario = {
     { text: 'James River', aka: ['the river', 'the James'], x: 4, y: 13.7, area: [[0, 13, 21, 14]] },
   ],
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Sykes's first two brigades were the regular army's, and his third had the 5th New York, Duryée's Zouaves
+    u_buchanan: 2, u_lovell: 2, u_warren: 1,
+  },
   chief: { union: 'porter', confederate: 'relee' },
   turnLimit: 12,
   turnLimitWinner: 'union',

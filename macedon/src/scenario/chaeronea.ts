@@ -83,6 +83,11 @@ export const CHAERONEA: Scenario = {
     { text: 'The road to Thebes', aka: ['the road', 'the camp'], x: 19.5, y: 6.6, area: [[19, 6, 19, 6]] },
   ],
   firstSide: 'macedon',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the Sacred Band died where it stood (Plutarch, Pelopidas 18), and Philip's men had fought for years while the Athenians had not (Diodorus 16.85, Polyaenus 4.2.7)
+    p_sacred: 2, p_athens1: -1, p_athens2: -1, p_athens3: -1,
+  },
   chief: { macedon: 'philip', persia: 'theagenes' },
   turnLimit: 9,
   // from sunrise to the middle of the morning, in August

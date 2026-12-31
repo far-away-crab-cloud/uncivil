@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.55.0
+
+- **Green, regular and veteran units, in every era.** Units that history calls raw waver sooner, rally later and hit 5% less hard. Veterans hold longer, rally sooner and hit harder. Most units are regular.
+- **One chevron says it,** on the unit's counter and in the side panel: gold with a + for a veteran, green with a − for a green unit.
+- **The stars of a campaign are part of the same scale.** A brigade that comes through a battle goes up one step from where history starts it, to +3 at most.
+- **The computer looks at quality too,** when it decides which of your units are strong and which are weak.
+
 ## 2.54.0
 
 - **New strategy: hold the walls when he is inside.** When a besieger has broken in, the garrison keeps the walls and the houses, and stays off the streets.

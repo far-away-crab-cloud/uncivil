@@ -66,6 +66,11 @@ export const SAILORS_CREEK: Scenario = {
     { text: "Rice's Station", aka: ['the station'], x: 1.8, y: 11.4, area: [[0, 12, 2, 12]] },
   ],
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the Wolverines, whom Custer had led, and the Irish Brigade by its full name, filled up with new men
+    u_stagg: 1, u_nugent: 1,
+  },
   chief: { union: 'sheridan', confederate: 'relee' },
   turnLimit: 12,
   turnLimitWinner: 'union',

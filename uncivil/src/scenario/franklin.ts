@@ -61,6 +61,11 @@ export const FRANKLIN: Scenario = {
     { text: 'Hughes Ford', x: 18, y: 12 },
   ],
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Cleburne's division, the best in the Army of Tennessee, and Cockrell's Missourians, who were as good
+    c_govan: 1, c_granbury: 1, c_lowrey: 1, c_cockrell: 1,
+  },
   chief: { union: 'schofield', confederate: 'hood' },
   turnLimit: 14,
   turnLimitWinner: 'union',

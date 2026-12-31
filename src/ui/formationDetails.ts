@@ -74,7 +74,7 @@ function linesOf(f: Formation, now?: Scenario): Line[] {
     const hit = hitOf(unit.type);
     const range = s.maxRange > 1 ? `${s.minRange}-${s.maxRange}` : `${s.maxRange}`;
     out.push({ text: 'In the game', head: true }, { text: `${s.label}: moves ${s.move}, range ${s.maxRange ? range : 'none'}${hit ? `, ${damageSaid(hit)}, armor ${hit.armor}, toughness ${hit.toughness}` : ''}. ${s.description}` });
-    if (lineageOf(unit) && f.outings.length > 1) out.push({ text: 'It fights in more than one battle, so it can earn veteran stars in a campaign.' });
+    if (lineageOf(unit) && f.outings.length > 1) out.push({ text: 'It fights in more than one battle, so it can get better in a campaign.' });
   } else {
     const most = [...f.outings].sort((a, b) => b.units.length - a.units.length)[0];
     const parts = LEVELS.flatMap((level) => {

@@ -66,6 +66,11 @@ export const WESTPORT: Scenario = {
     { text: 'Kansas', x: 0.8, y: 6.6 },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Kansas militia, called out two weeks before, and men whom Price had picked up on the way. Shelby's Iron Brigade was the best that Price had
+    u_dietzler: -2, u_grant: -2, c_tyler: -2, c_thompson: 1,
+  },
   chief: { union: 'curtis', confederate: 'price' },
   turnLimit: 11,
   turnLimitWinner: 'confederate',

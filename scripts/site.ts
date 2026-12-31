@@ -801,7 +801,7 @@ export const BOTH = 'The rules of every battle';
 
 /**
  * How to play: the first steps in a few lines, then the rule book. `rules` is RULES.md. Left out of it: its first lines, which are for whoever
- * changes a rule, the part of the other game, the tables of every battle (the battles have pages of their own, and only those on offer), and the
+ * changes a rule, the part of the other game, the tables of every battle (the battles have pages of their own), the battles that are put away, and the
  * last part, which is not to be given away.
  */
 export function rulesPage(rules: string): Page {
@@ -820,7 +820,9 @@ export function rulesPage(rules: string): Page {
   // of the chapter that only some units use, its list
   const extra = own && shared.find((p) => /^## \d+\. What only some units can do/.test(p))?.replace(/^[\s\S]*?\n(?=1\. )/, '');
   if (own && !extra) throw new Error('RULES.md has no chapter of what only some units can do');
-  const body = extra ? [extra, ...parted.map((p) => p.replace(/^## \d+\. /, '## '))].join('\n') : kept.join('\n');
+  // in a table that goes by battle, those that are put away are left out
+  const away = BATTLES.filter((b) => !openBattles().includes(b)).map((b) => `| ${b.title} |`);
+  const body = (extra ? [extra, ...parted.map((p) => p.replace(/^## \d+\. /, '## '))] : kept).join('\n').split('\n').filter((l) => !away.some((row) => l.startsWith(row))).join('\n');
   const here = new Set([...body.matchAll(/^#{2,5} (.*)$/gm)].map((m) => anchorOf(m[1])));
   const link = (href: string): string | null => (href.startsWith('#') ? (here.has(href.slice(1)) ? href : null) : /^https?:/.test(href) ? href : /^[A-Z]+\.md$/.test(href) ? SOURCE + href : null);
   const chapters = kept.map((p) => /^## (.*)$/m.exec(p)![1]);

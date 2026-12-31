@@ -105,6 +105,11 @@ export const SEVEN_PINES: Scenario = {
   // Casey's camps, behind his redoubt; just where each tent stood is a guess
   scenery: tents([8, 8], [8, 9], [10, 9], [8, 11], [7, 12]),
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Casey's division was the newest and the least drilled in the army, and stood nearest to the enemy
+    u_palmer: -1, u_wessells: -1, u_naglee: -1,
+  },
   chief: { union: 'mcclellan', confederate: 'johnston' },
   turnLimit: 13,
   turnLimitWinner: 'union',

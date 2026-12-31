@@ -9,7 +9,7 @@ import { chargeSpent, checkVictory, createGame, endTurn, getUnit, STANDARD_RULES
 import type { GameState, Unit } from '@core/engine/types';
 import { BATTLES } from '@setting/scenario/index';
 import { GAUGAMELA } from '@setting/scenario/gaugamela';
-import { KNOWN } from '@setting/scenario/knownBrigades';
+import { QUALITY } from '@setting/scenario/knownBrigades';
 
 const game = (): GameState => createGame({ ...GAUGAMELA, advanced: [...STANDARD_RULES] }, 331);
 const unit = (s: GameState, id: string): Unit => getUnit(s, id)!;
@@ -96,7 +96,7 @@ describe('how Gaugamela ends', () => {
 describe('units with a Nerve of their own', () => {
   it('are all in some battle, by side and name', () => {
     const names = BATTLES.flatMap((b) => b.units).map((u) => `${u.side}:${u.name}`);
-    for (const k of Object.keys(KNOWN)) expect(names, k).toContain(k);
+    for (const k of Object.keys(QUALITY)) expect(names, k).toContain(k);
   });
 });
 

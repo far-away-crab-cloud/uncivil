@@ -58,6 +58,13 @@ export const GAINES_MILL: Scenario = {
     { text: "Alexander's Bridge", aka: ['the bridge', 'the bridges'], x: 14, y: 14, area: [[13, 13, 13, 13]] },
   ],
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Sykes's first two brigades were the regular army's, and his third had the 5th New York, Duryée's Zouaves
+    u_buchanan: 2, u_chapman: 2, u_warren: 1,
+    // the Texas Brigade by its full name
+    c_hood: 2,
+  },
   chief: { union: 'porter', confederate: 'relee' },
   turnLimit: 14,
   turnLimitWinner: 'union',

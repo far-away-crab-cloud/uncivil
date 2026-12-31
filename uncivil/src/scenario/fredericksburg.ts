@@ -71,6 +71,11 @@ export const FREDERICKSBURG: Scenario = {
     { text: "Hamilton's Crossing", x: 10, y: 14 },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Humphreys's Pennsylvanians had never been in a battle, and most had signed up for nine months
+    u_tyler: -1, u_allabach: -1,
+  },
   chief: { union: 'burnside', confederate: 'relee' },
   turnLimit: 18,
   turnLimitWinner: 'confederate',

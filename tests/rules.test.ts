@@ -7,7 +7,6 @@ import { nextAIAction } from '../src/engine/ai';
 import { guardTarget } from '../src/engine/targets';
 import { BATTLES } from '@setting/scenario/index';
 import type { Scenario, Terrain, UnitSpec, UnitType } from '../src/engine/types';
-import { lineageOf } from '../src/engine/veterans';
 import { unitRow } from '../src/ui/unitRow';
 import { aidFor, aidLeft, workOptions } from '../src/engine/works';
 import { field, the, u } from './field';
@@ -63,19 +62,19 @@ describe('the rest of that table', () => {
     expect(unitRow(s, the(s, 'b')).notes).not.toContain('Cannot fight');
   });
 
-  it('has a star for each a brigade has earned, and nothing without', () => {
-    const units = [{ ...u('a', 'union', 0, 0), name: 'Iron Brigade' }, u('foe', 'confederate', 8, 1)];
-    const row = (s: ReturnType<typeof field>) => unitRow(s, the(s, 'a'));
-    expect(row(field(open(9), units)).veteran).toBe('');
-    const s = field(open(9), units, { veterans: { [lineageOf(the(field(open(9), units), 'a'))!]: 2 } });
-    expect(row(s).veteran).toBe('★★');
-    expect(row(s).notes).toContain('Veterans: +5% damage, fires back 10% harder');
+  it('says how good it is for its kind: from the battle, and with what it earned in a campaign', () => {
+    const units = [u('a', 'union', 0, 0), u('foe', 'confederate', 8, 1)];
+    const row = (more: Partial<Scenario> = {}) => { const s = field(open(9), units, more); return unitRow(s, the(s, 'a')); };
+    expect(row().veteran).toBe('–');
+    expect(row().veteranNow).toBeUndefined();
+    expect(row({ quality: { a: 1 }, veterans: { 'union:a': 1 } })).toMatchObject({ veteran: '+2', veteranNow: 'Veteran +2: +2 Nerve, +5% damage, fires back 10% harder, rallies sooner' });
+    expect(row({ raw: 1 })).toMatchObject({ veteran: '−1', veteranNow: 'Green −1: −1 Nerve, −5% damage, rallies later' });
   });
 
-  it('gets something else from each star: harder hits, steadier replies, fewer losses', () => {
-    const units = [{ ...u('a', 'union', 0, 0), name: 'Iron Brigade' }, { ...u('foe', 'confederate', 1, 0), name: 'Stonewall Brigade' }];
+  it('gets something else from each step up: harder hits, steadier replies, fewer losses, and green units hit less hard', () => {
+    const units = [u('a', 'union', 0, 0), u('foe', 'confederate', 1, 0)];
     const at = (mine: number, theirs = 0) => {
-      const s = field(open(9), units, { veterans: { 'union:Iron Brigade': mine, 'confederate:Stonewall Brigade': theirs } });
+      const s = field(open(9), units, { quality: { a: mine, foe: theirs } });
       const hit = () => computeDamage(s, the(s, 'a'), 100, the(s, 'foe'), 100, 5);
       const mineToMove = hit();
       s.active = 'confederate'; // so that it is firing back
@@ -89,6 +88,8 @@ describe('the rest of that table', () => {
     expect(at(3).reply).toBe(at(2).reply);
     expect(at(0, 2).hit).toBe(none.hit);
     expect(at(0, 3).hit).toBeLessThan(none.hit);
+    expect(at(-1).hit).toBeLessThan(none.hit);
+    expect(at(-3).hit).toBe(at(-1).hit);
   });
 
   it('gives a battery on a hill its longer range', () => {

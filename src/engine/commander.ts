@@ -13,6 +13,7 @@
 import { breakOut } from './breakOut';
 import { closeGap } from './closeGap';
 import { CAPTURE_POINTS, UNIT_STATS } from './data';
+import { worthOf } from './veterans';
 import { crabAlive } from './crab';
 import { can } from './kinds';
 import { mannerFor, type Way } from './manner';
@@ -78,7 +79,7 @@ const COVER = 0.1;
 const STAY = 5;
 const GONE_IN = 15;
 
-const strengthOf = (u: Unit): number => (UNIT_STATS[u.type].value * u.hp) / 100;
+const strengthOf = (u: Unit): number => (worthOf(u) * u.hp) / 100;
 export const sum = (list: Unit[]): number => list.reduce((n, u) => n + strengthOf(u), 0);
 /** Those who can be sent to take or keep a place: whoever fights in the line. Guns, ships, engineers and signalmen are not. */
 export const inLine = (u: Unit): boolean => fights(u) && !isBoat(u) && !u.routed && !UNIT_STATS[u.type].guns && !can(u.type, 'builds') && !can(u.type, 'signals');

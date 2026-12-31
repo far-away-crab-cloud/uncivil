@@ -75,6 +75,11 @@ export const TREBIA = dressed({
     { text: 'The stream bed', aka: ['a stream bed'], x: 8, y: 12.5, area: [[4, 11, 11, 12]] },
   ],
   firstSide: 'macedon',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the Libyans had been with Hannibal through Spain and over the Alps
+    p_libyans1: 1, p_libyans2: 1,
+  },
   chief: { macedon: 'sempronius', persia: 'hannibal' },
   turnLimit: 10,
   // from the middle of the morning to the dusk of the shortest day

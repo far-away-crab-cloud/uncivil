@@ -70,6 +70,11 @@ export const CRATER: Scenario = {
     { text: 'Taylor house', x: 19.6, y: 6.6, area: [[19, 7, 20, 7]] },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Ferrero's division had guarded wagons, and was in its first battle
+    u_sigfried: -1, u_hgthomas: -1,
+  },
   chief: { union: 'burnside', confederate: 'relee' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',

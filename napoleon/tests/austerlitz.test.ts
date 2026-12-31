@@ -19,7 +19,7 @@ import { crabPerformance } from '../src/audio/crabTune';
 import { AUSTERLITZ } from '../src/scenario/austerlitz';
 import { COMMANDS } from '../src/scenario/chains';
 import { BATTLES, CAMPAIGN_STORY } from '../src/scenario/index';
-import { KNOWN } from '../src/scenario/knownBrigades';
+import { QUALITY } from '../src/scenario/knownBrigades';
 import { MANNERS } from '../src/scenario/manners';
 import { MEN_IN } from '../src/scenario/menCounts';
 import { GOALS } from '../src/scenario/medalGoals';
@@ -60,7 +60,7 @@ describe.each(BATTLES.map((b) => [b.title, b] as const))('%s', (_, sc) => {
     for (const l of speak) for (const who of [l.speaker, l.to].filter(Boolean)) expect(sc.characters.map((c) => c.id), who).toContain(who);
     for (const l of speak) for (const u of l.units ?? []) expect(ids).toContain(u);
     for (const c of sc.characters.filter((x) => x.side !== 'neutral')) expect(faces, c.id).toContain(c.id);
-    for (const known of Object.keys(KNOWN)) expect(all(sc).map((u) => `${u.side}:${u.name}`), known).toContain(known);
+    for (const known of Object.keys(QUALITY)) expect(all(sc).map((u) => `${u.side}:${u.name}`), known).toContain(known);
   });
 
   it('has what is told before it, after it and about it', () => {

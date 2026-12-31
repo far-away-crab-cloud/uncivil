@@ -8,6 +8,7 @@ import { actsOn, sway } from './hunch';
 import { seesThrough } from './belief';
 import { AROUND, comingFor, inLine, mannerOf, sum, toldToGo } from './commander';
 import { TERRAIN, UNIT_STATS } from './data';
+import { worthOf } from './veterans';
 import { inPersonWith } from './history';
 import { FOOT, can } from './kinds';
 import { GOOD_TIMING, USUAL } from './manner';
@@ -1099,7 +1100,7 @@ export const WINGS = {
   /** How many units it takes, and how many the enemy has in his line at the least. */
   army: 6,
   line: 6,
-  /** How many times as good as those at either end his foot in the middle is: the one in the middle when they are put in order, by what its kind is worth, so that an elephant or a hero among them changes nothing. */
+  /** How many times as good as those at either end his foot in the middle is: the one in the middle when they are put in order, by what its kind and its quality are worth, so that an elephant or a hero among them changes nothing. */
   best: 1.2,
   /** How many times as strong as the third of his line in front of it each wing is. */
   odds: 1,
@@ -1121,7 +1122,7 @@ function strongMiddle(look: Look): { ends: [Unit[], Unit[]]; middle: Unit[]; alo
   const ends: [Unit[], Unit[]] = [row.slice(0, third), row.slice(-third)];
   const middle = row.slice(third, -third);
   const good = (list: Unit[]) => {
-    const worth = onFoot(list).map((u) => UNIT_STATS[u.type].value).sort((a, b) => a - b);
+    const worth = onFoot(list).map(worthOf).sort((a, b) => a - b);
     return worth[Math.floor(worth.length / 2)] ?? Infinity;
   };
   // (an end with nobody on foot is no reason to go there: riders get out of the way)

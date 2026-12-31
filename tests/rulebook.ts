@@ -8,11 +8,11 @@ import { HIT_LUCK, hitOf, openHit, powerOf, TOUGH, versusSaid } from '../src/eng
 import { EAGER } from '../src/engine/attackMove';
 import { CONTACT } from '../src/engine/march';
 import { CAVALRY_ANGLE, FAR_REAR_NERVE, FRONT_CUT, REAR_DAMAGE, REAR_NERVE, SIDE_DAMAGE, SIDE_NERVE, SIGHT } from '../src/engine/facing';
-import { GIVE_CUT, CORNERED, holdChance, HORSES_FEAR, KNOWN, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, RIDES_DOWN, ROUT_AT, STAMPEDE } from '../src/engine/morale';
+import { GIVE_CUT, CORNERED, holdChance, HORSES_FEAR, NERVE_LEAST, NERVE_MOST, REPLY_TIRES, REPLY_WORKS, MORALE_HARD, MORALE_LEAST, RALLY_REACH, RIDES_DOWN, ROUT_AT, STAMPEDE } from '../src/engine/morale';
 import { PICKETS_SEE, RIDERS_SEE } from '../src/engine/plans';
 import { CHARGE_RUN, CHARGE_SPENT, DOWNHILL, DRIFT, FLANK_BONUS, FLANK_MAX, RAM_BONUS, SIGNAL_REACH, SPOTTED_BONUS, STUN_LEAST } from '../src/engine/rules';
 import type { Scenario, Side, Terrain, UnitType } from '../src/engine/types';
-import { lineageName, MAX_STARS, STAR_DAMAGE, VETERAN_BONUS, VETERAN_COVER, VETERAN_REPLY } from '../src/engine/veterans';
+import { GREEN_CUT, MAX_STARS, QUALITY_MOST, qualityAtFirst, STAR_DAMAGE, VETERAN_BONUS, VETERAN_COVER, VETERAN_REPLY } from '../src/engine/veterans';
 import { LOSS_POINTS, WIN_POINTS } from '../src/campaign';
 import { CHANGE, NEXT, WEATHER, WEATHERS } from '../src/engine/weather';
 import { withClimate } from '@setting/scenario/climate';
@@ -78,9 +78,10 @@ const factors = (): string =>
     ['Downhill', 'from a hill, attacking the next tile, at a target that is not on a hill, in a fort or on a wall', times(1 + DOWNHILL)],
     ['Commanders', 'the attacker is led by one known for attack', times(ATTACK_BONUS)],
     ['Commanders', 'the target is led by one known for defense', times(DEFEND_BONUS)],
-    ['Veteran stars', 'the attacker has 1 or more', times(1 + VETERAN_BONUS)],
-    ['Veteran stars', 'it has 2 or more, and is answering an attack', `${times(1 + VETERAN_REPLY)} more`],
-    ['Veteran stars', 'the target has 3', less(VETERAN_COVER)],
+    ['Quality', 'the attacker is a veteran, +1 or more', times(1 + VETERAN_BONUS)],
+    ['Quality', 'it is +2 or more, and is answering an attack', `${times(1 + VETERAN_REPLY)} more`],
+    ['Quality', 'the attacker is green, −1 or less', less(GREEN_CUT)],
+    ['Quality', 'the target is +3', less(VETERAN_COVER)],
     ['Weather', 'ranged, in rain or a thunderstorm', less(WEATHER.rain.wet)],
     ['Weather', 'ranged, in torrential rain', less(WEATHER.downpour.wet)],
     ['Weather', 'ranged, in fog or at night', less(NIGHT_CUT)],
@@ -138,7 +139,18 @@ function commanders(): string {
   ]);
 }
 
-const brigades = (): string => table([['Brigade', 'Side', 'Nerve'], ...Object.entries(KNOWN).map(([k, n]) => [lineageName(k), k.startsWith('union:') ? 'Union' : 'Confederate', n])]);
+/** Who is green and who is a veteran in each battle that has any (src/engine/veterans.ts). */
+function qualities(): string {
+  const say = (q: number) => (q > 0 ? `+${q}` : `−${-q}`);
+  const rows = BATTLES.filter((b) => !b.tutorial).flatMap((b) => {
+    const all = [...b.units, ...b.reinforcements.flatMap((r) => r.units)];
+    const own = all.map((u) => ({ name: u.name, q: qualityAtFirst({ ...b, raw: undefined }, u) }));
+    const list = (green: boolean) => own.filter((u) => (green ? u.q < 0 : u.q > 0)).map((u) => `${u.name} (${say(u.q)})`).join('; ');
+    const green = [list(true), ...(b.raw ? [`everybody else (${say(-b.raw)})`] : [])].filter(Boolean).join('; ');
+    return list(false) || green ? [[b.title, list(false) || '–', green || '–']] : [];
+  });
+  return table([['Battle', 'Veterans', 'Green'], ...rows]);
+}
 
 const difficulty = (): string => table([['Level', "The computer's hits", "The player's hits"], ...DIFFICULTIES.map((d) => [difficultyName(d), pct(DIFFICULTY[d].dealt), pct(DIFFICULTY[d].taken)])]);
 
@@ -177,7 +189,7 @@ function conditions(): string {
       const { side, people, from, until } = b.leaderless;
       says.push(`Nobody commands the ${side === 'union' ? 'Union' : 'Confederates'} on ${turnsInWords(Array.from({ length: until - from + 1 }, (_, i) => from + i))}: every unit of theirs goes 1 tile less, but at least 1, and ${people.map((id) => b.characters.find((c) => c.id === id)!.name).join(' and ')} give no advantage`);
     }
-    if (b.raw) says.push(`Both armies are raw: every unit without a Nerve of its own has ${b.raw} less`);
+    if (b.raw) says.push(`Both armies are raw: every unit without a quality of its own is −${b.raw}`);
     if (b.allDig) says.push(`From turn ${b.allDig} infantry of both sides can dig earthworks where it stands, as engineers do`);
     if (b.pits) says.push(`Rifle pits are dug on ${b.pits.length} tiles before the battle`);
     if (b.unready) says.push(`${b.unready.units.map((id) => b.units.find((u) => u.id === id)!.name).join(', ')} take no orders before turn ${b.unready.from + 1}, and cannot fire back when attacked on ${turnsInWords(Array.from({ length: b.unready.until - b.unready.from + 1 }, (_, i) => b.unready!.from + i))}`);
@@ -227,7 +239,7 @@ const weather = (): string =>
     }),
   ]);
 
-export const TABLES: Record<string, () => string> = { 'The brigades, guns and ships': units, 'The factors': factors, 'Damage, armor and toughness': hits, 'Damage table: melee': () => damage(false), 'Damage table: ranged': () => damage(true), 'Worked examples': examples, 'Terrain table': terrain, 'Famous commanders': commanders, 'Brigades known for their nerve': brigades, Difficulty: difficulty, 'The battles': battles, 'Conditions of single battles': conditions, Weather: kinds, 'Weather of the battles': weather };
+export const TABLES: Record<string, () => string> = { 'The brigades, guns and ships': units, 'The factors': factors, 'Damage, armor and toughness': hits, 'Damage table: melee': () => damage(false), 'Damage table: ranged': () => damage(true), 'Worked examples': examples, 'Terrain table': terrain, 'Famous commanders': commanders, 'Green and veteran units': qualities, Difficulty: difficulty, 'The battles': battles, 'Conditions of single battles': conditions, Weather: kinds, 'Weather of the battles': weather };
 
 /** Every number in the text that is a constant in the code, in the words it has there. */
 export const FACTS: string[] = [
@@ -258,6 +270,7 @@ export const FACTS: string[] = [
   `${REPLY_WORKS} more in a fort, earthworks or a sunken road`,
   `it stays and loses ${CORNERED / 10} more health`,
   `if no enemy that can fight is within ${RALLY_REACH} tiles`,
+  `${RALLY_REACH - 1} tiles for a veteran, and ${RALLY_REACH + 1} for a green unit`,
   `${SIDE_NERVE} less if it is attacked at its side, ${REAR_NERVE} less if it is attacked from behind, and ${FAR_REAR_NERVE} less if it is fired on from behind at a distance`,
   `**beside the unit at its side** does ${pct(SIDE_DAMAGE)} more damage`,
   `**beside the unit behind it** does ${pct(REAR_DAMAGE)} more damage, and the unit does not fire back`,
@@ -291,9 +304,10 @@ export const FACTS: string[] = [
   `Mortar boats fire ${MORTAR_RANGE.min} to ${MORTAR_RANGE.max} tiles`,
   `adds ${pct(FLANK_BONUS)} to the damage, up to ${pct(FLANK_BONUS * FLANK_MAX)}`,
   `Cavalry sees ${RIDERS_SEE} tiles, Signal Corps on a hill or in a fort ${SIGNAL_REACH}, any other unit ${PICKETS_SEE}`,
-  `after taking ${STAR_DAMAGE / 10} health off the enemy, up to ${MAX_STARS} stars`,
-  `★ it deals ${pct(VETERAN_BONUS)} more damage`,
-  `★★ it also fires back ${pct(VETERAN_REPLY)} harder`,
-  `★★★ it also takes ${pct(VETERAN_COVER)} less damage`,
+  `after taking ${STAR_DAMAGE / 10} health off the enemy, by ${MAX_STARS} steps at most, and never above +${QUALITY_MOST}`,
+  `From +1 it deals ${pct(VETERAN_BONUS)} more damage`,
+  `From +2 it also fires back ${pct(VETERAN_REPLY)} harder`,
+  `At +3 it also takes ${pct(VETERAN_COVER)} less damage`,
+  `A green unit deals ${pct(GREEN_CUT)} less damage`,
   `A win is worth ${WIN_POINTS} points and a defeat ${LOSS_POINTS}`,
 ];

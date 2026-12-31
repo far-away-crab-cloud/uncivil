@@ -59,6 +59,11 @@ export const ATLANTA: Scenario = {
     { text: 'Fayetteville Road', x: 19.4, y: 8, area: [[20, 5, 20, 14]] },
   ],
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // Cleburne's division, the best in the Army of Tennessee
+    c_govan: 1, c_lowrey: 1, c_jasmith: 1,
+  },
   chief: { union: 'sherman', confederate: 'hood' },
   turnLimit: 16,
   turnLimitWinner: 'union',

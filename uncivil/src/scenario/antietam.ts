@@ -73,6 +73,11 @@ export const ANTIETAM: Scenario = {
     { text: 'Potomac', x: 0.5, y: 4, area: [[0, 0, 0, 7]] },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // three of Crawford's regiments were a few weeks old, and Weber's had only been in garrisons
+    u_crawford: -1, u_weber: -1,
+  },
   chief: { union: 'mcclellan', confederate: 'relee' },
   turnLimit: 16,
   turnLimitWinner: 'confederate',

@@ -1,5 +1,5 @@
 // The Units tab of a battle's box: the Union on the left and the Confederates on the right, each a tree of commanders and
-// their units, with faces, stars of rank, corps flags, veteran stars, and what is special about a unit.
+// their units, with faces, stars of rank, corps flags, how green or veteran they are, and what is special about a unit.
 
 import * as Phaser from 'phaser';
 import type { VeteranNews } from '../campaign';
@@ -8,6 +8,7 @@ import { armyTree, type TreeRow } from '../war/armyTree';
 import { everyone, type Person } from '@setting/scenario/people';
 import { corpsOf, makeCorpsFlag } from './corps';
 import { makeUnitIcon } from './draw';
+import { drawQuality, QUALITY_SIGN } from './qualitySign';
 import { linkWords } from './links';
 import { wanted } from './phoneSize';
 import { makePortrait } from './portraits';
@@ -25,7 +26,7 @@ interface Placed {
   lines: number;
 }
 
-/** Draws both armies into `into`, in the box from (x, y); on a phone one at a time, larger. `open` shows somebody's page, and `paused` says when the wheel is not for these lists. `ended`: the units say how they came out of the battle, and which veteran stars it won and cost. */
+/** Draws both armies into `into`, in the box from (x, y); on a phone one at a time, larger. `open` shows somebody's page, and `paused` says when the wheel is not for these lists. `ended`: the units say how they came out of the battle, and which of them got better in it. */
 export function drawUnits(scene: Phaser.Scene, into: Phaser.GameObjects.Container, state: GameState, x: number, y: number, w: number, h: number, open: (p: Person) => void, paused: () => boolean, ended: VeteranNews[] | null = null, reader: Side | null = null): void {
   const corps = corpsOf(state).list;
   const phone = wanted();
@@ -98,21 +99,26 @@ export function drawUnits(scene: Phaser.Scene, into: Phaser.GameObjects.Containe
       list.add(makeUnitIcon(scene, unit as Unit, start + px(15), mid, px(28)).setAlpha(gone ? 0.45 : 1));
       const health = scene.add.text(end, mid, row.state, { ...lettering(px(13), 'bold'), color: gone ? '#b3261e' : later ? '#8a5a12' : INK }).setOrigin(1, 0.5);
       list.add(health);
-      const veteran = row.veteran ? scene.add.text(end - health.width - 6, mid, '★'.repeat(row.veteran), { ...lettering(px(13)), color: '#b07d12' }).setOrigin(1, 0.5) : null;
-      if (veteran) list.add(veteran);
+      const veteran = row.veteran ? scene.add.text(end - health.width - 6, mid, `${row.veteran > 0 ? '+' : '−'}${Math.abs(row.veteran)}`, { ...lettering(px(13), 'bold'), color: INK }).setOrigin(1, 0.5) : null;
+      const signW = veteran ? px(QUALITY_SIGN.w) + 3 : 0;
+      if (veteran) {
+        const sign = scene.add.graphics();
+        drawQuality(sign, veteran.x - veteran.width - 3 - px(QUALITY_SIGN.w) / 2, mid, row.veteran, px(QUALITY_SIGN.w) / QUALITY_SIGN.w);
+        list.add([veteran, sign]);
+      }
       let tx = start + px(34);
       if (row.person) {
         list.add(makePortrait(scene, row.person, tx + px(12), mid, px(28)).setAlpha(gone ? 0.45 : 1));
         tx += px(30);
       }
-      const most = end - tx - health.width - (veteran ? veteran.width + 6 : 0) - 8;
+      const most = end - tx - health.width - (veteran ? veteran.width + signW + 6 : 0) - 8;
       const men = scene.add.text(0, mid - px(8), row.men, { ...lettering(px(12)), color: GRAY }).setOrigin(0, 0.5);
       list.add(men);
       const name = words(tx, mid - px(8), unit.name, 14, gone ? '#6c7696' : INK, most - men.width - 5, 'bold');
       men.setX(tx + name.displayWidth + 5);
       const leader = words(tx, mid + px(8), unit.leader, 12, GRAY, most);
       if (row.person) link(leader, row.person.id, 0, unit.leader.length);
-      const below = [...row.notes.map((text) => ({ text, good: false })), ...(row.news ? [{ ...row.news, text: `★ ${row.news.text}` }] : [])];
+      const below = [...row.notes.map((text) => ({ text, good: false })), ...(row.news ? [{ ...row.news, text: row.news.text }] : [])];
       below.slice(0, lines - 2).forEach(({ text, good }, i) => words(start + px(34), ry + (2 + i) * LINE + LINE / 2 - 1, text, 12, good ? '#2f6b2a' : '#8f2a1c', end - start - px(34)));
       if (lines > 2) tree.lineBetween(start + px(15), mid + px(15), start + px(15), ry + lines * LINE - LINE / 2).lineBetween(start + px(15), ry + lines * LINE - LINE / 2, start + px(28), ry + lines * LINE - LINE / 2);
     };

@@ -70,6 +70,11 @@ export const PETERSBURG: Scenario = {
     { text: 'Norfolk Railroad', x: 17, y: 13.6, area: [[5, 14, 21, 14]] },
   ],
   firstSide: 'union',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the boys and old men of Petersburg
+    c_archer: -3,
+  },
   chief: { union: 'wfsmith', confederate: 'beauregard' },
   turnLimit: 12,
   turnLimitWinner: 'confederate',

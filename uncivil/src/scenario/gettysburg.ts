@@ -82,6 +82,11 @@ export const GETTYSBURG: Scenario = {
     { text: 'Chambersburg Pike', x: 2, y: 4, area: [[0, 4, 10, 4]] },
   ],
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // not the old Vermont Brigade, but nine-month men in their first battle, and they fought like old soldiers
+    u_stannard: 0,
+  },
   chief: { union: 'meade', confederate: 'relee' },
   turnLimit: 17,
   turnLimitWinner: 'union',

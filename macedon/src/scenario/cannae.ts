@@ -76,6 +76,11 @@ export const CANNAE = dressed({
     { text: 'The river Aufidus', aka: ['the river'], x: 9, y: 12.4, area: [[0, 11, 21, 12, 'w']] },
   ],
   firstSide: 'macedon',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the Libyans had been with Hannibal through Spain and over the Alps
+    p_libyans1: 1, p_libyans2: 1, p_libyans3: 1, p_libyans4: 1,
+  },
   chief: { macedon: 'varro', persia: 'hannibal' },
   turnLimit: 10,
   clock: { from: 9, each: 1 },

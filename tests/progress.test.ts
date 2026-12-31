@@ -241,7 +241,7 @@ describe('campaigns', () => {
     expect(getCampaign()!.order).toEqual(['fort-sumter-1861']);
   });
 
-  it('tell which veteran stars a battle won and cost, for its summary', () => {
+  it('tell which brigades got better in a battle, and which were lost, for its summary', () => {
     startCampaign('potomac-2', 'union', false, ['veterans']);
     const s = createGame(BATTLES.find((b) => b.id === 'antietam-1862')!, 1);
     const brigade = s.units.find((u) => u.name.startsWith('Iron Brigade'))!;

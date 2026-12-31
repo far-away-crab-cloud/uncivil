@@ -10,8 +10,7 @@ import { GIVE_CUT, PITS_STEADY, TERRAIN, UNIT_STATS } from './data';
 import { angleNerve, angleAsItStands, angleOf, faceAtFirst } from './facing';
 import { dugIn, fights, hasRule, isBoat, key, manhattan, neighbors, objectiveAt, pathFromReach, pitAt, pitsCount, rand, reachableTiles, stepCost, terrainAt, unitAt } from './rules';
 import type { GameState, Objective, Point, Unit, UnitType } from './types';
-import { lineageOf, veteranStars } from './veterans';
-import { KNOWN } from '@setting/scenario/knownBrigades';
+import { qualityOf, veteranStars } from './veterans';
 import { kindsThat } from './kinds';
 import { can } from './kinds';
 
@@ -57,7 +56,7 @@ export function keeps(state: GameState, u: Unit): Objective | null {
   return o && o.owner === u.side && o.capturedBy !== u.side ? o : null;
 }
 
-export { GIVE_CUT, KNOWN };
+export { GIVE_CUT };
 
 /** Whether units test their nerve in this battle. Not in a lesson, where every step is set, nor where history is shown as it went. */
 export const hasMorale = (state: GameState): boolean => hasRule(state, 'morale') && !state.scenario.tutorial && !state.scenario.asItWas;
@@ -74,14 +73,11 @@ const TRAIN: UnitType[] = kindsThat('train');
 /** Not in a battle whose goal is to protect them or to get them away: there they do as that goal says. Nor in a replay from before they had a Nerve. */
 const trainChecks = (state: GameState, side: Unit['side']): boolean => !state.scenario.oldLead && state.scenario.protect?.side !== side && state.scenario.exit?.side !== side;
 
-/** A unit's own Nerve, 1 to 9: how many times in 10 it holds. A ship has one for firing back only. 0 for those who do not fight. */
-export function nerveOf(state: GameState, u: Pick<Unit, 'side' | 'name' | 'type'>): number {
+/** A unit's own Nerve, 1 to 9, by its kind and how good it is for its kind: how many times in 10 it holds. A ship has one for firing back only. 0 for those who do not fight. */
+export function nerveOf(state: GameState, u: Pick<Unit, 'side' | 'type' | 'quality'>): number {
   const usual = UNIT_STATS[u.type].nerve;
   if (!usual || (TRAIN.includes(u.type) && !trainChecks(state, u.side))) return 0;
-  const k = lineageOf(u);
-  const own = k ? KNOWN[k] : undefined;
-  // a brigade known for its nerve had it from its first day; the others of a raw army have yet to find theirs
-  return own ?? Math.max(NERVE_LEAST, usual - (state.scenario.raw ?? 0));
+  return Math.max(NERVE_LEAST, Math.min(NERVE_MOST, usual + qualityOf(u)));
 }
 
 /**
@@ -116,7 +112,8 @@ export function leadNews(state: GameState): string[] {
 export function moraleMods(state: GameState, defender: Unit, share: number, from?: Point): { n: number; why: string; lead?: boolean }[] {
   const angle = from ? angleNerve(state, from, defender) : null;
   const beside = neighbors(state, defender.x, defender.y).map((p) => unitAt(state, p.x, p.y)).filter((u): u is Unit => !!u && fights(u) && !u.routed);
-  const stars = veteranStars(state, defender);
+  // in a replay from before they were part of a unit's own Nerve
+  const stars = state.scenario.oldQuality ? veteranStars(state, defender) : 0;
   const steady = steadiedBy(state, defender);
   const old = !!state.scenario.oldLead;
   const lead = leadOf(state, defender);
@@ -288,8 +285,11 @@ export function fleeTile(state: GameState, u: Unit): Point {
   return best;
 }
 
+/** How far off the enemy has to be for it: veterans rally with him a tile nearer, and green troops need him a tile farther away. */
+export const rallyReach = (state: GameState, u: Unit): number => RALLY_REACH - (state.scenario.oldQuality ? 0 : Math.sign(qualityOf(u)));
+
 /** Whether routed troops find their feet again: nobody who can fight is near them. */
-export const rallies = (state: GameState, u: Unit): boolean => nearestFoe(state, u, u) > RALLY_REACH;
+export const rallies = (state: GameState, u: Unit): boolean => nearestFoe(state, u, u) > rallyReach(state, u);
 
 /** Whether `target` is out of this attacker's reach for the rest of the turn: it was routed in it, and only cavalry catches it. */
 export const gotAway = (attacker: Unit, target: Unit): boolean => !!target.fled && !RIDES_DOWN.includes(attacker.type);

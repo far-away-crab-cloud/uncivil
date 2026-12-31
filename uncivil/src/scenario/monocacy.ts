@@ -74,6 +74,11 @@ export const MONOCACY: Scenario = {
     { text: 'Washington Road', aka: ['the Washington road', 'the road'], x: 13.4, y: 11.6, area: [[11, 8, 12, 14]] },
   ],
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // signed up for a hundred days, to guard railroads
+    u_149oh: -2, u_11md: -2,
+  },
   chief: { union: 'lewwallace', confederate: 'early' },
   turnLimit: 12,
   turnLimitWinner: 'union',

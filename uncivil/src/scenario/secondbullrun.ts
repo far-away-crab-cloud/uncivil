@@ -70,6 +70,11 @@ export const SECOND_BULL_RUN: Scenario = {
     { text: 'to Gainesville', x: 1, y: 11, area: [[0, 11, 0, 11]] },
   ],
   firstSide: 'confederate',
+  // how good these are for their kind, from -3 to 3 (src/engine/veterans.ts)
+  quality: {
+    // the regular army, and the 5th New York, Duryée's Zouaves, with the 10th
+    u_buchanan: 2, u_chapman: 2, u_warren: 1,
+  },
   chief: { union: 'pope', confederate: 'relee' },
   turnLimit: 15,
   turnLimitWinner: 'union',
