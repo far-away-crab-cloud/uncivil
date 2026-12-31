@@ -32,7 +32,7 @@ export function together(all: readonly Scores[]): Scores {
 export type Gap = 'defense' | 'ground' | 'open';
 export const GAPS: Record<Gap, { mark: string; says: string }> = {
   defense: { mark: 'D', says: 'both only defend, so nobody would attack' },
-  ground: { mark: 'G', says: 'one of them needs ground that this field does not have' },
+  ground: { mark: 'G', says: 'one of them needs something that this field does not have' },
   open: { mark: '?', says: 'not played yet' },
 };
 
