@@ -5,12 +5,12 @@ import { UNIFORMS, type Side } from '../sides';
 import type { UnitType } from '../units';
 
 /** The silhouettes for the list in the side panel, made by crusades/art/build_art.py, which prints these widths. */
-export const SILHOUETTE_WIDTHS: Record<UnitType, number> = { spearman: 20, crossbow: 27, bowman: 25, footknight: 23, knight: 27, brother: 33, mountedbow: 26, mamluk: 26, raider: 26, standard: 28 };
+export const SILHOUETTE_WIDTHS: Record<UnitType, number> = { spearman: 20, crossbow: 27, bowman: 25, footknight: 23, knight: 27, brother: 33, mountedbow: 26, mamluk: 26, raider: 26, standard: 28, wallguard: 25, miner: 26, mangonel: 36 };
 
 const INK = 0x101c44;
 const RIDES: readonly UnitType[] = ['knight', 'brother', 'mountedbow', 'mamluk', 'raider'];
 
-/** The symbol of a kind in a frame (`fx`, `fy` its corner, `fw` by `fh`), as on a military map: a cross for foot, one stroke for horse, an arrow for those who shoot, a flag for a banner. */
+/** The symbol of a kind in a frame (`fx`, `fy` its corner, `fw` by `fh`), as on a military map: a cross for foot, one stroke for horse, an arrow for those who shoot, a flag for a banner, a stone for a mangonel, and a hole at the foot for miners. */
 export function drawCounterSymbol(g: Phaser.GameObjects.Graphics, type: UnitType, fx: number, fy: number, fw: number, fh: number): void {
   g.lineStyle(2, INK, 1);
   const [mx, my] = [fx + fw / 2, fy + fh / 2];
@@ -26,10 +26,12 @@ export function drawCounterSymbol(g: Phaser.GameObjects.Graphics, type: UnitType
   } else {
     g.lineBetween(fx, fy, fx + fw, fy + fh);
     g.lineBetween(fx, fy + fh, fx + fw, fy);
+    if (type === 'mangonel') g.fillStyle(INK, 1).fillCircle(mx, my, 4.5);
+    if (type === 'miner') g.fillStyle(INK, 1).fillTriangle(mx - 5, fy + fh, mx + 5, fy + fh, mx, my);
     if (type === 'footknight') g.fillStyle(INK, 1).fillCircle(mx, my, 3);
   }
   // whoever shoots has an arrow standing up in the middle
-  if (type === 'crossbow' || type === 'bowman' || type === 'mountedbow' || type === 'mamluk') {
+  if (type === 'crossbow' || type === 'bowman' || type === 'wallguard' || type === 'mountedbow' || type === 'mamluk') {
     g.lineBetween(mx, fy + 2, mx, fy + fh - 2);
     g.lineBetween(mx - 3, fy + 5, mx, fy + 2).lineBetween(mx + 3, fy + 5, mx, fy + 2);
   }

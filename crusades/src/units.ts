@@ -10,7 +10,7 @@ import type { Hit } from '@core/engine/hits';
 import type { Terrain } from '@core/engine/types';
 
 /** Every kind of unit. A new one also goes on the Unit types screen, with its notes in ui/unitNotes.ts, how it sounds in ui/unitLooks.ts and its pictures (animated) in art/build_art.py. */
-export type UnitType = 'spearman' | 'crossbow' | 'bowman' | 'footknight' | 'knight' | 'brother' | 'mountedbow' | 'mamluk' | 'raider' | 'standard';
+export type UnitType = 'spearman' | 'crossbow' | 'bowman' | 'footknight' | 'knight' | 'brother' | 'mountedbow' | 'mamluk' | 'raider' | 'standard' | 'wallguard' | 'miner' | 'mangonel';
 
 /** The kind that stands for men on foot: the computer measures the way to a place as they would walk it, and it is the line that presses an attack home. */
 export const FOOT: UnitType = 'spearman';
@@ -59,6 +59,18 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     ...RIDERS, label: 'Great Standard', move: 3, value: 16, nerve: 9, can: ['inspires'],
     description: "An army's banner, where everybody can see it, and the men who would die there. Units beside it are far steadier. Richard's was on a wagon, Saladin's beside his drums.",
   },
+  wallguard: {
+    ...FOOTMEN, label: 'Wall guards', move: 4, maxRange: 2, value: 9, nerve: 6,
+    description: 'The men of a city on its wall, with stones, crossbows and whatever else can be let fall on somebody. Nobody else can stand on the wall, and they are hard to hurt there.',
+  },
+  miner: {
+    ...FOOTMEN, label: 'Miners', move: 4, canCapture: false, value: 11, nerve: 6, can: ['batters'],
+    description: 'Men with picks, who dig out the foot of a wall under a roof of planks, prop it up with beams, and set fire to the beams. Those of Aleppo were famous for it.',
+  },
+  mangonel: {
+    ...RIDERS, label: 'Mangonels', move: 1, minRange: 2, maxRange: 5, indirect: true, value: 12, nerve: 6, can: ['batters', 'overWalls', 'lobs', 'scatters', 'stuns'],
+    description: 'A long arm on a wooden frame, with a stone at one end and a team of men on ropes at the other. It throws over a wall at whoever is behind it, and at the wall itself, to batter it.',
+  },
 };
 
 /** What rain does, in the words of the card, and whether it weakens an answer hand to hand too: a sword is as sharp wet. */
@@ -84,11 +96,15 @@ export const HITS: Record<UnitType, Hit> = {
   mamluk: { class: 'horse', damage: 20, far: { damage: 13 }, charge: 0.2, armor: 3, toughness: 2 },
   raider: { class: 'horse', damage: 18, charge: 0.15, armor: 0, toughness: 2, versus: { foot: 0.75 } },
   standard: { class: 'foot', damage: 18, armor: 3, toughness: 4 },
+  wallguard: { class: 'foot', damage: 14, far: { damage: 14 }, armor: 2, toughness: 1 },
+  // the roof of planks counts as armor
+  miner: { class: 'foot', damage: 12, armor: 3, toughness: 1 },
+  mangonel: { class: 'engines', damage: 0, far: { damage: 60 }, armor: 3, toughness: 3, crushes: true },
 };
 
 const I = Infinity;
-/** What a tile costs men on foot, horses, and a wagon or a camel with an army's banner. */
-const cost = (foot: number, horse: number, banner: number): Record<UnitType, number> => ({ spearman: foot, crossbow: foot, bowman: foot, footknight: foot, knight: horse, brother: horse, mountedbow: horse, mamluk: horse, raider: horse, standard: banner });
+/** What a tile costs men on foot, horses, and what is pulled or carried: a banner on its wagon, and mangonels. Wall guards go where men on foot do, unless it says otherwise. */
+const cost = (foot: number, horse: number, banner: number, onWall = foot): Record<UnitType, number> => ({ spearman: foot, crossbow: foot, bowman: foot, footknight: foot, knight: horse, brother: horse, mountedbow: horse, mamluk: horse, raider: horse, standard: banner, wallguard: onWall, miner: foot, mangonel: banner });
 const NONE = cost(I, I, I);
 
 // (the engine lists every kind of ground it knows; the ones this war has no use for cost what the nearest of its own does)
@@ -123,7 +139,7 @@ export const TERRAIN: Record<Terrain, TerrainInfo> = {
   boulders: { label: 'Boulders', note: 'Only units on foot can climb in among them.', defense: 2, cost: cost(2, I, I) },
   ravine: { label: 'Ravine', note: 'Only units on foot can climb down into it and out again.', defense: 1, cost: cost(2, I, I) },
   swamp: { label: 'Marsh', note: 'Units on foot wade through it slowly, without cover. Nobody else can cross.', defense: 0, cost: cost(3, I, I) },
-  wall: { label: 'City wall', note: 'A wall of stone that nobody can cross until it is battered down.', defense: 0, cost: NONE },
+  wall: { label: 'City wall', note: 'Only the wall guards of the city can stand on it. Mangonels and miners bring it down, a tile at a time.', defense: 3, steadies: 1, cost: cost(I, I, I, 1) },
   breach: { label: 'Breach', note: 'A wall battered down to a slope of rubble. Men on foot can climb it. Horses cannot.', defense: 1, cost: cost(2, I, I) },
   objective: { label: 'Objective', defense: 2, cost: cost(1, 1, 1) },
 };
@@ -134,7 +150,7 @@ export const VOLLEYS: Partial<Record<UnitType, number>> = {};
 export const SUPPLY_WAGON: { type: UnitType; id: string; name: string; leader: string } | null = null;
 
 /** Roughly how many men one unit at full strength stands for, by kind. */
-export const MEN: Record<UnitType, number> = { spearman: 1000, crossbow: 700, bowman: 700, footknight: 200, knight: 200, brother: 200, mountedbow: 1000, mamluk: 700, raider: 800, standard: 300 };
+export const MEN: Record<UnitType, number> = { spearman: 1000, crossbow: 700, bowman: 700, footknight: 200, knight: 200, brother: 200, mountedbow: 1000, mamluk: 700, raider: 800, standard: 300, wallguard: 800, miner: 300, mangonel: 200 };
 /** The same in a sentence, for the battle summary of a battle with no real one beside it. */
 export const MEN_NOTE = 'a unit of spearmen is about 1,000 men, of knights 200 and of mounted bowmen 1,000.';
 
@@ -142,7 +158,7 @@ export const MEN_NOTE = 'a unit of spearmen is about 1,000 men, of knights 200 a
 export const FIRE_CHANCE: Partial<Record<UnitType, number>> = {};
 
 /** What each kind of unit takes off the crab at full strength. */
-export const CRAB_HURTS: Record<UnitType, number> = { spearman: 38, crossbow: 36, bowman: 24, footknight: 42, knight: 44, brother: 46, mountedbow: 24, mamluk: 38, raider: 28, standard: 40 };
+export const CRAB_HURTS: Record<UnitType, number> = { spearman: 38, crossbow: 36, bowman: 24, footknight: 42, knight: 44, brother: 46, mountedbow: 24, mamluk: 38, raider: 28, standard: 40, wallguard: 26, miner: 28, mangonel: 40 };
 
 /** The order of the kinds in a list of an army's units: the few that are easily lost come before the many. */
-export const ROSTER_ORDER: UnitType[] = ['standard', 'brother', 'knight', 'footknight', 'mamluk', 'raider', 'mountedbow', 'crossbow', 'bowman', 'spearman'];
+export const ROSTER_ORDER: UnitType[] = ['standard', 'mangonel', 'miner', 'brother', 'knight', 'footknight', 'mamluk', 'raider', 'mountedbow', 'crossbow', 'bowman', 'wallguard', 'spearman'];

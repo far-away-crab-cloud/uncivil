@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.59.0
+
+- **New battle: Jerusalem, 1187.** Balian of Ibelin holds the city with fourteen knights and its bakers, butchers and smiths. Saladin has miners at the northeast corner of the wall, and everybody else behind them.
+- **Three new units for sieges in the Crusades.** Wall guards are the only ones who can stand on a wall. Miners dig it down from below, under a roof of planks. Mangonels throw stones at it from a distance.
+
 ## 2.58.0
 
 - **New battle: Hattin, 1187.** The whole army of the Kingdom of Jerusalem is on a dry plateau in July. The nearest water is at the springs of Hattin and in the Sea of Galilee, and Saladin is in front of both.

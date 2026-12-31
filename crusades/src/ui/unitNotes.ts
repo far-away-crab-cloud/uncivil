@@ -1,8 +1,10 @@
 // What the Unit types screen says about each kind of unit, beyond the numbers it works out from the rules. Keep the tips to what the rules really do.
+import { ON_TARGET } from '@core/engine/rules';
+import { BATTER } from '@core/engine/works';
 import type { UnitType } from '../units';
 
 /** The headings in the list, in order. */
-export const UNIT_GROUPS = ['Foot of the Crusades', 'Horse of the Crusades', 'Banners of the Crusades'] as const;
+export const UNIT_GROUPS = ['Foot of the Crusades', 'Horse of the Crusades', 'Banners of the Crusades', 'Sieges of the Crusades'] as const;
 
 export interface UnitNotes {
   group: (typeof UNIT_GROUPS)[number];
@@ -14,7 +16,7 @@ export interface UnitNotes {
   seen?: string;
 }
 
-const [FOOT, HORSE, BANNERS] = UNIT_GROUPS;
+const [FOOT, HORSE, BANNERS, SIEGES] = UNIT_GROUPS;
 
 export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   spearman: {
@@ -112,6 +114,38 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
       'A unit beside it is far less likely to run.',
       'It is hard to hurt, but slow, and does not take objectives. Do not leave it alone.',
       'It is where an army that has been scattered comes together again.',
+    ],
+  },
+  wallguard: {
+    group: SIEGES,
+    also: 'In Jerusalem they were bakers, tailors and boys. In Acre they were soldiers, and held out for two years.',
+    arms: { melee: 'A spear, an ax, or a kitchen knife', ranged: 'Stones, a few crossbows, boiling water', armor: 'An iron hat, and the wall (2)' },
+    card: 'Only they stand on a city wall',
+    tips: [
+      'On the wall it has 3 stars of cover, and it reaches 2 tiles. Foot bowmen reach 3.',
+      'Throw things at the miners first. They are what brings a wall down.',
+      'When the wall under it falls it stands in the breach, with 1 star. That is where the enemy will come in.',
+    ],
+  },
+  miner: {
+    group: SIEGES,
+    arms: { melee: 'A pick', armor: 'A roof of planks and hides, carried over their heads (3)' },
+    card: `Digs down a wall next to it: up to -${BATTER} strength a turn`,
+    tips: [
+      `Next to a city wall it takes up to ${BATTER} off its strength each turn, less when it is hurt, and hurts whoever stands on that part of it.`,
+      'It can move and dig in the same turn.',
+      'It is no good in a fight, and cannot take an objective. Keep bowmen behind it, to shoot at the men on the wall.',
+    ],
+  },
+  mangonel: {
+    group: SIEGES,
+    arms: { ranged: 'Stones as heavy as a man', armor: 'None: it is made of heavy beams (3)' },
+    card: `Batters a wall: up to -${BATTER} strength a turn. Stuns`,
+    tips: [
+      'It throws stones 2 to 5 tiles, over a wall too, and cannot move and throw in the same turn. It moves 1 tile.',
+      `A stone thrown at a unit that is not on a wall does huge damage, but only ${ON_TARGET * 100}% come down on it. The rest land on a tile around it, and hit whoever is there, your own men too.`,
+      `A stone thrown at a city wall never misses: up to ${BATTER} off the wall's strength, and huge damage to whoever stands on that part of it.`,
+      'It cannot fight hand to hand. Keep men on foot beside it.',
     ],
   },
 };

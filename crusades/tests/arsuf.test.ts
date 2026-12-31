@@ -149,7 +149,7 @@ describe('whoever rides up, shoots and rides back', () => {
 
 describe('the people, units and tunes', () => {
   it('have a story each, and a place on the sheets', () => {
-    for (const p of everyone()) if (!['old-sergeant', 'arbalester', 'washerwoman', 'drummer-on-camel', 'turkoman-chief', 'bedouin-scout', 'archer-captain', 'water-carrier'].includes(p.character.id)) expect(STORIES[p.character.id], p.character.id).toBeDefined();
+    for (const p of everyone()) if (!['old-sergeant', 'arbalester', 'washerwoman', 'drummer-on-camel', 'turkoman-chief', 'bedouin-scout', 'archer-captain', 'water-carrier', 'baker', 'miner'].includes(p.character.id)) expect(STORIES[p.character.id], p.character.id).toBeDefined();
     expect(SET_SHEET.peoples).toEqual(PEOPLES);
     for (const t of Object.keys(UNIT_STATS) as UnitType[]) expect(SET_SHEET.column(t as never), t).toBeGreaterThanOrEqual(0);
   });

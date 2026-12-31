@@ -22,26 +22,28 @@ def raw(*path):
 
 
 # ---- the units: the Army style Big heads --------------------------------------------------------------------------------------
-# The sheets are 4 by 4 cells of 64, all facing right, but for that of the kingdom, 2 by 2: a cell that names a sheet is on that one. KINDS is the order of the columns, and CELLS that of the rows, as in crusades/src/ui/armySets.ts.
+# The sheets are 4 by 4 cells of 64, all facing right, but for that of the kingdom, 2 by 2, and that of the sieges, 3 by 2: a cell that names a sheet is on that one. KINDS is the order of the columns, and CELLS that of the rows, as in crusades/src/ui/armySets.ts.
 # A people that has no soldier of a kind has the one nearest to it.
-KINDS = 'spearman crossbow bowman footknight knight brother mountedbow mamluk raider standard colors'.split()
+KINDS = 'spearman crossbow bowman footknight knight brother mountedbow mamluk raider standard wallguard miner mangonel colors'.split()
 WEST = dict(spearman=(0, 0), crossbow=(0, 1), bowman=(1, 3), footknight=(0, 2), knight=(0, 3), brother=(1, 1), mountedbow=(1, 0), mamluk=(0, 3), raider=(1, 0), standard=(2, 0), colors=(2, 1),
+            wallguard=(0, 0, 'siege'), miner=(1, 0, 'kingdom'), mangonel=(1, 0, 'siege'),
             trumpeter=(2, 3), wounded=(3, 0), tent=(3, 1), clerk=(3, 2), cart=(3, 3), chief=(2, 2))
 EAST = dict(spearman=(0, 0), crossbow=(0, 1), bowman=(1, 3), footknight=(0, 2), knight=(0, 3), brother=(0, 3), mountedbow=(1, 0), mamluk=(0, 3), raider=(1, 2), standard=(2, 0), colors=(2, 1),
+            wallguard=(0, 1, 'siege'), miner=(1, 1, 'kingdom'), mangonel=(1, 1, 'siege'),
             drummer=(2, 3), wounded=(3, 0), tent=(3, 1), trumpeter=(3, 2), camel=(3, 3), chief=(2, 2))
 CELLS = {
     'crusader': WEST,
     'hospital': dict(WEST, brother=(1, 2)),
-    'king': dict(WEST, knight=(2, 2), brother=(2, 2)),
+    'king': dict(WEST, crossbow=(1, 2, 'siege'), knight=(2, 2), brother=(2, 2)),
     'kingdom': dict(WEST, standard=(0, 1, 'kingdom')),
-    'baldwin': dict(WEST, standard=(0, 1, 'kingdom'), knight=(0, 0, 'kingdom'), brother=(0, 0, 'kingdom')),
+    'baldwin': dict(WEST, spearman=(0, 2, 'siege'), standard=(0, 1, 'kingdom'), knight=(0, 0, 'kingdom'), brother=(0, 0, 'kingdom')),
     'ayyubid': EAST,
     'bedouin': dict(EAST, raider=(1, 1)),
     'sultan': dict(EAST, mamluk=(2, 2), knight=(2, 2)),
 }
 FILES = {'crusader': 'crusader', 'hospital': 'crusader', 'king': 'crusader', 'kingdom': 'crusader', 'baldwin': 'crusader', 'ayyubid': 'ayyubid', 'bedouin': 'ayyubid', 'sultan': 'ayyubid'}
 FACES_LEFT = ('ayyubid', 'bedouin', 'sultan')
-SHEETS = {name: (raw('sets', f'{file}.png'), raw('sets', f'{file}-moving.png')) for name, file in (('crusader', 'giants-crusader'), ('ayyubid', 'giants-ayyubid'), ('kingdom', 'kingdom'))}
+SHEETS = {name: (raw('sets', f'{file}.png'), raw('sets', f'{file}-moving.png')) for name, file in (('crusader', 'giants-crusader'), ('ayyubid', 'giants-ayyubid'), ('kingdom', 'kingdom'), ('siege', 'siege'))}
 FRAMES = 8
 
 
@@ -183,7 +185,7 @@ def flags():
 
 # ---- the medals -----------------------------------------------------------------------------------------------------------
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle or a campaign to a column.
-RIBBONS = {'montgisard': ((240, 236, 222), (200, 160, 40)), 'hattin': ((226, 140, 40), (150, 40, 30)), 'arsuf': ((40, 84, 160), (238, 214, 150)), 'lionheart': ((178, 30, 34), (240, 200, 90)), 'saladin': ((240, 190, 48), (178, 30, 34))}
+RIBBONS = {'montgisard': ((240, 236, 222), (200, 160, 40)), 'hattin': ((226, 140, 40), (150, 40, 30)), 'jerusalem': ((236, 232, 216), (150, 40, 60)), 'arsuf': ((40, 84, 160), (238, 214, 150)), 'lionheart': ((178, 30, 34), (240, 200, 90)), 'saladin': ((240, 190, 48), (178, 30, 34))}
 
 
 def medal(what, metal, size=(44, 64)):
@@ -220,6 +222,13 @@ def medal(what, metal, size=(44, 64)):
         d.ellipse((cx - 5, cy - 11, cx + 5, cy - 1), fill=light, outline=dark)
         d.polygon([(cx - 12, cy + 7), (cx - 8, cy - 2), (cx - 5, cy - 3), (cx - 3, cy + 2), (cx + 3, cy + 2), (cx + 5, cy - 3), (cx + 8, cy - 2), (cx + 12, cy + 7)], fill=dark)
         d.line((cx - 9, cy + 9, cx + 9, cy + 9), fill=dark)
+    elif what == 'jerusalem':
+        # a wall with a gate, and a loaf over it
+        for x in (-9, -4, 1, 6):
+            d.rectangle((cx + x, cy - 3, cx + x + 3, cy), fill=dark)
+        d.rectangle((cx - 9, cy, cx + 9, cy + 8), fill=dark)
+        d.pieslice((cx - 3, cy + 2, cx + 3, cy + 12), 180, 360, fill=light)
+        d.ellipse((cx - 5, cy - 11, cx + 5, cy - 5), fill=light, outline=dark)
     elif what == 'arsuf':
         # a tower over the sea
         d.rectangle((cx - 5, cy - 7, cx + 5, cy + 4), fill=dark)
@@ -240,7 +249,7 @@ def medal(what, metal, size=(44, 64)):
 
 
 def medals():
-    for name, whats in (('medals', ['montgisard', 'hattin', 'arsuf']), ('campaigns', ['lionheart', 'saladin'])):
+    for name, whats in (('medals', ['montgisard', 'hattin', 'jerusalem', 'arsuf']), ('campaigns', ['lionheart', 'saladin'])):
         sheet = Image.new('RGBA', (44 * len(whats), 192), (0, 0, 0, 0))
         for row, metal in enumerate(base.METALS):
             for col, what in enumerate(whats):
@@ -320,7 +329,7 @@ PLACES = {'arsuf': 'arsuf', 'wood-of-arsuf': 'wood', 'rochetaillee': 'river'}
 
 
 # and those of the sheet places-2, three to a row
-PLACES_2 = ['montgisard', 'cane-marsh', 'horns-of-hattin', 'tiberias']
+PLACES_2 = ['montgisard', 'cane-marsh', 'horns-of-hattin', 'tiberias', 'tower-of-david', 'mount-of-olives']
 
 
 def generated():
