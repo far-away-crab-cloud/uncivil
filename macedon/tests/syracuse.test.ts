@@ -6,6 +6,7 @@ import { performAction } from '@core/engine/actions';
 import { can } from '@core/engine/kinds';
 import { createGame, endTurn, getUnit, parseMap, STANDARD_RULES } from '@core/engine/rules';
 import { UNIT_STATS } from '@core/engine/data';
+import { annihilationVersion } from '@core/war/annihilation';
 import type { GameState } from '@core/engine/types';
 import { BATTER, strikesWall, wallFull, workTiles } from '@core/engine/works';
 import { SYRACUSE } from '@setting/scenario/syracuse';
@@ -91,5 +92,23 @@ describe('how it ends', () => {
     const s = game();
     for (let i = 0; i < SYRACUSE.turnLimit * 2 && !s.result; i++) endTurn(s);
     expect(s.result?.winner).toBe('persia');
+  });
+});
+
+describe('a fight to the end', () => {
+  it('has a badly hurt commander go for the last enemy once it has gone on far too long, and not before', () => {
+    const stepsOut = (turn: number) => {
+      const s = createGame({ ...annihilationVersion(SYRACUSE), advanced: [...STANDARD_RULES] }, 1);
+      s.units = s.units.filter((u) => ['p_epicydes', 'm_engines'].includes(u.id));
+      const [he, engines] = [getUnit(s, 'p_epicydes')!, getUnit(s, 'm_engines')!];
+      he.hp = 48;
+      Object.assign(engines, { x: he.x, y: 1 + he.y });
+      while (engines.y < s.scenario.height - 1 && engines.y - he.y < 5) engines.y++;
+      Object.assign(s, { turn, active: 'persia' });
+      const a = nextAIAction(s)!;
+      return Math.abs(a.to.x - engines.x) + Math.abs(a.to.y - engines.y) < engines.y - he.y;
+    };
+    expect(stepsOut(SYRACUSE.turnLimit * 3 + 1)).toBe(true);
+    expect(stepsOut(1)).toBe(false);
   });
 });

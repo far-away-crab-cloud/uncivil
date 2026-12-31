@@ -1013,8 +1013,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       const d = full && manhattan(tile, full) <= AROUND ? nearby : field.get(key(tile.x, tile.y)) ?? 99;
       // the way off counts for far more than a fight, and so may an objective
       const press = order.kind === 'attack' && order.press && u.type === FOOT && state.objectives.some((o) => o.capturedBy === u.side && o.owner !== u.side) ? order.press : 1.5;
-      // (a commander who is badly hurt is done with going forward)
-      if (!(leads && u.hp <= HURT && order.kind === 'attack')) pos += (here - d) * (order.kind === 'exit' ? (fights(u) ? 4 : 2.5) : press);
+      // (a commander who is badly hurt is done with going forward, unless that would keep a fight to the end from ever ending)
+      if (!(leads && !overdue && u.hp <= HURT && order.kind === 'attack')) pos += (here - d) * (order.kind === 'exit' ? (fights(u) ? 4 : 2.5) : press);
       // those who are to gather come up, but not to where the enemy could get at them one by one
       if (task?.waits) {
         const threat = threatAt(state, u, tile);
