@@ -34,5 +34,7 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   // Caesar doesn't say what he lost at Bibracte, only that he stayed three days for the wounded and the dead (1.26). It was long and hard, he says
   // nor at the Sabis, but in one legion hardly a centurion was unhurt (2.25)
   'sabis-57bc': { macedon: [45, 62], persia: [40, 55] },
+  // at Gergovia the two that he does give are for the Romans, who lost
+  'gergovia-52bc': { macedon: [45, 62], persia: [45, 62] },
   'bibracte-58bc': { macedon: [50, 68], persia: [40, 55] },
 };

@@ -196,4 +196,20 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('The Allies', 'Officers of Boduognatus', 'p_atrebates1 p_atrebates2 p_atrebates3 p_viromandui1 p_viromandui2 p_young2'),
     ]),
   ],
+  // Caesar 7.45 for the legion in the woods, 7.47 for the Tenth, which was with him, 7.49 and 7.51 for Sextius and the Thirteenth, and 7.50 for the two centurions
+  'gergovia-52bc': [
+    army("Caesar's Army", 'Caesar', 'm_caesar m_tenth1 m_tenth2 m_archers', [
+      corps('Eighth Legion', 'Lucius Fabius', 'm_eighth1 m_eighth2'),
+      corps('Up the Mountain', 'Officers of Caesar', 'm_sixth1 m_sixth2 m_eleventh1 m_eleventh2'),
+      corps('The Small Camp', 'Titus Sextius', 'm_thirteenth1 m_thirteenth2'),
+      corps('In the Woods', 'Officers of Caesar', 'm_fifth1 m_fifth2 m_horse'),
+      corps('The Mules', 'Mule driver', 'm_mules1 m_mules2'),
+      corps('The Aedui', 'Officers of Caesar', 'm_aedui1 m_aedui2 m_aedui3'),
+    ]),
+    army('Army of the Gauls', 'Vercingetorix', 'g_vercingetorix g_arverni1 g_arverni2 g_arverni3 g_arverni4 g_arverni5 g_horse1', [
+      corps('The Allies', 'Officers of Vercingetorix', 'g_cadurci1 g_cadurci2 g_lemovices1 g_lemovices2 g_pictones g_turones g_andi g_aulerci g_carnutes g_horse2 g_javelins'),
+      corps('The Nitiobriges', 'Teutomatus', 'g_nitiobriges'),
+      corps('In the Town', 'Woman of Gergovia', 'g_town1 g_town2 g_archers'),
+    ]),
+  ],
 };

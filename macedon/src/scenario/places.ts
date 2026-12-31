@@ -170,6 +170,26 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Battle_of_the_Sabis', own: false,
   },
   {
+    id: 'gergovia', name: 'Gergovia', where: 'On a mountain in the middle of Gaul', on: 'gergovia-52bc',
+    about: 'The chief town of the Arverni lay on a high flat mountain south of what is now Clermont-Ferrand, with a wall round the edge. Vercingetorix was born here. For a long time people argued over which mountain it was. Roman ditches, and the iron bolts of a catapult, have been dug up below this one.',
+    page: 'Gergovia', own: true,
+  },
+  {
+    id: 'the-stone-wall', name: 'The stone wall', where: 'Halfway up the mountain of Gergovia', on: 'gergovia-52bc',
+    about: 'About halfway up, as the ground ran, the Gauls had built a wall of big stones, six feet high, to slow an attack. All the ground below it they had left empty. Above it their camps stood close together, up to the wall of the town. The legions were over it at once.',
+    page: 'Battle_of_Gergovia', own: false,
+  },
+  {
+    id: 'the-small-camp', name: 'The small camp', where: 'On a steep hill opposite Gergovia', on: 'gergovia-52bc',
+    about: 'A steep hill at the foot of the mountain, which the Gauls held with too few men. Caesar took it one night, and put two legions on it. It is thought to be the white hill over the village of La Roche-Blanche, where the ditches of a small Roman camp have been found.',
+    page: 'La_Roche-Blanche,_Puy-de-Dôme', own: false,
+  },
+  {
+    id: 'the-double-trench', name: 'The double trench', where: 'Between the two camps of Caesar', on: 'gergovia-52bc',
+    about: 'Two ditches side by side, each twelve feet wide, from the great camp to the small one. Even a single man could go across between them without being surprised. On the morning of the battle the legions went over this way a few at a time, with their standards covered, so that nobody in the town would notice.',
+    page: 'Battle_of_Gergovia', own: false,
+  },
+  {
     id: 'chaeronea', name: 'Chaeronea', where: 'Boeotia, in central Greece', on: 'chaeronea-338bc',
     about: 'A small town under a rocky hill, at the narrowest part of the plain on the road from the north into Boeotia. Plutarch was born there four hundred years later, and wrote much of what is known of the battle. The stone lion over the grave of the dead was found in pieces in 1818 and stands there again.',
     page: 'Chaeronea', own: true,
@@ -327,7 +347,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'sabis-57bc': 'the-sabis' };
+const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'sabis-57bc': 'the-sabis', 'gergovia-52bc': 'gergovia' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

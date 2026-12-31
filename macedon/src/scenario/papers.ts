@@ -518,6 +518,40 @@ export const PAPERS: Record<string, BattlePapers> = {
       persia: { file: 'gaul-victory', caption: 'Gauls after a battle, with a horn and a boar. Drawn for this game.' },
     },
   },
+  'gergovia-52bc': {
+    place: 'Gergovia, in the country of the Arverni',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Gergovia',
+    realWinner: 'persia',
+    won: {
+      macedon: {
+        headline: 'Gergovia Taken by Mules',
+        deck: 'They were wearing helmets at the time.',
+        text: 'Governor Gaius Julius Caesar informs the Senate that he has taken Gergovia, the town of Vercingetorix. While the whole army of the Gauls was away defending a hill against two thousand mules, his legions climbed the mountain and went in over the wall. The centurion Lucius Fabius was first, and has asked three times where to go for the reward. The mules have been given extra barley.',
+      },
+      persia: {
+        headline: 'Caesar Beaten at Gergovia',
+        deck: 'He says that his soldiers were too brave.',
+        text: 'Caesar has been thrown down the mountain of Gergovia by Vercingetorix and the peoples of Gaul. It is the first time that it has happened to him in person. His cavalry turned out to be mules. King Teutomatus of the Nitiobriges fought from the start, and would be glad if whoever has his shirt would bring it back. The ladies of the town have most of their silver again.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Gergovia Still Stands',
+        deck: 'So does Caesar, at the bottom.',
+        text: 'The Romans have climbed the mountain of Gergovia, and have climbed down again. The town is where it was. Caesar has formed up his legions on the plain and is waiting for Vercingetorix to come down and fight. Vercingetorix has sent word that he can see very well from where he is.',
+      },
+    },
+    history: {
+      headline: 'Vercingetorix Beats Caesar at Gergovia',
+      deck: 'The legions ran on to the wall of the town, and the Gauls came back.',
+      text: 'In 52 BC nearly all of Gaul rose against Caesar, led by Vercingetorix. Caesar followed him to Gergovia, on a high flat mountain, with six legions. He dressed his mule drivers as cavalry and sent them toward a hill in the west, and the Gauls hurried off to defend it. Then his legions climbed the mountain, crossed a stone wall and took three camps. Caesar says that he had the recall sounded, and that only the Tenth heard it. The others ran on to the gates. The Gauls came back from the hill, first on horseback and then on foot, and the Romans took their own allies, the Aedui, for more of them. They were driven down with heavy losses, until the Tenth and the Thirteenth stopped the pursuit.',
+      losses: 'Caesar lost nearly 700 soldiers and 46 centurions, among them Lucius Fabius, who had been first over the wall, and Marcus Petronius, who held a gate alone so that his men could get away. He does not say what the Aedui or the Gauls lost. A few days later he left, and soon the Aedui joined the rising.',
+    },
+    pictures: {
+      macedon: { file: 'caesar-victory', caption: 'The legions before the wagons of the Helvetii, six years earlier. Drawn for this game.' },
+      persia: { file: 'gaul-victory', caption: 'Gauls after a battle, with a horn and a boar. Drawn for this game.' },
+    },
+  },
   'bibracte-58bc': {
     place: 'Bibracte, in the country of the Aedui',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Bibracte',

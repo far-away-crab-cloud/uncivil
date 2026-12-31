@@ -145,6 +145,14 @@ export const STATIONS = {
     snow: [4, 5, 3, 1, 0, 0, 0, 0, 0, 0, 1, 4],
     sun: [24, 26, 35, 43, 41, 41, 42, 44, 41, 35, 23, 21],
   },
+  clermont: {
+    city: 'Clermont-Ferrand',
+    high: [46, 49, 57, 62, 69, 76, 80, 80, 73, 64, 54, 48],
+    low: [33, 33, 37, 42, 48, 55, 58, 58, 52, 47, 39, 35],
+    wet: [6, 5, 7, 8, 9, 8, 7, 8, 7, 8, 8, 6],
+    snow: [4, 5, 2, 1, 0, 0, 0, 0, 0, 0, 2, 4],
+    sun: [30, 38, 45, 44, 43, 48, 54, 56, 51, 40, 32, 29],
+  },
 } satisfies Record<string, Station>;
 export type StationId = keyof typeof STATIONS;
 
@@ -157,7 +165,7 @@ export function climateOf(id: StationId, month: number): Climate {
 }
 
 /** The city whose weather a battle has, where it is not Mosul's. */
-const NEAREST: Record<string, StationId> = { 'chaeronea-338bc': 'livadeia', 'granicus-334bc': 'canakkale', 'issus-333bc': 'iskenderun', 'gates-330bc': 'yasuj', 'hydaspes-326bc': 'jhelum', 'tyre-332bc': 'tyre', 'trebia-218bc': 'piacenza', 'trasimene-217bc': 'perugia', 'syracuse-213bc': 'siracusa', 'cannae-216bc': 'barletta', 'metaurus-207bc': 'pesaro', 'ilipa-206bc': 'seville', 'zama-202bc': 'kef', 'bibracte-58bc': 'autun', 'sabis-57bc': 'lille' };
+const NEAREST: Record<string, StationId> = { 'chaeronea-338bc': 'livadeia', 'granicus-334bc': 'canakkale', 'issus-333bc': 'iskenderun', 'gates-330bc': 'yasuj', 'hydaspes-326bc': 'jhelum', 'tyre-332bc': 'tyre', 'trebia-218bc': 'piacenza', 'trasimene-217bc': 'perugia', 'syracuse-213bc': 'siracusa', 'cannae-216bc': 'barletta', 'metaurus-207bc': 'pesaro', 'ilipa-206bc': 'seville', 'zama-202bc': 'kef', 'bibracte-58bc': 'autun', 'sabis-57bc': 'lille', 'gergovia-52bc': 'clermont' };
 
 /** The battle with weather that changes. A lesson goes as planned. */
 export function withClimate(sc: Scenario): Scenario {

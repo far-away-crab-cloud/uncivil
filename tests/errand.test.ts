@@ -157,7 +157,8 @@ describe('Chickamauga', () => {
   });
 
   it('is one of the battles with such an order', () => {
-    expect(BATTLES.filter((x) => x.errand).map((x) => x.id).sort()).toEqual(['chickamauga-1863', 'crater-1864', 'gettysburg-1863']);
+    // any war may have more of them
+    expect(BATTLES.filter((x) => x.errand).map((x) => x.id)).toEqual(expect.arrayContaining(['chickamauga-1863', 'crater-1864', 'gettysburg-1863']));
   });
 });
 

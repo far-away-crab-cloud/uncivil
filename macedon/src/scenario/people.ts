@@ -73,6 +73,7 @@ const LIVES: Record<string, [page: string, years: string]> = {
   diviciacus: ['Diviciacus_(Aedui)', 'first century BC'],
   divico: ['Divico', 'second and first centuries BC'],
   boduognatus: ['Boduognatus', 'first century BC'],
+  vercingetorix: ['Vercingetorix', 'c. 82–46 BC'],
   pollio: ['Gaius_Asinius_Pollio', '75 BC–AD 4'],
   cicero: ['Cicero', '106–43 BC'],
 };

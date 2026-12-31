@@ -51,4 +51,7 @@ export const MANNERS: Record<string, Levels> = {
   // Boduognatus at the Sabis: kept a whole army still in the woods until the first carts were seen, let it go at one moment, and brought the Nervii in close order to the one place that
   // was open. They held no one back, and did not give up (Gallic War 2.17 to 2.27).
   boduognatus: { sees: 3, timing: 4, courage: 5, tenacity: 5, odds: 2, patience: 4, losses: 5, reserve: 1, confidence: 3 },
+  // Vercingetorix: burned his own country rather than fight in the open, and kept twenty tribes to it. Went up to his army every dawn and tried it out in small fights. Was fooled by the mule drivers, was back in
+  // time, and did not follow the Romans down to the plain. Later he let himself be shut in at Alesia (Gallic War 7.4, 7.14 to 7.21, 7.36, 7.44 to 7.53, 7.68).
+  vercingetorix: { sees: 3, timing: 4, courage: 4, tenacity: 4, odds: 4, patience: 5, losses: 3, reserve: 2, confidence: 2 },
 };

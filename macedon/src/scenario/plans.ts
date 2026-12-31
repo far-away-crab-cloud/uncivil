@@ -81,9 +81,9 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: 'macedon',
     sides: GALLIC_SIDES,
-    battles: ['bibracte-58bc', 'sabis-57bc'],
+    battles: ['bibracte-58bc', 'sabis-57bc', 'gergovia-52bc'],
     map: 'gaul',
-    about: 'Caesar in Gaul, from 58 BC. Lead his legions against the Helvetii, who are on their way to somewhere else, and against the Nervii, who are at home. The other battles of the war are still to come.',
+    about: 'Caesar in Gaul, from 58 BC. Lead his legions against the Helvetii, who are on their way to somewhere else, the Nervii, who are at home, and Vercingetorix, who is up a mountain. The rest of the war is still to come.',
     ending: GALLIC_ENDING,
   },
   {
@@ -94,9 +94,9 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: 'persia',
     sides: GALLIC_SIDES,
-    battles: ['bibracte-58bc', 'sabis-57bc'],
+    battles: ['bibracte-58bc', 'sabis-57bc', 'gergovia-52bc'],
     map: 'gaul',
-    about: 'Caesar in Gaul, from 58 BC. Lead the peoples whom he came to protect, and first the Helvetii, with their wagons and their families, and then the Nervii in their woods. The other battles of the war are still to come.',
+    about: 'Caesar in Gaul, from 58 BC. Lead the peoples whom he came to protect: the Helvetii with their wagons, the Nervii in their woods, and all of Gaul behind Vercingetorix. The rest of the war is still to come.',
     ending: GALLIC_ENDING,
   },
   {

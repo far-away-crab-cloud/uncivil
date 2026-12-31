@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.78.0
+
+- **New battle: Gergovia, 52 BC.** The third of Caesar in Gaul, and the one he lost. Take the town of Vercingetorix on its mountain, or hold it until the end of turn 11.
+- Caesar's mule drivers are dressed as cavalry. The Gauls take them for the real thing: until the end of turn 2 nearly their whole army marches to the wrong hill, and nobody can call it back, whoever plays them.
+- A stone wall halfway up slows men on foot, and no horse can cross it. The town has two gates and one low place in its wall. The Aedui come up on the Roman side on turn 3.
+
 ## 2.77.0
 
 - **Five kinds of unit take hits differently.** All still have 100 health.
