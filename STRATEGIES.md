@@ -405,25 +405,29 @@ Every strategy against every other, like the score sheet of a chess tournament. 
 - **D** (gray) both only defend, so nobody would attack.
 - **G** (yellow) one of them needs ground that those fields don't have, such as a river or a wall.
 - **?** (purple) not played yet.
+- **A cell with a diagonal** is for one that can both attack and defend: what it gets when it attacks over the line, and when it defends under it. Only no strategy at all can do both.
+- **The two averages** on the right: against those who attack, and against those who defend. A defense never meets another, so it has only the first.
 
 Each side is told its strategy and has to carry it out from the first turn, even where no general would choose it. The scores are from version 2.36.1: 20 games of each pair on an open plain, with equal armies. That is few: a cell can be 2 points off by luck alone. Seven strategies need a hill, a river, a wall or a narrow way, and have not been played yet. The scores say how well the computer does with a strategy on this field, not how good it was in history. `scripts/tournament.ts` plays them, on GitHub on ten machines at once, and writes the table here (`npm run tournament -- --from=scores.json`).
 
 What they show:
 
-- **Defending beats attacking** when the armies are equal. Seven of the nine defenses average between 6.8 and 9.1. A defense only ever meets attacks, though, so its average cannot be compared with that of an attack.
+- **Defending beats attacking** when the armies are equal. Seven of the nine defenses average between 6.8 and 9.1. A defense only ever meets attacks, though, so compare it with what the others get against attacks.
 - **The counterstroke** is the strongest: no attack takes more than 3 points of 10 from it. Anchoring the line, with 8.9, comes next.
-- **The oblique order and reconnaissance in force** are the best attacks, with 6.4 each. Against no strategy at all they take 6.5 and 6.
-- **No other attack averages more than having no strategy**, which gets 5.4.
+- **The oblique order and reconnaissance in force** are the best attacks: 7.3 and 7.4 against other attacks, 4.8 and 4.6 against defenses.
+- **Attacking without a strategy** gets 6 against attacks and 4.3 against defenses. Few attacks do better in both.
 - **Pin and flank, breaking through the middle and the massed battery** are far worse than no strategy: they take 1, 0 and 0 points of 10 from it. The massed battery is for fortifications, and there are none here. The other two should work on a plain, so something is wrong with how the computer carries them out.
 - **Delay and keeping out of reach** lose nearly every game, most likely because they give up ground, and the game is about a camp that has to be held. They are meant to gain time, which these scores do not count.
 - **The odd one:** stopping in time beats the oblique order 10 to 0, and is below average against most others.
 
-![The table in color: green for more than half of the points, red for less](docs/strategies.svg)
+**The plain**
+
+![The scores on the plain in color: green for more than half of the points, red for less](docs/strategies-plain.svg)
 
 <details>
 <summary>The whole table as text, with those who have not met anybody yet</summary>
 
-<!-- sheet -->
+<!-- sheet plain -->
 | # | Strategy | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | Average |
 | ---: | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
 | 1 | counterstroke (defense) | – | D | D | D | D | D | D | 7.5 | 8.0 | 9.0 | 7.5 | 9.5 | 8.5 | 10.0 | 9.0 | 9.0 | 7.0 | 9.5 | 10.0 | 10.0 | 9.5 | 10.0 | D | 10.0 | 10.0 | D | G | D | D | G | D | D | D | **9.1** |
@@ -459,9 +463,42 @@ What they show:
 | 31 | shifts on the wall (defense) | D | D | D | D | D | D | D | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | D | G | G | D | G | D | D | G | – | D | D |  |
 | 32 | strike an army halfway over a river (defense) | D | D | D | D | D | D | D | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | D | G | G | D | G | D | D | G | D | – | D |  |
 | 33 | wait behind the crest (defense) | D | D | D | D | D | D | D | G | G | G | G | G | G | G | G | G | G | G | G | G | G | G | D | G | G | D | G | D | D | G | D | D | – |  |
-<!-- /sheet -->
+<!-- /sheet plain -->
 
 </details>
+
+**The averages on each field**
+
+<!-- averages -->
+| Strategy | Plain, against attacks | Plain, against defenses |
+| --- | ---: | ---: |
+| counterstroke (defense) | 9.1 |  |
+| anchor the line (defense) | 8.9 |  |
+| reserve behind the wing (defense) | 8.3 |  |
+| feigned retreat (defense) | 8.2 |  |
+| double envelopment (defense) | 8.0 |  |
+| spoiling attack (defense) | 7.3 |  |
+| mobile defense (defense) | 6.8 |  |
+| delay (defense) | 1.6 |  |
+| keep out of reach (defense) | 0.1 |  |
+| oblique order | 7.3 | 4.8 |
+| reconnaissance in force | 7.4 | 4.6 |
+| draw the defenders off | 5.8 | 4.5 |
+| no strategy | 6.0 | 4.3 |
+| attack in echelon | 6.2 | 4.1 |
+| cavalry takes the guns | 6.3 | 3.8 |
+| reserve strike | 5.6 | 4.5 |
+| center and one wing | 6.2 | 3.4 |
+| beat them one at a time | 5.6 | 3.8 |
+| turning movement | 4.9 | 4.0 |
+| stop in time | 5.4 | 3.0 |
+| answer to an envelopment | 5.2 | 2.9 |
+| converging advance | 4.3 | 3.7 |
+| assault on fortifications | 5.3 | 2.6 |
+| pin and flank | 2.0 | 2.6 |
+| break through the middle | 0.7 | 1.9 |
+| massed battery | 0.7 | 1.8 |
+<!-- /averages -->
 
 ## Tit for tat
 

@@ -60,45 +60,87 @@ function shade(points: number): string {
 }
 const MARKS: Record<string, string> = { [GAPS.defense.mark]: '#c8ccd2', [GAPS.ground.mark]: '#f7e08b', [GAPS.open.mark]: '#ccb3f0', '–': '#ffffff' };
 
-/** The same sheet in color, as an SVG picture: GitHub shows no colors in a table. It is made from the table itself, so that the two cannot differ. Those who have met nobody yet are not in the grid, but named under it. */
+const DEFENDS = ' (defense)';
+/** The cells of a sheet, without what is only there for the eye. */
+const cellsOf = (table: string): string[][] => table.trim().split('\n').slice(2).map((r) => r.split('|').slice(1, -1).map((c) => c.trim().replaceAll('*', '')));
+const mean = (all: readonly number[]): number | undefined => (all.length ? all.reduce((n, x) => n + x, 0) / all.length : undefined);
+
+/** What each row of a sheet averages against those who attack and against those who defend. The two cannot be put together: a defense never meets another. */
+function apart(rows: string[][]): Map<string, { attacks?: number; defenses?: number }> {
+  const against = (r: string[], defends: boolean) => mean(rows.flatMap((o, i) => (o[1].endsWith(DEFENDS) === defends && r[i + 2] && !Number.isNaN(Number(r[i + 2])) ? [Number(r[i + 2])] : [])));
+  return new Map(rows.map((r) => [r[1], { attacks: against(r, false), defenses: against(r, true) }]));
+}
+
+/**
+ * The same sheet in color, as an SVG picture: GitHub shows no colors in a table. It is made from the table itself, so that the two cannot differ. Whoever
+ * has met nobody yet is not in the grid, but named under it. One that both attacks and defends has two rows in the table and one here, and its
+ * cells are split by a diagonal: what it gets when it attacks over the line, and when it defends under it.
+ */
 export function picture(table: string): string {
-  const all = table.trim().split('\n').slice(2).map((r) => r.split('|').slice(1, -1).map((c) => c.trim().replaceAll('*', '')));
-  const met = all.some((r) => r.at(-1)) ? all.flatMap((r, i) => (r.at(-1) ? [i] : [])) : all.map((_, i) => i);
+  const all = cellsOf(table);
+  const totals = apart(all);
+  const some = all.some((r) => r.at(-1));
+  const defense = (i: number) => all.findIndex((r) => r[1] === `${all[i][1]}${DEFENDS}`);
+  const second = new Set(all.map((_, i) => defense(i)));
+  const met = all.flatMap((r, i) => ((!some || r.at(-1)) && !second.has(i) ? [i] : []));
   const safe = (t: string) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  const [NUMBER, NAME, CELL, AVERAGE, ROW] = [24, 216, 32, 46, 22];
-  const grid = NUMBER + NAME;
-  const right = grid + met.length * CELL + 6;
-  const width = Math.max(560, right + AVERAGE + 6);
-  const text = (x: number, y: number, t: string, more = '') => `<text x="${x}" y="${y + 15.5}"${more}>${t}</text>`;
+  const [NUMBER, NAME, CELL, AVERAGE, ROW] = [24, 216, 36, 60, 24];
+  const right = NUMBER + NAME + met.length * CELL + 6;
+  const width = Math.max(560, right + 2 * AVERAGE + 6);
+  const text = (x: number, y: number, t: string, more = '') => `<text x="${x}" y="${y}"${more}>${t}</text>`;
+  const LINE = 16.5;
   const MIDDLE = ' text-anchor="middle"';
   const BOLD = ' font-weight="bold"';
-  const box = (x: number, y: number, w: number, t: string, more = '') => {
-    const fill = MARKS[t] ?? (t ? shade(Number(t)) : '#ffffff');
-    return `<rect x="${x}" y="${y}" width="${w}" height="${ROW}" fill="${fill}" stroke="#fff"/>${text(x + w / 2, y, t, MIDDLE + more)}`;
+  const isScore = (t: string) => !!t && !Number.isNaN(Number(t));
+  const color = (t: string) => MARKS[t] ?? (t ? shade(Number(t)) : '#ffffff');
+  const box = (x: number, y: number, w: number, t: string, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${ROW}" fill="${color(t)}" stroke="#fff"/>${text(x + w / 2, y + LINE, t, MIDDLE + more)}`;
+  /** Two in one: attacking over the diagonal, defending under it. With only one of them the cell is whole. */
+  const cell = (x: number, y: number, w: number, over: string, under: string, more = '') => {
+    if (!isScore(over) || !isScore(under)) return box(x, y, w, isScore(under) ? under : over, more);
+    const [r, b] = [x + w, y + ROW];
+    return `<path d="M${x} ${y}H${r}L${x} ${b}Z" fill="${color(over)}"/><path d="M${r} ${y}V${b}H${x}Z" fill="${color(under)}"/><path d="M${x} ${b}L${r} ${y}" stroke="#57606a"/><rect x="${x}" y="${y}" width="${w}" height="${ROW}" fill="none" stroke="#fff"/>${text(x + 2, y + 10, over, ` font-size="10"${more}`)}${text(r - 2, b - 3, under, ` font-size="10" text-anchor="end"${more}`)}`;
   };
-  // a defense has its word small and gray behind its name
-  const named = (t: string) => safe(t).replace(' (defense)', ' <tspan fill="#6e7781" font-size="11">defense</tspan>');
-  const out = [text(NUMBER + 6, 0, 'Strategy', BOLD), ...met.map((_, i) => text(grid + (i + 0.5) * CELL, 0, `${i + 1}`, MIDDLE + BOLD)), text(right + AVERAGE / 2, 0, 'Avg.', MIDDLE + BOLD)];
+  const named = (t: string) => safe(t).replace(DEFENDS, ' <tspan fill="#6e7781" font-size="11">defense</tspan>');
+  const out = [
+    text(NUMBER + 6, LINE, 'Strategy', BOLD),
+    ...met.map((_, i) => text(NUMBER + NAME + (i + 0.5) * CELL, LINE, `${i + 1}`, MIDDLE + BOLD)),
+    text(right + AVERAGE / 2, LINE, 'attacks', `${MIDDLE + BOLD} font-size="11"`),
+    text(right + AVERAGE * 1.5, LINE, 'defenses', `${MIDDLE + BOLD} font-size="11"`),
+  ];
+  let halves = false;
   met.forEach((a, n) => {
     const y = (n + 1) * ROW;
-    out.push(text(NUMBER / 2, y, `${n + 1}`, MIDDLE), text(NUMBER + 6, y, named(all[a][1])), ...met.map((b, i) => box(grid + i * CELL, y, CELL, all[a][b + 2])), box(right, y, AVERAGE, all[a].at(-1)!, BOLD));
+    const as = defense(a);
+    out.push(text(NUMBER / 2, y + LINE, `${n + 1}`, MIDDLE), text(NUMBER + 6, y + LINE, named(all[a][1])));
+    met.forEach((b, i) => {
+      const bs = defense(b);
+      // its own row has its two numbers, its column those of whoever meets it, and where the two cross it meets itself
+      const [over, under] = a === b && as >= 0 ? [all[a][as + 2], all[as][a + 2]] : as >= 0 ? [all[a][b + 2], all[as][b + 2]] : bs >= 0 ? [all[a][b + 2], all[a][bs + 2]] : [all[a][b + 2], ''];
+      halves ||= isScore(over) && isScore(under);
+      out.push(cell(NUMBER + NAME + i * CELL, y, CELL, over, under));
+    });
+    (['attacks', 'defenses'] as const).forEach((k, i) => out.push(cell(right + i * AVERAGE, y, AVERAGE, totals.get(all[a][1])![k]?.toFixed(1) ?? '', as < 0 ? '' : (totals.get(all[as][1])![k]?.toFixed(1) ?? ''), BOLD)));
   });
   let y = (met.length + 1) * ROW + 10;
+  const explain = (sample: string, says: string) => {
+    out.push(sample, text(CELL + 14, y + LINE, safe(says)));
+    y += ROW;
+  };
+  if (halves) explain(cell(6, y, CELL, '6.0', '4.0'), '“No strategy” can do both: over the line it attacks, under it it defends its camp');
   // what the marks in the grid mean
   const shown = new Set(met.flatMap((a) => met.map((b) => all[a][b + 2])));
-  for (const g of Object.values(GAPS).filter((k) => shown.has(k.mark))) {
-    out.push(box(6, y, CELL, g.mark), text(CELL + 14, y, safe(g.says)));
-    y += ROW;
-  }
-  const others = all.filter((_, i) => !met.includes(i)).map((r) => r[1].replace(' (defense)', ''));
+  for (const g of Object.values(GAPS).filter((k) => shown.has(k.mark))) explain(box(6, y, CELL, g.mark), g.says);
+  out.push(text(6, y + LINE, 'On the right: the average against those who attack, and against those who defend'));
+  y += ROW;
+  const others = all.filter((_, i) => !met.includes(i) && !second.has(i)).map((r) => r[1].replace(DEFENDS, ''));
   if (others.length) {
-    out.push(text(6, (y += 4), `Not in it yet (${others.length}):`, BOLD));
+    out.push(text(6, (y += 4) + LINE, `Not in it yet (${others.length}):`, BOLD));
     // as many names in a line as fit
     const lines = others.reduce<string[]>((l, name) => {
       const last = `${l.at(-1) ?? ''}${l.at(-1) ? ', ' : ''}${name}`;
       return l.length && last.length * 6.7 < width - 12 ? [...l.slice(0, -1), last] : [...l, name];
     }, []);
-    lines.forEach((line, n) => out.push(text(6, (y += ROW - 3), `${safe(line)}${n < lines.length - 1 ? ',' : ''}`)));
+    lines.forEach((line, n) => out.push(text(6, (y += 19) + LINE, `${safe(line)}${n < lines.length - 1 ? ',' : ''}`)));
     y += ROW;
   }
   const height = y + 6;
@@ -108,5 +150,21 @@ export function picture(table: string): string {
     ...out,
     '</svg>',
     '',
+  ].join('\n');
+}
+
+/** What every strategy averages on each field, against those who attack and those who defend, as a table in Markdown from the sheets of those fields. The defenses come first, and the best of each kind at the top. */
+export function averages(sheets: Record<string, string>): string {
+  const fields = Object.keys(sheets).filter((f) => sheets[f].trim());
+  const got = new Map(fields.map((f) => [f, apart(cellsOf(sheets[f]))]));
+  const KINDS = ['attacks', 'defenses'] as const;
+  const all = (name: string) => fields.flatMap((f) => KINDS.flatMap((k) => got.get(f)!.get(name)?.[k] ?? []));
+  const names = [...new Set([...got.values()].flatMap((m) => [...m.keys()]))].filter((n) => all(n).length);
+  names.sort((a, b) => Number(b.endsWith(DEFENDS)) - Number(a.endsWith(DEFENDS)) || mean(all(b))! - mean(all(a))!);
+  const row = (cells: string[]) => `| ${cells.join(' | ')} |`;
+  return [
+    row(['Strategy', ...fields.flatMap((f) => KINDS.map((k) => `${f[0].toUpperCase()}${f.slice(1)}, against ${k}`))]),
+    row(['---', ...fields.flatMap(() => ['---:', '---:'])]),
+    ...names.map((n) => row([n, ...fields.flatMap((f) => KINDS.map((k) => got.get(f)!.get(n)?.[k]?.toFixed(1) ?? ''))])),
   ].join('\n');
 }
