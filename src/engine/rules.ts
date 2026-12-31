@@ -227,6 +227,13 @@ export function reachableTiles(state: GameState, unit: Unit): Map<string, ReachN
   return all;
 }
 
+/**
+ * Whether a unit that goes to `to` and attacks `target` from there goes back afterward to where it stands now: one that shoots
+ * from the saddle does, from more than a tile away, if the way there (`cost`) is no more than half of what it can move.
+ */
+export const ridesBack = (state: GameState, unit: Unit, to: Point, target: Point, cost = reachableTiles(state, unit).get(key(to.x, to.y))?.cost): boolean =>
+  can(unit.type, 'ridesOff') && (to.x !== unit.x || to.y !== unit.y) && manhattan(to, target) > 1 && cost !== undefined && cost <= Math.floor(moveOf(state, unit) / 2);
+
 /** Walk back from a destination to build the path (start excluded). */
 export function pathFromReach(
   state: GameState,

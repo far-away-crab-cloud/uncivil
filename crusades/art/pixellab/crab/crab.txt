@@ -1,0 +1,12 @@
+Crab in a great helm
+====================
+
+Made with PixelLab (edit_image) from the red crab's three pictures, uncivil/src/assets/crab: the same poses in the same places, so that the
+engine can show either. In use as crusades/src/assets/crab/*.png.
+
+What was asked for, in short: the same crab with a crimson shell, in a knight's flat-topped great helm with a crown on it, and a red surcoat with
+a golden lion. No crosses: it jokes about kings, and not about what anybody believes.
+
+  poses.png     384x256, four frames of 192x128: standing, scuttling, striking, hurt
+  portrait.png  256x256, for the speech box
+  laser.png     256x256, charging its laser eyes

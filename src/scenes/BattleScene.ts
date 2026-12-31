@@ -61,6 +61,7 @@ import {
   key,
   manhattan,
   pathFromReach,
+  ridesBack,
   pendingReinforcements,
   previewArrival,
   inCare,
@@ -1965,10 +1966,9 @@ export class BattleScene extends Phaser.Scene {
     this.textRound++;
     const aimed = action.targetId ? getUnit(this.state, action.targetId) : undefined;
     this.show([unit, action.to, ...(aimed ? [aimed] : [])]);
-    if (animateMove) {
-      const path = pathFromReach(this.state, unit, reachableTiles(this.state, unit), action.to.x, action.to.y);
-      await this.animatePath(unit.id, path);
-    }
+    const path = pathFromReach(this.state, unit, reachableTiles(this.state, unit), action.to.x, action.to.y);
+    const from = { x: unit.x, y: unit.y };
+    if (animateMove) await this.animatePath(unit.id, path);
     const attacker = { x: action.to.x, y: action.to.y };
     // an attack on a wall is one on whoever stands on it too
     const target = action.targetId ? getUnit(this.state, action.targetId) : action.work === 'batter' && action.at ? unitAt(this.state, action.at.x, action.at.y) : undefined;
@@ -2015,6 +2015,9 @@ export class BattleScene extends Phaser.Scene {
       if (outcome.attack.quiet || failed?.to || gave) this.rebuildUnits(); // the crossed-out circle, or it has gone from where it stood
       // those who go are drawn where they stood, and are then seen to go. Whoever runs because of a fallen commander waits for the news of it (showFall)
       for (const r of (outcome.falls ?? []).flatMap((f) => f.ran)) this.views.get(r.id)?.setPosition(centerX(r.from.x), centerY(r.from.y));
+      // whoever rides back is seen where the shot was taken until it has done its work
+      const { rode } = outcome.attack;
+      if (rode) this.views.get(unit.id)?.setPosition(centerX(rode.from.x), centerY(rode.from.y));
       const went = hit && gave ? this.seenToGo([{ id: hit.id, from: gave.from, path: [gave.to] }, ...(gave.followed ? [{ id: unit.id, from: action.to, path: [gave.from] }] : [])], STEP_MS)
         : hit && failed?.from && failed.to ? this.seenToGo([{ id: hit.id, from: failed.from, path: failed.path ?? [failed.to] }], failed.result === 'routed' ? RUN_MS : STEP_MS) : null;
       const at = targetPos;
@@ -2027,6 +2030,7 @@ export class BattleScene extends Phaser.Scene {
       if (wrecked) playEffect(this, 'wreck', centerX(targetPos.x), centerY(targetPos.y));
       if (outcome.attack.attackerDestroyed) playEffect(this, 'wreck', centerX(attacker.x), centerY(attacker.y));
       await went;
+      if (rode && getUnit(this.state, unit.id)) await this.seenToGo([{ id: unit.id, from: rode.from, path: [...path.slice(0, -1).reverse().filter((p) => p.x !== from.x || p.y !== from.y), rode.to] }], RUN_MS);
     }
     for (const f of outcome.falls ?? []) await this.showFall(f);
     if (outcome.stray && !outcome.attack) {
@@ -5310,6 +5314,7 @@ export class BattleScene extends Phaser.Scene {
         const flank = Math.min(FLANK_MAX, flankers(this.state, this.selected, target).length);
         if (flank && FLANK_BONUS) out.push(`Flanked by ${flank} unit${flank > 1 ? 's' : ''}: +${Math.round(flank * FLANK_BONUS * 100)}%`);
         out.push(f.canCounter ? `Counterattack: up to ${f.counterMax}%${f.counterChance < 1 ? `, ${Math.round(f.counterChance * 10)} times in 10` : ''}${hasRule(this.state, 'reprisal') && !nerveReplies(this.state) && standsFirm(this.state, target) ? ' (stands firm)' : ''}` : chargeOf(this.state, this.selected) && manhattan(this.dest, target) === 1 ? 'No counterattack: bayonet charge' : target.stunned || target.shaken ? 'No counterattack: it is stunned' : spent(this.state, target) ? 'No counterattack: it has fired back already' : angleOf(this.state, this.dest, target) === 'rear' ? 'No counterattack: you are behind it' : 'No counterattack');
+        if (ridesBack(this.state, this.selected, this.dest, target)) out.push('Then it rides back to where it started');
         const angle = angleOf(this.state, this.dest, target);
         if (angle === 'rear') out.push(`From behind: +${Math.round(angleBonus(this.state, this.selected, 'rear', target) * 100)}% damage, and its Nerve is ${REAR_NERVE} less`);
         else if (angle === 'side') out.push(`At its side: +${Math.round(angleBonus(this.state, this.selected, 'side', target) * 100)}% damage, and its Nerve is ${SIDE_NERVE} less`);

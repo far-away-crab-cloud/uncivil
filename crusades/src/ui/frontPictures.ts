@@ -1,0 +1,11 @@
+// The small pictures the narrator speaks through, in the order of NOTICES in crusades/art/build_art.py.
+export const PAPER = {
+  trumpeter: 0, spearman: 1, crossbow: 2, knight: 3, templar: 4, lions: 5, bandaged: 6, cart: 7,
+  hospitaller: 8, lionheart: 9, turkoman: 10, mamluk: 11, nubian: 12, camel: 13, kettledrum: 14, pavilion: 15,
+};
+
+/** The pictures of each battle, one a turn, round and round. */
+export const FRONT_PAGES: Record<string, (keyof typeof PAPER)[]> = {
+  'arsuf-1191': ['trumpeter', 'crossbow', 'turkoman', 'hospitaller', 'camel', 'spearman', 'nubian', 'knight', 'mamluk', 'cart', 'templar', 'pavilion', 'lions', 'kettledrum', 'lionheart', 'bandaged'],
+};
+export const FRONT_ANY: (keyof typeof PAPER)[] = ['trumpeter'];

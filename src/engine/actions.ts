@@ -4,7 +4,7 @@
 
 import { crabById, fireTick, strikeCrab, type Burn, type CrabHit } from './crab';
 import { can } from './kinds';
-import { attack, capture, checkVictory, escape, fireEvents, getUnit, leavesMap, missed, moveUnit, strayTile, strikeMine, unitAt, wait } from './rules';
+import { attack, capture, checkVictory, escape, fireEvents, getUnit, leavesMap, missed, moveUnit, ridesBack, strayTile, strikeMine, unitAt, wait } from './rules';
 import { scout } from './plans';
 import { errandsAfterMine } from './errand';
 import { settleFacing, type Facing } from './facing';
@@ -69,6 +69,8 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
   delete unit.guard; // any order ends it
   delete unit.taking;
   const startedAt = { x: unit.x, y: unit.y };
+  const quarry = action.then === 'attack' && !action.outright && action.targetId ? getUnit(state, action.targetId) : undefined;
+  const back = !!quarry && ridesBack(state, unit, action.to, quarry);
   moveUnit(state, unit, action.to.x, action.to.y);
   scout(state); // from there it may see more of the enemy's plans
   if (startedAt.x !== unit.x || startedAt.y !== unit.y) {
@@ -143,6 +145,12 @@ export function performAction(state: GameState, action: UnitAction): ActionOutco
   }
   const falls = outcome.attack ? commandersFall(state, commanders) : [];
   if (falls.length) outcome.falls = falls;
+  // whoever shoots from the saddle is gone again before anybody can come at them
+  if (back && outcome.attack && !outcome.mine && !state.result && unit.hp > 0 && !unit.routed && !unitAt(state, startedAt.x, startedAt.y)) {
+    outcome.attack.rode = { from: { x: unit.x, y: unit.y }, to: startedAt };
+    Object.assign(unit, startedAt);
+    state.log.push(`${unit.name} rides back out of reach.`);
+  }
   if (action.guard && !unit.routed) unit.guard = true;
   settleFacing(state, unit, startedAt, action.face, struck);
 

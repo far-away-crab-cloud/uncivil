@@ -43,6 +43,8 @@ Every line, jokes included, has to make sense to somebody who has never heard of
   bronze, after Talos: proud of its ten heels, its crest and its extended warranty, and of walking a little at a time, which it calls STYLE.
   Rome's is a senator in a toga with the purple stripe, who speaks Latin with total confidence and gets all of it wrong ("Veni. Vidi. Pinchy.",
   "Et tu, crouton?"), makes speeches, moves motions, counts the votes himself, and minds the toga above all.
+  That of the Crusades is a king and a knight by its own account, Richard the Lionclaw: it holds everybody for ransom, sends the bill, sings its own songs
+  badly and expects to be asked for more, and is chivalrous until somebody is watching.
   Neither ancient one mentions muskets, the red one never mentions phalanxes, and only the bronze one has heels to brag of.
 - **Memes, bent to the crab:** he gets them slightly wrong and says them with total conviction: "I have a fever, and the
   only cure is MORE CRAB", "I have the LOW ground", "All your brigade are belong to crab".
@@ -106,5 +108,7 @@ ago, and stop while it is still going well.
 - **Breaking the fourth wall is a seasoning:** name a real game option or button, briefly, and only when
   the character could plausibly be annoyed by it. Don't explain the joke.
 - **Variety:** large pools of lines, picked at random, so repeats are rare. Add more when there's time.
+- **Never joke about anybody's faith**, in any era. In the Crusades everybody on both sides means it, and is taken at their word.
+  The jokes there are about kings and commanders: their egos, their quarrels, their money and their singing.
 - **Never mock the real dead or the cause of the war.** The comedy is aimed at pomp, generals' egos, the
   press and the crab.

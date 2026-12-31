@@ -7,20 +7,21 @@ import { WAR } from '@core/war/campaignShape';
 import { BATTLES } from '@setting/scenario';
 
 const ANCIENT = ['The Army of Macedon', "The Great King's Army", 'The Legions of Rome', "Hannibal's Army"];
+const CRUSADES = ['The Lionheart', 'Horns of a Dilemma'];
 const NAPOLEON = ['The Grande Armée', 'The Allies'];
 const CIVIL = ['I', 'II', 'III'].flatMap((n) => [`Army of the Potomac ${n}`, `Army of Northern Virginia ${n}`]);
 
-describe.each(['persia', 'france', 'union'])('the list of campaigns, with the era of %s being played', (side) => {
+describe.each(['persia', 'ayyubid', 'france', 'union'])('the list of campaigns, with the era of %s being played', (side) => {
   it('has them all by the date of their first battle', () => {
     enterEra(side);
-    expect(campaignList().map((l) => l.plan.name)).toEqual([...ANCIENT, ...NAPOLEON, ...CIVIL]);
+    expect(campaignList().map((l) => l.plan.name)).toEqual([...ANCIENT, ...CRUSADES, ...NAPOLEON, ...CIVIL]);
   });
   it('has them under the names of their wars, one or two to a line', () => {
     enterEra(side);
     const lines = (across: number) => listLines(across).map((l) => (typeof l === 'string' ? l : l.map((o) => o.plan.name).join(' | ')));
-    expect(lines(1)).toEqual(['Alexander the Great', ...ANCIENT.slice(0, 2), 'Rome and Carthage', ...ANCIENT.slice(2), "Napoleon's Wars", ...NAPOLEON, 'American Civil War', ...CIVIL]);
+    expect(lines(1)).toEqual(['Alexander the Great', ...ANCIENT.slice(0, 2), 'Rome and Carthage', ...ANCIENT.slice(2), 'The Crusades', ...CRUSADES, "Napoleon's Wars", ...NAPOLEON, 'American Civil War', ...CIVIL]);
     expect(lines(2)[1]).toBe("The Army of Macedon | The Great King's Army");
-    expect(lines(2)).toHaveLength(4 + 6);
+    expect(lines(2)).toHaveLength(5 + 7);
   });
   it('says when each was, and gives each war a timeline of its own', () => {
     enterEra(side);
@@ -43,6 +44,7 @@ it('Select battle has them all by date', () => {
 it('the map marks the capitals of the war it shows, and no other', () => {
   const names = (id: string) => capitalsFor([id]).map((c) => c.name);
   expect(names('austerlitz-1805')).toEqual(['Paris', 'Vienna']);
+  expect(names('arsuf-1191')).toEqual(['Acre', 'Jerusalem']);
   expect(names('zama-202bc')).toContain('Rome');
   expect(names('zama-202bc')).not.toContain('Paris');
   expect(names('bull-run-1861')).toContain('Richmond');

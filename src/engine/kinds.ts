@@ -35,9 +35,10 @@ export type { UnitType };
  * - inspires: a hero: a friendly unit beside it is steadier than beside anybody else (morale.ts)
  * - relieves: it fights in lines that change places: a fresh unit goes up to a worn one of such a kind and takes its place (works.ts)
  * - givesGround: it can be told to step back before the next attack on its front, and draws the attacker after it (morale.ts)
+ * - ridesOff: after shooting at an enemy more than a tile away it goes back to where it started the turn, if it came no farther than half of what it can move (rules.ts, ridesBack)
  * - horses: it rides horses or is drawn by them, and so is afraid of what frightens them
  */
-export type Trait = 'digs' | 'burns' | 'rides' | 'battery' | 'cannonade' | 'powder' | 'overWalls' | 'lobs' | 'hides' | 'builds' | 'signals' | 'heals' | 'supplies' | 'sails' | 'armored' | 'noncombatant' | 'inCare' | 'train' | 'frontStrong' | 'oneCharge' | 'frightensHorses' | 'horses' | 'batters' | 'stuns' | 'inspires' | 'scatters' | 'relieves' | 'givesGround';
+export type Trait = 'digs' | 'burns' | 'rides' | 'battery' | 'cannonade' | 'powder' | 'overWalls' | 'lobs' | 'hides' | 'builds' | 'signals' | 'heals' | 'supplies' | 'sails' | 'armored' | 'noncombatant' | 'inCare' | 'train' | 'frontStrong' | 'oneCharge' | 'frightensHorses' | 'horses' | 'batters' | 'stuns' | 'inspires' | 'scatters' | 'relieves' | 'givesGround' | 'ridesOff';
 
 /** Whether a kind can do it. A kind the war does not have can do nothing. */
 export const can = (type: string, what: Trait): boolean => (UNIT_STATS as Record<string, { can?: Trait[] }>)[type]?.can?.includes(what) ?? false;

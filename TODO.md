@@ -84,7 +84,23 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
   - Sources first: who was to blame is still argued about (Raglan, Airey, Nolan, Lucan, Cardigan).
   - Its front pages in the look of the paper prints and wood engravings of the time (the Illustrated London News), as a trial: if it does not work, they go back to the look of the others. The battle itself is big-head pixel art, as everywhere.
   - Russians, Cossacks, hussars and horse artillery are there from Austerlitz, and works and rifles from the Civil War. New are the British and the Turks, the uniforms of 1854, the people, the map, and a crab.
-- [ ] **An era of Japan**, soon: which battles is not decided. Its crab could be the heikegani, the real one with the face of a drowned samurai on its shell. The strategies are for every era, and STRATEGIES.md has what Japan's own books and formations add.
+- [ ] **The Crusades** (`crusades/`): Saladin against Richard the Lionheart, with a campaign for each side; Saladin's is **Horns of a Dilemma**. Built one battle at a time. Arsuf (1191) is in.
+  - Then, in the order they were fought: Montgisard (1177), Hattin (1187), Jerusalem (1187, defended by Balian of Ibelin), Acre (1189-91), Arsuf, Jaffa (1192).
+  - What each needs: thirst for Hattin, which is hard to make fun for both sides; a gate and a relief army for Acre, where the besiegers were besieged, and with them the siege strategies not built yet.
+  - The chronicles of both sides exaggerate the size of armies: the notes say so. The killing of the prisoners at Acre is told plainly.
+  - The jokes are about commanders and their egos, never about anybody's faith (HUMOR.md).
+- [ ] **Japan, right after the Crusades**: the lead up to 1600, and how there came to be a shogun again. One campaign of three men, Nobunaga, Hideyoshi and Ieyasu, from the last Ashikaga shogun, driven out in 1573, to Ieyasu, named shogun in 1603.
+  - Proposed, until the sources are read: Okehazama (1560), Nagashino (1575), Yamazaki (1582), Komaki and Nagakute (1584), Sekigahara (1600), where whole contingents changed sides in the middle of the battle, and Osaka (1614-15) as an epilogue. There are also Anegawa (1570), Mikatagahara (1573), Shizugatake (1583) and Odawara (1590). Six or so: some are thinly documented or very one-sided.
+  - Then a second campaign, of the shogunate itself, also a proposal: Osaka in winter (1614) and in summer (1615), which is then no epilogue of the first, Shimabara (1637-38), and its fall in the Boshin War, from Toba-Fushimi (1868) on.
+  - Its crab could be the heikegani, the real one with the face of a drowned samurai on its shell. STRATEGIES.md has what Japan's own books and formations add.
+- [ ] **After Japan, one of these two**, because both use most of what is there by then:
+  - **The Mongols**: Ain Jalut (1260), with the horse archers of the Crusades.
+  - **Caesar and the end of the Republic**: Carrhae (53 BC, horse archers again), Alesia (52 BC, besieged while besieging: the relief army of Acre), Pharsalus (48 BC), and Philippi (42 BC) or Actium (31 BC). At Pharsalus and Philippi Romans fight Romans, so the two sides have to look clearly different.
+- [ ] **Later eras**, none of them begun:
+  - **The Roman Empire**: the Teutoburg Forest (9), a battle of Trajan's in Dacia, and then **The Fall of Rome**, a short campaign of its own: Adrianople (378), the Catalaunian Plains (451), and Belisarius at Dara (530).
+  - **Charlemagne**, between the fall of Rome and the Crusades: which battles is not decided.
+  - **King Arthur**, probably for a different game and not an era of this one, as a legend beside battles taken from sources. If he is ever wanted here, he would come between the fall of Rome and Charlemagne, with Badon (about 500) and Camlann, and be called a legend plainly, since it is doubtful that he lived. Around 500 he would wear mail at best, with a late Roman helmet, a spear and a round or oval shield: plate armor comes some 900 years later, out of the romances, and is good for a joke.
+  - The Greek and Persian wars (Marathon, Thermopylae, Plataea), the Hundred Years' War (Crécy, Agincourt), the Thirty Years' War, and Frederick the Great, who made the oblique order famous again.
 - **Every era has a giant crab of its own**, with its own pictures and lines (`CRABS` in each tree's `ui/crab.ts`): a new era brings one, or its battles get another era's. Rome's boss music is still the bronze crab's.
 - [x] **Ready for its release:** the pages of the site are for all eras (SEO.md, Several eras), with a new picture for shared links, and the build finds what Most Uncivil's players saved at the top of the site. It is the game at the top since the release of 2.7.3.
 

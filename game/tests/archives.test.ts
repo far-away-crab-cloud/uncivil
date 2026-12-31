@@ -17,13 +17,14 @@ import { everyone } from '@setting/scenario/people';
 import { UNIT_STYLES } from '@setting/ui/armySets';
 import { CRABS } from '@setting/ui/crab';
 import { everyone as ancients } from '../../macedon/src/scenario/people';
+import { everyone as crusaders } from '../../crusades/src/scenario/people';
 import { everyone as napoleonic } from '../../napoleon/src/scenario/people';
 import { everyone as civil } from '../../uncivil/src/scenario/people';
 
 const ids = ERAS.map((e) => e.id);
 const WAR = ids.at(-1)!;
 
-it('has four eras, the oldest first', () => expect(ids).toEqual(['asia', 'hannibal', 'napoleon', 'civil-war']));
+it('has five eras, the oldest first', () => expect(ids).toEqual(['asia', 'hannibal', 'crusades', 'napoleon', 'civil-war']));
 
 it('opens at the era of the campaign that somebody is in, until they pick one', () => {
   expect(eraShown()).toBe('asia');
@@ -53,8 +54,8 @@ describe('People', () => {
   it('has everybody of every tree once, under an id of their own', () => {
     const all = everyone().map((p) => p.character.id);
     expect(new Set(all).size).toBe(all.length);
-    const [old, french, own] = [ancients, napoleonic, civil].map((of) => of().map((p) => p.character.id).filter((id) => !/crab/.test(id)));
-    expect([...old, ...french].filter((id) => own.includes(id) || (old.includes(id) && french.includes(id)))).toEqual([]);
+    const each = [ancients, crusaders, napoleonic, civil].flatMap((of) => of().map((p) => p.character.id).filter((id) => !/crab/.test(id)));
+    expect(each.filter((id, i) => each.indexOf(id) !== i)).toEqual([]);
     for (const p of everyone()) expect(ids.some((e) => livedIn(e, p)), p.character.id).toBe(true);
   });
 
@@ -105,6 +106,8 @@ describe('Kinds of unit', () => {
     expect(kindsOfWar('macedon').types).not.toContain('gunboat');
     expect(kindsOfWar('france').types).toContain('cuirassier');
     expect(kindsOfWar('france').types).not.toContain('infantry');
+    expect(kindsOfWar('crusader').types).toContain('mountedbow');
+    expect(kindsOfWar('crusader').types).not.toContain('phalanx');
     expect(UNIT_STYLES).toEqual(['giants', 'traditional']);
   });
 });

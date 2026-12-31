@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.56.0
+
+- **A new era: the Crusades.** Saladin against Richard the Lionheart, with a campaign for each side: The Lionheart, and Horns of a Dilemma for Saladin. The first battle is Arsuf, 1191. More are to come.
+- **Ten new kinds of unit,** among them knights with the hardest charge in the game, who can also fight on foot, the brother knights of the Temple and the Hospital, and Saladin's mamluks.
+- **Mounted bowmen shoot and ride back.** They attack from 2 tiles away and are back where they started before the turn goes on. Crossbowmen can answer them, and knights cannot catch them.
+- **The great standard** steadies every unit beside it.
+
 ## 2.55.0
 
 - **Green, regular and veteran units, in every era.** Units that history calls raw waver sooner, rally later and hit 5% less hard. Veterans hold longer, rally sooner and hit harder. Most units are regular.

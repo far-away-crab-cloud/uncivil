@@ -73,7 +73,7 @@ A page made from one of the project's notes goes through `scripts/markdown.ts`, 
 
 The pages are about all eras of the game, and each part of a page knows its war (`WarOnSite` in `src/war/siteShape.ts`).
 
-- The sentences about a war's battles, sides and tunes are in `site.ts` of its tree (`uncivil/src/site.ts`, `macedon/src/site.ts`, `napoleon/src/site.ts`). What is said of the whole game is in `game/src/site.ts`, which lists the wars, the oldest first.
+- The sentences about a war's battles, sides and tunes are in `site.ts` of its tree (`uncivil/src/site.ts`, `macedon/src/site.ts`, `crusades/src/site.ts`, `napoleon/src/site.ts`). What is said of the whole game is in `game/src/site.ts`, which lists the wars, the oldest first.
 - A new era needs its own `site.ts`, a line in that list, the pictures of its maps and the recordings of its tunes. Its battles, commanders, places and units follow from its data.
 - `index.html`, `public/manifest.webmanifest` and `public/social-card.png` are the whole game's. "Most Uncivil" stays there as another name of it, for whoever looks for that.
 - The addresses that were there before the eras were joined are unchanged. No two battles and no two sides may share a name, or they would share a page.

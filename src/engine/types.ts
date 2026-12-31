@@ -681,6 +681,8 @@ export interface AttackResult {
   gave?: { from: Point; to: Point; followed: boolean };
   /** The defender tested its nerve, and this came of it (morale.ts). */
   morale?: MoraleOutcome;
+  /** The attacker shot and went back (ridesBack in rules.ts): from where to where. */
+  rode?: { from: Point; to: Point };
 }
 
 /** What a unit of the computer's means to do on its next turn (Scouts' report, engine/plans.ts). */
