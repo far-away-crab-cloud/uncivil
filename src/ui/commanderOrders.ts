@@ -1,5 +1,5 @@
 // Show commander orders, for testing: what the head of the computer's army (engine/commander.ts) has told each unit to do, and for
-// whoever has a post of its own from the battle, that. What the whole army is about stands at the top of the map for whoever plays against it, and otherwise in the bar under the map if there is one. The rest has a tick box each (ORDER_PARTS in
+// whoever has a post of its own from the battle, that. What the whole army is about stands in the bar under the map if there is one, and otherwise at the top of the map. The rest has a tick box each (ORDER_PARTS in
 // orderWords.ts): a word on the unit, a line to the place it is about, a red arrow to the enemy it attacks this turn, and dotted
 // arrows from the enemy's units to where the commander thinks they will go (`expects` in engine/hunch.ts).
 
@@ -126,7 +126,7 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
   plate.removeAll(true);
   const orders = marksOf(state, side, foe);
   if (!orders) return { to: 0, spots: [], right: 0 };
-  const bar = barUnder(state.scenario.height, foe);
+  const bar = barUnder(state.scenario.height);
   const wrap = state.scenario.width * TILE - KEY_ROOM - 48 - (bar === null ? FOLD_W : 0);
   // on a plate, over the words of the units in the top row
   const line = scene.add.text(MAP_X + KEY_ROOM + 12, 0, orders.line, { ...lettering(16, 'bold'), color: '#fff2c0' }).setWordWrapWidth(wrap);

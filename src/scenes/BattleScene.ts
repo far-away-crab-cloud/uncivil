@@ -4320,7 +4320,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Show commander orders: those of the computer that is moving, or that moved last. */
   private orderMarks!: Phaser.GameObjects.Container;
-  /** What the whole army is about: at the top of the map against the computer, and otherwise in the bar under it if there is one. */
+  /** What the whole army is about: in the bar under the map if there is one, and otherwise at the top of it. */
   private orderPlate!: Phaser.GameObjects.Container;
   /** Opens the key to them, while they are shown. */
   private keyButton!: Phaser.GameObjects.Container;
@@ -4349,7 +4349,7 @@ export class BattleScene extends Phaser.Scene {
   private againstComputer = () => !this.player && Object.values(this.controllers).includes('ai') && Object.values(this.controllers).includes('human');
 
   /** Where the bar under the map begins, if the line about the whole army goes there. */
-  private ordersBar = () => barUnder(this.state.scenario.height, this.againstComputer());
+  private ordersBar = () => barUnder(this.state.scenario.height);
 
   private showOrders() {
     let right = 0;
