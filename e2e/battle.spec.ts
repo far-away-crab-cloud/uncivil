@@ -5,8 +5,6 @@ import { expect, test } from './game';
 const BATTLE = 'glorieta-1862';
 /** Kerber's infantry can reach the enemy on the first turn. */
 const KERBER = { id: 'u_kerber', from: [12, 6], to: [9, 6] } as const;
-/** One whom nobody attacks in the first turn, for what goes on after it. */
-const SOPRIS = { id: 'u_sopris', from: [16, 7] } as const;
 
 test('a unit moves and attacks, and undo takes it all back', { tag: '@smoke' }, async ({ game }) => {
   await game.option('Skip dialog');
@@ -113,16 +111,16 @@ test('a battle saves itself: it is taken up again after the page is closed, and 
   await game.ready();
   expect(same(await now())).toEqual(same(before));
   // and right after an order
-  await game.clickTile(...SOPRIS.from);
-  await game.clickTile(...SOPRIS.from);
+  const mine = await game.farthest();
+  await game.ordersOf(mine);
   await game.press('Wait');
   await game.ready();
-  expect((await game.unit(SOPRIS.id))?.acted).toBe(true);
+  expect((await game.unit(mine))?.acted).toBe(true);
   await game.open();
   await game.press('Resume battle');
   await game.at('battle');
   await game.ready();
-  expect((await game.unit(SOPRIS.id))?.acted).toBe(true);
+  expect((await game.unit(mine))?.acted).toBe(true);
   const kept = await now();
 
   // starting over is asked about first
@@ -434,8 +432,8 @@ test('a unit on guard stays there and is not among those still to act, until it 
   await game.ready();
   const all = await game.battle((b) => b.state.units.filter((u) => u.side === 'union').length);
   await game.sees(new RegExp(`^${all} of ${all} still to act`));
-  await game.clickTile(...SOPRIS.from);
-  await game.clickTile(...SOPRIS.from);
+  const guard = await game.farthest();
+  await game.ordersOf(guard);
   await game.press('Guard');
   await game.ready();
   await game.press('End Turn');
@@ -448,8 +446,7 @@ test('a unit on guard stays there and is not among those still to act, until it 
   });
   expect(on).toBe(1);
   await game.sees(new RegExp(`^${mine - 1} of ${mine} still to act`));
-  await game.clickTile(...SOPRIS.from);
-  await game.clickTile(...SOPRIS.from);
+  await game.ordersOf(guard);
   await game.press('Wait');
   await game.ready();
   expect(await game.battle((b) => b.state.units.some((u) => (u as { guard?: boolean }).guard))).toBe(false);

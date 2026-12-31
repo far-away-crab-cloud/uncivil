@@ -1,5 +1,5 @@
-# The tests of the screens (e2e/): the built game, played in a real browser. All of them are slow, so a push or a
-# pull request gets only the few marked @smoke, as a job of deploy.yml: enough to know that the game can be played. The
+# The tests of the screens (e2e/): the built game, played in a real browser. All of them are slow, so
+# nothing waits for them. By hand this plays only the few marked @smoke: enough to know that the game can be played. The
 # nightly run (nightly-screens.yml) uses this too, for every one of them, in three parts side by side: together they take
 # about 40 minutes of one machine, 20 seconds and more a test, and a part should stay well under its 20.
 name: Screen smoke tests

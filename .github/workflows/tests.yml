@@ -1,4 +1,4 @@
-# The tests (npm test). They run every night, and as a job of deploy.yml on every push and pull request.
+# The tests (npm test). They run every night on main, and as a job of checks.yml on every pull request.
 # A test that fails in the night turns this workflow red; the site is left alone.
 name: Nightly tests
 

@@ -1477,7 +1477,7 @@ describe('STRATEGIES.md and the game', () => {
     `within ${ECHELON.met} tiles of an enemy, one more part goes in each turn`,
     `within ${ECHELON.reach} tiles of the part, counting those next to him, and no more than ${ECHELON.pack} units on the same enemy`,
     `${ECHELON.parts} turns after the first part has met the enemy`,
-    `at least ${HOLLOW.army} attacking units, against a line of at least ${HOLLOW.line} whose middle third is at least ${HOLLOW.deep} tiles further back`,
+    `at least ${HOLLOW.army} attacking units, against a line of at least ${HOLLOW.line} in which most of the middle third is at least ${HOLLOW.deep} tiles further back`,
     `the last unit there and those within ${HOLLOW.wing} tiles of it, no more than ${HOLLOW.pack} on the same one`,
     `waits about ${HOLLOW.waits} tiles from the enemy`,
     `the enemies at one of the ends average ${HOLLOW.worn} health or less`,

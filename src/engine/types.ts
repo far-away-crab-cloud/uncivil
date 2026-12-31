@@ -771,6 +771,17 @@ export interface Task {
 }
 
 /** What a side's commander means to do this turn (commander.ts). */
+/** What a commander thinks the other side is up to (engine/hunch.ts). */
+export interface Hunch {
+  /** What he thinks, if anything, the sign he has it from, and how sure he is, 0 to 1. */
+  id?: string;
+  sign?: string;
+  sure: number;
+  /** When he last saw each sign, and where the enemies stood this turn, by unit id: only what is new tells him something else. */
+  seen: Record<string, number>;
+  stood: Record<string, [number, number]>;
+}
+
 export interface Design {
   turn: number;
   /** What the army is about: taking a place, keeping what it has, meeting the enemy where there is no place to take, breaking into a city, or getting away. */
@@ -788,6 +799,7 @@ export interface Design {
   breaks?: { at: string; who: string[] };
   /** Enemies whom his scouts have been close to: he is no longer deceived about them (belief.ts). By unit id. */
   known?: string[];
+  hunch?: Hunch;
   /** How far the enemy's line is from the places he keeps, on average, to tell next turn whether it has come on. */
   away?: number;
   /** The turn from which they have waited, and whether the first of them are up. */

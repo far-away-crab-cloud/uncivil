@@ -2,7 +2,7 @@
   "name": "uncivil",
   "private": true,
   "license": "SEE LICENSE IN NOTICE",
-  "version": "2.34.1",
+  "version": "2.35.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,6 +17,7 @@
     "sim": "tsx scripts/simulate.ts",
     "balance": "tsx scripts/balance.ts",
     "balance:ancient": "tsx --tsconfig tsconfig.macedon.json scripts/balance.ts",
+    "tournament": "tsx scripts/tournament.ts",
     "balance:napoleon": "tsx --tsconfig tsconfig.game.json scripts/balance.ts 40 austerlitz",
     "lint": "oxlint --type-aware"
   },

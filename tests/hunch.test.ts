@@ -1,0 +1,169 @@
+// What a commander thinks the other side is up to (src/engine/hunch.ts), on open fields made for it.
+import { describe, expect, it } from 'vitest';
+import { nextAIAction } from '../src/engine/ai';
+import { ACTS, actsOn, guess, HUNCHES, readsRight, READINGS, SIGNS, signsOf, SURE, sway } from '../src/engine/hunch';
+import { FOOT, kindsThat } from '../src/engine/kinds';
+import { mannerFor, USUAL, type Way } from '../src/engine/manner';
+import { oneOrManyIn, sideIn, SIDES } from '../src/engine/sides';
+import { STRATEGIES } from '../src/engine/strategies';
+import type { Design, GameState, Hunch, Scenario, UnitSpec } from '../src/engine/types';
+import { hunchLine } from '../src/ui/orderWords';
+import { MANNERS } from '@setting/scenario/manners';
+import { ROSTER_ORDER } from '@setting/units';
+import { field, u } from './field';
+
+const [US, THEM] = SIDES;
+const RIDER = kindsThat('rides').find((k) => ROSTER_ORDER.includes(k))!;
+const grass = Array.from({ length: 13 }, () => '.'.repeat(24));
+const ours = Array.from({ length: 7 }, (_, i) => u(`f${i}`, US, 4, 3 + i, FOOT));
+const his = (xs: number[], ys = xs.map((_, i) => 2 + i)): UnitSpec[] => xs.map((x, i) => u(`g${i}`, THEM, x, ys[i], FOOT));
+const straight = his(Array(9).fill(14));
+const hollow = his([13, 13, 13, 16, 16, 16, 13, 13, 13]);
+const battle = (foes: UnitSpec[], more: Partial<Scenario> = {}): GameState => field(grass, [...ours, ...foes], { firstSide: US, turnLimit: 20, objectives: [{ id: 'hill', name: 'hill', x: 20, y: 6, owner: THEM, capturedBy: US }], ...more });
+/** The next turn, with what he thought this one. */
+const later = (s: GameState, hunch: Hunch): GameState => {
+  s.designs = { [US]: { turn: s.turn, hunch } as Design } as GameState['designs'];
+  s.turn++;
+  return s;
+};
+
+describe('The signs', () => {
+  it('are not there with a straight line', () => expect(signsOf(battle(straight), US)).toEqual([]));
+
+  it('see a middle that hangs back, but not one unit behind the line', () => {
+    expect(signsOf(battle(hollow), US)).toContain('hollow');
+    expect(signsOf(battle(his([13, 13, 13, 13, 20, 13, 13, 13, 13])), US)).not.toContain('hollow');
+  });
+
+  it('see a line that goes back, but not one that has lost its front rank', () => {
+    const s = battle(straight);
+    const { stood } = guess(s, US);
+    for (const e of s.units.filter((x) => x.side === THEM)) e.x += 1;
+    expect(signsOf(s, US, stood)).toContain('back');
+    const lost = battle(his([10, 10, 10, 14, 14, 14, 14, 14, 14]));
+    const was = guess(lost, US).stood;
+    lost.units = lost.units.filter((e) => !['g0', 'g1', 'g2'].includes(e.id));
+    expect(signsOf(lost, US, was)).not.toContain('back');
+  });
+
+  it('see riders beyond the end of our line', () => {
+    const those = (n: number) => Array.from({ length: n }, (_, i) => u(`r${i}`, THEM, 12 + i, 12, RIDER));
+    expect(signsOf(battle([...straight, ...those(3)]), US)).toContain('round');
+    expect(signsOf(battle([...straight, ...those(2)]), US)).not.toContain('round');
+  });
+
+  it('see where his weight is', () => {
+    const massed = (ys: number[]) => battle(his([14, 14, 14, 14, 15, 15, 15, 14], [0, ...ys, 12]));
+    expect(signsOf(massed([5, 6, 7, 5, 6, 7]), US)).toContain('middle');
+    expect(signsOf(massed([1, 2, 3, 1, 2, 3]), US)).toContain('wing');
+  });
+
+  it('are the same from every direction', () => {
+    const turned = field(Array.from({ length: 24 }, () => '.'.repeat(13)), [...ours, ...hollow].map((x) => ({ ...x, x: x.y, y: x.x })), { firstSide: US });
+    expect(signsOf(turned, US)).toEqual(signsOf(battle(hollow), US));
+  });
+});
+
+describe('A hunch', () => {
+  it('comes from a sign, and stays until there is a new one', () => {
+    const s = battle(hollow);
+    const first = guess(s, US);
+    expect([READINGS.hollow.right, READINGS.hollow.wrong]).toContain(first.id);
+    later(s, first);
+    s.rngState = 12345; // other luck changes nothing: the sign is not new
+    const second = guess(s, US);
+    expect(second.id).toBe(first.id);
+    expect(second.sure).toBeGreaterThan(first.sure);
+    // the middle has come up: he keeps what he thinks, but gets no surer
+    for (const e of s.units.filter((x) => x.side === THEM)) e.x = 13;
+    const third = guess(later(s, second), US);
+    expect([third.id, third.sure]).toEqual([second.id, second.sure]);
+    // and something new changes his mind
+    s.units.push(...battle(Array.from({ length: 3 }, (_, i) => u(`r${i}`, THEM, 12 + i, 12, RIDER))).units.filter((x) => x.side === THEM));
+    expect(guess(later(s, third), US).sign).toBe('round');
+  });
+
+  it('is not made anew when a sign is only out of sight for a turn or two', () => {
+    const at = (turn: number) => {
+      const s = battle(hollow);
+      s.turn = turn;
+      s.designs = { [US]: { turn: turn - 1, hunch: { id: 'holds', sign: 'round', sure: 0.5, seen: { hollow: 5, round: 5 }, stood: {} } } as unknown as Design } as GameState['designs'];
+      return guess(s, US).sign;
+    };
+    expect(at(5 + SIGNS.gone)).toBe('round');
+    expect(at(6 + SIGNS.gone)).toBe('hollow');
+  });
+
+  it('is the same however often he is asked in a turn, and takes nothing from the luck of the battle', () => {
+    const s = battle(hollow);
+    const luck = s.rngState;
+    const first = guess(s, US);
+    expect(guess(s, US)).toEqual(first);
+    expect(s.rngState).toBe(luck);
+    s.designs = { [US]: { turn: s.turn, hunch: first } as Design } as GameState['designs'];
+    s.rngState = 999;
+    expect(guess(s, US)).toBe(first);
+  });
+
+  it('is right more often for a man with judgment, and less for a vain one, but never always', () => {
+    const way = (sees: number, confidence = 0): Way => ({ ...USUAL, sees, confidence });
+    expect(readsRight(way(1))).toBeGreaterThan(readsRight(way(0.6)));
+    expect(readsRight(way(0.6, 1))).toBeLessThan(readsRight(way(0.6)));
+    expect(readsRight(way(1))).toBeLessThan(1);
+    expect(readsRight(way(0, 1))).toBeGreaterThan(0);
+    // one whom nobody has rated reads like the middle level
+    expect(readsRight(USUAL)).toBeCloseTo(readsRight(way(0.6)));
+    let right = 0;
+    for (let i = 0; i < 400; i++) {
+      const s = battle(hollow);
+      s.rngState = i * 7919 + 1;
+      right += Number(guess(s, US).id === READINGS.hollow.right);
+    }
+    expect(Math.abs(right / 400 - readsRight(USUAL))).toBeLessThan(0.08);
+  });
+
+  it('counts only once he is sure enough for a man as careful as he is', () => {
+    const s = battle(straight);
+    const hunch = (sure: number): Hunch => ({ id: 'envelop', sign: 'hollow', sure, seen: {}, stood: {} });
+    expect(actsOn(s, US, hunch(USUAL.odds * ACTS - 0.01))).toBeUndefined();
+    expect(actsOn(s, US, hunch(USUAL.odds * ACTS))).toBe('envelop');
+    expect(actsOn(s, US, undefined)).toBeUndefined();
+    // nobody is so careful that he never acts
+    for (const id of Object.keys(MANNERS)) expect(mannerFor(id).odds * ACTS, id).toBeLessThan(SURE.most);
+  });
+
+  it('changes what he does: he answers a ring that he sees coming', () => {
+    const s = battle(hollow);
+    s.designs = { [US]: { turn: 0, plan: 'take', main: 'hill', go: true, since: 0, sent: 0, tasks: {}, hunch: { id: 'envelop', sign: 'hollow', sure: 0.9, seen: { hollow: 0 }, stood: {} } } } as GameState['designs'];
+    nextAIAction(s);
+    expect(s.designs![US]!.strategy?.id).toBe('hollow');
+    const other = battle(hollow);
+    other.designs = { [US]: { turn: 0, plan: 'take', main: 'hill', go: true, since: 0, sent: 0, tasks: {}, hunch: { id: 'weak', sign: 'hollow', sure: 0.9, seen: { hollow: 0 }, stood: {} } } } as GameState['designs'];
+    nextAIAction(other);
+    expect(other.designs![US]!.strategy?.id).not.toBe('hollow');
+  });
+
+  it('is not made in historical mode', () => {
+    const s = battle(hollow);
+    s.asOrdered = true;
+    nextAIAction(s);
+    expect(s.designs?.[US]?.hunch).toBeUndefined();
+  });
+
+  it('only ever speaks of strategies and hunches that there are', () => {
+    const ids = STRATEGIES.map((x) => x.id);
+    for (const { sways } of Object.values(HUNCHES)) for (const id of Object.keys(sways)) expect(ids).toContain(id);
+    for (const { right, wrong } of Object.values(READINGS)) for (const id of [right, wrong]) expect(HUNCHES[id]).toBeDefined();
+    expect(sway(undefined, 'flank')).toBe(0);
+  });
+
+  it('is said in a line, right or wrong, with how sure he is', () => {
+    const s = battle(straight);
+    const say = (id: string, sure: number) => hunchLine(s, US, { hunch: { id, sure, seen: {}, stood: {} } } as unknown as Design);
+    const they = `${sideIn(s.scenario, THEM).they} ${oneOrManyIn(s.scenario, THEM, 'is', 'are')}`;
+    expect(say('envelop', 0.3)).toBe(`Thinks ${they} trying to surround him (a guess)`);
+    expect(say('envelop', 0.6)).toMatch(/\(fairly sure\)$/);
+    expect(say('envelop', 0.9)).toMatch(/\(sure\)$/);
+    expect(hunchLine(s, US, {} as Design)).toBeUndefined();
+  });
+});

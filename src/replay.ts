@@ -38,7 +38,7 @@ export type StepKind = 'a' | 'e' | 'c' | 't' | 'd';
 type Step = [StepKind, number[], number[]];
 
 /** What an army was about: the turn, the plan, the main objective ('' for none), whether it goes in, and each unit's number, task and place. */
-type Head = [number, number, string, number, [number, number, string][], [string, number]?]; // the last: the strategy, if there is one, and whether its second part has begun
+type Head = [number, number, string, number, [number, number, string][], ([string, number] | null)?, [string, number]?]; // the last two: the strategy, if there is one, and whether its second part has begun; and what he thinks the other side is up to, and how sure he is
 /** What the computer's commander had ordered when this step was done: null if only targets changed, and whom units go for since: number, number + 1, ... with 0 for nobody. */
 type Ordered = [number, Side, Head | null, number[]];
 
@@ -100,9 +100,9 @@ export function ordersAt(replay: Replay, step: number): Partial<Record<Side, Des
   for (const [at, side, head, targets] of replay.orders ?? []) {
     if (at > step) break;
     if (head) {
-      const [turn, plan, main, go, tasks, strategy] = head;
+      const [turn, plan, main, go, tasks, strategy, hunch] = head;
       const goesOn = out[side]?.turn === turn;
-      out[side] = { turn, plan: PLANS[plan], main: main || null, go: !!go, ...(strategy ? { strategy: { id: strategy[0], go: !!strategy[1], since: turn } } : {}), since: turn, sent: 0, tasks: Object.fromEntries(tasks.map(([u, as, place]) => [ids[u], { as: TASKS[as], place }])), targets: goesOn ? out[side]!.targets : {} };
+      out[side] = { turn, plan: PLANS[plan], main: main || null, go: !!go, ...(strategy ? { strategy: { id: strategy[0], go: !!strategy[1], since: turn } } : {}), ...(hunch ? { hunch: { id: hunch[0], sure: hunch[1], seen: {}, stood: {} } } : {}), since: turn, sent: 0, tasks: Object.fromEntries(tasks.map(([u, as, place]) => [ids[u], { as: TASKS[as], place }])), targets: goesOn ? out[side]!.targets : {} };
     }
     const now = out[side]?.targets;
     if (now)
@@ -123,6 +123,12 @@ export interface HowFought {
   extra?: UnitSpec[];
   build: string;
 }
+
+/** The strategy and what he thinks, as far as there are any. */
+const lastOf = (d: Design): [] | [Head[5]] | [Head[5], Head[6]] => {
+  const strategy: Head[5] = d.strategy ? [d.strategy.id, d.strategy.go ? 1 : 0] : null;
+  return d.hunch?.id ? [strategy, [d.hunch.id, Math.round(d.hunch.sure * 100) / 100]] : strategy ? [strategy] : [];
+};
 
 /** Writes a replay down as the battle is fought. */
 export class Recorder {
@@ -186,7 +192,7 @@ export class Recorder {
     const side = state.active;
     const design = state.designs?.[side];
     if (design?.turn !== state.turn) return;
-    const headOf = (d: Design): Head => [d.turn, PLANS.indexOf(d.plan), d.main ?? '', d.go ? 1 : 0, Object.entries(d.tasks).filter(([, t]) => hasPart(t)).map(([id, t]) => [this.numberOf(id), TASKS.indexOf(t.as), t.place]), ...(d.strategy ? ([[d.strategy.id, d.strategy.go ? 1 : 0]] as [[string, number]]) : ([] as []))];
+    const headOf = (d: Design): Head => [d.turn, PLANS.indexOf(d.plan), d.main ?? '', d.go ? 1 : 0, Object.entries(d.tasks).filter(([, t]) => hasPart(t)).map(([id, t]) => [this.numberOf(id), TASKS.indexOf(t.as), t.place]), ...lastOf(d)];
     const was = this.ordered[side];
     const head = headOf(design);
     const fresh = !was || JSON.stringify(headOf(was)) !== JSON.stringify(head);

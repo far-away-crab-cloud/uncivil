@@ -95,6 +95,9 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
   // a line under each part that can be pointed at, a thick one under the one that is
   const under = scene.add.graphics();
   for (const s of spots) under.lineStyle(s.says === lit ? 3 : 1, s.says === lit ? 0xffd24a : 0xfff2c0, s.says === lit ? 1 : 0.6).lineBetween(s.x, s.y + s.h - 1, s.x + s.w, s.y + s.h - 1);
-  layer.add([scene.add.rectangle(line.x - 8, MAP_Y + 2, line.width + 16, line.height + 8, 0x101c44, 0.85).setOrigin(0), under, line]);
-  return { to: line.height + 12, spots };
+  // and what he thinks the other side is doing, in a row of its own
+  const thinks = orders.thinks ? scene.add.text(line.x, line.y + line.height, orders.thinks, { ...lettering(16, 'bold'), color: '#bfe9ff' }).setWordWrapWidth(state.scenario.width * TILE - KEY_ROOM - 48) : null;
+  const [across, down] = [Math.max(line.width, thinks?.width ?? 0), line.height + (thinks?.height ?? 0)];
+  layer.add([scene.add.rectangle(line.x - 8, MAP_Y + 2, across + 16, down + 8, 0x101c44, 0.85).setOrigin(0), under, line, ...(thinks ? [thinks] : [])]);
+  return { to: down + 12, spots };
 }
