@@ -7,6 +7,7 @@ const P = 'pyramids-1798';
 const M = 'marengo-1800';
 const A = 'austerlitz-1805';
 const F = 'friedland-1807';
+const B = 'borodino-1812';
 const PLACES: { id: string; name: string; labels?: string[]; where: string; about: string; page: string; own: boolean; on: string }[] = [
   { id: 'rivoli', name: 'Rivoli', labels: ['Rivoli', 'Trambasore Heights'], where: 'Between Lake Garda and the Adige, north-west of Verona', on: R,
     about: 'A village on a plateau like an amphitheater, with the hills as the seats. The French put up a column here in 1807, and the Austrians knocked it down again in 1814. The Rue de Rivoli in Paris is named for it, and a good many shops on it for that street.', page: 'Rivoli_Veronese', own: true },
@@ -32,6 +33,12 @@ const PLACES: { id: string; name: string; labels?: string[]; where: string; abou
     about: 'Skirmishers fought here from three in the morning, tree by tree. In the afternoon Marshal Ney hid a whole corps behind it. The signal for him to come out was twenty guns firing all together.', page: 'Battle_of_Friedland', own: false },
   { id: 'posthenen', name: 'Posthenen', labels: ['Posthenen', 'Mill stream'], where: 'On the road from the west', on: F,
     about: 'Marshal Lannes held it all morning, and the Emperor Napoleon had a look at the Russians from here through his glass. The stream that starts near it cut their army in two. They had put four little bridges over it, and that was not enough.', page: 'Battle_of_Friedland', own: false },
+  { id: 'borodino', name: 'Borodino', labels: ['Borodino', 'Kolocha'], where: 'On the new road to Moscow, seventy miles west of it', on: B,
+    about: 'A village with a white church, which was hit and is still there. The French took it in the first half hour and it did not matter much after that. They call the battle after the Moskva river, which nobody in it saw. There was another great battle on the same field in October 1941.', page: 'Borodino_(village),_Mozhaysky_District,_Moscow_Oblast', own: true },
+  { id: 'great-redoubt', name: 'Great Redoubt', where: 'On a hill south of Borodino', on: B,
+    about: 'The Russians call it the Raevsky battery. It had some eighteen guns in it. It was open at the back, which is how the cavalry got in. Prince Bagration was buried there in 1839, beside a tall monument.', page: 'Battle_of_Borodino', own: false },
+  { id: 'fleches', name: 'The flèches', labels: ['The flèches', 'Semyonovskaya'], where: 'A mile south of the redoubt', on: B,
+    about: 'Three earthworks shaped like arrowheads, dug in a hurry in loose soil. They were taken and lost so often that the sources do not agree how many times. A convent stands there now.', page: 'Bagration_flèches', own: true },
   { id: 'pratzen-heights', name: 'Pratzen Heights', labels: ['Pratzen Heights', 'Pratzeberg', 'Stare Vinohrady', 'Pratzen'], where: 'In Moravia, now in the Czech Republic, south-east of Brno', on: A,
     about: 'A long bare ridge of plowed clay, with a summit at each end and the village of Pratzen in the dip between them. The Emperor Napoleon held it two days before the battle, and left it. A chapel on the southern summit, the Mound of Peace, has stood there since 1912 for the dead of all three armies.', page: 'Prace_(Brno-Country_District)', own: false },
   { id: 'goldbach', name: 'Goldbach', where: 'It runs south in front of the French line to the ponds', on: A,
@@ -70,5 +77,5 @@ export function everyPlace(): Place[] {
 export const captionOf = (p: Place): string => p.name;
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { [R]: 'rivoli', [P]: 'pyramids', [M]: 'marengo', [F]: 'friedland', [A]: 'pratzen-heights' };
+const FACE: Record<string, string> = { [R]: 'rivoli', [P]: 'pyramids', [M]: 'marengo', [F]: 'friedland', [B]: 'great-redoubt', [A]: 'pratzen-heights' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);

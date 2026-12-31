@@ -45,9 +45,17 @@ const FRIEDLAND: Record<string, number> = {
   a_guard: 2500, a_guard2: 2500, a_guns2: 500, a_kologrivov: 2200,
 };
 
+// Neither page counts the single divisions: these are this game's estimates, fitted to the totals of those who fought.
+const BORODINO: Record<string, number> = {
+  f_delzons: 5500, f_ornano: 2000, f_guns1: 2600, f_broussier: 4800, f_morand: 6500, f_gerard: 5500, f_grouchy: 3500, f_guns2: 2200, f_guns3: 3000, f_guns5: 1500, f_guns4: 1800, f_compans: 5500, f_compans2: 5500, f_dessaix: 4800, f_friant: 7000,
+  f_ledru: 3800, f_razout: 3300, f_marchand: 3000, f_nansouty: 4500, f_montbrun: 4000, f_latour: 3500, f_krasinski: 4300, f_zajaczek: 4300, f_polehorse: 1700, f_junot: 4600, f_tharreau: 4200,
+  a_jagers: 1700, a_eugen: 5200, a_olsufiev: 5000, a_tolstoy: 9500, a_korff: 4200, a_guns1: 3500, a_uvarov: 2500, a_platov: 5000, a_paskevich: 5400, a_vasilchikov: 5400, a_guns2: 3000, a_likhachev: 4900, a_kaptsevich: 5000,
+  a_vorontsov: 4100, a_neverovsky: 4000, a_mecklenburg: 4500, a_guns3: 3000, a_sievers: 3500, a_duka: 2400, a_strogonov: 4300, a_konovnitsyn: 4000, a_karpov: 1500, a_guard: 11500, a_horseguard: 2400, a_guns4: 2000,
+};
+
 const rough = (men: number): Men => ({ men, least: men, most: men, rough: true });
 export const MEN_IN: Record<string, Map<string, Men>> = Object.fromEntries(
-  Object.entries({ 'rivoli-1797': RIVOLI, 'pyramids-1798': PYRAMIDS, 'marengo-1800': MARENGO, 'austerlitz-1805': AUSTERLITZ, 'friedland-1807': FRIEDLAND }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
+  Object.entries({ 'rivoli-1797': RIVOLI, 'pyramids-1798': PYRAMIDS, 'marengo-1800': MARENGO, 'austerlitz-1805': AUSTERLITZ, 'friedland-1807': FRIEDLAND, 'borodino-1812': BORODINO }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
 );
 
 const TOTALS: Record<string, Record<Side, [number, number]>> = {
@@ -56,6 +64,7 @@ const TOTALS: Record<string, Record<Side, [number, number]>> = {
   'marengo-1800': { france: [28000, 30000], allies: [28000, 30400] },
   'austerlitz-1805': { france: [65000, 75000], allies: [73000, 95000] },
   'friedland-1807': { france: [56000, 65000], allies: [46000, 60000] },
+  'borodino-1812': { france: [103000, 135000], allies: [103800, 138000] },
 };
 export const TOTAL_IN = Object.keys(TOTALS);
 export const totalOf = (battle: string, side: string): [number, number] | undefined => TOTALS[battle]?.[side as Side];

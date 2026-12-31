@@ -19,6 +19,9 @@ export const MANNERS: Record<string, Levels> = {
   // He attacked where nobody expected it, and more than once, and at Eylau he could not be moved. But he put his army into a bend of a river with one
   // way out because he was sure that he had only one corps in front of him, and stayed there for hours after he should have known better.
   bennigsen: { sees: 2, timing: 2, courage: 4, tenacity: 4, odds: 2, patience: 2, losses: 4, reserve: 2, confidence: 4 },
+  // He never wanted the battle, gave few orders in it, and left the field the next night with an army that he could still use. He knew that waiting was the
+  // better weapon. At Austerlitz he had been right, and had not been asked.
+  kutuzov: { sees: 4, timing: 2, courage: 2, tenacity: 5, odds: 4, patience: 5, losses: 4, reserve: 3, confidence: 1 },
   // He had won before he began, as he and those about him saw it: he sent three columns off the heights to get around an enemy whom they
   // took to be retreating (Stutterheim, Langeron). The battle was his to order, whatever General Kutuzov thought.
   tsar: { sees: 1, timing: 1, courage: 3, tenacity: 2, odds: 2, patience: 3, losses: 5, reserve: 1, confidence: 4 },

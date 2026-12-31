@@ -183,7 +183,7 @@ def flags():
 
 # ---- the medals -----------------------------------------------------------------------------------------------------------
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle or a campaign to a column.
-RIBBONS = {'rivoli': ((40, 130, 80), (244, 238, 222)), 'pyramids': ((222, 176, 84), (30, 60, 150)), 'marengo': ((112, 60, 130), (244, 238, 222)), 'friedland': ((40, 110, 150), (240, 210, 110)), 'austerlitz': ((190, 36, 48), (244, 238, 222)), 'napoleon': ((30, 60, 150), (240, 196, 60)), 'coalition': ((240, 150, 40), (36, 30, 30))}
+RIBBONS = {'rivoli': ((40, 130, 80), (244, 238, 222)), 'pyramids': ((222, 176, 84), (30, 60, 150)), 'marengo': ((112, 60, 130), (244, 238, 222)), 'borodino': ((90, 90, 96), (190, 36, 48)), 'friedland': ((40, 110, 150), (240, 210, 110)), 'austerlitz': ((190, 36, 48), (244, 238, 222)), 'napoleon': ((30, 60, 150), (240, 196, 60)), 'coalition': ((240, 150, 40), (36, 30, 30))}
 
 
 def medal(what, metal, size=(44, 64)):
@@ -236,6 +236,11 @@ def medal(what, metal, size=(44, 64)):
         for x in (cx - 2, cx + 2):
             d.line((x, cy + 7, x, cy + 11), fill=dark)
             d.line((x, cy + 11, x + 2, cy + 11), fill=dark)
+    elif what == 'borodino':
+        # three arrowheads, one behind another
+        for y in (-9, -2, 5):
+            d.line([(cx - 9, cy + y + 6), (cx, cy + y), (cx + 9, cy + y + 6)], fill=dark, width=4)
+            d.line([(cx - 8, cy + y + 6), (cx, cy + y + 1), (cx + 8, cy + y + 6)], fill=light, width=1)
     elif what == 'friedland':
         # the bridge, on fire, over the river
         d.rectangle((cx - 11, cy + 2, cx + 11, cy + 4), fill=dark)
@@ -263,7 +268,7 @@ def medal(what, metal, size=(44, 64)):
     return im
 
 
-BATTLE_MEDALS = ['rivoli', 'pyramids', 'marengo', 'austerlitz', 'friedland']
+BATTLE_MEDALS = ['rivoli', 'pyramids', 'marengo', 'austerlitz', 'friedland', 'borodino']
 
 
 def medals():

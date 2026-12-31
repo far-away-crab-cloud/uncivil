@@ -35,6 +35,37 @@ export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
 export const OPENING = { battle: 'rivoli-1797', date: 'January, 1797', banner: 'BULLETIN', picture: ITALY };
 
 export const PAPERS: Record<string, BattlePapers> = {
+  'borodino-1812': {
+    place: 'Borodino, seventy miles from Moscow',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Borodino',
+    realWinner: 'france',
+    won: {
+      france: {
+        headline: 'Great Victory Before Moscow',
+        deck: "The Emperor's health has never been better. He has asked for a handkerchief.",
+        text: 'The Emperor and King has beaten the Russians on the Moskva, or near it. All their earthworks have been taken. The enemy has gone back a mile, and it is expected that he will soon go farther. The Guard, which was not needed, is in excellent condition, and wishes this to be known. Our losses are ten thousand, a figure that was settled on this morning. The army will winter in Moscow, where there are said to be good houses.',
+      },
+      allies: {
+        headline: 'General Kutuzov Holds the Field',
+        deck: 'A hundred thousand Frenchmen could not get him off his bench.',
+        text: 'The Imperial army fought all day at Borodino against the whole of Europe, and was still there in the evening. General Kutuzov directed the battle from a bench at Gorki, between meals, with great calm. General Barclay directed the rest of it. The Cossacks of Ataman Platov looked in on the French from behind and came home with some spoons. It is not yet decided which way the army will march in the morning.',
+      },
+    },
+    onTime: {
+      allies: {
+        headline: 'Still There at Dark',
+        deck: 'General Kutuzov says that he has won. Nobody near him has the strength to argue.',
+        text: 'After twelve hours the guns have stopped at Borodino. The French do not have what they came for, and the Russians have what they started with, less about half of the men. The Emperor Napoleon has been asked again about his Guard, and has replied that he is three thousand miles from France, which his geographers put at fifteen hundred.',
+      },
+    },
+    history: {
+      headline: 'Borodino: the Works Taken, the Army Not',
+      deck: 'The bloodiest day of the war ends a mile from where it began.',
+      text: 'The guns opened at six. The village of Borodino fell at once. Marshal Davout and Marshal Ney fought for the flèches until about noon, and Prince Bagration was mortally wounded there. The great redoubt was taken in the morning, and General Yermolov took it back. A raid by Russian horse in the north held the French up for two hours. In the afternoon the cavalry rode into the redoubt from behind while Prince Eugène\'s infantry came over the front. The Russians went back to the next ridge. The Emperor Napoleon would not send the Guard, and the battle died out.',
+      losses: 'The French lost 28,000 to 42,000 men, and the Russians 40,000 to 53,000. General Kutuzov retreated in the night, and the French entered Moscow on the fourteenth.',
+    },
+    pictures: { france: HEIGHTS, allies: RUSSIANS },
+  },
   'friedland-1807': {
     place: 'Friedland, East Prussia',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Friedland',

@@ -46,7 +46,7 @@ describe.each(BATTLES.map((b) => [b.title, b] as const))('%s', (_, sc) => {
     expect([sc.width <= 22, sc.height <= 15]).toEqual([true, true]);
     expect(twice(sc.units.map((u) => `${u.x},${u.y}`))).toEqual([]);
     expect(all(sc).filter((u) => !isFinite(TERRAIN[ground[u.y][u.x]].cost[u.type])).map((u) => u.id)).toEqual([]);
-    for (const o of sc.objectives) expect(sc.map[o.y][o.x], o.name).toBe('*');
+    for (const o of sc.objectives) expect('*W', o.name).toContain(sc.map[o.y][o.x]);
   });
 
   it('knows everybody and everything it names', () => {

@@ -10,6 +10,7 @@ export const FRONT_PAGES: Record<string, (keyof typeof PAPER)[]> = {
   'pyramids-1798': ['tent', 'mamluk', 'line', 'camel', 'boat', 'gun', 'janissary', 'crescent', 'drummer', 'bedouin', 'line', 'wounded'],
   'marengo-1800': ['drummer', 'austrian', 'gun', 'line', 'austrianColors', 'hussar', 'guard', 'wounded', 'cuirassier', 'austrianDrummer', 'line', 'tent'],
   'friedland-1807': ['drummer', 'russian', 'line', 'cossack', 'cuirassier', 'russianGun', 'tent', 'eagle', 'gun', 'russianColors', 'wounded'],
+  'borodino-1812': ['drummer', 'russian', 'gun', 'cuirassier', 'russianGun', 'line', 'cossack', 'wounded', 'russianColors', 'eagle', 'tent', 'hussar'],
   'austerlitz-1805': ['drummer', 'tent', 'austrian', 'russian', 'line', 'gun', 'cossack', 'cuirassier', 'russianGun', 'hussar', 'guard', 'eagle', 'russianColors', 'wounded'],
 };
 export const FRONT_ANY: (keyof typeof PAPER)[] = ['drummer'];

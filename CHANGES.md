@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.66.0
+
+- **New battle: Borodino, 1812.** Napoleon has a cold, and the Russians have dug in before Moscow. The French have to hold the great redoubt and the flèches at once before evening. General Kutuzov only has to be there still.
+
 ## 2.65.0
 
 - **New battle: Friedland, 1807.** General Bennigsen crosses a river to finish off one French corps. Lannes holds him in the high rye until Napoleon comes, and then the Russians have a river at their backs and one bridge to go home by.

@@ -35,6 +35,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Nobody could count the Russians afterward, because many of them were in the river.',
   },
+  'borodino-1812': {
+    strength: {
+      france: { text: '103,000 to 135,000, of whom about 110,000 fought, with 587 guns', men: 110000 },
+      allies: { text: '125,000 to 160,000 with Cossacks and militia, of whom about 122,000 fought, with 624 to 640 guns', men: 122000 },
+    },
+    losses: {
+      france: { total: '28,000 to 42,000' },
+      allies: { total: '40,000 to 53,000' },
+    },
+    note: 'Some seventy generals were killed or wounded. Both sides said that they had won.',
+  },
   'marengo-1800': {
     strength: {
       france: { text: '22,000 at first, and 28,000 to 30,000 in the evening, with 33 guns', men: 28000 },

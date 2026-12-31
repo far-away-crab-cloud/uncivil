@@ -80,4 +80,24 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Reserve', 'Malutin', 'a_guard a_guard2 a_guns2', [], { at: { x: 18, y: 8 } }),
     ], { at: { x: 17, y: 8 } }),
   ],
+  'borodino-1812': [
+    army('Grande Armée', 'Napoleon', 'f_guns5', [
+      corps('First Corps', 'Davout', 'f_compans f_compans2 f_dessaix f_friant f_guns3'),
+      corps('Third Corps', 'Ney', 'f_ledru f_razout f_marchand f_guns2'),
+      corps('Fourth Corps', 'Eugène', 'f_delzons f_ornano f_guns1 f_broussier f_morand f_gerard'),
+      corps('Fifth Corps', 'Poniatowski', 'f_krasinski f_zajaczek f_polehorse'),
+      corps('Eighth Corps', 'Junot', 'f_junot f_tharreau', [], { at: { x: 3, y: 9 } }),
+      corps('Cavalry Reserve', 'Murat', 'f_nansouty f_montbrun f_latour f_grouchy f_guns4'),
+    ], { at: { x: 5, y: 8 } }),
+    army('Russian Army', 'Kutuzov', '', [
+      corps('First Army', 'Barclay', 'a_jagers a_eugen a_olsufiev a_tolstoy a_korff a_guns1 a_uvarov a_platov', [
+        corps('Sixth Corps', 'Dokhturov', 'a_likhachev a_kaptsevich a_guns2'),
+      ]),
+      corps('Second Army', 'Bagration', 'a_vorontsov a_neverovsky a_mecklenburg a_guns3 a_sievers a_duka', [
+        corps('Seventh Corps', 'Raevsky', 'a_paskevich a_vasilchikov'),
+      ]),
+      corps('Third Corps', 'Tuchkov', 'a_strogonov a_konovnitsyn a_karpov'),
+      corps('Reserve', 'Lavrov', 'a_guard a_horseguard a_guns4', [], { at: { x: 18, y: 6 } }),
+    ], { at: { x: 16, y: 0 } }),
+  ],
 };
