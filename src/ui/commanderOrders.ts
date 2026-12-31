@@ -1,5 +1,5 @@
 // Show commander orders, for testing: what the head of the computer's army (engine/commander.ts) has told each unit to do, and for
-// whoever has a post of its own from the battle, that. What the whole army is about stands at the top of the map. The rest has a tick box each (ORDER_PARTS in
+// whoever has a post of its own from the battle, that. What the whole army is about stands in the bar under the map, or at the top of a map that leaves none. The rest has a tick box each (ORDER_PARTS in
 // orderWords.ts): a word on the unit, a line to the place it is about, and a red arrow to the enemy it attacks this turn.
 
 import type * as Phaser from 'phaser';
@@ -7,7 +7,7 @@ import type { GameState, Point, Side } from '../engine/types';
 import { centerX, centerY } from './draw';
 import { groupSpans, marksOf, shownOf, underUnit } from './orderWords';
 import { getOrderPart } from './settings';
-import { lettering, MAP_X, MAP_Y, TILE } from './theme';
+import { GAME_H, lettering, MAP_X, MAP_Y, TILE } from './theme';
 
 /** An arrow from a unit to the enemy it attacks, short of both of them. */
 export function aim(g: Phaser.GameObjects.Graphics, a: Point, b: Point): void {
@@ -47,13 +47,19 @@ export function course(g: Phaser.GameObjects.Graphics, a: Point, b: Point, waits
     }
 }
 
-/** The room that the button for the key takes at the top left of the map. */
+/** The room that the button for the key takes, to the left of the line. */
 export const KEY_ROOM = 72;
 
-/** A piece of the line at the top that lights up its units, and which part of the line it belongs to. */
+/** Where the bar under a map of this many rows begins, if it has room for the line and what he thinks. Most maps go down to the edge of the screen. */
+export const barUnder = (rows: number): number | null => {
+  const foot = MAP_Y + rows * TILE;
+  return GAME_H - foot >= 50 ? foot : null;
+};
+
+/** A piece of the line that lights up its units, and which part of the line it belongs to. */
 export interface OrderSpot { x: number; y: number; w: number; h: number; says: string }
 
-/** The part of the line under this place on the map, if any. */
+/** The part of the line under this place, if any. */
 export const spotAt = (spots: readonly OrderSpot[], at: Point | null): string | undefined => at ? spots.find((s) => at.x >= s.x && at.x < s.x + s.w && at.y >= s.y && at.y < s.y + s.h)?.says : undefined;
 
 /** Around a unit that the part of the line under the pointer speaks of. */
@@ -63,15 +69,23 @@ function frame(g: Phaser.GameObjects.Graphics, a: Point): void {
 }
 
 /**
- * Draw the orders of this side afresh in `layer`. Returns how far down from the top of the map the line about the whole army comes (other words keep below it),
- * and where its parts are. The units of the one at `at`, where the pointer is, are framed, with their order, its line and their target, whatever boxes are ticked.
+ * Draw the orders of this side afresh: the line about the whole army on `plate`, the rest over the map in `layer`. Returns how far down from the top of the map
+ * the line comes (other words keep below it; 0 when it is in the bar under the map), and where its parts are. The units of the one at `at`, where the pointer is, are framed, with their order, its line and their target, whatever boxes are ticked.
  */
-export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, state: GameState, side: Side, foe = false, at: Point | null = null): { to: number; spots: OrderSpot[] } {
+export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, plate: Phaser.GameObjects.Container, state: GameState, side: Side, foe = false, at: Point | null = null): { to: number; spots: OrderSpot[] } {
   layer.removeAll(true);
+  plate.removeAll(true);
   const orders = marksOf(state, side, foe);
   if (!orders) return { to: 0, spots: [] };
   // on a plate, over the words of the units in the top row
-  const line = scene.add.text(MAP_X + KEY_ROOM + 12, MAP_Y + 6, orders.line, { ...lettering(16, 'bold'), color: '#fff2c0' }).setWordWrapWidth(state.scenario.width * TILE - KEY_ROOM - 48);
+  const line = scene.add.text(MAP_X + KEY_ROOM + 12, 0, orders.line, { ...lettering(16, 'bold'), color: '#fff2c0' }).setWordWrapWidth(state.scenario.width * TILE - KEY_ROOM - 48);
+  // and what he thinks the other side is doing, in a row of its own
+  const thinks = orders.thinks ? scene.add.text(line.x, 0, orders.thinks, { ...lettering(16, 'bold'), color: '#bfe9ff' }).setWordWrapWidth(state.scenario.width * TILE - KEY_ROOM - 48) : null;
+  const [across, down] = [Math.max(line.width, thinks?.width ?? 0), line.height + (thinks?.height ?? 0)];
+  // in the bar, or over the foot of the map for as much as does not fit; the last pixels are the thin line of a replay's bar
+  const bar = barUnder(state.scenario.height);
+  line.y = bar === null ? MAP_Y + 6 : Math.min(bar + 7, GAME_H - 10 - down);
+  thinks?.setY(line.y + line.height);
   const rows = line.getWrappedText();
   const high = line.height / rows.length;
   line.style.syncFont(line.canvas, line.context);
@@ -95,9 +109,6 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
   // a line under each part that can be pointed at, a thick one under the one that is
   const under = scene.add.graphics();
   for (const s of spots) under.lineStyle(s.says === lit ? 3 : 1, s.says === lit ? 0xffd24a : 0xfff2c0, s.says === lit ? 1 : 0.6).lineBetween(s.x, s.y + s.h - 1, s.x + s.w, s.y + s.h - 1);
-  // and what he thinks the other side is doing, in a row of its own
-  const thinks = orders.thinks ? scene.add.text(line.x, line.y + line.height, orders.thinks, { ...lettering(16, 'bold'), color: '#bfe9ff' }).setWordWrapWidth(state.scenario.width * TILE - KEY_ROOM - 48) : null;
-  const [across, down] = [Math.max(line.width, thinks?.width ?? 0), line.height + (thinks?.height ?? 0)];
-  layer.add([scene.add.rectangle(line.x - 8, MAP_Y + 2, across + 16, down + 8, 0x101c44, 0.85).setOrigin(0), under, line, ...(thinks ? [thinks] : [])]);
-  return { to: down + 12, spots };
+  plate.add([scene.add.rectangle(line.x - 8, line.y - 4, across + 16, down + 8, 0x101c44, 0.85).setOrigin(0), under, line, ...(thinks ? [thinks] : [])]);
+  return { to: bar === null ? down + 12 : 0, spots };
 }

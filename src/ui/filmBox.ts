@@ -1,6 +1,7 @@
 // Save as video, on the Replays screen: a box to choose what the video shows, and then how far along it is.
 // Like the list of changes it is a web page box over the game.
 
+import { wanted } from './phoneSize';
 import type { Replay } from '../replay';
 import { add, openBox } from './pageBox';
 import type { FilmNews, FilmOptions } from './film';
@@ -137,7 +138,7 @@ export function askFilm(replay: Replay, title: string): Promise<FilmOptions | nu
     tick(show, 'A title at the start', 'title');
     tick(show, 'The side panel', 'panel');
     tick(show, 'The eval bar', 'evalBar');
-    if (replay.orders) tick(show, "The computer commander's orders", 'orders');
+    if (replay.orders && !wanted()) tick(show, "The computer commander's orders", 'orders');
     tick(show, 'The battle summary at the end', 'summary');
     tick(show, "The game's web address", 'address');
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Design, GameState } from '../src/engine/types';
 import { TASKS } from '../src/replay';
 import { groupSpans, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, orderParts, orderWord, shownOf, WORDS_KEY } from '../src/ui/orderWords';
-import { getOrderPart, setOrderPart } from '../src/ui/settings';
+import { getOrderPart, setCommanderOrders, setOrderPart } from '../src/ui/settings';
 
 describe('The key to the orders', () => {
   const known = WORDS_KEY.map(([word]) => word);
@@ -30,16 +30,20 @@ describe('The boxes under Show commander orders', () => {
   const mark = (word: string) => ({ unit: { x: 1, y: 1 }, word, to, next, target }) as unknown as Mark;
   const only = (...parts: OrderPart[]) => (part: OrderPart) => parts.includes(part);
 
-  it('are one for each kind of line and one for the words, all off at first', () => {
+  it('are one for each kind of line and one for the words, all ticked at first', () => {
     expect(ORDER_PARTS.map((p) => p.part)).toEqual([...LINES_KEY.map((l) => l.kind), 'words']);
-    expect(ORDER_PARTS.filter((p) => getOrderPart(p.part))).toEqual([]);
+    expect(ORDER_PARTS.every((p) => getOrderPart(p.part))).toBe(true);
   });
 
-  it('turn on by themselves', () => {
-    setOrderPart('next', true);
-    expect(ORDER_PARTS.filter((p) => getOrderPart(p.part)).map((p) => p.part)).toEqual(['next']);
+  it('turn off by themselves, and are all ticked again when the orders are turned on', () => {
+    const ticked = () => ORDER_PARTS.map((p) => p.part).filter(getOrderPart);
     setOrderPart('next', false);
-    expect(getOrderPart('next')).toBe(false);
+    expect(ticked()).toEqual(['goes', 'waits', 'attacks', 'words']);
+    setCommanderOrders(false);
+    expect(ticked()).toHaveLength(4);
+    setCommanderOrders(true);
+    expect(ticked()).toHaveLength(5);
+    setCommanderOrders(false);
   });
 
   it('show their own marks and no others', () => {

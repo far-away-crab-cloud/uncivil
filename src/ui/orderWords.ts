@@ -33,7 +33,7 @@ export const LINES_KEY: readonly { kind: LineKind; says: string }[] = [
   { kind: 'attacks', says: 'Red arrow: the enemy that the unit attacks this turn.' },
 ];
 
-/** What can be shown of the orders on the map, besides the line at the top: a tick box each, under Show commander orders. */
+/** What can be shown of the orders on the map, besides the line about the whole army: a tick box each, under Show commander orders. */
 export type OrderPart = LineKind | 'words';
 
 export const ORDER_PARTS: readonly { part: OrderPart; name: string; help: string }[] = [
@@ -41,7 +41,7 @@ export const ORDER_PARTS: readonly { part: OrderPart; name: string; help: string
   { part: 'waits', name: 'Waiting lines', help: 'A dashed pale line from each unit that waits or stays near its post (Assemble, Hold and Reserve) to the place its order is about.' },
   { part: 'next', name: 'Next moves', help: 'A blue line and a ring: about where each unit that assembles moves next turn.' },
   { part: 'attacks', name: 'Attack arrows', help: 'A red arrow from each unit to the enemy it attacks this turn.' },
-  { part: 'words', name: 'Order on each unit', help: 'The order of each unit in a word or two under it, such as Take, Hold or Flank. Key, at the top left of the map, says what each word means.' },
+  { part: 'words', name: 'Order on each unit', help: 'The order of each unit in a word or two under it, such as Take, Hold or Flank. Key, beside the line about the whole army, says what each word means.' },
 ];
 
 /** Whether the line from a unit to its place is dashed. */
