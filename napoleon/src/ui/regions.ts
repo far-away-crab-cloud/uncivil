@@ -1,4 +1,4 @@
-// The map of the campaign screen, drawn by napoleon/art/build_art.py, which prints these edges: change them there.
+// The map of the campaign screen, drawn by game/art/maps/build_maps.py, which has these edges too: change them in both.
 
 /** From Lisbon to Moscow, and south to Cairo: every battle of these wars that is built or planned. */
 const EMPIRE = { west: -10.0, east: 46.0, south: 28.5, north: 59.0, url: new URL('../assets/campaign/map-empire.png', import.meta.url).href };

@@ -45,3 +45,12 @@ export function plansOnTimeline(side: Side): { plan: Plan; own: boolean }[] {
   const theirs = plansFor(otherSide(side)).filter((p) => !mine.includes(p));
   return [...mine.map((plan) => ({ plan, own: true })), ...theirs.map((plan) => ({ plan, own: false }))];
 }
+
+/**
+ * Which of the years are named over the timeline, by their place in the list: all of them if there is room, otherwise every second, fifth, tenth
+ * and so on, in round numbers. `each` is how wide a year is, and `wide` what the longest name needs.
+ */
+export function namedYears(years: readonly string[], each: number, wide: number): number[] {
+  const step = [1, 2, 5, 10, 20, 50, 100].find((s) => s * each >= wide) ?? 200;
+  return years.flatMap((year, i) => (parseInt(year, 10) % step ? [] : [i]));
+}

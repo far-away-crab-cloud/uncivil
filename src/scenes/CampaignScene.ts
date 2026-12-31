@@ -2,7 +2,6 @@ import { PAPER_LOOK } from '@setting/ui/paperLook';
 import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
-import { getAdvanced, watchRules } from '../ui/settings';
 import { battlesOf, calendarNote, campaignEdge, campaignOf, campaignRule, endCampaign, getCampaign, inMarch, lastFought, lockedBy, marching, nextPlan, planSide, LOSS_POINTS, nextBattle, openBattles, pointsFor, qualityIn, theaterOf, standing, veteransIn, victories, warSoFar, warStep, WIN_POINTS, type Campaign } from '../campaign';
 import { battleById } from '@setting/scenario';
 import { lineageName, qualityName, stepGives } from '../engine/veterans';
@@ -200,8 +199,7 @@ export class CampaignScene extends Phaser.Scene {
   }
 
   /** The campaign's battles by name, to tap instead of the marks on the map: as many as there is room for, around the one that is open. */
-  private rollOf(markers: MapMarker[], box: { x: number; y: number; w: number; h: number }, shown: string, { cols, high, size } = { cols: 2, high: 78, size: 21 }) {
-    const all = getAdvanced().includes('allbattles') ? markers : markers.filter((m) => m.state !== 'closed');
+  private rollOf(all: MapMarker[], box: { x: number; y: number; w: number; h: number }, shown: string, { cols, high, size } = { cols: 2, high: 78, size: 21 }) {
     const gap = Math.round(high / 10);
     const rows = Math.max(1, Math.min(Math.ceil(all.length / cols), Math.floor(box.h / (high * 0.85))));
     const rowH = Math.min(high, box.h / rows);
@@ -435,8 +433,7 @@ export class CampaignScene extends Phaser.Scene {
       const w = phone.w - side - 30;
       const mw = Math.round(MAP_W * zoom);
       // a tablet is higher than the map and the names of the battles so far: the map gets what is left over
-      const listed = getAdvanced().includes('allbattles') ? battlesOf(c).length : battlesOf(c).filter((b) => c.results[b.id] || open.includes(b)).length;
-      high = mapHeight(PHONE_BOTTOM - PHONE_TOP - 58, listed, zoom);
+      high = mapHeight(PHONE_BOTTOM - PHONE_TOP - 58, battlesOf(c).length, zoom);
       const mh = Math.round(high * zoom);
       panel(this, x, PHONE_TOP, w, PHONE_BOTTOM - PHONE_TOP);
       foot = PHONE_TOP + 10 + mh + 48;
@@ -471,32 +468,15 @@ export class CampaignScene extends Phaser.Scene {
     // the way from battle to battle in each theater, in the order they were fought
     const routes = (['East', 'West'] as const).map((t) => c.order.filter((id) => theaterOf(battlesOf(c).find((b) => b.id === id)!) === t));
     const area = { key: `${c.plan}:${c.order.length}:${next.id}`, ids: planOf(c.plan).battles, map: planOf(c.plan).map };
-    // without Show all campaign battles, only those fought and those that can be fought next; redrawn when it changes
-    let onMap: Phaser.GameObjects.GameObject[] = [];
-    const drawMap = () => {
-      for (const o of onMap) o.destroy();
-      const all = getAdvanced().includes('allbattles');
-      const some = markers.filter((m) => all || m.state !== 'closed');
-      onMap = this.lens ? drawWarMap(this, 0, FAR, some, routes, this.lens, area, high) : drawWarMap(this, mapBox.x + 14, mapBox.y + 14, some, routes, undefined, area);
-    };
-    drawMap();
+    // every battle of the campaign, with those still to come in gray
+    if (this.lens) drawWarMap(this, 0, FAR, markers, routes, this.lens, area, high);
+    else drawWarMap(this, mapBox.x + 14, mapBox.y + 14, markers, routes, undefined, area);
     if (roll) this.rollOf(markers, roll, shown.id, roll.h < 130 ? { cols: 3, high: 78, size: 19 } : undefined);
-    let listed: Phaser.GameObjects.Container | null = null;
-    const list = () => {
-      if (phone) return;
-      listed?.destroy();
+    if (!phone) {
       const y = mapBox.y + mapBox.h + 6;
-      listed = together(this, () => {
-        panel(this, mapBox.x, y, mapBox.w, GAME_H - 74 - y);
-        this.rollOf(markers, { x: mapBox.x + 16, y: y + 12, w: mapBox.w - 32, h: GAME_H - 74 - y - 20 }, shown.id, { cols: 3, high: 35, size: 15 });
-      });
-    };
-    list();
-    const unwatch = watchRules(() => {
-      drawMap();
-      list();
-    });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, unwatch);
+      panel(this, mapBox.x, y, mapBox.w, GAME_H - 74 - y);
+      this.rollOf(markers, { x: mapBox.x + 16, y: y + 12, w: mapBox.w - 32, h: GAME_H - 74 - y - 20 }, shown.id, { cols: 3, high: 35, size: 15 });
+    }
     // the key under the map
     let kx = phone ? phone.left + 44 : mapBox.x + 30;
     const ky = phone ? foot - 24 : mapBox.y + mapBox.h - 26;
@@ -731,9 +711,9 @@ export class CampaignScene extends Phaser.Scene {
       } else if (note) list!.add(this.text(cols[1] + cells[1].width + 6, y, note, 12, GREY, 'italic').setOrigin(0, 0.5));
       list!.add(this.linkToPaper(c, b, x + 22, y - rowH / 2, right - x - 22, rowH));
     };
-    // those not fought yet, as far as the map has them
+    // those not fought yet
     const open = soFar ? openBattles(c) : [];
-    const waiting = soFar ? mine.filter((b) => !c.results[b.id] && (open.includes(b) || getAdvanced().includes('allbattles'))) : [];
+    const waiting = soFar ? mine.filter((b) => !c.results[b.id]) : [];
     let top = 0;
     const showRows = (from: number) => {
       top = from;

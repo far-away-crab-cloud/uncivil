@@ -1,4 +1,4 @@
-// The map of the campaign screen, drawn by crusades/art/build_art.py, which has these edges as KINGDOM and COUNTRY: change them there.
+// The map of the campaign screen, drawn by game/art/maps/build_maps.py, which has these edges too: change them in both.
 
 /** From Tripoli to Gaza, and from the sea to the desert: every battle of these wars that is built or planned. */
 const KINGDOM = { west: 32.3, east: 38.27, south: 30.9, north: 34.23, url: new URL('../assets/campaign/map-kingdom.png', import.meta.url).href };

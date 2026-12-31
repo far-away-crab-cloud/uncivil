@@ -2,7 +2,8 @@
 
 - **Soldiers, portraits, the two kings of the main menu, the soldiers and people of Rome and Carthage, the victory and defeat pictures, the standards, the buildings on the map and the ships and siege engines, and the pictures of the places** were made with PixelLab for this game. The raw pictures are in `macedon/art/pixellab/`, and `macedon/art/build_art.py` cuts them into the sheets here.
 - **Nobody knows what most of these people looked like.** Alexander is drawn after the ancient portraits of him in a general way; the others are invented faces.
-- **The flags, the medals, the map, the logo, the stripes and the narrator's notices** are drawn by `macedon/art/build_art.py`.
+- **The flags, the medals, the logo, the stripes and the narrator's notices** are drawn by `macedon/art/build_art.py`.
+- **The maps of the campaigns,** `campaign/map-*.png` and `campaign/country.png`, are drawn by `game/art/maps/build_maps.py`. Coasts, lakes and rivers come from [Natural Earth](https://www.naturalearthdata.com/), which is in the public domain, and heights from [ETOPO1](https://www.ncei.noaa.gov/products/etopo-global-relief-model) of the U.S. National Oceanic and Atmospheric Administration, which is free to use. Coasts and rivers are today's, without the reservoirs and canals, but the Aral Sea is as large as it was until the 1960s.
 - **The sounds of an attack** (the clash of spears and shields, cavalry riding into a line, a flight of arrows) were made with ElevenLabs for this game: `macedon/art/sounds.ts` has the words they were asked for with. Every other sound is made by the engine as it plays.
 - **The pictures on the scrolls** are details of the Alexander Mosaic of Pompeii, old prints and paintings of the battles of Alexander and of the war with Hannibal, and Ernst Haeckel's crab, all in the public domain: `papers/CREDITS.md` has each one's source.
 - **The helmet on the buttons** was made with PixelLab: `macedon/art/pixellab/icons/helmet.txt`.

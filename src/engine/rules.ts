@@ -328,12 +328,6 @@ export const ADVANCED_RULES = [
     help: "After each battle, generals who fight in more than one are judged on whether their side won and whether their own units gave more than they took. Do well and they are promoted: their units deal 10% more damage. Do badly and they are relieved, losing any famous bonus.",
   },
   {
-    id: 'allbattles',
-    name: 'Show all campaign battles',
-    campaign: true,
-    help: "The campaign map shows every battle of the war from the start, with the ones still to come in gray. Off, it shows only the battles already fought and those you can fight next. It can be changed at any time, even during a campaign.",
-  },
-  {
     id: 'unlocked',
     name: 'Unlock all campaigns',
     campaign: true,
@@ -379,7 +373,7 @@ export const hasRule = (state: GameState, rule: AdvancedRule): boolean => (!stat
 export const VIEW_RULES: readonly AdvancedRule[] = ['evalbar'];
 
 /** Settings among the rules that may change at any time: always read from the options, never kept by a campaign. */
-export const LOOSE_RULES: readonly AdvancedRule[] = ['allbattles', 'unlocked'];
+export const LOOSE_RULES: readonly AdvancedRule[] = ['unlocked'];
 
 /** Rules for campaigns only. A single battle ignores them. */
 export const CAMPAIGN_RULES: readonly AdvancedRule[] = ADVANCED_RULES.filter((r) => 'campaign' in r).map((r) => r.id);

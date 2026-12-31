@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.67.2
+
+- **Every battle of a campaign is on its map from the start,** with those still to come in gray. The option Show all campaign battles is gone.
+- **New campaign maps for Alexander, Rome and Carthage, the Crusades and Napoleon,** with the real coasts, rivers, mountains and deserts.
+
 ## 2.67.0
 
 - **New battle: Waterloo, 1815.** The French have until dark to take La Haye Sainte and the crossroads behind Wellington's ridge, and the Prussians are on their way. With the British and the Prussians come redcoats, Foot Guards, Highlanders and the Union Brigade.

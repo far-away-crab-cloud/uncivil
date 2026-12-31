@@ -1,4 +1,4 @@
-// The maps of the campaign screen, drawn by macedon/art/build_art.py, which prints these edges: change them there.
+// The maps of the campaign screen, drawn by game/art/maps/build_maps.py, which has these edges too: change them in both.
 
 /** The maps, and what part of the world each shows, in degrees. */
 const ASSYRIA = { west: 37.5, east: 49.5, south: 32.27, north: 37.73, url: new URL('../assets/campaign/map-assyria.png', import.meta.url).href };
