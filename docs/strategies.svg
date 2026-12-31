@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 682 445" width="682" height="445" font-family="system-ui, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">
+<rect width="682" height="445" fill="#fff"/>
+<text x="30" y="15.5" font-weight="bold">Strategy</text>
+<text x="256" y="15.5" text-anchor="middle" font-weight="bold">1</text>
+<text x="288" y="15.5" text-anchor="middle" font-weight="bold">2</text>
+<text x="320" y="15.5" text-anchor="middle" font-weight="bold">3</text>
+<text x="352" y="15.5" text-anchor="middle" font-weight="bold">4</text>
+<text x="384" y="15.5" text-anchor="middle" font-weight="bold">5</text>
+<text x="416" y="15.5" text-anchor="middle" font-weight="bold">6</text>
+<text x="448" y="15.5" text-anchor="middle" font-weight="bold">7</text>
+<text x="480" y="15.5" text-anchor="middle" font-weight="bold">8</text>
+<text x="512" y="15.5" text-anchor="middle" font-weight="bold">9</text>
+<text x="544" y="15.5" text-anchor="middle" font-weight="bold">10</text>
+<text x="576" y="15.5" text-anchor="middle" font-weight="bold">11</text>
+<text x="608" y="15.5" text-anchor="middle" font-weight="bold">12</text>
+<text x="653" y="15.5" text-anchor="middle" font-weight="bold">Avg.</text>
+<text x="12" y="37.5" text-anchor="middle">1</text>
+<text x="30" y="37.5">counterstroke <tspan fill="#6e7781" font-size="11">defense</tspan></text>
+<rect x="240" y="22" width="32" height="22" fill="#ffffff" stroke="#fff"/><text x="256" y="37.5" text-anchor="middle">–</text>
+<rect x="272" y="22" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="288" y="37.5" text-anchor="middle">D</text>
+<rect x="304" y="22" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="320" y="37.5" text-anchor="middle">D</text>
+<rect x="336" y="22" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="352" y="37.5" text-anchor="middle">D</text>
+<rect x="368" y="22" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="384" y="37.5" text-anchor="middle">D</text>
+<rect x="400" y="22" width="32" height="22" fill="rgb(154,210,165)" stroke="#fff"/><text x="416" y="37.5" text-anchor="middle">7.5</text>
+<rect x="432" y="22" width="32" height="22" fill="rgb(129,199,143)" stroke="#fff"/><text x="448" y="37.5" text-anchor="middle">8.3</text>
+<rect x="464" y="22" width="32" height="22" fill="rgb(113,192,129)" stroke="#fff"/><text x="480" y="37.5" text-anchor="middle">8.8</text>
+<rect x="496" y="22" width="32" height="22" fill="rgb(98,185,115)" stroke="#fff"/><text x="512" y="37.5" text-anchor="middle">9.3</text>
+<rect x="528" y="22" width="32" height="22" fill="rgb(107,189,123)" stroke="#fff"/><text x="544" y="37.5" text-anchor="middle">9.0</text>
+<rect x="560" y="22" width="32" height="22" fill="rgb(76,175,96)" stroke="#fff"/><text x="576" y="37.5" text-anchor="middle">10.0</text>
+<rect x="592" y="22" width="32" height="22" fill="rgb(76,175,96)" stroke="#fff"/><text x="608" y="37.5" text-anchor="middle">10.0</text>
+<rect x="630" y="22" width="46" height="22" fill="rgb(107,189,123)" stroke="#fff"/><text x="653" y="37.5" text-anchor="middle" font-weight="bold">9.0</text>
+<text x="12" y="59.5" text-anchor="middle">2</text>
+<text x="30" y="59.5">double envelopment <tspan fill="#6e7781" font-size="11">defense</tspan></text>
+<rect x="240" y="44" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="256" y="59.5" text-anchor="middle">D</text>
+<rect x="272" y="44" width="32" height="22" fill="#ffffff" stroke="#fff"/><text x="288" y="59.5" text-anchor="middle">–</text>
+<rect x="304" y="44" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="320" y="59.5" text-anchor="middle">D</text>
+<rect x="336" y="44" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="352" y="59.5" text-anchor="middle">D</text>
+<rect x="368" y="44" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="384" y="59.5" text-anchor="middle">D</text>
+<rect x="400" y="44" width="32" height="22" fill="rgb(138,203,151)" stroke="#fff"/><text x="416" y="59.5" text-anchor="middle">8.0</text>
+<rect x="432" y="44" width="32" height="22" fill="rgb(138,203,151)" stroke="#fff"/><text x="448" y="59.5" text-anchor="middle">8.0</text>
+<rect x="464" y="44" width="32" height="22" fill="rgb(107,189,123)" stroke="#fff"/><text x="480" y="59.5" text-anchor="middle">9.0</text>
+<rect x="496" y="44" width="32" height="22" fill="rgb(107,189,123)" stroke="#fff"/><text x="512" y="59.5" text-anchor="middle">9.0</text>
+<rect x="528" y="44" width="32" height="22" fill="rgb(107,189,123)" stroke="#fff"/><text x="544" y="59.5" text-anchor="middle">9.0</text>
+<rect x="560" y="44" width="32" height="22" fill="rgb(82,178,101)" stroke="#fff"/><text x="576" y="59.5" text-anchor="middle">9.8</text>
+<rect x="592" y="44" width="32" height="22" fill="rgb(82,178,101)" stroke="#fff"/><text x="608" y="59.5" text-anchor="middle">9.8</text>
+<rect x="630" y="44" width="46" height="22" fill="rgb(110,190,126)" stroke="#fff"/><text x="653" y="59.5" text-anchor="middle" font-weight="bold">8.9</text>
+<text x="12" y="81.5" text-anchor="middle">3</text>
+<text x="30" y="81.5">reserve behind the wing <tspan fill="#6e7781" font-size="11">defense</tspan></text>
+<rect x="240" y="66" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="256" y="81.5" text-anchor="middle">D</text>
+<rect x="272" y="66" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="288" y="81.5" text-anchor="middle">D</text>
+<rect x="304" y="66" width="32" height="22" fill="#ffffff" stroke="#fff"/><text x="320" y="81.5" text-anchor="middle">–</text>
+<rect x="336" y="66" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="352" y="81.5" text-anchor="middle">D</text>
+<rect x="368" y="66" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="384" y="81.5" text-anchor="middle">D</text>
+<rect x="400" y="66" width="32" height="22" fill="rgb(154,210,165)" stroke="#fff"/><text x="416" y="81.5" text-anchor="middle">7.5</text>
+<rect x="432" y="66" width="32" height="22" fill="rgb(154,210,165)" stroke="#fff"/><text x="448" y="81.5" text-anchor="middle">7.5</text>
+<rect x="464" y="66" width="32" height="22" fill="rgb(154,210,165)" stroke="#fff"/><text x="480" y="81.5" text-anchor="middle">7.5</text>
+<rect x="496" y="66" width="32" height="22" fill="rgb(92,182,110)" stroke="#fff"/><text x="512" y="81.5" text-anchor="middle">9.5</text>
+<rect x="528" y="66" width="32" height="22" fill="rgb(170,217,178)" stroke="#fff"/><text x="544" y="81.5" text-anchor="middle">7.0</text>
+<rect x="560" y="66" width="32" height="22" fill="rgb(76,175,96)" stroke="#fff"/><text x="576" y="81.5" text-anchor="middle">10.0</text>
+<rect x="592" y="66" width="32" height="22" fill="rgb(107,189,123)" stroke="#fff"/><text x="608" y="81.5" text-anchor="middle">9.0</text>
+<rect x="630" y="66" width="46" height="22" fill="rgb(129,199,143)" stroke="#fff"/><text x="653" y="81.5" text-anchor="middle" font-weight="bold">8.3</text>
+<text x="12" y="103.5" text-anchor="middle">4</text>
+<text x="30" y="103.5">wait behind the crest <tspan fill="#6e7781" font-size="11">defense</tspan></text>
+<rect x="240" y="88" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="256" y="103.5" text-anchor="middle">D</text>
+<rect x="272" y="88" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="288" y="103.5" text-anchor="middle">D</text>
+<rect x="304" y="88" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="320" y="103.5" text-anchor="middle">D</text>
+<rect x="336" y="88" width="32" height="22" fill="#ffffff" stroke="#fff"/><text x="352" y="103.5" text-anchor="middle">–</text>
+<rect x="368" y="88" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="384" y="103.5" text-anchor="middle">D</text>
+<rect x="400" y="88" width="32" height="22" fill="rgb(234,121,111)" stroke="#fff"/><text x="416" y="103.5" text-anchor="middle">1.0</text>
+<rect x="432" y="88" width="32" height="22" fill="rgb(154,210,165)" stroke="#fff"/><text x="448" y="103.5" text-anchor="middle">7.5</text>
+<rect x="464" y="88" width="32" height="22" fill="rgb(185,224,192)" stroke="#fff"/><text x="480" y="103.5" text-anchor="middle">6.5</text>
+<rect x="496" y="88" width="32" height="22" fill="rgb(154,210,165)" stroke="#fff"/><text x="512" y="103.5" text-anchor="middle">7.5</text>
+<rect x="528" y="88" width="32" height="22" fill="rgb(185,224,192)" stroke="#fff"/><text x="544" y="103.5" text-anchor="middle">6.5</text>
+<rect x="560" y="88" width="32" height="22" fill="rgb(107,189,123)" stroke="#fff"/><text x="576" y="103.5" text-anchor="middle">9.0</text>
+<rect x="592" y="88" width="32" height="22" fill="rgb(92,182,110)" stroke="#fff"/><text x="608" y="103.5" text-anchor="middle">9.5</text>
+<rect x="630" y="88" width="46" height="22" fill="rgb(176,220,184)" stroke="#fff"/><text x="653" y="103.5" text-anchor="middle" font-weight="bold">6.8</text>
+<text x="12" y="125.5" text-anchor="middle">5</text>
+<text x="30" y="125.5">mobile defense <tspan fill="#6e7781" font-size="11">defense</tspan></text>
+<rect x="240" y="110" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="256" y="125.5" text-anchor="middle">D</text>
+<rect x="272" y="110" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="288" y="125.5" text-anchor="middle">D</text>
+<rect x="304" y="110" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="320" y="125.5" text-anchor="middle">D</text>
+<rect x="336" y="110" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="352" y="125.5" text-anchor="middle">D</text>
+<rect x="368" y="110" width="32" height="22" fill="#ffffff" stroke="#fff"/><text x="384" y="125.5" text-anchor="middle">–</text>
+<rect x="400" y="110" width="32" height="22" fill="rgb(223,241,225)" stroke="#fff"/><text x="416" y="125.5" text-anchor="middle">5.3</text>
+<rect x="432" y="110" width="32" height="22" fill="rgb(251,222,219)" stroke="#fff"/><text x="448" y="125.5" text-anchor="middle">4.5</text>
+<rect x="464" y="110" width="32" height="22" fill="rgb(246,193,188)" stroke="#fff"/><text x="480" y="125.5" text-anchor="middle">3.5</text>
+<rect x="496" y="110" width="32" height="22" fill="rgb(223,241,225)" stroke="#fff"/><text x="512" y="125.5" text-anchor="middle">5.3</text>
+<rect x="528" y="110" width="32" height="22" fill="rgb(223,241,225)" stroke="#fff"/><text x="544" y="125.5" text-anchor="middle">5.3</text>
+<rect x="560" y="110" width="32" height="22" fill="rgb(113,192,129)" stroke="#fff"/><text x="576" y="125.5" text-anchor="middle">8.8</text>
+<rect x="592" y="110" width="32" height="22" fill="rgb(145,206,156)" stroke="#fff"/><text x="608" y="125.5" text-anchor="middle">7.8</text>
+<rect x="630" y="110" width="46" height="22" fill="rgb(207,234,211)" stroke="#fff"/><text x="653" y="125.5" text-anchor="middle" font-weight="bold">5.8</text>
+<text x="12" y="147.5" text-anchor="middle">6</text>
+<text x="30" y="147.5">oblique order</text>
+<rect x="240" y="132" width="32" height="22" fill="rgb(241,164,157)" stroke="#fff"/><text x="256" y="147.5" text-anchor="middle">2.5</text>
+<rect x="272" y="132" width="32" height="22" fill="rgb(239,150,142)" stroke="#fff"/><text x="288" y="147.5" text-anchor="middle">2.0</text>
+<rect x="304" y="132" width="32" height="22" fill="rgb(241,164,157)" stroke="#fff"/><text x="320" y="147.5" text-anchor="middle">2.5</text>
+<rect x="336" y="132" width="32" height="22" fill="rgb(107,189,123)" stroke="#fff"/><text x="352" y="147.5" text-anchor="middle">9.0</text>
+<rect x="368" y="132" width="32" height="22" fill="rgb(252,230,228)" stroke="#fff"/><text x="384" y="147.5" text-anchor="middle">4.8</text>
+<rect x="400" y="132" width="32" height="22" fill="#ffffff" stroke="#fff"/><text x="416" y="147.5" text-anchor="middle">–</text>
+<rect x="432" y="132" width="32" height="22" fill="rgb(232,245,233)" stroke="#fff"/><text x="448" y="147.5" text-anchor="middle">5.0</text>
+<rect x="464" y="132" width="32" height="22" fill="rgb(216,238,219)" stroke="#fff"/><text x="480" y="147.5" text-anchor="middle">5.5</text>
+<rect x="496" y="132" width="32" height="22" fill="rgb(232,245,233)" stroke="#fff"/><text x="512" y="147.5" text-anchor="middle">5.0</text>
+<rect x="528" y="132" width="32" height="22" fill="rgb(176,220,184)" stroke="#fff"/><text x="544" y="147.5" text-anchor="middle">6.8</text>
+<rect x="560" y="132" width="32" height="22" fill="rgb(185,224,192)" stroke="#fff"/><text x="576" y="147.5" text-anchor="middle">6.5</text>
+<rect x="592" y="132" width="32" height="22" fill="rgb(98,185,115)" stroke="#fff"/><text x="608" y="147.5" text-anchor="middle">9.3</text>
+<rect x="630" y="132" width="46" height="22" fill="rgb(223,241,225)" stroke="#fff"/><text x="653" y="147.5" text-anchor="middle" font-weight="bold">5.3</text>
+<text x="12" y="169.5" text-anchor="middle">7</text>
+<text x="30" y="169.5">cavalry takes the guns</text>
+<rect x="240" y="154" width="32" height="22" fill="rgb(238,144,135)" stroke="#fff"/><text x="256" y="169.5" text-anchor="middle">1.8</text>
+<rect x="272" y="154" width="32" height="22" fill="rgb(239,150,142)" stroke="#fff"/><text x="288" y="169.5" text-anchor="middle">2.0</text>
+<rect x="304" y="154" width="32" height="22" fill="rgb(241,164,157)" stroke="#fff"/><text x="320" y="169.5" text-anchor="middle">2.5</text>
+<rect x="336" y="154" width="32" height="22" fill="rgb(241,164,157)" stroke="#fff"/><text x="352" y="169.5" text-anchor="middle">2.5</text>
+<rect x="368" y="154" width="32" height="22" fill="rgb(216,238,219)" stroke="#fff"/><text x="384" y="169.5" text-anchor="middle">5.5</text>
+<rect x="400" y="154" width="32" height="22" fill="rgb(232,245,233)" stroke="#fff"/><text x="416" y="169.5" text-anchor="middle">5.0</text>
+<rect x="432" y="154" width="32" height="22" fill="#ffffff" stroke="#fff"/><text x="448" y="169.5" text-anchor="middle">–</text>
+<rect x="464" y="154" width="32" height="22" fill="rgb(191,227,197)" stroke="#fff"/><text x="480" y="169.5" text-anchor="middle">6.3</text>
+<rect x="496" y="154" width="32" height="22" fill="rgb(223,241,225)" stroke="#fff"/><text x="512" y="169.5" text-anchor="middle">5.3</text>
+<rect x="528" y="154" width="32" height="22" fill="rgb(191,227,197)" stroke="#fff"/><text x="544" y="169.5" text-anchor="middle">6.3</text>
+<rect x="560" y="154" width="32" height="22" fill="rgb(154,210,165)" stroke="#fff"/><text x="576" y="169.5" text-anchor="middle">7.5</text>
+<rect x="592" y="154" width="32" height="22" fill="rgb(98,185,115)" stroke="#fff"/><text x="608" y="169.5" text-anchor="middle">9.3</text>
+<rect x="630" y="154" width="46" height="22" fill="rgb(253,233,231)" stroke="#fff"/><text x="653" y="169.5" text-anchor="middle" font-weight="bold">4.9</text>
+<text x="12" y="191.5" text-anchor="middle">8</text>
+<text x="30" y="191.5">reconnaissance in force</text>
+<rect x="240" y="176" width="32" height="22" fill="rgb(235,129,120)" stroke="#fff"/><text x="256" y="191.5" text-anchor="middle">1.3</text>
+<rect x="272" y="176" width="32" height="22" fill="rgb(234,121,111)" stroke="#fff"/><text x="288" y="191.5" text-anchor="middle">1.0</text>
+<rect x="304" y="176" width="32" height="22" fill="rgb(241,164,157)" stroke="#fff"/><text x="320" y="191.5" text-anchor="middle">2.5</text>
+<rect x="336" y="176" width="32" height="22" fill="rgb(246,193,188)" stroke="#fff"/><text x="352" y="191.5" text-anchor="middle">3.5</text>
+<rect x="368" y="176" width="32" height="22" fill="rgb(185,224,192)" stroke="#fff"/><text x="384" y="191.5" text-anchor="middle">6.5</text>
+<rect x="400" y="176" width="32" height="22" fill="rgb(251,222,219)" stroke="#fff"/><text x="416" y="191.5" text-anchor="middle">4.5</text>
+<rect x="432" y="176" width="32" height="22" fill="rgb(247,201,197)" stroke="#fff"/><text x="448" y="191.5" text-anchor="middle">3.8</text>
+<rect x="464" y="176" width="32" height="22" fill="#ffffff" stroke="#fff"/><text x="480" y="191.5" text-anchor="middle">–</text>
+<rect x="496" y="176" width="32" height="22" fill="rgb(246,193,188)" stroke="#fff"/><text x="512" y="191.5" text-anchor="middle">3.5</text>
+<rect x="528" y="176" width="32" height="22" fill="rgb(160,213,170)" stroke="#fff"/><text x="544" y="191.5" text-anchor="middle">7.3</text>
+<rect x="560" y="176" width="32" height="22" fill="rgb(170,217,178)" stroke="#fff"/><text x="576" y="191.5" text-anchor="middle">7.0</text>
+<rect x="592" y="176" width="32" height="22" fill="rgb(92,182,110)" stroke="#fff"/><text x="608" y="191.5" text-anchor="middle">9.5</text>
+<rect x="630" y="176" width="46" height="22" fill="rgb(251,224,222)" stroke="#fff"/><text x="653" y="191.5" text-anchor="middle" font-weight="bold">4.6</text>
+<text x="12" y="213.5" text-anchor="middle">9</text>
+<text x="30" y="213.5">no strategy</text>
+<rect x="240" y="198" width="32" height="22" fill="rgb(233,115,105)" stroke="#fff"/><text x="256" y="213.5" text-anchor="middle">0.8</text>
+<rect x="272" y="198" width="32" height="22" fill="rgb(234,121,111)" stroke="#fff"/><text x="288" y="213.5" text-anchor="middle">1.0</text>
+<rect x="304" y="198" width="32" height="22" fill="rgb(231,106,95)" stroke="#fff"/><text x="320" y="213.5" text-anchor="middle">0.5</text>
+<rect x="336" y="198" width="32" height="22" fill="rgb(241,164,157)" stroke="#fff"/><text x="352" y="213.5" text-anchor="middle">2.5</text>
+<rect x="368" y="198" width="32" height="22" fill="rgb(252,230,228)" stroke="#fff"/><text x="384" y="213.5" text-anchor="middle">4.8</text>
+<rect x="400" y="198" width="32" height="22" fill="rgb(232,245,233)" stroke="#fff"/><text x="416" y="213.5" text-anchor="middle">5.0</text>
+<rect x="432" y="198" width="32" height="22" fill="rgb(252,230,228)" stroke="#fff"/><text x="448" y="213.5" text-anchor="middle">4.8</text>
+<rect x="464" y="198" width="32" height="22" fill="rgb(185,224,192)" stroke="#fff"/><text x="480" y="213.5" text-anchor="middle">6.5</text>
+<rect x="496" y="198" width="32" height="22" fill="#ffffff" stroke="#fff"/><text x="512" y="213.5" text-anchor="middle">–</text>
+<rect x="528" y="198" width="32" height="22" fill="rgb(170,217,178)" stroke="#fff"/><text x="544" y="213.5" text-anchor="middle">7.0</text>
+<rect x="560" y="198" width="32" height="22" fill="rgb(170,217,178)" stroke="#fff"/><text x="576" y="213.5" text-anchor="middle">7.0</text>
+<rect x="592" y="198" width="32" height="22" fill="rgb(98,185,115)" stroke="#fff"/><text x="608" y="213.5" text-anchor="middle">9.3</text>
+<rect x="630" y="198" width="46" height="22" fill="rgb(251,222,219)" stroke="#fff"/><text x="653" y="213.5" text-anchor="middle" font-weight="bold">4.5</text>
+<text x="12" y="235.5" text-anchor="middle">10</text>
+<text x="30" y="235.5">draw the defenders off</text>
+<rect x="240" y="220" width="32" height="22" fill="rgb(234,121,111)" stroke="#fff"/><text x="256" y="235.5" text-anchor="middle">1.0</text>
+<rect x="272" y="220" width="32" height="22" fill="rgb(234,121,111)" stroke="#fff"/><text x="288" y="235.5" text-anchor="middle">1.0</text>
+<rect x="304" y="220" width="32" height="22" fill="rgb(243,178,172)" stroke="#fff"/><text x="320" y="235.5" text-anchor="middle">3.0</text>
+<rect x="336" y="220" width="32" height="22" fill="rgb(246,193,188)" stroke="#fff"/><text x="352" y="235.5" text-anchor="middle">3.5</text>
+<rect x="368" y="220" width="32" height="22" fill="rgb(252,230,228)" stroke="#fff"/><text x="384" y="235.5" text-anchor="middle">4.8</text>
+<rect x="400" y="220" width="32" height="22" fill="rgb(245,187,182)" stroke="#fff"/><text x="416" y="235.5" text-anchor="middle">3.3</text>
+<rect x="432" y="220" width="32" height="22" fill="rgb(247,201,197)" stroke="#fff"/><text x="448" y="235.5" text-anchor="middle">3.8</text>
+<rect x="464" y="220" width="32" height="22" fill="rgb(242,173,166)" stroke="#fff"/><text x="480" y="235.5" text-anchor="middle">2.8</text>
+<rect x="496" y="220" width="32" height="22" fill="rgb(243,178,172)" stroke="#fff"/><text x="512" y="235.5" text-anchor="middle">3.0</text>
+<rect x="528" y="220" width="32" height="22" fill="#ffffff" stroke="#fff"/><text x="544" y="235.5" text-anchor="middle">–</text>
+<rect x="560" y="220" width="32" height="22" fill="rgb(207,234,211)" stroke="#fff"/><text x="576" y="235.5" text-anchor="middle">5.8</text>
+<rect x="592" y="220" width="32" height="22" fill="rgb(92,182,110)" stroke="#fff"/><text x="608" y="235.5" text-anchor="middle">9.5</text>
+<rect x="630" y="220" width="46" height="22" fill="rgb(247,201,197)" stroke="#fff"/><text x="653" y="235.5" text-anchor="middle" font-weight="bold">3.8</text>
+<text x="12" y="257.5" text-anchor="middle">11</text>
+<text x="30" y="257.5">break through the middle</text>
+<rect x="240" y="242" width="32" height="22" fill="rgb(229,92,80)" stroke="#fff"/><text x="256" y="257.5" text-anchor="middle">0.0</text>
+<rect x="272" y="242" width="32" height="22" fill="rgb(230,101,89)" stroke="#fff"/><text x="288" y="257.5" text-anchor="middle">0.3</text>
+<rect x="304" y="242" width="32" height="22" fill="rgb(229,92,80)" stroke="#fff"/><text x="320" y="257.5" text-anchor="middle">0.0</text>
+<rect x="336" y="242" width="32" height="22" fill="rgb(234,121,111)" stroke="#fff"/><text x="352" y="257.5" text-anchor="middle">1.0</text>
+<rect x="368" y="242" width="32" height="22" fill="rgb(235,129,120)" stroke="#fff"/><text x="384" y="257.5" text-anchor="middle">1.3</text>
+<rect x="400" y="242" width="32" height="22" fill="rgb(246,193,188)" stroke="#fff"/><text x="416" y="257.5" text-anchor="middle">3.5</text>
+<rect x="432" y="242" width="32" height="22" fill="rgb(241,164,157)" stroke="#fff"/><text x="448" y="257.5" text-anchor="middle">2.5</text>
+<rect x="464" y="242" width="32" height="22" fill="rgb(243,178,172)" stroke="#fff"/><text x="480" y="257.5" text-anchor="middle">3.0</text>
+<rect x="496" y="242" width="32" height="22" fill="rgb(243,178,172)" stroke="#fff"/><text x="512" y="257.5" text-anchor="middle">3.0</text>
+<rect x="528" y="242" width="32" height="22" fill="rgb(250,216,212)" stroke="#fff"/><text x="544" y="257.5" text-anchor="middle">4.3</text>
+<rect x="560" y="242" width="32" height="22" fill="#ffffff" stroke="#fff"/><text x="576" y="257.5" text-anchor="middle">–</text>
+<rect x="592" y="242" width="32" height="22" fill="rgb(246,193,188)" stroke="#fff"/><text x="608" y="257.5" text-anchor="middle">3.5</text>
+<rect x="630" y="242" width="46" height="22" fill="rgb(239,150,142)" stroke="#fff"/><text x="653" y="257.5" text-anchor="middle" font-weight="bold">2.0</text>
+<text x="12" y="279.5" text-anchor="middle">12</text>
+<text x="30" y="279.5">pin and flank</text>
+<rect x="240" y="264" width="32" height="22" fill="rgb(229,92,80)" stroke="#fff"/><text x="256" y="279.5" text-anchor="middle">0.0</text>
+<rect x="272" y="264" width="32" height="22" fill="rgb(230,101,89)" stroke="#fff"/><text x="288" y="279.5" text-anchor="middle">0.3</text>
+<rect x="304" y="264" width="32" height="22" fill="rgb(234,121,111)" stroke="#fff"/><text x="320" y="279.5" text-anchor="middle">1.0</text>
+<rect x="336" y="264" width="32" height="22" fill="rgb(231,106,95)" stroke="#fff"/><text x="352" y="279.5" text-anchor="middle">0.5</text>
+<rect x="368" y="264" width="32" height="22" fill="rgb(240,158,151)" stroke="#fff"/><text x="384" y="279.5" text-anchor="middle">2.3</text>
+<rect x="400" y="264" width="32" height="22" fill="rgb(233,115,105)" stroke="#fff"/><text x="416" y="279.5" text-anchor="middle">0.8</text>
+<rect x="432" y="264" width="32" height="22" fill="rgb(233,115,105)" stroke="#fff"/><text x="448" y="279.5" text-anchor="middle">0.8</text>
+<rect x="464" y="264" width="32" height="22" fill="rgb(231,106,95)" stroke="#fff"/><text x="480" y="279.5" text-anchor="middle">0.5</text>
+<rect x="496" y="264" width="32" height="22" fill="rgb(233,115,105)" stroke="#fff"/><text x="512" y="279.5" text-anchor="middle">0.8</text>
+<rect x="528" y="264" width="32" height="22" fill="rgb(231,106,95)" stroke="#fff"/><text x="544" y="279.5" text-anchor="middle">0.5</text>
+<rect x="560" y="264" width="32" height="22" fill="rgb(185,224,192)" stroke="#fff"/><text x="576" y="279.5" text-anchor="middle">6.5</text>
+<rect x="592" y="264" width="32" height="22" fill="#ffffff" stroke="#fff"/><text x="608" y="279.5" text-anchor="middle">–</text>
+<rect x="630" y="264" width="46" height="22" fill="rgb(235,129,120)" stroke="#fff"/><text x="653" y="279.5" text-anchor="middle" font-weight="bold">1.3</text>
+<rect x="6" y="296" width="32" height="22" fill="#c8ccd2" stroke="#fff"/><text x="22" y="311.5" text-anchor="middle">D</text>
+<text x="46" y="311.5">both only defend, so nobody would attack</text>
+<text x="6" y="337.5" font-weight="bold">Not in it yet (21):</text>
+<text x="6" y="356.5">anchor the line, answer to an envelopment, assault on fortifications, attack in echelon,</text>
+<text x="6" y="375.5">beat them one at a time, center and one wing, converging advance, delay, feigned retreat,</text>
+<text x="6" y="394.5">force a crossing, hold the narrows, keep out of reach, massed battery, reserve strike,</text>
+<text x="6" y="413.5">second wall behind the breach, seize the heights, shifts on the wall, spoiling attack, stop in time,</text>
+<text x="6" y="432.5">strike an army halfway over a river, turning movement</text>
+</svg>
