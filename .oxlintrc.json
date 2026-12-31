@@ -29,5 +29,5 @@
     "unicorn/prefer-add-event-listener": "off"
   },
   // the other wars and the game of all eras are checked against trees of their own (tsconfig.macedon.json, tsconfig.game.json), which this run does not see
-  "ignorePatterns": ["dist", "dist-*", "art", "e2e-results", "macedon", "crusades", "napoleon", "game"]
+  "ignorePatterns": ["dist", "dist-*", "art", "e2e-results", "macedon", "crusades", "sengoku", "napoleon", "game"]
 }

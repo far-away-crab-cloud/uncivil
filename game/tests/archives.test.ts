@@ -17,6 +17,7 @@ import { everyone } from '@setting/scenario/people';
 import { UNIT_STYLES } from '@setting/ui/armySets';
 import { CRABS } from '@setting/ui/crab';
 import { everyone as ancients } from '../../macedon/src/scenario/people';
+import { everyone as samurai } from '../../sengoku/src/scenario/people';
 import { everyone as crusaders } from '../../crusades/src/scenario/people';
 import { everyone as napoleonic } from '../../napoleon/src/scenario/people';
 import { everyone as civil } from '../../uncivil/src/scenario/people';
@@ -24,7 +25,7 @@ import { everyone as civil } from '../../uncivil/src/scenario/people';
 const ids = ERAS.map((e) => e.id);
 const WAR = ids.at(-1)!;
 
-it('has five eras, the oldest first', () => expect(ids).toEqual(['asia', 'hannibal', 'crusades', 'napoleon', 'civil-war']));
+it('has six eras, the oldest first', () => expect(ids).toEqual(['asia', 'hannibal', 'crusades', 'sengoku', 'napoleon', 'civil-war']));
 
 it('opens at the era of the campaign that somebody is in, until they pick one', () => {
   expect(eraShown()).toBe('asia');
@@ -54,7 +55,7 @@ describe('People', () => {
   it('has everybody of every tree once, under an id of their own', () => {
     const all = everyone().map((p) => p.character.id);
     expect(new Set(all).size).toBe(all.length);
-    const each = [ancients, crusaders, napoleonic, civil].flatMap((of) => of().map((p) => p.character.id).filter((id) => !/crab/.test(id)));
+    const each = [ancients, crusaders, samurai, napoleonic, civil].flatMap((of) => of().map((p) => p.character.id).filter((id) => !/crab/.test(id)));
     expect(each.filter((id, i) => each.indexOf(id) !== i)).toEqual([]);
     for (const p of everyone()) expect(ids.some((e) => livedIn(e, p)), p.character.id).toBe(true);
   });

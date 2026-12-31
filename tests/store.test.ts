@@ -22,7 +22,7 @@ describe('where the game keeps things', () => {
   });
 
   it('is reached by no other way: no file of the game asks the browser itself', () => {
-    const files = Object.keys(import.meta.glob(['../src/**/*.ts', '../uncivil/src/**/*.ts', '../macedon/src/**/*.ts', '../crusades/src/**/*.ts', '../napoleon/src/**/*.ts'])).filter((f) => !f.endsWith('/src/store.ts'));
+    const files = Object.keys(import.meta.glob(['../src/**/*.ts', '../uncivil/src/**/*.ts', '../macedon/src/**/*.ts', '../crusades/src/**/*.ts', '../sengoku/src/**/*.ts', '../napoleon/src/**/*.ts'])).filter((f) => !f.endsWith('/src/store.ts'));
     expect(files.length).toBeGreaterThan(300);
     const direct = files.filter((f) => /\b(local|session)Storage\.\w+\(/.test(readFileSync(new URL(f, import.meta.url), 'utf8')));
     expect(direct).toEqual([]);

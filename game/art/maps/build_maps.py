@@ -1,8 +1,8 @@
-"""Draws the campaign maps of the ancient world, the Crusades and Napoleon's wars, and the small maps in their corners, as pixel art.
+"""Draws the campaign maps of the ancient world, the Crusades, Japan and Napoleon's wars, and the small maps in their corners, as pixel art.
 
 Run from the repo root: python game/art/maps/build_maps.py [map ...]
 Drawn as uncivil/art/maps/build_maps.py draws those of the Civil War, with deserts, and without railroads and borders. Reads old_world.json.gz (coasts,
-lakes and rivers, from Natural Earth) and dem.npz (heights, from NOAA's ETOPO1), which trim.py made. Writes src/assets/campaign/map-<name>.png, 344x192,
+lakes and rivers, from Natural Earth) and dem.npz (heights, from NOAA's ETOPO1), which trim.py made, and japan.json.gz and japan.npz. Writes src/assets/campaign/map-<name>.png, 344x192,
 and country.png in each era's tree. The edges of the maps are in each era's src/ui/regions.ts, and have to be the same as here.
 Coasts and rivers are today's, without the reservoirs and canals: the sea came up to Pella in Alexander's time, and the Persian Gulf went further inland.
 """
@@ -19,9 +19,10 @@ MAPS = {
     'assyria': ((37.5, 49.5, 32.27, 37.73), 11, 2700, 'macedon'),
     'asia': ((20.0, 76.0, 20.5, 45.98), 6, 2800, 'macedon'),
     'west': ((-8.0, 20.5, 34.2, 46.4), 8, 1700, 'macedon'),
+    'tokai': ((134.9, 138.9, 34.15, 35.98), 8, 2300, 'sengoku'),
     'empire': ((-10.0, 46.0, 28.5, 59.0), 6, 1800, 'napoleon'),
 }
-CORNERS = {'macedon': (-10, 76, 10, 50), 'crusades': (10, 48, 24, 45.5), 'napoleon': (-12, 48, 28, 62)}
+CORNERS = {'macedon': (-10, 76, 10, 50), 'crusades': (10, 48, 24, 45.5), 'sengoku': (122, 151, 30.5, 45.7), 'napoleon': (-12, 48, 28, 62)}
 # rivers that a battle was fought on, drawn whatever their rank, on the maps they are named for
 WANTED = {'asia': {'Jhelum', 'Ravi', 'Kızılırmak', 'Kiz?lirmak', 'Karkheh'}, 'empire': {'Mincio', 'Neman', 'Neris', 'Mosel', 'Main', 'Inn', 'Adige', 'Marne'}}
 BROAD = {'Nile', 'Danube', 'Donau', 'Indus', 'Euphrates', 'Al Furat', 'Tigris', 'Firat', 'Dicle', 'Volga', 'Jordan', 'Po', 'Rhône'}
@@ -45,9 +46,11 @@ WATERS = [c(h) for h in ('86b0b4', '6d9ca8', '5b8b9d', '517f93')]
 RIVER, RIVER_DARK, COAST = c('4d83a0'), c('33607c'), c('3e4a3c')
 
 geo = json.loads(gzip.decompress(open(os.path.join(HERE, 'old_world.json.gz'), 'rb').read()))
+for what, more in json.loads(gzip.decompress(open(os.path.join(HERE, 'japan.json.gz'), 'rb').read())).items(): geo[what] += more
 dem = np.load(os.path.join(HERE, 'dem.npz'))
 # the heights, with their west and north edges and how many there are to a degree
 WIDE, NEAR = (dem['wide'].astype(float), -10, 62, 15), (dem['near'].astype(float), 32, 38.5, 60)
+JAPAN = (np.load(os.path.join(HERE, 'japan.npz'))['near'].astype(float), 134, 36.5, 60)
 
 
 def blur(a, k):
@@ -60,7 +63,7 @@ def blur(a, k):
 
 
 def heights(w, e, s, n):
-    d, left, top, per = NEAR if w >= 32 and e <= 50.5 and s >= 30.5 and n <= 38.5 else WIDE
+    d, left, top, per = JAPAN if w > 100 else NEAR if w >= 32 and e <= 50.5 and s >= 30.5 and n <= 38.5 else WIDE
     k = max(1, round((e - w) / PW * per))
     if k > 1: d = blur(d, k)  # averaged over what a pixel covers, so that a wide map isn't noise
     x = ((np.arange(PW) + .5) / PW * (e - w) + w - left) * per - .5
@@ -143,6 +146,7 @@ def draw(name):
         m = rel > lo
         ground[m & ~sandy], ground[m & sandy], ground[m & half] = a, b, (a + b) / 2
     ground[(rel > 1.45) & (lat > 33)] = SNOW
+    if name == 'tokai': ground[h > 2700] = SNOW  # Mount Fuji, and the tops of the Alps
     km = (e - w) * 111 * np.cos(np.radians((s + n) / 2)) / PW
     gy, gx = np.gradient(h)
     slope = (gx + gy) / (km * 1000) * (9 if km < 1.6 else 14 if km < 3 else 24 if km < 8 else 36)

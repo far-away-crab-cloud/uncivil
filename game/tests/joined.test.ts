@@ -21,6 +21,7 @@ import { FRONT_PAGES, PAPER } from '@setting/ui/frontPictures';
 import { PICTURES } from '@setting/ui/pictures';
 import { UNIT_NOTES } from '@setting/ui/unitNotes';
 import { SIDES as ANCIENT } from '../../macedon/src/sides';
+import { SIDES as SENGOKU } from '../../sengoku/src/sides';
 import { SIDES as CRUSADES } from '../../crusades/src/sides';
 import { SIDES as NAPOLEON } from '../../napoleon/src/sides';
 import { SIDES as CIVIL } from '../../uncivil/src/sides';
@@ -36,11 +37,11 @@ describe('a battle', () => {
   it('has an id of its own among those of all eras', () => {
     expect(new Set(every.map((b) => b.id)).size).toBe(every.length);
     expect(new Set(PLANS.map((p) => p.id)).size).toBe(PLANS.length);
-    for (const s of [...ANCIENT, ...CRUSADES, ...NAPOLEON, ...CIVIL]) expect(ALL_SIDES).toContain(s);
+    for (const s of [...ANCIENT, ...CRUSADES, ...SENGOKU, ...NAPOLEON, ...CIVIL]) expect(ALL_SIDES).toContain(s);
   });
 
   it.each(every.map((b) => [b.id, b] as const))('%s brings its own era, whichever was played before', (_, b) => {
-    const own = [ANCIENT, CRUSADES, NAPOLEON, CIVIL].find((pair) => (pair as readonly string[]).includes(b.firstSide))!;
+    const own = [ANCIENT, CRUSADES, SENGOKU, NAPOLEON, CIVIL].find((pair) => (pair as readonly string[]).includes(b.firstSide))!;
     enterEra(own === CIVIL ? 'persia' : 'union');
     const s = createGame(b, 1);
     expect(SIDES).toEqual(own);

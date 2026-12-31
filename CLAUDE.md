@@ -1,6 +1,6 @@
 # (Un)Civilization
 
-A turn-based tactics game of five eras (Alexander, Rome and Carthage, the Crusades, Napoleon, the American Civil War), in the browser (Phaser, TypeScript, Vite).
+A turn-based tactics game of six eras (Alexander, Rome and Carthage, the Crusades, Japan, Napoleon, the American Civil War), in the browser (Phaser, TypeScript, Vite).
 
 Before you start on anything, read these:
 

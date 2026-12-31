@@ -39,6 +39,8 @@ export const AID_SHARE = 0.15;
 
 
 export interface TerrainInfo {
+  /** Mud that is a rice field: drawn as water with rows of seedlings, and a low bank around it. */
+  paddy?: boolean;
   label: string;
   /** Defense stars: each star cuts damage taken by 10% per displayed HP of the defender... see rules.ts. */
   defense: number;

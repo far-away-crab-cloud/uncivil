@@ -2,7 +2,7 @@
   "id": "/",
   "name": "(Un)Civilization",
   "short_name": "(Un)Civilization",
-  "description": "Turn-based battles of five eras, from Alexander to the American Civil War.",
+  "description": "Turn-based battles of six eras, from Alexander to the American Civil War.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

@@ -3,7 +3,7 @@
 // diagonal creeks. Beaches and cliffs are bent out of straight strips.
 
 import * as Phaser from 'phaser';
-import { MAP_LEGEND } from '../engine/data';
+import { MAP_LEGEND, TERRAIN } from '../engine/data';
 import { pitsCount, terrainAt } from '../engine/rules';
 import type { GameState, Scenario, Terrain } from '../engine/types';
 import { laidBridge, wallFull, wallLeft, worksStamp } from '../engine/works';
@@ -724,8 +724,23 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         break;
       }
       case 'mud': {
-        // plowed furrows under water, and here and there a shoe that somebody has left behind
         const same = (dx: number, dy: number) => at(x + dx, y + dy) === 'mud';
+        if (TERRAIN.mud.paddy) {
+          // a sheet of water with the sky in it and rows of young rice, and banks of earth and grass between one field and the next
+          px(x, y, 0, 0, T, T, '#6b6a3a');
+          const [right, down] = [same(1, 0) ? 0 : 1, same(0, 1) ? 0 : 1];
+          px(x, y, 1, 1, T - 1 - right, T - 1 - down, '#3f6470');
+          px(x, y, 1, 1, T - 1 - right, 0.5, '#2f4c56');
+          for (let i = 0; i < 3; i++) px(x, y, 2 + hash(x, y, i + 60) * 8, 2 + Math.floor(hash(x, y, i + 70) * 4) * 3 + 1, 3 + hash(x, y, i + 75) * 2, 0.5, '#8fb3bd');
+          for (let r = 0; r < 5; r++)
+            for (let c = 0; c < 6; c++) {
+              const [a, b] = [2.25 + c * 2.25, 2.25 + r * 2.75];
+              px(x, y, a, b, 1, 1.25, hash(x * 7 + c, y * 7 + r, 81) < 0.4 ? '#8fbf4d' : '#6fa03c');
+              px(x, y, a, b + 1.25, 1, 0.5, '#2f5440');
+            }
+          break;
+        }
+        // plowed furrows under water, and here and there a shoe that somebody has left behind
         const [l, r, u, d] = [same(-1, 0) ? 0 : 1.5, same(1, 0) ? 0 : 1.5, same(0, -1) ? 0 : 1.5, same(0, 1) ? 0 : 1.5];
         px(x, y, l, u, T - l - r, T - u - d, '#7a5836');
         for (let i = 0; i < 4; i++) px(x, y, l, u + 1.5 + i * 4, T - l - r, 1, '#624528');

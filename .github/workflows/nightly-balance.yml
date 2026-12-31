@@ -33,6 +33,7 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npm run balance:ancient -- 40 all --jobs=4 --every=300
       - run: npm run balance:crusades -- --jobs=4 --every=300
+      - run: npm run balance:sengoku -- --jobs=4 --every=300
       - run: npm run balance:napoleon -- --jobs=4 --every=300
 
   balance:
