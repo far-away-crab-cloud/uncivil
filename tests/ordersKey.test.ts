@@ -4,7 +4,7 @@ import type { Design, GameState } from '../src/engine/types';
 import { TASKS } from '../src/replay';
 import { STRATEGIES } from '../src/engine/strategies';
 import { STRATEGY_TIPS } from '../src/ui/strategyTips';
-import { barUnder, strategyIn, groupSpans, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, orderParts, orderWord, shownOf, WORDS_KEY } from '../src/ui/orderWords';
+import { barUnder, fitAtEnd, strategyIn, groupSpans, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, orderParts, orderWord, shownOf, WORDS_KEY } from '../src/ui/orderWords';
 import { getOrderPart, getOrdersFolded, setCommanderOrders, setOrdersFolded, setOrderPart } from '../src/ui/settings';
 
 describe('The key to the orders', () => {
@@ -126,4 +126,10 @@ describe('The line about the whole army', () => {
     const trap = { ...design, plan: 'keep', main: null, breaks: undefined, strategy: { id: 'feint', go: false, since: 1 }, tasks: { a: { place: '1,1', as: 'bait' } } } as unknown as Design;
     expect(orderParts(state, trap, true)).toEqual({ about: 'hold the ground', groups: [] });
   });
+});
+
+it('scrolls far enough for its last row to be seen, whatever the rows are high', () => {
+  expect(fitAtEnd([30, 30, 30], 100)).toBe(3);
+  expect(fitAtEnd([20, 20, 20, 50, 40], 100)).toBe(2);
+  expect(fitAtEnd([20, 200], 100)).toBe(1);
 });
