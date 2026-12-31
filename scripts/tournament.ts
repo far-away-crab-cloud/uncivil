@@ -35,10 +35,14 @@ const NONE = 'none';
 /** The same, for an army that has to keep its camp. */
 const GUARD = 'guard';
 const [WIDE, HIGH] = [24, 13];
+/** The row that both camps are in. */
+const CAMP_ROW = 6;
 /** The ground, the same from both ends. */
 const FIELDS: Record<string, (x: number, y: number) => string> = {
   plain: () => '.',
   hills: (x, y) => ((x === 7 || x === WIDE - 8) && y >= 4 && y <= 8 ? 'h' : (x === 11 || x === 12) && (y < 3 || y > 9) ? 'f' : '.'),
+  // two tiles wide from top to bottom, with a bridge in the middle and a wide ford toward each end
+  river: (x, y) => (x !== 11 && x !== 12 ? '.' : y === CAMP_ROW ? 'B' : [1, 2, 10, 11].includes(y) ? 'F' : '~'),
 };
 const TURNS = 16;
 
@@ -68,7 +72,7 @@ function army(side: Side, left: boolean): UnitSpec[] {
 
 /** A battle between the two: a camp each, or only one, for whoever keeps what he has. */
 function battle(field: string, a: Side, plans: Record<Side, string>, aLeft: boolean, first: Side): Scenario {
-  const camp = (side: Side): Objective => ({ id: `camp-${side}`, name: 'Camp', x: (side === a) === aLeft ? 2 : WIDE - 3, y: 6, owner: side, capturedBy: otherSide(side) }) as Objective;
+  const camp = (side: Side): Objective => ({ id: `camp-${side}`, name: 'Camp', x: (side === a) === aLeft ? 2 : WIDE - 3, y: CAMP_ROW, owner: side, capturedBy: otherSide(side) }) as Objective;
   const keeper = SIDES.find((s) => planOf(plans[s]) === 'keep');
   const wins = keeper ?? otherSide(first);
   const blank = Object.fromEntries(SIDES.map((s) => [s, []]));

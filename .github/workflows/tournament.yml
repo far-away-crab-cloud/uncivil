@@ -11,7 +11,7 @@ on:
       field:
         description: Field
         type: choice
-        options: [plain, hills]
+        options: [plain, hills, river]
 
 permissions:
   contents: read

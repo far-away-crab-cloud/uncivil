@@ -75,6 +75,7 @@ export function assumed(field: string, played: string): string[] {
   const GROUND: Record<string, string> = {
     plain: 'Flat, open ground, 24 by 13 tiles, with nothing on it',
     hills: 'Open ground, 24 by 13 tiles, with a row of hills in front of each army and woods at both ends of the middle',
+    river: 'Open ground, 24 by 13 tiles, with a river between the armies that has a bridge in the middle and a wide ford on each side of it',
   };
   return [
     `${GROUND[field] ?? field}. The same from both ends.`,

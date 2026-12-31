@@ -74,6 +74,10 @@ it('says under the picture what the scores assume', () => {
   const drawn = picture(sheet(names, scores), assumed('plain', '20 games of each pair, version 1.2.3'));
   for (const says of ['Flat, open ground', 'Equal armies', 'version 1.2.3']) expect(drawn).toContain(says);
   expect(picture(sheet(names, scores))).not.toContain('assume');
+  // every field that can be chosen on GitHub is described
+  const fields = /options: \[([^\]]+)\]/.exec(readFileSync('.github/workflows/tournament.yml', 'utf8'))![1].split(', ');
+  expect(fields).toContain('river');
+  for (const f of fields) expect(assumed(f, '')[0], f).toMatch(/ground/);
 });
 
 it('says what each averages on every field, against attacks and against defenses, the defenses first', () => {
