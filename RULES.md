@@ -1370,12 +1370,15 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Stream | – | – | – | – | – | – |
 | Sea | – | – | – | – | – | – |
 | Ford | – | – | 2 | 2 | 3 | 2 |
+| Farm | ★★ | +1 | 1 | 1 | 1 | 1 |
 | Town | ★★★ | +1 | 1 | 1 | 1 | 1 |
 | Orchard | ★ | – | 1 | 2 | 2 | 1 |
+| Stakes | – | – | 2 | – | – | 2 |
 | Deep sand | – | – | 2 | 3 | 3 | 2 |
 | Ravine | ★ | – | 2 | – | – | 2 |
 | Marsh | – | – | 3 | – | – | 3 |
 | City wall | ★★★ | +1 | – | – | – | 1 |
+| Breach | ★ | – | 2 | – | – | 2 |
 | Objective | ★★ | – | 1 | 1 | 1 | 1 |
 
 ## 33. The commanders of the Crusades
@@ -1400,6 +1403,14 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Balian of Ibelin | Let off his promise | -15% damage taken | Jerusalem |
 | Saladin | In no hurry | -15% damage taken | Jerusalem |
 | Miner of Aleppo | Knows where to dig | +15% damage dealt | Jerusalem |
+| King Guy | Nothing left to lose | -15% damage taken | Acre |
+| Conrad of Montferrat | Saved Tyre | +15% damage dealt | Acre |
+| Geoffrey of Lusignan | Holds the camp | -15% damage taken | Acre |
+| Gerard de Ridefort | Still not counting | +15% damage dealt | Acre |
+| Saladin | Waits until they turn | +15% damage dealt | Acre |
+| Taqi al-Din | Only pretending | +1 move | Acre |
+| Gokbori | The Blue Wolf | +15% damage dealt | Acre |
+| Qaraqush | His own wall | -15% damage taken | Acre |
 | King Richard | The Lionheart | +15% damage dealt | Arsuf |
 | Garnier de Nablus | It must be endured | -15% damage taken | Arsuf |
 | Robert de Sablé | Always in the van | -15% damage taken | Arsuf |
@@ -1410,6 +1421,11 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Al-Adil | He stood | -15% damage taken | Arsuf |
 | Taqi al-Din | The yellow banners | +15% damage dealt | Arsuf |
 | Musek | Down from the mountains | +1 move | Arsuf |
+| King Richard | The Lionheart | +15% damage dealt | Jaffa |
+| Count Henry | Down on one knee | -15% damage taken | Jaffa |
+| Earl of Leicester | Will not move | -15% damage taken | Jaffa |
+| Saladin | One more time | +15% damage dealt | Jaffa |
+| Al-Zahir | The only one who went in | +15% damage dealt | Jaffa |
 
 ## 34. The battles of the Crusades
 
@@ -1418,13 +1434,19 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Montgisard | Crusader | 10 | Ayyubid | Crusader: take Montgisard; Ayyubid: take The road to Ascalon | Crusader 20%, Ayyubid 20% |
 | Hattin | Crusader | 12 | Ayyubid | Crusader: take The springs of Hattin or Tiberias; Ayyubid: take  | Crusader 20%, Ayyubid 20% |
 | Jerusalem | Ayyubid | 14 | Crusader | Crusader: take ; Ayyubid: take The Market | Crusader 20%, Ayyubid 20% |
+| Acre | Crusader | 12 | Ayyubid | Crusader: take Saladin's Tent; Ayyubid: take Mount Turon | Crusader 20%, Ayyubid 20% |
 | Arsuf | Ayyubid | 12 | Ayyubid | Crusader: hold Arsuf and Saladin's hillock; Ayyubid: take The baggage | Crusader 20%, Ayyubid 20% |
+| Jaffa | Ayyubid | 11 | Crusader | Crusader: take ; Ayyubid: take Richard's Camp or The Gate of Jaffa | Crusader 20%, Ayyubid 20% |
 
 **Montgisard.** The battle is over at once if the Sultan's Guard, which Saladin leads himself, is destroyed or routed. Six units of his horsemen are not ready on turn 1: they do not strike back, and lose that turn.
+
+**Jaffa.** The tent pegs in front of the Crusader line stop horses. Men on foot pick their way through, and are hit 20% harder there. Two more units come to Richard on turn 5. When the computer leads Saladin's army, it attacks in waves, on turns 1, 2 and 4.
 
 **Hattin.** The Crusaders are [thirsty](#7-what-only-some-units-can-do) from the start, and parched from turn 5. They win with either of the two places. Some brush between the armies is on fire on turn 1.
 
 **Jerusalem.** The city's wall has a strength of 30, and of 18 at the northeast corner. Mangonels and miners bring it down, up to 5 a turn for each unit. Only wall guards can stand on it. Where it falls there is a breach, and men on foot can climb in. Three more units come to Saladin on turn 3.
+
+**Acre.** Nobody can bring down the walls of the city. Its garrison comes and goes by a gate at the top. The computer keeps it inside until turn 4.
 
 **Arsuf.** The Crusaders have to hold Arsuf and Saladin's hillock at once. Saladin's army cannot break until one of the two has begun to be taken ([chapter 10](#10-winning)).
 
@@ -1435,7 +1457,9 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Montgisard | Knights Templar (+1); The Sultan's Guard (+1); Mamluks in Saffron (+1) | Horsemen of Egypt, First (−1); Horsemen of Egypt, Second (−1); Horsemen of Egypt, Third (−1); Horsemen of Egypt, Fourth (−1) |
 | Hattin | Knights Templar (+1); Knights Hospitaller (+1); Taqi al-Din's Horsemen (+1); The Sultan's Guard (+1); Royal Mamluks (+1) | Volunteers on Foot (−1); Volunteers (−1) |
 | Jerusalem | Miners of Aleppo (+1); Royal Mamluks on Foot (+1); The Sultan's Guard (+1); Miners of Khurasan (+1) | Knights Since Yesterday (−1); Bakers of Jerusalem (−1); Refugees of Nablus (−1); Volunteers (−1) |
+| Acre | Knights Templar (+1); Knights Hospitaller (+1); The Sultan's Guard (+1); Shirkuh's Old Mamluks (+1) | Pilgrims in the Ditch (−1); Horsemen of Diyar Bakr (−1); Servants of the Tents (−1) |
 | Arsuf | Richard's Household Knights (+1); Taqi al-Din's Yellow Banners (+1); The Sultan's Guard (+1); Royal Mamluks (+1) | – |
+| Jaffa | Sergeants of the Left (+1); Count Henry's Knights (+1); Sergeants of the Center (+1); Leicester's Knights (+1); Sergeants of the Right (+1); Genoese, First (+1); Everybody with a Horse (+1); The Sultan's Guard (+1) | Al-Janah's Horsemen (−1); Royal Mamluks, Second (−1); Horsemen of Egypt (−1); Kurds on Foot (−1); More Kurds on Foot (−1) |
 
 # The rest
 

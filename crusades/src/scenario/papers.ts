@@ -125,6 +125,68 @@ export const PAPERS: Record<string, BattlePapers> = {
     },
     pictures: { crusader: CITY, ayyubid: SULTAN },
   },
+  'acre-1189': {
+    place: 'Between the camp on Mount Turon and the tents of Saladin, near Acre',
+    wikipedia: 'https://en.wikipedia.org/wiki/Siege_of_Acre_(1189%E2%80%931191)',
+    realWinner: 'ayyubid',
+    won: {
+      crusader: {
+        headline: "King Guy Has Saladin's Tent",
+        deck: 'It is larger than anything that he owns himself at the moment.',
+        text: "King Guy has broken the army of Saladin in front of Acre and is sitting in the Sultan's own tent. The city has no help left, and is expected to open its gates. The Marquis of Montferrat fought beside the king, and has asked us to print that he was slightly in front of him. The Germans have caught the horse.",
+      },
+      ayyubid: {
+        headline: 'The Besiegers Are Besieged',
+        deck: 'They came down from their hill in the morning. In the afternoon they were in a hurry to get back.',
+        text: "The army of King Guy has been beaten between its camp and the tents of the Sultan. For an hour things looked bad. The center gave way, and some gentlemen of Diyar Bakr brought the news of our defeat to Damascus, where they are now being asked to explain it. The Sultan waited until the Crusaders turned around, and then hit them from behind. The garrison of Acre says that the view from the wall was excellent.",
+      },
+    },
+    onTime: {
+      ayyubid: {
+        headline: 'Everybody Back Where He Was',
+        deck: 'The Crusaders are on their hill, the Sultan is on his, and Acre is in between.',
+        text: 'After a day of very hard fighting outside Acre both armies are where they were at breakfast. There are fewer people in them. King Guy has not taken the tent of the Sultan, and has ordered every man in the camp to pick up a shovel. The siege will go on, and so will the siege of the siege.',
+      },
+    },
+    history: {
+      headline: 'Saladin Wins the Battle, and the Siege Goes On',
+      deck: 'Both armies ran away on the same day.',
+      text: "The Crusaders attacked in the morning of October 4. On Saladin's right wing Taqi al-Din fell back on purpose. Saladin thought that he was beaten, and sent him men from the center, and the Crusaders charged the gap. Some of those who fled did not stop before Damascus. A few knights climbed up to Saladin's tent, found it empty, and turned back. Then Saladin attacked them from behind, and the garrison of Acre came out of the city. The Crusaders fled to their camp, where their rear guard stopped the pursuit.",
+      losses: 'The Itinerary gives 1,500 dead Crusaders, among them the Master of the Temple and Andrew of Brienne. Baha ad-Din gives 4,000 to 7,000. Acre fell in July 1191, and in August Richard had about 2,700 prisoners from its garrison killed.',
+    },
+    pictures: { crusader: KING, ayyubid: SULTAN },
+  },
+  'jaffa-1192': {
+    place: 'The camp outside Jaffa, about breakfast time',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Jaffa_(1192)',
+    realWinner: 'crusader',
+    won: {
+      crusader: {
+        headline: 'King Woken Early, Wins Battle',
+        deck: 'He had fifty knights, a dozen horses and no trousers.',
+        text: 'King Richard has beaten seven thousand horsemen outside Jaffa with men who were mostly asleep ten minutes before. They knelt down behind their tent pegs with their spears in the ground, and no horse would come near them. The king was seen in every part of the field. The tent pegs have been collected, and the tents are up again. The gentleman from Genoa who gave the alarm would like it known that he had only gone out for a minute.',
+      },
+      ayyubid: {
+        headline: 'The King of England Is Our Guest',
+        deck: 'He was caught at dawn, and is said to be in a very bad temper.',
+        text: "The Sultan Saladin has broken King Richard's line outside Jaffa. The Kurds and the Mamluks went in on foot together in the end, each side telling the other that it was their turn. The Sultan has given the king a horse, a robe, and a tent larger than the one he lost. Al-Adil has got up from his sickbed to see him, and the two of them have been talking about hunting for three hours.",
+      },
+    },
+    onTime: {
+      crusader: {
+        headline: 'He Rode Along the Whole Line',
+        deck: 'Nobody came out.',
+        text: 'The camp of King Richard has held from dawn until the afternoon against all of Saladin\'s horsemen. When it was over the king rode out by himself, and went along the whole front of the enemy at a walk. There were seven thousand men there, and every one of them was looking at something else. The Sultan has gone back to his tent, and does not wish to be asked about it.',
+      },
+    },
+    history: {
+      headline: 'Richard Holds at Jaffa',
+      deck: 'The last battle of the Third Crusade. A month later there was peace.',
+      text: "Saladin's men had marched at night to catch Richard in his tent, and lost the hour before dawn with a quarrel about who should attack on foot. A Genoese saw them. Richard put his men on foot in a line, on one knee, with their spears in the ground and pairs of crossbowmen behind them, and it was not broken all day. Some Turks got into the town and were driven out again. In the afternoon the emirs refused to attack once more. On September 2 the two of them made peace: the coast stayed with the Crusaders and Jerusalem with Saladin, and pilgrims could go there safely.",
+      losses: 'The Itinerary gives 700 men and 1,500 horses on Saladin\'s side. Richard lost very few.',
+    },
+    pictures: { crusader: KING, ayyubid: SULTAN },
+  },
   'arsuf-1191': {
     place: 'Arsuf, on the coast of Palestine',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Arsuf',

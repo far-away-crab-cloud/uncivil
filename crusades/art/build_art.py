@@ -185,7 +185,7 @@ def flags():
 
 # ---- the medals -----------------------------------------------------------------------------------------------------------
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle or a campaign to a column.
-RIBBONS = {'montgisard': ((240, 236, 222), (200, 160, 40)), 'hattin': ((226, 140, 40), (150, 40, 30)), 'jerusalem': ((236, 232, 216), (150, 40, 60)), 'arsuf': ((40, 84, 160), (238, 214, 150)), 'lionheart': ((178, 30, 34), (240, 200, 90)), 'saladin': ((240, 190, 48), (178, 30, 34))}
+RIBBONS = {'montgisard': ((240, 236, 222), (200, 160, 40)), 'hattin': ((226, 140, 40), (150, 40, 30)), 'jerusalem': ((236, 232, 216), (150, 40, 60)), 'acre': ((40, 120, 130), (240, 236, 222)), 'jaffa': ((90, 170, 200), (178, 30, 34)), 'arsuf': ((40, 84, 160), (238, 214, 150)), 'lionheart': ((178, 30, 34), (240, 200, 90)), 'saladin': ((240, 190, 48), (178, 30, 34))}
 
 
 def medal(what, metal, size=(44, 64)):
@@ -229,6 +229,22 @@ def medal(what, metal, size=(44, 64)):
         d.rectangle((cx - 9, cy, cx + 9, cy + 8), fill=dark)
         d.pieslice((cx - 3, cy + 2, cx + 3, cy + 12), 180, 360, fill=light)
         d.ellipse((cx - 5, cy - 11, cx + 5, cy - 5), fill=light, outline=dark)
+    elif what == 'acre':
+        # a tent inside a ring of tents inside a ring
+        for k in range(8):
+            u, v = cx + round(math.cos(k * math.pi / 4) * 10), cy + round(math.sin(k * math.pi / 4) * 10)
+            d.polygon([(u - 2, v + 2), (u + 2, v + 2), (u, v - 2)], fill=dark)
+        d.rectangle((cx - 4, cy - 1, cx + 4, cy + 4), fill=dark)
+        for x in (-4, -1, 2):
+            d.rectangle((cx + x, cy - 4, cx + x + 1, cy - 1), fill=dark)
+        d.rectangle((cx - 1, cy + 1, cx + 1, cy + 4), fill=light)
+    elif what == 'jaffa':
+        # a tent, with three spears leaning out of the ground in front of it
+        d.polygon([(cx - 10, cy + 6), (cx - 1, cy - 9), (cx + 6, cy + 6)], fill=dark)
+        d.polygon([(cx - 4, cy + 6), (cx - 1, cy - 2), (cx + 1, cy + 6)], fill=light)
+        for x in (0, 4, 8):
+            d.line((cx + x - 3, cy + 9, cx + x + 3, cy - 2), fill=light)
+            d.point((cx + x + 3, cy - 3), fill=dark)
     elif what == 'arsuf':
         # a tower over the sea
         d.rectangle((cx - 5, cy - 7, cx + 5, cy + 4), fill=dark)
@@ -249,7 +265,7 @@ def medal(what, metal, size=(44, 64)):
 
 
 def medals():
-    for name, whats in (('medals', ['montgisard', 'hattin', 'jerusalem', 'arsuf']), ('campaigns', ['lionheart', 'saladin'])):
+    for name, whats in (('medals', ['montgisard', 'hattin', 'jerusalem', 'acre', 'arsuf', 'jaffa']), ('campaigns', ['lionheart', 'saladin'])):
         sheet = Image.new('RGBA', (44 * len(whats), 192), (0, 0, 0, 0))
         for row, metal in enumerate(base.METALS):
             for col, what in enumerate(whats):
@@ -329,7 +345,7 @@ PLACES = {'arsuf': 'arsuf', 'wood-of-arsuf': 'wood', 'rochetaillee': 'river'}
 
 
 # and those of the sheet places-2, three to a row
-PLACES_2 = ['montgisard', 'cane-marsh', 'horns-of-hattin', 'tiberias', 'tower-of-david', 'mount-of-olives']
+PLACES_2 = ['montgisard', 'cane-marsh', 'horns-of-hattin', 'tiberias', 'tower-of-david', 'mount-of-olives', 'acre', 'mount-turon', 'jaffa']
 
 
 def generated():

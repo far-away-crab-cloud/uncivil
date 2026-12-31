@@ -37,6 +37,31 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('On the Mount of Olives', 'Al-Afdal', 's_afdal s_mangonel3 s_miners2 s_bow4 s_foot4'),
     ]),
   ],
+  'acre-1189': [
+    army('Army before Acre', 'King Guy', 'c_king c_gospels', [
+      corps('The Left', 'Landgrave Louis', 'c_templars c_landgrave c_germans c_pisans'),
+      corps('The Middle', 'Conrad of Montferrat', 'c_conrad c_andrew c_foot1 c_foot2 c_bows1'),
+      corps('The Right', 'James of Avesnes', 'c_hospital c_avesnes c_danes c_bows2'),
+      corps('The Camp', 'Geoffrey of Lusignan', 'c_geoffrey c_pilgrims'),
+    ]),
+    army('Army of Saladin', 'Saladin', 's_guard s_drums s_bow1 s_servants', [
+      corps('The Right Wing', 'Taqi al-Din', 's_taqi s_qaimaz s_turk1 s_nablus s_diyarbakr'),
+      corps('The Center', 'Al-Afdal', 's_mosul s_afdal s_isa'),
+      corps('The Left Wing', 'Gokbori', 's_mashtub s_sinjar s_gokbori s_turk2 s_asadiya'),
+      corps('The Garrison of Acre', 'Qaraqush', 's_wall1 s_qaraqush s_haija s_garrison'),
+    ]),
+  ],
+  'jaffa-1192': [
+    army('Army at Jaffa', 'King Richard', 'c_king c_banner', [
+      corps('The Line', 'Count Henry of Champagne', 'c_line1 c_henry c_line2 c_leicester c_line3'),
+      corps('The Crossbows', 'A captain from Genoa', 'c_bows1 c_bows2 c_bows3 c_sailors1'),
+      corps('The Town', 'Whoever was still in the castle', 'c_town c_sailors2'),
+    ]),
+    army('Army of Saladin', 'Saladin', 's_guard s_drums s_mamluks1', [
+      corps('Against the Camp', 'Al-Janah', 's_janah s_mamluks2 s_mamluks3 s_turk1 s_turk2 s_turk3 s_kurds1 s_kurds2'),
+      corps('Against the Town', 'Al-Zahir', 's_zahir s_aleppo s_raiders s_turk4'),
+    ]),
+  ],
   'arsuf-1191': [
     army('Army of the Crusade', 'King Richard', 'c_richard', [
       corps('The Van', 'Robert de Sablé', 'c_templars c_templefoot c_vancross c_turcopoles c_bretons c_angevinfoot'),
