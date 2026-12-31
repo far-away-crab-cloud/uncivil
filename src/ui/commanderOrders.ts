@@ -6,9 +6,10 @@
 import type * as Phaser from 'phaser';
 import type { GameState, Point, Side } from '../engine/types';
 import { centerX, centerY } from './draw';
-import { groupSpans, marksOf, shownOf, underUnit } from './orderWords';
+import { groupSpans, marksOf, type OrderGroup, shownOf, strategyIn, underUnit } from './orderWords';
 import { getOrderPart } from './settings';
-import { GAME_H, lettering, MAP_X, MAP_Y, TILE } from './theme';
+import { STRATEGY_TIPS } from './strategyTips';
+import { GAME_H, INK, lettering, MAP_X, MAP_Y, PAPER, TILE } from './theme';
 
 /** An arrow from a unit to the enemy it attacks, short of both of them. */
 export function aim(g: Phaser.GameObjects.Graphics, a: Point, b: Point): void {
@@ -60,6 +61,11 @@ export function suspect(g: Phaser.GameObjects.Graphics, a: Point, b: Point): voi
   }
 }
 
+/** On an enemy that a general thinks stays where it is: one dot in the same color, in the corner of its tile. */
+export function stays(g: Phaser.GameObjects.Graphics, a: Point): void {
+  for (const [r, color] of [[7.5, 0x101c44], [5, 0xd59bff]]) g.fillStyle(color, 0.95).fillCircle(a.x + TILE * 0.32, a.y + TILE * 0.32, r);
+}
+
 /** The room that the button for the key takes, to the left of the line. */
 export const KEY_ROOM = 72;
 
@@ -69,8 +75,8 @@ export const barUnder = (rows: number): number | null => {
   return GAME_H - foot >= 50 ? foot : null;
 };
 
-/** A piece of the line that lights up its units, and which part of the line it belongs to. */
-export interface OrderSpot { x: number; y: number; w: number; h: number; says: string }
+/** A piece of the line that lights up its units or, for the name of a strategy, explains it (`tip`), and which part of the line it belongs to. */
+export interface OrderSpot { x: number; y: number; w: number; h: number; says: string; tip?: string }
 
 /** The part of the line under this place, if any. */
 export const spotAt = (spots: readonly OrderSpot[], at: Point | null): string | undefined => at ? spots.find((s) => at.x >= s.x && at.x < s.x + s.w && at.y >= s.y && at.y < s.y + s.h)?.says : undefined;
@@ -81,9 +87,41 @@ function frame(g: Phaser.GameObjects.Graphics, a: Point): void {
   for (const [width, color] of [[8, 0x101c44], [4, 0xffd24a]]) g.lineStyle(width, color, 1).strokeRoundedRect(a.x - r, a.y - r, 2 * r, 2 * r, 8);
 }
 
+/** Where these parts of a line are on the screen: a piece for every row that one runs over. */
+function piecesOf(line: Phaser.GameObjects.Text, groups: readonly OrderGroup[]): OrderSpot[] {
+  const rows = line.getWrappedText();
+  const high = line.height / rows.length;
+  line.style.syncFont(line.canvas, line.context);
+  const wide = (words: string) => line.context.measureText(words).width;
+  return groupSpans(rows, groups).map(({ group, row, from, to }) => ({ x: line.x + wide(rows[row].slice(0, from)), y: line.y + row * high, w: wide(rows[row].slice(from, to)), h: high, says: group.says }));
+}
+
+/** The name of the strategy in this line, which is explained when it is pointed at. */
+function namedIn(line: Phaser.GameObjects.Text): OrderSpot[] {
+  const strategy = strategyIn(line.text);
+  return strategy ? piecesOf(line, [{ says: strategy.name, who: [] }]).map((s) => ({ ...s, tip: STRATEGY_TIPS[strategy.id] })) : [];
+}
+
+/** The note about a strategy: over the bar under the map, or under the plate at the top of it. */
+function tipCard(scene: Phaser.Scene, { x, says, tip }: OrderSpot, above: number | null, below: number, right: number): Phaser.GameObjects.GameObject[] {
+  const [w, pad] = [400, 12];
+  const left = Math.max(MAP_X + 4, Math.min(x - pad, right - w - 4));
+  const name = scene.add.text(left + pad, 0, says[0].toUpperCase() + says.slice(1), { ...lettering(17, 'bold'), color: INK }).setWordWrapWidth(w - 2 * pad);
+  const text = scene.add.text(left + pad, 0, tip!, { ...lettering(15), color: INK }).setWordWrapWidth(w - 2 * pad);
+  const h = name.height + text.height + 2 * pad;
+  const top = above === null ? below : above - h;
+  name.setY(top + pad - 2);
+  text.setY(name.y + name.height + 2);
+  const g = scene.add.graphics();
+  g.fillStyle(0x000000, 0.35).fillRoundedRect(left + 3, top + 4, w, h, 6);
+  g.fillStyle(PAPER, 1).fillRoundedRect(left, top, w, h, 6);
+  g.lineStyle(2, 0x101c44, 1).strokeRoundedRect(left, top, w, h, 6);
+  return [g, name, text];
+}
+
 /**
  * Draw the orders of this side afresh: the line about the whole army on `plate`, the rest over the map in `layer`. Returns how far down from the top of the map
- * the line comes (other words keep below it; 0 when it is in the bar under the map), and where its parts are. The units of the one at `at`, where the pointer is, are framed, with their order, its line and their target, whatever boxes are ticked.
+ * the line comes (other words keep below it; 0 when it is in the bar under the map), and where its parts are. The units of the one at `at`, where the pointer is, are framed, with their order, its line and their target, whatever boxes are ticked; at the name of a strategy there is a note about it.
  */
 export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, plate: Phaser.GameObjects.Container, state: GameState, side: Side, foe = false, at: Point | null = null): { to: number; spots: OrderSpot[] } {
   layer.removeAll(true);
@@ -99,11 +137,7 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
   const bar = barUnder(state.scenario.height);
   line.y = bar === null ? MAP_Y + 6 : Math.min(bar + 7, GAME_H - 10 - down);
   thinks?.setY(line.y + line.height);
-  const rows = line.getWrappedText();
-  const high = line.height / rows.length;
-  line.style.syncFont(line.canvas, line.context);
-  const wide = (words: string) => line.context.measureText(words).width;
-  const spots = groupSpans(rows, orders.groups).filter((s) => s.group.who.length).map(({ group, row, from, to }): OrderSpot => ({ x: line.x + wide(rows[row].slice(0, from)), y: line.y + row * high, w: wide(rows[row].slice(from, to)), h: high, says: group.says }));
+  const spots = [...piecesOf(line, orders.groups).filter((s) => orders.groups.some((g) => g.says === s.says && g.who.length)), ...namedIn(line), ...(thinks ? namedIn(thinks) : [])];
   const lit = spotAt(spots, at);
   const who = orders.groups.find((g) => g.says === lit)?.who ?? [];
 
@@ -111,7 +145,11 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
   layer.add(g);
   for (const u of state.units) if (who.includes(u.id)) frame(g, { x: centerX(u.x), y: centerY(u.y) });
   // under the orders themselves: they are what is certain
-  if (getOrderPart('guess')) for (const { unit, to } of orders.guesses) suspect(g, { x: centerX(unit.x), y: centerY(unit.y) }, { x: centerX(to.x), y: centerY(to.y) });
+  if (getOrderPart('guess')) for (const { unit, to } of orders.guesses) {
+    const from = { x: centerX(unit.x), y: centerY(unit.y) };
+    if (to.x === unit.x && to.y === unit.y) stays(g, from);
+    else suspect(g, from, { x: centerX(to.x), y: centerY(to.y) });
+  }
   for (const mark of orders.marks) {
     const { unit: u, to = u } = mark;
     const { line, next, target, word } = shownOf(mark, (part) => who.includes(u.id) || getOrderPart(part));
@@ -125,5 +163,7 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
   const under = scene.add.graphics();
   for (const s of spots) under.lineStyle(s.says === lit ? 3 : 1, s.says === lit ? 0xffd24a : 0xfff2c0, s.says === lit ? 1 : 0.6).lineBetween(s.x, s.y + s.h - 1, s.x + s.w, s.y + s.h - 1);
   plate.add([scene.add.rectangle(line.x - 8, line.y - 4, across + 16, down + 8, 0x101c44, 0.85).setOrigin(0), under, line, ...(thinks ? [thinks] : [])]);
+  const told = spots.find((s) => s.tip && s.says === lit);
+  if (told) plate.add(tipCard(scene, told, bar === null ? null : line.y - 10, line.y + down + 10, MAP_X + state.scenario.width * TILE));
   return { to: bar === null ? down + 12 : 0, spots };
 }

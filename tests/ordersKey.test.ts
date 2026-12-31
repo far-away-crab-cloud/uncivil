@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Design, GameState } from '../src/engine/types';
 import { TASKS } from '../src/replay';
-import { groupSpans, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, orderParts, orderWord, shownOf, WORDS_KEY } from '../src/ui/orderWords';
+import { STRATEGIES } from '../src/engine/strategies';
+import { STRATEGY_TIPS } from '../src/ui/strategyTips';
+import { strategyIn, groupSpans, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, orderParts, orderWord, shownOf, WORDS_KEY } from '../src/ui/orderWords';
 import { getOrderPart, setCommanderOrders, setOrderPart } from '../src/ui/settings';
 
 describe('The key to the orders', () => {
@@ -22,6 +24,22 @@ describe('The key to the orders', () => {
 
   it('says what each kind of line is', () => {
     expect(LINES_KEY.map((l) => l.kind)).toEqual(['goes', 'waits', 'next', 'attacks', 'guess']);
+  });
+});
+
+describe('The note at the name of a strategy', () => {
+  it('is there for every strategy, and short enough to read at a glance', () => {
+    expect(Object.keys(STRATEGY_TIPS).sort()).toEqual(STRATEGIES.map((s) => s.id).sort());
+    for (const tip of Object.values(STRATEGY_TIPS)) expect(tip.length, tip).toBeLessThanOrEqual(150);
+  });
+
+  it('is found by the name, in what the army is about and in what the other side is really doing', () => {
+    for (const { id, name } of STRATEGIES) {
+      expect(strategyIn(`Their commander: take the camp. Strategy: ${name} (3 to attack)`)?.id).toBe(id);
+      expect(strategyIn(`Thinks they are in retreat (a guess) : really - ${name}`)?.id).toBe(id);
+    }
+    expect(strategyIn('Their commander: hold the ground')).toBeUndefined();
+    expect(strategyIn('Thinks they are in retreat (sure) : really - hold the ground, no strategy')).toBeUndefined();
   });
 });
 

@@ -188,7 +188,11 @@ describe('A hunch', () => {
     expect(at('leaves')).toEqual(straight.map((e) => [e.y, 17, e.y]));
     expect(at('feint')).toEqual(at('leaves'));
     // no riders to come around, and nobody moves when they only hold
-    for (const id of ['flank', 'holds', 'weak']) expect(at(id)).toEqual([]);
+    for (const id of ['flank', 'weak']) expect(at(id)).toEqual([]);
+    // whoever he thinks stays goes nowhere
+    const stay = expects(s, US, 'holds');
+    expect(stay.length).toBeGreaterThan(0);
+    for (const { unit, to } of stay) expect(to).toEqual({ x: unit.x, y: unit.y });
     expect(expects(s, US, undefined)).toEqual([]);
   });
 
@@ -221,7 +225,7 @@ describe('A hunch', () => {
 
   it('expects something for everything he can think, or that they stay', () => {
     const s = battle([...straight, ...Array.from({ length: 3 }, (_, i) => u(`r${i}`, THEM, 12 + i, 12, RIDER))]);
-    expect(Object.keys(HUNCHES).filter((id) => !expects(s, US, id, 'hill').length)).toEqual(['weak', 'holds']);
+    expect(Object.keys(HUNCHES).filter((id) => !expects(s, US, id, 'hill').length)).toEqual(['weak']);
   });
 
   it('is the same whatever the other side has really picked', () => {
