@@ -4,6 +4,8 @@ import type { Side } from '@core/engine/types';
 export const GOALS: Record<string, Record<Side, [number, number]>> = {
   // The French lost 3,000 to 5,000 of some 22,000 at Rivoli, and the Austrians 14,000 of 28,000
   'rivoli-1797': { france: [55, 72], allies: [50, 66] },
+  // The French lost 300 of 20,000 at the Pyramids, and the beys some thousands
+  'pyramids-1798': { france: [65, 80], allies: [45, 60] },
   // The French lost some 9,000 of 73,000 at Austerlitz, and the Allies a third or more of 85,000
   'austerlitz-1805': { france: [60, 78], allies: [50, 66] },
 };

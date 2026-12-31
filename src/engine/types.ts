@@ -119,6 +119,8 @@ export interface Unit {
   fired?: boolean;
   /** Turns it has begun away from water, in a battle where its army has none (thirst.ts). Missing once it has drunk. */
   dry?: number;
+  /** It fights in square: no side, no rear, and no charge goes home on it (squares.ts). */
+  square?: true;
   /** An ambulance has tended it on this turn of its side's: a second one cannot. */
   nursed?: boolean;
   /** An ambulance: the strength (0-100 for a whole unit) it has brought back to the wounded so far. */
@@ -384,6 +386,8 @@ export interface Scenario {
   coast?: boolean;
   /** A sandbar: the ground is sand with a little grass on it, and what the legend calls a river is a wide salt marsh with reeds. */
   sandbar?: boolean;
+  /** A battle in the desert: the ground is sand with a little grass on it, and the woods are palms. Only for looks. */
+  sand?: boolean;
   /** Sides that have to hold all the places they can take at once. For the others any one of them is enough. */
   needsAll?: Side[];
   /** The woods are dry, and artillery can set them on fire. Buildings burn in every battle. */
@@ -456,6 +460,10 @@ export interface Scenario {
   oldShower?: boolean;
   /** A replay from when a fire in the barracks spread at the start of the fort's turn, in the rain too, and rain did not stop hot shot (before 0.6.22). */
   oldBlaze?: boolean;
+  /** The sides whose infantry fights in squares all battle long (squares.ts). */
+  squares?: Side[];
+  /** What a side's units of a kind are called in this battle, where its own name does not fit. */
+  kindNames?: Partial<Record<Side, Partial<Record<UnitType, string>>>>;
   /** An army without water: `side`, the turns without that it has behind it when it comes onto the field, and wells to drink at besides the rivers and lakes (thirst.ts). */
   thirst?: { side: Side; dry: number; wells?: Point[] };
   /** Tiles that are on fire when the battle starts. */

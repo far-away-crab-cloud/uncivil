@@ -323,10 +323,11 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
 
   // 1. Grass, or snow
   const snow = state.scenario.snow === true;
-  const set = snow ? SNOW_SET : sandbar ? SAND_SET : dryWoods ? DRY_SET : SUMMER_SET;
+  const sandy = sandbar || state.scenario.sand;
+  const set = snow ? SNOW_SET : sandy ? SAND_SET : dryWoods ? DRY_SET : SUMMER_SET;
   g.fillStyle = tone(set.color);
   g.fillRect(0, 0, width * size, height * size);
-  const pattern = snow || sandbar ? undefined : GROUND_PATTERNS[style];
+  const pattern = snow || sandy ? undefined : GROUND_PATTERNS[style];
   if (pattern) {
     const cell = document.createElement('canvas');
     cell.width = cell.height = pattern.every * ZOOM;
@@ -339,13 +340,13 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
     g.fillStyle = g.createPattern(cell, 'repeat')!;
     g.fillRect(0, 0, width * size, height * size);
   }
-  if (sandbar) {
+  if (sandy) {
     // ripples that the wind made
     each((_, x, y) => {
       for (let i = 0; i < 9; i++) px(x, y, hash(x, y, i + 50) * 13, hash(x, y, i + 60) * 15.5, 1 + hash(x, y, i + 70) * 2.5, 0.5, i % 3 ? '#c9a96c' : '#ecd7a2');
     });
   }
-  if (sheet && !snow && !sandbar) {
+  if (sheet && !snow && !sandy) {
     // patches anywhere on the map, across the edges of the squares, about one for every four
     for (let y = -1; y < height; y += 2) {
       for (let x = -1; x < width; x += 2) {
@@ -359,7 +360,7 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
       }
     }
   }
-  each((_, x, y) => (!sandbar || hash(x, y, 44) < 0.3) && tile(pick(set.ground, x, y), x, y));
+  each((_, x, y) => (!sandy || hash(x, y, 44) < (sandbar ? 0.3 : 0.15)) && tile(pick(set.ground, x, y), x, y));
 
   // 2. Wide water, with a sandy shore
   each((t, x, y) => {
@@ -612,6 +613,19 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
     if ((t === 'ford' || t === 'bridge') && sea(x, y)) return;
     switch (t) {
       case 'woods':
+        if (state.scenario.sand) {
+          // three date palms, the one at the back first
+          for (const [i, a, b] of [[0, 10.5, 9], [1, 4, 12], [2, 11, 15]]) {
+            const lean = hash(x, y, i + 20) < 0.5 ? -0.5 : 0.5;
+            px(x, y, a - 1.5, b - 0.7, 4, 1, '#a98f58');
+            for (let k = 0; k < 6; k++) px(x, y, a + (lean * k) / 3, b - 1 - k, 1.2, 1, k % 2 ? '#6d4a2b' : '#8a6238');
+            const [top, over] = [a + lean * 2 + 0.6, b - 7];
+            for (const [dx, dy, w] of [[-4, 0, 3], [1, 0, 3], [-3, -1, 6], [-4.5, 1, 1.5], [3, 1, 1.5], [-2, -2, 1.5], [1, -2, 1.5], [-2.5, 1, 1], [1.5, 1, 1]]) px(x, y, top + dx, over + dy + 0.5, w, 1, '#1f3d1c');
+            for (const [dx, dy, w] of [[-3.5, -0.2, 2.5], [1, -0.2, 2.5], [-2, -1.2, 4], [-1.5, -2.2, 1], [1, -2.2, 1]]) px(x, y, top + dx, over + dy + 0.5, w, 0.7, i % 2 ? '#5f8f3c' : '#4c7d35');
+            px(x, y, top - 0.7, over + 0.8, 1.4, 0.8, '#b5652a');
+          }
+          break;
+        }
         tile(pick(woods, x, y), x, y, 0, 1.12);
         break;
       case 'hill':

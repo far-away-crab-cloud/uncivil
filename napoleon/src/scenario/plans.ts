@@ -8,7 +8,7 @@ export const YEAR_ONE = 1796;
 const ENDING =
   'However your battle went, this is how the real war of 1805 ended. Austria asked for a truce two days after Austerlitz and signed a peace three weeks later that cost it Venice and the Tyrol. The Russians went home. The Holy Roman Empire, which was a thousand years old, was closed down the next summer. Prussia, which had been about to join the Allies, sent its congratulations to the winner instead, and went to war with him alone a year later.';
 
-const BATTLES = ['rivoli-1797', 'austerlitz-1805'];
+const BATTLES = ['rivoli-1797', 'pyramids-1798', 'austerlitz-1805'];
 
 export const PLANS: Plan[] = [
   {
@@ -20,7 +20,7 @@ export const PLANS: Plan[] = [
     side: 'france',
     battles: BATTLES,
     map: 'empire',
-    about: 'Follow Napoleon from the beginning. At Rivoli, January 1797, he is a general of twenty-seven with six Austrian columns around him. At Austerlitz, December 1805, he is an emperor, and gives the Allies the high ground so that they will come down from it. More battles are on their way.',
+    about: 'Follow Napoleon from the beginning: a general of twenty-seven with six Austrian columns around him at Rivoli in 1797, a conqueror in a woolen coat in Egypt in 1798, and an emperor at Austerlitz in 1805. More battles are on their way.',
     ending: ENDING,
   },
   {
@@ -32,7 +32,7 @@ export const PLANS: Plan[] = [
     side: 'allies',
     battles: BATTLES,
     map: 'empire',
-    about: 'Lead the armies that stood against Napoleon. At Rivoli, January 1797, General Alvinczi has him surrounded. At Austerlitz, December 1805, General Kutuzov has the high ground, the numbers and two emperors, who are not all a help. More battles are on their way.',
+    about: 'Lead the armies that stood against Napoleon. General Alvinczi has him surrounded at Rivoli in 1797, Murad Bey has the best horsemen in the world in 1798, and General Kutuzov has two emperors to help him at Austerlitz in 1805. More battles are on their way.',
     ending: ENDING,
   },
 ];

@@ -8,6 +8,8 @@ const TSAR: PaperPicture = { file: 'austerlitz-allies', caption: 'The Allies aft
 
 const ITALY: PaperPicture = { file: 'austerlitz-france', caption: 'The French army in the field, as our own artist saw it. He has given General Bonaparte some of the hats of a later year.' };
 const AUSTRIANS: PaperPicture = { file: 'austerlitz-allies', caption: 'The armies against the French, as our own artist saw them. He was not there, and had only the uniforms of a later year.' };
+const EGYPT: PaperPicture = { file: 'austerlitz-france', caption: 'The army in Egypt, as our own artist imagines it. He has been told about the heat, but not about the sand.' };
+const BEYS: PaperPicture = { file: 'austerlitz-allies', caption: 'The armies against the French. Our own artist has not been to Egypt, and has sent what he had.' };
 
 export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
   france: {
@@ -32,6 +34,37 @@ export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
 export const OPENING = { battle: 'rivoli-1797', date: 'January, 1797', banner: 'BULLETIN', picture: ITALY };
 
 export const PAPERS: Record<string, BattlePapers> = {
+  'pyramids-1798': {
+    place: 'Embabeh, across the Nile from Cairo',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Pyramids',
+    realWinner: 'france',
+    won: {
+      france: {
+        headline: 'Battle Won Within Nine Miles of the Pyramids',
+        deck: 'The finest cavalry in the world meets five boxes.',
+        text: 'The army of General Bonaparte has beaten the Mamluks in front of Cairo. They charged the divisions of General Desaix and General Reynier with the greatest courage, and then all the way around them, and found that a square looks the same from behind. General Bon has taken the guns of Embabeh, which were pointing the other way. Ibrahim Bey, who watched the whole battle from across the river, is now watching from farther off.',
+      },
+      allies: {
+        headline: 'The French Remain in the Sand',
+        deck: 'Murad Bey has kept his word about the melons.',
+        text: 'The beys have thrown back the French in front of Cairo. Their boxes were opened one after another. General Bonaparte is on his way back to his ships, where it is hoped that he still has some. The 160 scholars who came with him have been found unhurt in the middle, with the donkeys, and have asked whether they might stay and see the pyramids.',
+      },
+    },
+    onTime: {
+      allies: {
+        headline: 'Cairo Is Not Taken',
+        deck: 'Night falls, and the French have run out of water.',
+        text: 'The sun has set, and the beys still have their ground on the river. The French stood in the heat in their boxes from two in the morning on, in coats made for the Alps. It is not known what they will drink tomorrow. Murad Bey has gone to supper. Ibrahim Bey has sent him his congratulations, by boat.',
+      },
+    },
+    history: {
+      headline: 'Bonaparte Takes Cairo',
+      deck: 'The rule of the beys ends in two hours. The fleet lasted another eleven days.',
+      text: 'The French came up the west bank of the Nile in five divisions, each of them one great square. At about half past three Murad Bey sent his horsemen against the two on the right, near Biktil. They rode up to the bayonets and around the squares, and were shot down from every side. Then the French left stormed the earthworks of Embabeh. The garrison was cut off, and tried to swim. Three days later General Bonaparte was in Cairo.',
+      losses: 'The French lost 29 killed and 260 wounded. The Mamluks and their men lost some thousands, a great many of them in the river.',
+    },
+    pictures: { france: EGYPT, allies: BEYS },
+  },
   'rivoli-1797': {
     place: 'The plateau of Rivoli, above the Adige',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Rivoli',

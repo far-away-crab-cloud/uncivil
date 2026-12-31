@@ -250,7 +250,7 @@ Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuiras
 
 ## 7. What only some units can do
 
-These rules are for kinds of unit, and of ground, that only some battles have. All but the last two are in use in the ancient eras, and none in the Civil War. The table of [the ancient units](#19-the-ancient-units) says who has which.
+These rules are for kinds of unit, and of ground, that only some battles have. The ancient eras have the first eight, the Crusades the two after them, and Napoleon's wars the last. The Civil War has none. The table of [the ancient units](#19-the-ancient-units) says who has which.
 
 1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
 2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.
@@ -262,6 +262,7 @@ These rules are for kinds of unit, and of ground, that only some battles have. A
 8. **Giving ground.** A kind that can give way in good order can, after moving, **Give ground**. It is then done for the turn. Until its side's next turn, an attack by an enemy beside it that meets its front does 40% less damage, and calls for no nerve check. It fires back as usual, and then steps back one tile, chosen as for a unit that is driven back ([morale](#morale)). The attacker goes after it, onto the tile it left, if he can stand there. This happens at every such attack in the turn. An attack at its side, from behind or from a distance is like any other, also where the unit turns to face it: what counts is the way it stood before, and so is every attack while it is pinned or stunned, stands behind works, or has no free tile to go to. A place its side has to keep, when it steps back from one, cannot be captured before the turn ends. The other side is not told that it is ready for this, and reads that it was driven back.
 9. **Shoot and ride back.** A kind that shoots from the saddle goes back to where it began the turn after an attack from more than 1 tile away, if it needed no more than half its Move to get there. The target answers before that, if it can reach it. Only the mounted bowmen of [the Crusades](#30-the-units-of-the-crusades) do it.
 10. **Thirst.** In a battle that says so, one army is without water. A unit of it that has begun 1 to 4 turns away from water is thirsty: 1 less Nerve, and 10% less damage. From the fifth such turn on it is parched: 2 less Nerve, and 20% less damage. The battle says how many of these turns the army has behind it when it begins. A unit that begins its turn on or beside a river, a brook, a ford or a lake has drunk: it has neither, and counts from nothing again.
+11. **Squares.** A battle can say that an army's infantry fights in squares, with bayonets on every side. A square has no side and no rear, so nobody gets anything for coming from there. A charge gets nothing more for being one, and an attack by men on horseback does 30% less damage. Guns do 25% more. A square can move and attack like any other unit. When it is routed it is a square no longer.
 
 ## 8. Commanders
 
@@ -1240,6 +1241,7 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Bridge | – | – | 1 | 1 | 1 |
 | Farmhouse | ★★ | +1 | 1 | 1 | 1 |
 | Village | ★★★ | +1 | 1 | 1 | 1 |
+| Fort wall | ★★★ | – | 1 | 1 | 1 |
 | Cliff | – | – | – | – | – |
 | Mountain | – | – | – | – | – |
 | Objective | ★★★ | – | 1 | 1 | 1 |
@@ -1258,6 +1260,11 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | General Liptay | Around the left | +15% damage dealt | Rivoli |
 | General Quosdanovich | Up out of the gorge | +15% damage dealt | Rivoli |
 | General Lusignan | Behind them already | +1 move | Rivoli |
+| General Bonaparte | Began as a gunner | +1 artillery range | The Pyramids |
+| General Desaix | Not to be hurried | -15% damage taken | The Pyramids |
+| General Rampon | Over the bank | +15% damage dealt | The Pyramids |
+| Murad Bey | First into it | +15% damage dealt | The Pyramids |
+| Ayyub Bey | The best horse in Egypt | +1 move | The Pyramids |
 | Marshal Soult | Up the Pratzen | +15% damage dealt | Austerlitz |
 | General Vandamme | Straight at them | +15% damage dealt | Austerlitz |
 | General Legrand | Every village twice | -15% damage taken | Austerlitz |
@@ -1277,9 +1284,12 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 | Battle | First | Turns | Time runs out | Goals | Breaks below |
 | --- | --- | --- | --- | --- | --- |
 | Rivoli | French | 11 | French | French: take ; Austrian: hold Rivoli and Osteria | French 20%, Austrian 20% |
+| The Pyramids | French | 10 | Mamluk | French: hold Embabeh and Biktil; Mamluk: take  | French 20%, Mamluk 20% |
 | Austerlitz | Allied | 14 | Allied | French: hold Pratzeberg and Stare Vinohrady; Allied: take Vienna road or Schlapanitz | French 20%, Allied 20% |
 
 **Rivoli.** The Austrians have to hold both Rivoli and Osteria at once. The cliffs beside the gorge stop everybody, but can be fired over. Masséna comes on turn 3, Lusignan behind the French on turn 5, and Rey behind him on turn 8. The French army cannot break until all of its men have come.
+
+**The Pyramids.** The French infantry fights in [squares](#7-what-only-some-units-can-do). The French have to hold both Embabeh and Biktil at once. The guns of Embabeh stand on frames, and the computer never moves them.
 
 **Austerlitz.** Fog until turn 2: fire from more than 1 tile away does 35% less. The French have to hold both ends of the Pratzen heights at once. The Allies need only one of their two places. Davout's men come up the road from Vienna on turns 3 and 4.
 
@@ -1288,6 +1298,7 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 | Battle | Veterans | Green |
 | --- | --- | --- |
 | Rivoli | 4th Light Infantry (+1); 17th Light Infantry (+1); 32nd Regiment of the Line (+1); 18th Regiment of the Line (+1); 75th Regiment of the Line (+1) | Liptay's Brigade, First (−1); Liptay's Brigade, Second (−1); Koblos's Brigade, First (−1); Koblos's Brigade, Second (−1); Ocskay's Brigade, First (−1); Reuss's Brigade, First (−1); Reuss's Brigade, Second (−1); Lusignan's Brigade, First (−1); Lusignan's Brigade, Second (−1) |
+| The Pyramids | Reynier's Square, Front (+1); Dugua's Square, Front (+1); Dugua's Square, Rear (+1); Vial's Square, Front (+1); Bon's Square (+1); Rampon's Column (+1); Murad Bey's Own (+2); Murad Bey's Household (+1); Ayyub Bey's Mamluks (+1); Mamluks of the Older Houses (+1) | Villagers of the Delta (−2); Villagers of the Nile (−2); Guns of Embabeh, North (−1); Guns of Embabeh, Corner (−1); Guns of Embabeh, West (−1) |
 | Austerlitz | Morand's Brigade (+1); Thiébault's Brigade (+1); Grenadiers and Chasseurs of the Guard (+1); Horse of the Guard (+2); Preobrazhensky Guards (+1); Semenovsky and Izmailovsky Guards (+1); Horse Guards (+2); Friant's Men (Heudelet) (+1); Friant's Men (Lochet) (+1); Friant's Men (Kister) (+1) | Jurczek's Brigade (−1) |
 
 # The Crusades

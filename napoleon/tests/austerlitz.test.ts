@@ -85,7 +85,7 @@ describe.each(BATTLES.map((b) => [b.title, b] as const))('%s', (_, sc) => {
       if (!s.result) endTurn(s);
     }
     expect(s.result).toBeTruthy();
-    expect(orders).toBeGreaterThan(150);
+    expect(orders).toBeGreaterThan(sc.units.length * 2); // it did something with everybody
   });
   it('is played by the computer without anything impossible', () => tryBattle(sc, 'the usual rules' as never, 1805));
 });

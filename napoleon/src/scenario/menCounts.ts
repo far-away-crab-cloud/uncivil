@@ -23,13 +23,20 @@ const RIVOLI: Record<string, number> = {
   a_vuk1: 1400, a_vuk2: 1400, a_lus1: 1800, a_lus2: 1800, a_lus3: 950,
 };
 
+// Half of a division of 4,000 or 5,000 to each French unit. Of the Mamluks there were some 6,000. The men in Embabeh are Chandler's 15,000.
+const PYRAMIDS: Record<string, number> = {
+  f_desaix1: 2400, f_desaix2: 2400, f_reynier1: 1700, f_reynier2: 1700, f_dugua1: 2200, f_dugua2: 2200, f_vial1: 2000, f_vial2: 2000, f_bon: 2200, f_rampon: 2100, f_guns1: 250, f_guns2: 250, f_guns3: 250, f_guns4: 250,
+  a_murad: 900, a_guard: 900, a_ayyub: 850, a_elders: 850, a_young1: 850, a_young2: 850, a_young3: 800, a_bedouin1: 1000, a_bedouin2: 1000, a_janissaries: 2500, a_albanians: 2000, a_villagers1: 5000, a_villagers2: 4500, a_guns1: 350, a_guns2: 350, a_guns3: 300,
+};
+
 const rough = (men: number): Men => ({ men, least: men, most: men, rough: true });
 export const MEN_IN: Record<string, Map<string, Men>> = Object.fromEntries(
-  Object.entries({ 'rivoli-1797': RIVOLI, 'austerlitz-1805': AUSTERLITZ }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
+  Object.entries({ 'rivoli-1797': RIVOLI, 'pyramids-1798': PYRAMIDS, 'austerlitz-1805': AUSTERLITZ }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
 );
 
 const TOTALS: Record<string, Record<Side, [number, number]>> = {
   'rivoli-1797': { france: [19000, 23000], allies: [27000, 29000] },
+  'pyramids-1798': { france: [20000, 25000], allies: [21000, 25000] },
   'austerlitz-1805': { france: [65000, 75000], allies: [73000, 95000] },
 };
 export const TOTAL_IN = Object.keys(TOTALS);
