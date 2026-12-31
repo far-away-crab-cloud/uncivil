@@ -49,6 +49,7 @@ import {
   blindFire,
   pendingReinforcements,
   mayLeave,
+  nearlyAway,
   isHeart,
   captureRate, unitAt, } from './rules';
 import { besideOrdnance, volleysLeft, VOLLEYS } from './ammo';
@@ -168,7 +169,7 @@ function aboutToLose(state: GameState, side: Side): { x: number; y: number } | t
   if (taking) return taking;
   const line = state.scenario.routThreshold[side];
   const { left, of } = armyLeft(state, side);
-  if (LAST_STAND_ROUT && line > 0 && !shielded(state, side) && !winning(state, side) && left < (line + LAST_STAND_MARGIN) * of) return true;
+  if (LAST_STAND_ROUT && line > 0 && !shielded(state, side) && !winning(state, side) && !nearlyAway(state, side) && left < (line + LAST_STAND_MARGIN) * of) return true;
   return null;
 }
 

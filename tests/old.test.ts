@@ -140,7 +140,7 @@ describe('a replay from before the weather changed', () => {
   it('has none, and one of today has the same as the battle', () => {
     for (const id of ['atlanta-1864', 'gettysburg-1863']) {
       const r = record(id);
-      expect(r.fires).toBe(67);
+      expect(r.fires).toBe(68);
       expect(new Player(r).begin()!.sky).toEqual(start(findBattle(id)!, 'standard', 1).sky);
       expect(new Player({ ...r, fires: 6 }).begin()!.sky).toBeUndefined();
     }

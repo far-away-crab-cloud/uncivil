@@ -117,7 +117,7 @@ here changes, change it here in the same commit.
   words under it say when it is pointed at. The hand of the dial goes with the sun.
 - **The side panel** has, from the top, whose turn it is, the turns, the objectives, then the unit that was picked or the list of units.
   Each army's bar has a black mark where it breaks. The mark is open in the middle while that army cannot break, and the line under the bars then
-  names the objectives that keep it from breaking, with their points, in two lines at most. The player's own bar has two gold notches on its top edge, at
+  names the objectives that keep it from breaking, with their points, in two lines at most. In a battle with a way off the map, the zone in which those who leave keep their army from breaking has a dashed yellow edge. The player's own bar has two gold notches on its top edge, at
   what to keep of the army for 2 and for 3 stars, the second one taller; the note on the bar gives both as numbers. Only where a medal can be won.
   Whose turn it is stands on a plate in that side's color, with its square or circle. The headings of the objectives and the casualties are on pale
   blue bands. Where nothing is pointed at, it says what the space is for.

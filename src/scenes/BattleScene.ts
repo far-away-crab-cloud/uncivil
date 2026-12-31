@@ -33,6 +33,8 @@ import {
   coverAt,
   pitsCount,
   canRout,
+  exitZone,
+  nearlyAway,
   winning,
   prizes,
   shielded,
@@ -99,7 +101,7 @@ import { PlayBar } from '../ui/playBar';
 import { turnsInWords, withNights } from '../war/nights';
 import { remark } from '@setting/scenario/remarks';
 import { drawSkulls } from '../ui/skulls';
-import { breakingPoint, lastTurns, lossLine, starGoals, unlessFallen, whileFull } from '../engine/why';
+import { breakingPoint, enoughOut, lastTurns, lossLine, starGoals, unlessFallen, whileFull } from '../engine/why';
 import { CRAB_BAR, makeCrabBar } from '../ui/crabBar';
 import { makeEvalBar } from '../ui/evalBar';
 import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, linePlaces, lineStep, waterNear, worksThere } from '../engine/line';
@@ -1983,13 +1985,32 @@ export class BattleScene extends Phaser.Scene {
     const g = this.add.graphics();
     const x0 = MAP_X + e.x * TILE;
     const [from, to] = e.rows ?? [0, this.state.scenario.height - 1];
-    g.fillStyle(0xf2d98c, 0.22).fillRect(x0, MAP_Y + from * TILE, TILE, (to - from + 1) * TILE);
+    // strong enough to be seen on snow and sand as well as on grass: a deep yellow, with dark edges
+    const [gold, dark] = [0xffc21a, 0x1a1a1a];
+    g.fillStyle(gold, 0.4).fillRect(x0, MAP_Y + from * TILE, TILE, (to - from + 1) * TILE);
+    // the zone in which those who leave keep their army from breaking, with dashes along its edge
+    const zone = exitZone(this.state.scenario);
+    const inside = new Set(zone.map((p) => key(p.x, p.y)));
+    for (const [width, color, alpha] of [[8, dark, 0.85], [4, gold, 1]] as const) {
+      g.lineStyle(width, color, alpha);
+      for (const p of zone) {
+        const [x, y] = [MAP_X + p.x * TILE, MAP_Y + p.y * TILE];
+        for (let d = 3; d < TILE; d += 14) {
+          const end = Math.min(TILE, d + 8);
+          if (p.x > 0 && !inside.has(key(p.x - 1, p.y))) g.lineBetween(x, y + d, x, y + end);
+          if (p.x < this.state.scenario.width - 1 && !inside.has(key(p.x + 1, p.y))) g.lineBetween(x + TILE, y + d, x + TILE, y + end);
+          if (p.y > 0 && !inside.has(key(p.x, p.y - 1))) g.lineBetween(x + d, y, x + end, y);
+          if (p.y < this.state.scenario.height - 1 && !inside.has(key(p.x, p.y + 1))) g.lineBetween(x + d, y + TILE, x + end, y + TILE);
+        }
+      }
+    }
     const dir = e.x === 0 ? -1 : 1;
-    g.fillStyle(0xf2d98c, 0.85);
+    g.fillStyle(gold, 1).lineStyle(3, dark, 1);
     for (let y = from + 1; y <= to; y += 3) {
       const cx = x0 + TILE / 2;
       const cy = MAP_Y + y * TILE + TILE / 2;
-      g.fillTriangle(cx + dir * 12, cy, cx - dir * 6, cy - 10, cx - dir * 6, cy + 10);
+      const arrow = [cx + dir * 14, cy, cx - dir * 8, cy - 12, cx - dir * 8, cy + 12] as const;
+      g.fillTriangle(...arrow).strokeTriangle(...arrow);
     }
   }
 
@@ -5255,7 +5276,7 @@ export class BattleScene extends Phaser.Scene {
       if (rout && canRout(this.state, side)) {
         marks = true;
         for (const [width, color] of [[6, 0xffffff], [3, 0x1a1a1a]]) g.lineStyle(width, color, 1).lineBetween(rx, y - 4, rx, y + 18);
-      } else if (rout && (shielded(this.state, side) || winning(this.state, side))) {
+      } else if (rout && (shielded(this.state, side) || winning(this.state, side) || nearlyAway(this.state, side))) {
         // the mark is open in the middle: this army cannot break below it for now
         safe = side;
         for (const [width, color] of [[6, 0xffffff], [3, 0x1a1a1a]]) g.lineStyle(width, color, 1).lineBetween(rx, y - 4, rx, y + 1).lineBetween(rx, y + 13, rx, y + 18);
@@ -5272,7 +5293,7 @@ export class BattleScene extends Phaser.Scene {
     this.barText.setText(lines.join('\n'));
     this.tellBreak?.();
     // which army cannot break, and the objectives that keep it from breaking, by their names
-    const held = safe ? `${sideIn(this.state.scenario, safe).heads} cannot break while ${winning(this.state, safe) ? `they have ${prizes(this.state, safe)}` : whileFull(shielding(this.state, safe))}.` : '';
+    const held = safe ? `${sideIn(this.state.scenario, safe).heads} cannot break while ${winning(this.state, safe) ? `they have ${prizes(this.state, safe)}` : shielded(this.state, safe) ? whileFull(shielding(this.state, safe)) : enoughOut(this.state.scenario)}.` : '';
     // and the army that cannot break at all, which has no mark on its bar
     const never = SIDES.filter((s) => neverBreaks(this.state, s));
     const unbroken = never.length > 1 ? 'Neither army can break in this battle.' : never.length ? `${sideIn(this.state.scenario, never[0]).heads} cannot break in this battle.` : '';

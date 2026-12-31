@@ -456,6 +456,8 @@ export interface Scenario {
   oldPoints?: boolean;
   /** Fought before five kinds of unit had another armor or toughness (`before` in hits.ts). */
   oldGrit?: boolean;
+  /** A replay from before an army could not break with enough of its units at the way off the map (`nearlyAway` in rules.ts). */
+  oldZone?: boolean;
   /** A replay from before green and veteran units: a unit's own Nerve and a campaign's stars counted apart, and a raw army hit as hard as any. */
   oldQuality?: boolean;
   /** A replay from before a unit that was hemmed in surrendered: it fought on, or stood where it was. */

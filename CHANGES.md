@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.79.0
+
+- **An army that is nearly away cannot break.** In battles that are won by getting units off the map, there is now a zone around the way out, 3 tiles deep, with a dashed yellow edge, and the way out itself is marked more strongly. While enough units to win are away or in that zone, the army fights on, whatever it has lost.
+- It applies at the Trebia, Williamsport, Sailor's Creek and Appomattox Court House. Before, an army could break with its last units one march from the road.
+
 ## 2.78.0
 
 - **New battle: Gergovia, 52 BC.** The third of Caesar in Gaul, and the one he lost. Take the town of Vercingetorix on its mountain, or hold it until the end of turn 11.
