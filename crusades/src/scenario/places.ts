@@ -2,8 +2,13 @@
 import type { Place } from '../../../uncivil/src/scenario/places';
 import { BATTLES } from './index';
 
+const M = 'montgisard-1177';
 const A = 'arsuf-1191';
 const PLACES: { id: string; name: string; labels?: string[]; where: string; about: string; page: string; own: boolean; on: string }[] = [
+  { id: 'montgisard', name: 'Montgisard', where: 'Probably the hill of Gezer, five miles south-east of Ramla', on: M,
+    about: 'Nobody knows for certain where it was. The likeliest place is the hill of Gezer, which had been a city for three thousand years by then, and was given to King Solomon as a wedding present, says the Bible. In 1177 there was a small castle on it. The ruins of the old city have been dug up since 1902.', page: 'Gezer', own: true },
+  { id: 'cane-marsh', name: "The Starlings' Marsh", labels: ['The reeds'], where: 'Twelve miles or more south of the battlefield', on: M,
+    about: "William of Tyre calls it the cane brake of the starlings. The chase ended here when it got dark. Saladin's men had thrown their armor into the reeds, so that nobody should have it. The victors came back the next day and fished it out. Where the marsh was is not known. The map of the battle has reeds much nearer, by the stream.", page: 'Battle_of_Montgisard', own: false },
   { id: 'arsuf', name: 'Arsuf', where: 'On the coast, ten miles north of Tel Aviv', on: A,
     about: 'A Greek town, Apollonia, long before it was a fortress on a cliff above the sea. In 1191 its walls were down: Saladin had them pulled to pieces so that nobody could use them. The castle whose ruins stand there now was built fifty years later, and lasted 24 years. The moat and thousands of stone balls are still there.', page: 'Apollonia–Arsuf', own: true },
   { id: 'wood-of-arsuf', name: 'Wood of Arsuf', where: 'It ran along the plain, a few miles from the sea', on: A,
@@ -26,5 +31,5 @@ export function everyPlace(): Place[] {
 export const captionOf = (p: Place): string => p.name;
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { [A]: 'arsuf' };
+const FACE: Record<string, string> = { [M]: 'montgisard', [A]: 'arsuf' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);

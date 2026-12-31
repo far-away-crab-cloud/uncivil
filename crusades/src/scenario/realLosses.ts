@@ -2,6 +2,17 @@
 import type { RealBattle } from '@core/engine/casualties';
 
 export const REAL: Record<string, RealBattle> = {
+  'montgisard-1177': {
+    strength: {
+      crusader: { text: '375 knights, and perhaps 2,500 to 4,000 others, whom nobody counted', men: 3500 },
+      ayyubid: { text: '26,000 by William of Tyre; fewer by most modern estimates', men: 18000 },
+    },
+    losses: {
+      crusader: { total: '1,100 killed and 750 wounded, by a letter from the Hospital in Jerusalem' },
+      ayyubid: { total: 'most of the army, in the battle, the chase and the desert' },
+    },
+    note: 'William of Tyre says that only four or five knights fell in the first charge, and that nobody knew how many of the men on foot. That Saladin came home with a tenth of his army is what his enemies heard.',
+  },
   'arsuf-1191': {
     strength: {
       crusader: { text: '11,000 to 25,000 by modern estimates, about 1,200 of them knights', men: 20000 },

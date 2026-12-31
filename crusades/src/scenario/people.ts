@@ -8,6 +8,14 @@ export type { Person, Tab } from '@core/war/whoIsWho';
 /** Wikipedia page and years, by character id. The sergeant, the drummer and the like are nobody in particular. */
 const LIVES: Record<string, [page: string, years: string]> = {
   richard: ['Richard_I_of_England', '1157–1199'],
+  baldwin: ['Baldwin_IV_of_Jerusalem', '1161–1185'],
+  raynald: ['Raynald_of_Châtillon', 'c. 1125–1187'],
+  odo: ['Odo_of_St_Amand', 'died 1179'],
+  'baldwin-ramla': ['Baldwin_of_Ibelin', 'died about 1187'],
+  balian: ['Balian_of_Ibelin', 'c. 1143–1193'],
+  reginald: ['Reginald_of_Sidon', 'died about 1202'],
+  joscelin: ['Joscelin_III_of_Edessa', 'died after 1190'],
+  albert: ['Battle_of_Montgisard', 'active 1177'],
   burgundy: ['Hugh_III,_Duke_of_Burgundy', '1142–1192'],
   guy: ['Guy_of_Lusignan', 'c. 1150–1194'],
   garnier: ['Garnier_de_Nablus', '1147–1192'],
@@ -28,6 +36,9 @@ const LIVES: Record<string, [page: string, years: string]> = {
   'ala-al-din': ['Battle_of_Arsuf', 'active 1191'],
   musek: ['Battle_of_Arsuf', 'died 1191'],
   qaimaz: ['Battle_of_Arsuf', 'active 1191'],
+  ahmad: ['Battle_of_Montgisard', 'died 1177'],
+  isa: ['Battle_of_Montgisard', 'died 1189'],
+  ivelin: ['Battle_of_Montgisard', 'active 1177'],
   'baha-al-din': ['Baha_ad-Din_ibn_Shaddad', '1145–1234'],
 };
 

@@ -1361,6 +1361,7 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Ford | – | – | 2 | 2 | 3 |
 | Town | ★★★ | +1 | 1 | 1 | 1 |
 | Orchard | ★ | – | 1 | 2 | 2 |
+| Deep sand | – | – | 2 | 3 | 3 |
 | Marsh | – | – | 3 | – | – |
 | Objective | ★★ | – | 1 | 1 | 1 |
 
@@ -1370,6 +1371,12 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 
 | Commander | Known for | Their units | At |
 | --- | --- | --- | --- |
+| King Baldwin | Sixteen, and in front | +15% damage dealt | Montgisard |
+| Raynald of Châtillon | Fifteen years in a dungeon | +15% damage dealt | Montgisard |
+| Odo of Saint-Amand | Straight for the Sultan | +15% damage dealt | Montgisard |
+| Saladin | A thousand men in saffron | -15% damage taken | Montgisard |
+| Taqi al-Din | He rode at the Templars | +15% damage dealt | Montgisard |
+| Ivelin the Armenian | Ahead of everybody | +1 move | Montgisard |
 | King Richard | The Lionheart | +15% damage dealt | Arsuf |
 | Garnier de Nablus | It must be endured | -15% damage taken | Arsuf |
 | Robert de Sablé | Always in the van | -15% damage taken | Arsuf |
@@ -1385,7 +1392,10 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 
 | Battle | First | Turns | Time runs out | Goals | Breaks below |
 | --- | --- | --- | --- | --- | --- |
+| Montgisard | Crusader | 10 | Ayyubid | Crusader: take Montgisard; Ayyubid: take The road to Ascalon | Crusader 20%, Ayyubid 20% |
 | Arsuf | Ayyubid | 12 | Ayyubid | Crusader: hold Arsuf and Saladin's hillock; Ayyubid: take The baggage | Crusader 20%, Ayyubid 20% |
+
+**Montgisard.** The battle is over at once if the Sultan's Guard, which Saladin leads himself, is destroyed or routed. Six units of his horsemen are not ready on turn 1: they do not strike back, and lose that turn.
 
 **Arsuf.** The Crusaders have to hold Arsuf and Saladin's hillock at once. Saladin's army cannot break until one of the two has begun to be taken ([chapter 10](#10-winning)).
 
@@ -1393,6 +1403,7 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 
 | Battle | Veterans | Green |
 | --- | --- | --- |
+| Montgisard | Knights Templar (+1); The Sultan's Guard (+1); Mamluks in Saffron (+1) | Horsemen of Egypt, First (−1); Horsemen of Egypt, Second (−1); Horsemen of Egypt, Third (−1); Horsemen of Egypt, Fourth (−1) |
 | Arsuf | Richard's Household Knights (+1); Taqi al-Din's Yellow Banners (+1); The Sultan's Guard (+1); Royal Mamluks (+1) | – |
 
 # The rest

@@ -58,7 +58,7 @@ describe('a battle', () => {
     expect([ancient, TERRAIN.ravine.defense]).toEqual([1, 2]);
   });
 
-  it.each(['gaugamela-331bc', 'arsuf-1191', 'austerlitz-1805', 'bull-run-1861', 'zama-202bc'])('%s is played by the computer for two turns, after one of another era', (id) => {
+  it.each(['gaugamela-331bc', 'montgisard-1177', 'arsuf-1191', 'austerlitz-1805', 'bull-run-1861', 'zama-202bc'])('%s is played by the computer for two turns, after one of another era', (id) => {
     const s = createGame(battle(id), 7);
     let orders = 0;
     for (let half = 0; half < 4; half++) {

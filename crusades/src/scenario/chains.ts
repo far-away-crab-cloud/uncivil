@@ -1,7 +1,19 @@
-// Who commanded whom at each battle (src/war/command.ts has what a command is). arsuf.ts says where it is from.
+// Who commanded whom at each battle (src/war/command.ts has what a command is). The notes at the top of each battle say where it is from. Montgisard's wings are this game's guess.
 import { army, corps, type Command } from '@core/war/commandShape';
 
 export const COMMANDS: Record<string, Command[]> = {
+  'montgisard-1177': [
+    army('Army of the Kingdom', 'King Baldwin', 'c_king c_cross', [
+      corps('The Temple', 'Odo of Saint-Amand', 'c_templars c_gaza'),
+      corps('The Barons', 'Raynald of Châtillon', 'c_raynald c_ramla c_balian c_sidon'),
+      corps('The Men of the Towns', 'Count Joscelin', 'c_joscelin c_ascalon c_jerusalem c_crossbows c_crossbows2 c_turcopoles'),
+    ]),
+    army('Army of Saladin', 'Saladin', 's_guard s_saffron s_drums s_archers', [
+      corps('The Wings', 'Taqi al-Din', 's_taqi s_ahmad s_plain1 s_plain2 s_plain3 s_plain4 s_turks'),
+      corps('The Baggage', 'Isa al-Hakkari', 's_kurds s_baggage s_baggage2'),
+      corps('The Raiders', 'Ivelin the Armenian', 's_ivelin s_ramlaturks s_lydda s_lyddaturks s_calcalia s_bedouin'),
+    ]),
+  ],
   'arsuf-1191': [
     army('Army of the Crusade', 'King Richard', 'c_richard', [
       corps('The Van', 'Robert de Sablé', 'c_templars c_templefoot c_vancross c_turcopoles c_bretons c_angevinfoot'),

@@ -22,7 +22,7 @@ def raw(*path):
 
 
 # ---- the units: the Army style Big heads --------------------------------------------------------------------------------------
-# The sheets are 4 by 4 cells of 64, all facing right. KINDS is the order of the columns, and CELLS that of the rows, as in crusades/src/ui/armySets.ts.
+# The sheets are 4 by 4 cells of 64, all facing right, but for that of the kingdom, 2 by 2: a cell that names a sheet is on that one. KINDS is the order of the columns, and CELLS that of the rows, as in crusades/src/ui/armySets.ts.
 # A people that has no soldier of a kind has the one nearest to it.
 KINDS = 'spearman crossbow bowman footknight knight brother mountedbow mamluk raider standard colors'.split()
 WEST = dict(spearman=(0, 0), crossbow=(0, 1), bowman=(1, 3), footknight=(0, 2), knight=(0, 3), brother=(1, 1), mountedbow=(1, 0), mamluk=(0, 3), raider=(1, 0), standard=(2, 0), colors=(2, 1),
@@ -33,14 +33,15 @@ CELLS = {
     'crusader': WEST,
     'hospital': dict(WEST, brother=(1, 2)),
     'king': dict(WEST, knight=(2, 2), brother=(2, 2)),
+    'kingdom': dict(WEST, standard=(0, 1, 'kingdom')),
+    'baldwin': dict(WEST, standard=(0, 1, 'kingdom'), knight=(0, 0, 'kingdom'), brother=(0, 0, 'kingdom')),
     'ayyubid': EAST,
     'bedouin': dict(EAST, raider=(1, 1)),
     'sultan': dict(EAST, mamluk=(2, 2), knight=(2, 2)),
 }
-FILES = {'crusader': 'crusader', 'hospital': 'crusader', 'king': 'crusader', 'ayyubid': 'ayyubid', 'bedouin': 'ayyubid', 'sultan': 'ayyubid'}
+FILES = {'crusader': 'crusader', 'hospital': 'crusader', 'king': 'crusader', 'kingdom': 'crusader', 'baldwin': 'crusader', 'ayyubid': 'ayyubid', 'bedouin': 'ayyubid', 'sultan': 'ayyubid'}
 FACES_LEFT = ('ayyubid', 'bedouin', 'sultan')
-SHEETS = {side: raw('sets', f'giants-{name}.png') for side, name in FILES.items()}
-MOVING = {side: raw('sets', f'giants-{name}-moving.png') for side, name in FILES.items()}
+SHEETS = {name: (raw('sets', f'{file}.png'), raw('sets', f'{file}-moving.png')) for name, file in (('crusader', 'giants-crusader'), ('ayyubid', 'giants-ayyubid'), ('kingdom', 'kingdom'))}
 FRAMES = 8
 
 
@@ -65,9 +66,10 @@ def alone(im):
 
 
 def cell(side, what, frame=0):
-    r, c = CELLS[side][what]
-    sheet = MOVING[side] if frame else SHEETS[side]
-    return alone(sheet.crop((frame * 256 + c * 64, r * 64, frame * 256 + c * 64 + 64, r * 64 + 64)))
+    r, c, *file = CELLS[side][what]
+    still, moving = SHEETS[file[0] if file else FILES[side]]
+    x = frame * still.width + c * 64
+    return alone((moving if frame else still).crop((x, r * 64, x + 64, r * 64 + 64)))
 
 
 def army_set():
@@ -102,7 +104,7 @@ def silhouettes():
 # ---- the narrator's pictures -----------------------------------------------------------------------------------------------
 # Small sheets, 66x48, four to a row, in the order of PAPER in crusades/src/ui/frontPictures.ts.
 NOTICES = [('crusader', w) for w in ('trumpeter', 'spearman', 'crossbow', 'knight', 'brother', 'standard', 'wounded', 'cart')] + [('hospital', 'brother'), ('king', 'knight')] + [
-    ('ayyubid', w) for w in ('mountedbow', 'mamluk', 'bowman', 'standard', 'drummer', 'tent')]
+    ('ayyubid', w) for w in ('mountedbow', 'mamluk', 'bowman', 'standard', 'drummer', 'tent')] + [('baldwin', 'knight'), ('kingdom', 'standard')]
 PAPER, PRINT, INK = (236, 226, 200, 255), (206, 194, 164, 255), (48, 40, 34, 255)
 
 
@@ -143,6 +145,13 @@ def cloth(side):
         d = ImageDraw.Draw(im)
         d.rectangle((0, 5, 21, 7), fill=WHITE)
         d.rectangle((9, 0, 11, 12), fill=WHITE)
+    elif side in ('kingdom', 'baldwin'):
+        # the arms of Jerusalem, gold on white, with the four small crosses as dots
+        im = Image.new('RGBA', (22, 13), WHITE)
+        d = ImageDraw.Draw(im)
+        d.rectangle((6, 6, 15, 6), fill=GOLD_DARK)
+        d.rectangle((10, 2, 11, 10), fill=GOLD_DARK)
+        d.point([(7, 3), (14, 3), (7, 9), (14, 9)], fill=GOLD_DARK)
     else:
         # the lions of Richard: three streaks of gold with a head at the left
         im = Image.new('RGBA', (22, 13), RED)
@@ -174,7 +183,7 @@ def flags():
 
 # ---- the medals -----------------------------------------------------------------------------------------------------------
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle or a campaign to a column.
-RIBBONS = {'arsuf': ((40, 84, 160), (238, 214, 150)), 'lionheart': ((178, 30, 34), (240, 200, 90)), 'saladin': ((240, 190, 48), (178, 30, 34))}
+RIBBONS = {'montgisard': ((240, 236, 222), (200, 160, 40)), 'arsuf': ((40, 84, 160), (238, 214, 150)), 'lionheart': ((178, 30, 34), (240, 200, 90)), 'saladin': ((240, 190, 48), (178, 30, 34))}
 
 
 def medal(what, metal, size=(44, 64)):
@@ -198,7 +207,15 @@ def medal(what, metal, size=(44, 64)):
     d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=main, outline=OUTLINE)
     d.arc((cx - r + 2, cy - r + 2, cx + r - 2, cy + r - 2), 200, 320, fill=light)
     d.arc((cx - r + 2, cy - r + 2, cx + r - 2, cy + r - 2), 20, 140, fill=dark)
-    if what == 'arsuf':
+    if what == 'montgisard':
+        # the wheel of Saint Catherine: it was her day, and the king built her a church there
+        d.ellipse((cx - 9, cy - 9, cx + 9, cy + 9), outline=dark, width=2)
+        for k in range(8):
+            u, v = math.cos(k * math.pi / 4), math.sin(k * math.pi / 4)
+            d.line((cx, cy, cx + round(u * 8), cy + round(v * 8)), fill=dark)
+            d.rectangle((cx + round(u * 11), cy + round(v * 11), cx + round(u * 11) + 1, cy + round(v * 11) + 1), fill=light)
+        d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=light, outline=dark)
+    elif what == 'arsuf':
         # a tower over the sea
         d.rectangle((cx - 5, cy - 7, cx + 5, cy + 4), fill=dark)
         for x in (-5, -1, 3):
@@ -218,7 +235,7 @@ def medal(what, metal, size=(44, 64)):
 
 
 def medals():
-    for name, whats in (('medals', ['arsuf']), ('campaigns', ['lionheart', 'saladin'])):
+    for name, whats in (('medals', ['montgisard', 'arsuf']), ('campaigns', ['lionheart', 'saladin'])):
         sheet = Image.new('RGBA', (44 * len(whats), 192), (0, 0, 0, 0))
         for row, metal in enumerate(base.METALS):
             for col, what in enumerate(whats):
@@ -297,16 +314,23 @@ def atlas(box, size, name, colored):
 PLACES = {'arsuf': 'arsuf', 'wood-of-arsuf': 'wood', 'rochetaillee': 'river'}
 
 
+# and those of the sheet places-2, three to a row
+PLACES_2 = ['montgisard', 'cane-marsh']
+
+
 def generated():
-    for n in (1, 2):
+    for n in (1, 2, 3):
         save(raw('raw', f'portraits-{n}.png'), 'portraits', f'portraits-{n}.png')
     for to, name in PLACES.items():
         save(raw('raw', f'place-{name}.png').convert('RGB'), 'places', f'{to}.png')
-    for side in ('crusader', 'ayyubid'):
+    sheet = raw('raw', 'places-2.png').convert('RGB')
+    for i, name in enumerate(PLACES_2):
+        save(sheet.crop((i % 3 * 192, i // 3 * 144, i % 3 * 192 + 192, i // 3 * 144 + 144)), 'places', f'{name}.png')
+    for side, paper in (('crusader', 'arsuf-crusader'), ('ayyubid', 'arsuf-ayyubid'), ('kingdom', 'kingdom')):
         save(raw('raw', f'{side}-victory.png'), 'scenes', f'{side}-victory.png')
         # and in brown ink, as the chronicle has it
         gray = raw('raw', f'{side}-victory.png').convert('L')
-        save(ImageOps.colorize(gray, (52, 34, 22), (238, 224, 188)).resize((688, 384), Image.NEAREST), 'papers', f'arsuf-{side}.jpg')
+        save(ImageOps.colorize(gray, (52, 34, 22), (238, 224, 188)).resize((688, 384), Image.NEAREST), 'papers', f'{paper}.jpg')
     for name in ('poses', 'portrait', 'laser'):
         save(raw('crab', f'{name}.png'), 'crab', f'{name}.png')
     sheet = Image.new('RGBA', (2 * 132, 100), (0, 0, 0, 0))
