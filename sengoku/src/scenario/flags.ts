@@ -1,12 +1,18 @@
 // Which standard an army or a unit carried, for the Units screen (src/ui/standards.ts draws them).
 //
 // Nobunaga's banner was yellow with three coins on it, one over the other. They were Chinese ones, and the writing on them is left out here. Yoshimoto's has the crest of
-// the house of Imagawa, two bars in a ring.
+// the house of Imagawa, two bars in a ring. The Tokugawa had white ones; the three black dots stand for their crest, which is three leaves. The most famous banner of the Takeda was dark blue, with
+// fourteen gold characters on it about wind, woods, fire and mountain. They are left out here.
 import type { Scenario } from '@core/engine/types';
 import type { Formation } from './orderOfBattle';
 
 /** In the order of the picture sengoku/src/assets/flags/standards.png. */
-export const FRAMES = ['oda', 'imagawa'] as const;
+export const FRAMES = ['oda', 'imagawa', 'tokugawa', 'takeda'] as const;
 export type Frame = (typeof FRAMES)[number];
 
-export const flagOf = (f: Formation, _battle?: Scenario): { frame: Frame; said: string | null } => ({ frame: f.side === 'unifier' ? 'oda' : 'imagawa', said: null });
+/** Whose army it is, by its name (chains.ts) or by the battle. */
+const WHOSE: [RegExp, Frame][] = [[/Tokugawa|mikatagahara-1573 unifier/, 'tokugawa'], [/Takeda|mikatagahara-1573 warlord/, 'takeda']];
+export const flagOf = (f: Formation, battle?: Scenario): { frame: Frame; said: string | null } => {
+  const about = `${f.name} ${battle?.id ?? ''} ${f.side}`;
+  return { frame: WHOSE.find(([is]) => is.test(about))?.[1] ?? (f.side === 'unifier' ? 'oda' : 'imagawa'), said: null };
+};

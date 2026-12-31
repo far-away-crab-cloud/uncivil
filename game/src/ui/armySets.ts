@@ -14,7 +14,7 @@ export const wearsCrown = (type: string, people: string): boolean => ancient.wea
 export const SET_SHEETS: readonly SetSheet[] = [
   { ...ancient.SET_SHEETS[0], of: 'ancient-', others: ['traditional'] },
   crusades.SET_SHEET,
-  sengoku.SET_SHEET,
+  ...sengoku.SET_SHEETS,
   napoleon.SET_SHEET,
   { ...civil.SET_SHEETS[0], others: ['modern', 'traditional'] },
 ];

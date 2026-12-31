@@ -10,13 +10,13 @@ import { laidBridge, wallFull, wallLeft, worksStamp } from '../engine/works';
 import { getTerrainStyle, watchTerrain } from './settings';
 import { channels, colorsOf, GROUND_PATTERNS, toneOf, type TerrainSheet, type TerrainStyle } from './terrainStyles';
 import { MAP_X, MAP_Y, TILE } from './theme';
-import { drawnWith, OWN_TILES } from '@setting/ui/ownTiles';
+import { OWN_TILES, ownTilesOf } from '@setting/ui/ownTiles';
 
 const SHEET = 'map-tiles';
 const SHEET_URL = new URL('../assets/tiles/terrain.png', import.meta.url).href;
 /** Fort Sumter, 5 by 4 tiles. It sticks out above and below them. To its right is a piece of brick wall for a single tile. */
 /** A war's own tiles: a sheet of the same shape, of which every tile with something on it takes the place of the engine's (`<war>/src/ui/ownTiles.ts`). */
-const OWN = 'map-tiles-own';
+const OWN = 'map-tiles-own-';
 const FORT = 'fort-sumter';
 const FORT_URL = new URL('../assets/tiles/fort-sumter.png', import.meta.url).href;
 /** Mountains, boulders and cliffs, a tile of 32x32 each: the same in every terrain style. */
@@ -110,7 +110,7 @@ export function loadMapTiles(scene: Phaser.Scene) {
   if (!scene.textures.exists(SHEET)) scene.load.image(SHEET, SHEET_URL);
   if (!scene.textures.exists(FORT)) scene.load.image(FORT, FORT_URL);
   if (!scene.textures.exists(ROCKS)) scene.load.image(ROCKS, ROCKS_URL);
-  if (OWN_TILES && !scene.textures.exists(OWN)) scene.load.image(OWN, OWN_TILES);
+  for (const [whose, url] of Object.entries(OWN_TILES)) if (!scene.textures.exists(OWN + whose)) scene.load.image(OWN + whose, url);
   const style = getTerrainStyle();
   if (style !== 'original') void loadStyle(style);
 }
@@ -167,12 +167,12 @@ export function mapTexture(scene: Phaser.Scene, state: GameState): string {
 }
 
 /** The sheets with the war's own tiles laid over the engine's, each made once. In every terrain style they are the same pictures. */
-const ownSheets = new Map<TerrainStyle, HTMLCanvasElement>();
-function withOwn(scene: Phaser.Scene, sheet: HTMLImageElement, style: TerrainStyle): HTMLImageElement | HTMLCanvasElement {
-  if (!OWN_TILES || !scene.textures.exists(OWN)) return sheet;
-  const made = ownSheets.get(style);
+const ownSheets = new Map<string, HTMLCanvasElement>();
+function withOwn(scene: Phaser.Scene, sheet: HTMLImageElement, style: TerrainStyle, whose: string): HTMLImageElement | HTMLCanvasElement {
+  if (!scene.textures.exists(OWN + whose)) return sheet;
+  const made = ownSheets.get(`${style}-${whose}`);
   if (made) return made;
-  const own = scene.textures.get(OWN).getSourceImage() as HTMLImageElement;
+  const own = scene.textures.get(OWN + whose).getSourceImage() as HTMLImageElement;
   const canvas = document.createElement('canvas');
   canvas.width = sheet.width;
   canvas.height = sheet.height;
@@ -189,7 +189,7 @@ function withOwn(scene: Phaser.Scene, sheet: HTMLImageElement, style: TerrainSty
       c.clearRect(x, y, S, S);
       c.drawImage(own, x, y, S, S, x, y, S, S);
     }
-  ownSheets.set(style, canvas);
+  ownSheets.set(`${style}-${whose}`, canvas);
   return canvas;
 }
 
@@ -219,8 +219,9 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
   const { width, height, terrainNames, sandbar, dryWoods } = state.scenario;
   const styled = style === 'original' ? undefined : styleSheets.get(style);
   const engines = styled ?? (scene.textures.exists(SHEET) ? (scene.textures.get(SHEET).getSourceImage() as HTMLImageElement) : null);
-  const green = engines && (drawnWith(state.scenario.firstSide) ? withOwn(scene, engines, style) : engines);
-  const sheet = green && dryWoods ? dried(green, style, `${style}${green === engines ? '' : '-own'}`) : green;
+  const whose = ownTilesOf(state.scenario.firstSide);
+  const green = engines && (whose ? withOwn(scene, engines, style, whose) : engines);
+  const sheet = green && dryWoods ? dried(green, style, `${style}${green === engines ? '' : `-${whose}`}`) : green;
   const tone = (color: string) => toneOf(style, color);
   const at = (x: number, y: number): Terrain | null => {
     if (x < 0 || y < 0 || x >= width || y >= height) return null;

@@ -33,9 +33,18 @@ CELLS = {
     'warlord': IMAGAWA,
     'yoshimoto': dict(IMAGAWA, hatamoto=(2, 0), kiba=(2, 0)),
 }
-FILES = {'unifier': 'oda', 'nobunaga': 'oda', 'warlord': 'imagawa', 'yoshimoto': 'imagawa'}
-FACES_LEFT = ('warlord', 'yoshimoto')
-SHEETS = {name: (raw('sets', f'giants-{name}.png'), raw('sets', f'giants-{name}-moving.png')) for name in ('oda', 'imagawa')}
+LORDS = 'lords'  # the sheet of the lords: a cell of it is (row, column, LORDS)
+CELLS.update({
+    'tokugawa': dict(ODA, umajirushi=(1, 1, LORDS), colors=(1, 2, LORDS)),
+    'ieyasu': dict(ODA, umajirushi=(1, 1, LORDS), colors=(1, 2, LORDS), kiba=(1, 0, LORDS), samurai=(1, 3, LORDS)),
+    'takeda': dict(IMAGAWA, umajirushi=(0, 1, LORDS), colors=(0, 1, LORDS)),
+    'shingen': dict(IMAGAWA, umajirushi=(0, 1, LORDS), colors=(0, 1, LORDS), hatamoto=(0, 0, LORDS), samurai=(0, 2, LORDS), kiba=(0, 3, LORDS), yumi=(3, 2, LORDS)),
+})
+# which of them are on which sheet of the game, as in sengoku/src/ui/armySets.ts: each is at most 4096 tall, for the sake of phones
+SETS = {'giants': ['unifier', 'nobunaga', 'warlord', 'yoshimoto'], 'giants-later': ['tokugawa', 'ieyasu', 'takeda', 'shingen']}
+FILES = {'tokugawa': 'oda', 'ieyasu': 'oda', 'takeda': 'imagawa', 'shingen': 'imagawa', 'unifier': 'oda', 'nobunaga': 'oda', 'warlord': 'imagawa', 'yoshimoto': 'imagawa'}
+FACES_LEFT = ('warlord', 'yoshimoto', 'takeda', 'shingen')
+SHEETS = {name: (raw('sets', f'giants-{name}.png'), raw('sets', f'giants-{name}-moving.png')) for name in ('oda', 'imagawa', LORDS)}
 FRAMES = 8
 
 
@@ -60,15 +69,26 @@ def alone(im, most=40):
 
 
 def cell(side, what, frame=0):
-    r, c = CELLS[side][what]
-    still, moving = SHEETS[FILES[side]]
+    r, c, *of = CELLS[side][what]
+    still, moving = SHEETS[of[0] if of else FILES[side]]
     x = frame * still.width + c * 64
     return alone((moving if frame else still).crop((x, r * 64, x + 64, r * 64 + 64)), 120 if what == 'teppo' else 40)
 
 
-def army_set():
-    sheet = Image.new('RGBA', (64 * len(KINDS), 64 * len(CELLS) * FRAMES), (0, 0, 0, 0))
-    for row, side in enumerate(CELLS):
+# the buildings on the map, by the numbers of the engine's tiles (src/ui/mapart.ts): farms, villages, a camp, and what a fire leaves of the two farms
+BUILDINGS = {33: 'farmhouse', 34: 'storehouse', 35: 'village', 36: 'shops', 37: 'shrine', 38: 'camp', 145: 'burnt-house', 149: 'burnt-storehouse'}
+
+
+def own_tiles():
+    sheet = Image.new('RGBA', (256, 608), (0, 0, 0, 0))
+    for at, name in BUILDINGS.items():
+        sheet.paste(raw('buildings', name + '.png').convert('RGBA'), ((at % 8) * 32, (at // 8) * 32))
+    save(sheet, 'tiles', 'own.png')
+
+
+def army_set(name):
+    sheet = Image.new('RGBA', (64 * len(KINDS), 64 * len(SETS[name]) * FRAMES), (0, 0, 0, 0))
+    for row, side in enumerate(SETS[name]):
         for col, kind in enumerate(KINDS):
             still = cell(side, kind)
             for n in range(FRAMES):
@@ -76,7 +96,7 @@ def army_set():
                 if side in FACES_LEFT:
                     im = im.transpose(Image.FLIP_LEFT_RIGHT)
                 sheet.paste(im, (col * 64, (row * FRAMES + n) * 64))
-    save(sheet.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE), 'units', 'sets', 'giants.png')
+    save(sheet.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE), 'units', 'sets', f'{name}.png')
 
 
 def silhouettes():
@@ -98,7 +118,8 @@ def silhouettes():
 # ---- the narrator's pictures -----------------------------------------------------------------------------------------------
 # Small sheets, 66x48, four to a row, in the order of PAPER in sengoku/src/ui/frontPictures.ts.
 NOTICES = [('unifier', w) for w in ('runner', 'yari', 'yumi', 'teppo', 'samurai', 'kiba', 'hatamoto', 'umajirushi', 'conch', 'drummer', 'old', 'tent', 'packhorse', 'wounded')] + [('nobunaga', 'kiba'), ('warlord', 'samurai')] + [
-    ('yoshimoto', 'kiba')] + [('warlord', w) for w in ('palanquin', 'umajirushi', 'motoyasu', 'ox', 'sake', 'yumi', 'wounded')]
+    ('yoshimoto', 'kiba')] + [('warlord', w) for w in ('palanquin', 'umajirushi', 'motoyasu', 'ox', 'sake', 'yumi', 'wounded')] + [
+    ('shingen', w) for w in ('hatamoto', 'umajirushi', 'samurai', 'kiba')] + [('ieyasu', w) for w in ('kiba', 'umajirushi', 'colors', 'samurai')] + [('shingen', 'yumi')]
 PAPER, PRINT, INK = (236, 226, 200, 255), (206, 194, 164, 255), (48, 40, 34, 255)
 
 
@@ -129,11 +150,22 @@ def notices():
 
 # ---- the flags over an objective ----------------------------------------------------------------------------------------------
 # As src/ui/flags.ts reads them: four frames of 24x20 for each people, one to a row; game/art/join.py puts the pole beside them.
-YELLOW, COPPER, BLUE, WHITE, BLACK = (238, 184, 40, 255), (150, 78, 36, 255), (34, 70, 140, 255), (240, 238, 230, 255), (30, 26, 26, 255)
+YELLOW, COPPER, BLUE, WHITE, BLACK, NAVY = (238, 184, 40, 255), (150, 78, 36, 255), (34, 70, 140, 255), (240, 238, 230, 255), (30, 26, 26, 255), (26, 34, 78, 255)
 
 
 def cloth(side):
-    if side in FACES_LEFT:
+    if side in ('tokugawa', 'ieyasu'):
+        im = Image.new('RGBA', (22, 13), WHITE)
+        d = ImageDraw.Draw(im)
+        for x in (4, 9, 14):
+            d.ellipse((x, 4, x + 3, 7), fill=BLACK)
+    elif side in ('takeda', 'shingen'):
+        # four diamonds in one, the crest of the Takeda, on their dark blue
+        im = Image.new('RGBA', (22, 13), NAVY)
+        d = ImageDraw.Draw(im)
+        for x, y in ((10, 3), (7, 6), (13, 6), (10, 9)):
+            d.polygon([(x - 2, y), (x, y - 1), (x + 2, y), (x, y + 1)], fill=YELLOW)
+    elif side in FACES_LEFT:
         # the crest of the Imagawa: two bars in a ring
         im = Image.new('RGBA', (22, 13), BLUE)
         d = ImageDraw.Draw(im)
@@ -171,7 +203,7 @@ def flags():
 
 # ---- the medals -----------------------------------------------------------------------------------------------------------
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle or a campaign to a column.
-RIBBONS = {'okehazama': ((40, 60, 80), (238, 190, 60)), 'cuckoo': ((178, 40, 34), (240, 200, 90)), 'in-the-way': ((40, 80, 160), (240, 238, 230))}
+RIBBONS = {'okehazama': ((40, 60, 80), (238, 190, 60)), 'mikatagahara': ((228, 232, 240), (60, 70, 100)), 'cuckoo': ((178, 40, 34), (240, 200, 90)), 'in-the-way': ((40, 80, 160), (240, 238, 230))}
 
 
 def medal(what, metal, size=(44, 64)):
@@ -196,6 +228,14 @@ def medal(what, metal, size=(44, 64)):
         d.line((cx, cy - 1, cx, cy + 9), fill=dark)
         for x, y in ((-10, 1), (-6, 5), (5, 3), (9, 6)):
             d.line((cx + x, cy + y, cx + x - 1, cy + y + 2), fill=light)
+    elif what == 'mikatagahara':
+        # an open gate, with a fire on each side of it
+        d.polygon([(cx - 11, cy - 5), (cx - 7, cy - 9), (cx + 7, cy - 9), (cx + 11, cy - 5)], fill=dark)
+        for x in (-7, 5):
+            d.rectangle((cx + x, cy - 4, cx + x + 2, cy + 8), fill=dark)
+        for x in (-10, 10):
+            d.line((cx + x, cy + 4, cx + x, cy + 8), fill=dark)
+            d.polygon([(cx + x - 2, cy + 3), (cx + x, cy - 2), (cx + x + 2, cy + 3)], fill=light)
     elif what == 'cuckoo':
         # a cuckoo on a branch, with its beak shut
         d.polygon([(cx - 11, cy + 4), (cx - 3, cy - 4), (cx + 4, cy - 6), (cx + 7, cy - 2), (cx + 3, cy + 4), (cx - 4, cy + 5)], fill=dark)
@@ -217,7 +257,7 @@ def medal(what, metal, size=(44, 64)):
 
 
 def medals():
-    for name, whats in (('medals', ['okehazama']), ('campaigns', ['cuckoo', 'in-the-way'])):
+    for name, whats in (('medals', ['okehazama', 'mikatagahara']), ('campaigns', ['cuckoo', 'in-the-way'])):
         sheet = Image.new('RGBA', (44 * len(whats), 192), (0, 0, 0, 0))
         for row, metal in enumerate(base.METALS):
             for col, what in enumerate(whats):
@@ -230,34 +270,45 @@ def medals():
 
 
 # ---- what PixelLab drew, as it came -----------------------------------------------------------------------------------------
-# The places of the sheet places-1, three to a row. Those with no name yet wait for their battles: Mikatagahara in the snow, Nagashino Castle, its fences,
+# The places of the sheet places-1, three to a row. Those with no name yet wait for their battles: Nagashino Castle, its fences,
 # Tennozan, the hill of Komaki and the valley of Sekigahara. The third is the shrine at Atsuta
-PLACES = ['okehazama', 'nakajima', None, None, None, None, None, 'zenshoji', None]
+PLACES = ['okehazama', 'nakajima', None, 'mikatagahara', None, None, None, 'zenshoji', None]
+# and those of places-2: a fort of the Takeda above Nagashino, Yamazaki, a pond at Nagakute, Inuyama Castle, Ishida's hill and Matsuo wait
+PLACES_2 = ['hoda', 'saigagake', 'azukimochi', None, None, None, None, None, None]
+
+
+# the banners of the sheet standards-2, by column and row, in the order of FRAMES in sengoku/src/scenario/flags.ts after the first two
+BANNERS = {'tokugawa': (0, 0), 'takeda': (1, 0)}
 
 
 def generated():
-    save(raw('raw', 'portraits-1.png'), 'portraits', 'portraits-1.png')
-    sheet = raw('raw', 'places-1.png').convert('RGB')
-    for i, name in enumerate(PLACES):
+    for n in (1, 2):
+        save(raw('raw', f'portraits-{n}.png'), 'portraits', f'portraits-{n}.png')
+    for sheet, names in ((raw('raw', 'places-1.png').convert('RGB'), PLACES), (raw('raw', 'places-2.png').convert('RGB'), PLACES_2)):
+      for i, name in enumerate(names):
         if name:
             save(sheet.crop((i % 3 * 192, i // 3 * 144, i % 3 * 192 + 192, i // 3 * 144 + 144)), 'places', f'{name}.png')
     save(raw('raw', 'place-narumi.png').convert('RGB'), 'places', 'narumi.png')
-    for name in ('oda-victory', 'imagawa-victory'):
+    for name in ('oda-victory', 'imagawa-victory', 'tokugawa-victory', 'takeda-victory'):
         save(raw('raw', f'{name}.png'), 'scenes', f'{name}.png')
         # and in brown ink, as the runner's news has it
         gray = raw('raw', f'{name}.png').convert('L')
         save(ImageOps.colorize(gray, (52, 34, 22), (238, 224, 188)).resize((688, 384), Image.NEAREST), 'papers', f'{name}.jpg')
     for name in ('poses', 'portrait', 'laser'):
         save(raw('crab', f'{name}.png'), 'crab', f'{name}.png')
-    sheet = Image.new('RGBA', (2 * 132, 100), (0, 0, 0, 0))
+    sheet = Image.new('RGBA', ((2 + len(BANNERS)) * 132, 100), (0, 0, 0, 0))
     for i, name in enumerate(('oda', 'imagawa')):
         sheet.paste(raw('raw', f'standard-{name}.png'), (i * 132 + 2, 2))
+    for i, (name, (c, r)) in enumerate(BANNERS.items()):
+        sheet.paste(raw('raw', 'standards-2.png').crop((c * 64, r * 96, c * 64 + 64, r * 96 + 96)), ((i + 2) * 132 + 34, 2))
     save(sheet, 'flags', 'standards.png')
 
 
 if __name__ == '__main__':
     generated()
-    army_set()
+    own_tiles()
+    for name in SETS:
+        army_set(name)
     print('silhouette widths:', silhouettes())
     notices()
     flags()

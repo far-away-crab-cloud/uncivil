@@ -28,7 +28,7 @@ import { everyPlace, faceOf } from '../src/scenario/places';
 import { REAL } from '../src/scenario/realLosses';
 import { STORIES } from '../src/scenario/stories';
 import { BATTLE_PLACES } from '../src/scenario/where';
-import { PEOPLES, SET_SHEET } from '../src/ui/armySets';
+import { PEOPLES, SET_SHEETS } from '../src/ui/armySets';
 import { SHEETS } from '../src/ui/portraitSheets';
 import { HITS, UNIT_STATS, type UnitType } from '../src/units';
 import { conditions } from '@core/war/conditions';
@@ -121,8 +121,8 @@ describe('Okehazama', () => {
 describe('the people, units and tunes', () => {
   it('have a story each, and a place on the sheets', () => {
     for (const p of everyone()) if (!['old-ashigaru', 'palanquin-bearer'].includes(p.character.id)) expect(STORIES[p.character.id], p.character.id).toBeDefined();
-    expect(SET_SHEET.peoples).toEqual(PEOPLES);
-    for (const t of Object.keys(UNIT_STATS) as UnitType[]) expect(SET_SHEET.column(t as never), t).toBeGreaterThanOrEqual(0);
+    expect(SET_SHEETS.flatMap((s) => s.peoples)).toEqual(PEOPLES);
+    for (const t of Object.keys(UNIT_STATS) as UnitType[]) for (const s of SET_SHEETS) expect(s.column(t as never), t).toBeGreaterThanOrEqual(0);
   });
 
   it('are in some battle, those known to be better or worse than others', () => {

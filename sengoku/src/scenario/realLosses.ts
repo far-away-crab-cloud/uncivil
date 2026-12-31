@@ -13,5 +13,16 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Nobunaga had the heads counted and looked at on the next day, and a mound made for the dead. The Shincho-ko ki says that there were more than 3,000.',
   },
+  'mikatagahara-1573': {
+    strength: {
+      unifier: { text: 'about 11,000, 3,000 of them from Nobunaga; some accounts have up to 28,000', men: 11000 },
+      warlord: { text: '27,000 to 43,000', men: 27000 },
+    },
+    losses: {
+      unifier: { total: '1,000 to 2,000 killed; other lists have 500, or thousands' },
+      warlord: { total: '200 to 500 killed' },
+    },
+    note: 'Every account counts differently. The Mikawa Monogatari, which the brother of one of the generals wrote, says that Ieyasu came home with five men, and that the others found their way back in the night.',
+  },
 };
 export const PAGES: Record<string, Record<string, string>> = {};

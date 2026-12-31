@@ -8,6 +8,12 @@ export const MANNERS: Record<string, Levels> = {
   // could bring three times as many instead. In 1570, when his way home was cut off, he left his army and was in Kyoto two days later with ten men: he
   // knew when to go. He died because he had gone to sleep in an unguarded temple.
   nobunaga: { sees: 4, timing: 5, courage: 5, tenacity: 3, odds: 2, patience: 3, losses: 2, reserve: 2, confidence: 4 },
+  // Mikatagahara is the only great battle that he lost, and the only one that he was in a hurry for. After it he waited, for nearly thirty years, and hardly ever fought
+  // where he did not have to. When he did he was in it to the end: he stayed on the plateau until somebody turned his horse around.
+  ieyasu: { sees: 4, timing: 3, courage: 4, tenacity: 5, odds: 4, patience: 4, losses: 3, reserve: 3, confidence: 2 },
+  // Thirty years of war in the mountains, and hardly a battle that he did not choose himself. He let the enemy come, kept his best men back, and struck when the other
+  // line was thin. It is told of him that he sat on his stool at Kawanakajima, and fended off a sword with his fan.
+  shingen: { sees: 4, timing: 5, courage: 4, tenacity: 4, odds: 4, patience: 5, losses: 3, reserve: 4, confidence: 2 },
   // He had taken three provinces a castle at a time, with treaties, and rarely in a hurry. On the last day two forts fell to him before ten, and he sat down to
   // have songs sung with the enemy in sight. He fought with his own sword at the end.
   yoshimoto: { sees: 2, timing: 3, courage: 4, tenacity: 3, odds: 4, patience: 4, losses: 3, reserve: 4, confidence: 5 },

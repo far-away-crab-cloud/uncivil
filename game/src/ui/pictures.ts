@@ -31,4 +31,4 @@ export const scenePicture = (name: string): string | undefined => ancient.sceneP
 export const WALKS: Record<string, string> = { ...ancient.WALKS, ...civil.WALKS };
 export const SOUND_FILES: Record<string, string> = { ...ancient.SOUND_FILES, ...civil.SOUND_FILES };
 /** The sheet of one Army style, for the soldiers of an era (`of` in SET_SHEETS). */
-export const setPicture = (set: ArmySet, of?: string): string => (of === crusades.SET_OF ? crusades.SET_PICTURE : of === sengoku.SET_OF ? sengoku.SET_PICTURE : of === napoleon.SET_OF ? napoleon.SET_PICTURE : of ? ancient.setPicture('giants') : civil.setPicture(set));
+export const setPicture = (set: ArmySet, of?: string): string => (of === crusades.SET_OF ? crusades.SET_PICTURE : of && of in sengoku.SET_PICTURES ? sengoku.SET_PICTURES[of] : of === napoleon.SET_OF ? napoleon.SET_PICTURE : of ? ancient.setPicture('giants') : civil.setPicture(set));

@@ -5,6 +5,8 @@ import type { Side } from '../sides';
 
 const ODA: PaperPicture = { file: 'oda-victory', caption: 'Lord Nobunaga after the battle. He was asked to smile, and this is it.' };
 const IMAGAWA: PaperPicture = { file: 'imagawa-victory', caption: 'Lord Yoshimoto at his ease. The palanquin bearers are just outside the picture, lying down.' };
+const TOKUGAWA: PaperPicture = { file: 'tokugawa-victory', caption: 'Lord Ieyasu has won, and is thinking about what could have gone wrong. The one with the antlers is Honda Tadakatsu.' };
+const TAKEDA: PaperPicture = { file: 'takeda-victory', caption: 'Lord Shingen sits down. The hair on his helmet is a yak\'s, and came all the way from Tibet.' };
 
 export const CAMPAIGN_OPENING: Record<Side, OpeningPaper> = {
   unifier: {
@@ -59,5 +61,36 @@ export const PAPERS: Record<string, BattlePapers> = {
       losses: 'The Imagawa lost some 2,500 to 3,000 men. How many the Oda lost is not known. Young Matsudaira Motoyasu went home, was his own master for the first time, and became Tokugawa Ieyasu.',
     },
     pictures: { unifier: ODA, warlord: IMAGAWA },
+  },
+  'mikatagahara-1573': {
+    place: 'Mikatagahara, in the province of Totomi',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Mikatagahara',
+    realWinner: 'warlord',
+    won: {
+      unifier: {
+        headline: 'Lord Ieyasu Went Out, and Has Come Back',
+        deck: 'His advisers had expected only one of the two.',
+        text: 'Lord Tokugawa Ieyasu has beaten Takeda Shingen on the plateau of Mikatagahara, with 11,000 men against 27,000, in the snow and mostly in the dark. Lord Shingen had marched past Hamamatsu without a word, and Lord Ieyasu had gone after him, as he says, to see him off the property. The officers who had begged him to stay at home have begged his pardon. He has told them that they were quite right, and that he will never do it again. The Oda under Lord Sakuma took part in the victory from a distance. The old woman at the tea stall reports a brisk trade in red bean cakes, and all of them paid for.',
+      },
+      warlord: {
+        headline: 'Lord Shingen Marches Past',
+        deck: 'The young man at Hamamatsu came out to complain.',
+        text: 'Lord Takeda Shingen was passing Hamamatsu today on his way to the west, when Lord Tokugawa Ieyasu came running out of his castle after him with 11,000 men. Lord Shingen turned around. It took about two hours. The Oda left first, and explained that they are very good at it. The right wing went next, and then everybody. Lord Ieyasu was last seen riding home, very low over his horse. His castle was found with all its gates open and lamps in front of them. General Baba looked at it for some time and said that he did not like it. The army has camped by the ravine, and hopes for a quiet night.',
+      },
+    },
+    onTime: {
+      warlord: {
+        headline: 'The Road West Is Open',
+        deck: 'It was snowing, it was dark, and it was no trouble at all.',
+        text: 'The army of Lord Takeda Shingen has gone down the slope at Hoda by torchlight, as it had meant to all along. Lord Tokugawa Ieyasu had come out of his castle to prevent it, and tried all evening. He is said to be in a very bad temper, which nobody has seen before. Lord Shingen spoke well of him, and wished that his own officers would come out in such weather without being asked twice. Lord Oda Nobunaga is next. He has been sent word, so that he can put on something suitable.',
+      },
+    },
+    history: {
+      headline: 'Shingen Wins at Mikatagahara',
+      deck: 'The one time that Tokugawa Ieyasu did not wait.',
+      text: "Takeda Shingen had left his mountains in October 1572 with some 27,000 men, to join the enemies of Oda Nobunaga. On January 25 he marched up to Ieyasu's castle of Hamamatsu, and then past it. Ieyasu followed him, against advice, with 8,000 men of his own and some of Nobunaga's. The Takeda had turned around and were waiting. The battle began at about four in the afternoon, and by dark Ieyasu's army was gone. Natsume Yoshinobu died in his place so that he could get away. The gates of the castle were left open with fires beside them, and the Takeda did not go in. That night a hundred men with 16 guns fell on their camp.",
+      losses: "Ieyasu lost one or two thousand men, and the Takeda a few hundred. Shingen died in May 1573, and his army went home. It was the worst defeat of Ieyasu's life.",
+    },
+    pictures: { unifier: TOKUGAWA, warlord: TAKEDA },
   },
 };

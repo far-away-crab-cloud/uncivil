@@ -1,4 +1,4 @@
-// The weather a battle may have, from the climate of the country it was fought in: today's averages for Nagoya, ten miles from Okehazama, rounded.
+// The weather a battle may have, from the climate of the country it was fought in: today's averages for Nagoya, ten miles from Okehazama and sixty from Mikatagahara, rounded.
 import type { Climate, Scenario } from '@core/engine/types';
 
 const OWARI = {
