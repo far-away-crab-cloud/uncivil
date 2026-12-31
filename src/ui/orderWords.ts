@@ -6,6 +6,7 @@ import { hasPart, isLed, spotOf } from '../engine/commander';
 import { expects, HUNCHES } from '../engine/hunch';
 import { STRATEGIES } from '../engine/strategies';
 import type { Design, GameState, Point, Side, Task, Unit } from '../engine/types';
+import { GAME_H, MAP_Y, TILE } from './theme';
 
 /** Those who come up and wait for the others. */
 export const ASSEMBLE = 'Assemble';
@@ -166,8 +167,8 @@ export const underUnit = ({ word, target }: Mark): string => (target && word !==
 /** The orders of a side as they are drawn: from its commander, and for whoever keeps the post the battle gave it, that. */
 export function marksOf(state: GameState, side: Side, foe = false): { line: string; thinks?: string; groups: OrderGroup[]; marks: Mark[]; guesses: { unit: Unit; to: Point }[] } | null {
   const design = isLed(state) ? state.designs?.[side] : undefined;
-  // he says nothing before his first turn
-  if (!design) return null;
+  // before his first turn he has given no orders; whoever plays against him is told so
+  if (!design) return foe && isLed(state) ? { line: `${sideIn(state.scenario, side).name} commander: no orders yet`, groups: [], marks: [], guesses: [] } : null;
   const marks: Mark[] = [];
   for (const unit of state.units) {
     if (unit.side !== side || unit.routed) continue;
@@ -190,5 +191,16 @@ export function marksOf(state: GameState, side: Side, foe = false): { line: stri
     const foe = state.units.find((e) => e.id === design.targets?.[m.unit.id]);
     if (foe) m.target = { x: foe.x, y: foe.y };
   }
-  return { line: orderLine(state, side, design, foe), thinks: hunchLine(state, side, design, foe), groups: orderParts(state, design, foe).groups, marks, guesses: expects(state, side, design.hunch?.id, design.hunch?.at) };
+  const they = otherSide(side);
+  const lost = foe ? `Can't tell what ${sideIn(state.scenario, they).they} ${oneOrManyIn(state.scenario, they, 'is', 'are')} doing` : undefined;
+  return { line: orderLine(state, side, design, foe), thinks: hunchLine(state, side, design, foe) ?? lost, groups: orderParts(state, design, foe).groups, marks, guesses: expects(state, side, design.hunch?.id, design.hunch?.at) };
 }
+
+/**
+ * Where the bar under a map of this many rows begins, if the line and what he thinks go there: null if they go at the top of the map. That is where
+ * they are for whoever plays against him (`foe`), and on a map that goes down to the edge of the screen, as most do.
+ */
+export const barUnder = (rows: number, foe = false): number | null => {
+  const foot = MAP_Y + rows * TILE;
+  return !foe && GAME_H - foot >= 50 ? foot : null;
+};

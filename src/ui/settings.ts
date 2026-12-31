@@ -206,9 +206,19 @@ let commanderOrders = false;
 
 export const getCommanderOrders = (): boolean => commanderOrders;
 
+/** Whether the line about the whole army is folded away into the top of the map (its arrow). Turning the orders on brings it back. */
+let ordersFolded = false;
+
+export const getOrdersFolded = (): boolean => ordersFolded;
+
+export function setOrdersFolded(on: boolean) {
+  ordersFolded = on;
+}
+
 /** Turning them on ticks every box under the option: the player takes away what is too much. */
 export function setCommanderOrders(on: boolean) {
   commanderOrders = on;
+  if (on) ordersFolded = false;
   if (on) for (const part of PARTS) orderParts.add(part);
 }
 
