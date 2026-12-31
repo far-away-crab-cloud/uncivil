@@ -73,7 +73,7 @@ function facing(foes: Unit[], ours: Unit[]) {
 
 /**
  * Where he expects the enemy's units to go, if what he thinks (an id of HUNCHES) is right. For whoever reads his orders: he does not go by it himself.
- * Only of units that he can see, and of nobody when he expects them to stay where they are.
+ * Only of units that he can see. One that he expects to stay goes to where it is.
  */
 export function expects(state: GameState, side: Side, id: string | undefined, at?: string): { unit: Unit; to: Point }[] {
   const foes = seenBy(state, side);
@@ -104,6 +104,8 @@ export function expects(state: GameState, side: Side, id: string | undefined, at
       const riders = foes.filter((e) => can(e.type, 'rides'));
       return [...round(riders.filter((e) => along(e) < from), from), ...round(riders.filter((e) => along(e) > to), to)];
     }
+    case 'holds':
+      return foes.map((unit) => ({ unit, to: { x: unit.x, y: unit.y } }));
     case 'middle':
       return middle.map((unit) => ({ unit, to: place(line - way, within(along(unit), from + wide, to - wide)) }));
     case 'wing': {

@@ -31,7 +31,7 @@ export const LINES_KEY: readonly { kind: LineKind; says: string }[] = [
   { kind: 'waits', says: 'Dashed pale line: the same, but the unit waits or stays near its post.' },
   { kind: 'next', says: 'Blue line and ring: about where a unit that assembles moves next turn.' },
   { kind: 'attacks', says: 'Red arrow: the enemy that the unit attacks this turn.' },
-  { kind: 'guess', says: 'Dotted violet arrow: where the commander thinks an enemy unit will go.' },
+  { kind: 'guess', says: 'Dotted violet: where he thinks an enemy goes. One dot: that it stays.' },
 ];
 
 /** What can be shown of the orders on the map, besides the line about the whole army: a tick box each, under Show commander orders. */
@@ -42,7 +42,7 @@ export const ORDER_PARTS: readonly { part: OrderPart; name: string; help: string
   { part: 'waits', name: 'Waiting lines', help: 'A dashed pale line from each unit that waits or stays near its post (Assemble, Hold and Reserve) to the place its order is about.' },
   { part: 'next', name: 'Next moves', help: 'A blue line and a ring: about where each unit that assembles moves next turn.' },
   { part: 'attacks', name: 'Attack arrows', help: 'A red arrow from each unit to the enemy it attacks this turn.' },
-  { part: 'guess', name: 'Guessed enemy moves', help: 'A dotted violet arrow from each enemy unit to where the commander thinks it will go. He can be wrong. There are none when he has no idea, or thinks that they stay where they are.' },
+  { part: 'guess', name: 'Guessed enemy moves', help: 'A dotted violet arrow from each enemy unit to where the commander thinks it will go. One dot on a unit: he thinks that it stays where it is. He can be wrong, and there is nothing when he has no idea.' },
   { part: 'words', name: 'Order on each unit', help: 'The order of each unit in a word or two under it, such as Take, Hold or Flank. Key, beside the line about the whole army, says what each word means.' },
 ];
 
@@ -129,6 +129,9 @@ export function hunchLine(state: GameState, side: Side, design: Design, reader =
   const are = oneOrManyIn(state.scenario, other, 'is', 'are');
   return `Thinks ${sideIn(state.scenario, other).they} ${are} ${are === 'is' ? says.replace('their', 'its') : says} (${sure < 0.5 ? 'a guess' : sure < 0.8 ? 'fairly sure' : 'sure'})${really}`;
 }
+
+/** The strategy that a line names, that of the army itself or what the other side is really doing. */
+export const strategyIn = (line: string): { id: string; name: string } | undefined => STRATEGIES.find((s) => line.includes(`. Strategy: ${s.name}`) || line.endsWith(` : really - ${s.name}`));
 
 /** Where each group stands in the line as it is written, which may run over several rows: its row, and from which letter to which. */
 export function groupSpans(rows: readonly string[], groups: readonly OrderGroup[]): { group: OrderGroup; row: number; from: number; to: number }[] {
