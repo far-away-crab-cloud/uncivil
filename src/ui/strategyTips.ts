@@ -34,4 +34,7 @@ export const STRATEGY_TIPS: Record<string, string> = {
   crest: 'The infantry stands behind the hills, where the enemy\'s guns cannot hit it, and attacks whoever comes over the top.',
   spoil: 'The army attacks an enemy who is still getting ready, and then goes back to its posts.',
   heights: 'The army takes the high ground between the two sides first, and attacks down from it.',
+  free: 'The enemy has gone for one end of the line. The units at the other end, whom nobody attacks, go and attack him.',
+  refuse: 'The enemy is coming around one end of the line. That end bends back, so that he meets a front there instead of an open side.',
+  divert: 'A few quick units threaten a second objective. When the enemy sends help there, the real attack goes for the first.',
 };

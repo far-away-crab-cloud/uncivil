@@ -24,7 +24,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - A defender's free units include those ordered to attack and those ordered to hold until a certain turn.
 - In historical mode (Options, Historical) units keep the orders the battle gave them, whatever the strategy: nobody leaves a post for pin and flank, and there is no counterstroke.
 - **An army that has to hold all of its objectives,** like the French at Austerlitz, attacks them all at once. The units that go for the main one use a strategy, and the others go straight for theirs.
-- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows, wait behind the crest, spoiling attack and second wall behind the breach, and also a strike at a river crossing, shifts on the wall and reserve behind the wing once their trigger is met. Units with a role in one of these aren't called away to help elsewhere.
+- **Traps and fighting withdrawals are chosen first:** double envelopment, feigned retreat, delay, keep out of reach, mobile defense, hold the narrows, wait behind the crest, spoiling attack and second wall behind the breach, and also a strike at a river crossing, shifts on the wall, strike with the free wing and reserve behind the wing once their trigger is met. Units with a role in one of these aren't called away to help elsewhere.
 - To add a strategy, add an entry to the list, a section here with the same name, its numbers in the test's list of facts, and two tests on an open field: one where it fits and one where it doesn't.
 
 ## What a commander is like
@@ -281,6 +281,16 @@ A few quick units show themselves in front of the place and run. The others wait
 - **Then** everyone goes for the place.
 - **Kept secret** from a player who fights this army, like the double envelopment.
 
+### Diversion
+
+A few quick units threaten a second objective, so that the enemy sends help there, and the real attack goes for the first. They don't mean to take anything: that is what the [turning movement](#turning-movement) is for. (Sun Tzu, VI 2 to 5; Clausewitz, VII 20)
+
+- **Fits:** at least 6 attacking units, and a second objective to take that is at least 6 tiles from the first. The army is at least 0.6 times as strong as the enemy line, but the real attack isn't yet 1.2 times as strong as the enemies closer to the first objective than to the second. If it is, it can go straight in. Not in a siege.
+- **Who threatens:** a quarter of the army, at least 2 units: the quickest, and of those the weakest. They don't change.
+- **Meanwhile** they show themselves 4 tiles from the second objective, and keep 3 tiles away from every enemy if they can. The others stay out of reach.
+- **Trigger:** they can be seen there, and enough of the enemy has gone: the real attack is now 1.2 times as strong as those closer to the first objective. The wait limit counts from when they can be seen.
+- **Then** the others attack the first objective, while those few go on threatening the second.
+
 ### Force a crossing
 
 A few units threaten one crossing of the river, and the rest of the army goes over at another. (Jomini, XXVIII and XXXVII)
@@ -358,6 +368,27 @@ When the enemy's best infantry stands in the middle, it gets nobody to fight. Ou
 - **The reserve** of a general who holds one back is the units that threaten.
 - **It comes before** pin and flank and a breakthrough in the middle, which would both go at his best.
 - **Then** everyone goes for the place.
+
+### Strike with the free wing
+
+When the enemy goes for one end of the line, the other end goes for him, and when he goes for the middle, both ends do. Nobody who isn't attacked stands and watches. (Sun Tzu, XI 29, who only gives the principle)
+
+- **Fits:** at least half of the enemy line, by strength, is within 2 tiles of our line, and at least 3 of our free units at one end of it, or at both, have no enemy within 4 tiles. Together those are at least a third as strong as the enemies in the fight. Not in a siege.
+- **Who goes:** those units. They don't change.
+- **Trigger:** it begins at once.
+- **Then** they attack the enemies who are fighting the rest of the line, up to 9 tiles away, no more than 3 on the same one. The rest of the line holds.
+- **Ends** when nobody is in a fight with our line any more.
+
+### Refused flank
+
+When the enemy is about to come around one end of the line, that end bends back, so that he meets a front there and can't roll the line up from the side.
+
+- **Fits:** our line has at least 6 infantry units, and at least 2 enemy units within 8 tiles of one end of it are past that end, by at least 1 tile. The last 3 units there are free to go. Not in a siege.
+- **Which end:** the one with more of the enemy past it.
+- **Who bends:** the last 3 infantry units at that end. They don't change, and a commander who fights in person isn't one of them.
+- **How:** the last one stands 3 tiles behind its post, the next one 2, and the third 1. From there they attack whoever is within their reach, and go back to it.
+- **Trigger:** none. It stays bent for as long as it is the strategy.
+- **The better answer** against much more cavalry, for an army with infantry to spare, is a [reserve behind the wing](#reserve-behind-the-wing).
 
 ### Mobile defense
 
@@ -596,9 +627,7 @@ And from game developers:
 
 The original list is all in the game. These are next:
 
-- **Diversion:** a few units threaten a second objective convincingly enough that the enemy sends help there, while the real attack goes for the other. It works through what a general believes, and needs a battle with two objectives.
 - **Raid:** light cavalry goes around for the camp, the wagons or the artillery, to make the enemy send units back. It isn't meant to stay. Not worth a strategy of its own so far: in nearly every battle, what stands unguarded is a battery, and cavalry takes the guns goes for that. It would need a camp or wagons that matter.
-- **Refused flank:** the line bends back at the end that is about to be flanked, so it isn't rolled up.
 - **Covering a retreat:** a beaten army goes back to its map edge or its camp while a few good units hold a narrow spot behind it. Delay is for an army that still hopes to win; this one saves what is left. Built and taken out again, for an army that is leaving the map: without Zones of control nobody has to stop for the units that stay behind, so they hold nobody up and are only lost. With 3 of them fewer got away in three of four battles, and with 1 it was no better than without.
 - **Ambush and night attack:** both need rules for hidden units, so they wait until there are some.
 
@@ -625,7 +654,6 @@ For a defender:
 - **Hold the crossings lightly:** a few units at each ford or pass, and half of the army where the roads behind them meet, ready to hit whoever comes over. It needs about double his number there, and fails when there are too many ways in. It is where to stand before a strike at a river crossing. (Jomini, XXVIII; Clausewitz, VI 18; both mean campaigns)
 - **Strike him as he goes past:** the army stands together beside the enemy's way to the objective. If he marches on, all of it attacks his flank at once. Clausewitz admits that real cases are hard to find. (VI 28; he means campaigns)
 - **Meet him as he comes out:** the army waits behind a wood or hills that can only be crossed on a few roads, and attacks the first to come out. The river strike without a river. (Clausewitz, VI 21)
-- **Whoever isn't attacked, attacks:** when the enemy goes for one end of the line, the other end goes forward against him, and when he goes for the middle, both do. (Sun Tzu, XI 29, who only gives the principle)
 - **Let him scatter first:** don't rush at an enemy who arrives in good order. Attack once he has split up, with the cavalry behind him. (Aeneas Tacticus, XVI 4 to 10, on raiders)
 
 For an attacker:

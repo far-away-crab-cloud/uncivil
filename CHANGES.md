@@ -2,6 +2,18 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.40.0
+
+- **New strategy: diversion.** A few quick units threaten a second objective, and when the enemy sends help there, the real attack goes for the first.
+
+## 2.39.0
+
+- **New strategy: refused flank.** When the enemy is about to come around one end of a defender's line, that end bends back and meets him with a front.
+
+## 2.38.0
+
+- **New strategy: strike with the free wing.** When the enemy goes for one end of a defender's line, the units at the other end no longer stand and watch: they go and attack him.
+
 ## 2.37.0
 
 - **New strategy: win on the wings.** When the enemy's best infantry stands in the middle, it gets nobody to fight: a few weak units stop short in front of it and only threaten, and the best attack both ends of his line. At Ilipa Scipio comes to it by himself, and his Spaniards no longer need an order to wait.

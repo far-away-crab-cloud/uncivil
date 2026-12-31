@@ -1145,6 +1145,92 @@ const wingsOf = ({ state, force }: Look, screen: string[], { middle, along }: { 
   return [rest.filter((u) => along(u) < at), rest.filter((u) => along(u) >= at)];
 };
 
+/** Striking with the free wing, in numbers. */
+export const FREE = {
+  /** How near an enemy a unit is in it, how far from everybody a free one is, and how many free ones it takes. */
+  busy: 2,
+  clear: 4,
+  units: 3,
+  /** One in so many of his line, by strength, has to be in the fight, and how many times as strong as one in so many of those the free ones are. */
+  met: 2,
+  part: 3,
+  /** How far they go for somebody, and how many for the same one. */
+  reach: 9,
+  pack: 3,
+};
+/** Those at one end of our line, or at both, whom nobody attacks, when most of the enemy has gone for the rest of it: they, and the enemies in that fight. */
+function freeWing({ state, side, force, foes }: Look): { free: Unit[]; busy: Unit[] } | undefined {
+  const ours = oursInLine(state, side);
+  const busy = foes.filter((e) => off(e, ours) <= FREE.busy);
+  if (!busy.length || sum(busy) < sum(foes) / FREE.met) return undefined;
+  // (the line runs the way it is longest, for he may be all at one end of it)
+  const long = (of: 'x' | 'y') => Math.max(...ours.map((u) => u[of])) - Math.min(...ours.map((u) => u[of]));
+  const along = (p: Point) => (long('y') >= long('x') ? p.y : p.x);
+  // whoever is between two who are attacked is not at an end
+  const at = ours.filter((u) => off(u, foes) <= FREE.clear).map(along);
+  return { free: force.filter((u) => off(u, foes) > FREE.clear && (along(u) < Math.min(...at) || along(u) > Math.max(...at))), busy };
+}
+
+/** The refused flank, in numbers. */
+export const REFUSE = {
+  /** How many on foot it takes, and how many of them bend back. */
+  foot: 6,
+  bends: 3,
+  /** How many of the enemy have to be past the end of the line, by how many tiles, and how near. */
+  past: 2,
+  by: 1,
+  near: 8,
+};
+/** The end of our line that he is coming around: those who stand there, the last one first, and which way is back. */
+function turnedEnd(look: Look): { bend: Unit[]; back: Point } | undefined {
+  const { state, side, force, foes } = look;
+  const foot = onFoot(oursInLine(state, side)).filter((u) => !leads(state, u));
+  if (foot.length < REFUSE.foot || !foes.length) return undefined;
+  const { row, along, away } = ranks({ ...look, force: foot });
+  const at = (u: Unit) => along(postOf(u));
+  const [low, high] = [row, [...row].reverse()].map((r, i) => {
+    const past = foes.filter((e) => (i ? along(e) - at(r[0]) : at(r[0]) - along(e)) >= REFUSE.by && manhattan(e, postOf(r[0])) <= REFUSE.near);
+    return { r, past };
+  });
+  const worst = sum(low.past) >= sum(high.past) ? low : high;
+  if (worst.past.length < REFUSE.past) return undefined;
+  const bend = worst.r.slice(0, REFUSE.bends);
+  // (with one of them bound to his place it would be a gap, and not a bend)
+  return bend.every((u) => force.includes(u)) ? { bend, back: away } : undefined;
+}
+
+/** The diversion, in numbers. */
+export const DIVERT = {
+  /** How many units it takes, one in how many of them only threatens, and how many of those there are at the least. */
+  army: 6,
+  share: 4,
+  least: 2,
+  /** How far the second place is from the first at the least, how near it they show themselves, and how far they keep from any enemy. */
+  away: 6,
+  shows: 4,
+  clear: 3,
+  /** How many times as strong as those who are nearer to the first place the others have to be, and as his whole line all of them. */
+  odds: 1.2,
+  rest: 0.6,
+};
+/** The second place, and those who only threaten it: the quickest, and of those the weakest. */
+function diversionOf({ state, side, place, all, foes, who, told }: Look): { at: Point; those: Unit[]; front: Unit[]; left: Unit[] } | undefined {
+  const seconds: Point[] = state.objectives.filter((o) => o.capturedBy === side && o.owner !== side && !hasFallen(state, o) && o.id !== place.id && manhattan(o, place) >= DIVERT.away);
+  if (told && !seconds.length) seconds.push(...besides(state, place));
+  const those = who
+    ? all.filter((u) => who.includes(u.id))
+    : all
+        .filter((u) => !leads(state, u))
+        .sort((a, b) => UNIT_STATS[b.type].move - UNIT_STATS[a.type].move || sum([a]) - sum([b]) || (a.id < b.id ? -1 : 1))
+        .slice(0, Math.max(DIVERT.least, Math.floor(all.length / DIVERT.share)));
+  const far = (p: Point) => those.reduce((n, u) => n + manhattan(u, p), 0);
+  const [at] = seconds.sort((a, b) => far(a) - far(b) || a.x - b.x || a.y - b.y);
+  if (!at || !those.length) return undefined;
+  return { at, those, front: all.filter((u) => !those.includes(u)), left: foes.filter((e) => manhattan(e, place) <= manhattan(e, at)) };
+}
+/** Whether those who threaten the second place can be seen there. */
+const shown = (d: { at: Point; those: Unit[] }): boolean => d.those.some((u) => manhattan(u, d.at) <= DIVERT.shows + 1);
+
 /** The second wall behind a breach, in numbers. */
 export const RING = {
   /** How many turns away the men are at the most, and how many stand around one tile of it. */
@@ -1975,6 +2061,47 @@ export const STRATEGIES: Strategy[] = [
     },
   },
   {
+    // The diversion: a few threaten a second place, and the others go for the first when he has sent help to it
+    id: 'divert',
+    name: 'diversion',
+    plan: 'take',
+    trap: true,
+    able: (look) => !!diversionOf(look),
+    fits: (look) => {
+      const { state, side, all, foes, care, has } = look;
+      const d = diversionOf(look);
+      if (!d || state.scenario.walls) return 0;
+      if (has === 'divert') return d.front.length ? 0.53 : 0;
+      if (holdsBack(state, side, all) || all.length < DIVERT.army || sum(all) < sum(foes) * DIVERT.rest * care) return 0;
+      // whoever can go straight in has no need of it
+      return sum(d.front) < sum(d.left) * DIVERT.odds * care ? 0.53 : 0;
+    },
+    begins: (look) => {
+      const d = diversionOf(look);
+      return !!d && shown(d) && sum(d.front) >= sum(d.left) * DIVERT.odds * look.care;
+    },
+    counts: (look) => {
+      const d = diversionOf(look);
+      return !!d && shown(d);
+    },
+    picks: (look) => (diversionOf({ ...look, who: undefined })?.those ?? []).map((u) => u.id),
+    tasks: (look, go) => {
+      const { state, place, foes } = look;
+      const d = diversionOf(look);
+      // with nobody left to threaten, all of them go in
+      if (!d) return look.all.map((u): [Unit, Task] => [u, { place: place.id, as: 'take' }]);
+      const given = new Set<string>();
+      return [
+        // (they keep it up when the others go in, or he would only turn back)
+        ...d.those.map((u): [Unit, Task] => {
+          const p = spotFor(state, u, d.at, DIVERT.shows, given, (q) => Math.abs(manhattan(q, d.at) - DIVERT.shows) * 5 + Math.max(0, DIVERT.clear - off(q, foes)) * 10 + manhattan(q, u) / 2);
+          return [u, { place: `${p.x},${p.y}`, as: 'bait' }];
+        }),
+        ...d.front.map((u): [Unit, Task] => [u, { place: place.id, as: go ? 'take' : 'reserve' }]),
+      ];
+    },
+  },
+  {
     // Forcing a crossing: a few threaten one crossing, and the mass goes over at another
     id: 'crossing',
     name: 'force a crossing',
@@ -2259,6 +2386,60 @@ export const STRATEGIES: Strategy[] = [
         return [u, back(spotFor(state, u, u, UNIT_STATS[u.type].move, given, (p) => Math.abs(Math.min(off(p, foes), WINGS.waits + 6) - WINGS.waits) * 10 + (off(p, foes) < WINGS.waits ? 50 : 0) + manhattan(p, to) / 4))];
       });
       return [...threat, ...(look.in ? wingsOf(look, who, his).flatMap((w, i) => strikes(w, his.ends[i], WINGS.pack)) : [])];
+    },
+  },
+  {
+    // Strike with the free wing: he has gone for one end of the line, and whoever stands at the other goes for him
+    id: 'free',
+    name: 'strike with the free wing',
+    plan: 'keep',
+    early: 'moment',
+    done: true,
+    fits: (look) => {
+      const { state, side, force, foes, care, has, who } = look;
+      if (state.scenario.walls || !foes.length) return 0;
+      if (has === 'free') return force.some((u) => who?.includes(u.id)) && foes.some((e) => off(e, oursInLine(state, side)) <= FREE.busy) ? 0.61 : 0;
+      const found = freeWing(look);
+      return found && found.free.length >= FREE.units && sum(found.free) >= (sum(found.busy) / FREE.part) * care ? 0.61 : 0;
+    },
+    begins: () => true,
+    counts: () => false,
+    picks: (look) => (freeWing(look)?.free ?? []).map((u) => u.id),
+    tasks: ({ state, side, force, foes, who }) => {
+      const those = force.filter((u) => who?.includes(u.id));
+      // the ones who are in the fight with the others, not whoever is still on his way
+      const others = oursInLine(state, side).filter((u) => !who?.includes(u.id));
+      return strikes(those, foes.filter((e) => off(e, others) <= FREE.busy), FREE.pack, FREE.reach);
+    },
+  },
+  {
+    // The refused flank: he is coming around the end of the line, and it bends back, so that he finds a front there and no side
+    id: 'refuse',
+    name: 'refused flank',
+    plan: 'keep',
+    done: true,
+    able: (look) => !!look.who || !!turnedEnd(look),
+    fits: (look) => {
+      if (look.state.scenario.walls) return 0;
+      if (look.has === 'refuse') return look.foes.length && look.force.some((u) => look.who?.includes(u.id)) ? 0.56 : 0;
+      return turnedEnd(look) ? 0.56 : 0;
+    },
+    begins: () => false,
+    counts: () => false,
+    picks: (look) => (turnedEnd(look)?.bend ?? []).map((u) => u.id),
+    tasks: (look) => {
+      const { state, side, force, foes, who } = look;
+      if (!who || !foes.length) return [];
+      const { away } = ranks({ ...look, force: onFoot(oursInLine(state, side)) });
+      const given = new Set<string>();
+      // the last one goes back the furthest, and each of the others a tile less
+      return who.flatMap((id, i): [Unit, Task][] => {
+        const u = force.find((v) => v.id === id);
+        if (!u) return [];
+        const deep = who.length - i;
+        const to = { x: postOf(u).x + away.x * deep, y: postOf(u).y + away.y * deep };
+        return [[u, back(spotFor(state, u, to, 2, given, (p) => manhattan(p, to)))]];
+      });
     },
   },
   {
