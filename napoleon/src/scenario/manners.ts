@@ -10,6 +10,9 @@ export const MANNERS: Record<string, Levels> = {
   // At Rivoli he sent six columns over the mountains by six roads, none of which could help another, and one of them was on the wrong side of a river.
   // He was brave, and went on for a second day when he had lost the first.
   alvinczi: { sees: 2, timing: 2, courage: 4, tenacity: 4, odds: 3, patience: 3, losses: 3, reserve: 1, confidence: 3 },
+  // Brave to a fault, and sure that nobody on foot could stand in his way. He charged at once, with everybody, and when it had failed he was gone the same
+  // evening. For three years after that nobody could catch him.
+  murad: { sees: 2, timing: 2, courage: 5, tenacity: 2, odds: 1, patience: 1, losses: 2, reserve: 1, confidence: 5 },
   // He had won before he began, as he and those about him saw it: he sent three columns off the heights to get around an enemy whom they
   // took to be retreating (Stutterheim, Langeron). The battle was his to order, whatever General Kutuzov thought.
   tsar: { sees: 1, timing: 1, courage: 3, tenacity: 2, odds: 2, patience: 3, losses: 5, reserve: 1, confidence: 4 },

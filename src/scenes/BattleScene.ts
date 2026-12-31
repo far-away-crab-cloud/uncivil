@@ -212,6 +212,7 @@ import { enterEra, SIDE, SIDES, sideIn, TheyIn, oneOrManyIn, bareSideIn } from '
 import { FIRST, SECOND, isSide, forBoth, sidesWithIn } from '../engine/sides';
 import { can } from '../engine/kinds';
 import { COST_KINDS, COST_SHIP, UNIT_LOOKS } from '@setting/ui/unitLooks';
+import { SQUARE_GUNS, SQUARE_HORSE, squareFactor } from '../engine/squares';
 import { CAPTURE_HELP, captureHelpers, CHARGE_RUN, CHARGE_SPENT, chargeBonus, chargeSpent, DOWNHILL, isDownhill, RIDE_RUN } from '../engine/rules';
 import { TITLE } from '@setting/title';
 import { WET } from '@setting/units';
@@ -3191,7 +3192,7 @@ export class BattleScene extends Phaser.Scene {
       });
     }
     // which way it faces when it has got there: left to itself, toward the nearest enemy
-    if (!task && !this.pendingMarch && hasFacing(this.state) && faces(u) && !leavesMap(this.state, probe)) {
+    if (!task && !this.pendingMarch && hasFacing(this.state) && faces(u) && !u.square && !leavesMap(this.state, probe)) {
       items.push({
         label: 'Face',
         fn: () => {
@@ -5321,6 +5322,8 @@ export class BattleScene extends Phaser.Scene {
         else if (angle === 'far rear') out.push(`From behind: its Nerve is ${FAR_REAR_NERVE} less`);
         else if (meetsPikes(this.state, this.dest, target)) out.push(`Into its pikes: -${Math.round(FRONT_CUT * 100)}% damage`);
         else if (turnsToFace(this.state, target, this.dest) && angleAsItStands(this.state, this.dest, target)) out.push('It turns to face this attack, once a turn');
+        const squared = squareFactor(this.selected, target);
+        if (squared !== 1) out.push(squared < 1 ? `Into a square: -${Math.round(SQUARE_HORSE * 100)}% damage, and no charge` : `Guns on a square: +${Math.round(SQUARE_GUNS * 100)}% damage`);
         const probe = { ...this.selected, ...this.dest };
         const gives = givesTo(this.state, this.dest, target);
         if (gives && this.tells(target)) out.push(`It gives ground: -${Math.round(GIVE_CUT * 100)}% damage, it steps back, and your unit follows it`);
@@ -5616,7 +5619,7 @@ export class BattleScene extends Phaser.Scene {
         const x = PANEL_X + 16;
         const tw = PANEL_W - 32 - 50 - (crowned ? 40 : 0);
         const name = this.add.text(x + 50, y + 2, u.name, { ...lettering(16, 'bold'), color: INK });
-        const kind = this.add.text(x + 50, y + 23, `${sideIn(this.state.scenario, u.side).name} ${UNIT_STATS[u.type].label}`, { ...lettering(14), color: INK });
+        const kind = this.add.text(x + 50, y + 23, `${sideIn(this.state.scenario, u.side).name} ${this.state.scenario.kindNames?.[u.side]?.[u.type] ?? UNIT_STATS[u.type].label}`, { ...lettering(14), color: INK });
         for (const t of [name, kind]) t.setScale(Math.min(1, tw / t.width));
         this.unitHead.add([makeUnitIcon(this, u, x + 21, y + 21, 42), name, kind]);
         // routed, pinned, stunned or out of ammunition: stamped across its picture, where nobody can miss it

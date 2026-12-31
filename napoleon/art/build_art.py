@@ -29,9 +29,13 @@ CELLS = {
     'france': dict(SAME, cossack=(1, 1), wounded=(3, 0), tent=(3, 1), marshal=(3, 2), wagon=(3, 3)),
     'allies': dict(SAME, cossack=(3, 0), wounded=(3, 1), tent=(3, 2)),
     'austria': dict(SAME, cossack=(3, 3), szekler=(3, 0), wounded=(3, 1), tent=(3, 2)),
+    # the Mamluks, with a rider of the desert for a cossack; the British, who had none, and whose place there a Highlander has; the Prussians
+    'egypt': dict(SAME, cossack=(3, 0), wounded=(3, 1), tent=(3, 2), boat=(3, 3)),
+    'britain': dict(SAME, cossack=(1, 1), highlander=(3, 0), tent=(3, 1), dutch=(3, 3)),
+    'prussia': dict(SAME, cossack=(3, 0), wounded=(3, 1), tent=(3, 2), militia=(3, 3)),
 }
-FILES = {'france': 'france', 'allies': 'russia', 'austria': 'austria'}
-FACES_LEFT = ('allies', 'austria')
+FILES = {'france': 'france', 'allies': 'russia', 'austria': 'austria', 'egypt': 'egypt', 'britain': 'britain', 'prussia': 'prussia'}
+FACES_LEFT = ('allies', 'austria', 'egypt', 'britain', 'prussia')
 SHEETS = {side: raw('sets', f'giants-{name}.png') for side, name in FILES.items()}
 MOVING = {side: raw('sets', f'giants-{name}-moving.png') for side, name in FILES.items()}
 FRAMES = 8
@@ -75,7 +79,8 @@ def silhouettes():
 # ---- the narrator's pictures -----------------------------------------------------------------------------------------------
 # Small printed sheets, 66x48, four to a row, in the order of PAPER in napoleon/src/ui/frontPictures.ts.
 NOTICES = [('france', 'drummer'), ('france', 'fusilier'), ('france', 'guardsman'), ('france', 'cuirassier'), ('france', 'fieldgun'), ('france', 'colors'), ('france', 'wounded'), ('france', 'tent'),
-           ('allies', 'fusilier'), ('allies', 'cossack'), ('allies', 'fieldgun'), ('allies', 'colors'), ('austria', 'fusilier'), ('austria', 'colors'), ('austria', 'hussar'), ('austria', 'drummer')]
+           ('allies', 'fusilier'), ('allies', 'cossack'), ('allies', 'fieldgun'), ('allies', 'colors'), ('austria', 'fusilier'), ('austria', 'colors'), ('austria', 'hussar'), ('austria', 'drummer'),
+           ('egypt', 'cuirassier'), ('egypt', 'cossack'), ('egypt', 'drummer'), ('egypt', 'guardsman'), ('egypt', 'colors'), ('egypt', 'boat')]
 PAPER, PRINT, INK = (236, 226, 200, 255), (206, 194, 164, 255), (48, 40, 34, 255)
 
 
@@ -123,6 +128,29 @@ def cloth(side):
         d.line((9, 5, 12, 5), fill=BLACK)
         d.line((10, 5, 10, 8), fill=BLACK)
         d.line((11, 5, 11, 8), fill=BLACK)
+    elif side == 'egypt':
+        # red with a crescent, as the Ottoman ships had it; what the beys carried nobody drew well
+        d.rectangle((0, 0, 21, 12), fill=RED)
+        d.ellipse((6, 2, 14, 10), fill=WHITE)
+        d.ellipse((9, 2, 16, 9), fill=RED)
+        d.point((15, 6), fill=WHITE)
+    elif side == 'britain':
+        d.rectangle((0, 0, 21, 12), fill=BLUE)
+        for a, b in (((0, 0), (21, 12)), ((0, 12), (21, 0))):
+            d.line((*a, *b), fill=WHITE, width=3)
+            d.line((*a, *b), fill=RED)
+        d.rectangle((8, 0, 13, 12), fill=WHITE)
+        d.rectangle((0, 4, 21, 8), fill=WHITE)
+        d.rectangle((9, 0, 12, 12), fill=RED)
+        d.rectangle((0, 5, 21, 7), fill=RED)
+    elif side == 'prussia':
+        # black corners round the white, and the black eagle, with one head
+        for x in (0, 21):
+            for y in (0, 12):
+                d.polygon([(x, y), (abs(x - 5), y), (x, abs(y - 4))], fill=BLACK)
+        d.polygon([(5, 3), (10, 5), (11, 5), (16, 3), (14, 7), (7, 7)], fill=BLACK)
+        d.rectangle((10, 2, 11, 10), fill=BLACK)
+        d.point((12, 2), fill=GOLD)
     else:
         # yellow with the black eagle, and a border of flames
         d.rectangle((0, 0, 21, 12), fill=YELLOW)
@@ -155,7 +183,7 @@ def flags():
 
 # ---- the medals -----------------------------------------------------------------------------------------------------------
 # As src/ui/medal.ts reads them: cells of 44x64, bronze, silver and gold from the top, a battle or a campaign to a column.
-RIBBONS = {'rivoli': ((40, 130, 80), (244, 238, 222)), 'austerlitz': ((190, 36, 48), (244, 238, 222)), 'napoleon': ((30, 60, 150), (240, 196, 60)), 'coalition': ((240, 150, 40), (36, 30, 30))}
+RIBBONS = {'rivoli': ((40, 130, 80), (244, 238, 222)), 'pyramids': ((222, 176, 84), (30, 60, 150)), 'austerlitz': ((190, 36, 48), (244, 238, 222)), 'napoleon': ((30, 60, 150), (240, 196, 60)), 'coalition': ((240, 150, 40), (36, 30, 30))}
 
 
 def medal(what, metal, size=(44, 64)):
@@ -191,6 +219,12 @@ def medal(what, metal, size=(44, 64)):
         d.line((cx + 7, cy - 10, cx + 5, cy - 3, cx + 8, cy + 3, cx + 6, cy + 10), fill=dark, width=3)
         d.rectangle((cx - 7, cy + 5, cx - 1, cy + 9), fill=dark)
         d.polygon([(cx - 8, cy + 5), (cx - 4, cy + 1), (cx, cy + 5)], fill=light)
+    elif what == 'pyramids':
+        # two of them, lit from the left, and the sand
+        for x, y, h in ((cx + 5, cy + 5, 9), (cx - 3, cy + 6, 13)):
+            d.polygon([(x - h, y), (x, y - h), (x + 2, y)], fill=light, outline=dark)
+            d.polygon([(x + 2, y), (x, y - h), (x + h, y)], fill=dark)
+        d.line((cx - 11, cy + 7, cx + 11, cy + 7), fill=dark, width=2)
     elif what == 'austerlitz':
         # the sun over the heights
         for k in range(7):
@@ -210,7 +244,7 @@ def medal(what, metal, size=(44, 64)):
     return im
 
 
-BATTLE_MEDALS = ['rivoli', 'austerlitz']
+BATTLE_MEDALS = ['rivoli', 'pyramids', 'austerlitz']
 
 
 def medals():
@@ -227,8 +261,8 @@ def medals():
 
 
 # ---- the maps -------------------------------------------------------------------------------------------------------------
-# Europe from Madrid to Moscow, as (latitude, longitude), roughly: nobody is to find their way by it.
-EMPIRE = dict(west=-5.0, east=40.0, south=38.0, north=57.0)
+# Europe and Egypt, from Lisbon to Moscow and Cairo, as (latitude, longitude), roughly: nobody is to find their way by it.
+EMPIRE = dict(west=-10.0, east=46.0, south=28.5, north=59.0)
 COUNTRY = dict(west=-12.0, east=48.0, south=28.0, north=62.0)
 MAINLAND = [
     (70, 28), (59.9, 29.5), (59.4, 26), (59.3, 23.6), (58.4, 24.4), (57.0, 24.2), (57.7, 22.4), (56.5, 21.0), (55.3, 21.1), (54.8, 19.9), (54.4, 19.2), (54.5, 18.6), (54.8, 18.3), (54.4, 16.5), (54.0, 14.6), (54.4, 13.3), (54.1, 12.1), (54.0, 11.0), (54.8, 10.0),
@@ -259,13 +293,14 @@ RANGES = [
     ([(49.2, 18.6), (49.2, 20.4), (48.4, 24.2), (46.6, 25.8), (45.4, 25.0), (45.3, 22.6)], 0.9, 0.9),  # the Carpathians
     ([(45.3, 15.4), (43.2, 19.0), (41.6, 21.0), (39.2, 21.8)], 1.3, 0.85), ([(43.0, 22.8), (42.8, 25.8)], 0.7, 0.7), ([(39.0, 29.5), (38.8, 36.0)], 2.4, 0.7), ([(44.0, 40.5), (43.0, 43.0)], 1.0, 0.9),
 ]
-SANDS = [([(39.6, -3.0), (39.0, -1.4)], 1.5, 0.5)]
+SANDS = [([(39.6, -3.0), (39.0, -1.4)], 1.5, 0.5), ([(33.5, -2), (32.5, 9), (30.0, 14), (29.5, 27)], 4.5, 1.0), ([(29.0, 33.5), (31.5, 38), (32.5, 46)], 4.0, 1.0)]
 RIVERS = [
     [(47.9, 8.4), (48.4, 10.0), (49.0, 12.1), (48.3, 14.3), (48.2, 16.4), (47.8, 18.9), (45.8, 18.9), (44.8, 20.4), (43.7, 23.0), (44.1, 27.0), (45.3, 29.3)],  # the Danube
     [(47.6, 8.5), (47.6, 7.6), (49.0, 8.3), (50.0, 8.2), (51.2, 6.8), (51.9, 4.8)],  # the Rhine
     [(50.1, 14.4), (51.0, 13.7), (52.1, 11.6), (53.5, 10.0), (53.9, 8.9)], [(49.9, 18.2), (51.1, 17.0), (52.3, 14.5), (53.9, 14.4)],  # the Elbe, the Oder
     [(50.0, 19.9), (52.2, 21.0), (53.0, 18.6), (54.3, 18.9)], [(53.5, 26.5), (53.7, 23.8), (54.9, 23.9), (55.3, 21.4)],  # the Vistula, the Niemen
     [(44.7, 7.1), (45.1, 9.7), (44.95, 12.4)], [(48.0, 4.5), (48.9, 2.3), (49.4, 0.4)], [(45.8, 4.8), (43.4, 4.7)], [(45.5, 4.2), (47.9, 1.9), (47.3, -2.0)], [(42.9, -3.9), (41.7, -0.9), (40.7, 0.8)],
+    [(28.0, 30.8), (30.05, 31.2), (31.4, 30.4)], [(30.05, 31.2), (31.4, 31.8)],  # the Nile
     [(55.8, 33.7), (54.8, 32.0), (53.0, 30.3), (50.4, 30.6), (48.5, 35.0), (46.6, 32.7)], [(55.5, 35.8), (55.7, 37.6), (54.9, 39.5)],  # the Dnieper, the Moskva
 ]
 

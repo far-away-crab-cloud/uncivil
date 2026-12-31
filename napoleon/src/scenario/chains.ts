@@ -17,6 +17,19 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Sixth Column', 'Vukassovich', 'a_vuk1 a_vuk2'),
     ], { at: ['a_koblos1'] }),
   ],
+  'pyramids-1798': [
+    army('Army of the Orient', 'Bonaparte', '', [
+      corps("Desaix's Division", 'Desaix', 'f_desaix1 f_desaix2 f_guns1'),
+      corps("Reynier's Division", 'Reynier', 'f_reynier1 f_reynier2 f_guns2'),
+      corps("Dugua's Division", 'Dugua', 'f_dugua1 f_dugua2 f_guns3'),
+      corps("Vial's Division", 'Vial', 'f_vial1 f_vial2'),
+      corps("Bon's Division", 'Bon', 'f_bon f_rampon f_guns4'),
+    ], { at: ['f_dugua1'] }),
+    army('Army of the Beys', 'Murad Bey', 'a_murad a_guard', [
+      corps('Horse of the Beys', 'Ayyub Bey', 'a_ayyub a_elders a_young1 a_young2 a_young3 a_bedouin1 a_bedouin2'),
+      corps('Garrison of Embabeh', 'Janissaries', 'a_janissaries a_albanians a_villagers1 a_villagers2 a_guns1 a_guns2 a_guns3'),
+    ]),
+  ],
   'austerlitz-1805': [
     army('Grande Armée', 'Napoleon', '', [
       corps('Imperial Guard', 'Bessières', 'f_guard f_guardhorse f_guardguns'),

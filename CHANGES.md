@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.63.0
+
+- **New battle: the Pyramids, 1798.** Five French squares march on Cairo in July, and Murad Bey charges them with six thousand Mamluks. Lead either of them.
+- **Squares.** In some battles an army's infantry fights in squares. A square has no side and no rear, a charge does not go home on it, and horse does it 30% less damage. Guns do it 25% more.
+
 ## 2.62.0
 
 - **New battle: Rivoli, 1797.** General Bonaparte is twenty-seven, and six Austrian columns are closing on one French division above the Adige. Hold the plateau until the others have marched all night to get there, or take it before they do.

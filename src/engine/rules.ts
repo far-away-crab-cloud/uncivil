@@ -2,6 +2,7 @@ import { NEWS } from '@setting/scenario/news';
 import { BAYONET, isOut, resupply, spendVolley, withOrdnance } from './ammo';
 import { ATTACK_BONUS, careerFactor, chargeOf, DEFEND_BONUS, hasBonus, moveOf, standsFirm } from './bonus';
 import { qualityWith, veteranFactor } from './veterans';
+import { inSquare, squareAtFirst, squareFactor } from './squares';
 import { drink, dryAtFirst, THIRST_CUT, thirstOf } from './thirst';
 import { GIVE_CUT, giveGround, givesTo, gotAway, hasMorale, leadNews, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
 import { beginErrand, marchErrands } from './errand';
@@ -76,6 +77,7 @@ function makeUnit(spec: UnitSpec, scenario: Scenario): Unit {
     start: spec.hp ?? 100,
     ...(quality && { quality }),
     ...(dry && { dry }),
+    ...(squareAtFirst(scenario.squares, spec) && { square: true }),
     ...(spec.under && { under: spec.under }),
     ...(spec.carries && { carries: spec.carries }),
     ...(spec.people && { people: spec.people }),
@@ -630,7 +632,7 @@ export function chargeBonus(state: GameState, attacker: Unit, defender: Unit): n
   const more = hitOf(attacker.type)?.charge;
   if (!more || attacker.side !== state.active || manhattan(attacker, defender) !== 1) return 0;
   if (!attacker.began || manhattan(attacker.began, attacker) < CHARGE_RUN) return 0;
-  return coverAt(state, defender.x, defender.y) > TERRAIN.plain.defense || meetsPikes(state, attacker, defender) ? 0 : more;
+  return coverAt(state, defender.x, defender.y) > TERRAIN.plain.defense || meetsPikes(state, attacker, defender) || inSquare(defender) ? 0 : more;
 }
 
 /** How much more an attack does from a hill, on an enemy beside it who stands lower: 0.1 is 10% more. */
@@ -673,6 +675,7 @@ export function computeDamage(
     (isDownhill(state, attacker, defender) ? 1 + DOWNHILL : 1) *
     veteranFactor(state, attacker, defender) *
     (1 - THIRST_CUT[thirstOf(attacker)]) *
+    squareFactor(attacker, defender) *
     (isOut(state, attacker) ? BAYONET : 1) *
     (chargeSpent(state, attacker) ? CHARGE_SPENT : 1) *
     (1 + chargeBonus(state, attacker, defender)) *

@@ -56,8 +56,8 @@ export function quarter(at: Point, facing: Facing, from: Point): 'front' | 'side
 
 export type Angle = 'side' | 'rear' | 'far rear';
 
-/** Whether it has a side and a rear at all: not ships, those who do not fight, troops in a fort, earthworks or a sunken road, or the routed. */
-const hasRear = (state: GameState, u: Unit): boolean => !!u.facing && hasFacing(state) && faces(u) && !u.routed && !dugIn(state, u);
+/** Whether it has a side and a rear at all: not ships, those who do not fight, troops in a square, a fort, earthworks or a sunken road, or the routed. */
+const hasRear = (state: GameState, u: Unit): boolean => !!u.facing && hasFacing(state) && faces(u) && !u.square && !u.routed && !dugIn(state, u);
 
 /**
  * Whether the unit will turn to face an attack from `from`: it does so once in a turn, at the first attack by an enemy beside it,

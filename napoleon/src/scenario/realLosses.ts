@@ -13,6 +13,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'More than 5,000 of the prisoners were taken on the second day, on a mountain path that was too narrow for an army in a hurry.',
   },
+  'pyramids-1798': {
+    strength: {
+      france: { text: '20,000 to 25,000', men: 21500 },
+      allies: { text: 'about 6,000 Mamluks, and 15,000 or more on foot in Embabeh', men: 23000 },
+    },
+    losses: {
+      france: { total: '29 killed and 260 wounded' },
+      allies: { total: 'some thousands, killed or drowned: nobody counted them' },
+    },
+    note: 'General Bonaparte wrote to Paris that he had lost 20 or 30 killed. For once that was right.',
+  },
   'austerlitz-1805': {
     strength: {
       france: { text: '65,000 to 75,000, of whom perhaps 45,000 really fought (Thiers)', men: 73000 },

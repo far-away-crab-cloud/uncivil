@@ -2,8 +2,8 @@
 import type { UnitType } from '../units';
 import type { SetSheet } from '@core/ui/setSheet';
 
-/** Whose soldiers the sheet has, a row for each, from the top. The Allies' own row is the Russians': they were most of them in every battle so far. */
-export const PEOPLES: readonly string[] = ['france', 'allies', 'austria'];
+/** Whose soldiers the sheet has, a row for each, from the top. The Allies' own row is the Russians'. */
+export const PEOPLES: readonly string[] = ['france', 'allies', 'austria', 'egypt', 'britain', 'prussia'];
 
 /** The columns of the sheet, as KINDS in napoleon/art/build_art.py: every kind, then the man with the colors. */
 const KINDS: readonly (UnitType | 'colors')[] = ['fusilier', 'voltigeur', 'guardsman', 'cuirassier', 'dragoon', 'footdragoon', 'hussar', 'cossack', 'fieldgun', 'horsegun', 'colors'];

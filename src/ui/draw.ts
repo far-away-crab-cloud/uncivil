@@ -133,7 +133,8 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
     for (const [x, y] of [[-9, -19], [0, -23], [9, -19]]) g.fillStyle(0x1a1a1a, 1).fillRect(x - 4, y - 2, 8, 4).fillRect(x - 2, y - 4, 4, 8).fillStyle(0xfff2a8, 1).fillRect(x - 3, y - 1, 6, 2).fillRect(x - 1, y - 3, 2, 6);
     c.add(g);
   }
-  const compass = !!u.facing && !u.routed;
+  const square = !!u.square && !u.routed;
+  const compass = !!u.facing && !u.routed && !square;
   if (compass) {
     // its front: a small arrow in the upper right corner of its tile that points the way it faces, like a compass needle.
     // Just under the corner itself, where the ! of the unit on the next tile is
@@ -219,6 +220,16 @@ export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true
     if (!volleys) g.fillStyle(0xffd23c, 1).fillRect(11, -7, 10, 11);
     g.fillStyle(volleys ? 0xfff8e0 : 0x1a1a1a, 1).fillRect(14, -3, 4, 6).fillRect(15, -5, 2, 2);
     if (!volleys) g.lineStyle(2, 0x1a1a1a, 1).lineBetween(11, -7, 21, 4).lineBetween(21, -7, 11, 4);
+    c.add(g);
+  }
+  if (square) {
+    // a square with four points out where the compass is on others: it has a front on every side
+    const g = scene.add.graphics({ x: 15, y: -15 }).setName('square');
+    for (const [color, r, half] of [[0x1a1a1a, 8, 5], [0xfff8e0, 5.6, 3.4]] as const) {
+      g.fillStyle(color, 1).fillRect(-half, -half, half * 2, half * 2);
+      for (const [x, y] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) g.fillTriangle(x * r, y * r, y * half + x * (half - 1), x * half + y * (half - 1), -y * half + x * (half - 1), -x * half + y * (half - 1));
+    }
+    g.fillStyle(0x1a1a1a, 1).fillRect(-1.6, -1.6, 3.2, 3.2);
     c.add(g);
   }
   const dry = thirstOf(u);
