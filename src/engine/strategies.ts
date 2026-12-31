@@ -1308,11 +1308,13 @@ export const BEHIND = {
   near: 2,
 };
 /** The spot behind the place, seen from the army. */
-function rearOf({ state, place, force }: Look): Point | undefined {
+function rearOf({ state, place, force, told }: Look): Point | undefined {
   if (!force.length) return undefined;
   const [dx, dy] = (['x', 'y'] as const).map((of) => place[of] - force.reduce((n, u) => n + u[of], 0) / force.length);
   const p = Math.abs(dx) >= Math.abs(dy) ? { x: place.x + Math.sign(dx) * BEHIND.far, y: place.y } : { x: place.x, y: place.y + Math.sign(dy) * BEHIND.far };
   const { width, height } = state.scenario;
+  // (told to do it with too little room, he goes as far as the edge of the map)
+  if (told) return { x: Math.min(width - 1, Math.max(0, p.x)), y: Math.min(height - 1, Math.max(0, p.y)) };
   return p.x >= 0 && p.y >= 0 && p.x < width && p.y < height ? p : undefined;
 }
 
@@ -1377,6 +1379,127 @@ export const ANVIL = {
   /** How near their spot those of the anvil are there. */
   there: 3,
 };
+
+/** Sending his elephants back at him, in numbers. */
+export const BEASTS = {
+  /** How many units that throw or shoot it takes, against how many elephants, how near one of those is, and how many go for the same one. */
+  throwers: 3,
+  least: 2,
+  reach: 8,
+  pack: 4,
+};
+const beasts = (foes: Unit[]): Unit[] => foes.filter((e) => can(e.type, 'frightensHorses'));
+/** Whoever can hit an elephant without standing beside it, and does not ride: horses are afraid of it. */
+const throwers = (list: Unit[]): Unit[] => list.filter((u) => UNIT_STATS[u.type].maxRange > 1 && !can(u.type, 'horses') && !can(u.type, 'frightensHorses'));
+
+/** Going to our kind of ground, in numbers. */
+export const GROUND = {
+  /** How many on foot it takes, one in how many of his line rides, and how many times as strong his riders are as ours. */
+  foot: 4,
+  riders: 3,
+  odds: 2,
+  /** How far from its post a unit goes for it, and how far off every enemy still is. */
+  near: 4,
+  clear: 3,
+};
+/** The ground near our posts that slows his horses, for whoever is on foot. */
+function roughFor(state: GameState, foot: Unit[]): Point[] {
+  const { width, height } = state.scenario;
+  const spots: Point[] = [];
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const p = { x, y };
+      if (slows(state, p) && isFinite(TERRAIN[terrainAt(state, x, y)].cost[FOOT]) && off(p, foot.map(postOf)) <= GROUND.near) spots.push(p);
+    }
+  return spots;
+}
+
+/** Ambushing the help, in numbers. */
+export const HELP_COMES = {
+  /** How many units it takes, how near a place an enemy holds it, and how many times as strong as those the ones who attack it are. */
+  army: 8,
+  holds: 3,
+  odds: 1.5,
+  /** How far from the place his others are at most, and one in how many of his line they are at the least. */
+  far: 12,
+  part: 2,
+  /** How far from the place, on their way, ours wait, how near them the help has to come, and how many go for one. */
+  waits: 3,
+  met: 4,
+  pack: 3,
+};
+/** Those who hold the place, his others who would come to help them from beyond it, and the spot on their way. */
+function helpFor({ place, force, foes }: Look): { held: Unit[]; help: Unit[]; at: Point } | undefined {
+  const held = foes.filter((e) => manhattan(e, place) <= HELP_COMES.holds);
+  const help = foes.filter((e) => !held.includes(e) && manhattan(e, place) <= HELP_COMES.far && off(e, force) > off(place, force));
+  if (!held.length || !help.length) return undefined;
+  const mean = (of: 'x' | 'y') => help.reduce((n, e) => n + e[of], 0) / help.length;
+  const far = Math.max(1, Math.abs(mean('x') - place.x) + Math.abs(mean('y') - place.y));
+  const step = (of: 'x' | 'y') => Math.round(place[of] + ((mean(of) - place[of]) * Math.min(far / 2, HELP_COMES.waits)) / far);
+  return { held, help, at: { x: step('x'), y: step('y') } };
+}
+
+/** Going for his army first, in numbers. */
+export const ARMY = {
+  /** How many units it takes, how many times as strong as his line they are, and how near the place one of his has to be to hold it. */
+  army: 6,
+  odds: 1.2,
+  holds: 3,
+  /** How many turns have to be left to begin with, and how many it takes to go for the place after all. */
+  left: 10,
+  last: 6,
+  /** How many go for one enemy. */
+  pack: 3,
+};
+
+/** The advance guard, in numbers. */
+export const GUARD = {
+  /** How many units it takes, one in how many of them is in front, and how much farther from the enemy the last one is than the first. */
+  army: 6,
+  share: 3,
+  strung: 5,
+  /** How near the enemy the first one is, but not nearer than `met`: then there is a fight already, and no time for it. How far those in front go for good ground, how far to one side of them the others gather, and how near that spot they are there. */
+  near: 9,
+  met: 3,
+  ground: 3,
+  side: 4,
+  there: 3,
+  /** How much of the rest has to be there. */
+  up: 0.75,
+  /** How many turns there have to be left. */
+  left: 6,
+};
+/** Those in front, and the spot beside them where the others gather: on the side where most of those are already. */
+function guardOf({ state, force, foes, who }: Look): { front: Unit[]; at: Point } | undefined {
+  const row = [...force].sort((a, b) => off(a, foes) - off(b, foes) || (a.id < b.id ? -1 : 1));
+  const front = who ? force.filter((u) => who.includes(u.id)) : row.slice(0, Math.floor(force.length / GUARD.share));
+  const rest = force.filter((u) => !front.includes(u));
+  if (!front.length || !rest.length || !foes.length) return undefined;
+  const mean = (list: Point[], of: 'x' | 'y') => list.reduce((n, u) => n + u[of], 0) / list.length;
+  const [dx, dy] = (['x', 'y'] as const).map((of) => mean(foes, of) - mean(front, of));
+  const across = Math.abs(dx) >= Math.abs(dy) ? 'y' : 'x';
+  const size = across === 'y' ? state.scenario.height : state.scenario.width;
+  const [mid, way] = [mean(front, across), mean(rest, across) >= mean(front, across) ? 1 : -1];
+  const fits = (n: number) => n >= 0 && n < size;
+  const to = Math.round(fits(mid + way * GUARD.side) ? mid + way * GUARD.side : mid - way * GUARD.side);
+  if (!fits(to)) return undefined;
+  const at = { x: Math.round(mean(front, 'x')), y: Math.round(mean(front, 'y')) };
+  return { front, at: { ...at, [across]: to } };
+}
+
+/** Holding the walls when he is inside, in numbers. */
+export const INSIDE = {
+  /** How far somebody in the streets goes for a wall or a house, and how much cover a good spot has at the least. */
+  near: 4,
+  cover: 2,
+};
+/** The enemies who are inside the city. */
+function brokenInto({ state, side, foes }: Look): Unit[] {
+  const [man] = onFoot(oursInLine(state, side));
+  if (!man) return [];
+  const city = cityOf(state, side, man);
+  return foes.filter((e) => city.has(key(e.x, e.y)));
+}
 
 /** The second wall behind a breach, in numbers. */
 export const RING = {
@@ -2366,6 +2489,91 @@ export const STRATEGIES: Strategy[] = [
     },
   },
   {
+    // Send his elephants back at him: whoever can throw goes for them, and the others wait until they have run
+    id: 'elephants',
+    name: 'send his elephants back at him',
+    plan: 'take',
+    first: true,
+    done: true,
+    able: ({ foes, has }) => has === 'elephants' || beasts(foes).length > 0,
+    fits: ({ state, force, foes, has }) => {
+      const men = throwers(force);
+      if (state.scenario.walls || men.length < (has === 'elephants' ? 1 : BEASTS.throwers)) return 0;
+      // (a single one is no danger to a line)
+      const his = beasts(foes);
+      return his.length >= (has === 'elephants' ? 1 : BEASTS.least) && his.some((e) => off(e, men) <= BEASTS.reach) ? 0.6 : 0;
+    },
+    // (when the last of them has run it is over, and something else is picked)
+    begins: () => false,
+    counts: () => true,
+    tasks: ({ place, force, foes }, go) => {
+      if (go) return [];
+      const first = strikes(throwers(force), beasts(foes), BEASTS.pack, BEASTS.reach);
+      const sent = new Set(first.map(([u]) => u));
+      return [...first, ...force.filter((u) => !sent.has(u)).map((u): [Unit, Task] => [u, { place: place.id, as: 'reserve' }])];
+    },
+  },
+  {
+    // Ambush the help: a part of the army attacks what he will want to save, and the others are waiting for those who come to save it
+    id: 'help',
+    name: 'ambush the help',
+    plan: 'take',
+    trap: true,
+    done: true,
+    able: (look) => !!look.at || !!helpFor(look),
+    fits: (look) => {
+      const { state, side, force, foes, has, who } = look;
+      if (state.scenario.walls) return 0;
+      if (has === 'help') return look.at && force.some((u) => who?.includes(u.id)) && force.some((u) => !who?.includes(u.id)) ? 0.58 : 0;
+      const there = helpFor(look);
+      if (!there || holdsBack(state, side, force) || force.length < HELP_COMES.army || sum(there.help) < sum(foes) / HELP_COMES.part) return 0;
+      return sum(force) >= sum(there.held) * HELP_COMES.odds * look.care * 2 ? 0.58 : 0;
+    },
+    spot: (look) => helpFor(look)?.at,
+    begins: ({ foes, at, place }) => !!at && foes.some((e) => manhattan(e, at) <= HELP_COMES.met && manhattan(e, place) > HELP_COMES.holds),
+    counts: () => true,
+    // (those who are nearest attack the place, as many as it takes, and the others wait)
+    picks: (look) => {
+      const need = sum(helpFor(look)?.held ?? []) * HELP_COMES.odds * look.care;
+      const near = [...look.force].sort((a, b) => manhattan(a, look.place) - manhattan(b, look.place) || (a.id < b.id ? -1 : 1));
+      let n = 0;
+      for (let has = 0; n < near.length - 1 && has < need; n++) has += sum([near[n]]);
+      return near.slice(n).map((u) => u.id);
+    },
+    tasks: ({ state, place, force, foes, who, at }, go) => {
+      const given = new Set<string>();
+      const wait = force.filter((u) => who?.includes(u.id));
+      const first = go && at ? strikes(wait, foes.filter((e) => manhattan(e, place) > HELP_COMES.holds && manhattan(e, at) <= HELP_COMES.far / 2), HELP_COMES.pack) : [];
+      const sent = new Set(first.map(([u]) => u));
+      return [
+        ...first,
+        ...force.filter((u) => !sent.has(u)).map((u): [Unit, Task] => {
+          if (go || !at || !wait.includes(u)) return [u, { place: place.id, as: 'take' }];
+          const p = spotFor(state, u, at, HELP_COMES.waits, given, (q) => manhattan(q, at) - coverAt(state, q.x, q.y));
+          return [u, { place: `${p.x},${p.y}`, as: 'bait' }];
+        }),
+      ];
+    },
+  },
+  {
+    // His army first: with time enough and the stronger army, he goes for the enemy, and the place falls to him afterwards
+    id: 'army',
+    name: 'his army first',
+    plan: 'take',
+    done: true,
+    fits: ({ state, side, place, force, foes, care, has }) => {
+      const left = state.scenario.turnLimit - state.turn;
+      if (state.scenario.walls || state.scenario.needsAll?.includes(side) || !foes.length || left < (has === 'army' ? ARMY.last : ARMY.left)) return 0;
+      if (has === 'army') return sum(force) >= sum(foes) ? 0.39 : 0;
+      if (force.length < ARMY.army || sum(force) < sum(foes) * ARMY.odds * care) return 0;
+      const away = foes.filter((e) => manhattan(e, place) > ARMY.holds && !dugIn(state, e));
+      return sum(away) * 2 > sum(foes) ? 0.39 : 0;
+    },
+    begins: () => true,
+    counts: () => true,
+    tasks: ({ force, foes }) => strikes(force, foes, ARMY.pack),
+  },
+  {
     // Forcing a crossing: a few threaten one crossing, and the mass goes over at another
     id: 'crossing',
     name: 'force a crossing',
@@ -2733,6 +2941,7 @@ export const STRATEGIES: Strategy[] = [
     name: 'meet him as he comes out',
     plan: 'keep',
     done: true,
+    able: ({ state }) => state.scenario.map.some((r, y) => [...r].some((_, x) => slows(state, { x, y }))),
     fits: (look) => {
       const { state, force, foes, care, has } = look;
       if (state.scenario.walls || !force.length || !foes.length) return 0;
@@ -2803,6 +3012,56 @@ export const STRATEGIES: Strategy[] = [
       // (the nearest to the middle, but for those at the crossings; whoever is left over stays at his post)
       const wait = left.sort((a, b) => manhattan(postOf(a), held.middle) - manhattan(postOf(b), held.middle) || (a.id < b.id ? -1 : 1)).slice(0, Math.ceil(force.length / LIGHTLY.share));
       return [...first, ...wait.map((u): [Unit, Task] => [u, back(spotFor(state, u, held.middle, LIGHTLY.around, given, (p) => ours(p, manhattan(p, held.middle))))])];
+    },
+  },
+  {
+    // Move the battle to our kind of ground: an army on foot goes into the woods or onto the hills nearby, where his cavalry is slow
+    id: 'ground',
+    name: 'move to our kind of ground',
+    plan: 'keep',
+    early: 'start',
+    done: true,
+    able: ({ state, force }) => roughFor(state, onFoot(force)).length > 0,
+    fits: ({ state, side, force, foes, has }) => {
+      const foot = onFoot(force);
+      const his = riders(foes);
+      if (state.scenario.walls || !his.length || foot.length < (has === 'ground' ? 1 : GROUND.foot)) return 0;
+      // (nor for one with elephants: his horses are afraid of them on any ground)
+      if (sum(his) < sum(foes) / GROUND.riders || beasts(oursInLine(state, side)).length) return 0;
+      if (has === 'ground') return 0.61;
+      if (sum(his) < sum(riders(oursInLine(state, side))) * GROUND.odds || force.some((u) => off(u, foes) <= GROUND.clear)) return 0;
+      // (who stands well already has no need to move)
+      if (foot.filter((u) => slows(state, postOf(u))).length * 2 >= foot.length) return 0;
+      return roughFor(state, foot).length >= foot.length ? 0.61 : 0;
+    },
+    begins: () => false,
+    counts: () => false,
+    tasks: ({ state, force }) => {
+      const foot = onFoot(force);
+      const given = new Set<string>();
+      const spots = new Set(roughFor(state, foot).map((p) => key(p.x, p.y)));
+      return foot.map((u): [Unit, Task] => [u, back(spotFor(state, u, postOf(u), GROUND.near, given, (p) => (spots.has(key(p.x, p.y)) ? 0 : 20) + manhattan(p, postOf(u)) - coverAt(state, p.x, p.y) / 2))]);
+    },
+  },
+  {
+    // Hold the walls when he is inside: whoever is on the wall stays there, and the others get off the streets
+    id: 'inside',
+    name: 'hold the walls when he is inside',
+    plan: 'keep',
+    early: 'start',
+    done: true,
+    able: (look) => !!look.state.scenario.walls && brokenInto(look).length > 0,
+    fits: (look) => (look.state.scenario.walls?.side === look.side && brokenInto(look).length && garrison(look).length ? 0.65 : 0),
+    begins: () => false,
+    counts: () => false,
+    tasks: (look) => {
+      const { state, side } = look;
+      const homes = kept(state, side);
+      const men = garrison(look).filter((u) => !homes.some((o) => o.x === u.x && o.y === u.y));
+      const up = men.filter((u) => onWall(state, u));
+      const given = new Set(up.map((u) => `${u.x},${u.y}`));
+      const good = (p: Point) => onWall(state, p) || coverAt(state, p.x, p.y) >= INSIDE.cover;
+      return [...up.map((u): [Unit, Task] => [u, back(u)]), ...men.filter((u) => !up.includes(u)).map((u): [Unit, Task] => [u, back(spotFor(state, u, u, INSIDE.near, given, (p) => (good(p) ? 0 : 10) + manhattan(p, u)))])];
     },
   },
   {
@@ -2945,6 +3204,38 @@ export const STRATEGIES: Strategy[] = [
       if (!go) return strikes(force, foes, SPOIL.pack, SPOIL.reach, keepsUp);
       const given = new Set<string>();
       return force.filter((u) => manhattan(u, postOf(u)) > 2).map((u) => [u, back(spotFor(state, u, postOf(u), 1, given, (p) => manhattan(p, postOf(u))))]);
+    },
+  },
+  {
+    // The advance guard: those in front stop on the best ground there is, and the others gather on one side of them and attack from there
+    id: 'guard',
+    name: 'advance guard',
+    plan: 'fight',
+    done: true,
+    able: (look) => !!guardOf(look),
+    fits: (look) => {
+      const { state, force, foes, has, who } = look;
+      if (state.scenario.exit || state.turn > (state.scenario.annihilation?.ordersEnd ?? Infinity) || !foes.length) return 0;
+      if (has === 'guard') return look.at && force.some((u) => who?.includes(u.id)) && force.some((u) => !who?.includes(u.id)) ? 0.6 : 0;
+      if (force.length < GUARD.army || state.scenario.turnLimit - state.turn < GUARD.left) return 0;
+      const far = force.map((u) => off(u, foes)).sort((a, b) => a - b);
+      return far[0] <= GUARD.near && far[0] > GUARD.met && far[far.length - 1] - far[0] >= GUARD.strung && guardOf(look) ? 0.6 : 0;
+    },
+    spot: (look) => guardOf(look)?.at,
+    begins: ({ force, who, at }) => {
+      const rest = force.filter((u) => !who?.includes(u.id));
+      return !!at && rest.filter((u) => manhattan(u, at) <= GUARD.there).length >= rest.length * GUARD.up;
+    },
+    counts: () => true,
+    picks: (look) => (guardOf(look)?.front ?? []).map((u) => u.id),
+    tasks: ({ state, force, who, at }, go) => {
+      if (go || !at) return [];
+      const given = new Set<string>();
+      return force.map((u): [Unit, Task] => {
+        if (who?.includes(u.id)) return [u, back(spotFor(state, u, u, GUARD.ground, given, (p) => manhattan(p, u) / 2 - coverAt(state, p.x, p.y)))];
+        const p = spotFor(state, u, at, GUARD.there, given, (q) => manhattan(q, at));
+        return [u, { place: `${p.x},${p.y}`, as: 'bait' }];
+      });
     },
   },
   {

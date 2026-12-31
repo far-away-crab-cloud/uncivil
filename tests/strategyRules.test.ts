@@ -84,7 +84,7 @@ beforeAll(() => {
 afterAll(() => STRATEGIES.forEach((s) => Object.assign(s, of(s.id))));
 
 /** In their second part everyone simply goes for the place, so these give nobody a task any more. */
-const ALL_IN = ['apart', 'center', 'converge', 'draw', 'echelon', 'heights', 'hollow', 'oblique', 'recon', 'wings'];
+const ALL_IN = ['apart', 'center', 'converge', 'draw', 'echelon', 'elephants', 'guard', 'heights', 'hollow', 'oblique', 'recon', 'wings'];
 /** These wait at their posts until their moment comes, and may have nothing to say before it. */
 const AT_THEIR_POSTS = ['counter', 'delay', 'edge', 'envelop', 'river', 'scatter'];
 /** Ways to avoid a fight he is too weak for: the more careful he is, the sooner he takes one. All the others are attacks, for which he wants more. */
