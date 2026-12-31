@@ -1,5 +1,5 @@
 import { CAPTURE_POINTS, NIGHT_CUT } from '../engine/data';
-import { namesOf, shieldingAtStart } from '../engine/rules';
+import { exitZone, namesOf, shieldingAtStart } from '../engine/rules';
 import { otherSide, type Scenario, type Side } from '../engine/types';
 import { sideIn } from '../engine/sides';
 
@@ -31,14 +31,21 @@ export function shieldLine(b: Scenario, side: Side): string | null {
   return `The ${sideIn(b, otherSide(side)).name} army cannot break while ${at(theirs)}: begin to take ${theirs.length > 1 ? 'one' : 'it'}, and it can.`;
 }
 
+/** The line of the orders on the zone at the way off the map, in which those who leave keep their army from breaking (rules.ts `nearlyAway`). Null without one. */
+export function zoneLine(b: Scenario, side: Side): string | null {
+  if (!b.exit || !exitZone(b).length) return null;
+  const mine = b.exit.side === side;
+  return `${mine ? 'Your' : `The ${sideIn(b, b.exit.side).name}`} army cannot break while at least ${b.exit.need} of the units with a star are away or in the zone with a dashed edge, around the way out${mine ? '' : ': keep them out of it'}.`;
+}
+
 /**
  * The orders to a side, with a line on the army that cannot break yet, after how to win and lose, and a line on when night falls.
  * That one comes last, so that how to win stays in view.
  */
 export function withNights(b: Scenario, side: Side): string[] {
   const lines = [...b.briefing[side]];
-  const shield = shieldLine(b, side);
-  if (shield) lines.splice(lines.map((l) => /^(VICTORY|DEFEAT):/.test(l)).lastIndexOf(true) + 1 || lines.length, 0, shield);
+  const shield = [shieldLine(b, side), zoneLine(b, side)].filter((l) => l !== null);
+  if (shield.length) lines.splice(lines.map((l) => /^(VICTORY|DEFEAT):/.test(l)).lastIndexOf(true) + 1 || lines.length, 0, ...shield);
   if (!b.nights?.length) return lines;
   return [...lines, `It is night on ${turnsInWords(b.nights)}: fire from more than one tile away does ${NIGHT_CUT * 100}% less damage.`];
 }

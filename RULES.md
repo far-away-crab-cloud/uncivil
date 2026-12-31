@@ -314,6 +314,12 @@ A battle ends at once when one of these is true:
 
 Nor does an army break that has taken all the places it needs, while the enemy has its one turn to win one back ([the counterattack](#winning-by-objectives-and-the-counterattack)).
 
+Nor does an army break that is getting away. Where a side wins by getting units off the map, there is a zone around the way out: every tile within 3 tiles of it, or of the ferry. Its edge is dashed on the map. While the units that are away, together with those in the zone, are at least as many as that side needs, its army cannot break.
+
+1. Only the units with a star count, and not one that is routed.
+2. It ends as soon as there are too few of them, because one is destroyed, routed or leaves the zone. If the army is below its mark by then, it breaks at once.
+3. The enemy can still win by keeping them from getting off the map before time runs out.
+
 In some battles a side also [cannot break](#conditions-of-single-battles) before all of its men are up, or before a certain turn. And a few armies cannot break at all, whatever they lose: "never" in [the table](#18-the-battles), as for the Union at Gaines's Mill and at Williamsport, and for both sides at Brandy Station, where only Fleetwood Hill at nightfall decides. The side panel says "The Union cannot break in this battle."
 
 **Medals:** a win earns one star, and two or three for keeping more of the army. How much that takes is set for each battle and side.

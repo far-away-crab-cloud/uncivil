@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NIGHT_CUT } from '../src/engine/data';
 import { computeDamage, createGame, isDark, isNight, neverBreaks, shielded } from '../src/engine/rules';
 import { BATTLES } from '@setting/scenario/index';
-import { shieldLine, turnsInWords, withNights } from '../src/war/nights';
+import { shieldLine, turnsInWords, withNights, zoneLine } from '../src/war/nights';
 import { field, the, u } from './field';
 
 describe('a night', () => {
@@ -42,7 +42,7 @@ describe('the nights of the battles', () => {
     for (const b of nights) {
       for (const side of ['union', 'confederate'] as const) {
         const lines = withNights(b, side);
-        expect(lines.slice(0, -1).filter((l) => l !== shieldLine(b, side)), b.title).toEqual(b.briefing[side]);
+        expect(lines.slice(0, -1).filter((l) => l !== shieldLine(b, side) && l !== zoneLine(b, side)), b.title).toEqual(b.briefing[side]);
         expect(lines.at(-1), b.title).toMatch(/^It is night on turn/);
       }
     }

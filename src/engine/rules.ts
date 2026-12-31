@@ -1571,6 +1571,28 @@ export const winning = (state: GameState, side: Side): boolean => {
   return !sc.oldHeld && !sc.tutorial && !sc.annihilation && !state.result && holdsAll(state) === side;
 };
 
+/** How far from the way off the map its zone reaches, in tiles: a march of men on foot. */
+export const ZONE = 3;
+
+/** Whether a tile is in the zone around the way off the map: no more than ZONE from it, or from the ferry where there is one. No tile is without a way off, or where the side that leaves cannot break at all. */
+export function inExitZone(sc: Scenario, p: Point): boolean {
+  const e = sc.exit;
+  if (!e || sc.oldZone || sc.annihilation || sc.tutorial || !sc.routThreshold[e.side]) return false;
+  const [from, to] = e.rows ?? [0, sc.height - 1];
+  return manhattan(p, { x: e.x, y: Math.max(from, Math.min(to, p.y)) }) <= ZONE || (!!sc.raft && manhattan(p, sc.raft.at) <= ZONE);
+}
+
+/** Every tile of that zone. */
+export const exitZone = (sc: Scenario): Point[] =>
+  Array.from({ length: sc.width * sc.height }, (_, i) => ({ x: i % sc.width, y: Math.floor(i / sc.width) })).filter((p) => inExitZone(sc, p));
+
+/** Whether enough of an army is away, or in the zone at the way off the map, for it to win. It cannot break then: whatever becomes of the others, these are getting out. */
+export function nearlyAway(state: GameState, side: Side): boolean {
+  const { exit: e, oldZone, annihilation } = state.scenario;
+  if (!e || e.side !== side || oldZone || annihilation) return false;
+  return awayCount(state) + state.units.filter((u) => !u.routed && mayLeave(state, u) && inExitZone(state.scenario, u)).length >= e.need;
+}
+
 /** The names of the places that it holds then, for the notes. */
 export const prizes = (state: GameState, side: Side): string => namesOf(state.objectives.filter((o) => o.capturedBy === side && hasFallen(state, o)));
 
@@ -1579,11 +1601,11 @@ export const neverBreaks = (state: GameState, side: Side): boolean => !state.sce
 
 /**
  * Whether a side can be routed yet. Some armies cannot before all of their men are up, and the one that wins when
- * time runs out cannot while every objective it has to keep is at 200/200. Nor can one that has taken all it needs, before the enemy's turn to win it back is over.
+ * time runs out cannot while every objective it has to keep is at 200/200. Nor can one that has taken all it needs, before the enemy's turn to win it back is over, or one with enough units at the way off the map.
  */
 export function canRout(state: GameState, side: Side): boolean {
   if (state.turn < (state.scenario.noRoutBefore?.[side] ?? 0)) return false;
-  return !(state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side)) && !shielded(state, side) && !winning(state, side);
+  return !(state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side)) && !shielded(state, side) && !winning(state, side) && !nearlyAway(state, side);
 }
 
 /** "Marye's Heights and Prospect Hill", as a sentence names the objectives that keep an army from breaking. */
