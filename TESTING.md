@@ -13,9 +13,9 @@
 
 | | On the developer's computer | On GitHub |
 | --- | --- | --- |
-| Types and lint (`npm run typecheck`, `npm run lint`) | Before every push | Every push and pull request |
-| Unit tests (`npm test`) | Before every push | Every push to `main`, every release, every pull request, and every night. The site is only published if they pass |
-| Screen smoke tests (`npm run test:smoke`) | Only one that failed on GitHub, by itself | Every release, which is only published if they pass, and every pull request against the branch of one (`v1.x`, `v2.x`). Not on `main` for now |
+| Types and lint (`npm run typecheck`, `npm run lint`) | Before every push | Every pull request |
+| Unit tests (`npm test`) | Before every push | Every pull request, which is only merged if they pass, and every night |
+| Screen smoke tests (`npm run test:smoke`) | Only one that failed on GitHub, by itself | Every night, among all the others, or by hand: Actions, Screen smoke tests, Run workflow |
 | Nightly Screen Tests (`npm run test:screens`): all of them | Only one that is new, changed or failed, by itself | Every night, or by hand: Actions, Nightly Screen Tests, Run workflow |
 | Nightly balance (`npm run balance`): 200 games of every battle in a campaign on offer (the Army of the Potomac's for now; `npm run balance -- 200 all` for every battle), 40 of every ancient one (`npm run balance:ancient`) and of Austerlitz (`npm run balance:napoleon`), and which strategies each side picked | Only when a balance check is asked for; a push does not wait for it | Every night, or by hand: Actions, Nightly balance, Run workflow. It only reports: the run's table marks a battle where the first side wins fewer than 30% or more than 70% of the games |
 
@@ -32,13 +32,9 @@ The first time, `npx playwright install --only-shell chromium` as well. Pictures
 
 **Keep the load light**: the computer is also used for playing the game. Run one kind of test at a time, never both at once, with few workers (`npx vitest run --maxWorkers=2`), and say so before anything heavier, such as repeated browser tests or `npm run sim` with many battles.
 
-The smoke tests are on again since 1.0.0. They were off for most of December 2026, when only the nightly run played the game in a browser and a broken screen could be live until then. The line that turns them off is in `deploy.yml`. Since 1.1.2 `main` does without them, so that the next version reaches `/next/` sooner. The nightly run still plays every browser test on `main`. No release waits for that run either: what it finds is fixed in a later version. This is a game, and a small bug may be live for a day.
+**Tests run on the pull request, once.** What is merged has passed them, so neither the deploy to `/next/` nor a release runs any again (README.md, Branches and releases). The browser tests run at night and hold nothing up: before a release the last nightly run is looked at, and whether something it found is fixed before or after is decided then. This is a game, and a small bug may be live for a day.
 
-What players get is the last release; `main` is the next version, and goes to `/next/` alone (README.md, Branches and releases). So the tests that run when a release is published are what gates the game that players get.
-
-In an emergency a release can be published although its tests failed: Actions, Test and deploy, Run workflow, the branch `main`, and tick the box.
-
-The workflows are in `.github/workflows`: `tournament.yml` (the strategies of the computer against each other, only when started by hand), `deploy.yml` (unit tests, smoke tests, build and publishing), `tests.yml` (the unit tests, also nightly), `screens.yml` (the smoke tests, or all of the browser tests for `nightly-screens.yml`, which runs them in three parts side by side: more than 90 tests at 20 seconds and more each no longer fit into one job's 20 minutes, and a part that nears 15 wants a fourth), `nightly-balance.yml`, `security.yml`. Each run's summary page on GitHub has a table of every test, with how much slower (▲) or faster (▼) it was than in the last few runs (`scripts/test-report.ts`).
+The workflows are in `.github/workflows`: `tournament.yml` (the strategies of the computer against each other, only when started by hand), `checks.yml` (what a pull request has to pass: unit tests, build and lint), `deploy.yml` (publishing, without tests), `tests.yml` (the unit tests, also nightly), `screens.yml` (the smoke tests, or all of the browser tests for `nightly-screens.yml`, which runs them in three parts side by side: more than 90 tests at 20 seconds and more each no longer fit into one job's 20 minutes, and a part that nears 15 wants a fourth), `nightly-balance.yml`, `security.yml`. Each run's summary page on GitHub has a table of every test, with how much slower (▲) or faster (▼) it was than in the last few runs (`scripts/test-report.ts`).
 
 ## Unit tests
 

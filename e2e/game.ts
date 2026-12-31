@@ -212,9 +212,9 @@ export class Game {
     return (await this.battle((b) => b.state.units)).find((u) => u.id === id);
   }
 
-  /** The infantry of this side that is farthest from every enemy: what the computer does on its turn hardly ever reaches it. */
-  async farthest(side: string): Promise<string> {
-    const units = (await this.battle((b) => b.state.units.map((u) => ({ id: u.id, x: u.x, y: u.y, side: u.side, type: (u as unknown as { type: string }).type }))));
+  /** The infantry of the side to move that is farthest from every enemy: what the computer does on its turn hardly ever reaches it. */
+  async farthest(): Promise<string> {
+    const { side, units } = await this.battle((b) => ({ side: b.state.active, units: b.state.units.map(({ id, x, y, side, type }) => ({ id, x, y, side, type })) }));
     const off = (u: { x: number; y: number }) => Math.min(...units.filter((e) => e.side !== side).map((e) => Math.abs(e.x - u.x) + Math.abs(e.y - u.y)));
     return units.filter((u) => u.side === side && u.type === 'infantry').sort((a, b) => off(b) - off(a))[0].id;
   }

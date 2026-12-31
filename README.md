@@ -1,6 +1,6 @@
 # (Un)Civilization
 
-[![Test and deploy](https://github.com/luck3y/uncivil/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/luck3y/uncivil/actions/workflows/deploy.yml)
+[![Deploy](https://github.com/luck3y/uncivil/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/luck3y/uncivil/actions/workflows/deploy.yml)
 [![Nightly tests](https://github.com/luck3y/uncivil/actions/workflows/tests.yml/badge.svg?event=schedule)](https://github.com/luck3y/uncivil/actions/workflows/tests.yml)
 [![Nightly Screen Tests](https://github.com/luck3y/uncivil/actions/workflows/nightly-screens.yml/badge.svg)](https://github.com/luck3y/uncivil/actions/workflows/nightly-screens.yml)
 [![Nightly balance](https://github.com/luck3y/uncivil/actions/workflows/nightly-balance.yml/badge.svg)](https://github.com/luck3y/uncivil/actions/workflows/nightly-balance.yml)
@@ -437,9 +437,10 @@ newspaper.
 
 ## Publishing
 
-The site has the last release at its top and `main` at `/next/` ([Branches and releases](#branches-and-releases)). Publishing a
-release on GitHub, or a push to `main`, tests and builds the game and, if the tests pass, deploys the whole site to GitHub Pages
-(`.github/workflows/deploy.yml`), unless only notes (`.md`, but for the rules and the list of changes) or `uncivil/art/` or `docs/` changed. The build
+The site has the last release at its top and `main` at `/next/` ([Branches and releases](#branches-and-releases)). A pull
+request is tested (`.github/workflows/checks.yml`). Once it is merged, `.github/workflows/deploy.yml` puts it at `/next/`, and the main
+address changes only with a release. Neither runs any tests. Nothing is published when only notes (`.md`, but for the rules and the list of
+changes) or `uncivil/art/` or `docs/` changed. The build
 writes its commit into
 `version.json`: a game that finds a newer one there when it starts reloads itself, and one left open offers
 **Get the new version** on the main menu (`src/ui/update.ts`). The page is then asked for with the version after a `?`, because
@@ -454,15 +455,15 @@ The game is then at
 ### Branches and releases
 
 - **Upstream first.** Every change goes into `main`. From there it is carried back, if it is needed, to `v1.x` or to an older branch of a release. A change is made on a release's branch alone only as an exception, where `main` has no use for it (the code it mends is gone there, say), and the pull request says that it is one: anything else made there would be lost in the next version.
-- **`main`** is the next version (its number is in `package.json`). Each time a pull request is merged and `main` passes its tests, the site is published again with `main` in the folder `/next/`, for trying out. The released game beside it does not change. `/next/` keeps its saves, options and offline files apart from the released game's (`src/store.ts`, `ROOM`), and asks search engines to leave it alone. It is all eras in one game (`game/`). Nothing is published at `/macedon/` any more, where Rather Ancient was.
-- **The released game**, at the top of the site, is the GitHub release marked **Latest**. It is built once, when the release is published, and what was built is attached to it (`site.tar.gz`).
+- **`main`** is the next version (its number is in `package.json`). Each time a pull request is merged, the site is published again with `main` in the folder `/next/`, for trying out. No tests run then: the pull request has passed them. The released game beside it does not change. `/next/` keeps its saves, options and offline files apart from the released game's (`src/store.ts`, `ROOM`), and asks search engines to leave it alone. It is all eras in one game (`game/`). Nothing is published at `/macedon/` any more, where Rather Ancient was.
+- **The released game**, at the top of the site, is the GitHub release marked **Latest**. It is built once, when it is released, and what was built is attached to it (`site.tar.gz`).
 - **Nothing is pushed to `main` or `v1.x` directly.** A change reaches either by a pull request against it, which is tested like any other: a branch on a fork, the tests green, the history in one line. GitHub refuses a push to either.
 - **A release:**
   1. A pull request against `main` that raises the version in `package.json` to that of the release (2.0.0), with its part of `CHANGES.md`.
-  2. On GitHub, **Releases > Draft a new release**: a new tag `v2.0.0` on `main`, that part of `CHANGES.md` as the notes, **Set as the latest release**, and **Publish**. A tag alone publishes nothing.
-  3. The tests and the screen smoke tests run on the tag. If they pass, and the tag has the number of `package.json`, the game that was built is attached to the release, and the site is published with it.
-- **A fix for the released game** is made on `main` first. If it cannot wait for the next release, it is picked (`git cherry-pick`) onto a branch for that line (`v2.x`, cut from the tag), with the next number (2.0.1) in `package.json` and its line in `CHANGES.md`, and released from there with the tag `v2.0.1`. `main` gets the same line in `CHANGES.md`, under the same number.
-- **To go back to an older release**, mark that one **Latest** on GitHub (its page, **Edit**), and run **Test and deploy** on `main` by hand (Actions, Run workflow).
+  2. When it is thought ready: **Actions > Deploy > Run workflow**, the branch `main`, with **release** ticked. No tests run. The game is built, the release `v2.0.0` is made with the game attached and the parts of `CHANGES.md` since the last release as its notes (`scripts/release-notes.ts`), and the site is published with it.
+  3. A release made on GitHub's own page has no game attached, and changes nothing on the site.
+- **A fix for the released game** is made on `main` first. If it cannot wait for the next release, it is picked (`git cherry-pick`) onto a branch for that line (`v2.x`, cut from the tag), with the next number (2.0.1) in `package.json` and its line in `CHANGES.md`, and released from there: **Deploy**, Run workflow, with that branch chosen. `main` gets the same line in `CHANGES.md`, under the same number.
+- **To go back to an older release**, mark that one **Latest** on GitHub (its page, **Edit**), and run **Deploy** on `main` by hand (Actions, Run workflow), without ticking **release**.
 - **`v1.x`** is the branch of 1.0.8 and older. It is kept, but it may no longer publish the site: 2.0.0 took its place.
 - **The nightly tests** run on `main` only.
 

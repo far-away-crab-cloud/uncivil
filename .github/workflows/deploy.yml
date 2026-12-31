@@ -1,57 +1,40 @@
-# Tests and builds the game, and publishes the site on GitHub Pages:
-#   /          the last release: the one that GitHub marks Latest, as it was built when it was published
+# Publishes the site on GitHub Pages:
+#   /          the last release: the one that GitHub marks Latest, as it was built when it was released
 #   /next/     main, the next version: all eras in one game (game/), with saves of its own (src/store.ts)
-# A push to main tests it and publishes the site again: /next/ is new, and the released game is the same as before.
-# Publishing a release on GitHub tests its tag, the screen tests too, builds it, and attaches what it built to the release (site.tar.gz).
-# Then main is asked to publish the site, and only unpacks that: it runs no code of a tag.
-# A pull request is tested and built, and publishes nothing.
-# Until there is a release from 2.0.0 on, the released game is the branch v1.x, whose own copy of this file publishes the site too.
-# Settings on GitHub: Settings > Pages > Source: "GitHub Actions", and Settings > Environments > github-pages > Deployment
-# branches: main, and v1.x until 2.0.0 is out.
-name: Test and deploy
+# It runs no tests: a pull request has passed them before it is merged (checks.yml), and nothing else gets into main.
+# A push to main, which is a merged pull request, puts it at /next/. The released game stays as it is.
+# A release is this workflow started by hand with "release" ticked (Actions, Deploy, Run workflow): the game is built, the release is made with
+# what was built attached to it (site.tar.gz), and the site is published with it. Its number is that of package.json, and its notes are those of
+# CHANGES.md since the release before. A release made on GitHub's own page has no game attached, and changes nothing.
+# Settings on GitHub: Settings > Pages > Source: "GitHub Actions", and Settings > Environments > github-pages > Deployment branches: main.
+name: Deploy
 
 on:
   push:
     branches: [main]
     # notes, their pictures and picture sources are not part of the site, but the list of changes and the rules are
     paths: ['**', '!**.md', '!uncivil/art/**', '!docs/**', 'CHANGES.md', 'RULES.md']
-  pull_request:
-    paths: ['**', '!**.md', '!uncivil/art/**', '!docs/**', 'CHANGES.md', 'RULES.md']
-  release:
-    types: [released]
   workflow_dispatch:
     inputs:
-      skip_tests:
-        description: Publish without running the tests (a release asks for this, for its own have just passed; by hand only in an emergency)
+      release:
+        description: Release the version in package.json to the main address
         type: boolean
         default: false
 
 permissions:
   contents: read
 
-# A run for main or a release that has begun is finished: stopping it for a newer one, when changes come close together, kept
-# all of them from the site until the last. A newer one waits its turn, and only the newest of those waiting is kept.
-# A pull request's run does give way to a newer push to it.
+# A run that has begun is finished: stopping it for a newer one, when changes come close together, kept all of them from the site
+# until the last. A newer one waits its turn, and only the newest of those waiting is kept: merge nothing while a release waits, or
+# the release is cancelled and has to be started again. They share one line, so that an older run can't put an older game over a release.
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && github.ref || format('pages-{0}', github.ref_name) }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
-  test:
-    name: Tests
-    if: ${{ !inputs.skip_tests }}
-    uses: ./.github/workflows/tests.yml
-
-  # The few tests that play the built game in a browser: for a release, and for a pull request against the branch of one
-  # (v2.x). main does without them; the nightly run plays all of them there.
-  screens:
-    name: Screen smoke tests
-    if: ${{ github.event_name == 'release' || startsWith(github.base_ref, 'v') }}
-    uses: ./.github/workflows/screens.yml
-
-  # Checks the types too, which the tests don't
   build:
-    name: Build
+    name: Build the release
+    if: inputs.release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -59,83 +42,75 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # The menu shows the number in package.json: a version is released once
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(jq -r .version package.json)
+          if gh release view "v$v" > /dev/null 2>&1; then echo "::error::$v has been released already: raise the version in package.json"; exit 1; fi
       - run: npm ci --prefer-offline --no-audit --no-fund
-      # The menu shows the number in package.json: a release that forgot to raise it is not published
-      - if: github.event_name == 'release'
-        run: test "v$(jq -r .version package.json)" = "$GITHUB_REF_NAME" || { echo "::error::package.json says $(jq -r .version package.json), and the tag is $GITHUB_REF_NAME"; exit 1; }
       - run: npm run build
-      - if: github.event_name == 'release'
-        run: tar -czf site.tar.gz -C dist .
-      - if: github.event_name == 'release'
-        uses: actions/upload-artifact@v7
+      - run: tar -czf site.tar.gz -C dist .
+      - uses: actions/upload-artifact@v7
         with:
           name: released-site
           path: site.tar.gz
           if-no-files-found: error
 
-  # Looks for mistakes in the code itself (oxlint, .oxlintrc.json), such as a forgotten await. The site doesn't wait for it
-  lint:
-    name: Lint
+  # The release is made with its game attached, before anybody can see it
+  release:
+    name: Release
+    needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    outputs:
+      tag: ${{ steps.make.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - run: npm run lint -- --format=github
-
-  # What was built goes to the release, once everything has passed. A tag may not publish the site, only main: so main is asked to
-  release:
-    name: Attach it to the release
-    needs: [test, screens, build]
-    if: github.event_name == 'release'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: write
-    steps:
       - uses: actions/download-artifact@v8
         with:
           name: released-site
-      - run: gh release upload "$GITHUB_REF_NAME" site.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
+      - id: make
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main -f skip_tests=true
+        run: |
+          v=$(jq -r .version package.json)
+          last=$(gh release view --json tagName --jq .tagName)
+          node scripts/release-notes.ts "$v" "${last#v}" > notes.md
+          gh release create "v$v" site.tar.gz --target "$GITHUB_SHA" --title "v$v" --notes-file notes.md --latest
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+      # Only main may publish the site: for a release from another branch (v2.x), it is asked to
+      - if: github.ref != 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
 
   # The whole site in one folder: the released game with its pages, and main's game in a folder of it
   site:
     name: Build the site
-    needs: [test, build]
-    if: >-
-      !cancelled() && (needs.test.result == 'success' || (needs.test.result == 'skipped' && inputs.skip_tests)) && needs.build.result == 'success'
-      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    needs: release
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.release.result == 'success' || !inputs.release) }}
     runs-on: ubuntu-latest
     steps:
-      # A release from before 2.0.0 is not looked at: it has nothing attached, and v1.x has had fixes since its tag
-      - id: released
-        run: |
-          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
-          # one that has just been published gets its site only once its tests have passed: until then it is the one before, as it is on the site
-          case "$tag" in
-            v0.*|v1.*) ;;
-            *) if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx site.tar.gz; then
-                 tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" --jq '[.[] | select((.draft or .prerelease | not) and any(.assets[]; .name == "site.tar.gz"))][0].tag_name // ""')
-               fi ;;
-          esac
-          case "$tag" in
-            '') echo 'There is no release'; exit 1 ;;
-            v0.*|v1.*) echo 'old=true' >> "$GITHUB_OUTPUT" ;;
-            *) mkdir -p released/dist
-               gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern site.tar.gz
-               tar -xzf site.tar.gz -C released/dist ;;
-          esac
-          echo "The last release is $tag" >> "$GITHUB_STEP_SUMMARY"
-        env:
+      # The release that was just made, or else the one marked Latest. One made on GitHub's own page has no game attached: then it stays the one before
+      - env:
           GH_TOKEN: ${{ github.token }}
+          MADE: ${{ needs.release.outputs.tag }}
+        run: |
+          tag=${MADE:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)}
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx site.tar.gz; then
+            tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" --jq '[.[] | select((.draft or .prerelease | not) and any(.assets[]; .name == "site.tar.gz"))][0].tag_name // ""')
+          fi
+          [ -n "$tag" ] || { echo '::error::No release has a game attached'; exit 1; }
+          mkdir -p released/dist
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern site.tar.gz
+          tar -xzf site.tar.gz -C released/dist
+          echo "The released game is $tag" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v7
         with:
           path: next
@@ -144,16 +119,6 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: next/package-lock.json
-      - if: steps.released.outputs.old
-        uses: actions/checkout@v7
-        with:
-          ref: v1.x
-          path: released
-      - if: steps.released.outputs.old
-        working-directory: released
-        run: |
-          npm ci --prefer-offline --no-audit --no-fund
-          GITHUB_SHA=$(git rev-parse HEAD) npm run build
       # The game alone, without the site's pages, and not for search engines
       - working-directory: next
         run: |

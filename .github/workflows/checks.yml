@@ -1,0 +1,47 @@
+# What a pull request has to pass before it is merged: the unit tests, the build (which checks the types too) and lint. This is the only place
+# where they hold anything up: what is merged has passed them, so deploy.yml runs no tests. The browser tests are left to the night
+# (nightly-screens.yml).
+name: Checks
+
+on:
+  pull_request:
+    # notes, their pictures and picture sources are not part of the site, but the list of changes and the rules are
+    paths: ['**', '!**.md', '!uncivil/art/**', '!docs/**', 'CHANGES.md', 'RULES.md']
+
+permissions:
+  contents: read
+
+# A newer push to the pull request stops the run for the one before
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests
+    uses: ./.github/workflows/tests.yml
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run build
+
+  # Looks for mistakes in the code itself (oxlint, .oxlintrc.json), such as a forgotten await
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run lint -- --format=github

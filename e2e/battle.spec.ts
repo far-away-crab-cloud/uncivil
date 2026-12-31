@@ -111,7 +111,7 @@ test('a battle saves itself: it is taken up again after the page is closed, and 
   await game.ready();
   expect(same(await now())).toEqual(same(before));
   // and right after an order
-  const mine = await game.farthest('union');
+  const mine = await game.farthest();
   await game.ordersOf(mine);
   await game.press('Wait');
   await game.ready();
@@ -432,7 +432,7 @@ test('a unit on guard stays there and is not among those still to act, until it 
   await game.ready();
   const all = await game.battle((b) => b.state.units.filter((u) => u.side === 'union').length);
   await game.sees(new RegExp(`^${all} of ${all} still to act`));
-  const guard = await game.farthest('union');
+  const guard = await game.farthest();
   await game.ordersOf(guard);
   await game.press('Guard');
   await game.ready();
