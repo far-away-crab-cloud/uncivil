@@ -49,9 +49,8 @@ const SPANIARDS = ['m_spaniards1', 'm_spaniards2', 'm_spaniards3'];
 const WINGS = ['p_spanish1', 'p_spanish2', 'p_levy1', 'p_spanish3', 'p_spanish4', 'p_levy2'];
 /** Polybius 11.22 and 11.24, Livy 28.15: they had run out without eating, and it told on them by the middle of the day. */
 const HUNGRY = { hp: 90, under: 'no breakfast' };
-/** The turns on which the computer lets the Libyans, and Scipio's Spaniards, leave their places. */
+/** The turn on which the Libyans may leave their places. That Scipio's Spaniards stop short is up to him: win on the wings, in src/engine/strategies.ts. */
 const LIBYANS_MOVE = 6;
-const SPANIARDS_MOVE = 6;
 
 export const ILIPA = dressed({
   id: 'ilipa-206bc',
@@ -103,9 +102,9 @@ export const ILIPA = dressed({
     { id: 'm_principes1', side: 'macedon', type: 'legion', name: 'Principes, Left Wing', leader: 'Silanus', x: 5, y: 3 },
     { id: 'm_triarii1', side: 'macedon', type: 'triarii', name: 'Triarii, Left Wing', leader: 'Officers of Silanus', x: 5, y: 2 },
     // ---- the middle: the Spaniards, whom Scipio did not quite trust, and who were there to be looked at (11.20.6, 11.22.3) ----
-    { id: 'm_spaniards1', side: 'macedon', type: 'warband', name: 'Spaniards of Culchas, First', leader: 'Spanish chief', x: 6, y: 5, order: guard(8, 5, 1, SPANIARDS_MOVE) },
-    { id: 'm_spaniards2', side: 'macedon', type: 'warband', name: 'Spaniards of Culchas, Second', leader: 'Spanish chief', x: 6, y: 6, order: guard(8, 6, 1, SPANIARDS_MOVE) },
-    { id: 'm_spaniards3', side: 'macedon', type: 'warband', name: 'Spaniards of Culchas, Third', leader: 'Spanish chief', x: 6, y: 7, order: guard(8, 7, 1, SPANIARDS_MOVE) },
+    { id: 'm_spaniards1', side: 'macedon', type: 'warband', name: 'Spaniards of Culchas, First', leader: 'Spanish chief', x: 6, y: 5 },
+    { id: 'm_spaniards2', side: 'macedon', type: 'warband', name: 'Spaniards of Culchas, Second', leader: 'Spanish chief', x: 6, y: 6 },
+    { id: 'm_spaniards3', side: 'macedon', type: 'warband', name: 'Spaniards of Culchas, Third', leader: 'Spanish chief', x: 6, y: 7 },
     // ---- the right wing, under Scipio himself (11.22.10) ----
     { id: 'm_hastati2', side: 'macedon', type: 'legion', name: 'Hastati, Right Wing', leader: 'Officers of General Scipio', x: 6, y: 9 },
     { id: 'm_allies2', side: 'macedon', type: 'legion', name: 'Allies, Right Wing', leader: 'Officers of the allies', x: 6, y: 10 },

@@ -12,7 +12,7 @@ import { GIVE_CUT, TERRAIN, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BATTERY, BEING, CENTER, CHARGE, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HEIGHTS, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RING, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BATTERY, BEING, CENTER, CHARGE, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HEIGHTS, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RING, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look, WINGS } from '../src/engine/strategies';
 import type { Design, GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -1465,6 +1465,11 @@ describe('STRATEGIES.md and the game', () => {
     `at least as strong as the enemies, who average more than ${CENTER.worn} health`,
     `the ${['', '', 'half', 'third', 'quarter'][CENTER.wing]} of the army closest to the end`,
     `the strongest ${['', '', 'half', 'third', 'quarter'][CENTER.middle]} of the others`,
+    `at least ${WINGS.army} attacking units against a line of at least ${WINGS.line}`,
+    `at least ${WINGS.best} times as good as that at either end`,
+    `a ${['', '', 'half', 'third', 'quarter'][WINGS.share]} of the attacking units, at least 2: the weakest on foot. They come up to ${WINGS.waits} tiles from the enemy`,
+    `is on its side, no more than ${WINGS.pack} on the same unit`,
+    `one end averages ${WINGS.worn} health or less`,
     `at least ${HOOK.riders} cavalry units and at least ${HOOK.more} more than we have, and our line has at least ${HOOK.foot} infantry units`,
     `a ${['', '', 'half', 'third', 'quarter'][HOOK.share]} of the infantry, the strongest free units, at least 2 and no more than ${HOOK.most}`,
     `about ${HOOK.behind} tiles behind that end`,
@@ -1586,8 +1591,8 @@ describe('STRATEGIES.md and the game', () => {
 // (last, for it goes by what the tests above have shown each strategy: run them together)
 describe('Every strategy', () => {
   it('copes with losses on the fields that were made for it', () => {
-    // (the walls are at Tyre: ring.test.ts and shifts.test.ts in macedon/tests)
-    expect(STRATEGIES.map((s) => s.id).filter((id) => !fitted.has(id))).toEqual(['ring', 'shifts']);
+    // (the walls are at Tyre, and in this war no infantry is much better than any other: ring.test.ts, shifts.test.ts and ilipa.test.ts in macedon/tests)
+    expect(STRATEGIES.map((s) => s.id).filter((id) => !fitted.has(id))).toEqual(['ring', 'shifts', 'wings']);
     expect([...new Set(real.flatMap((s) => (fitted.get(s.id) ?? []).flatMap((look) => afterLosses(s, look))))]).toEqual([]);
   });
 });

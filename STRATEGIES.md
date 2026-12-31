@@ -20,7 +20,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - **No third try:** an attack strategy that has failed twice at the same place isn't chosen there again in that battle. It has failed when its second phase has started and it ends without the place being taken. Stop in time and reconnaissance in force don't count.
 - Each has two phases. The first starts right away, and the second when its trigger is met (`begins`). An attacker starts it after 3 turns of waiting at most (one more than the usual general's `patience`; good timing adds to that, see [What a commander is like](#what-a-commander-is-like)). Once the second phase has started, it doesn't go back.
 - The commanding general's personality (`Manner`) changes it: one who wants better odds than most before attacking (`care`) also wants better odds before the second phase, and is quicker to pick a strategy that avoids a fight: delay, keep out of reach, hold the narrows, or draw the defenders off.
-- When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that don't hold back units on foot: pin and flank, the breakthrough, and cavalry takes the guns. A second phase that has already started continues.
+- When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that get nearly everybody into the fight at once: pin and flank, the breakthrough, cavalry takes the guns, and win on the wings. A second phase that has already started continues.
 - A defender's free units include those ordered to attack and those ordered to hold until a certain turn.
 - In historical mode (Options, Historical) units keep the orders the battle gave them, whatever the strategy: nobody leaves a post for pin and flank, and there is no counterstroke.
 - **An army that has to hold all of its objectives,** like the French at Austerlitz, attacks them all at once. The units that go for the main one use a strategy, and the others go straight for theirs.
@@ -347,6 +347,18 @@ When the middle of the enemy line hangs back to draw the army in, nobody follows
 - **Trigger:** the enemies at one of the ends average 60 health or less, or the middle doesn't hang back any more. The wait limit counts from when one of our units is next to an enemy.
 - **Then** everyone goes for the place.
 
+### Win on the wings
+
+When the enemy's best infantry stands in the middle, it gets nobody to fight. Our weakest units come up in front of it and only threaten, and our best beat both ends of his line. If his middle goes to help an end, those who threaten it are behind it. Examples: Pammenes, and Scipio at Ilipa. (Frontinus, II 3, 3 to 5; Polybius, 11.22 to 11.24)
+
+- **Fits:** at least 6 attacking units against a line of at least 6. The typical infantry unit in the middle third is at least 1.2 times as good as that at either end, by what its kind is worth, and each of our wings is at least as strong as the third of his line in front of it.
+- **Those who threaten:** units of ours with a post in front of his middle, if there are at least 2. Otherwise a quarter of the attacking units, at least 2: the weakest on foot. They come up to 3 tiles from the enemy, stop there, and don't change.
+- **The wings:** all the others, in two parts. Each attacks the third of his line that is on its side, no more than 3 on the same unit. A commander who fights in person isn't part of it.
+- **Trigger:** one end averages 60 health or less, or one of the enemies we went for is gone. The wait limit counts from when one of our units is next to an enemy.
+- **The reserve** of a general who holds one back is the units that threaten.
+- **It comes before** pin and flank and a breakthrough in the middle, which would both go at his best.
+- **Then** everyone goes for the place.
+
 ### Mobile defense
 
 For a defender on open ground. Half of the free units hold the enemy and give ground, and once he has come forward the whole force strikes one part of him together, while he is still fresh. (FM 3-90, 10-2 to 10-4, 10-30 and 10-34)
@@ -620,7 +632,6 @@ For an attacker:
 
 - **Ambush the help:** attack something the enemy will want to save, and hit the help on its way, from the front and from behind. Example: Sertorius at Lauron. (Frontinus, II 5, 31)
 - **Go past the strong point:** a few units watch a place that is too strong, and the rest go for another objective or through the line beside it. Example: Blenheim. (Clausewitz, VI 13; Jomini, XLIV)
-- **Give his best troops nothing to fight:** put the weakest units opposite his best and keep them back, and win with our best somewhere else. If his best are in the middle, attack with both wings, while our center comes up slowly, stops short, and holds them there by the threat alone. Examples: Pammenes, and Scipio at Ilipa, who did just that. (Frontinus, II 3, 3 to 5; Polybius, 11.22 to 11.24)
 - **Appear behind him:** a small group goes far around and shows itself in his rear once he is fully engaged in front. (Onasander, XXII 4; Frontinus, II 4, 2)
 - **Cross the fire in one rush:** wait outside the range of an enemy who lives by shooting until everybody is ready, then cover the whole distance at once. Example: Ventidius against the Parthians. (Frontinus, II 2, 5)
 

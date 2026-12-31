@@ -1,6 +1,8 @@
 // Ilipa: the lines the wrong way round, what the orders promise, how it ends, and who tells it.
 
 import { describe, expect, it } from 'vitest';
+import { nextAIAction } from '@core/engine/ai';
+import { type Look, STRATEGIES, WINGS } from '@core/engine/strategies';
 import { UNIT_STATS } from '@core/engine/data';
 import { inPersonWith } from '@core/engine/history';
 import { checkVictory, createGame, endTurn, parseMap, STANDARD_RULES } from '@core/engine/rules';
@@ -9,6 +11,7 @@ import { BATTLES } from '@setting/scenario/index';
 import { ILIPA } from '@setting/scenario/ilipa';
 import { everyone, personNamed } from '@setting/scenario/people';
 import { ZAMA } from '@setting/scenario/zama';
+import { afterLosses } from '../../tests/losses';
 
 const game = (): GameState => createGame({ ...ILIPA, advanced: [...STANDARD_RULES] }, 206);
 const of = (side: 'macedon' | 'persia', type: string) => ILIPA.units.filter((u) => u.side === side && u.type === type);
@@ -87,5 +90,58 @@ describe('Masinissa, who changed sides', () => {
     const sides = new Map<string, Set<string>>();
     for (const b of BATTLES) for (const c of b.characters) if (c.side !== 'neutral') sides.set(c.id, (sides.get(c.id) ?? new Set()).add(c.side));
     expect([...sides].filter(([, s]) => s.size > 1).map(([id]) => id)).toEqual(['masinissa']);
+  });
+});
+
+describe('what Scipio does when the computer leads him', () => {
+  const plan = (s: GameState) => {
+    nextAIAction(s);
+    return s.designs!.macedon!;
+  };
+
+  it('has the Spaniards stop short of the Libyans, and goes for both wings', () => {
+    const s = game();
+    const d = plan(s);
+    expect(d.strategy).toMatchObject({ id: 'wings', go: false });
+    const foes = s.units.filter((u) => u.side === 'persia');
+    for (const u of of('macedon', 'warband')) {
+      expect(d.tasks[u.id].as, u.name).toBe('back');
+      const [x, y] = d.tasks[u.id].place.split(',').map(Number);
+      expect(Math.min(...foes.map((e) => Math.abs(e.x - x) + Math.abs(e.y - y))), u.name).toBeGreaterThanOrEqual(WINGS.waits);
+    }
+    const struck = Object.values(d.tasks).filter((t) => t.as === 'strike').map((t) => ILIPA.units.find((u) => u.id === t.place)!);
+    expect(struck.filter((u) => u.type === 'hoplite')).toEqual([]);
+    expect(struck.some((u) => u.y < 4) && struck.some((u) => u.y > 8)).toBe(true);
+  });
+
+  it('goes in with everybody once a wing is worn', () => {
+    const s = game();
+    plan(s);
+    for (const u of s.units) if (u.side === 'persia' && u.y < 4) u.hp = 40;
+    s.turn = 2;
+    expect(plan(s).strategy).toMatchObject({ id: 'wings', go: true });
+  });
+
+  it('does something else against a line that is the same all along, or with only a few', () => {
+    const same = game();
+    for (const u of same.units) if (u.type === 'hoplite') u.type = 'warband';
+    expect(plan(same).strategy?.id).not.toBe('wings');
+    const few = game();
+    few.units = few.units.filter((u) => u.side === 'persia' || ['legion', 'hero'].includes(u.type) && u.y < 9);
+    expect(plan(few).strategy?.id).not.toBe('wings');
+  });
+
+  it('copes with losses', () => {
+    const wings = STRATEGIES.find((x) => x.id === 'wings')!;
+    const { fits } = wings;
+    const looks: Look[] = [];
+    wings.fits = (look) => {
+      if (looks.length < 6) looks.push(look);
+      return fits(look);
+    };
+    plan(game());
+    wings.fits = fits;
+    expect(looks.length).toBeGreaterThan(0);
+    expect(looks.flatMap((l) => afterLosses(wings, l))).toEqual([]);
   });
 });

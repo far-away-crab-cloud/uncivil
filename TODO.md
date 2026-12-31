@@ -19,13 +19,12 @@ they come up.
   - [ ] Diversion, on top of what a general believes.
   - [ ] Raid on the camp or the wagons, once a battle has some that matter. For the guns there is cavalry takes the guns.
   - [ ] Refused flank.
-  - [ ] Give his best troops nothing to fight, which is what Scipio did at Ilipa: the center comes up and only threatens, and the best infantry hits both wings.
   - [ ] The enemy's army first and the objective second. Every strategy leads to the objective when there is one, though Scipio at Ilipa and Hannibal at Cannae were after the army.
   - [ ] Covering a retreat, and pursuit: both were tried and taken out, because nobody has to stop for a unit in front of him ([STRATEGIES.md](STRATEGIES.md)). They only make sense with Zones of control, which is an optional rule and off by default.
   - [ ] Armies that meet with no place to take: advance guard, pursuit. Pursuit was tried and taken out: cavalry in front of a fleeing unit doesn't stop it ([STRATEGIES.md](STRATEGIES.md)). Advance guard can wait: of 76 battles only Chaeronea, under Annihilation, starts with the armies far enough apart for seize the heights. The rest are in reach of each other within a turn or two.
   - [ ] Sieges: relays. Several places at once: Tyre is attacked from three sides already. A sally, and cutting one off, needs a city with a gate to come out of, and neither Tyre nor Syracuse has one.
   - [ ] Ambush, and attack by night: both wait for units that are not seen.
-  - [ ] 19 more from the second reading of the books (STRATEGIES.md, Found in the second reading).
+  - [ ] More from the second reading of the books (STRATEGIES.md, Found in the second reading).
 - [ ] **The commander decides everything the computer does** ([TACTICS.md](TACTICS.md), What it is for): which tile each unit goes to, whom it attacks, who goes first and who waits. A unit decides nothing, and a way or the odds of an attack are only worked out for him. He thinks again after every move, since nobody knows how an attack will end. A piece at a time, each measured before the next, the time a turn takes too; and once that is done, some freedom is given back to units on purpose, where it makes them more interesting: leave one clear place for it. Whoever stands on a place moved in 2.12.1. Still decided unit by unit in `src/engine/ai.ts`, or by a battle:
   - [ ] The tile and the target (`bestAction`). A tile that two want goes to the one who needs it most (`neediest`); the rest of the choice is still each unit's own.
   - [ ] Whom those go for who are free of their posts in an army that keeps a place: each goes for the nearest. Seen at Cannae, where the end is a brawl. Tried twice and taken out: sending them against named enemies, those nearest to the place first, cost Carthage more than it gained, both with the order to strike (Rome won 5 of 12, and none without) and as a direction only (the lead in strength at the end fell from 351 to 35).
