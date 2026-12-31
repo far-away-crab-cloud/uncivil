@@ -79,7 +79,7 @@ export function commandersFall(state: GameState, before: Standing[]): Fall[] {
         if (from && path) fall.ran.push({ id: u.id, from, path });
         if (u.side === state.active) u.moved = u.acted = true;
         if (off) runners.push(`${u.name} is routed from ${off}. Nobody can take it before the turn ends.`);
-        for (const t of trampled ?? []) runners.push(`${u.name} runs through ${state.units.find((v) => v.id === t.id)?.name ?? 'its own side'}: -${t.loss}%`);
+        for (const t of trampled ?? []) runners.push(`${u.name} runs through ${state.units.find((v) => v.id === t.id)?.name ?? 'its own side'}: -${t.loss}`);
       } else {
         // it costs a turn of moving: this one, or the next for a unit that has already had this one
         if (u.side === state.active && (u.moved || u.acted) && !u.pinned) u.pinnedNext = true;

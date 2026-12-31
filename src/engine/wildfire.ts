@@ -77,7 +77,7 @@ export function scorch(state: GameState): Scorched[] {
     const damage = Math.min(u.hp, BURN_HURT);
     u.hp -= damage;
     recordLoss(state, u.side, u.type, damage, u.hp <= 0);
-    state.log.push(`${u.name} is caught in the fire: -${damage}%`);
+    state.log.push(`${u.name} is caught in the fire: -${damage}`);
     out.push({ unitId: u.id, name: u.name, at: { x: u.x, y: u.y }, damage, destroyed: u.hp <= 0 });
   }
   state.units = state.units.filter((u) => u.hp > 0);

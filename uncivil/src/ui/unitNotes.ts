@@ -136,7 +136,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   ambulance: {
     group: 'Special troops',
     arms: { armor: 'None' },
-    card: `Tends a unit beside it: up to +${AID_STRENGTH / 10} of 10 health`,
+    card: `Tends a unit beside it: up to +${AID_STRENGTH} health`,
     small: 'only a few wagons',
     tips: [
       'Move beside a unit that has not attacked this turn, and choose Tend wounded.',

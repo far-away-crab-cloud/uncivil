@@ -27,8 +27,8 @@ describe('Antietam', () => {
   it('says why on each card', () => {
     const s = createGame({ ...battle(), advanced: [...STANDARD_RULES] }, 1);
     const note = (id: string) => unitRow(s, s.units.find((u) => u.id === id)!).notes[0];
-    expect(note('c_douglass')).toBe('Starts at 9/10: many men fell out on the march into Maryland');
-    expect(note('c_grigsby')).toBe('Starts at 7/10: shrunk to a few hundred men');
+    expect(note('c_douglass')).toBe('Starts at 85 health: many men fell out on the march into Maryland');
+    expect(note('c_grigsby')).toBe('Starts at 65 health: shrunk to a few hundred men');
     expect(unitRow(s, s.units.find((u) => u.id === 'u_gibbon')!).notes.join()).not.toContain('Starts at');
     expect(battle().briefing.confederate[0]).toContain('Your brigades are small: many of your men fell out on the march into Maryland.');
   });

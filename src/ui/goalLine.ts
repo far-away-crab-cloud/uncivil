@@ -1,5 +1,6 @@
 // The objectives as a phone has them, in one line under the turn.
 
+import { CAPTURE_POINTS } from '../engine/data';
 import type { Scenario, Side } from '../engine/types';
 import { SIDES, sideIn, oneOrManyIn, bareSideIn, type NamesSides } from '../engine/sides';
 
@@ -13,15 +14,15 @@ export const sideDoes = (side: Side, verb: string, battle?: NamesSides): string 
 export const atStart = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
 
 /**
- * How an objective stands, for its line in the list: "held", "capture 12/20", "TAKEN". `empty`: it is the player's own to keep, and none of
+ * How an objective stands, for its line in the list: "held", "capture 120/200", "TAKEN". `empty`: it is the player's own to keep, and none of
  * their units is on it, so the first enemy that walks onto it begins to take it. `enemy`: one stands on it now, and the player has to drive
  * it off. `driven`: its holder was driven off it this turn, and nobody takes it before the turn ends.
  */
 export function objectiveStatus(o: { owner: Side; capturedBy: Side; capturePoints: number; driven?: boolean }, empty: boolean, enemy = false): string {
   if (o.owner === o.capturedBy) return 'TAKEN';
-  if (enemy) return `enemy on it ${o.capturePoints}/20`;
+  if (enemy) return `enemy on it ${o.capturePoints}/${CAPTURE_POINTS}`;
   if (o.driven) return 'safe this turn';
-  if (o.capturePoints < 20) return `capture ${o.capturePoints}/20`;
+  if (o.capturePoints < CAPTURE_POINTS) return `capture ${o.capturePoints}/${CAPTURE_POINTS}`;
   return empty ? 'no unit on it' : 'held';
 }
 

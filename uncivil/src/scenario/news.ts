@@ -79,7 +79,7 @@ export const NEWS: readonly { id: string; name: string; text: string }[] = [
   {
     id: 'nerve-2026-12-26',
     name: 'Units have a Nerve, and can lose it',
-    text: "Nerve, from 1 to 9, is how many times in 10 a unit holds when one attack takes a fifth of its health. Infantry has 6, guns 7.\nIf it does not hold it is pinned for a turn, or driven back a tile by an enemy beside it. With 3 health or less it is routed, and runs.\nThe numbers are on the unit's card and in the forecast of an attack.",
+    text: "Nerve, from 1 to 9, is how many times in 10 a unit holds when one attack takes a fifth of its health. Infantry has 6, guns 7.\nIf it does not hold it is pinned for a turn, or driven back a tile by an enemy beside it. With 30 health or less it is routed, and runs.\nThe numbers are on the unit's card and in the forecast of an attack.",
   },
   {
     id: 'pits-2026-12-26',
@@ -93,8 +93,8 @@ export const NEWS: readonly { id: string; name: string; text: string }[] = [
   },
   {
     id: 'unbroken-2026-12-26',
-    name: 'An army that still has its objectives at 20/20 cannot break',
-    text: 'This is for the army that wins when time runs out. To break it, the other side must first start to take one of its objectives, so that it has fewer than 20 capture points. The side panel says which objectives those are, and the log says when the army can break again.',
+    name: 'An army that still has its objectives at 200/200 cannot break',
+    text: 'This is for the army that wins when time runs out. To break it, the other side must first start to take one of its objectives, so that it has fewer than 200 capture points. The side panel says which objectives those are, and the log says when the army can break again.',
   },
   {
     id: 'targets-2026-12-25',

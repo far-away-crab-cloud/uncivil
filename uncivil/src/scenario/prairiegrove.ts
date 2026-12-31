@@ -252,7 +252,7 @@ export const PRAIRIE_GROVE: Scenario = {
     {
       id: 'ford_shaken',
       trigger: 'afterAction',
-      when: (s) => s.objectives[1].capturePoints <= 10,
+      when: (s) => s.objectives[1].capturePoints <= 100,
       lines: [
         { speaker: 'herron', text: 'The Confederates are capturing the ford! I am not walking home the long way! Every man to the Illinois River!' },
         { speaker: 'shelby', text: 'Hold the ford, boys! Mind the water! It is wet, and it is ours!' },
@@ -261,7 +261,7 @@ export const PRAIRIE_GROVE: Scenario = {
     {
       id: 'borden_shaken',
       trigger: 'afterAction',
-      when: (s) => s.objectives[0].capturePoints <= 10,
+      when: (s) => s.objectives[0].capturePoints <= 100,
       lines: [
         { speaker: 'fagan', text: "The Yankees are at Mr. Borden's house!" },
         { speaker: 'hindman', text: 'Then get them away from it, before they capture the ridge!' },

@@ -19,7 +19,7 @@ const wrecked = (sc = battle()) => {
 describe('Chancellorsville', () => {
   it('has a Union army that breaks at its mark with Chancellorsville untouched, and both briefings say so', () => {
     const s = wrecked();
-    expect(s.objectives[0]).toMatchObject({ name: 'Chancellorsville', owner: 'union', capturePoints: 20 });
+    expect(s.objectives[0]).toMatchObject({ name: 'Chancellorsville', owner: 'union', capturePoints: 200 });
     expect(shielded(s, 'union')).toBe(false);
     expect(canRout(s, 'union')).toBe(true);
     checkVictory(s);

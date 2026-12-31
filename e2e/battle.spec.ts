@@ -470,17 +470,17 @@ test('a unit that has begun to capture goes on with it at the end of the turn', 
     s.rebuildUnits();
     return [o.x, o.y] as const;
   });
-  const told = (left: number) => game.battle((b) => (b.state as unknown as Field).log.filter((l) => / is taking /.test(l)).at(-1) ?? '').then((l) => l.includes(`(${left} of 20 left)`));
+  const told = (left: number) => game.battle((b) => (b.state as unknown as Field).log.filter((l) => / is taking /.test(l)).at(-1) ?? '').then((l) => l.includes(`(${left} of 200 left)`));
   await game.clickTile(x, y);
   await game.clickTile(x, y);
   await game.press('Capture');
   await game.ready();
-  expect(await told(16)).toBe(true);
+  expect(await told(160)).toBe(true);
   // as if it were the next turn, so that the enemy has no say in it
   await game.battle((b) => void Object.assign((b.state as unknown as Field).units.find((u) => u.id === 'u_burnside')!, { acted: false, moved: false }));
   await game.press('End Turn');
   await game.press(/^End turn anyway/); // the others can still act
-  await expect.poll(() => told(12), { message: 'it went on', timeout: 30_000 }).toBe(true);
+  await expect.poll(() => told(120), { message: 'it went on', timeout: 30_000 }).toBe(true);
 });
 
 test("a unit clicked while the computer plays stays in the side panel, wherever it and the mouse go", async ({ game }) => {

@@ -354,13 +354,14 @@ export const HITS: Record<UnitType, Hit> = {
   pike: { class: 'foot', damage: 20, armor: 2, toughness: 3, versus: FOOT_AT_SHIPS },
   guard: { class: 'foot', damage: 21, armor: 3, toughness: 2, versus: FOOT_AT_SHIPS },
   hoplite: { class: 'foot', damage: 20, armor: 4, toughness: 1, versus: FOOT_AT_SHIPS },
-  levy: { class: 'foot', damage: 14, armor: 1, toughness: 1, versus: FOOT_AT_SHIPS },
+  // little on them, but 3,000 men take long to wear down. That they run early is their Nerve
+  levy: { class: 'foot', damage: 14, armor: 1, toughness: 2, before: { toughness: 1 }, versus: FOOT_AT_SHIPS },
   // each man carries two pila to throw, and then there is the sword (Polybius 6.23); and it opens its ranks for elephants
   legion: { class: 'foot', damage: 21, far: { damage: 14, versus: FOOT_AT_SHIPS, throws: 2 }, armor: 4, toughness: 2, versus: { elephants: 1.25, ...FOOT_AT_SHIPS } },
-  // the same two pila and the same sword; and against horsemen he keeps the pilum in his hand (Plutarch, Caesar 45, of Pharsalus)
-  cohort: { class: 'foot', damage: 21, far: { damage: 14, versus: FOOT_AT_SHIPS, throws: 2 }, armor: 4, toughness: 2, versus: { horse: 1.25, ...FOOT_AT_SHIPS } },
+  // the same two pila and the same sword, and mail for every man; and against horsemen he keeps the pilum in his hand (Plutarch, Caesar 45, of Pharsalus)
+  cohort: { class: 'foot', damage: 21, far: { damage: 14, versus: FOOT_AT_SHIPS, throws: 2 }, armor: 5, toughness: 2, before: { armor: 4 }, versus: { horse: 1.25, ...FOOT_AT_SHIPS } },
   // long spears, for whoever comes on a horse
-  triarii: { class: 'foot', damage: 21, armor: 4, toughness: 1, versus: { horse: 1.25, ...FOOT_AT_SHIPS } },
+  triarii: { class: 'foot', damage: 21, armor: 4, toughness: 2, before: { toughness: 1 }, versus: { horse: 1.25, ...FOOT_AT_SHIPS } },
   // Gauls and Iberians: as hard to beat as a phalanx, and with nothing on that would stop a sword
   warband: { class: 'foot', damage: 18, charge: 0.25, armor: 0, toughness: 3, versus: FOOT_AT_SHIPS },
   // arrows, stones and hot sand from the wall: worst for the ships that must lie under it
@@ -378,7 +379,8 @@ export const HITS: Record<UnitType, Hit> = {
   // Alexander at the Granicus: whatever he rides at, he rides through, the hedge of pikes excepted
   hero: { class: 'horse', damage: 25, charge: 0.3, armor: 4, toughness: 3, versus: { elephants: 0.75, ships: 0 } },
   // riders with bows and javelins are well known of the Indian ones. Whether Carthage's smaller ones carried more than a driver is disputed
-  chariot: { class: 'chariots', damage: 14, armor: 0, toughness: 2, versus: { foot: 1.5, ships: 0 } },
+  // few men, and one horse down stops a chariot
+  chariot: { class: 'chariots', damage: 14, armor: 0, toughness: 1, before: { toughness: 2 }, versus: { foot: 1.5, ships: 0 } },
   // two shields for six men, and no scythes: it is made to shoot from, and not to ride into a line (Curtius 8.14.2 to 8.14.3)
   bowchariot: { class: 'chariots', damage: 10, far: { damage: 14, versus: { ships: 0 } }, armor: 0, toughness: 3, versus: { ships: 0 } },
   // light troops get out of its way

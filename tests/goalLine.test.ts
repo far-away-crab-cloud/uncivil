@@ -5,7 +5,7 @@ describe('the objectives on a phone', () => {
   it('say who holds a place, and leave the others as they are', () => {
     expect(heldBy("★ Marye's Heights (held)", 'confederate', true)).toBe("★ Marye's Heights (C)");
     expect(heldBy('★ Cemetery Hill (held)', 'union', true)).toBe('★ Cemetery Hill (U)');
-    expect(heldBy('★ Henry House (capture 9/20)', 'union', true)).toBe('★ Henry House (capture 9/20)');
+    expect(heldBy('★ Henry House (capture 90/200)', 'union', true)).toBe('★ Henry House (capture 90/200)');
   });
 
   it('name the sides without the letters while those are off', () => {
@@ -30,11 +30,11 @@ describe('the objectives on a phone', () => {
   });
 
   it('name that ship and what to do with her in one', () => {
-    const goal = (what: string) => `★ CSS Tennessee: health 10/10   ★ ${what}   ★ Confederates win in 11 turns`;
-    expect(shortGoal(goal('Sink her to win'), false)).toBe('★ Sink CSS Tennessee (10/10) ★ Conf. win in 11 turns');
-    expect(shortGoal(goal('You lose if she sinks'), false)).toBe('★ Save CSS Tennessee (10/10) ★ Conf. win in 11 turns');
-    expect(shortGoal(goal('Confederates lose if she sinks'), false)).toBe('★ CSS Tennessee: health 10/10 ★ Conf. lose if she sinks ★ Conf. win in 11 turns');
-    expect(shortGoal("★ Fort Henry's guns: health 7/10   ★ Destroy them to win", false)).toBe("★ Destroy Fort Henry's guns (7/10)");
+    const goal = (what: string) => `★ CSS Tennessee: health 100/100   ★ ${what}   ★ Confederates win in 11 turns`;
+    expect(shortGoal(goal('Sink her to win'), false)).toBe('★ Sink CSS Tennessee (100/100) ★ Conf. win in 11 turns');
+    expect(shortGoal(goal('You lose if she sinks'), false)).toBe('★ Save CSS Tennessee (100/100) ★ Conf. win in 11 turns');
+    expect(shortGoal(goal('Confederates lose if she sinks'), false)).toBe('★ CSS Tennessee: health 100/100 ★ Conf. lose if she sinks ★ Conf. win in 11 turns');
+    expect(shortGoal("★ Fort Henry's guns: health 70/100   ★ Destroy them to win", false)).toBe("★ Destroy Fort Henry's guns (70/100)");
   });
 
   it('leave out what the turns left say already', () => {
@@ -66,19 +66,19 @@ describe('the objectives on a phone', () => {
 });
 
 describe('how an objective stands', () => {
-  const hill = { owner: 'confederate', capturedBy: 'union', capturePoints: 20 } as const;
+  const hill = { owner: 'confederate', capturedBy: 'union', capturePoints: 200 } as const;
 
   it('is held, being captured or taken', () => {
     expect(objectiveStatus(hill, false)).toBe('held');
-    expect(objectiveStatus({ ...hill, capturePoints: 12 }, false)).toBe('capture 12/20');
+    expect(objectiveStatus({ ...hill, capturePoints: 120 }, false)).toBe('capture 120/200');
     expect(objectiveStatus({ ...hill, owner: 'union' }, false)).toBe('TAKEN');
   });
 
   it('says so when the player has no unit on a place they have to keep, until someone is taking it', () => {
     expect(objectiveStatus(hill, true)).toBe('no unit on it');
-    expect(objectiveStatus({ ...hill, capturePoints: 12 }, true)).toBe('capture 12/20');
+    expect(objectiveStatus({ ...hill, capturePoints: 120 }, true)).toBe('capture 120/200');
     // an enemy stands on it, and the player has to drive it off; or its holder was just driven off it
-    expect(objectiveStatus({ ...hill, capturePoints: 12 }, true, true)).toBe('enemy on it 12/20');
+    expect(objectiveStatus({ ...hill, capturePoints: 120 }, true, true)).toBe('enemy on it 120/200');
     expect(objectiveStatus({ ...hill, driven: true }, true)).toBe('safe this turn');
     // a chance is one number when its ends are the same
     expect([fromTo(30, 40), fromTo(70, 70)]).toEqual(['30–40%', '70%']);

@@ -30,6 +30,15 @@ describe('base damage, armor and toughness', () => {
     expect(shot('archer', 'warband') / shot('archer', 'legion')).toBeGreaterThan(hit('guard', 'warband') / hit('guard', 'legion'));
   });
 
+  it('triarii stand as much as legionaries, mail stops more, and a replay from before has the old numbers', () => {
+    expect(hit('hoplite', 'triarii')).toBeCloseTo(hit('hoplite', 'legion'));
+    expect(hit('hoplite', 'cohort')).toBeLessThan(hit('hoplite', 'legion'));
+    const then = (t: UnitType) => openHit('hoplite', t, 4.5, { oldGrit: true });
+    for (const t of ['triarii', 'cohort', 'levy'] as const) expect(then(t), t).toBeGreaterThan(openHit('hoplite', t, 4.5));
+    expect(then('chariot')).toBeLessThan(openHit('hoplite', 'chariot', 4.5));
+    expect(then('legion')).toBe(openHit('hoplite', 'legion', 4.5));
+  });
+
   it('every kind has at least 1 toughness, and no armor below 0', () => {
     expect(TYPES.filter((t) => HITS[t].toughness < 1 || HITS[t].toughness > 5 || HITS[t].armor < 0)).toEqual([]);
   });
@@ -215,9 +224,9 @@ describe('base damage, armor and toughness', () => {
     const [horse, archers] = [getUnit(s, 'm_companions')!, getUnit(s, 'm_archers')!];
     expect(unitRow(s, horse).powerNow).toBeUndefined();
     horse.hp = archers.hp = 55;
-    expect(unitRow(s, horse)).toMatchObject({ hit: { melee: '13' }, powerNow: { melee: '60% power at 6 health: 13 of 22' } });
+    expect(unitRow(s, horse)).toMatchObject({ hit: { melee: '13' }, powerNow: { melee: '60% power at 55 health: 13 of 22' } });
     expect(unitRow(s, horse).powerNow!.ranged).toBeUndefined();
-    expect(unitRow(s, archers)).toMatchObject({ hit: { melee: '5', ranged: '8 (2–3)' }, powerNow: { ranged: '60% power at 6 health: 8 of 14' } });
+    expect(unitRow(s, archers)).toMatchObject({ hit: { melee: '5', ranged: '8 (2–3)' }, powerNow: { ranged: '60% power at 55 health: 8 of 14' } });
     horse.hp = 65;
     expect(unitRow(s, horse).hit!.melee).toBe('18');
   });

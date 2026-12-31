@@ -31,7 +31,7 @@ const LATE: UnitSpec[] = [
 
 /**
  * The battle as it was before 0.24.24, for the replays and saved battles of then: General Burnside's two brigades came on with the
- * others on turn 8, nobody charged, and the Union army could not break while the Brock Road crossroads was at 20/20.
+ * others on turn 8, nobody charged, and the Union army could not break while the Brock Road crossroads was at 200/200.
  */
 export function wildernessBefore(sc: Scenario): Scenario {
   const late = (id: string) => LATE.some((u) => u.id === id);
@@ -99,7 +99,7 @@ export const WILDERNESS: Scenario = {
   routThreshold: { union: 0.2, confederate: 0.2 },
   // Real: on the morning of May 6 General Longstreet's flank attack drove General Hancock's wing back to the Brock Road in disorder, and
   // the crossroads itself was never touched. So the Union army can break here although it wins when time runs out and holds the
-  // crossroads at 20/20 (0.24.24). Before, a Confederate player won 1 game in 12, and the Union army ended most games near 30%.
+  // crossroads at 200/200 (0.24.24). Before, a Confederate player won 1 game in 12, and the Union army ended most games near 30%.
   // Over 30 games each on Easy, with the standard rules: a player as the Union wins 29, a player as the Confederates 19, and the computer
   // against itself is 24 to 6.
   breaksAnyway: ['union'],

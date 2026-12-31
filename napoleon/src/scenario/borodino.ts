@@ -252,7 +252,7 @@ export const BORODINO: Scenario = {
     {
       id: 'yermolov_detour',
       trigger: 'afterAction',
-      when: (s) => s.turn >= 2 && !!at(s, 'a_likhachev') && s.objectives[0].capturePoints < 20,
+      when: (s) => s.turn >= 2 && !!at(s, 'a_likhachev') && s.objectives[0].capturePoints < 200,
       lines: [
         { speaker: 'yermolov', text: 'I was only bringing some guns to the left. Why is everybody running the other way?', to: 'raevsky', places: ['Great Redoubt'] },
         { speaker: 'raevsky', text: 'Because the French are in my redoubt.', to: 'yermolov' },

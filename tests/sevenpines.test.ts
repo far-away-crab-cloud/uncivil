@@ -72,11 +72,11 @@ describe('the goal at Seven Pines', () => {
     expect([keptFor('u_meagher'), keptFor('u_birney')]).toEqual(['fairoaks', 'crossroads']);
   });
 
-  it('lets the Union army break once one of the two is under 20/20, and not before', () => {
+  it('lets the Union army break once one of the two is under 200/200, and not before', () => {
     const s = game();
     expect(shielded(s, 'union')).toBe(true);
     capture(s, put(s, 'c_garland', 'crossroads'));
-    expect(s.objectives.map((o) => o.capturePoints)).toEqual([10, 20]);
+    expect(s.objectives.map((o) => o.capturePoints)).toEqual([100, 200]);
     expect(shielded(s, 'union')).toBe(false);
   });
 

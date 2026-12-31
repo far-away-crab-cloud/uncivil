@@ -1,6 +1,6 @@
 // Both armies as a tree, for the Units tab: every commander, by rank, over the units that are his.
 
-import { displayHp, dueTurn, hasRule, isSecret } from '../engine/rules';
+import { dueTurn, hasRule, isSecret } from '../engine/rules';
 import { standsFirm } from '../engine/bonus';
 import { FIRM, nerveReplies } from '../engine/morale';
 import type { Character, GameState, Side, UnitSpec } from '../engine/types';
@@ -20,7 +20,7 @@ export type TreeRow =
       unit: UnitSpec;
       /** Their face, if whoever leads it is on the People screen. */
       person: Character | null;
-      /** "6/10", "Turn 5", "Destroyed" or "Got away"; after the battle "40% left", "Eliminated", "Got away" or "Never arrived". */
+      /** "62 health", "Turn 5", "Destroyed" or "Got away"; after the battle "40% left", "Eliminated", "Got away" or "Never arrived". */
       state: string;
       /** On the field, still to come (or never came), or lost. */
       fate: 'here' | 'coming' | 'lost' | 'away';
@@ -55,7 +55,7 @@ export function armyTree(state: GameState, side: Side, ended: VeteranNews[] | nu
     // of what it started with, and never 0% for a unit that is still there
     const share = live ? Math.max(1, Math.round((100 * live.hp) / (live.start ?? 100))) : 0;
     const health = {
-      here: ended ? `${share}% left` : live && `${displayHp(live)}/10`,
+      here: ended ? `${share}% left` : live && `${live.hp} health`,
       away: 'Got away',
       coming: ended ? 'Never arrived' : due === Infinity ? 'By boat' : `Turn ${due}`,
       lost: ended ? 'Eliminated' : 'Destroyed',

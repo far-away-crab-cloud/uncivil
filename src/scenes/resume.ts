@@ -29,7 +29,7 @@ export function watchReplay(scene: Phaser.Scene, replay: Replay, from: BattleOpt
   const waiting = waitingBattle(scene);
   const held = waiting?.snapshot;
   if (waiting) scene.scene.stop('battle');
-  if (held) putBattleAside(held);
+  if (held && !held.practice) putBattleAside(held);
   scene.scene.start('battle', { replay, from, film } satisfies BattleOptions);
 }
 

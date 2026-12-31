@@ -261,7 +261,7 @@ export const RESACA: Scenario = {
     {
       id: 'guns_shaken',
       trigger: 'afterAction',
-      when: (s) => s.objectives[0].capturePoints <= 10,
+      when: (s) => s.objectives[0].capturePoints <= 100,
       lines: [
         { speaker: 'bharrison', text: 'Over the wall, Indiana! Capture those four cannon!' },
         { speaker: 'stevenson', text: 'The Yankees are capturing Corput\'s battery! Attack them with the bayonet, General Pettus, before they work out which end of a cannon is which!', to: '' },
@@ -270,7 +270,7 @@ export const RESACA: Scenario = {
     {
       id: 'left_shaken',
       trigger: 'afterAction',
-      when: (s) => s.objectives[1].capturePoints <= 10,
+      when: (s) => s.objectives[1].capturePoints <= 100,
       lines: [
         { speaker: 'apstewart', text: 'We are on the hill by the railroad! One more push, and it is ours!' },
         { speaker: 'aswilliams', text: 'The hill is being captured! Everybody who can hear me, come and help! And everybody who can not!' },

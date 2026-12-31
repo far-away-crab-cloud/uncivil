@@ -24,7 +24,7 @@ test("a unit's movement, health and damage are in a table, and pointing at a hea
       };
     });
   // how far a gun goes and fires is a matter of balance; that the numbers are there, and its health as it is, is not
-  await expect.poll(async () => (await table()).row.map((v) => v ?? '')).toEqual([expect.stringMatching(/^\d+$/), `${Math.ceil(gun.hp / 10)}/10`, expect.stringMatching(/^\d+ \(\d+.\d+\)$/)]);
+  await expect.poll(async () => (await table()).row.map((v) => v ?? '')).toEqual([expect.stringMatching(/^\d+$/), String(gun.hp), expect.stringMatching(/^\d+ \(\d+.\d+\)$/)]);
   const { headings, mark } = await table();
   expect(mark).toBe('no'); // the red X: guns do not move and fire
   // the first columns are these; whatever columns come after them, each says what it means, and no two say the same

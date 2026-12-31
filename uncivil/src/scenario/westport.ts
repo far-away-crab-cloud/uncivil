@@ -278,7 +278,7 @@ export const WESTPORT: Scenario = {
     {
       id: 'westport_shaken',
       trigger: 'afterAction',
-      when: (s) => s.objectives[1].capturePoints <= 10,
+      when: (s) => s.objectives[1].capturePoints <= 100,
       lines: [
         { speaker: 'curtis', text: 'The Confederates are capturing Westport! Where are the Kansas farmers?' },
         { speaker: 'blunt', text: 'They are voting with their feet, General Curtis!' },
@@ -287,7 +287,7 @@ export const WESTPORT: Scenario = {
     {
       id: 'crossroads_shaken',
       trigger: 'afterAction',
-      when: (s) => s.objectives[0].capturePoints <= 10,
+      when: (s) => s.objectives[0].capturePoints <= 100,
       lines: [
         { speaker: 'price', text: 'The Yankees are capturing the crossroads! They are among the wagons! Shelby! Shelby!' },
         { speaker: 'shelby', text: 'I am coming, General Price! Keep behind a cow!' },

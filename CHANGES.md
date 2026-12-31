@@ -2,6 +2,19 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.77.0
+
+- **Five kinds of unit take hits differently.** All still have 100 health.
+- **Harder to wear down:** triarii and levies (toughness 2, from 1), and Caesar's legionaries, every one of them in mail (armor 5, from 4).
+- **Easier to wear down:** scythed chariots, and Civil War cavalry on horseback (toughness 1, from 2). Cavalry that gets off its horses is as tough as before.
+
+## 2.76.0
+
+- **Health is shown out of 100**, as the game has always counted it, and no longer out of 10. A unit with 100 that takes 8 has 92 left, and that is the number on it. The rules are the same.
+- **Damage is that number too**, without a % sign: -8, not -8%.
+- **A place has 200 capture points**, not 20, and a unit takes off its health each turn: two turns for a full one, as before. Health is no longer rounded up for it, so a worn unit can need a little longer.
+- **Replay from here:** a button while watching a replay. Take over either side at that point and play it on against the computer. The replay stays as it is, and a win there earns no medal.
+
 ## 2.75.0
 
 - **New battle: the Sabis, 57 BC.** The second of Caesar in Gaul. The Belgae come over the river while his legions are still digging their camp. Four of the legions cannot act on turn 1, or fight back.

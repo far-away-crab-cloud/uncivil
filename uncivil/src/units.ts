@@ -182,7 +182,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     value: 4,
     nerve: 5,
     can: ['heals', 'noncombatant', 'train'],
-    description: 'Stretcher-bearers and their wagons. They can move, then tend a unit beside them that has not attacked: it gets back up to 2 health. They cannot fight, and are easily taken.',
+    description: 'Stretcher-bearers and their wagons. They can move, then tend a unit beside them that has not attacked: it gets back up to 20 health. They cannot fight, and are easily taken.',
   },
   ordnance: {
     label: 'Ordnance Wagons',
@@ -242,7 +242,8 @@ const GUNS_AT = { guns: 0.8, ...SHIPS_MORE };
 export const HITS: Record<UnitType, Hit> = {
   infantry: { class: 'foot', damage: 35, far: { damage: 25 }, armor: 0, toughness: 2, versus: SHIPS_LESS },
   // the saber: for guns whose crews have nothing to answer it with, for men on their own, and for wagons
-  cavalry: { class: 'horse', damage: 27, charge: 0.25, armor: 0, toughness: 2, versus: { horse: 1.25, guns: 1.5, 'light troops': 1.5, wagons: 1.5, ships: 0 } },
+  // 900 men, and each of them a larger target than a man on foot
+  cavalry: { class: 'horse', damage: 27, charge: 0.25, armor: 0, toughness: 1, before: { toughness: 2 }, versus: { horse: 1.25, guns: 1.5, 'light troops': 1.5, wagons: 1.5, ships: 0 } },
   // carbines, and a quarter of the men with the horses
   dismounted: { class: 'foot', damage: 24, far: { damage: 19 }, armor: 0, toughness: 2, versus: SHIPS_LESS },
   artillery: { class: 'guns', damage: 0, far: { damage: 37, versus: GUNS_AT }, armor: 0, toughness: 1 },

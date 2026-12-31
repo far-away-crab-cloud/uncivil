@@ -29,7 +29,7 @@ import { drawUnitTable, headingPicture, headingsOf } from '../ui/unitTable';
 import { kindRow } from '../ui/unitRow';
 import { can } from '../engine/kinds';
 
-const HEALTH = `Units start with 100 health, shown as 10. ${hitOf(Object.keys(UNIT_STATS)[0] as UnitType) ? 'They hit a fifth less hard at 8, 6, 4 and 2. Each star of cover takes 10% off a hit' : 'Damage shrinks as it loses health, and each star of cover cuts it further'}.`;
+const HEALTH = `Units start with 100 health. ${hitOf(Object.keys(UNIT_STATS)[0] as UnitType) ? 'They hit a fifth less hard at 80, 60, 40 and 20 health. Each star of cover takes 10% off a hit' : 'Damage shrinks as it loses health, and each star of cover cuts it further'}.`;
 
 /** The list: a heading for each group, then its units. */
 const ROWS: (string | { type: UnitType })[] = UNIT_GROUPS.flatMap((group) => [
@@ -426,7 +426,7 @@ export class UnitsScene extends Phaser.Scene {
     return [
       ['Range', far],
       ['Fires back', !s.maxRange ? 'No' : hit?.far?.throws || (s.indirect && hit?.damage) ? 'Hand to hand only' : yesNo(!s.indirect)],
-      ['Takes objectives', s.canCapture ? `In ${CAPTURE_POINTS / 10} turns or more` : 'No'],
+      ['Takes objectives', s.canCapture ? `In ${CAPTURE_POINTS / 100} turns or more` : 'No'],
     ];
   }
 

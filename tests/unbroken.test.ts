@@ -1,4 +1,4 @@
-// An army cannot break while every objective it has to keep is at 20/20: only the army that wins when time runs out.
+// An army cannot break while every objective it has to keep is at 200/200: only the army that wins when time runs out.
 import { describe, expect, it } from 'vitest';
 import { CAPTURE_POINTS } from '../src/engine/data';
 import { attack, canRout, capture, endTurn, shielded, shielding } from '../src/engine/rules';
@@ -14,7 +14,7 @@ const marks = { routThreshold: { union: 0.6, confederate: 0.6 } };
 const stand = (more: Partial<Scenario> = {}) =>
   field(open(6), [u('a', 'union', 0, 0), u('taker', 'union', 2, 1), u('b', 'confederate', 1, 0, 'infantry', 10), u('c', 'confederate', 5, 2, 'infantry', 10)], { objectives: hill, ...marks, ...more });
 
-describe('an army that has its objectives at 20/20', () => {
+describe('an army that has its objectives at 200/200', () => {
   it('does not break, however few men it has left', () => {
     const s = stand();
     expect(shielding(s, 'confederate').map((o) => o.name)).toEqual(['the hill']);
@@ -33,7 +33,7 @@ describe('an army that has its objectives at 20/20', () => {
     expect(s.result).toMatchObject({ winner: 'union', reason: 'rout' });
   });
 
-  it('cannot break again once the objective is won back to 20/20', () => {
+  it('cannot break again once the objective is won back to 200/200', () => {
     const s = stand({ advanced: ['contested'] });
     capture(s, the(s, 'taker'));
     expect(shielded(s, 'confederate')).toBe(false);
@@ -78,11 +78,11 @@ describe('an army that has its objectives at 20/20', () => {
 
   it('is told by the names of the objectives, and their points', () => {
     const s = stand();
-    expect(breakingPoint(s, 'confederate')).toBe('Cannot break while the hill is at 20/20\nOnce it is below 20/20: breaks below 60%');
-    expect(why(s, null).join('\n')).toContain('Confederate army: 100% left, cannot break while the hill is at 20/20.');
+    expect(breakingPoint(s, 'confederate')).toBe('Cannot break while the hill is at 200/200\nOnce it is below 200/200: breaks below 60%');
+    expect(why(s, null).join('\n')).toContain('Confederate army: 100% left, cannot break while the hill is at 200/200.');
     capture(s, the(s, 'taker'));
     expect(breakingPoint(s, 'confederate')).toContain('Will break or rout below 60%');
-    expect(breakingPoint(s, 'confederate')).toContain('Cannot break once the hill is back at 20/20');
+    expect(breakingPoint(s, 'confederate')).toContain('Cannot break once the hill is back at 200/200');
     expect(breakingPoint(s, 'union')).not.toContain('Cannot break');
   });
 

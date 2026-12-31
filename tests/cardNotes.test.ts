@@ -10,7 +10,7 @@ const room = (n: number) => (notes: string[]) => notes.length <= n;
 
 describe("the notes on a unit's card", () => {
   it('drops what is always true of the unit first, from the last of it, and then the news from its end', () => {
-    const row = { notes: ['Started at 6/10: a small unit', 'Pinned: cannot move next turn', 'Enemy at its side: −1 Nerve', 'Faces west', 'Never fires back'], standing: ['Started at 6/10: a small unit', 'Faces west', 'Never fires back'] };
+    const row = { notes: ['Started at 60 health: a small unit', 'Pinned: cannot move next turn', 'Enemy at its side: −1 Nerve', 'Faces west', 'Never fires back'], standing: ['Started at 60 health: a small unit', 'Faces west', 'Never fires back'] };
     expect(notesThatFit(row, () => true)).toEqual(row.notes);
     expect(notesThatFit(row, room(4))).toEqual(row.notes.slice(0, 4));
     expect(notesThatFit(row, room(2))).toEqual(['Pinned: cannot move next turn', 'Enemy at its side: −1 Nerve']);

@@ -37,8 +37,8 @@ describe('the rest of that table', () => {
   it('has the health left, the movement, the range and whether it is done', () => {
     const s = field(open(9), [u('a', 'union', 0, 0), u('b', 'union', 0, 1, 'artillery'), u('foe', 'confederate', 8, 1)]);
     the(s, 'a').hp = 45;
-    expect(unitRow(s, the(s, 'a'))).toMatchObject({ health: '5/10', move: '4', range: '1–2' });
-    expect(unitRow(s, the(s, 'b'))).toMatchObject({ health: '10/10', move: '4', range: '2–3' });
+    expect(unitRow(s, the(s, 'a'))).toMatchObject({ health: '45', move: '4', range: '1–2' });
+    expect(unitRow(s, the(s, 'b'))).toMatchObject({ health: '100', move: '4', range: '2–3' });
     expect(unitRow(s, the(s, 'a')).notes).not.toContain('Done this turn');
     the(s, 'a').acted = true;
     expect(unitRow(s, the(s, 'a')).notes).toContain('Done this turn');
@@ -47,11 +47,11 @@ describe('the rest of that table', () => {
   it('has the ammunition left, or no end of it, and the medical supplies of an ambulance', () => {
     const units = [u('a', 'union', 0, 0), u('b', 'union', 0, 1, 'ambulance'), u('c', 'union', 0, 2, 'signal'), u('foe', 'confederate', 8, 1)];
     const says = (s: ReturnType<typeof field>) => ['a', 'b', 'c'].map((id) => unitRow(s, the(s, id))).map((r) => [r.supply, r.medical]);
-    expect(says(field(open(9), units))).toEqual([['∞', false], ['2/2', true], ['–', false]]);
+    expect(says(field(open(9), units))).toEqual([['∞', false], ['20/20', true], ['–', false]]);
     const s = field(open(9), units, { advanced: ['ammo'] });
     the(s, 'a').volleys = 1;
     the(s, 'b').tended = 10;
-    expect(says(s)).toEqual([['1/4', false], ['1/2', true], ['–', false]]);
+    expect(says(s)).toEqual([['1/4', false], ['10/20', true], ['–', false]]);
   });
 
   it('says of a unit that never fights that it cannot, and leaves guns without ammunition to the line that says so', () => {
@@ -320,7 +320,7 @@ describe('the counterattack', () => {
     moveUnit(s, the(s, 'foe'), 1, 1);
     endTurn(s);
     expect(s.result).toBeNull();
-    expect(s.objectives[0]).toMatchObject({ owner: 'confederate', capturePoints: 7 });
+    expect(s.objectives[0]).toMatchObject({ owner: 'confederate', capturePoints: 65 });
   });
 
   it.each([['nobody stands there', []], ['only a unit that cannot fight does', [u('van', 'confederate', 2, 1, 'ambulance')]]] as [string, UnitSpec[]][])('fails if %s', (_what, more) => {
@@ -372,7 +372,7 @@ describe('taking an objective', () => {
 
   it('takes two turns at full strength, and wins the battle once the other side has had its turn', () => {
     const s = siege();
-    expect(capture(s, the(s, 'a'))).toEqual({ done: false, left: 10 });
+    expect(capture(s, the(s, 'a'))).toEqual({ done: false, left: 100 });
     endTurn(s);
     endTurn(s);
     expect(capture(s, the(s, 'a'))).toEqual({ done: true, left: 0 });
@@ -385,13 +385,13 @@ describe('taking an objective', () => {
 
   it('takes longer the weaker the unit', () => {
     const s = siege([], 35);
-    expect(capture(s, the(s, 'a')).left).toBe(16);
+    expect(capture(s, the(s, 'a')).left).toBe(165);
   });
 
   it('is only for infantry', () => {
     const s = field(['.*'], [u('horse', 'union', 1, 0, 'cavalry'), u('foe', 'confederate', 0, 0)], { objectives: [{ ...goal[0], y: 0 }] });
     expect(capture(s, the(s, 'horse')).done).toBe(false);
-    expect(s.objectives[0].capturePoints).toBe(20);
+    expect(s.objectives[0].capturePoints).toBe(200);
   });
 
   it('starts again when the unit leaves, but under Contested ground it recovers bit by bit', () => {
@@ -407,8 +407,8 @@ describe('taking an objective', () => {
       endTurn(s);
       return [held, left, s.objectives[0].capturePoints];
     };
-    expect(leave([])).toEqual([10, 20, 20]);
-    expect(leave(['contested'])).toEqual([10, 10, 12]);
+    expect(leave([])).toEqual([100, 200, 200]);
+    expect(leave(['contested'])).toEqual([100, 100, 120]);
   });
 });
 
@@ -460,7 +460,7 @@ describe('turns and winning', () => {
     expect(keepsTaking(s, the(s, 'a'))).toBe(false);
     // and so does having taken it
     const t = start();
-    t.objectives[0].capturePoints = 8;
+    t.objectives[0].capturePoints = 80;
     performAction(t, { unitId: 'a', to: { x: 1, y: 1 }, then: 'capture' });
     expect(t.objectives[0].owner).toBe('union');
     expect(keepsTaking(t, the(t, 'a'))).toBe(false);
@@ -744,7 +744,7 @@ describe('dismounted cavalry', () => {
     expect(reachableTiles(s, the(s, 'cav')).has('8,0')).toBe(true);
     expect(reachableTiles(s, the(s, 'cav')).has('9,0')).toBe(false);
     performAction(s, { unitId: 'cav', to: { x: 4, y: 0 }, then: 'capture' });
-    expect(s.objectives[0].capturePoints).toBe(12);
+    expect(s.objectives[0].capturePoints).toBe(120);
     endTurn(s);
     endTurn(s);
     performAction(s, { unitId: 'cav', work: 'mount', ...here(4, 0) });

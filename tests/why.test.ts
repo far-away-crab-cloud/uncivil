@@ -23,7 +23,7 @@ describe('why the eval bar stands where it does', () => {
   it('tells what is on the field: the armies, a place being taken, and who wins in the end', () => {
     const s = start(BULL_RUN);
     const o = s.objectives.find((p) => p.capturedBy === 'union')!;
-    o.capturePoints = 10;
+    o.capturePoints = 100;
     for (const u of s.units) if (u.side === 'confederate') u.hp /= 2;
     const says = why(s, null).join('\n');
     expect(says).toContain('Union army: 100% left, breaks below ');
@@ -39,7 +39,7 @@ describe('why the eval bar stands where it does', () => {
     s.units = men;
     for (const u of men) u.hp = 80;
     s.fielded.union = 1000;
-    expect(breakingPoint(s, 'union')).toBe('Will break or rout below 35%\nAbout 45 more health, or 6 average units');
+    expect(breakingPoint(s, 'union')).toBe('Will break or rout below 35%\nAbout 450 more health, or 6 average units');
     expect(breakingPoint(s, 'confederate')).toBe('Will not break or rout');
     s.scenario.noRoutWhileWaiting = ['union'];
     expect(breakingPoint(s, 'union')).toContain('Not before all of its men are up');

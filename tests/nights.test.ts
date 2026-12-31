@@ -64,10 +64,10 @@ describe('the line of the orders on an army that cannot break yet', () => {
 
   it('tells the side that has to take the place, and the side that keeps it', () => {
     const forks = battle('five-forks-1865');
-    expect(shieldLine(forks, 'union')).toBe('The Confederate army cannot break while Five Forks is at 20/20: begin to take it, and it can.');
-    expect(shieldLine(forks, 'confederate')).toBe('Your army cannot break while Five Forks is at 20/20.');
-    expect(shieldLine(battle('bull-run-1861'), 'union')).toBe('The Confederate army cannot break while Henry House Hill and Manassas Junction are at 20/20: begin to take one, and it can.');
-    expect(shieldLine(battle('appomattox-1865'), 'union')).toBe('Your army cannot break while the crossroads is at 20/20.');
+    expect(shieldLine(forks, 'union')).toBe('The Confederate army cannot break while Five Forks is at 200/200: begin to take it, and it can.');
+    expect(shieldLine(forks, 'confederate')).toBe('Your army cannot break while Five Forks is at 200/200.');
+    expect(shieldLine(battle('bull-run-1861'), 'union')).toBe('The Confederate army cannot break while Henry House Hill and Manassas Junction are at 200/200: begin to take one, and it can.');
+    expect(shieldLine(battle('appomattox-1865'), 'union')).toBe('Your army cannot break while the crossroads is at 200/200.');
   });
 
   it('comes after how to win and lose, and before the night', () => {
@@ -83,7 +83,7 @@ describe('the line of the orders on an army that cannot break yet', () => {
       expect(shieldLine(battle('gaines-mill-1862'), side), 'the Union corps never breaks').toBeNull();
       expect(shieldLine(battle('chancellorsville-1863'), side), 'the Union army breaks anyway').toBeNull();
       expect(shieldLine(battle('seven-pines-1862'), side), 'said in its own words').toBeNull();
-      expect(withNights(battle('seven-pines-1862'), side).filter((l) => l.includes('20/20'))).toHaveLength(1);
+      expect(withNights(battle('seven-pines-1862'), side).filter((l) => l.includes('200/200'))).toHaveLength(1);
     }
   });
 
@@ -92,7 +92,7 @@ describe('the line of the orders on an army that cannot break yet', () => {
       const state = createGame(b);
       for (const side of ['union', 'confederate'] as const) {
         const kept = shielded(state, side) && !neverBreaks(state, side);
-        if (kept) for (const reader of ['union', 'confederate'] as const) expect(withNights(b, reader).some((l) => l.includes('20/20')), `${b.title}, to the ${reader} side`).toBe(true);
+        if (kept) for (const reader of ['union', 'confederate'] as const) expect(withNights(b, reader).some((l) => l.includes('200/200')), `${b.title}, to the ${reader} side`).toBe(true);
       }
     }
   });

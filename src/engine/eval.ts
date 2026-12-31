@@ -3,7 +3,7 @@
 // an army close to breaking, enemies pressing the objectives, and how much of the day is gone for whoever wins
 // at nightfall. The weights were fitted to computer-vs-computer battles by scripts/evalfit.ts.
 
-import { UNIT_STATS } from './data';
+import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import { armyLeft, shielded, winning, awayCount, hasFallen, contestHolder, dueTurn, fights, inLine, manhattan, pendingReinforcements, scattered, strength } from './rules';
 import type { GameState, Side } from './types';
 import { FIRST, SECOND, SIDES, forBoth } from './sides';
@@ -47,7 +47,7 @@ function objectiveThreat(state: GameState): number {
       }
       continue;
     }
-    const taken = 1 - o.capturePoints / 20;
+    const taken = 1 - o.capturePoints / CAPTURE_POINTS;
     const near = (s: Side, takers: boolean) =>
       state.units.filter((u) => u.side === s && fights(u) && (!takers || UNIT_STATS[u.type].canCapture) && manhattan(u, o) <= 3).reduce((n, u) => n + u.hp, 0);
     const attackers = near(o.capturedBy, true);
