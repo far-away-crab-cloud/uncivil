@@ -111,7 +111,7 @@ export function picture(table: string, notes: readonly string[] = []): string {
   const second = new Set(all.map((_, i) => defense(i)));
   const met = all.flatMap((r, i) => ((!some || r.at(-1)) && !second.has(i) ? [i] : []));
   const safe = (t: string) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  const [NUMBER, NAME, CELL, AVERAGE, ROW] = [24, 216, 36, 60, 24];
+  const [NUMBER, NAME, CELL, AVERAGE, ROW] = [24, 264, 36, 60, 24];
   const right = NUMBER + NAME + met.length * CELL + 6;
   const width = Math.max(560, right + 2 * AVERAGE + 6, ...notes.map((n) => 24 + n.length * 6.4));
   const text = (x: number, y: number, t: string, more = '') => `<text x="${x}" y="${y}"${more}>${t}</text>`;
