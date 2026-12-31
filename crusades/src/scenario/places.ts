@@ -5,6 +5,8 @@ import { BATTLES } from './index';
 const M = 'montgisard-1177';
 const H = 'hattin-1187';
 const J = 'jerusalem-1187';
+const K = 'acre-1189';
+const F = 'jaffa-1192';
 const A = 'arsuf-1191';
 const PLACES: { id: string; name: string; labels?: string[]; where: string; about: string; page: string; own: boolean; on: string }[] = [
   { id: 'montgisard', name: 'Montgisard', where: 'Probably the hill of Gezer, five miles south-east of Ramla', on: M,
@@ -19,6 +21,12 @@ const PLACES: { id: string; name: string; labels?: string[]; where: string; abou
     about: "It has nothing to do with King David. King Herod built it, a thousand years after him. It was the castle of the kings of Jerusalem, and the strongest place in the city, which is why Saladin gave up trying the wall beside it after five days. It is a museum now, and what stands there was mostly built by later sultans.", page: 'Tower_of_David', own: true },
   { id: 'mount-of-olives', name: 'Mount of Olives', labels: ['The Mount of Olives'], where: 'East of Jerusalem, across the valley', on: J,
     about: 'A long hill higher than the city, from where you can look down into all its streets. The Crusaders camped on it in 1099, and Saladin in 1187. Between it and the wall is the valley of Jehoshaphat, or Kidron, which is steep, and full of graves. The olive trees for which it is named are still there, though not many of them.', page: 'Mount_of_Olives', own: true },
+  { id: 'acre', name: 'Acre', where: 'On the coast, north of the bay of Haifa', on: K,
+    about: 'The best harbor of the kingdom, and its richest town. Saladin took it in 1187 without a fight. The Crusaders needed almost two years to get it back, and then kept it for a hundred. When it fell in 1291 the kingdom was over. The halls of the Hospitallers are still there, under the houses of the old town, with a tunnel of the Templars down to the port.', page: 'Acre,_Israel', own: true },
+  { id: 'mount-turon', name: 'Mount Turon', where: 'Just east of Acre', on: K,
+    about: 'A hill of rubble a hundred feet high. It had been a town for some 3,000 years, and nobody had lived on it for a long time when the Crusaders came. They thought that it was the tomb of a hero called Memnon. The camp had streets, churches, kitchens and baths in the end. In 1799 Napoleon put his guns here, against the same town. He did not get in.', page: 'Siege_of_Acre_(1189–1191)', own: true },
+  { id: 'jaffa', name: 'Jaffa', labels: ['Jaffa'], where: 'On the coast, now a part of Tel Aviv', on: F,
+    about: 'One of the oldest harbors in the world, and the nearest to Jerusalem. Jonah is supposed to have taken ship here before he met the whale. Saladin took it on July 31, 1192, and Richard took it back on the next day. The old town is on a small hill over the port, and has been knocked down and built up again many times since.', page: 'Jaffa', own: true },
   { id: 'arsuf', name: 'Arsuf', where: 'On the coast, ten miles north of Tel Aviv', on: A,
     about: 'A Greek town, Apollonia, long before it was a fortress on a cliff above the sea. In 1191 its walls were down: Saladin had them pulled to pieces so that nobody could use them. The castle whose ruins stand there now was built fifty years later, and lasted 24 years. The moat and thousands of stone balls are still there.', page: 'Apollonia–Arsuf', own: true },
   { id: 'wood-of-arsuf', name: 'Wood of Arsuf', where: 'It ran along the plain, a few miles from the sea', on: A,
@@ -41,5 +49,5 @@ export function everyPlace(): Place[] {
 export const captionOf = (p: Place): string => p.name;
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { [M]: 'montgisard', [H]: 'horns-of-hattin', [J]: 'tower-of-david', [A]: 'arsuf' };
+const FACE: Record<string, string> = { [M]: 'montgisard', [H]: 'horns-of-hattin', [J]: 'tower-of-david', [K]: 'acre', [F]: 'jaffa', [A]: 'arsuf' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);

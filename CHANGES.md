@@ -2,6 +2,15 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.61.0
+
+- **New battle: Jaffa, 1192.** Saladin has ridden all night to catch King Richard in his tent. Richard has a line of men on their knees behind a row of tent pegs, and about a dozen horses.
+- **The two campaigns of the Crusades are complete**, with six battles from Montgisard to Jaffa.
+
+## 2.60.0
+
+- **New battle: Acre, 1189.** King Guy is besieging Acre, and Saladin is besieging King Guy. Each has to take the other's camp, and the garrison of the city has a gate behind the Crusaders.
+
 ## 2.59.0
 
 - **New battle: Jerusalem, 1187.** Balian of Ibelin holds the city with fourteen knights and its bakers, butchers and smiths. Saladin has miners at the northeast corner of the wall, and everybody else behind them.

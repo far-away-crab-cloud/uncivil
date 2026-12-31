@@ -31,15 +31,29 @@ const JERUSALEM: Record<string, number> = {
   s_mamluks1: 1500, s_afdal: 1500, s_volunteers: 2000, s_guard: 1000, s_drums: 200, s_adil: 1500, s_foot5: 2000, s_foot6: 1500,
 };
 
+const ACRE: Record<string, number> = {
+  c_templars: 200, c_landgrave: 250, c_germans: 2500, c_pisans: 1500, c_king: 200, c_gospels: 200, c_conrad: 250, c_andrew: 300, c_foot1: 3000, c_foot2: 2500, c_bows1: 1500, c_hospital: 150, c_avesnes: 250, c_danes: 3000,
+  c_bows2: 1200, c_geoffrey: 200, c_pilgrims: 2500,
+  s_taqi: 1200, s_qaimaz: 1000, s_turk1: 1500, s_nablus: 800, s_diyarbakr: 1200, s_mosul: 1000, s_afdal: 1000, s_isa: 800, s_guard: 800, s_drums: 200, s_bow1: 1000, s_servants: 1000, s_mashtub: 1200, s_sinjar: 1200,
+  s_gokbori: 1200, s_turk2: 1500, s_asadiya: 800, s_wall1: 1000, s_qaraqush: 1500, s_haija: 600, s_garrison: 800,
+};
+
+const JAFFA: Record<string, number> = {
+  c_line1: 200, c_line2: 200, c_line3: 200, c_henry: 25, c_leicester: 25, c_bows1: 200, c_bows2: 200, c_bows3: 200, c_king: 12, c_banner: 30, c_town: 300, c_sailors1: 400, c_sailors2: 300,
+  s_janah: 500, s_mamluks1: 600, s_mamluks2: 600, s_mamluks3: 600, s_zahir: 600, s_turk1: 500, s_turk2: 500, s_turk3: 500, s_turk4: 500, s_kurds1: 400, s_kurds2: 500, s_aleppo: 600, s_raiders: 400, s_guard: 500, s_drums: 100,
+};
+
 const rough = (men: number): Men => ({ men, least: men, most: men, rough: true });
 export const MEN_IN: Record<string, Map<string, Men>> = Object.fromEntries(
-  Object.entries({ 'montgisard-1177': MONTGISARD, 'hattin-1187': HATTIN, 'jerusalem-1187': JERUSALEM, 'arsuf-1191': ARSUF }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
+  Object.entries({ 'montgisard-1177': MONTGISARD, 'hattin-1187': HATTIN, 'jerusalem-1187': JERUSALEM, 'acre-1189': ACRE, 'arsuf-1191': ARSUF, 'jaffa-1192': JAFFA }).map(([battle, men]) => [battle, new Map(Object.entries(men).map(([id, n]) => [id, rough(n)]))]),
 );
 
 const TOTALS: Record<string, Record<Side, [number, number]>> = {
   'montgisard-1177': { crusader: [2900, 4500], ayyubid: [15000, 26000] },
   'hattin-1187': { crusader: [16000, 20000], ayyubid: [20000, 40000] },
   'jerusalem-1187': { crusader: [3000, 8000], ayyubid: [18000, 25000] },
+  'acre-1189': { crusader: [15000, 25000], ayyubid: [18000, 28000] },
+  'jaffa-1192': { crusader: [2000, 3000], ayyubid: [6500, 9000] },
   'arsuf-1191': { crusader: [11000, 25000], ayyubid: [25000, 35000] },
 };
 export const TOTAL_IN = Object.keys(TOTALS);

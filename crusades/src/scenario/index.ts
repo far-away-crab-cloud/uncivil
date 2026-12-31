@@ -2,11 +2,13 @@
 import type { Scenario, Side } from '@core/engine/types';
 import { dressed } from '@core/war/peoples';
 import { ARSUF } from './arsuf';
+import { ACRE } from './acre';
 import { HATTIN } from './hattin';
+import { JAFFA } from './jaffa';
 import { JERUSALEM } from './jerusalem';
 import { MONTGISARD } from './montgisard';
 
-export const BATTLES: Scenario[] = [MONTGISARD, HATTIN, JERUSALEM, ARSUF].map(dressed);
+export const BATTLES: Scenario[] = [MONTGISARD, HATTIN, JERUSALEM, ACRE, ARSUF, JAFFA].map(dressed);
 
 export const findBattle = (id: string): Scenario | undefined => BATTLES.find((b) => b.id === id);
 
@@ -29,6 +31,18 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       "Three months after Hattin there is almost nothing left of the kingdom. King Guy is a prisoner. Acre, Jaffa and Ascalon have opened their gates, and Tyre is holding out by the sea. Everybody who could walk has fled to Jerusalem, where there are more people than houses, and hardly a man who has ever held a sword. Balian of Ibelin got away from Hattin. Saladin let him through to fetch his family. When the people saw him in the street, they would not let him leave.",
     ayyubid:
       "In three months Saladin has taken nearly every town between Egypt and Tripoli, most of them without a fight. Now he has come to Jerusalem, which the Crusaders took in 1099. He offered to spare everybody if the gates were opened. They answered that they would rather die in it. The whole Muslim world has its eyes on him, and half of its scholars have come to his camp to watch.",
+  },
+  [ACRE.id]: {
+    crusader:
+      "Saladin has let King Guy go. Guy had nowhere to go to: Conrad of Montferrat holds Tyre, the last town that is left, and will not open the gate to him. So in August 1189 the king without a kingdom marched to Acre with a few hundred knights and sat down in front of a city with twice as many men in it. Everybody thought that he had gone mad. Then the ships began to come: Danes, Frisians, Flemings, Germans, French. Now he has an army, and Saladin has come to see to it.",
+    ayyubid:
+      "Saladin has Jerusalem, and the war should be over. But he let King Guy go, and Guy has sat down in front of Acre with every knight who can pay for a ship. The Pope has called for a new crusade. The Emperor of the Germans is on his way by land, and the kings of France and England have sworn to come by sea. If the camp in front of Acre is still there when they arrive, there will be no getting rid of it.",
+  },
+  [JAFFA.id]: {
+    crusader:
+      "Since Arsuf Richard has twice been within a day's march of Jerusalem, and has twice turned around, because he could have taken it but not kept it. He was in Acre, packing to go home, when Saladin fell on Jaffa. He put to sea the same evening with whatever ships there were. Four days later he has the town back, and a few hundred men. His real army is coming by land, and is held up. Saladin's is not.",
+    ayyubid:
+      "Saladin has been at war for five years without a rest. His emirs want to go home, his treasury is empty, and he is ill. When Richard went off to Acre he saw a last chance, and took the town of Jaffa in five days. Then his soldiers began to plunder and would not listen to anybody, and Richard came in from the sea. But now there is news from the scouts. The king is outside the walls, in a tent, with a handful of men, and has hardly any horses.",
   },
   [ARSUF.id]: {
     crusader:

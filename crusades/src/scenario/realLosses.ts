@@ -35,6 +35,28 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Baha ad-Din was told that there were 60,000 people in the city, and that 3,000 Muslim prisoners were let out of it. The ransoms came to 220,000 dinars. Saladin gave them all away.',
   },
+  'acre-1189': {
+    strength: {
+      crusader: { text: 'not known; Baha ad-Din says 32,000 in all by then, and modern estimates are lower', men: 20000 },
+      ayyubid: { text: 'not known; perhaps as many, and a few thousand in the city', men: 22000 },
+    },
+    losses: {
+      crusader: { total: '1,500 by the Itinerary, 4,000 to 7,000 by Baha ad-Din' },
+      ayyubid: { total: '150 "unknown youths", and a few well-known men, by Baha ad-Din; probably more' },
+    },
+    note: 'The whole siege, from August 1189 to July 1191, cost the Crusaders tens of thousands, most of them by hunger and fever.',
+  },
+  'jaffa-1192': {
+    strength: {
+      crusader: { text: 'about 55 knights, some 2,000 on foot, and at most 15 horses', men: 2100 },
+      ayyubid: { text: 'about 7,000 horsemen', men: 7000 },
+    },
+    losses: {
+      crusader: { total: 'few; the Itinerary says one or two' },
+      ayyubid: { total: '700 men and 1,500 horses by the Itinerary, which is likely too many' },
+    },
+    note: 'Baha ad-Din was away for the fighting, and was told that Richard had between nine and seventeen horsemen. He wrote both down.',
+  },
   'arsuf-1191': {
     strength: {
       crusader: { text: '11,000 to 25,000 by modern estimates, about 1,200 of them knights', men: 20000 },
