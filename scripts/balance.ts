@@ -3,7 +3,7 @@
 //   npm run balance -- 200 all            -> of every battle in the game
 //   npm run balance -- 60 shiloh,corinth  -> 60 games of these, by the start of their ids
 //   npm run balance:ancient               -> the same for the ancient battles
-//   npm run balance:crusades              -> the same for the Crusades
+//   npm run balance:crusades              -> the same for the Crusades, and balance:sengoku for Japan
 //   npm run balance:napoleon              -> the same for Napoleon's
 //   --jobs=3      processes at a time, at low priority
 //   --every=120   seconds between two reports of how far it has got

@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.68.0
+
+- **A new era: Japan's Warring States.** Its first battle is Okehazama, 1560. Oda Nobunaga has 2,000 men and a cloudburst, and Imagawa Yoshimoto has a hill, 25,000 men somewhere, and a good lunch. If Yoshimoto is killed, his army goes home.
+- **Two campaigns begin with it,** one for the three men who put Japan together again, and one for the lords who stood in their way. More battles follow, as far as Sekigahara.
+- **Generals led by the computer go in at once** when much of the enemy's army is caught off guard, where they used to wait or try to tempt it out.
+- **New units:** ashigaru with spears, bows and matchlocks, samurai on foot or on horses, the household guard, and great standards.
+
 ## 2.67.2
 
 - **Every battle of a campaign is on its map from the start,** with those still to come in gray. The option Show all campaign battles is gone.

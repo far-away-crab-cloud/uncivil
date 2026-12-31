@@ -45,6 +45,8 @@ Every line, jokes included, has to make sense to somebody who has never heard of
   "Et tu, crouton?"), makes speeches, moves motions, counts the votes himself, and minds the toga above all.
   That of the Crusades is a king and a knight by its own account, Richard the Lionclaw: it holds everybody for ransom, sends the bill, sings its own songs
   badly and expects to be asked for more, and is chivalrous until somebody is watching.
+  Japan's is the heikegani, the crab whose shell looks like an angry samurai, as a warlord: Oda Nobunipper wants all sixty-six provinces, preferably fried, announces its
+  ancestors before it eats anybody, writes poems of seventeen syllables, and minds being called a crab stick. Nothing about anybody's faith, and nothing about seppuku.
   Neither ancient one mentions muskets, the red one never mentions phalanxes, and only the bronze one has heels to brag of.
 - **Memes, bent to the crab:** he gets them slightly wrong and says them with total conviction: "I have a fever, and the
   only cure is MORE CRAB", "I have the LOW ground", "All your brigade are belong to crab".

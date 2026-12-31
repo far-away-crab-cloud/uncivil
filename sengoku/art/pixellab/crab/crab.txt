@@ -1,0 +1,12 @@
+Crab in a horned helmet
+=======================
+
+Made with PixelLab (edit_image) from the red crab's three pictures, uncivil/src/assets/crab: the same poses in the same places, so that the
+engine can show either. In use as sengoku/src/assets/crab/*.png.
+
+What was asked for, in short: the same crab as a samurai lord, with a black helmet with golden horns, plates laced with red on its arms, and the face of an
+angry warrior, as the shells of the heikegani crabs of the Inland Sea have.
+
+  poses.png     384x256, four frames of 192x128: standing, scuttling, striking, hurt
+  portrait.png  256x256, for the speech box
+  laser.png     256x256, charging its laser eyes

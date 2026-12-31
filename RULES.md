@@ -1,6 +1,6 @@
 # Rules of play
 
-The rules of (Un)Civilization, set out as for a tabletop game. What holds in every battle comes first, then what belongs to the Civil War, to the ancient eras, to Napoleon's wars and to the Crusades.
+The rules of (Un)Civilization, set out as for a tabletop game. What holds in every battle comes first, then what belongs to the Civil War, to the ancient eras, to Napoleon's wars, to the Crusades and to Japan's Warring States.
 
 **This is the place to change a rule.** Edit it here, then ask a Claude Code session to bring the game in line: an edit does not change the game by itself. Tests compare every table, and the numbers in the text, with the code, and name whatever differs. A rule changed in the code is changed here in the same commit. How that works is at [the end](#changing-a-rule).
 
@@ -11,7 +11,8 @@ Contents:
 - **The ancient eras:** [19. The ancient units](#19-the-ancient-units) · [20. Ancient sieges](#20-ancient-sieges) · [21. Ancient damage](#21-ancient-damage) · [22. The ancient ground](#22-the-ancient-ground) · [23. The ancient commanders](#23-the-ancient-commanders) · [24. The ancient battles](#24-the-ancient-battles)
 - **Napoleon's wars:** [25. The Napoleonic units](#25-the-napoleonic-units) · [26. Napoleonic damage](#26-napoleonic-damage) · [27. The Napoleonic ground](#27-the-napoleonic-ground) · [28. The Napoleonic commanders](#28-the-napoleonic-commanders) · [29. The Napoleonic battles](#29-the-napoleonic-battles)
 - **The Crusades:** [30. The units of the Crusades](#30-the-units-of-the-crusades) · [31. Damage in the Crusades](#31-damage-in-the-crusades) · [32. The ground of the Crusades](#32-the-ground-of-the-crusades) · [33. The commanders of the Crusades](#33-the-commanders-of-the-crusades) · [34. The battles of the Crusades](#34-the-battles-of-the-crusades)
-- **The rest:** [35. The giant enemy crab](#35-the-giant-enemy-crab)
+- **Japan's Warring States:** [35. The units of Japan](#35-the-units-of-japan) · [36. Damage in Japan](#36-damage-in-japan) · [37. The ground of Japan](#37-the-ground-of-japan) · [38. The commanders of Japan](#38-the-commanders-of-japan) · [39. The battles of Japan](#39-the-battles-of-japan)
+- **The rest:** [40. The giant enemy crab](#40-the-giant-enemy-crab)
 
 # The rules of every battle
 
@@ -39,7 +40,7 @@ Chapters 1 to 13 hold in every era. Their examples are mostly from the Civil War
 
 ## 3. The units
 
-Each game has units of its own, with a table of what they can do: [the Civil War's](#14-the-brigades-guns-and-ships), [the ancient ones](#19-the-ancient-units), [Napoleon's](#25-the-napoleonic-units) and [those of the Crusades](#30-the-units-of-the-crusades). The columns mean the same in all of them.
+Each game has units of its own, with a table of what they can do: [the Civil War's](#14-the-brigades-guns-and-ships), [the ancient ones](#19-the-ancient-units), [Napoleon's](#25-the-napoleonic-units), [those of the Crusades](#30-the-units-of-the-crusades) and [those of Japan](#35-the-units-of-japan). The columns mean the same in all of them.
 
 Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale)); – is a unit that makes no nerve checks. A ship has a Nerve only for [firing back](#firing-back).
 
@@ -53,7 +54,7 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 3. Units on land cross a creek or deep water only by a bridge or a ford. At Williamsport the river falls during the battle, and a part of it becomes a ford. There is a ferry too, out in the river: a Confederate unit that ends its move at its landing goes over and off the map, and then the ferry is away until it has come back. It does not take engineers. Those have to build the landing first. Ships keep to deep water.
 4. Where there is a current, a step against it costs a ship 1 more.
 5. A ship that is aground or at anchor can fire, but not move.
-6. What each kind of ground costs and gives is in a table for each game: [the Civil War's](#terrain-table), [the ancient one](#ancient-terrain-table), [Napoleon's](#27-the-napoleonic-ground) and [that of the Crusades](#32-the-ground-of-the-crusades).
+6. What each kind of ground costs and gives is in a table for each game: [the Civil War's](#terrain-table), [the ancient one](#ancient-terrain-table), [Napoleon's](#27-the-napoleonic-ground), [that of the Crusades](#32-the-ground-of-the-crusades) and [that of Japan](#37-the-ground-of-japan).
 
 ## 5. Combat
 
@@ -121,7 +122,7 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 5. Routed, a veteran rallies sooner and a green unit later ([morale](#morale)).
 6. In a campaign with veteran brigades, a unit gets better from battle to battle ([campaigns](#12-campaigns)).
 
-Who they are: [the Civil War](#green-and-veteran-units), [the ancient battles](#green-and-veteran-units-of-the-ancient-battles), [the Napoleonic ones](#green-and-veteran-units-of-the-napoleonic-battles) and [the Crusades](#green-and-veteran-units-of-the-crusades).
+Who they are: [the Civil War](#green-and-veteran-units), [the ancient battles](#green-and-veteran-units-of-the-ancient-battles), [the Napoleonic ones](#green-and-veteran-units-of-the-napoleonic-battles), [the Crusades](#green-and-veteran-units-of-the-crusades) and [Japan](#green-and-veteran-units-of-japan).
 
 ### Facing
 
@@ -188,7 +189,7 @@ damage = (base damage - armor) × (1 - toughness / 10) × class multiplier
 ```
 
 - **Base damage** is the attacker's **melee** damage against a unit in the next tile, and its **ranged** damage against one 2 tiles away or more. That is the only difference between the two. Artillery, mortars and ships have only the one kind, and use it at any range they reach.
-- **Armor** is what the target wears and carries. It is taken off every hit, so it stops much of a weak blow and little of a strong one. What gets past it is never less than 1. It goes from 0 to 10. In the Civil War nobody on land has any, and only the ironclads have 10. The [ancient units](#ancient-damage-armor-and-toughness) and [those of the Crusades](#damage-armor-and-toughness-in-the-crusades) go from 0 to 4.
+- **Armor** is what the target wears and carries. It is taken off every hit, so it stops much of a weak blow and little of a strong one. What gets past it is never less than 1. It goes from 0 to 10. In the Civil War nobody on land has any, and only the ironclads have 10. The [ancient units](#ancient-damage-armor-and-toughness), [those of the Crusades](#damage-armor-and-toughness-in-the-crusades) and [those of Japan](#damage-armor-and-toughness-in-japan) go from 0 to 4.
 - **Toughness** is the target's too. Each point of toughness takes 10% off what gets through. The least is 1.
 - **Class multiplier:** some units do more or less to a class of unit. Foot against foot has none. Where it holds for only one of the two ways to fight, the table says which.
 - **Power** is how much of its damage the attacker still does. It goes down in steps of 20% as the attacker loses health: 100% with 9 or 10 health on its card, 80% with 7 or 8, 60% with 5 or 6, 40% with 3 or 4, and 20% with 1 or 2. The damage on a unit's card in a battle has power counted already; the base damage is the full number, from [the table](#damage-armor-and-toughness). The target's own health makes no difference.
@@ -203,7 +204,7 @@ The game works with fractions all the way, and rounds once, at the end, to a who
 
 ### The factors
 
-Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuirassiers and the horse of the Crusades have other numbers for their charge, and a few factors belong to ancient units alone: the ancient ones are in [Ancient factors](#ancient-factors), the others' in [chapter 25](#25-the-napoleonic-units) and [chapter 30](#30-the-units-of-the-crusades).
+Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuirassiers and the horse of the Crusades and of Japan have other numbers for their charge, and a few factors belong to ancient units alone: the ancient ones are in [Ancient factors](#ancient-factors), the others' in [chapter 25](#25-the-napoleonic-units), [chapter 30](#30-the-units-of-the-crusades) and [chapter 35](#35-the-units-of-japan).
 
 | Factor | When | Number |
 | --- | --- | --- |
@@ -250,7 +251,7 @@ Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuiras
 
 ## 7. What only some units can do
 
-These rules are for kinds of unit, and of ground, that only some battles have. The ancient eras have the first eight, the Crusades the two after them, and Napoleon's wars the last. The Civil War has none. The table of [the ancient units](#19-the-ancient-units) says who has which.
+These rules are for kinds of unit, and of ground, that only some battles have. The ancient eras have the first eight, the Crusades the two after them, and Napoleon's wars the last. The Civil War has none, and Japan has only the great standard of the ancient ones. The table of [the ancient units](#19-the-ancient-units) says who has which.
 
 1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
 2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.
@@ -1540,11 +1541,112 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Arsuf | Richard's Household Knights (+1); Taqi al-Din's Yellow Banners (+1); The Sultan's Guard (+1); Royal Mamluks (+1) | – |
 | Jaffa | Sergeants of the Left (+1); Count Henry's Knights (+1); Sergeants of the Center (+1); Leicester's Knights (+1); Sergeants of the Right (+1); Genoese, First (+1); Everybody with a Horse (+1); The Sultan's Guard (+1) | Al-Janah's Horsemen (−1); Royal Mamluks, Second (−1); Horsemen of Egypt (−1); Kurds on Foot (−1); More Kurds on Foot (−1) |
 
+# Japan's Warring States
+
+The units, the ground, the commanders and the battles of Japan's Warring States.
+
+## 35. The units of Japan
+
+| Unit | Move | Range | Moves and attacks | Takes objectives | Nerve |
+| --- | --- | --- | --- | --- | --- |
+| Ashigaru Spearmen (Spear) | 4 | 1 | yes | yes | 5 |
+| Ashigaru Archers (Bow) | 4 | 1–3 | no | no | 5 |
+| Matchlock Gunners (Gun) | 4 | 1–2 | yes | no | 5 |
+| Samurai on Foot (Sam) | 4 | 1 | yes | yes | 7 |
+| Mounted Samurai (SamH) | 6 | 1 | yes | no | 7 |
+| Household Guard (Guard) | 4 | 1 | yes | yes | 9 |
+| Great Standard (Std) | 4 | 1 | yes | no | 8 |
+
+- **Samurai** can mount and dismount, as knights do. On foot they take objectives, and on a horse they do not.
+- **Charge.** Mounted samurai do 25% more damage when they come from 2 tiles away or more over open ground.
+- **Matchlocks** are fired on the move and in one turn with it. A wet day makes them and the bows weaker, and nothing else: a spear is as sharp in the rain.
+- **The great standard** gives a friendly unit on one of the 4 tiles beside it 2 more Nerve, in place of the 1 more for any other friend beside it. It takes no objectives.
+
+## 36. Damage in Japan
+
+The equation, and what each part of it is, are in [chapter 5](#damage). These are the numbers for it.
+
+### Damage, armor and toughness in Japan
+
+| Unit | Class | Melee | Ranged | Armor | Toughness | Its damage to others |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ashigaru Spearmen | foot | 18 | – | 2 | 2 | horse ×1.3 |
+| Ashigaru Archers | light troops | 9 | 13 | 1 | 1 | – |
+| Matchlock Gunners | light troops | 9 | 20 | 1 | 1 | – |
+| Samurai on Foot | foot | 22 | – | 3 | 2 | – |
+| Mounted Samurai | horse | 21 | – | 3 | 2 | a charge +25% |
+| Household Guard | foot | 23 | – | 4 | 2 | – |
+| Great Standard | foot | 14 | – | 3 | 3 | – |
+
+### Damage table of Japan: melee
+
+| Attacker | Spear | Bow | Gun | Sam | SamH | Guard | Std |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ashigaru Spearmen | 13 | 15 | 15 | 12 | 16 | 11 | 11 |
+| Ashigaru Archers | 6 | 7 | 7 | 5 | 5 | 4 | 4 |
+| Matchlock Gunners | 6 | 7 | 7 | 5 | 5 | 4 | 4 |
+| Samurai on Foot | 16 | 19 | 19 | 15 | 15 | 14 | 13 |
+| Mounted Samurai | 15 | 18 | 18 | 14 | 14 | 14 | 13 |
+| Household Guard | 17 | 20 | 20 | 16 | 16 | 15 | 14 |
+| Great Standard | 10 | 12 | 12 | 9 | 9 | 8 | 8 |
+
+### Damage table of Japan: ranged
+
+| Attacker | Spear | Bow | Gun | Sam | SamH | Guard | Std |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ashigaru Archers | 9 | 11 | 11 | 8 | 8 | 7 | 7 |
+| Matchlock Gunners | 14 | 17 | 17 | 14 | 14 | 13 | 12 |
+
+## 37. The ground of Japan
+
+The number is what a tile costs to enter, and – means that the unit cannot go there. Each ★ takes 10% off a hit on a unit there.
+
+| Terrain | Cover | Nerve | Spear, Bow, Gun, Sam, Guard, Std | SamH |
+| --- | --- | --- | --- | --- |
+| Grass | – | – | 1 | 1 |
+| Road | – | – | 1 | 1 |
+| Pine woods | ★★ | – | 1 | 3 |
+| Hill | ★★ | – | 2 | 2 |
+| River | – | – | – | – |
+| Bridge | – | – | 1 | 1 |
+| Village | ★★ | +1 | 1 | 1 |
+| Palisade | ★★★ | – | 1 | 2 |
+| Rice paddy | – | – | 2 | 3 |
+| Objective | ★★ | – | 1 | 1 |
+
+## 38. The commanders of Japan
+
+A commander's units have more Nerve while the commander is on the field ([chapter 8](#8-commanders)). Some have an advantage of their own:
+
+| Commander | Known for | Their units | At |
+| --- | --- | --- | --- |
+| Oda Nobunaga | Straight up the hill | +15% damage dealt | Okehazama |
+| Mori Yoshinari | First through the gate | +15% damage dealt | Okehazama |
+| Sassa Narimasa | For his brother | +15% damage dealt | Okehazama |
+| Maeda Toshiie | Wants his job back | +15% damage dealt | Okehazama |
+| Ii Naomori | Holds the road | -15% damage taken | Okehazama |
+| Matsui Munenobu | Will not leave | -15% damage taken | Okehazama |
+| Okabe Motonobu | Does not hand over castles | -15% damage taken | Okehazama |
+
+## 39. The battles of Japan
+
+| Battle | First | Turns | Time runs out | Goals | Breaks below |
+| --- | --- | --- | --- | --- | --- |
+| Okehazama | Oda | 12 | Imagawa | Oda: take Yoshimoto's Camp; Imagawa: take Nakajima Fort | Oda 20%, Imagawa 20% |
+
+**Okehazama.** The battle is over at once if Yoshimoto's Household, which he leads himself, is destroyed. All of his army is at lunch, but for the samurai of Ii Naomori and Matsui Munenobu and the garrison of Narumi Castle: it loses turns 1 and 2, and does not strike back until the end of turn 4. There is a thunderstorm on turns 2 and 3. Two more units come to the Imagawa from the south on turn 8.
+
+### Green and veteran units of Japan
+
+| Battle | Veterans | Green |
+| --- | --- | --- |
+| Okehazama | Nobunaga's Horse Guards (+1); Nobunaga's Foot Guards (+1); The Uninvited (+1) | Spears of Iinoya (−1); Archers of the Van (−1); Gunners of the Van (−1); Men of Kuno (−1); Men of Yui (−1); Men of Kanbara (−1); Archers of Sunpu (−1) |
+
 # The rest
 
 For whoever has read this far.
 
-## 35. The giant enemy crab
+## 40. The giant enemy crab
 
 Only for whoever presses Get crabby. While it lives the war waits: the armies cannot attack each other, objectives cannot be taken, and its turns do not count toward the last one. It has 1000 health, and it is not small, it is just simply far away.
 
@@ -1552,7 +1654,7 @@ Only for whoever presses Get crabby. While it lives the war waits: the armies ca
 
 For whoever makes the game follow this file:
 
-1. Run `npx vitest run tests/rulebook.test.ts`, and for the ancient tables `SETTING=macedon npx vitest run macedon/tests/rulebook.test.ts`, and for Napoleon's `npx vitest run --project game napoleon/tests/rulebook.test.ts`, and for the Crusades the same with `crusades`. They list every table cell and number that differs from the code, and with `UPDATE_RULES=1` they write the tables anew from the code. For the text, see what changed with `git diff RULES.md`, or `git log -p RULES.md` if it was committed already.
-2. Change the code: units, damage and terrain are in `uncivil/src/units.ts`, `macedon/src/units.ts`, `napoleon/src/units.ts` and `crusades/src/units.ts`, the rest in `src/engine/`, and a battle's own numbers in its file in `scenario/` beside those.
+1. Run `npx vitest run tests/rulebook.test.ts`, and for the ancient tables `SETTING=macedon npx vitest run macedon/tests/rulebook.test.ts`, and for Napoleon's `npx vitest run --project game napoleon/tests/rulebook.test.ts`, and for the Crusades and Japan the same with `crusades` and `sengoku`. They list every table cell and number that differs from the code, and with `UPDATE_RULES=1` they write the tables anew from the code. For the text, see what changed with `git diff RULES.md`, or `git log -p RULES.md` if it was committed already.
+2. Change the code: units, damage and terrain are in `uncivil/src/units.ts`, `macedon/src/units.ts`, `napoleon/src/units.ts`, `crusades/src/units.ts` and `sengoku/src/units.ts`, the rest in `src/engine/`, and a battle's own numbers in its file in `scenario/` beside those.
 3. Change what else tells of it: the help in the game, the README, the tutorial, and CHANGES.md if it is major. The site's page How to play (`/rules/`) is made from this file, all but the battles and the crab, each time the site is built (`scripts/site.ts`), so it follows by itself; only its first steps, at the top of the page, are written there by hand. The page of the ancient game has chapter 7 and the ancient part. A sentence with a new number also stands in `tests/rulebook.ts`.
 4. Measure the balance if it could tip battles ([BALANCE.md](BALANCE.md), [LEVELS.md](LEVELS.md)), and say so if it does.

@@ -1,5 +1,6 @@
 import * as ancient from '../../../macedon/src/ui/paperLook';
 import * as crusades from '../../../crusades/src/ui/paperLook';
+import * as sengoku from '../../../sengoku/src/ui/paperLook';
 import * as napoleon from '../../../napoleon/src/ui/paperLook';
 import * as civil from '../../../uncivil/src/ui/paperLook';
 import { onEra } from '@core/engine/sides';
@@ -14,11 +15,11 @@ const SHELF = {
   none: 'No dispatch fits that.',
   back: 'Back to the dispatches',
 };
-const LOOKS = [ancient.PAPER_LOOK, crusades.PAPER_LOOK, napoleon.PAPER_LOOK, civil.PAPER_LOOK].map((look): PaperLook => ({ ...look, ...SHELF }));
+const LOOKS = [ancient.PAPER_LOOK, crusades.PAPER_LOOK, sengoku.PAPER_LOOK, napoleon.PAPER_LOOK, civil.PAPER_LOOK].map((look): PaperLook => ({ ...look, ...SHELF }));
 
-/** The news of the ancients is read out by a herald, that of the Crusades is in a chronicle, that of Napoleon's wars is in his bulletins, that of the Civil War is in the papers. */
-export let PAPER_LOOK: PaperLook = ofEra(LOOKS[0], LOOKS[1], LOOKS[2], LOOKS[3]);
+/** The news of the ancients is read out by a herald, that of the Crusades is in a chronicle, that of Japan is brought by a runner, that of Napoleon's wars is in his bulletins, that of the Civil War is in the papers. */
+export let PAPER_LOOK: PaperLook = ofEra(LOOKS[0], LOOKS[1], LOOKS[2], LOOKS[3], LOOKS[4]);
 onEra(() => {
-  PAPER_LOOK = ofEra(LOOKS[0], LOOKS[1], LOOKS[2], LOOKS[3]);
+  PAPER_LOOK = ofEra(LOOKS[0], LOOKS[1], LOOKS[2], LOOKS[3], LOOKS[4]);
 });
-export const lookFor = (side: string): PaperLook => treeOf(side, LOOKS[0], LOOKS[1], LOOKS[2], LOOKS[3]);
+export const lookFor = (side: string): PaperLook => treeOf(side, LOOKS[0], LOOKS[1], LOOKS[2], LOOKS[3], LOOKS[4]);

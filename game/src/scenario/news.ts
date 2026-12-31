@@ -1,5 +1,6 @@
 import * as ancient from '../../../macedon/src/scenario/news';
 import * as crusades from '../../../crusades/src/scenario/news';
+import * as sengoku from '../../../sengoku/src/scenario/news';
 import * as napoleon from '../../../napoleon/src/scenario/news';
 import * as civil from '../../../uncivil/src/scenario/news';
 
@@ -11,4 +12,4 @@ const JOINED = {
 };
 
 /** What is new, latest first; what two of them have is told once. */
-export const NEWS: typeof civil.NEWS = [...crusades.NEWS, ...napoleon.NEWS, JOINED, ...civil.NEWS, ...ancient.NEWS.filter((n) => !civil.NEWS.some((c) => c.id === n.id))];
+export const NEWS: typeof civil.NEWS = [...sengoku.NEWS, ...crusades.NEWS, ...napoleon.NEWS, JOINED, ...civil.NEWS, ...ancient.NEWS.filter((n) => !civil.NEWS.some((c) => c.id === n.id))];

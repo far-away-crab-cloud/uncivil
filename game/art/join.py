@@ -1,5 +1,5 @@
 """Joins the sheets of pictures of the eras into one of each for the game of all eras, the ancient ones first: run it again after a
-sheet in macedon/src/assets, crusades/src/assets, napoleon/src/assets or uncivil/src/assets has changed. tests: game/tests/joined.test.ts.
+sheet in macedon/src/assets, crusades/src/assets, sengoku/src/assets, napoleon/src/assets or uncivil/src/assets has changed. tests: game/tests/joined.test.ts.
 
     python game/art/join.py
 """
@@ -9,7 +9,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'game/src/assets'
-TREES = [ROOT / f'{tree}/src/assets' for tree in ('macedon', 'crusades', 'napoleon', 'uncivil')]
+TREES = [ROOT / f'{tree}/src/assets' for tree in ('macedon', 'crusades', 'sengoku', 'napoleon', 'uncivil')]
 
 
 def each(name, civil=None):

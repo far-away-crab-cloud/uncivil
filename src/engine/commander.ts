@@ -17,7 +17,7 @@ import { worthOf } from './veterans';
 import { crabAlive } from './crab';
 import { can } from './kinds';
 import { mannerFor, type Way } from './manner';
-import { comingArrivals, coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan, previewArrival } from './rules';
+import { isUnready, comingArrivals, coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan, previewArrival } from './rules';
 import { otherSide } from './sides';
 import { giveWay } from './tenacity';
 import { guess } from './hunch';
@@ -348,6 +348,15 @@ function draw(now: GameState, side: Side, staff: Staff): Design {
   return design;
 }
 
+/** The share of his line that has to be caught off guard before a general drops everything and goes in. */
+const OFF_GUARD = 0.25;
+
+/** Whether so much of the enemy's line is not ready for an attack now that every turn of waiting, or of tempting him out, is a turn given away. */
+const offGuard = (state: GameState, side: Side): boolean => {
+  const line = state.units.filter((e) => e.side !== side && inLine(e));
+  return line.length > 0 && sum(line.filter((e) => isUnready(state, e))) >= sum(line) * OFF_GUARD;
+};
+
 function take(state: GameState, side: Side, staff: Staff, design: Design): void {
   const before = state.designs?.[side]?.plan === 'keep' ? undefined : state.designs?.[side];
   const manner = mannerOf(state, side);
@@ -441,9 +450,10 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
   const front = force[0]?.t ?? 0;
   const helped = strong < main.need && waited < Math.min(patience + HELP, Math.floor(left / 4)) && strong + sum(ours.filter((c) => c.turns <= HELP && c.turns + turnsTo(c.u, main.o) <= front + HELP + 1).map((c) => c.u)) >= main.need;
   const hurry = design.near && up >= holdersOf(state, side, main.o, turnsTo) && theirs.some((c) => c.turns + turnsTo(c.u, main.o) <= patience + 1);
-  design.go = last || (going && !drawnOff) || !main.need || hurry || up >= (helped ? main.need : Math.min(main.need, strong * 0.8)) || (!drawnOff && !helped && design.near && waited >= patience);
+  const now = offGuard(state, side);
+  design.go = last || now || (going && !drawnOff) || !main.need || hurry || up >= (helped ? main.need : Math.min(main.need, strong * 0.8)) || (!drawnOff && !helped && design.near && waited >= patience);
   design.sent = going && !drawnOff ? Math.max(before.sent, strong) : strong;
-  const picked = pickStrategy(state, side, design, main.o, force.map((x) => x.u), false, last);
+  const picked = pickStrategy(state, side, design, main.o, force.map((x) => x.u), false, last || now);
   if (manner.reserve && !last && !picked?.spares && strong > design.sent * 0.75) for (const { u } of force.slice(force.length - Math.floor(force.length * manner.reserve))) design.tasks[u.id].as = 'reserve';
 }
 

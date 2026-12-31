@@ -1525,6 +1525,15 @@ describe('Drawing the defenders off', () => {
     expect(orderLine(s, US, d, true)).not.toContain('draw the defenders off');
   });
 
+  it('is not for an enemy who is caught off guard: the army goes straight in', () => {
+    const lunch = (units: string[]) => design(army(13, { unready: { units, from: 1, until: 2, why: 'At lunch' } }));
+    const now = lunch(['g0', 'g1', 'g2']);
+    expect(now.go).toBe(true);
+    expect(now.strategy?.id).not.toBe('draw');
+    // one of five is no reason to hurry
+    expect(lunch(['g4']).strategy?.id).toBe('draw');
+  });
+
   it('goes in when they have left the place', () => {
     const s = army();
     design(s);
