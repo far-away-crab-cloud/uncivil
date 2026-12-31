@@ -179,7 +179,7 @@ export class Game {
    * It is fought by the plain rules, whatever the Options say, unless `rules` names some: `['evalbar']` for the bar of who is winning.
    */
   async fight(battle: string, mode: 'union' | 'confederate' | 'hotseat' | 'watch' = 'union', rules: string[] = []) {
-    await this.page.evaluate(([id, how, advanced]) => window.__game!.scene.getScenes(true)[0].scene.start('battle', { battle: id, mode: how, advanced }), [battle, mode, rules] as const);
+    await this.page.evaluate(([id, how, advanced]) => void window.__game!.scene.getScenes(true)[0].scene.start('battle', { battle: id, mode: how, advanced }), [battle, mode, rules] as const);
     await this.at('battle');
     await this.battle((b) => {
       b.state.rngState = b.recorder!.replay.seed = 12345;

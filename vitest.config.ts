@@ -28,7 +28,7 @@ const project = (setting: 'game' | 'uncivil' | 'macedon', include: string[], exc
 export default defineConfig({
   test: {
     projects: [
-      project('game', ['tests/**/*.test.ts', '{uncivil,macedon,napoleon,game}/tests/**/*.test.ts'], [...filesOf('tests'), ...filesOf('macedon/tests')]),
+      project('game', ['tests/**/*.test.ts', '{uncivil,macedon,crusades,napoleon,game}/tests/**/*.test.ts'], [...filesOf('tests'), ...filesOf('macedon/tests')]),
       project('uncivil', filesOf('tests')),
       project('macedon', filesOf('macedon/tests')),
     ],

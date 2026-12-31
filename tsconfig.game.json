@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "paths": { "@setting/*": ["./game/src/*", "./macedon/src/*", "./uncivil/src/*"], "@core/*": ["./src/*"] } },
-  "include": ["src", "napoleon", "game"]
+  "include": ["src", "crusades", "napoleon", "game"]
 }

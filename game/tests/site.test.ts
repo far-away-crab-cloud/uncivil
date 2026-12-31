@@ -20,7 +20,7 @@ const one = (html: string, find: RegExp) => [...html.matchAll(find)].map((m) => 
 const plain = (html: string) => html.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 const pageOf = (file: string) => plain(pages.find((p) => p.file === file)!.html);
 const seen = (html: string) => html.split(/<\/?(?:script|style)\b[^>]*>/i).filter((_, i) => i % 2 === 0).join(''); // every other piece is inside one
-const SIDES = ['macedon', 'against-macedon', 'french', 'against-napoleon', 'union', 'confederate'];
+const SIDES = ['macedon', 'against-macedon', 'crusader', 'saladin', 'french', 'against-napoleon', 'union', 'confederate'];
 
 describe('the pages of all eras', () => {
   it('has a page for each battle on offer, the oldest first, and one of each other kind', () => {
@@ -69,7 +69,7 @@ describe('the pages of all eras', () => {
 
   it('cuts every portrait and soldier out of a sheet of its own war, from inside it', () => {
     const sizes = new Map([...new Set(cuts.map((c) => c.from))].map((from) => [from, pngSize(readFileSync(from))!]));
-    expect(new Set([...sizes.keys()].map((from) => from.split('/')[0]))).toEqual(new Set(['macedon', 'napoleon', 'uncivil']));
+    expect(new Set([...sizes.keys()].map((from) => from.split('/')[0]))).toEqual(new Set(['macedon', 'crusades', 'napoleon', 'uncivil']));
     for (const c of cuts) expect(c.x >= 0 && c.y >= 0 && c.x + c.w <= sizes.get(c.from)!.width && c.y + c.h <= sizes.get(c.from)!.height, c.to).toBe(true);
     const made = [...copies, ...cuts].map((c) => c.to);
     expect(made.filter((to, i) => made.indexOf(to) !== i && !to.startsWith('places/'))).toEqual([]);
@@ -107,7 +107,7 @@ describe('the pages of all eras', () => {
     const chapters = one(pageOf('rules/index.html'), /<h3 id="[^"]*">(\d+)\. /g).map(Number);
     expect(chapters.length).toBeGreaterThan(18);
     expect(chapters).toEqual([...chapters].sort((a, b) => a - b));
-    for (const h of ['Terrain table', 'Ancient terrain table', 'Napoleonic damage table: melee']) expect(pageOf('rules/index.html')).toContain(`>${h}</h`);
+    for (const h of ['Terrain table', 'Ancient terrain table', 'Napoleonic damage table: melee', 'Damage table of the Crusades: melee']) expect(pageOf('rules/index.html')).toContain(`>${h}</h`);
   });
 
   it('is all in the sitemap', () => {

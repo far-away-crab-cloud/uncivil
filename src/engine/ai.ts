@@ -15,7 +15,9 @@ import { AROUND, calledTo, designOf, firesAt, holderAt, taskOf } from './command
 import { bends } from './strategies';
 import { FLANK, isPinned } from './strategies';
 import { inPersonWith } from './history';
-import { coverAt,
+import {
+  coverAt,
+  ridesBack,
   hasFallen,
   attackRange,
   canFireAt,
@@ -953,6 +955,34 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     const at = all && key(action.to.x, action.to.y);
     if (at && score > (all.get(at)?.score ?? -Infinity)) all.set(at, { action, score });
   };
+  /** What it is worth to stand on a tile when the enemy moves next: less where he can get at it. */
+  const danger = (tile: Point, stars = coverAt(state, tile.x, tile.y)): number => {
+    let at = 0;
+    if (shooter) {
+      // Guns and sharpshooters stay out of reach of enemy infantry and want targets next turn.
+      const adjEnemies = enemies.filter((e) => !UNIT_STATS[e.type].indirect && manhattan(e, tile) <= UNIT_STATS[e.type].move).length;
+      // but not in a fight to the end that has gone on far too long: a battery that fled out of reach of ships would never come back
+      // (a battery that has been told whom to fire at goes up to do it, with the foot beside it)
+      if (!overdue) at -= adjEnemies * (mark ? 0.5 : 2.5);
+      const inRange = enemies.some((e) => {
+        const d = manhattan(e, tile);
+        return d >= stats.minRange && d <= Math.max(blindFire(state, u)?.range ?? 0, stats.maxRange + (gainsHeight(u.type) && isHigh(terrainAt(state, tile.x, tile.y)) ? 1 : 0)) && canFireAt(state, u, tile, e);
+      });
+      if (inRange) at += 2;
+      // two batteries side by side cannot hit each other, and would stand there for good
+      if (overdue && enemies.some((e) => manhattan(e, tile) < stats.minRange)) at -= 20;
+    } else if (sharp && !can(u.type, 'builds') && !can(u.type, 'signals') && fights(u)) {
+      if (!deciding.some((o) => o.x === tile.x && o.y === tile.y)) at -= minds * exposure(view, tile);
+    } else {
+      // civilians keep well away from danger
+      // civilians, and engineers, who are too few to fight a line of battle
+      at -= threatAt(state, u, tile) * (can(u.type, 'builds') ? 2 : can(u.type, 'signals') || !fights(u) ? 3 : 0.4) * (1 - stars / 4);
+    }
+    return at;
+  };
+  // one that shoots and goes back is not where it shot from when he does
+  const rides = can(u.type, 'ridesOff');
+  const dangerHere = rides ? danger(u) : 0;
   for (const node of reach.values()) {
     const tile = { x: node.x, y: node.y };
     if (keepOff && tile.x === keepOff.x && tile.y === keepOff.y) continue;
@@ -989,26 +1019,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       }
     }
 
-    if (shooter) {
-      // Guns and sharpshooters stay out of reach of enemy infantry and want targets next turn.
-      const adjEnemies = enemies.filter((e) => !UNIT_STATS[e.type].indirect && manhattan(e, tile) <= UNIT_STATS[e.type].move).length;
-      // but not in a fight to the end that has gone on far too long: a battery that fled out of reach of ships would never come back
-      // (a battery that has been told whom to fire at goes up to do it, with the foot beside it)
-      if (!overdue) pos -= adjEnemies * (mark ? 0.5 : 2.5);
-      const inRange = enemies.some((e) => {
-        const d = manhattan(e, tile);
-        return d >= stats.minRange && d <= Math.max(blindFire(state, u)?.range ?? 0, stats.maxRange + (gainsHeight(u.type) && isHigh(terrainAt(state, tile.x, tile.y)) ? 1 : 0)) && canFireAt(state, u, tile, e);
-      });
-      if (inRange) pos += 2;
-      // two batteries side by side cannot hit each other, and would stand there for good
-      if (overdue && enemies.some((e) => manhattan(e, tile) < stats.minRange)) pos -= 20;
-    } else if (sharp && !can(u.type, 'builds') && !can(u.type, 'signals') && fights(u)) {
-      if (!deciding.some((o) => o.x === tile.x && o.y === tile.y)) pos -= minds * exposure(view, tile);
-    } else {
-      // civilians keep well away from danger
-      // civilians, and engineers, who are too few to fight a line of battle
-      pos -= threatAt(state, u, tile) * (can(u.type, 'builds') ? 2 : can(u.type, 'signals') || !fights(u) ? 3 : 0.4) * (1 - stars / 4);
-    }
+    const risk = danger(tile, stars);
+    pos += risk;
     if (pack.length) pos -= Math.max(0, Math.min(...pack.map((v) => manhattan(v, tile))) - FLANK.apart) * FLANK.straying;
     if (leads && !overdue) pos -= leaderAt(state, u, tile);
     // the unit its army cannot fight on without keeps out of what could be done to it next turn
@@ -1068,7 +1080,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       }
     }
     if (bestTarget) {
-      const s = pos + bestAttack + 1;
+      const returns = rides && ridesBack(state, u, tile, bestTarget, node.cost);
+      const s = (returns ? pos - risk + dangerHere - Math.max(0, (here - (field.get(key(tile.x, tile.y)) ?? 99)) * 1.5) : pos) + bestAttack + 1;
       offer(s, { unitId: u.id, to: tile, then: 'attack', targetId: bestTarget.id });
     }
 

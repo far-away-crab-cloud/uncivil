@@ -1,4 +1,5 @@
 import * as ancient from '../../../macedon/src/ui/unitPictures';
+import * as crusades from '../../../crusades/src/ui/unitPictures';
 import * as napoleon from '../../../napoleon/src/ui/unitPictures';
 import * as civil from '../../../uncivil/src/ui/unitPictures';
 import type * as Phaser from 'phaser';
@@ -13,9 +14,9 @@ export const COUNTER_TYPES: UnitType[] = civil.COUNTER_TYPES;
 export const SILHOUETTE_SHEET: { url: string; cell: number; height: number; widths: Record<UnitType, number> } = {
   ...civil.SILHOUETTE_SHEET,
   url: new URL('../assets/silhouettes.png', import.meta.url).href,
-  widths: { ...ancient.SILHOUETTE_SHEET.widths, ...napoleon.SILHOUETTE_WIDTHS, ...civil.SILHOUETTE_SHEET.widths },
+  widths: { ...ancient.SILHOUETTE_SHEET.widths, ...crusades.SILHOUETTE_WIDTHS, ...napoleon.SILHOUETTE_WIDTHS, ...civil.SILHOUETTE_SHEET.widths },
 };
 
-const its = (type: UnitType) => (type in ANCIENT ? ancient : type in napoleon.SILHOUETTE_WIDTHS ? napoleon : civil);
+const its = (type: UnitType) => (type in ANCIENT ? ancient : type in crusades.SILHOUETTE_WIDTHS ? crusades : type in napoleon.SILHOUETTE_WIDTHS ? napoleon : civil);
 export const drawCounterSymbol = (g: Phaser.GameObjects.Graphics, type: UnitType, fx: number, fy: number, fw: number, fh: number): void => its(type).drawCounterSymbol(g, type as never, fx, fy, fw, fh);
 export const drawStandIn = (g: Phaser.GameObjects.Graphics, type: UnitType, side: Side): number => its(type).drawStandIn(g, type as never, side as never);

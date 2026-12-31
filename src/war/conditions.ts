@@ -5,6 +5,7 @@ import { timeOf } from '../engine/clock';
 import type { GameState, Scenario } from '../engine/types';
 import { chances, hourOf, WEATHER, WEATHERS, warmth } from '../engine/weather';
 import { withClimate } from '@setting/scenario/climate';
+import { FIRE_CHANCE } from '@setting/units';
 
 const at = (sc: Scenario, turn: number) => ({ scenario: sc, turn }) as GameState;
 const list = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words.join());
@@ -42,7 +43,7 @@ export function conditions(plain: Scenario): string {
   if (wet) out.push(`${degrees}, and there may be heavy rain later in the battle.`); // the month's odds would say otherwise
   else out.push(`${sc.history ? `Usual for ${month}` : `The weather is that of ${month} around ${climate.city}`}: ${degrees}, ${list(likely.map((w) => `${WEATHER[w.weather].name.toLowerCase()} ${Math.round(w.chance * 100)}%`))}. It can change.`);
   if (sc.snow) out.push('Snow lies on the ground.');
-  if (sc.dryWoods) out.push('The woods are dry, and can catch fire.');
+  if (sc.dryWoods) out.push(sc.units.some((u) => FIRE_CHANCE[u.type]) ? 'The woods are dry, and can catch fire.' : 'The woods are dry.'); // where nobody has powder, nobody sets them on fire
   if (sc.startFires) out.push(`${sc.startFires.length > 1 ? 'Dry woods are' : 'Something is'} on fire already.`);
   return out.map(capital).join(' ');
 }

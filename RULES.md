@@ -1,6 +1,6 @@
 # Rules of play
 
-The rules of (Un)Civilization, set out as for a tabletop game. What holds in every battle comes first, then what belongs to the Civil War, to the ancient eras and to Napoleon's wars.
+The rules of (Un)Civilization, set out as for a tabletop game. What holds in every battle comes first, then what belongs to the Civil War, to the ancient eras, to Napoleon's wars and to the Crusades.
 
 **This is the place to change a rule.** Edit it here, then ask a Claude Code session to bring the game in line: an edit does not change the game by itself. Tests compare every table, and the numbers in the text, with the code, and name whatever differs. A rule changed in the code is changed here in the same commit. How that works is at [the end](#changing-a-rule).
 
@@ -10,7 +10,8 @@ Contents:
 - **The Civil War:** [14. The brigades, guns and ships](#14-the-brigades-guns-and-ships) · [15. The ground](#15-the-ground) · [16. Special units](#16-special-units) · [17. Famous commanders](#17-famous-commanders) · [18. The battles](#18-the-battles)
 - **The ancient eras:** [19. The ancient units](#19-the-ancient-units) · [20. Ancient sieges](#20-ancient-sieges) · [21. Ancient damage](#21-ancient-damage) · [22. The ancient ground](#22-the-ancient-ground) · [23. The ancient commanders](#23-the-ancient-commanders) · [24. The ancient battles](#24-the-ancient-battles)
 - **Napoleon's wars:** [25. The Napoleonic units](#25-the-napoleonic-units) · [26. Napoleonic damage](#26-napoleonic-damage) · [27. The Napoleonic ground](#27-the-napoleonic-ground) · [28. The Napoleonic commanders](#28-the-napoleonic-commanders) · [29. The Napoleonic battles](#29-the-napoleonic-battles)
-- **The rest:** [30. The giant enemy crab](#30-the-giant-enemy-crab)
+- **The Crusades:** [30. The units of the Crusades](#30-the-units-of-the-crusades) · [31. Damage in the Crusades](#31-damage-in-the-crusades) · [32. The ground of the Crusades](#32-the-ground-of-the-crusades) · [33. The commanders of the Crusades](#33-the-commanders-of-the-crusades) · [34. The battles of the Crusades](#34-the-battles-of-the-crusades)
+- **The rest:** [35. The giant enemy crab](#35-the-giant-enemy-crab)
 
 # The rules of every battle
 
@@ -38,7 +39,7 @@ Chapters 1 to 13 hold in every era. Their examples are mostly from the Civil War
 
 ## 3. The units
 
-Each game has units of its own, with a table of what they can do: [the Civil War's](#14-the-brigades-guns-and-ships), [the ancient ones](#19-the-ancient-units) and [Napoleon's](#25-the-napoleonic-units). The columns mean the same in all of them.
+Each game has units of its own, with a table of what they can do: [the Civil War's](#14-the-brigades-guns-and-ships), [the ancient ones](#19-the-ancient-units), [Napoleon's](#25-the-napoleonic-units) and [those of the Crusades](#30-the-units-of-the-crusades). The columns mean the same in all of them.
 
 Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale)); – is a unit that makes no nerve checks. A ship has a Nerve only for [firing back](#firing-back).
 
@@ -52,7 +53,7 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 3. Units on land cross a creek or deep water only by a bridge or a ford. At Williamsport the river falls during the battle, and a part of it becomes a ford. There is a ferry too, out in the river: a Confederate unit that ends its move at its landing goes over and off the map, and then the ferry is away until it has come back. It does not take engineers. Those have to build the landing first. Ships keep to deep water.
 4. Where there is a current, a step against it costs a ship 1 more.
 5. A ship that is aground or at anchor can fire, but not move.
-6. What each kind of ground costs and gives is in a table for each game: [the Civil War's](#terrain-table), [the ancient one](#ancient-terrain-table) and [Napoleon's](#27-the-napoleonic-ground).
+6. What each kind of ground costs and gives is in a table for each game: [the Civil War's](#terrain-table), [the ancient one](#ancient-terrain-table), [Napoleon's](#27-the-napoleonic-ground) and [that of the Crusades](#32-the-ground-of-the-crusades).
 
 ## 5. Combat
 
@@ -120,7 +121,7 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 5. Routed, a veteran rallies sooner and a green unit later ([morale](#morale)).
 6. In a campaign with veteran brigades, a unit gets better from battle to battle ([campaigns](#12-campaigns)).
 
-Who they are: [the Civil War](#green-and-veteran-units), [the ancient battles](#green-and-veteran-units-of-the-ancient-battles) and [the Napoleonic ones](#green-and-veteran-units-of-the-napoleonic-battles).
+Who they are: [the Civil War](#green-and-veteran-units), [the ancient battles](#green-and-veteran-units-of-the-ancient-battles), [the Napoleonic ones](#green-and-veteran-units-of-the-napoleonic-battles) and [the Crusades](#green-and-veteran-units-of-the-crusades).
 
 ### Facing
 
@@ -187,7 +188,7 @@ damage = (base damage - armor) × (1 - toughness / 10) × class multiplier
 ```
 
 - **Base damage** is the attacker's **melee** damage against a unit in the next tile, and its **ranged** damage against one 2 tiles away or more. That is the only difference between the two. Artillery, mortars and ships have only the one kind, and use it at any range they reach.
-- **Armor** is what the target wears and carries. It is taken off every hit, so it stops much of a weak blow and little of a strong one. What gets past it is never less than 1. It goes from 0 to 10. In the Civil War nobody on land has any, and only the ironclads have 10. The [ancient units](#ancient-damage-armor-and-toughness) go from 0 to 4.
+- **Armor** is what the target wears and carries. It is taken off every hit, so it stops much of a weak blow and little of a strong one. What gets past it is never less than 1. It goes from 0 to 10. In the Civil War nobody on land has any, and only the ironclads have 10. The [ancient units](#ancient-damage-armor-and-toughness) and [those of the Crusades](#damage-armor-and-toughness-in-the-crusades) go from 0 to 4.
 - **Toughness** is the target's too. Each point of toughness takes 10% off what gets through. The least is 1.
 - **Class multiplier:** some units do more or less to a class of unit. Foot against foot has none. Where it holds for only one of the two ways to fight, the table says which.
 - **Power** is how much of its damage the attacker still does. It goes down in steps of 20% as the attacker loses health: 100% with 9 or 10 health on its card, 80% with 7 or 8, 60% with 5 or 6, 40% with 3 or 4, and 20% with 1 or 2. The damage on a unit's card in a battle has power counted already; the base damage is the full number, from [the table](#damage-armor-and-toughness). The target's own health makes no difference.
@@ -202,7 +203,7 @@ The game works with fractions all the way, and rounds once, at the end, to a who
 
 ### The factors
 
-Those that apply are all multiplied together. Ancient cavalry and Napoleon's cuirassiers have other numbers for their charge, and a few factors belong to ancient units alone: the ancient ones are in [Ancient factors](#ancient-factors), the cuirassiers' in [chapter 25](#25-the-napoleonic-units).
+Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuirassiers and the horse of the Crusades have other numbers for their charge, and a few factors belong to ancient units alone: the ancient ones are in [Ancient factors](#ancient-factors), the others' in [chapter 25](#25-the-napoleonic-units) and [chapter 30](#30-the-units-of-the-crusades).
 
 | Factor | When | Number |
 | --- | --- | --- |
@@ -249,7 +250,7 @@ Those that apply are all multiplied together. Ancient cavalry and Napoleon's cui
 
 ## 7. What only some units can do
 
-These rules are for kinds of unit, and of ground, that only some battles have. All of them are in use in the ancient eras, and none in the Civil War. The table of [the ancient units](#19-the-ancient-units) says who has which.
+These rules are for kinds of unit, and of ground, that only some battles have. All but the last are in use in the ancient eras, and none in the Civil War. The table of [the ancient units](#19-the-ancient-units) says who has which.
 
 1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
 2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.
@@ -259,6 +260,7 @@ These rules are for kinds of unit, and of ground, that only some battles have. A
 6. **Stones that scatter.** A kind that throws heavy stones does huge damage to a unit, but hits the tile it aims at only 40% of the time. Otherwise the stone comes down on one of the tiles around it, corners too, each as likely, but never off the map or on the thrower. Whoever is there takes the full damage and may lose their nerve, of either side; one's own men do not fire back. If the stone comes down on a city wall, aimed there or not, the wall is battered as well. A throw at a city wall never strays, whether somebody stands on it or not.
 7. **Line relief.** A kind that fights in lines can, after moving, **Relieve** a unit of its own side beside it that fights in lines too and has less health: the two change places. The relieved unit may already have moved and attacked this turn. Neither can be routed. Both are done for the turn, and nobody attacks them for changing places.
 8. **Giving ground.** A kind that can give way in good order can, after moving, **Give ground**. It is then done for the turn. Until its side's next turn, an attack by an enemy beside it that meets its front does 40% less damage, and calls for no nerve check. It fires back as usual, and then steps back one tile, chosen as for a unit that is driven back ([morale](#morale)). The attacker goes after it, onto the tile it left, if he can stand there. This happens at every such attack in the turn. An attack at its side, from behind or from a distance is like any other, also where the unit turns to face it: what counts is the way it stood before, and so is every attack while it is pinned or stunned, stands behind works, or has no free tile to go to. A place its side has to keep, when it steps back from one, cannot be captured before the turn ends. The other side is not told that it is ready for this, and reads that it was driven back.
+9. **Shoot and ride back.** A kind that shoots from the saddle goes back to where it began the turn after an attack from more than 1 tile away, if it needed no more than half its Move to get there. The target answers before that, if it can reach it. Only the mounted bowmen of [the Crusades](#30-the-units-of-the-crusades) do it.
 
 ## 8. Commanders
 
@@ -1132,10 +1134,6 @@ A battle can also be won by breaking the enemy army: it breaks when the health i
 
 An army that wins when time runs out does not break while its objective is untouched ([chapter 10](#10-winning)). At the Trebia and at Lake Trasimene some men are still to come when the battle begins, and it keeps that secret: a player alone against the computer is told only if they are the player's own.
 
-# Napoleon's wars
-
-The units, the ground, the commanders and the battles of Napoleon's wars.
-
 ### Green and veteran units of the ancient battles
 
 | Battle | Veterans | Green |
@@ -1152,6 +1150,10 @@ The units, the ground, the commanders and the battles of Napoleon's wars.
 | Cannae | Libyans, Right, First (+1); Libyans, Right, Second (+1); Libyans, Left, First (+1); Libyans, Left, Second (+1) | – |
 | The Metaurus | Nero's Picked Men, First (+1); Nero's Picked Men, Second (+1) | – |
 | Zama | Hastati, Fifth Legion (+1); Hastati, Sixth Legion (+1); Principes, Fifth Legion (+1); Principes, Sixth Legion (+1); Triarii, Fifth Legion (+1); Triarii, Sixth Legion (+1); Hannibal's Veterans, Right (+1); Hannibal's Veterans, Middle (+1); Hannibal's Veterans, Left (+1) | – |
+
+# Napoleon's wars
+
+The units, the ground, the commanders and the battles of Napoleon's wars.
 
 ## 25. The Napoleonic units
 
@@ -1267,17 +1269,137 @@ Nobody can deceive Napoleon when the computer leads his army: a unit that is rea
 
 **Austerlitz.** Fog until turn 2: fire from more than 1 tile away does 35% less. The French have to hold both ends of the Pratzen heights at once. The Allies need only one of their two places. Davout's men come up the road from Vienna on turns 3 and 4.
 
-# The rest
-
-For whoever has read this far.
-
 ### Green and veteran units of the Napoleonic battles
 
 | Battle | Veterans | Green |
 | --- | --- | --- |
 | Austerlitz | Morand's Brigade (+1); Thiébault's Brigade (+1); Grenadiers and Chasseurs of the Guard (+1); Horse of the Guard (+2); Preobrazhensky Guards (+1); Semenovsky and Izmailovsky Guards (+1); Horse Guards (+2); Friant's Men (Heudelet) (+1); Friant's Men (Lochet) (+1); Friant's Men (Kister) (+1) | Jurczek's Brigade (−1) |
 
-## 30. The giant enemy crab
+# The Crusades
+
+The units, the ground, the commanders and the battles of the Crusades.
+
+## 30. The units of the Crusades
+
+| Unit | Move | Range | Moves and attacks | Takes objectives | Nerve |
+| --- | --- | --- | --- | --- | --- |
+| Spearmen (Spear) | 4 | 1 | yes | yes | 6 |
+| Crossbowmen (XBow) | 4 | 1–2 | yes | no | 6 |
+| Foot bowmen (Bow) | 4 | 1–3 | no | no | 5 |
+| Knights on foot (KnF) | 3 | 1 | yes | yes | 8 |
+| Knights (Kn) | 6 | 1 | yes | no | 7 |
+| Brother knights (Bro) | 6 | 1 | yes | no | 9 |
+| Mounted bowmen (MBow) | 7 | 1–2 | yes | no | 5 |
+| Mamluks (Mam) | 6 | 1–2 | yes | no | 7 |
+| Raiders (Raid) | 8 | 1 | yes | no | 5 |
+| Great Standard (Std) | 3 | 1 | yes | no | 9 |
+
+- **Nerve** is how many times in 10 a unit holds when it is hit hard.
+- **Shoot and ride back:** mounted bowmen who move, attack from more than 1 tile away, and needed no more than half their Move to get there, go back at once to where they began the turn. The target answers first, if it can reach them. They stay where they are if they are routed, or if somebody else stands there by then.
+- **Moves and attacks:** foot bowmen may move, or shoot, but not both in one turn.
+- **Mounted units** cannot take an objective. Knights can dismount: on foot they take objectives, and can mount up again. Either one ends their turn. Brother knights stay on their horses.
+- **Charge:** knights and brother knights do 35% more damage, mamluks 20% and raiders 15%, when they attack 2 tiles or more from where they began the turn, at a target in the open. The rest is as in [facing](#facing).
+- **The great standard** gives a friendly unit on one of the 4 tiles beside it 2 more Nerve, in place of the 1 more for any other friend beside it. It takes no objectives.
+
+## 31. Damage in the Crusades
+
+The equation, and what each part of it is, are in [chapter 5](#damage). These are the numbers for it.
+
+### Damage, armor and toughness in the Crusades
+
+| Unit | Class | Melee | Ranged | Armor | Toughness | Its damage to others |
+| --- | --- | --- | --- | --- | --- | --- |
+| Spearmen | foot | 19 | – | 2 | 2 | horse ×1.25 |
+| Crossbowmen | foot | 11 | 18 | 2 | 1 | – |
+| Foot bowmen | light troops | 8 | 14 | 0 | 1 | – |
+| Knights on foot | foot | 21 | – | 4 | 2 | – |
+| Knights | horse | 23 | – | 4 | 2 | a charge +35% |
+| Brother knights | horse | 23 | – | 4 | 2 | a charge +35% |
+| Mounted bowmen | horse | 10 | 14 | 0 | 2 | – |
+| Mamluks | horse | 20 | 13 | 3 | 2 | a charge +20% |
+| Raiders | horse | 18 | – | 0 | 2 | foot ×0.75, a charge +15% |
+| Great Standard | foot | 18 | – | 3 | 4 | – |
+
+### Damage table of the Crusades: melee
+
+With the attacker at full power, on open ground, with average luck and no bonuses. Rows attack, columns are hit, and – is none at all.
+
+| Attacker | Spear | XBow | Bow | KnF | Kn | Bro | MBow | Mam | Raid | Std |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Spearmen | 14 | 15 | 17 | 12 | 15 | 15 | 19 | 16 | 19 | 10 |
+| Crossbowmen | 7 | 8 | 10 | 6 | 6 | 6 | 9 | 6 | 9 | 5 |
+| Foot bowmen | 5 | 5 | 7 | 3 | 3 | 3 | 6 | 4 | 6 | 3 |
+| Knights on foot | 15 | 17 | 19 | 14 | 14 | 14 | 17 | 14 | 17 | 11 |
+| Knights | 17 | 19 | 21 | 15 | 15 | 15 | 18 | 16 | 18 | 12 |
+| Brother knights | 17 | 19 | 21 | 15 | 15 | 15 | 18 | 16 | 18 | 12 |
+| Mounted bowmen | 6 | 7 | 9 | 5 | 5 | 5 | 8 | 6 | 8 | 4 |
+| Mamluks | 14 | 16 | 18 | 13 | 13 | 13 | 16 | 14 | 16 | 10 |
+| Raiders | 10 | 11 | 16 | 8 | 11 | 11 | 14 | 12 | 14 | 7 |
+| Great Standard | 13 | 14 | 16 | 11 | 11 | 11 | 14 | 12 | 14 | 9 |
+
+### Damage table of the Crusades: ranged
+
+| Attacker | Spear | XBow | Bow | KnF | Kn | Bro | MBow | Mam | Raid | Std |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Crossbowmen | 13 | 14 | 16 | 11 | 11 | 11 | 14 | 12 | 14 | 9 |
+| Foot bowmen | 10 | 11 | 13 | 8 | 8 | 8 | 11 | 9 | 11 | 7 |
+| Mounted bowmen | 10 | 11 | 13 | 8 | 8 | 8 | 11 | 9 | 11 | 7 |
+| Mamluks | 9 | 10 | 12 | 7 | 7 | 7 | 10 | 8 | 10 | 6 |
+
+## 32. The ground of the Crusades
+
+The number is what a tile costs to enter, and – means that the unit cannot go there. Each ★ takes 10% off a hit on a unit there.
+
+| Terrain | Cover | Nerve | Spear, XBow, Bow, KnF | Kn, Bro, MBow, Mam, Raid | Std |
+| --- | --- | --- | --- | --- | --- |
+| Plain | – | – | 1 | 1 | 1 |
+| Road | – | – | 1 | 1 | 1 |
+| Woods | ★★ | – | 1 | 2 | 3 |
+| Hillock | ★★ | – | 2 | 2 | 2 |
+| Stream | – | – | – | – | – |
+| Sea | – | – | – | – | – |
+| Ford | – | – | 2 | 2 | 3 |
+| Town | ★★★ | +1 | 1 | 1 | 1 |
+| Orchard | ★ | – | 1 | 2 | 2 |
+| Marsh | – | – | 3 | – | – |
+| Objective | ★★ | – | 1 | 1 | 1 |
+
+## 33. The commanders of the Crusades
+
+A commander's units have more Nerve while the commander is on the field ([chapter 8](#8-commanders)). Some have an advantage of their own:
+
+| Commander | Known for | Their units | At |
+| --- | --- | --- | --- |
+| King Richard | The Lionheart | +15% damage dealt | Arsuf |
+| Garnier de Nablus | It must be endured | -15% damage taken | Arsuf |
+| Robert de Sablé | Always in the van | -15% damage taken | Arsuf |
+| Henry of Champagne | The wall of the column | -15% damage taken | Arsuf |
+| James of Avesnes | The best knight in the army | +15% damage dealt | Arsuf |
+| William des Barres | The third charge | +15% damage dealt | Arsuf |
+| Saladin | Seventeen men and a drum | -15% damage taken | Arsuf |
+| Al-Adil | He stood | -15% damage taken | Arsuf |
+| Taqi al-Din | The yellow banners | +15% damage dealt | Arsuf |
+| Musek | Down from the mountains | +1 move | Arsuf |
+
+## 34. The battles of the Crusades
+
+| Battle | First | Turns | Time runs out | Goals | Breaks below |
+| --- | --- | --- | --- | --- | --- |
+| Arsuf | Ayyubid | 12 | Ayyubid | Crusader: hold Arsuf and Saladin's hillock; Ayyubid: take The baggage | Crusader 20%, Ayyubid 20% |
+
+**Arsuf.** The Crusaders have to hold Arsuf and Saladin's hillock at once. Saladin's army cannot break until one of the two has begun to be taken ([chapter 10](#10-winning)).
+
+### Green and veteran units of the Crusades
+
+| Battle | Veterans | Green |
+| --- | --- | --- |
+| Arsuf | Richard's Household Knights (+1); Taqi al-Din's Yellow Banners (+1); The Sultan's Guard (+1); Royal Mamluks (+1) | – |
+
+# The rest
+
+For whoever has read this far.
+
+## 35. The giant enemy crab
 
 Only for whoever presses Get crabby. While it lives the war waits: the armies cannot attack each other, objectives cannot be taken, and its turns do not count toward the last one. It has 1000 health, and it is not small, it is just simply far away.
 
@@ -1285,7 +1407,7 @@ Only for whoever presses Get crabby. While it lives the war waits: the armies ca
 
 For whoever makes the game follow this file:
 
-1. Run `npx vitest run tests/rulebook.test.ts`, and for the ancient tables `SETTING=macedon npx vitest run macedon/tests/rulebook.test.ts`, and for Napoleon's `npx vitest run --project game napoleon/tests/rulebook.test.ts`. They list every table cell and number that differs from the code, and with `UPDATE_RULES=1` they write the tables anew from the code. For the text, see what changed with `git diff RULES.md`, or `git log -p RULES.md` if it was committed already.
-2. Change the code: units, damage and terrain are in `uncivil/src/units.ts`, `macedon/src/units.ts` and `napoleon/src/units.ts`, the rest in `src/engine/`, and a battle's own numbers in its file in `scenario/` beside those.
+1. Run `npx vitest run tests/rulebook.test.ts`, and for the ancient tables `SETTING=macedon npx vitest run macedon/tests/rulebook.test.ts`, and for Napoleon's `npx vitest run --project game napoleon/tests/rulebook.test.ts`, and for the Crusades the same with `crusades`. They list every table cell and number that differs from the code, and with `UPDATE_RULES=1` they write the tables anew from the code. For the text, see what changed with `git diff RULES.md`, or `git log -p RULES.md` if it was committed already.
+2. Change the code: units, damage and terrain are in `uncivil/src/units.ts`, `macedon/src/units.ts`, `napoleon/src/units.ts` and `crusades/src/units.ts`, the rest in `src/engine/`, and a battle's own numbers in its file in `scenario/` beside those.
 3. Change what else tells of it: the help in the game, the README, the tutorial, and CHANGES.md if it is major. The site's page How to play (`/rules/`) is made from this file, all but the battles and the crab, each time the site is built (`scripts/site.ts`), so it follows by itself; only its first steps, at the top of the page, are written there by hand. The page of the ancient game has chapter 7 and the ancient part. A sentence with a new number also stands in `tests/rulebook.ts`.
 4. Measure the balance if it could tip battles ([BALANCE.md](BALANCE.md), [LEVELS.md](LEVELS.md)), and say so if it does.
