@@ -2,6 +2,50 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.48.0
+
+- **New strategy: hammer and anvil.** A few quick units stand across the enemy's way out, and the rest of a much stronger army drives him onto them.
+
+## 2.47.0
+
+- **New strategy: exploit a success.** When an attack has worked, the fresh units go straight on before the enemy can form a new line.
+
+## 2.46.0
+
+- **New strategy: hold the crossings lightly.** A defender behind a river puts one unit at each crossing and half of the army in the middle, ready for whoever comes over.
+
+## 2.45.0
+
+- **New strategy: strike him as he goes past.** A defender who stands beside the way to his objective attacks the enemy's side when he marches on.
+
+## 2.44.0
+
+- **New strategy: appear behind the enemy.** Two cavalry units go far around while the army attacks from the front, and strike from behind once the enemy is in the fight.
+
+## 2.43.0
+
+- **New strategy: go past the strong point.** An army that can't storm the main objective leaves a few units to watch it, and goes for another one.
+
+## 2.42.0
+
+- **New strategy: meet him as he comes out.** When the enemy comes through woods or hills, a defender attacks the first of his units to come out into the open.
+
+## 2.41.0
+
+- **New strategy: let him scatter first.** A weaker defender waits while the enemy comes in good order, and goes for a part of him that strays from the rest.
+
+## 2.40.0
+
+- **New strategy: diversion.** A few quick units threaten a second objective, and when the enemy sends help there, the real attack goes for the first.
+
+## 2.39.0
+
+- **New strategy: refused flank.** When the enemy is about to come around one end of a defender's line, that end bends back and meets him with a front.
+
+## 2.38.0
+
+- **New strategy: strike with the free wing.** When the enemy goes for one end of a defender's line, the units at the other end no longer stand and watch: they go and attack him.
+
 ## 2.37.0
 
 - **New strategy: win on the wings.** When the enemy's best infantry stands in the middle, it gets nobody to fight: a few weak units stop short in front of it and only threaten, and the best attack both ends of his line. At Ilipa Scipio comes to it by himself, and his Spaniards no longer need an order to wait.
