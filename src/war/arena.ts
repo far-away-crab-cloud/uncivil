@@ -14,7 +14,7 @@ import { canAny, kindsThat } from '../engine/kinds';
 import { type Level, type Levels, TRAIT_IDS } from '../engine/manner';
 import { designAs } from '../engine/ai';
 import { fitting, NO_STRATEGY, STRATEGIES } from '../engine/strategies';
-import { createGame, STANDARD_RULES } from '../engine/rules';
+import { createGame, rand, STANDARD_RULES } from '../engine/rules';
 import { otherSide, SIDES } from '../engine/sides';
 import type { Character, Design, GameState, Objective, Point, Scenario, UnitSpec, UnitType } from '../engine/types';
 
@@ -92,6 +92,10 @@ export interface Army {
   opening?: string;
   /** And whether he keeps to it, whoever picked it. */
   only?: boolean;
+  /** He goes through every strategy that can be done here, one after the other: as many games with each as the setup has (`seriesOf`). */
+  all?: boolean;
+  /** And not by name, but in an order that the luck of the run decides. */
+  mixed?: boolean;
   /** One of FORMATIONS. */
   formation: string;
   groups: Group[];
@@ -116,6 +120,8 @@ export interface Setup {
   seed: number;
   games: number;
   speed: 'watch' | 'fast' | 'hidden';
+  /** What the order of the strategies is mixed by, for a run that has begun (`newRun`). */
+  order?: number;
 }
 
 export const MOST_OF_A_KIND = 12;
@@ -219,6 +225,8 @@ function readArmy(a: Partial<Army> | null | undefined): Army | null {
     ...(levels && { levels: Object.fromEntries(levels) as Levels }),
     ...(opening && { opening }),
     ...(a.only === true && { only: true }),
+    ...(a.all === true && { all: true }),
+    ...(a.all === true && a.mixed === true && { mixed: true }),
     ...(isSpot(a.flag) && { flag: { x: a.flag.x, y: a.flag.y } }),
   };
 }
@@ -303,7 +311,8 @@ export const tidy = (setup: Setup): Setup => ({ ...setup, armies: setup.armies.m
 export const isMoved = (setup: Setup): boolean => setup.armies.some((a) => !!a.flag || Object.keys(a.places).length > 0);
 
 /** Which end the first army has in this game of a run, and who moves first. */
-export function turnsIn(setup: Setup, game: number): { left: 0 | 1; first: 0 | 1 } {
+export function turnsIn(setup: Setup, which: number): { left: 0 | 1; first: 0 | 1 } {
+  const game = roundOf(setup, which);
   const left = setup.swap ? game % 2 : 0;
   const rest = setup.swap ? Math.floor(game / 2) : game;
   return { left: left as 0 | 1, first: setup.first === 'turns' ? ((rest % 2) as 0 | 1) : setup.first };
@@ -314,14 +323,66 @@ const KEPT = new WeakMap<Setup, (string | undefined)[]>();
 function keptTo(setup: Setup): (string | undefined)[] {
   let kept = KEPT.get(setup);
   if (!kept) {
-    const his = setup.armies.some((a) => a.only && !a.opening) ? openingsOf(setup) : [];
+    const his = setup.armies.some((a) => a.only && !a.opening && !a.all) ? openingsOf(setup) : [];
     KEPT.set(setup, (kept = setup.armies.map((a, i) => a.opening ?? (a.only ? his[i]?.id : undefined))));
   }
   return kept;
 }
 
+/** In a series, a commander who is left to himself. */
+export const OWN_CHOICE = '';
+type Series = (string[] | null)[];
+const SERIES = new Map<string, Series>();
+/** The list in an order that this number decides. */
+function mixed<T>(list: T[], by: number): T[] {
+  const [out, luck] = [[...list], { rngState: by } as GameState];
+  for (let i = out.length - 1; i > 0; i--) {
+    const k = Math.floor(rand(luck) * (i + 1));
+    [out[i], out[k]] = [out[k], out[i]];
+  }
+  return out;
+}
+/** What each commander goes through who is to try all strategies, and null for one who is not: his own choice, none at all, and then by name those that can be begun as the armies stand. */
+export function seriesOf(setup: Setup): Series {
+  if (!setup.armies.some((a) => a.all)) return [null, null];
+  const { armies, mirror, ground, first, swap, turns, breaks, order } = setup;
+  const key = JSON.stringify([SIDES, armies, mirror, ground, first, swap, turns, breaks, order]);
+  let series = SERIES.get(key);
+  if (!series) {
+    const alone = { ...setup, armies: armies.map((a) => ({ ...a, all: undefined, mixed: undefined })) as [Army, Army] };
+    series = ([0, 1] as const).map((i) => {
+      if (!armies[i].all) return null;
+      const free = { ...alone, armies: alone.armies.map((a, n) => (n === i ? { ...a, opening: undefined, only: undefined } : a)) as [Army, Army] };
+      const { plan } = choiceIn(createGame(arenaBattle(free, 0), luckOf(1, 0)), i);
+      const list = [...new Map([...strategiesFor(plan), ...defencesFor(setup, i)].map((s) => [s.id, s])).values()];
+      const can = list.filter(({ id }) => {
+        const told = { ...alone, armies: alone.armies.map((a, n) => (n === i ? { ...a, opening: id, only: true } : a)) as [Army, Army] };
+        const his = designAs(createGame(arenaBattle(told, 0), luckOf(1, 0)), SIDES[i])?.strategy;
+        return his?.id === id && !his.idle;
+      });
+      const names = [OWN_CHOICE, NO_STRATEGY, ...can.sort((a, b) => a.name.localeCompare(b.name)).map((s) => s.id)];
+      return armies[i].mixed && order !== undefined ? mixed(names, order + i) : names;
+    });
+    if (SERIES.size > 20) SERIES.clear();
+    SERIES.set(key, series);
+  }
+  return series;
+}
+/** How many games there are in all: as many as the setup has, with each strategy of whoever goes through all of them, and if both do, each against each. */
+export const gamesOf = (setup: Setup): number => seriesOf(setup).reduce((n, s) => n * (s?.length ?? 1), setup.games);
+/** Which one it is of the games with the same strategies. They have the same luck, ends and first moves with every strategy. */
+export const roundOf = (setup: Setup, game: number): number => (setup.armies.some((a) => a.all) ? game % setup.games : game);
+/** What each commander who goes through all strategies has in this game, and undefined for one who does not. */
+export function triesIn(setup: Setup, game: number, [one, two] = seriesOf(setup)): (string | undefined)[] {
+  const part = Math.floor(game / setup.games);
+  const many = two?.length ?? 1;
+  return [one?.[Math.floor(part / many) % one.length], two?.[part % many]];
+}
+
 /** The battle of this game. The first army is always the first side, so that it keeps its color and its flag. */
-export function arenaBattle(setup: Setup, game: number, openings = keptTo(setup)): Scenario {
+export function arenaBattle(setup: Setup, game: number, told?: (string | undefined)[]): Scenario {
+  const tries = triesIn(setup, game);
+  const openings = told ?? keptTo(setup).map((o, i) => (setup.armies[i].all ? tries[i] || undefined : o));
   const { left, first } = turnsIn(setup, game);
   const atLeft = (i: number) => i === left;
   const x = (i: number, from: number) => (atLeft(i) ? from : WIDE - 1 - from);
@@ -347,7 +408,7 @@ export function arenaBattle(setup: Setup, game: number, openings = keptTo(setup)
     characters: two.map((i): Character => ({ id: setup.armies[i].chief, name: nameOfChief(setup.armies[i].chief), title: '', side: SIDES[i], units: [] })),
     chief: Object.fromEntries(two.map((i) => [SIDES[i], setup.armies[i].chief])),
     opening: Object.fromEntries(two.flatMap((i) => (openings[i] ? [[SIDES[i], openings[i]]] : []))),
-    oneStrategy: Object.fromEntries(two.map((i) => [SIDES[i], !!setup.armies[i].only])),
+    oneStrategy: Object.fromEntries(two.map((i) => [SIDES[i], setup.armies[i].all ? !!tries[i] : !!setup.armies[i].only])),
     manners: Object.fromEntries(two.map((i) => [SIDES[i], levelsOf(setup.armies[i])])),
     sides: Object.fromEntries(two.map((i) => [SIDES[i], { name: names[i], they: names[i], many: false, theirs: `${names[i]}'s`, heads: names[i], brief: names[i] }])),
     events: [], briefing: blank(), outro: blank(), advanced: [...STANDARD_RULES],
@@ -374,10 +435,10 @@ export const resultOf = (setup: Setup, game: number, { winner, turns, how }: End
 
 /** The luck of one game of a run. */
 export const luckOf = (seed: number, game: number): number => seed + game;
-export const arenaGame = (setup: Setup, seed: number, game: number): GameState => createGame(arenaBattle(setup, game), luckOf(seed, game));
+export const arenaGame = (setup: Setup, seed: number, game: number): GameState => createGame(arenaBattle(setup, game), luckOf(seed, roundOf(setup, game)));
 
 /** One game from its first turn to its last, without showing it. */
-export const playHidden = (setup: Setup, seed: number, game: number): Result => resultOf(setup, game, playOut(arenaBattle(setup, game), luckOf(seed, game)));
+export const playHidden = (setup: Setup, seed: number, game: number): Result => resultOf(setup, game, playOut(arenaBattle(setup, game), luckOf(seed, roundOf(setup, game))));
 
 /** What both commanders begin with as the armies stand now: what they are about, and the strategy. Whoever moves second may think again once he has seen the other move. */
 export const openingsOf = (setup: Setup): { plan: Design['plan'] | undefined; id: string | undefined }[] =>
@@ -419,7 +480,10 @@ export interface Run {
   /** In which games (from 0) a commander was told something else while a battle waited: the score is then not that of one strategy. */
   retold?: number[];
 }
-export const newRun = (setup: Setup, going = false): Run => ({ setup, seed: setup.seed ? setup.seed * 1000 : 1 + Math.floor(Math.random() * 1e9), results: [], going });
+export function newRun(setup: Setup, going = false): Run {
+  const seed = setup.seed ? setup.seed * 1000 : 1 + Math.floor(Math.random() * 1e9);
+  return { setup: setup.armies.some((a) => a.mixed) ? { ...setup, order: seed } : setup, seed, results: [], going };
+}
 /** The next game to play. */
 export const nextGame = (run: Run): number => run.results.length;
 
@@ -441,4 +505,55 @@ export function scoreOf(results: readonly Result[]): Score {
   const how: Record<string, number> = {};
   for (const r of results) how[r.how] = (how[r.how] ?? 0) + 1;
   return { games: n, won, draws, share: won.map((w) => (n ? (100 * (w + draws / 2)) / n : 50)) as [number, number], turns: n ? results.reduce((s, r) => s + r.turns, 0) / n : 0, firstWon: results.filter((r) => r.winner === r.first).length, how };
+}
+
+/** How one strategy did for a commander who goes through all of them. */
+export interface Tried {
+  id: string;
+  name: string;
+  won: number;
+  lost: number;
+  drawn: number;
+  /** Points of 1 for a win and a half for a draw, out of 100, and null before its first game. */
+  share: number | null;
+}
+const newTry = (id: string): Tried => ({ id, name: nameOfTry(id), won: 0, lost: 0, drawn: 0, share: null });
+export const nameOfTry = (id: string): string => {
+  const name = id === OWN_CHOICE ? 'his own choice' : id === NO_STRATEGY ? 'no strategy' : (STRATEGIES.find((s) => s.id === id)?.name ?? id);
+  return name[0].toUpperCase() + name.slice(1);
+};
+/** What came of a run in which somebody goes through all strategies: each list with the best first and those not yet tried last, and if both do, how each did against each, as the first army sees it. */
+export interface Table {
+  lists: (Tried[] | null)[];
+  pairs: Map<string, Tried>;
+}
+export const pairOf = (one: string, two: string): string => `${one} v ${two}`;
+export function tableOf(run: Run): Table {
+  const series = seriesOf(run.setup);
+  const rows = series.map((s) => s && new Map(s.map((id) => [id, newTry(id)])));
+  const pairs = new Map<string, Tried>();
+  const count = (row: Tried, winner: Result['winner'], army: number) => { row[winner === null ? 'drawn' : winner === army ? 'won' : 'lost']++; };
+  for (const r of run.results) {
+    const tries = triesIn(run.setup, r.game, series);
+    rows.forEach((all, i) => { if (all) count(all.get(tries[i]!)!, r.winner, i); });
+    if (!series[0] || !series[1]) continue;
+    const key = pairOf(tries[0]!, tries[1]!);
+    if (!pairs.has(key)) pairs.set(key, newTry(tries[0]!));
+    count(pairs.get(key)!, r.winner, 0);
+  }
+  for (const row of [...pairs.values(), ...rows.flatMap((all) => [...(all?.values() ?? [])])]) {
+    const n = row.won + row.lost + row.drawn;
+    if (n) row.share = (100 * (row.won + row.drawn / 2)) / n;
+  }
+  return { lists: rows.map((all) => all && [...all.values()].sort((a, b) => (b.share ?? -1) - (a.share ?? -1))), pairs };
+}
+/** The same to paste into a spreadsheet: a line for each strategy, or one for each pair if both go through all. */
+export function tableText(run: Run, names: readonly string[]): string {
+  const { lists: [one, two], pairs } = tableOf(run);
+  const numbers = (r?: Tried) => (r ? [r.won, r.lost, r.drawn, r.share?.toFixed(1) ?? ''] : ['', '', '', '']);
+  const head = ['Won', 'Lost', 'Drawn', '%'];
+  const lines = one && two
+    ? [[...names, ...head], ...one.flatMap((a) => two.map((b) => [a.name, b.name, ...numbers(pairs.get(pairOf(a.id, b.id)))]))]
+    : [[names[one ? 0 : 1], ...head], ...(one ?? two ?? []).map((r) => [r.name, ...numbers(r)])];
+  return lines.map((l) => l.join('\t')).join('\n');
 }

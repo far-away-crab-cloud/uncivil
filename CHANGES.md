@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.97.0
+
+- **All strategies, in the arena.** A commander can go through every strategy that can be done there, one after the other, with the set number of games for each: first his own choice, then none, and then the others by name, or in random order. A table says how each of them did.
+- **If both commanders do it, every strategy meets every other,** and the table is that of a round robin. **Copy** takes it to a spreadsheet.
+
 ## 2.96.1
 
 - **The computer no longer waits within the enemy's reach.** When most of its attackers can be hit where they stand, by an enemy who has something to capture, its army goes in at once instead of gathering first, and its cavalry with it.
