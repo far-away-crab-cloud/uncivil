@@ -58,7 +58,7 @@ import { besideOrdnance, volleysLeft, VOLLEYS } from './ammo';
 import { planOf, scout, tellsPlans } from './plans';
 import type { AIOrder, GameState, Objective, Point, Side, Terrain, Unit, UnitPlan, UnitType } from './types';
 import { type Candidate, choiceKey, type Choices, giveOut } from './army';
-import { planAttacks, type Attacks } from './attacks';
+import { groupsFor, without } from './groups';
 import { attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, outlook, relief, together, whim } from './targets';
 import { drinksAt, thirstOf } from './thirst';
 import { ablazeAt } from './wildfire';
@@ -288,12 +288,8 @@ function enemiesOf(state: GameState, side: Side): Unit[] {
 /** What the side's commander (commander.ts) has to ask of what is known here. */
 const staffOf = (state: GameState) => ({ orderOf: (u: Unit) => battleOrder(state, u), field: (type: UnitType, to: Point[]) => distanceField(state, type, to) });
 
-/** The commander's plan of attack, while the next unit is being chosen. */
-const PLANNED = new WeakMap<GameState, Attacks>();
-/** What it adds to go for the enemy the commander has chosen for several together. */
-const AS_TOLD = 2;
-/** What it counts that others could finish an enemy for whom the commander has sent nobody, or somebody else. */
-const ELSEWHERE = 0.4;
+/** Whom each unit is to attack this turn, as the last orders had it: for those who look at the commander's orders (design.targets). */
+const AIMS = new WeakMap<GameState, Record<string, string>>();
 
 /** What waiting for the others takes off a tile that the enemy could hit, for a unit that is to gather first, and more for each full unit that could. */
 const WAITS = 3;
@@ -890,7 +886,6 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   const inReach = !!task?.waits && threatAt(state, u, u) > 0;
   const threatHere = inReach ? threatAt(state, u, u) : 0;
   const view = outlook(state, u);
-  const attacks = PLANNED.get(state);
   const mark = firesAt(state, u);
   // On Normal and Hard it minds what the enemy could do to it next turn, unless the battle is about to be lost anyway.
   const sharp = isSharp(state);
@@ -900,11 +895,11 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   const minds = !sharp || overdue ? 0 : chasing(state, u.side) && !anchor ? 0 : lateIn ? 0.3 : wanted.length ? MINDS_TAKING : anchor ? MINDS_HOLDING : 0.7;
   const deciding = state.objectives.filter((o) => decides(state, o));
   /** What it would do there, for whoever chooses among them: the best on each tile, and the best of all. */
-  const offer = (score: number, action: UnitAction): void => {
+  const offer = (score: number, action: UnitAction, hope = 0): void => {
     if (score > best.score) best = { action, score };
     if (!all) return;
     const at = choiceKey(action);
-    if (score > (all.get(at)?.score ?? -Infinity)) all.set(at, { action, score });
+    if (score > (all.get(at)?.score ?? -Infinity)) all.set(at, { action, score, hope });
   };
   /** What it is worth to stand on a tile when the enemy moves next: less where he can get at it. */
   const danger = (tile: Point, stars = coverAt(state, tile.x, tile.y)): number => {
@@ -999,9 +994,9 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     // Attacks from this tile
     const probe = { ...u, x: tile.x, y: tile.y, moved: u.moved || tile.x !== u.x || tile.y !== u.y };
     const targets = targetsFrom(state, probe, tile);
-    const offerAttack = (t: Unit, worth: number): void => {
+    const offerAttack = (t: Unit, worth: number, hope: number): void => {
       const returns = rides && ridesBack(state, u, tile, t, node.cost);
-      offer((returns ? pos - risk + dangerHere - Math.max(0, (here - (field.get(key(tile.x, tile.y)) ?? 99)) * 1.5) : pos) + worth + 1, { unitId: u.id, to: tile, then: 'attack', targetId: t.id });
+      offer((returns ? pos - risk + dangerHere - Math.max(0, (here - (field.get(key(tile.x, tile.y)) ?? 99)) * 1.5) : pos) + worth + 1, { unitId: u.id, to: tile, then: 'attack', targetId: t.id }, hope);
     };
     let bestAttack = -Infinity;
     let bestTarget: Unit | null = null;
@@ -1010,7 +1005,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       const on = objectiveAt(state, t.x, t.y);
       const { worth, damage, runs } = attackWorth(view, t, tile, overdue || (!!on && deciding.includes(on)));
       let s = worth + tempted(state, u, t, tile);
-      if (sharp) s += (!attacks ? together(view, t, damage) : together(view, t, damage) * (attacks.target[u.id] === t.id ? 1 : ELSEWHERE) + (u.id in attacks.joint && attacks.target[u.id] === t.id ? AS_TOLD : 0)) * (1 - runs) + whim(state, u, t) + (shooter ? 0 : minds * relief(view, t, tile, damage));
+      const hope = sharp ? together(view, t, damage) * (1 - runs) : 0;
+      if (sharp) s += hope + whim(state, u, t) + (shooter ? 0 : minds * relief(view, t, tile, damage));
       // civilians the other side must protect are what this battle is about
       if (!fights(t) && (state.scenario.protect?.side === t.side || (state.scenario.exit?.civilians && state.scenario.exit.side === t.side))) s += 12;
       // and so is anyone trying to get away
@@ -1030,13 +1026,13 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       // those who wait to ride round him start no fight of their own, and once they ride they do not stop for whoever stands along the way
       if (round && task!.waits && manhattan(t, u) > 1) s -= FLANK.early;
       if (round && !task!.waits && !on && !isHeart(state, t) && manhattan(t, u) > 1 && manhattan(t, round) > (full ? AROUND : 2)) s -= ASTRAY;
-      if (all) offerAttack(t, s);
+      if (all) offerAttack(t, s, hope);
       else if (s > bestAttack) {
         bestAttack = s;
         bestTarget = t;
       }
     }
-    if (bestTarget) offerAttack(bestTarget, bestAttack);
+    if (bestTarget) offerAttack(bestTarget, bestAttack, 0);
 
     if (plan?.kind === 'attack') continue;
     offer(pos, { unitId: u.id, to: tile, then: 'wait' });
@@ -1155,6 +1151,8 @@ function fireTheMine(state: GameState, units: Unit[]): UnitAction | null {
 /** What the commander has given everybody to do, and what else each of them could do. */
 interface Orders {
   given: Map<string, UnitAction>;
+  /** Those who attack together, the group that gains the most first, each in the order in which they strike. */
+  groups: string[][];
   could: Map<string, Choices>;
 }
 /** What weighs so much that nobody else gets that tile: for a unit whose task leaves nothing to choose. */
@@ -1169,8 +1167,15 @@ function ordersFor(state: GameState, units: Unit[], last?: Unit): Orders {
     if (fixed && !choices.size) choices.set(choiceKey(fixed), { action: fixed, score: SETTLED });
     could.set(u.id, choices);
   }
-  const given = giveOut(state, units.map((u) => ({ u, choices: could.get(u.id)! })), last);
-  return { given: new Map(units.map((u) => [u.id, doesAsTold(given.get(u.id)?.action ?? { unitId: u.id, to: { x: u.x, y: u.y }, then: 'wait' })])), could };
+  const army = units.map((u) => ({ u, choices: could.get(u.id)! }));
+  let given = giveOut(state, army, last);
+  const free = army.filter(({ u, choices }) => u !== last && ![...choices.values()].some((c) => c.score >= SETTLED));
+  const groups = isSharp(state) ? groupsFor(state, free, given) : [];
+  if (groups.length) {
+    given = giveOut(state, without(army, groups), last);
+    for (const g of groups) for (const c of g.steps) given.set(c.action.unitId, c);
+  }
+  return { groups: groups.map((g) => g.steps.map((c) => c.action.unitId)), given: new Map(units.map((u) => [u.id, doesAsTold(given.get(u.id)?.action ?? { unitId: u.id, to: { x: u.x, y: u.y }, then: 'wait' })])), could };
 }
 /** What a unit makes of its orders: it does as it is told. Should some units ever do something else, by who leads them, this is the one place for it. */
 const doesAsTold = (order: UnitAction): UnitAction => order;
@@ -1272,14 +1277,13 @@ function asSeen<T>(state: GameState, think: (seen: GameState) => T): T {
 export const nextAIAction = (state: GameState): UnitAction | null => asSeen(state, pickAction);
 
 function pickAction(state: GameState): UnitAction | null {
-  const attacks = isSharp(state) && !crabAlive(state) && designFor(state) ? planAttacks(state, state.active, { ...staffOf(state), orderOf: (u) => effectiveOrder(state, u) }) : null;
-  if (attacks) PLANNED.set(state, attacks);
   const action = chooseAction(state);
-  PLANNED.delete(state);
+  const aims = AIMS.get(state);
+  AIMS.delete(state);
   const design = state.designs?.[state.active];
   if (design?.turn === state.turn) {
     const had = Object.entries(design.targets ?? {}).filter(([id]) => state.units.find((u) => u.id === id)?.acted);
-    design.targets = { ...Object.fromEntries(had), ...attacks?.target, ...(action?.then === 'attack' && action.targetId ? { [action.unitId]: action.targetId } : {}) };
+    design.targets = { ...Object.fromEntries(had), ...aims, ...(action?.then === 'attack' && action.targetId ? { [action.unitId]: action.targetId } : {}) };
   }
   if (!action || action.then === 'attack' || action.face) return action;
   // it looks after its sides and rear: where turning toward the nearest enemy would leave more of them there, it faces another way
@@ -1330,15 +1334,12 @@ function chooseAction(state: GameState): UnitAction | null {
   // others: if they drive him off, it is still free to step on.
   const lost = crabs ? undefined : state.objectives.find((o) => o.owner === state.active && o.capturedBy !== state.active && enemies.some((e) => e.x === o.x && e.y === o.y));
   const reserve = lost && mine.filter((v) => inLine(v) && manhattan(v, lost) <= UNIT_STATS[v.type].move).sort((a, b) => manhattan(a, lost) - manhattan(b, lost) || b.hp - a.hp)[0];
-  const joint = PLANNED.get(state)?.joint;
-  const groupOf = (u: Unit) => joint?.[u.id] ?? 99;
   mine.sort((a, b) => {
     const rank = (u: Unit) => (can(u.type, 'heals') || can(u.type, 'supplies') ? 2 : u === reserve ? 1.5 : UNIT_STATS[u.type].indirect ? 0 : can(u.type, 'rides') ? (inPersonWith(state.scenario, u) ? 1.3 : 1.2) : 1); // a king after his horsemen, so that he goes where they are
     const ga = rank(a);
     const gb = rank(b);
     if (ga !== gb) return ga - gb;
-    // those who go for one enemy together do it one after the other, and the attack that gains the most is made first
-    return groupOf(a) - groupOf(b) || nearestEnemy(a) - nearestEnemy(b);
+    return nearestEnemy(a) - nearestEnemy(b);
   });
   const [next] = mine;
   // whoever looks after the others goes where it is needed when they have moved
@@ -1346,6 +1347,11 @@ function chooseAction(state: GameState): UnitAction | null {
   if (!army.includes(next)) return planUnit(state, next);
   let orders = ordersFor(state, army, reserve);
   if (findWork(state, army, orders)) orders = ordersFor(state, army, reserve);
+  if (isSharp(state)) AIMS.set(state, Object.fromEntries([...orders.given.values()].filter((a) => a.then === 'attack' && a.targetId).map((a) => [a.unitId, a.targetId!])));
+  // those who attack together do it one after the other, in the order that was played through, and the group that gains the most goes first
+  // (guns that are in none of them have fired by then)
+  const [group] = orders.groups;
+  if (group && (!UNIT_STATS[next.type].indirect || orders.groups.some((g) => g.includes(next.id)))) return orders.given.get(group[0])!;
   const plan = orders.given.get(next.id)!;
   if (digsNow(state, next, plan, nearestEnemy(next))) return { unitId: next.id, to: { ...plan.to }, then: 'work', work: 'dig', at: { ...plan.to } };
   if (pitsNow(state, next, plan, nearestEnemy(next))) return { unitId: next.id, to: { ...plan.to }, then: 'work', work: 'pit', at: { ...plan.to } };

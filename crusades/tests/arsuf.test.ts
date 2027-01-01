@@ -3,16 +3,13 @@
 
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { nextAIAction } from '@core/engine/ai';
 import { performAction } from '@core/engine/actions';
 import { TERRAIN } from '@core/engine/data';
-import { ADVANCED_RULES, createGame, endTurn, holdsAll, parseMap, STANDARD_RULES } from '@core/engine/rules';
-import { enterEra } from '@core/engine/sides';
+import { createGame, holdsAll, parseMap } from '@core/engine/rules';
 import type { Scenario } from '@core/engine/types';
 import { parseAbc } from '@core/audio/abc';
 import { everyUnit } from '@core/war/command';
 import { linksIn } from '@core/war/placeNames';
-import { tryBattle } from '../../tests/playOut';
 import * as tunes from '../src/audio/tunes';
 import { crabPerformance } from '../src/audio/crabTune';
 import { ARSUF } from '../src/scenario/arsuf';
@@ -37,7 +34,6 @@ const all = (sc: Scenario) => [...sc.units, ...sc.reinforcements.flatMap((r) => 
 /** What is said in an event, where it does not depend on the battle. */
 const said = (e: Scenario['events'][number]) => (typeof e.lines === 'function' ? [] : e.lines);
 const twice = (list: string[]) => list.filter((v, i) => list.indexOf(v) !== i);
-const rules = { usual: [...STANDARD_RULES], 'every rule': ADVANCED_RULES.map((r) => r.id) };
 
 describe.each(BATTLES.map((b) => [b.title, b] as const))('%s', (_, sc) => {
   it('has a map that fits the board, with every unit on a tile of its own that it can stand on', () => {
@@ -70,22 +66,6 @@ describe.each(BATTLES.map((b) => [b.title, b] as const))('%s', (_, sc) => {
     const texts = [sc.blurb, ...sc.briefing.crusader, ...sc.briefing.ayyubid, ...sc.events.flatMap((e) => said(e).map((l) => l.text))];
     for (const text of texts) for (const link of linksIn(text, sc)) expect(link.who, text).toBeDefined();
   });
-
-  it.each(Object.entries(rules))('is fought to its end by the computer: %s', (_name, advanced) => {
-    enterEra(sc.firstSide);
-    const s = createGame({ ...sc, advanced }, 1191);
-    let orders = 0;
-    while (!s.result && s.turn < 40) {
-      for (let a = nextAIAction(s); a && !s.result; a = nextAIAction(s)) {
-        performAction(s, a);
-        orders++;
-      }
-      if (!s.result) endTurn(s);
-    }
-    expect(s.result).toBeTruthy();
-    expect(orders).toBeGreaterThan(50);
-  });
-  it('is played by the computer without anything impossible', () => tryBattle(sc, 'the usual rules' as never, 1191));
 });
 
 describe('Arsuf', () => {

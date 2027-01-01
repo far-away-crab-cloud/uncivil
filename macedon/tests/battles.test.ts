@@ -12,7 +12,6 @@ import { UNIT_LOOKS } from '@setting/ui/unitLooks';
 import { hasHistory, inPersonWith } from '@core/engine/history';
 import { divide, menFielded, menLost, recordLoss } from '@core/engine/casualties';
 import { SIDES } from '@core/engine/sides';
-import { annihilationVersion } from '@core/war/annihilation';
 import { spanOf, whenFought } from '@core/war/campaigns';
 import { COMMANDS, everyUnit } from '@core/war/command';
 import { linksIn } from '@core/war/placeNames';
@@ -20,8 +19,7 @@ import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 import { OFFERED } from '@setting/scenario/openPlans';
 
 function versions(sc: Scenario): [string, Scenario][] {
-  const usual: [string, Scenario][] = [['standard', { ...sc, advanced: [...STANDARD_RULES] }], ['every rule', { ...sc, advanced: ADVANCED_RULES.map((r) => r.id) }]];
-  return sc.tutorial ? usual : [...usual, ['annihilation', annihilationVersion(sc)]];
+  return [['standard', { ...sc, advanced: [...STANDARD_RULES] }], ['every rule', { ...sc, advanced: ADVANCED_RULES.map((r) => r.id) }]];
 }
 
 it('places its battles in time by their dates, years before Christ included', () => {

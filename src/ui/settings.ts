@@ -149,16 +149,6 @@ export function setHistorical(on: boolean) {
   keep('historical', on);
 }
 
-/** Annihilation, for single battles: win only by destroying every enemy unit. Campaigns save their own choice. */
-let annihilation = false;
-
-export const getAnnihilation = (): boolean => annihilation;
-
-export function setAnnihilation(on: boolean) {
-  annihilation = on;
-  keep('annihilation', on);
-}
-
 /** The advanced rules a new battle or campaign starts with. Campaigns save their own choice. */
 let advanced: AdvancedRule[] = [];
 
@@ -538,7 +528,6 @@ export function reloadOptions() {
   era = typeof kept.era === 'string' ? kept.era : '';
   terrainStyle = TERRAIN_STYLES.find((s) => s === kept[GROUND_KEPT]) ?? USUAL_GROUND;
   historical = flag('historical', false);
-  annihilation = flag('annihilation', false);
   autoDialog = flag('autoDialog', false);
   typeDialog = flag('typeDialog', true);
   skipDialog = flag('skipDialog', false);

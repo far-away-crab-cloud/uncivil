@@ -331,7 +331,6 @@ All of them are off unless turned on, in the options.
 - **Zones of control:** a unit that steps next to an enemy that can fight must stop there. One that starts next to an enemy may still move away.
 - **Flanking:** each other friendly unit that can fight next to the target adds 10% to the damage, up to 30%. It works for return fire too.
 - **Scouts' report** (against the computer): arrows show what the enemy units that your scouts can see will do next. Cavalry sees 5 tiles, Signal Corps on a hill or in a fort 4, any other unit 2.
-- **Annihilation:** no objectives, no clock and no breaking. The side that destroys the other wins, or has nobody left against it but routed units.
 
 The armies start with the same strength whichever of these rules are on.
 

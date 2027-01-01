@@ -24,18 +24,15 @@ export type Medal = Partial<Record<Side, Win>>;
 export const MEDAL_BATTLES = [TUTORIAL, ...BATTLES];
 export const MAX_STARS = 3;
 
-/** The same for any battle fought until one army is destroyed, which leaves few men even on the winning side. */
-export const ANNIHILATION_GOALS: [number, number] = [10, 20];
-
 /** Percent of the army to keep for two and three stars. Null for the tutorial, where finishing is enough. */
-export const goalsFor = (battle: string, side: Side, annihilation = false): [number, number] | null =>
-  battle === TUTORIAL.id ? null : annihilation ? ANNIHILATION_GOALS : GOALS[battle]?.[side] ?? [25, 35];
+export const goalsFor = (battle: string, side: Side): [number, number] | null =>
+  battle === TUTORIAL.id ? null : GOALS[battle]?.[side] ?? [25, 35];
 
 /** Percent of the army still standing at the end. */
 const percentLeft = (r: BattleRecord, side: Side) => (r.left ? wholePercent(r.left[side]) : undefined);
 
-function score(battle: string, side: Side, r: BattleRecord, annihilation: boolean): Win {
-  const goals = goalsFor(battle, side, annihilation);
+function score(battle: string, side: Side, r: BattleRecord): Win {
+  const goals = goalsFor(battle, side);
   const left = percentLeft(r, side);
   const stars = !goals ? MAX_STARS : 1 + goals.filter((g) => (left ?? 0) >= g).length;
   return { stars, left };
@@ -45,7 +42,7 @@ function score(battle: string, side: Side, r: BattleRecord, annihilation: boolea
 export const starsIn = (c: Campaign, battle: string): number | null => {
   const r = c.results[battle];
   if (!c.side || !r) return null;
-  return r.winner === c.side ? score(battle, c.side, r, c.annihilation).stars : 0;
+  return r.winner === c.side ? score(battle, c.side, r).stars : 0;
 };
 
 /** How a battle that the player led a side in came out, for its label on the map: "★★☆ Won, 2 of 3 stars". */
@@ -75,7 +72,7 @@ try {
 }
 // battles already won in the saved campaigns count too
 for (const played of campaigns()) {
-  if (played.side) for (const [id, r] of Object.entries(played.results)) if (r.winner === played.side && GOALS[id]) keep(id, played.side, score(id, played.side, r, played.annihilation));
+  if (played.side) for (const [id, r] of Object.entries(played.results)) if (r.winner === played.side && GOALS[id]) keep(id, played.side, score(id, played.side, r));
 }
 if (campaigns().length) save();
 
@@ -227,10 +224,10 @@ export interface Award {
 }
 
 /** Score a battle that the player has won as `side`, and save it if it is their best. */
-export function awardMedal(battle: string, side: Side, r: BattleRecord, annihilation: boolean): Award {
+export function awardMedal(battle: string, side: Side, r: BattleRecord): Award {
   const first = !medals[battle];
   const before = medals[battle]?.[side]?.stars ?? 0;
-  const win = score(battle, side, r, annihilation);
+  const win = score(battle, side, r);
   if (keep(battle, side, win)) save();
   return { win, first, before };
 }

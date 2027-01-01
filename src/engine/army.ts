@@ -11,6 +11,8 @@ import { fights, forecast, key } from './rules';
 export interface Candidate {
   action: UnitAction;
   score: number;
+  /** How much of the score counts on others to finish what this begins (`together` in targets.ts). Where a group is played through (groups.ts), nobody has to hope. */
+  hope?: number;
 }
 /** What a unit could do: the best on each tile for each enemy it can attack from there, and the best there without an attack. */
 export type Choices = Map<string, Candidate>;

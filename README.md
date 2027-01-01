@@ -175,19 +175,6 @@ Beat the computer in a battle and you earn a medal for it, in bronze, silver or 
 - **Save as video:** on the Replays screen, on a computer. A box asks what the video is to show: how fast, which turns, the dialog (its lines move on by themselves, at reading speed whatever the battle's), a title, the side panel, the eval bar, the computer commander's orders, the battle summary, the game's address, how loud the music, sounds and voices are, and the quality. It makes an MP4 in the browser, and nothing is sent anywhere. `src/ui/film.ts` steps the game from picture to picture, as fast as they can be drawn and compressed (WebCodecs), about four to six times faster than the video plays, even with another tab in front; meanwhile `src/audio/tape.ts` notes what is to be heard and when, and plays it into the file afterward. `src/ui/mp4.ts` writes the file, and the box is in `src/ui/filmBox.ts`. The voices mumble, as the browser's reading voices cannot be recorded. Tested in Chrome only.
 - **Select battle:** pick an era at the top left, and any of its battles in the campaigns that are open (they are numbered in the order in which they were fought, with the state after the name), then a side, two players, or watching the computer. Fort Sumter can only be led as the Union. **Armies and commanders** lists both sides' units by kind and the chain of command, with who is on the field at the start, who comes later and who is offsite; it is worked out from the scenario and `src/war/command.ts`, in `src/war/forces.ts`. The state comes from the place in the battle's newspapers (`src/war/states.ts`).
 
-## Annihilation
-
-An optional way to win, off by default. It is in the **Advanced rules** list in the Options
-window: tick **Annihilation** before you start a battle, or before you start a campaign to
-fight all of it that way. Like the other rules, it is locked during a battle, and a campaign
-keeps its choice until you start over.
-
-There are no objectives to capture, no turn limit and no routs: the first side to destroy
-every enemy unit on the field wins, even if reinforcements are still on the way. Once the battle's normal turn limit has
-passed, computer units stop guarding their positions and come after you. A watched battle in
-historical mode follows the real movements first, then the computer fights it to the end.
-The larger army has the advantage. The tutorial is not affected. The code is in `src/war/annihilation.ts`.
-
 ## Advanced rules
 
 Optional, and off by default. In the Options window, click **Choose** beside **Advanced rules** to
@@ -195,7 +182,6 @@ tick the ones you want before you start a battle or a campaign. A battle keeps t
 started with, so the list is locked during one. A campaign keeps the rules it was begun with
 until you start over, so the list is locked on the Campaign screen while one is under way. Under **Testing**, at the bottom of the list, is what is there for trying the game out, and that can be changed at any time.
 Anyone who has played before is told once about big changes, in a **New Changes** box on the main menu (`GAME_NEWS` in `src/engine/rules.ts`, `src/ui/ruleNews.ts`).
-The list also holds **Annihilation** (see Annihilation above).
 
 - **Zones of control:** a unit that steps next to an enemy that can fight must stop there. A unit that starts next to one may still move away. You can't slip through a gap in the enemy line.
 - **Flanking:** each other friendly unit next to the target adds 10% to the damage, up to 30% for three. It works both ways: a unit that charges into a pocket takes more return fire. The attack forecast shows the bonus.
@@ -203,7 +189,7 @@ The list also holds **Annihilation** (see Annihilation above).
 Under **Testing**:
 
 - **Unlock all campaigns:** every campaign on offer can be begun at once, without finishing the army's earlier ones first. A campaign begun this way stays open when the option is turned off again.
-- **Show commander orders** (on a computer only, not on a phone): from the first turn, in the bar under the map if it has one, and otherwise at the top of the map (`barUnder` in `src/ui/orderWords.ts`), what the army of the computer's commander (`src/engine/commander.ts`) is about on its turn, with the strategy. A second line says what he thinks the enemy is doing and, when a computer leads the enemy too, what that army is really doing. Pointing at the name of a strategy in either line explains it (`src/ui/strategyTips.ts`). With it off, nobody is told that an enemy unit is about to give ground on purpose: no mark, no line in the forecast or the log, and whoever attacks it reads Driven back (`tells` in `src/scenes/BattleScene.ts`, `src/ui/ruse.ts`). Its health and the damage in the forecast are the true ones. The rest has a box each, in the rows that open under the option, none of them ticked until the player does it, and left as they are when the option is turned off and on (`ORDER_PARTS` in `src/ui/orderWords.ts`): objective lines, waiting lines, next moves, attack arrows, guessed enemy moves (dotted violet arrows from the enemy's units to where the commander thinks they will go, and one dot on each that he thinks stays: `expects` in `src/engine/hunch.ts`) and the order on each unit. That order is Take, Assemble, Hold, Reserve, Flank, Break through, Fall back or Bait ([STRATEGIES.md](STRATEGIES.md); against a player the name of a trap is kept back until it closes), and the lines go to the place it is about. Whoever is to Assemble comes up and waits for the others out of the enemy's reach, and a ring shows about where it moves next, as things stand (`nextSpots` in `src/engine/ai.ts`). Units that keep the post the battle gave them show Hold, those called away from it Help, with a line to where, and those sent against an enemy who stands alone Strike. A red arrow goes from each unit to the enemy it attacks this turn (`src/engine/attacks.ts`; on Easy, only once it has attacked). They stay until its next turn (`src/ui/commanderOrders.ts`). A second line says what the commander thinks the other side is doing, right or wrong, and how sure he is (`src/engine/hunch.ts`). Pointing at a part of the first line, such as "3 to flank", frames those units and shows their orders, lines and targets, whatever boxes are ticked (`orderParts` in `src/ui/orderWords.ts`). **Key**, beside the line, stops the battle and says what each line and word means (`src/ui/ordersKey.ts`, with its words in `src/ui/orderWords.ts`).
+- **Show commander orders** (on a computer only, not on a phone): from the first turn, in the bar under the map if it has one, and otherwise at the top of the map (`barUnder` in `src/ui/orderWords.ts`), what the army of the computer's commander (`src/engine/commander.ts`) is about on its turn, with the strategy. A second line says what he thinks the enemy is doing and, when a computer leads the enemy too, what that army is really doing. Pointing at the name of a strategy in either line explains it (`src/ui/strategyTips.ts`). With it off, nobody is told that an enemy unit is about to give ground on purpose: no mark, no line in the forecast or the log, and whoever attacks it reads Driven back (`tells` in `src/scenes/BattleScene.ts`, `src/ui/ruse.ts`). Its health and the damage in the forecast are the true ones. The rest has a box each, in the rows that open under the option, none of them ticked until the player does it, and left as they are when the option is turned off and on (`ORDER_PARTS` in `src/ui/orderWords.ts`): objective lines, waiting lines, next moves, attack arrows, guessed enemy moves (dotted violet arrows from the enemy's units to where the commander thinks they will go, and one dot on each that he thinks stays: `expects` in `src/engine/hunch.ts`) and the order on each unit. That order is Take, Assemble, Hold, Reserve, Flank, Break through, Fall back or Bait ([STRATEGIES.md](STRATEGIES.md); against a player the name of a trap is kept back until it closes), and the lines go to the place it is about. Whoever is to Assemble comes up and waits for the others out of the enemy's reach, and a ring shows about where it moves next, as things stand (`nextSpots` in `src/engine/ai.ts`). Units that keep the post the battle gave them show Hold, those called away from it Help, with a line to where, and those sent against an enemy who stands alone Strike. A red arrow goes from each unit to the enemy it attacks this turn (`src/engine/groups.ts`; on Easy, only once it has attacked). They stay until its next turn (`src/ui/commanderOrders.ts`). A second line says what the commander thinks the other side is doing, right or wrong, and how sure he is (`src/engine/hunch.ts`). Pointing at a part of the first line, such as "3 to flank", frames those units and shows their orders, lines and targets, whatever boxes are ticked (`orderParts` in `src/ui/orderWords.ts`). **Key**, beside the line, stops the battle and says what each line and word means (`src/ui/ordersKey.ts`, with its words in `src/ui/orderWords.ts`).
 - **Balance test:** battles run with no dialog or music, as fast as they can, and each starts again when it ends, with a count of the results.
 
 ### Rules without a switch
@@ -651,7 +637,6 @@ A gentle first battle. It can only be led as the Union, against the computer (`o
 - **Confederates** win by holding Tiptonville through turn 20, or by breaking the Union army (below 20%) once all of it is across.
 - Pope's army is on the wrong side of the river (`ferry`): it lands in three waves, one, two and three turns after a Union boat reaches Watson's Landing, below the island. The gunboats have to run past the batteries first.
 - It is dark through turn 5 (`dark`): until then, fire from more than one tile away does 40% less damage.
-- In annihilation mode the army crosses at once, and units that nobody on foot could reach (`cutOff`) start on the main bank.
 - The engineers who cut the canal for the transports land with the second wave, and can bridge the flooded ground.
 
 #### Shiloh
@@ -1025,7 +1010,6 @@ Nobody won the real battle, so here either side can win by taking a place.
 - **Union** wins by burning four of the six Confederate wagon parks (`protect`), by holding Kozlowski's Ranch for 13 turns, or by breaking the Confederate army (below 20%).
 - **Confederates** win by capturing Kozlowski's Ranch with infantry, or by breaking the Union army (below 20%) after turn 5.
 - Chivington's column comes over the mesa above the wagons, in the southwest corner, on turn 5.
-- In annihilation mode the wagons and the ranch decide nothing.
 
 #### Prairie Grove
 
@@ -1186,6 +1170,7 @@ src/
     rules.ts       Movement, combat, capture, turns, victory, scripted events, advanced rules
     actions.ts     One entry point to apply a unit action (UI, AI and sim share it)
     commander.ts   The head of the computer's army: which place it goes for, who goes, and when
+    groups.ts      Attacks by two to four units on one enemy, played through before anyone moves
     army.ts        Which tile and which enemy each unit gets, given out for the whole army at once
     posts.ts       What he decides for the whole army at once before every move: who saves a place, who gets down, who is relieved
     breakOut.ts    What its commander does with units that are surrounded
@@ -1209,7 +1194,7 @@ src/
   randomName.ts    A name for a player who can't think of one
   profiles.ts      Who is playing, and where in the browser their progress is kept
   audio/           Synthesized music (ABC reader, tune list, arranger, band, player) and sound effects
-  war/             What is worked out the same way for any war: campaigns, commands, forces, numbers of men, eras, annihilation
+  war/             What is worked out the same way for any war: campaigns, commands, forces, numbers of men, eras
   scenes/          Phaser scenes: title, battle selection, campaign selection, campaign, battle, units, people, places, music and achievements
   ui/              Drawing (map tiles, counters, figures, portraits, the campaign maps and timeline), theme, buttons, settings
   assets/          What belongs to no war: the ground's tiles, fire and smoke, the fonts

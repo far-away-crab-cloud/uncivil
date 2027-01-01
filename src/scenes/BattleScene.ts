@@ -2273,7 +2273,7 @@ export class BattleScene extends Phaser.Scene {
     const lost = human.length === 1 && human[0] !== res.winner;
     // a medal is for beating the computer, not for two players or for watching
     // and for the real battles only, not random ones. It is saved at once, in case the player leaves before the papers are out
-    const award = human.length === 1 && !lost && !crabbed && !this.practice ? awardMedal(this.battleId, res.winner, record, this.annihilation) : null;
+    const award = human.length === 1 && !lost && !crabbed && !this.practice ? awardMedal(this.battleId, res.winner, record) : null;
     if (!this.playOn) putBattleAside(null); // nothing left to resume
     await this.wait(900); // let the capture call or last volley finish
     sfx.play((s, t) => (lost ? s.defeat(t) : s.victory(t)));
@@ -2452,7 +2452,7 @@ export class BattleScene extends Phaser.Scene {
       layer.add(star);
       this.tweens.add({ targets: star, scale: 1, delay: 450 + i * 350, duration: 250, ease: 'Back.Out', onStart: () => sfx.play((s, t) => s.beep(t)) });
     }
-    const goals = goalsFor(this.battleId, side, this.annihilation);
+    const goals = goalsFor(this.battleId, side);
     const next = goals?.[win.stars - 1];
     const news = first ? 'New medal!' : before > win.stars ? `Your best: ${before} stars` : before === win.stars ? `${win.stars === 1 ? 'One star' : `${win.stars} stars`} again.` : 'A new best score!';
     const lines = [goals && `${win.left ?? 0}% of your army is still standing.`, next && `Keep ${next}% for ${win.stars + 1} stars.`].filter(Boolean).join('\n');
@@ -4989,7 +4989,6 @@ export class BattleScene extends Phaser.Scene {
       if (!this.repeatLine()) sfx.speak('Steady, men. Hold your fire!', this.voiceOf(this.state.scenario.characters.find((c) => c.side === SECOND)!.id));
     }, {
       rules: () => this.state.scenario.advanced ?? [],
-      annihilation: () => !!this.state.scenario.annihilation,
       why: 'Locked: a battle keeps the rules\nit started with.',
       // the options can change the voices in the middle of a battle (update redraws the units for a new style)
       refresh: () => {
@@ -5181,7 +5180,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private starGoals(side: Side): [number, number] | null {
-    return this.onlyHuman() === side ? goalsFor(this.battleId, side, this.annihilation) : null;
+    return this.onlyHuman() === side ? goalsFor(this.battleId, side) : null;
   }
 
   /** Pointing at an army's bar says when it breaks, and how much more it can lose before that: and the player's own, what to keep for more stars. */

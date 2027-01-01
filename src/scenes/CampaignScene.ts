@@ -58,7 +58,7 @@ const HOW: Record<WinReason, string> = {
 /** "Army of the Potomac I", or for the whole war, which either side can lead, "The Whole War: Union". */
 const campaignName = (c: Campaign): string => {
   const plan = planOf(c.plan);
-  const extra = [c.side ? (plan.battles ? '' : SIDE_COLORS[c.side].name) : 'watching', c.annihilation ? 'annihilation' : '', changesGame(c.advanced) ? 'advanced' : ''].filter(Boolean).join(', ');
+  const extra = [c.side ? (plan.battles ? '' : SIDE_COLORS[c.side].name) : 'watching', changesGame(c.advanced) ? 'advanced' : ''].filter(Boolean).join(', ');
   return plan.name + (extra ? ` (${extra})` : '');
 };
 
@@ -131,7 +131,7 @@ export class CampaignScene extends Phaser.Scene {
     if (!phone) drawHeading(this, 'Campaign');
     music.play('campaign', null, null, c.plan);
     // a campaign under way keeps the rules it began with
-    const fixed = { rules: () => c.advanced, annihilation: () => c.annihilation, why: 'Locked: a campaign keeps its other rules.\nChanges count from the next battle.' };
+    const fixed = { rules: () => c.advanced, why: 'Locked: a campaign keeps its other rules.\nChanges count from the next battle.' };
     const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, MENU_OPTIONS.x - 16, 18, () => sfx.speak('Forward, march!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 }), undefined, { fixed, size: MENU_OPTIONS, button: !phone });
     this.optionsOpen = options;
     this.openOptions = () => options.toggle(0, 0);
@@ -379,7 +379,7 @@ export class CampaignScene extends Phaser.Scene {
     `The new result will replace this one in your campaign once the battle is over.${campaignRule(c, 'veterans') ? (c.order.at(-1) === b.id ? ' So will what it did to your brigades and generals.' : ' Your brigades and generals stay as they are.') : ''}`;
 
   private fightAgain(c: Campaign, b: Scenario, asking: (open: boolean) => void) {
-    const data: BattleOptions = { battle: b.id, mode: c.side ?? 'watch', campaign: true, plan: c.plan, annihilation: c.annihilation, advanced: c.advanced };
+    const data: BattleOptions = { battle: b.id, mode: c.side ?? 'watch', campaign: true, plan: c.plan, advanced: c.advanced };
     startOrAsk(this, data, this.phone, asking);
   }
 
@@ -593,7 +593,7 @@ export class CampaignScene extends Phaser.Scene {
     const half = waiting?.campaign && waiting.id === next.id;
     const march = () => {
       music.unlock();
-      const data: BattleOptions = { battle: next.id, mode: c.side ?? 'watch', campaign: true, plan: c.plan, annihilation: c.annihilation, advanced: c.advanced };
+      const data: BattleOptions = { battle: next.id, mode: c.side ?? 'watch', campaign: true, plan: c.plan, advanced: c.advanced };
       namedFirst(this, () => startBattle(this, data));
     };
     if (phone) {

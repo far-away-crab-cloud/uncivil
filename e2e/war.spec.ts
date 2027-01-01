@@ -4,7 +4,7 @@ import { notOffered } from '@setting/scenario/openPlans';
 
 /** Put campaigns in the player's save, each with all of its battles won, and open the game again. */
 async function finished(game: Game, campaigns: Record<string, string[]>) {
-  const all = Object.fromEntries(Object.entries(campaigns).map(([id, battles]) => [id, { side: 'union', annihilation: false, advanced: [], order: battles, results: Object.fromEntries(battles.map((b) => [b, { winner: 'union', turn: 7, left: { union: 0.5, confederate: 0.3 }, reason: 'rout', detail: '' }])) }]));
+  const all = Object.fromEntries(Object.entries(campaigns).map(([id, battles]) => [id, { side: 'union', advanced: [], order: battles, results: Object.fromEntries(battles.map((b) => [b, { winner: 'union', turn: 7, left: { union: 0.5, confederate: 0.3 }, reason: 'rout', detail: '' }])) }]));
   await game.page.evaluate((save) => {
     const { last } = JSON.parse(localStorage.getItem('uncivil.profiles')!) as { last: string };
     localStorage.setItem(`uncivil.campaign@${last}`, save);

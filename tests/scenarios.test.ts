@@ -3,14 +3,12 @@ import { TERRAIN } from '../src/engine/data';
 import { ADVANCED_RULES, attackRange, canFireAt, createGame, endTurn, getUnit, manhattan, parseMap, STANDARD_RULES } from '../src/engine/rules';
 import { enterEra } from '../src/engine/sides';
 import type { Scenario } from '../src/engine/types';
-import { annihilationVersion } from '../src/war/annihilation';
 import { COMMANDS, everyUnit } from '../src/war/command';
 import { BATTLES, TUTORIAL } from '@setting/scenario/index';
 
-/** The battle by the standard rules, by all of them, and until one army is destroyed. */
+/** The battle by the standard rules and by all of them. */
 function versions(sc: Scenario): [string, Scenario][] {
-  const usual: [string, Scenario][] = [['standard', { ...sc, advanced: [...STANDARD_RULES] }], ['every rule', { ...sc, advanced: ADVANCED_RULES.map((r) => r.id) }]];
-  return sc.tutorial ? usual : [...usual, ['annihilation', annihilationVersion(sc)]];
+  return [['standard', { ...sc, advanced: [...STANDARD_RULES] }], ['every rule', { ...sc, advanced: ADVANCED_RULES.map((r) => r.id) }]];
 }
 
 const twice = (list: string[]) => list.filter((v, i) => list.indexOf(v) !== i);

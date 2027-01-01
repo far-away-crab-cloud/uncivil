@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.88.0
+
+- **The computer attacks in groups,** on Normal and Hard. Its commander plays each attack through first: one unit strikes from the front, your unit turns to face it, and the next strikes it from behind. It does so much more often than before, and it wins more. Keep somebody beside a unit that stands in the open.
+- **Annihilation is gone** from the advanced rules, and no campaign is fought by it any more. Old replays of it still play.
+
 ## 2.87.0
 
 - **The commander now decides everything.** He looks at all that each of his units could do from every tile, and gives out the tiles and the targets so that the whole army gains the most, then thinks again after every move. Before, each unit chose for itself. No more units go for one of yours than it takes, and nobody stands about without a reason.

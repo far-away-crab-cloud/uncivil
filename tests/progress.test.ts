@@ -19,12 +19,12 @@ const won = (winner: Side, left = 0.99): BattleRecord => ({ winner, turn: 5, lef
 
 /** Fight a campaign to its end. `left`: the share of the army kept in each battle, or null for a defeat. */
 function fight(plan: string, side: Side, left: (i: number) => number | null = () => 0.99) {
-  startCampaign(plan, side, false);
+  startCampaign(plan, side);
   battlesIn(plan).forEach((b, i) => {
     const kept = left(i);
     const r = won(kept === null ? (side === 'union' ? 'confederate' : 'union') : side, kept ?? 0.5);
     recordBattle(b.id, r);
-    if (kept !== null) awardMedal(b.id, side, r, false);
+    if (kept !== null) awardMedal(b.id, side, r);
   });
 }
 
@@ -90,18 +90,18 @@ describe('campaign medals', () => {
   });
 
   it('comes only when the campaign is finished, stays when it is begun again, and gets better', () => {
-    startCampaign('potomac-1', 'union', false);
+    startCampaign('potomac-1', 'union');
     for (const b of battlesIn('potomac-1').slice(1)) {
       recordBattle(b.id, won('union'));
-      awardMedal(b.id, 'union', won('union'), false);
+      awardMedal(b.id, 'union', won('union'));
     }
     expect(medal()).toBe(0);
     recordBattle('fort-sumter-1861', won('union', 0.01));
-    awardMedal('fort-sumter-1861', 'union', won('union', 0.01), false);
+    awardMedal('fort-sumter-1861', 'union', won('union', 0.01));
     expect(medal()).toBe(2);
-    startCampaign('potomac-1', 'union', false);
+    startCampaign('potomac-1', 'union');
     expect(medal()).toBe(2);
-    awardMedal('fort-sumter-1861', 'union', won('union'), false);
+    awardMedal('fort-sumter-1861', 'union', won('union'));
     expect(medal()).toBe(3);
   });
 
@@ -116,7 +116,7 @@ describe('campaign medals', () => {
 describe('battle medals', () => {
   it('gives stars for the army kept, and never takes a better one away', () => {
     const [two, three] = goalsFor('shiloh-1862', 'union')!;
-    const stars = (left: number) => awardMedal('shiloh-1862', 'union', won('union', left / 100), false).win.stars;
+    const stars = (left: number) => awardMedal('shiloh-1862', 'union', won('union', left / 100)).win.stars;
     expect([stars(two - 1), stars(two), stars(three - 1), stars(three)]).toEqual([1, 2, 2, 3]);
     stars(1);
     expect([starsFor('shiloh-1862', 'union'), starsFor('shiloh-1862', 'confederate'), starsFor('shiloh-1862')]).toEqual([3, 0, 3]);
@@ -175,7 +175,7 @@ describe('the whole war, one campaign after another', () => {
     fight('potomac-1', 'union');
     takeUpWar('union', true);
     expect(warStep('union')).toEqual({ plan: 'far-west', at: 2 });
-    startCampaign('potomac-1', 'union', false);
+    startCampaign('potomac-1', 'union');
     expect(warStep('union')).toEqual({ plan: 'potomac-1', at: 1 });
   });
 
@@ -223,7 +223,7 @@ describe('campaigns', () => {
   });
 
   it('go from battle to battle to the end, and count the points', () => {
-    startCampaign('potomac-1', 'union', false);
+    startCampaign('potomac-1', 'union');
     for (let i = 0; i < 7; i++) {
       const [b] = openBattles(getCampaign()!);
       recordBattle(b.id, won(i % 2 ? 'confederate' : 'union'));
@@ -234,7 +234,7 @@ describe('campaigns', () => {
   });
 
   it('replace the result when a battle is fought again', () => {
-    startCampaign('potomac-1', 'union', false);
+    startCampaign('potomac-1', 'union');
     recordBattle('fort-sumter-1861', won('confederate'));
     recordBattle('fort-sumter-1861', won('union'));
     expect(getCampaign()!.results['fort-sumter-1861'].winner).toBe('union');
@@ -242,7 +242,7 @@ describe('campaigns', () => {
   });
 
   it('tell which brigades got better in a battle, and which were lost, for its summary', () => {
-    startCampaign('potomac-2', 'union', false, ['veterans']);
+    startCampaign('potomac-2', 'union', ['veterans']);
     const s = createGame(BATTLES.find((b) => b.id === 'antietam-1862')!, 1);
     const brigade = s.units.find((u) => u.name.startsWith('Iron Brigade'))!;
     s.dealt[brigade.id] = 40;
@@ -256,7 +256,7 @@ describe('campaigns', () => {
 describe('saved progress', () => {
   it('is the same after being saved and loaded', () => {
     fight('virginia-1', 'confederate', (i) => (i % 2 ? 0.6 : null));
-    startCampaign('potomac-1', 'union', true, ['zoc', 'veterans']);
+    startCampaign('potomac-1', 'union', ['zoc', 'veterans']);
     recordBattle('fort-sumter-1861', won('union'));
     replaceCampaign(savedCampaign()); // fills in the lists that a new campaign does without
     const file = JSON.stringify({ game: 'most-uncivil', version: 2, saved: '', campaign: savedCampaign(), ...savedMedals(), battle: null });
@@ -297,7 +297,7 @@ describe('saved progress', () => {
   });
 
   it('tells whoever has played before of the big changes once', () => {
-    startCampaign('potomac-1', 'union', false, []);
+    startCampaign('potomac-1', 'union', []);
     recordBattle('fort-sumter-1861', won('union'));
     expect(gameNews().map((n) => n.id)).toEqual(GAME_NEWS.map((n) => n.id));
     allTold();
@@ -313,7 +313,7 @@ describe('saved progress', () => {
 
   it('fights by the fixed rules whatever was chosen, in a campaign old or new and in a single battle', () => {
     expect(FIXED_RULES).toContain('morale');
-    startCampaign('potomac-1', 'union', false, []);
+    startCampaign('potomac-1', 'union', []);
     expect(getCampaign()!.advanced).toEqual([...FIXED_RULES]);
     replaceCampaign({ current: 'potomac-1', all: { 'potomac-1': { side: 'union', results: { 'bull-run-1861': won('union') }, annihilation: false, advanced: ['zoc'] } } });
     expect(getCampaign()!.advanced).toEqual(expect.arrayContaining(['zoc', ...FIXED_RULES]));
@@ -335,7 +335,7 @@ describe('saved progress', () => {
   });
 
   it('takes up what another tab has saved', () => {
-    awardMedal('shiloh-1862', 'union', won('union'), false);
+    awardMedal('shiloh-1862', 'union', won('union'));
     medalsSavedElsewhere('uncivil.medals', JSON.stringify({ 'iuka-1862': { union: { stars: 1 } } }));
     expect([starsFor('shiloh-1862'), starsFor('iuka-1862')]).toEqual([0, 1]);
   });
@@ -398,7 +398,7 @@ describe('profiles', () => {
   });
 
   it('keep their own options, and only those they chose themselves', () => {
-    const all = () => [options.getDifficulty(), options.getUnitStyle(), options.getHistorical(), options.getSkipNotes(), options.getAnnihilation(), options.getAutoDialog(), options.getDialogSeconds(), options.getTypeDialog(), options.getSkipDialog(), options.getTurnSpeed(), options.getBannerTime(), options.getTimeFormat(), options.getScreenShake(), options.getUnitTextSeconds(), options.getActionAlert(), options.getAdvanced()];
+    const all = () => [options.getDifficulty(), options.getUnitStyle(), options.getHistorical(), options.getSkipNotes(), options.getAutoDialog(), options.getDialogSeconds(), options.getTypeDialog(), options.getSkipDialog(), options.getTurnSpeed(), options.getBannerTime(), options.getTimeFormat(), options.getScreenShake(), options.getUnitTextSeconds(), options.getActionAlert(), options.getAdvanced()];
     options.reloadOptions();
     const usual = all();
     newProfile(menu, 'Ann');
@@ -407,7 +407,6 @@ describe('profiles', () => {
     options.setUnitStyle('traditional');
     options.setHistorical(true);
     options.setSkipNotes(true);
-    options.setAnnihilation(true);
     options.setAutoDialog(true);
     options.setDialogSeconds(6.6);
     options.setTypeDialog(false);
@@ -421,7 +420,7 @@ describe('profiles', () => {
     options.setRule('zoc', true);
     options.setRule('flanking', false);
     const hers = all();
-    expect(hers.slice(0, -1)).toEqual(['hard', 'traditional', true, true, true, true, 6.5, false, true, 'instant', 4, '12', false, 3.5, true]);
+    expect(hers.slice(0, -1)).toEqual(['hard', 'traditional', true, true, true, 6.5, false, true, 'instant', 4, '12', false, 3.5, true]);
     expect(options.getAdvanced()).toContain('zoc');
     expect(options.getAdvanced()).not.toContain('flanking');
     // the rules she never touched are not written down, so that she gets new defaults for them

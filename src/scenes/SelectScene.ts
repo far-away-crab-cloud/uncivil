@@ -21,7 +21,7 @@ import { drawTerrain, makeUnitIcon } from '../ui/draw';
 import { drawBackdrop, drawHeading } from '../ui/menu';
 import { phoneBar, phoneEnds, PHONE_END, phoneScreen, together, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
 import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
-import { getAdvanced, getAnnihilation } from '../ui/settings';
+import { getAdvanced } from '../ui/settings';
 import { lettering, GAME_W, INK, INK_NUM, MAP_X, MAP_Y, SIDE_COLORS, TILE } from '../ui/theme';
 import { makePortrait } from '../ui/portraits';
 import { onTap } from '../ui/touch';
@@ -598,7 +598,7 @@ export class SelectScene extends Phaser.Scene {
   private starter = (id: string) => (mode: PlayMode) => {
     music.unlock();
     playIn(id);
-    const data: BattleOptions = { battle: id, mode, annihilation: getAnnihilation(), advanced: getAdvanced() };
+    const data: BattleOptions = { battle: id, mode, advanced: getAdvanced() };
     startOrAsk(this, data, this.phone, (open) => (this.asking = open));
   };
 
