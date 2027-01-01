@@ -12,9 +12,12 @@ interface Battle extends Phaser.Scene {
   /** The arena alone has these (src/war/arena.ts). */
   arena: { setup: { speed: string }; results: unknown[]; going: boolean };
   arenaSet(setup: object): void;
+  paused: boolean;
+  /** A page or a question over the battle, while there is one. */
+  leaving: unknown;
   mode: string;
   recorder: { replay: { seed: number } } | null;
-  state: { rngState: number; log: string[]; scenario: { turnLimit: number; startWeather?: string }; turn: number; active: string; result?: unknown; units: { id: string; name: string; x: number; y: number; hp: number; acted: boolean; side: string; type: string }[] };
+  state: { rngState: number; log: string[]; scenario: { turnLimit: number; startWeather?: string; characters: { name: string }[] }; turn: number; active: string; result?: unknown; units: { id: string; name: string; x: number; y: number; hp: number; acted: boolean; side: string; type: string }[] };
   snapshot: { state: unknown } | null;
   pace: (fast: boolean) => void;
 }

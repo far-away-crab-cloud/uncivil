@@ -393,7 +393,7 @@ export interface Scenario {
   manners?: Partial<Record<Side, Levels>>;
   /** The strategy that a side's commander is told to begin with, whether he would pick it or not (the arena). Once its second part has begun he may go over to another. */
   opening?: Partial<Record<Side, string>>;
-  /** Whose commander keeps to the strategy he begins with to the end, or fights on without one when it can no longer be done (the arena). */
+  /** Whose commander keeps to the strategy he begins with to the end: he begins it again when it has run its course, and while it cannot be done he fights by the simple rules, and tries again every turn (the arena). */
   oneStrategy?: Partial<Record<Side, boolean>>;
   /** The only side a player can lead: the other is the computer's, and two players cannot share the battle. */
   onlySide?: Side;
@@ -870,7 +870,7 @@ export interface Design {
   /** Whether they go in. If not, they gather out of the enemy's reach. */
   go: boolean;
   /** The strategy he has picked for this ground and these armies (engine/strategies.ts), whether its second part has begun, since which turn he waits for that, who is put aside for it, and the end of the enemy's line that his riders do not go around, as two corners: from its middle to the side of the map, and back to the edge behind it, or the crossing it is about. Unset with none. */
-  strategy?: { id: string; go: boolean; since: number; who?: string[]; shut?: [Point, Point]; at?: Point; tasks?: Record<string, Task> };
+  strategy?: { id: string; go: boolean; since: number; who?: string[]; shut?: [Point, Point]; at?: Point; tasks?: Record<string, Task>; idle?: true };
   /** The attack whose second part ran last turn, and how often one has ended without its place, by strategy and place: twice is enough (strategies.ts). */
   ran?: { id: string; place: string };
   /** The first strategy he had, for a commander who may have no other (Scenario, oneStrategy). */

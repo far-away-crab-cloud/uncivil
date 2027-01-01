@@ -13,7 +13,7 @@ import { CAPTURE_POINTS } from '../engine/data';
 import { canAny, kindsThat } from '../engine/kinds';
 import { type Level, type Levels, TRAIT_IDS } from '../engine/manner';
 import { designAs } from '../engine/ai';
-import { STRATEGIES } from '../engine/strategies';
+import { fitting, NO_STRATEGY, STRATEGIES } from '../engine/strategies';
 import { createGame, STANDARD_RULES } from '../engine/rules';
 import { otherSide, SIDES } from '../engine/sides';
 import type { Character, Design, GameState, Objective, Point, Scenario, UnitSpec, UnitType } from '../engine/types';
@@ -210,7 +210,7 @@ function readArmy(a: Partial<Army> | null | undefined): Army | null {
     const [kind, n] = [among(arenaKinds(), g?.kind), whole(g?.n, 0, MOST_OF_A_KIND)];
     return kind && n !== undefined ? [{ kind, n }] : [];
   });
-  const opening = STRATEGIES.find((s) => s.id === a.opening)?.id;
+  const opening = a.opening === NO_STRATEGY ? NO_STRATEGY : STRATEGIES.find((s) => s.id === a.opening)?.id;
   const levels = a.levels && TRAIT_IDS.map((t) => [t, whole(a.levels![t], 1, 5)] as const);
   if (!chief || !goal || !points || !health || !formation || groups.length !== GROUPS || (a.opening !== undefined && !opening) || levels?.some(([, n]) => !n)) return null;
   const places = Object.fromEntries(groups.flatMap(({ n }, k) => Array.from({ length: n }, (_, i) => `${k}-${i}`)).flatMap((id) => { const p = a.places?.[id]; return isSpot(p) ? [[id, { x: p.x, y: p.y }]] : []; }));
@@ -309,8 +309,19 @@ export function turnsIn(setup: Setup, game: number): { left: 0 | 1; first: 0 | 1
   return { left: left as 0 | 1, first: setup.first === 'turns' ? ((rest % 2) as 0 | 1) : setup.first };
 }
 
+/** What a commander who can't switch and was told nothing keeps to in every game of a setup: what he would begin the first one with. Otherwise he would pick anew in each. */
+const KEPT = new WeakMap<Setup, (string | undefined)[]>();
+function keptTo(setup: Setup): (string | undefined)[] {
+  let kept = KEPT.get(setup);
+  if (!kept) {
+    const his = setup.armies.some((a) => a.only && !a.opening) ? openingsOf(setup) : [];
+    KEPT.set(setup, (kept = setup.armies.map((a, i) => a.opening ?? (a.only ? his[i]?.id : undefined))));
+  }
+  return kept;
+}
+
 /** The battle of this game. The first army is always the first side, so that it keeps its color and its flag. */
-export function arenaBattle(setup: Setup, game: number): Scenario {
+export function arenaBattle(setup: Setup, game: number, openings = keptTo(setup)): Scenario {
   const { left, first } = turnsIn(setup, game);
   const atLeft = (i: number) => i === left;
   const x = (i: number, from: number) => (atLeft(i) ? from : WIDE - 1 - from);
@@ -335,7 +346,7 @@ export function arenaBattle(setup: Setup, game: number): Scenario {
     routThreshold: Object.fromEntries(SIDES.map((s) => [s, setup.breaks ? 0.2 : 0])),
     characters: two.map((i): Character => ({ id: setup.armies[i].chief, name: nameOfChief(setup.armies[i].chief), title: '', side: SIDES[i], units: [] })),
     chief: Object.fromEntries(two.map((i) => [SIDES[i], setup.armies[i].chief])),
-    opening: Object.fromEntries(two.flatMap((i) => (setup.armies[i].opening ? [[SIDES[i], setup.armies[i].opening]] : []))),
+    opening: Object.fromEntries(two.flatMap((i) => (openings[i] ? [[SIDES[i], openings[i]]] : []))),
     oneStrategy: Object.fromEntries(two.map((i) => [SIDES[i], !!setup.armies[i].only])),
     manners: Object.fromEntries(two.map((i) => [SIDES[i], levelsOf(setup.armies[i])])),
     sides: Object.fromEntries(two.map((i) => [SIDES[i], { name: names[i], they: names[i], many: false, theirs: `${names[i]}'s`, heads: names[i], brief: names[i] }])),
@@ -371,9 +382,29 @@ export const playHidden = (setup: Setup, seed: number, game: number): Result => 
 /** What both commanders begin with as the armies stand now: what they are about, and the strategy. Whoever moves second may think again once he has seen the other move. */
 export const openingsOf = (setup: Setup): { plan: Design['plan'] | undefined; id: string | undefined }[] =>
   SIDES.map((side) => {
-    const design = designAs(arenaGame(setup, 1, 0), side);
-    return { plan: design?.plan, id: design?.strategy?.id };
+    const design = designAs(createGame(arenaBattle(setup, 0, setup.armies.map((a) => a.opening)), luckOf(1, 0)), side);
+    return { plan: design?.plan, id: design?.strategy?.idle ? undefined : design?.strategy?.id };
   });
+/** In the middle of a battle: this army's commander goes by what the setup has for him now, and makes his plan anew. */
+export function tellAnew(state: GameState, setup: Setup, army: 0 | 1): void {
+  const side = SIDES[army];
+  const { opening, only } = setup.armies[army];
+  state.scenario = { ...state.scenario, opening: { ...state.scenario.opening, [side]: opening }, oneStrategy: { ...state.scenario.oneStrategy, [side]: !!only } };
+  if (state.designs) state.designs = { ...state.designs, [side]: undefined };
+}
+/** Those he could pick himself as this battle stands, and what he is about. */
+export function choiceIn(state: GameState, army: 0 | 1): { plan: Design['plan'] | undefined; might: Set<string> } {
+  const side = SIDES[army];
+  const free = { ...state, scenario: { ...state.scenario, opening: {}, oneStrategy: {} }, designs: { ...state.designs, [side]: undefined } } as GameState;
+  let plan: Design['plan'] | undefined;
+  const might = fitting(() => { plan = designAs(free, side)?.plan; });
+  return { plan, might };
+}
+/** What a strategy is for. */
+export const useOf = (id: string): string => ({ take: 'attack', keep: 'defense', fight: 'both' })[STRATEGIES.find((s) => s.id === id)!.plan];
+/** Those an army can be told to keep to, though it has something else to do: one that wants a place but has one of its own can defend that. */
+export const defencesFor = (setup: Setup, army: 0 | 1): { id: string; name: string }[] =>
+  setup.armies[army].goal !== 'destroy' && setup.armies[army === 0 ? 1 : 0].goal !== 'destroy' ? strategiesFor('keep') : [];
 /** Those an army can be told to begin with that is about this. */
 export const strategiesFor = (plan: Design['plan'] | undefined): { id: string; name: string }[] =>
   STRATEGIES.filter((s) => s.plan === plan || (plan === 'fight' && s.meets)).map(({ id, name }) => ({ id, name: name[0].toUpperCase() + name.slice(1) }));
@@ -385,6 +416,8 @@ export interface Run {
   results: Result[];
   /** Start battle was pressed, and it has not come to its end or been taken back. */
   going: boolean;
+  /** In which games (from 0) a commander was told something else while a battle waited: the score is then not that of one strategy. */
+  retold?: number[];
 }
 export const newRun = (setup: Setup, going = false): Run => ({ setup, seed: setup.seed ? setup.seed * 1000 : 1 + Math.floor(Math.random() * 1e9), results: [], going });
 /** The next game to play. */

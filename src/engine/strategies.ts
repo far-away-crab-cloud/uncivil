@@ -3367,6 +3367,8 @@ function waits(state: GameState, side: Side): number {
 
 /** More than anything can fit, for what he was told to do. */
 const TOLD = 10;
+/** As the opening of a commander who may have no other: none at all, everybody by the simple rules (the arena). */
+export const NO_STRATEGY = 'none';
 
 /** Picks what fits best, or goes on with what has begun, and gives those who do its second part their task. */
 /** Whether an army that only goes for the enemy has the time to do it by a plan: not when he is getting away, or a fight to the end has gone on for too long. */
@@ -3374,14 +3376,28 @@ const mayForm = (state: GameState): boolean => !state.scenario.exit && state.tur
 /** An army that has no place to take goes for the enemy instead, and its place is the middle of him. */
 const asMet = (tasks: [Unit, Task][]): [Unit, Task][] => tasks.map(([u, t]) => [u, t.as === 'take' && !t.place ? { place: '', as: 'fight' } : t]);
 
+/** Those that fitted while somebody asked (`fitting`). */
+let noted: Set<string> | null = null;
+/** Every strategy that a commander had to choose from while he made up his mind in `think`, and not only the one he took. */
+export function fitting(think: () => void): Set<string> {
+  const all = (noted = new Set<string>());
+  try {
+    think();
+  } finally {
+    noted = null;
+  }
+  return all;
+}
+
 export function pickStrategy(state: GameState, side: Side, design: Design, place: Point & { id: string }, force: Unit[], early = false, hurry = false, kept: Unit[] = []): Strategy | undefined {
   const was = state.designs?.[side];
   // (one for the attack means nothing to an army that keeps what it has, nor the other way around)
-  const before = was?.plan === design.plan && (was.main ?? '') === place.id ? was.strategy : undefined;
+  const before = was?.plan === design.plan && (was.main ?? '') === place.id && !was.strategy?.idle ? was.strategy : undefined;
   // what he was told to begin with he keeps to until its second part has begun, or as long as it can be done
   const only = !!state.scenario.oneStrategy?.[side];
   const opening = state.scenario.opening?.[side] ?? (only ? was?.first : undefined);
   const told = opening !== undefined && (only || !was || was.strategy?.id === opening) ? STRATEGIES.find((s) => s.id === opening) : undefined;
+  if (only && opening === NO_STRATEGY) return undefined;
   const held = told && !was?.strategy?.go && (!was || was.strategy?.id === opening);
   if (told && (held || only) && early && !told.early) return undefined;
   // what has begun is not given up for one that would only wait
@@ -3392,21 +3408,27 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
   const middle = (of: 'x' | 'y') => Math.round(foes.reduce((n, e) => n + e[of], 0) / Math.max(1, foes.length));
   const look: Look = { state, side, place: design.plan === 'fight' ? { id: '', x: middle('x'), y: middle('y') } : place, force: force.filter((u) => !kept.includes(u)), all, foes, care: mannerOf(state, side).odds / USUAL.odds, in: design.go, thinks: actsOn(state, side, design.hunch), has: before?.id, who: before?.who, at: before?.at };
   // what he thinks the other side is up to counts for what fits at all, but not against what has begun
+  // (who may have no other begins his again when it has run its course, if it can still be done)
+  let again = false;
   const fitOf = (s: Strategy): number => {
     const mine = s.id === before?.id;
     const his = { ...look, ...(s.spares ? { force, all: [...all, ...kept] } : {}), ...(s === told ? { told: true } : {}) };
     if (s === told && held) return !s.able || s.able(his) ? TOLD : 0;
     const fit = s.fits(mine ? his : { ...his, who: undefined, at: undefined });
+    if (s === told && only && fit <= 0 && (!s.able || s.able(his))) {
+      again = true;
+      return TOLD;
+    }
     return (fit > 0 && !(mine && before.go) ? Math.max(0, fit + sway(look.thinks, s.id)) : fit) + (mine ? mannerOf(state, side).keeps : 0);
   };
   // (those who were put aside for one strategy mean nothing to another)
-  const [best] = STRATEGIES.filter((s) => !(only && told && s !== told)).filter((s) => (s.plan === design.plan || (!!s.meets && design.plan === 'fight' && (s.quick || mayForm(state)))) && !!s.early === early && (!hurry || s.quick || (s.id === before?.id && before.go)) && (s.id === before?.id || (only && s === told) || (design.failed?.[tryOf(s.id, place.id)] ?? 0) < TRIES)).map((s) => ({ s, fit: fitOf(s) }))
-    .filter((x) => x.fit > (x.s.id === before?.id ? mannerOf(state, side).keeps : 0))
+  const [best] = STRATEGIES.filter((s) => !(only && told && s !== told)).filter((s) => (s.plan === design.plan || (!!s.meets && design.plan === 'fight' && (s.quick || mayForm(state)))) && !!s.early === early && (!hurry || s.quick || (only && s === told) || (s.id === before?.id && before.go)) && (s.id === before?.id || (only && s === told) || (design.failed?.[tryOf(s.id, place.id)] ?? 0) < TRIES)).map((s) => ({ s, fit: fitOf(s) }))
+    .filter((x) => x.fit > (x.s.id === before?.id ? mannerOf(state, side).keeps : 0) && (noted?.add(x.s.id), true))
     .sort((a, b) => Number(!!b.s.first) - Number(!!a.s.first) || b.fit - a.fit);
   if (!best) return undefined;
   if (best.s === told) look.told = true;
   if (best.s.spares) Object.assign(look, { force, all: [...all, ...kept] });
-  const same = best.s.id === before?.id ? before : undefined;
+  const same = best.s.id === before?.id && !again ? before : undefined;
   look.at = same ? same.at : best.s.spot?.(look);
   look.who = same ? same.who : best.s.picks?.(look);
   if (best.s.picks && !look.who?.length) return undefined;

@@ -4,7 +4,7 @@
 import * as Phaser from 'phaser';
 import { UNIT_STATS } from '../engine/data';
 import { type Levels, TRAIT_IDS, TRAITS } from '../engine/manner';
-import { STRATEGIES } from '../engine/strategies';
+import { NO_STRATEGY, STRATEGIES } from '../engine/strategies';
 import { STRATEGY_TIPS } from './strategyTips';
 import { arenaLink } from '../arenaLink';
 import { sideIn, SIDES } from '../engine/sides';
@@ -30,10 +30,18 @@ interface Host {
   pick(army: 0 | 1): void;
   /** Ask for the strategy to begin with, over the map. */
   pickStrategy(army: 0 | 1): void;
+  /** Whether a commander can be told what to go by: before the games, and while a battle on the map waits. */
+  canTell(): boolean;
+  /** Tell him, and begin nothing anew if a battle is on. */
+  tell(army: 0 | 1, part: Partial<Army>): void;
   /** Ask for the kind of unit on this line, over the map. */
   pickKind(army: 0 | 1, line: number): void;
   /** The strategy he goes by, or would begin with. */
   strategy(army: 0 | 1): string | undefined;
+  /** What opens this commander's page on the People screen, unless he has none. */
+  page(chief: string): (() => void) | undefined;
+  /** Whether he cannot do it this turn. */
+  idle(army: 0 | 1): boolean;
   help: { show(ax: number, cy: number, side: 'left' | 'right', text: string): void; hide(): void };
 }
 
@@ -53,6 +61,8 @@ const SPEEDS: Record<Setup['speed'], [name: string, help: string]> = {
 /** The one before or after it in a list, round and round. */
 export const turnedTo = <T>(list: readonly T[], now: T, by: 1 | -1): T => list[(list.indexOf(now) + by + list.length) % list.length];
 
+const nameOf = (chief: string): string => arenaChiefs().find((c) => c.id === chief)?.name ?? chief;
+
 /** What somebody is like, a line for each trait. */
 export const traitLines = (levels: Levels): string => TRAIT_IDS.map((t) => `${TRAITS[t].name} ${levels[t]}`).join('\n');
 
@@ -66,9 +76,39 @@ export function scoreLines(run: Run, names: readonly string[]): string[] {
   return [
     ...names.map((n, i) => `${n}: ${s.won[i]} won, ${s.share[i].toFixed(0)}%`),
     `${s.games} of ${run.setup.games} played, ${s.draws} drawn, ${s.turns.toFixed(1)} turns`,
-    `First to move won ${won ? Math.round((100 * s.firstWon) / won) : 0}%`,
+    ...(won ? [`Won by whoever moved first: ${s.firstWon} of ${won}`] : []),
+    ...(run.retold?.length ? [`Strategy changed during game ${run.retold.map((g) => g + 1).join(', ')}`] : []),
     Object.entries(s.how).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${HOW[k] ?? k} ${n}`).join(', '),
   ];
+}
+
+/** Start, Pause and Reset, at the bottom of the side panel whichever of its pages is open. */
+export class ArenaButtons {
+  readonly box: Phaser.GameObjects.Container;
+  private row: Phaser.GameObjects.Container;
+
+  constructor(private scene: Phaser.Scene, private host: Host) {
+    // over every page, and under what is opened over the panel
+    this.box = scene.add.container(0, 0).setDepth(48.7).setVisible(false).setName('arena buttons');
+    const back = scene.add.rectangle(PANEL_X + 9, GAME_H - 60, PANEL_W - 18, 48, 0xfffdf0).setOrigin(0).setInteractive();
+    this.row = scene.add.container(0, 0);
+    this.box.add([back, this.row]);
+    this.draw();
+  }
+
+  draw() {
+    this.row.removeAll(true);
+    const { going } = this.host.run();
+    const third = (W - 12) / 3;
+    const [at, h] = [GAME_H - 52, 36];
+    const waits = going && this.host.paused();
+    const go = makeButton(this.scene, X, at, third + 16, h, 'Start battle', () => this.host.start(), { fontSize: 13, look: going ? undefined : 'gold' });
+    const pause = makeButton(this.scene, X + third + 22, at, third - 8, h, waits ? 'Resume' : 'Pause', () => this.host.pause(), { fontSize: 13, look: waits ? 'gold' : undefined });
+    const reset = makeButton(this.scene, X + 2 * third + 20, at, third - 8, h, 'Reset', () => this.host.reset(), { fontSize: 13 });
+    go.setEnabled(!going);
+    pause.setEnabled(going);
+    this.row.add([go, pause, reset]);
+  }
 }
 
 export class ArenaPage {
@@ -106,7 +146,8 @@ export class ArenaPage {
     for (const i of [0, 1] as const) {
       const mine = setup.armies[i];
       const [now, real] = [levelsOf(mine), ratedAs(mine.chief)];
-      this.heading(sideIn(scenario, SIDES[i]).name, makeSideFlag(this.scene, SIDES[i], 0, 0, peopleOf(scenario, SIDES[i])));
+      const top = this.heading(sideIn(scenario, SIDES[i]).name, makeSideFlag(this.scene, SIDES[i], 0, 0, peopleOf(scenario, SIDES[i])));
+      this.beside(top, nameOf(mine.chief), 'Opens his page.', this.host.page(mine.chief));
       for (const t of TRAIT_IDS) {
         const idle = t === 'courage' || t === 'tenacity';
         const step = (by: 1 | -1) => change(i, withLevel(mine, t, by));
@@ -131,20 +172,24 @@ export class ArenaPage {
     this.high = setup.mirror ? ROWS.usual : ROWS.more;
     for (const i of [0, 1] as const) {
       const mine = setup.armies[i];
-      this.heading(sideIn(scenario, SIDES[i]).name, makeSideFlag(this.scene, SIDES[i], 0, 0, peopleOf(scenario, SIDES[i])));
-      this.row('Commander', `${arenaChiefs().find((c) => c.id === mine.chief)?.name ?? mine.chief}${mine.levels ? ' *' : ''}`, { go: () => this.host.pick(i), help: `Click to pick another.\n\n${traitLines(levelsOf(mine))}\n\nThe Traits tab can change them.`, locked });
+      const top = this.heading(sideIn(scenario, SIDES[i]).name, makeSideFlag(this.scene, SIDES[i], 0, 0, peopleOf(scenario, SIDES[i])));
+      if (!locked) this.beside(top, 'Pick another', 'Picks another commander.', () => this.host.pick(i));
+      const his = `${nameOf(mine.chief)}${mine.levels ? ' *' : ''}`;
+      const page = this.host.page(mine.chief);
+      this.row('Commander', his, { go: page, help: `${page ? 'Click to open his page.\n\n' : ''}${traitLines(levelsOf(mine))}\n\nThe Traits tab can change them.`, locked: !page });
       const goes = this.host.strategy(i);
       const says = (id?: string) => {
         const name = STRATEGIES.find((s) => s.id === id)?.name ?? 'none';
         return name[0].toUpperCase() + name.slice(1);
       };
-      const cannot = mine.opening && goes !== mine.opening && !locked;
-      this.row('Strategy', cannot ? `${says(mine.opening)} (cannot)` : mine.opening || locked ? says(goes) : `${says(goes)} (his own)`, {
+      const none = mine.opening === NO_STRATEGY && !!mine.only;
+      const cannot = !none && mine.opening && goes !== mine.opening && !locked;
+      this.row('Strategy', none ? 'No strategy' : cannot ? `${says(mine.opening)} (cannot)` : mine.opening || locked ? `${says(goes)}${this.host.idle(i) ? ' (not now)' : ''}` : `${says(goes)} (his own)`, {
         go: () => this.host.pickStrategy(i),
-        help: cannot ? `There is nothing to do this with here, so he begins with this instead: ${says(goes)}.` : `${mine.opening ? 'You told him to begin with this. Later he may go over to another.' : 'What he would pick himself, as the armies stand now.'}${locked ? '' : '\n\nClick to tell him what to begin with.'}`,
-        locked,
+        help: none ? 'Nobody has a part in any plan: every unit goes by the simple rules. Good to measure a strategy by.' : cannot ? `There is nothing to do this with here, so he begins with this instead: ${says(goes)}.` : `${mine.opening ? 'You told him to begin with this. Without the box below he may go over to another later.' : 'What he would pick himself, as the armies stand now.'}${!locked ? '\n\nClick to tell him what to begin with.' : this.host.canTell() ? '\n\nClick to tell him something else, from his next move on.' : '\n\nPause, and you can tell him something else.'}`,
+        locked: !this.host.canTell(),
       });
-      this.tick("Can't switch strategy", !!mine.only, () => army(i, { only: !mine.only }), 'He keeps to the strategy he begins with, whoever picked it. If it can no longer be done he fights on without one.', locked);
+      this.tick("Can't switch strategy", !!mine.only, () => this.host.tell(i, { only: !mine.only }), 'He keeps to the strategy he begins with, whoever picked it, in every game. When it has run its course he begins it again. On a turn on which it cannot be done ("not now") everybody fights by the simple rules, and he tries again on the next.', !this.host.canTell());
       const goals = Object.keys(GOALS) as Goal[];
       this.row('Goal', GOALS[mine.goal].name, { turn: (by) => army(i, { goal: turnedTo(goals, mine.goal, by), places: {} }), help: GOALS[mine.goal].help, locked });
       // mirrored, both want as much
@@ -178,16 +223,6 @@ export class ArenaPage {
     const names = SIDES.map((s) => sideIn(scenario, s).name);
     for (const line of scoreLines(run, names)) this.line(line);
     if (!run.going && !run.results.length) this.line(isMoved(setup) ? 'Reset puts everybody back in formation.' : 'Drag units and flags to other tiles.', '#55607f');
-
-    const third = (W - 12) / 3;
-    const [at, h] = [GAME_H - 52, 36];
-    const startLabel = 'Start battle';
-    const go = makeButton(this.scene, X, at, third + 16, h, startLabel, () => this.host.start(), { fontSize: 13, look: locked ? undefined : 'gold' });
-    const pause = makeButton(this.scene, X + third + 22, at, third - 8, h, this.host.paused() && locked ? 'Resume' : 'Pause', () => this.host.pause(), { fontSize: 13, look: this.host.paused() && locked ? 'gold' : undefined });
-    const reset = makeButton(this.scene, X + 2 * third + 20, at, third - 8, h, 'Reset', () => this.host.reset(), { fontSize: 13 });
-    go.setEnabled(!locked);
-    pause.setEnabled(locked);
-    this.page.add([go, pause, reset]);
   }
 
   /** A band with a heading. Returns where its top is. */
@@ -197,6 +232,18 @@ export class ArenaPage {
     if (flag) this.page.add(this.scene.add.container(X + 3, this.y + 2, [flag]).setScale(0.55));
     this.y += 20;
     return this.y - 20;
+  }
+
+  /** At the right end of a heading: what opens something, in blue, or only words if there is nothing to open. */
+  private beside(y: number, says: string, help: string, go?: () => void) {
+    const t = this.scene.add.text(X + W - 4, y + 9, says, { ...lettering(13), color: go ? '#1c4fa3' : '#55607f' }).setOrigin(1, 0.5);
+    t.setScale(Math.min(1, 150 / t.width));
+    this.page.add(t);
+    if (!go) return;
+    const was = this.y;
+    this.y = y;
+    this.zone(X + W - 8 - t.displayWidth, t.displayWidth + 8, `arena: ${says}`, go, t, help);
+    this.y = was;
   }
 
   /** At the right end of a heading: the address of this setup, to keep or to give away. */
@@ -290,9 +337,12 @@ export class ArenaPage {
 export const chiefBox = (scene: Phaser.Scene, now: string, done: (id?: string) => void): Phaser.GameObjects.Container =>
   pickBox(scene, 'Who commands?', arenaChiefs(), 5, now, done, (id) => traitLines(ratedAs(id)).replaceAll('\n', '  ·  '));
 
-/** The strategies an army can begin with, and first of all whatever its commander picks ('' then). */
-export const strategyBox = (scene: Phaser.Scene, list: { id: string; name: string }[], now: string | undefined, done: (id?: string) => void): Phaser.GameObjects.Container =>
-  pickBox(scene, 'How does he begin?', [{ id: '', name: 'His own choice' }, ...list], 3, now ?? '', done, (id) => STRATEGY_TIPS[id] ?? 'He picks what fits the ground and both armies best.');
+/** The strategies an army can begin with, by name, and before them whatever its commander picks ('' then), and none. */
+export const strategyBox = (scene: Phaser.Scene, list: { id: string; name: string; tag: string }[], might: Set<string>, now: string | undefined, done: (id?: string) => void): Phaser.GameObjects.Container =>
+  pickBox(scene, 'What does he go by?  (★ he might pick it himself)', [
+    { id: '', name: 'His own choice' }, { id: NO_STRATEGY, name: 'No strategy' },
+    ...[...list].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ ...s, name: might.has(s.id) ? `★ ${s.name}` : s.name })),
+  ], 3, now ?? '', done, (id) => id === NO_STRATEGY ? 'Every unit goes by the simple rules, for the whole battle.' : STRATEGY_TIPS[id] ?? 'He picks what fits the ground and both armies best.');
 
 /** Every kind that can fight here, those of each era under its name. */
 export const kindBox = (scene: Phaser.Scene, now: UnitType, done: (id?: string) => void): Phaser.GameObjects.Container =>
@@ -301,7 +351,28 @@ export const kindBox = (scene: Phaser.Scene, now: UnitType, done: (id?: string) 
     return `Moves ${move}, range ${maxRange}. ${description}`;
   });
 
-function pickBox(scene: Phaser.Scene, title: string, list: { id?: string; name: string }[], columns: number, now: string, done: (id?: string) => void, aboutIt: (id: string) => string): Phaser.GameObjects.Container {
+/** Over the map when the last game has been played, until it is closed: how they all went. */
+export function overBox(scene: Phaser.Scene, run: Run, names: string[], again: () => void): Phaser.GameObjects.Container {
+  const layer = scene.add.container(0, 0);
+  const n = run.results.length;
+  const lines = scoreLines(run, names);
+  const [w, h] = [460, 130 + lines.length * 22];
+  const [x, y] = [Math.round((PANEL_X - w) / 2), MAP_Y + 70];
+  const wall = scene.add.zone(x, y, w, h).setOrigin(0).setInteractive();
+  wall.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => ev.stopPropagation());
+  layer.add([dialogPanel(scene, x, y, w, h), wall, plaque(scene, x + w / 2, y, n === 1 ? 'The battle is over' : n === 2 ? 'Both games are over' : `All ${n} games are over`, 'brown', { size: 22, centered: true })]);
+  lines.forEach((says, i) => {
+    const t = scene.add.text(x + w / 2, y + 46 + i * 22, says, { ...lettering(16, i ? '' : 'bold'), color: INK }).setOrigin(0.5);
+    layer.add(t.setScale(Math.min(1, (w - 40) / t.width)));
+  });
+  layer.add([
+    makeButton(scene, x + w / 2 - 160, y + h - 62, 150, 42, 'Play again', again, { fontSize: 17 }),
+    makeButton(scene, x + w / 2 + 10, y + h - 62, 150, 42, 'Close', () => layer.destroy(), { fontSize: 17 }),
+  ]);
+  return layer;
+}
+
+function pickBox(scene: Phaser.Scene, title: string, list: { id?: string; name: string; tag?: string }[], columns: number, now: string, done: (id?: string) => void, aboutIt: (id: string) => string): Phaser.GameObjects.Container {
   const layer = scene.add.container(0, 0);
   const shade = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.55).setOrigin(0).setInteractive();
   const stop = (ev: Phaser.Types.Input.EventData) => ev.stopPropagation();
@@ -325,13 +396,14 @@ function pickBox(scene: Phaser.Scene, title: string, list: { id?: string; name: 
     if (id === undefined) return void layer.add(scene.add.text(cx + 2, cy + (rh - 3) / 2, c.name, { ...lettering(15, 'bold'), color: INK }).setOrigin(0, 0.5));
     const back = scene.add.rectangle(cx, cy, cw - 8, rh - 3, c.id === now ? 0xffd84a : 0xd9e2f7, c.id === now ? 1 : 0.5).setOrigin(0).setInteractive({ useHandCursor: true }).setName(`pick ${id}`);
     const t = scene.add.text(cx + 8, cy + (rh - 3) / 2, c.name, { ...lettering(14, c.id === now ? 'bold' : ''), color: INK }).setOrigin(0, 0.5);
-    t.setScale(Math.min(1, (cw - 22) / t.width));
+    const tag = c.tag ? scene.add.text(cx + cw - 16, cy + (rh - 3) / 2, c.tag, { ...lettering(12), color: '#55607f' }).setOrigin(1, 0.5) : null;
+    t.setScale(Math.min(1, (cw - 22 - (tag ? tag.width + 8 : 0)) / t.width));
     onPoint(back, () => { t.setColor('#b4500a'); tell(id); }, () => { t.setColor(INK); tell(now); });
     back.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
       stop(ev);
       done(id);
     });
-    layer.add([back, t]);
+    layer.add(tag ? [back, t, tag] : [back, t]);
   });
   layer.add([about, makeButton(scene, x + w - 160, y + h - 66, 132, 42, 'Cancel', () => done(), { fontSize: 17 })]);
   return layer;

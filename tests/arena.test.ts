@@ -10,11 +10,12 @@ import type { Scenario } from '../src/engine/types';
 import { TERRAIN } from '@setting/units';
 import { MANNERS } from '@setting/scenario/manners';
 import {
-  arenaBattle, arenaChiefs, kindsByEra, arenaGame, arenaKinds, type Army, FORMATIONS, HIGH, levelsOf, lineUp, newRun, nextGame, openingsOf, strategiesFor, place, PLAIN_CHIEFS, playHidden,
+  arenaBattle, arenaChiefs, defencesFor, choiceIn, tellAnew, kindsByEra, arenaGame, arenaKinds, type Army, FORMATIONS, HIGH, levelsOf, lineUp, newRun, nextGame, openingsOf, strategiesFor, place, PLAIN_CHIEFS, playHidden,
   readSetup, resultOf, scoreOf, type Setup, THE_FLAG, tidy, unitsOf, usualSetup, WIDE, withLevel,
 } from '../src/war/arena';
 import { arenaLink, askedArena } from '../src/arenaLink';
-import { STRATEGIES } from '../src/engine/strategies';
+import { createGame as createBattle } from '../src/engine/rules';
+import { NO_STRATEGY, STRATEGIES } from '../src/engine/strategies';
 import { ERAS } from '../src/war/eras';
 import { endingOf } from '../src/war/arenaPlay';
 
@@ -178,6 +179,72 @@ describe('the strategy to begin with', () => {
       return had;
     };
     expect(strategies(true).size).toBe(1);
+  });
+
+  /** What he goes by on each of his turns of a game, as long as he has units enough to share out. */
+  const courseOf = (setup: Setup, game: number) => {
+    const s = createBattle(arenaBattle(setup, game), 50 + game);
+    const had: (string | undefined)[] = [];
+    for (let n = 0; !s.result && n < 5000; n++) {
+      const act = nextAIAction(s);
+      if (act && performAction(s, act).ok) continue;
+      if (s.active === SIDES[0] && s.units.filter((v) => v.side === SIDES[0] && !v.routed).length >= 6) had.push(s.designs?.[SIDES[0]]?.strategy?.id);
+      endTurn(s);
+    }
+    return had;
+  };
+
+  it('can be one for the defense though he has a flag to take, if he may have no other', () => {
+    const mobile = withArmy(0, { opening: 'mobile', only: true }, { ...usual, turns: 12 });
+    expect(openingsOf(mobile)[0]).toEqual({ plan: 'keep', id: 'mobile' });
+    for (const game of [0, 1]) expect(new Set(courseOf(mobile, game)), `game ${game + 1}`).toEqual(new Set(['mobile']));
+    expect(defencesFor(mobile, 0).some((s) => s.id === 'mobile')).toBe(true);
+    // (without a place of his own there is nothing to defend)
+    expect(defencesFor(withArmy(1, { goal: 'destroy' }, { ...usual, mirror: false }), 0)).toEqual([]);
+  });
+
+  it('is among those he might pick, when he picks it himself', () => {
+    const { might } = choiceIn(createBattle(arenaBattle(withArmy(0, { opening: 'oblique', only: true }), 0), 1), 0);
+    expect(might).toContain(start({}));
+    expect(might.size).toBeLessThan(strategiesFor('take').length);
+  });
+
+  it('can be another from the middle of a battle on', () => {
+    const s = createBattle(arenaBattle(usual, 0), 50);
+    const play = (until: number) => {
+      for (let n = 0; !s.result && s.turn < until && n < 5000; n++) {
+        const act = nextAIAction(s);
+        if (!act || !performAction(s, act).ok) endTurn(s);
+      }
+      return s.designs?.[SIDES[0]]?.strategy?.id;
+    };
+    expect(play(3)).not.toBe('mobile');
+    tellAnew(s, withArmy(0, { opening: 'mobile', only: true }), 0);
+    expect(play(5)).toBe('mobile');
+    tellAnew(s, withArmy(0, { opening: NO_STRATEGY, only: true }), 0);
+    expect(play(7)).toBeUndefined();
+  });
+
+  it('can be none at all', () => {
+    const none = withArmy(0, { opening: NO_STRATEGY, only: true }, { ...usual, turns: 8 });
+    expect(new Set(courseOf(none, 0))).toEqual(new Set([undefined]));
+    expect(readSetup(JSON.parse(JSON.stringify(none))).armies[0].opening).toBe(NO_STRATEGY);
+  });
+
+  it('is the same in every game for one who may not switch, though nobody told him which', () => {
+    const setup = withArmy(0, { only: true });
+    const [{ id }] = openingsOf(setup);
+    for (const game of [0, 1, 2, 3]) expect(arenaBattle(setup, game).opening?.[SIDES[0]]).toBe(id);
+    expect(arenaBattle(usual, 0).opening?.[SIDES[0]]).toBeUndefined();
+  });
+
+  it('is not dropped when there is no time for it, by one who may not switch', () => {
+    for (const opening of ['oblique', 'reserve']) expect(new Set(courseOf(withArmy(0, { opening, only: true }, { ...usual, turns: 10 }), 0)), opening).toEqual(new Set([opening]));
+  });
+
+  it('begins again when it has run its course, for one who may not switch', () => {
+    const keeps = withArmy(0, { goal: 'destroy', opening: 'mobile', only: true }, { ...usual, mirror: false, turns: 12 });
+    for (const game of [0, 2]) expect(new Set(courseOf(keeps, game)), `game ${game + 1}`).toEqual(new Set(['mobile']));
   });
 });
 
