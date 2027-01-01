@@ -167,6 +167,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'All the numbers are from Caesar. The Nervii had enough men three years later to besiege a Roman camp, so the last one cannot be right.',
   },
+  'wintercamp-54bc': {
+    strength: {
+      macedon: { text: 'one legion in the camp, not counted, perhaps 5,000; fewer than 7,000 with Caesar (Caesar)', men: 12000 },
+      persia: { text: '60,000 (Caesar); thought to be too many', men: 45000 },
+    },
+    losses: {
+      macedon: { total: 'not told; not one man in ten of the legion in the camp was without a wound (Caesar)' },
+      persia: { total: 'not told; a great many, and all of them lost their weapons (Caesar)' },
+    },
+    note: 'The fifteen cohorts of Sabinus and Cotta, whom Ambiorix had destroyed shortly before, are not in this. Almost nobody of them got away.',
+  },
   'gergovia-52bc': {
     strength: {
       macedon: { text: 'not counted; six legions, perhaps 25,000 to 30,000, and the Aedui, up to 10,000', men: 32000 },

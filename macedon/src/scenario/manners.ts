@@ -51,6 +51,12 @@ export const MANNERS: Record<string, Levels> = {
   // Boduognatus at the Sabis: kept a whole army still in the woods until the first carts were seen, let it go at one moment, and brought the Nervii in close order to the one place that
   // was open. They held no one back, and did not give up (Gallic War 2.17 to 2.27).
   boduognatus: { sees: 3, timing: 4, courage: 5, tenacity: 5, odds: 2, patience: 4, losses: 5, reserve: 1, confidence: 3 },
+  // Quintus Cicero: refused the offer that had killed Sabinus, built by night and held by day though he was ill, and stayed behind his wall when the camp burned. He asked for help every day. A year later he kept his men in camp
+  // for days as he had been told, and then lost patience and let some out to look for grain on the one day when Germans came (Gallic War 5.40 to 5.49, 6.36 to 6.42).
+  'quintus-cicero': { sees: 3, timing: 3, courage: 4, tenacity: 5, odds: 4, patience: 3, losses: 3, reserve: 3, confidence: 1 },
+  // Ambiorix: talked a Roman camp out of its walls and destroyed it in a valley, and rode on the same day to begin the next siege. Then he took Caesar's small camp and show of fear for the truth, and went up to it over a stream.
+  // He told his men to throw from a distance and to give way when the Romans ran out at them, and was never caught (Gallic War 5.26 to 5.38, 5.49 to 5.51, 6.43).
+  ambiorix: { sees: 3, timing: 4, courage: 4, tenacity: 3, odds: 3, patience: 3, losses: 3, reserve: 2, confidence: 4 },
   // Vercingetorix: burned his own country rather than fight in the open, and kept twenty tribes to it. Went up to his army every dawn and tried it out in small fights. Was fooled by the mule drivers, was back in
   // time, and did not follow the Romans down to the plain. Later he let himself be shut in at Alesia, came out each time that help did, and turned from the strong
   // works to the weak ones (Gallic War 7.4, 7.14 to 7.21, 7.36, 7.44 to 7.53, 7.68, 7.82, 7.84 to 7.86).

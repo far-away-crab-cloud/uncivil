@@ -147,8 +147,8 @@ Who they are: [the Civil War](#green-and-veteran-units), [the ancient battles](#
 
 ### Fire
 
-1. An attack on a unit in a farmhouse, a village or among spiked logs can set that ground on fire. The chance is 35% for artillery, horse artillery and mortars, 10% for ships, 5% for infantry, sharpshooters, engineers and dismounted cavalry, and 3% for cavalry on horseback. Woods burn too, but only where they are dry, which the map shows in brown: see [single battles](#conditions-of-single-battles). An objective never burns, return fire starts no fires, and nothing catches fire in rain or snowfall. The rule holds in the ancient eras too, but none of their units can start a fire yet.
-2. The fire goes on for 3 rounds. Each round it has a 25% chance to spread to each tile next to it that can burn, or 40% in a battle where the woods are dry, and burns there for 3 rounds of its own. Nobody can move onto it or through it. When it rains, each fire has a 50% chance each round to go out, and then the cover stays.
+1. An attack on a unit in a farmhouse, a village or among spiked logs can set that ground on fire. The chance is 35% for artillery, horse artillery and mortars, 10% for ships, 5% for infantry, sharpshooters, engineers and dismounted cavalry, and 3% for cavalry on horseback. Woods burn too, but only where they are dry, which the map shows in brown: see [single battles](#conditions-of-single-battles). An objective never burns, return fire starts no fires, and nothing catches fire in rain or snowfall. The rule holds in the ancient eras too, but of their units only those can start a fire who throw it in a [single battle](#conditions-of-single-battles), such as red-hot clay. Each has a chance of its own, and if the ground under the target does not burn, a tile beside it that does catches fire instead.
+2. The fire goes on for 3 rounds. Each round it has a 25% chance to spread to each tile next to it that can burn, or 40% in a battle where the woods are dry or the wind is strong, and burns there for 3 rounds of its own. Nobody can move onto it or through it. When it rains, each fire has a 50% chance each round to go out, and then the cover stays.
 3. A unit that ends its side's turn in the fire loses 10 health. Until the fire is out the ground still gives its cover, and blocks a line of fire.
 4. Then the cover is gone for good: woods become burnt woods, houses become ruins, and spiked logs are gone.
 
@@ -1137,6 +1137,11 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Caesar | Knows the centurions by name | -15% damage taken | – | The Sabis |
 | Labienus | Downhill | +15% damage dealt | – | The Sabis |
 | Boduognatus | All at once | +15% damage dealt | – | The Sabis |
+| Quintus Cicero | Works all night | -15% damage taken | – | Cicero's Winter Camp |
+| Titus Pullo | What are you waiting for? | +15% damage dealt | – | Cicero's Winter Camp |
+| Lucius Vorenus | Right behind you | +15% damage dealt | – | Cicero's Winter Camp |
+| Caesar | By long marches | +1 move | – | Cicero's Winter Camp |
+| Ambiorix | Conquerors forever | +15% damage dealt | – | Cicero's Winter Camp |
 | Caesar | Knows when to stop | -15% damage taken | – | Gergovia |
 | Lucius Fabius | First into the town | +15% damage dealt | – | Gergovia |
 | Vercingetorix | All of Gaul | +15% damage dealt | – | Gergovia, Alesia |
@@ -1166,6 +1171,7 @@ A battle can also be won by breaking the enemy army: it breaks when the health i
 | Zama | Roman | 11 | Carthaginian | Roman: take Hannibal's camp | 20% each |
 | Bibracte | Roman | 12 | Helvetian | Roman: take The ring of wagons; Helvetian: take Caesar's baggage | 20% each |
 | The Sabis | Belgic | 10 | Roman | Belgic: hold Caesar's camp and The baggage | 20% each |
+| Cicero's Winter Camp | Belgic | 12 | Roman | Belgic: take Cicero's Quarters | 20% each |
 | Gergovia | Roman | 11 | Gallic | Roman: take Gergovia | 20% each |
 | Alesia | Gallic | 11 | Roman | Gallic: take The Camp under the Hill or The Gate in the Plain | 20% each |
 
@@ -1189,6 +1195,7 @@ An army that wins when time runs out does not break while its objective is untou
 | Zama | Hastati, Fifth Legion (+1); Hastati, Sixth Legion (+1); Principes, Fifth Legion (+1); Principes, Sixth Legion (+1); Triarii, Fifth Legion (+1); Triarii, Sixth Legion (+1); Hannibal's Veterans, Right (+1); Hannibal's Veterans, Middle (+1); Hannibal's Veterans, Left (+1) | – |
 | Bibracte | Seventh Legion, Left (+1); Seventh Legion, Right (+1); Seventh Legion, Third Line (+1); Eighth Legion, Left (+1); Eighth Legion, Right (+1); Eighth Legion, Third Line (+1); Ninth Legion, Left (+1); Ninth Legion, Right (+1); Ninth Legion, Third Line (+1); Tenth Legion, Left (+1); Tenth Legion, Right (+1); Tenth Legion, Third Line (+1) | Eleventh Legion, Left (−1); Eleventh Legion, Right (−1); Twelfth Legion, Left (−1); Twelfth Legion, Right (−1) |
 | The Sabis | Ninth Legion, Left (+1); Ninth Legion, Right (+1); Tenth Legion, Left (+1); Tenth Legion, Right (+1); Eighth Legion, Left (+1); Eighth Legion, Right (+1); Seventh Legion, Left (+1); Seventh Legion, Right (+1); Nervii, First (+1); Nervii, Second (+1); Nervii, Third (+1); Nervii, Fourth (+1); Nervii, Fifth (+1); Nervii, Sixth (+1); Nervii, Seventh (+1); Nervii, Eighth (+1); Nervii, Ninth (+1) | Thirteenth Legion, Left (−1); Thirteenth Legion, Right (−1); Fourteenth Legion, Left (−1); Fourteenth Legion, Right (−1) |
+| Cicero's Winter Camp | Men of Pullo (+1); Men of Vorenus (+1); Nervii, First (+1); Nervii, Second (+1) | Centrones (−1); Levaci and Grudii (−1); Geidumni and Pleumoxii (−1) |
 | Gergovia | Eighth Legion, Left (+1); Eighth Legion, Right (+1); Eleventh Legion, Left (+1); Eleventh Legion, Right (+1); Tenth Legion, Left (+2); Tenth Legion, Right (+2); Thirteenth Legion, Left (+1); Thirteenth Legion, Right (+1) | Mule Drivers in Helmets, First (−3); Mule Drivers in Helmets, Second (−3) |
 | Alesia | Six Cohorts of Labienus (+1); Tenth Legion, Left (+2); Tenth Legion, Right (+2); Legion of Antony, Left (+1); Legion of Trebonius, Left (+1); Picked Men, First (+1); Picked Men, Second (+1); Lemovices (+1) | Santones (−1); Bituriges (−1); Men of the Ocean Coast (−1) |
 

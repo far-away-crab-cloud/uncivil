@@ -265,7 +265,7 @@ def flags():
 METALS = [((190, 120, 62), (126, 72, 34), (232, 168, 108)), ((186, 192, 204), (112, 120, 136), (238, 242, 248)), ((238, 190, 56), (160, 112, 24), (255, 232, 140))]
 GRAY = ((150, 150, 150), (96, 96, 96), (196, 196, 196))
 RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'issus': ((70, 60, 130), (240, 196, 60)), 'gates': ((96, 96, 104), (232, 226, 210)), 'hydaspes': ((40, 120, 84), (240, 196, 60)), 'chaeronea': ((52, 96, 168), (232, 226, 210)), 'tyre': ((120, 40, 110), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
-           'trebia': ((90, 130, 170), (244, 246, 250)), 'trasimene': ((70, 120, 130), (208, 220, 222)), 'syracuse': ((40, 90, 150), (240, 226, 180)), 'metaurus': ((160, 110, 50), (246, 230, 196)), 'cannae': ((150, 60, 60), (232, 226, 210)), 'ilipa': ((60, 96, 72), (240, 196, 60)), 'zama': ((150, 70, 40), (240, 196, 60)), 'rome': ((168, 28, 32), (232, 226, 210)), 'carthage': ((92, 44, 120), (240, 196, 60)), 'bibracte': ((70, 110, 60), (236, 214, 140)), 'sabis': ((54, 92, 120), (222, 214, 190)), 'gergovia': ((74, 84, 96), (226, 206, 150)), 'alesia': ((120, 60, 44), (206, 186, 120)), 'caesar': ((190, 36, 36), (238, 238, 232)), 'gaul': ((36, 84, 140), (222, 180, 90)),
+           'trebia': ((90, 130, 170), (244, 246, 250)), 'trasimene': ((70, 120, 130), (208, 220, 222)), 'syracuse': ((40, 90, 150), (240, 226, 180)), 'metaurus': ((160, 110, 50), (246, 230, 196)), 'cannae': ((150, 60, 60), (232, 226, 210)), 'ilipa': ((60, 96, 72), (240, 196, 60)), 'zama': ((150, 70, 40), (240, 196, 60)), 'rome': ((168, 28, 32), (232, 226, 210)), 'carthage': ((92, 44, 120), (240, 196, 60)), 'bibracte': ((70, 110, 60), (236, 214, 140)), 'sabis': ((54, 92, 120), (222, 214, 190)), 'gergovia': ((74, 84, 96), (226, 206, 150)), 'alesia': ((120, 60, 44), (206, 186, 120)), 'wintercamp': ((96, 104, 112), (236, 140, 60)), 'caesar': ((190, 36, 36), (238, 238, 232)), 'gaul': ((36, 84, 140), (222, 180, 90)),
            'macedon': ((176, 36, 44), (240, 196, 60)), 'persia': ((38, 70, 150), (240, 196, 60))}
 
 
@@ -360,6 +360,13 @@ def medal(what, metal, size=(44, 64), big=1):
             d.rectangle((cx + k, cy - 8, cx + k + 1, cy - 6), fill=dark + (255,))
         d.line((cx - 9, cy + 4, cx + 9, cy + 4), fill=light + (255,), width=1)
         d.rectangle((cx - 1, cy - 5, cx, cy - 3), fill=light + (255,))
+    elif what == 'wintercamp':
+        # a hut with its straw roof on fire
+        d.rectangle((cx - 8, cy + 2, cx + 8, cy + 10), fill=dark + (255,))
+        d.polygon([(cx - 11, cy + 2), (cx, cy - 6), (cx + 11, cy + 2)], fill=dark + (255,))
+        d.rectangle((cx - 2, cy + 5, cx + 2, cy + 10), fill=light + (255,))
+        for k, h in ((-5, 7), (0, 11), (5, 8)):
+            d.polygon([(cx + k - 3, cy - 3), (cx + k + 1, cy - 3 - h), (cx + k + 3, cy - 3)], fill=light + (255,), outline=dark + (255,))
     elif what == 'alesia':
         # the town inside two rings
         d.ellipse((cx - 12, cy - 12, cx + 12, cy + 12), outline=dark + (255,), width=2)
@@ -441,7 +448,7 @@ def medal(what, metal, size=(44, 64), big=1):
 
 
 def medals():
-    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'chaeronea', 'tyre', 'zama', 'ilipa', 'cannae', 'trebia', 'trasimene', 'metaurus', 'syracuse', 'bibracte', 'sabis', 'gergovia', 'alesia', 'gray']
+    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'chaeronea', 'tyre', 'zama', 'ilipa', 'cannae', 'trebia', 'trasimene', 'metaurus', 'syracuse', 'bibracte', 'sabis', 'gergovia', 'alesia', 'wintercamp', 'gray']
     sheet = Image.new('RGBA', (44 * len(battles), 192), (0, 0, 0, 0))
     for row, metal in enumerate(METALS):
         for col, what in enumerate(battles):
@@ -569,6 +576,7 @@ def generated():
     save(raw('raw', 'portraits-7.png'), 'portraits', 'portraits-7.png')
     save(raw('raw', 'portraits-8.png'), 'portraits', 'portraits-8.png')
     save(raw('raw', 'portraits-9.png'), 'portraits', 'portraits-9.png')
+    save(raw('raw', 'portraits-10.png'), 'portraits', 'portraits-10.png')
     # four pictures on one sheet: Caesar's camp, the wagons, Bibracte, and a track in the woods
     gaul = raw('raw', 'places-gaul-1.png').convert('RGB')
     for i, name in enumerate(('caesars-baggage', 'ring-of-wagons', 'road-to-bibracte', 'the-woods')):
@@ -582,6 +590,9 @@ def generated():
     alesia = raw('raw', 'places-gaul-4.png').convert('RGB')
     for i, name in enumerate(('alesia', 'the-two-lines', 'the-lilies', 'the-camp-under-the-hill')):
         save(alesia.crop((i % 2 * 192, i // 2 * 144, i % 2 * 192 + 192, i // 2 * 144 + 144)), 'places', name + '.png')
+    winter = raw('raw', 'places-gaul-5.png').convert('RGB')
+    for i, name in enumerate(('ciceros-camp', 'the-straw-roofs', 'the-line-of-the-nervii', 'the-stream-in-the-valley')):
+        save(winter.crop((i % 2 * 192, i // 2 * 144, i % 2 * 192 + 192, i // 2 * 144 + 144)), 'places', name + '.png')
     save(raw('raw', 'place-helvetian-hill.png').convert('RGB'), 'places', 'helvetian-hill.png')
     # what was drawn of the victories, in brown ink, for the scrolls
     for name in ('caesar-victory', 'gaul-victory'):

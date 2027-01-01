@@ -393,7 +393,12 @@ export interface Scenario {
   /** What is `wire` on its map is a low wall of rough stones. Only for looks. */
   stoneWalls?: boolean;
   /** Siege works: its `fort` is a bank with a palisade and wooden towers, its `spikes` are pits with a stake in each, and its `ditch` has water in it within `wet` (x0, y0, x1, y1). Only for looks. */
-  siegeWorks?: { wet: [x0: number, y0: number, x1: number, y1: number] };
+  siegeWorks?: { wet?: [x0: number, y0: number, x1: number, y1: number] };
+  /**
+   * Units that throw fire, such as red-hot clay, and the chance (0-1) that a hit of theirs sets something alight: the target's own ground if it burns, or else
+   * a tile beside it that does. `spread` is the chance that a fire goes on to the next tile in a round, where a strong wind makes it more than usual (wildfire.ts).
+   */
+  firebrands?: { units: Record<string, number>; spread: number };
   /** A sandbar: the ground is sand with a little grass on it, and what the legend calls a river is a wide salt marsh with reeds. */
   sandbar?: boolean;
   /** A battle in the desert: the ground is sand with a little grass on it, and the woods are palms. Only for looks. */
@@ -474,6 +479,8 @@ export interface Scenario {
   oldWipe?: boolean;
   /** What the weather is on some turns whatever the dice say, because the battle's story tells of it. The dice go on from the last. */
   skies?: Record<number, Weather>;
+  /** The wind of that day, from and to so many miles an hour, when it is part of the story. Without it the wind goes by the weather. */
+  wind?: [low: number, high: number];
   /** A replay from before there were `skies`. */
   oldShower?: boolean;
   /** A replay from when a fire in the barracks spread at the start of the fort's turn, in the rain too, and rain did not stop hot shot (before 0.6.22). */

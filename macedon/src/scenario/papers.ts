@@ -518,6 +518,40 @@ export const PAPERS: Record<string, BattlePapers> = {
       persia: { file: 'gaul-victory', caption: 'Gauls after a battle, with a horn and a boar. Drawn for this game.' },
     },
   },
+  'wintercamp-54bc': {
+    place: 'The country of the Nervii, in the north of Gaul',
+    wikipedia: "https://en.wikipedia.org/wiki/Ambiorix's_revolt",
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Winter Camp Still There',
+        deck: 'Roofs are not.',
+        text: 'The legion of Quintus Cicero has held its winter quarters against some forty thousand visitors. Two centurions, Titus Pullo and Lucius Vorenus, went out over the rampart to find out which of them was the better man. They have both come back, and are still looking into it. Straw is wanted, in any quantity, at once.',
+      },
+      persia: {
+        headline: 'Another Camp Gone',
+        deck: 'Ambiorix had offered to help them leave.',
+        text: 'The camp of Quintus Cicero has fallen to the Nervii and their friends, after a week and a strong wind. King Ambiorix says that he had begged the Romans to go home while there was time, and that it hurts him not to be believed. He is on his way to see the legion of Labienus, as a friend.',
+      },
+    },
+    onTime: {
+      macedon: {
+        headline: 'Cicero Holds Out until Dark',
+        deck: 'He has been told to go to bed.',
+        text: 'The seventh day of the attack on the winter camp is over, and the Gauls are on the wrong side of the rampart. Quintus Cicero, who is ill, has not slept for a week. His soldiers have taken him to his hut, and then to another one, since his own has burned down.',
+      },
+    },
+    history: {
+      headline: "Caesar Saves Cicero's Camp",
+      deck: 'One legion held out against the Nervii for more than a week.',
+      text: 'In the autumn of 54 BC Ambiorix, a king of the Eburones, talked a Roman force of fifteen cohorts out of its winter camp and destroyed it on the road. Then he brought the Nervii and the Aduatuci against the camp of Quintus Cicero, the brother of the orator. Cicero refused to leave. On the seventh day, in a strong wind, the Gauls set the straw roofs on fire and attacked from all sides, and were thrown back. A slave got through to Caesar with a letter, and Caesar came with two small legions. The Gauls left the siege to meet him. He pretended to be afraid until they had come right up to his camp, and then came out of all its gates at once. That afternoon he was with Cicero.',
+      losses: 'Caesar does not say how many were killed on either side. When he had the legion of Cicero drawn up, not one man in ten was without a wound. The messengers whom the Gauls had caught had been tortured to death in sight of the camp. In the next two years Caesar had the land of the Eburones burned and its people killed, and they are hardly heard of again.',
+    },
+    pictures: {
+      macedon: { file: 'caesar-victory', caption: 'The legions before the wagons of the Helvetii, four years earlier. Drawn for this game.' },
+      persia: { file: 'gaul-victory', caption: 'Gauls after a battle, with a horn and a boar. Drawn for this game.' },
+    },
+  },
   'gergovia-52bc': {
     place: 'Gergovia, in the country of the Arverni',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Gergovia',

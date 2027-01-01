@@ -90,6 +90,12 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
     url: new URL('../assets/portraits/portraits-9.png', import.meta.url).href,
     who: ['decimus-brutus', 'vercassivellaunus'],
   },
+  {
+    // people at Cicero's winter camp. The faces are made up
+    key: 'portraits-10',
+    url: new URL('../assets/portraits/portraits-10.png', import.meta.url).href,
+    who: ['quintus-cicero', 'pullo', 'vorenus', 'ambiorix'],
+  },
 ];
 
 /** Where someone's portrait is: the sheet's file, and the part of it to cut out. Null for someone who is drawn in code. */

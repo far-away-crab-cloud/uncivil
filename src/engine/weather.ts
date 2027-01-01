@@ -151,7 +151,7 @@ export function openSky(state: GameState): Sky | undefined {
   // from dice of its own, which leave the battle's as they were: a replay begins by those
   const dice = { ...state, rngState: Math.imul(state.rngState ^ 0x5c1e5, 2654435761) >>> 0 };
   const weather = scripted(sc, 1) ?? sc.startWeather ?? firstWeather(sc, hourOf(state, 1), rand(dice));
-  const [low, high] = WIND[weather];
+  const [low, high] = sc.wind ?? WIND[weather];
   // the day is warmer or colder than most, by up to 12 degrees and usually far less
   return { weather, warmer: Math.round((rand(dice) + rand(dice) - 1) * 12), wind: (PREVAILING + Math.floor(rand(dice) * 5) + 6) % 8, mph: Math.round(low + (high - low) * rand(dice)) };
 }
@@ -167,7 +167,7 @@ export function turnWeather(state: GameState): string | undefined {
     // the storm of the battle's own script comes when it did: no rain before it
     if (sc.storm) for (const w of WEATHERS) if (WEATHER[w].damp) odds[w] = 0;
     const weather = scripted(sc, state.turn) ?? drift(was, odds, sinceLast(state), () => rand(state));
-    const [low, high] = WIND[weather];
+    const [low, high] = sc.wind ?? WIND[weather];
     const { wind, warmer } = state.sky;
     state.sky = { weather, warmer, wind: (wind + Math.floor(rand(state) * 3) + 7) % 8, mph: Math.round((state.sky.mph + low + (high - low) * rand(state)) / 2) };
   }
