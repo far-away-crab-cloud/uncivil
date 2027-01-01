@@ -1,4 +1,5 @@
 // The moving pictures before each campaign: every one has them, and all that is in them can be drawn.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { OPENINGS } from '@setting/scenario/openings';
 import { namedIn } from '@setting/scenario/named';
@@ -30,6 +31,14 @@ describe('the moving pictures before a campaign', () => {
       expect(PEOPLES, who!).toContain(people);
       expect(SET_SHEETS.find((s) => s.peoples.includes(people))!.column(kind as never, 1), who!).toBeGreaterThanOrEqual(0);
     }
+  });
+
+  it('turn everybody the way they walk: whoever the art faces left is known to', () => {
+    const own = new Set(SET_SHEETS.flatMap((s) => s.peoples));
+    const art = readdirSync('.').map((dir) => `${dir}/art/build_art.py`).filter((f) => existsSync(f));
+    const left = art.flatMap((f) => [...(readFileSync(f, 'utf8').match(/^FACES_LEFT = \((.*)\)/m)?.[1] ?? '').matchAll(/'(\w+)'/g)].map((m) => m[1]));
+    expect(left.length).toBeGreaterThan(0);
+    expect(SET_SHEETS.flatMap((s) => s.left ?? []).sort()).toEqual(left.filter((p) => own.has(p)).sort());
   });
 
   it('name people whose page opens, also by a name that they have in an early battle only', () => {

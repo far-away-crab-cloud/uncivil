@@ -174,7 +174,7 @@ function makeWalker(scene: Phaser.Scene, who: Exclude<Extra, null>, i: number): 
     if (!walk) return null;
     // twice as large as it was drawn: as tall as a man with a smaller head would be here
     const image = scene.add.image(0, 0, walk.key, walk.frames[0]).setOrigin(0.5, walk.feet).setScale(2 / walk.steps);
-    return { image, frames: walk.frames.length, which: walk.frames, faces: 1, boat: false, long: can(kind, 'rides') ? 30 : MAN, funnels: [] };
+    return { image, frames: walk.frames.length, which: walk.frames, faces: walk.faces, boat: false, long: can(kind, 'rides') ? 30 : MAN, funnels: [] };
   }
   const side = ALL_SIDES.find((s) => who.startsWith(s)) ?? SECOND;
   const kind = who.slice(side.length + 1);
@@ -428,7 +428,8 @@ function addColumn(scene: Phaser.Scene, stage: Phaser.GameObjects.Container, c: 
       const along = c.way ? ((t * speed + SCENE_W * 0.8 + EDGE - 42 - lag - back[i]) % round + round) % round - EDGE : (c.x ?? 40) + back[i];
       const at = c.way < 0 ? SCENE_W - along : along;
       const step = stride ? (t * speed * frames) / stride + i * 3 : t * 7 + i * 0.5;
-      const hop = boat ? Math.round(Math.sin(t * 1.6 + i)) : c.way && frames < 2 && Math.floor(step) % 2 ? 1 : 0;
+      // (the figures of the map hardly move their feet, so that they would float)
+      const hop = boat ? Math.round(Math.sin(t * 1.6 + i)) : c.way && (which || frames < 2) && Math.floor(step) % 2 ? 1 : 0;
       const line = c.y ?? LAND_Y;
       image.setPosition(x + Math.round(at) * K, y + (line - hop) * K).setFlipX(c.way !== 0 && c.way !== faces);
       if (frames > 1) image.setFrame(which ? which[c.way ? Math.floor(step) % frames : 0] : c.way ? Math.floor(step) % frames : 0);
