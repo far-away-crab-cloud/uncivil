@@ -249,6 +249,7 @@ Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuiras
 3. If they do, the place is theirs again, with as many capture points as the unit has health, and the battle goes on. If not, it is over.
 4. If the last turn ends before they had their turn, the place counts as taken.
 5. **From the moment a side holds all it needs until that turn is over, its army cannot break.** It can still be wiped out, or lose its king or commander where the battle hangs on one. If a place is won back, and the army is below its mark by then, it breaks at once.
+6. **Nor can it break while it is about to take the last place it needs.** A unit of its own stands there and has begun to take it, and at the rate it takes points off it now (its health, and 20 for each helper beside it) it would be done within its next 2 turns. That ends as soon as the unit is destroyed, routed, driven off or too weak for it. If the army is below its mark by then, it breaks at once.
 
 ## 7. What only some units can do
 
@@ -312,7 +313,7 @@ A battle ends at once when one of these is true:
 4. An army with no objective to keep breaks at its mark, as does every army where the battle is for [contested ground at the end](#18-the-battles) or has no objectives.
 5. At Second Bull Run the Union army breaks at its mark although it wins when time runs out and holds Henry Hill at 200/200: it spends the battle attacking the unfinished railroad, far from that hill ([conditions of single battles](#conditions-of-single-battles)). At Chancellorsville the Union army breaks at its mark although it holds Chancellorsville at 200/200: the attack that decides the battle falls on the Eleventh Corps, at the other end of its line. At the Wilderness the Union army breaks at its mark although it holds the Brock Road crossroads at 200/200: the flank attack along the unfinished railroad wrecks its line without touching the crossroads.
 
-Nor does an army break that has taken all the places it needs, while the enemy has its one turn to win one back ([the counterattack](#winning-by-objectives-and-the-counterattack)).
+Nor does an army break that has taken all the places it needs, while the enemy has its one turn to win one back, or that is about to take the last of them (within 2 turns) ([the counterattack](#winning-by-objectives-and-the-counterattack)).
 
 Nor does an army break that is getting away. Where a side wins by getting units off the map, there is a zone around the way out: every tile within 3 tiles of it, or of the ferry. Its edge is dashed on the map. While the units that are away, together with those in the zone, are at least as many as that side needs, its army cannot break.
 

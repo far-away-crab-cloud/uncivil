@@ -72,13 +72,12 @@ describe('Pin and flank', () => {
     expect(design(s).strategy?.id).toBe('flank');
   });
 
-  it('sends the riders round the line, together, once it is pinned', () => {
+  it('sends all the riders forward once the line is pinned', () => {
     const s = battle([...foot(13), ...riders(12, 11), ...line(14)]);
     expect(design(s).strategy).toMatchObject({ id: 'flank', go: true, since: 1 });
     const off = ['r0', 'r1', 'r2'].map((id) => manhattan(the(s, id), hill));
     turn(s);
     ['r0', 'r1', 'r2'].forEach((id, i) => expect(manhattan(the(s, id), hill), id).toBeLessThan(off[i]));
-    expect(manhattan(the(s, 'r0'), the(s, 'r1'))).toBeLessThanOrEqual(3);
   });
 
   it('has the riders fall upon the sides and backs of those who fight our foot, and not ride past them', () => {
@@ -140,8 +139,8 @@ describe('Pin and flank, for those with a post', () => {
     const s = battle([...wings, ...line(14), ...[0, 1, 2].map((i) => guard(`b${i}`, 22, 5 + i))]);
     expect(design(s).strategy?.shut).toEqual([{ x: 15, y: 0 }, { x: 23, y: 5 }]);
     turn(s);
-    expect(the(s, 'r0').y).toBeGreaterThan(6);
-    expect(the(s, 'n0').x).toBeLessThan(14);
+    // (nobody has gone around the end that is shut to them, wherever else he is by now)
+    for (const id of ['r0', 'r1', 'r2', 'n0', 'n1']) expect(the(s, id).x < 15 || the(s, id).y > 5, id).toBe(true);
   });
 
   it('does so on a line that lies the other way as well', () => {

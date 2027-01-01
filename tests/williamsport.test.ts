@@ -82,13 +82,18 @@ const run = (seed: number) => {
   return s;
 };
 
-it('a ferry takes one unit, not engineers, and has to come back; the computer builds its landing and uses it', () => {
-  const start = () => field(['.wwwwwww..............', '.wwwwwww..............', '.wwwwwww..............'], [
+/** The same battle with these first on the roster, in this order. */
+const inOrder = (ids: string[], s: GameState): GameState => {
+  s.units.sort((a, b) => (ids.indexOf(a.id) + 1 || 99) - (ids.indexOf(b.id) + 1 || 99));
+  return s;
+};
+it.each([['the crew', ['eng', 'a', 'b']], ['one of those who are to go', ['a', 'b', 'eng']]])('with %s first on the roster, a ferry takes one unit, not engineers, and has to come back; the computer builds its landing and uses it', (_, first) => {
+  const start = () => inOrder(first, field(['.wwwwwww..............', '.wwwwwww..............', '.wwwwwww..............'], [
     { ...u('eng', 'union', 8, 0, 'engineer'), order: { kind: 'exit' } },
     { ...u('a', 'union', 9, 1), order: { kind: 'exit' } },
     { ...u('b', 'union', 9, 2), order: { kind: 'exit' } },
     u('foe', 'confederate', 21, 0),
-  ], { exit: { ...exit, need: 2, units: ['a', 'b'] }, raft: { at: { x: 6, y: 1 }, landing: [{ x: 7, y: 1 }, { x: 6, y: 1 }], carries: 1, every: 2 }, turnLimit: 40 });
+  ], { exit: { ...exit, need: 2, units: ['a', 'b'] }, raft: { at: { x: 6, y: 1 }, landing: [{ x: 7, y: 1 }, { x: 6, y: 1 }], carries: 1, every: 2 }, turnLimit: 40 }));
   const s = start();
   expect(landingLeft(s)).toHaveLength(2);
   const around = start();
