@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.96.1
+
+- **The computer no longer waits within the enemy's reach.** When most of its attackers can be hit where they stand, by an enemy who has something to capture, its army goes in at once instead of gathering first, and its cavalry with it.
+- **Gaugamela:** the Persian infantry stays around Darius for the first turns, as it did, while the cavalry of both wings attacks.
+
 ## 2.96.0
 
 - **The ground is the same in every era.** Each had numbers of its own for what a hill, a wood or an orchard does. Now there is one table, and only the names differ. Hills, boulders, ravines and standing crops give the ancient armies, the Crusaders and the Japanese one star more than before, as they did the later ones.

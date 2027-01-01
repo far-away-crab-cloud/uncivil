@@ -23,6 +23,7 @@ import { otherSide } from './sides';
 import { giveWay } from './tenacity';
 import { guess } from './hunch';
 import { learn, pickStrategy, STAY_BEHIND, STRATEGIES } from './strategies';
+import { strikes } from './targets';
 import type { AIOrder, Design, GameState, Objective, Point, Side, Task, Unit, UnitType } from './types';
 
 /** Whether an army answers what the enemy does with units whose posts he has passed by: for measuring what it changes. */
@@ -442,6 +443,16 @@ const offGuard = (state: GameState, side: Side): boolean => {
   return line.length > 0 && sum(line.filter((e) => isUnready(state, e))) >= sum(line) * OFF_GUARD;
 };
 
+/** What share of the attackers the enemy can hit where they stand, before there is nothing left to assemble for. */
+export const CAUGHT = 0.75;
+
+/** Whether so many of the attackers are within the enemy's reach already that waiting for the others only gives the first blow to the enemy. One who has no place to take need not come, and is waited for as ever. */
+export const caught = (state: GameState, side: Side, force: Unit[]): boolean => {
+  if (!force.length || !wantedBy(state, otherSide(side)).length) return false;
+  const foes = state.units.filter((e) => e.side !== side && fights(e) && !e.routed && !e.stunned);
+  return sum(force.filter((u) => foes.some((e) => strikes(state, e).has(key(u.x, u.y))))) >= sum(force) * CAUGHT;
+};
+
 function take(state: GameState, side: Side, staff: Staff, design: Design): void {
   const before = state.designs?.[side]?.plan === 'keep' ? undefined : state.designs?.[side];
   // who left a post for a strategy is in the attack from then on
@@ -569,7 +580,7 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
   const front = force[0]?.t ?? 0;
   const helped = strong < main.need && waited < Math.min(patience + HELP, Math.floor(left / 4)) && strong + sum(ours.filter((c) => c.turns <= HELP && c.turns + turnsTo(c.u, main.o) <= front + HELP + 1).map((c) => c.u)) >= main.need;
   const hurry = design.near && up >= holdersOf(state, side, main.o, turnsTo) && theirs.some((c) => c.turns + turnsTo(c.u, main.o) <= patience + 1);
-  const now = offGuard(state, side);
+  const now = offGuard(state, side) || caught(state, side, force.map((x) => x.u));
   design.go = last || now || (going && !drawnOff) || !main.need || hurry || up >= (helped ? main.need : Math.min(main.need, strong * 0.8)) || (!drawnOff && !helped && design.near && waited >= patience);
   design.sent = going && !drawnOff ? Math.max(before.sent, strong) : strong;
   // (a side that has to have them all has one attack on all of them, and its plan is for everybody in it)

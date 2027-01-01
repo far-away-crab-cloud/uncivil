@@ -6,7 +6,7 @@
 
 import { actsOn, sway } from './hunch';
 import { seesThrough } from './belief';
-import { AROUND, comingFor, inLine, mannerOf, sum, toldToGo } from './commander';
+import { AROUND, caught, comingFor, inLine, mannerOf, sum, toldToGo } from './commander';
 import { TERRAIN, UNIT_STATS } from './data';
 import { slowsSome } from './ground';
 import { worthOf } from './veterans';
@@ -3411,7 +3411,7 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
   look.who = same ? same.who : best.s.picks?.(look);
   if (best.s.picks && !look.who?.length) return undefined;
   const since = same?.since && (same.go || best.s.counts(look)) ? same.since : state.turn;
-  const go = !!same?.go || (best.s.counts(look) && state.turn - since >= waits(state, side)) || best.s.begins(look);
+  const go = !!same?.go || (best.s.counts(look) && state.turn - since >= waits(state, side)) || best.s.begins(look) || (design.plan === 'take' && caught(state, side, force));
   const shut = same?.go ? same.shut : best.s.shut?.(look);
   design.strategy = { id: best.s.id, since, go, ...(look.who ? { who: look.who } : {}), ...(shut ? { shut } : {}), ...(look.at ? { at: look.at } : {}) };
   design.strategy.tasks = Object.fromEntries((asMet(best.s.fights ? fightBack(look.foes, best.s.tasks(look, go)) : best.s.tasks(look, go))).map(([u, task]) => [u.id, task]));
