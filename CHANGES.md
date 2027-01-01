@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.97.1
+
+- **When each army has taken the other's objective, the one that did it first wins,** unless the other wins its own back on its next turn. Until now the same side won every time, whoever was there first. In the arena that gave the first army about 6 games in 10 between equal commanders.
+
 ## 2.97.0
 
 - **All strategies, in the arena.** A commander can go through every strategy that can be done there, one after the other, with the set number of games for each: first his own choice, then none, and then the others by name, or in random order. A table says how each of them did.

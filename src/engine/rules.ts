@@ -1114,9 +1114,12 @@ function winBack(state: GameState): void {
 /** Whether this place has been taken by the side that wants it. */
 export const hasFallen = (state: GameState, o: Objective): boolean => o.owner === o.capturedBy && o.owner !== state.scenario.objectives.find((q) => q.id === o.id)?.owner;
 
-/** The side that holds every place it needs, and wins unless the other wins one back by the end of its next turn. */
+/**
+ * The side that holds every place it needs, and wins unless the other wins one back by the end of its next turn. If both do,
+ * it is the one that took them first: the other has taken its own since, in the turn that is going on.
+ */
 export function holdsAll(state: GameState): Side | null {
-  for (const side of SIDES) {
+  for (const side of state.scenario.oldTaken ? SIDES : [otherSide(state.active), state.active]) {
     const wanted = state.objectives.filter((o) => o.capturedBy === side);
     const held = wanted.filter((o) => hasFallen(state, o)).length;
     if (held && (held === wanted.length || !state.scenario.needsAll?.includes(side))) return side;

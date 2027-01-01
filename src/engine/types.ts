@@ -474,6 +474,8 @@ export interface Scenario {
   oldSlope?: boolean;
   /** A replay from before an army that had taken all it needed could not break while the enemy had its turn to win it back. */
   oldHeld?: boolean;
+  /** A replay from before 2.97.1: when each side had taken all it needed, the first of the two sides won, whoever was there first. */
+  oldTaken?: boolean;
   /** A replay from before an army that was about to take all it needed could not break. */
   oldClosing?: boolean;
   /** A replay from before a unit took its exact health off a place: rounded up to the next ten. */
