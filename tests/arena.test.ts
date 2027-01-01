@@ -11,7 +11,7 @@ import { TERRAIN } from '@setting/units';
 import { MANNERS } from '@setting/scenario/manners';
 import {
   arenaBattle, arenaChiefs, defencesFor, choiceIn, tellAnew, kindsByEra, arenaGame, arenaKinds, type Army, FORMATIONS, HIGH, levelsOf, lineUp, newRun, nextGame, openingsOf, strategiesFor, place, PLAIN_CHIEFS, playHidden,
-  readSetup, resultOf, scoreOf, type Setup, THE_FLAG, tidy, unitsOf, usualSetup, WIDE, withLevel,
+  gamesOf, OWN_CHOICE, pairOf, readSetup, resultOf, scoreOf, seriesOf, tableOf, tableText, triesIn, type Setup, THE_FLAG, tidy, unitsOf, usualSetup, WIDE, withLevel,
 } from '../src/war/arena';
 import { arenaLink, askedArena } from '../src/arenaLink';
 import { createGame as createBattle } from '../src/engine/rules';
@@ -257,6 +257,77 @@ describe('the strategy to begin with', () => {
         if (!act || !performAction(s, act).ok) endTurn(s);
       }
     }
+  });
+});
+
+describe('all strategies, one after the other', () => {
+  const few: Setup = { ...usual, games: 2, turns: 3, seed: 5 };
+  const one = withArmy(0, { all: true }, withArmy(1, { opening: 'middle', only: true }, few));
+  const both = withArmy(1, { all: true }, withArmy(0, { all: true }, few));
+
+  it('begin with his own choice and none, and leave out those that cannot be done here', () => {
+    const [his, other] = seriesOf(one);
+    expect(other).toBeNull();
+    expect(his!.slice(0, 2)).toEqual([OWN_CHOICE, NO_STRATEGY]);
+    expect(his).toContain('oblique');
+    expect(his).toContain('mobile');
+    expect(his).not.toContain('river'); // there is none
+    expect(new Set(his).size).toBe(his!.length);
+    expect(gamesOf(one)).toBe(2 * his!.length);
+    expect(gamesOf(few)).toBe(2);
+  });
+
+  it('are played for the whole number of games each, and he keeps to all but his own choice', () => {
+    const [his] = seriesOf(one);
+    expect([0, 1, 2, 3, 4].map((g) => triesIn(one, g)[0])).toEqual([his![0], his![0], his![1], his![1], his![2]]);
+    const told = (g: number) => { const b = arenaBattle(one, g); return [b.opening?.[SIDES[0]], b.oneStrategy?.[SIDES[0]], b.opening?.[SIDES[1]], b.oneStrategy?.[SIDES[1]]]; };
+    expect(told(0)).toEqual([undefined, false, 'middle', true]);
+    expect(told(2)).toEqual([NO_STRATEGY, true, 'middle', true]);
+    expect(told(4)).toEqual([his![2], true, 'middle', true]);
+  });
+
+  it('have the same luck, ends and first moves each', () => {
+    const games = [0, 2, 4].map((g) => arenaGame(one, 5000, g));
+    for (const s of games) expect([s.rngState, s.scenario.firstSide, s.units.map((u) => [u.x, u.y])]).toEqual([games[0].rngState, games[0].scenario.firstSide, games[0].units.map((u) => [u.x, u.y])]);
+  });
+
+  it('meet each of the other\'s if both go through them', () => {
+    const [a, b] = seriesOf(both);
+    expect(gamesOf(both)).toBe(2 * a!.length * b!.length);
+    const pairs = Array.from({ length: gamesOf(both) }, (_, g) => triesIn(both, g, seriesOf(both)).join(' v '));
+    expect(new Set(pairs).size).toBe(a!.length * b!.length);
+  });
+
+  it('come in another order if he wants it, the same with the same number for the luck', () => {
+    const shuffled = withArmy(0, { all: true, mixed: true }, one);
+    const order = (seed: number) => seriesOf(newRun({ ...shuffled, seed }).setup)[0]!;
+    expect(order(5)).toEqual(order(5));
+    expect(order(5)).not.toEqual(order(6));
+    expect([...order(5)].sort()).toEqual([...seriesOf(one)[0]!].sort());
+    expect(seriesOf(newRun(one).setup)[0]).toEqual(seriesOf(one)[0]);
+  });
+
+  it('are counted in a table', () => {
+    const run = newRun(both);
+    const [a, b] = seriesOf(both);
+    const game = (i: number, k: number, n: number) => (i * b!.length + k) * 2 + n;
+    const won = (g: number, winner: 0 | 1 | null) => run.results.push({ game: g, winner, first: 0, turns: 5, how: 'objective' });
+    won(game(0, 0, 0), 0);
+    won(game(0, 0, 1), null);
+    won(game(2, 1, 0), 1);
+    const { lists, pairs } = tableOf(run);
+    expect(pairs.get(pairOf(a![0], b![0]))).toMatchObject({ won: 1, lost: 0, drawn: 1, share: 75 });
+    expect(pairs.get(pairOf(a![2], b![1]))).toMatchObject({ won: 0, lost: 1, drawn: 0, share: 0 });
+    expect(lists[0]![0]).toMatchObject({ id: a![0], share: 75 });
+    expect(lists[1]![0]).toMatchObject({ id: b![1], won: 1, share: 100 });
+    expect(tableText(run, ['A', 'B']).split('\n')).toHaveLength(1 + a!.length * b!.length);
+    expect(tableText(newRun(one), ['A', 'B']).split('\n')).toHaveLength(1 + seriesOf(one)[0]!.length);
+  });
+
+  it('are kept with the setup and go with its link', () => {
+    const set = withArmy(0, { all: true, mixed: true }, few);
+    expect(askedArena(arenaLink(newRun(set).setup))).toEqual(readSetup(set));
+    expect(readSetup(set).armies[0]).toMatchObject({ all: true, mixed: true });
   });
 });
 

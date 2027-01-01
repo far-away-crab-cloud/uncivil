@@ -166,9 +166,9 @@ import { drawPlans } from '../ui/plans';
 import { drawOrderPlate, drawOrders } from '../ui/commanderOrders';
 import { chiefOf, lookOf, type Orders, ordersOf, unitOfHead } from '../ui/orderWords';
 import { edgeTab, OrdersPage } from '../ui/ordersPanel';
-import { ArenaButtons, ArenaPage, chiefBox, kindBox, strategyBox, overBox } from '../ui/arenaPage';
+import { ArenaButtons, ArenaPage, chiefBox, kindBox, strategyBox, overBox, triedBox } from '../ui/arenaPage';
 import { NO_STRATEGY } from '../engine/strategies';
-import { ARENA, type Army, arenaBattle, arenaGame, luckOf, openingsOf, defencesFor, choiceIn, tellAnew, useOf, strategiesFor, nextGame, newRun, place, readSetup, type Result, resultOf, type Run, type Setup, THE_FLAG, tidy } from '../war/arena';
+import { ARENA, type Army, arenaBattle, arenaGame, gamesOf, roundOf, seriesOf, luckOf, openingsOf, defencesFor, choiceIn, tellAnew, useOf, strategiesFor, nextGame, newRun, place, readSetup, type Result, resultOf, type Run, type Setup, THE_FLAG, tidy } from '../war/arena';
 import { endingOf as endOf } from '../war/arenaPlay';
 import type { Play, Played } from '../war/arenaWorker';
 import { ordersKey } from '../ui/ordersKey';
@@ -607,6 +607,8 @@ export class BattleScene extends Phaser.Scene {
     this.arena = this.battleId === ARENA ? (data.arena ?? newRun(readSetup(getArena()))) : null;
     this.arenaPages = null;
     this.arenaButtons = null;
+    this.arenaBox = null;
+    this.tried = null;
     this.openings = null;
     this.carried = null;
     if (this.arena) this.playMode = 'watch';
@@ -2476,7 +2478,7 @@ export class BattleScene extends Phaser.Scene {
   private async arenaOver(run: Run) {
     const result = resultOf(run.setup, nextGame(run), endOf(this.state));
     run.results.push(result);
-    const more = run.results.length < run.setup.games;
+    const more = run.results.length < gamesOf(run.setup);
     if (!more) run.going = false;
     this.hasten(false);
     this.pace(false);
@@ -2496,31 +2498,54 @@ export class BattleScene extends Phaser.Scene {
   private arenaBox: Phaser.GameObjects.Container | null = null;
 
   private arenaDone(run: Run) {
+    if (seriesOf(run.setup).some(Boolean)) return this.arenaTable();
     this.arenaBox?.destroy();
     const box = this.arenaBox = overBox(this, run, SIDES.map((s) => sideIn(this.state.scenario, s).name), () => this.arenaStart()).setDepth(59);
     this.zoom.over.add(box);
   }
 
+  /** How every strategy did, for a commander who goes through all of them: while the games are played too. */
+  private tried: (() => void) | null = null;
+  private triedAt = 0;
+
+  private arenaTable() {
+    const run = this.arena!;
+    this.arenaBox?.destroy();
+    const close = () => {
+      this.tried = null;
+      this.arenaBox?.destroy();
+      this.arenaBox = null;
+    };
+    const { box, fill } = triedBox(this, run, SIDES.map((s) => sideIn(this.state.scenario, s).name), () => {
+      close();
+      this.arenaStart();
+    }, close);
+    this.arenaBox = box.setDepth(59);
+    this.zoom.over.add(box);
+    this.tried = fill;
+  }
+
   /** The games that are played out of sight: a few workers, each with one game at a time. Their results are kept in the order of the games. */
   private playHidden() {
     const run = this.arena!;
+    const all = gamesOf(run.setup);
     const from = run.results.length;
     const done = new Map<number, Result>();
     let next = from;
     const at = new Map<Worker, number>();
     const give = (w: Worker) => {
-      if (next >= run.setup.games) return;
+      if (next >= all) return;
       at.set(w, next);
-      w.postMessage({ battle: arenaBattle(run.setup, next), luck: luckOf(run.seed, next), game: next } satisfies Play);
+      w.postMessage({ battle: arenaBattle(run.setup, next), luck: luckOf(run.seed, roundOf(run.setup, next)), game: next } satisfies Play);
       next++;
     };
-    const many = Math.min(run.setup.games - from, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)), 6);
+    const many = Math.min(all - from, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)), 6);
     this.crew = Array.from({ length: many }, () => new Worker(new URL('../war/arenaWorker.ts', import.meta.url), { type: 'module' }));
     for (const w of this.crew) {
       w.onmessage = ({ data: { game, ending } }: MessageEvent<Played>) => {
         done.set(game, resultOf(run.setup, game, ending));
         for (let r = done.get(run.results.length); r; r = done.get(run.results.length)) run.results.push(r);
-        if (run.results.length >= run.setup.games) {
+        if (run.results.length >= all) {
           run.going = false;
           this.paused = true;
           this.dismiss();
@@ -2563,6 +2588,7 @@ export class BattleScene extends Phaser.Scene {
       pickStrategy: (army: 0 | 1) => this.pickOpening(army),
       canTell: () => this.canTell(),
       tell: (army: 0 | 1, part: Partial<Army>) => this.arenaTell(army, part),
+      table: () => this.arenaTable(),
       pickKind: (army: 0 | 1, line: number) => this.pickKind(army, line),
       strategy: (army: 0 | 1) => this.strategyThere(army),
       idle: (army: 0 | 1) => this.idleThere(army),
@@ -2594,6 +2620,10 @@ export class BattleScene extends Phaser.Scene {
   private arenaButtons: ArenaButtons | null = null;
 
   private drawArena() {
+    if (this.tried && (!this.arena?.going || this.time.now - this.triedAt > 1000)) {
+      this.triedAt = this.time.now;
+      this.tried();
+    }
     this.arenaButtons?.draw();
     for (const { page } of Object.values(this.arenaPages ?? {})) page.draw();
   }
@@ -2633,6 +2663,7 @@ export class BattleScene extends Phaser.Scene {
   private pickOpening(army: 0 | 1) {
     if (this.leaving || !this.arena || !this.canTell()) return;
     const { setup } = this.arena;
+    if (this.arena.going && setup.armies[army].all) return;
     sfx.play((s, t) => s.beep(t));
     const { plan, might } = choiceIn(this.state, army);
     // to do nothing of the kind, or to defend where he would attack, is something he has to be kept to
@@ -2640,7 +2671,7 @@ export class BattleScene extends Phaser.Scene {
     const defend = defencesFor(setup, army).filter((s) => !list.some((o) => o.id === s.id));
     this.leaving = strategyBox(this, [...list, ...defend].map((s) => ({ ...s, tag: useOf(s.id) })), might, setup.armies[army].opening, (id) => {
       this.stay();
-      if (id !== undefined) this.arenaTell(army, { opening: id || undefined, ...(id === NO_STRATEGY || defend.some((s) => s.id === id) ? { only: true } : {}) });
+      if (id !== undefined) this.arenaTell(army, { all: undefined, opening: id || undefined, ...(id === NO_STRATEGY || defend.some((s) => s.id === id) ? { only: true } : {}) });
     }).setDepth(250);
   }
 
