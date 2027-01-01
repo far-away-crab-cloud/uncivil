@@ -62,6 +62,9 @@ export function openHit(attacker: UnitType, defender: UnitType, luck: number, { 
   return through * (1 - HIT_LUCK + (luck * 2 * HIT_LUCK) / 9);
 }
 
+/** Whether an attack is shot or thrown: all from beyond the next tile, and there the guns', which have no other. */
+export const shoots = (type: UnitType, far: boolean): boolean => far || !hitOf(type)?.damage;
+
 /** A unit with numbers of its own loses its attack power in so many steps, each for as much of its health. */
 export const POWER_STEPS = 5;
 /**

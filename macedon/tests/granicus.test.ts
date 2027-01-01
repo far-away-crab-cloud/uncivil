@@ -20,7 +20,7 @@ describe('the ground at the Granicus', () => {
   it('has a far bank that is high ground, but for the two low places the orders name: rows four and nine', () => {
     const low = map.map((row, y) => (y > 0 && y < 14 && row[11] !== 'hill' ? y : -1)).filter((y) => y >= 0);
     expect(low).toEqual([4, 9]);
-    expect(TERRAIN.hill.defense).toBe(2);
+    expect(TERRAIN.hill.defense).toBe(3);
     expect(TERRAIN.ford.defense).toBe(0);
     for (const line of [...GRANICUS.briefing.macedon, ...GRANICUS.briefing.persia]) if (line.includes('stars of cover')) expect(line).toContain('2 stars');
   });

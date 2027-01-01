@@ -23,7 +23,7 @@ describe('the ground at the Persian Gates', () => {
     expect(open).toEqual([6, 7, 8]);
     for (const y of open) expect(map[y][12]).toBe('fort');
     expect(TERRAIN.fort.defense).toBe(3);
-    expect(TERRAIN.hill.defense).toBe(2);
+    expect(TERRAIN.hill.defense).toBe(3);
     expect(TERRAIN.hill.cost.pike).toBe(2);
     for (const side of ['macedon', 'persia'] as const) expect(GATES.briefing[side].join(' ')).toContain('three tiles wide');
   });

@@ -6,6 +6,7 @@
 // than a rifle, and the horse, which could still ride a line down, does more.
 
 import type { TerrainInfo, UnitStats } from '@core/engine/data';
+import { type Before, type Gait, groundOf, type Look } from '@core/engine/ground';
 import type { Hit } from '@core/engine/hits';
 import type { Terrain } from '@core/engine/types';
 
@@ -94,40 +95,56 @@ export const HITS: Record<UnitType, Hit> = {
 
 const I = Infinity;
 
-export const TERRAIN: Record<Terrain, TerrainInfo> = {
-  plain: { label: 'Fields', defense: 1, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 1, dragoon: 1, footdragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
-  road: { label: 'Road', defense: 0, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 1, dragoon: 1, footdragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
-  rail: { label: 'Causeway', defense: 0, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 1, dragoon: 1, footdragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
-  woods: { label: 'Woods', burns: 'burnt', defense: 2, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 2, dragoon: 2, footdragoon: 1, hussar: 2, cossack: 2, fieldgun: 2, horsegun: 2 } },
-  hill: { label: 'Hill', defense: 3, cost: { fusilier: 2, voltigeur: 2, guardsman: 2, cuirassier: 2, dragoon: 2, footdragoon: 2, hussar: 2, cossack: 2, fieldgun: 2, horsegun: 2 } },
-  river: { label: 'Brook', defense: 0, cost: { fusilier: I, voltigeur: I, guardsman: I, cuirassier: I, dragoon: I, footdragoon: I, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  water: { label: 'Deep water', defense: 0, cost: { fusilier: I, voltigeur: I, guardsman: I, cuirassier: I, dragoon: I, footdragoon: I, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  mines: { label: 'Deep water', defense: 0, cost: { fusilier: I, voltigeur: I, guardsman: I, cuirassier: I, dragoon: I, footdragoon: I, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  chain: { label: 'Chain of hulks', defense: 0, cost: { fusilier: I, voltigeur: I, guardsman: I, cuirassier: I, dragoon: I, footdragoon: I, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  ford: { label: 'Ford', defense: 0, cost: { fusilier: 2, voltigeur: 2, guardsman: 2, cuirassier: 2, dragoon: 2, footdragoon: 2, hussar: 2, cossack: 2, fieldgun: 3, horsegun: 3 } },
-  bridge: { label: 'Bridge', defense: 0, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 1, dragoon: 1, footdragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
-  house: { label: 'Farmhouse', burns: 'ruins', defense: 2, steadies: 1, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 1, dragoon: 1, footdragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
-  town: { label: 'Village', burns: 'ruins', defense: 3, steadies: 1, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 1, dragoon: 1, footdragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
-  lane: { label: 'Sunken road', defense: 3, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 1, dragoon: 1, footdragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
-  fort: { label: 'Fort wall', defense: 3, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 1, dragoon: 1, footdragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
-  works: { label: 'Earthworks', defense: 3, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 2, dragoon: 2, footdragoon: 1, hussar: 2, cossack: 2, fieldgun: 2, horsegun: 2 } },
-  crater: { label: 'Crater', trap: 3, note: 'A trap, not cover: whoever is down in it is hit 30% harder from outside.', defense: 0, cost: { fusilier: 3, voltigeur: 3, guardsman: 3, cuirassier: I, dragoon: I, footdragoon: 3, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  ditch: { label: 'Ditch', trap: 3, note: 'Dug in front of a fort to trap attackers, not to fight from like earthworks: whoever is down in it is hit 30% harder from outside.', defense: 0, cost: { fusilier: 2, voltigeur: 2, guardsman: 2, cuirassier: I, dragoon: I, footdragoon: 2, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  corn: { label: 'Standing corn', note: 'Higher than a man. It hides whoever is in it, until somebody is hit there: then the balls have cut it down, and it gives no more cover.', defense: 2, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 2, dragoon: 2, footdragoon: 1, hussar: 2, cossack: 2, fieldgun: 2, horsegun: 2 } },
-  stubble: { label: 'Trampled corn', note: 'Musket balls have cut the corn down, and it hides nobody.', defense: 0, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 1, dragoon: 1, footdragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
-  burnt: { label: 'Burnt woods', note: 'The woods that stood here have burnt down. The black trunks hide nobody.', defense: 0, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 1, dragoon: 1, footdragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
-  ruins: { label: 'Ruins', note: 'The buildings that stood here have burnt down, and give no cover.', defense: 0, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 1, dragoon: 1, footdragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
-  spikes: { label: 'Spiked logs', burns: 'plain', trap: 2, note: 'Logs with sharpened stakes, to stop a charge. Men on foot push through slowly, and are hit 20% harder from outside. Horses, guns and wagons cannot cross.', defense: 0, cost: { fusilier: 2, voltigeur: 2, guardsman: 2, cuirassier: I, dragoon: I, footdragoon: 2, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  wire: { label: 'Stumps and wire', trap: 1, note: 'Wire tied from stump to stump, stakes or a palisade, to hold up a charge. Men on foot push through slowly, and are hit 10% harder from outside. Guns and wagons cannot cross.', defense: 0, cost: { fusilier: 2, voltigeur: 2, guardsman: 2, cuirassier: 3, dragoon: 3, footdragoon: 2, hussar: 3, cossack: 3, fieldgun: I, horsegun: I } },
-  mud: { label: 'Deep mud', defense: 0, cost: { fusilier: 2, voltigeur: 2, guardsman: 2, cuirassier: 3, dragoon: 3, footdragoon: 2, hussar: 3, cossack: 3, fieldgun: 3, horsegun: 3 } },
-  rock: { label: 'Cliff', note: 'Rock too steep to climb. Nobody can cross it, but units can fire over it.', defense: 0, cost: { fusilier: I, voltigeur: I, guardsman: I, cuirassier: I, dragoon: I, footdragoon: I, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  mountain: { label: 'Mountain', note: 'Nobody can cross it or fire over it.', defense: 0, cost: { fusilier: I, voltigeur: I, guardsman: I, cuirassier: I, dragoon: I, footdragoon: I, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  boulders: { label: 'Boulders', note: 'Only units on foot can climb in among them.', defense: 3, cost: { fusilier: 2, voltigeur: 2, guardsman: 2, cuirassier: I, dragoon: I, footdragoon: 2, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  ravine: { label: 'Ravine', note: 'Only units on foot can climb down into it and out again.', defense: 2, cost: { fusilier: 2, voltigeur: 2, guardsman: 2, cuirassier: I, dragoon: I, footdragoon: 2, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  swamp: { label: 'Swamp', note: 'Units on foot wade through it slowly, without cover. Nobody else can cross.', defense: 0, cost: { fusilier: 3, voltigeur: 3, guardsman: 3, cuirassier: I, dragoon: I, footdragoon: 3, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  wall: { label: 'City wall', note: 'A wall of stone that nobody can cross until it is battered down.', defense: 0, cost: { fusilier: I, voltigeur: I, guardsman: I, cuirassier: I, dragoon: I, footdragoon: I, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  breach: { label: 'Breach', note: 'A wall battered down to rubble.', defense: 0, cost: { fusilier: I, voltigeur: I, guardsman: I, cuirassier: I, dragoon: I, footdragoon: I, hussar: I, cossack: I, fieldgun: I, horsegun: I } },
-  objective: { label: 'Objective', defense: 3, cost: { fusilier: 1, voltigeur: 1, guardsman: 1, cuirassier: 1, dragoon: 1, footdragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
+/** What each kind of ground is called in this war, and what there is to say about it. What it does is the same in all of them (src/engine/ground.ts). */
+export const LOOKS: Record<Terrain, Look> = {
+  plain: { label: 'Fields' },
+  road: { label: 'Road' },
+  rail: { label: 'Causeway' },
+  woods: { label: 'Woods' },
+  hill: { label: 'Hill' },
+  river: { label: 'Brook' },
+  water: { label: 'Deep water' },
+  mines: { label: 'Deep water' },
+  chain: { label: 'Chain of hulks' },
+  ford: { label: 'Ford' },
+  bridge: { label: 'Bridge' },
+  house: { label: 'Farmhouse' },
+  town: { label: 'Village' },
+  lane: { label: 'Sunken road' },
+  fort: { label: 'Fort wall' },
+  works: { label: 'Earthworks' },
+  crater: { label: 'Crater', note: 'A trap, not cover: whoever is down in it is hit 30% harder from outside.' },
+  ditch: { label: 'Ditch', note: 'Dug in front of a fort to trap attackers, not to fight from like earthworks: whoever is down in it is hit 30% harder from outside.' },
+  corn: { label: 'Standing corn', note: 'Higher than a man. It hides whoever is in it, until somebody is hit there: then the balls have cut it down, and it gives no more cover.' },
+  stubble: { label: 'Trampled corn', note: 'Musket balls have cut the corn down, and it hides nobody.' },
+  burnt: { label: 'Burnt woods', note: 'The woods that stood here have burnt down. The black trunks hide nobody.' },
+  ruins: { label: 'Ruins', note: 'The buildings that stood here have burnt down, and give no cover.' },
+  spikes: { label: 'Spiked logs', burns: 'plain', note: 'Logs with sharpened stakes, to stop a charge. Men on foot push through slowly, and are hit 20% harder from outside. Horses, guns and wagons cannot cross.' },
+  wire: { label: 'Stumps and wire', note: 'Wire tied from stump to stump, stakes or a palisade, to hold up a charge. Men on foot push through slowly, and are hit 10% harder from outside. Horses, guns and wagons cannot cross.' },
+  mud: { label: 'Deep mud' },
+  rock: { label: 'Cliff', note: 'Rock too steep to climb. Nobody can cross it, but units can fire over it.' },
+  mountain: { label: 'Mountain', note: 'Nobody can cross it or fire over it.' },
+  boulders: { label: 'Boulders', note: 'Only units on foot can climb in among them.' },
+  ravine: { label: 'Ravine', note: 'Only units on foot can climb down into it and out again.' },
+  swamp: { label: 'Swamp', note: 'Units on foot wade through it slowly, without cover. Nobody else can cross.' },
+  wall: { label: 'City wall', note: 'A wall of stone that nobody can cross until it is battered down.' },
+  breach: { label: 'Breach', note: 'A wall battered down to rubble.' },
+  objective: { label: 'Objective' },
+};
+
+/** How each kind of unit gets about. */
+export const GAITS: Record<UnitType, Gait> = {
+  fusilier: 'foot', voltigeur: 'foot', guardsman: 'foot', cuirassier: 'horses', dragoon: 'horses', footdragoon: 'foot',
+  hussar: 'horses', cossack: 'horses', fieldgun: 'guns', horsegun: 'guns',
+};
+
+export const TERRAIN: Record<Terrain, TerrainInfo> = groundOf(LOOKS, GAITS);
+/** What was different here before 2.96.0, for the replays from then. */
+export const GROUND_BEFORE: Before = {
+  fort: { cost: { cuirassier: 1, dragoon: 1, hussar: 1, cossack: 1, fieldgun: 1, horsegun: 1 } },
+  wire: { cost: { cuirassier: 3, dragoon: 3, hussar: 3, cossack: 3 } },
+  wall: { defense: 0, steadies: 0 },
+  breach: { defense: 0, cost: { fusilier: I, voltigeur: I, guardsman: I, footdragoon: I } },
 };
 
 /** Attacks a unit can make before it runs out. */

@@ -490,6 +490,8 @@ export interface Scenario {
   oldRun?: boolean;
   /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */
   oldRout?: boolean;
+  /** A replay from before the ground was the same in every war (2.96.0). */
+  oldGround?: boolean;
   /** A replay from before stumps and wire made men easier to hit (0.5.6). */
   oldWire?: boolean;
   /** A battle recorded before an army with most of its men still to come could not be wiped out. */

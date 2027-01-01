@@ -5,7 +5,6 @@ they come up.
 
 ## Next
 
-- [ ] **One terrain for the whole game.** Each era has a table of its own for what the ground does (`TERRAIN` in its `units.ts`). There is to be one, with one set of ground tiles, and only names, buildings and other looks by era, drawn over the ground. Open fields give one star of cover in every era then (now only from the Napoleonic wars on), and it counts only against what is shot or thrown, not hand to hand. Walls, earthworks and high ground still count against both. First Bull Run is to be checked first.
 - [ ] **Commanders without traits:** nothing was found that shows how Scurry, Mackall, J. K. Duncan, Magruder, Chares, Azemilcus or Epicydes led (`scenario/manners.ts`). Most of the others are judged by articles of the English Wikipedia alone; better sources may change them.
 - [ ] **A general who learns a player's habits** (waits for more ideas): one with good judgment notices during a battle what the player does again and again, say always going around the same flank, and answers it, using only what he could see on the field. Goes with tempting a person into a trap.
 - [ ] **More than one commander on a side** (talk it through first): only the army's commander counts now. The leading idea: his levels are the base, and each general under him adds or takes away a point on some traits for his own units (Parmenion's wing at Gaugamela, Jackson's under Lee).

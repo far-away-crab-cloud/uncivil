@@ -17,8 +17,8 @@ import { ablazeAt, BURN_ROUNDS, burnDown, catchFire, scorch, shutByFire, type Sc
 import { blazeSpreads, blazeTurn, blazing, hotShot, powderLeft, usesPowder } from './blaze';
 import { crabAlive, crabOn } from './crab';
 import { difficultyFactor } from './difficulty';
-import { hitOf, openHit, throwsLeft, wholeHit, powerOf } from './hits';
-import { wholeOf, MAP_LEGEND, MORTAR_RANGE, MINE_CHANCE, MINE_DAMAGE, NIGHT_CUT, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from './data';
+import { hitOf, openHit, throwsLeft, wholeHit, powerOf, shoots } from './hits';
+import { wholeOf, MAP_LEGEND, MORTAR_RANGE, MINE_CHANCE, MINE_DAMAGE, NIGHT_CUT, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, type TerrainInfo, trapped, UNIT_STATS } from './data';
 import {
   otherSide,
   type ActionContext,
@@ -42,7 +42,8 @@ import {
 import { SIDES, FIRST, SECOND, enterEra, forBoth, sideIn, TheyIn, oneOrManyIn } from './sides';
 import { can } from './kinds';
 import { canAny, kindsThat, FOOT } from './kinds';
-import { HITS, WET } from '@setting/units';
+import { GROUND_BEFORE, HITS, WET } from '@setting/units';
+import { groundBefore } from './ground';
 
 // ---------------------------------------------------------------------------
 // Setup
@@ -176,14 +177,33 @@ export function pitAt(state: GameState, x: number, y: number): boolean {
 /** Most stars of cover a tile can have. */
 export const MAX_COVER = 3;
 
-/** Stars of cover on a tile: the ground's, and one more for rifle pits, up to 3. A trap has none to add to. */
+let then: { now: typeof TERRAIN; was: typeof TERRAIN } | undefined;
+/** What the ground does on a tile: as it is in every war, or in an old replay as it was in this one. */
+export function groundAt(state: GameState, x: number, y: number): TerrainInfo {
+  const t = terrainAt(state, x, y);
+  if (!state.scenario.oldGround) return TERRAIN[t];
+  if (then?.now !== TERRAIN) then = { now: TERRAIN, was: groundBefore(TERRAIN, GROUND_BEFORE) };
+  return then.was[t];
+}
+
+/** Stars of cover on a tile: the ground's, and one more for rifle pits, up to 3. A trap has none to add to. Against what is shot or thrown: see coverFrom. */
 export function coverAt(state: GameState, x: number, y: number): number {
-  const ground = TERRAIN[terrainAt(state, x, y)];
+  const ground = groundAt(state, x, y);
   return ground.trap || !pitAt(state, x, y) ? ground.defense : Math.min(MAX_COVER, ground.defense + 1);
 }
 
+/** The same hand to hand, where the folds of an open field are of no use. */
+export const coverClose = (state: GameState, x: number, y: number): number => coverAt(state, x, y) - (groundAt(state, x, y).shots ? groundAt(state, x, y).defense : 0);
+
+/** The same against one attack: hand to hand the folds of an open field are of no use, nor against a stone that comes down from above. */
+export const coverFrom = (state: GameState, attacker: Pick<Unit, 'type' | 'x' | 'y'>, at: Point): number =>
+  shoots(attacker.type, manhattan(attacker, at) > 1) && !hitOf(attacker.type)?.crushes ? coverAt(state, at.x, at.y) : coverClose(state, at.x, at.y);
+
+/** The most cover that still counts as open ground for a charge: that of an open field, where he stands in one. */
+const openCover = (state: GameState, at: Point): number => (state.scenario.oldGround ? (GROUND_BEFORE.plain?.defense ?? TERRAIN.plain.defense) : groundAt(state, at.x, at.y).shots ? TERRAIN.plain.defense : 0);
+
 /** Whether the rifle pits here give their star: not under earthworks dug later, nor in a trap. */
-export const pitsCount = (state: GameState, p: Point): boolean => coverAt(state, p.x, p.y) > TERRAIN[terrainAt(state, p.x, p.y)].defense;
+export const pitsCount = (state: GameState, p: Point): boolean => coverAt(state, p.x, p.y) > groundAt(state, p.x, p.y).defense;
 
 export function unitAt(state: GameState, x: number, y: number): Unit | undefined {
   return state.units.find((u) => u.x === x && u.y === y);
@@ -419,7 +439,7 @@ export function enemyZone(state: GameState, side: Side): Set<string> {
 
 /** What a step onto the tile `to` next to `from` costs: by the ground, in torrential rain more, and for a ship by the current. Nobody goes into a fire. */
 export const stepCost = (state: GameState, type: Unit['type'], from: Point, to: Point): number =>
-  shutByFire(state, to) ? Infinity : TERRAIN[terrainAt(state, to.x, to.y)].cost[type] + mire(state, type, terrainAt(state, to.x, to.y)) + against(state, type, from, to);
+  shutByFire(state, to) ? Infinity : groundAt(state, to.x, to.y).cost[type] + mire(state, type, terrainAt(state, to.x, to.y)) + against(state, type, from, to);
 
 /** What the current adds to a ship's step from one tile to the next. */
 export function against(state: GameState, type: Unit['type'], from: Point, to: Point): number {
@@ -647,7 +667,7 @@ export function chargeBonus(state: GameState, attacker: Unit, defender: Unit): n
   const more = hitOf(attacker.type)?.charge;
   if (!more || attacker.side !== state.active || manhattan(attacker, defender) !== 1) return 0;
   if (!attacker.began || manhattan(attacker.began, attacker) < CHARGE_RUN) return 0;
-  return coverAt(state, defender.x, defender.y) > TERRAIN.plain.defense || meetsPikes(state, attacker, defender) || inSquare(defender) ? 0 : more;
+  return coverAt(state, defender.x, defender.y) > openCover(state, defender) || meetsPikes(state, attacker, defender) || inSquare(defender) ? 0 : more;
 }
 
 /** How much more an attack does from a hill, on an enemy beside it who stands lower: 0.1 is 10% more. */
@@ -667,7 +687,7 @@ function damageBy(state: GameState, attacker: Unit, attackerHp: number, defender
     // the few who are left hide as well behind a tree as the many did
     const dHp = HITS && !oldHits && !oldCover ? 10 : Math.ceil(defenderHp / 10);
     const ground = terrainAt(state, defender.x, defender.y);
-    const cover = coverAt(state, defender.x, defender.y) + (hidesIn(defender, ground) ? 1 : 0);
+    const cover = coverFrom(state, attacker, defender) + (hidesIn(defender, ground) ? 1 : 0);
     const stars = can(attacker.type, 'lobs') ? Math.max(0, cover - PLUNGING) : cover;
     const lead =
       (hasBonus(state, attacker, 'attack') ? ATTACK_BONUS : 1) *
@@ -1152,7 +1172,7 @@ function freeTileNear(state: GameState, x: number, y: number, type: Unit['type']
         const nx = x + dx;
         const ny = y + dy;
         if (!inBounds(state, nx, ny)) continue;
-        if (!isFinite(TERRAIN[terrainAt(state, nx, ny)].cost[type])) continue;
+        if (!isFinite(groundAt(state, nx, ny).cost[type])) continue;
         if (unitAt(state, nx, ny) || crabOn(state, nx, ny) || ablazeAt(state, { x: nx, y: ny })) continue;
         return { x: nx, y: ny };
       }
@@ -1412,12 +1432,12 @@ export const raftIn = (state: GameState): boolean => {
 };
 /** What is still to be bridged before anybody can get on the ferry: nothing once its own tile is, whichever way that was reached. */
 export const landingLeft = (state: GameState): Point[] => {
-  const wet = (p: Point) => !isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[FOOT]);
+  const wet = (p: Point) => !isFinite(groundAt(state, p.x, p.y).cost[FOOT]);
   const { raft } = state.scenario;
   return raft && wet(raft.at) ? raft.landing.filter(wet) : [];
 };
 /** The water still to be bridged, for the ferry and at the place meant for a bridge: outlined on the map. */
-export const toBridge = (state: GameState): Point[] => [...landingLeft(state), ...(state.scenario.bridgeSite ?? []).filter((p) => !isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[FOOT]))];
+export const toBridge = (state: GameState): Point[] => [...landingLeft(state), ...(state.scenario.bridgeSite ?? []).filter((p) => !isFinite(groundAt(state, p.x, p.y).cost[FOOT]))];
 const onRaft = (state: GameState, u: Unit): boolean => {
   const at = state.scenario.raft?.at;
   return !!at && u.x === at.x && u.y === at.y && raftIn(state) && !can(u.type, 'builds');

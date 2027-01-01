@@ -26,7 +26,7 @@ describe('Cover that men dug or built', () => {
     expect((['plain', 'house', 'town', 'woods', 'hill'] as const).map(needs)).toEqual([6, 7, 7, 6, 6]);
     expect(steadiedBy(at('town'), { x: 2, y: 1 })).toEqual({ n: 1, why: 'village' });
     // which ground steadies, and by how much, is a number in the terrain table: one line to change
-    expect(Object.entries(TERRAIN).filter(([, t]) => t.steadies).map(([k, t]) => [k, t.steadies])).toEqual([['house', 1], ['town', 1]]);
+    expect(Object.entries(TERRAIN).filter(([, t]) => t.steadies).map(([k, t]) => [k, t.steadies])).toEqual([['house', 1], ['town', 1], ['wall', 1]]);
   });
 
   it('counts 1 more in rifle pits, and once only when the pits are in a village', () => {
@@ -69,7 +69,7 @@ describe('A unit that is driven back', () => {
 
 describe('A unit on a place its side has to keep', () => {
   const HILL = [{ id: 'o', name: 'Henry House Hill', x: 3, y: 1, owner: 'confederate' as const, capturedBy: 'union' as const, capturePoints: 200 }];
-  const make = (more: Partial<Scenario> = {}) => field(open(7), [u('a', 'union', 2, 1), u('b', 'union', 3, 0), u('d', 'confederate', 3, 1, 'infantry', 60)], { ...RULE, ...more, objectives: HILL.map((o) => ({ ...o })) });
+  const make = (more: Partial<Scenario> = {}) => field(open(7), [u('a', 'union', 2, 1), u('b', 'union', 3, 0), u('d', 'confederate', 3, 1, 'infantry', 65)], { ...RULE, ...more, objectives: HILL.map((o) => ({ ...o })) });
   /** The first luck with which the attack drives it off. */
   const drivenOff = (more: Partial<Scenario> = {}) => {
     for (let seed = 1; seed < 400; seed++) {

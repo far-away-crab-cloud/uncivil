@@ -17,43 +17,7 @@ export { DARES, DARES_TOGETHER, HELP_ALARM, HELP_REACH, HELP_ROOM, POST_ALARM, s
 import { bends } from './strategies';
 import { FLANK, isPinned } from './strategies';
 import { inPersonWith } from './history';
-import {
-  coverAt,
-  ridesBack,
-  hasFallen,
-  attackRange,
-  canFireAt,
-  gainsHeight,
-  isMortar,
-  against,
-  canFireFrom,
-  fights,
-  dugIn,
-  hasRule,
-  canCapture,
-  forecast,
-  isHigh,
-  key,
-  manhattan,
-  mineRisk,
-  neighbors,
-  objectiveAt,
-  reachableTiles,
-  SIGNAL_REACH,
-  armyLeft,
-  shielded,
-  hasPrize,
-  targetsFrom,
-  takesNoOrders,
-  terrainAt,
-  toBridge,
-  isBoat,
-  blindFire,
-  pendingReinforcements,
-  mayLeave,
-  nearlyAway,
-  isVital,
-  captureRate, unitAt, } from './rules';
+import { against, armyLeft, attackRange, blindFire, canCapture, canFireAt, canFireFrom, captureRate, coverAt, coverClose, dugIn, fights, forecast, gainsHeight, groundAt, hasFallen, hasPrize, hasRule, isBoat, isHigh, isMortar, isVital, key, manhattan, mayLeave, mineRisk, nearlyAway, neighbors, objectiveAt, pendingReinforcements, reachableTiles, ridesBack, shielded, SIGNAL_REACH, takesNoOrders, targetsFrom, terrainAt, toBridge, unitAt } from './rules';
 import { besideOrdnance, volleysLeft, VOLLEYS } from './ammo';
 import { planOf, scout, tellsPlans } from './plans';
 import type { AIOrder, GameState, Objective, Point, Side, Terrain, Unit, UnitPlan, UnitType } from './types';
@@ -107,7 +71,7 @@ function spread(state: GameState, type: UnitType, goals: Point[], more?: Map<str
     const cur = frontier[i];
     for (const n of neighbors(state, cur.x, cur.y)) {
       // cost of stepping *from* n onto cur, approximated by cur's own cost
-      const c = TERRAIN[terrainAt(state, n.x, n.y)].cost[type] + against(state, type, n, cur);
+      const c = groundAt(state, n.x, n.y).cost[type] + against(state, type, n, cur);
       if (!isFinite(c)) continue;
       const nd = cur.d + c + (more?.get(key(n.x, n.y)) ?? 0);
       const k = key(n.x, n.y);
@@ -255,7 +219,7 @@ function wayOut(state: GameState, from: Point): boolean {
 /** Whether this unit is one of those that should be at the ferry now, two loads of it: of those that count and may go, the nearest. */
 function nextOver(state: GameState, u: Unit): boolean {
   const { raft, exit } = state.scenario;
-  if (!raft || !isFinite(TERRAIN[terrainAt(state, raft.at.x, raft.at.y)].cost[FOOT]) || !mayLeave(state, u) || can(u.type, 'builds')) return false;
+  if (!raft || !isFinite(groundAt(state, raft.at.x, raft.at.y).cost[FOOT]) || !mayLeave(state, u) || can(u.type, 'builds')) return false;
   const due = (v: Unit) => v.order.kind === 'exit' || (v.order.kind === 'defend' && v.order.then?.kind === 'exit' && state.turn >= (v.order.untilTurn ?? Infinity));
   const queue = state.units.filter((v) => v.side === exit!.side && !can(v.type, 'builds') && mayLeave(state, v) && due(v)).sort((a, b) => manhattan(a, raft.at) - manhattan(b, raft.at));
   return queue.indexOf(u) >= 0 && queue.indexOf(u) < raft.carries * 2;
@@ -267,7 +231,7 @@ function planLanding(state: GameState, u: Unit): { action?: UnitAction; goto?: P
   if (!raft || u.side !== exit?.side || wayOut(state, u)) return null;
   const crews = state.units.filter((v) => v.side === u.side && can(v.type, 'builds')).sort((a, b) => manhattan(a.home, raft.at) - manhattan(b.home, raft.at));
   if (crews[0] !== u) return null;
-  const dry = (p: Point) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[sapper()]);
+  const dry = (p: Point) => isFinite(groundAt(state, p.x, p.y).cost[sapper()]);
   if (dry(raft.at)) {
     // off the landing and the way onto it
     let aside = u.home;
@@ -323,7 +287,7 @@ function noRoomAt(state: GameState, u: Unit, at: Point, reach: ReturnType<typeof
   if (!holder || holder.side === u.side) return false;
   return [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => {
     const [x, y] = [at.x + dx, at.y + dy];
-    if (x < 0 || y < 0 || x >= state.scenario.width || y >= state.scenario.height || !isFinite(TERRAIN[terrainAt(state, x, y)].cost[u.type])) return true;
+    if (x < 0 || y < 0 || x >= state.scenario.width || y >= state.scenario.height || !isFinite(groundAt(state, x, y).cost[u.type])) return true;
     const there = on(x, y);
     return there ? there.id !== u.id : manhattan(u, at) <= AROUND && !reach.has(key(x, y));
   });
@@ -367,14 +331,15 @@ function goalsFor(state: GameState, u: Unit, order: AIOrder, main?: Objective): 
 
 // --- scoring ----------------------------------------------------------------
 
-export function threatAt(state: GameState, u: Unit, p: Point): number {
-  // Rough count of enemy strength that could hit this tile next turn.
+/** Rough count of enemy strength that could hit this tile next turn. `behind`: less for the cover there, of which an open field has some against those who shoot. */
+export function threatAt(state: GameState, u: Unit, p: Point, behind = false): number {
+  const [far, near] = behind ? [1 - coverAt(state, p.x, p.y) / 4, 1 - coverClose(state, p.x, p.y) / 4] : [1, 1];
   let t = 0;
   for (const e of enemiesOf(state, u.side)) {
     const s = UNIT_STATS[e.type];
     const d = manhattan(e, p);
     const reach = (s.indirect ? 0 : s.move) + (state.scenario.unarmed?.includes(e.id) ? 1 : s.maxRange) + (gainsHeight(e.type) && isHigh(terrainAt(state, e.x, e.y)) ? 1 : 0);
-    if (d <= reach) t += e.hp / 100;
+    if (d <= reach) t += (e.hp / 100) * (isShooter(e.type) ? far : near);
   }
   return t;
 }
@@ -449,7 +414,7 @@ function crossings(state: GameState, inf: Map<string, number>, side: Side, cutOf
   const out: { at: Point; gain: number }[] = [];
   for (let y = 0; y < state.scenario.height; y++)
     for (let x = 0; x < state.scenario.width; x++) {
-      if (!isFinite(TERRAIN[terrainAt(state, x, y)].cost[FOOT]) || !wanted(state, inf, side, { x, y })) continue;
+      if (!isFinite(groundAt(state, x, y).cost[FOOT]) || !wanted(state, inf, side, { x, y })) continue;
       const gain = Math.max(...DIRS.map((d) => crossingGain(state, inf, { x, y }, d, cutOff)));
       if (gain >= BRIDGE_WORTH) out.push({ at: { x, y }, gain });
     }
@@ -509,7 +474,7 @@ function planEngineer(state: GameState, u: Unit, order: AIOrder): { action?: Uni
       const left = toBridge(state).sort((a, b) => manhattan(a, u.home) - manhattan(b, u.home));
       const next = left.find((p) => spots.some((q) => q.x === p.x && q.y === p.y));
       if (next && next.y === left[0].y) return { action: work('bridge', next) };
-      const from = left[0] && neighbors(state, left[0].x, left[0].y).filter((p) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[sapper()])).sort((a, b) => manhattan(a, u.home) - manhattan(b, u.home))[0];
+      const from = left[0] && neighbors(state, left[0].x, left[0].y).filter((p) => isFinite(groundAt(state, p.x, p.y).cost[sapper()])).sort((a, b) => manhattan(a, u.home) - manhattan(b, u.home))[0];
       if (from) return { goto: from };
     }
     const inf = distanceField(state, FOOT, goalsFor(state, { ...u, type: FOOT }, order));
@@ -754,14 +719,14 @@ function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAc
     for (const [k, d] of field) {
       const [x, y] = k.split(',').map(Number);
       if (!isFinite(d) || unitAt(state, x, y)) continue;
-      shores.push(...neighbors(state, x, y).filter((p) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[u.type])));
+      shores.push(...neighbors(state, x, y).filter((p) => isFinite(groundAt(state, p.x, p.y).cost[u.type])));
     }
     // none yet: come up behind the rams, three tiles off the wall they are at, which is out of reach of the men on it
     const rams = state.units.filter((v) => v.side === u.side && can(v.type, 'batters') && isBoat(v));
     const near: Point[] = [];
     for (let y = 0; y < state.scenario.height; y++)
       for (let x = 0; x < state.scenario.width; x++) {
-        if (!isFinite(TERRAIN[terrainAt(state, x, y)].cost[u.type]) || !rams.some((v) => manhattan(v, { x, y }) === 2)) continue;
+        if (!isFinite(groundAt(state, x, y).cost[u.type]) || !rams.some((v) => manhattan(v, { x, y }) === 2)) continue;
         if (enemiesOf(state, u.side).some((e) => fights(e) && manhattan(e, { x, y }) <= UNIT_STATS[e.type].maxRange + 1)) continue;
         near.push({ x, y });
       }
@@ -793,7 +758,7 @@ function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAc
       const left = wallLeft(state, { x, y });
       if (!left) continue;
       const from = indirect ? tilesWithin(state, { x, y }, maxRange) : ramTiles(state, u.type, { x, y });
-      for (const p of from) if (isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[u.type])) beside.push({ p, left });
+      for (const p of from) if (isFinite(groundAt(state, p.x, p.y).cost[u.type])) beside.push({ p, left });
     }
   // only those it can get to count: a wall across the water is no use to an engine on land
   const reach = distanceField(state, u.type, [{ x: u.x, y: u.y }]);
@@ -829,12 +794,12 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     if (task.action) return task.action;
     if (task.goto) goals = [task.goto];
   }
-  if (stats.maxRange > 0 && goals.every((g) => !isFinite(TERRAIN[terrainAt(state, g.x, g.y)].cost[u.type]))) {
+  if (stats.maxRange > 0 && goals.every((g) => !isFinite(groundAt(state, g.x, g.y).cost[u.type]))) {
     // boats can't go where their targets stand: they make for the water within range of them
     const near: Point[] = [];
     for (let y = 0; y < state.scenario.height; y++)
       for (let x = 0; x < state.scenario.width; x++)
-        if (isFinite(TERRAIN[terrainAt(state, x, y)].cost[u.type]) && goals.some((g) => manhattan(g, { x, y }) <= stats.maxRange && canFireAt(state, u, { x, y }, g))) near.push({ x, y });
+        if (isFinite(groundAt(state, x, y).cost[u.type]) && goals.some((g) => manhattan(g, { x, y }) <= stats.maxRange && canFireAt(state, u, { x, y }, g))) near.push({ x, y });
     if (near.length) goals = near;
   }
   const siege = keepOff || plan || only ? null : planSiege(state, u, order);
@@ -910,7 +875,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     if (score > (all.get(at)?.score ?? -Infinity)) all.set(at, { action, score, hope });
   };
   /** What it is worth to stand on a tile when the enemy moves next: less where he can get at it. */
-  const danger = (tile: Point, stars = coverAt(state, tile.x, tile.y)): number => {
+  const danger = (tile: Point): number => {
     let at = 0;
     if (shooter) {
       // Guns and sharpshooters stay out of reach of enemy infantry and want targets next turn.
@@ -930,7 +895,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     } else {
       // civilians keep well away from danger
       // civilians, and engineers, who are too few to fight a line of battle
-      at -= threatAt(state, u, tile) * (can(u.type, 'builds') ? 2 : can(u.type, 'signals') || !fights(u) ? 3 : 0.4) * (1 - stars / 4);
+      at -= threatAt(state, u, tile, true) * (can(u.type, 'builds') ? 2 : can(u.type, 'signals') || !fights(u) ? 3 : 0.4);
     }
     return at;
   };
@@ -974,12 +939,12 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       }
     }
 
-    const risk = danger(tile, stars);
+    const risk = danger(tile);
     pos += risk;
     if (pack.length) pos -= Math.max(0, Math.min(...pack.map((v) => manhattan(v, tile))) - FLANK.apart) * FLANK.straying;
     if (leads && !overdue) pos -= leaderAt(state, u, tile);
     // the unit its army cannot fight on without keeps out of what could be done to it next turn
-    if (isVital(state, u)) pos -= threatAt(state, u, tile) * HEART * (precious?.minds ?? 1) * (1 - stars / 4);
+    if (isVital(state, u)) pos -= threatAt(state, u, tile, true) * HEART * (precious?.minds ?? 1);
 
     // Defenders: sit on threatened objectives so they cannot be captured.
     const obj = objectiveAt(state, tile.x, tile.y);

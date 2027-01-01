@@ -95,7 +95,7 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
    - 1 less with two or more enemies that can fight beside it;
    - 1 less if it is attacked at its side, 2 less if it is attacked from behind, and 1 less if it is fired on from behind at a distance ([facing](#facing));
    - 1 more with a friend that can fight beside it;
-   - 1 more in rifle pits, or on a farmhouse or village tile: cover that men dug or built. Woods and hills give none. The [terrain table](#terrain-table) has what each kind of ground gives, and of rifle pits and the ground under them only the greater counts;
+   - 1 more in rifle pits, or on a farmhouse or village tile: cover that men dug or built. Woods and hills give none, and earthworks count another way, for firing back. The [terrain table](#terrain-table) has what each kind of ground gives, and of rifle pits and the ground under them only the greater counts;
    - as many more as its commander's number, from 1 to 3, while the commander is on the field ([commanders](#8-commanders));
    - 1 less while nobody commands its side.
 4. A unit that fails the check, and has more than 30 health left, is
@@ -131,7 +131,7 @@ Who they are: [the Civil War](#green-and-veteran-units), [the ancient battles](#
 3. An attack by an enemy **beside the unit at its side** does 15% more damage.
 4. An attack by an enemy **beside the unit behind it** does 30% more damage, and the unit does not fire back.
    - **Cavalry on horseback does twice as much more**: 30% at the side and 60% from behind. On foot it does what the others do.
-   - **A charge.** Cavalry on horseback that attacks an enemy beside it, 2 tiles or more from where it began its turn, does 25% more damage on top of that, from any side. The enemy has to be in the open: there is no charge against a unit with more than 1 star of cover. The tiles are counted in a straight line from where the turn began, not along the way ridden.
+   - **A charge.** Cavalry on horseback that attacks an enemy beside it, 2 tiles or more from where it began its turn, does 25% more damage on top of that, from any side. The enemy has to be in the open: there is no charge against a unit with any cover but that of an open field. The tiles are counted in a straight line from where the turn began, not along the way ridden.
 5. Both shake its nerve, and so does fire from behind it at a distance ([morale](#morale)).
 6. A unit turns on its own side's turn:
    - toward the enemy it attacks;
@@ -194,6 +194,7 @@ damage = (base damage - armor) × (1 - toughness / 10) × class multiplier
 - **Class multiplier:** some units do more or less to a class of unit. Foot against foot has none. Where it holds for only one of the two ways to fight, the table says which.
 - **Power** is how much of its damage the attacker still does. It goes down in steps of 20% as the attacker loses health: 100% with 81 to 100 health, 80% with 61 to 80, 60% with 41 to 60, 40% with 21 to 40, and 20% with 20 or less. The damage on a unit's card in a battle has power counted already; the base damage is the full number, from [the table](#damage-armor-and-toughness). The target's own health makes no difference.
 - **Cover:** each star of the ground the target stands on takes 10% off.
+  - The star of an open field counts only against what is shot or thrown: bullets, shells, arrows and javelins. Men lie down in the grass and in the folds of the ground, and that is no help against a bayonet, a sword or a spear in the next tile, nor against a stone from a siege engine. All other cover counts against both.
   - Mortars ignore 2 stars of cover.
   - Sharpshooters have 1 star more in woods, standing corn, farmhouses and villages.
   - A unit in a crater or a ditch is hit 30% harder by anyone who is not in one too, among spiked logs 20%, and in stumps and wire 10%. A ditch is not a trench: it is dug in front of a fort, and whoever is in it is stuck below the people shooting. A trench is dug to fight from, and is called earthworks here, with 3 stars.
@@ -443,7 +444,7 @@ With average luck.
 | Infantry on infantry | With muskets, 2 tiles away, in open fields (1 star) | (25 - 0) × (1 - 2 / 10) × (1 - 1 / 10) = 18 | 18 |
 | Infantry on infantry | The attacker has 55 health left: 60% power. The target is in woods (2 stars) | (25 - 0) × (1 - 2 / 10) × 0.6 × (1 - 2 / 10) = 9.6 | 10 |
 | Artillery on infantry | In open fields (1 star) | (37 - 0) × (1 - 2 / 10) × (1 - 1 / 10) = 26.64 | 27 |
-| Cavalry on artillery | A charge (+25%), in open fields (1 star) | (27 - 0) × (1 - 1 / 10) × 1.5 × (1 - 1 / 10) × 1.25 = 41.01 | 41 |
+| Cavalry on artillery | A charge (+25%), in open fields, whose star is no use against sabers | (27 - 0) × (1 - 1 / 10) × 1.5 × 1.25 = 45.56 | 46 |
 | Sharpshooters on artillery | The guns are on a hill (3 stars) | (22 - 0) × (1 - 1 / 10) × 1.8 × (1 - 3 / 10) = 24.95 | 25 |
 | Infantry on ironclads | Rifles against iron | (25 - 10) × (1 - 4 / 10) = 9 | 9 |
 
@@ -492,45 +493,47 @@ A brigade goes by its name without its commander's, so the Iron Brigade is the s
 
 ## 15. The ground
 
+The ground does the same in every war: the same cover, and the same cost for whoever goes on foot, on horseback, with guns or with wagons. Only its names differ, so each war has a table with its own, for its own units. An open field's star counts [only against shots](#damage), and so the tables say.
+
 ### Terrain table
 
-| Terrain | Cover | Nerve | Inf, Dis, SS, Sig | Cav | Art, HA, Amb | Mor | Civ | Wag | Eng | Iron | Gun |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fields | ★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Road | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Railroad | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Woods | ★★ | – | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
-| Hill | ★★★ | – | 2 | 2 | 2 | 2 | 2 | 2 | 2 | – | – |
-| Creek | – | – | – | – | – | – | – | – | – | – | – |
-| Deep water | – | – | – | – | – | – | – | – | – | 1 | 1 |
-| Torpedoes | – | – | – | – | – | – | – | – | – | 2 | 2 |
-| Chain of hulks | – | – | – | – | – | – | – | – | – | – | 4 |
-| Ford | – | – | 2 | 2 | 3 | 2 | 2 | 3 | 2 | – | – |
-| Bridge | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Farmhouse | ★★ | +1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Village | ★★★ | +1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Sunken road | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Fort wall | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Earthworks | ★★★ | – | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
-| Crater | -💀💀💀 | – | 3 | – | – | – | – | – | 3 | – | – |
-| Ditch | -💀💀💀 | – | 2 | – | – | – | – | – | 2 | – | – |
-| Standing corn | ★★ | – | 1 | 2 | 2 | 2 | 1 | 2 | 1 | – | – |
-| Trampled corn | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Burnt woods | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Ruins | – | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
-| Spiked logs | -💀💀 | – | 2 | – | – | – | 2 | – | 1 | – | – |
-| Stumps and wire | -💀 | – | 2 | 3 | – | – | 2 | – | 1 | – | – |
-| Deep mud | – | – | 2 | 3 | 3 | 3 | 2 | – | 2 | – | – |
-| Cliff | – | – | – | – | – | – | – | – | – | – | – |
-| Mountain | – | – | – | – | – | – | – | – | – | – | – |
-| Boulders | ★★★ | – | 2 | – | – | – | 2 | – | 2 | – | – |
-| Ravine | ★★ | – | 2 | – | – | – | 2 | – | 2 | – | – |
-| Swamp | – | – | 3 | – | – | – | 3 | – | 3 | – | – |
-| City wall | – | – | – | – | – | – | – | – | – | – | – |
-| Breach | – | – | – | – | – | – | – | – | – | – | – |
-| Objective | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Terrain | Cover | Nerve | Inf, Dis, SS, Sig | Cav | Art, HA, Mor, Amb | Civ | Wag | Eng | Iron | Gun |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fields | ★ shots | – | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Road | – | – | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Railroad | – | – | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Woods | ★★ | – | 1 | 2 | 2 | 1 | 2 | 1 | – | – |
+| Hill | ★★★ | – | 2 | 2 | 2 | 2 | 2 | 2 | – | – |
+| Creek | – | – | – | – | – | – | – | – | – | – |
+| Deep water | – | – | – | – | – | – | – | – | 1 | 1 |
+| Torpedoes | – | – | – | – | – | – | – | – | 2 | 2 |
+| Chain of hulks | – | – | – | – | – | – | – | – | – | 4 |
+| Ford | – | – | 2 | 2 | 3 | 2 | 3 | 2 | – | – |
+| Bridge | – | – | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Farmhouse | ★★ | +1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Village | ★★★ | +1 | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Sunken road | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Fort wall | ★★★ | – | 1 | 2 | 2 | 1 | 2 | 1 | – | – |
+| Earthworks | ★★★ | – | 1 | 2 | 2 | 1 | 2 | 1 | – | – |
+| Crater | -💀💀💀 | – | 3 | – | – | – | – | 3 | – | – |
+| Ditch | -💀💀💀 | – | 2 | – | – | – | – | 2 | – | – |
+| Standing corn | ★★ | – | 1 | 2 | 2 | 1 | 2 | 1 | – | – |
+| Trampled corn | – | – | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Burnt woods | – | – | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Ruins | – | – | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
+| Spiked logs | -💀💀 | – | 2 | – | – | 2 | – | 1 | – | – |
+| Stumps and wire | -💀 | – | 2 | – | – | 2 | – | 1 | – | – |
+| Deep mud | – | – | 2 | 3 | 3 | 2 | – | 2 | – | – |
+| Cliff | – | – | – | – | – | – | – | – | – | – |
+| Mountain | – | – | – | – | – | – | – | – | – | – |
+| Boulders | ★★★ | – | 2 | – | – | 2 | – | 2 | – | – |
+| Ravine | ★★ | – | 2 | – | – | 2 | – | 2 | – | – |
+| Swamp | – | – | 3 | – | – | 3 | – | 3 | – | – |
+| City wall | ★★★ | +1 | – | – | – | – | – | – | – | – |
+| Breach | ★ | – | 2 | – | – | 2 | – | 2 | – | – |
+| Objective | ★★★ | – | 1 | 1 | 1 | 1 | 1 | 1 | – | – |
 
-Each ★ is a star of cover ([damage](#damage)). [Rifle pits](#rifle-pits) add one to the tile they are dug in, up to ★★★. Each 💀 after a minus is the opposite: a unit there is hit 10% harder. – under a unit means that it cannot go there. The letters are those of the [damage tables](#damage-table-melee).
+Each ★ is a star of cover ([damage](#damage)). [Rifle pits](#rifle-pits) add one to the tile they are dug in, up to ★★★, and theirs counts against everything. Each 💀 after a minus is the opposite: a unit there is hit 10% harder. – under a unit means that it cannot go there. The letters are those of the [damage tables](#damage-table-melee).
 
 A **chain of hulks** is a row of old ships, stripped and anchored across a river to hold up a heavy chain that keeps ships out. A gunboat can shove through it, slowly. Only New Orleans has one.
 
@@ -1051,29 +1054,29 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 
 ### Ancient terrain table
 
-| Terrain | Cover | Nerve | Pha, Gua, Hop, Lev, HoF, Jav, Arc, Leg, CLe, Tri, War, Sli | HC, LC, HAr, Hero | Cha, ICh, Eng | Ele | Gal, SSh, TSh | WG |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Plain | – | – | 1 | 1 | 1 | 1 | – | 1 |
-| Road | – | – | 1 | 1 | 1 | 1 | – | 1 |
-| Woods | ★★ | – | 1 | 2 | – | 2 | – | 1 |
-| Hill | ★★ | – | 2 | 2 | 3 | 2 | – | 2 |
-| Stream | – | – | – | – | – | – | – | – |
-| Deep water | – | – | – | – | – | – | 1 | – |
-| Ford | – | – | 2 | 2 | 3 | 2 | – | 2 |
-| Bridge | – | – | 1 | 1 | 1 | 1 | – | 1 |
-| Farm | ★★ | +1 | 1 | 1 | 2 | 1 | – | 1 |
-| Village | ★★★ | +1 | 1 | 1 | 2 | 1 | – | 1 |
-| Sunken road | ★★★ | – | 1 | 1 | 2 | 1 | – | 1 |
-| Wall | ★★★ | – | 1 | 2 | – | – | – | 1 |
-| Ditch | -💀💀💀 | – | 2 | – | – | – | – | 2 |
-| Iron spikes | -💀💀 | – | 2 | – | – | – | – | 2 |
-| Stakes | -💀 | – | 2 | – | – | – | – | 2 |
-| Soft ground | – | – | 2 | 3 | – | 3 | – | 2 |
-| Cliff | – | – | – | – | – | – | – | – |
-| Mountain | – | – | – | – | – | – | – | – |
-| City wall | ★★★ | +1 | – | – | – | – | – | 1 |
-| Breach | ★ | – | 2 | – | – | – | – | 2 |
-| Objective | – | – | 1 | 1 | 1 | 1 | – | 1 |
+| Terrain | Cover | Nerve | Pha, Gua, Hop, Lev, HoF, Jav, Arc, Leg, CLe, Tri, War, Sli | HC, LC, HAr, Ele, Hero | Cha, ICh, Eng | Gal, SSh, TSh | WG |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Plain | ★ shots | – | 1 | 1 | 1 | – | 1 |
+| Road | – | – | 1 | 1 | 1 | – | 1 |
+| Woods | ★★ | – | 1 | 2 | – | – | 1 |
+| Hill | ★★★ | – | 2 | 2 | 3 | – | 2 |
+| Stream | – | – | – | – | – | – | – |
+| Deep water | – | – | – | – | – | 1 | – |
+| Ford | – | – | 2 | 2 | 3 | – | 2 |
+| Bridge | – | – | 1 | 1 | 1 | – | 1 |
+| Farm | ★★ | +1 | 1 | 1 | 2 | – | 1 |
+| Village | ★★★ | +1 | 1 | 1 | 2 | – | 1 |
+| Sunken road | ★★★ | – | 1 | 1 | 2 | – | 1 |
+| Wall | ★★★ | – | 1 | 2 | – | – | 1 |
+| Ditch | -💀💀💀 | – | 2 | – | – | – | 2 |
+| Iron spikes | -💀💀 | – | 2 | – | – | – | 2 |
+| Stakes | -💀 | – | 2 | – | – | – | 2 |
+| Soft ground | – | – | 2 | 3 | – | – | 2 |
+| Cliff | – | – | – | – | – | – | – |
+| Mountain | – | – | – | – | – | – | – |
+| City wall | ★★★ | +1 | – | – | – | – | 1 |
+| Breach | ★ | – | 2 | – | – | – | 2 |
+| Objective | ★★★ | – | 1 | 1 | 1 | – | 1 |
 
 ## 23. The ancient commanders
 
@@ -1308,7 +1311,7 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 
 | Terrain | Cover | Nerve | Line, Light, Gren, DoF | Cui, Dra, LCav, Cos | Foot, Horse |
 | --- | --- | --- | --- | --- | --- |
-| Fields | ★ | – | 1 | 1 | 1 |
+| Fields | ★ shots | – | 1 | 1 | 1 |
 | Road | – | – | 1 | 1 | 1 |
 | Woods | ★★ | – | 1 | 2 | 2 |
 | Hill | ★★★ | – | 2 | 2 | 2 |
@@ -1318,7 +1321,7 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Bridge | – | – | 1 | 1 | 1 |
 | Farmhouse | ★★ | +1 | 1 | 1 | 1 |
 | Village | ★★★ | +1 | 1 | 1 | 1 |
-| Fort wall | ★★★ | – | 1 | 1 | 1 |
+| Fort wall | ★★★ | – | 1 | 2 | 2 |
 | Cliff | – | – | – | – | – |
 | Mountain | – | – | – | – | – |
 | Objective | ★★★ | – | 1 | 1 | 1 |
@@ -1519,23 +1522,23 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 
 | Terrain | Cover | Nerve | Spear, XBow, Bow, KnF, Min | Kn, Bro, MBow, Mam, Raid | Std, Mang | Wall |
 | --- | --- | --- | --- | --- | --- | --- |
-| Plain | – | – | 1 | 1 | 1 | 1 |
+| Plain | ★ shots | – | 1 | 1 | 1 | 1 |
 | Road | – | – | 1 | 1 | 1 | 1 |
-| Woods | ★★ | – | 1 | 2 | 3 | 1 |
-| Hillock | ★★ | – | 2 | 2 | 2 | 2 |
+| Woods | ★★ | – | 1 | 2 | 2 | 1 |
+| Hillock | ★★★ | – | 2 | 2 | 2 | 2 |
 | Stream | – | – | – | – | – | – |
 | Sea | – | – | – | – | – | – |
 | Ford | – | – | 2 | 2 | 3 | 2 |
 | Farm | ★★ | +1 | 1 | 1 | 1 | 1 |
 | Town | ★★★ | +1 | 1 | 1 | 1 | 1 |
-| Orchard | ★ | – | 1 | 2 | 2 | 1 |
+| Orchard | ★★ | – | 1 | 2 | 2 | 1 |
 | Stakes | – | – | 2 | – | – | 2 |
 | Deep sand | – | – | 2 | 3 | 3 | 2 |
-| Ravine | ★ | – | 2 | – | – | 2 |
+| Ravine | ★★ | – | 2 | – | – | 2 |
 | Marsh | – | – | 3 | – | – | 3 |
 | City wall | ★★★ | +1 | – | – | – | 1 |
 | Breach | ★ | – | 2 | – | – | 2 |
-| Objective | ★★ | – | 1 | 1 | 1 | 1 |
+| Objective | ★★★ | – | 1 | 1 | 1 | 1 |
 
 ## 33. The commanders of the Crusades
 
@@ -1679,23 +1682,23 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 
 | Terrain | Cover | Nerve | Spear, Bow, Gun, Sam, Guard, Std | SamH |
 | --- | --- | --- | --- | --- |
-| Grass | – | – | 1 | 1 |
+| Grass | ★ shots | – | 1 | 1 |
 | Road | – | – | 1 | 1 |
-| Pine woods | ★★ | – | 1 | 3 |
-| Hill | ★★ | – | 2 | 2 |
+| Pine woods | ★★ | – | 1 | 2 |
+| Hill | ★★★ | – | 2 | 2 |
 | River | – | – | – | – |
 | Sea | – | – | – | – |
 | Ford | – | – | 2 | 2 |
 | Bridge | – | – | 1 | 1 |
 | Farm | ★★ | +1 | 1 | 1 |
-| Village | ★★ | +1 | 1 | 1 |
+| Village | ★★★ | +1 | 1 | 1 |
 | Palisade | ★★★ | – | 1 | 2 |
 | Horse fence | – | – | 2 | – |
 | Rice paddy | – | – | 2 | 3 |
 | Mountain | – | – | – | – |
-| Ravine | ★ | – | 2 | – |
+| Ravine | ★★ | – | 2 | – |
 | Bog | – | – | 3 | – |
-| Objective | ★★ | – | 1 | 1 |
+| Objective | ★★★ | – | 1 | 1 |
 
 ## 38. The commanders of Japan
 
@@ -1803,6 +1806,6 @@ Only for whoever presses Get crabby. While it lives the war waits: the armies ca
 For whoever makes the game follow this file:
 
 1. Run `npx vitest run tests/rulebook.test.ts`, and for the ancient tables `SETTING=macedon npx vitest run macedon/tests/rulebook.test.ts`, and for Napoleon's `npx vitest run --project game napoleon/tests/rulebook.test.ts`, and for the Crusades and Japan the same with `crusades` and `sengoku`. They list every table cell and number that differs from the code, and with `UPDATE_RULES=1` they write the tables anew from the code. For the text, see what changed with `git diff RULES.md`, or `git log -p RULES.md` if it was committed already.
-2. Change the code: units, damage and terrain are in `uncivil/src/units.ts`, `macedon/src/units.ts`, `napoleon/src/units.ts`, `crusades/src/units.ts` and `sengoku/src/units.ts`, the rest in `src/engine/`, and a battle's own numbers in its file in `scenario/` beside those.
+2. Change the code: what the ground does is in `src/engine/ground.ts` for all wars, units, damage and the names of the ground are in `uncivil/src/units.ts`, `macedon/src/units.ts`, `napoleon/src/units.ts`, `crusades/src/units.ts` and `sengoku/src/units.ts`, the rest in `src/engine/`, and a battle's own numbers in its file in `scenario/` beside those.
 3. Change what else tells of it: the help in the game, the README, the tutorial, and CHANGES.md if it is major. The site's page How to play (`/rules/`) is made from this file, all but the battles and the crab, each time the site is built (`scripts/site.ts`), so it follows by itself; only its first steps, at the top of the page, are written there by hand. The page of the ancient game has chapter 7 and the ancient part. A sentence with a new number also stands in `tests/rulebook.ts`.
 4. Measure the balance if it could tip battles ([BALANCE.md](BALANCE.md), [LEVELS.md](LEVELS.md)), and say so if it does.

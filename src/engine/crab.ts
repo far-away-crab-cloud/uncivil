@@ -4,10 +4,9 @@
 // no one can break, and the turn limit waits. Once the last is dead the battle goes on from where it stopped, with
 // the turns they took added to the limit.
 
-import { TERRAIN } from './data';
 import { recordLoss } from './casualties';
 import { powerOf } from './hits';
-import { coverAt, inBounds, inLine, manhattan, neighbors, rand, terrainAt, unitAt } from './rules';
+import { coverAt, groundAt, inBounds, inLine, manhattan, neighbors, rand, terrainAt, unitAt } from './rules';
 import type { GameState, Point, Unit } from './types';
 import { CRAB_HURTS as HURTS } from '@setting/units';
 
@@ -125,7 +124,7 @@ function shoveTo(state: GameState, u: Unit): Point | null {
         if (Math.abs(dx) + Math.abs(dy) !== r) continue;
         const p = { x: u.x + dx, y: u.y + dy };
         if (!inBounds(state, p.x, p.y) || crabOn(state, p.x, p.y)) continue;
-        if (!isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[u.type])) continue;
+        if (!isFinite(groundAt(state, p.x, p.y).cost[u.type])) continue;
         if (state.units.some((o) => o !== u && o.x === p.x && o.y === p.y)) continue;
         return p;
       }

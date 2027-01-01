@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.96.0
+
+- **The ground is the same in every era.** Each had numbers of its own for what a hill, a wood or an orchard does. Now there is one table, and only the names differ. Hills, boulders, ravines and standing crops give the ancient armies, the Crusaders and the Japanese one star more than before, as they did the later ones.
+- **Open fields give one star of cover in every era, against shots only.** Bullets, shells, arrows and javelins do 10% less to a unit there. It does not help against bayonets, swords, spears or a charge, nor against the stones of a siege engine.
+- **Horses cannot cross stakes, wire or a horse fence,** whoever put them there. A wall or a palisade costs horses and guns 2 to enter.
+
 ## 2.95.0
 
 - **The Arena.** A new button under Play game sets any two commanders of any era against each other on the same field with the same few units, as many times as you like. On a computer only: everything about it is set in the side panel.

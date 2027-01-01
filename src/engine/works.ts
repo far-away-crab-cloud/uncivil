@@ -7,8 +7,8 @@ import { blazing, fireNear } from './blaze';
 import { crabAlive } from './crab';
 import { ablazeAt } from './wildfire';
 import { recordLoss } from './casualties';
-import { AID_SHARE, AID_STRENGTH, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, GIVE_CUT, TERRAIN, UNIT_STATS } from './data';
-import { checkVictory, coverAt, fights, hasRule, inBounds, inLine, isBoat, key, manhattan, MAX_COVER, neighbors, pitAt, terrainAt, unitAt } from './rules';
+import { AID_SHARE, AID_STRENGTH, BLAST_DAMAGE, BLAST_EDGE_DAMAGE, BLAST_REACH, GIVE_CUT, UNIT_STATS } from './data';
+import { checkVictory, coverAt, fights, groundAt, hasRule, inBounds, inLine, isBoat, key, manhattan, MAX_COVER, neighbors, pitAt, terrainAt, unitAt } from './rules';
 import type { GameState, Point, Side, Terrain, Unit, UnitType, Work } from './types';
 import { can } from './kinds';
 import { powerOf } from './hits';
@@ -108,7 +108,7 @@ export function batterWall(state: GameState, u: Unit, at: Point, blow = batterOf
 function landings(state: GameState, u: Unit, from: Point): Point[] {
   const troops = u.carries;
   if (!troops || u.acted || u.routed || crabAlive(state)) return [];
-  return neighbors(state, from.x, from.y).filter((p) => isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[troops]) && !unitAt(state, p.x, p.y) && !ablazeAt(state, p));
+  return neighbors(state, from.x, from.y).filter((p) => isFinite(groundAt(state, p.x, p.y).cost[troops]) && !unitAt(state, p.x, p.y) && !ablazeAt(state, p));
 }
 
 /** Whether a unit is one of those that change places in the line, and stands ready to be moved. */
@@ -167,7 +167,7 @@ export const getsDown = (state: GameState, u: Unit): boolean => !!UNIT_STATS[u.t
 
 /** Whether this unit could get off its horses, or on them, at `at`: after moving too, and only where it can be both. */
 const canChange = (state: GameState, u: Unit, at: Point, to: UnitType | undefined): boolean =>
-  !!to && !u.acted && hasRule(state, 'dismount') && !crabAlive(state) && [u.type, to].every((t) => isFinite(TERRAIN[terrainAt(state, at.x, at.y)].cost[t]));
+  !!to && !u.acted && hasRule(state, 'dismount') && !crabAlive(state) && [u.type, to].every((t) => isFinite(groundAt(state, at.x, at.y).cost[t]));
 
 /** Whether this is infantry that can dig itself in without engineers (Scenario.allDig): it has to stay where it is, like them. */
 const digsItself = (state: GameState, u: Unit, from: Point): boolean =>

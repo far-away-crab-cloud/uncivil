@@ -2,6 +2,7 @@
 // The rules (src/engine) ask for what a kind can do, never for a kind by its name: another war brings a file like this one.
 
 import type { TerrainInfo, UnitStats } from '@core/engine/data';
+import { type Before, type Gait, groundOf, type Look } from '@core/engine/ground';
 import type { Hit } from '@core/engine/hits';
 import type { Terrain } from '@core/engine/types';
 
@@ -268,42 +269,60 @@ export const HITS_SINCE = 58;
 
 const I = Infinity;
 
-export const TERRAIN: Record<Terrain, TerrainInfo> = {
-  plain: { label: 'Fields', defense: 1, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  road: { label: 'Road', defense: 0, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  rail: { label: 'Railroad', defense: 0, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  woods: { label: 'Woods', burns: 'burnt', defense: 2, cost: { infantry: 1, cavalry: 2, dismounted: 1, artillery: 2, horse: 2, sharpshooter: 1, civilian: 1, wagon: 2, ordnance: 2, engineer: 1, signal: 1, ambulance: 2, ironclad: I, gunboat: I, mortar: 2 } },
-  hill: { label: 'Hill', defense: 3, cost: { infantry: 2, cavalry: 2, dismounted: 2, artillery: 2, horse: 2, sharpshooter: 2, civilian: 2, wagon: 2, ordnance: 2, engineer: 2, signal: 2, ambulance: 2, ironclad: I, gunboat: I, mortar: 2 } },
-  river: { label: 'Creek', defense: 0, cost: { infantry: I, cavalry: I, dismounted: I, artillery: I, horse: I, sharpshooter: I, civilian: I, wagon: I, ordnance: I, engineer: I, signal: I, ambulance: I, ironclad: I, gunboat: I, mortar: I } },
-  water: { label: 'Deep water', defense: 0, cost: { infantry: I, cavalry: I, dismounted: I, artillery: I, horse: I, sharpshooter: I, civilian: I, wagon: I, ordnance: I, engineer: I, signal: I, ambulance: I, ironclad: 1, gunboat: 1, mortar: I } },
+/** What each kind of ground is called in this war, and what there is to say about it. What it does is the same in all of them (src/engine/ground.ts). */
+export const LOOKS: Record<Terrain, Look> = {
+  plain: { label: 'Fields' },
+  road: { label: 'Road' },
+  rail: { label: 'Railroad' },
+  woods: { label: 'Woods' },
+  hill: { label: 'Hill' },
+  river: { label: 'Creek' },
+  water: { label: 'Deep water' },
   // only ships go there, slowly; see strikeMine in rules.ts
-  mines: { label: 'Torpedoes', defense: 0, cost: { infantry: I, cavalry: I, dismounted: I, artillery: I, horse: I, sharpshooter: I, civilian: I, wagon: I, ordnance: I, engineer: I, signal: I, ambulance: I, ironclad: 2, gunboat: 2, mortar: I } },
+  mines: { label: 'Torpedoes' },
   // a ship can shove through between the hulks, but it takes nearly all of her turn
-  chain: { label: 'Chain of hulks', note: 'Old ships anchored in a row, holding up a heavy chain across the river to keep ships out. A gunboat can shove through, an ironclad cannot.', defense: 0, cost: { infantry: I, cavalry: I, dismounted: I, artillery: I, horse: I, sharpshooter: I, civilian: I, wagon: I, ordnance: I, engineer: I, signal: I, ambulance: I, ironclad: I, gunboat: 4, mortar: I } },
-  ford: { label: 'Ford', defense: 0, cost: { infantry: 2, cavalry: 2, dismounted: 2, artillery: 3, horse: 3, sharpshooter: 2, civilian: 2, wagon: 3, ordnance: 3, engineer: 2, signal: 2, ambulance: 3, ironclad: I, gunboat: I, mortar: 2 } },
-  bridge: { label: 'Bridge', defense: 0, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  house: { label: 'Farmhouse', burns: 'ruins', defense: 2, steadies: 1, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  town: { label: 'Village', burns: 'ruins', defense: 3, steadies: 1, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  lane: { label: 'Sunken road', defense: 3, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  fort: { label: 'Fort wall', defense: 3, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  works: { label: 'Earthworks', defense: 3, cost: { infantry: 1, cavalry: 2, dismounted: 1, artillery: 2, horse: 2, sharpshooter: 1, civilian: 1, wagon: 2, ordnance: 2, engineer: 1, signal: 1, ambulance: 2, ironclad: I, gunboat: I, mortar: 2 } },
-  crater: { label: 'Crater', trap: 3, note: 'A trap, not cover: whoever is down in it is hit 30% harder from outside.', defense: 0, cost: { infantry: 3, cavalry: I, dismounted: 3, artillery: I, horse: I, sharpshooter: 3, civilian: I, wagon: I, ordnance: I, engineer: 3, signal: 3, ambulance: I, ironclad: I, gunboat: I, mortar: I } },
-  ditch: { label: 'Ditch', trap: 3, note: 'Dug in front of a fort to trap attackers, not to fight from like earthworks: whoever is down in it is hit 30% harder from outside.', defense: 0, cost: { infantry: 2, cavalry: I, dismounted: 2, artillery: I, horse: I, sharpshooter: 2, civilian: I, wagon: I, ordnance: I, engineer: 2, signal: 2, ambulance: I, ironclad: I, gunboat: I, mortar: I } },
-  corn: { label: 'Standing corn', note: 'Higher than a man. It hides whoever is in it, until somebody is hit there: then the bullets have cut it down, and it gives no more cover.', defense: 2, cost: { infantry: 1, cavalry: 2, dismounted: 1, artillery: 2, horse: 2, sharpshooter: 1, civilian: 1, wagon: 2, ordnance: 2, engineer: 1, signal: 1, ambulance: 2, ironclad: I, gunboat: I, mortar: 2 } },
-  stubble: { label: 'Trampled corn', note: 'Bullets have cut the corn down, and it hides nobody.', defense: 0, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  burnt: { label: 'Burnt woods', note: 'The woods that stood here have burnt down. The black trunks hide nobody.', defense: 0, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  ruins: { label: 'Ruins', note: 'The buildings that stood here have burnt down, and give no cover.', defense: 0, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
-  spikes: { label: 'Spiked logs', burns: 'plain', trap: 2, note: 'Logs with sharpened stakes, to stop a charge. Men on foot push through slowly, and are hit 20% harder from outside. Horses, guns and wagons cannot cross. Engineers can clear them.', defense: 0, cost: { infantry: 2, cavalry: I, dismounted: 2, artillery: I, horse: I, sharpshooter: 2, civilian: 2, wagon: I, ordnance: I, engineer: 1, signal: 2, ambulance: I, ironclad: I, gunboat: I, mortar: I } },
-  wire: { label: 'Stumps and wire', trap: 1, note: 'Wire tied from stump to stump, stakes or a palisade, to hold up a charge. Men on foot push through slowly, and are hit 10% harder from outside. Guns and wagons cannot cross.', defense: 0, cost: { infantry: 2, cavalry: 3, dismounted: 2, artillery: I, horse: I, sharpshooter: 2, civilian: 2, wagon: I, ordnance: I, engineer: 1, signal: 2, ambulance: I, ironclad: I, gunboat: I, mortar: I } },
-  mud: { label: 'Deep mud', defense: 0, cost: { infantry: 2, cavalry: 3, dismounted: 2, artillery: 3, horse: 3, sharpshooter: 2, civilian: 2, wagon: I, ordnance: I, engineer: 2, signal: 2, ambulance: 3, ironclad: I, gunboat: I, mortar: 3 } },
-  rock: { label: 'Cliff', note: 'Rock too steep to climb. Nobody can cross it, but units can fire over it.', defense: 0, cost: { infantry: I, cavalry: I, dismounted: I, artillery: I, horse: I, sharpshooter: I, civilian: I, wagon: I, ordnance: I, engineer: I, signal: I, ambulance: I, ironclad: I, gunboat: I, mortar: I } },
-  mountain: { label: 'Mountain', note: 'Nobody can cross it or fire over it.', defense: 0, cost: { infantry: I, cavalry: I, dismounted: I, artillery: I, horse: I, sharpshooter: I, civilian: I, wagon: I, ordnance: I, engineer: I, signal: I, ambulance: I, ironclad: I, gunboat: I, mortar: I } },
-  boulders: { label: 'Boulders', note: 'Only units on foot can climb in among them.', defense: 3, cost: { infantry: 2, cavalry: I, dismounted: 2, artillery: I, horse: I, sharpshooter: 2, civilian: 2, wagon: I, ordnance: I, engineer: 2, signal: 2, ambulance: I, ironclad: I, gunboat: I, mortar: I } },
-  ravine: { label: 'Ravine', note: 'Only units on foot can climb down into it and out again.', defense: 2, cost: { infantry: 2, cavalry: I, dismounted: 2, artillery: I, horse: I, sharpshooter: 2, civilian: 2, wagon: I, ordnance: I, engineer: 2, signal: 2, ambulance: I, ironclad: I, gunboat: I, mortar: I } },
-  swamp: { label: 'Swamp', note: 'Units on foot wade through it slowly, without cover. Nobody else can cross.', defense: 0, cost: { infantry: 3, cavalry: I, dismounted: 3, artillery: I, horse: I, sharpshooter: 3, civilian: 3, wagon: I, ordnance: I, engineer: 3, signal: 3, ambulance: I, ironclad: I, gunboat: I, mortar: I } },
-  wall: { label: 'City wall', note: 'A wall of stone that nobody can cross until it is battered down.', defense: 0, cost: { infantry: I, cavalry: I, dismounted: I, artillery: I, horse: I, sharpshooter: I, civilian: I, wagon: I, ordnance: I, engineer: I, signal: I, ambulance: I, ironclad: I, gunboat: I, mortar: I } },
-  breach: { label: 'Breach', note: 'A wall battered down to rubble.', defense: 0, cost: { infantry: I, cavalry: I, dismounted: I, artillery: I, horse: I, sharpshooter: I, civilian: I, wagon: I, ordnance: I, engineer: I, signal: I, ambulance: I, ironclad: I, gunboat: I, mortar: I } },
-  objective: { label: 'Objective', defense: 3, cost: { infantry: 1, cavalry: 1, dismounted: 1, artillery: 1, horse: 1, sharpshooter: 1, civilian: 1, wagon: 1, ordnance: 1, engineer: 1, signal: 1, ambulance: 1, ironclad: I, gunboat: I, mortar: 1 } },
+  chain: { label: 'Chain of hulks', note: 'Old ships anchored in a row, holding up a heavy chain across the river to keep ships out. A gunboat can shove through, an ironclad cannot.' },
+  ford: { label: 'Ford' },
+  bridge: { label: 'Bridge' },
+  house: { label: 'Farmhouse' },
+  town: { label: 'Village' },
+  lane: { label: 'Sunken road' },
+  fort: { label: 'Fort wall' },
+  works: { label: 'Earthworks' },
+  crater: { label: 'Crater', note: 'A trap, not cover: whoever is down in it is hit 30% harder from outside.' },
+  ditch: { label: 'Ditch', note: 'Dug in front of a fort to trap attackers, not to fight from like earthworks: whoever is down in it is hit 30% harder from outside.' },
+  corn: { label: 'Standing corn', note: 'Higher than a man. It hides whoever is in it, until somebody is hit there: then the bullets have cut it down, and it gives no more cover.' },
+  stubble: { label: 'Trampled corn', note: 'Bullets have cut the corn down, and it hides nobody.' },
+  burnt: { label: 'Burnt woods', note: 'The woods that stood here have burnt down. The black trunks hide nobody.' },
+  ruins: { label: 'Ruins', note: 'The buildings that stood here have burnt down, and give no cover.' },
+  spikes: { label: 'Spiked logs', burns: 'plain', note: 'Logs with sharpened stakes, to stop a charge. Men on foot push through slowly, and are hit 20% harder from outside. Horses, guns and wagons cannot cross. Engineers can clear them.' },
+  wire: { label: 'Stumps and wire', note: 'Wire tied from stump to stump, stakes or a palisade, to hold up a charge. Men on foot push through slowly, and are hit 10% harder from outside. Horses, guns and wagons cannot cross.' },
+  mud: { label: 'Deep mud' },
+  rock: { label: 'Cliff', note: 'Rock too steep to climb. Nobody can cross it, but units can fire over it.' },
+  mountain: { label: 'Mountain', note: 'Nobody can cross it or fire over it.' },
+  boulders: { label: 'Boulders', note: 'Only units on foot can climb in among them.' },
+  ravine: { label: 'Ravine', note: 'Only units on foot can climb down into it and out again.' },
+  swamp: { label: 'Swamp', note: 'Units on foot wade through it slowly, without cover. Nobody else can cross.' },
+  wall: { label: 'City wall', note: 'A wall of stone that nobody can cross until it is battered down.' },
+  breach: { label: 'Breach', note: 'A wall battered down to rubble.' },
+  objective: { label: 'Objective' },
+};
+
+/** How each kind of unit gets about. */
+export const GAITS: Record<UnitType, Gait> = {
+  infantry: 'foot', cavalry: 'horses', dismounted: 'foot', artillery: 'guns', horse: 'guns', mortar: 'guns',
+  sharpshooter: 'foot', civilian: 'townsfolk', wagon: 'wagons', engineer: 'sappers', signal: 'foot', ambulance: 'guns',
+  ordnance: 'wagons', ironclad: 'heavyships', gunboat: 'ships',
+};
+
+export const TERRAIN: Record<Terrain, TerrainInfo> = groundOf(LOOKS, GAITS);
+/** What was different here before 2.96.0, for the replays from then. */
+export const GROUND_BEFORE: Before = {
+  ford: { cost: { mortar: 2 } },
+  fort: { cost: { cavalry: 1, artillery: 1, horse: 1, mortar: 1, wagon: 1, ambulance: 1, ordnance: 1 } },
+  wire: { cost: { cavalry: 3 } },
+  wall: { defense: 0, steadies: 0 },
+  breach: { defense: 0, cost: { infantry: I, dismounted: I, sharpshooter: I, civilian: I, engineer: I, signal: I } },
 };
 
 /** Attacks a unit can make before it runs out. The kinds that are missing here never do: ships carry their own magazine. */

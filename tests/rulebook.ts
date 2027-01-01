@@ -102,7 +102,7 @@ export const EXAMPLES: { a: UnitType; d: UnitType; far?: true; hp: number; on: T
   { a: 'infantry', d: 'infantry', far: true, hp: 100, on: 'plain', stars: 1, why: 'With muskets, 2 tiles away, in open fields (1 star)' },
   { a: 'infantry', d: 'infantry', far: true, hp: 55, on: 'woods', stars: 2, why: 'The attacker has 55 health left: 60% power. The target is in woods (2 stars)' },
   { a: 'artillery', d: 'infantry', far: true, hp: 100, on: 'plain', stars: 1, why: 'In open fields (1 star)' },
-  { a: 'cavalry', d: 'artillery', hp: 100, on: 'plain', stars: 1, more: 1.25, why: 'A charge (+25%), in open fields (1 star)' },
+  { a: 'cavalry', d: 'artillery', hp: 100, on: 'plain', stars: 0, more: 1.25, why: 'A charge (+25%), in open fields, whose star is no use against sabers' },
   { a: 'sharpshooter', d: 'artillery', far: true, hp: 100, on: 'hill', stars: 3, why: 'The guns are on a hill (3 stars)' },
   { a: 'infantry', d: 'ironclad', far: true, hp: 100, on: 'river', stars: 0, why: 'Rifles against iron' },
 ];
@@ -128,7 +128,7 @@ function terrain(): string {
   const groups = new Map<string, UnitType[]>();
   for (const t of TYPES) groups.set(costs(t).join(), [...(groups.get(costs(t).join()) ?? []), t]);
   const columns = [...groups.values()];
-  return table([['Terrain', 'Cover', 'Nerve', ...columns.map((c) => c.map((t) => SHORT[t]).join(', '))], ...kinds.map((k, i) => [TERRAIN[k].label, TERRAIN[k].trap ? `-${'💀'.repeat(TERRAIN[k].trap)}` : '★'.repeat(TERRAIN[k].defense) || '–', TERRAIN[k].steadies ? `+${TERRAIN[k].steadies}` : '–', ...columns.map((c) => costs(c[0])[i])])]);
+  return table([['Terrain', 'Cover', 'Nerve', ...columns.map((c) => c.map((t) => SHORT[t]).join(', '))], ...kinds.map((k, i) => [TERRAIN[k].label, TERRAIN[k].trap ? `-${'💀'.repeat(TERRAIN[k].trap)}` : ('★'.repeat(TERRAIN[k].defense) || '–') + (TERRAIN[k].shots ? ' shots' : ''), TERRAIN[k].steadies ? `+${TERRAIN[k].steadies}` : '–', ...columns.map((c) => costs(c[0])[i])])]);
 }
 
 function commanders(): string {

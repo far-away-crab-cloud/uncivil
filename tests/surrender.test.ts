@@ -26,7 +26,7 @@ function broken(make: () => GameState): GameState & { got: NonNullable<ReturnTyp
 
 describe('A unit that is hemmed in', () => {
   it('surrenders when its nerve fails, in good health or nearly broken', () => {
-    for (const hp of [100, 25]) {
+    for (const hp of [100, 30]) {
       const s = broken(() => corner(hp));
       expect(hasMorale(s)).toBe(true);
       expect(s.got.result, `${hp}`).toBe('surrendered');

@@ -6,9 +6,9 @@ import { isLeaderless, leadOf, ledBefore, moveOf, standsFirm, surname } from './
 import { recordLoss } from './casualties';
 import { inPersonWith } from './history';
 import { crabOn } from './crab';
-import { GIVE_CUT, PITS_STEADY, TERRAIN, UNIT_STATS } from './data';
+import { GIVE_CUT, PITS_STEADY, UNIT_STATS } from './data';
 import { angleNerve, angleAsItStands, angleOf, faceAtFirst } from './facing';
-import { dugIn, fights, hasRule, isBoat, key, manhattan, neighbors, objectiveAt, pathFromReach, pitAt, pitsCount, rand, reachableTiles, stepCost, terrainAt, unitAt } from './rules';
+import { dugIn, fights, groundAt, hasRule, isBoat, key, manhattan, neighbors, objectiveAt, pathFromReach, pitAt, pitsCount, rand, reachableTiles, stepCost, unitAt } from './rules';
 import type { GameState, Objective, Point, Unit, UnitType } from './types';
 import { qualityOf, veteranStars } from './veterans';
 import { THIRST_NERVE, thirstOf } from './thirst';
@@ -41,7 +41,7 @@ export const REPLY_WORKS = 3;
  */
 export function steadiedBy(state: GameState, at: Point): { n: number; why: string } | null {
   if (state.scenario.oldNerve) return null;
-  const ground = TERRAIN[terrainAt(state, at.x, at.y)];
+  const ground = groundAt(state, at.x, at.y);
   const pits = pitAt(state, at.x, at.y) && pitsCount(state, at) ? PITS_STEADY : 0;
   const n = Math.max(pits, ground.steadies ?? 0);
   if (n <= 0) return null;

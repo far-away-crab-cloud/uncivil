@@ -8,11 +8,12 @@ import { actsOn, sway } from './hunch';
 import { seesThrough } from './belief';
 import { AROUND, comingFor, inLine, mannerOf, sum, toldToGo } from './commander';
 import { TERRAIN, UNIT_STATS } from './data';
+import { slowsSome } from './ground';
 import { worthOf } from './veterans';
 import { inPersonWith } from './history';
 import { FOOT, can } from './kinds';
 import { GOOD_TIMING, USUAL } from './manner';
-import { coverAt, dugIn, hasFallen, holdOut, isBoat, isMortar, key, manhattan, shareLeft, terrainAt } from './rules';
+import { coverAt, dugIn, groundAt, hasFallen, holdOut, isBoat, isMortar, key, manhattan, shareLeft, terrainAt } from './rules';
 import { otherSide } from './sides';
 import { getsDown, wallLeft } from './works';
 import type { Design, GameState, Point, Side, Task, Terrain, Unit } from './types';
@@ -205,7 +206,7 @@ function waysRound(look: Look): { ends: [boolean, boolean]; from: number; to: nu
   const [from, to] = [Math.min(...at), Math.max(...at)];
   const ends: [boolean, boolean] = [false, false];
   for (let n = 0; n < (upright ? height : width); n++) {
-    if (!isFinite(TERRAIN[terrainAt(state, tile(n).x, tile(n).y)].cost[rider.type])) continue;
+    if (!isFinite(groundAt(state, tile(n).x, tile(n).y).cost[rider.type])) continue;
     if (n < from - FLANK.near) ends[0] = true;
     if (n > to + FLANK.near) ends[1] = true;
   }
@@ -371,7 +372,7 @@ function openEnd({ state, side, foes, told }: Look): Unit | undefined {
   const shut = (u: Unit, way: 1 | -1): boolean => {
     for (let n = 1; n <= ANCHOR.near; n++) {
       const at = { x: u.x, y: u.y, [along]: u[along] + n * way };
-      if (at.x < 0 || at.y < 0 || at.x >= width || at.y >= height || !isFinite(TERRAIN[terrainAt(state, at.x, at.y)].cost[rider.type])) return true;
+      if (at.x < 0 || at.y < 0 || at.x >= width || at.y >= height || !isFinite(groundAt(state, at.x, at.y).cost[rider.type])) return true;
     }
     return false;
   };
@@ -445,7 +446,7 @@ function spotFor(state: GameState, u: Unit, from: Point, reach: number, given: S
   for (let y = Math.max(0, from.y - reach); y <= Math.min(height - 1, from.y + reach); y++)
     for (let x = Math.max(0, from.x - reach); x <= Math.min(width - 1, from.x + reach); x++) {
       const p = { x, y };
-      if (manhattan(p, from) > reach || given.has(`${x},${y}`) || !isFinite(TERRAIN[terrainAt(state, x, y)].cost[u.type]) || state.units.some((v) => v !== u && v.x === x && v.y === y)) continue;
+      if (manhattan(p, from) > reach || given.has(`${x},${y}`) || !isFinite(groundAt(state, x, y).cost[u.type]) || state.units.some((v) => v !== u && v.x === x && v.y === y)) continue;
       const n = score(p) + manhattan(p, u) / 100;
       if (n < least) [best, least] = [p, n];
     }
@@ -475,7 +476,7 @@ function besides(state: GameState, place: Point): (Point & { id: string })[] {
   const { width, height } = state.scenario;
   return [[0, -1], [0, 1], [-1, 0], [1, 0]]
     .map(([dx, dy]) => ({ x: place.x + dx * TURNING.away, y: place.y + dy * TURNING.away }))
-    .filter((p) => p.x >= 0 && p.y >= 0 && p.x < width && p.y < height && isFinite(TERRAIN[terrainAt(state, p.x, p.y)].cost[FOOT]))
+    .filter((p) => p.x >= 0 && p.y >= 0 && p.x < width && p.y < height && isFinite(groundAt(state, p.x, p.y).cost[FOOT]))
     .map((p) => ({ ...p, id: `${p.x},${p.y}` }));
 }
 
@@ -628,7 +629,7 @@ function banks({ state, side, foes }: Look): { over: Unit[]; beyond: Unit[] } | 
 /** All the ground on this tile's side of the river, for a unit like that one. Nothing without a crossing. */
 function bankOf(state: GameState, from: Point, who: Unit): Set<string> | null {
   const { width, height } = state.scenario;
-  const shut = (x: number, y: number) => CROSSINGS.includes(terrainAt(state, x, y)) || !isFinite(TERRAIN[terrainAt(state, x, y)].cost[who.type]);
+  const shut = (x: number, y: number) => CROSSINGS.includes(terrainAt(state, x, y)) || !isFinite(groundAt(state, x, y).cost[who.type]);
   const bank = new Set([key(from.x, from.y)]);
   let crossing = false;
   for (const todo: Point[] = [from]; todo.length; ) {
@@ -709,7 +710,7 @@ function refugeOf({ state, force, foes }: Look): Point | undefined {
     for (let x = 0; x < width; x++) {
       const p = { x, y };
       const [cover, far, his] = [coverAt(state, x, y), off(p, force), off(p, foes)];
-      if (cover < BEING.cover || far > BEING.refuge || his <= BEING.near || far >= his || !force.some((u) => isFinite(TERRAIN[terrainAt(state, x, y)].cost[u.type]))) continue;
+      if (cover < BEING.cover || far > BEING.refuge || his <= BEING.near || far >= his || !force.some((u) => isFinite(groundAt(state, x, y).cost[u.type]))) continue;
       const score = cover * 100 - far;
       if (!best || score > best.score) best = { p, score };
     }
@@ -752,7 +753,7 @@ function columnOf({ state, place, force, foes, told }: Look): { to: Point; those
       const to = { x, y };
       // not on our side of it: at a right angle to the way we come, or beyond
       if (manhattan(to, place) !== CONVERGE.out || (x - place.x) * (at.x - place.x) + (y - place.y) * (at.y - place.y) > 0 || off(to, foes) < CONVERGE.clear) continue;
-      const turns = (u: Unit) => (isFinite(TERRAIN[terrainAt(state, x, y)].cost[u.type]) ? manhattan(u, to) / UNIT_STATS[u.type].move : Infinity);
+      const turns = (u: Unit) => (isFinite(groundAt(state, x, y).cost[u.type]) ? manhattan(u, to) / UNIT_STATS[u.type].move : Infinity);
       const those = force.filter((u) => !leads(state, u)).sort((a, b) => turns(a) - turns(b) || (a.id < b.id ? -1 : 1)).slice(0, Math.floor(force.length / CONVERGE.share));
       const last = Math.max(...those.map(turns));
       if (!those.length || !isFinite(last) || (best && best.turns <= last) || (!told && (last > CONVERGE.turns || sum(force) - sum(those) < sum(foes) * CONVERGE.rest))) continue;
@@ -860,11 +861,11 @@ export function narrows({ state, side, foes }: Look): { gap: Point[]; behind: Se
   if (!homes.length || !foes.length) return undefined;
   const { width, height } = state.scenario;
   const types = [...new Set(his.map((e) => e.type))];
-  const open = Array.from({ length: width * height }, (_, n) => types.some((t) => isFinite(TERRAIN[terrainAt(state, n % width, Math.floor(n / width))].cost[t])));
+  const open = Array.from({ length: width * height }, (_, n) => types.some((t) => isFinite(groundAt(state, n % width, Math.floor(n / width)).cost[t])));
   const at = (p: Point) => p.y * width + p.x;
   const point = (n: number): Point => ({ x: n % width, y: Math.floor(n / width) });
   // where nobody makes a stand: at the place itself, or in a ford
-  const wide = open.map((_, n) => off(point(n), homes) < NARROWS.away || !!TERRAIN[terrainAt(state, point(n).x, point(n).y)].trap);
+  const wide = open.map((_, n) => off(point(n), homes) < NARROWS.away || !!groundAt(state, point(n).x, point(n).y).trap);
   const beside = (n: number) => {
     const { x, y } = point(n);
     return [x > 0 ? n - 1 : -1, x < width - 1 ? n + 1 : -1, y > 0 ? n - width : -1, y < height - 1 ? n + width : -1].filter((m) => m >= 0 && open[m]);
@@ -935,7 +936,7 @@ function crests(look: Look): { u: Unit; hill: Point; to: Point }[] {
       for (let x = Math.max(0, post.x - CREST.hill); x <= Math.min(width - 1, post.x + CREST.hill); x++) {
         const to = { x: x + away.x, y: y + away.y };
         if (manhattan({ x, y }, post) > CREST.hill || terrainAt(state, x, y) !== 'hill' || to.x < 0 || to.y < 0 || to.x >= width || to.y >= height || given.has(key(to.x, to.y))) continue;
-        const ground = TERRAIN[terrainAt(state, to.x, to.y)];
+        const ground = groundAt(state, to.x, to.y);
         if (terrainAt(state, to.x, to.y) === 'hill' || ground.trap || !isFinite(ground.cost[u.type]) || state.objectives.some((o) => o.x === x && o.y === y)) continue;
         const far = manhattan(to, post);
         if (!best || far < best.far) best = { hill: { x, y }, to, far };
@@ -1306,7 +1307,7 @@ export const EDGE = {
 const slows = (state: GameState, p: Point): boolean => {
   const t = terrainAt(state, p.x, p.y);
   // (what somebody cannot enter at all says nothing: a ship cannot enter a meadow)
-  return !CROSSINGS.includes(t) && Object.values(TERRAIN[t].cost).some((c) => c > 1 && isFinite(c));
+  return !CROSSINGS.includes(t) && slowsSome(t);
 };
 /** The enemies who are still in woods or on hills, and those who have come out in front of us. */
 function comingOut({ state, force, foes }: Look): { inside: Unit[]; out: Unit[] } {
@@ -1450,7 +1451,7 @@ function roughFor(state: GameState, foot: Unit[]): Point[] {
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       const p = { x, y };
-      if (slows(state, p) && isFinite(TERRAIN[terrainAt(state, x, y)].cost[FOOT]) && off(p, foot.map(postOf)) <= GROUND.near) spots.push(p);
+      if (slows(state, p) && isFinite(groundAt(state, x, y).cost[FOOT]) && off(p, foot.map(postOf)) <= GROUND.near) spots.push(p);
     }
   return spots;
 }
@@ -2719,7 +2720,7 @@ export const STRATEGIES: Strategy[] = [
       const worn = up.filter((u) => u.hp <= SHIFTS.worn).sort((a, b) => a.hp - b.hp || (a.id < b.id ? -1 : 1));
       for (const u of worn.slice(0, Math.ceil(up.length / SHIFTS.share))) {
         const turns = (v: Unit) => Math.ceil(manhattan(v, u) / UNIT_STATS[v.type].move);
-        const [v] = fresh.filter((w) => w.hp >= u.hp + SHIFTS.gain && turns(w) <= SHIFTS.turns && isFinite(TERRAIN[terrainAt(state, u.x, u.y)].cost[w.type])).sort((a, b) => turns(a) - turns(b) || sum([b]) - sum([a]) || (a.id < b.id ? -1 : 1));
+        const [v] = fresh.filter((w) => w.hp >= u.hp + SHIFTS.gain && turns(w) <= SHIFTS.turns && isFinite(groundAt(state, u.x, u.y).cost[w.type])).sort((a, b) => turns(a) - turns(b) || sum([b]) - sum([a]) || (a.id < b.id ? -1 : 1));
         if (!v) continue;
         fresh.splice(fresh.indexOf(v), 1);
         // (he holds the wall until the other one is near enough to take his place in the same turn)

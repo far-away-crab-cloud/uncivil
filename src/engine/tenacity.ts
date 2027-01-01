@@ -2,9 +2,8 @@
 // it takes is his tenacity (manner.ts). STRATEGIES.md, What a commander is like, says how it goes: it is changed there first.
 
 import { inLine, sum } from './commander';
-import { TERRAIN } from './data';
 import { mannerIn } from './manner';
-import { manhattan, terrainAt } from './rules';
+import { groundAt, manhattan } from './rules';
 import type { Design, GameState, Point, Side, Unit } from './types';
 
 export const DRAWS_BACK = {
@@ -44,7 +43,7 @@ export function giveWay(state: GameState, side: Side, design: Design): void {
     for (let y = Math.max(0, v.y - DRAWS_BACK.far); y <= Math.min(height - 1, v.y + DRAWS_BACK.far); y++)
       for (let x = Math.max(0, v.x - DRAWS_BACK.far); x <= Math.min(width - 1, v.x + DRAWS_BACK.far); x++) {
         const p = { x, y };
-        if (manhattan(p, v) > DRAWS_BACK.far || given.has(`${x},${y}`) || !isFinite(TERRAIN[terrainAt(state, x, y)].cost[v.type]) || state.units.some((w) => w !== v && w.x === x && w.y === y)) continue;
+        if (manhattan(p, v) > DRAWS_BACK.far || given.has(`${x},${y}`) || !isFinite(groundAt(state, x, y).cost[v.type]) || state.units.some((w) => w !== v && w.x === x && w.y === y)) continue;
         // away from all of them, the nearest most of all
         const n = Math.min(...foes.map((e) => manhattan(e, p))) * 3 + foes.reduce((all, e) => all + manhattan(e, p), 0) / foes.length - manhattan(p, v) / 100;
         if (n > most) [best, most] = [p, n];

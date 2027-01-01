@@ -15,6 +15,7 @@ import { BATTER, batterOf, doWork, wallFull, wallLeft, WORK_HELP, WORK_LABEL, wo
 import { WORKS } from '@core/replay';
 import { TYRE } from '@setting/scenario/tyre';
 import { unitRow } from '@core/ui/unitRow';
+import { GAITS } from '@setting/units';
 import { UNIT_LOOKS } from '@setting/ui/unitLooks';
 import { UNIT_NOTES } from '@setting/ui/unitNotes';
 
@@ -36,8 +37,7 @@ const the = (s: GameState, id: string) => s.units.find((u) => u.id === id)!;
 
 describe('a city wall', () => {
   it('is ground for its guards alone, and nobody else gets onto it or over it', () => {
-    // (those of this war: what the ground costs the units of others is only for the arena)
-    for (const [type, stats] of Object.entries(UNIT_STATS).filter(([t]) => Object.hasOwn(TERRAIN.wall.cost, t))) expect(isFinite(TERRAIN.wall.cost[type as UnitSpec['type']]), stats.label).toBe(type === 'garrison');
+    for (const [type, stats] of Object.entries(UNIT_STATS)) expect(isFinite(TERRAIN.wall.cost[type as UnitSpec['type']]), stats.label).toBe(GAITS[type as keyof typeof GAITS] === 'wallguards');
     const s = small([unit('g', 'persia', 'garrison', 2, 3), unit('h', 'persia', 'hoplite', 3, 3), unit('ship', 'macedon', 'galley', 2, 0)]);
     endTurn(s);
     expect(reachableTiles(s, the(s, 'g')).has('2,2')).toBe(true);
@@ -206,7 +206,7 @@ describe('a stone thrown at a unit', () => {
     expect(both.length).toBeGreaterThan(0);
     for (const { did } of both) expect(did.attack!.defenderId).toBe('g');
   });
-  it('is thrown over the wall at anybody in the city within range, and takes more than half of him', () => {
+  it('is thrown over the wall at anybody in the city within range, and takes more than half of him, or hardly less of who is in the temple', () => {
     const s = game332();
     const engines = the(s, 'm_engines');
     expect(targetsFrom(s, engines, engines).map((u) => u.id)).toEqual(expect.arrayContaining(['p_wall_e1', 'p_wall_e2']));
@@ -214,7 +214,8 @@ describe('a stone thrown at a unit', () => {
     s.units = s.units.filter((u) => u.id !== 'm_archers');
     const inside = targetsFrom(s, engines, engines).map((u) => u.id);
     expect(inside).toEqual(expect.arrayContaining(['p_temple', 'p_agenor']));
-    for (const id of ['p_temple', 'p_agenor', 'p_wall_e1']) expect(forecast(s, engines, the(s, id), engines).minDamage, id).toBeGreaterThan(50);
+    expect(forecast(s, engines, the(s, 'p_temple'), engines).minDamage).toBeGreaterThan(40);
+    for (const id of ['p_agenor', 'p_wall_e1']) expect(forecast(s, engines, the(s, id), engines).minDamage, id).toBeGreaterThan(50);
   });
   it('is forecast with its chance, which other kinds do not have', () => {
     const s = small([unit('eng', 'macedon', 'engine', 0, 0), unit('arch', 'macedon', 'archer', 1, 0), unit('ship', 'persia', 'galley', 3, 0)]);
