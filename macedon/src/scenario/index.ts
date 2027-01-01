@@ -3,6 +3,7 @@ import type { Scenario, Side } from '@core/engine/types';
 import { BIBRACTE } from './bibracte';
 import { SABIS } from './sabis';
 import { ALESIA } from './alesia';
+import { WINTER_CAMP } from './wintercamp';
 import { GERGOVIA } from './gergovia';
 import { CANNAE } from './cannae';
 import { CHAERONEA } from './chaeronea';
@@ -24,7 +25,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, SABIS, GERGOVIA, ALESIA];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, SABIS, WINTER_CAMP, GERGOVIA, ALESIA];
 
 export const findBattle = (id: string): Scenario | undefined => [TUTORIAL, ...BATTLES].find((b) => b.id === id);
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -121,9 +122,15 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
     persia:
       'After Gergovia the Aedui joined at last, and asked at once whether they could be in charge. All of Gaul voted, and chose Vercingetorix again. Caesar was marching away. It would have been enough to let him. But the horsemen wanted to finish it, and swore to ride twice through his column, and Caesar had Germans. So the army is in Alesia, on its hill. Before the ring closed, Vercingetorix sent his riders home, each to his own people, to bring back everybody who could carry a spear. He has had food for thirty days, and that was more than thirty days ago.',
   },
+  [WINTER_CAMP.id]: {
+    macedon:
+      'Three years have gone by since the Sabis. Caesar has been over the Rhine, to show that he could, and twice to Britain. The harvest was poor this year, so he has put his legions into winter quarters a long way from each other, where there was grain. Somebody told the camp of Sabinus and Cotta that all of Gaul was rising, and that they had better leave. They left, seven thousand men, and were killed on the road. The next camp is that of Quintus Cicero, who has one legion, and has not heard.',
+    persia:
+      'The Romans are spending the winter with the Belgae, each legion by itself, and eating their grain. Ambiorix of the Eburones went to one of their camps as a friend. He told them that all of Gaul was rising, which was not true, and that they had better leave. They left, and his men were waiting in the valley. Now it is nearly true. He has ridden to the Aduatuci and to the Nervii, who lost almost everything at the Sabis three years ago, and has told them that there is one more camp.',
+  },
   [GERGOVIA.id]: {
     macedon:
-      'Five years have gone by. Caesar has been over the Rhine twice and over to Britain twice, and most of Gaul has been told that it is at peace. In the winter all of it rose at once, behind Vercingetorix of the Arverni. He burns every farm and town that Caesar could eat from. One town begged to be left standing: Avaricum. Caesar took it, and his men killed nearly everybody in it. He has given four legions to Labienus, to go north, and has followed Vercingetorix south with the other six.',
+      'Two more years have gone by. Caesar has been over the Rhine a second time, and has burned the land of Ambiorix from end to end without finding him. Most of Gaul has been told that it is at peace. In the winter all of it rose at once, behind Vercingetorix of the Arverni. He burns every farm and town that Caesar could eat from. One town begged to be left standing: Avaricum. Caesar took it, and his men killed nearly everybody in it. He has given four legions to Labienus, to go north, and has followed Vercingetorix south with the other six.',
     persia:
       'In the winter all of Gaul agreed at last on something, and it was Vercingetorix. He is young, and strict. No open battles, he said: burn the barns, burn the towns, and let Caesar go hungry. They burned more than twenty towns in one day. The Bituriges wept for Avaricum until he let them keep it. Caesar took it, and of forty thousand people hardly eight hundred got away. They came to him in the night, and he took them in. He did not say that he had told them so. Now he is at home, on his own mountain, and Caesar has followed him.',
   },

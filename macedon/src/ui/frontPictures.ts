@@ -25,6 +25,7 @@ export const FRONT_PAGES: Record<string, (keyof typeof PAPER)[]> = {
   'zama-202bc': ['romanHerald', 'warElephant', 'hannibal', 'legion', 'celt', 'scipio', 'numidian', 'veteran', 'eagle', 'tanit', 'punicHerald', 'wounded'],
   'bibracte-58bc': ['caesarsHorn', 'gaul', 'caesar', 'wagon', 'divico', 'caesarsLegion', 'carnyx', 'mule', 'boar', 'gaulsHorse', 'caesarsEagle', 'caesarsWounded'],
   'sabis-57bc': ['caesarsHorn', 'gaul', 'caesar', 'caesarsLegion', 'carnyx', 'mule', 'boar', 'gaulsHorse', 'caesarsEagle', 'caesarsWounded'],
+  'wintercamp-54bc': ['caesarsLegion', 'gaul', 'caesarsWounded', 'carnyx', 'caesar', 'gaulsHorse', 'boar', 'mule', 'caesarsEagle', 'caesarsHorn'],
   'gergovia-52bc': ['mule', 'gaul', 'caesar', 'caesarsLegion', 'carnyx', 'gaulsHorse', 'caesarsHorn', 'boar', 'caesarsEagle', 'caesarsWounded'],
   'alesia-52bc': ['caesar', 'gaul', 'caesarsLegion', 'carnyx', 'gaulsHorse', 'caesarsHorn', 'boar', 'caesarsEagle', 'caesarsWounded'],
   'gaugamela-331bc': ['herald', 'greatKing', 'pike', 'chariot', 'king', 'elephant', 'lancer', 'persianLancer', 'javelin', 'persianStandard', 'standard', 'camel', 'persianHerald', 'rest'],

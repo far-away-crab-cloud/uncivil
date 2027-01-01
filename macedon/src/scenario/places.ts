@@ -170,6 +170,26 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Battle_of_the_Sabis', own: false,
   },
   {
+    id: 'ciceros-camp', name: "Cicero's camp", where: 'In the country of the Nervii', on: 'wintercamp-54bc',
+    about: 'The winter quarters of one legion, with a ditch, a rampart and a palisade. In the first night of the siege the soldiers put up 120 towers, out of timber that they had cut for other things. Nobody knows where the camp was. Many places in the south of Belgium would like it to have been there.',
+    page: 'Nervii', own: false,
+  },
+  {
+    id: 'the-straw-roofs', name: 'The straw roofs', where: "In Cicero's winter camp", on: 'wintercamp-54bc',
+    about: 'For the winter the soldiers built huts, and covered them with straw, as people did in Gaul. On the seventh day there was a strong wind, and the Nervii slung red-hot balls of clay onto the roofs. The fire ran through the whole camp. Everything that the men owned was burning behind them, and hardly anybody turned around to look.',
+    page: "Ambiorix's_revolt", own: false,
+  },
+  {
+    id: 'the-line-of-the-nervii', name: 'The line of the Nervii', where: "Around Cicero's winter camp", on: 'wintercamp-54bc',
+    about: 'A rampart eleven feet high and a ditch thirteen feet deep, right around the Roman camp. Roman prisoners had told the Nervii how it was done. They had no spades, so they cut the turf with their swords and carried the earth away in their cloaks. Caesar writes that ten miles of it took them less than three hours, and concludes that there were a great many of them.',
+    page: 'Nervii', own: false,
+  },
+  {
+    id: 'the-stream-in-the-valley', name: 'The stream', where: "On Caesar's way to the winter camp", on: 'wintercamp-54bc',
+    about: 'Four miles from his last camp Caesar saw the Gauls across a wide valley with a stream in it. He did not want to attack over it with seven thousand men. He had a very small camp put up, and told everybody to run about and look frightened. The next morning the Gauls came over the stream to him.',
+    page: "Ambiorix's_revolt", own: false,
+  },
+  {
     id: 'gergovia', name: 'Gergovia', where: 'On a mountain in the middle of Gaul', on: 'gergovia-52bc',
     about: 'The chief town of the Arverni lay on a high flat mountain south of what is now Clermont-Ferrand, with a wall round the edge. Vercingetorix was born here. For a long time people argued over which mountain it was. Roman ditches, and the iron bolts of a catapult, have been dug up below this one.',
     page: 'Gergovia', own: true,
@@ -367,7 +387,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'sabis-57bc': 'the-sabis', 'gergovia-52bc': 'gergovia', 'alesia-52bc': 'alesia' };
+const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'sabis-57bc': 'the-sabis', 'wintercamp-54bc': 'ciceros-camp', 'gergovia-52bc': 'gergovia', 'alesia-52bc': 'alesia' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

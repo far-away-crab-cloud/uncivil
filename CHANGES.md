@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.82.0
+
+- **New battle: Cicero's Winter Camp, 54 BC,** between the Sabis and Gergovia in both campaigns of Caesar in Gaul. One legion holds its camp against the Nervii and Ambiorix on all four sides, and Caesar comes with two small legions on turn 6. Hold or take Cicero's quarters in the middle of it until the end of turn 12.
+- **Units that throw fire.** The Gauls' slingers have red-hot clay, and their young men burning javelins: 4 in 10 of their hits set fire to a straw roof beside the man they hit, and in the strong wind the fire spreads from roof to roof. It is the first fire in an ancient battle.
+
 ## 2.81.0
 
 - **Every campaign now opens with moving pictures**, as the Civil War's did: three short scenes that tell what has happened and show who is on the road. The twelve campaigns of Alexander, Rome and Carthage, Caesar, the Crusades, Japan and Napoleon have them. They play when a campaign begins. For one under way, press **How it began** on the Campaign screen.

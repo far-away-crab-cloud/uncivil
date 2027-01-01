@@ -196,6 +196,20 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('The Allies', 'Officers of Boduognatus', 'p_atrebates1 p_atrebates2 p_atrebates3 p_viromandui1 p_viromandui2 p_young2'),
     ]),
   ],
+  // Caesar 5.38 to 5.44 for the camp, and 5.46 to 5.49 for the two legions that came
+  'wintercamp-54bc': [
+    army("Cicero's Legion", 'Quintus Cicero', 'm_quintus m_second m_fourth m_fifth m_sixth m_seventh m_eighth m_ninth m_tenth', [
+      corps('At the Gate', 'Titus Pullo', 'm_pullo'),
+      corps('Beside Him', 'Lucius Vorenus', 'm_vorenus'),
+      corps('Third Cohort', 'Officers of Quintus Cicero', 'm_third'),
+      corps("Caesar's Relief", 'Caesar', 'm_caesar m_relief1 m_relief2 m_relief3 m_horse', [corps('Legion of Fabius', 'Gaius Fabius', 'm_fabius1 m_fabius2 m_fabius3')]),
+    ]),
+    army('Army of the Belgae', 'Ambiorix', 'p_ambiorix p_eburones1 p_eburones2 p_horse', [
+      corps('The Nervii', 'Chiefs of the Nervii', 'p_nervii1 p_nervii2 p_nervii3 p_nervii4 p_nervii5 p_nervii6 p_sling1 p_sling2 p_young'),
+      corps('The Aduatuci', 'Chiefs of the Nervii', 'p_aduatuci1 p_aduatuci2'),
+      corps('Peoples under the Nervii', 'Chiefs of the Nervii', 'p_centrones p_levaci p_geidumni'),
+    ]),
+  ],
   // Caesar 7.45 for the legion in the woods, 7.47 for the Tenth, which was with him, 7.49 and 7.51 for Sextius and the Thirteenth, and 7.50 for the two centurions
   'gergovia-52bc': [
     army("Caesar's Army", 'Caesar', 'm_caesar m_tenth1 m_tenth2 m_archers', [

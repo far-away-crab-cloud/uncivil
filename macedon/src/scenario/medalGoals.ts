@@ -35,6 +35,7 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   // nor at the Sabis, but in one legion hardly a centurion was unhurt (2.25)
   'sabis-57bc': { macedon: [45, 62], persia: [40, 55] },
   // at Gergovia the two that he does give are for the Romans, who lost
+  'wintercamp-54bc': { macedon: [35, 50], persia: [45, 62] },
   'gergovia-52bc': { macedon: [45, 62], persia: [45, 62] },
   'alesia-52bc': { macedon: [45, 62], persia: [45, 62] },
   'bibracte-58bc': { macedon: [50, 68], persia: [40, 55] },

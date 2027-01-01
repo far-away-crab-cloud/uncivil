@@ -43,8 +43,16 @@ export function canBurn(state: GameState, at: Point): boolean {
   return (t !== 'woods' || !!state.scenario.dryWoods) && !state.objectives.some((o) => same(o, at));
 }
 
-/** The chance, 0-1, that an attack by `u` on a unit at `at` sets the ground there on fire. */
+/** What an attack by `u` on a unit at `at` could set on fire: the ground there, or for someone who throws fire (Scenario.firebrands) else a tile beside it. */
+function tinder(state: GameState, u: Unit, at: Point): Point | undefined {
+  if (canBurn(state, at)) return { x: at.x, y: at.y };
+  return state.scenario.firebrands?.units[u.id] ? neighbors(state, at.x, at.y).find((p) => canBurn(state, p)) : undefined;
+}
+
+/** The chance, 0-1, that an attack by `u` on a unit at `at` starts a fire there. */
 export function chanceOfFire(state: GameState, u: Unit, at: Point): number {
+  const brand = state.scenario.firebrands?.units[u.id];
+  if (brand) return inHistory(state) || !tinder(state, u, at) ? 0 : brand;
   if (inHistory(state) || !canBurn(state, at) || isOut(state, u)) return 0; // a bayonet makes no sparks
   if (state.scenario.fireRules === 1 && !ARTILLERY.includes(u.type)) return 0;
   return FIRE_CHANCE[u.type] ?? 0;
@@ -54,10 +62,11 @@ export function chanceOfFire(state: GameState, u: Unit, at: Point): number {
 export function catchFire(state: GameState, u: Unit, at: Point): Point | null {
   const chance = chanceOfFire(state, u, at);
   if (!chance || rand(state) >= chance) return null;
-  (state.ablaze ??= []).push({ x: at.x, y: at.y, turns: BURN_ROUNDS, side: u.side });
-  const t = terrainAt(state, at.x, at.y);
-  state.log.push(`${u.name} sets the ${TERRAIN[t].label.toLowerCase()} on fire!`);
-  return { x: at.x, y: at.y };
+  const lit = tinder(state, u, at)!;
+  (state.ablaze ??= []).push({ ...lit, turns: BURN_ROUNDS, side: u.side });
+  const t = terrainAt(state, lit.x, lit.y);
+  state.log.push(`${u.name} sets ${state.scenario.terrainNames?.[t] ?? `the ${TERRAIN[t].label.toLowerCase()}`} on fire!`);
+  return lit;
 }
 
 export interface Scorched {
@@ -98,7 +107,7 @@ export function burnDown(state: GameState): Point[] {
     state.ablaze = state.ablaze.filter((f) => f.side !== state.active || rand(state) >= RAIN_OUT);
     if (state.ablaze.length < before) state.log.push(`The rain puts out ${before - state.ablaze.length > 1 ? 'fires' : 'a fire'}.`);
   }
-  const chance = state.scenario.dryWoods && state.scenario.fireRules !== 1 ? DRY_SPREAD_CHANCE : SPREAD_CHANCE;
+  const chance = state.scenario.firebrands?.spread ?? (state.scenario.dryWoods && state.scenario.fireRules !== 1 ? DRY_SPREAD_CHANCE : SPREAD_CHANCE);
   for (const f of state.ablaze) {
     if (f.side !== state.active || inHistory(state)) continue;
     for (const p of neighbors(state, f.x, f.y)) {
