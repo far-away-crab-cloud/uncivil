@@ -12,8 +12,9 @@ export interface Played {
   ending: Ending;
 }
 const port = self as unknown as { onmessage: ((e: MessageEvent<Play>) => void) | null; postMessage(r: Played): void };
-port.onmessage = ({ origin, data: { battle, luck, game } }) => {
+port.onmessage = (e) => {
   // only the page that made this worker can write to it, and what it writes has no origin
-  if (origin) return;
+  if (e.origin !== '') return;
+  const { battle, luck, game } = e.data;
   port.postMessage({ game, ending: playOut(battle, luck) });
 };

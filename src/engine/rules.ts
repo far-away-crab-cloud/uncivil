@@ -123,8 +123,8 @@ export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[]
     const spot = unitAt(state, spec.x, spec.y) && freeTileNear(state, spec.x, spec.y, spec.type);
     const u = makeUnit({ ...spec, ...spot }, scenario);
     state.units.push(u);
-    if (inLine(u, scenario)) state.fielded[u.side] += u.hp;
   }
+  state.fielded = forBoth((side) => state.units.reduce((n, u) => n + (u.side === side && inLine(u, scenario) ? u.hp : 0), 0));
   for (const u of state.units) {
     if (u.side !== state.active) continue;
     u.began = { x: u.x, y: u.y };

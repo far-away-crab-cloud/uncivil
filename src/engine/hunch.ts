@@ -4,7 +4,7 @@
 import { inLine } from './commander';
 import { can } from './kinds';
 import { mannerIn, TRAITS, USUAL, type Way } from './manner';
-import { otherSide } from './sides';
+import { forBoth, otherSide } from './sides';
 import type { GameState, Hunch, Point, Side, Unit } from './types';
 
 /** What there is to see: his middle hangs back, his line goes back, his riders are out beyond our end, his weight is in the middle, or on one wing. */
@@ -194,7 +194,8 @@ export function guess(state: GameState, side: Side): Hunch {
  */
 export function look(state: GameState, side: Side): void {
   if (state.designs?.[side]) return;
-  state.looks = { ...state.looks, [side]: think(state, otherSide(side), state.looks?.[side], { right: () => true, surer: surer(USUAL) }) };
+  const seen = think(state, otherSide(side), state.looks?.[side], { right: () => true, surer: surer(USUAL) });
+  state.looks = forBoth((s) => (s === side ? seen : state.looks?.[s]));
 }
 
 function think(state: GameState, side: Side, last: Hunch | undefined, reader: Reader): Hunch {
