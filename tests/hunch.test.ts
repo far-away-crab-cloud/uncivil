@@ -161,9 +161,8 @@ describe('A hunch', () => {
     const s = battle(straight);
     const say = (id: string, sure: number) => hunchLine(s, US, { hunch: { id, sure, seen: {}, stood: {} } } as unknown as Design);
     const they = `${sideIn(s.scenario, THEM).they} ${oneOrManyIn(s.scenario, THEM, 'is', 'are')}`;
-    expect(say('envelop', 0.3)).toBe(`Thinks ${they} trying to surround him (a guess)`);
-    expect(say('envelop', 0.6)).toMatch(/\(fairly sure\)$/);
-    expect(say('envelop', 0.9)).toMatch(/\(sure\)$/);
+    expect(say('envelop', 0.3)).toBe(`Thinks ${they} trying to surround him (confidence 30%)`);
+    expect(say('envelop', 0.444)).toMatch(/\(confidence 44%\)$/);
     expect(hunchLine(s, US, {} as Design)).toBeUndefined();
   });
 
@@ -172,9 +171,9 @@ describe('A hunch', () => {
     const mine = { hunch: { id: 'envelop', sure: 0.3, seen: {}, stood: {} } } as unknown as Design;
     const theirs = (strategy?: Design['strategy']) => ({ plan: 'keep', main: null, go: false, tasks: {}, strategy }) as unknown as Design;
     s.designs = { [THEM]: theirs({ id: 'counter', go: false, since: 1 }) };
-    expect(hunchLine(s, US, mine)).toMatch(new RegExp(`\\(a guess\\) : really - ${STRATEGIES.find((x) => x.id === 'counter')!.name}$`));
+    expect(hunchLine(s, US, mine)).toMatch(new RegExp(`\\(confidence 30%\\) : really - ${STRATEGIES.find((x) => x.id === 'counter')!.name}$`));
     // whoever plays that side knows what he is about himself
-    expect(hunchLine(s, US, mine, true)).toMatch(/\(a guess\)$/);
+    expect(hunchLine(s, US, mine, true)).toMatch(/\(confidence 30%\)$/);
     s.designs = { [THEM]: theirs() };
     expect(hunchLine(s, US, mine)).toMatch(/: really - hold the ground, no strategy$/);
   });
@@ -214,13 +213,16 @@ describe('A hunch', () => {
     s.designs = { [US]: { turn: 4, hunch: { id: 'flank', sign: 'round', sure: 0.88, seen: { round: 4 }, stood: {} } } as unknown as Design };
     const now = guess(s, US);
     expect(now).toMatchObject({ id: 'place', at: 'camp', sure: SURE.most });
-    expect(hunchLine(s, US, { hunch: now } as Design)).toMatch(/overrunning Our camp \(sure\)$/);
+    expect(hunchLine(s, US, { hunch: now } as Design)).toMatch(/overrunning Our camp \(confidence 95%\)$/);
     expect(expects(s, US, 'place', 'camp').map(({ unit, to }) => [unit.id, to.x, to.y])).toEqual(near(3).map((e) => [e.id, 1, 12]));
-    // and once they are gone he has other things to think of
+    // and once they are gone he thinks again what he thought before
     const gone = at(0);
     gone.turn = 6;
     gone.designs = { [US]: { turn: 5, hunch: now } as unknown as Design };
-    expect(guess(gone, US).id).not.toBe('place');
+    expect(now.was).toMatchObject({ id: 'flank', sign: 'round' });
+    const after = guess(gone, US);
+    expect(after).toMatchObject({ id: 'flank', sign: 'round' });
+    expect(after.was).toBeUndefined();
   });
 
   it('expects something for everything he can think, or that they stay', () => {

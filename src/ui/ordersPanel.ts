@@ -2,8 +2,11 @@
 // thinks the other side is doing, and a tick box for each thing that can be shown of his orders on the map. The words are in orderWords.ts.
 
 import * as Phaser from 'phaser';
+import { bareSideIn, SIDES } from '../engine/sides';
 import type { GameState, Side } from '../engine/types';
-import { ORDER_PARTS, type Orders, type PageLine, pageLines } from './orderWords';
+import { peopleOf } from '../war/peoples';
+import { makeSideFlag } from './flags';
+import { chiefOf, ORDER_PARTS, type Orders, type PageLine, pageLines } from './orderWords';
 import { getChainShown, getOrderPart, setChainShown, setOrderPart } from './settings';
 import { GAME_H, INK, lettering, MAP_Y, PANEL_W, PANEL_X, PAPER_DARK } from './theme';
 import { onPoint, touching } from './touch';
@@ -15,6 +18,14 @@ interface Host {
   /** The part of the army that is pointed at, or nothing. */
   light(says?: string): void;
   key(): void;
+  /** Light up the commander of this side on the map, or nobody. */
+  find(side?: Side): void;
+  /** Open the commander's page from the People screen. */
+  open(side: Side): void;
+  /** Open a strategy's page from the Strategies screen. */
+  strategy(id: string): void;
+  /** Show the orders of this side from now on, or those of the side to move. */
+  pick(side?: Side): void;
   help: { show(ax: number, cy: number, side: 'left' | 'right', text: string): void; hide(): void };
 }
 
@@ -23,6 +34,8 @@ const TOP = MAP_Y + 66;
 /** Where it ends, over the arrows for the next unit and End Turn. */
 const FOOT = GAME_H - 112;
 const ROW = 20;
+/** How tall the tabs of the two commanders are. */
+const TAB = 27;
 
 export class OrdersPage {
   readonly box: Phaser.GameObjects.Container;
@@ -30,6 +43,7 @@ export class OrdersPage {
   private boxes: (() => void)[] = [];
   private said = '';
   private orders: Orders | null | undefined;
+  private side?: Side;
 
   constructor(private scene: Phaser.Scene, private host: Host) {
     const x = PANEL_X;
@@ -69,6 +83,20 @@ export class OrdersPage {
   private heading(into: Phaser.GameObjects.Container, y: number, says: string) {
     const t = this.scene.add.text(PANEL_X + 16, y + 9.5, says, { ...lettering(14, 'bold'), color: INK }).setOrigin(0, 0.5);
     into.add([this.scene.add.rectangle(PANEL_X + 10, y, PANEL_W - 20, 19, 0xdbe5fb).setOrigin(0), t.setScale(Math.min(1, (PANEL_W - 32) / t.width))]);
+    return t;
+  }
+
+  /** The commander's name, underlined: it lights him up on the map, and opens his page. */
+  private link(name: Phaser.GameObjects.Text, side: Side) {
+    const line = this.scene.add.rectangle(name.x, name.y + 8, name.displayWidth, 1, 0x1c4fa3).setOrigin(0);
+    name.setColor('#1c4fa3').setName(`link to the commander of ${side}`);
+    const zone = this.scene.add.zone(name.x, name.y - 10, name.displayWidth, 20).setOrigin(0).setInteractive({ useHandCursor: true });
+    zone.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
+      ev.stopPropagation();
+      this.host.open(side);
+    });
+    this.words.add(line);
+    this.finds(zone, side);
   }
 
   private tick(y: number, f: { name: string; help: string; on: () => boolean; set: (on: boolean) => void }) {
@@ -100,55 +128,103 @@ export class OrdersPage {
     this.host.redraw();
   }
 
-  /** Bring the page up to what he has ordered, or take it away. */
-  show(on: boolean, state: GameState, side: Side | undefined, orders: Orders | null) {
+  /** Bring the page up to what he has ordered, or take it away. `both`: a computer leads both sides, so that there are two commanders to pick from. */
+  show(on: boolean, state: GameState, side: Side | undefined, orders: Orders | null, both?: { picked?: Side }) {
     if (this.box.visible && !on) {
       this.host.help.hide();
       this.host.light();
+      this.host.find();
     }
-    if (this.box.visible === on && (!on || this.orders === orders)) return;
+    if (this.box.visible === on && (!on || (this.orders === orders && this.side === side && !both))) return;
     this.box.setVisible(on);
     this.orders = orders;
+    this.side = side;
     if (!on || !side) return;
     for (const draw of this.boxes) draw();
     const lines = pageLines(state, side, orders);
-    const key = JSON.stringify(lines);
+    const key = JSON.stringify([side, both, lines]);
     if (key === this.said) return; // what is pointed at stays as it is
     this.said = key;
     this.host.help.hide();
     this.host.light();
+    this.host.find();
     // with the notes on the strategies written out if there is room; otherwise only where one is pointed at, with short lines side by side; and smaller if even that is too long
     let down = 0;
     for (const roomy of [true, false]) {
       this.words.removeAll(true).setScale(1).setPosition(0, 0);
-      down = this.write(lines, roomy);
+      down = this.write(lines, roomy, chiefOf(state, side) && side, both && this.commanders(state, side, both.picked));
       if (down <= this.room) return;
     }
     const k = (this.room - TOP) / (down - TOP);
     this.words.setScale(k).setPosition(PANEL_X + 10 - (PANEL_X + 10) * k, TOP - TOP * k);
   }
 
-  /** Write the page, and return how far down it comes. */
-  private write(lines: PageLine[], roomy: boolean): number {
+  /** While this is pointed at, the commander of that side is lit up on the map. */
+  private finds(zone: Phaser.GameObjects.Zone, side: Side, y = 0, help = '') {
+    this.words.add(zone);
+    onPoint(zone, () => {
+      this.host.find(side);
+      if (help && !touching()) this.host.help.show(PANEL_X - 24, y, 'left', help);
+    }, () => {
+      this.host.find();
+      this.host.help.hide();
+    });
+  }
+
+  /** A tab for each commander, by his army and its flag. Returns where the page goes on. */
+  private commanders(state: GameState, side: Side, picked?: Side): number {
+    const { scene } = this;
+    const [x, y, w] = [PANEL_X + 12, TOP + 2, (PANEL_W - 24 - 4) / 2];
+    const line = scene.add.rectangle(PANEL_X + 10, y + TAB, PANEL_W - 20, 2, 0x101c44).setOrigin(0);
+    SIDES.forEach((s, i) => {
+      const left = x + i * (w + 4);
+      const g = scene.add.graphics();
+      const round = { tl: 7, tr: 7, bl: 0, br: 0 };
+      g.fillStyle(0x101c44, 1).fillRoundedRect(left, y, w, TAB, round);
+      g.fillStyle(s === side ? 0xffd21f : PAPER_DARK, 1).fillRoundedRect(left + 2, y + 2, w - 4, TAB - 2, round);
+      const flag = scene.add.container(left + 6, y + 6, [makeSideFlag(scene, s, 0, 0, peopleOf(state.scenario, s))]).setScale(0.6);
+      const name = bareSideIn(state.scenario, s);
+      const t = scene.add.text(left + 28, y + TAB / 2 + 1, name, { ...lettering(14, 'bold'), color: INK }).setOrigin(0, 0.5);
+      t.setScale(Math.min(1, (w - 34) / t.width));
+      const zone = scene.add.zone(left, y, w, TAB).setOrigin(0).setInteractive({ useHandCursor: true }).setName(`orders of ${s}`);
+      const help = picked === s ? 'You stay with this commander. Click again to follow whoever is to move.' : 'Shows the orders of this commander, on his turn and the other. Until you pick one, the page follows whoever is to move.';
+      this.finds(zone, s, y + TAB / 2, help);
+      zone.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
+        ev.stopPropagation();
+        this.host.pick(picked === s ? undefined : s);
+      });
+      this.words.add([g, flag, t, zone]);
+    });
+    this.words.add(line);
+    return y + TAB + 6;
+  }
+
+  /** Write the page from `y` on, with the name at the top as a link to the page of `who`'s commander, and return how far down it comes. */
+  private write(lines: PageLine[], roomy: boolean, who?: Side, y = TOP + 4): number {
     const { scene } = this;
     const [x, w] = [PANEL_X + 16, PANEL_W - 32];
-    let y = TOP + 4;
     const text = (says: string, size: number, color = INK, bold = false) => {
       const t = scene.add.text(x, y, says, { ...lettering(size, bold ? 'bold' : ''), color, lineSpacing: 1 }).setWordWrapWidth(w);
       this.words.add(t);
       y += t.height + 2;
       return t;
     };
-    const point = (t: Phaser.GameObjects.Text, over: () => void, out: () => void) => {
-      t.setInteractive({ cursor: 'help' });
-      this.words.add(scene.add.rectangle(t.x, t.y + t.height - 1, t.width, 1, 0x8a97bd).setOrigin(0));
-      onPoint(t, () => { t.setColor('#b4500a'); over(); }, () => { t.setColor(INK); out(); });
+    const point = (t: Phaser.GameObjects.Text, over: () => void, out: () => void, go?: () => void) => {
+      const color = go ? '#1c4fa3' : INK; // a link is blue
+      t.setColor(color).setInteractive({ cursor: go ? 'pointer' : 'help' });
+      this.words.add(scene.add.rectangle(t.x, t.y + t.height - 1, t.width, 1, go ? 0x1c4fa3 : 0x8a97bd).setOrigin(0));
+      onPoint(t, () => { t.setColor('#b4500a'); over(); }, () => { t.setColor(color); out(); });
+      if (go) t.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
+        ev.stopPropagation();
+        go();
+      });
     };
     let beside: Phaser.GameObjects.Text | undefined;
     lines.forEach((l, i) => {
       if (l.kind === 'head') {
         if (i) y += 6;
-        this.heading(this.words, y, l.says);
+        const name = this.heading(this.words, y, l.says);
+        if (!i && who) this.link(name, who);
         y += 23;
       } else if (l.kind === 'text') text(l.says, 14);
       else if (l.kind === 'quiet') text(l.says, 14, '#55607f');
@@ -164,8 +240,8 @@ export class OrdersPage {
       }
       else if (l.kind === 'strategy') {
         const t = text(l.says, 15, INK, true);
+        point(t, () => { if (!roomy && !touching()) this.host.help.show(PANEL_X - 24, t.y + 8, 'left', l.tip); }, () => this.host.help.hide(), () => this.host.strategy(l.id));
         if (roomy) text(l.tip, 13, '#55607f');
-        else point(t, () => this.host.help.show(PANEL_X - 24, t.y + 8, 'left', l.tip), () => this.host.help.hide());
       }
     });
     return y;

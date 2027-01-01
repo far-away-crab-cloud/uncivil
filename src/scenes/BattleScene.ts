@@ -164,7 +164,7 @@ import { drawBlocked } from '../ui/blocked';
 import { drawChain } from '../ui/chain';
 import { drawPlans } from '../ui/plans';
 import { drawOrderPlate, drawOrders } from '../ui/commanderOrders';
-import type { Orders } from '../ui/orderWords';
+import { chiefOf, type Orders, ordersOf, unitOfHead } from '../ui/orderWords';
 import { edgeTab, OrdersPage } from '../ui/ordersPanel';
 import { ordersKey } from '../ui/ordersKey';
 import { breathe } from '../ui/breathe';
@@ -201,7 +201,7 @@ import { sheltered, strikes, threats } from '../engine/approach';
 import { ROOM } from '../ui/phoneMenu';
 import { besideTile, bestCorner } from '../ui/cardPlace';
 import { MapZoom } from '../ui/mapZoom';
-import { atStart, fromTo, heldBy, holdWords, objectiveStatus, preciousUnit, sideDoes, survivalGoal } from '../ui/goalLine';
+import { atStart, fromTo, heldBy, holdWords, objectiveNote, objectiveStatus, preciousUnit, sideDoes, survivalGoal } from '../ui/goalLine';
 import { makeFog, type Fog } from '../ui/fog';
 import { emptierSide, inSight, sideBySide } from '../ui/mapView';
 import { placeText, shownAt, type Shown } from '../ui/unitText';
@@ -1079,11 +1079,26 @@ export class BattleScene extends Phaser.Scene {
     this.leaving = ordersKey(this, () => this.stay()).setDepth(250);
   }
 
+  /** A strategy's page, over the battle, which waits until it is closed. */
+  private showStrategy(id: string) {
+    if (this.leaving) return;
+    sfx.play((s, t) => s.beep(t));
+    this.tweens.pauseAll();
+    this.time.paused = true;
+    this.leaving = this.add.container(0, 0).once('destroy', () => this.scene.stop('strategyCard'));
+    this.scene.launch('strategyCard', { id, close: () => this.stay() });
+  }
+
   /** From a name on one page to its own, in place of it. */
   private turnTo = (who: Page) => {
     this.stay();
     this.showPage(who);
   };
+
+  /** A commander's page on the People screen, or what this battle says of somebody who has none. */
+  private pageOf(ch: Character): Person {
+    return everyone().find((p) => p.character.id === ch.id) ?? { character: ch, tab: ch.side === 'neutral' ? 'people' : ch.side, years: '', wikipedia: null, about: [`${this.state.scenario.title}: ${ch.title}`], story: null };
+  }
 
   private showPerson(p: Person) {
     if (this.leaving) return;
@@ -1097,6 +1112,18 @@ export class BattleScene extends Phaser.Scene {
     }).setDepth(245);
   }
 
+  /** Flash the units of a commander who is pointed at in the side panel, or stop it. */
+  private flashHis(units: Unit[]) {
+    if (units.length) {
+      this.flashUnits(units);
+      this.hisFlash = this.unitFlash;
+    } else if (this.hisFlash) {
+      // whatever flashed before goes on, unless something else has taken its place
+      if (this.hisFlash === this.unitFlash) this.flashUnits(this.steppedUnit() ? [this.steppedUnit()!] : this.keptUnits());
+      this.hisFlash = null;
+    }
+  }
+
   /** A portrait in the side panel, its middle at (x, y), raised like a button: it opens the page of whoever it is. While it is pointed at, the unit that he is with flashes on the map. */
   private portraitButton(picture: Phaser.GameObjects.GameObject[], x: number, y: number, who: () => Person, unit?: () => Unit | undefined) {
     const [w, h] = [52, 64];
@@ -1106,14 +1133,7 @@ export class BattleScene extends Phaser.Scene {
     const found = (on: boolean) => {
       lit.setVisible(on);
       const his = on ? unit?.() : undefined;
-      if (his) {
-        this.flashUnits([his]);
-        this.hisFlash = this.unitFlash;
-      } else if (this.hisFlash) {
-        // whatever flashed before goes on, unless something else has taken its place
-        if (this.hisFlash === this.unitFlash) this.flashUnits(this.steppedUnit() ? [this.steppedUnit()!] : this.keptUnits());
-        this.hisFlash = null;
-      }
+      this.flashHis(his ? [his] : []);
     };
     zone.on('pointerover', () => found(true)).on('pointerout', () => found(false));
     // the plate is cleared for another unit while the pointer is still on it
@@ -2566,6 +2586,7 @@ export class BattleScene extends Phaser.Scene {
   private pointAt(t: Point | null) {
     if ((t?.x ?? -1) === this.hover?.x && (t?.y ?? -1) === this.hover?.y) return;
     this.hover = t && { x: t.x, y: t.y }; // the tile, not the unit on it, which may march off
+    this.noteObjective(t);
     this.drawOverlay();
     this.refreshInfo();
   }
@@ -4331,12 +4352,15 @@ export class BattleScene extends Phaser.Scene {
   private pageTabs: { battle: Phaser.GameObjects.Container[]; orders: Phaser.GameObjects.Container[] } | null = null;
   private orderLit?: string;
   /** What is on that page now, and whose it is. Missing while there is nothing to show. */
-  private told: { side: Side; orders: Orders | null } | null = null;
+  private told: { side: Side; orders: Orders | null; led: Side[] } | null = null;
+  /** The commander whose orders the player picked there, where a computer leads both sides. Missing: that of the side to move. */
+  private orderSide?: Side;
 
   private buildOrdersPage() {
     this.ordersPage = null;
     this.pageTabs = null;
     this.told = null;
+    this.orderSide = undefined;
     this.orderLit = undefined;
     if (this.film || this.state.scenario.tutorial) return;
     const tips = this.add.container(0, 0).setDepth(60);
@@ -4354,6 +4378,19 @@ export class BattleScene extends Phaser.Scene {
         this.showOrders();
       },
       key: () => this.showKey(),
+      find: (side) => {
+        const his = side && unitOfHead(this.state, side);
+        this.flashHis(his ? [his] : []);
+      },
+      open: (side) => {
+        const who = chiefOf(this.state, side);
+        if (who) this.showPerson(this.pageOf(who));
+      },
+      strategy: (id) => this.showStrategy(id),
+      pick: (side) => {
+        this.orderSide = side;
+        this.showOrders();
+      },
       help,
     });
     this.zoom.over.add(this.ordersPage.box);
@@ -4385,7 +4422,7 @@ export class BattleScene extends Phaser.Scene {
     const tabs = !!this.told && !this.panelAway() && !this.phone?.active && this.mode !== 'over';
     this.pageTabs?.battle.forEach((t, i) => t.setVisible(tabs && up === !!i));
     this.pageTabs?.orders.forEach((t, i) => t.setVisible(tabs && up !== !!i));
-    this.ordersPage?.show(up, this.state, this.told?.side, this.told?.orders ?? null);
+    this.ordersPage?.show(up, this.state, this.told?.side, this.told?.orders ?? null, this.told?.led.length === 2 ? { picked: this.orderSide } : undefined);
   }
 
   /** Whether a player fights against the computer, and nobody only watches. */
@@ -4395,14 +4432,15 @@ export class BattleScene extends Phaser.Scene {
     const { active } = this.state;
     // in a replay, those written down as they were given
     const designs = this.player ? ordersAt(this.player.replay, this.player.at) : this.state.designs;
-    const side = [active, otherSide(active)].find((s) => (this.player ? designs?.[s] : this.controllers[s] === 'ai'));
+    const led = SIDES.filter((s) => (this.player ? this.player.replay.orders?.some(([, whose]) => whose === s) : this.controllers[s] === 'ai'));
+    const side = ordersOf(active, led, (s) => !this.player || !!designs?.[s], this.orderSide);
     // for a computer's screen only: a phone has no room for them
     const on = (this.film || !this.phone?.active) && (this.player ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result;
     this.ordersTo = 0;
     if (on) {
       const state = { ...this.state, designs };
       const orders = drawOrders(this, this.orderMarks, state, side, this.againstComputer(), this.orderLit);
-      this.told = { side, orders };
+      this.told = { side, orders, led };
       if (this.film && orders) this.ordersTo = drawOrderPlate(this, this.orderPlate, state, orders);
     } else {
       this.told = null;
@@ -5177,10 +5215,33 @@ export class BattleScene extends Phaser.Scene {
     };
   }
 
+  /** The note on an objective, beside its line in the list or its tile on the map. */
+  private objHelp: ReturnType<typeof makeHelp> | null = null;
+  private objWait: Phaser.Time.TimerEvent | null = null;
+
+  /** A pointer that rests on an objective's tile gets the note, unless orders are being given there. */
+  private noteObjective(t: Point | null) {
+    this.objWait?.remove();
+    this.objHelp?.hide();
+    const o = t && this.state.objectives.find((q) => isTile(q, t));
+    if (!o || this.phone?.active) return;
+    this.objWait = this.time.delayedCall(350, () => {
+      const on = unitAt(this.state, o.x, o.y);
+      if (!this.hover || !isTile(this.hover, o) || ['menu', 'targeting', 'group'].includes(this.mode) || (this.mode === 'selected' && on) || this.dialogResolve || crabAlive(this.state)) return;
+      const { x, y } = this.input.activePointer;
+      const right = x < PANEL_X / 2;
+      this.objHelp?.show(x + (right ? 36 : -36), y, right ? 'right' : 'left', objectiveNote(this.state, o));
+    });
+  }
+
   private buildObjectiveRows(x: number, y: number, w: number) {
     this.objFlash = null;
     this.objFlags = [];
     this.repointObjective = null;
+    const notes = this.add.container(0, 0).setDepth(60).setName('objective note');
+    this.zoom.over.add(notes);
+    this.objHelp = makeHelp(this, notes, 270);
+    this.objHelp.raise();
     const sc = this.state.scenario;
     if (sc.exit || sc.flagship || sc.protect || sc.contest || preciousUnit(sc)) this.watchObjectiveText();
     const first = sc.protect || sc.exit ? 1 : 0; // after the line about the wagons, or about those who got away
@@ -5191,10 +5252,12 @@ export class BattleScene extends Phaser.Scene {
         this.objFlash?.destroy();
         this.objFlash = null;
         row.setColor(INK);
+        this.objHelp?.hide();
       };
       onPoint(row, () => {
         hide();
         row.setColor('#b4500a');
+        if (!this.phone?.active) this.objHelp?.show(PANEL_X - 24, row.y + OBJ_LINE / 2, 'left', objectiveNote(this.state, this.state.objectives[i]));
         this.objFlash = drawPlaces(this, [{ x: o.x, y: o.y, name: o.name }]).setDepth(60);
         this.show([o], 2);
         breathe(this, this.objFlash);
@@ -5877,10 +5940,7 @@ export class BattleScene extends Phaser.Scene {
       return height;
     }
     // the commander's portrait on the right, the name between it and the flag, and the lines under both
-    this.portraitButton([makePortrait(this, ch, x + w - 23, y + 30, 54)], x + w - 23, y + 30, () => {
-      const known = everyone().find((p) => p.character.id === ch.id);
-      return known ?? { character: ch, tab: ch.side === 'neutral' ? 'people' : ch.side, years: '', wikipedia: null, about: [`${this.state.scenario.title}: ${ch.title}`], story: null };
-    }, () => standsWith(this.state, ch, u));
+    this.portraitButton([makePortrait(this, ch, x + w - 23, y + 30, 54)], x + w - 23, y + 30, () => this.pageOf(ch), () => standsWith(this.state, ch, u));
     if (corps) this.infoPlate.add(makeCorpsFlag(this, x + w + 3, y + 4, corps, 'right'));
     const tx = x - 2;
     const tw = w - 52;

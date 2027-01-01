@@ -836,6 +836,8 @@ export interface Hunch {
   sure: number;
   /** The objective of his that they are overrunning, by id, where that is what he sees. */
   at?: string;
+  /** What he thought before they were overrunning it, to go back to. */
+  was?: Pick<Hunch, 'id' | 'sign' | 'sure'>;
   /** When he last saw each sign, and where the enemies stood this turn, by unit id: only what is new tells him something else. */
   seen: Record<string, number>;
   stood: Record<string, [number, number]>;

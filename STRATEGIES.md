@@ -68,7 +68,7 @@ Each turn a computer general guesses what the other side is up to, and lets it c
 | Middle | 60% of their strength or more is in the middle third of their line | They want to break through the middle | They only hold their ground |
 | Wing | 60% of their strength or more is in one outer third | They put their weight on one wing | They want to break through the middle |
 
-- **A place that is being overrun needs no reading.** When at least 3 enemy units are within 3 tiles of an objective he has to hold, and are stronger there than his own units, he says so, and is sure of it. That replaces whatever he thought before, and it doesn't change which strategy he picks.
+- **A place that is being overrun needs no reading.** When at least 3 enemy units are within 3 tiles of an objective he has to hold, and are stronger there than his own units, he says so, and is sure of it. He puts aside whatever he thought before, and goes back to it once the place is out of danger. That a place is being overrun doesn't change which strategy he picks.
 - **It takes a line.** With fewer than 6 enemy units in the line there are no signs.
 - **One roll per sign.** When a new sign appears, the battle's own luck decides whether he reads it right. The chance is 35% with Judgment 1 and 95% with Judgment 5, so even Napoleon can be fooled. Overconfidence takes away up to 60% of that chance: he shrugs off what he doesn't want to see. A general without traits reads signs like Judgment 3.
 - **He keeps the hunch until a new sign appears.** A sign he has seen in the last 3 turns isn't new: lines sway back and forth in a fight, and that tells nobody anything. Each turn that he still sees the sign he gets surer: by 20% with Judgment 1, up to 50% with Judgment 5, and never above 95%.

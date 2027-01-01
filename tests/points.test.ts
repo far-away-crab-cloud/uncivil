@@ -8,6 +8,7 @@ import { otherSide, SIDES } from '../src/engine/sides';
 import { mates } from '../src/engine/targets';
 import type { Scenario, Side, UnitSpec } from '../src/engine/types';
 import { battleBefore } from '../src/replay';
+import { objectiveNote } from '../src/ui/goalLine';
 import { pointsLine } from '../src/war/nights';
 import { field, the, u } from './field';
 
@@ -35,6 +36,20 @@ describe('A place with 300 capture points', () => {
     expect(shielded(s, THEM)).toBe(true);
     s.objectives[0].capturePoints = 250;
     expect(shielded(s, THEM)).toBe(false);
+  });
+
+  it('has a note with its points, the turns they take, who wins by it and whom it keeps from breaking', () => {
+    const more = { turnLimitWinner: THEM, routThreshold: { ...never, [THEM]: 0.2 } };
+    const at = (objectives: ReturnType<typeof place>[], extra: Partial<Scenario> = {}) => battle([u('a', US, 1, 1, FOOT), still('b', 22, 1)], { objectives, ...more, ...extra });
+    const note = (s: ReturnType<typeof at>) => objectiveNote(s, s.objectives[0]);
+    const two = at([place('depot', 10, 6, 300), place('hill', 4, 6)]);
+    expect(note(two)).toMatch(/^Depot: 300 of 300 capture points\.\nMore than the usual 200\.\nOne unit at full health needs 3 turns/);
+    expect(note(two)).toMatch(/by capturing it, without any other\.\nThe .+ army cannot break until somebody begins to take an objective\.$/);
+    two.objectives[0].capturePoints = 90;
+    expect(note(two)).toContain('90 of 300');
+    expect(note(two)).not.toContain('cannot break');
+    expect(note(at([place('depot', 10, 6), place('hill', 4, 6)], { needsAll: [US] }))).toMatch(/needs? hill as well to win/);
+    expect(note(at([place('depot', 10, 6)]))).not.toContain('usual');
   });
 
   it('is named with its own number, in the notes and in the orders', () => {

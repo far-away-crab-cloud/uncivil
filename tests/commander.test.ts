@@ -46,6 +46,15 @@ describe("The computer's commander", () => {
     expect(d.main).toBe('empty');
   });
 
+  it('reckons with those who can be back at a place before it is captured', () => {
+    const places = (whole?: number) => ['a', 'b'].map((id, i) => ({ ...goal(id, 1 + 20 * i, 1), ...(whole ? { whole } : {}) }));
+    // two turns from the one, and nobody near the other
+    const back = [0, 1, 2].map((i) => guard(`g${i}`, i, 9));
+    const main = (whole?: number) => design(field(open(23, 12), [...['x', 'y', 'z'].map((id, i) => u(id, US, 11, i)), ...back], { turnLimit: 16, objectives: places(whole) })).main;
+    expect(main(300)).toBe('b');
+    expect(main()).toBe('a');
+  });
+
   const strung = () =>
     battle(24, [u('first', US, 6, 3), u('second', US, 0, 2), u('third', US, 0, 3), u('fourth', US, 0, 4), guard('g1', 14, 3), guard('g2', 14, 2)], { objectives: [goal('hill', 14, 3)] });
 

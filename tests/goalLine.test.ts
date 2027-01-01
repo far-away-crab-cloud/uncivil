@@ -10,7 +10,8 @@ describe('the objectives on a phone', () => {
 
   it('name the sides without the letters while those are off', () => {
     expect(heldBy("★ Marye's Heights (held)", 'confederate', false)).toBe("★ Marye's Heights (Conf.)");
-    expect(heldBy('★ Cemetery Hill (held)', 'union', false)).toBe('★ Cemetery Hill (Union)');
+    expect(heldBy('★ Cemetery Hill (held 300/300)', 'union', false)).toBe('★ Cemetery Hill (Union)');
+
     expect(shortGoal('★ Prospect Hill (Conf.)   ★ Confederates win in 18 turns', false)).toBe('★ Prospect Hill (Conf.) ★ Conf. win in 18 turns');
     expect(shortGoal('★ Union wins in 4 turns', false)).toBe('★ Union wins in 4 turns');
   });
@@ -66,7 +67,7 @@ describe('how an objective stands', () => {
   const hill = { owner: 'confederate', capturedBy: 'union', capturePoints: 200 } as const;
 
   it('is held, being captured or taken', () => {
-    expect(objectiveStatus(hill, false)).toBe('held');
+    expect(objectiveStatus(hill, false)).toBe('held 200/200');
     expect(objectiveStatus({ ...hill, capturePoints: 120 }, false)).toBe('capture 120/200');
     expect(objectiveStatus({ ...hill, owner: 'union' }, false)).toBe('TAKEN');
   });
