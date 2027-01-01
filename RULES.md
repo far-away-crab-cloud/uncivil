@@ -237,9 +237,9 @@ Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuiras
 ## 6. Objectives
 
 1. Some battles have places to take, each by one side only. Infantry can take them, and cavalry only while it is dismounted: on horseback it cannot. Dismounting ends its turn, so it can start on the place on its next one.
-2. An objective has 200 capture points. A unit on it that captures takes off its health. At 0 the place is taken. It goes on capturing at the end of each of its side's turns, until the place is taken or it gets another order.
+2. An objective has 200 capture points, and a few that take longer to secure have 300: [the tables of the battles](#18-the-battles) name them. A unit on it that captures takes off its health. At 0 the place is taken. It goes on capturing at the end of each of its side's turns, until the place is taken or it gets another order.
    - **Friends beside it help.** Each friendly unit on one of the 4 tiles beside the place that could take it itself takes off 20 points more. Guns, cavalry on horseback, and units that are routed or stunned do not help. In a replay from before 1.0.1 nobody does.
-3. So a unit at full health needs two turns, if nobody drives it off, and no place is taken in one: 100 and four helpers make 180.
+3. So a unit at full health needs two turns, if nobody drives it off, and no place is taken in one: 100 and four helpers make 180. For 300 points it needs three turns alone, and two with 3 friends beside it or more.
 4. **Contested ground:** a place that is part taken stays so when the attackers leave. At the end of its owner's turn, a unit of theirs on it that can fight wins back its health in points, and with nobody on it, it gets back 20. It gets back none while an attacker stands on it.
 
 ### Winning by objectives, and the counterattack
@@ -305,10 +305,10 @@ A battle ends at once when one of these is true:
    - **The unit an army cannot fight on without.** Where a battle names one for a side, its king or its commander in person, that side loses at once when the unit is destroyed, and where the battle says so, when it is routed. No battle of the Civil War has one.
 5. **Time runs out:** after the last turn the side named in [the table](#18-the-battles) wins. Where a place is contested, it is whoever stands on it, or else whoever has more health within 2 tiles of it.
 
-**An army that cannot break.** The army that wins when time runs out does not break while every objective it has to keep is still its own and at 200 capture points of 200. Only objectives that the other side can take count. The side panel names them: "Confederates cannot break while the courthouse is at 200/200."
+**An army that cannot break.** The army that wins when time runs out does not break while every objective it has to keep is still its own and has all its capture points, 200 of 200 for most. Only objectives that the other side can take count. The side panel names them: "Confederates cannot break while the courthouse is at 200/200."
 
-1. As soon as the enemy starts to take one of them, so that it has fewer than 200 points, that army can break again. If it is below its mark by then, it breaks at once.
-2. It cannot break again once every such objective is back at 200/200 ([contested ground](#6-objectives) says how an objective wins its points back).
+1. As soon as the enemy starts to take one of them, so that it has fewer points than that, that army can break again. If it is below its mark by then, it breaks at once.
+2. It cannot break again once every such objective has all its points back ([contested ground](#6-objectives) says how an objective wins its points back).
 3. The other army breaks at its mark whatever it holds.
 4. An army with no objective to keep breaks at its mark, as does every army where the battle is for [contested ground at the end](#18-the-battles) or has no objectives.
 5. At Second Bull Run the Union army breaks at its mark although it wins when time runs out and holds Henry Hill at 200/200: it spends the battle attacking the unfinished railroad, far from that hill ([conditions of single battles](#conditions-of-single-battles)). At Chancellorsville the Union army breaks at its mark although it holds Chancellorsville at 200/200: the attack that decides the battle falls on the Eleventh Corps, at the other end of its line. At the Wilderness the Union army breaks at its mark although it holds the Brock Road crossroads at 200/200: the flank attack along the unfinished railroad wrecks its line without touching the crossroads.
@@ -621,7 +621,7 @@ First: who moves first, U for the Union and C for the Confederates.
 | Battle | First | Turns | Time runs out | Union breaks below | Confederates break below | Goals |
 | --- | --- | --- | --- | --- | --- | --- |
 | Fort Sumter | C | 10 | Union | 35% | 30% | Union: keep fewer than 5 fires burning |
-| First Bull Run | U | 14 | Confederates | 20% | 20% | Union: take Henry House Hill or Manassas Junction |
+| First Bull Run | U | 14 | Confederates | 20% | 20% | Union: take Henry House Hill or Manassas Junction (300 points) |
 | Wilson's Creek | U | 14 | Union | 20% | 20% | Union: take Price's headquarters; Confederates: take Bloody Hill |
 | Fort Henry | U | 12 | Confederates | 20% | 20% | Confederates: get 6 units off the map (The garrison of Fort Henry); Confederates: keep Fort Henry's guns |
 | Fort Donelson | C | 14 | Union | 20% | 20% | Union: take Fort Donelson; Confederates: take Forge Road |
@@ -644,7 +644,7 @@ First: who moves first, U for the Union and C for the Confederates.
 | Corinth | C | 14 | Union | 20% | 20% | Confederates: take Corinth |
 | Perryville | C | 14 | Union | 20% | 20% | Union: take Perryville; Confederates: take Dixville Crossroads |
 | Prairie Grove | U | 12 | Confederates | 20% | 20% | Union: take the Borden house; Confederates: take the ford |
-| Fredericksburg | U | 18 | Confederates | 20% | 20% | Union: take Marye's Heights or Prospect Hill |
+| Fredericksburg | U | 18 | Confederates | 20% | 20% | Union: take Marye's Heights (300 points) or Prospect Hill |
 | Stones River | C | 14 | Union | 20% | 20% | Union: take Murfreesboro; Confederates: take Nashville Pike |
 | Galveston | C | 10 | Union | 20% | 20% | Confederates: take Kuhn's Wharf |
 | Chancellorsville | U | 17 | Union | 20% | 20% | Confederates: take Chancellorsville |
@@ -1194,7 +1194,7 @@ A battle can also be won by breaking the enemy army: it breaks when the health i
 | The Sabis | Belgic | 10 | Roman | Belgic: hold Caesar's camp and The baggage | 20% each |
 | Cicero's Winter Camp | Belgic | 12 | Roman | Belgic: take Cicero's Quarters | 20% each |
 | Gergovia | Roman | 11 | Gallic | Roman: take Gergovia | 20% each |
-| Alesia | Gallic | 11 | Roman | Gallic: take The Camp under the Hill or The Gate in the Plain | 20% each |
+| Alesia | Gallic | 11 | Roman | Gallic: take The Camp under the Hill or The Gate in the Plain (300 points) | 20% each |
 | Dyrrhachium | Pompeian | 12 | Caesarian | Caesarian: take The old camp; Pompeian: take Marcellinus's camp | 20% each |
 | Pharsalus | Caesarian | 12 | Pompeian | Caesarian: take Pompey's camp; Pompeian: take Caesar's camp | 20% each |
 | Thapsus | Caesarian | 11 | Pompeian | Caesarian: take Scipio's camp; Pompeian: take Caesar's camp | 20% each |
@@ -1587,7 +1587,7 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Battle | First | Turns | Time runs out | Goals | Breaks below |
 | --- | --- | --- | --- | --- | --- |
 | Montgisard | Crusader | 10 | Ayyubid | Crusader: take Montgisard; Ayyubid: take The road to Ascalon | Crusader 20%, Ayyubid 20% |
-| Hattin | Crusader | 12 | Ayyubid | Crusader: take The springs of Hattin or Tiberias; Ayyubid: take  | Crusader 20%, Ayyubid 20% |
+| Hattin | Crusader | 12 | Ayyubid | Crusader: take The springs of Hattin or Tiberias (300 points); Ayyubid: take  | Crusader 20%, Ayyubid 20% |
 | Jerusalem | Ayyubid | 14 | Crusader | Crusader: take ; Ayyubid: take The Market | Crusader 20%, Ayyubid 20% |
 | Acre | Crusader | 12 | Ayyubid | Crusader: take Saladin's Tent; Ayyubid: take Mount Turon | Crusader 20%, Ayyubid 20% |
 | Arsuf | Ayyubid | 12 | Ayyubid | Crusader: hold Arsuf and Saladin's hillock; Ayyubid: take The baggage | Crusader 20%, Ayyubid 20% |

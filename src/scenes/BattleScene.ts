@@ -13,7 +13,7 @@ import { nextAIAction, settleDesign, settlePlans } from '../engine/ai';
 import { guardTarget } from '../engine/targets';
 import { planHolds, planOf } from '../engine/plans';
 import { hasHistory, historicalEnding, historicalMove, historicalTime, inPersonWith, nextHistoricalAction, type HistoricalMove } from '../engine/history';
-import { CAPTURE_POINTS, MINE_CHANCE, MINE_DAMAGE, TERRAIN, trapped, UNIT_STATS } from '../engine/data';
+import { wholeOf, MINE_CHANCE, MINE_DAMAGE, TERRAIN, trapped, UNIT_STATS } from '../engine/data';
 import { hitOf } from '../engine/hits';
 import { closing, hasPrize, namesOf,
   holdsAll,
@@ -50,6 +50,7 @@ import { closing, hasPrize, namesOf,
   fireEvents,
   advancedRules,
   objectiveAt,
+  untouched,
   ruleList,
   type AdvancedRule,
   FLANK_BONUS,
@@ -101,7 +102,7 @@ import { PlayBar } from '../ui/playBar';
 import { turnsInWords, withNights } from '../war/nights';
 import { remark } from '@setting/scenario/remarks';
 import { drawSkulls } from '../ui/skulls';
-import { breakingPoint, enoughOut, lastTurns, lossLine, starGoals, unlessFallen, untilTaken, whileFull } from '../engine/why';
+import { breakingPoint, enoughOut, lastTurns, lossLine, starGoals, unlessFallen, untilTaken } from '../engine/why';
 import { CRAB_BAR, makeCrabBar } from '../ui/crabBar';
 import { makeEvalBar } from '../ui/evalBar';
 import { drawOn, lineDays, lineLeft, type LineKind, lineOrder, linePlaces, lineStep, waterNear, worksThere } from '../engine/line';
@@ -3202,7 +3203,7 @@ export class BattleScene extends Phaser.Scene {
       items.push({
         label: 'Capture',
         fn: () => this.finishHumanAction({ unitId: u.id, to: d, then: 'capture' }),
-        help: `Start taking this objective. Each turn here takes the unit's health from its ${CAPTURE_POINTS} capture points${captureHelpers(this.state, probe, d).length ? `, and ${CAPTURE_HELP} more for each of the ${captureHelpers(this.state, probe, d).length} friendly units beside it that could take it` : ''}, and it goes on by itself until you give it another order. ${hasRule(this.state, 'contested') ? 'If the unit leaves, the enemy has to win them back.' : 'Moving off resets the count.'}`,
+        help: `Start taking this objective. Each turn here takes the unit's health from its ${wholeOf(objectiveAt(this.state, d.x, d.y) ?? {})} capture points${captureHelpers(this.state, probe, d).length ? `, and ${CAPTURE_HELP} more for each of the ${captureHelpers(this.state, probe, d).length} friendly units beside it that could take it` : ''}, and it goes on by itself until you give it another order. ${hasRule(this.state, 'contested') ? 'If the unit leaves, the enemy has to win them back.' : 'Moving off resets the count.'}`,
       });
     } else {
       // no Capture in the menu, on the very place it came for: say why
@@ -5292,7 +5293,7 @@ export class BattleScene extends Phaser.Scene {
     this.barText.setText(lines.join('\n'));
     this.tellBreak?.();
     // which army cannot break, and the objectives that keep it from breaking, by their names: to the player who has to take them, as what to do
-    const held = safe && this.onlyHuman() === otherSide(safe) && !hasPrize(this.state, safe) && shielded(this.state, safe) ? untilTaken(sideIn(this.state.scenario, safe).heads, shielding(this.state, safe)) : safe ? `${sideIn(this.state.scenario, safe).heads} cannot break while ${winning(this.state, safe) ? `they have ${prizes(this.state, safe)}` : closing(this.state, safe) ? `they are about to take ${namesOf([closing(this.state, safe)!])}` : shielded(this.state, safe) ? whileFull(shielding(this.state, safe)) : enoughOut(this.state.scenario)}.` : '';
+    const held = safe && this.onlyHuman() === otherSide(safe) && !hasPrize(this.state, safe) && shielded(this.state, safe) ? untilTaken(sideIn(this.state.scenario, safe).heads, shielding(this.state, safe)) : safe ? `${sideIn(this.state.scenario, safe).heads} cannot break while ${winning(this.state, safe) ? `they have ${prizes(this.state, safe)}` : closing(this.state, safe) ? `they are about to take ${namesOf([closing(this.state, safe)!])}` : shielded(this.state, safe) ? untouched(shielding(this.state, safe)) : enoughOut(this.state.scenario)}.` : '';
     // and the army that cannot break at all, which has no mark on its bar
     const never = SIDES.filter((s) => neverBreaks(this.state, s));
     const unbroken = never.length > 1 ? 'Neither army can break in this battle.' : never.length ? `${sideIn(this.state.scenario, never[0]).heads} cannot break in this battle.` : '';
@@ -5586,6 +5587,7 @@ export class BattleScene extends Phaser.Scene {
         const stars = coverAt(this.state, h.x, h.y);
         out.push(`${name}${stars > info.defense ? ', rifle pits' : ''}  ${'★'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}`);
       }
+      if (obj && !focus && obj.owner !== obj.capturedBy) out.push(`Capture points  ${obj.capturePoints} of ${wholeOf(obj)}`);
       if (t === 'wall' && wallFull(this.state, h)) out.push(`Wall strength  ${wallLeft(this.state, h)} of ${wallFull(this.state, h)}`);
       // torrential rain makes mud of the fields
       const costs = COST_KINDS.map(([word, type]) => `${word} ${cost(info.cost[type] + mire(this.state, type, t))}`).join(' · ');

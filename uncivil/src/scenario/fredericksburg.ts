@@ -85,7 +85,7 @@ export const FREDERICKSBURG: Scenario = {
   routThreshold: { union: 0.2, confederate: 0.2 },
   noRoutWhileWaiting: ['union'],
   objectives: [
-    { id: 'marye', name: "Marye's Heights", x: 6, y: 3, owner: 'confederate', capturedBy: 'union' },
+    { id: 'marye', name: "Marye's Heights", x: 6, y: 3, owner: 'confederate', capturedBy: 'union', whole: 300 },
     { id: 'prospect', name: 'Prospect Hill', x: 6, y: 12, owner: 'confederate', capturedBy: 'union' },
   ],
 

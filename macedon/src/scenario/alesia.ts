@@ -117,7 +117,7 @@ export const ALESIA = dressed({
   routThreshold: { macedon: 0.2, persia: 0.2 },
   objectives: [
     { id: 'camp', name: 'The Camp under the Hill', x: 8, y: 3, owner: 'macedon', capturedBy: 'persia' },
-    { id: 'gate', name: 'The Gate in the Plain', x: 5, y: 8, owner: 'macedon', capturedBy: 'persia' },
+    { id: 'gate', name: 'The Gate in the Plain', x: 5, y: 8, owner: 'macedon', capturedBy: 'persia', whole: 300 },
   ],
   nightfall: 'It is getting dark, and both of the lines are still in one piece. In the plain the first of the relief army are packing. In Alesia nobody has eaten today.',
 

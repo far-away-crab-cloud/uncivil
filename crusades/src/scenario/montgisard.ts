@@ -86,7 +86,7 @@ export const MONTGISARD: Scenario = {
   },
   unready: { units: ['s_plain1', 's_plain2', 's_plain3', 's_plain4', 's_taqi', 's_ahmad'], from: 1, until: 1, why: 'Changing places: not ready for an attack' },
   objectives: [
-    { id: 'hill', name: 'Montgisard', x: 16, y: 6, owner: 'ayyubid', capturedBy: 'crusader', worth: 5 },
+    { id: 'hill', name: 'Montgisard', x: 16, y: 6, owner: 'ayyubid', capturedBy: 'crusader' },
     { id: 'road', name: 'The road to Ascalon', x: 0, y: 7, owner: 'crusader', capturedBy: 'ayyubid' },
   ],
 

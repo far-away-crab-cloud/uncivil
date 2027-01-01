@@ -17,7 +17,7 @@ import { blazeSpreads, blazeTurn, blazing, hotShot, powderLeft, usesPowder } fro
 import { crabAlive, crabOn } from './crab';
 import { difficultyFactor } from './difficulty';
 import { hitOf, openHit, throwsLeft, wholeHit, powerOf } from './hits';
-import { CAPTURE_POINTS, MAP_LEGEND, MORTAR_RANGE, MINE_CHANCE, MINE_DAMAGE, NIGHT_CUT, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from './data';
+import { wholeOf, MAP_LEGEND, MORTAR_RANGE, MINE_CHANCE, MINE_DAMAGE, NIGHT_CUT, PLUNGING, SIMULTANEOUS_FIRE, TERRAIN, trapped, UNIT_STATS } from './data';
 import {
   otherSide,
   type ActionContext,
@@ -90,6 +90,9 @@ function makeUnit(spec: UnitSpec, scenario: Scenario): Unit {
   };
 }
 
+/** Whether its loss loses the battle: that unit, or a flagship. */
+export const isVital = (state: GameState, u: Pick<Unit, 'id' | 'side'>): boolean => isHeart(state, u) || (!state.scenario.annihilation && state.scenario.flagship?.unit === u.id);
+
 /** `extra`: units on top of the scenario's own, such as a campaign bonus. */
 export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[] = []): GameState {
   enterEra(plain.firstSide);
@@ -99,7 +102,7 @@ export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[]
     scenario,
     terrain,
     units: [],
-    objectives: scenario.objectives.map((o) => ({ ...o, capturePoints: CAPTURE_POINTS })),
+    objectives: scenario.objectives.map((o) => ({ ...o, capturePoints: wholeOf(o) })),
     ...(scenario.pits ? { works: scenario.pits.map(([x, y]) => ({ x, y, terrain: terrain[y][x], was: terrain[y][x], pit: true })) } : {}),
     ...(scenario.startFires ? { ablaze: scenario.startFires.map((p) => ({ ...p, turns: BURN_ROUNDS, side: scenario.firstSide })) } : {}),
     turn: 1,
@@ -1042,7 +1045,7 @@ export function capture(state: GameState, unit: Unit, outright = false): { done:
     if (holdsAll(state) === unit.side && !state.scenario.tutorial) state.log.push(`${TheyIn(state.scenario, otherSide(unit.side))} ${oneOrManyIn(state.scenario, otherSide(unit.side), 'has', 'have')} one turn to win it back.${winning(state, unit.side) && !neverBreaks(state, unit.side) ? ` Until then the ${sideIn(state.scenario, unit.side).name} army cannot break.` : ''}`);
   } else {
     const safeNow = closing(state, unit.side) === obj && !neverBreaks(state, unit.side);
-    state.log.push(`${unit.name} is taking ${obj.name} (${obj.capturePoints} of ${CAPTURE_POINTS} left)${safeNow ? `. The ${sideIn(state.scenario, unit.side).name} army cannot break while it keeps that up` : ''}`);
+    state.log.push(`${unit.name} is taking ${obj.name} (${obj.capturePoints} of ${wholeOf(obj)} left)${safeNow ? `. The ${sideIn(state.scenario, unit.side).name} army cannot break while it keeps that up` : ''}`);
   }
   breakNews(state, obj, keeper, safe);
   checkVictory(state);
@@ -1061,13 +1064,13 @@ export const DRIFT = 20;
 function winBack(state: GameState): void {
   if (!hasRule(state, 'contested') || crabAlive(state)) return;
   for (const o of state.objectives) {
-    if (o.owner !== state.active || o.owner === o.capturedBy || o.capturePoints >= CAPTURE_POINTS) continue;
+    if (o.owner !== state.active || o.owner === o.capturedBy || o.capturePoints >= wholeOf(o)) continue;
     const u = unitAt(state, o.x, o.y);
     if (u && u.side !== o.owner) continue;
     const by = u && fights(u) ? Math.max(DRIFT, holdingPoints(state, u)) : DRIFT;
     const safe = shielded(state, o.owner);
-    o.capturePoints = Math.min(CAPTURE_POINTS, o.capturePoints + by);
-    const now = o.capturePoints === CAPTURE_POINTS ? 'safe again' : `${o.capturePoints} of ${CAPTURE_POINTS}`;
+    o.capturePoints = Math.min(wholeOf(o), o.capturePoints + by);
+    const now = o.capturePoints === wholeOf(o) ? 'safe again' : `${o.capturePoints} of ${wholeOf(o)}`;
     state.log.push(u ? `${o.name} won back by ${u.name} (${now})` : `${o.name} recovers (${now})`);
     breakNews(state, o, o.owner, safe);
   }
@@ -1105,7 +1108,7 @@ function counterattack(state: GameState): void {
     const u = unitAt(state, o.x, o.y);
     if (!u || u.side !== state.active || !fights(u)) continue;
     o.owner = state.active;
-    o.capturePoints = hasRule(state, 'contested') ? Math.min(CAPTURE_POINTS, holdingPoints(state, u)) : CAPTURE_POINTS;
+    o.capturePoints = hasRule(state, 'contested') ? Math.min(wholeOf(o), holdingPoints(state, u)) : wholeOf(o);
     state.log.push(`${u.name} wins back ${o.name}!`);
     breakNews(state, o, o.owner, false);
   }
@@ -1118,9 +1121,9 @@ export function resetAbandonedCaptures(state: GameState): void {
   for (const o of state.objectives) {
     if (o.owner === o.capturedBy) continue;
     const u = unitAt(state, o.x, o.y);
-    if (u?.side === o.capturedBy || o.capturePoints >= CAPTURE_POINTS) continue;
+    if (u?.side === o.capturedBy || o.capturePoints >= wholeOf(o)) continue;
     const safe = shielded(state, o.owner);
-    o.capturePoints = CAPTURE_POINTS;
+    o.capturePoints = wholeOf(o);
     breakNews(state, o, o.owner, safe);
   }
 }
@@ -1156,7 +1159,7 @@ export function stillKept(state: GameState, winner: Side): Objective[] {
 export const inSentence = (name: string): string => name.replace(/^The /, 'the ');
 
 export const withPoints = (places: readonly Objective[], join: 'and' | 'or'): string => {
-  const each = places.map((o) => `${inSentence(o.name)} (${o.capturePoints}/${CAPTURE_POINTS})`);
+  const each = places.map((o) => `${inSentence(o.name)} (${o.capturePoints}/${wholeOf(o)})`);
   return each.length > 2 ? `${each.slice(0, -1).join(', ')} ${join} ${each[each.length - 1]}` : each.join(` ${join} `);
 };
 
@@ -1174,7 +1177,7 @@ function whyTimeWon(state: GameState): string {
   const when = sc.clock || (part && !DUSK.includes(part)) ? 'Time runs out' : 'Night falls';
   if (kept.length > 1) return `${when}, and ${withPoints(kept, 'and')} are still ${whose}.`;
   const [o] = kept;
-  const left = o.capturePoints >= CAPTURE_POINTS ? `all ${CAPTURE_POINTS} of its capture points` : `${o.capturePoints} of its ${CAPTURE_POINTS} capture points`;
+  const left = o.capturePoints >= wholeOf(o) ? `all ${wholeOf(o)} of its capture points` : `${o.capturePoints} of its ${wholeOf(o)} capture points`;
   return `${when}, and ${inSentence(o.name)} is still ${whose}: ${left} are left.`;
 }
 
@@ -1559,14 +1562,14 @@ export function shielding(state: GameState, side: Side): Objective[] {
 const shieldedSide = (sc: Scenario, side: Side): boolean =>
   !(sc.oldBreak || sc.tutorial || sc.annihilation || sc.contest || sc.turnLimitWinner !== side || sc.breaksAnyway?.includes(side));
 
-/** The names of those objectives as a battle begins, from the scenario alone: for its orders. None for an army that cannot break at all. */
-export const shieldingAtStart = (sc: Scenario, side: Side): string[] =>
-  shieldedSide(sc, side) && sc.routThreshold[side] ? sc.objectives.filter((o) => o.capturedBy !== side).map((o) => o.name) : [];
+/** Those objectives as a battle begins, from the scenario alone: for its orders. None for an army that cannot break at all. */
+export const shieldingAtStart = (sc: Scenario, side: Side): Scenario['objectives'] =>
+  shieldedSide(sc, side) && sc.routThreshold[side] ? sc.objectives.filter((o) => o.capturedBy !== side) : [];
 
 /** Whether an army cannot break now, because the enemy has not begun to take any objective it has to keep. */
 export function shielded(state: GameState, side: Side): boolean {
   const kept = shielding(state, side);
-  return kept.length > 0 && kept.every((o) => o.owner === side && o.capturePoints >= CAPTURE_POINTS);
+  return kept.length > 0 && kept.every((o) => o.owner === side && o.capturePoints >= wholeOf(o));
 }
 
 /** Whether an army holds all the places it needs, and the enemy has its one turn to win one back. It cannot break until that turn is over. */
@@ -1586,7 +1589,7 @@ export function closing(state: GameState, side: Side): Objective | undefined {
   if (sc.oldClosing || sc.tutorial || sc.annihilation || state.result) return undefined;
   const wanted = state.objectives.filter((o) => o.capturedBy === side);
   return wanted.find((o) => {
-    if (o.owner === side || o.capturePoints >= CAPTURE_POINTS) return false;
+    if (o.owner === side || o.capturePoints >= wholeOf(o)) return false;
     if (sc.needsAll?.includes(side) && wanted.some((q) => q !== o && !hasFallen(state, q))) return false;
     const u = unitAt(state, o.x, o.y);
     return !!u && u.side === side && UNIT_STATS[u.type].canCapture && !u.routed && captureRate(state, u) * CLOSING >= o.capturePoints;
@@ -1638,12 +1641,20 @@ export const namesOf = (places: readonly { name: string }[]): string => {
   return names.length > 2 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join(' and ');
 };
 
+/** "the courthouse is at 200/200", "the hill and the mill are at 200/200", "the hill is at 200/200 and the depot at 300/300": the places that keep an army from breaking, untouched. */
+export const untouched = (places: readonly { name: string; whole?: number }[], at = 'at'): string => {
+  const full = (o: { whole?: number }) => `${wholeOf(o)}/${wholeOf(o)}`;
+  if (places.every((o) => wholeOf(o) === wholeOf(places[0]))) return `${namesOf(places)} ${places.length > 1 ? 'are' : 'is'} ${at} ${full(places[0])}`;
+  const each = places.map((o, i) => `${inSentence(o.name)} ${i ? '' : 'is '}${at} ${full(o)}`);
+  return `${each.slice(0, -1).join(', ')} and ${each[each.length - 1]}`;
+};
+
 /** For the log, when a change to `o` has changed whether its owner's army can break. */
 const breakNews = (state: GameState, o: Objective, side: Side, before: boolean): void => {
   const now = shielded(state, side);
   if (now === before) return;
   const army = `The ${sideIn(state.scenario, side).name} army`;
-  state.log.push(now ? `${army} cannot break: ${o.name} is back at ${CAPTURE_POINTS}/${CAPTURE_POINTS}.` : `${army} can break now: ${o.name} is below ${CAPTURE_POINTS}/${CAPTURE_POINTS}.`);
+  state.log.push(now ? `${army} cannot break: ${o.name} is back at ${wholeOf(o)}/${wholeOf(o)}.` : `${army} can break now: ${o.name} is below ${wholeOf(o)}/${wholeOf(o)}.`);
 };
 
 /** Whether this is the unit its army cannot fight on without (`heart` on a battle). Not in a fight to the last unit. */

@@ -174,7 +174,9 @@ export interface Objective {
   capturedBy: Side;
   /** How much more than the others the army that takes it wants it, in turns of marching: for the computer's commander, where history went for one and not for another (commander.ts). */
   worth?: number;
-  /** Capture points left (20 at full); infantry reduce this by their displayed HP. */
+  /** How many capture points it has when nothing of it has been taken, where that is not the usual number (CAPTURE_POINTS): a place that takes longer to secure. */
+  whole?: number;
+  /** Capture points left (`wholeOf` at full); infantry reduce this by their displayed HP. */
   capturePoints: number;
   /** The unit that held it was driven off it this turn: nobody takes it before the turn ends (morale.ts). */
   driven?: boolean;

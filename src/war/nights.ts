@@ -1,5 +1,5 @@
-import { CAPTURE_POINTS, NIGHT_CUT } from '../engine/data';
-import { exitZone, namesOf, shieldingAtStart } from '../engine/rules';
+import { CAPTURE_POINTS, NIGHT_CUT, wholeOf } from '../engine/data';
+import { exitZone, namesOf, shieldingAtStart, untouched } from '../engine/rules';
 import { otherSide, type Scenario, type Side } from '../engine/types';
 import { sideIn } from '../engine/sides';
 
@@ -23,12 +23,19 @@ export function turnsInWords(turns: number[]): string {
 export function shieldLine(b: Scenario, side: Side): string | null {
   const full = `${CAPTURE_POINTS}/${CAPTURE_POINTS}`;
   if (b.briefing[side].some((l) => l.includes(full))) return null;
-  const at = (names: string[]) => `${namesOf(names.map((name) => ({ name })))} ${names.length > 1 ? 'are' : 'is'} at ${full}`;
   const mine = shieldingAtStart(b, side);
-  if (mine.length) return `Your army cannot break while ${at(mine)}.`;
+  if (mine.length) return `Your army cannot break while ${untouched(mine)}.`;
   const theirs = shieldingAtStart(b, otherSide(side));
   if (!theirs.length) return null;
-  return `The ${sideIn(b, otherSide(side)).name} army cannot break while ${at(theirs)}: begin to take ${theirs.length > 1 ? 'one' : 'it'}, and it can.`;
+  return `The ${sideIn(b, otherSide(side)).name} army cannot break while ${untouched(theirs)}: begin to take ${theirs.length > 1 ? 'one' : 'it'}, and it can.`;
+}
+
+/** The line of the orders on a place that takes longer than the others to capture, to both sides. Null where they all have the usual capture points. */
+export function pointsLine(b: Scenario): string | null {
+  const slow = b.objectives.filter((o) => wholeOf(o) > CAPTURE_POINTS);
+  if (!slow.length) return null;
+  const many = slow.length > 1;
+  return `${namesOf(slow).replace(/^the /, 'The ')} ${many ? 'have' : 'has'} ${wholeOf(slow[0])} capture points, not ${CAPTURE_POINTS}: ${many ? 'they take' : 'it takes'} longer to capture, unless other units stand beside the one that does it.`;
 }
 
 /** The line of the orders on the zone at the way off the map, in which those who leave keep their army from breaking (rules.ts `nearlyAway`). Null without one. */
@@ -44,7 +51,7 @@ export function zoneLine(b: Scenario, side: Side): string | null {
  */
 export function withNights(b: Scenario, side: Side): string[] {
   const lines = [...b.briefing[side]];
-  const shield = [shieldLine(b, side), zoneLine(b, side)].filter((l) => l !== null);
+  const shield = [pointsLine(b), shieldLine(b, side), zoneLine(b, side)].filter((l) => l !== null);
   if (shield.length) lines.splice(lines.map((l) => /^(VICTORY|DEFEAT):/.test(l)).lastIndexOf(true) + 1 || lines.length, 0, ...shield);
   if (!b.nights?.length) return lines;
   return [...lines, `It is night on ${turnsInWords(b.nights)}: fire from more than one tile away does ${NIGHT_CUT * 100}% less damage.`];

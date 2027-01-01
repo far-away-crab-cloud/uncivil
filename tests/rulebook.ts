@@ -160,7 +160,7 @@ const NAME: Record<Side, string> = { union: 'Union', confederate: 'Confederates'
 function goals(b: Scenario): string {
   const out: string[] = [];
   for (const side of ['union', 'confederate'] as const) {
-    const takes = b.objectives.filter((o) => o.capturedBy === side && o.owner !== side).map((o) => o.name);
+    const takes = b.objectives.filter((o) => o.capturedBy === side && o.owner !== side).map((o) => `${o.name}${o.whole ? ` (${o.whole} points)` : ''}`);
     if (takes.length) out.push(`${NAME[side]}: ${b.needsAll?.includes(side) ? `hold ${takes.join(' and ')}` : `take ${takes.join(' or ')}`}`);
   }
   if (b.exit) out.push(`${NAME[b.exit.side]}: get ${b.exit.need} ${b.exit.units ? `of ${b.exit.units.length} ` : ''}units off the map (${b.exit.what})`);

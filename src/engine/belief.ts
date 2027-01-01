@@ -5,7 +5,7 @@
 
 import { mannerFor } from './manner';
 import { givesTo } from './morale';
-import { forecast, isHeart, type Forecast } from './rules';
+import { forecast, isVital, type Forecast } from './rules';
 import type { GameState, Point, Side, Unit } from './types';
 
 /** How many times its usual damage a general thinks an attack does to the front of a unit that is ready to give ground. In truth it does GIVE_CUT less. */
@@ -42,4 +42,4 @@ const keepsPlace = (state: GameState, u: Unit): boolean => state.objectives.some
 
 /** What the sight of a front that looks ready to break, or of a few men on their own before his posts, adds to an attack on them. Nobody stakes the unit his army cannot fight on without. */
 export const tempted = (state: GameState, attacker: Unit, defender: Unit, from: Point): number =>
-  !isHeart(state, attacker) && !isKnown(state, attacker.side, defender) && (givesTo(state, from, defender) || (isDecoy(state, defender) && !keepsPlace(state, attacker))) ? TEMPTING * (1 - seesOf(state, attacker.side)) : 0;
+  !isVital(state, attacker) && !isKnown(state, attacker.side, defender) && (givesTo(state, from, defender) || (isDecoy(state, defender) && !keepsPlace(state, attacker))) ? TEMPTING * (1 - seesOf(state, attacker.side)) : 0;
