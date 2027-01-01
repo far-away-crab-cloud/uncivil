@@ -1,11 +1,12 @@
 // The key to Show commander orders says what every word on a unit means (src/ui/orderWords.ts).
 import { describe, expect, it } from 'vitest';
+import { SIDES } from '../src/engine/sides';
 import type { Design, GameState } from '../src/engine/types';
 import { TASKS } from '../src/replay';
 import { STRATEGIES } from '../src/engine/strategies';
 import { STRATEGY_TIPS } from '../src/ui/strategyTips';
-import { barUnder, fitAtEnd, strategyIn, groupSpans, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, orderParts, orderWord, shownOf, WORDS_KEY } from '../src/ui/orderWords';
-import { getCommanderOrders, getOrderPart, getOrdersFolded, reloadOptions, setCommanderOrders, setOrdersFolded, setOrderPart } from '../src/ui/settings';
+import { barUnder, fitAtEnd, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, type Orders, orderParts, orderWord, pageLines, shownOf, WORDS_KEY } from '../src/ui/orderWords';
+import { getCommanderOrders, getOrderPart, getOrdersOpen, reloadOptions, setCommanderOrders, setOrdersOpen, setOrderPart } from '../src/ui/settings';
 
 describe('The key to the orders', () => {
   const known = WORDS_KEY.map(([word]) => word);
@@ -32,32 +33,50 @@ describe('The note at the name of a strategy', () => {
     expect(Object.keys(STRATEGY_TIPS).sort()).toEqual(STRATEGIES.map((s) => s.id).sort());
     for (const tip of Object.values(STRATEGY_TIPS)) expect(tip.length, tip).toBeLessThanOrEqual(150);
   });
-
-  it('is found by the name, in what the army is about and in what the other side is really doing', () => {
-    for (const { id, name } of STRATEGIES) {
-      expect(strategyIn(`Their commander: take the camp. Strategy: ${name} (3 to attack)`)?.id).toBe(id);
-      expect(strategyIn(`Thinks they are in retreat (a guess) : really - ${name}`)?.id).toBe(id);
-    }
-    expect(strategyIn('Their commander: hold the ground')).toBeUndefined();
-    expect(strategyIn('Thinks they are in retreat (sure) : really - hold the ground, no strategy')).toBeUndefined();
-  });
 });
 
-describe('The line about the whole army', () => {
+describe('The line about the whole army in a video', () => {
   it('is under a low map, and at the top of one that goes down to the edge of the screen', () => {
     expect([12, 13, 14, 15].map((rows) => barUnder(rows) !== null)).toEqual([true, true, true, false]);
   });
 });
 
-describe('The line folded away', () => {
-  it('is back when the orders are turned on', () => {
-    expect(getOrdersFolded()).toBe(false);
-    setOrdersFolded(true);
-    setCommanderOrders(false);
-    expect(getOrdersFolded()).toBe(true);
+describe('The page of his orders', () => {
+  it('opens when the orders are turned on, stays shut when it was shut after that, and is remembered', () => {
+    localStorage.clear();
+    reloadOptions();
+    expect(getOrdersOpen()).toBe(false);
     setCommanderOrders(true);
-    expect(getOrdersFolded()).toBe(false);
-    setCommanderOrders(false);
+    expect(getOrdersOpen()).toBe(true);
+    setOrdersOpen(false);
+    reloadOptions();
+    expect([getCommanderOrders(), getOrdersOpen()]).toEqual([true, false]);
+    setOrdersOpen(true);
+    reloadOptions();
+    expect(getOrdersOpen()).toBe(true);
+    localStorage.clear();
+    reloadOptions();
+  });
+
+  const [US, THEM] = SIDES;
+  const state = { objectives: [], units: [], scenario: { chief: { [US]: 'x' }, characters: [{ id: 'x', name: 'General Ex' }] } } as unknown as GameState;
+  const orders = (more: Partial<Orders>): Orders => ({ line: '', groups: [], marks: [], guesses: [], parts: { about: '', aim: 'take hill', strategy: { id: 'flank', name: 'pin and flank' }, groups: [{ says: '2 to attack', who: ['a', 'b'] }] }, ...more });
+  const says = (side: typeof US, o: Orders | null) => pageLines(state, side, o).map((l) => `${l.kind}: ${l.says}`);
+
+  it('names the general, what he is about with his strategy and its note, and each part of the army', () => {
+    const lines = pageLines(state, US, orders({}));
+    expect(lines.slice(0, 4)).toEqual([{ kind: 'head', says: 'General Ex' }, { kind: 'text', says: 'Take hill.' }, { kind: 'strategy', says: 'Pin and flank', tip: STRATEGY_TIPS.flank }, { kind: 'group', says: '2 to attack' }]);
+  });
+
+  it('says what he thinks and how sure he is, and what the enemy really does only where that is known', () => {
+    const hunch = { says: 'they are in retreat', sure: 'a guess' };
+    expect(says(US, orders({ hunch })).slice(4)).toEqual(['head: What he thinks the enemy is doing', 'text: They are in retreat (a guess).']);
+    expect(says(US, orders({ hunch: { ...hunch, really: { aim: 'hold the ground' } } })).slice(6)).toEqual(['head: What the enemy is really doing', 'text: Hold the ground.', 'quiet: No strategy']);
+    expect(says(US, orders({}))[5]).toMatch(/^quiet: No idea what the .+ army is doing\.$/);
+  });
+
+  it('has a heading for an army whose battle names no general, before his first orders too', () => {
+    expect(says(THEM, null)).toEqual([expect.stringMatching(/^head: .+ commander$/), expect.stringMatching(/^quiet: No orders yet\./)]);
   });
 });
 
@@ -124,18 +143,9 @@ describe('The line about the whole army', () => {
     ]);
   });
 
-  it('finds the parts again where they are written, also where one runs over into the next row', () => {
-    const { groups } = orderParts(state, design);
-    // (the name of an objective may hold the same words)
-    const rows = ['Commander: take 2 to attack hill (2 to ', 'attack, 1 to flank, 1 to break out,', '1 to strike)'];
-    const spans = groupSpans(rows, groups);
-    for (const { says } of groups) expect(spans.filter((x) => x.group.says === says).sort((x, y) => x.row - y.row).map((x) => rows[x.row].slice(x.from, x.to)).join(' ')).toBe(says);
-    expect(spans.find((x) => x.group.says === '2 to attack' && x.row === 0)!.from).toBe(rows[0].lastIndexOf('2 to'));
-  });
-
   it('does not name the bait of a trap to whoever fights against it', () => {
     const trap = { ...design, plan: 'keep', main: null, breaks: undefined, strategy: { id: 'feint', go: false, since: 1 }, tasks: { a: { place: '1,1', as: 'bait' } } } as unknown as Design;
-    expect(orderParts(state, trap, true)).toEqual({ about: 'hold the ground', groups: [] });
+    expect(orderParts(state, trap, true)).toEqual({ about: 'hold the ground', aim: 'hold the ground', groups: [] });
   });
 });
 

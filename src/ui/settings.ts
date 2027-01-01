@@ -205,20 +205,21 @@ let commanderOrders = false;
 
 export const getCommanderOrders = (): boolean => commanderOrders;
 
-/** Whether the line about the whole army is folded away into the top of the map (its arrow). Turning the orders on brings it back. */
-let ordersFolded = false;
+/** Whether the side panel shows the commander's orders, by the tabs on its edge, and not the battle. Turning the orders on opens that page. */
+let ordersOpen = false;
 
-export const getOrdersFolded = (): boolean => ordersFolded;
+export const getOrdersOpen = (): boolean => ordersOpen;
 
-export function setOrdersFolded(on: boolean) {
-  ordersFolded = on;
+export function setOrdersOpen(on: boolean) {
+  ordersOpen = on;
+  keep('ordersOpen', on);
 }
 
 /** Turning them on ticks none of the boxes under the option: they stay as the player left them. */
 export function setCommanderOrders(on: boolean) {
   commanderOrders = on;
   keep('commanderOrders', on);
-  if (on) ordersFolded = false;
+  if (on) setOrdersOpen(true);
 }
 
 /** What of the orders is drawn on the map besides the line about the whole army: nothing, until a box is ticked. */
@@ -522,6 +523,7 @@ export function reloadOptions() {
   nextUnit = flag('nextUnit', true);
   chainShown = flag('chainShown', false);
   commanderOrders = flag('commanderOrders', false);
+  ordersOpen = flag('ordersOpen', false);
   orderParts.clear();
   for (const part of ALL_PARTS) if (Array.isArray(kept.orderParts) && kept.orderParts.includes(part)) orderParts.add(part);
   actionAlert = flag('actionAlert', false);

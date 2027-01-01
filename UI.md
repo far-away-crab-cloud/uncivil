@@ -110,6 +110,7 @@ here changes, change it here in the same commit.
 
 ## In a battle
 
+- **The side panel has two pages, Battle and Orders, turned by the tabs on its left edge** (`edgeTab` in `src/ui/ordersPanel.ts`). The open one is gold and its words stand upright along the edge. They are there only while the commander's orders can be shown. Both pages have whose turn it is at the top and the arrows with End Turn at the foot. Orders has its headings on the same pale blue bands as Battle, and its tick boxes always stand in the same place at the foot. Whatever needs the other page brings it back: the battle while a unit's orders are chosen and at the end.
 - **The top bar** is striped blue, as the menus are, with three navy plates over the map (`src/ui/topBar.ts`): the time dial with the time over the
   date, the battle's name in gold over the middle of the map, and the weather with its vane. They have the same place and size in every battle,
   and a long name is made smaller. **Main menu** and **Options** are over the side panel. A plate is flat, since it is only read; a button is
@@ -235,7 +236,7 @@ here changes, change it here in the same commit.
 - A bar along the foot of the map shows how far it has come, with a mark for each turn. Click or drag to go anywhere. With a mouse on it, it says which turn a click goes to. Pause, speed and dialog are beside it. It is higher on a phone or tablet, for a finger, and solid: nothing of the map shows through it. The box of whoever speaks stands above it, and never over it.
 - Units can be clicked and looked at, as in a battle.
 - **Replay from here**, over those buttons and in the menu of a phone, asks which side to play, the one the player had first, and takes the battle up at that step against the computer. The replay stays as it is. A win there is no medal, a battle put aside stays there, and what is played is a replay of its own from turn 1.
-- Orders, beside Pause and the speed on a computer, puts what the computer's commander ordered on the map. It is gold while that is on, and only there if the replay has any. A phone has neither it nor Show commander orders: there is no room for the words. The line about the whole army is in the bar under the map, or at the top where the map goes down to the edge of the screen. What can be pointed at in it is underlined: a group lights up its units, the name of a strategy has a note that explains it.
+- Orders, beside Pause and the speed on a computer, puts what the computer's commander ordered on the map. It is gold while that is on, and only there if the replay has any. A phone has neither it nor Show commander orders: there is no room for the words. What the whole army is about is on the Orders page of the side panel, which opens with it. What can be pointed at in it is underlined: a group lights up its units, the name of a strategy has a note that explains it.
 
 ## Keys, controllers and phones
 
