@@ -119,11 +119,11 @@ export const BULL_RUN: Scenario = {
     { id: 'u_ricketts', side: 'union', type: 'artillery', name: "Ricketts' Battery", leader: 'Capt. James Ricketts', x: 15, y: 1 },
     // ---- Union: Tyler's division at the Stone Bridge ----
     { id: 'u_sherman', side: 'union', type: 'infantry', name: '3rd Brigade (Sherman)', leader: 'Col. William T. Sherman', x: 13, y: 5,
-      order: { kind: 'hold', radius: 2, untilTurn: 3 } },
+      order: { kind: 'hold', radius: 2, untilTurn: 3, fixed: true } },
     { id: 'u_keyes', side: 'union', type: 'infantry', name: '1st Brigade (Keyes)', leader: 'Col. Erasmus Keyes', x: 13, y: 6,
-      order: { kind: 'hold', radius: 2, untilTurn: 3 } },
+      order: { kind: 'hold', radius: 2, untilTurn: 3, fixed: true } },
     { id: 'u_schenck', side: 'union', type: 'infantry', name: '2nd Brigade (Schenck)', leader: 'Brig. Gen. Robert Schenck', x: 14, y: 5,
-      order: { kind: 'hold', radius: 2, untilTurn: 3 } },
+      order: { kind: 'hold', radius: 2, untilTurn: 3, fixed: true } },
     { id: 'u_carlisle', side: 'union', type: 'artillery', name: "Carlisle's Battery", leader: 'Capt. J. Howard Carlisle', x: 13, y: 4 },
     // ---- Union: demonstration at Blackburn's Ford ----
     {

@@ -67,6 +67,14 @@ What each unit could do is scored tile by tile, below, with its task in mind: it
 
 A unit whose order to wait has run out, because its turn has come (`untilTurn`) or those it waited for are gone (`untilGone`), is the commander's like any other (`toldToGo`), in every army and every era.
 
+A commander who attacks may also cut a wait short (`attackers` and `withAll` in `src/engine/commander.ts`):
+
+- Once at least one of his units attacks, he looks for a strategy with everybody whose turn comes within 2 turns (`CALL_IN.early`) as well. If he finds one, they are all in the attack from then on. If not, they go on waiting, and he looks again with the others alone.
+- A unit that waits for its turn and has an enemy beside it (`CALL_IN.upon`) is in the attack at once.
+- Not if the order says `fixed`: that wait is history itself, such as Soult's men in the mist at Austerlitz, Tyler's division at the Stone Bridge at First Bull Run, Longstreet at Second Bull Run or the crusaders' march to Arsuf. Nor if the unit is in works, or has a second order to go to (`then`).
+
+A side that needs every place (`needsAll`) sends each unit to the nearest one, but picks its strategy with all of them, not only with those who go for the main one.
+
 Left alone are orders that say more than where to stand (to chase somebody, a second order for later, an attacker's turn to go), whoever stands on a place to keep, and, but for the danger to a place, whoever is still on the way to a post.
 
 `setAnswers(false)` turns this part off, for measuring. The computer against itself, with it and without: at First Bull Run the Confederates won 27 and 15 of 60, and Manassas Junction fell in 26 and 28; at Seven Pines the Confederates, who attack there, won 13 and 15 of 20.

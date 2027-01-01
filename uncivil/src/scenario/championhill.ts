@@ -80,14 +80,14 @@ export const CHAMPION_HILL: Scenario = {
     { id: 'u_jdstevenson', side: 'union', type: 'infantry', name: "Logan's 3rd Brigade (Stevenson)", leader: 'Brig. Gen. John D. Stevenson', x: 13, y: 0, order: { kind: 'defend', x: 7, y: 4, radius: 2, untilTurn: 7 } },
     { id: 'u_degolyer', side: 'union', type: 'artillery', name: "Logan's Guns (De Golyer)", leader: 'Capt. Samuel De Golyer', x: 15, y: 1 },
     // ---- Union: McClernand, on the Middle and Raymond Roads ----
-    { id: 'u_garrard', side: 'union', type: 'infantry', name: "Osterhaus's 1st Brigade (Garrard)", leader: 'Brig. Gen. Theophilus Garrard', x: 18, y: 8, order: { kind: 'defend', x: 15, y: 8, radius: 1, untilTurn: 9 } },
-    { id: 'u_lindsey', side: 'union', type: 'infantry', name: "Osterhaus's 2nd Brigade (Lindsey)", leader: 'Col. Daniel Lindsey', x: 19, y: 8, order: { kind: 'defend', x: 15, y: 7, radius: 1, untilTurn: 9 } },
-    { id: 'u_osterguns', side: 'union', type: 'artillery', name: "Osterhaus's Guns", leader: 'Capt. Charles Cooley', x: 20, y: 8, order: { kind: 'defend', x: 17, y: 8, radius: 1, untilTurn: 10 } },
-    { id: 'u_benton', side: 'union', type: 'infantry', name: "Carr's 1st Brigade (Benton)", leader: 'Brig. Gen. William Benton', x: 21, y: 8, order: { kind: 'defend', x: 18, y: 8, radius: 1, untilTurn: 10 } },
-    { id: 'u_lawler', side: 'union', type: 'infantry', name: "Carr's 2nd Brigade (Lawler)", leader: 'Brig. Gen. Michael Lawler', x: 21, y: 7, order: { kind: 'defend', x: 18, y: 7, radius: 1, untilTurn: 10 } },
-    { id: 'u_burbridge', side: 'union', type: 'infantry', name: "A. J. Smith's 1st Brigade (Burbridge)", leader: 'Brig. Gen. Stephen Burbridge', x: 19, y: 12, order: { kind: 'defend', x: 16, y: 12, radius: 1, untilTurn: 9 } },
-    { id: 'u_landram', side: 'union', type: 'infantry', name: "A. J. Smith's 2nd Brigade (Landram)", leader: 'Col. William Landram', x: 20, y: 12, order: { kind: 'defend', x: 17, y: 12, radius: 1, untilTurn: 9 } },
-    { id: 'u_ajguns', side: 'union', type: 'artillery', name: "A. J. Smith's Guns", leader: 'Capt. Ambrose Blount', x: 20, y: 11, order: { kind: 'defend', x: 17, y: 12, radius: 1, untilTurn: 10 } },
+    { id: 'u_garrard', side: 'union', type: 'infantry', name: "Osterhaus's 1st Brigade (Garrard)", leader: 'Brig. Gen. Theophilus Garrard', x: 18, y: 8, order: { kind: 'defend', x: 15, y: 8, radius: 1, untilTurn: 9, fixed: true } },
+    { id: 'u_lindsey', side: 'union', type: 'infantry', name: "Osterhaus's 2nd Brigade (Lindsey)", leader: 'Col. Daniel Lindsey', x: 19, y: 8, order: { kind: 'defend', x: 15, y: 7, radius: 1, untilTurn: 9, fixed: true } },
+    { id: 'u_osterguns', side: 'union', type: 'artillery', name: "Osterhaus's Guns", leader: 'Capt. Charles Cooley', x: 20, y: 8, order: { kind: 'defend', x: 17, y: 8, radius: 1, untilTurn: 10, fixed: true } },
+    { id: 'u_benton', side: 'union', type: 'infantry', name: "Carr's 1st Brigade (Benton)", leader: 'Brig. Gen. William Benton', x: 21, y: 8, order: { kind: 'defend', x: 18, y: 8, radius: 1, untilTurn: 10, fixed: true } },
+    { id: 'u_lawler', side: 'union', type: 'infantry', name: "Carr's 2nd Brigade (Lawler)", leader: 'Brig. Gen. Michael Lawler', x: 21, y: 7, order: { kind: 'defend', x: 18, y: 7, radius: 1, untilTurn: 10, fixed: true } },
+    { id: 'u_burbridge', side: 'union', type: 'infantry', name: "A. J. Smith's 1st Brigade (Burbridge)", leader: 'Brig. Gen. Stephen Burbridge', x: 19, y: 12, order: { kind: 'defend', x: 16, y: 12, radius: 1, untilTurn: 9, fixed: true } },
+    { id: 'u_landram', side: 'union', type: 'infantry', name: "A. J. Smith's 2nd Brigade (Landram)", leader: 'Col. William Landram', x: 20, y: 12, order: { kind: 'defend', x: 17, y: 12, radius: 1, untilTurn: 9, fixed: true } },
+    { id: 'u_ajguns', side: 'union', type: 'artillery', name: "A. J. Smith's Guns", leader: 'Capt. Ambrose Blount', x: 20, y: 11, order: { kind: 'defend', x: 17, y: 12, radius: 1, untilTurn: 10, fixed: true } },
 
     // ---- Confederate: Stevenson, on the hill and the left ----
     { id: 'c_sdlee', side: 'confederate', type: 'infantry', name: "S. D. Lee's Alabamians", leader: 'Brig. Gen. Stephen D. Lee', x: 9, y: 4, order: { kind: 'defend', x: 9, y: 4, radius: 0 } },
@@ -101,8 +101,8 @@ export const CHAMPION_HILL: Scenario = {
     { id: 'c_green', side: 'confederate', type: 'infantry', name: "Green's Arkansans", leader: 'Brig. Gen. Martin Green', x: 11, y: 9, order: { kind: 'defend', x: 11, y: 7, radius: 2 } },
     { id: 'c_bowenguns', side: 'confederate', type: 'artillery', name: "Bowen's Guns (Landis)", leader: 'Capt. John Landis', x: 10, y: 10, order: { kind: 'defend', x: 10, y: 8, radius: 1 } },
     // ---- Confederate: Loring, on the right ----
-    { id: 'c_featherston', side: 'confederate', type: 'infantry', name: "Featherston's Mississippians", leader: 'Brig. Gen. Winfield Featherston', x: 11, y: 11, order: { kind: 'defend', x: 11, y: 10, radius: 1, untilTurn: 10 } },
-    { id: 'c_buford', side: 'confederate', type: 'infantry', name: "Buford's Brigade", leader: 'Brig. Gen. Abraham Buford', x: 12, y: 11, order: { kind: 'defend', x: 11, y: 11, radius: 1, untilTurn: 10 } },
+    { id: 'c_featherston', side: 'confederate', type: 'infantry', name: "Featherston's Mississippians", leader: 'Brig. Gen. Winfield Featherston', x: 11, y: 11, order: { kind: 'defend', x: 11, y: 10, radius: 1, untilTurn: 10, fixed: true } },
+    { id: 'c_buford', side: 'confederate', type: 'infantry', name: "Buford's Brigade", leader: 'Brig. Gen. Abraham Buford', x: 12, y: 11, order: { kind: 'defend', x: 11, y: 11, radius: 1, untilTurn: 10, fixed: true } },
     { id: 'c_tilghman', side: 'confederate', type: 'infantry', name: "Tilghman's Mississippians", leader: 'Brig. Gen. Lloyd Tilghman', x: 12, y: 13, order: { kind: 'defend', x: 12, y: 12, radius: 1 } },
     { id: 'c_cowan', side: 'confederate', type: 'artillery', name: "Loring's Guns (Cowan)", leader: 'Capt. James Cowan', x: 10, y: 13, order: { kind: 'hold', radius: 0 } },
     { id: 'c_wadams', side: 'confederate', type: 'cavalry', name: "Wirt Adams's Cavalry", leader: 'Col. Wirt Adams', x: 14, y: 12, hp: 60, under: 'a single regiment', order: { kind: 'defend', x: 12, y: 10, radius: 3 } },
@@ -122,8 +122,8 @@ export const CHAMPION_HILL: Scenario = {
     {
       turn: 6, side: 'union',
       units: [
-        { id: 'u_gasmith', side: 'union', type: 'infantry', name: "Blair's 1st Brigade (Giles Smith)", leader: 'Col. Giles A. Smith', x: 21, y: 12, order: { kind: 'defend', x: 17, y: 11, radius: 1, untilTurn: 10 } },
-        { id: 'u_tksmith', side: 'union', type: 'infantry', name: "Blair's 2nd Brigade (Kilby Smith)", leader: 'Col. Thomas Kilby Smith', x: 21, y: 13, order: { kind: 'defend', x: 17, y: 13, radius: 1, untilTurn: 10 } },
+        { id: 'u_gasmith', side: 'union', type: 'infantry', name: "Blair's 1st Brigade (Giles Smith)", leader: 'Col. Giles A. Smith', x: 21, y: 12, order: { kind: 'defend', x: 17, y: 11, radius: 1, untilTurn: 10, fixed: true } },
+        { id: 'u_tksmith', side: 'union', type: 'infantry', name: "Blair's 2nd Brigade (Kilby Smith)", leader: 'Col. Thomas Kilby Smith', x: 21, y: 13, order: { kind: 'defend', x: 17, y: 13, radius: 1, untilTurn: 10, fixed: true } },
       ],
     },
   ],
@@ -282,7 +282,7 @@ export const CHAMPION_HILL: Scenario = {
   edge: {
     union: {
       text: "Because you won at Chancellorsville, nobody in the East asks for more men: General Thomas Ransom's brigade has caught up with General Grant already, near the Raymond Road.",
-      unit: { id: 'u_ransom', side: 'union', type: 'infantry', name: "McArthur's 2nd Brigade (Ransom)", leader: 'Brig. Gen. Thomas Ransom', x: 20, y: 10, order: { kind: 'defend', x: 17, y: 10, radius: 1, untilTurn: 9 } },
+      unit: { id: 'u_ransom', side: 'union', type: 'infantry', name: "McArthur's 2nd Brigade (Ransom)", leader: 'Brig. Gen. Thomas Ransom', x: 20, y: 10, order: { kind: 'defend', x: 17, y: 10, radius: 1, untilTurn: 9, fixed: true } },
     },
     confederate: {
       text: "Because you won at Chancellorsville, Richmond can look west: General Pemberton dares to take Colonel Thomas Waul's Texans out of the forts of Vicksburg.",

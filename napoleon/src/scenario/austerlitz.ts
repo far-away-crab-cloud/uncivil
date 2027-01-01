@@ -31,7 +31,9 @@ import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 const at = (s: GameState, id: string) => s.units.find((u) => u.id === id);
 const left = (s: GameState, sd: Side) => s.units.filter((u) => u.side === sd).reduce((a, u) => a + u.hp, 0) / s.fielded[sd];
 const holds = (s: GameState, id: string, side: Side) => s.objectives.some((o) => o.id === id && o.owner === side);
-const wait = (untilTurn: number, radius = 1): AIOrder => ({ kind: 'hold', radius, untilTurn });
+const wait = (untilTurn: number, radius = 1): Extract<AIOrder, { kind: 'hold' }> => ({ kind: 'hold', radius, untilTurn });
+/** A wait that is history itself, which no commander cuts short: Soult's men in the mist, and Kutuzov keeping the Fourth Column on the heights. */
+const wait3: AIOrder = { ...wait(3), fixed: true };
 const stay = (radius = 1): AIOrder => ({ kind: 'hold', radius });
 
 export const AUSTERLITZ: Scenario = {
@@ -112,12 +114,12 @@ export const AUSTERLITZ: Scenario = {
 
   units: [
     // ---- France: Soult's Fourth Corps. Saint-Hilaire and Vandamme are over the brook in the fog, as they were by seven ----
-    { id: 'f_morand', side: 'france', type: 'voltigeur', name: "Morand's Brigade", leader: 'Gen. Charles Morand', x: 8, y: 6, order: wait(3) },
-    { id: 'f_thiebault', side: 'france', type: 'fusilier', name: "Thiébault's Brigade", leader: 'Gen. Paul Thiébault', x: 7, y: 7, order: wait(3) },
-    { id: 'f_vare', side: 'france', type: 'fusilier', name: "Varé's Brigade", leader: 'Gen. Louis Varé', x: 8, y: 5, order: wait(3) },
-    { id: 'f_schiner', side: 'france', type: 'voltigeur', name: "Schiner's Brigade", leader: 'Gen. Joseph Schiner', x: 10, y: 4, order: wait(3) },
-    { id: 'f_ferey', side: 'france', type: 'fusilier', name: "Ferey's Brigade", leader: 'Gen. Claude Ferey', x: 9, y: 4, order: wait(3) },
-    { id: 'f_candras', side: 'france', type: 'fusilier', name: "Candras's Brigade", leader: 'Gen. Jacques Candras', x: 8, y: 4, order: wait(3) },
+    { id: 'f_morand', side: 'france', type: 'voltigeur', name: "Morand's Brigade", leader: 'Gen. Charles Morand', x: 8, y: 6, order: wait3 },
+    { id: 'f_thiebault', side: 'france', type: 'fusilier', name: "Thiébault's Brigade", leader: 'Gen. Paul Thiébault', x: 7, y: 7, order: wait3 },
+    { id: 'f_vare', side: 'france', type: 'fusilier', name: "Varé's Brigade", leader: 'Gen. Louis Varé', x: 8, y: 5, order: wait3 },
+    { id: 'f_schiner', side: 'france', type: 'voltigeur', name: "Schiner's Brigade", leader: 'Gen. Joseph Schiner', x: 10, y: 4, order: wait3 },
+    { id: 'f_ferey', side: 'france', type: 'fusilier', name: "Ferey's Brigade", leader: 'Gen. Claude Ferey', x: 9, y: 4, order: wait3 },
+    { id: 'f_candras', side: 'france', type: 'fusilier', name: "Candras's Brigade", leader: 'Gen. Jacques Candras', x: 8, y: 4, order: wait3 },
     { id: 'f_guns4', side: 'france', type: 'fieldgun', name: "Twelve-Pounders of Soult's Corps", leader: 'Gunners of the Fourth Corps', x: 6, y: 5, order: wait(4) },
     // Legrand has the whole brook from Kobelnitz to Telnitz
     { id: 'f_levasseur', side: 'france', type: 'fusilier', name: "Levasseur's Brigade", leader: 'Gen. Victor Levasseur', x: 5, y: 7, order: stay(2) },
@@ -159,11 +161,11 @@ export const AUSTERLITZ: Scenario = {
     { id: 'a_wimpfen', side: 'allies', type: 'fusilier', name: "Wimpfen's Brigade", leader: 'Lt. Gen. Ignaty Przhebishevsky', x: 9, y: 9 },
     { id: 'a_guns3', side: 'allies', type: 'fieldgun', name: 'Guns of the Third Column', leader: 'Gunners of the Third Column', x: 9, y: 10 },
     // ---- Allies: the fourth column, held up behind the village by the cavalry that crossed its road ----
-    { id: 'a_repninsky', side: 'allies', type: 'fusilier', name: "Repninsky's Brigade", leader: 'Gen. Sergei Repninsky', x: 11, y: 8, order: wait(3) },
-    { id: 'a_berg', side: 'allies', type: 'fusilier', name: "Berg's Brigade", leader: 'Gen. Grigory Berg', x: 12, y: 7, order: wait(3) },
-    { id: 'a_rottermund', side: 'allies', type: 'fusilier', people: 'austria', name: "Rottermund's Brigade", leader: 'Gen. Franz Rottermund', x: 12, y: 8, order: wait(3) },
-    { id: 'a_jurczek', side: 'allies', type: 'fusilier', people: 'austria', name: "Jurczek's Brigade", leader: 'Gen. Franz von Jurczek', x: 13, y: 7, order: wait(3) },
-    { id: 'a_guns4', side: 'allies', type: 'fieldgun', people: 'austria', name: 'Guns of the Fourth Column', leader: 'Gunners of the Fourth Column', x: 13, y: 8, order: wait(3) },
+    { id: 'a_repninsky', side: 'allies', type: 'fusilier', name: "Repninsky's Brigade", leader: 'Gen. Sergei Repninsky', x: 11, y: 8, order: wait3 },
+    { id: 'a_berg', side: 'allies', type: 'fusilier', name: "Berg's Brigade", leader: 'Gen. Grigory Berg', x: 12, y: 7, order: wait3 },
+    { id: 'a_rottermund', side: 'allies', type: 'fusilier', people: 'austria', name: "Rottermund's Brigade", leader: 'Gen. Franz Rottermund', x: 12, y: 8, order: wait3 },
+    { id: 'a_jurczek', side: 'allies', type: 'fusilier', people: 'austria', name: "Jurczek's Brigade", leader: 'Gen. Franz von Jurczek', x: 13, y: 7, order: wait3 },
+    { id: 'a_guns4', side: 'allies', type: 'fieldgun', people: 'austria', name: 'Guns of the Fourth Column', leader: 'Gunners of the Fourth Column', x: 13, y: 8, order: wait3 },
     // ---- Allies: Liechtenstein's cavalry, riding back to where it should have been ----
     { id: 'a_hohenlohe', side: 'allies', type: 'cuirassier', people: 'austria', name: "Hohenlohe's Cuirassiers", leader: 'Prince Friedrich of Hohenlohe', x: 13, y: 5, order: wait(5, 2) },
     { id: 'a_uhlans', side: 'allies', type: 'hussar', name: "Grand Duke Constantine's Uhlans", leader: 'Gen. Yegor Meller-Zakomelsky', x: 12, y: 4, order: wait(5, 2) },

@@ -186,7 +186,7 @@ function effectiveOrder(state: GameState, u: Unit): AIOrder {
   const as = design?.turn === state.turn ? design.tasks[u.id]?.as : undefined;
   if (order.kind === 'attack') {
     if (!as || !['strike', 'help', 'back', 'bait'].includes(as)) return order;
-  } else if (as === 'take' || as === 'flank' || (as === 'bait' && !calledTo(state, u)) || as === 'reserve') return { kind: 'attack' }; // taken from its post for the main attack
+  } else if (as === 'take' || as === 'flank' || as === 'fight' || (as === 'bait' && !calledTo(state, u)) || as === 'reserve') return { kind: 'attack' }; // taken from its post for the main attack
   const called = calledTo(state, u);
   return called ? { kind: 'defend', ...called } : order;
 }

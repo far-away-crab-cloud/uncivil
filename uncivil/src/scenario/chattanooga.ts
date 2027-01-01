@@ -86,18 +86,18 @@ export const CHATTANOOGA: Scenario = {
 
   units: [
     // ---- Union: Thomas's Army of the Cumberland ----
-    { id: 'u_beatty', side: 'union', type: 'infantry', name: '3rd Brigade (S. Beatty)', leader: 'Brig. Gen. Samuel Beatty', x: 8, y: 4, order: { kind: 'defend', x: 10, y: 4, radius: 2, untilTurn: 7 } },
-    { id: 'u_willich', side: 'union', type: 'infantry', name: '1st Brigade (Willich)', leader: 'Brig. Gen. August Willich', x: 8, y: 5, order: { kind: 'defend', x: 10, y: 5, radius: 2, untilTurn: 7 } },
-    { id: 'u_hazen', side: 'union', type: 'infantry', name: '2nd Brigade (Hazen)', leader: 'Brig. Gen. William Hazen', x: 8, y: 6, order: { kind: 'defend', x: 10, y: 6, radius: 2, untilTurn: 7 } },
-    { id: 'u_harker', side: 'union', type: 'infantry', name: '3rd Brigade (Harker)', leader: 'Col. Charles Harker', x: 8, y: 7, order: { kind: 'defend', x: 9, y: 7, radius: 2, untilTurn: 7 } },
-    { id: 'u_wagner', side: 'union', type: 'infantry', name: '2nd Brigade (Wagner)', leader: 'Brig. Gen. George Wagner', x: 7, y: 6, order: { kind: 'defend', x: 9, y: 8, radius: 2, untilTurn: 7 } },
-    { id: 'u_fsherman', side: 'union', type: 'infantry', name: '1st Brigade (F. Sherman)', leader: 'Col. Francis T. Sherman', x: 8, y: 8, order: { kind: 'defend', x: 9, y: 9, radius: 2, untilTurn: 7 } },
+    { id: 'u_beatty', side: 'union', type: 'infantry', name: '3rd Brigade (S. Beatty)', leader: 'Brig. Gen. Samuel Beatty', x: 8, y: 4, order: { kind: 'defend', x: 10, y: 4, radius: 2, untilTurn: 7, fixed: true } },
+    { id: 'u_willich', side: 'union', type: 'infantry', name: '1st Brigade (Willich)', leader: 'Brig. Gen. August Willich', x: 8, y: 5, order: { kind: 'defend', x: 10, y: 5, radius: 2, untilTurn: 7, fixed: true } },
+    { id: 'u_hazen', side: 'union', type: 'infantry', name: '2nd Brigade (Hazen)', leader: 'Brig. Gen. William Hazen', x: 8, y: 6, order: { kind: 'defend', x: 10, y: 6, radius: 2, untilTurn: 7, fixed: true } },
+    { id: 'u_harker', side: 'union', type: 'infantry', name: '3rd Brigade (Harker)', leader: 'Col. Charles Harker', x: 8, y: 7, order: { kind: 'defend', x: 9, y: 7, radius: 2, untilTurn: 7, fixed: true } },
+    { id: 'u_wagner', side: 'union', type: 'infantry', name: '2nd Brigade (Wagner)', leader: 'Brig. Gen. George Wagner', x: 7, y: 6, order: { kind: 'defend', x: 9, y: 8, radius: 2, untilTurn: 7, fixed: true } },
+    { id: 'u_fsherman', side: 'union', type: 'infantry', name: '1st Brigade (F. Sherman)', leader: 'Col. Francis T. Sherman', x: 8, y: 8, order: { kind: 'defend', x: 9, y: 9, radius: 2, untilTurn: 7, fixed: true } },
     { id: 'u_bridges', side: 'union', type: 'artillery', name: 'Orchard Knob Guns', leader: 'Capt. Lyman Bridges', x: 7, y: 5 },
     { id: 'u_buschbeck', side: 'union', type: 'infantry', name: 'Howard\'s Men (Buschbeck)', leader: 'Col. Adolphus Buschbeck', x: 9, y: 3 },
 
     // ---- Confederate: in the valley and on Lookout Mountain ----
     { id: 'c_pickets', side: 'confederate', type: 'infantry', name: 'Orchard Knob Pickets', leader: 'Lt. Col. William Butler', x: 10, y: 6, hp: 50, under: 'only a picket line', order: { kind: 'defend', x: 15, y: 6, radius: 1 } },
-    { id: 'c_walthall', side: 'confederate', type: 'infantry', name: "Walthall's Mississippians", leader: 'Brig. Gen. Edward Walthall', x: 2, y: 11, order: { kind: 'defend', x: 3, y: 11, radius: 1, untilTurn: 7 } },
+    { id: 'c_walthall', side: 'confederate', type: 'infantry', name: "Walthall's Mississippians", leader: 'Brig. Gen. Edward Walthall', x: 2, y: 11, order: { kind: 'defend', x: 3, y: 11, radius: 1, untilTurn: 7, fixed: true } },
     { id: 'c_moore', side: 'confederate', type: 'infantry', name: "Moore's Alabamians", leader: 'Brig. Gen. John C. Moore', x: 3, y: 12, order: { kind: 'defend', x: 4, y: 11, radius: 1, untilTurn: 8 } },
     { id: 'c_pettus', side: 'confederate', type: 'infantry', name: "Pettus's Alabamians", leader: 'Brig. Gen. Edmund Pettus', x: 4, y: 13, order: { kind: 'defend', x: 4, y: 12, radius: 1, untilTurn: 8 } },
     // ---- Confederate: on Missionary Ridge, from north to south ----
@@ -117,11 +117,11 @@ export const CHATTANOOGA: Scenario = {
     {
       turn: 2, side: 'union', from: 'west',
       units: [
-        { id: 'u_turchin', side: 'union', type: 'infantry', name: '1st Brigade (Turchin)', leader: 'Brig. Gen. John Turchin', x: 7, y: 4, order: { kind: 'defend', x: 9, y: 4, radius: 2, untilTurn: 7 } },
-        { id: 'u_vanderveer', side: 'union', type: 'infantry', name: '2nd Brigade (Van Derveer)', leader: 'Col. Ferdinand Van Derveer', x: 7, y: 3, order: { kind: 'defend', x: 9, y: 3, radius: 2, untilTurn: 7 } },
-        { id: 'u_phelps', side: 'union', type: 'infantry', name: '3rd Brigade (Phelps)', leader: 'Col. Edward Phelps', x: 6, y: 3, order: { kind: 'defend', x: 8, y: 3, radius: 2, untilTurn: 7 } },
-        { id: 'u_carlin', side: 'union', type: 'infantry', name: '1st Brigade (Carlin)', leader: 'Brig. Gen. William Carlin', x: 6, y: 4, order: { kind: 'defend', x: 9, y: 10, radius: 2, untilTurn: 7 } },
-        { id: 'u_stoughton', side: 'union', type: 'infantry', name: '2nd Brigade (Stoughton)', leader: 'Col. William Stoughton', x: 6, y: 5, order: { kind: 'defend', x: 10, y: 10, radius: 2, untilTurn: 7 } },
+        { id: 'u_turchin', side: 'union', type: 'infantry', name: '1st Brigade (Turchin)', leader: 'Brig. Gen. John Turchin', x: 7, y: 4, order: { kind: 'defend', x: 9, y: 4, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'u_vanderveer', side: 'union', type: 'infantry', name: '2nd Brigade (Van Derveer)', leader: 'Col. Ferdinand Van Derveer', x: 7, y: 3, order: { kind: 'defend', x: 9, y: 3, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'u_phelps', side: 'union', type: 'infantry', name: '3rd Brigade (Phelps)', leader: 'Col. Edward Phelps', x: 6, y: 3, order: { kind: 'defend', x: 8, y: 3, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'u_carlin', side: 'union', type: 'infantry', name: '1st Brigade (Carlin)', leader: 'Brig. Gen. William Carlin', x: 6, y: 4, order: { kind: 'defend', x: 9, y: 10, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'u_stoughton', side: 'union', type: 'infantry', name: '2nd Brigade (Stoughton)', leader: 'Col. William Stoughton', x: 6, y: 5, order: { kind: 'defend', x: 10, y: 10, radius: 2, untilTurn: 7, fixed: true } },
       ],
     },
     {
@@ -316,7 +316,7 @@ export const CHATTANOOGA: Scenario = {
   edge: {
     union: {
       text: 'You beat General Bragg at Chickamauga, so the army in Chattanooga is stronger: Colonel Friedrich Hecker\'s brigade joins the attack from the start.',
-      unit: { id: 'u_hecker', side: 'union', type: 'infantry', name: "Schurz's Brigade (Hecker)", leader: 'Col. Friedrich Hecker', x: 8, y: 3, order: { kind: 'defend', x: 10, y: 7, radius: 2, untilTurn: 7 } },
+      unit: { id: 'u_hecker', side: 'union', type: 'infantry', name: "Schurz's Brigade (Hecker)", leader: 'Col. Friedrich Hecker', x: 8, y: 3, order: { kind: 'defend', x: 10, y: 7, radius: 2, untilTurn: 7, fixed: true } },
     },
     confederate: {
       text: 'After your win at Chickamauga, General Bragg keeps more men here: General Bushrod Johnson\'s brigade does not leave for Knoxville with General Longstreet.',

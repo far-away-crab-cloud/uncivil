@@ -97,11 +97,11 @@ export const ANTIETAM: Scenario = {
     { id: 'u_campbell', side: 'union', type: 'artillery', name: 'Battery B, 4th U.S.', leader: 'Capt. Joseph Campbell', x: 7, y: 1 },
     { id: 'u_ambulance1', side: 'union', type: 'ambulance', name: "First Corps Ambulances", leader: 'Under Surg. Jonathan Letterman', x: 9, y: 0, order: { kind: 'hold', radius: 2 } },
     // ---- Union: Burnside's Ninth Corps, at the lower bridge ----
-    { id: 'u_nagle', side: 'union', type: 'infantry', name: '1st Brigade (Nagle)', leader: 'Brig. Gen. James Nagle', x: 16, y: 12, order: { kind: 'hold', radius: 1, untilTurn: 6 } },
-    { id: 'u_ferrero', side: 'union', type: 'infantry', name: '2nd Brigade (Ferrero)', leader: 'Col. Edward Ferrero', x: 17, y: 12, order: { kind: 'hold', radius: 1, untilTurn: 7 } },
-    { id: 'u_christ', side: 'union', type: 'infantry', name: '1st Brigade (Christ)', leader: 'Col. Benjamin Christ', x: 18, y: 12, order: { kind: 'hold', radius: 1, untilTurn: 8 } },
-    { id: 'u_fairchild', side: 'union', type: 'infantry', name: '1st Brigade (Fairchild)', leader: 'Col. Harrison Fairchild', x: 16, y: 13, order: { kind: 'hold', radius: 1, untilTurn: 7 } },
-    { id: 'u_harland', side: 'union', type: 'infantry', name: '2nd Brigade (Harland)', leader: 'Col. Edward Harland', x: 17, y: 13, order: { kind: 'hold', radius: 1, untilTurn: 7 } },
+    { id: 'u_nagle', side: 'union', type: 'infantry', name: '1st Brigade (Nagle)', leader: 'Brig. Gen. James Nagle', x: 16, y: 12, order: { kind: 'hold', radius: 1, untilTurn: 6, fixed: true } },
+    { id: 'u_ferrero', side: 'union', type: 'infantry', name: '2nd Brigade (Ferrero)', leader: 'Col. Edward Ferrero', x: 17, y: 12, order: { kind: 'hold', radius: 1, untilTurn: 7, fixed: true } },
+    { id: 'u_christ', side: 'union', type: 'infantry', name: '1st Brigade (Christ)', leader: 'Col. Benjamin Christ', x: 18, y: 12, order: { kind: 'hold', radius: 1, untilTurn: 8, fixed: true } },
+    { id: 'u_fairchild', side: 'union', type: 'infantry', name: '1st Brigade (Fairchild)', leader: 'Col. Harrison Fairchild', x: 16, y: 13, order: { kind: 'hold', radius: 1, untilTurn: 7, fixed: true } },
+    { id: 'u_harland', side: 'union', type: 'infantry', name: '2nd Brigade (Harland)', leader: 'Col. Edward Harland', x: 17, y: 13, order: { kind: 'hold', radius: 1, untilTurn: 7, fixed: true } },
     { id: 'u_benjamin', side: 'union', type: 'artillery', name: "Benjamin's Battery", leader: '1st Lt. Samuel Benjamin', x: 17, y: 11, order: { kind: 'defend', x: 16, y: 11, radius: 2, untilTurn: 9 } },
     // ---- Union: the center ----
     { id: 'u_taft', side: 'union', type: 'artillery', name: 'Heavy Guns (Taft)', leader: 'Capt. Elijah Taft', x: 18, y: 9, order: { kind: 'defend', x: 16, y: 9, radius: 1, untilTurn: 9 } },
