@@ -3,7 +3,7 @@ import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { CAPTURE_POINTS, PLUNGING, TERRAIN, UNIT_STATS } from '../engine/data';
-import { hitOf, isShooter, openHit, versusSaid, wholeHit } from '../engine/hits';
+import { hitOf, isShooter, openHit, versusSaid, wholeHit, shoots } from '../engine/hits';
 import { gainsHeight, isBoat } from '../engine/rules';
 import type { Scenario, Terrain, UnitType } from '../engine/types';
 import { battlesOf, fielded, sidesWith } from '../war/fielded';
@@ -58,7 +58,8 @@ function damageRange(attacker: UnitType, defender: UnitType): string {
   const far = isShooter(attacker);
   if (!openHit(attacker, defender, 0, { far })) return '–';
   // on open ground: fields, or the water for a ship
-  const stars = TERRAIN[isBoat({ type: defender }) ? 'water' : 'plain'].defense;
+  const { defense, shots } = TERRAIN[isBoat({ type: defender }) ? 'water' : 'plain'];
+  const stars = shots && !shoots(attacker, far) ? 0 : defense;
   const cover = (100 - Math.max(0, stars - (can(attacker, 'lobs') ? PLUNGING : 0)) * 10) / 100;
   const hit = (luck: number) => wholeHit(openHit(attacker, defender, luck, { far }) * cover);
   return `${hit(0)}-${hit(9)}%`;
@@ -376,7 +377,7 @@ export class UnitsScene extends Phaser.Scene {
         const skulls = info.trap ? skullsWidth(info.trap) + 3 : 0;
         const stars = put(x + cw - 70 - skulls, y, info.trap ? '-' : info.defense ? '★'.repeat(info.defense) : '–', big - 1, info.trap ? '#b01c10' : '#a0701a').setOrigin(1, 0.5);
         if (info.trap) c.add(drawSkulls(this, x + cw - 70 - skulls + 3, y, info.trap));
-        const name = put(x, y, info.label, big, can ? INK : FAINT).setOrigin(0, 0.5);
+        const name = put(x, y, info.shots ? `${info.label} (from shots)` : info.label, big, can ? INK : FAINT).setOrigin(0, 0.5);
         name.setScale(Math.min(1, (cw - 80 - stars.width - skulls) / name.width));
         put(x + cw, y, can ? String(cost) : 'no', big, can ? INK : FAINT, can ? 'bold' : '').setOrigin(1, 0.5);
       });

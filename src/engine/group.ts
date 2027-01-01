@@ -3,10 +3,9 @@
 
 import { strikes } from './approach';
 import { engage } from './attackMove';
-import { TERRAIN } from './data';
 import { isShooter } from './hits';
 import { marchPath, marchStop, routePath, stopsLeft, takesAt } from './march';
-import { attackRange, inBounds, key, manhattan, terrainAt, unitAt } from './rules';
+import { attackRange, groundAt, inBounds, key, manhattan, unitAt } from './rules';
 import type { UnitAction } from './actions';
 import { attackWorth, outlook } from './targets';
 import type { GameState, Point, Unit } from './types';
@@ -74,7 +73,7 @@ export function formation(state: GameState, units: Unit[], to: Point): Map<strin
     for (let y = want.y - ASIDE; y <= want.y + ASIDE; y++) {
       for (let x = want.x - ASIDE; x <= want.x + ASIDE; x++) {
         const p = { x, y };
-        if (!inBounds(state, x, y) || manhattan(p, want) > ASIDE || taken.has(key(x, y)) || !isFinite(TERRAIN[terrainAt(state, x, y)].cost[u.type])) continue;
+        if (!inBounds(state, x, y) || manhattan(p, want) > ASIDE || taken.has(key(x, y)) || !isFinite(groundAt(state, x, y).cost[u.type])) continue;
         const on = unitAt(state, x, y);
         if (!on || ids.has(on.id)) free.push(p);
       }

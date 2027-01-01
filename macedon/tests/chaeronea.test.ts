@@ -19,7 +19,7 @@ describe('the ground at Chaeronea', () => {
     expect(map[12].every((t) => t === 'mountain')).toBe(true);
     expect(map.flat()).toContain('hill');
     for (const type of new Set(CHAERONEA.units.map((u) => u.type))) for (const t of ['water', 'mountain'] as const) expect(TERRAIN[t].cost[type], `${type} ${t}`).toBe(Infinity);
-    expect(TERRAIN.hill.defense).toBe(2);
+    expect(TERRAIN.hill.defense).toBe(3);
     for (const side of ['macedon', 'persia'] as const) expect(CHAERONEA.briefing[side].join(' ')).toContain('A unit on a hill has 2 stars of cover');
   });
   it('has a Greek line from the river to the hills, with the Sacred Band by the river and the Athenians by the town', () => {

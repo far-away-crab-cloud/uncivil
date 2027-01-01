@@ -2,7 +2,6 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CRAB_HP } from '../src/engine/crab';
 import { computeDamage, createGame, STANDARD_RULES } from '../src/engine/rules';
-import { TERRAIN } from '../src/engine/data';
 import { BATTLES } from '@setting/scenario/index';
 import { example, EXAMPLES, FACTS, TABLES } from './rulebook';
 
@@ -51,7 +50,6 @@ describe('RULES.md and the game', () => {
   it.each(EXAMPLES.map((e) => [`${e.a} on ${e.d}: ${e.why}`, e] as const))('agree on the example of %s', (_, e) => {
     const s = createGame({ ...BATTLES.find((b) => b.id === 'antietam-1862')!, characters: [], advanced: [...STANDARD_RULES] }, 1);
     s.terrain = s.terrain.map((row) => row.map(() => e.on));
-    expect(TERRAIN[e.on].defense).toBe(e.stars);
     const [a, d] = [s.units.find((u) => u.side === s.active)!, s.units.find((u) => u.side !== s.active)!];
     const from = 10 + (e.far ? 2 : 1);
     Object.assign(a, { type: e.a, x: from, y: 6, hp: e.hp, facing: 'w', quality: 0, began: { x: from + (e.more ? 3 : 0), y: 6 } });

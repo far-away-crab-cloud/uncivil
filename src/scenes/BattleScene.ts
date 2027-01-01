@@ -15,7 +15,7 @@ import { planHolds, planOf } from '../engine/plans';
 import { hasHistory, historicalEnding, historicalMove, historicalTime, inPersonWith, nextHistoricalAction, type HistoricalMove } from '../engine/history';
 import { wholeOf, MINE_CHANCE, MINE_DAMAGE, TERRAIN, trapped, UNIT_STATS } from '../engine/data';
 import { hitOf } from '../engine/hits';
-import { closing, hasPrize, namesOf,
+import { groundAt, closing, hasPrize, namesOf,
   holdsAll,
   attackRange,
   blockedShots,
@@ -5964,7 +5964,7 @@ export class BattleScene extends Phaser.Scene {
     else if (plan) out.push(`${this.selected!.name}: ${plan.legs.length - 1 === 1 ? 'one more turn' : `${plan.legs.length - 1} more turns`} to march here, arriving on turn ${this.state.turn + plan.legs.length - 1}.`, '');
     if (h && !crab) {
       const t = terrainAt(this.state, h.x, h.y);
-      const info = TERRAIN[t];
+      const info = groundAt(this.state, h.x, h.y);
       const obj = this.state.objectives.find((o) => o.x === h.x && o.y === h.y);
       const { contest, annihilation } = this.state.scenario;
       const fought = contest && !annihilation && contest.x === h.x && contest.y === h.y ? contest.name.replace(/^the /, 'The ') : undefined;
@@ -5977,7 +5977,7 @@ export class BattleScene extends Phaser.Scene {
       } else {
         // rifle pits are named after the ground they are dug in, with the star they add
         const stars = coverAt(this.state, h.x, h.y);
-        out.push(`${name}${stars > info.defense ? ', rifle pits' : ''}  ${'★'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}`);
+        out.push(`${name}${stars > info.defense ? ', rifle pits' : ''}  ${'★'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}${info.shots ? (stars > info.defense ? (focus ? '' : ', 1 of them for shots only') : focus ? ' (shots)' : ' against shots only') : ''}`);
       }
       if (obj && !focus && obj.owner !== obj.capturedBy) out.push(`Capture points  ${obj.capturePoints} of ${wholeOf(obj)}`);
       if (t === 'wall' && wallFull(this.state, h)) out.push(`Wall strength  ${wallLeft(this.state, h)} of ${wallFull(this.state, h)}`);

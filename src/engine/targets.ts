@@ -8,10 +8,10 @@ import { inPersonWith } from './history';
 import { mannerIn } from './manner';
 import { believed } from './belief';
 import { moveOf } from './bonus';
-import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
+import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import { getDifficulty } from './difficulty';
 import { givesTo, moraleForecast } from './morale';
-import { attackRange, canCounter, computeDamage, fights, hasFallen, isVital, nearlyAway, shareLeft, shielded, hasPrize, forecast, inCannonade, key, manhattan, neighbors, onTarget, strayTiles, stunChance, targetsFrom, terrainAt, unitAt, type Forecast } from './rules';
+import { attackRange, canCounter, computeDamage, fights, type Forecast, forecast, groundAt, hasFallen, hasPrize, inCannonade, isVital, key, manhattan, nearlyAway, neighbors, onTarget, shareLeft, shielded, strayTiles, stunChance, targetsFrom, unitAt } from './rules';
 import type { GameState, Objective, Point, Side, Unit } from './types';
 import { otherSide } from './sides';
 import { isShooter } from './hits';
@@ -60,7 +60,7 @@ export function strikes(state: GameState, u: Unit): Set<string> {
   const open: Point[] = [{ x: u.x, y: u.y }];
   for (const p of open) {
     for (const n of neighbors(state, p.x, p.y)) {
-      const c = cost.get(key(p.x, p.y))! + TERRAIN[terrainAt(state, n.x, n.y)].cost[u.type];
+      const c = cost.get(key(p.x, p.y))! + groundAt(state, n.x, n.y).cost[u.type];
       if (c > move || c >= (cost.get(key(n.x, n.y)) ?? Infinity)) continue;
       cost.set(key(n.x, n.y), c);
       open.push(n);

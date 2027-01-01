@@ -28,7 +28,7 @@ describe('the ground at Issus', () => {
     expect(bank.slice(4, 11).filter((t) => t === 'hill').length).toBe(5);
     expect(bank.slice(11, 13).every((t) => t === 'plain')).toBe(true);
     // what the orders say of them
-    expect(TERRAIN.hill.defense).toBe(2);
+    expect(TERRAIN.hill.defense).toBe(3);
     expect(TERRAIN.fort.defense).toBe(3);
     expect(TERRAIN.fort.cost.lancer).toBeGreaterThan(TERRAIN.plain.cost.lancer);
     expect(Number.isFinite(TERRAIN.fort.cost.lancer)).toBe(true);

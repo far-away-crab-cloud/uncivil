@@ -2,6 +2,7 @@
 // The rules (src/engine) ask for what a kind can do, never for a kind by its name.
 
 import type { TerrainInfo, UnitStats } from '@core/engine/data';
+import { type Before, type Gait, groundOf, type Look } from '@core/engine/ground';
 import type { Hit } from '@core/engine/hits';
 import type { Terrain } from '@core/engine/types';
 
@@ -398,46 +399,66 @@ export const HITS: Record<UnitType, Hit> = {
 export const HITS_SINCE = 52;
 
 const I = Infinity;
-/** What a tile costs men on foot, horses, chariots (and siege engines) and elephants; then ships, and the men of a city's wall, who go where men on foot do unless it says otherwise. */
-const cost = (foot: number, horse: number, wheels: number, elephant: number, ship = I, onWall = foot): Record<UnitType, number> => ({ galley: ship, ramship: ship, transport: ship, garrison: onWall, engine: wheels, legion: foot, cohort: foot, triarii: foot, warband: foot, slinger: foot, trooper: foot, pike: foot, guard: foot, hoplite: foot, levy: foot, javelin: foot, archer: foot, lancer: horse, hero: horse, lighthorse: horse, horsearcher: horse, chariot: wheels, bowchariot: wheels, elephant });
-const NONE = cost(I, I, I, I);
 
-// (the engine lists every kind of ground it knows; the ones this war has no use for cost what the nearest of its own does)
-export const TERRAIN: Record<Terrain, TerrainInfo> = {
-  plain: { label: 'Plain', defense: 0, cost: cost(1, 1, 1, 1) },
-  road: { label: 'Road', defense: 0, cost: cost(1, 1, 1, 1) },
-  rail: { label: 'Track', defense: 0, cost: cost(1, 1, 1, 1) },
-  woods: { label: 'Woods', burns: 'burnt', defense: 2, cost: cost(1, 2, I, 2) },
-  hill: { label: 'Hill', defense: 2, cost: cost(2, 2, 3, 2) },
-  river: { label: 'Stream', defense: 0, cost: NONE },
-  water: { label: 'Deep water', defense: 0, cost: cost(I, I, I, I, 1, I) },
-  mines: { label: 'Deep water', defense: 0, cost: NONE },
-  chain: { label: 'Deep water', defense: 0, cost: NONE },
-  ford: { label: 'Ford', defense: 0, cost: cost(2, 2, 3, 2) },
-  bridge: { label: 'Bridge', defense: 0, cost: cost(1, 1, 1, 1) },
-  house: { label: 'Farm', burns: 'ruins', defense: 2, steadies: 1, cost: cost(1, 1, 2, 1) },
-  town: { label: 'Village', burns: 'ruins', defense: 3, steadies: 1, cost: cost(1, 1, 2, 1) },
-  lane: { label: 'Sunken road', defense: 3, cost: cost(1, 1, 2, 1) },
-  fort: { label: 'Wall', defense: 3, cost: cost(1, 2, I, I) },
-  works: { label: 'Camp wall', note: 'The ditch and the stakes around a camp.', defense: 3, steadies: 1, cost: cost(1, 2, I, 2) },
-  crater: { label: 'Pit', trap: 3, defense: 0, cost: cost(3, I, I, I) },
-  ditch: { label: 'Ditch', trap: 3, defense: 0, cost: cost(2, I, I, I) },
-  corn: { label: 'Standing grain', defense: 1, cost: cost(1, 1, 2, 1) },
-  stubble: { label: 'Trampled grain', defense: 0, cost: cost(1, 1, 1, 1) },
-  burnt: { label: 'Burnt woods', defense: 0, cost: cost(1, 1, 2, 1) },
-  ruins: { label: 'Ruins', defense: 0, cost: cost(1, 1, 2, 1) },
+/** What each kind of ground is called in this war, and what there is to say about it. What it does is the same in all of them (src/engine/ground.ts). */
+export const LOOKS: Record<Terrain, Look> = {
+  plain: { label: 'Plain' },
+  road: { label: 'Road' },
+  rail: { label: 'Track' },
+  woods: { label: 'Woods' },
+  hill: { label: 'Hill' },
+  river: { label: 'Stream' },
+  water: { label: 'Deep water' },
+  mines: { label: 'Deep water' },
+  chain: { label: 'Deep water' },
+  ford: { label: 'Ford' },
+  bridge: { label: 'Bridge' },
+  house: { label: 'Farm' },
+  town: { label: 'Village' },
+  lane: { label: 'Sunken road' },
+  fort: { label: 'Wall' },
+  works: { label: 'Camp wall', note: 'The ditch and the stakes around a camp.' },
+  crater: { label: 'Pit' },
+  ditch: { label: 'Ditch' },
+  corn: { label: 'Standing grain' },
+  stubble: { label: 'Trampled grain' },
+  burnt: { label: 'Burnt woods' },
+  ruins: { label: 'Ruins' },
   // Curtius has Darius sow the ground with iron spikes against the cavalry; Arrian does not
-  spikes: { label: 'Iron spikes', trap: 2, note: 'Spikes sown in the ground against horses. Men on foot pick their way through slowly, and are hit 20% harder from outside. Horses, chariots and elephants cannot cross.', defense: 0, cost: cost(2, I, I, I) },
-  wire: { label: 'Stakes', trap: 1, defense: 0, cost: cost(2, I, I, I) },
-  mud: { label: 'Soft ground', defense: 0, cost: cost(2, 3, I, 3) },
-  rock: { label: 'Cliff', note: 'Rock too steep to climb. Nobody can cross it, but units can fire over it.', defense: 0, cost: NONE },
-  mountain: { label: 'Mountain', note: 'Nobody can cross it or fire over it.', defense: 0, cost: NONE },
-  boulders: { label: 'Boulders', note: 'Only units on foot can climb in among them.', defense: 2, cost: cost(2, I, I, I) },
-  ravine: { label: 'Ravine', note: 'Only units on foot can climb down into it and out again.', defense: 1, cost: cost(2, I, I, I) },
-  swamp: { label: 'Swamp', note: 'Units on foot wade through it slowly, without cover. Nobody else can cross.', defense: 0, cost: cost(3, I, I, I) },
-  wall: { label: 'City wall', note: 'Only the wall guards of the city can stand on it. Rams batter it down, a tile at a time.', defense: 3, steadies: 1, cost: cost(I, I, I, I, I, 1) },
-  breach: { label: 'Breach', note: 'A wall battered down to a slope of rubble. Men on foot can climb it. Horses, chariots and engines cannot.', defense: 1, cost: cost(2, I, I, I) },
-  objective: { label: 'Objective', defense: 0, cost: cost(1, 1, 1, 1) },
+  spikes: { label: 'Iron spikes', note: 'Spikes sown in the ground against horses. Men on foot pick their way through slowly, and are hit 20% harder from outside. Horses, chariots and elephants cannot cross.' },
+  wire: { label: 'Stakes' },
+  mud: { label: 'Soft ground' },
+  rock: { label: 'Cliff', note: 'Rock too steep to climb. Nobody can cross it, but units can fire over it.' },
+  mountain: { label: 'Mountain', note: 'Nobody can cross it or fire over it.' },
+  boulders: { label: 'Boulders', note: 'Only units on foot can climb in among them.' },
+  ravine: { label: 'Ravine', note: 'Only units on foot can climb down into it and out again.' },
+  swamp: { label: 'Swamp', note: 'Units on foot wade through it slowly, without cover. Nobody else can cross.' },
+  wall: { label: 'City wall', note: 'Only the wall guards of the city can stand on it. Rams batter it down, a tile at a time.' },
+  breach: { label: 'Breach', note: 'A wall battered down to a slope of rubble. Men on foot can climb it. Horses, chariots and engines cannot.' },
+  objective: { label: 'Objective' },
+};
+
+/** How each kind of unit gets about. */
+export const GAITS: Record<UnitType, Gait> = {
+  pike: 'foot', guard: 'foot', hoplite: 'foot', levy: 'foot', lancer: 'horses', trooper: 'foot',
+  lighthorse: 'horses', horsearcher: 'horses', javelin: 'foot', archer: 'foot', chariot: 'engines', bowchariot: 'engines',
+  elephant: 'horses', galley: 'ships', ramship: 'ships', transport: 'ships', garrison: 'wallguards', engine: 'engines',
+  legion: 'foot', cohort: 'foot', triarii: 'foot', warband: 'foot', slinger: 'foot', hero: 'horses',
+};
+
+export const TERRAIN: Record<Terrain, TerrainInfo> = groundOf(LOOKS, GAITS);
+/** What was different here before 2.96.0, for the replays from then. */
+export const GROUND_BEFORE: Before = {
+  plain: { defense: 0 },
+  hill: { defense: 2 },
+  mines: { cost: { galley: I, ramship: I, transport: I } },
+  chain: { cost: { galley: I, ramship: I, transport: I } },
+  fort: { cost: { elephant: I } },
+  works: { steadies: 1 },
+  corn: { defense: 1, cost: { lancer: 1, lighthorse: 1, horsearcher: 1, elephant: 1, hero: 1 } },
+  boulders: { defense: 2 },
+  ravine: { defense: 1 },
+  objective: { defense: 0 },
 };
 
 /** Attacks a unit can make before it runs out. Nobody runs out in this war: the Ammunition rule is not in it. */

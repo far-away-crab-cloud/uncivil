@@ -5,6 +5,7 @@
 // The numbers are this game's judgment, on the scale of the Crusades (crusades/src/units.ts): men on foot move 4 tiles and horses 6.
 
 import type { TerrainInfo, UnitStats } from '@core/engine/data';
+import { type Before, type Gait, groundOf, type Look } from '@core/engine/ground';
 import type { Hit } from '@core/engine/hits';
 import type { Terrain } from '@core/engine/types';
 
@@ -66,46 +67,61 @@ export const HITS: Record<UnitType, Hit> = {
   umajirushi: { class: 'foot', damage: 14, armor: 3, toughness: 3 },
 };
 
-const I = Infinity;
-/** What a tile costs men on foot, and horses. */
-const cost = (foot: number, horse: number): Record<UnitType, number> => ({ yari: foot, yumi: foot, teppo: foot, samurai: foot, kiba: horse, hatamoto: foot, umajirushi: foot });
-const NONE = cost(I, I);
+/** What each kind of ground is called in this war, and what there is to say about it. What it does is the same in all of them (src/engine/ground.ts). */
+export const LOOKS: Record<Terrain, Look> = {
+  plain: { label: 'Grass' },
+  road: { label: 'Road' },
+  rail: { label: 'Track' },
+  woods: { label: 'Pine woods' },
+  hill: { label: 'Hill' },
+  river: { label: 'River' },
+  water: { label: 'Sea' },
+  mines: { label: 'Sea' },
+  chain: { label: 'Sea' },
+  ford: { label: 'Ford' },
+  bridge: { label: 'Bridge' },
+  house: { label: 'Farm' },
+  town: { label: 'Village' },
+  lane: { label: 'Sunken road' },
+  fort: { label: 'Palisade' },
+  works: { label: 'Earth bank' },
+  crater: { label: 'Pit' },
+  ditch: { label: 'Ditch' },
+  corn: { label: 'Bamboo', note: 'Stems as thick as an arm, and close together.' },
+  stubble: { label: 'Cut bamboo' },
+  burnt: { label: 'Burnt woods' },
+  ruins: { label: 'Ruins' },
+  spikes: { label: 'Caltrops' },
+  wire: { label: 'Horse fence', note: 'Posts and rails tied together with rope. No horse can cross it.' },
+  mud: { label: 'Rice paddy', paddy: true, note: 'A field under water, in early summer. Everybody wades, and horses hate it.' },
+  rock: { label: 'Cliff', note: 'Rock too steep to climb. Nobody can cross it, but units can shoot over it.' },
+  mountain: { label: 'Mountain', note: 'Nobody can cross it or shoot over it.' },
+  boulders: { label: 'Boulders', note: 'Only units on foot can climb in among them.' },
+  ravine: { label: 'Ravine', note: 'Only units on foot can climb down into it and out again.' },
+  swamp: { label: 'Bog', note: 'Units on foot wade through it slowly, without cover. Horses cannot cross.' },
+  wall: { label: 'Castle wall' },
+  breach: { label: 'Breach' },
+  objective: { label: 'Objective' },
+};
 
-// (the engine lists every kind of ground it knows; the ones this war has no use for cost what the nearest of its own does)
-export const TERRAIN: Record<Terrain, TerrainInfo> = {
-  plain: { label: 'Grass', defense: 0, cost: cost(1, 1) },
-  road: { label: 'Road', defense: 0, cost: cost(1, 1) },
-  rail: { label: 'Track', defense: 0, cost: cost(1, 1) },
-  woods: { label: 'Pine woods', burns: 'burnt', defense: 2, cost: cost(1, 3) },
-  hill: { label: 'Hill', defense: 2, cost: cost(2, 2) },
-  river: { label: 'River', defense: 0, cost: NONE },
-  water: { label: 'Sea', defense: 0, cost: NONE },
-  mines: { label: 'Sea', defense: 0, cost: NONE },
-  chain: { label: 'Sea', defense: 0, cost: NONE },
-  ford: { label: 'Ford', defense: 0, cost: cost(2, 2) },
-  bridge: { label: 'Bridge', defense: 0, cost: cost(1, 1) },
-  house: { label: 'Farm', burns: 'ruins', defense: 2, steadies: 1, cost: cost(1, 1) },
-  town: { label: 'Village', burns: 'ruins', defense: 2, steadies: 1, cost: cost(1, 1) },
-  lane: { label: 'Sunken road', defense: 3, cost: cost(1, 1) },
-  fort: { label: 'Palisade', defense: 3, cost: cost(1, 2) },
-  works: { label: 'Earth bank', defense: 3, steadies: 1, cost: cost(1, 2) },
-  crater: { label: 'Pit', trap: 3, defense: 0, cost: cost(3, I) },
-  ditch: { label: 'Ditch', trap: 3, defense: 0, cost: cost(2, I) },
-  corn: { label: 'Bamboo', note: 'Stems as thick as an arm, and close together.', defense: 1, cost: cost(1, 3) },
-  stubble: { label: 'Cut bamboo', defense: 0, cost: cost(1, 1) },
-  burnt: { label: 'Burnt woods', defense: 0, cost: cost(1, 1) },
-  ruins: { label: 'Ruins', defense: 0, cost: cost(1, 1) },
-  spikes: { label: 'Caltrops', trap: 2, defense: 0, cost: cost(2, I) },
-  wire: { label: 'Horse fence', trap: 1, note: 'Posts and rails tied together with rope. No horse can cross it.', defense: 0, cost: cost(2, I) },
-  mud: { label: 'Rice paddy', paddy: true, note: 'A field under water, in early summer. Everybody wades, and horses hate it.', defense: 0, cost: cost(2, 3) },
-  rock: { label: 'Cliff', note: 'Rock too steep to climb. Nobody can cross it, but units can shoot over it.', defense: 0, cost: NONE },
-  mountain: { label: 'Mountain', note: 'Nobody can cross it or shoot over it.', defense: 0, cost: NONE },
-  boulders: { label: 'Boulders', note: 'Only units on foot can climb in among them.', defense: 2, cost: cost(2, I) },
-  ravine: { label: 'Ravine', note: 'Only units on foot can climb down into it and out again.', defense: 1, cost: cost(2, I) },
-  swamp: { label: 'Bog', note: 'Units on foot wade through it slowly, without cover. Horses cannot cross.', defense: 0, cost: cost(3, I) },
-  wall: { label: 'Castle wall', defense: 3, steadies: 1, cost: NONE },
-  breach: { label: 'Breach', defense: 1, cost: cost(2, I) },
-  objective: { label: 'Objective', defense: 2, cost: cost(1, 1) },
+/** How each kind of unit gets about. */
+export const GAITS: Record<UnitType, Gait> = {
+  yari: 'foot', yumi: 'foot', teppo: 'foot', samurai: 'foot', kiba: 'horses', hatamoto: 'foot',
+  umajirushi: 'foot',
+};
+
+export const TERRAIN: Record<Terrain, TerrainInfo> = groundOf(LOOKS, GAITS);
+/** What was different here before 2.96.0, for the replays from then. */
+export const GROUND_BEFORE: Before = {
+  plain: { defense: 0 },
+  woods: { cost: { kiba: 3 } },
+  hill: { defense: 2 },
+  town: { defense: 2 },
+  works: { steadies: 1 },
+  corn: { defense: 1, cost: { kiba: 3 } },
+  boulders: { defense: 2 },
+  ravine: { defense: 1 },
+  objective: { defense: 2 },
 };
 
 /** Attacks a unit can make before it runs out. Nobody runs out in this war. */

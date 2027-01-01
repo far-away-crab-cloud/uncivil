@@ -3,8 +3,7 @@
 // blocked, or the player gives it other orders. It takes no notice of the enemy: an attack move does (attackMove.ts).
 
 import { moveOf } from './bonus';
-import { TERRAIN } from './data';
-import { canCapture, fights, key, manhattan, neighbors, reachableTiles, stepCost, terrainAt, unitAt } from './rules';
+import { canCapture, fights, groundAt, key, manhattan, neighbors, reachableTiles, stepCost, unitAt } from './rules';
 import type { GameState, Point, Unit } from './types';
 
 /**
@@ -13,7 +12,7 @@ import type { GameState, Point, Unit } from './types';
  * Zones of control are left to each turn's own move.
  */
 export function marchPath(state: GameState, unit: Unit, to: Point): Point[] | null {
-  const cost = (p: Point) => TERRAIN[terrainAt(state, p.x, p.y)].cost[unit.type];
+  const cost = (p: Point) => groundAt(state, p.x, p.y).cost[unit.type];
   if (!isFinite(cost(to))) return null;
   const best = new Map<string, { c: number; prev: string | null; p: Point }>([[key(unit.x, unit.y), { c: 0, prev: null, p: { x: unit.x, y: unit.y } }]]);
   const frontier: { k: string; c: number }[] = [{ k: key(unit.x, unit.y), c: 0 }];

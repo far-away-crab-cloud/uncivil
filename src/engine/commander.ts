@@ -18,7 +18,7 @@ import { crabAlive } from './crab';
 import { isShooter } from './hits';
 import { can } from './kinds';
 import { mannerIn, TRAITS, USUAL, type Way } from './manner';
-import { CAPTURE_HELP, isUnready, isVital, comingArrivals, coverAt, dugIn, fights, hasFallen, holdsAll, isBoat, key, manhattan, previewArrival } from './rules';
+import { CAPTURE_HELP, isUnready, isVital, comingArrivals, coverClose, dugIn, fights, hasFallen, holdsAll, isBoat, key, manhattan, previewArrival } from './rules';
 import { otherSide } from './sides';
 import { giveWay } from './tenacity';
 import { guess } from './hunch';
@@ -203,7 +203,7 @@ function holdersOf(state: GameState, side: Side, o: Objective, turnsTo: (u: Unit
   let n = 0;
   for (const e of state.units) {
     if (e.side === side || !fights(e) || e.routed) continue;
-    if (manhattan(e, o) <= AROUND) n += strengthOf(e) * (1 + COVER * coverAt(state, e.x, e.y));
+    if (manhattan(e, o) <= AROUND) n += strengthOf(e) * (1 + COVER * coverClose(state, e.x, e.y));
     else if (inLine(e) && turnsTo(e, o) <= within) n += strengthOf(e) / 2;
   }
   return n;
@@ -322,7 +322,7 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   const shortAt = (at: Point): number => {
     const coming = bound.filter((b) => manhattan(b.at, at) <= AROUND).map((b) => b.e);
     const there = units.filter((u) => u.side === side && fights(u) && !u.routed && manhattan(u, at) <= AROUND && !free.some((p) => p.u === u));
-    return sum(coming) - there.reduce((n, u) => n + strengthOf(u) * (1 + COVER * coverAt(state, u.x, u.y)), 0);
+    return sum(coming) - there.reduce((n, u) => n + strengthOf(u) * (1 + COVER * coverClose(state, u.x, u.y)), 0);
   };
   if (free.length) {
     const keep = places.map((o) => ({ at: o as Point, id: o.id, short: shortAt(o) }));
@@ -349,7 +349,7 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   }
   // an enemy who stands alone in the open, where enough of them can get at him at once and leave nothing behind for anybody else
   const { odds } = mannerOf(state, side);
-  const alone = foes.filter((e) => inLine(e) && coverAt(state, e.x, e.y) <= 1 && !foes.some((f) => f !== e && inLine(f) && manhattan(f, e) <= ALONE));
+  const alone = foes.filter((e) => inLine(e) && !coverClose(state, e.x, e.y) && !foes.some((f) => f !== e && inLine(f) && manhattan(f, e) <= ALONE));
   for (const e of alone.sort((a, b) => strengthOf(a) - strengthOf(b) || (a.id < b.id ? -1 : 1))) {
     // (who has gone already, for this one or another, is no longer there for a place)
     const able: typeof posted = [];

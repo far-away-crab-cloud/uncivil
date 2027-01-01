@@ -298,7 +298,7 @@ describe('The commander of an army that has nothing to take', () => {
 describe('How a general leads', () => {
   it('sets whether the army waits: one who wants more men for it waits where another goes in', () => {
     const led = (chief: string) => {
-      const s = battle(24, [u('a', US, 8, 2), u('b', US, 8, 4), u('c', US, 0, 3), guard('g1', 14, 3)], { objectives: [goal('hill', 14, 3)], chief: { [US]: chief } });
+      const s = battle(24, [u('a', US, 8, 2), { ...u('b', US, 8, 4), hp: 70 }, u('c', US, 0, 3), guard('g1', 14, 3)], { objectives: [goal('hill', 14, 3)], chief: { [US]: chief } });
       return design(s).go;
     };
     expect([led('hood'), led('mcclellan')]).toEqual([true, false]);

@@ -52,11 +52,12 @@ describe('a battle', () => {
     }
   });
 
-  it('is fought on the ground of its era', () => {
+  it('is fought on the same ground as any other, under the names of its era', () => {
     createGame(battle('gaugamela-331bc'), 1);
-    const ancient = TERRAIN.ravine.defense;
+    const ancient = TERRAIN.mud;
     createGame(battle('bull-run-1861'), 1);
-    expect([ancient, TERRAIN.ravine.defense]).toEqual([1, 2]);
+    expect([ancient.label, TERRAIN.mud.label]).toEqual(['Soft ground', 'Deep mud']);
+    expect({ ...ancient, label: '' }).toEqual({ ...TERRAIN.mud, label: '' });
   });
 
   it.each(['gaugamela-331bc', 'montgisard-1177', 'hattin-1187', 'jerusalem-1187', 'acre-1189', 'arsuf-1191', 'jaffa-1192', 'rivoli-1797', 'pyramids-1798', 'marengo-1800', 'friedland-1807', 'borodino-1812', 'waterloo-1815', 'austerlitz-1805', 'bull-run-1861', 'zama-202bc'])('%s is played by the computer for two turns, after one of another era', (id) => {

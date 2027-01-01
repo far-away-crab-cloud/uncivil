@@ -2,8 +2,7 @@
 // says how it goes and with which numbers: it is changed there first.
 
 import { inLine, sum } from './commander';
-import { TERRAIN } from './data';
-import { hasFallen, manhattan, terrainAt } from './rules';
+import { groundAt, hasFallen, manhattan } from './rules';
 import type { Design, GameState, Point, Side, Unit } from './types';
 
 /** Breaking out, in numbers. */
@@ -40,7 +39,7 @@ export function shutIn(state: GameState, side: Side): { those: Unit[]; ring: Uni
         if (x < 0 || y < 0 || x >= width || y >= height || here.has(at(x, y))) continue;
         const e = his.get(at(x, y));
         if (e) ring.add(e);
-        if (e || !isFinite(TERRAIN[terrainAt(state, x, y)].cost[first.type])) continue;
+        if (e || !isFinite(groundAt(state, x, y).cost[first.type])) continue;
         here.add(at(x, y));
         todo.push({ x, y });
       }

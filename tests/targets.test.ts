@@ -69,17 +69,17 @@ it('does the same in a battle that was put away and taken out again', () => {
   expect(nextAIAction(structuredClone(s))).toEqual(nextAIAction(s));
 });
 
-it('leaves the bait alone on Normal, and takes it on Easy', () => {
-  const takes = (d: Difficulty) => {
-    // a unit that is hardly hurt in front of a whole line, and one brigade that holds its ground, with nobody to help it
-    const s = field(open(11, 7), [
-      { ...u('a', 'union', 1, 3), order: { kind: 'hold', radius: 4 } },
-      u('bait', 'confederate', 5, 3, 'infantry', 90),
-      ...[0, 1, 2, 4, 5, 6].map((y) => u(`line${y}`, 'confederate', 6, y)),
-    ]);
-    return nextAIAction(against(s, d))!.then === 'attack';
-  };
-  expect([takes('easy'), takes('normal')]).toEqual([true, false]);
+it('reckons with who stands behind the bait: what it could lose there is more than the bait is worth', () => {
+  const s = field(open(11, 7), [u('a', 'union', 1, 3), u('bait', 'confederate', 5, 3, 'infantry', 90), ...[0, 1, 2, 4, 5, 6].map((y) => u(`line${y}`, 'confederate', 6, y))]);
+  const o = outlook(s, the(s, 'a'));
+  const at = { x: 4, y: 3 };
+  const worth = attackWorth(o, the(s, 'bait'), at).worth;
+  expect(worth).toBeGreaterThan(0);
+  expect(exposure(o, at)).toBeGreaterThan(worth);
+  // with nobody behind it, it is not
+  s.units = s.units.filter((v) => !v.id.startsWith('line'));
+  const alone = outlook(s, the(s, 'a'));
+  expect(exposure(alone, at)).toBeLessThan(attackWorth(alone, the(s, 'bait'), at).worth);
 });
 
 /** The Union is taking a hill from the Confederates; `points` are left of it. */

@@ -178,13 +178,13 @@ describe('fighting', () => {
   const hit = (s: ReturnType<typeof field>, luck = 0) => computeDamage(s, the(s, 'a'), the(s, 'a').hp, the(s, 'b'), the(s, 'b').hp, luck);
 
   it('does the damage its numbers say, more with luck and less to units in cover', () => {
-    expect([hit(duel(['..'])), hit(duel(['..']), 9), hit(duel(['.h']))]).toEqual([23, 28, 18]);
+    expect([hit(duel(['..'])), hit(duel(['..']), 9), hit(duel(['.h']))]).toEqual([25, 31, 18]);
   });
 
   it('does less the weaker the attacker is', () => {
     const s = duel(['..']);
     the(s, 'a').hp = 50;
-    expect(hit(s)).toBe(14);
+    expect(hit(s)).toBe(15);
   });
 
   it('is answered with return fire, and the forecast holds for any luck', () => {
@@ -234,11 +234,11 @@ describe('fighting', () => {
 
   it('hits harder with friends around the target under Flanking', () => {
     const units = [u('a', 'union', 0, 0), u('b', 'confederate', 1, 0), u('c', 'union', 2, 0)];
-    expect([hit(field(['...'], units)), hit(field(['...'], units, { advanced: ['flanking'] }))]).toEqual([23, 25]);
+    expect([hit(field(['...'], units)), hit(field(['...'], units, { advanced: ['flanking'] }))]).toEqual([25, 28]);
   });
 
   it('used up ammunition in a replay from when there was that rule, and fell to half strength without any', () => {
-    const s = duel(['..'], { advanced: ['ammo'], oldHits: true });
+    const s = duel(['..'], { advanced: ['ammo'], oldHits: true, oldGround: true });
     for (let i = 0; i < 4; i++) {
       the(s, 'b').hp = the(s, 'a').hp = 100;
       attack(s, the(s, 'a'), the(s, 'b'));

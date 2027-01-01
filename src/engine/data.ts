@@ -42,8 +42,10 @@ export interface TerrainInfo {
   /** Mud that is a rice field: drawn as water with rows of seedlings, and a low bank around it. */
   paddy?: boolean;
   label: string;
-  /** Defense stars: each star cuts damage taken by 10% per displayed HP of the defender... see rules.ts. */
+  /** Stars of cover: each takes 10% off a hit. */
   defense: number;
+  /** They count only against what is shot or thrown, and not hand to hand: open fields. */
+  shots?: boolean;
   /** Movement cost by unit type; Infinity = impassable. */
   cost: Record<UnitType, number>;
   /**
