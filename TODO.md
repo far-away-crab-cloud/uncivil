@@ -229,6 +229,7 @@ Questions that came up during the work, with what was chosen meanwhile. Nothing 
 ## Testing
 
 - [ ] **More tests of the screens** (`e2e/`, with Playwright): the options, one by one. The others open every screen, and play battles (with a mouse, a controller and on a phone), a campaign battle from the map and back, and the tutorial, and save a video.
+- [ ] **Switched off: "a finger draws the line instead of moving the map"** (`e2e/line.spec.ts`). On GitHub the battle was still busy after a minute at its start (`begin`), before the test did anything. It passed five times out of five here. Find what it waits for, and switch it on again.
 
 ## The site and search engines
 

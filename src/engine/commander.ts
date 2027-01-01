@@ -22,7 +22,7 @@ import { CAPTURE_HELP, isUnready, isVital, comingArrivals, coverClose, dugIn, fi
 import { otherSide } from './sides';
 import { giveWay } from './tenacity';
 import { guess } from './hunch';
-import { learn, pickStrategy, STAY_BEHIND, STRATEGIES } from './strategies';
+import { learn, NO_STRATEGY, pickStrategy, STAY_BEHIND, STRATEGIES } from './strategies';
 import { strikes } from './targets';
 import type { AIOrder, Design, GameState, Objective, Point, Side, Task, Unit, UnitType } from './types';
 
@@ -180,6 +180,12 @@ export const isLed = (state: GameState): boolean => !crabAlive(state);
 /** Whether this side holds all it needs, and has won unless the enemy wins a place back in his next turn. (A besieger's plan goes by the walls.) */
 const hasWon = (state: GameState, side: Side): boolean => !state.asOrdered && !state.scenario.walls && holdsAll(state) === side;
 
+/** Whether its commander may have no strategy but one for an army that keeps what it has, and there is a place to keep: then that is what it is about, whatever else it wants (the arena). */
+const keepsTo = (state: GameState, side: Side): boolean => {
+  const { oneStrategy, opening } = state.scenario;
+  return !state.asOrdered && !!oneStrategy?.[side] && STRATEGIES.find((s) => s.id === opening?.[side])?.plan === 'keep' && state.objectives.some((o) => o.owner === side && !hasFallen(state, o));
+};
+
 /** What the army of this side is about. */
 function planOf(state: GameState, side: Side): Design['plan'] {
   const { annihilation, exit, walls } = state.scenario;
@@ -187,7 +193,7 @@ function planOf(state: GameState, side: Side): Design['plan'] {
   if (exit || annihilation) return 'fight';
   if (walls && walls.side !== side) return 'siege';
   if (hasWon(state, side)) return 'take';
-  if (wantedBy(state, side).length) return walls ? 'keep' : 'take';
+  if (wantedBy(state, side).length) return walls || keepsTo(state, side) ? 'keep' : 'take';
   return state.units.some((u) => u.side === side && fights(u) && toldToGo(state, u)) && !state.objectives.some((o) => o.owner === side && !hasFallen(state, o)) ? 'fight' : 'keep';
 }
 
@@ -424,6 +430,9 @@ function draw(now: GameState, side: Side, staff: Staff): Design {
   if (design.plan === 'take') take(state, side, staff, design);
   else if (design.plan === 'fight') meet(state, side, staff, design);
   else if (design.plan === 'siege') design.main = wantedBy(state, side)[0]?.id ?? null; // what batters and what lands goes by planSiege (ai.ts)
+  // who may have no other strategy still has his on a turn on which it cannot be done: everybody goes by the simple rules, and he tries again on the next
+  const his = state.scenario.oneStrategy?.[side] && !state.asOrdered && (state.scenario.opening?.[side] ?? first);
+  if (his && his !== NO_STRATEGY && !design.strategy) design.strategy = { id: his, go: false, since: state.turn, idle: true };
   answer(state, side, staff, design);
   if (design.plan === 'take' && !state.asOrdered) chase(state, side, design);
   if (design.plan === 'keep' && !state.scenario.walls && !state.asOrdered) closeGap(state, side, design);
@@ -580,8 +589,8 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
   const front = force[0]?.t ?? 0;
   const helped = strong < main.need && waited < Math.min(patience + HELP, Math.floor(left / 4)) && strong + sum(ours.filter((c) => c.turns <= HELP && c.turns + turnsTo(c.u, main.o) <= front + HELP + 1).map((c) => c.u)) >= main.need;
   const hurry = design.near && up >= holdersOf(state, side, main.o, turnsTo) && theirs.some((c) => c.turns + turnsTo(c.u, main.o) <= patience + 1);
-  const now = offGuard(state, side) || caught(state, side, force.map((x) => x.u));
-  design.go = last || now || (going && !drawnOff) || !main.need || hurry || up >= (helped ? main.need : Math.min(main.need, strong * 0.8)) || (!drawnOff && !helped && design.near && waited >= patience);
+  const now = offGuard(state, side);
+  design.go = last || now || caught(state, side, force.map((x) => x.u)) || (going && !drawnOff) || !main.need || hurry || up >= (helped ? main.need : Math.min(main.need, strong * 0.8)) || (!drawnOff && !helped && design.near && waited >= patience);
   design.sent = going && !drawnOff ? Math.max(before.sent, strong) : strong;
   // (a side that has to have them all has one attack on all of them, and its plan is for everybody in it)
   const needsAll = !state.asOrdered && state.scenario.needsAll?.includes(side);

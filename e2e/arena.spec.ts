@@ -15,9 +15,42 @@ test('games are set up, played without pictures and counted, and taken back agai
   await game.sees('No games yet');
   await game.press('Start battle');
   await expect.poll(now, { timeout: 90_000 }).toEqual({ played: 1, going: false });
+  await game.sees('The battle is over');
+  await game.press('Close');
   await game.sees(/1 of 1 played/);
   await game.press('Reset');
   await game.sees('No games yet');
+});
+
+test('a battle can be paused and gone on with from every tab of the panel', async ({ game }) => {
+  await game.press('Play game');
+  await game.press('Arena');
+  await game.at('battle');
+  await game.press('Start battle');
+  await expect.poll(() => game.battle((b) => b.arena.going)).toBe(true);
+  const paused = () => game.battle((b) => b.paused);
+  for (const page of ['Traits', 'Battle', 'Orders', 'Arena']) {
+    await game.press(page);
+    await game.press('Pause');
+    await expect.poll(paused).toBe(true);
+    await game.press('Resume');
+    await expect.poll(paused).toBe(false);
+  }
+});
+
+test("a commander's name opens his page", async ({ game }) => {
+  await game.press('Play game');
+  await game.press('Arena');
+  await game.at('battle');
+  const open = () => game.battle((b) => !!b.leaving);
+  for (const page of ['Arena', 'Traits']) {
+    await game.press(page);
+    const name = await game.battle((b) => b.state.scenario.characters[0].name);
+    await game.press(name);
+    await expect.poll(open).toBe(true);
+    await game.page.keyboard.press('Escape');
+    await expect.poll(open).toBe(false);
+  }
 });
 
 test('a link opens the arena as it was set up', async ({ game }) => {
