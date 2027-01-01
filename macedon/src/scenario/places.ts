@@ -190,6 +190,26 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Battle_of_Gergovia', own: false,
   },
   {
+    id: 'alesia', name: 'Alesia', where: 'On a hill in eastern Gaul', on: 'alesia-52bc',
+    about: 'The town of the Mandubii stood on a long hill with a river on either side, above what is now Alise-Sainte-Reine in Burgundy. Napoleon III had the ditches of Caesar dug up here in the 1860s, and put up a statue of Vercingetorix seven meters high, with the face, some say, of Napoleon III.',
+    page: 'Alesia_(city)', own: true,
+  },
+  {
+    id: 'the-two-lines', name: 'The outer line', where: 'Around Alesia', on: 'alesia-52bc',
+    about: 'Caesar dug two lines around the town: eleven miles facing in, and outside them fourteen miles facing out. Each had ditches, one of them filled from the river, and behind them a rampart with a palisade, twelve feet high, and wooden towers. Digging has shown that the ditches and the towers were less regular than in his book.',
+    page: 'Battle_of_Alesia', own: false,
+  },
+  {
+    id: 'the-lilies', name: 'The lilies', where: 'In front of the works at Alesia', on: 'alesia-52bc',
+    about: 'Pits three feet deep, in eight slanting rows, each with a stake as thick as a thigh, sharpened and hardened in fire, and hidden under twigs. The soldiers called them lilies, because they looked like the flower. In front of them were iron hooks on buried logs, and behind them five rows of sharpened branches.',
+    page: 'Battle_of_Alesia', own: false,
+  },
+  {
+    id: 'the-camp-under-the-hill', name: 'The camp under the hill', where: 'North of Alesia', on: 'alesia-52bc',
+    about: 'A hill in the north was too big to be taken into the works, so the camp there had to be built on a slope with the hill above it. Two legions held it. It is usually looked for at the foot of Mont Réa, where weapons of all sides have been dug up, with coins of the Gauls.',
+    page: 'Battle_of_Alesia', own: false,
+  },
+  {
     id: 'chaeronea', name: 'Chaeronea', where: 'Boeotia, in central Greece', on: 'chaeronea-338bc',
     about: 'A small town under a rocky hill, at the narrowest part of the plain on the road from the north into Boeotia. Plutarch was born there four hundred years later, and wrote much of what is known of the battle. The stone lion over the grave of the dead was found in pieces in 1818 and stands there again.',
     page: 'Chaeronea', own: true,
@@ -347,7 +367,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'sabis-57bc': 'the-sabis', 'gergovia-52bc': 'gergovia' };
+const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'sabis-57bc': 'the-sabis', 'gergovia-52bc': 'gergovia', 'alesia-52bc': 'alesia' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

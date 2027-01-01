@@ -253,6 +253,47 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) draw(at(x, y)!, x, y);
   };
   /**
+   * A Roman rampart, joined to those beside it: a bank of earth and turf with a row of stakes along every side that is not joined, and a wooden tower
+   * on every third tile.
+   */
+  const palisade = (x: number, y: number, same: (dx: number, dy: number) => boolean) => {
+    const [up, right, down, left] = SIDES.map(([dx, dy]) => (same(dx, dy) ? 0 : 2));
+    px(x, y, left, up, T - left - right, T - up - down, '#4a3220');
+    px(x, y, left ? 3 : 0, up ? 3 : 0, T - (left ? 3 : 0) - (right ? 3 : 0), T - (up ? 3 : 0) - (down ? 3 : 0), '#9b7d4a');
+    for (let i = 0; i < 5; i++) px(x, y, 4 + Math.floor(hash(x, y, i + 160) * 8), 4 + Math.floor(hash(x, y, i + 170) * 8), 1.5, 0.5, i % 2 ? '#7f8a45' : '#c39a66');
+    const stake = (a: number, b: number) => {
+      px(x, y, a, b, 1.5, 3.5, '#2a1d14');
+      px(x, y, a, b, 1, 3, '#a5794a');
+      px(x, y, a, b, 1, 0.5, '#e0bd86');
+    };
+    if (up) for (let a = left; a < T - right - 1; a += 1.75) stake(a, 0.5);
+    for (let b = up; b < T - 2; b += 2.25) {
+      if (left) stake(1, b);
+      if (right) stake(T - 2.5, b);
+    }
+    if (down) for (let a = left; a < T - right - 1; a += 1.75) stake(a, T - 4);
+    const way = (dx: number) => at(x + dx, y) === 'road';
+    if (way(-1) && way(1) && same(0, -1) && same(0, 1)) {
+      // a gate: the road goes through, between two doors that stand open
+      px(x, y, 0, 3, T, 10, '#a98c5c');
+      for (const b of [1, 12]) {
+        px(x, y, 1, b, 14, 3, '#1f140d');
+        px(x, y, 1.5, b + 0.5, 13, 1.5, '#8a6238');
+        px(x, y, 1.5, b + 0.5, 13, 0.5, '#e0bd86');
+      }
+      return;
+    }
+    if ((x + y) % 3) return;
+    // the tower, seen from above and a little from the south: a floor of planks with a rail, on four posts
+    px(x, y, 3.5, 2, 9, 11.5, '#1f140d');
+    px(x, y, 4, 9, 8, 4, '#5b3d24');
+    for (const a of [4, 7.5, 11]) px(x, y, a, 9, 1, 4, '#8a6238');
+    px(x, y, 4, 2.5, 8, 6.5, '#8a6238');
+    px(x, y, 5, 3.5, 6, 4.5, '#b98a52');
+    for (const b of [4.5, 6]) px(x, y, 5, b, 6, 0.5, '#8a6238');
+    px(x, y, 4, 2.5, 8, 0.5, '#e0bd86');
+  };
+  /**
    * A trench, joined to those beside it: a dark cut with heaps of earth along every side that is not joined. The drawn
    * styles have this and not the trench of their sheet, which in most of them is as narrow and as ribbed as a railroad.
    */
@@ -684,6 +725,8 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         const above = same(0, -1) || same(0, 1);
         if (state.scenario.wagonRing) {
           tile(WAGON, x, y, 0, 1.1);
+        } else if (state.scenario.siegeWorks) {
+          palisade(x, y, same);
         } else if (brick) {
           if (!inFort(x, y)) g.drawImage(brick, FORT_SIZE.w, fortRow, S, S, x * size, y * size, size, size);
         } else if (coast) {
@@ -724,6 +767,13 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         for (const [m, color] of [[1, '#9b6d42'], [2, '#5d3f26'], [4, '#3a281b']] as const) {
           const [l, r, u, d] = [same(-1, 0) ? 0 : m, same(1, 0) ? 0 : m, same(0, -1) ? 0 : m, same(0, 1) ? 0 : m];
           px(x, y, l, u, T - l - r, T - u - d, color);
+        }
+        const wet = state.scenario.siegeWorks?.wet;
+        if (wet && x >= wet[0] && y >= wet[1] && x <= wet[2] && y <= wet[3]) {
+          const [l, r, u, d] = [same(-1, 0) ? 0 : 4, same(1, 0) ? 0 : 4, same(0, -1) ? 0 : 4, same(0, 1) ? 0 : 4];
+          px(x, y, l, u, T - l - r, T - u - d, '#3f6470');
+          for (let i = 0; i < 3; i++) px(x, y, 4.5 + hash(x, y, i + 140) * 4, 5 + i * 2.5, 3, 0.5, '#8fb3bd');
+          break;
         }
         for (let i = 0; i < 4; i++) px(x, y, 5 + Math.floor(hash(x, y, i + 80) * 6), 5 + Math.floor(hash(x, y, i + 90) * 6), 2 + (i % 2), 1, snow ? '#a9c9d8' : '#5d3f26');
         break;
@@ -866,6 +916,23 @@ function paint(g: CanvasRenderingContext2D, scene: Phaser.Scene, state: GameStat
         break;
       }
       case 'spikes': {
+        if (state.scenario.siegeWorks) {
+          // pits in slanting rows with a sharp stake in each, and twigs over some of them
+          for (let r = 0; r < 3; r++)
+            for (let c = 0; c < 3; c++) {
+              const [a, b] = [1 + c * 5 + (r % 2) * 2, 1.5 + r * 5];
+              px(x, y, a + 0.5, b, 2.5, 3, '#8a6a42');
+              px(x, y, a, b + 0.5, 3.5, 2, '#8a6a42');
+              px(x, y, a + 0.5, b + 0.5, 2.5, 2, '#2a1d14');
+              if (hash(x * 3 + c, y * 3 + r, 150) < 0.3) {
+                for (let k = 0; k < 3; k++) px(x, y, a, b + 0.5 + k * 0.75, 3.5, 0.5, k % 2 ? '#6e5a30' : '#a08a4c');
+              } else {
+                px(x, y, a + 1.25, b - 1, 1, 3, '#b98a52');
+                px(x, y, a + 1.5, b - 1.5, 0.5, 1, '#f0dcae');
+              }
+            }
+          break;
+        }
         // two rows of logs, with stakes through them that stick out to both sides
         for (const b of [5, 12]) {
           px(x, y, 1, b - 0.5, 14, 2, '#5b3d24');

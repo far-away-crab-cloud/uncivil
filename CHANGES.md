@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.80.0
+
+- **New battle: Alesia, 52 BC.** The last of Caesar in Gaul, and both of its campaigns now go to the end. Vercingetorix is shut in the town, and the army of all Gaul has come to get him out. Hold the camp under the hill and the gate in the plain until the end of turn 11, or take one of them.
+- Caesar stands between two rings of works, one facing in and one facing out. Ramparts with towers protect his men. The ditches and the hidden stakes before them slow men on foot, whoever stands in them is hit harder, and no horse can cross.
+- Each side has a surprise for the other.
+
 ## 2.79.0
 
 - **An army that is nearly away cannot break.** In battles that are won by getting units off the map, there is now a zone around the way out, 3 tiles deep, with a dashed yellow edge, and the way out itself is marked more strongly. While enough units to win are away or in that zone, the army fights on, whatever it has lost.

@@ -178,6 +178,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Both of the Roman numbers are from Caesar, who does not say how many of the Aedui were killed. A legion had sixty centurions, and they went first.',
   },
+  'alesia-52bc': {
+    strength: {
+      macedon: { text: 'not counted; ten or eleven legions and their allies, perhaps 40,000 to 60,000', men: 50000 },
+      persia: { text: '80,000 in the town and 258,000 outside (Caesar); modern guesses for the relief army are 50,000 to 100,000', men: 150000 },
+    },
+    losses: {
+      macedon: { total: 'not told' },
+      persia: { total: 'not told; 74 standards were taken, and most of those who had come over the hill did not get back (Caesar)' },
+    },
+    note: 'Caesar gave every soldier one prisoner, and sent about 20,000 Aedui and Arverni home, whom he wanted as friends again.',
+  },
   'bibracte-58bc': {
     strength: {
       macedon: { text: 'not counted; six legions, perhaps 25,000 to 30,000, and 4,000 horse (Caesar)', men: 30000 },

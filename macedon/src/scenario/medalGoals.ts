@@ -36,5 +36,6 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   'sabis-57bc': { macedon: [45, 62], persia: [40, 55] },
   // at Gergovia the two that he does give are for the Romans, who lost
   'gergovia-52bc': { macedon: [45, 62], persia: [45, 62] },
+  'alesia-52bc': { macedon: [45, 62], persia: [45, 62] },
   'bibracte-58bc': { macedon: [50, 68], persia: [40, 55] },
 };

@@ -212,4 +212,20 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('In the Town', 'Woman of Gergovia', 'g_town1 g_town2 g_archers'),
     ]),
   ],
+  // Caesar 7.81 for Antony and Trebonius, 7.83 for the two legions in the camp, 7.86 and 7.87 for those whom he sent there, 7.76 for the four leaders outside, and 7.88 for Sedulius
+  'alesia-52bc': [
+    army("Caesar's Army", 'Caesar', 'm_caesar m_tenth1 m_tenth2 m_archers m_slingers', [
+      corps('The Camp under the Hill', 'Antistius Reginus', 'm_reginus1 m_reginus2 m_rebilus1 m_rebilus2'),
+      corps('Sent to the Camp', 'Labienus', 'm_labienus m_forty'),
+      corps('Inner Line', 'Decimus Brutus', 'm_brutus m_fabius'),
+      corps('Works in the Plain', 'Mark Antony', 'm_antony1 m_antony2 m_treb1 m_treb2'),
+      corps('In the Forts', 'Officers of Caesar', 'm_fort1 m_fort2'),
+      corps('Horsemen', 'Officers of Caesar', 'm_germans1 m_germans2 m_horse'),
+    ]),
+    army('Army of the Gauls', 'Vercingetorix', 'g_vercingetorix g_arverni1 g_arverni2 g_arverni3 g_arverni4', [
+      corps('In Alesia', 'Officers of Vercingetorix', 'g_cadurci g_parisii g_senones g_aulerci g_archers g_javelins'),
+      corps('Relief Army', 'Commius', 'p_commius p_atrebates p_aedui1 p_aedui2 p_sequani p_santones p_bituriges p_armorica p_horse1 p_horse2 p_archers'),
+      corps('Behind the Hill', 'Vercassivellaunus', 'p_cousin p_pick1 p_pick2 p_lemovices p_ruteni p_pictones p_carnutes p_slingers'),
+    ]),
+  ],
 };
