@@ -552,6 +552,40 @@ export const PAPERS: Record<string, BattlePapers> = {
       persia: { file: 'gaul-victory', caption: 'Gauls after a battle, with a horn and a boar. Drawn for this game.' },
     },
   },
+  'alesia-52bc': {
+    place: 'Alesia, in the country of the Mandubii',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Alesia',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Caesar Wins Siege from Inside',
+        deck: 'He was outside as well.',
+        text: 'Governor Gaius Julius Caesar informs the Senate that he has besieged Alesia and been besieged there, and has won both. The Gauls attacked him from the hill, from the plain and from the town on the same afternoon. He was everywhere, and could be seen everywhere, on account of the cloak. A full description of the ditches is on the next eleven pages.',
+      },
+      persia: {
+        headline: 'Alesia Is Free',
+        deck: 'Its army asks for lunch.',
+        text: 'The peoples of Gaul have broken through the works of Caesar and met in the middle. Vercassivellaunus, who had walked all night and slept until noon, led the attack down the hill. His cousin Vercingetorix embraced him, and then asked whether he had brought anything to eat. Twenty-five miles of excellent ditch are for sale, and would suit a farmer.',
+      },
+    },
+    onTime: {
+      macedon: {
+        headline: 'Both Lines Hold',
+        deck: 'Relief army was not able to come in.',
+        text: 'The sun has gone down over Alesia, and Caesar is still between his two ditches, where he was at noon. The army in the plain has begun to pack. Mark Antony, who held the gate, says that the lilies did very well this year.',
+      },
+    },
+    history: {
+      headline: 'Vercingetorix Gives Himself Up',
+      deck: 'All of Gaul came to free him, and could not get in.',
+      text: 'In 52 BC Caesar shut Vercingetorix and his army in Alesia behind a line of ditches, traps and towers, and dug a second line against the army that all of Gaul sent to free him. After two attacks in the plain had failed, Vercassivellaunus led picked men around a hill in the night and fell on the weakest of the Roman camps at noon, while Vercingetorix attacked from the town. Caesar sent Labienus and then came himself with his last cohorts, and his horsemen rode around the works and came up behind the Gauls. The next day Vercingetorix gave himself up. There was more fighting for a year, but the war was decided.',
+      losses: 'Caesar does not say how many were killed on either side. He writes that few got back to their camp of those who had come over the hill, and that 74 standards were brought in. Every one of his soldiers got a prisoner. The people of Alesia, who had been sent out between the lines with their children, were let through by neither side, and Cassius Dio says that they died there.',
+    },
+    pictures: {
+      macedon: { file: 'caesar-victory', caption: 'The legions before the wagons of the Helvetii, six years earlier. Drawn for this game.' },
+      persia: { file: 'gaul-victory', caption: 'Gauls after a battle, with a horn and a boar. Drawn for this game.' },
+    },
+  },
   'bibracte-58bc': {
     place: 'Bibracte, in the country of the Aedui',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Bibracte',

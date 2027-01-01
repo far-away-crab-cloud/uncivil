@@ -1060,9 +1060,11 @@ The number is what a tile costs to enter, and – means that the unit cannot go 
 | Deep water | – | – | – | – | – | – | 1 | – |
 | Ford | – | – | 2 | 2 | 3 | 2 | – | 2 |
 | Bridge | – | – | 1 | 1 | 1 | 1 | – | 1 |
+| Farm | ★★ | +1 | 1 | 1 | 2 | 1 | – | 1 |
 | Village | ★★★ | +1 | 1 | 1 | 2 | 1 | – | 1 |
 | Sunken road | ★★★ | – | 1 | 1 | 2 | 1 | – | 1 |
 | Wall | ★★★ | – | 1 | 2 | – | – | – | 1 |
+| Ditch | -💀💀💀 | – | 2 | – | – | – | – | 2 |
 | Iron spikes | -💀💀 | – | 2 | – | – | – | – | 2 |
 | Stakes | -💀 | – | 2 | – | – | – | – | 2 |
 | Soft ground | – | – | 2 | 3 | – | 3 | – | 2 |
@@ -1137,7 +1139,10 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Boduognatus | All at once | +15% damage dealt | – | The Sabis |
 | Caesar | Knows when to stop | -15% damage taken | – | Gergovia |
 | Lucius Fabius | First into the town | +15% damage dealt | – | Gergovia |
-| Vercingetorix | All of Gaul | +15% damage dealt | – | Gergovia |
+| Vercingetorix | All of Gaul | +15% damage dealt | – | Gergovia, Alesia |
+| Caesar | The red cloak | -15% damage taken | – | Alesia |
+| Labienus | If it cannot be held, charge | +15% damage dealt | – | Alesia |
+| Vercassivellaunus | Down the hill | +15% damage dealt | – | Alesia |
 
 ## 24. The ancient battles
 
@@ -1162,6 +1167,7 @@ A battle can also be won by breaking the enemy army: it breaks when the health i
 | Bibracte | Roman | 12 | Helvetian | Roman: take The ring of wagons; Helvetian: take Caesar's baggage | 20% each |
 | The Sabis | Belgic | 10 | Roman | Belgic: hold Caesar's camp and The baggage | 20% each |
 | Gergovia | Roman | 11 | Gallic | Roman: take Gergovia | 20% each |
+| Alesia | Gallic | 11 | Roman | Gallic: take The Camp under the Hill or The Gate in the Plain | 20% each |
 
 An army that wins when time runs out does not break while its objective is untouched ([chapter 10](#10-winning)). At the Trebia, at Lake Trasimene and at Bibracte some men are still to come when the battle begins, and it keeps that secret: a player alone against the computer is told only if they are the player's own.
 
@@ -1184,6 +1190,7 @@ An army that wins when time runs out does not break while its objective is untou
 | Bibracte | Seventh Legion, Left (+1); Seventh Legion, Right (+1); Seventh Legion, Third Line (+1); Eighth Legion, Left (+1); Eighth Legion, Right (+1); Eighth Legion, Third Line (+1); Ninth Legion, Left (+1); Ninth Legion, Right (+1); Ninth Legion, Third Line (+1); Tenth Legion, Left (+1); Tenth Legion, Right (+1); Tenth Legion, Third Line (+1) | Eleventh Legion, Left (−1); Eleventh Legion, Right (−1); Twelfth Legion, Left (−1); Twelfth Legion, Right (−1) |
 | The Sabis | Ninth Legion, Left (+1); Ninth Legion, Right (+1); Tenth Legion, Left (+1); Tenth Legion, Right (+1); Eighth Legion, Left (+1); Eighth Legion, Right (+1); Seventh Legion, Left (+1); Seventh Legion, Right (+1); Nervii, First (+1); Nervii, Second (+1); Nervii, Third (+1); Nervii, Fourth (+1); Nervii, Fifth (+1); Nervii, Sixth (+1); Nervii, Seventh (+1); Nervii, Eighth (+1); Nervii, Ninth (+1) | Thirteenth Legion, Left (−1); Thirteenth Legion, Right (−1); Fourteenth Legion, Left (−1); Fourteenth Legion, Right (−1) |
 | Gergovia | Eighth Legion, Left (+1); Eighth Legion, Right (+1); Eleventh Legion, Left (+1); Eleventh Legion, Right (+1); Tenth Legion, Left (+2); Tenth Legion, Right (+2); Thirteenth Legion, Left (+1); Thirteenth Legion, Right (+1) | Mule Drivers in Helmets, First (−3); Mule Drivers in Helmets, Second (−3) |
+| Alesia | Six Cohorts of Labienus (+1); Tenth Legion, Left (+2); Tenth Legion, Right (+2); Legion of Antony, Left (+1); Legion of Trebonius, Left (+1); Picked Men, First (+1); Picked Men, Second (+1); Lemovices (+1) | Santones (−1); Bituriges (−1); Men of the Ocean Coast (−1) |
 
 # Napoleon's wars
 

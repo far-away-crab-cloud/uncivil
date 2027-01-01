@@ -2,6 +2,7 @@
 import type { Scenario, Side } from '@core/engine/types';
 import { BIBRACTE } from './bibracte';
 import { SABIS } from './sabis';
+import { ALESIA } from './alesia';
 import { GERGOVIA } from './gergovia';
 import { CANNAE } from './cannae';
 import { CHAERONEA } from './chaeronea';
@@ -23,7 +24,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, SABIS, GERGOVIA];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, SABIS, GERGOVIA, ALESIA];
 
 export const findBattle = (id: string): Scenario | undefined => [TUTORIAL, ...BATTLES].find((b) => b.id === id);
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -113,6 +114,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'Caesar has spent the winter over the Alps, and has left his legions in Gaul, where nobody had invited them. In the north the Belgae took it badly. Their peoples swore to stand together, and Caesar raised two more legions and went to meet them. They ran short of food before he did, and went home, each to defend their own. He has taken them one at a time since. The Nervii are next, and have sent to tell him that they will not be sending anybody.',
     persia:
       'All the Belgae swore to stand together against Rome. They met, there was not enough to eat, and they all went home again. The Suessiones have given in, and the Bellovaci, and the Ambiani. The Nervii have told them what they think of that. With the Atrebates and the Viromandui they are waiting in the woods over the Sabis. The Aduatuci are on the way. Some Gauls who had been marching with Caesar came over in the night, and have told Boduognatus how his column goes: legion, carts, legion, carts.',
+  },
+  [ALESIA.id]: {
+    macedon:
+      'After Gergovia the Aedui, the oldest friends that Rome had in Gaul, went over to Vercingetorix, and the rest followed. Caesar was on his way out of the country when the Gauls fell on his column with fifteen thousand horsemen. They had sworn not to sleep under a roof until they had ridden through it twice. Caesar had hired Germans, who rode through them. Vercingetorix took his army into Alesia, a town on a hill, to wait there until Caesar gave up. Caesar sent for spades.',
+    persia:
+      'After Gergovia the Aedui joined at last, and asked at once whether they could be in charge. All of Gaul voted, and chose Vercingetorix again. Caesar was marching away. It would have been enough to let him. But the horsemen wanted to finish it, and swore to ride twice through his column, and Caesar had Germans. So the army is in Alesia, on its hill. Before the ring closed, Vercingetorix sent his riders home, each to his own people, to bring back everybody who could carry a spear. He has had food for thirty days, and that was more than thirty days ago.',
   },
   [GERGOVIA.id]: {
     macedon:

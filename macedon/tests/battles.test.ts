@@ -180,7 +180,7 @@ describe('a commander in person', () => {
   it('is with a unit of his own side that is in the battle', () => {
     for (const battle of BATTLES)
       for (const c of battle.characters.filter((c) => c.inPerson)) {
-        const unit = battle.units.find((u) => u.id === c.units?.[0]);
+        const unit = [...battle.units, ...battle.reinforcements.flatMap((r) => r.units)].find((u) => u.id === c.units?.[0]);
         expect(unit?.side, `${battle.id}: ${c.name}`).toBe(c.side);
         expect(inPersonWith(battle, unit!)?.id).toBe(c.id);
       }

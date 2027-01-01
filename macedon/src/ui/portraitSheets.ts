@@ -84,6 +84,12 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
     url: new URL('../assets/portraits/portraits-8.png', import.meta.url).href,
     who: ['teutomatus', 'lucius-fabius', 'petronius', 'gergovia-woman'],
   },
+  {
+    // people at Alesia. There is no old portrait of either
+    key: 'portraits-9',
+    url: new URL('../assets/portraits/portraits-9.png', import.meta.url).href,
+    who: ['decimus-brutus', 'vercassivellaunus'],
+  },
 ];
 
 /** Where someone's portrait is: the sheet's file, and the part of it to cut out. Null for someone who is drawn in code. */
