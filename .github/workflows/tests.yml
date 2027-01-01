@@ -17,17 +17,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Most of the time goes on the battles that the computer fights against itself (tests/battles-a1 to -b10), so they have three machines of their own,
-    # a third of the files each. Every machine runs as many files at once as it has cores
+    # with the files shared out by how long they take (the times are on the summary page of a run). Every machine runs as many files at once as it has cores
     strategy:
       fail-fast: false # the other parts still say what they found
       matrix:
         include:
           - part: battles 1 of 3
-            what: --project game tests/battles- --shard=1/3
+            what: --project game battles-a9. battles-b2. battles-b7. battles-b8. battles-a8. battles-a4.
           - part: battles 2 of 3
-            what: --project game tests/battles- --shard=2/3
+            what: --project game battles-b10. battles-b3. battles-b9. battles-b5. battles-b4. battles-a7. battles-b1.
           - part: battles 3 of 3
-            what: --project game tests/battles- --shard=3/3
+            what: --project game battles-a2. battles-a5. battles-a1. battles-b6. battles-a6. battles-a3. battles-a10.
           - part: the rest
             without: battles
     steps:

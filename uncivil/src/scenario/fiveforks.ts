@@ -26,7 +26,7 @@ const left = (s: GameState, sd: Side) => side(s, sd).reduce((a, u) => a + u.hp, 
  * the afternoon. The computer's corps does the same: each brigade stands where it comes onto the map until turn 9 and attacks then, so that it
  * is at the breastworks on turns 10 and 11. A player's corps goes when the player sends it.
  */
-const forming = (x: number, y: number): AIOrder => ({ kind: 'defend', x, y, radius: 1, untilTurn: 9, then: { kind: 'attack' } });
+const forming = (x: number, y: number): AIOrder => ({ kind: 'defend', x, y, radius: 1, untilTurn: 9, fixed: true, then: { kind: 'attack' } });
 
 /**
  * Real: on March 31 General Pickett came out of his works with his infantry and Fitzhugh Lee's cavalry, and drove General Sheridan's horsemen

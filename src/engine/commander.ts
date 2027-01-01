@@ -94,6 +94,48 @@ export const toldToGo = (state: GameState, u: Unit): boolean => {
   return (o.untilTurn !== undefined && state.turn >= o.untilTurn) || (!!o.untilGone && !state.units.some((e) => o.untilGone!.includes(e.id)));
 };
 
+/** How many turns before its time a general may send a unit that waits into an attack that has begun, and how near an enemy is upon it, so that it need not wait at all. */
+export const CALL_IN = { early: 2, upon: 1 };
+
+/** Who waits for a turn to attack and may be called into the attack before it, but for waits that are history itself (`fixed`). */
+const mayCall = (state: GameState, u: Unit, orderOf: Staff['orderOf']): boolean => {
+  const o = u.order;
+  if ((o.kind !== 'hold' && o.kind !== 'defend') || o.untilTurn === undefined || o.fixed || o.hunt || o.give !== undefined || (o.kind === 'defend' && o.then && o.then.kind !== 'attack')) return false;
+  return inLine(u) && !dugIn(state, u) && state.turn < o.untilTurn && orderOf(u) === o;
+};
+const isUpon = (state: GameState, u: Unit): boolean => state.units.some((e) => e.side !== u.side && inLine(e) && manhattan(e, u) <= CALL_IN.upon);
+
+/**
+ * Who goes for the enemy or a place: whoever is told to, whoever left a post for it before, and those who wait for their turn and have an
+ * enemy upon them. Once any of them attack, `called` are those the general may send in early, if he finds a use for them.
+ */
+function attackers(state: GameState, side: Side, orderOf: Staff['orderOf'], joined: (u: Unit) => boolean): { go: Unit[]; called: Unit[] } {
+  const line = state.units.filter((u) => u.side === side && inLine(u));
+  const waits = state.asOrdered ? [] : line.filter((u) => mayCall(state, u, orderOf));
+  const go = line.filter((u) => orderOf(u).kind === 'attack' || (orderOf(u) === u.order && joined(u)) || (waits.includes(u) && isUpon(state, u)));
+  const soon = (u: Unit) => 'untilTurn' in u.order && u.order.untilTurn! - state.turn <= CALL_IN.early;
+  return { go, called: go.length ? waits.filter((u) => !go.includes(u) && soon(u)) : [] };
+}
+
+/**
+ * A general looks for a strategy with everybody he could have in the attack, those who wait for their turn too, and calls them all in if he
+ * finds one. If not, they go on waiting, and he does what he can with the others. `plan` draws the attack with these units into a design.
+ */
+function withAll(design: Design, go: Unit[], called: Unit[], plan: (design: Design, force: Unit[]) => void): void {
+  if (called.length) {
+    const all = structuredClone(design);
+    plan(all, [...go, ...called]);
+    if (all.strategy) return void Object.assign(design, all);
+  }
+  plan(design, go);
+}
+
+/** Writes down who is in the attack without an order of the battle to attack, so that he does not go home when next turn's strategy has no part for him. */
+function noteJoined(design: Design, go: Unit[], called: Unit[], staff: Staff): void {
+  const those = [...go, ...called.filter((u) => design.tasks[u.id])].filter((u) => staff.orderOf(u).kind !== 'attack').map((u) => u.id);
+  if (those.length) design.joined = those;
+}
+
 /** Who fights in the line and is still to come for `whose` army, where he would come on, and in how many turns: only what the arrows at the edge of the map tell a player who leads `side`. */
 export const comingFor = (state: GameState, side: Side, whose: Side): { u: Unit; turns: number }[] =>
   comingArrivals(state, side).filter((a) => a.side === whose).flatMap((a) => previewArrival(state, a.units).filter(inLine).map((u) => ({ u, turns: a.turns })));
@@ -294,12 +336,12 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
     }
     for (const { u } of able) design.tasks[u.id] = { place: e.id, as: 'strike' };
   }
-  // once he goes around the enemy, or through him, the whole army is in it: those with a post too, even one to be kept until some turn, but for works. The riders go around whichever end
+  // once he goes around the enemy, or through him, the whole army is in it: those with a post too, even one to be kept until some turn, but for works and for a wait that is history itself. The riders go around whichever end
   // is the shorter way for them, so an army with riders on both wings closes on him from both sides
   if (!state.asOrdered && design.plan === 'take' && design.main && STRATEGIES.find((s) => s.id === design.strategy?.id)?.everyone)
     for (const u of units) {
       const o = u.order;
-      if (u.side !== side || !inLine(u) || design.tasks[u.id] || dugIn(state, u) || stay.has(u) || staff.orderOf(u) !== o || (o.kind !== 'hold' && o.kind !== 'defend') || o.hunt || (o.kind === 'defend' && o.then)) continue;
+      if (u.side !== side || !inLine(u) || design.tasks[u.id] || dugIn(state, u) || stay.has(u) || staff.orderOf(u) !== o || (o.kind !== 'hold' && o.kind !== 'defend') || o.hunt || o.fixed || (o.kind === 'defend' && o.then)) continue;
       design.tasks[u.id] = { place: design.main, as: can(u.type, 'rides') ? 'flank' : 'take' };
     }
   // those who can be spared from their posts, but not from works, nor those who stay with a place: the nearest to it
@@ -312,9 +354,15 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
  */
 function meet(state: GameState, side: Side, staff: Staff, design: Design): void {
   const before = state.designs?.[side];
+  const { go, called } = attackers(state, side, staff.orderOf, (u) => !state.asOrdered && before?.plan === 'fight' && (!!before.joined?.includes(u.id) || ['fight', 'flank', 'bait'].includes(before.tasks[u.id]?.as ?? '')));
+  withAll(design, go, called, (d, units) => meetWith(state, side, staff, d, units));
+  noteJoined(design, go, called, staff);
+}
+
+function meetWith(state: GameState, side: Side, staff: Staff, design: Design, units: Unit[]): void {
+  const before = state.designs?.[side];
   const foes = state.units.filter((e) => e.side !== side && fights(e) && !e.routed);
-  const force = state.units
-    .filter((u) => u.side === side && inLine(u) && staff.orderOf(u).kind === 'attack')
+  const force = units
     .map((u) => ({ u, t: foes.length ? ((staff.field(u.type, foes.map((e) => ({ x: e.x, y: e.y }))).get(key(u.x, u.y)) ?? Infinity) - 1) / UNIT_STATS[u.type].move : 0 }))
     .sort((a, b) => a.t - b.t || (a.u.id < b.u.id ? -1 : 1));
   for (const { u } of force) design.tasks[u.id] = { place: '', as: 'fight' };
@@ -360,12 +408,19 @@ const offGuard = (state: GameState, side: Side): boolean => {
 
 function take(state: GameState, side: Side, staff: Staff, design: Design): void {
   const before = state.designs?.[side]?.plan === 'keep' ? undefined : state.designs?.[side];
+  // who left a post for a strategy is in the attack from then on
+  const joined = (u: Unit): boolean => !state.asOrdered && (!!before?.joined?.includes(u.id) || ['take', 'flank', 'bait'].includes(before?.tasks[u.id]?.as ?? '') || !!before?.strategy?.who?.includes(u.id));
+  const { go, called } = attackers(state, side, staff.orderOf, joined);
+  withAll(design, go, called, (d, units) => takeWith(state, side, staff, d, units));
+  noteJoined(design, go, called, staff);
+}
+
+function takeWith(state: GameState, side: Side, staff: Staff, design: Design, units: Unit[]): void {
+  const before = state.designs?.[side]?.plan === 'keep' ? undefined : state.designs?.[side];
   const manner = mannerOf(state, side);
   Object.assign(design, { main: null, go: false });
   const left = state.scenario.turnLimit + (state.crabTurns ?? 0) - state.turn;
-  // who left a post for a strategy is in the attack from then on
-  const joined = (u: Unit): boolean => !state.asOrdered && (['take', 'flank', 'bait'].includes(before?.tasks[u.id]?.as ?? '') || !!before?.strategy?.who?.includes(u.id));
-  let free = state.units.filter((u) => u.side === side && inLine(u) && (staff.orderOf(u).kind === 'attack' || (staff.orderOf(u) === u.order && joined(u))));
+  let free = state.units.filter((u) => units.includes(u));
   const turnsTo = (u: Unit, o: Point): number => (staff.field(u.type, [o]).get(key(u.x, u.y)) ?? Infinity) / UNIT_STATS[u.type].move;
   const nearest = (o: Point, most = Infinity) =>
     free.map((u) => ({ u, t: turnsTo(u, o) })).filter((x) => x.t <= most).sort((a, b) => a.t - b.t || (a.u.id < b.u.id ? -1 : 1));
@@ -454,8 +509,14 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
   const now = offGuard(state, side);
   design.go = last || now || (going && !drawnOff) || !main.need || hurry || up >= (helped ? main.need : Math.min(main.need, strong * 0.8)) || (!drawnOff && !helped && design.near && waited >= patience);
   design.sent = going && !drawnOff ? Math.max(before.sent, strong) : strong;
-  const picked = pickStrategy(state, side, design, main.o, force.map((x) => x.u), false, last || now);
-  if (manner.reserve && !last && !picked?.spares && strong > design.sent * 0.75) for (const { u } of force.slice(force.length - Math.floor(force.length * manner.reserve))) design.tasks[u.id].as = 'reserve';
+  // (a side that has to have them all has one attack on all of them, and its plan is for everybody in it)
+  const needsAll = !state.asOrdered && state.scenario.needsAll?.includes(side);
+  const inIt = needsAll ? units.filter((u) => design.tasks[u.id]?.as === 'take').map((u) => ({ u, t: turnsTo(u, main.o) })).sort((a, b) => a.t - b.t || (a.u.id < b.u.id ? -1 : 1)) : force;
+  // whom he keeps back: those who are farthest behind, but nobody with a part in what has begun
+  const back = manner.reserve && !last && strong > design.sent * 0.75 ? force.map((x) => x.u).filter((u) => !before?.strategy?.who?.includes(u.id)) : [];
+  const kept = back.slice(back.length - Math.min(back.length, Math.floor(force.length * manner.reserve)));
+  const picked = pickStrategy(state, side, design, main.o, inIt.map((x) => x.u), false, last || now, kept);
+  if (!picked?.spares) for (const u of kept) design.tasks[u.id].as = 'reserve';
 }
 
 /** How much more a commander wants whoever stands on a place he has to take hit than anybody else: that man is in the best cover, and would be left for last. */

@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.90.0
+
+- **More of the computer's generals fight by a strategy.** One who keeps a reserve back now uses a strategy with the rest of his army, and one who needs every objective plans with everybody who attacks. At Austerlitz, Napoleon never had a strategy before.
+- **The computer no longer waits for its turn when it is needed.** Once an attack has begun, its general may call in units up to 2 turns before their time, and a unit with an enemy beside it joins in at once. Waits that are history stay as they were, such as Soult's men in the mist.
+- **Units called into an attack stay in it.** When the general changed his strategy, they went back to where they had been told to wait, and stood there while the army was beaten: Parmenion's horse at Gaugamela did.
+
 ## 2.89.0
 
 - **An army cannot break while it is about to win by an objective.** One of its units stands on the last objective it needs, has begun to take it, and would be done within 2 turns. Destroy that unit, drive it off or weaken it enough, and an army below its mark breaks at once.

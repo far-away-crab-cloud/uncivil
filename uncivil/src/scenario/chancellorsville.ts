@@ -147,16 +147,16 @@ export const CHANCELLORSVILLE: Scenario = {
     { id: 'u_ambulance', side: 'union', type: 'ambulance', name: "Ambulance Corps", leader: 'Under Surg. Jonathan Letterman', x: 14, y: 2, order: { kind: 'hold', radius: 2 } },
 
     // ---- Confederate: the men left with Lee ----
-    { id: 'c_semmes', side: 'confederate', type: 'infantry', name: "Semmes's Brigade", leader: 'Brig. Gen. Paul Semmes', x: 20, y: 5, order: { kind: 'hold', radius: 1, untilTurn: 8 } },
-    { id: 'c_wofford', side: 'confederate', type: 'infantry', name: "Wofford's Brigade", leader: 'Brig. Gen. William Wofford', x: 20, y: 6, order: { kind: 'hold', radius: 1, untilTurn: 8 } },
-    { id: 'c_kershaw', side: 'confederate', type: 'infantry', name: "Kershaw's Brigade", leader: 'Brig. Gen. Joseph Kershaw', x: 20, y: 7, order: { kind: 'hold', radius: 1, untilTurn: 8 } },
-    { id: 'c_mahone', side: 'confederate', type: 'infantry', name: "Mahone's Brigade", leader: 'Brig. Gen. William Mahone', x: 19, y: 9, order: { kind: 'hold', radius: 1, untilTurn: 8 } },
-    { id: 'c_cabell', side: 'confederate', type: 'artillery', name: "Cabell's Battalion", leader: 'Col. Henry Cabell', x: 20, y: 9, order: { kind: 'hold', radius: 2, untilTurn: 8 } },
-    { id: 'c_wright', side: 'confederate', type: 'infantry', name: "Wright's Georgians", leader: 'Brig. Gen. Ambrose Wright', x: 15, y: 12, order: { kind: 'hold', radius: 1, untilTurn: 8 } },
-    { id: 'c_posey', side: 'confederate', type: 'infantry', name: "Posey's Mississippians", leader: 'Brig. Gen. Carnot Posey', x: 13, y: 12, order: { kind: 'hold', radius: 1, untilTurn: 8 } },
+    { id: 'c_semmes', side: 'confederate', type: 'infantry', name: "Semmes's Brigade", leader: 'Brig. Gen. Paul Semmes', x: 20, y: 5, order: { kind: 'hold', radius: 1, untilTurn: 8, fixed: true } },
+    { id: 'c_wofford', side: 'confederate', type: 'infantry', name: "Wofford's Brigade", leader: 'Brig. Gen. William Wofford', x: 20, y: 6, order: { kind: 'hold', radius: 1, untilTurn: 8, fixed: true } },
+    { id: 'c_kershaw', side: 'confederate', type: 'infantry', name: "Kershaw's Brigade", leader: 'Brig. Gen. Joseph Kershaw', x: 20, y: 7, order: { kind: 'hold', radius: 1, untilTurn: 8, fixed: true } },
+    { id: 'c_mahone', side: 'confederate', type: 'infantry', name: "Mahone's Brigade", leader: 'Brig. Gen. William Mahone', x: 19, y: 9, order: { kind: 'hold', radius: 1, untilTurn: 8, fixed: true } },
+    { id: 'c_cabell', side: 'confederate', type: 'artillery', name: "Cabell's Battalion", leader: 'Col. Henry Cabell', x: 20, y: 9, order: { kind: 'hold', radius: 2, untilTurn: 8, fixed: true } },
+    { id: 'c_wright', side: 'confederate', type: 'infantry', name: "Wright's Georgians", leader: 'Brig. Gen. Ambrose Wright', x: 15, y: 12, order: { kind: 'hold', radius: 1, untilTurn: 8, fixed: true } },
+    { id: 'c_posey', side: 'confederate', type: 'infantry', name: "Posey's Mississippians", leader: 'Brig. Gen. Carnot Posey', x: 13, y: 12, order: { kind: 'hold', radius: 1, untilTurn: 8, fixed: true } },
     // ---- Confederate: the tail of Jackson's column ----
     { id: 'c_ga23', side: 'confederate', type: 'infantry', name: '23rd Georgia', leader: 'Col. Emory Best', x: 9, y: 12, hp: 40, under: 'a single regiment', order: { kind: 'hold', radius: 1 } },
-    { id: 'c_archer', side: 'confederate', type: 'infantry', name: "Archer's Brigade", leader: 'Brig. Gen. James Archer', x: 10, y: 14, order: { kind: 'defend', x: 9, y: 13, radius: 2, untilTurn: 8 } },
+    { id: 'c_archer', side: 'confederate', type: 'infantry', name: "Archer's Brigade", leader: 'Brig. Gen. James Archer', x: 10, y: 14, order: { kind: 'defend', x: 9, y: 13, radius: 2, untilTurn: 8, fixed: true } },
     { id: 'u_engineers', side: 'union', type: 'engineer', name: 'Warren\'s Engineers', leader: 'Brig. Gen. Gouverneur K. Warren', x: 14, y: 1, hp: 60, order: { kind: 'defend', x: 14, y: 3, radius: 2 } },
     { id: 'u_martin', side: 'union', type: 'horse', name: '6th New York Battery (Martin)', leader: 'Capt. Joseph Martin', x: 10, y: 8, hp: 55, order: { kind: 'defend', x: 11, y: 9, radius: 2 } },
   ],
@@ -379,7 +379,7 @@ export const CHANCELLORSVILLE: Scenario = {
     },
     confederate: {
       text: "Your win at Galveston means that nobody has to be sent to the coast, and General Longstreet can spare a brigade: General Evander Law's Alabamians are with you.",
-      unit: { id: 'c_law', side: 'confederate', type: 'infantry', name: "Law's Brigade", leader: 'Brig. Gen. Evander Law', x: 18, y: 10, order: { kind: 'hold', radius: 1, untilTurn: 8 } },
+      unit: { id: 'c_law', side: 'confederate', type: 'infantry', name: "Law's Brigade", leader: 'Brig. Gen. Evander Law', x: 18, y: 10, order: { kind: 'hold', radius: 1, untilTurn: 8, fixed: true } },
     },
   },
 

@@ -29,7 +29,9 @@ import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 const at = (s: GameState, id: string) => s.units.find((u) => u.id === id);
 const left = (s: GameState, sd: Side) => s.units.filter((u) => u.side === sd).reduce((a, u) => a + u.hp, 0) / s.fielded[sd];
 const holds = (s: GameState, id: string, side: Side) => s.objectives.some((o) => o.id === id && o.owner === side);
-const wait = (untilTurn: number, radius = 1): AIOrder => ({ kind: 'hold', radius, untilTurn });
+const wait = (untilTurn: number, radius = 1): Extract<AIOrder, { kind: 'hold' }> => ({ kind: 'hold', radius, untilTurn });
+/** The crusaders were to hold until six trumpets sounded, and no commander here sends them off before their turn. */
+const march = (untilTurn: number): AIOrder => ({ ...wait(untilTurn), fixed: true });
 const stay = (radius = 1): AIOrder => ({ kind: 'hold', radius });
 
 export const ARSUF: Scenario = {
@@ -92,35 +94,35 @@ export const ARSUF: Scenario = {
 
   units: [
     // ---- the van: the Templars, and the turcopoles ----
-    { id: 'c_templars', side: 'crusader', type: 'brother', name: 'Knights Templar', leader: 'Robert de Sablé', x: 3, y: 10, order: wait(4) },
-    { id: 'c_templefoot', side: 'crusader', type: 'spearman', name: 'Sergeants of the Temple', leader: 'A commander of the Temple', x: 4, y: 9, order: wait(5) },
+    { id: 'c_templars', side: 'crusader', type: 'brother', name: 'Knights Templar', leader: 'Robert de Sablé', x: 3, y: 10, order: march(4) },
+    { id: 'c_templefoot', side: 'crusader', type: 'spearman', name: 'Sergeants of the Temple', leader: 'A commander of the Temple', x: 4, y: 9, order: march(5) },
     { id: 'c_vancross', side: 'crusader', type: 'crossbow', name: 'Crossbowmen of the Van', leader: 'A master of crossbowmen', x: 5, y: 10, order: stay() },
     { id: 'c_turcopoles', side: 'crusader', type: 'mountedbow', name: 'Turcopoles', leader: 'The Turcopolier of the Temple', x: 4, y: 11, order: stay(3) },
     // ---- the second body: Bretons and Angevins ----
-    { id: 'c_bretons', side: 'crusader', type: 'knight', name: 'Knights of Brittany and Anjou', leader: 'A lord of Anjou', x: 3, y: 9, order: wait(4) },
-    { id: 'c_angevinfoot', side: 'crusader', type: 'spearman', name: 'Spearmen of Anjou', leader: 'A lord of Anjou', x: 5, y: 9, order: wait(5) },
+    { id: 'c_bretons', side: 'crusader', type: 'knight', name: 'Knights of Brittany and Anjou', leader: 'A lord of Anjou', x: 3, y: 9, order: march(4) },
+    { id: 'c_angevinfoot', side: 'crusader', type: 'spearman', name: 'Spearmen of Anjou', leader: 'A lord of Anjou', x: 5, y: 9, order: march(5) },
     // ---- the third: King Guy with the Poitevins ----
-    { id: 'c_poitevins', side: 'crusader', type: 'knight', name: 'Knights of Poitou', leader: 'King Guy', x: 3, y: 8, order: wait(4) },
+    { id: 'c_poitevins', side: 'crusader', type: 'knight', name: 'Knights of Poitou', leader: 'King Guy', x: 3, y: 8, order: march(4) },
     { id: 'c_poitoucross', side: 'crusader', type: 'crossbow', name: 'Crossbowmen of Poitou', leader: 'A master of crossbowmen', x: 5, y: 8, order: stay() },
-    { id: 'c_poitoufoot', side: 'crusader', type: 'spearman', name: 'Spearmen of Poitou', leader: 'King Guy', x: 5, y: 7, order: wait(5) },
+    { id: 'c_poitoufoot', side: 'crusader', type: 'spearman', name: 'Spearmen of Poitou', leader: 'King Guy', x: 5, y: 7, order: march(5) },
     // ---- the fourth: Normans and English round the standard, and Richard, who rode up and down the column ----
     { id: 'c_standard', side: 'crusader', type: 'standard', name: 'The Royal Standard', leader: 'The Norman guard of the standard', x: 3, y: 6, order: stay() },
-    { id: 'c_normans', side: 'crusader', type: 'knight', name: 'Knights of Normandy and England', leader: 'Robert of Leicester', x: 4, y: 6, order: wait(5) },
-    { id: 'c_englishfoot', side: 'crusader', type: 'spearman', name: 'Spearmen of England', leader: 'Robert of Leicester', x: 5, y: 6, order: wait(5) },
+    { id: 'c_normans', side: 'crusader', type: 'knight', name: 'Knights of Normandy and England', leader: 'Robert of Leicester', x: 4, y: 6, order: march(5) },
+    { id: 'c_englishfoot', side: 'crusader', type: 'spearman', name: 'Spearmen of England', leader: 'Robert of Leicester', x: 5, y: 6, order: march(5) },
     { id: 'c_englishbow', side: 'crusader', type: 'bowman', name: 'Bowmen of England', leader: 'A master of bowmen', x: 4, y: 7, order: stay() },
-    { id: 'c_richard', side: 'crusader', type: 'knight', people: 'king', name: "Richard's Household Knights", leader: 'King Richard', x: 4, y: 8, order: wait(4) },
+    { id: 'c_richard', side: 'crusader', type: 'knight', people: 'king', name: "Richard's Household Knights", leader: 'King Richard', x: 4, y: 8, order: march(4) },
     // ---- the French lords, and the foot of Henry of Champagne on the landward side ----
-    { id: 'c_desbarres', side: 'crusader', type: 'knight', name: 'Knights of France', leader: 'William des Barres', x: 3, y: 4, order: wait(4) },
-    { id: 'c_burgundy', side: 'crusader', type: 'knight', name: 'Knights of Burgundy', leader: 'Hugh of Burgundy', x: 4, y: 5, order: wait(4) },
-    { id: 'c_champagnefoot', side: 'crusader', type: 'spearman', name: 'Spearmen of Champagne', leader: 'Henry of Champagne', x: 5, y: 5, order: wait(5) },
+    { id: 'c_desbarres', side: 'crusader', type: 'knight', name: 'Knights of France', leader: 'William des Barres', x: 3, y: 4, order: march(4) },
+    { id: 'c_burgundy', side: 'crusader', type: 'knight', name: 'Knights of Burgundy', leader: 'Hugh of Burgundy', x: 4, y: 5, order: march(4) },
+    { id: 'c_champagnefoot', side: 'crusader', type: 'spearman', name: 'Spearmen of Champagne', leader: 'Henry of Champagne', x: 5, y: 5, order: march(5) },
     { id: 'c_champagnecross', side: 'crusader', type: 'crossbow', name: 'Crossbowmen of Champagne', leader: 'Henry of Champagne', x: 5, y: 4, order: stay() },
-    { id: 'c_flemings', side: 'crusader', type: 'knight', name: 'Knights of Flanders', leader: 'James of Avesnes', x: 4, y: 3, order: wait(4) },
+    { id: 'c_flemings', side: 'crusader', type: 'knight', name: 'Knights of Flanders', leader: 'James of Avesnes', x: 4, y: 3, order: march(4) },
     // "after losing their good steeds" they marched on with the foot, and shot at the enemy with whatever they were given
     { id: 'c_unhorsed', side: 'crusader', type: 'footknight', name: 'Knights Without Horses', leader: 'Robert of Dreux', x: 4, y: 4, order: stay() },
     // ---- the rear: the Hospitallers, with most of the day in front of them ----
-    { id: 'c_hospital', side: 'crusader', type: 'brother', people: 'hospital', name: 'Knights Hospitaller', leader: 'Garnier de Nablus', x: 3, y: 2, order: wait(3) },
-    { id: 'c_hospital2', side: 'crusader', type: 'knight', name: 'Knights of the Rear', leader: 'Baldwin Carew', x: 3, y: 3, order: wait(3) },
-    { id: 'c_hospfoot', side: 'crusader', type: 'spearman', name: 'Sergeants of the Hospital', leader: 'A commander of the Hospital', x: 5, y: 3, order: wait(4) },
+    { id: 'c_hospital', side: 'crusader', type: 'brother', people: 'hospital', name: 'Knights Hospitaller', leader: 'Garnier de Nablus', x: 3, y: 2, order: march(3) },
+    { id: 'c_hospital2', side: 'crusader', type: 'knight', name: 'Knights of the Rear', leader: 'Baldwin Carew', x: 3, y: 3, order: march(3) },
+    { id: 'c_hospfoot', side: 'crusader', type: 'spearman', name: 'Sergeants of the Hospital', leader: 'A commander of the Hospital', x: 5, y: 3, order: march(4) },
     { id: 'c_rearcross', side: 'crusader', type: 'crossbow', name: 'Crossbowmen of the Rear', leader: 'A master of crossbowmen', x: 5, y: 2, order: stay() },
     { id: 'c_rearfoot', side: 'crusader', type: 'spearman', name: 'Spearmen of the Rear', leader: 'A sergeant of the rear', x: 4, y: 1, order: stay() },
     { id: 'c_rearbow', side: 'crusader', type: 'bowman', name: 'Bowmen of the Rear', leader: 'A master of bowmen', x: 3, y: 1, order: stay() },

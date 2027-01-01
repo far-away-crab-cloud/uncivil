@@ -60,7 +60,7 @@ const picked = 'Officers of Vercassivellaunus';
 export const OVER_THE_HILL = 2;
 export const SHOW = 2;
 export const HORSEMEN = 5;
-const LOOKS_ON: AIOrder = { kind: 'hold', radius: 2, untilTurn: SHOW };
+const LOOKS_ON: AIOrder = { kind: 'hold', radius: 2, untilTurn: SHOW, fixed: true };
 
 export const ALESIA = dressed({
   id: 'alesia-52bc',

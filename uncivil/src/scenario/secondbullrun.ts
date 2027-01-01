@@ -160,21 +160,21 @@ export const SECOND_BULL_RUN: Scenario = {
     {
       turn: 5, side: 'confederate',
       units: [
-        { id: 'c_wofford', side: 'confederate', type: 'infantry', name: 'Texas Brigade (Wofford)', leader: 'Col. William Wofford', x: 3, y: 11, order: { kind: 'defend', x: 5, y: 10, radius: 2, untilTurn: 7 } },
-        { id: 'c_law', side: 'confederate', type: 'infantry', name: "Whiting's Brigade (Law)", leader: 'Col. Evander Law', x: 2, y: 10, order: { kind: 'defend', x: 4, y: 9, radius: 2, untilTurn: 7 } },
-        { id: 'c_evans', side: 'confederate', type: 'infantry', name: "Evans's South Carolinians", leader: 'Brig. Gen. Nathan Evans', x: 1, y: 11, order: { kind: 'defend', x: 4, y: 11, radius: 2, untilTurn: 7 } },
-        { id: 'c_corse', side: 'confederate', type: 'infantry', name: "Kemper's Virginians (Corse)", leader: 'Col. Montgomery Corse', x: 1, y: 12, order: { kind: 'defend', x: 4, y: 12, radius: 2, untilTurn: 7 } },
-        { id: 'c_jenkins', side: 'confederate', type: 'infantry', name: "Jenkins's South Carolinians", leader: 'Brig. Gen. Micah Jenkins', x: 0, y: 12, order: { kind: 'defend', x: 3, y: 12, radius: 2, untilTurn: 7 } },
-        { id: 'c_hunton', side: 'confederate', type: 'infantry', name: "Pickett's Virginians (Hunton)", leader: 'Col. Eppa Hunton', x: 0, y: 11, order: { kind: 'defend', x: 3, y: 11, radius: 2, untilTurn: 7 } },
-        { id: 'c_walton', side: 'confederate', type: 'artillery', name: 'Washington Artillery (Walton)', leader: 'Col. James Walton', x: 2, y: 11, order: { kind: 'defend', x: 5, y: 9, radius: 2, untilTurn: 7 } },
+        { id: 'c_wofford', side: 'confederate', type: 'infantry', name: 'Texas Brigade (Wofford)', leader: 'Col. William Wofford', x: 3, y: 11, order: { kind: 'defend', x: 5, y: 10, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'c_law', side: 'confederate', type: 'infantry', name: "Whiting's Brigade (Law)", leader: 'Col. Evander Law', x: 2, y: 10, order: { kind: 'defend', x: 4, y: 9, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'c_evans', side: 'confederate', type: 'infantry', name: "Evans's South Carolinians", leader: 'Brig. Gen. Nathan Evans', x: 1, y: 11, order: { kind: 'defend', x: 4, y: 11, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'c_corse', side: 'confederate', type: 'infantry', name: "Kemper's Virginians (Corse)", leader: 'Col. Montgomery Corse', x: 1, y: 12, order: { kind: 'defend', x: 4, y: 12, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'c_jenkins', side: 'confederate', type: 'infantry', name: "Jenkins's South Carolinians", leader: 'Brig. Gen. Micah Jenkins', x: 0, y: 12, order: { kind: 'defend', x: 3, y: 12, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'c_hunton', side: 'confederate', type: 'infantry', name: "Pickett's Virginians (Hunton)", leader: 'Col. Eppa Hunton', x: 0, y: 11, order: { kind: 'defend', x: 3, y: 11, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'c_walton', side: 'confederate', type: 'artillery', name: 'Washington Artillery (Walton)', leader: 'Col. James Walton', x: 2, y: 11, order: { kind: 'defend', x: 5, y: 9, radius: 2, untilTurn: 7, fixed: true } },
       ],
     },
     {
       turn: 6, side: 'confederate',
       units: [
-        { id: 'c_benning', side: 'confederate', type: 'infantry', name: "Toombs's Georgians (Benning)", leader: 'Col. Henry Benning', x: 0, y: 13, order: { kind: 'defend', x: 4, y: 13, radius: 2, untilTurn: 7 } },
-        { id: 'c_gtanderson', side: 'confederate', type: 'infantry', name: "Jones's Georgians (G. T. Anderson)", leader: 'Col. George T. Anderson', x: 1, y: 13, order: { kind: 'defend', x: 5, y: 13, radius: 2, untilTurn: 7 } },
-        { id: 'c_wilcox', side: 'confederate', type: 'infantry', name: "Wilcox's Alabamians", leader: 'Brig. Gen. Cadmus Wilcox', x: 0, y: 11, order: { kind: 'defend', x: 3, y: 10, radius: 2, untilTurn: 7 } },
+        { id: 'c_benning', side: 'confederate', type: 'infantry', name: "Toombs's Georgians (Benning)", leader: 'Col. Henry Benning', x: 0, y: 13, order: { kind: 'defend', x: 4, y: 13, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'c_gtanderson', side: 'confederate', type: 'infantry', name: "Jones's Georgians (G. T. Anderson)", leader: 'Col. George T. Anderson', x: 1, y: 13, order: { kind: 'defend', x: 5, y: 13, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'c_wilcox', side: 'confederate', type: 'infantry', name: "Wilcox's Alabamians", leader: 'Brig. Gen. Cadmus Wilcox', x: 0, y: 11, order: { kind: 'defend', x: 3, y: 10, radius: 2, untilTurn: 7, fixed: true } },
         { id: 'c_sdlee', side: 'confederate', type: 'artillery', name: "S. D. Lee's Guns", leader: 'Col. Stephen D. Lee', x: 1, y: 11, order: { kind: 'defend', x: 4, y: 8, radius: 1 } },
       ],
     },
@@ -191,9 +191,9 @@ export const SECOND_BULL_RUN: Scenario = {
     {
       turn: 8, side: 'confederate',
       units: [
-        { id: 'c_mahone', side: 'confederate', type: 'infantry', name: "Mahone's Virginians", leader: 'Brig. Gen. William Mahone', x: 0, y: 11, order: { kind: 'defend', x: 3, y: 10, radius: 2, untilTurn: 7 } },
-        { id: 'c_wright', side: 'confederate', type: 'infantry', name: "Wright's Georgians", leader: 'Brig. Gen. Ambrose Wright', x: 1, y: 11, order: { kind: 'defend', x: 4, y: 10, radius: 2, untilTurn: 7 } },
-        { id: 'c_armistead', side: 'confederate', type: 'infantry', name: "Armistead's Virginians", leader: 'Brig. Gen. Lewis Armistead', x: 0, y: 12, order: { kind: 'defend', x: 2, y: 11, radius: 2, untilTurn: 7 } },
+        { id: 'c_mahone', side: 'confederate', type: 'infantry', name: "Mahone's Virginians", leader: 'Brig. Gen. William Mahone', x: 0, y: 11, order: { kind: 'defend', x: 3, y: 10, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'c_wright', side: 'confederate', type: 'infantry', name: "Wright's Georgians", leader: 'Brig. Gen. Ambrose Wright', x: 1, y: 11, order: { kind: 'defend', x: 4, y: 10, radius: 2, untilTurn: 7, fixed: true } },
+        { id: 'c_armistead', side: 'confederate', type: 'infantry', name: "Armistead's Virginians", leader: 'Brig. Gen. Lewis Armistead', x: 0, y: 12, order: { kind: 'defend', x: 2, y: 11, radius: 2, untilTurn: 7, fixed: true } },
       ],
     },
     {

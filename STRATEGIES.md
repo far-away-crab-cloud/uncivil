@@ -44,7 +44,7 @@ Every commander has the same nine traits, each from 1 to 5. The levels are in `s
 | Caution | 1, 1.2, 1.5, 1.7, 2 | 1.5 | How many times as strong as the enemy he wants to be before he attacks. It also changes when a second phase starts. |
 | Patience | 0, 1, 2, 3, 4 | 2 | How many turns he waits for his units to come up. |
 | Stubbornness | 0.3, 0.4, 0.5, 0.7, 1 | 1 | The share of the attackers he loses before he pulls back to regroup. 1 means he never does. It is also how much better another strategy has to fit before he leaves the one he has: 0.1, 0.25, 0.4, 0.6 or 0.8, usually 0.5. |
-| Reserve | 0, 0.1, 0.2, 0.25, 0.33 | 0 | The share of the attackers he holds back, rounded down. While he holds anybody back, he picks no strategy that divides his army. |
+| Reserve | 0, 0.1, 0.2, 0.25, 0.33 | 0 | The share of the attackers he holds back, rounded down: those farthest behind, and nobody with a part in a strategy that has begun. His strategy is judged by the others, and carried out by them. |
 | Overconfidence | 0, 0.25, 0.5, 0.8, 1 | 0 | How much his numbers lower the odds he wants, and how many cavalry units he sends after a decoy. |
 
 ## What a general believes
@@ -88,7 +88,7 @@ Units on foot attack the enemy line and keep it busy. The cavalry waits behind t
 - **The route:** a tile within 2 of an enemy counts as 3 tiles longer, 1 if that enemy is pinned, and the enemy's own tile 8 (`fieldRound` in `src/engine/ai.ts`). The cavalry units stay within 2 tiles of each other (each extra tile costs 1.5 points), and ignore enemies who aren't next to them or at the place.
 - **When the place is blocked:** if an enemy stands on it and every tile next to him is taken, cavalry that has arrived attacks any other enemy within 3 tiles of the place instead of queuing. The same goes for any unit sent to take a place (`noRoomAt` in `src/engine/ai.ts`).
 - **While waiting,** the cavalry values an attack on an enemy who isn't next to it 12 points lower.
-- **Everyone joins in.** Units with a post leave it, the cavalry to go around and the rest to attack, even those ordered to wait until a certain turn. Only three groups stay: units in fortifications, units with a second order for later, and the nearest third of the units within a turn of each objective we hold.
+- **Everyone joins in.** Units with a post leave it, the cavalry to go around and the rest to attack, even those ordered to wait until a certain turn. Only four groups stay: units in fortifications, units whose wait is history itself (`fixed`), units with a second order for later, and the nearest third of the units within a turn of each objective we hold.
 - **One end, or both:** all of the cavalry goes around the same end of the line, the one that is nearer to most of it, and keeps to it once the second phase has started: a tile past the other end counts as 20 tiles longer. Only an army 1.5 times as strong as the enemy line goes around both, each unit around the end that is closer for it, like pincers. Attacking the center and both ends at once is a fatal error for anybody weaker (Jomini, XXI). When only one end is open, they take that one.
 - **Taking the place themselves:** cavalry that can dismount doesn't wait for the infantry. When it reaches the place and nobody is on it, one unit dismounts there and starts to take it on its next turn, while the others keep the enemy away. As a group they accept more risk: 5 points of danger for every 100 health, where a lone unit only dismounts at 3 or less. Breaking through the middle ends the same way.
 - **A mounted commander** goes with the cavalry and moves last.
@@ -289,7 +289,7 @@ A few quick units show themselves in front of the place and run. The others wait
 
 A few quick units threaten a second objective, so that the enemy sends help there, and the real attack goes for the first. They don't mean to take anything: that is what the [turning movement](#turning-movement) is for. (Sun Tzu, VI 2 to 5; Clausewitz, VII 20)
 
-- **Fits:** at least 6 attacking units, and a second objective to take that is at least 6 tiles from the first. The army is at least 0.6 times as strong as the enemy line, but the real attack isn't yet 1.2 times as strong as the enemies closer to the first objective than to the second. If it is, it can go straight in. Not in a siege. Not for an army that has to take every objective.
+- **Fits:** at least 6 attacking units, and a second objective to take that is at least 6 tiles from the first. The army is at least 0.6 times as strong as the enemy line, but the real attack isn't yet 1.2 times as strong as the enemies closer to the first objective than to the second. If it is, it can go straight in. Not in a siege. Not for an army that has to take every objective, nor while more units are still to come for the enemy than for us: waiting would only help him.
 - **Who threatens:** a quarter of the army, at least 2 units: the quickest, and of those the weakest. They don't change.
 - **Meanwhile** they show themselves 4 tiles from the second objective, and keep 3 tiles away from every enemy if they can. The others stay out of reach.
 - **Trigger:** they can be seen there, and enough of the enemy has gone: the real attack is now 1.2 times as strong as those closer to the first objective. The wait limit counts from the start, because they may never get there.

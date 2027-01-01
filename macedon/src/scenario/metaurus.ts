@@ -36,7 +36,7 @@ const at = (s: GameState, id: string) => s.units.find((u) => u.id === id);
 
 const TIRED = { hp: 95, under: 'marched all night' };
 /** What the computer's Nero does: round behind his own army to the other end of the line, and in. */
-const round = (x: number, y: number): AIOrder => ({ kind: 'defend', x, y, radius: 1, untilTurn: 4 });
+const round = (x: number, y: number): AIOrder => ({ kind: 'defend', x, y, radius: 1, untilTurn: 4, fixed: true });
 const NERO = ['m_nero', 'm_nero1', 'm_nero2', 'm_nerohorse'];
 const ELEPHANTS = ['p_elephants1', 'p_elephants2'];
 

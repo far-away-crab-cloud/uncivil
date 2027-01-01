@@ -83,24 +83,24 @@ export const SHILOH: Scenario = {
   under: { confederate: 'three days in the mud, with little to eat' },
   units: [
     // ---- Union: the forward camps ----
-    { id: 'u_mcdowell', side: 'union', type: 'infantry', name: '1st Brigade (McDowell)', leader: 'Col. John McDowell', x: 3, y: 6, order: { kind: 'defend', x: 5, y: 6, radius: 2, untilTurn: 11 } },
-    { id: 'u_buckland', side: 'union', type: 'infantry', name: '4th Brigade (Buckland)', leader: 'Col. Ralph Buckland', x: 4, y: 9, order: { kind: 'hold', radius: 2, untilTurn: 11 } },
-    { id: 'u_hildebrand', side: 'union', type: 'infantry', name: '3rd Brigade (Hildebrand)', leader: 'Col. Jesse Hildebrand', x: 6, y: 9, order: { kind: 'hold', radius: 1, untilTurn: 11 } },
-    { id: 'u_barrett', side: 'union', type: 'artillery', name: "Barrett's Battery", leader: 'Capt. Samuel Barrett', x: 7, y: 8, order: { kind: 'defend', x: 8, y: 6, radius: 2, untilTurn: 11 } },
-    { id: 'u_peabody', side: 'union', type: 'infantry', name: '1st Brigade (Peabody)', leader: 'Col. Everett Peabody', x: 9, y: 10, order: { kind: 'defend', x: 11, y: 7, radius: 1, untilTurn: 11 } },
-    { id: 'u_miller', side: 'union', type: 'infantry', name: '2nd Brigade (Miller)', leader: 'Col. Madison Miller', x: 11, y: 10, order: { kind: 'defend', x: 12, y: 7, radius: 1, untilTurn: 11 } },
-    { id: 'u_hickenlooper', side: 'union', type: 'artillery', name: "Hickenlooper's Battery", leader: 'Capt. Andrew Hickenlooper', x: 10, y: 9, order: { kind: 'defend', x: 11, y: 6, radius: 1, untilTurn: 11 } },
-    { id: 'u_stuart', side: 'union', type: 'infantry', name: '2nd Brigade (Stuart)', leader: 'Col. David Stuart', x: 17, y: 10, order: { kind: 'hold', radius: 1, untilTurn: 11 } },
+    { id: 'u_mcdowell', side: 'union', type: 'infantry', name: '1st Brigade (McDowell)', leader: 'Col. John McDowell', x: 3, y: 6, order: { kind: 'defend', x: 5, y: 6, radius: 2, untilTurn: 11, fixed: true } },
+    { id: 'u_buckland', side: 'union', type: 'infantry', name: '4th Brigade (Buckland)', leader: 'Col. Ralph Buckland', x: 4, y: 9, order: { kind: 'hold', radius: 2, untilTurn: 11, fixed: true } },
+    { id: 'u_hildebrand', side: 'union', type: 'infantry', name: '3rd Brigade (Hildebrand)', leader: 'Col. Jesse Hildebrand', x: 6, y: 9, order: { kind: 'hold', radius: 1, untilTurn: 11, fixed: true } },
+    { id: 'u_barrett', side: 'union', type: 'artillery', name: "Barrett's Battery", leader: 'Capt. Samuel Barrett', x: 7, y: 8, order: { kind: 'defend', x: 8, y: 6, radius: 2, untilTurn: 11, fixed: true } },
+    { id: 'u_peabody', side: 'union', type: 'infantry', name: '1st Brigade (Peabody)', leader: 'Col. Everett Peabody', x: 9, y: 10, order: { kind: 'defend', x: 11, y: 7, radius: 1, untilTurn: 11, fixed: true } },
+    { id: 'u_miller', side: 'union', type: 'infantry', name: '2nd Brigade (Miller)', leader: 'Col. Madison Miller', x: 11, y: 10, order: { kind: 'defend', x: 12, y: 7, radius: 1, untilTurn: 11, fixed: true } },
+    { id: 'u_hickenlooper', side: 'union', type: 'artillery', name: "Hickenlooper's Battery", leader: 'Capt. Andrew Hickenlooper', x: 10, y: 9, order: { kind: 'defend', x: 11, y: 6, radius: 1, untilTurn: 11, fixed: true } },
+    { id: 'u_stuart', side: 'union', type: 'infantry', name: '2nd Brigade (Stuart)', leader: 'Col. David Stuart', x: 17, y: 10, order: { kind: 'hold', radius: 1, untilTurn: 11, fixed: true } },
     // ---- Union: the rear camps ----
-    { id: 'u_raith', side: 'union', type: 'infantry', name: '3rd Brigade (Raith)', leader: 'Col. Julius Raith', x: 8, y: 8, order: { kind: 'defend', x: 7, y: 8, radius: 2, untilTurn: 11 } },
-    { id: 'u_marsh', side: 'union', type: 'infantry', name: '2nd Brigade (Marsh)', leader: 'Col. C. Carroll Marsh', x: 8, y: 6, order: { kind: 'defend', x: 8, y: 7, radius: 2, untilTurn: 11 } },
-    { id: 'u_williams', side: 'union', type: 'infantry', name: '1st Brigade (Williams)', leader: 'Col. Nelson Williams', x: 15, y: 5, order: { kind: 'defend', x: 14, y: 8, radius: 1, untilTurn: 11 } },
-    { id: 'u_lauman', side: 'union', type: 'infantry', name: '3rd Brigade (Lauman)', leader: 'Brig. Gen. Jacob Lauman', x: 13, y: 5, order: { kind: 'defend', x: 13, y: 7, radius: 1, untilTurn: 11 } },
-    { id: 'u_tuttle', side: 'union', type: 'infantry', name: '1st Brigade (Tuttle)', leader: 'Col. James Tuttle', x: 12, y: 3, order: { kind: 'defend', x: 10, y: 7, radius: 1, untilTurn: 11 } },
-    { id: 'u_sweeny', side: 'union', type: 'infantry', name: '3rd Brigade (Sweeny)', leader: 'Col. Thomas Sweeny', x: 10, y: 3, order: { kind: 'defend', x: 9, y: 7, radius: 1, untilTurn: 11 } },
-    { id: 'u_mcarthur', side: 'union', type: 'infantry', name: '2nd Brigade (McArthur)', leader: 'Brig. Gen. John McArthur', x: 15, y: 3, order: { kind: 'defend', x: 16, y: 7, radius: 1, untilTurn: 11 } },
+    { id: 'u_raith', side: 'union', type: 'infantry', name: '3rd Brigade (Raith)', leader: 'Col. Julius Raith', x: 8, y: 8, order: { kind: 'defend', x: 7, y: 8, radius: 2, untilTurn: 11, fixed: true } },
+    { id: 'u_marsh', side: 'union', type: 'infantry', name: '2nd Brigade (Marsh)', leader: 'Col. C. Carroll Marsh', x: 8, y: 6, order: { kind: 'defend', x: 8, y: 7, radius: 2, untilTurn: 11, fixed: true } },
+    { id: 'u_williams', side: 'union', type: 'infantry', name: '1st Brigade (Williams)', leader: 'Col. Nelson Williams', x: 15, y: 5, order: { kind: 'defend', x: 14, y: 8, radius: 1, untilTurn: 11, fixed: true } },
+    { id: 'u_lauman', side: 'union', type: 'infantry', name: '3rd Brigade (Lauman)', leader: 'Brig. Gen. Jacob Lauman', x: 13, y: 5, order: { kind: 'defend', x: 13, y: 7, radius: 1, untilTurn: 11, fixed: true } },
+    { id: 'u_tuttle', side: 'union', type: 'infantry', name: '1st Brigade (Tuttle)', leader: 'Col. James Tuttle', x: 12, y: 3, order: { kind: 'defend', x: 10, y: 7, radius: 1, untilTurn: 11, fixed: true } },
+    { id: 'u_sweeny', side: 'union', type: 'infantry', name: '3rd Brigade (Sweeny)', leader: 'Col. Thomas Sweeny', x: 10, y: 3, order: { kind: 'defend', x: 9, y: 7, radius: 1, untilTurn: 11, fixed: true } },
+    { id: 'u_mcarthur', side: 'union', type: 'infantry', name: '2nd Brigade (McArthur)', leader: 'Brig. Gen. John McArthur', x: 15, y: 3, order: { kind: 'defend', x: 16, y: 7, radius: 1, untilTurn: 11, fixed: true } },
     { id: 'u_webster', side: 'union', type: 'artillery', name: 'Siege Guns (Webster)', leader: 'Col. Joseph Webster', x: 15, y: 2, order: { kind: 'hold', radius: 1 } },
-    { id: 'u_dickey', side: 'union', type: 'cavalry', name: '4th Illinois Cavalry', leader: 'Col. T. Lyle Dickey', x: 10, y: 2, hp: 70, under: 'a single regiment', order: { kind: 'defend', x: 12, y: 4, radius: 2, untilTurn: 11 } },
+    { id: 'u_dickey', side: 'union', type: 'cavalry', name: '4th Illinois Cavalry', leader: 'Col. T. Lyle Dickey', x: 10, y: 2, hp: 70, under: 'a single regiment', order: { kind: 'defend', x: 12, y: 4, radius: 2, untilTurn: 11, fixed: true } },
 
     // ---- Confederate: Hardee's line, then Bragg's behind it ----
     { id: 'c_cleburne', side: 'confederate', type: 'infantry', name: '2nd Brigade (Cleburne)', leader: 'Brig. Gen. Patrick Cleburne', x: 5, y: 12, hp: 90 },
@@ -338,7 +338,7 @@ export const SHILOH: Scenario = {
   edge: {
     union: {
       text: "Because Island No. 10 has fallen, nobody has to watch the Mississippi, and General Halleck sends General Grant every regiment he can find: Colonel James Veatch's brigade joins General Hurlbut near Pittsburg Landing.",
-      unit: { id: 'u_veatch', side: 'union', type: 'infantry', name: '2nd Brigade (Veatch)', leader: 'Col. James Veatch', x: 12, y: 5, order: { kind: 'defend', x: 8, y: 6, radius: 2, untilTurn: 11 } },
+      unit: { id: 'u_veatch', side: 'union', type: 'infantry', name: '2nd Brigade (Veatch)', leader: 'Col. James Veatch', x: 12, y: 5, order: { kind: 'defend', x: 8, y: 6, radius: 2, untilTurn: 11, fixed: true } },
     },
     confederate: {
       text: "Because Island No. 10 still holds, the guns and rifles meant for the river can go to Corinth: General Bushrod Johnson's brigade is armed in time to march with the first wave.",

@@ -42,7 +42,7 @@ const LIBYANS = ['p_libyans1', 'p_libyans2', 'p_libyans3', 'p_libyans4'];
 const GIVE_UNTIL = 4;
 const LIBYANS_MOVE = 4;
 const crescent: AIOrder = { kind: 'hold', radius: 1, untilTurn: GIVE_UNTIL + 1, give: GIVE_UNTIL };
-const flank = (x: number, y: number): AIOrder => ({ kind: 'defend', x, y, radius: 1, untilTurn: LIBYANS_MOVE });
+const flank = (x: number, y: number): AIOrder => ({ kind: 'defend', x, y, radius: 1, untilTurn: LIBYANS_MOVE, fixed: true });
 
 export const CANNAE = dressed({
   id: 'cannae-216bc',

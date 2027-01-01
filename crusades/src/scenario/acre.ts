@@ -28,7 +28,7 @@ import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 
 const at = (s: GameState, id: string) => s.units.find((u) => u.id === id);
 const left = (s: GameState, sd: Side) => s.units.filter((u) => u.side === sd).reduce((a, u) => a + u.hp, 0) / s.fielded[sd];
-const wait = (untilTurn: number, radius = 1): AIOrder => ({ kind: 'hold', radius, untilTurn });
+const wait = (untilTurn: number, radius = 1): Extract<AIOrder, { kind: 'hold' }> => ({ kind: 'hold', radius, untilTurn });
 const stay = (radius = 1): AIOrder => ({ kind: 'hold', radius });
 /** The turn on which the garrison comes out. */
 const SORTIE = 4;
@@ -129,9 +129,9 @@ export const ACRE: Scenario = {
     { id: 's_asadiya', side: 'ayyubid', type: 'mamluk', name: "Shirkuh's Old Mamluks", leader: 'An emir of the Asadiya', x: 16, y: 11, order: wait(3, 1) },
     // ---- the garrison of Acre ----
     { id: 's_wall1', side: 'ayyubid', type: 'wallguard', name: 'Guards of the East Wall', leader: 'An emir of the garrison', x: 6, y: 8, order: { kind: 'defend', x: 6, y: 8, radius: 1 } },
-    { id: 's_qaraqush', side: 'ayyubid', type: 'spearman', name: "Qaraqush's Men", leader: 'Qaraqush', x: 3, y: 7, order: wait(SORTIE, 0) },
-    { id: 's_haija', side: 'ayyubid', type: 'mamluk', name: "Abu al-Haija's Horsemen", leader: 'Abu al-Haija', x: 3, y: 6, order: wait(SORTIE, 0) },
-    { id: 's_garrison', side: 'ayyubid', type: 'bowman', name: 'Archers of the Garrison', leader: 'A captain of archers', x: 3, y: 8, order: wait(SORTIE, 0) },
+    { id: 's_qaraqush', side: 'ayyubid', type: 'spearman', name: "Qaraqush's Men", leader: 'Qaraqush', x: 3, y: 7, order: { ...wait(SORTIE, 0), fixed: true } },
+    { id: 's_haija', side: 'ayyubid', type: 'mamluk', name: "Abu al-Haija's Horsemen", leader: 'Abu al-Haija', x: 3, y: 6, order: { ...wait(SORTIE, 0), fixed: true } },
+    { id: 's_garrison', side: 'ayyubid', type: 'bowman', name: 'Archers of the Garrison', leader: 'A captain of archers', x: 3, y: 8, order: { ...wait(SORTIE, 0), fixed: true } },
   ],
   reinforcements: [],
 
