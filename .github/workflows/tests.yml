@@ -13,8 +13,20 @@ permissions:
 
 jobs:
   vitest:
-    name: Vitest
+    name: Vitest, ${{ matrix.part }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Most of the time goes on the battles that the computer fights against itself (tests/battles-1 to -6), so they have two machines of their own
+    strategy:
+      fail-fast: false # the other parts still say what they found
+      matrix:
+        include:
+          - part: battles 1 to 3
+            what: --project game tests/battles-1 tests/battles-2 tests/battles-3
+          - part: battles 4 to 6
+            what: --project game tests/battles-4 tests/battles-5 tests/battles-6
+          - part: the rest
+            without: battles
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -24,19 +36,21 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       # The game of all eras, and what each war has by itself (the projects in vitest.config.ts). The types are checked by the build (deploy.yml).
       # verbose lists every test by name; github-actions marks the failures; json is for the report
-      - run: npm test -- --reporter=verbose --reporter=github-actions --reporter=json --outputFile.json=test-results.json
+      - env:
+          WITHOUT: ${{ matrix.without }} # (vitest.config.ts)
+        run: npm test -- ${{ matrix.what }} --reporter=verbose --reporter=github-actions --reporter=json --outputFile.json=test-results.json
       # A table of every test on the run's summary page, also when some have failed, with how much slower or faster each was
       # than in the last few runs on main. Their times are kept in GitHub's cache, a new entry for every run.
       - if: ${{ !cancelled() && hashFiles('test-results.json') != '' }}
         uses: actions/cache/restore@v6
         with:
           path: test-times.json
-          key: test-times-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: test-times-
+          key: test-times-${{ matrix.part }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: test-times-${{ matrix.part }}-
       - if: ${{ !cancelled() && hashFiles('test-results.json') != '' }}
         run: npx tsx scripts/test-report.ts test-results.json test-times.json >> "$GITHUB_STEP_SUMMARY"
       - if: github.ref == 'refs/heads/main'
         uses: actions/cache/save@v6
         with:
           path: test-times.json
-          key: test-times-${{ github.run_id }}-${{ github.run_attempt }}
+          key: test-times-${{ matrix.part }}-${{ github.run_id }}-${{ github.run_attempt }}

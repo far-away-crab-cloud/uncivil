@@ -7,7 +7,6 @@ import {
   DIFFICULTIES,
   difficultyName,
   getAdvanced,
-  getAnnihilation,
   getAutoDialog,
   getDialogSeconds,
   getDialogVoice,
@@ -57,7 +56,6 @@ import {
   setDifficulty,
   setHistorical,
   setRule,
-  setAnnihilation,
   setSkipDialog,
   setSkipNotes,
   setTypeDialog,
@@ -245,7 +243,7 @@ const HELP: Record<string, string> = {
   'Giant enemy crab': 'For fun. A giant enemy crab bursts out of the ground somewhere on the map, hostile to everyone. Until it is dead the two armies cannot fight each other and must fight it, objectives cannot be taken, and the turn limit waits; then the battle goes on where it stopped. A battle the crab came up in does not count: no medal or campaign credit for a win, and no harm done by a defeat. Press it in a battle and the crab comes at once, cutting off any dialog, even while the computer moves. Press again for more, up to three at once; when one dies, another can be called. On the title screen it just says hello.',
   'Balance test': 'For testing how even a battle is. Battles run with no dialog, music or screen shake, the computer moves as fast as it can, and each battle starts again as soon as it ends. A count of the results shows at the top left. Not for campaigns or the tutorial. Takes effect in the next battle, and lasts until the page is closed.',
   'Show commander orders': 'Shows what the computer\'s commander is about on each of its turns: the strategy, the objective, and how many units do what. It is under the map if there is room, and otherwise at the top of it. Point at a number of units to see which ones. Tick the boxes under it for lines and words on the map as well. Works in any battle, at once, and is remembered.',
-  'Advanced rules': 'Optional extra rules and Annihilation, and at the bottom what is there for testing. Choose which ones a new battle or campaign uses. A battle or campaign keeps the ones it began with.',
+  'Advanced rules': 'Optional extra rules, and at the bottom what is there for testing. Choose which ones a new battle or campaign uses. A battle or campaign keeps the ones it began with.',
 };
 
 /** A tick box centered on (cx, cy), in `layer`. Clicking it calls `toggle`, unless it is locked (grayed out). `reach` is how much of what lies from the box to its right counts as the box. */
@@ -283,10 +281,7 @@ function tickBox(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, cx: n
 const noHistory = (battle?: BattleHooks): string | undefined =>
   (battle ? battle.history : hasHistory(undefined, BATTLES)) ? undefined : battle ? 'Not in this battle: nobody wrote down where each of its units went.' : 'Not in this game: nobody wrote down where the units of its battles went.';
 
-const ANNIHILATION_HELP =
-  "Win only by destroying every enemy unit: no objectives, turn limit or routs. Once the battle's usual turn limit has passed, computer units stop guarding places and come after you.";
-
-/** The rows of the advanced rules list: each rule, then Annihilation. `fixed` gives the values that can't change. */
+/** The rows of the advanced rules list. `fixed` gives the values that can't change. */
 interface RuleRow {
   name: string;
   help: string;
@@ -311,10 +306,7 @@ function ruleSections(fixed?: FixedRules, phone = false): { rows: RuleRow[]; tes
   });
   const choices = ADVANCED_RULES.filter((r) => !FIXED_RULES.includes(r.id) && !RETIRED_RULES.includes(r.id));
   return {
-    rows: [
-      ...choices.filter((r) => !LOOSE_RULES.includes(r.id)).map(row),
-      { name: 'Annihilation', help: ANNIHILATION_HELP, on: () => (fixed ? fixed.annihilation() : getAnnihilation()), set: setAnnihilation },
-    ],
+    rows: choices.filter((r) => !LOOSE_RULES.includes(r.id)).map(row),
     testing: [
       ...choices.filter((r) => LOOSE_RULES.includes(r.id)).map(row),
       ...(phone ? [] : [{ name: 'Show commander orders', help: HELP['Show commander orders'], on: getCommanderOrders, set: setCommanderOrders, loose: true, opens: true }]),
@@ -378,7 +370,6 @@ function openRules(scene: Phaser.Scene, right: number, y: number, changed: () =>
 /** Advanced rules that can no longer change: those of the battle being fought, or of the campaign under way. */
 export interface FixedRules {
   rules: () => readonly AdvancedRule[];
-  annihilation: () => boolean;
   /** Why they are locked, shown under the list. */
   why: string;
 }

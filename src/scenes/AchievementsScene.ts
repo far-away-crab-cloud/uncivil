@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import type { Side } from '../engine/types';
-import { ANNIHILATION_GOALS, campaignMedal, goalsFor, honorFor, MAX_STARS, medalFor, MEDAL_BATTLES, starsFor } from '../medals';
+import { campaignMedal, goalsFor, honorFor, MAX_STARS, medalFor, MEDAL_BATTLES, starsFor } from '../medals';
 import { battleOffered, battlesFor, battlesIn, PLANS, WAR, type Plan } from '../war/campaigns';
 import { notOffered } from '@setting/scenario/openPlans';
 import { findBattle, TUTORIAL } from '@setting/scenario/index';
@@ -392,7 +392,7 @@ export class AchievementsScene extends Phaser.Scene {
         text(ty + 36, win ? (win.left === undefined ? 'Won.' : `Best win: ${win.left}% of your army left.`) : `Not won leading the ${sideIn(findBattle(c.id), side).name} side yet.`, 20, win ? INK : FAINT);
         text(ty + 64, `Two stars for keeping ${goals[0]}%, three for ${goals[1]}%.`, 18, FAINT);
       });
-      text(y + 312, `One star for any win. In annihilation battles, ${ANNIHILATION_GOALS[0]}% and ${ANNIHILATION_GOALS[1]}% are enough.`, 17, FAINT);
+      text(y + 312, 'One star for any win.', 17, FAINT);
     }
 
     const by = y + h - 72;

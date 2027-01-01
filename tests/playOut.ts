@@ -10,17 +10,16 @@ import type { GameState, Scenario, ScenarioEvent } from '../src/engine/types';
 import { endOf, Recorder } from '../src/replay';
 import { replayOk } from '../src/replays';
 import { withClimate } from '@setting/scenario/climate';
-import { annihilationVersion } from '../src/war/annihilation';
 
-export type Kind = 'standard' | 'every rule' | 'annihilation';
-export const KINDS: Kind[] = ['standard', 'every rule', 'annihilation'];
+export type Kind = 'standard' | 'every rule';
+export const KINDS: Kind[] = ['standard', 'every rule'];
 const rulesOf = (kind: Kind): AdvancedRule[] => (kind === 'every rule' ? ADVANCED_RULES.map((r) => r.id) : [...STANDARD_RULES]);
 
 /** The battle as BattleScene starts it, or as it did before the weather changed. */
 export function start(plain: Scenario, kind: Kind, seed: number, weather = true): GameState {
   const advanced = rulesOf(kind);
   const sc = weather ? withClimate(plain) : plain;
-  return createGame(kind === 'annihilation' ? { ...annihilationVersion(sc), advanced } : { ...sc, advanced }, seed);
+  return createGame({ ...sc, advanced }, seed);
 }
 
 /** What is wrong with a battle as it stands, or nothing. */
@@ -85,7 +84,7 @@ export function playOut(s: GameState, recorder?: Recorder, after?: (turns: numbe
 /** Fight one battle, replay it, and fight it again from a save made in the middle: all three must end the same. */
 export function tryBattle(sc: Scenario, kind: Kind, seed: number) {
   const s = start(sc, kind, seed);
-  const recorder = new Recorder(s, { battle: sc.id, mode: 'watch', annihilation: kind === 'annihilation', advanced: rulesOf(kind), build: 'test' });
+  const recorder = new Recorder(s, { battle: sc.id, mode: 'watch', annihilation: false, advanced: rulesOf(kind), build: 'test' });
   let saved = '';
   playOut(s, recorder, (sides) => {
     if (sides === 7) saved = JSON.stringify(packState(s));

@@ -20,7 +20,7 @@ import { drawBackdrop, drawHeading } from '../ui/menu';
 import { addAudioControls, MENU_OPTIONS } from '../ui/musicToggle';
 import { campaignPages, showPapers } from '../ui/newspaper';
 import { phoneBar, phoneScreen, together, PHONE_BOTTOM, PHONE_TOP, type PhoneScreen } from '../ui/phoneMenu';
-import { getAdvanced, getAnnihilation, watchRules } from '../ui/settings';
+import { getAdvanced, watchRules } from '../ui/settings';
 import { INK, INK_NUM, lettering } from '../ui/theme';
 import { campaignState, fought } from '../ui/campaignWords';
 import { drawTimeline } from '../ui/timeline';
@@ -381,7 +381,7 @@ export class CampaignsScene extends Phaser.Scene {
     if (this.started) return;
     this.started = true;
     music.unlock();
-    startCampaign(plan, side, getAnnihilation(), getAdvanced());
+    startCampaign(plan, side, getAdvanced());
     // the news of Fort Sumter, or of what the other armies have been doing
     const news = await campaignPages(this, plan, side, 'To the war');
     if (!this.scene.isActive()) return;

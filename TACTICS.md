@@ -139,13 +139,14 @@ unit keeps to pits as it keeps to woods.
 
 ## On Normal and Hard only
 
-- **The plan of attack** (`planAttacks` in `src/engine/attacks.ts`, Normal and Hard): the commander's, before every action, for all the units of the side still to act.
-  1. For each unit, every enemy it could hit this turn, from its post if it has one, and what that attack is worth by itself (`attackWorth`). Those who still gather are left out.
-  2. For each enemy, the units that give up the least by going for him, until their average damage, less 15%, destroys him: 2 to 4 of them. The gain is 80% of his value, more if he stands on a place to win or keep, less what they give up.
-  3. The enemy with the most gain gets his group, and the rest are looked at again, until no group gains anything. Whoever is left goes for what is best alone.
-  4. In choosing its action a unit gets 2 points for the enemy its group goes for, and only 40% of the points for attacking together (below) for anybody else. It may still do something better, such as saving a place. Guns go first, then the groups in order.
-  - The computer against itself, with the plan for one side, both or none: no difference that 6 to 18 games a battle could show, in wins or in losses.
-- **Attacking together** (`together`): more points for an enemy that the units still to act can finish. The last blow goes to the least of them
+- **Attacks by a group** (`groupsFor` in `src/engine/groups.ts`): before every action the commander plays through, for each enemy, how 2 to 4 of his units could attack him one after the other.
+  1. **Who opens.** Up to 5 ways to begin are tried: the two best, and the best from each side of him and from a distance.
+  2. **What comes of it.** The enemy turns to face the first to attack from beside him, has fired back, and has lost 85% of the average damage. Each of the others is then weighed against him as he stands now, with what it does more at his side, from behind, or by finishing him, and the one that gains the most goes next.
+  3. **Whether it pays.** A group is made if it gains more than its units would each for himself. So one may open from the front though it gains little by that, for the sake of those who come after. The group with the most gain is settled first, and the others are looked at again without its units and tiles.
+  4. **Who goes first.** Guns that are in no group, then the groups in order, each in the order that was played through. After every action all of it is worked out again.
+  - **Riders who could get down** on a place to take, while an enemy stands on it, stay out of the group unless it gains 20 points more with them: somebody has to be free to have the place.
+  - **Measured** against the commander of 2.87.0, equal armies, 48 games of each. On open ground he won 41 attacking and 31 defending, where the one before won 32 and 16 against himself. In the hills he won 45 and 12, where the one before won 41 and 7. In six games at First Bull Run, Cannae and Arsuf 19% of his attacks from beside an enemy came from behind, and 11% of the other's.
+- **Hoping for others** (`together`): more points for an enemy that the units still to act could finish. In a group, which has been played through, it doesn't count. The last blow goes to the least of them
   that is sure to do it.
 - **Looking ahead** (`exposure`): fewer points for a place where the enemy could hurt the unit badly next turn, so that it is not so easily
   baited. It minds this less on its way to an objective or holding a post, and hardly at all when time is running out.

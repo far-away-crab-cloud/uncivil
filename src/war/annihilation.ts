@@ -1,5 +1,5 @@
-// Annihilation: an optional way to win any battle. No objectives, no clock and
-// no routs. The first side to destroy every enemy unit wins.
+// Annihilation: no objectives, no clock and no routs, and the first side to destroy every enemy unit wins. It was an option until 2.88.0. It is
+// here for the replays and saved battles from before, and no new battle is fought by it.
 
 import type { DialogLine, Scenario, Side, UnitSpec } from '../engine/types';
 import { otherSide, forSidesOf, sideIn } from '../engine/sides';

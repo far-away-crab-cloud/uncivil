@@ -15,13 +15,16 @@ const OF_ONE_GAME = {
 };
 const filesOf = (folder: keyof typeof OF_ONE_GAME) => OF_ONE_GAME[folder].map((f) => `${folder}/${f}.test.ts`);
 
+/** Where the battles that the computer fights against itself run on machines of their own (.github/workflows/tests.yml), the others leave them out. */
+const LEFT_OUT = process.env.WITHOUT === 'battles' ? ['tests/battles-*.test.ts'] : [];
+
 /** One of them by itself: `npx vitest run --project macedon`. */
 const project = (setting: 'game' | 'uncivil' | 'macedon', include: string[], exclude: string[] = []) => ({
   define: { __ROOM__: JSON.stringify(setting === 'macedon' ? setting : ''), __WAR__: JSON.stringify(setting), __VERSION__: '"test"', __BUILD__: '"test"' },
   resolve: { alias: alias(setting) },
   plugins: setting === 'game' ? [joined] : [],
   // the joined game finds a module in the first tree that has it, which a kept copy would not notice when a file is added
-  test: { name: setting, env: { SETTING: setting }, fsModuleCache: setting !== 'game', include, exclude: [...configDefaults.exclude, ...exclude], setupFiles: ['tests/setup.ts'], testTimeout: 60_000 },
+  test: { name: setting, env: { SETTING: setting }, fsModuleCache: setting !== 'game', include, exclude: [...configDefaults.exclude, ...LEFT_OUT, ...exclude], setupFiles: ['tests/setup.ts'], testTimeout: 60_000 },
 });
 
 // The tests run without a browser: the rules, the campaigns and the saves don't draw anything.

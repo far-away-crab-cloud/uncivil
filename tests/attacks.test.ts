@@ -1,4 +1,4 @@
-// The commander's plan of attack: whom the units of a side go for, planned together (src/engine/attacks.ts).
+// The commander's plan of attack: whom the units of a side go for, planned together (src/engine/groups.ts, src/engine/army.ts).
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';

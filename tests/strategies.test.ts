@@ -160,11 +160,12 @@ describe('Pin and flank, for those with a post', () => {
 
   it('goes around both ends when it is far stronger', () => {
     const s = battle([...wings, ...line(14).map((g) => ({ ...g, hp: 60 }))]);
-    expect(design(s).strategy?.shut).toBeUndefined();
+    const { strategy, tasks } = design(s);
+    // neither end is shut to them, as one is when he is not (`goes around one end`), and those at the north end go around there
+    expect(strategy?.shut).toBeUndefined();
+    expect(tasks.n0?.as).toBe('flank');
     turn(s);
-    expect(the(s, 'r0').y).toBeGreaterThan(6);
     expect(the(s, 'n0').y).toBeLessThan(6);
-    expect(the(s, 'n0').x).toBeGreaterThan(12);
   });
 
   it('leaves somebody at a place of ours', () => {

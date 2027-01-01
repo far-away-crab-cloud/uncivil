@@ -29,8 +29,6 @@ export interface Campaign {
   side: Side | null;
   /** Results by battle id. The latest attempt counts. */
   results: Record<string, BattleRecord>;
-  /** Every battle is fought until one army is destroyed. */
-  annihilation: boolean;
   /** The advanced rules every battle of the campaign uses. */
   advanced: AdvancedRule[];
   /** Veteran brigades: stars earned, by lineage (veterans.ts). */
@@ -102,7 +100,7 @@ function load(c: Partial<Campaign> | null, plan: string): Campaign | null {
   const veteranNews = Array.isArray(c.veteranNews) ? c.veteranNews.filter((v) => typeof v?.lineage === 'string' && typeof v.stars === 'number') : [];
   const order = Array.isArray(c.order) ? c.order.filter((id) => typeof id === 'string' && !!results[id]) : [];
   const before = typeof c.before?.battle === 'string' && results[c.before.battle] ? { battle: c.before.battle, veterans: stars(c.before.veterans) } : undefined;
-  return { plan, side: c.side, results, annihilation: c.annihilation === true, advanced: rulesNow(ruleList(c.advanced)), veterans, veteranNews, order, before };
+  return { plan, side: c.side, results, advanced: rulesNow(ruleList(c.advanced)), veterans, veteranNews, order, before };
 }
 
 const saving = () => ({ current, done, all, ...(march ? { march } : {}) });
@@ -169,7 +167,6 @@ export function warSoFar(side: Side): Campaign | null {
     side: march?.side === side && !march.lead ? null : side,
     results: Object.assign({}, ...parts.map((c) => c.results)) as Campaign['results'],
     order: parts.flatMap((c) => c.order),
-    annihilation: false,
     advanced: [],
     veterans: {},
     veteranNews: [],
@@ -223,9 +220,9 @@ export function campaignSavedElsewhere(key: string | null, saved: string | null)
   }
 }
 
-export function startCampaign(plan: string, side: Side | null, annihilation: boolean, advanced: AdvancedRule[] = []) {
+export function startCampaign(plan: string, side: Side | null, advanced: AdvancedRule[] = []) {
   current = plan;
-  all[plan] = { plan, side, results: {}, annihilation, advanced: rulesNow(advanced), veterans: {}, veteranNews: [], order: [] };
+  all[plan] = { plan, side, results: {}, advanced: rulesNow(advanced), veterans: {}, veteranNews: [], order: [] };
   save();
 }
 
