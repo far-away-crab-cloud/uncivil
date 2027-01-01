@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { nextAIAction } from '@core/engine/ai';
+import { threats } from '@core/engine/approach';
 import { performAction } from '@core/engine/actions';
 import { can } from '@core/engine/kinds';
 import { createGame, endTurn, getUnit, parseMap, STANDARD_RULES } from '@core/engine/rules';
@@ -14,6 +15,16 @@ import { SYRACUSE } from '@setting/scenario/syracuse';
 const game = (seed = 213): GameState => createGame({ ...SYRACUSE, advanced: [...STANDARD_RULES] }, seed);
 const orders = (side: 'macedon' | 'persia') => SYRACUSE.briefing[side].join(' ');
 const ENGINES = SYRACUSE.units.filter((u) => u.side === 'persia' && u.type === 'engine');
+
+describe('the engines of Archimedes', () => {
+  it('threaten the ground outside the wall, which whoever clicks on them is shown', () => {
+    const s = game();
+    const struck = ENGINES.flatMap((e) => [...threats(s, 'persia', getUnit(s, e.id)!).keys()]);
+    const outside = SYRACUSE.units.filter((u) => u.side === 'macedon').map((u) => u.x);
+    expect(struck.some((k) => Number(k.split(',')[0]) <= Math.max(...outside))).toBe(true);
+    for (const e of ENGINES) expect(threats(s, 'persia', getUnit(s, e.id)!).size, e.name).toBeGreaterThan(30);
+  });
+});
 
 describe('the city', () => {
   it('is shut: no way in on foot from the land or the sea', () => {
