@@ -228,10 +228,7 @@ export interface ReachNode {
 export function reachableTiles(state: GameState, unit: Unit): Map<string, ReachNode> {
   const all = fullReach(state, unit);
   // Units can pass through friends but cannot stop on them (own tile is fine).
-  for (const [k, n] of all) {
-    const occ = unitAt(state, n.x, n.y);
-    if (occ && occ.id !== unit.id) all.delete(k);
-  }
+  for (const v of state.units) if (v.id !== unit.id) all.delete(key(v.x, v.y));
   return all;
 }
 
@@ -419,6 +416,8 @@ function fullReach(state: GameState, unit: Unit): Map<string, ReachNode> {
   all.set(key(unit.x, unit.y), start);
   const frontier: ReachNode[] = [start];
   const zone = enemyZone(state, unit.side);
+  const enemies = new Set<string>();
+  for (const v of state.units) if (v.side !== unit.side) enemies.add(key(v.x, v.y));
   while (frontier.length) {
     frontier.sort((a, b) => a.cost - b.cost);
     const cur = frontier.shift()!;
@@ -426,11 +425,10 @@ function fullReach(state: GameState, unit: Unit): Map<string, ReachNode> {
     for (const n of neighbors(state, cur.x, cur.y)) {
       const c = stepCost(state, unit.type, cur, n);
       if (!isFinite(c) || crabOn(state, n.x, n.y)) continue;
-      const occupant = unitAt(state, n.x, n.y);
-      if (occupant && occupant.side !== unit.side) continue;
       const nc = cur.cost + c;
       if (nc > move) continue;
       const k = key(n.x, n.y);
+      if (enemies.has(k)) continue;
       const existing = all.get(k);
       if (existing && existing.cost <= nc) continue;
       const node: ReachNode = { x: n.x, y: n.y, cost: nc, prev: key(cur.x, cur.y) };

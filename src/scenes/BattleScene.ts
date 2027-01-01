@@ -4361,7 +4361,7 @@ export class BattleScene extends Phaser.Scene {
     // for a computer's screen only: a phone has no room for them
     if ((this.film || !this.phone.active) && (this.player ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result) {
       const at = this.overOrders(this.input.activePointer);
-      ({ to: this.ordersTo, spots: this.orderSpots, right } = drawOrders(this, this.orderMarks, this.orderPlate, { ...this.state, designs }, side, this.againstComputer(), at, folded));
+      ({ to: this.ordersTo, spots: this.orderSpots, right } = drawOrders(this, this.orderMarks, this.orderPlate, { ...this.state, designs }, side, this.againstComputer(), at, folded, !!this.player && !getCommanderOrders()));
       this.orderLit = spotAt(this.orderSpots, at);
     }
     else {

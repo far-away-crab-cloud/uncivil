@@ -12,7 +12,7 @@ import { GIVE_CUT, TERRAIN, UNIT_STATS } from '../src/engine/data';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { endTurn, forecast, manhattan } from '../src/engine/rules';
 import { otherSide, SIDE, SIDES } from '../src/engine/sides';
-import { ANCHOR, APART, ASSAULT, BATTERY, BEING, CENTER, CHARGE, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HEIGHTS, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RING, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look, INSIDE, GUARD, ARMY, HELP_COMES, GROUND, BEASTS, ANVIL, EXPLOIT, LIGHTLY, PASSING, BEHIND, PAST, EDGE, SCATTER, DIVERT, REFUSE, FREE, WINGS } from '../src/engine/strategies';
+import { ANCHOR, APART, ASSAULT, BATTERY, BEING, CENTER, CHARGE, CONVERGE, COUNTER, CREST, CROSS, DELAY, DRAW, ECHELON, ENVELOP, FEINT, FLANK, HEIGHTS, HOLLOW, HOOK, LONGER, MIDDLE, MOBILE, narrows, NARROWS, OBLIQUE, RECON, RESERVE, RING, RIVER, SHIFTS, SPOIL, STAY_BEHIND, STOP, STRATEGIES, TRIES, TURNING, type Look, INSIDE, GUARD, ARMY, HELP_COMES, GROUND, BEASTS, ANVIL, EXPLOIT, LIGHTLY, PASSING, BEHIND, PAST, EDGE, SCATTER, DIVERT, REFUSE, FREE, WINGS, isPinned } from '../src/engine/strategies';
 import type { Design, GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
 import { orderLine, orderWord } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
@@ -79,6 +79,14 @@ describe('Pin and flank', () => {
     turn(s);
     ['r0', 'r1', 'r2'].forEach((id, i) => expect(manhattan(the(s, id), hill), id).toBeLessThan(off[i]));
     expect(manhattan(the(s, 'r0'), the(s, 'r1'))).toBeLessThanOrEqual(3);
+  });
+
+  it('has the riders fall upon the sides and backs of those who fight our foot, and not ride past them', () => {
+    const s = battle([...foot(13), ...riders(12, 11), ...line(14)]);
+    const d = design(s);
+    const struck = Object.entries(d.tasks).filter(([id]) => id[0] === 'r').map(([, t]) => t);
+    expect(struck.map((t) => t.as)).toEqual(['strike', 'strike', 'strike']);
+    for (const t of struck) expect(isPinned(s, the(s, t.place)), t.place).toBe(true);
   });
 
   it('does not keep the riders waiting for ever', () => {
@@ -1370,6 +1378,14 @@ describe('Hammer and anvil', () => {
     for (const [id, t] of Object.entries(d.tasks)) expect(t.as, id).toBe(id[0] === 'r' ? 'bait' : 'take');
   });
 
+  it('does not wait for them when he comes himself', () => {
+    const s = army();
+    design(s);
+    for (const [i, id] of ['g0', 'g1', 'g2'].entries()) Object.assign(the(s, id), { x: 10, y: 4 + i });
+    s.turn = 2;
+    expect(design(s).strategy).toMatchObject({ id: 'anvil', go: true });
+  });
+
   it('is not for an army that is hardly stronger, nor against a few', () => {
     expect(design(army(7, [...his, ...[[14, 5], [14, 6], [14, 7], [17, 6]].map(([x, y], i) => guard(`m${i}`, x, y))])).strategy?.id).not.toBe('anvil');
     expect(design(army(7, his.slice(0, 2))).strategy?.id).not.toBe('anvil');
@@ -1388,6 +1404,16 @@ describe('Moving to our kind of ground', () => {
     expect(at.length).toBeGreaterThanOrEqual(GROUND.foot);
     expect(at.every((x) => x === 16 || x === 17)).toBe(true);
     expect(orderWord(d, { place: '16,3', as: 'back' })).toBe('Hold');
+  });
+
+  it('fights whoever comes up to them there, and does not only stand', () => {
+    const s = army();
+    design(s);
+    for (const [i, id] of ['e0', 'e1'].entries()) Object.assign(the(s, id), { x: 13, y: 4 + i });
+    s.turn = 2;
+    const d = design(s);
+    expect(d.strategy?.id).toBe('ground');
+    expect(Object.values(d.tasks).filter((t) => t.as === 'strike' && ['e0', 'e1'].includes(t.place)).length).toBeGreaterThanOrEqual(2);
   });
 
   it('is not for open ground, nor against infantry', () => {
@@ -1446,6 +1472,23 @@ describe('His army first', () => {
   it('is not for an army with little time, nor against one that sits on the place', () => {
     expect(design(army({ turnLimit: 9 })).strategy?.id).not.toBe('army');
     expect(design(army({}, [[20, 9], [19, 9], [20, 8], [19, 8]].map(([x, y], i) => guard(`g${i}`, x, y)))).strategy?.id).not.toBe('army');
+  });
+});
+
+describe('An army with no place to take', () => {
+  // two groups of his, far apart, and all of ours before the nearer one
+  const two = (more = {}) => battle([...Array.from({ length: 8 }, (_, i) => man(`a${i}`, US, 8, 2 + i)), ...[[13, 2], [13, 3], [14, 2], [14, 10], [14, 11], [15, 11], [15, 10]].map(([x, y], i) => man(`e${i}`, THEM, x, y))], { objectives: [], ...more });
+
+  it('goes for him by one of the attacks there are for a place', () => {
+    const d = design(two());
+    expect(d.plan).toBe('fight');
+    expect(d.strategy?.id).toBe('apart');
+    expect(Object.values(d.tasks).every((t) => t.as !== 'take')).toBe(true);
+  });
+
+  it('but waits for nothing while he is getting away', () => {
+    const d = design(two({ exit: { side: THEM, tiles: [{ x: 23, y: 6 }], units: [] } }));
+    expect(d.strategy?.id).not.toBe('apart');
   });
 });
 

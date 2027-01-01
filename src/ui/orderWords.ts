@@ -111,7 +111,7 @@ export function orderParts(state: GameState, design: Design, foe = false): { abo
   if (design.plan === 'keep') return { about: `${design.strategy?.id === 'spoil' && design.strategy.go ? 'go back to the posts' : design.strategy?.go ? 'counterattack' : (HOLDING[design.strategy?.id ?? ''] ?? 'hold the ground')}${by}`, groups: more };
   if (design.plan === 'leave') return { about: 'get away', groups: more };
   if (design.plan === 'siege') return { about: place ? `break in and take ${place}` : 'break in', groups: more };
-  if (design.plan === 'fight') return { about: `${design.go ? 'attack' : design.strategy ? 'take the high ground' : 'assemble to attack'}${by}`, groups: more };
+  if (design.plan === 'fight') return { about: `${design.go ? 'attack' : design.strategy?.id === 'heights' || design.strategy?.id === 'guard' ? 'take the high ground' : 'assemble to attack'}${by}`, groups: more };
   if (!place) return { about: 'nothing left to take', groups: more };
   if (design.strategy?.id === 'stop') return { about: `hold what is taken${by}`, groups: [...group(those('take'), 'to attack'), ...group(those('keep'), 'to hold', true), ...more] };
   const bait = { recon: 'to scout', converge: 'on the way round', crossing: design.strategy?.go ? 'at the river' : 'at the other crossing' }[design.strategy?.id ?? ''] ?? 'as bait';

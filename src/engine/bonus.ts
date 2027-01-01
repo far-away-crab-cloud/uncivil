@@ -82,8 +82,17 @@ function commanderByOrder(state: GameState, u: Unit): Character | null {
   return found.find((c) => fits(bonusOfCharacter(c), u)) ?? found[0] ?? null;
 }
 
-/** Whether a command's leader, as the order of battle spells it ("R. E. Lee"), is this character ("Robert E. Lee"). */
+/** Whether a command's leader, as the order of battle spells it ("R. E. Lee"), is this character ("Robert E. Lee"). Asked very often, of the same few names. */
 export function sameMan(leader: string, name: string): boolean {
+  let known = MEN.get(leader);
+  if (!known) MEN.set(leader, (known = new Map()));
+  let same = known.get(name);
+  if (same === undefined) known.set(name, (same = isSameMan(leader, name)));
+  return same;
+}
+const MEN = new Map<string, Map<string, boolean>>();
+
+function isSameMan(leader: string, name: string): boolean {
   // "Van Cleve" and "Blair Jr." are one surname; nicknames in quotes are left out
   const words = (s: string) => s.replace(/"[^"]*"/g, ' ').replace(/,?\s+(Jr\.|Sr\.|II|III)$/, '').trim().split(/\s+/);
   const a = words(leader);
@@ -170,8 +179,26 @@ export function bonusFor(state: GameState, u: Unit): { bonus: Bonus; active: boo
 }
 
 export function bonusOf(state: GameState, u: Unit): Bonus | null {
+  const known = looked?.get(u.id);
+  if (known !== undefined) return known;
   const b = bonusFor(state, u);
-  return b?.active ? b.bonus : null;
+  const out = b?.active ? b.bonus : null;
+  looked?.set(u.id, out);
+  return out;
+}
+
+/** While the computer thinks about one move (`whileThinking`), nobody comes or goes, and whose bonus a unit has is looked up once. */
+let looked: Map<string, Bonus | null> | null = null;
+
+/** Run `think`, which looks at a battle and at copies of it with the same units, and changes nobody's commander. */
+export function whileThinking<T>(think: () => T): T {
+  const before = looked;
+  looked = new Map();
+  try {
+    return think();
+  } finally {
+    looked = before;
+  }
 }
 
 export const hasBonus = (state: GameState, u: Unit, kind: BonusKind): boolean => bonusOf(state, u)?.kind === kind;

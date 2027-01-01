@@ -12,7 +12,7 @@ const drawn = (game: Game) =>
     return { said: orderPlate.list.some((o) => o.type === 'Text'), words: list.filter((o) => o.type === 'Text').length, lines: list.find((o) => o.type === 'Graphics')?.commandBuffer?.length ?? 0 };
   });
 
-test('Show commander orders shows everything, and the boxes under it take parts of it away', async ({ game }) => {
+test('Show commander orders shows the line about the army, and each box under it adds its part', async ({ game }) => {
   await game.option('Skip dialog');
   await game.fight('glorieta-1862');
   await game.press('To battle');
@@ -32,14 +32,14 @@ test('Show commander orders shows everything, and the boxes under it take parts 
   await tick('Show commander orders');
   await game.sees(BOXES[0]);
   await game.sees(/ commander: /);
-  // all of it at first, and less with every box that is unticked
-  const all = await drawn(game);
-  expect(all.said).toBe(true);
-  expect(all.words).toBeGreaterThan(0);
+  // only the line at first, and more with every box that is ticked
+  const bare = await drawn(game);
+  expect(bare.said).toBe(true);
+  expect(bare.words).toBe(0);
   await tick('Order on each unit');
-  expect(await drawn(game)).toEqual({ ...all, words: 0 });
+  expect((await drawn(game)).words).toBeGreaterThan(0);
   for (const name of BOXES.slice(0, 4)) await tick(name);
-  expect((await drawn(game)).lines).toBeLessThan(all.lines);
+  expect((await drawn(game)).lines).toBeGreaterThan(bare.lines);
   await tick('Show commander orders');
   await expect.poll(() => game.shows(BOXES[0])).toBe(false);
   expect(await drawn(game)).toEqual({ said: false, words: 0, lines: 0 });

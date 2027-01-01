@@ -210,7 +210,7 @@ export function setBalanceTest(on: boolean) {
   balanceTest = on;
 }
 
-/** Show commander orders: what the computer's commander tells each unit, on the map (ui/commanderOrders.ts). Until the page is closed. */
+/** Show commander orders: what the computer's commander tells each unit, on the map (ui/commanderOrders.ts). */
 let commanderOrders = false;
 
 export const getCommanderOrders = (): boolean => commanderOrders;
@@ -224,22 +224,23 @@ export function setOrdersFolded(on: boolean) {
   ordersFolded = on;
 }
 
-/** Turning them on ticks every box under the option: the player takes away what is too much. */
+/** Turning them on ticks none of the boxes under the option: they stay as the player left them. */
 export function setCommanderOrders(on: boolean) {
   commanderOrders = on;
+  keep('commanderOrders', on);
   if (on) ordersFolded = false;
-  if (on) for (const part of PARTS) orderParts.add(part);
 }
 
-/** What of the orders is drawn on the map besides the line about the whole army: all of it, until a box is unticked. As long as the option itself. */
-const PARTS: readonly OrderPart[] = ['goes', 'waits', 'next', 'attacks', 'guess', 'words'];
-const orderParts = new Set<OrderPart>(PARTS);
+/** What of the orders is drawn on the map besides the line about the whole army: nothing, until a box is ticked. */
+const ALL_PARTS: readonly OrderPart[] = ['goes', 'waits', 'next', 'attacks', 'guess', 'words'];
+const orderParts = new Set<OrderPart>();
 
 export const getOrderPart = (part: OrderPart): boolean => orderParts.has(part);
 
 export function setOrderPart(part: OrderPart, on: boolean) {
   if (on) orderParts.add(part);
   else orderParts.delete(part);
+  keep('orderParts', [...orderParts]);
 }
 
 /**
@@ -530,6 +531,9 @@ export function reloadOptions() {
   sideLetters = flag('sideLetters', false);
   nextUnit = flag('nextUnit', true);
   chainShown = flag('chainShown', false);
+  commanderOrders = flag('commanderOrders', false);
+  orderParts.clear();
+  for (const part of ALL_PARTS) if (Array.isArray(kept.orderParts) && kept.orderParts.includes(part)) orderParts.add(part);
   actionAlert = flag('actionAlert', false);
   era = typeof kept.era === 'string' ? kept.era : '';
   terrainStyle = TERRAIN_STYLES.find((s) => s === kept[GROUND_KEPT]) ?? USUAL_GROUND;

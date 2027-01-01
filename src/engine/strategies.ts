@@ -53,6 +53,8 @@ interface Strategy {
   name: string;
   /** Whether it is for going for a place, for keeping one, or for an army that has none and goes for the enemy. */
   plan: 'take' | 'keep' | 'fight';
+  /** For an attack: whether it serves an army as well that has no place to take, and only goes for the enemy. Where he stands is the place then. */
+  meets?: boolean;
   /** Whether those with a post join in as well (answer in commander.ts). */
   everyone?: boolean;
   /** Whether it holds nobody on foot back, so that there is time for it even when hardly any is left. */
@@ -68,6 +70,8 @@ interface Strategy {
   first?: boolean;
   /** Whether it keeps some out of the fight itself: they are the reserve then, for a general who holds one back. */
   spares?: boolean;
+  /** Whether those it sends to a spot of their own fight whoever comes at them, and do not only stand there. */
+  fights?: boolean;
   /** Whether its end is no failure: it has done what it is for. */
   done?: boolean;
   /** Whether it can be done at all, for one that needs something to be there: a river, a hill, his riders. Whoever is told to do it (Look, told) is asked only this, and `fits` always asks for more. */
@@ -124,6 +128,42 @@ export const FLANK = {
 /** Whether an enemy on foot stands beside this unit: it cannot turn to anybody else without giving him its side. */
 export const isPinned = (state: GameState, e: Unit): boolean =>
   state.units.some((u) => u.side !== e.side && inLine(u) && !can(u.type, 'rides') && !can(u.type, 'horses') && manhattan(u, e) <= 1);
+
+/** Once the armies are in the fight, in numbers: nobody who was sent around, or sent to draw him off, stays out of it. */
+export const JOINED = {
+  /** How near one of ours on foot an enemy is in the fight, and one in how many of his line has to be for the battle to be on. */
+  near: 2,
+  part: 3,
+  /** How near he is when he is coming at us, and waiting only gives him the first blow. */
+  coming: 7,
+  /** How near an enemy is when whoever was sent to a spot fights him. */
+  upon: 3,
+  /** How many of those who were sent away go for the same enemy, and how near the place an enemy is theirs as well. */
+  pack: 2,
+};
+/** The enemies who have their hands full with our foot. */
+const inTheFight = ({ state, side, foes, who }: Look): Unit[] => {
+  const foot = onFoot(state.units.filter((u) => u.side === side && inLine(u) && !who?.includes(u.id)));
+  return foes.filter((e) => off(e, foot) <= JOINED.near);
+};
+/** Whether the battle is on, in front of the place, before the plan was ready: then whoever still waits is only missing from it. */
+const isJoined = (look: Look): boolean => look.foes.length > 0 && sum(inTheFight(look)) >= (sum(look.foes) / JOINED.part) * look.care;
+/** Whether he comes at us himself: whoever waits then only lets him strike first. */
+const isComing = ({ state, side, foes, who }: Look): boolean => {
+  const foot = onFoot(state.units.filter((u) => u.side === side && inLine(u) && !who?.includes(u.id)));
+  return foes.length > 0 && sum(foes.filter((e) => off(e, foot) <= JOINED.coming)) >= sum(foes) / JOINED.part;
+};
+/** Whoever was to stand or wait somewhere goes for the enemy who is upon him, if there is one. */
+const fightBack = (foes: Unit[], tasks: [Unit, Task][]): [Unit, Task][] => {
+  const idle = tasks.filter(([, t]) => t.as === 'reserve' || ((t.as === 'bait' || t.as === 'back') && t.place.includes(','))).map(([u]) => u);
+  const sent = new Map(strikes(idle, foes, APART.pack, JOINED.upon));
+  return tasks.map(([u, t]) => [u, sent.get(u) ?? t]);
+};
+/** Those who were sent away fall upon the sides and the backs of those in the fight; with none of them left, they do what they were sent for. */
+const fallUpon = (look: Look, those: Unit[], or: (u: Unit) => Task): [Unit, Task][] => {
+  const sent = new Map(isJoined(look) ? strikes(those, inTheFight(look), JOINED.pack) : []);
+  return those.map((u) => [u, sent.get(u) ?? or(u)]);
+};
 
 /** Breaking through the middle, in numbers. */
 export const MIDDLE = {
@@ -1741,14 +1781,19 @@ export const STRATEGIES: Strategy[] = [
       // the more of his line stands away from the place, the more there is to go round
       return 0.5 + 0.5 * (sum(foes.filter((e) => manhattan(e, place) > AROUND)) / sum(foes));
     },
-    begins: ({ state, place, force, foes, care }) => {
+    begins: (look) => {
+      const { state, place, force, foes, care } = look;
+      if (isJoined(look)) return true;
       const foot = onFoot(force);
       const line = foot.reduce((n, u) => n + manhattan(u, place), 0) / foot.length;
       return sum(foes.filter((e) => isPinned(state, e) || manhattan(e, place) > line)) >= (sum(foes) / FLANK.pinned) * care;
     },
     counts: () => true,
     shut: otherEnd,
-    tasks: ({ place, force }) => riders(force).map((u) => [u, { place: place.id, as: 'flank' }]),
+    tasks: (look, go) => {
+      const way = (): Task => ({ place: look.place.id, as: 'flank' });
+      return go ? fallUpon(look, riders(look.force), way) : riders(look.force).map((u) => [u, way()]);
+    },
   },
   {
     // Break through the middle: the strongest go together at the thinnest stretch of a line that nobody can get around, and the riders go through behind them
@@ -1778,7 +1823,7 @@ export const STRATEGIES: Strategy[] = [
       const spot = thinnest(look);
       const was = gaveBy(state, side);
       const wedge = force.filter((u) => who?.includes(u.id));
-      return !spot || spot.hp <= MIDDLE.worn / care || (mannerOf(state, side).timing >= GOOD_TIMING && isOpen(look)) || wedge.some((u) => was?.[u.id]?.as === 'strike' && !state.units.some((e) => e.id === was[u.id].place && !e.routed));
+      return !spot || isJoined({ ...look, who: undefined }) || spot.hp <= MIDDLE.worn / care || (mannerOf(state, side).timing >= GOOD_TIMING && isOpen(look)) || wedge.some((u) => was?.[u.id]?.as === 'strike' && !state.units.some((e) => e.id === was[u.id].place && !e.routed));
     },
     counts: ({ force, foes, who }) => force.some((u) => who?.includes(u.id) && foes.some((e) => manhattan(e, u) <= 2)),
     picks: ({ state, force }) => wedgeOf(state, force).map((u) => u.id),
@@ -1789,7 +1834,7 @@ export const STRATEGIES: Strategy[] = [
       const bait = !go && drawnOut(state, side) ? rest.filter((u) => !leads(state, u)).sort((a, b) => sum([a]) - sum([b]) || (a.id < b.id ? -1 : 1)).slice(0, Math.min(MIDDLE.bait, rest.length - 1)) : [];
       return [
         ...(go || !look.in || !spot ? [] : force.filter((u) => who?.includes(u.id)).map((u): [Unit, Task] => [u, { place: spot.at.id, as: 'strike' }])),
-        ...rest.map((u): [Unit, Task] => [u, { place: place.id, as: bait.includes(u) ? 'bait' : 'flank' }]),
+        ...(go ? fallUpon({ ...look, who: undefined }, rest, () => ({ place: place.id, as: 'flank' })) : rest.map((u): [Unit, Task] => [u, { place: place.id, as: bait.includes(u) ? 'bait' : 'flank' }])),
       ];
     },
   },
@@ -1798,6 +1843,7 @@ export const STRATEGIES: Strategy[] = [
     id: 'oblique',
     name: 'oblique order',
     plan: 'take',
+    meets: true,
     fits: (look) => {
       const { state, side, force, foes, has, who } = look;
       if (has === 'oblique') return force.some((u) => who?.includes(u.id)) ? 0.45 : 0;
@@ -1826,6 +1872,7 @@ export const STRATEGIES: Strategy[] = [
     id: 'apart',
     name: 'beat them one at a time',
     plan: 'take',
+    meets: true,
     fits: ({ state, side, place, force, foes, care, has, who }) => {
       if (has === 'apart') return force.some((u) => who?.includes(u.id)) ? 0.48 : 0;
       if (holdsBack(state, side, force) || force.length < APART.army) return 0;
@@ -1941,6 +1988,7 @@ export const STRATEGIES: Strategy[] = [
     id: 'charge',
     name: 'cavalry takes the guns',
     plan: 'take',
+    meets: true,
     // (it takes a turn or two, and the chance is gone by the next)
     first: true,
     done: true,
@@ -1957,6 +2005,7 @@ export const STRATEGIES: Strategy[] = [
     // The massed battery: all the guns fire at one spot, and the foot waits until there is a gap to go into
     id: 'battery',
     name: 'massed battery',
+    fights: true,
     plan: 'take',
     fits: (look) => {
       const { state, force, foes, has } = look;
@@ -2351,7 +2400,7 @@ export const STRATEGIES: Strategy[] = [
     },
     begins: (look) => {
       const d = diversionOf(look);
-      return !!d && shown(d) && sum(d.front) >= sum(d.left) * DIVERT.odds * look.care;
+      return !!d && (isComing({ ...look, foes: d.left }) || (shown(d) && sum(d.front) >= sum(d.left) * DIVERT.odds * look.care));
     },
     counts: () => true, // they may never get there
     picks: (look) => (diversionOf({ ...look, who: undefined })?.those ?? []).map((u) => u.id),
@@ -2363,9 +2412,9 @@ export const STRATEGIES: Strategy[] = [
       const given = new Set<string>();
       return [
         // (they keep it up when the others go in, or he would only turn back)
-        ...d.those.map((u): [Unit, Task] => {
+        ...(go ? fallUpon : (_: Look, those: Unit[], or: (u: Unit) => Task) => those.map((u): [Unit, Task] => [u, or(u)]))(look, d.those, (u) => {
           const p = spotFor(state, u, d.at, DIVERT.shows, given, (q) => Math.abs(manhattan(q, d.at) - DIVERT.shows) * 5 + Math.max(0, DIVERT.clear - off(q, foes)) * 10 + manhattan(q, u) / 2);
-          return [u, { place: `${p.x},${p.y}`, as: 'bait' }];
+          return { place: `${p.x},${p.y}`, as: 'bait' };
         }),
         ...d.front.map((u): [Unit, Task] => [u, { place: place.id, as: go ? 'take' : 'reserve' }]),
       ];
@@ -2434,6 +2483,7 @@ export const STRATEGIES: Strategy[] = [
     id: 'exploit',
     name: 'exploit a success',
     plan: 'take',
+    meets: true,
     quick: true,
     done: true,
     fits: (look) => {
@@ -2459,6 +2509,7 @@ export const STRATEGIES: Strategy[] = [
     // Hammer and anvil: a few stand across his way out, and the others drive him onto them
     id: 'anvil',
     name: 'hammer and anvil',
+    fights: true,
     plan: 'take',
     fits: (look) => {
       const { state, side, force, foes, care, has, who } = look;
@@ -2468,9 +2519,10 @@ export const STRATEGIES: Strategy[] = [
     },
     able: (look) => (!!look.at || !!rearOf(look)) && look.force.length >= ANVIL.share,
     spot: rearOf,
-    begins: ({ force, who, at }) => {
+    begins: (look) => {
+      const { force, who, at } = look;
       const those = force.filter((u) => who?.includes(u.id));
-      return !!at && those.filter((u) => manhattan(u, at) <= ANVIL.there).length * 2 >= those.length;
+      return !!at && (isComing(look) || those.filter((u) => manhattan(u, at) <= ANVIL.there).length * 2 >= those.length);
     },
     counts: () => true, // they may never get there
     picks: ({ state, force }) =>
@@ -2479,11 +2531,17 @@ export const STRATEGIES: Strategy[] = [
         .sort((a, b) => UNIT_STATS[b.type].move - UNIT_STATS[a.type].move || sum([b]) - sum([a]) || (a.id < b.id ? -1 : 1))
         .slice(0, Math.floor(force.length / ANVIL.share))
         .map((u) => u.id),
-    tasks: ({ state, place, force, who, at }, go) => {
+    tasks: (look, go) => {
+      const { state, place, force, foes, who, at } = look;
+      const fallen = new Map(go ? fallUpon(look, force.filter((u) => who?.includes(u.id)), (u) => ({ place: u.id, as: 'bait' })).filter(([, t]) => t.as === 'strike') : []);
       if (!at) return force.map((u): [Unit, Task] => [u, { place: place.id, as: 'take' }]);
       const given = new Set<string>();
       return force.map((u): [Unit, Task] => {
         if (!who?.includes(u.id)) return [u, { place: place.id, as: go ? 'take' : 'reserve' }];
+        const now = fallen.get(u);
+        if (now) return [u, now];
+        // (an army that is not much stronger than he is needs them in the fight first)
+        if (sum(force) < sum(foes) * ANVIL.odds && !isJoined(look)) return [u, { place: place.id, as: 'reserve' }];
         const p = spotFor(state, u, at, ANVIL.there, given, (q) => manhattan(q, at) - coverAt(state, q.x, q.y) / 2);
         return [u, { place: `${p.x},${p.y}`, as: 'bait' }];
       });
@@ -2578,6 +2636,7 @@ export const STRATEGIES: Strategy[] = [
     // Forcing a crossing: a few threaten one crossing, and the mass goes over at another
     id: 'crossing',
     name: 'force a crossing',
+    fights: true,
     plan: 'take',
     done: true,
     able: (look) => !!crossingsFor(look),
@@ -2749,6 +2808,7 @@ export const STRATEGIES: Strategy[] = [
     id: 'echelon',
     name: 'attack in echelon',
     plan: 'take',
+    meets: true,
     fits: (look) => {
       const { state, side, force, foes, has, who } = look;
       if (has === 'echelon') return force.some((u) => who?.includes(u.id)) ? 0.43 : 0;
@@ -2983,6 +3043,7 @@ export const STRATEGIES: Strategy[] = [
     // Hold the crossings lightly: one at each, and half of the army where the ways behind them meet, until somebody comes over
     id: 'lightly',
     name: 'hold the crossings lightly',
+    fights: true,
     plan: 'keep',
     early: 'start',
     done: true,
@@ -3019,6 +3080,7 @@ export const STRATEGIES: Strategy[] = [
     // Move the battle to our kind of ground: an army on foot goes into the woods or onto the hills nearby, where his cavalry is slow
     id: 'ground',
     name: 'move to our kind of ground',
+    fights: true,
     plan: 'keep',
     early: 'start',
     done: true,
@@ -3300,6 +3362,11 @@ function waits(state: GameState, side: Side): number {
 }
 
 /** Picks what fits best, or goes on with what has begun, and gives those who do its second part their task. */
+/** Whether an army that only goes for the enemy has the time to do it by a plan: not when he is getting away, or a fight to the end has gone on for too long. */
+const mayForm = (state: GameState): boolean => !state.scenario.exit && state.turn <= (state.scenario.annihilation?.ordersEnd ?? Infinity);
+/** An army that has no place to take goes for the enemy instead, and its place is the middle of him. */
+const asMet = (tasks: [Unit, Task][]): [Unit, Task][] => tasks.map(([u, t]) => [u, t.as === 'take' && !t.place ? { place: '', as: 'fight' } : t]);
+
 export function pickStrategy(state: GameState, side: Side, design: Design, place: Point & { id: string }, force: Unit[], early = false, hurry = false): Strategy | undefined {
   const was = state.designs?.[side];
   // (one for the attack means nothing to an army that keeps what it has, nor the other way around)
@@ -3307,7 +3374,9 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
   // what has begun is not given up for one that would only wait
   if (early && before?.go && !STRATEGIES.find((s) => s.id === before.id)?.early) return undefined;
   const all = state.units.filter((u) => u.side === side && design.tasks[u.id]?.as === 'take');
-  const look: Look = { state, side, place, force, all, foes: state.units.filter((e) => e.side !== side && inLine(e)), care: mannerOf(state, side).odds / USUAL.odds, in: design.go, thinks: actsOn(state, side, design.hunch), has: before?.id, who: before?.who, at: before?.at };
+  const foes = state.units.filter((e) => e.side !== side && inLine(e));
+  const middle = (of: 'x' | 'y') => Math.round(foes.reduce((n, e) => n + e[of], 0) / Math.max(1, foes.length));
+  const look: Look = { state, side, place: design.plan === 'fight' ? { id: '', x: middle('x'), y: middle('y') } : place, force, all, foes, care: mannerOf(state, side).odds / USUAL.odds, in: design.go, thinks: actsOn(state, side, design.hunch), has: before?.id, who: before?.who, at: before?.at };
   // what he thinks the other side is up to counts for what fits at all, but not against what has begun
   const fitOf = (s: Strategy): number => {
     const mine = s.id === before?.id;
@@ -3315,7 +3384,7 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
     return (fit > 0 && !(mine && before.go) ? Math.max(0, fit + sway(look.thinks, s.id)) : fit) + (mine ? mannerOf(state, side).keeps : 0);
   };
   // (those who were put aside for one strategy mean nothing to another)
-  const [best] = STRATEGIES.filter((s) => s.plan === design.plan && !!s.early === early && (!hurry || s.quick || (s.id === before?.id && before.go)) && (s.id === before?.id || (design.failed?.[tryOf(s.id, place.id)] ?? 0) < TRIES)).map((s) => ({ s, fit: fitOf(s) }))
+  const [best] = STRATEGIES.filter((s) => (s.plan === design.plan || (!!s.meets && design.plan === 'fight' && (s.quick || mayForm(state)))) && !!s.early === early && (!hurry || s.quick || (s.id === before?.id && before.go)) && (s.id === before?.id || (design.failed?.[tryOf(s.id, place.id)] ?? 0) < TRIES)).map((s) => ({ s, fit: fitOf(s) }))
     .filter((x) => x.fit > (x.s.id === before?.id ? mannerOf(state, side).keeps : 0))
     .sort((a, b) => Number(!!b.s.first) - Number(!!a.s.first) || b.fit - a.fit);
   if (!best) return undefined;
@@ -3327,7 +3396,7 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
   const go = !!same?.go || (best.s.counts(look) && state.turn - since >= waits(state, side)) || best.s.begins(look);
   const shut = same?.go ? same.shut : best.s.shut?.(look);
   design.strategy = { id: best.s.id, since, go, ...(look.who ? { who: look.who } : {}), ...(shut ? { shut } : {}), ...(look.at ? { at: look.at } : {}) };
-  design.strategy.tasks = Object.fromEntries(best.s.tasks(look, go).map(([u, task]) => [u.id, task]));
+  design.strategy.tasks = Object.fromEntries((asMet(best.s.fights ? fightBack(look.foes, best.s.tasks(look, go)) : best.s.tasks(look, go))).map(([u, task]) => [u.id, task]));
   Object.assign(design.tasks, design.strategy.tasks);
   return best.s;
 }

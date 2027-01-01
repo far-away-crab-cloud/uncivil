@@ -5,7 +5,7 @@ import { TASKS } from '../src/replay';
 import { STRATEGIES } from '../src/engine/strategies';
 import { STRATEGY_TIPS } from '../src/ui/strategyTips';
 import { barUnder, fitAtEnd, strategyIn, groupSpans, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, orderParts, orderWord, shownOf, WORDS_KEY } from '../src/ui/orderWords';
-import { getOrderPart, getOrdersFolded, setCommanderOrders, setOrdersFolded, setOrderPart } from '../src/ui/settings';
+import { getCommanderOrders, getOrderPart, getOrdersFolded, reloadOptions, setCommanderOrders, setOrdersFolded, setOrderPart } from '../src/ui/settings';
 
 describe('The key to the orders', () => {
   const known = WORDS_KEY.map(([word]) => word);
@@ -66,20 +66,33 @@ describe('The boxes under Show commander orders', () => {
   const mark = (word: string) => ({ unit: { x: 1, y: 1 }, word, to, next, target }) as unknown as Mark;
   const only = (...parts: OrderPart[]) => (part: OrderPart) => parts.includes(part);
 
-  it('are one for each kind of line and one for the words, all ticked at first', () => {
+  it('are one for each kind of line and one for the words, none ticked at first', () => {
     expect(ORDER_PARTS.map((p) => p.part)).toEqual([...LINES_KEY.map((l) => l.kind), 'words']);
-    expect(ORDER_PARTS.every((p) => getOrderPart(p.part))).toBe(true);
+    expect(ORDER_PARTS.some((p) => getOrderPart(p.part))).toBe(false);
   });
 
-  it('turn off by themselves, and are all ticked again when the orders are turned on', () => {
+  it('are ticked by themselves, and stay as they are when the orders are turned off and on', () => {
     const ticked = () => ORDER_PARTS.map((p) => p.part).filter(getOrderPart);
-    setOrderPart('next', false);
-    expect(ticked()).toEqual(['goes', 'waits', 'attacks', 'guess', 'words']);
-    setCommanderOrders(false);
-    expect(ticked()).toHaveLength(5);
     setCommanderOrders(true);
-    expect(ticked()).toHaveLength(6);
+    expect(ticked()).toEqual([]);
+    setOrderPart('attacks', true);
     setCommanderOrders(false);
+    setCommanderOrders(true);
+    expect(ticked()).toEqual(['attacks']);
+    setOrderPart('attacks', false);
+    setCommanderOrders(false);
+  });
+
+  it('are remembered, and so is the option', () => {
+    localStorage.clear();
+    setCommanderOrders(true);
+    setOrderPart('attacks', true);
+    setOrderPart('words', true);
+    reloadOptions();
+    expect([getCommanderOrders(), ...ORDER_PARTS.map((p) => p.part).filter(getOrderPart)]).toEqual([true, 'attacks', 'words']);
+    localStorage.clear();
+    reloadOptions();
+    expect([getCommanderOrders(), ORDER_PARTS.some((p) => getOrderPart(p.part))]).toEqual([false, false]);
   });
 
   it('show their own marks and no others', () => {

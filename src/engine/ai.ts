@@ -4,14 +4,16 @@
 // defend) shape where units want to be.
 
 import { tempted } from './belief';
-import { standsFirm } from './bonus';
+import { standsFirm, whileThinking } from './bonus';
 import { keeps, nerveReplies, steadies } from './morale';
 import { safestFacing } from './facing';
 import { crabTarget, performAction, type UnitAction } from './actions';
 import { isShooter, throwsLeft } from './hits';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
-import { AROUND, calledTo, designOf, firesAt, holderAt, taskOf } from './commander';
+import { AROUND, calledTo, designOf, firesAt, holderAt, inLine, taskOf } from './commander';
+import { breachWide, getsDownOn, HELP_ROOM, placeToHelp, relieveTheWorn, threatened } from './posts';
+export { DARES, DARES_TOGETHER, HELP_ALARM, HELP_REACH, HELP_ROOM, POST_ALARM, setHelpReach, threatened } from './posts';
 import { bends } from './strategies';
 import { FLANK, isPinned } from './strategies';
 import { inPersonWith } from './history';
@@ -55,8 +57,9 @@ import {
 import { besideOrdnance, volleysLeft, VOLLEYS } from './ammo';
 import { planOf, scout, tellsPlans } from './plans';
 import type { AIOrder, GameState, Objective, Point, Side, Terrain, Unit, UnitPlan, UnitType } from './types';
+import { type Candidate, choiceKey, type Choices, giveOut } from './army';
 import { planAttacks, type Attacks } from './attacks';
-import { attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, outlook, relief, strikes, together, whim } from './targets';
+import { attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, outlook, relief, together, whim } from './targets';
 import { drinksAt, thirstOf } from './thirst';
 import { ablazeAt } from './wildfire';
 import { aidFor, aidLeft, getsDown, mineReady, ramTiles, tilesWithin, wallLeft, workTiles } from './works';
@@ -217,7 +220,7 @@ function battleOrder(state: GameState, u: Unit): AIOrder {
       }
     }
     if (o.untilGone && !state.units.some((x) => o.untilGone!.includes(x.id))) return { kind: 'attack' };
-    const help = placeToHelp(state, u, o);
+    const help = placeToHelp(state, u);
     if (help) return { kind: 'defend', x: help.x, y: help.y, radius: HELP_ROOM };
   }
   return o;
@@ -231,34 +234,6 @@ export function standingOrder(state: GameState, u: Unit): { as: 'attack' | 'exit
   const at = o.kind === 'hold' ? u.home : { x: o.x, y: o.y };
   const own = u.order.kind === 'defend' ? u.order : u.order.kind === 'hold' ? u.home : at;
   return { as: at.x === own.x && at.y === own.y ? 'post' : 'help', at: { x: at.x, y: at.y } };
-}
-
-/** How near an enemy that can capture must come to a place the side has to keep before its other units go to help. */
-export const HELP_ALARM = 2;
-/** From how far off a unit with a post of its own goes to help. Below 0, nobody does: for measuring what it changes. */
-export let HELP_REACH = 6;
-export const setHelpReach = (v: number) => { HELP_REACH = v; };
-/** How far from the place those who came to help spread out, to get at whoever threatens it. */
-export const HELP_ROOM = 2;
-
-/**
- * The place this unit leaves its post to fight for: one its side has to keep, with an enemy who could take it standing
- * on it or within HELP_ALARM tiles, and no more than HELP_REACH tiles from here. Not a unit with an enemy of its own
- * to mind, at its post or beside it; not one in a fort or works, which leaves them only for an enemy at the foot of
- * the place (RALLY_RANGE); not guns. It goes back to its order when the enemy is gone from there.
- */
-function placeToHelp(state: GameState, u: Unit, o: AIOrder & { kind: 'hold' | 'defend' }): Objective | null {
-  if (!canHold(u) || keeps(state, u) || dugIn(state, u)) return null;
-  const foes = state.units.filter((e) => e.side !== u.side && fights(e) && !e.routed);
-  const post = o.kind === 'hold' ? u.home : o;
-  for (const place of state.objectives) {
-    if (place.owner !== u.side || place.capturedBy === u.side || manhattan(u, place) > HELP_REACH) continue;
-    if (!foes.some((e) => UNIT_STATS[e.type].canCapture && manhattan(e, place) <= HELP_ALARM)) continue;
-    // whoever is near the place is what it goes for; anyone else near its post, or beside it, is its own to mind
-    const own = foes.some((e) => manhattan(e, place) > HELP_ROOM + 1 && (manhattan(e, post) <= o.radius + 2 || manhattan(e, u) <= 2));
-    if (!own) return place;
-  }
-  return null;
 }
 
 const waysOut = new WeakMap<GameState['terrain'], Map<string, number>>();
@@ -389,7 +364,7 @@ function goalsFor(state: GameState, u: Unit, order: AIOrder, main?: Objective): 
 
 // --- scoring ----------------------------------------------------------------
 
-function threatAt(state: GameState, u: Unit, p: Point): number {
+export function threatAt(state: GameState, u: Unit, p: Point): number {
   // Rough count of enemy strength that could hit this tile next turn.
   let t = 0;
   for (const e of enemiesOf(state, u.side)) {
@@ -399,11 +374,6 @@ function threatAt(state: GameState, u: Unit, p: Point): number {
     if (d <= reach) t += e.hp / 100;
   }
   return t;
-}
-
-interface Candidate {
-  action: UnitAction;
-  score: number;
 }
 
 /** While giant crabs live, every unit goes for them, the weakest first: guns and sharpshooters from a distance, the rest close up. */
@@ -708,9 +678,6 @@ export function planUnit(state: GameState, u: Unit, keepOff?: Point): UnitAction
   return bestAction(state, u, undefined, plan) ?? free();
 }
 
-/** What riders risk who get down on an objective: this many hundredths of their health for each point of danger there, alone and as part of a strategy. */
-export const DARES = 3;
-export const DARES_TOGETHER = 5;
 /** How near the nearest enemy is, in tiles, when riders get down to hold a place they keep. */
 export const STANDS = { from: 3, to: 6 };
 
@@ -740,19 +707,19 @@ function changeHorses(state: GameState, u: Unit): UnitAction | null {
   }
   const stand = standAfoot(state, u);
   if (stand) return stand;
-  const order = effectiveOrder(state, u);
-  if (order.kind === 'exit') return null;
-  const post = order.kind === 'hold' ? u.home : order.kind === 'defend' ? order : null;
   const reach = reachableTiles(state, u);
+  const free = (v: Unit, o: Point): boolean => {
+    const order = effectiveOrder(state, v);
+    const post = order.kind === 'hold' ? v.home : order.kind === 'defend' ? order : null;
+    return order.kind !== 'exit' && !(post && manhattan(post, o) > ('radius' in order ? order.radius : 0) + 1);
+  };
   for (const o of wanted) {
     const holder = state.units.find((v) => v.x === o.x && v.y === o.y);
     if ((holder && holder !== u) || !reach.has(key(o.x, o.y))) continue;
-    if (post && manhattan(post, o) > ('radius' in order ? order.radius : 0) + 1) continue;
     // infantry that can start on it this turn is better, and quicker
     if (state.units.some((v) => v.side === u.side && !v.acted && UNIT_STATS[v.type].canCapture && manhattan(v, o) <= UNIT_STATS[v.type].move && reachableTiles(state, v).has(key(o.x, o.y)))) continue;
-    // not if they would be shot off it before they could start
-    // (riders who have gone round the enemy together cover each other)
-    if (threatAt(state, u, o) * 100 > u.hp * (state.designs?.[u.side]?.tasks[u.id]?.as === 'flank' ? DARES_TOGETHER : DARES) || !workTiles(state, u, o, 'dismount').length) continue;
+    // (the one of them who risks the least, and nobody if he would be shot off it before he could start)
+    if (getsDownOn(state, u.side, o, (v) => free(v, o)) !== u) continue;
     return { unitId: u.id, to: { x: o.x, y: o.y }, then: 'work', work: 'dismount', at: { x: o.x, y: o.y } };
   }
   return null;
@@ -761,28 +728,6 @@ function changeHorses(state: GameState, u: Unit): UnitAction | null {
 /** How much a unit minds what the enemy could do to it next turn, on its way to take an objective and holding a post. */
 const MINDS_TAKING = 0.4;
 const MINDS_HOLDING = 0.5;
-
-/** How many of its men each tile of a breach lets through before the hole has to be wider, and how wide it ever has to be. */
-const MEN_A_BREACH = 3;
-const WIDE_BREACH = 3;
-
-/**
- * Whether the hole in the wall in front of a unit that throws is wide enough: there is one, with a tile for every MEN_A_BREACH units of its
- * side that are close by and still outside. Then its stones are better spent on whoever stands behind it.
- */
-function breachWide(state: GameState, u: Unit): boolean {
-  const holes = tilesWithin(state, u, UNIT_STATS[u.type].maxRange + 1).filter((p) => terrainAt(state, p.x, p.y) === 'breach');
-  if (!holes.length) return false;
-  const near = state.units.filter((v) => v.side === u.side && !v.routed && (UNIT_STATS[v.type].canCapture || v.carries) && holes.some((p) => manhattan(v, p) <= UNIT_STATS[v.type].move + 1));
-  const foot = near.find((v) => !v.carries)?.type;
-  const goals = state.objectives.filter((o) => o.capturedBy === u.side && o.owner !== u.side);
-  // whoever is nearer to what they are after than the hole is has come through it
-  const field = foot && goals.length ? distanceField(state, foot, goals) : null;
-  const far = (p: Point) => field?.get(key(p.x, p.y)) ?? Infinity;
-  const door = Math.min(...holes.map(far));
-  const outside = near.filter((v) => v.carries || !field || far(v) >= door).length;
-  return holes.length >= Math.min(WIDE_BREACH, Math.ceil(outside / MEN_A_BREACH));
-}
 
 /**
  * A siege (works.ts). What can batter a wall goes for the weakest wall in the battle and batters it: every ram on the same
@@ -856,7 +801,7 @@ function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAc
 }
 
 /** The best action, or the best that carries out `plan`: null if none does any more. */
-function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan, only?: Point, all?: Map<string, Candidate>): UnitAction | null {
+function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan, only?: Point, all?: Choices): UnitAction | null {
   if (crabAlive(state)) return planVsCrab(state, u);
   const leaving = u.order.kind === 'exit' || (u.order.kind === 'defend' && effectiveOrder(state, u).kind === 'exit');
   if (can(u.type, 'heals') && !(leaving && (wayOut(state, u) || nextOver(state, u)))) return planAmbulance(state, u);
@@ -957,8 +902,9 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   /** What it would do there, for whoever chooses among them: the best on each tile, and the best of all. */
   const offer = (score: number, action: UnitAction): void => {
     if (score > best.score) best = { action, score };
-    const at = all && key(action.to.x, action.to.y);
-    if (at && score > (all.get(at)?.score ?? -Infinity)) all.set(at, { action, score });
+    if (!all) return;
+    const at = choiceKey(action);
+    if (score > (all.get(at)?.score ?? -Infinity)) all.set(at, { action, score });
   };
   /** What it is worth to stand on a tile when the enemy moves next: less where he can get at it. */
   const danger = (tile: Point, stars = coverAt(state, tile.x, tile.y)): number => {
@@ -1053,6 +999,10 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     // Attacks from this tile
     const probe = { ...u, x: tile.x, y: tile.y, moved: u.moved || tile.x !== u.x || tile.y !== u.y };
     const targets = targetsFrom(state, probe, tile);
+    const offerAttack = (t: Unit, worth: number): void => {
+      const returns = rides && ridesBack(state, u, tile, t, node.cost);
+      offer((returns ? pos - risk + dangerHere - Math.max(0, (here - (field.get(key(tile.x, tile.y)) ?? 99)) * 1.5) : pos) + worth + 1, { unitId: u.id, to: tile, then: 'attack', targetId: t.id });
+    };
     let bestAttack = -Infinity;
     let bestTarget: Unit | null = null;
     for (const t of targets) {
@@ -1080,16 +1030,13 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       // those who wait to ride round him start no fight of their own, and once they ride they do not stop for whoever stands along the way
       if (round && task!.waits && manhattan(t, u) > 1) s -= FLANK.early;
       if (round && !task!.waits && !on && !isHeart(state, t) && manhattan(t, u) > 1 && manhattan(t, round) > (full ? AROUND : 2)) s -= ASTRAY;
-      if (s > bestAttack) {
+      if (all) offerAttack(t, s);
+      else if (s > bestAttack) {
         bestAttack = s;
         bestTarget = t;
       }
     }
-    if (bestTarget) {
-      const returns = rides && ridesBack(state, u, tile, bestTarget, node.cost);
-      const s = (returns ? pos - risk + dangerHere - Math.max(0, (here - (field.get(key(tile.x, tile.y)) ?? 99)) * 1.5) : pos) + bestAttack + 1;
-      offer(s, { unitId: u.id, to: tile, then: 'attack', targetId: bestTarget.id });
-    }
+    if (bestTarget) offerAttack(bestTarget, bestAttack);
 
     if (plan?.kind === 'attack') continue;
     offer(pos, { unitId: u.id, to: tile, then: 'wait' });
@@ -1103,16 +1050,6 @@ const RELIEF = 30;
 /** What it is worth more to guns to fire at the one the commander has named: more than another target nearly as good, less than an enemy on a place that decides the battle. */
 const MARKED = 15;
 
-/** How much farther than its own move an enemy that can capture is still a threat to a place. */
-export const POST_ALARM = 2;
-
-/** Whether an enemy that could take this place is near enough to walk onto it soon: within its move and POST_ALARM tiles more, or within a ride for one who would first have to get off his horse. */
-export const threatened = (state: GameState, o: Objective): boolean =>
-  state.units.some((e) => e.side === o.capturedBy && e.side !== o.owner && !e.routed && (UNIT_STATS[e.type].canCapture ? manhattan(e, o) <= UNIT_STATS[e.type].move + POST_ALARM : getsDown(state, e) && manhattan(e, o) <= UNIT_STATS[e.type].move));
-
-/** Units that can hold a place: those who fight on foot or on horseback. Not guns, ships, engineers or signalmen. */
-const canHold = (u: Unit): boolean => fights(u) && !isBoat(u) && !u.routed && !UNIT_STATS[u.type].guns && !can(u.type, 'builds') && !can(u.type, 'signals');
-
 /**
  * A place the side has to keep, that an enemy could soon walk onto, and nobody is standing on: one unit still to act
  * goes there now, and does from there what it can. The nearest that has half its strength, or else the strongest.
@@ -1121,7 +1058,7 @@ const canHold = (u: Unit): boolean => fights(u) && !isBoat(u) && !u.routed && !U
 function postAUnit(state: GameState, mine: Unit[]): UnitAction | null {
   for (const o of state.objectives) {
     if (o.owner !== state.active || o.capturedBy === state.active || !threatened(state, o) || state.units.some((v) => v.x === o.x && v.y === o.y)) continue;
-    const able = mine.filter((v) => canHold(v) && !keeps(state, v) && manhattan(v, o) <= UNIT_STATS[v.type].move && reachableTiles(state, v).has(key(o.x, o.y)));
+    const able = mine.filter((v) => inLine(v) && !keeps(state, v) && manhattan(v, o) <= UNIT_STATS[v.type].move && reachableTiles(state, v).has(key(o.x, o.y)));
     if (!able.length) {
       const sent = sendToward(state, o);
       if (sent) return sent;
@@ -1154,7 +1091,7 @@ function sendToward(state: GameState, o: Objective): UnitAction | null {
   let nearest: Unit | null = null;
   let off = Infinity;
   for (const v of state.units) {
-    if (v.side !== state.active || !canHold(v) || keeps(state, v)) continue;
+    if (v.side !== state.active || !inLine(v) || keeps(state, v)) continue;
     // not one that the battle has given a post of its own somewhere else
     const order = effectiveOrder(state, v);
     const post = order.kind === 'hold' ? v.home : order.kind === 'defend' ? { x: order.x, y: order.y } : null;
@@ -1215,11 +1152,68 @@ function fireTheMine(state: GameState, units: Unit[]): UnitAction | null {
   return u ? { unitId: u.id, to: { x: u.x, y: u.y }, then: 'work', work: 'mine', at: { x: u.x, y: u.y } } : null;
 }
 
+/** What the commander has given everybody to do, and what else each of them could do. */
+interface Orders {
+  given: Map<string, UnitAction>;
+  could: Map<string, Choices>;
+}
+/** What weighs so much that nobody else gets that tile: for a unit whose task leaves nothing to choose. */
+const SETTLED = 1e4;
+
+/** What each of these does now. The whole army is looked at together (army.ts), so a unit that fights never chooses for itself. */
+function ordersFor(state: GameState, units: Unit[], last?: Unit): Orders {
+  const could = new Map<string, Choices>();
+  for (const u of units) {
+    const choices: Choices = new Map();
+    const fixed = settled(state, u) ?? bestAction(state, u, undefined, undefined, undefined, choices);
+    if (fixed && !choices.size) choices.set(choiceKey(fixed), { action: fixed, score: SETTLED });
+    could.set(u.id, choices);
+  }
+  const given = giveOut(state, units.map((u) => ({ u, choices: could.get(u.id)! })), last);
+  return { given: new Map(units.map((u) => [u.id, doesAsTold(given.get(u.id)?.action ?? { unitId: u.id, to: { x: u.x, y: u.y }, then: 'wait' })])), could };
+}
+/** What a unit makes of its orders: it does as it is told. Should some units ever do something else, by who leads them, this is the one place for it. */
+const doesAsTold = (order: UnitAction): UnitAction => order;
+
+/** What a unit does that has nothing to choose: one that stands on a place its side has to keep, with an enemy near who could take it, does not leave it, and one whose plan has been told to the other side keeps to that. */
+function settled(state: GameState, u: Unit): UnitAction | null {
+  const kept = inLine(u) ? keeps(state, u) : null;
+  if (kept && threatened(state, kept)) return standAfoot(state, u) ?? bestAction(state, u, undefined, undefined, u);
+  return planOf(state, u) ? planUnit(state, u) : null;
+}
+
 /**
- * The first to attack a unit in a turn is sure to take its fire, and the others may not. If more than one would
+ * Nobody stands about: whoever could attack, and has been given nothing better than to stay where he is with no enemy to shoot at, no place to hold
+ * and nothing to wait for, is sent for the nearest enemy. Says whether there was anybody.
+ */
+function findWork(state: GameState, units: Unit[], { given }: Orders): boolean {
+  const design = state.designs?.[state.active];
+  if (!design || design.turn !== state.turn) return false;
+  const foes = enemiesOf(state, state.active).filter((e) => fights(e) && !e.routed);
+  let any = false;
+  for (const u of units) {
+    if (!isIdle(state, u, given.get(u.id)!) || ['strike', 'bait', 'back', 'help', 'keep'].includes(design.tasks[u.id]?.as ?? '')) continue;
+    const field = distanceField(state, u.type, foes.map((e) => ({ x: e.x, y: e.y })));
+    const [near] = foes.sort((a, b) => manhattan(a, u) - manhattan(b, u) || (a.id < b.id ? -1 : 1));
+    if (!near || !field.has(key(u.x, u.y))) continue;
+    design.tasks[u.id] = { place: near.id, as: 'strike' };
+    any = true;
+  }
+  return any;
+}
+/** Whether this is a unit that fights, free to attack, that only stands where it is for no reason. */
+export function isIdle(state: GameState, u: Unit, action: UnitAction): boolean {
+  if (action.then !== 'wait' || action.to.x !== u.x || action.to.y !== u.y || u.moved || u.routed || u.stunned) return false;
+  if (!fights(u) || isBoat(u) || can(u.type, 'builds') || can(u.type, 'signals') || u.hp <= HURT || isHeart(state, u) || !!inPersonWith(state.scenario, u)) return false;
+  if (effectiveOrder(state, u).kind !== 'attack' || taskOf(state, u, staffOf(state))?.waits || objectiveAt(state, u.x, u.y)) return false;
+  return !enemiesOf(state, u.side).some((e) => fights(e) && manhattan(e, u) <= 2);
+}
+
+/**
+ * The first to attack a unit in a turn is sure to take its fire, and the others may not. If more than one is to
  * attack the same unit, whoever loses least by it goes first: best of all someone it cannot fire back at, who weakens it.
  */
-function opener(state: GameState, plan: UnitAction, mine: Unit[]): UnitAction | null {
+function opener(state: GameState, plan: UnitAction, { given }: Orders): UnitAction | null {
   if (plan.then !== 'attack') return null;
   const target = state.units.find((e) => e.id === plan.targetId);
   // where firing back takes nerve, only the first is sure to be fired on, behind works too
@@ -1231,19 +1225,17 @@ function opener(state: GameState, plan: UnitAction, mine: Unit[]): UnitAction | 
     return loss ? loss + (loss >= u.hp ? 50 : 0) + (100 - u.hp) * 0.15 : 0;
   };
   let best = { plan, price: price(plan) };
-  for (const u of mine) {
+  for (const other of given.values()) {
     if (!best.price) break;
-    if (u.id === plan.unitId || !fights(u) || manhattan(u, target) > UNIT_STATS[u.type].move + UNIT_STATS[u.type].maxRange) continue;
-    const other = planUnit(state, u);
-    if (other.then !== 'attack' || other.targetId !== target.id) continue;
+    if (other.unitId === plan.unitId || other.then !== 'attack' || other.targetId !== target.id) continue;
     const p = price(other);
     if (p < best.price) best = { plan: other, price: p };
   }
   return best.plan;
 }
 
-/** A blow that is sure to destroy its target is best struck by the least of those who would strike it: the others are free for somebody else. */
-function finisher(state: GameState, plan: UnitAction, mine: Unit[]): UnitAction | null {
+/** A blow that is sure to destroy its target is best struck by the least of those who could strike it: the others are free for somebody else. */
+function finisher(state: GameState, plan: UnitAction, mine: Unit[], { given, could }: Orders): UnitAction | null {
   if (plan.then !== 'attack') return null;
   const target = state.units.find((e) => e.id === plan.targetId);
   const first = mine.find((v) => v.id === plan.unitId)!;
@@ -1253,9 +1245,9 @@ function finisher(state: GameState, plan: UnitAction, mine: Unit[]): UnitAction 
   };
   if (!target || !kills(plan, first)) return null;
   const worth = (u: Unit) => UNIT_STATS[u.type].value * u.hp;
-  for (const u of mine.filter((v) => worth(v) < worth(first) && fights(v) && strikes(state, v).has(key(target.x, target.y))).sort((a, b) => worth(a) - worth(b))) {
-    const other = planUnit(state, u);
-    if (other.then === 'attack' && other.targetId === target.id && kills(other, u)) return other;
+  for (const u of mine.filter((v) => worth(v) < worth(first) && given.get(v.id)?.targetId === target.id).sort((a, b) => worth(a) - worth(b))) {
+    const own = given.get(u.id)!;
+    if (could.has(u.id) && kills(own, u)) return own;
   }
   return null;
 }
@@ -1271,7 +1263,7 @@ const pitsNow = (state: GameState, u: Unit, plan: UnitAction, enemy: number): bo
 /** What `think` makes of the battle without those who wait to see who wins (wavering.ts). What it remembers is kept. */
 function asSeen<T>(state: GameState, think: (seen: GameState) => T): T {
   const seen = withoutWaiting(state);
-  const out = think(seen);
+  const out = whileThinking(() => think(seen));
   if (seen !== state) Object.assign(state, { rngState: seen.rngState, ...(seen.designs && { designs: seen.designs }) });
   return out;
 }
@@ -1296,30 +1288,6 @@ function pickAction(state: GameState): UnitAction | null {
   return face ? { ...action, face } : action;
 }
 
-/** A unit at this much health or less, in the front line, is relieved by one that has at least RELIEF_GAIN more. */
-const RELIEF_AT = 60;
-const RELIEF_GAIN = 25;
-
-/**
- * Lines that change places (works.ts): once a worn unit in the front line has done what it could this turn, a fresher one that can
- * get up behind it, and is in no fight of its own, takes its place. The worst hurt first, and by the freshest there is.
- */
-function relieveTheWorn(state: GameState, mine: Unit[]): UnitAction | null {
-  const fresh = mine.filter((u) => can(u.type, 'relieves') && !u.routed);
-  if (!fresh.length) return null;
-  const foes = enemiesOf(state, state.active).filter(fights);
-  const engaged = (u: Point) => foes.some((e) => manhattan(e, u) === 1);
-  const tired = state.units.filter((v) => v.side === state.active && v.acted && can(v.type, 'relieves') && v.hp <= RELIEF_AT && engaged(v)).sort((a, b) => a.hp - b.hp);
-  for (const v of tired)
-    for (const u of fresh.filter((w) => w.hp >= v.hp + RELIEF_GAIN && !engaged(w)).sort((a, b) => b.hp - a.hp || manhattan(a, v) - manhattan(b, v))) {
-      const from = [...reachableTiles(state, u).values()]
-        .filter((p) => (unitAt(state, p.x, p.y)?.id ?? u.id) === u.id && !engaged(p) && workTiles(state, u, p, 'relieve').some((w) => w.x === v.x && w.y === v.y))
-        .sort((a, b) => manhattan(a, u) - manhattan(b, u))[0];
-      if (from) return { unitId: u.id, to: { x: from.x, y: from.y }, then: 'work', work: 'relieve', at: { x: v.x, y: v.y } };
-    }
-  return null;
-}
-
 /** A unit that is to give ground, as the middle of a line that is to bend (strategies.ts) or, in historical mode, by its orders (AIOrder.give), does so where it stands, once an enemy could come at it on his next turn. */
 function giveWay(state: GameState, mine: Unit[]): UnitAction | null {
   for (const u of mine) {
@@ -1331,39 +1299,6 @@ function giveWay(state: GameState, mine: Unit[]): UnitAction | null {
     return { unitId: u.id, to: { x: u.x, y: u.y }, then: 'work', work: 'give', at: { x: u.x, y: u.y } };
   }
   return null;
-}
-
-/** By how much more another has to need a tile before he goes ahead of whoever is about to take it. */
-let NEEDS = 1;
-/** For measuring what it changes. Infinity: nobody goes ahead of anybody. */
-export const setNeeds = (v: number) => { NEEDS = v; };
-
-/**
- * A tile goes to whoever needs it most, and not to whoever happens to move first: the commander looks at what each of those who would
- * go there this turn loses if he has to do without it, and lets the one who loses the most go first. The other is thought about again after that.
- */
-function neediest(state: GameState, plan: UnitAction, mine: Unit[]): UnitAction {
-  const at = key(plan.to.x, plan.to.y);
-  const loss = (v: Unit): { action: UnitAction; loss: number } | null => {
-    const all = new Map<string, Candidate>();
-    const action = bestAction(state, v, undefined, undefined, undefined, all);
-    const there = all.get(at);
-    // whoever would do something else, or has something to do that is not a matter of where it goes, does not need it
-    if (!action || !there || action.then === 'work' || key(action.to.x, action.to.y) !== at) return null;
-    return { action, loss: there.score - Math.max(...[...all].filter(([k]) => k !== at).map(([, c]) => c.score)) };
-  };
-  const u = mine.find((v) => v.id === plan.unitId)!;
-  // where it stands already nobody else can go
-  if (at === key(u.x, u.y)) return plan;
-  const rivals = mine.filter((v) => v !== u && fights(v) && manhattan(v, plan.to) <= UNIT_STATS[v.type].move);
-  const own = rivals.length ? loss(u) : null;
-  if (!own) return plan;
-  let best = { action: plan, loss: own.loss + NEEDS };
-  for (const v of rivals) {
-    const his = loss(v);
-    if (his && his.loss > best.loss) best = his;
-  }
-  return best.action;
 }
 
 /** What the commander of the side to move means to do this turn. Settled before anyone moves; asking again changes nothing. */
@@ -1394,7 +1329,7 @@ function chooseAction(state: GameState): UnitAction | null {
   // While an enemy stands on a place the side has to keep, the unit nearest to it that could hold it acts after the
   // others: if they drive him off, it is still free to step on.
   const lost = crabs ? undefined : state.objectives.find((o) => o.owner === state.active && o.capturedBy !== state.active && enemies.some((e) => e.x === o.x && e.y === o.y));
-  const reserve = lost && mine.filter((v) => canHold(v) && manhattan(v, lost) <= UNIT_STATS[v.type].move).sort((a, b) => manhattan(a, lost) - manhattan(b, lost) || b.hp - a.hp)[0];
+  const reserve = lost && mine.filter((v) => inLine(v) && manhattan(v, lost) <= UNIT_STATS[v.type].move).sort((a, b) => manhattan(a, lost) - manhattan(b, lost) || b.hp - a.hp)[0];
   const joint = PLANNED.get(state)?.joint;
   const groupOf = (u: Unit) => joint?.[u.id] ?? 99;
   mine.sort((a, b) => {
@@ -1405,15 +1340,16 @@ function chooseAction(state: GameState): UnitAction | null {
     // those who go for one enemy together do it one after the other, and the attack that gains the most is made first
     return groupOf(a) - groupOf(b) || nearestEnemy(a) - nearestEnemy(b);
   });
-  // one that stands on a place its side has to keep, with an enemy near who could take it, does not leave it
-  const kept = crabs || !canHold(mine[0]) ? null : keeps(state, mine[0]);
-  const stays = kept && threatened(state, kept) && (standAfoot(state, mine[0]) ?? bestAction(state, mine[0], undefined, undefined, mine[0]));
-  const first = stays || planUnit(state, mine[0]);
-  const plan = stays || crabs || first.then === 'work' || !fights(mine[0]) || !isFinite(NEEDS) ? first : neediest(state, first, mine);
-  if (!crabs && digsNow(state, mine[0], plan, nearestEnemy(mine[0]))) return { unitId: mine[0].id, to: { ...plan.to }, then: 'work', work: 'dig', at: { ...plan.to } };
-  if (!crabs && pitsNow(state, mine[0], plan, nearestEnemy(mine[0]))) return { unitId: mine[0].id, to: { ...plan.to }, then: 'work', work: 'pit', at: { ...plan.to } };
-  if (crabs) return plan;
-  return (isSharp(state) && finisher(state, plan, mine)) || (hasRule(state, 'reprisal') && opener(state, plan, mine)) || plan;
+  const [next] = mine;
+  // whoever looks after the others goes where it is needed when they have moved
+  const army = crabs ? [] : mine.filter((u) => fights(u) && !can(u.type, 'heals') && !can(u.type, 'supplies'));
+  if (!army.includes(next)) return planUnit(state, next);
+  let orders = ordersFor(state, army, reserve);
+  if (findWork(state, army, orders)) orders = ordersFor(state, army, reserve);
+  const plan = orders.given.get(next.id)!;
+  if (digsNow(state, next, plan, nearestEnemy(next))) return { unitId: next.id, to: { ...plan.to }, then: 'work', work: 'dig', at: { ...plan.to } };
+  if (pitsNow(state, next, plan, nearestEnemy(next))) return { unitId: next.id, to: { ...plan.to }, then: 'work', work: 'pit', at: { ...plan.to } };
+  return (isSharp(state) && finisher(state, plan, mine, orders)) || (hasRule(state, 'reprisal') && opener(state, plan, orders)) || plan;
 }
 
 /** About where each of these units would move on its next turn, as things stand now. Whoever would stay where it is, is not in it. The battle itself is not touched. */
