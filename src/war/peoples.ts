@@ -16,6 +16,11 @@ export function dressed(battle: Scenario): Scenario {
 /** Whose flag and victory picture a side has in a battle or a campaign. */
 export const peopleOf = (names: NamesSides, side: Side): string => sideIn(names, side).people ?? side;
 
+/** What the sides were called that somebody fought for, in the order of the battles: more than one for who changed sides, or for a side with several names. */
+export const foughtFor = (battles: Scenario[], character: string): string[] => [
+  ...new Set(battles.flatMap((b) => b.characters.flatMap((c) => (c.id === character && c.side !== 'neutral' ? [sideIn(b, c.side).name] : [])))),
+];
+
 export interface Wearer {
   side: Side;
   people?: string;

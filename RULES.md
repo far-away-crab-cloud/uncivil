@@ -1151,6 +1151,16 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Caesar | The red cloak | -15% damage taken | – | Alesia |
 | Labienus | If it cannot be held, charge | +15% damage dealt | – | Alesia |
 | Vercassivellaunus | Down the hill | +15% damage dealt | – | Alesia |
+| Caesar | Anxious to make up for it | +15% damage dealt | – | Dyrrhachium |
+| Mark Antony | Down the hill with twelve cohorts | +15% damage dealt | – | Dyrrhachium |
+| Pompey the Great | Never lost one yet | -15% damage taken | – | Dyrrhachium |
+| Labienus | Knows how he thinks | +15% damage dealt | – | Dyrrhachium |
+| Titus Pullo | With singular courage | -15% damage taken | – | Dyrrhachium |
+| Caesar | A fourth line | +15% damage dealt | – | Pharsalus |
+| Mark Antony | Two legions make one | -15% damage taken | – | Pharsalus |
+| Crastinus | You will thank me today, living or dead | +15% damage dealt | – | Pharsalus |
+| Pompey the Great | Stand still | -15% damage taken | – | Pharsalus |
+| Labienus | I was at all those battles | +15% damage dealt | – | Pharsalus |
 
 ## 24. The ancient battles
 
@@ -1178,6 +1188,8 @@ A battle can also be won by breaking the enemy army: it breaks when the health i
 | Cicero's Winter Camp | Belgic | 12 | Roman | Belgic: take Cicero's Quarters | 20% each |
 | Gergovia | Roman | 11 | Gallic | Roman: take Gergovia | 20% each |
 | Alesia | Gallic | 11 | Roman | Gallic: take The Camp under the Hill or The Gate in the Plain | 20% each |
+| Dyrrhachium | Pompeian | 12 | Caesarian | Caesarian: take The old camp; Pompeian: take Marcellinus's camp | 20% each |
+| Pharsalus | Caesarian | 12 | Pompeian | Caesarian: take Pompey's camp; Pompeian: take Caesar's camp | 20% each |
 
 An army that wins when time runs out does not break while its objective is untouched ([chapter 10](#10-winning)). At the Trebia, at Lake Trasimene and at Bibracte some men are still to come when the battle begins, and it keeps that secret: a player alone against the computer is told only if they are the player's own.
 
@@ -1203,6 +1215,8 @@ An army that wins when time runs out does not break while its objective is untou
 | Cicero's Winter Camp | Men of Pullo (+1); Men of Vorenus (+1); Nervii, First (+1); Nervii, Second (+1) | Centrones (−1); Levaci and Grudii (−1); Geidumni and Pleumoxii (−1) |
 | Gergovia | Eighth Legion, Left (+1); Eighth Legion, Right (+1); Eleventh Legion, Left (+1); Eleventh Legion, Right (+1); Tenth Legion, Left (+2); Tenth Legion, Right (+2); Thirteenth Legion, Left (+1); Thirteenth Legion, Right (+1) | Mule Drivers in Helmets, First (−3); Mule Drivers in Helmets, Second (−3) |
 | Alesia | Six Cohorts of Labienus (+1); Tenth Legion, Left (+2); Tenth Legion, Right (+2); Legion of Antony, Left (+1); Legion of Trebonius, Left (+1); Picked Men, First (+1); Picked Men, Second (+1); Lemovices (+1) | Santones (−1); Bituriges (−1); Men of the Ocean Coast (−1) |
+| Dyrrhachium | Ninth Legion, by the Sea (+1); Ninth Legion, Center (+1); Ninth Legion, Right (+1); Ninth Legion, in the Camp (+1); First Legion, Left (+1); First Legion, Right (+1); Men at the Gate (+1); Antony's Cohorts, First (+1); Antony's Cohorts, Second (+1); Antony's Cohorts, Third (+1); Caesar's Left Wing, First (+1); Caesar's Left Wing, Second (+1); Caesar's Right Wing, First (+1); Caesar's Right Wing, Second (+1); Caesar's Second Line, Left (+1); Caesar's Second Line, Right (+1) | Legion of Lentulus, Left (−1); Legion of Lentulus, Right (−1); Twin Legion, Left (−1); Twin Legion, Right (−1) |
+| Pharsalus | Ninth Legion (+2); Eighth Legion (+2); Seventh Legion (+1); Eleventh Legion (+1); Twelfth Legion (+1); Thirteenth Legion (+1); Tenth Legion, Left (+2); Tenth Legion, with Crastinus (+2); Third Line, by the River (+1); Third Line, Left Center (+1); Third Line, Center (+1); Third Line, Right Center (+1); Third Line, Right (+1); Fourth Line, First (+2); Fourth Line, Second (+2); Caesar's Horsemen (+1); Young Men among the Horses (+1); Cilician Legion (+1); Spanish Cohorts (+1); Third Legion (+1); First Legion (+1) | Legion of Lentulus, Left (−1); New Legion, First (−1); Legion of Lentulus, Right (−1); Legion from Crete (−1); New Legion, Second (−1); New Legion, Third (−1); Horsemen of Cappadocia (−1); Horsemen of Thrace (−1); Horsemen of Syria (−1) |
 
 # Napoleon's wars
 

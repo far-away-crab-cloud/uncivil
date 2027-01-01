@@ -23,6 +23,7 @@ export const PAPER_FILES: Record<string, string> = {
   ilipa: new URL('../assets/papers/ilipa.jpg', import.meta.url).href,
   zama: new URL('../assets/papers/zama.jpg', import.meta.url).href,
   'caesar-victory': new URL('../assets/papers/caesar-victory.jpg', import.meta.url).href,
+  'pompey-victory': new URL('../assets/papers/pompey-victory.jpg', import.meta.url).href,
   'gaul-victory': new URL('../assets/papers/gaul-victory.jpg', import.meta.url).href,
   crab: new URL('../assets/papers/crab.jpg', import.meta.url).href,
 };

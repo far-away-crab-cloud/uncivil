@@ -156,6 +156,28 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'No two ancient writers agree, and none of them was there. The Macedonian figures are believed to be low and the Persian ones far too high.',
   },
+  'dyrrhachium-48bc': {
+    strength: {
+      macedon: { text: 'not counted; the Ninth, Antony with 12 cohorts and Caesar with 33 (Caesar)', men: 18000 },
+      persia: { text: 'not counted; 60 cohorts, the Fifth and one legion in the old camp (Caesar)', men: 30000 },
+    },
+    losses: {
+      macedon: { total: '960 soldiers and 32 tribunes and centurions (Caesar); some writers have more' },
+      persia: { total: 'not told' },
+    },
+    note: 'Caesar lost 32 standards as well. Most of his dead were trampled in the ditches. The prisoners were killed after the battle.',
+  },
+  'pharsalus-48bc': {
+    strength: {
+      macedon: { text: '22,000 on foot and 1,000 horse (Caesar)', men: 23000 },
+      persia: { text: '45,000 on foot and 7,000 horse (Caesar); modern guesses are often lower', men: 50000 },
+    },
+    losses: {
+      macedon: { total: '200 soldiers and about 30 centurions (Caesar), or 1,200 (Appian)' },
+      persia: { total: '15,000 killed and more than 24,000 taken (Caesar); 6,000 soldiers killed (Asinius Pollio, who was there)' },
+    },
+    note: 'Pollio says that most of the others who died were servants, killed in the camp.',
+  },
   'vosges-58bc': {
     strength: {
       macedon: { text: 'six legions and their allies, not counted; perhaps 30,000', men: 32000 },

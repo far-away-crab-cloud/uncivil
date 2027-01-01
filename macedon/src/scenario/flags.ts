@@ -9,7 +9,7 @@ import type { Badge } from './formationFacts';
 import type { Formation } from './orderOfBattle';
 
 /** In the order of the picture macedon/src/assets/flags/standards.png. */
-export const FRAMES = ['macedon', 'persia', 'rome', 'carthage', 'caesar', 'gaul'] as const;
+export const FRAMES = ['macedon', 'persia', 'rome', 'carthage', 'caesar', 'gaul', 'pompey'] as const;
 export type Frame = (typeof FRAMES)[number];
 export type Tint = 'red' | 'white' | 'blue' | 'green' | 'black';
 

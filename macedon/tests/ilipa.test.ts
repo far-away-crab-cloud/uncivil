@@ -86,10 +86,10 @@ describe('Masinissa, who changed sides', () => {
     expect(personNamed(ZAMA, 'macedon', 'Masinissa')?.character.id).toBe('masinissa');
     expect(personNamed(ZAMA, 'persia', 'Masinissa')).toBeNull();
   });
-  it('is the only one in the game who did', () => {
+  it('did what only Labienus and Pullo have done since, a hundred and fifty years later', () => {
     const sides = new Map<string, Set<string>>();
     for (const b of BATTLES) for (const c of b.characters) if (c.side !== 'neutral') sides.set(c.id, (sides.get(c.id) ?? new Set()).add(c.side));
-    expect([...sides].filter(([, s]) => s.size > 1).map(([id]) => id)).toEqual(['masinissa']);
+    expect([...sides].filter(([, s]) => s.size > 1).map(([id]) => id)).toEqual(['masinissa', 'labienus', 'pullo']);
   });
 });
 

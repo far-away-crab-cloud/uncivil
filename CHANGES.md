@@ -2,6 +2,12 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.84.0
+
+- **Two new campaigns: Caesar against Pompey, 48 BC.** The Die Is Cast has the army of Caesar, and The Best Men that of Pompey and the Senate. Both armies are Roman: Caesar's has red shields, and Pompey's blue. The era is now called Julius Caesar.
+- **New battle: Dyrrhachium, 48 BC,** which Caesar lost. Pompey breaks out of the ring by the sea, with more of his men landing from boats on turn 2. Hold or take the camp of Marcellinus between the two ramparts until the end of turn 12. Caesar, who comes on turn 4, can also win by taking the old camp.
+- **New battle: Pharsalus, 48 BC.** Pompey has more men and far more horsemen, and puts all of them on one wing. Caesar has a fourth line behind it, and until the end of turn 12 to take Pompey's camp.
+
 ## 2.83.0
 
 - **New battle: Below the Vosges, 58 BC,** between Bibracte and the Sabis in both campaigns of Caesar in Gaul. Ariovistus and seven Germanic peoples stand before their wagons and want to wait for the new moon. Caesar, who is cut off from his grain, has until dark to take the wagons. The Germans can also win by taking his small camp.

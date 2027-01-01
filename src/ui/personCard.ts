@@ -21,6 +21,7 @@ import { canShowUnits, showUnits } from './showUnits';
 import { traitList, TRAITS_HIGH } from './traitList';
 import { makeButton, panel } from './widgets';
 import { isSide } from '../engine/sides';
+import { foughtFor } from '../war/peoples';
 
 const FAINT = '#55607f';
 /** The middle of the card, from the top of the screen. */
@@ -94,6 +95,7 @@ export function personCard(scene: Phaser.Scene, p: Person, on: CardActions): Pha
   const tx = x + 268;
   const tw = w - 268 - 30;
   const side = ch.side === 'neutral' ? null : SIDE_COLORS[ch.side];
+  const sides = foughtFor(BATTLES, ch.id);
   const crab = ch.id === CRAB_SPEAKER;
   const commander = isSide(p.tab);
   const text = (ty: number, s: string, size: number, color: string, style = '') =>
@@ -102,7 +104,7 @@ export function personCard(scene: Phaser.Scene, p: Person, on: CardActions): Pha
   name.setScale(Math.min(1, tw / name.width));
   layer.add([
     name,
-    text(y + 68, [side?.name ?? (crab ? "No one's side" : 'Either side'), p.years].filter(Boolean).join('  ·  '), 17, FAINT, 'italic'),
+    text(y + 68, [sides.join(', ') || (side?.name ?? (crab ? "No one's side" : 'Either side')), p.years].filter(Boolean).join('  ·  '), 17, FAINT, 'italic'),
     text(y + 104, crab ? 'In any battle you like' : p.waiting ? (leadsInBattle(ch.id) || commandsOf(ch.id).length ? 'In the war' : 'Waiting for a battle') : !commander ? (p.tab === 'politicians' ? 'In the war years' : 'In the war') : p.about.length > 1 ? `In ${p.about.length} battles` : 'In one battle', 17, INK, 'bold'),
   ]);
   if (commander && canShowUnits(scene) && commandsOf(ch.id).length) {
