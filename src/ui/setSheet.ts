@@ -10,6 +10,8 @@ export interface SetSheet {
   others?: readonly string[];
   /** Whose soldiers it has, from the top. */
   peoples: readonly string[];
+  /** Those of them who are drawn facing left, as their side does on the map (FACES_LEFT in the era's build_art.py). */
+  left?: readonly string[];
   /** How many kinds across, and which one a unit is; `pick` is a number that is always the same for a unit. */
   columns: number;
   column: (type: never, pick?: number) => number;

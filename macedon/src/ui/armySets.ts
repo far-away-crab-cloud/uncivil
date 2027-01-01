@@ -34,5 +34,5 @@ export const SET_CELL = 64;
 const setColumn = (type: UnitType, pick = 1): number => KINDS.indexOf((type === 'levy' || type === 'legion' || type === 'cohort') && pick % 5 === 0 ? 'colors' : type);
 
 /** Its one sheet. */
-const SHEET: SetSheet = { of: '', sets: ARMY_SETS, peoples: PEOPLES, columns: KINDS.length, column: setColumn };
+const SHEET: SetSheet = { of: '', sets: ARMY_SETS, peoples: PEOPLES, left: ['persia', 'carthage', 'gaul', 'german', 'pompey'], columns: KINDS.length, column: setColumn };
 export const SET_SHEETS: readonly SetSheet[] = [SHEET];

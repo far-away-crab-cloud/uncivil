@@ -128,7 +128,7 @@ export function loadPeople(scene: Phaser.Scene, people: string): Promise<boolean
 }
 
 /** One of them, for a scene: its sheet, its frames in order, and how much of its cell is above its feet. Null until loadPeople is done. */
-export function walkOf(scene: Phaser.Scene, people: string, kind: string): { key: string; frames: number[]; feet: number; steps: number } | null {
+export function walkOf(scene: Phaser.Scene, people: string, kind: string): { key: string; frames: number[]; feet: number; steps: number; faces: 1 | -1 } | null {
   const sheet = sheetOf(people);
   const key = setKey(sheet.sets[0] as ArmySet, sheet);
   const column = sheet.column(kind as never, 1);
@@ -136,7 +136,7 @@ export function walkOf(scene: Phaser.Scene, people: string, kind: string): { key
   const rows = scene.textures.get(key).getSourceImage().height / (SET_CELL * SET_STEPS);
   const each = rows / sheet.peoples.length;
   const first = column + sheet.peoples.indexOf(people) * each * sheet.columns;
-  return { key, frames: Array.from({ length: each }, (_, f) => first + f * sheet.columns), feet: SET_GROUND / SET_CELL, steps: SET_STEPS };
+  return { key, frames: Array.from({ length: each }, (_, f) => first + f * sheet.columns), feet: SET_GROUND / SET_CELL, steps: SET_STEPS, faces: sheet.left?.includes(people) ? -1 : 1 };
 }
 
 /** A unit's picture from a set that is loaded. */

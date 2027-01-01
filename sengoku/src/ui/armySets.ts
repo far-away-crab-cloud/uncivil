@@ -21,6 +21,6 @@ const setColumn = (type: UnitType, pick = 1): number => KINDS.indexOf(type === '
 
 /** Two, because a phone cannot take one so tall. The `of` of each is in SET_PICTURES (ui/pictures.ts). */
 export const SET_SHEETS: readonly SetSheet[] = [
-  { of: 'sengoku-', sets: ['giants'], others: ['traditional'], peoples: FIRST, columns: KINDS.length, column: setColumn },
-  { of: 'sengoku-later-', sets: ['giants'], others: ['traditional'], peoples: LATER, columns: KINDS.length, column: setColumn },
+  { of: 'sengoku-', sets: ['giants'], others: ['traditional'], peoples: FIRST, left: ['warlord', 'yoshimoto', 'ikeda'], columns: KINDS.length, column: setColumn },
+  { of: 'sengoku-later-', sets: ['giants'], others: ['traditional'], peoples: LATER, left: ['takeda', 'shingen', 'akechi', 'ishida'], columns: KINDS.length, column: setColumn },
 ];

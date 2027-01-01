@@ -14,4 +14,4 @@ const KINDS: readonly (UnitType | 'colors')[] = ['spearman', 'crossbow', 'bowman
 /** One unit of spearmen in five is shown by its colors. */
 const setColumn = (type: UnitType, pick = 1): number => KINDS.indexOf(type === 'spearman' && pick % 5 === 0 ? 'colors' : type);
 
-export const SET_SHEET: SetSheet = { of: 'crusades-', sets: ['giants'], others: ['traditional'], peoples: PEOPLES, columns: KINDS.length, column: setColumn };
+export const SET_SHEET: SetSheet = { of: 'crusades-', sets: ['giants'], others: ['traditional'], peoples: PEOPLES, left: ['ayyubid', 'bedouin', 'sultan'], columns: KINDS.length, column: setColumn };

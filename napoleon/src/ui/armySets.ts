@@ -11,4 +11,4 @@ const KINDS: readonly (UnitType | 'colors')[] = ['fusilier', 'voltigeur', 'guard
 /** One unit of the line in five is shown by its colors. */
 const setColumn = (type: UnitType, pick = 1): number => KINDS.indexOf(type === 'fusilier' && pick % 5 === 0 ? 'colors' : type);
 
-export const SET_SHEET: SetSheet = { of: 'napoleon-', sets: ['giants'], others: ['traditional'], peoples: PEOPLES, columns: KINDS.length, column: setColumn };
+export const SET_SHEET: SetSheet = { of: 'napoleon-', sets: ['giants'], others: ['traditional'], peoples: PEOPLES, left: ['allies', 'austria', 'egypt', 'britain', 'prussia'], columns: KINDS.length, column: setColumn };
