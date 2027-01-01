@@ -1,6 +1,6 @@
 // Every battle that can be picked in the game, fought by the computer from both sides, with the usual rules and with every rule there is.
-// They are shared out over files, for only files are run side by side: battles-a1 to -a10 and battles-b1 to -b10, the a's on one machine and the b's on
-// another (.github/workflows/tests.yml). They are many and small, so that no core of a machine waits long for the last of them.
+// They are shared out over files, for only files are run side by side: battles-a1 to -a10 and battles-b1 to -b10, shared out over
+// three machines on GitHub (.github/workflows/tests.yml). They are many and small, so that no core of a machine waits long for the last of them.
 
 import { describe, it } from 'vitest';
 import { offeredBattles } from '../src/war/campaigns';
