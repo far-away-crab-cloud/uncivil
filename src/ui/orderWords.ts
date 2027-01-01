@@ -147,6 +147,12 @@ export function orderLine(state: GameState, side: Side, design: Design, foe = fa
   return `${sideIn(state.scenario, side).name} commander: ${about}${groups.length ? ` (${groups.map((g) => g.says).join(', ')})` : ''}`;
 }
 
+/** What the other side is really about, where a computer leads it and it is not the reader's own. */
+const reallyOf = (state: GameState, side: Side, reader: boolean): { aim: string; strategy?: Named } | undefined => {
+  const theirs = reader ? undefined : state.designs?.[otherSide(side)];
+  return theirs && orderParts(state, theirs);
+};
+
 /**
  * What he thinks the other side is doing, right or wrong, and how sure he is of it, and after it what that side is really about, where a computer leads it.
  * That is for whoever reads it: the general himself never learns it (hunch.ts goes by the signs on the map). Nothing if he has no idea.
@@ -155,12 +161,11 @@ export function hunchParts(state: GameState, side: Side, design: Design, reader 
   const says = HUNCHES[design.hunch?.id ?? '']?.says.replace('{place}', state.objectives.find((o) => o.id === design.hunch?.at)?.name ?? 'the place');
   if (!says) return undefined;
   const [other, { sure }] = [otherSide(side), design.hunch!];
-  const theirs = reader ? undefined : state.designs?.[other];
   const are = oneOrManyIn(state.scenario, other, 'is', 'are');
-  const really = theirs && orderParts(state, theirs);
+  const really = reallyOf(state, side, reader);
   return {
     says: `${sideIn(state.scenario, other).they} ${are} ${are === 'is' ? says.replace('their', 'its') : says}`,
-    sure: sure < 0.5 ? 'a guess' : sure < 0.8 ? 'fairly sure' : 'sure',
+    sure: `confidence ${Math.round(sure * 100)}%`,
     ...(really ? { really: { aim: really.aim, strategy: really.strategy } } : {}),
   };
 }
@@ -177,7 +182,7 @@ export interface Mark { unit: Unit; word: string; to?: Point; target?: Point; ne
 /** What stands under the unit: its order, and that it attacks, where that is not the order itself. */
 export const underUnit = ({ word, target }: Mark): string => (target && word !== 'Attack' ? `${word},\nattacking` : word);
 
-export interface Orders { line: string; thinks?: string; /** the same in parts, for the page of his orders beside the map; missing before his first turn */ parts?: ReturnType<typeof orderParts>; hunch?: ReturnType<typeof hunchParts>; lost?: string; groups: OrderGroup[]; marks: Mark[]; guesses: { unit: Unit; to: Point }[] }
+export interface Orders { line: string; thinks?: string; /** the same in parts, for the page of his orders beside the map; missing before his first turn */ parts?: ReturnType<typeof orderParts>; hunch?: ReturnType<typeof hunchParts>; really?: ReturnType<typeof reallyOf>; lost?: string; groups: OrderGroup[]; marks: Mark[]; guesses: { unit: Unit; to: Point }[] }
 
 /** The orders of a side as they are drawn: from its commander, and for whoever keeps the post the battle gave it, that. */
 export function marksOf(state: GameState, side: Side, foe = false): Orders | null {
@@ -209,23 +214,40 @@ export function marksOf(state: GameState, side: Side, foe = false): Orders | nul
   const they = otherSide(side);
   const lost = foe ? `Can't tell what ${sideIn(state.scenario, they).they} ${oneOrManyIn(state.scenario, they, 'is', 'are')} doing` : undefined;
   const parts = orderParts(state, design, foe);
-  return { line: orderLine(state, side, design, foe), thinks: hunchLine(state, side, design, foe) ?? lost, parts, hunch: hunchParts(state, side, design, foe), lost, groups: parts.groups, marks, guesses: expects(state, side, design.hunch?.id, design.hunch?.at) };
+  return { line: orderLine(state, side, design, foe), thinks: hunchLine(state, side, design, foe) ?? lost, parts, hunch: hunchParts(state, side, design, foe), really: reallyOf(state, side, foe), lost, groups: parts.groups, marks, guesses: expects(state, side, design.hunch?.id, design.hunch?.at) };
 }
 
 /** Who gives the orders, by name, or as the commander of that side where the battle names nobody as the head of its army. */
-export const headOf = (state: GameState, side: Side): string => state.scenario.characters.find((c) => c.id === state.scenario.chief?.[side])?.name ?? `${sideIn(state.scenario, side).name} commander`;
+export const chiefOf = (state: GameState, side: Side) => state.scenario.characters.find((c) => c.id === state.scenario.chief?.[side]);
+export function headOf(state: GameState, side: Side): string {
+  const who = chiefOf(state, side);
+  return who ? `${who.name}${unitOfHead(state, side) ? '' : ' (off map)'}` : `${sideIn(state.scenario, side).name} commander`;
+}
 
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** The unit that he is with, which lights up while his name is pointed at: nothing where he is not on the map. */
+export function unitOfHead(state: GameState, side: Side): Unit | undefined {
+  const who = chiefOf(state, side);
+  return who && state.units.find((u) => u.side === side && (u.id === who.units?.[0] || u.id === who.at));
+}
+
+/** Whose orders are shown, of the sides that a computer's commander leads: the one the player picked, or else the side to move, as soon as it has orders (`has`), or the other. */
+export function ordersOf(active: Side, led: readonly Side[], has: (side: Side) => boolean, picked?: Side): Side | undefined {
+  if (picked && led.includes(picked)) return picked;
+  const turn = [active, otherSide(active)].filter((s) => led.includes(s));
+  return turn.find(has) ?? turn[0];
+}
+
 /** What the page says, from the top: a heading, a line of text, a strategy with its note, or a part of the army that lights up when it is pointed at. */
-export type PageLine = { kind: 'head' | 'text' | 'quiet' | 'group'; says: string } | { kind: 'strategy'; says: string; tip: string };
+export type PageLine = { kind: 'head' | 'text' | 'quiet' | 'group'; says: string } | { kind: 'strategy'; id: string; says: string; tip: string };
 
 export function pageLines(state: GameState, side: Side, orders: Orders | null): PageLine[] {
   const other = otherSide(side);
-  const strategy = (s: Named | undefined): PageLine => (s ? { kind: 'strategy', says: capital(s.name), tip: STRATEGY_TIPS[s.id] } : { kind: 'quiet', says: 'No strategy' });
+  const strategy = (s: Named | undefined): PageLine => (s ? { kind: 'strategy', id: s.id, says: capital(s.name), tip: STRATEGY_TIPS[s.id] } : { kind: 'quiet', says: 'No strategy' });
   const head: PageLine = { kind: 'head', says: headOf(state, side) };
   if (!orders?.parts) return [head, { kind: 'quiet', says: `No orders yet. They come on the turn of the ${sideIn(state.scenario, side).name} army.` }];
-  const { parts, hunch } = orders;
+  const { parts, hunch, really } = orders;
   return [
     head,
     { kind: 'text', says: `${capital(parts.aim)}.` },
@@ -233,7 +255,7 @@ export function pageLines(state: GameState, side: Side, orders: Orders | null): 
     ...parts.groups.map((g): PageLine => ({ kind: 'group', says: g.says })),
     { kind: 'head', says: 'What he thinks the enemy is doing' },
     hunch ? { kind: 'text', says: `${capital(hunch.says)} (${hunch.sure}).` } : { kind: 'quiet', says: `${orders.lost ?? `No idea what the ${sideIn(state.scenario, other).name} army is doing`}.` },
-    ...(hunch?.really ? [{ kind: 'head', says: 'What the enemy is really doing' } as PageLine, { kind: 'text', says: `${capital(hunch.really.aim)}.` } as PageLine, strategy(hunch.really.strategy)] : []),
+    ...(really ? [{ kind: 'head', says: 'What the enemy is really doing' } as PageLine, { kind: 'text', says: `${capital(really.aim)}.` } as PageLine, strategy(really.strategy)] : []),
   ];
 }
 

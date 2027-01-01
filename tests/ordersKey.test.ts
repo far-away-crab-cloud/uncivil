@@ -5,7 +5,7 @@ import type { Design, GameState } from '../src/engine/types';
 import { TASKS } from '../src/replay';
 import { STRATEGIES } from '../src/engine/strategies';
 import { STRATEGY_TIPS } from '../src/ui/strategyTips';
-import { barUnder, fitAtEnd, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, type Orders, orderParts, orderWord, pageLines, shownOf, WORDS_KEY } from '../src/ui/orderWords';
+import { barUnder, fitAtEnd, headOf, LINES_KEY, type Mark, ORDER_PARTS, type OrderPart, type Orders, ordersOf, orderParts, orderWord, pageLines, shownOf, unitOfHead, WORDS_KEY } from '../src/ui/orderWords';
 import { getCommanderOrders, getOrderPart, getOrdersOpen, reloadOptions, setCommanderOrders, setOrdersOpen, setOrderPart } from '../src/ui/settings';
 
 describe('The key to the orders', () => {
@@ -65,14 +65,40 @@ describe('The page of his orders', () => {
 
   it('names the general, what he is about with his strategy and its note, and each part of the army', () => {
     const lines = pageLines(state, US, orders({}));
-    expect(lines.slice(0, 4)).toEqual([{ kind: 'head', says: 'General Ex' }, { kind: 'text', says: 'Take hill.' }, { kind: 'strategy', says: 'Pin and flank', tip: STRATEGY_TIPS.flank }, { kind: 'group', says: '2 to attack' }]);
+    expect(lines.slice(0, 4)).toEqual([{ kind: 'head', says: 'General Ex (off map)' }, { kind: 'text', says: 'Take hill.' }, { kind: 'strategy', id: 'flank', says: 'Pin and flank', tip: STRATEGY_TIPS.flank }, { kind: 'group', says: '2 to attack' }]);
   });
 
   it('says what he thinks and how sure he is, and what the enemy really does only where that is known', () => {
-    const hunch = { says: 'they are in retreat', sure: 'a guess' };
-    expect(says(US, orders({ hunch })).slice(4)).toEqual(['head: What he thinks the enemy is doing', 'text: They are in retreat (a guess).']);
-    expect(says(US, orders({ hunch: { ...hunch, really: { aim: 'hold the ground' } } })).slice(6)).toEqual(['head: What the enemy is really doing', 'text: Hold the ground.', 'quiet: No strategy']);
+    const hunch = { says: 'they are in retreat', sure: 'confidence 30%' };
+    expect(says(US, orders({ hunch })).slice(4)).toEqual(['head: What he thinks the enemy is doing', 'text: They are in retreat (confidence 30%).']);
+    expect(says(US, orders({ hunch, really: { aim: 'hold the ground' } })).slice(6)).toEqual(['head: What the enemy is really doing', 'text: Hold the ground.', 'quiet: No strategy']);
     expect(says(US, orders({}))[5]).toMatch(/^quiet: No idea what the .+ army is doing\.$/);
+    // also where he has no idea himself
+    expect(says(US, orders({ really: { aim: 'hold the ground' } })).slice(6)).toEqual(['head: What the enemy is really doing', 'text: Hold the ground.', 'quiet: No strategy']);
+  });
+
+  it('is about the side to move until a commander is picked, and then about that one', () => {
+    const all = () => true;
+    expect(SIDES.map((active) => ordersOf(active, SIDES, all))).toEqual([...SIDES]);
+    expect(SIDES.map((active) => ordersOf(active, SIDES, all, THEM))).toEqual([THEM, THEM]);
+    // also before he has given any
+    expect(ordersOf(US, SIDES, (s) => s === US, THEM)).toBe(THEM);
+    expect(ordersOf(US, SIDES, (s) => s === THEM)).toBe(THEM);
+    // nobody can be picked but those a computer leads
+    expect(ordersOf(US, [THEM], all, US)).toBe(THEM);
+    expect(ordersOf(US, [], all)).toBeUndefined();
+  });
+
+  it('finds the general on the map, and says so where he is not on it', () => {
+    const at = (who: object, ...units: object[]) => {
+      const s = { units, scenario: { chief: { [US]: 'x' }, characters: [{ id: 'x', name: 'General Ex', ...who }] } } as unknown as GameState;
+      return [unitOfHead(s, US)?.id, headOf(s, US)];
+    };
+    const [a, b, foe] = [{ id: 'a', side: US }, { id: 'b', side: US }, { id: 'c', side: THEM }];
+    expect(at({ units: ['b'] }, a, b, foe)).toEqual(['b', 'General Ex']);
+    expect(at({ at: 'a' }, a, b, foe)).toEqual(['a', 'General Ex']);
+    expect(at({ at: { x: 1, y: 1 } }, a, b, foe)).toEqual([undefined, 'General Ex (off map)']);
+    expect(at({ units: ['b'] }, a, foe)).toEqual([undefined, 'General Ex (off map)']); // his own unit is lost
   });
 
   it('has a heading for an army whose battle names no general, before his first orders too', () => {

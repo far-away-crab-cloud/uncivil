@@ -181,10 +181,11 @@ export function guess(state: GameState, side: Side): Hunch {
   const known = state.designs?.[side];
   if (known?.hunch && known.turn === state.turn) return known.hunch;
   const at = overrun(state, side);
-  // (once a place is no longer overrun, he looks at the signs afresh)
-  const before = known?.hunch?.id === 'place' ? { ...known.hunch, id: undefined, sign: undefined, sure: 0, at: undefined, seen: at ? known.hunch.seen : {} } : known?.hunch;
+  // (once a place is no longer overrun, he thinks again what he thought before it was, and looks at the signs afresh)
+  const last = known?.hunch;
+  const before = last?.id === 'place' ? { sure: 0, ...last.was, seen: at ? last.seen : {}, stood: last.stood } : last;
   const read = readSigns(state, side, before);
-  return at ? { ...read, id: 'place', sign: undefined, sure: SURE.most, at } : read;
+  return at ? { ...read, id: 'place', sign: undefined, sure: SURE.most, at, ...(read.id ? { was: { id: read.id, sign: read.sign, sure: read.sure } } : {}) } : read;
 }
 
 function readSigns(state: GameState, side: Side, before: Hunch | undefined): Hunch {

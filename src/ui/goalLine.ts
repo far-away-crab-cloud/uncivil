@@ -1,8 +1,9 @@
 // The objectives as a phone has them, in one line under the turn.
 
-import { wholeOf } from '../engine/data';
-import type { Scenario, Side } from '../engine/types';
-import { SIDES, sideIn, oneOrManyIn, bareSideIn, type NamesSides } from '../engine/sides';
+import { CAPTURE_POINTS, wholeOf } from '../engine/data';
+import { hasFallen, namesOf, shielded, shieldingAtStart } from '../engine/rules';
+import type { GameState, Objective, Scenario, Side } from '../engine/types';
+import { SIDES, sideIn, oneOrManyIn, TheyIn, bareSideIn, type NamesSides } from '../engine/sides';
 
 /** The sides in as few letters as it takes: those on their units, if the player has them on. */
 const brief = (side: Side, letters: boolean, battle?: NamesSides) => (letters ? sideIn(battle, side).letter : sideIn(battle, side).brief);
@@ -14,7 +15,7 @@ export const sideDoes = (side: Side, verb: string, battle?: NamesSides): string 
 export const atStart = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
 
 /**
- * How an objective stands, for its line in the list: "held", "capture 120/200", "TAKEN". `empty`: it is the player's own to keep, and none of
+ * How an objective stands, for its line in the list: "held 200/200", "capture 120/200", "TAKEN". `empty`: it is the player's own to keep, and none of
  * their units is on it, so the first enemy that walks onto it begins to take it. `enemy`: one stands on it now, and the player has to drive
  * it off. `driven`: its holder was driven off it this turn, and nobody takes it before the turn ends.
  */
@@ -23,14 +24,31 @@ export function objectiveStatus(o: { owner: Side; capturedBy: Side; capturePoint
   if (enemy) return `enemy on it ${o.capturePoints}/${wholeOf(o)}`;
   if (o.driven) return 'safe this turn';
   if (o.capturePoints < wholeOf(o)) return `capture ${o.capturePoints}/${wholeOf(o)}`;
-  return empty ? 'no unit on it' : 'held';
+  return empty ? 'no unit on it' : `held ${o.capturePoints}/${wholeOf(o)}`;
+}
+
+/** What there is to know about an objective, for whoever points at it: its capture points, how long they take, who wins by it, and which army it keeps from breaking. */
+export function objectiveNote(state: GameState, o: Objective): string {
+  const sc = state.scenario;
+  const [side, whole] = [o.capturedBy, wholeOf(o)];
+  const out = [`${atStart(o.name)}: ${o.capturePoints} of ${whole} capture points.`];
+  if (o.owner === side) return [...out, hasFallen(state, o) ? `${TheyIn(sc, side)} ${oneOrManyIn(sc, side, 'has', 'have')} taken it.` : `${TheyIn(sc, side)} ${oneOrManyIn(sc, side, 'holds', 'hold')} it.`].join('\n');
+  const turns = Math.ceil(o.capturePoints / 100);
+  if (whole !== CAPTURE_POINTS) out.push(`${whole > CAPTURE_POINTS ? 'More' : 'Fewer'} than the usual ${CAPTURE_POINTS}.`);
+  out.push(`One unit at full health needs ${turns} turn${turns === 1 ? '' : 's'} to capture it${turns > 1 ? ', or fewer with friends beside it' : ''}.`);
+  const others = state.objectives.filter((q) => q !== o && q.capturedBy === side);
+  if (others.length && sc.needsAll?.includes(side)) out.push(`${TheyIn(sc, side)} ${oneOrManyIn(sc, side, 'needs', 'need')} ${namesOf(others)} as well to win.`);
+  else out.push(`${TheyIn(sc, side)} ${oneOrManyIn(sc, side, 'wins', 'win')} by capturing it${others.length ? ', without any other' : ''}.`);
+  const kept = shielded(state, o.owner) ? shieldingAtStart(sc, o.owner) : [];
+  if (kept.some((q) => q.id === o.id)) out.push(`The ${sideIn(sc, o.owner).name} army cannot break until somebody begins to take ${kept.length > 1 ? 'an objective' : 'it'}.`);
+  return out.join('\n');
 }
 
 /** A chance that lies between two numbers, or is one: "30–40%", "70%". */
 export const fromTo = (least: number, most: number): string => (least === most ? `${least}%` : `${least}–${most}%`);
 
 /** Who holds a place: "Marye's Heights (Conf.)" for "(held)". */
-export const heldBy = (row: string, owner: Side, letters: boolean, battle?: NamesSides): string => row.replace('(held)', `(${brief(owner, letters, battle)})`);
+export const heldBy = (row: string, owner: Side, letters: boolean, battle?: NamesSides): string => row.replace(/\(held( [\d/]+)?\)/, `(${brief(owner, letters, battle)})`);
 
 /**
  * The line about the unit that must not be lost, with the health it has: "Flaminius must survive: 100 health left", and for whoever plays

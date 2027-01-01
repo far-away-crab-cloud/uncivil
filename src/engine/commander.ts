@@ -171,12 +171,12 @@ export function spotOf(state: GameState, id: string): Point | null {
 }
 
 /** The strength that holds a place, for the cover it has: those who are there, and by half those who could be there next turn. */
-function holdersOf(state: GameState, side: Side, o: Objective, turnsTo: (u: Unit, o: Point) => number): number {
+function holdersOf(state: GameState, side: Side, o: Objective, turnsTo: (u: Unit, o: Point) => number, within = 1.5): number {
   let n = 0;
   for (const e of state.units) {
     if (e.side === side || !fights(e) || e.routed) continue;
     if (manhattan(e, o) <= AROUND) n += strengthOf(e) * (1 + COVER * coverAt(state, e.x, e.y));
-    else if (inLine(e) && turnsTo(e, o) <= 1.5) n += strengthOf(e) / 2;
+    else if (inLine(e) && turnsTo(e, o) <= within) n += strengthOf(e) / 2;
   }
   return n;
 }
@@ -457,7 +457,14 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
     .map((o) => {
       const way = nearest(o);
       const by = way[Math.min(FEW, way.length) - 1]?.t ?? 0;
-      const need = (holdersOf(state, side, o, turnsTo) + sum(theirs.filter((c) => c.turns + turnsTo(c.u, o) <= by).map((c) => c.u)) / 2) * manner.odds;
+      // and how long it takes those who can take it, once one of them stands there with MATES beside him: less for what is taken already
+      const taken = (list: typeof way): number => {
+        const takers = list.filter((x) => UNIT_STATS[x.u.type].canCapture);
+        const pace = takers.length ? takers.reduce((n, x) => n + x.u.hp, 0) / takers.length + CAPTURE_HELP * Math.min(MATES, takers.length - 1) : 0;
+        return pace ? Math.min(SLOWEST, o.capturePoints / pace) : SLOWEST;
+      };
+      // all who can be back there before it is taken are against him, and not only who stands there now
+      const need = (holdersOf(state, side, o, turnsTo, Math.max(1.5, taken(way.slice(0, FEW)))) + sum(theirs.filter((c) => c.turns + turnsTo(c.u, o) <= by).map((c) => c.u)) / 2) * manner.odds;
       // when enough of them could be there, and never fewer than a few: one man in an empty place has not taken it
       let [there, when] = [0, way[Math.min(FEW, way.length) - 1]?.t ?? Infinity];
       for (const { u, t } of way) {
@@ -465,10 +472,7 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
         there += strengthOf(u);
         when = Math.max(when, t);
       }
-      // and how long it takes those who can take it, once one of them stands there with MATES beside him: less for what is taken already
-      const takers = way.filter((x) => x.t <= when && UNIT_STATS[x.u.type].canCapture);
-      const pace = takers.length ? takers.reduce((n, x) => n + x.u.hp, 0) / takers.length + CAPTURE_HELP * Math.min(MATES, takers.length - 1) : 0;
-      const taking = pace ? Math.min(SLOWEST, o.capturePoints / pace) : SLOWEST;
+      const taking = taken(way.filter((x) => x.t <= when));
       const late = when + Math.ceil(taking) - 1 > left ? 30 : 0;
       const rating = ((o.worth ?? 0) - when - taking) * 3 - need * 0.1 - Math.max(0, need - there) * 0.3 - late + (before?.main !== o.id ? 0 : before.go ? GONE_IN : STAY);
       return { o, need, rating };

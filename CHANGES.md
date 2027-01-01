@@ -2,6 +2,14 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.92.1
+
+- **Both commanders' orders can be read when the computer leads both sides.** Two tabs at the top of the Orders page pick one of them, in battles that you watch and in their replays, and the lines on the map are his. Until you pick one, the page follows the side to move. Clicking the picked one again goes back to that.
+- **Point at the general's name on the Orders page** to light up the unit he is with, or click it to read about him. Click a strategy to see it played out. One who is not on the map has "(off map)" after his name.
+- **Objectives say what they are.** The list has their capture points, and pointing at one there or on the map says how long it takes to capture, who wins by it, and which army it keeps from breaking.
+- **The computer's general reckons with everyone who can be back at an objective before he has captured it.** He used to count only those a turn and a half away, and went for Manassas Junction because it looked empty.
+- **A general no longer forgets what he thought the enemy was doing** when one of his objectives is out of danger again. How sure he is now stands there as a number, such as "confidence 44%". In a battle between two computers, the page says what the enemy is really doing even when he has no idea.
+
 ## 2.92.0
 
 - **The commander's orders have a page of their own in the side panel.** With Show commander orders on, two tabs on the panel's edge turn it: Orders has the computer's general, his strategy and what it means, how many units do what, and what he thinks the enemy is doing, and Battle brings the usual panel back. The line over or under the map is gone.
