@@ -3,8 +3,8 @@
 
 import { inLine } from './commander';
 import { can } from './kinds';
-import { mannerFor, TRAITS, USUAL, type Way } from './manner';
-import { otherSide } from './sides';
+import { mannerIn, TRAITS, USUAL, type Way } from './manner';
+import { forBoth, otherSide } from './sides';
 import type { GameState, Hunch, Point, Side, Unit } from './types';
 
 /** What there is to see: his middle hangs back, his line goes back, his riders are out beyond our end, his weight is in the middle, or on one wing. */
@@ -184,7 +184,7 @@ interface Reader { right: (sign: Sign) => boolean; surer: number }
 export function guess(state: GameState, side: Side): Hunch {
   const known = state.designs?.[side];
   if (known?.hunch && known.turn === state.turn) return known.hunch;
-  const way = mannerFor(state.scenario.chief?.[side]);
+  const way = mannerIn(state.scenario, side);
   return think(state, side, known?.hunch, { right: (sign) => roll(state, side, sign) < readsRight(way), surer: surer(way) });
 }
 
@@ -194,7 +194,8 @@ export function guess(state: GameState, side: Side): Hunch {
  */
 export function look(state: GameState, side: Side): void {
   if (state.designs?.[side]) return;
-  state.looks = { ...state.looks, [side]: think(state, otherSide(side), state.looks?.[side], { right: () => true, surer: surer(USUAL) }) };
+  const seen = think(state, otherSide(side), state.looks?.[side], { right: () => true, surer: surer(USUAL) });
+  state.looks = forBoth((s) => (s === side ? seen : state.looks?.[s]));
 }
 
 function think(state: GameState, side: Side, last: Hunch | undefined, reader: Reader): Hunch {
@@ -221,7 +222,7 @@ function readSigns(state: GameState, side: Side, before: Hunch | undefined, read
 
 /** What he acts on: what he thinks, once he is sure enough for a man as careful as he is. */
 export const actsOn = (state: GameState, side: Side, hunch: Hunch | undefined): string | undefined =>
-  hunch?.id && hunch.sure >= mannerFor(state.scenario.chief?.[side]).odds * ACTS ? hunch.id : undefined;
+  hunch?.id && hunch.sure >= mannerIn(state.scenario, side).odds * ACTS ? hunch.id : undefined;
 
 /** What that adds to how well one of his strategies fits. */
 export const sway = (thinks: string | undefined, strategy: string): number => HUNCHES[thinks ?? '']?.sways[strategy] ?? 0;

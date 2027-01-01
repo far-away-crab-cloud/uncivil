@@ -98,7 +98,7 @@ export function why(state: GameState, ends: readonly End[] | null, reader: Side 
   if (!sc.annihilation) {
     const holder = sc.contest ? contestHolder(state) : null;
     const does = (s: Side) => `${sideIn(sc, s).they} ${oneOrManyIn(sc, s, 'does', 'do')}`;
-    out.push(sc.contest ? `Whoever holds ${sc.contest.name} after turn ${sc.turnLimit} wins. ${holder ? `Now ${does(holder)}.` : 'Now nobody does.'}` : `If nobody has won by the end of turn ${sc.turnLimit}, ${does(sc.turnLimitWinner)}.`);
+    out.push(sc.contest ? `Whoever holds ${sc.contest.name} after turn ${sc.turnLimit} wins. ${holder ? `Now ${does(holder)}.` : 'Now nobody does.'}` : sc.draws ? `If nobody has won by the end of turn ${sc.turnLimit}, it is a draw.` : `If nobody has won by the end of turn ${sc.turnLimit}, ${does(sc.turnLimitWinner)}.`);
   }
   return out;
 }

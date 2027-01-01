@@ -36,7 +36,8 @@ const the = (s: GameState, id: string) => s.units.find((u) => u.id === id)!;
 
 describe('a city wall', () => {
   it('is ground for its guards alone, and nobody else gets onto it or over it', () => {
-    for (const [type, stats] of Object.entries(UNIT_STATS)) expect(isFinite(TERRAIN.wall.cost[type as UnitSpec['type']]), stats.label).toBe(type === 'garrison');
+    // (those of this war: what the ground costs the units of others is only for the arena)
+    for (const [type, stats] of Object.entries(UNIT_STATS).filter(([t]) => Object.hasOwn(TERRAIN.wall.cost, t))) expect(isFinite(TERRAIN.wall.cost[type as UnitSpec['type']]), stats.label).toBe(type === 'garrison');
     const s = small([unit('g', 'persia', 'garrison', 2, 3), unit('h', 'persia', 'hoplite', 3, 3), unit('ship', 'macedon', 'galley', 2, 0)]);
     endTurn(s);
     expect(reachableTiles(s, the(s, 'g')).has('2,2')).toBe(true);

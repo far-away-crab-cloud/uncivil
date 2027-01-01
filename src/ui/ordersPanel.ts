@@ -37,6 +37,12 @@ const ROW = 20;
 /** How tall the tabs of the two commanders are. */
 const TAB = 27;
 
+/** Whether the orders are shown at all, where the page itself has the box for it: in the arena. */
+interface Whole {
+  on: boolean;
+  set: (on: boolean) => void;
+}
+
 export class OrdersPage {
   readonly box: Phaser.GameObjects.Container;
   private words: Phaser.GameObjects.Container;
@@ -129,20 +135,20 @@ export class OrdersPage {
   }
 
   /** Bring the page up to what he has ordered, or take it away. `both`: a computer leads both sides, so that there are two commanders to pick from. */
-  show(on: boolean, state: GameState, side: Side | undefined, orders: Orders | null, both?: { picked?: Side }) {
+  show(on: boolean, state: GameState, side: Side | undefined, orders: Orders | null, both?: { picked?: Side }, whole?: Whole) {
     if (this.box.visible && !on) {
       this.host.help.hide();
       this.host.light();
       this.host.find();
     }
-    if (this.box.visible === on && (!on || (this.orders === orders && this.side === side && !both))) return;
+    if (this.box.visible === on && (!on || (this.orders === orders && this.side === side && !both && !whole))) return;
     this.box.setVisible(on);
     this.orders = orders;
     this.side = side;
     if (!on || !side) return;
     for (const draw of this.boxes) draw();
-    const lines = pageLines(state, side, orders);
-    const key = JSON.stringify([side, both, lines]);
+    const lines: PageLine[] = whole && !whole.on ? [{ kind: 'quiet', says: 'The orders are not shown, here or on the map.' }] : pageLines(state, side, orders);
+    const key = JSON.stringify([side, both, lines, whole?.on]);
     if (key === this.said) return; // what is pointed at stays as it is
     this.said = key;
     this.host.help.hide();
@@ -152,7 +158,9 @@ export class OrdersPage {
     let down = 0;
     for (const roomy of [true, false]) {
       this.words.removeAll(true).setScale(1).setPosition(0, 0);
-      down = this.write(lines, roomy, orders?.looks?.length !== 2 && chiefOf(state, side) ? side : undefined, both && this.commanders(state, side, both.picked));
+      const top = whole ? this.wholeTick(whole) : TOP;
+      const shown = !whole || whole.on;
+      down = this.write(lines, roomy, shown && orders?.looks?.length !== 2 && chiefOf(state, side) ? side : undefined, both && shown ? this.commanders(state, side, both.picked, top) : top + 4);
       if (down <= this.room) return;
     }
     const k = (this.room - TOP) / (down - TOP);
@@ -171,10 +179,26 @@ export class OrdersPage {
     });
   }
 
-  /** A tab for each commander, by his army and its flag. Returns where the page goes on. */
-  private commanders(state: GameState, side: Side, picked?: Side): number {
+  /** The box at the top that turns all of it on and off, where the page is there either way. Returns where the page goes on. */
+  private wholeTick({ on, set }: Whole): number {
     const { scene } = this;
-    const [x, y, w] = [PANEL_X + 12, TOP + 2, (PANEL_W - 24 - 4) / 2];
+    const [x, w, mid] = [PANEL_X + 16, PANEL_W - 32, TOP + 12];
+    const t = scene.add.text(x, mid, 'Show the orders', { ...lettering(14, 'bold'), color: INK }).setOrigin(0, 0.5);
+    const mark = icon(scene, on ? 'ticked' : 'box', x + w - 11, mid)?.setScale(0.66) ?? scene.add.text(x + w, mid, on ? 'on' : 'off', { ...lettering(14), color: INK }).setOrigin(1, 0.5);
+    const zone = scene.add.zone(x, TOP + 2, w, 20).setOrigin(0).setInteractive({ useHandCursor: true }).setName('orders: show them');
+    onPoint(zone, () => t.setColor('#b4500a'), () => t.setColor(INK));
+    zone.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
+      ev.stopPropagation();
+      set(!on);
+    });
+    this.words.add([t, mark, zone]);
+    return TOP + 24;
+  }
+
+  /** A tab for each commander, by his army and its flag. Returns where the page goes on. */
+  private commanders(state: GameState, side: Side, picked?: Side, top = TOP): number {
+    const { scene } = this;
+    const [x, y, w] = [PANEL_X + 12, top + 2, (PANEL_W - 24 - 4) / 2];
     const line = scene.add.rectangle(PANEL_X + 10, y + TAB, PANEL_W - 20, 2, 0x101c44).setOrigin(0);
     SIDES.forEach((s, i) => {
       const left = x + i * (w + 4);

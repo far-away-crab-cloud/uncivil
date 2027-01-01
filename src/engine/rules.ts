@@ -123,8 +123,8 @@ export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[]
     const spot = unitAt(state, spec.x, spec.y) && freeTileNear(state, spec.x, spec.y, spec.type);
     const u = makeUnit({ ...spec, ...spot }, scenario);
     state.units.push(u);
-    if (inLine(u, scenario)) state.fielded[u.side] += u.hp;
   }
+  state.fielded = forBoth((side) => state.units.reduce((n, u) => n + (u.side === side && inLine(u, scenario) ? u.hp : 0), 0));
   for (const u of state.units) {
     if (u.side !== state.active) continue;
     u.began = { x: u.x, y: u.y };
@@ -1184,6 +1184,7 @@ const DUSK = ['evening', 'late evening', 'night'];
 /** Why the battle went to the side that wins on time, when its last turn is over. Empty where no objective says it. */
 function whyTimeWon(state: GameState): string {
   const sc = state.scenario;
+  if (sc.draws) return 'Time ran out before either army had won.';
   const kept = stillKept(state, sc.turnLimitWinner);
   if (!kept.length) return '';
   const whose = sideIn(state.scenario, sc.turnLimitWinner).theirs;
@@ -1200,7 +1201,7 @@ function whyTimeWon(state: GameState): string {
 /** Who wins if the battle lasts to its last turn, as it stands, and how many turns are left, this one included. Null for a battle without a last turn, and for a lesson. */
 export function holdOut(state: GameState): { winner: Side; left: number; of: number } | null {
   const sc = state.scenario;
-  if (sc.tutorial || sc.annihilation || !Number.isFinite(sc.turnLimit)) return null;
+  if (sc.tutorial || sc.annihilation || sc.draws || !Number.isFinite(sc.turnLimit)) return null;
   // the turns that the giant crab took do not count
   const left = sc.turnLimit + (state.crabTurns ?? 0) - state.turn + 1;
   return { winner: (sc.contest && contestHolder(state)) || sc.turnLimitWinner, left: Math.max(0, Math.min(sc.turnLimit, left)), of: sc.turnLimit };
@@ -1577,7 +1578,7 @@ export function shielding(state: GameState, side: Side): Objective[] {
 }
 
 const shieldedSide = (sc: Scenario, side: Side): boolean =>
-  !(sc.oldBreak || sc.tutorial || sc.annihilation || sc.contest || sc.turnLimitWinner !== side || sc.breaksAnyway?.includes(side));
+  !(sc.oldBreak || sc.tutorial || sc.annihilation || sc.draws || sc.contest || sc.turnLimitWinner !== side || sc.breaksAnyway?.includes(side));
 
 /** Those objectives as a battle begins, from the scenario alone: for its orders. None for an army that cannot break at all. */
 export const shieldingAtStart = (sc: Scenario, side: Side): Scenario['objectives'] =>

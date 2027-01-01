@@ -1,0 +1,251 @@
+// The arena: two commanders with the same few units on a plain field, as often as the player likes (src/war/arena.ts).
+import { describe, expect, it } from 'vitest';
+import { mannerIn, mannerFor, TRAIT_IDS } from '../src/engine/manner';
+import { performAction } from '../src/engine/actions';
+import { nextAIAction } from '../src/engine/ai';
+import { inPersonWith } from '../src/engine/history';
+import { endTurn, followUnits } from '../src/engine/rules';
+import { otherSide, SIDES } from '../src/engine/sides';
+import type { Scenario } from '../src/engine/types';
+import { TERRAIN } from '@setting/units';
+import { MANNERS } from '@setting/scenario/manners';
+import {
+  arenaBattle, arenaChiefs, kindsByEra, arenaGame, arenaKinds, type Army, FORMATIONS, HIGH, levelsOf, lineUp, newRun, nextGame, openingsOf, strategiesFor, place, PLAIN_CHIEFS, playHidden,
+  readSetup, resultOf, scoreOf, type Setup, THE_FLAG, tidy, unitsOf, usualSetup, WIDE, withLevel,
+} from '../src/war/arena';
+import { arenaLink, askedArena } from '../src/arenaLink';
+import { STRATEGIES } from '../src/engine/strategies';
+import { ERAS } from '../src/war/eras';
+import { endingOf } from '../src/war/arenaPlay';
+
+const usual = usualSetup();
+const withArmy = (i: 0 | 1, part: Partial<Army>, setup: Setup = usual): Setup => ({ ...setup, armies: setup.armies.map((a, n) => (n === i ? { ...a, ...part } : a)) as [Army, Army] });
+const at = (b: Scenario, side: string) => b.units.filter((w) => w.side === side).map((w) => `${w.type} ${w.x},${w.y}`).sort();
+const across = (b: Scenario, side: string) => b.units.filter((w) => w.side === side).map((w) => `${w.type} ${WIDE - 1 - w.x},${w.y}`).sort();
+
+describe('the arena as it begins', () => {
+  it('has five of one kind and three of another on both sides, across from each other, and a flag behind each', () => {
+    const b = arenaBattle(usual, 0);
+    for (const side of SIDES) expect(b.units.filter((w) => w.side === side)).toHaveLength(8);
+    expect(at(b, SIDES[0])).toEqual(across(b, SIDES[1]));
+    expect(b.objectives).toHaveLength(2);
+    for (const side of SIDES) expect(b.objectives.filter((o) => o.owner === side && o.capturedBy === otherSide(side))).toHaveLength(1);
+  });
+
+  it('has two commanders of the game to begin with', () => {
+    for (const a of usual.armies) expect(MANNERS[a.chief]).toBeDefined();
+  });
+
+  it('has no commander on the field', () => {
+    const b = arenaBattle(usual, 0);
+    const s = arenaGame(usual, 1, 0);
+    for (const unit of s.units) expect(inPersonWith(b, unit)).toBeFalsy();
+  });
+});
+
+describe('the goals', () => {
+  it('can be to destroy the other army, a flag or a marked unit, and another one for each side', () => {
+    const b = arenaBattle(withArmy(0, { goal: 'unit', health: 50 }, withArmy(1, { goal: 'flag', points: 400 }, { ...usual, mirror: false })), 0);
+    const [hunted, flag] = [b.objectives.find((o) => o.capturedBy === SIDES[0])!, b.objectives.find((o) => o.capturedBy === SIDES[1])!];
+    expect(b.units.find((w) => w.id === hunted.unit)).toMatchObject({ side: SIDES[1], hp: 50 });
+    expect(flag).toMatchObject({ owner: SIDES[0], whole: 400 });
+    expect(flag.unit).toBeUndefined();
+    const none = { ...withArmy(0, { goal: 'destroy' }, withArmy(1, { goal: 'destroy' })) };
+    expect(arenaBattle(none, 0).objectives).toHaveLength(0);
+  });
+
+  it('follows a marked unit with its objective', () => {
+    const s = arenaGame(withArmy(0, { goal: 'unit' }), 1, 0);
+    const goal = s.objectives.find((o) => o.unit)!;
+    const unit = s.units.find((w) => w.id === goal.unit)!;
+    unit.y += 1;
+    followUnits(s);
+    expect([goal.x, goal.y]).toEqual([unit.x, unit.y]);
+  });
+});
+
+describe('drawing up', () => {
+  const sizes = [[1, 0, 0], [5, 3, 0], [12, 12, 12]];
+  it.each(Object.keys(FORMATIONS))('puts everybody on a tile of their own on their own half: %s', (formation) => {
+    for (const size of sizes) {
+      const groups = usual.armies[0].groups.map((g, k) => ({ ...g, n: size[k] }));
+      const places = lineUp(withArmy(0, { formation, groups }), 0);
+      expect(places).toHaveLength(size.reduce((a, b) => a + b));
+      expect(new Set(places.map((p) => `${p.x},${p.y}`)).size).toBe(places.length);
+      for (const p of places) {
+        expect(p.x).toBeGreaterThanOrEqual(0);
+        expect(p.x).toBeLessThan(WIDE / 2);
+        expect(p.y).toBeGreaterThanOrEqual(0);
+        expect(p.y).toBeLessThan(HIGH);
+      }
+    }
+  });
+
+  it('moves a unit and a flag to another tile, and the same on the other side when mirrored', () => {
+    const who = lineUp(usual, 0)[0].id;
+    const moved = place(place(usual, 0, who, { x: 7, y: 1 })!, 0, THE_FLAG, { x: 3, y: 11 })!;
+    const b = arenaBattle(moved, 0);
+    expect(b.units.some((w) => w.side === SIDES[0] && w.x === 7 && w.y === 1)).toBe(true);
+    expect(at(b, SIDES[0])).toEqual(across(b, SIDES[1]));
+    expect(new Set(b.objectives.map((o) => `${o.x},${o.y}`))).toEqual(new Set([`${WIDE - 4},11`, '3,11']));
+    expect(arenaBattle(tidy(moved), 0).units).toEqual(arenaBattle(usual, 0).units);
+  });
+
+  it('leaves the other army alone without the mirror', () => {
+    const apart = { ...usual, mirror: false };
+    const moved = place(apart, 0, lineUp(apart, 0)[0].id, { x: 7, y: 1 })!;
+    expect(at(arenaBattle(moved, 0), SIDES[1])).toEqual(at(arenaBattle(apart, 0), SIDES[1]));
+  });
+
+  it('puts nobody on the enemy half, or on a tile that is taken', () => {
+    const [one, two] = lineUp(usual, 0);
+    expect(place(usual, 0, one.id, { x: WIDE - 3, y: 1 })).toBeNull();
+    expect(place(usual, 0, one.id, { x: two.x, y: two.y })).toBeNull();
+  });
+});
+
+describe('the commanders', () => {
+  it('are three plain ones and then everybody with traits', () => {
+    const ids = arenaChiefs().map((c) => c.id);
+    expect(ids.slice(0, 3)).toEqual(Object.keys(PLAIN_CHIEFS));
+    expect(ids).toEqual(expect.arrayContaining(Object.keys(MANNERS)));
+  });
+
+  it('can be changed for the arena, and are as before everywhere else', () => {
+    const id = Object.keys(MANNERS).find((c) => MANNERS[c].odds < 5)!;
+    const was = { ...MANNERS[id] };
+    const army = withLevel({ ...usual.armies[0], chief: id }, 'odds', 1);
+    expect(levelsOf(army).odds).toBe(was.odds + 1);
+    expect(MANNERS[id]).toEqual(was);
+    const b = arenaBattle(withArmy(0, army), 0);
+    expect(mannerIn(b, SIDES[0]).odds).not.toBe(mannerFor(id).odds);
+    expect(mannerIn({ chief: b.chief }, SIDES[0])).toEqual(mannerFor(b.chief?.[SIDES[0]]));
+    expect(withLevel(army, 'odds', -1).levels).toBeUndefined();
+  });
+
+  it('have no trait below 1 or above 5', () => {
+    let army = usual.armies[0];
+    for (let i = 0; i < 6; i++) for (const t of TRAIT_IDS) army = withLevel(army, t, 1);
+    expect(Object.values(levelsOf(army)).every((l) => l === 5)).toBe(true);
+  });
+});
+
+describe('the kinds of unit', () => {
+  it('can all walk on its ground', () => {
+    const s = arenaGame(usual, 1, 0);
+    for (const kind of arenaKinds()) for (const row of s.terrain) for (const t of row) expect(TERRAIN[t].cost[kind], `${kind} on ${t}`).toBeGreaterThan(0);
+  });
+
+  it('are of every era, each in one place, and can play', () => {
+    const all = kindsByEra();
+    expect(all.length).toBe(ERAS.length);
+    expect(new Set(arenaKinds()).size).toBe(arenaKinds().length);
+    for (const kind of arenaKinds()) {
+      const groups = [{ kind, n: 4 }, ...usual.armies[0].groups.slice(1)];
+      expect(playHidden(withArmy(0, { groups }, { ...usual, turns: 2 }), 1, 0).turns, kind).toBeGreaterThan(1);
+    }
+  });
+});
+
+describe('the strategy to begin with', () => {
+  const start = (part: Partial<Army>, setup = usual) => openingsOf(withArmy(0, part, setup))[0].id;
+
+  it('is his own choice, or the one he is told', () => {
+    const own = start({});
+    const other = strategiesFor('take').map((s) => s.id).filter((id) => id !== own && start({ opening: id }) === id);
+    expect(other.length).toBeGreaterThan(5);
+  });
+
+  it('can be one for an army that only keeps its flag, or only fights', () => {
+    const keeps = withArmy(0, { goal: 'destroy' }, { ...usual, mirror: false });
+    for (const setup of [keeps, withArmy(1, { goal: 'destroy' }, keeps)]) {
+      const { plan } = openingsOf(setup)[0];
+      expect(plan).not.toBe('take');
+      expect(strategiesFor(plan).some((s) => start({ opening: s.id }, setup) === s.id)).toBe(true);
+    }
+  });
+
+  it('stays the only one if he may not switch', () => {
+    const strategies = (only: boolean) => {
+      const s = arenaGame(withArmy(0, { only }, { ...usual, turns: 15 }), 5, 0);
+      const had = new Set<string>();
+      for (let n = 0; !s.result && n < 5000; n++) {
+        const act = nextAIAction(s);
+        if (!act || !performAction(s, act).ok) endTurn(s);
+        const now = s.designs?.[SIDES[0]]?.strategy?.id;
+        if (now) had.add(now);
+      }
+      return had;
+    };
+    expect(strategies(true).size).toBe(1);
+  });
+});
+
+describe('the games', () => {
+  // few units close together and few turns: what is asked here is not who wins
+  const short: Setup = { ...usual, turns: 10, seed: 7, games: 4 };
+
+  it('go the same way again with the same number for the luck', () => {
+    const [a, b] = [newRun(short), newRun(short)].map((run) => playHidden(short, run.seed, 1));
+    expect(a).toEqual(b);
+    expect(newRun({ ...short, seed: 8 }).seed).not.toBe(newRun(short).seed);
+  });
+
+  it('let each side begin in turn, or always the same one', () => {
+    const firsts = (setup: Setup) => [0, 1, 2, 3].map((g) => arenaBattle(setup, g).firstSide);
+    expect(new Set(firsts(usual)).size).toBe(2);
+    for (const i of [0, 1] as const) expect(new Set(firsts({ ...usual, first: i }))).toEqual(new Set([SIDES[i]]));
+  });
+
+  it('are a draw when the time is over', () => {
+    const s = arenaGame({ ...usual, turns: 10 }, 1, 0);
+    s.turn = s.scenario.turnLimit;
+    endTurn(s);
+    endTurn(s);
+    expect(s.result).toMatchObject({ reason: 'turnLimit' });
+    expect(resultOf(usual, 0, endingOf(s)).winner).toBeNull();
+  });
+
+  it('are counted for the commander, whichever end he had', () => {
+    const score = scoreOf([0, 1, null].map((winner, game) => ({ game, winner, turns: 10, first: 0, how: 'objective' })) as Parameters<typeof scoreOf>[0]);
+    expect(score).toMatchObject({ games: 3, won: [1, 1], draws: 1, share: [50, 50], turns: 10 });
+  });
+
+  it('go on from the next one', () => {
+    const run = newRun(short, true);
+    expect(nextGame(run)).toBe(0);
+    run.results.push(playHidden(short, run.seed, 0));
+    expect(nextGame(run)).toBe(1);
+  });
+});
+
+describe('what is kept of a setup', () => {
+  it('comes back as it was', () => {
+    const mine = { ...withArmy(0, withLevel({ ...usual.armies[0], formation: 'wedge', goal: 'unit' }, 'reserve', 1)), mirror: false, games: 50 };
+    expect(readSetup(JSON.parse(JSON.stringify(mine)))).toEqual(mine);
+  });
+
+  it('goes into an address and comes out of it', () => {
+    const mine = { ...place(withArmy(1, withLevel({ ...usual.armies[1], goal: 'destroy', opening: STRATEGIES[0].id, only: true }, 'losses', 1)), 0, THE_FLAG, { x: 3, y: 2 })!, mirror: false, seed: 9, games: 200 };
+    const link = arenaLink(mine);
+    expect(link).toMatch(/^\?arena=[\w-]+$/);
+    expect(askedArena(link)).toEqual(JSON.parse(JSON.stringify(mine)));
+    expect(askedArena(arenaLink(usual))).toEqual(usual);
+    for (const broken of ['?arena=', '?arena=%%%', link.slice(0, -9)]) expect(askedArena(broken)).toEqual(usual);
+    expect(askedArena('?battle=x')).toBeNull();
+  });
+
+  it('is the usual one when it makes no sense', () => {
+    for (const bad of [null, 'x', {}, withArmy(0, { chief: 'nobody at all' }), withArmy(1, { formation: 'heap' }), withArmy(0, { points: 7 }), withArmy(0, { chief: 'constructor' }), withArmy(1, { formation: 'toString' })]) expect(readSetup(bad)).toEqual(usual);
+  });
+
+  it('takes nothing that the game does not know, and no number it cannot play', () => {
+    const odd = { ...usual, turns: 1e9, games: 0.5, seed: -1, ground: '__proto__', speed: 'warp', first: 7, mirror: 'yes', more: 'x', armies: usual.armies.map((a) => ({ ...a, hair: 'red', flag: { x: 99, y: 0 }, places: { '0-0': { x: 2, y: 3, z: 1 }, '0-1': { x: -1, y: 0 }, nobody: { x: 1, y: 1 } } })) };
+    expect(readSetup(odd)).toStrictEqual({ ...usual, armies: usual.armies.map((a) => ({ ...a, places: { '0-0': { x: 2, y: 3 } } })) });
+  });
+
+  it('has only kinds that can fight on a plain', () => {
+    expect(arenaKinds().length).toBeGreaterThan(5);
+    expect(unitsOf(usual, 0)).toMatchObject({ groups: usual.armies[0].groups });
+  });
+});

@@ -3,7 +3,7 @@
 
 import { inLine, sum } from './commander';
 import { TERRAIN } from './data';
-import { mannerFor } from './manner';
+import { mannerIn } from './manner';
 import { manhattan, terrainAt } from './rules';
 import type { Design, GameState, Point, Side, Unit } from './types';
 
@@ -24,7 +24,7 @@ const own = (state: GameState, side: Side): Unit | undefined => {
 
 /** Whether the enemies who have come near him are too many for him. */
 export function drawsBack(state: GameState, side: Side): Unit | undefined {
-  const { tenacity } = mannerFor(state.scenario.chief?.[side]);
+  const { tenacity } = mannerIn(state.scenario, side);
   const u = tenacity < Infinity ? own(state, side) : undefined;
   if (!u) return undefined;
   const near = (of: boolean) => sum(state.units.filter((v) => (v.side === side) === of && inLine(v) && manhattan(v, u) <= DRAWS_BACK.near));

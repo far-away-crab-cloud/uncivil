@@ -1,0 +1,411 @@
+// The arena: two commanders and the same few units each on a plain field, set up by the player and fought by the computer, as often as they
+// like. It is no battle of any war: it is on no list, wins no medal, and is neither saved nor kept as a replay. The side panel has a page of its
+// own for it (src/ui/arenaPage.ts), and games without pictures are played by src/war/arenaWorker.ts.
+
+import { MANNERS } from '@setting/scenario/manners';
+import { BATTLES } from '@setting/scenario/index';
+import { FOOT, ROSTER_ORDER, UNIT_STATS } from '@setting/units';
+import { ERAS } from './eras';
+import { kindsIn } from './kindsIn';
+import { wearersOf } from './peoples';
+import { type Ending, playOut } from './arenaPlay';
+import { CAPTURE_POINTS } from '../engine/data';
+import { canAny, kindsThat } from '../engine/kinds';
+import { type Level, type Levels, TRAIT_IDS } from '../engine/manner';
+import { designAs } from '../engine/ai';
+import { STRATEGIES } from '../engine/strategies';
+import { createGame, STANDARD_RULES } from '../engine/rules';
+import { otherSide, SIDES } from '../engine/sides';
+import type { Character, Design, GameState, Objective, Point, Scenario, UnitSpec, UnitType } from '../engine/types';
+
+export const ARENA = 'arena';
+export const [WIDE, HIGH] = [22, 13];
+const MIDDLE = (HIGH - 1) / 2;
+/** Where the line stands, counted from an army's own edge, and where its flag is. */
+const [LINE, FLAG] = [4, 1];
+
+/** What an army has to do to win, besides destroying the other, which always wins. */
+export type Goal = 'destroy' | 'flag' | 'unit';
+export const GOALS: Record<Goal, { name: string; help: string }> = {
+  destroy: { name: 'Destroy them all', help: 'He wins only when no unit of the other army is left. With this on both sides they go straight at each other, and what the two commanders are like hardly counts.' },
+  flag: { name: 'Take the flag', help: 'He wins by taking the flag behind the other army, or by destroying that army.' },
+  unit: { name: 'Beat one unit', help: 'He wins by destroying one marked unit, which may move, or the whole of the other army.' },
+};
+
+/** The same from both ends. */
+export const GROUNDS: Record<string, { name: string; at: (x: number, y: number) => string }> = {
+  plain: { name: 'Plain', at: () => '.' },
+  hills: { name: 'Hills and woods', at: (x, y) => ((x === 7 || x === WIDE - 8) && y >= 4 && y <= 8 ? 'h' : (x === 10 || x === 11) && (y < 3 || y > 9) ? 'f' : '.') },
+  river: { name: 'River', at: (x, y) => (x !== 10 && x !== 11 ? '.' : y === MIDDLE ? 'B' : [1, 2, 10, 11].includes(y) ? 'F' : '~') },
+};
+
+/** Where somebody stands: how far in front of the line, and how far below the middle of the field. */
+type Spot = { ahead: number; down: number };
+/** Those of the first kind (`line`) or the second (`second`): number `i` of `n`, in an army with `foot` of the first kind. */
+type Shape = (i: number, n: number, foot: number) => Spot;
+const across = (i: number, n: number): number => i - (n - 1) / 2;
+const spread: Shape = (i, n) => ({ ahead: -1, down: n === 1 ? 0 : across(i, n) * Math.min(3, (HIGH - 1) / (n - 1)) });
+const abreast: Shape = (i, n) => ({ ahead: 0, down: across(i, n) });
+const edge = (foot: number): number => (foot - 1) / 2 + 1;
+/** One above the line, the next below it, and so on. */
+const onWings: Shape = (i, _, foot) => ({ ahead: 0, down: (i % 2 ? 1 : -1) * (edge(foot) + Math.floor(i / 2)) });
+/** How far this one of `n` is from the top of the line, 0 to 1. */
+const along = (i: number, n: number): number => (n > 1 ? i / (n - 1) : 0.5);
+const STEP = 3;
+/** The tiles around a square of four by four, and those inside. */
+const RING = Array.from({ length: 16 }, (_, k): Spot => ({ ahead: 1 - Math.floor(k / 4), down: (k % 4) - 1.5 })).filter((p) => p.ahead === 1 || p.ahead === -2 || Math.abs(p.down) > 1);
+const INSIDE: Spot[] = [{ ahead: 0, down: -0.5 }, { ahead: 0, down: 0.5 }, { ahead: -1, down: -0.5 }, { ahead: -1, down: 0.5 }];
+
+/**
+ * How an army can be drawn up. What is said of them is from Vegetius, De re militari 3 (Clarke's translation: The Disposition of the Cavalry,
+ * Reserves, Maneuvers in Action, Various Formations for Battle), who counts seven orders of battle, and from Asclepiodotus, Tactics 7, 10 and 11
+ * (the Loeb translation). Vegetius's fifth needs light troops for a screen, his sixth is his second with the rest in a file, and his seventh leans on a river or a
+ * town: those three are left out. All of it on a few units is the game's own doing: both write of men, and of thousands of them.
+ */
+export const FORMATIONS: Record<string, { name: string; help: string; line: Shape; second: Shape }> = {
+  balanced: { name: 'Balanced', help: 'The first kind in line, and the second spread out behind it, ready to go to either wing or the middle.', line: abreast, second: spread },
+  wings: { name: 'Cavalry on both wings', help: 'A straight line with the second kind at both ends. The usual order: Vegetius posts the cavalry on the wings, to cover the flanks of the infantry and get around those of the enemy.', line: abreast, second: onWings },
+  left: { name: 'Cavalry on the left', help: 'All of the second kind at the upper end of the line, to win there before the rest is lost.', line: abreast, second: (i, _, foot) => ({ ahead: 0, down: -edge(foot) - i }) },
+  right: { name: 'Cavalry on the right', help: 'All of the second kind at the lower end of the line, to win there before the rest is lost.', line: abreast, second: (i, _, foot) => ({ ahead: 0, down: edge(foot) + i }) },
+  oblique: { name: 'Oblique, right first', help: 'The right wing goes ahead with the cavalry, and the left is held back. The second of the seven orders of Vegetius, and the best in his opinion, also for a smaller army.', line: (i, n) => ({ ahead: Math.round(along(i, n) * STEP), down: across(i, n) }), second: (i, _, foot) => ({ ahead: STEP, down: edge(foot) + i }) },
+  obliqueLeft: { name: 'Oblique, left first', help: 'The left wing goes ahead with the cavalry, and the right is held back, as with the Thebans at Leuctra. The third order of Vegetius, who likes it less than the one with the right first.', line: (i, n) => ({ ahead: Math.round((1 - along(i, n)) * STEP), down: across(i, n) }), second: (i, _, foot) => ({ ahead: STEP, down: -edge(foot) - i }) },
+  crescent: { name: 'Both wings forward', help: 'A crescent, open to the enemy. Both wings strike at once, as in the fourth order of Vegetius. He calls it dangerous: the middle is left bare.', line: (i, n) => ({ ahead: Math.round(Math.abs(along(i, n) - 0.5) * 2 * STEP), down: across(i, n) }), second: (i, n, foot) => ({ ...onWings(i, n, foot), ahead: STEP }) },
+  wedge: { name: 'Wedge', help: 'A point that is to break through the enemy line. Soldiers called it the pig\'s head, according to Vegetius. The Macedonians rode in wedges, which Asclepiodotus says came from the Scythians and Thracians.', line: (i, n) => ({ ahead: Math.round((1 - Math.abs(along(i, n) - 0.5) * 2) * STEP), down: across(i, n) }), second: spread },
+  reserve: { name: 'Line and reserve', help: 'Half of the first kind in front and half behind, with the second kind on the wings. Vegetius would rather have a short line with reserves than a long one without.', line: (i, n) => (i < Math.ceil(n / 2) ? abreast(i, Math.ceil(n / 2), n) : { ahead: -2, down: across(i - Math.ceil(n / 2), Math.floor(n / 2)) }), second: (i, n, foot) => onWings(i, n, Math.ceil(foot / 2)) },
+  deep: { name: 'Deep column', help: 'Three abreast and as deep as there are units. Asclepiodotus sets a phalanx with more depth than front against one with more front than depth.', line: (i) => ({ ahead: 1 - Math.floor(i / 3), down: (i % 3) - 1 }), second: (i, n) => onWings(i, n, 3) },
+  square: { name: 'Square', help: 'A front on every side, with the second kind inside. Asclepiodotus has it for an army on the march that may be attacked from anywhere.', line: (i, n) => RING[Math.floor((i * RING.length) / Math.max(n, RING.length) * (n < RING.length ? RING.length / n : 1)) % RING.length], second: (i) => INSIDE[i % INSIDE.length] },
+};
+
+export interface Group {
+  kind: UnitType;
+  n: number;
+}
+export interface Army {
+  chief: string;
+  /** What the player made of the commander, for the arena only. Missing: as the game has them. */
+  levels?: Levels;
+  goal: Goal;
+  /** How much he has to take off the flag he wants, and how much health the unit has that he wants to beat. */
+  points: number;
+  health: number;
+  /** The strategy he is to begin with. Missing: whichever he picks. */
+  opening?: string;
+  /** And whether he keeps to it, whoever picked it. */
+  only?: boolean;
+  /** One of FORMATIONS. */
+  formation: string;
+  groups: Group[];
+  /** Units that the player put somewhere else, by their name in `lineUp`, as seen from the left end. */
+  places: Record<string, Point>;
+  /** Where its flag was put, seen the same way. */
+  flag?: Point;
+}
+export interface Setup {
+  armies: [Army, Army];
+  /** The second army has the units of the first, in the same places, and its flag too. */
+  mirror: boolean;
+  ground: string;
+  /** Who moves first: each in turn, or always the first army or the second. */
+  first: 'turns' | 0 | 1;
+  /** They change ends after every game. */
+  swap: boolean;
+  turns: number;
+  /** An army breaks when less than a fifth of it is left, as in any battle. If not, it fights to the last unit. */
+  breaks: boolean;
+  /** 0: other luck each time. Any other number: the same run again, blow for blow. */
+  seed: number;
+  games: number;
+  speed: 'watch' | 'fast' | 'hidden';
+}
+
+export const MOST_OF_A_KIND = 12;
+/** What a flag can have for capture points, and a marked unit for health. */
+export const POINTS = [50, 100, 150, 200, 300, 400, 600];
+export const HEALTHS = [25, 50, 75, 100];
+/** How many kinds of unit an army can have. */
+export const GROUPS = 3;
+
+export interface Chief {
+  id: string;
+  name: string;
+}
+/** Three who never lived, to measure the others by. Strong is a guess at what does best in the arena, not the highest level of everything. */
+export const PLAIN_CHIEFS: Record<string, { name: string; levels: Levels }> = {
+  weak: { name: 'Weak', levels: { sees: 1, timing: 1, courage: 1, tenacity: 1, odds: 1, patience: 1, losses: 1, reserve: 1, confidence: 5 } },
+  medium: { name: 'Medium', levels: { sees: 3, timing: 3, courage: 3, tenacity: 3, odds: 3, patience: 3, losses: 3, reserve: 1, confidence: 1 } },
+  strong: { name: 'Strong', levels: { sees: 5, timing: 5, courage: 5, tenacity: 5, odds: 3, patience: 3, losses: 4, reserve: 2, confidence: 1 } },
+};
+/** What the game has for this commander. */
+export const ratedAs = (id: string): Levels => PLAIN_CHIEFS[id]?.levels ?? MANNERS[id];
+/** And what he has in this army. */
+export const levelsOf = (army: Army): Levels => army.levels ?? ratedAs(army.chief);
+/** One trait a level up or down, for the arena only. */
+export function withLevel(army: Army, trait: keyof Levels, by: 1 | -1): Army {
+  const levels = { ...levelsOf(army) };
+  levels[trait] = Math.max(1, Math.min(5, levels[trait] + by)) as Level;
+  const real = ratedAs(army.chief);
+  return { ...army, levels: TRAIT_IDS.every((t) => levels[t] === real[t]) ? undefined : levels };
+}
+
+let chiefs: Chief[] | null = null;
+/** The three plain ones, and then everybody who has traits, by name, in the order of the wars. */
+export function arenaChiefs(): Chief[] {
+  if (chiefs) return chiefs;
+  const named = new Map(BATTLES.flatMap((b) => b.characters).map((c) => [c.id, c.name]));
+  return (chiefs = [...Object.entries(PLAIN_CHIEFS).map(([id, { name }]) => ({ id, name })), ...Object.keys(MANNERS).map((id) => ({ id, name: named.get(id) ?? id }))]);
+}
+const nameOfChief = (id: string): string => arenaChiefs().find((c) => c.id === id)?.name ?? id;
+
+let kinds: { era: string; types: UnitType[] }[] | null = null;
+/** The kinds that can fight in the arena, those of each era together: whoever fights on land, but no heroes, no siege engines and nobody with other work to do. */
+export function kindsByEra(): { era: string; types: UnitType[] }[] {
+  if (kinds) return kinds;
+  const seen = new Set<UnitType>();
+  return (kinds = (ERAS.length ? ERAS : [{ id: null, short: '' }])
+    .map(({ id, short }) => ({
+      era: short,
+      types: kindsIn(id).filter((k) => !seen.has(k) && UNIT_STATS[k].move > 1 && !canAny(k, 'sails', 'noncombatant', 'inspires', 'batters', 'builds', 'signals', 'heals', 'supplies') && !!seen.add(k)),
+    }))
+    .filter((e) => e.types.length));
+}
+export const arenaKinds = (): UnitType[] => kindsByEra().flatMap((e) => e.types);
+
+/** Whose soldiers a kind is shown as, for one that is not of the era the arena is in: those of its commander, if he fought with them, or else one people's for each side. */
+function wears(kind: UnitType, i: 0 | 1, chief: string): { people?: string } {
+  if (kindsByEra()[0].types.includes(kind)) return {};
+  const who = wearersOf(BATTLES, kind);
+  const his = BATTLES.flatMap((b) => Object.entries(b.chief ?? {})).find(([, c]) => c === chief)?.[0];
+  const one = who.find((w) => w.side === his) ?? who[i] ?? who[0];
+  return one ? { people: one.people ?? one.side } : {};
+}
+
+/** The kind on foot that shoots farthest in the arena's own era, and of two the one that more battles have. */
+function shooter(): UnitType {
+  const there = (k: UnitType) => BATTLES.filter((b) => b.units.some((u) => u.type === k)).length;
+  const able = kindsByEra()[0].types.filter((k) => !canAny(k, 'rides', 'horses') && UNIT_STATS[k].maxRange > 1);
+  return able.sort((a, b) => UNIT_STATS[b].maxRange - UNIT_STATS[a].maxRange || there(b) - there(a))[0] ?? FOOT;
+}
+
+/** Five on foot and three on horseback a side, a flag behind each army, and no breaking. */
+export function usualSetup(): Setup {
+  const rider = kindsThat('rides').find((k) => ROSTER_ORDER.includes(k)) ?? FOOT;
+  const led = BATTLES.find((b) => b.chief && Object.values(b.chief).length === 2 && Object.values(b.chief).every((c) => c && MANNERS[c]));
+  const two = Object.values(led?.chief ?? {}).filter((c) => c !== undefined).concat(Object.keys(MANNERS)); // (by themselves: that battle is of another era than the one the game is in)
+  const army = (i: number): Army => ({ chief: two[i], goal: 'flag', points: CAPTURE_POINTS, health: 100, formation: 'balanced', groups: [{ kind: FOOT, n: 5 }, { kind: rider, n: 3 }, { kind: shooter(), n: 0 }], places: {} });
+  return { armies: [army(0), army(1)], mirror: true, ground: 'plain', first: 'turns', swap: true, turns: 30, breaks: false, seed: 0, games: 10, speed: 'watch' };
+}
+
+/** The one of these that it is, or undefined. */
+const among = <T>(all: readonly T[], it: unknown): T | undefined => all.find((x) => x === it);
+const whole = (n: unknown, least: number, most: number): number | undefined => (typeof n === 'number' && Number.isInteger(n) && n >= least && n <= most ? n : undefined);
+const isSpot = (p: unknown): p is Point => !!p && typeof p === 'object' && whole((p as Point).x, 0, WIDE / 2 - 1) !== undefined && whole((p as Point).y, 0, HIGH - 1) !== undefined;
+
+/** An army as it was kept, or null where it has something that the game does not know. */
+function readArmy(a: Partial<Army> | null | undefined): Army | null {
+  if (!a || typeof a !== 'object' || !Array.isArray(a.groups) || a.groups.length !== GROUPS) return null;
+  const chief = arenaChiefs().find((c) => c.id === a.chief)?.id;
+  const goal = among(Object.keys(GOALS) as Goal[], a.goal);
+  const [points, health, formation] = [among(POINTS, a.points), among(HEALTHS, a.health), among(Object.keys(FORMATIONS), a.formation)];
+  const groups = a.groups.flatMap((g): Group[] => {
+    const [kind, n] = [among(arenaKinds(), g?.kind), whole(g?.n, 0, MOST_OF_A_KIND)];
+    return kind && n !== undefined ? [{ kind, n }] : [];
+  });
+  const opening = STRATEGIES.find((s) => s.id === a.opening)?.id;
+  const levels = a.levels && TRAIT_IDS.map((t) => [t, whole(a.levels![t], 1, 5)] as const);
+  if (!chief || !goal || !points || !health || !formation || groups.length !== GROUPS || (a.opening !== undefined && !opening) || levels?.some(([, n]) => !n)) return null;
+  const places = Object.fromEntries(groups.flatMap(({ n }, k) => Array.from({ length: n }, (_, i) => `${k}-${i}`)).flatMap((id) => { const p = a.places?.[id]; return isSpot(p) ? [[id, { x: p.x, y: p.y }]] : []; }));
+  return {
+    chief, goal, points, health, formation, groups, places,
+    ...(levels && { levels: Object.fromEntries(levels) as Levels }),
+    ...(opening && { opening }),
+    ...(a.only === true && { only: true }),
+    ...(isSpot(a.flag) && { flag: { x: a.flag.x, y: a.flag.y } }),
+  };
+}
+
+/**
+ * What was kept from another time, or came with a link from who knows where: only what the game knows is taken from it, and the usual is put for
+ * whatever else there is or is missing. An army that does not make sense makes all of it the usual.
+ */
+export function readSetup(kept: unknown): Setup {
+  const usual = usualSetup();
+  const was = kept as Partial<Setup> | null;
+  if (!was || typeof was !== 'object' || !Array.isArray(was.armies) || was.armies.length !== 2) return usual;
+  const [one, two] = was.armies.map(readArmy);
+  if (!one || !two) return usual;
+  const yes = (b: unknown, other: boolean) => (typeof b === 'boolean' ? b : other);
+  return {
+    armies: [one, two],
+    mirror: yes(was.mirror, usual.mirror),
+    ground: among(Object.keys(GROUNDS), was.ground) ?? usual.ground,
+    first: among(['turns', 0, 1] as const, was.first) ?? usual.first,
+    swap: yes(was.swap, usual.swap),
+    turns: whole(was.turns, 1, 60) ?? usual.turns,
+    breaks: yes(was.breaks, usual.breaks),
+    seed: whole(was.seed, 0, Number.MAX_SAFE_INTEGER) ?? usual.seed,
+    games: whole(was.games, 1, 1000) ?? usual.games,
+    speed: among(['watch', 'fast', 'hidden'] as const, was.speed) ?? usual.speed,
+  };
+}
+
+export const unitsOf = (setup: Setup, i: 0 | 1): Army => (setup.mirror ? { ...setup.armies[i], groups: setup.armies[0].groups, formation: setup.armies[0].formation, places: setup.armies[0].places, flag: setup.armies[0].flag } : setup.armies[i]);
+
+export interface Placed extends Point {
+  id: string;
+  kind: UnitType;
+  /** The one that the enemy has to beat. */
+  marked?: true;
+}
+/** An army at the left end: the first kind and the second as its formation has them, the third behind those, and a marked unit in the rear. */
+export function lineUp(setup: Setup, i: 0 | 1): Placed[] {
+  const army = unitsOf(setup, i);
+  const marks = setup.armies[i === 0 ? 1 : 0].goal === 'unit';
+  const out: Placed[] = [];
+  const taken = new Set<string>();
+  const open = (p: Point) => p.x >= 0 && p.x < WIDE / 2 && p.y >= 0 && p.y < HIGH && GROUNDS[setup.ground].at(p.x, p.y) !== '~' && !taken.has(`${p.x},${p.y}`);
+  const put = (u: Placed) => {
+    // where there is no room, the nearest tile that has some, and behind rather than in front
+    if (!open(u)) {
+      const free = Array.from({ length: (WIDE / 2) * HIGH }, (_, n) => ({ x: n % (WIDE / 2), y: Math.floor(n / (WIDE / 2)) })).filter(open);
+      const far = (p: Point) => Math.abs(p.x - u.x) + Math.abs(p.y - u.y) + (p.x > u.x ? 0.5 : 0);
+      const near = free.sort((a, b) => far(a) - far(b))[0];
+      if (near) Object.assign(u, near);
+    }
+    taken.add(`${u.x},${u.y}`);
+    out.push(u);
+  };
+  const units = army.groups.flatMap((g, k) => Array.from({ length: g.n }, (_, n) => ({ id: `${k}-${n}`, kind: g.kind, k, n, of: g.n })));
+  const marked = marks ? units.find((u) => u.k === units[0].k && u.n === Math.floor(u.of / 2))?.id : undefined;
+  // those the player has placed come first: the others make room for them
+  const own = (id: string) => army.places[id];
+  for (const u of [...units].sort((a, b) => Number(!!own(b.id)) - Number(!!own(a.id)))) {
+    const shape = FORMATIONS[army.formation];
+    const spot = u.k === 2 ? { ...spread(u.n, u.of, 0), ahead: -2 } : (u.k ? shape.second : shape.line)(u.n, u.of, army.groups[0].n);
+    const at = own(u.id) ?? (u.id === marked ? { x: LINE - 2, y: MIDDLE } : { x: LINE + spot.ahead, y: Math.floor(MIDDLE + spot.down) });
+    put({ id: u.id, kind: u.kind, x: at.x, y: at.y, ...(u.id === marked ? { marked: true as const } : {}) });
+  }
+  return out.sort((a, b) => (a.id < b.id ? -1 : 1));
+}
+
+/** What is put somewhere else before the first game: a unit, by its name in `lineUp`, or the flag. */
+export const THE_FLAG = 'flag';
+/** Put it on another tile of its own half, as it stands on the map before the first game. Nothing if it cannot stand there. */
+export function place(setup: Setup, i: 0 | 1, what: string, to: Point): Setup | null {
+  const at = { x: i === 0 ? to.x : WIDE - 1 - to.x, y: to.y };
+  if (at.x < 0 || at.x >= WIDE / 2 || at.y < 0 || at.y >= HIGH || GROUNDS[setup.ground].at(at.x, at.y) === '~') return null;
+  if (what !== THE_FLAG && lineUp(setup, i).some((u) => u.id !== what && u.x === at.x && u.y === at.y)) return null;
+  const whose = setup.mirror ? 0 : i;
+  const moved = (a: Army): Army => (what === THE_FLAG ? { ...a, flag: at } : { ...a, places: { ...a.places, [what]: at } });
+  return { ...setup, armies: setup.armies.map((a, n) => (n === whose ? moved(a) : a)) as [Army, Army] };
+}
+/** Everything back where it is put by itself. */
+export const tidy = (setup: Setup): Setup => ({ ...setup, armies: setup.armies.map((a) => ({ ...a, places: {}, flag: undefined })) as [Army, Army] });
+export const isMoved = (setup: Setup): boolean => setup.armies.some((a) => !!a.flag || Object.keys(a.places).length > 0);
+
+/** Which end the first army has in this game of a run, and who moves first. */
+export function turnsIn(setup: Setup, game: number): { left: 0 | 1; first: 0 | 1 } {
+  const left = setup.swap ? game % 2 : 0;
+  const rest = setup.swap ? Math.floor(game / 2) : game;
+  return { left: left as 0 | 1, first: setup.first === 'turns' ? ((rest % 2) as 0 | 1) : setup.first };
+}
+
+/** The battle of this game. The first army is always the first side, so that it keeps its color and its flag. */
+export function arenaBattle(setup: Setup, game: number): Scenario {
+  const { left, first } = turnsIn(setup, game);
+  const atLeft = (i: number) => i === left;
+  const x = (i: number, from: number) => (atLeft(i) ? from : WIDE - 1 - from);
+  const two = [0, 1] as const;
+  const names = two.map((i) => nameOfChief(setup.armies[i].chief));
+  if (names[0] === names[1]) names[1] += ' II';
+  const blank = () => Object.fromEntries(SIDES.map((s) => [s, []])) as unknown as Scenario['briefing'];
+  const ups = two.map((i) => lineUp(setup, i));
+  const units = two.flatMap((i) => ups[i].map((u): UnitSpec => ({ id: `${i}-${u.id}`, side: SIDES[i], type: u.kind, ...wears(u.kind, i, setup.armies[i].chief), x: x(i, u.x), y: u.y, hp: u.marked ? setup.armies[i === 0 ? 1 : 0].health : 100, name: `${names[i]} ${Number(u.id.split('-')[0]) + 1}.${Number(u.id.split('-')[1]) + 1}`, leader: '', ...(u.marked ? { order: { kind: 'hold', radius: 1 } } : {}) })));
+  const objectives = two.flatMap((i): Objective[] => {
+    const { goal, points } = setup.armies[i === 0 ? 1 : 0];
+    const of = { owner: SIDES[i], capturedBy: otherSide(SIDES[i]) };
+    const marked = ups[i].find((u) => u.marked);
+    const flag = unitsOf(setup, i).flag ?? { x: FLAG, y: MIDDLE };
+    if (goal === 'flag') return [{ id: `flag-${i}`, name: `${names[i]}'s flag`, x: x(i, flag.x), y: flag.y, whole: points, ...of } as Objective];
+    return goal === 'unit' && marked ? [{ id: `unit-${i}`, name: `${names[i]}'s marked unit`, unit: `${i}-${marked.id}`, x: x(i, marked.x), y: marked.y, ...of } as Objective] : [];
+  });
+  return {
+    id: ARENA, title: 'The arena', date: BATTLES[0].date, blurb: '', width: WIDE, height: HIGH,
+    map: Array.from({ length: HIGH }, (_, y) => Array.from({ length: WIDE }, (_, c) => GROUNDS[setup.ground].at(c, y)).join('')),
+    labels: [], units, reinforcements: [], objectives, firstSide: SIDES[first], turnLimit: setup.turns, turnLimitWinner: otherSide(SIDES[first]), draws: true, turnLimitText: '',
+    routThreshold: Object.fromEntries(SIDES.map((s) => [s, setup.breaks ? 0.2 : 0])),
+    characters: two.map((i): Character => ({ id: setup.armies[i].chief, name: nameOfChief(setup.armies[i].chief), title: '', side: SIDES[i], units: [] })),
+    chief: Object.fromEntries(two.map((i) => [SIDES[i], setup.armies[i].chief])),
+    opening: Object.fromEntries(two.flatMap((i) => (setup.armies[i].opening ? [[SIDES[i], setup.armies[i].opening]] : []))),
+    oneStrategy: Object.fromEntries(two.map((i) => [SIDES[i], !!setup.armies[i].only])),
+    manners: Object.fromEntries(two.map((i) => [SIDES[i], levelsOf(setup.armies[i])])),
+    sides: Object.fromEntries(two.map((i) => [SIDES[i], { name: names[i], they: names[i], many: false, theirs: `${names[i]}'s`, heads: names[i], brief: names[i] }])),
+    events: [], briefing: blank(), outro: blank(), advanced: [...STANDARD_RULES],
+    ...(objectives.length ? {} : { annihilation: { ordersEnd: 0 } }),
+  } as unknown as Scenario;
+}
+
+export interface Result {
+  game: number;
+  /** Which army won, or null for a draw: time ran out. */
+  winner: 0 | 1 | null;
+  /** Who moved first. */
+  first: 0 | 1;
+  turns: number;
+  how: string;
+}
+export const resultOf = (setup: Setup, game: number, { winner, turns, how }: Ending): Result => ({
+  game,
+  winner: winner === null ? null : (SIDES.indexOf(winner) as 0 | 1),
+  first: turnsIn(setup, game).first,
+  turns,
+  how,
+});
+
+/** The luck of one game of a run. */
+export const luckOf = (seed: number, game: number): number => seed + game;
+export const arenaGame = (setup: Setup, seed: number, game: number): GameState => createGame(arenaBattle(setup, game), luckOf(seed, game));
+
+/** One game from its first turn to its last, without showing it. */
+export const playHidden = (setup: Setup, seed: number, game: number): Result => resultOf(setup, game, playOut(arenaBattle(setup, game), luckOf(seed, game)));
+
+/** What both commanders begin with as the armies stand now: what they are about, and the strategy. Whoever moves second may think again once he has seen the other move. */
+export const openingsOf = (setup: Setup): { plan: Design['plan'] | undefined; id: string | undefined }[] =>
+  SIDES.map((side) => {
+    const design = designAs(arenaGame(setup, 1, 0), side);
+    return { plan: design?.plan, id: design?.strategy?.id };
+  });
+/** Those an army can be told to begin with that is about this. */
+export const strategiesFor = (plan: Design['plan'] | undefined): { id: string; name: string }[] =>
+  STRATEGIES.filter((s) => s.plan === plan || (plan === 'fight' && s.meets)).map(({ id, name }) => ({ id, name: name[0].toUpperCase() + name.slice(1) }));
+
+/** A number of games with one setup, and how far it has come. */
+export interface Run {
+  setup: Setup;
+  seed: number;
+  results: Result[];
+  /** Start battle was pressed, and it has not come to its end or been taken back. */
+  going: boolean;
+}
+export const newRun = (setup: Setup, going = false): Run => ({ setup, seed: setup.seed ? setup.seed * 1000 : 1 + Math.floor(Math.random() * 1e9), results: [], going });
+/** The next game to play. */
+export const nextGame = (run: Run): number => run.results.length;
+
+export interface Score {
+  games: number;
+  won: [number, number];
+  draws: number;
+  /** Points of 1 for a win and a half for a draw, out of 100. */
+  share: [number, number];
+  turns: number;
+  /** Of the games that somebody won: how many whoever moved first did. */
+  firstWon: number;
+  how: Record<string, number>;
+}
+export function scoreOf(results: readonly Result[]): Score {
+  const n = results.length;
+  const won = [0, 1].map((i) => results.filter((r) => r.winner === i).length) as [number, number];
+  const draws = n - won[0] - won[1];
+  const how: Record<string, number> = {};
+  for (const r of results) how[r.how] = (how[r.how] ?? 0) + 1;
+  return { games: n, won, draws, share: won.map((w) => (n ? (100 * (w + draws / 2)) / n : 50)) as [number, number], turns: n ? results.reduce((s, r) => s + r.turns, 0) / n : 0, firstWon: results.filter((r) => r.winner === r.first).length, how };
+}

@@ -5,6 +5,7 @@ import * as Phaser from 'phaser';
 import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { takeAskedBattle } from '../battleLink';
+import { takeAskedArena } from '../arenaLink';
 import { takeAskedScreen } from '../screenLink';
 import { getCampaign, inMarch, marching, nextBattle, warStep } from '../campaign';
 import { planOf, WAR } from '../war/campaigns';
@@ -36,6 +37,7 @@ import { loadMedals } from '../ui/medal';
 import { loadMoments } from '../ui/storyScene';
 import { loadMapTiles } from '../ui/mapart';
 import { drawBackdrop, drawGenerals, drawScene, drawTitle, loadBackdrop, LOGO } from '../ui/menu';
+import { openArena } from './resume';
 import { PHONE_H, phoneScreen, type PhoneScreen } from '../ui/phoneMenu';
 import { loadInterface, makeButton, type Picture } from '../ui/widgets';
 import { fullscreenButton, installButton, installed, pressFullscreen, pressInstall, watchFullscreen } from '../ui/fullscreen';
@@ -107,6 +109,8 @@ export class TitleScene extends Phaser.Scene {
     // to give a name for that: the game asks when they come to this menu, or start a battle (namedFirst)
     const battle = takeAskedBattle();
     if (battle) return void this.scene.start('select', { battle, open: true });
+    const arena = takeAskedArena();
+    if (arena && !phoneScreen(this)) return openArena(this, arena);
     const linked = takeAskedScreen();
     if (linked) return void this.scene.start(linked);
     showEraOf(getCampaign()?.plan ?? '');
@@ -451,6 +455,11 @@ export class TitleScene extends Phaser.Scene {
         },
         { label: 'Campaigns', note: 'The war, battle by battle', picture: 'map', hint: 'Follow one army after another through the war, battle by battle, or fight the whole of it. Each campaign keeps its own progress.', go: () => start('campaigns') },
         { label: 'Select battle', note: 'One battle, from either side', picture: 'cannon', hint: 'Fight one battle of the open campaigns from either side, play a friend on the same screen, or watch the computer.', go: () => start('select') },
+        // everything about it is set in the side panel, which a phone does not have
+        ...(this.phone ? [] : [{ label: 'Arena', note: 'Two commanders, as often as you like', picture: 'sabers' as const, hint: 'Set two commanders of any era against each other on a plain field with the same few units, and see who wins how often.', go: () => {
+          music.unlock();
+          openArena(this);
+        } }]),
         { label: 'Back', note: 'To the main menu', picture: 'back', hint: 'Back to the main menu. {back} does the same.', go: () => this.showMenu('main') },
       );
     }

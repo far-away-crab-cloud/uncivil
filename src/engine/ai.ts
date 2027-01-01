@@ -897,7 +897,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   const mark = firesAt(state, u);
   // On Normal and Hard it minds what the enemy could do to it next turn, unless the battle is about to be lost anyway.
   const sharp = isSharp(state);
-  const lateIn = state.scenario.turnLimitWinner !== u.side && state.scenario.turnLimit - state.turn < 3 && !last;
+  const lateIn = (state.scenario.draws || state.scenario.turnLimitWinner !== u.side) && state.scenario.turnLimit - state.turn < 3 && !last;
   // What wins the battle comes before a good trade: whoever has a place to take or a post to keep minds the danger less.
   const wanted = order.kind === 'attack' ? state.objectives.filter((o) => o.capturedBy === u.side && o.owner !== u.side) : [];
   const minds = !sharp || overdue ? 0 : chasing(state, u.side) && !anchor ? 0 : lateIn ? 0.3 : wanted.length ? MINDS_TAKING : anchor ? MINDS_HOLDING : 0.7;
@@ -1325,6 +1325,8 @@ function giveWay(state: GameState, mine: Unit[]): UnitAction | null {
 /** What the commander of the side to move means to do this turn. Settled before anyone moves; asking again changes nothing. */
 export const settleDesign = (state: GameState) => asSeen(state, designFor);
 const designFor = (state: GameState) => designOf(state, state.active, staffOf(state));
+/** What this side's commander would mean to do if it were his turn now. */
+export const designAs = (state: GameState, side: Side) => settleDesign({ ...state, active: side });
 
 function chooseAction(state: GameState): UnitAction | null {
   const mine = state.units.filter((u) => u.side === state.active && !u.acted);

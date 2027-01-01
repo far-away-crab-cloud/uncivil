@@ -3,6 +3,7 @@
 // What a commander is like, says what each one does.
 
 import { MANNERS } from '@setting/scenario/manners';
+import type { Scenario, Side } from './types';
 
 export type Level = 1 | 2 | 3 | 4 | 5;
 
@@ -66,11 +67,20 @@ export const GOOD_TIMING = 0.75;
 export const USUAL: Way = { odds: 1.5, patience: 2, losses: 1, reserve: 0, confidence: 0, sees: 0, timing: 0, courage: 1, tenacity: Infinity, keeps: 0.5 };
 
 const known = new Map<string, Way>();
+/** What somebody with these levels is like in numbers. */
+function wayWith(levels: Levels): Way {
+  const key = TRAIT_IDS.map((t) => levels[t]).join('');
+  let way = known.get(key);
+  if (!way) known.set(key, (way = { ...(Object.fromEntries(TRAIT_IDS.map((t) => [t, TRAITS[t].levels[levels[t] - 1]])) as unknown as Manner), keeps: KEEPS[levels.losses - 1] }));
+  return way;
+}
 /** What this person is like in numbers, or the usual for somebody nobody has rated. */
 export function mannerFor(id: string | undefined): Way {
   const levels = id ? MANNERS[id] : undefined;
-  if (!id || !levels) return USUAL;
-  let manner = known.get(id);
-  if (!manner) known.set(id, (manner = { ...(Object.fromEntries(TRAIT_IDS.map((t) => [t, TRAITS[t].levels[levels[t] - 1]])) as unknown as Manner), keeps: KEEPS[levels.losses - 1] }));
-  return manner;
+  return levels ? wayWith(levels) : USUAL;
 }
+/** What whoever leads this side is like: as the battle itself has it, if it does (the arena), and otherwise as they are in every battle. */
+export const mannerIn = (scenario: Pick<Scenario, 'chief' | 'manners'>, side: Side): Way => {
+  const own = scenario.manners?.[side];
+  return own ? wayWith(own) : mannerFor(scenario.chief?.[side]);
+};
