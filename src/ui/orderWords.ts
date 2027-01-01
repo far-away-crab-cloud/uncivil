@@ -6,6 +6,7 @@ import { hasPart, isLed, spotOf } from '../engine/commander';
 import { expects, HUNCHES } from '../engine/hunch';
 import { STRATEGIES } from '../engine/strategies';
 import type { Design, GameState, Point, Side, Task, Unit } from '../engine/types';
+import { STRATEGY_TIPS } from './strategyTips';
 import { GAME_H, MAP_Y, TILE } from './theme';
 
 /** Those who come up and wait for the others. */
@@ -44,7 +45,7 @@ export const ORDER_PARTS: readonly { part: OrderPart; name: string; help: string
   { part: 'next', name: 'Next moves', help: 'A blue line and a ring: about where each unit that assembles moves next turn.' },
   { part: 'attacks', name: 'Attack arrows', help: 'A red arrow from each unit to the enemy it attacks this turn.' },
   { part: 'guess', name: 'Guessed enemy moves', help: 'A dotted violet arrow from each enemy unit to where the commander thinks it will go. One dot on a unit: he thinks that it stays where it is. He can be wrong, and there is nothing when he has no idea.' },
-  { part: 'words', name: 'Order on each unit', help: 'The order of each unit in a word or two under it, such as Take, Hold or Flank. Key, beside the line about the whole army, says what each word means.' },
+  { part: 'words', name: 'Order on each unit', help: 'The order of each unit in a word or two under it, such as Take, Hold or Flank. Key, on the page of his orders, says what each word means.' },
 ];
 
 /** Whether the line from a unit to its place is dashed. */
@@ -98,25 +99,37 @@ const HOLDING: Record<string, string> = { delay: 'sell ground for time', being: 
 /** One part of the line about the army, such as "3 to flank", and the units it speaks of. */
 export interface OrderGroup { says: string; who: string[] }
 
-/** What the army is about, and how many do what. `foe` when the one who reads it fights against that army: a trap has no name until it closes. */
-export function orderParts(state: GameState, design: Design, foe = false): { about: string; groups: OrderGroup[] } {
+const NOTHING_LEFT = 'nothing left to take';
+
+/** A strategy, by its id and its name. */
+export type Named = { id: string; name: string };
+
+/** What the army is about (`aim`, and `about` with the strategy after it), and how many do what. `foe` when the one who reads it fights against that army: a trap has no name until it closes. */
+export function orderParts(state: GameState, design: Design, foe = false): { about: string; aim: string; strategy?: Named; groups: OrderGroup[] } {
+  const strategy = STRATEGIES.find((s) => s.id === design.strategy?.id);
+  const named = strategy && !(foe && isTrap(design)) && ['take', 'keep', 'fight'].includes(design.plan) ? { id: strategy.id, name: strategy.name } : undefined;
+  const { about: aim, groups } = partsOf(state, design);
+  // (an army with nothing left to take has no use for one)
+  const shown = aim === NOTHING_LEFT ? undefined : named;
+  return { about: `${aim}${shown ? `. Strategy: ${shown.name}` : ''}`, aim, ...(shown ? { strategy: shown } : {}), groups };
+}
+
+function partsOf(state: GameState, design: Design): { about: string; groups: OrderGroup[] } {
   const place = state.objectives.find((o) => o.id === design.main)?.name;
   const those = (as: Task['as']): string[] => Object.keys(design.tasks).filter((id) => design.tasks[id].as === as);
   /** "3 to flank", or nothing if there is nobody. */
   const group = (who: string[], does: string, always = false): OrderGroup[] => (who.length || always ? [{ says: `${who.length} ${does}`, who }] : []);
   const out = design.breaks?.who.filter((id) => design.tasks[id]?.as === 'strike') ?? [];
   const more = [...group(those('help'), 'sent to help'), ...group(out, 'to break out'), ...group(those('strike').filter((id) => !out.includes(id)), `to strike${design.plan === 'take' ? '' : ' back'}`)];
-  const strategy = STRATEGIES.find((s) => s.id === design.strategy?.id);
-  const by = strategy && !(foe && isTrap(design)) ? `. Strategy: ${strategy.name}` : '';
-  if (design.plan === 'keep') return { about: `${design.strategy?.id === 'spoil' && design.strategy.go ? 'go back to the posts' : design.strategy?.go ? 'counterattack' : (HOLDING[design.strategy?.id ?? ''] ?? 'hold the ground')}${by}`, groups: more };
+  if (design.plan === 'keep') return { about: design.strategy?.id === 'spoil' && design.strategy.go ? 'go back to the posts' : design.strategy?.go ? 'counterattack' : (HOLDING[design.strategy?.id ?? ''] ?? 'hold the ground'), groups: more };
   if (design.plan === 'leave') return { about: 'get away', groups: more };
   if (design.plan === 'siege') return { about: place ? `break in and take ${place}` : 'break in', groups: more };
-  if (design.plan === 'fight') return { about: `${design.go ? 'attack' : design.strategy?.id === 'heights' || design.strategy?.id === 'guard' ? 'take the high ground' : 'assemble to attack'}${by}`, groups: more };
-  if (!place) return { about: 'nothing left to take', groups: more };
-  if (design.strategy?.id === 'stop') return { about: `hold what is taken${by}`, groups: [...group(those('take'), 'to attack'), ...group(those('keep'), 'to hold', true), ...more] };
+  if (design.plan === 'fight') return { about: design.go ? 'attack' : design.strategy?.id === 'heights' || design.strategy?.id === 'guard' ? 'take the high ground' : 'assemble to attack', groups: more };
+  if (!place) return { about: NOTHING_LEFT, groups: more };
+  if (design.strategy?.id === 'stop') return { about: `hold what is taken`, groups: [...group(those('take'), 'to attack'), ...group(those('keep'), 'to hold', true), ...more] };
   const bait = { recon: 'to scout', converge: 'on the way round', crossing: design.strategy?.go ? 'at the river' : 'at the other crossing' }[design.strategy?.id ?? ''] ?? 'as bait';
   return {
-    about: `${design.go ? 'take' : 'assemble for'} ${place}${by}`,
+    about: `${design.go ? 'take' : 'assemble for'} ${place}`,
     groups: [
       ...group(those('take'), 'to attack', true),
       ...group(those('flank'), `to ${design.strategy?.id === 'middle' ? 'ride through' : 'flank'}${design.strategy?.go ? '' : ' later'}`),
@@ -138,36 +151,24 @@ export function orderLine(state: GameState, side: Side, design: Design, foe = fa
  * What he thinks the other side is doing, right or wrong, and how sure he is of it, and after it what that side is really about, where a computer leads it.
  * That is for whoever reads it: the general himself never learns it (hunch.ts goes by the signs on the map). Nothing if he has no idea.
  */
-export function hunchLine(state: GameState, side: Side, design: Design, reader = false): string | undefined {
+export function hunchParts(state: GameState, side: Side, design: Design, reader = false): { says: string; sure: string; really?: { aim: string; strategy?: Named } } | undefined {
   const says = HUNCHES[design.hunch?.id ?? '']?.says.replace('{place}', state.objectives.find((o) => o.id === design.hunch?.at)?.name ?? 'the place');
   if (!says) return undefined;
   const [other, { sure }] = [otherSide(side), design.hunch!];
   const theirs = reader ? undefined : state.designs?.[other];
-  const really = theirs ? ` : really - ${STRATEGIES.find((s) => s.id === theirs.strategy?.id)?.name ?? `${orderParts(state, theirs).about}, no strategy`}` : '';
   const are = oneOrManyIn(state.scenario, other, 'is', 'are');
-  return `Thinks ${sideIn(state.scenario, other).they} ${are} ${are === 'is' ? says.replace('their', 'its') : says} (${sure < 0.5 ? 'a guess' : sure < 0.8 ? 'fairly sure' : 'sure'})${really}`;
+  const really = theirs && orderParts(state, theirs);
+  return {
+    says: `${sideIn(state.scenario, other).they} ${are} ${are === 'is' ? says.replace('their', 'its') : says}`,
+    sure: sure < 0.5 ? 'a guess' : sure < 0.8 ? 'fairly sure' : 'sure',
+    ...(really ? { really: { aim: really.aim, strategy: really.strategy } } : {}),
+  };
 }
 
-/** The strategy that a line names, that of the army itself or what the other side is really doing. */
-export const strategyIn = (line: string): { id: string; name: string } | undefined => STRATEGIES.find((s) => line.includes(`. Strategy: ${s.name}`) || line.endsWith(` : really - ${s.name}`));
-
-/** Where each group stands in the line as it is written, which may run over several rows: its row, and from which letter to which. */
-export function groupSpans(rows: readonly string[], groups: readonly OrderGroup[]): { group: OrderGroup; row: number; from: number; to: number }[] {
-  // the groups are the last thing in the line, so they are looked for from its end; a break stands where a space was, and may have left that at the end of its row
-  const cut = rows.map((r) => r.trimEnd());
-  const flat = cut.join(' ');
-  let end = flat.length;
-  return [...groups].reverse().flatMap((group) => {
-    const at = flat.lastIndexOf(group.says, end - group.says.length);
-    if (at < 0) return [];
-    end = at;
-    let start = 0;
-    return cut.flatMap((r, row) => {
-      const [from, to] = [Math.max(at, start) - start, Math.min(at + group.says.length, start + r.length) - start];
-      start += r.length + 1;
-      return to > from ? [{ group, row, from, to }] : [];
-    });
-  });
+/** The same in one line. */
+export function hunchLine(state: GameState, side: Side, design: Design, reader = false): string | undefined {
+  const h = hunchParts(state, side, design, reader);
+  return h && `Thinks ${h.says} (${h.sure})${h.really ? ` : really - ${h.really.strategy?.name ?? `${h.really.aim}, no strategy`}` : ''}`;
 }
 
 /** The word on a unit, the place it is about, if it is to be anywhere but where it is, where the enemy is whom it attacks this turn, and for one who assembles, about where it moves next. */
@@ -176,8 +177,10 @@ export interface Mark { unit: Unit; word: string; to?: Point; target?: Point; ne
 /** What stands under the unit: its order, and that it attacks, where that is not the order itself. */
 export const underUnit = ({ word, target }: Mark): string => (target && word !== 'Attack' ? `${word},\nattacking` : word);
 
+export interface Orders { line: string; thinks?: string; /** the same in parts, for the page of his orders beside the map; missing before his first turn */ parts?: ReturnType<typeof orderParts>; hunch?: ReturnType<typeof hunchParts>; lost?: string; groups: OrderGroup[]; marks: Mark[]; guesses: { unit: Unit; to: Point }[] }
+
 /** The orders of a side as they are drawn: from its commander, and for whoever keeps the post the battle gave it, that. */
-export function marksOf(state: GameState, side: Side, foe = false): { line: string; thinks?: string; groups: OrderGroup[]; marks: Mark[]; guesses: { unit: Unit; to: Point }[] } | null {
+export function marksOf(state: GameState, side: Side, foe = false): Orders | null {
   const design = isLed(state) ? state.designs?.[side] : undefined;
   // before his first turn he has given no orders; whoever plays against him is told so
   if (!design) return foe && isLed(state) ? { line: `${sideIn(state.scenario, side).name} commander: no orders yet`, groups: [], marks: [], guesses: [] } : null;
@@ -205,11 +208,37 @@ export function marksOf(state: GameState, side: Side, foe = false): { line: stri
   }
   const they = otherSide(side);
   const lost = foe ? `Can't tell what ${sideIn(state.scenario, they).they} ${oneOrManyIn(state.scenario, they, 'is', 'are')} doing` : undefined;
-  return { line: orderLine(state, side, design, foe), thinks: hunchLine(state, side, design, foe) ?? lost, groups: orderParts(state, design, foe).groups, marks, guesses: expects(state, side, design.hunch?.id, design.hunch?.at) };
+  const parts = orderParts(state, design, foe);
+  return { line: orderLine(state, side, design, foe), thinks: hunchLine(state, side, design, foe) ?? lost, parts, hunch: hunchParts(state, side, design, foe), lost, groups: parts.groups, marks, guesses: expects(state, side, design.hunch?.id, design.hunch?.at) };
+}
+
+/** Who gives the orders, by name, or as the commander of that side where the battle names nobody as the head of its army. */
+export const headOf = (state: GameState, side: Side): string => state.scenario.characters.find((c) => c.id === state.scenario.chief?.[side])?.name ?? `${sideIn(state.scenario, side).name} commander`;
+
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** What the page says, from the top: a heading, a line of text, a strategy with its note, or a part of the army that lights up when it is pointed at. */
+export type PageLine = { kind: 'head' | 'text' | 'quiet' | 'group'; says: string } | { kind: 'strategy'; says: string; tip: string };
+
+export function pageLines(state: GameState, side: Side, orders: Orders | null): PageLine[] {
+  const other = otherSide(side);
+  const strategy = (s: Named | undefined): PageLine => (s ? { kind: 'strategy', says: capital(s.name), tip: STRATEGY_TIPS[s.id] } : { kind: 'quiet', says: 'No strategy' });
+  const head: PageLine = { kind: 'head', says: headOf(state, side) };
+  if (!orders?.parts) return [head, { kind: 'quiet', says: `No orders yet. They come on the turn of the ${sideIn(state.scenario, side).name} army.` }];
+  const { parts, hunch } = orders;
+  return [
+    head,
+    { kind: 'text', says: `${capital(parts.aim)}.` },
+    strategy(parts.strategy),
+    ...parts.groups.map((g): PageLine => ({ kind: 'group', says: g.says })),
+    { kind: 'head', says: 'What he thinks the enemy is doing' },
+    hunch ? { kind: 'text', says: `${capital(hunch.says)} (${hunch.sure}).` } : { kind: 'quiet', says: `${orders.lost ?? `No idea what the ${sideIn(state.scenario, other).name} army is doing`}.` },
+    ...(hunch?.really ? [{ kind: 'head', says: 'What the enemy is really doing' } as PageLine, { kind: 'text', says: `${capital(hunch.really.aim)}.` } as PageLine, strategy(hunch.really.strategy)] : []),
+  ];
 }
 
 /**
- * Where the bar under a map of this many rows begins, for the line and what he thinks: null if they go at the top of the map,
+ * Where the bar under a map of this many rows begins, for the line and what he thinks, as a video has them: null if they go at the top of the map,
  * which is where they are on a map that goes down to the edge of the screen, as most do.
  */
 export const barUnder = (rows: number): number | null => {

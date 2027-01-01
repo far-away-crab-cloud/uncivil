@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.92.0
+
+- **The commander's orders have a page of their own in the side panel.** With Show commander orders on, two tabs on the panel's edge turn it: Orders has the computer's general, his strategy and what it means, how many units do what, and what he thinks the enemy is doing, and Battle brings the usual panel back. The line over or under the map is gone.
+- **What is shown on the map is switched on that page,** one box for each kind of line, with All, None and the key to them.
+
 ## 2.91.0
 
 - **Four objectives take longer to capture: 300 capture points, not 200.** They are Manassas Junction at First Bull Run, Marye's Heights at Fredericksburg, Tiberias at Hattin, and the Gate in the Plain at Alesia. In each of these battles another place wins as well, and it still has 200. One unit alone needs 3 turns for 300 points, and 2 with 3 friends beside it.
