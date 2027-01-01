@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction, planUnit, settleDesign } from '../src/engine/ai';
-import { calledTo, comingFor, HELP, mannerOf, PRECIOUS, preciousWay } from '../src/engine/commander';
+import { calledTo, caught, comingFor, HELP, mannerOf, PRECIOUS, preciousWay } from '../src/engine/commander';
 import { DRAWS_BACK, drawsBack } from '../src/engine/tenacity';
 import { mannerFor, TRAIT_IDS, TRAITS, USUAL } from '../src/engine/manner';
 import { packState, unpackState } from '../src/engine/keep';
@@ -292,6 +292,25 @@ describe('The commander of an army that has nothing to take', () => {
         settleDesign(s);
         expect(s.designs?.[side]?.plan, `${b.id}: ${side}`).toBeDefined();
       }
+  });
+});
+
+describe('An army within the reach of the enemy', () => {
+  const camp = goal('camp', 0, 6, US);
+  const army = (far: number, theirs = [camp]) => battle(24, [u('a', US, 8, 2), u('b', US, 8, 3), u('c', US, 8, 4), u('d', US, 0, 3), ...[1, 2, 3, 4, 5].map((y) => guard(`g${y}`, far, y))], { objectives: [goal('hill', far, 3), ...theirs], chief: { [US]: 'mcclellan' } });
+  const force = (s: GameState) => s.units.filter((v) => v.side === US);
+  it('is caught once three quarters of it can be hit where they stand', () => {
+    expect(caught(army(10), US, force(army(10)))).toBe(true);
+    expect(caught(army(22), US, force(army(22)))).toBe(false);
+    const half = army(10);
+    expect(caught(half, US, force(half).filter((v) => ['a', 'd'].includes(v.id)))).toBe(false);
+  });
+  it('is not caught by an enemy who has no place to take, and need not come', () => {
+    expect(caught(army(10, []), US, force(army(10, [])))).toBe(false);
+  });
+  it('does not wait for the rest of it, which would only give the enemy the first blow', () => {
+    expect(design(army(10)).go).toBe(true);
+    expect(design(army(16)).go).toBe(false);
   });
 });
 

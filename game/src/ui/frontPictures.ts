@@ -7,9 +7,12 @@ import { onEra } from '@core/engine/sides';
 import { ofEra } from '../era';
 
 // the pictures of the ancients come first on the sheet, then those of the Crusades, of Japan's and of Napoleon's wars: game/art/join.py
-const KNIGHTS = 28 + Object.keys(crusades.PAPER).length;
-const SAMURAI = KNIGHTS + Object.keys(sengoku.PAPER).length;
-const AFTER = { crusades: 28, sengoku: KNIGHTS, napoleon: SAMURAI, civil: SAMURAI + Object.keys(napoleon.PAPER).length };
+/** How many places the pictures of an era take there: whole rows of four, the last of them perhaps not full. */
+const room = (paper: Record<string, number>): number => Math.ceil((Math.max(...Object.values(paper)) + 1) / 4) * 4;
+const KNIGHTS = room(ancient.PAPER);
+const SAMURAI = KNIGHTS + room(crusades.PAPER);
+const GUARDS = SAMURAI + room(sengoku.PAPER);
+const AFTER = { crusades: KNIGHTS, sengoku: SAMURAI, napoleon: GUARDS, civil: GUARDS + room(napoleon.PAPER) };
 type Its = { PAPER: Record<string, number>; FRONT_PAGES: Record<string, string[]>; FRONT_ANY: string[] };
 
 /** The pictures of one era under names that tell them from those of another. */

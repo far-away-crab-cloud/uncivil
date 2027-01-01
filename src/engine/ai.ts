@@ -1005,7 +1005,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       // a fight that does nothing for the place it is to take is worth less, unless he is beside it, or nearer to the place than it is
       if (task?.as === 'take' && task.place && !on && manhattan(t, u) > 2 && manhattan(t, task.place) > manhattan(u, task.place)) s -= ASTRAY;
       // those who wait to ride round him start no fight of their own, and once they ride they do not stop for whoever stands along the way
-      if (round && task!.waits && manhattan(t, u) > 1) s -= FLANK.early;
+      if (round && task!.waits && !inReach && manhattan(t, u) > 1) s -= FLANK.early;
       if (round && !task!.waits && !on && !isVital(state, t) && manhattan(t, u) > 1 && manhattan(t, round) > (full ? AROUND : 2)) s -= ASTRAY;
       if (all) offerAttack(t, s, hope);
       else if (s > bestAttack) {

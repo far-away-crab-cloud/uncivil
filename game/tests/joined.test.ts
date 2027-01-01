@@ -107,6 +107,12 @@ describe('the joined sheets of pictures (game/art/join.py)', () => {
     expect(w).toBe(4 * 66);
     for (const [name, at] of Object.entries(PAPER)) expect((Math.floor(at / 4) + 1) * 48, name).toBeLessThanOrEqual(h);
     for (const pages of Object.values(FRONT_PAGES)) for (const p of pages) expect(PAPER[p], p).toBeDefined();
+    // each era's own begin where the sheets of those before it end
+    let at = 0;
+    for (const [sheet, first] of [['macedon', 'crusades-'], ['crusades', 'sengoku-'], ['sengoku', 'napoleon-'], ['napoleon', 'civil-']]) {
+      at += (readFileSync(`${sheet}/src/assets/portraits/notices.png`).readUInt32BE(20) / 48) * 4;
+      expect(Math.min(...Object.entries(PAPER).filter(([p]) => p.startsWith(first)).map(([, n]) => n)), first).toBe(at);
+    }
   });
   it('have a soldier and a flag for each side of every battle', () => {
     for (const b of every)

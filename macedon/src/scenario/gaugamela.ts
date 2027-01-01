@@ -34,6 +34,8 @@ import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 const left = (s: GameState, sd: Side) => s.units.filter((u) => u.side === sd).reduce((a, u) => a + u.hp, 0) / s.fielded[sd];
 const at = (s: GameState, id: string) => s.units.find((u) => u.id === id);
 const guard = (x: number, y: number, radius = 1, untilTurn?: number): AIOrder => ({ kind: 'defend', x, y, radius, untilTurn });
+/** The Persian foot stood around the king while the horsemen of both wings rode out and fought, and was brought up only then (Arrian 3.13 and 3.14.1). */
+const foot = (x: number, y: number, radius: number, untilTurn: number): AIOrder => ({ kind: 'defend', x, y, radius, untilTurn, fixed: true });
 const stay = (radius = 1): AIOrder => ({ kind: 'hold', radius });
 
 export const GAUGAMELA: Scenario = {
@@ -125,7 +127,7 @@ export const GAUGAMELA: Scenario = {
     { id: 'p_dahae', side: 'persia', type: 'horsearcher', name: 'Dahae', leader: 'Chiefs of the Dahae', x: 12, y: 13 },
     { id: 'p_arachosians', side: 'persia', type: 'lighthorse', name: 'Arachosians', leader: 'Barsaentes', x: 12, y: 11 },
     { id: 'p_persians', side: 'persia', type: 'lancer', name: 'Persian Horse', leader: 'Nobles of Persis', x: 12, y: 10 },
-    { id: 'p_cadusians', side: 'persia', type: 'levy', name: 'Susians and Cadusians', leader: 'Oxathres', x: 13, y: 10, order: guard(13, 10, 2, 5) },
+    { id: 'p_cadusians', side: 'persia', type: 'levy', name: 'Susians and Cadusians', leader: 'Oxathres', x: 13, y: 10, order: foot(13, 10, 2, 5) },
     { id: 'p_scythians', side: 'persia', type: 'horsearcher', name: 'Scythians', leader: 'Mauaces', x: 11, y: 12 },
     { id: 'p_vanguard', side: 'persia', type: 'lancer', name: 'Bactrian Vanguard', leader: 'Officers of Bessus', x: 11, y: 13 },
     { id: 'p_chariots1', side: 'persia', type: 'chariot', name: 'Scythed Chariots, Left', leader: 'Drivers of the left wing', x: 10, y: 11 },
@@ -135,14 +137,14 @@ export const GAUGAMELA: Scenario = {
     { id: 'p_apple', side: 'persia', type: 'guard', name: 'Apple Bearers', leader: 'Officers of the royal guard', x: 13, y: 7, under: 'the spear butts of the royal guard are golden apples', order: guard(14, 7, 1) },
     { id: 'p_greeks1', side: 'persia', type: 'hoplite', name: 'Greek Mercenaries, Right', leader: 'Patron of Phocis', x: 13, y: 6, order: guard(13, 6, 1) },
     { id: 'p_greeks2', side: 'persia', type: 'hoplite', name: 'Greek Mercenaries, Left', leader: 'Glaucus of Aetolia', x: 13, y: 8, order: guard(13, 8, 1) },
-    { id: 'p_carians', side: 'persia', type: 'levy', name: 'Carians', leader: 'Officers of the settlers', x: 12, y: 7, under: 'Carians whom an earlier king moved to Babylonia', order: guard(12, 7, 1, 5) },
-    { id: 'p_mardians', side: 'persia', type: 'archer', name: 'Mardian Archers', leader: 'Chiefs of the Mardians', x: 12, y: 6, order: guard(12, 6, 1, 5) },
+    { id: 'p_carians', side: 'persia', type: 'levy', name: 'Carians', leader: 'Officers of the settlers', x: 12, y: 7, under: 'Carians whom an earlier king moved to Babylonia', order: foot(12, 7, 1, 5) },
+    { id: 'p_mardians', side: 'persia', type: 'archer', name: 'Mardian Archers', leader: 'Chiefs of the Mardians', x: 12, y: 6, order: foot(12, 6, 1, 5) },
     { id: 'p_indians', side: 'persia', type: 'lighthorse', name: 'Indian Horse', leader: 'Chiefs of the Indians', x: 12, y: 8 },
     { id: 'p_elephants', side: 'persia', type: 'elephant', name: 'Indian Elephants', leader: 'Mahouts of the Indians', x: 11, y: 7, hp: 60, under: 'fifteen of them, by the Persian order of battle' },
     { id: 'p_chariots3', side: 'persia', type: 'chariot', name: 'Scythed Chariots, Center', leader: 'Drivers of the center', x: 10, y: 7 },
-    { id: 'p_babylonians', side: 'persia', type: 'levy', name: 'Babylonians', leader: 'Bupares', x: 14, y: 5, order: guard(14, 5, 2, 6) },
-    { id: 'p_uxians', side: 'persia', type: 'levy', name: 'Uxians', leader: 'Officers of Oxathres', x: 14, y: 9, order: guard(14, 9, 2, 6) },
-    { id: 'p_redsea', side: 'persia', type: 'levy', name: 'Men of the Red Sea', leader: 'Orontobates', x: 12, y: 9, order: guard(12, 9, 2, 5) },
+    { id: 'p_babylonians', side: 'persia', type: 'levy', name: 'Babylonians', leader: 'Bupares', x: 14, y: 5, order: foot(14, 5, 2, 6) },
+    { id: 'p_uxians', side: 'persia', type: 'levy', name: 'Uxians', leader: 'Officers of Oxathres', x: 14, y: 9, order: foot(14, 9, 2, 6) },
+    { id: 'p_redsea', side: 'persia', type: 'levy', name: 'Men of the Red Sea', leader: 'Orontobates', x: 12, y: 9, order: foot(12, 9, 2, 5) },
     // ---- the right wing under Mazaeus (the top of the map) ----
     { id: 'p_syrians', side: 'persia', type: 'lancer', name: 'Syrians and Mesopotamians', leader: 'Mazaeus', x: 12, y: 3 },
     { id: 'p_medes', side: 'persia', type: 'lancer', name: 'Medes', leader: 'Atropates', x: 12, y: 4 },
@@ -151,7 +153,7 @@ export const GAUGAMELA: Scenario = {
     { id: 'p_armenians', side: 'persia', type: 'lancer', name: 'Armenians', leader: 'Orontes and Mithraustes', x: 11, y: 3 },
     { id: 'p_cappadocians', side: 'persia', type: 'lighthorse', name: 'Cappadocians', leader: 'Ariaces', x: 11, y: 2 },
     { id: 'p_chariots4', side: 'persia', type: 'chariot', name: 'Scythed Chariots, Right', leader: 'Drivers of the right wing', x: 10, y: 3 },
-    { id: 'p_albanians', side: 'persia', type: 'levy', name: 'Albanians and Sacesinians', leader: 'Chiefs of the Albanians', x: 13, y: 2, order: guard(13, 2, 2, 5) },
+    { id: 'p_albanians', side: 'persia', type: 'levy', name: 'Albanians and Sacesinians', leader: 'Chiefs of the Albanians', x: 13, y: 2, order: foot(13, 2, 2, 5) },
   ],
 
   reinforcements: [],
