@@ -1219,7 +1219,7 @@ uncivil/           The American Civil War (see above)
   src/scenario/
     index.ts       List of battles, and the campaign's story
     plans.ts       The campaigns: their battles, order and endings
-    openings.ts    The animated scenes that open each campaign
+    openings.ts    The animated scenes that open each campaign (each era has its own; what they are made of is in src/ui/storyShots.ts)
     mentions.ts    The names in those scenes that open a page of the People screen
     named.ts       The same for any text about a battle: whom a name in it stands for
     bullrun.ts, shiloh.ts, antietam.ts ...  Map, order of battle, reinforcements, objectives, dialog

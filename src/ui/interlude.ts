@@ -5,8 +5,11 @@ import * as Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import { withChoices } from '@setting/scenario/formationNames';
 import { isFormation, isPerson, type Page } from '../war/placeNames';
-import { OPENINGS, type Column, type Extra, type Place, type Shot } from '@setting/scenario/openings';
+import { OPENINGS } from '@setting/scenario/openings';
+import type { Column, Extra, Shot } from './storyShots';
+import { battlesIn } from '../war/campaigns';
 import { hasEffects } from './effects';
+import { loadPeople, walkOf } from './figures';
 import { formationCard } from './formationCard';
 import { linkNames } from './links';
 import { CARD_MIDDLE, personCard } from './personCard';
@@ -21,7 +24,6 @@ import { ALL_SIDES, SIDE, FIRST, SECOND } from '../engine/sides';
 import { can } from '../engine/kinds';
 import { scenePicture, WALKS } from '@setting/ui/pictures';
 
-const PLACES: Place[] = ['camp', 'road', 'river', 'bluff', 'mountains', 'burning', 'winter', 'trenches', 'harbor', 'valley', 'prairie', 'richmond'];
 /** The pictures are shown this many times as large. */
 const K = 3;
 const LAND_Y = 184;
@@ -29,8 +31,8 @@ const LAND_Y = 184;
 const EDGE = 90;
 const DARK = 0x0b1433;
 /** Chimneys and campfires, for the smoke, by place. */
-const CHIMNEYS: Partial<Record<Place, [number, number][]>> = { camp: [[176, 140], [300, 134]], winter: [[41, 110], [97, 98], [267, 107]], richmond: [[120, 114], [277, 97], [297, 94]] };
-const GUNS: Partial<Record<Place, [number, number][]>> = { bluff: [[166, 80], [228, 78], [276, 80]], mountains: [[118, 46], [210, 74], [270, 84]], harbor: [[52, 104], [300, 104], [170, 94]] };
+const CHIMNEYS: Partial<Record<string, [number, number][]>> = { camp: [[176, 140], [300, 134]], winter: [[41, 110], [97, 98], [267, 107]], richmond: [[120, 114], [277, 97], [297, 94]] };
+const GUNS: Partial<Record<string, [number, number][]>> = { bluff: [[166, 80], [228, 78], [276, 80]], mountains: [[118, 46], [210, 74], [270, 84]], harbor: [[52, 104], [300, 104], [170, 94]] };
 
 /**
  * Those larger than a man, in pixels of the picture: the size of a frame, the row they stand on, how much of the road
@@ -58,13 +60,17 @@ const kindOf = (key: string) => (key.startsWith('intro-') ? key.slice(key.lastIn
 const nameOf = (path: string) => path.replace(/^.*\/|\.png$/g, '');
 
 /** Ask for the pictures when they are about to be needed. */
-export function loadInterlude(scene: Phaser.Scene, shots: Shot[]) {
+export async function loadInterlude(scene: Phaser.Scene, shots: Shot[]) {
+  const peoples = new Set(shots.flatMap((s) => s.columns.flatMap((c) => c.who)).flatMap((w) => (w?.includes('/') ? [w.split('/')[0]] : [])));
+  await Promise.all([...peoples].map((p) => loadPeople(scene, p)));
+  // the soldiers of the later wars have walks of their own
+  const walks = shots.every((s) => s.columns.every((c) => c.who.every((w) => !w || w.includes('/')))) ? {} : WALKS;
   const places = new Set(shots.map((s) => s.place));
-  for (const place of PLACES) {
+  for (const place of places) {
     const url = scenePicture(`story-${place}`);
-    if (places.has(place) && url && !scene.textures.exists(`story-${place}`)) scene.load.image(`story-${place}`, url);
+    if (url && !scene.textures.exists(`story-${place}`)) scene.load.image(`story-${place}`, url);
   }
-  for (const [path, url] of Object.entries(WALKS)) {
+  for (const [path, url] of Object.entries(walks)) {
     const key = nameOf(path);
     if (!scene.textures.exists(key)) scene.load.spritesheet(key, url, BIG[kindOf(key)] ? { frameWidth: BIG[kindOf(key)]!.w, frameHeight: BIG[kindOf(key)]!.h } : { frameWidth: 32, frameHeight: key.endsWith('colors') ? 48 : 32 });
   }
@@ -146,6 +152,8 @@ function gunTeam(scene: Phaser.Scene, side: string): string | null {
 interface Walker {
   image: Phaser.GameObjects.Image;
   frames: number;
+  /** Which frames of its sheet those are, if not the first ones. */
+  which?: number[];
   faces: 1 | -1;
   boat: boolean;
   /** How much of the road it takes, in pixels of the picture. */
@@ -160,6 +168,14 @@ interface Walker {
 const MAN = 12;
 
 function makeWalker(scene: Phaser.Scene, who: Exclude<Extra, null>, i: number): Walker | null {
+  if (who.includes('/')) {
+    const [people, kind] = who.split('/');
+    const walk = walkOf(scene, people, kind);
+    if (!walk) return null;
+    // twice as large as it was drawn: as tall as a man with a smaller head would be here
+    const image = scene.add.image(0, 0, walk.key, walk.frames[0]).setOrigin(0.5, walk.feet).setScale(2 / walk.steps);
+    return { image, frames: walk.frames.length, which: walk.frames, faces: 1, boat: false, long: can(kind, 'rides') ? 30 : MAN, funnels: [] };
+  }
   const side = ALL_SIDES.find((s) => who.startsWith(s)) ?? SECOND;
   const kind = who.slice(side.length + 1);
   /** A figure whose row `foot` is on the line. */
@@ -272,7 +288,8 @@ export async function playOpening(scene: Phaser.Scene, plan: string, phone: Phon
       for (const size of sizes) if (words.setFontSize(size).height <= 90) break;
       links?.destroy();
       layer.add((links = scene.add.container(0, 0).setAlpha(0)));
-      linkNames(scene, links, words, null, openCard);
+      // people of its own era: the one shown before may be another
+      linkNames(scene, links, words, battlesIn(plan)[0] ?? null, openCard);
       scene.tweens.add({ targets: [words, links], alpha: 1, duration: 500 });
       buttons.removeAll(true);
       if (phone) {
@@ -406,7 +423,7 @@ function addColumn(scene: Phaser.Scene, stage: Phaser.GameObjects.Container, c: 
   const round = Math.max(SCENE_W + 2 * EDGE, back[longs.length]);
   parts.push((t) => {
     shadow.clear().fillStyle(0x000000, 0.28);
-    for (const { image, frames, faces, boat, long, stride, i } of walkers) {
+    for (const { image, frames, which, faces, boat, long, stride, i } of walkers) {
       // some are already in the picture when it opens
       const along = c.way ? ((t * speed + SCENE_W * 0.8 + EDGE - 42 - lag - back[i]) % round + round) % round - EDGE : (c.x ?? 40) + back[i];
       const at = c.way < 0 ? SCENE_W - along : along;
@@ -414,7 +431,7 @@ function addColumn(scene: Phaser.Scene, stage: Phaser.GameObjects.Container, c: 
       const hop = boat ? Math.round(Math.sin(t * 1.6 + i)) : c.way && frames < 2 && Math.floor(step) % 2 ? 1 : 0;
       const line = c.y ?? LAND_Y;
       image.setPosition(x + Math.round(at) * K, y + (line - hop) * K).setFlipX(c.way !== 0 && c.way !== faces);
-      if (frames > 1) image.setFrame(c.way ? Math.floor(step) % frames : 0);
+      if (frames > 1) image.setFrame(which ? which[c.way ? Math.floor(step) % frames : 0] : c.way ? Math.floor(step) % frames : 0);
       if (!boat) shadow.fillRect(image.x - Math.round(Math.max(18, long * 0.9) / 2) * K, y + (line - 3) * K, Math.round(Math.max(18, long * 0.9)) * K, 2 * K);
     }
   });

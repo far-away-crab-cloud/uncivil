@@ -121,6 +121,24 @@ function buildSet(game: Phaser.Game, set: ArmySet, sheet: SetSheet, image: HTMLI
   return true;
 }
 
+/** Fetch the soldiers of a people as they walk, in the first set that there is of them, whatever Army style is chosen. */
+export function loadPeople(scene: Phaser.Scene, people: string): Promise<boolean> {
+  const sheet = sheetOf(people);
+  return loadSet(scene.game, sheet.sets[0] as ArmySet, sheet);
+}
+
+/** One of them, for a scene: its sheet, its frames in order, and how much of its cell is above its feet. Null until loadPeople is done. */
+export function walkOf(scene: Phaser.Scene, people: string, kind: string): { key: string; frames: number[]; feet: number; steps: number } | null {
+  const sheet = sheetOf(people);
+  const key = setKey(sheet.sets[0] as ArmySet, sheet);
+  const column = sheet.column(kind as never, 1);
+  if (!scene.textures.exists(key) || column < 0 || !sheet.peoples.includes(people)) return null;
+  const rows = scene.textures.get(key).getSourceImage().height / (SET_CELL * SET_STEPS);
+  const each = rows / sheet.peoples.length;
+  const first = column + sheet.peoples.indexOf(people) * each * sheet.columns;
+  return { key, frames: Array.from({ length: each }, (_, f) => first + f * sheet.columns), feet: SET_GROUND / SET_CELL, steps: SET_STEPS };
+}
+
 /** A unit's picture from a set that is loaded. */
 function setFigure(scene: Phaser.Scene, set: ArmySet, sheet: SetSheet, type: UnitType, side: Side, id: string | undefined, how: FigureLook): Phaser.GameObjects.Sprite {
   const pick = id === undefined ? 1 : poseOf(id, 997);
