@@ -4,7 +4,7 @@ import { expect, type Game, test } from './game';
 
 type Zoom = { zoom: { on: boolean; onScreen(x: number, y: number): { x: number; y: number; w: number; h: number } }; selected: { id: string } | null };
 
-const start = (game: Game) => game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'second-bull-run-1862', mode: 'union' }));
+const start = (game: Game) => game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'second-bull-run-1862', mode: 'union' }));
 
 test('the wheel brings the map closer, a click still finds its unit, and a drag moves the map', async ({ game }) => {
   await game.option('Skip dialog');

@@ -12,7 +12,7 @@ const key = (game: import('./game').Game) => game.battle((b) => {
 
 test('a corps is in the key as soon as its first units arrive', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'gaines-mill-1862', mode: 'union' }));
+  await game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'gaines-mill-1862', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
   expect(await key(game)).toContain('V (Porter)');
@@ -28,7 +28,7 @@ test('a corps is in the key as soon as its first units arrive', async ({ game })
 
 test('the key has room with everybody on the field', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'island-10-1862', mode: 'union' }));
+  await game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'island-10-1862', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
   await game.battle((b) => {
@@ -45,7 +45,7 @@ test('the key has room with everybody on the field', async ({ game }) => {
 
 test('pointing at a corps in the key shows its units on the map, on either side', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'gaines-mill-1862', mode: 'union' }));
+  await game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'gaines-mill-1862', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
   const flashing = () => game.battle((b) => (b as unknown as { pointed: { side: string; id: string }[] }).pointed.map((u) => u.side));
@@ -86,7 +86,7 @@ for (const [mode, who, goal] of [
 ] as const) {
   test(`the turns left are among the objectives, for ${who}`, async ({ game }) => {
     await game.option('Skip dialog');
-    await game.page.evaluate((m) => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'fredericksburg-1862', mode: m }), mode);
+    await game.page.evaluate((m) => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'fredericksburg-1862', mode: m }), mode);
     await game.press('To battle');
     await game.ready();
     // as many as the battle has, whatever that is this month
@@ -97,7 +97,7 @@ for (const [mode, who, goal] of [
 
 test('each objective has the flag of whoever holds it', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'perryville-1862', mode: 'union' }));
+  await game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'perryville-1862', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
   const flags = () => game.battle((b) => b.children.list.map((o) => o.name).filter((n) => n.startsWith('held by ')));
@@ -112,7 +112,7 @@ test('each objective has the flag of whoever holds it', async ({ game }) => {
 
 test('a silhouette in the unit list says its kind when pointed at', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'gaines-mill-1862', mode: 'union' }));
+  await game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'gaines-mill-1862', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
   const at = await game.battle((b) => {
@@ -143,7 +143,7 @@ test('a silhouette in the unit list says its kind when pointed at', async ({ gam
 
 test('the battle log can be scrolled back, and returns to the latest with the next turn', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'perryville-1862', mode: 'union' }));
+  await game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'perryville-1862', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
   const say = (from: number, to: number) => game.page.evaluate(([a, z]) => {
@@ -188,7 +188,7 @@ test('the battle log can be scrolled back, and returns to the latest with the ne
 
 test("pointing at an army's bar says when it breaks", async ({ game }) => {
   await game.option('Skip dialog');
-  await game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'antietam-1862', mode: 'union' }));
+  await game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'antietam-1862', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
   const at = await game.battle((b) => (['union', 'confederate'] as const).map((side) => {
@@ -206,7 +206,7 @@ test("pointing at an army's bar says when it breaks", async ({ game }) => {
 
 test('pointing at the chain of hulks says what it is', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'new-orleans-1862', mode: 'union' }));
+  await game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'new-orleans-1862', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
   const at = await game.battle((b) => {
@@ -220,7 +220,7 @@ test('pointing at the chain of hulks says what it is', async ({ game }) => {
 
 test('the details say why a shot is blocked, that a unit is stunned, and what a ditch does', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'gettysburg-1863', mode: 'union' }));
+  await game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'gettysburg-1863', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
   // horse artillery on open ground, with a wood in front of one enemy and nothing in front of the other

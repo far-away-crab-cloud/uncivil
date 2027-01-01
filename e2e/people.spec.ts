@@ -79,8 +79,13 @@ test('the music has a screen of its own, with a search', async ({ game }) => {
   await game.press('Music and Sound');
   await game.at('music');
   await game.sees('Play');
+  // the screen opens in the era of the tune that is playing, whichever that is: look for one of those on its list
+  const [wanted, other] = await game.page.evaluate(() => {
+    const titles = (window.__game!.scene.getScene('music') as unknown as { tunes(): { title: string }[] }).tunes().map((t) => t.title);
+    return [titles[0], titles.slice(1).find((t) => !t.includes(titles[0]))!];
+  });
   await game.glass();
-  await game.page.getByRole('searchbox', { name: 'Search' }).pressSequentially('shenandoah');
-  await game.sees('Shenandoah');
-  await expect.poll(() => game.shows('Goober Peas')).toBe(false);
+  await game.page.getByRole('searchbox', { name: 'Search' }).pressSequentially(wanted.toLowerCase());
+  await game.sees(wanted);
+  await expect.poll(() => game.shows(other)).toBe(false);
 });

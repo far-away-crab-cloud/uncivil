@@ -456,7 +456,7 @@ test('a unit that has begun to capture goes on with it at the end of the turn', 
   type Place = { x: number; y: number; name: string; capturedBy: string };
   type Field = { units: { id: string; x: number; y: number; hp: number; acted: boolean; moved: boolean }[]; objectives: Place[]; log: string[] };
   await game.option('Skip dialog');
-  await game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'bull-run-1861', mode: 'union' }));
+  await game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'bull-run-1861', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
   // Burnside's men on the place, only 4 strong, so that it takes them long; whoever was there is where they were
