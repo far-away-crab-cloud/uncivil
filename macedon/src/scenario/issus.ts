@@ -38,7 +38,7 @@
 // Main sources: Arrian, Anabasis 2.6 to 2.13; Curtius 3.8 to 3.12; Diodorus 17.32 to 17.37; Plutarch, Alexander 20 to 21;
 // Polybius 12.17 to 12.22; A. B. Bosworth, A Historical Commentary on Arrian's History of Alexander, volume 1 (1980).
 //
-// Map legend:  .=plain  w=the sea  h=mountainside, steep bank  F=Pinarus, waded  W=stockade  t=Issus  *=Darius's chariot  ^=the mountains
+// Map legend:  .=plain  w=the sea  h=mountainside, steep bank  F=Pinarus, waded  W=stockade  t=Issus  ^=the mountains
 
 import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 
@@ -65,7 +65,7 @@ export const ISSUS: Scenario = {
     '............Fh........',
     '............FW........',
     '............Fh........',
-    '............Fh..*.....',
+    '............Fh........',
     '............FW........',
     '............Fh........',
     '............Fh........',
@@ -88,7 +88,7 @@ export const ISSUS: Scenario = {
   clock: { from: 14, each: 0.3 },
   turnLimitWinner: 'persia',
   routThreshold: { macedon: 0.2, persia: 0.2 },
-  objectives: [{ id: 'chariot', name: "Darius's chariot", x: 16, y: 7, owner: 'persia', capturedBy: 'macedon' }],
+  objectives: [{ id: 'darius', name: 'Darius', unit: 'p_kinsmen', x: 16, y: 7, owner: 'persia', capturedBy: 'macedon' }],
   heart: {
     persia: { unit: 'p_kinsmen', lost: 'The Great King has left his chariot, his shield and his bow, and fled on a horse. His army has seen him go.', routs: true },
   },
@@ -142,7 +142,7 @@ export const ISSUS: Scenario = {
     { id: 'p_hill1', side: 'persia', type: 'levy', name: 'Men on the Mountainside', leader: 'Officers of the Great King', x: 10, y: 14, order: stay(2) },
     { id: 'p_hill2', side: 'persia', type: 'javelin', name: 'Mountainside Javelineers', leader: 'Officers of the Great King', x: 11, y: 13, order: stay(2) },
     // ---- the Great King, behind the middle of the line: Arrian 2.8.11; Diodorus 17.34.2 ----
-    { id: 'p_kinsmen', side: 'persia', type: 'hero', name: "King's Kinsmen", leader: 'Darius, the Great King', x: 16, y: 7, order: stay(0) },
+    { id: 'p_kinsmen', side: 'persia', type: 'hero', name: "King's Kinsmen", leader: 'Darius, the Great King', x: 16, y: 7, order: stay(1) },
     { id: 'p_oxathres', side: 'persia', type: 'lancer', name: 'Horse Guard', leader: 'Oxathres', x: 15, y: 7, order: guard(15, 7, 1) },
     { id: 'p_apple', side: 'persia', type: 'guard', name: 'Apple Bearers', leader: 'Officers of the royal guard', x: 14, y: 7, under: 'the spear butts of the royal guard are golden apples', order: guard(14, 7, 1) },
   ],
@@ -157,7 +157,7 @@ export const ISSUS: Scenario = {
     { id: 'nicanor', name: 'Nicanor', title: 'Commander of the Hypaspists', side: 'macedon', face: 'nicanor', units: ['m_hypaspists'] },
     { id: 'craterus', name: 'Craterus', title: 'Commander of the infantry of the left', side: 'macedon', face: 'craterus', units: ['m_craterus', 'm_meleager', 'm_ptolemy'] },
     { id: 'coenus', name: 'Coenus', title: 'Commander of a brigade of the phalanx', side: 'macedon', face: 'coenus', units: ['m_coenus'] },
-    { id: 'darius', name: 'Darius', title: 'Great King of Persia', side: 'persia', face: 'darius', units: ['p_kinsmen', 'p_apple'], inPerson: true, at: "Darius's chariot" },
+    { id: 'darius', name: 'Darius', title: 'Great King of Persia', side: 'persia', face: 'darius', units: ['p_kinsmen', 'p_apple'], inPerson: true },
     { id: 'nabarzanes', name: 'Nabarzanes', title: 'Commander of the cavalry by the sea', side: 'persia', face: 'nabarzanes', units: ['p_nabarzanes', 'p_persians', 'p_armoured', 'p_medes'], bonus: { kind: 'attack', name: 'Nearly all of the cavalry, in one place' } },
     { id: 'oxathres', name: 'Oxathres', title: 'Brother of the Great King', side: 'persia', face: 'oxathres', units: ['p_oxathres'], bonus: { kind: 'defend', name: 'Stands in front of his brother' } },
     { id: 'thymondas', name: 'Thymondas', title: 'Commander of the hired Greeks', side: 'persia', face: 'thymondas', units: ['p_greeks1', 'p_greeks3', 'p_greeks4'] },
@@ -175,7 +175,7 @@ export const ISSUS: Scenario = {
       'Your phalanx is in the middle: six brigades with pikes. An enemy that attacks one from the tile in front of it does 30% less damage. An enemy at its side or behind it does much more, so do not let the brigades come apart at the stream.',
       'Nearly all of his cavalry is at the top of the map, by the sea, and will cross the Pinarus against General Parmenion, who has the Thessalians. He needs to last until you are through.',
       'There are Persians on the mountainside to the right of your line, a little behind it. The Agrianians are there to deal with them.',
-      "VICTORY: If the King's Kinsmen are destroyed or routed, the Great King flees and you have won at once. You also win if your infantry captures Darius's chariot (it takes two or more turns), or if you reduce the Persian army below 20% of its strength.",
+      "VICTORY: If the King's Kinsmen are destroyed or routed, the Great King flees and you have won at once: they are your objective, and it moves when they do. You also win if you reduce the Persian army below 20% of its strength.",
       'DEFEAT: If your army falls below 20% of its strength, or if the Great King is still in his chariot at the end of turn 10, when it is dark, then you will lose.',
     ],
     persia: [
@@ -185,7 +185,7 @@ export const ISSUS: Scenario = {
       'Nearly all of your cavalry is at the top of the map, by the sea, under Nabarzanes. There is room for horses there. Send it across the Pinarus against the Thessalians, and behind his phalanx if it breaks them.',
       'Your left, at the bottom of the map, is archers and levies on level ground, and Alexander is opposite it with the Companions. The men you sent along the mountainside are behind his right wing.',
       "You are in your chariot behind the middle, with the King's Kinsmen. VICTORY: If you are still there at the end of turn 10, when it is dark, or if you reduce the Macedonian army below 20% of its strength, then you have won.",
-      "DEFEAT: If the King's Kinsmen are destroyed or routed, your army sees you go, and you have lost at once. You also lose if Macedonian infantry captures your chariot, or if your army falls below 20% of its strength.",
+      "DEFEAT: If the King's Kinsmen are destroyed or routed, your army sees you go, and you have lost at once. You also lose if your army falls below 20% of its strength.",
     ],
   },
 
@@ -240,7 +240,7 @@ export const ISSUS: Scenario = {
       trigger: 'afterAction',
       when: (s) => { const k = at(s, 'p_kinsmen'); return !!k && s.units.some((u) => u.side === 'macedon' && !u.routed && Math.abs(u.x - k.x) + Math.abs(u.y - k.y) <= 2); },
       lines: [
-        { speaker: 'oxathres', text: 'Great King, my horsemen are in front of your chariot, and they will stay there. The horses of the chariot have been hit, and want to be somewhere else.', to: 'darius', places: ["Darius's chariot"] },
+        { speaker: 'oxathres', text: 'Great King, my horsemen are in front of your chariot, and they will stay there. The horses of the chariot have been hit, and want to be somewhere else.', to: 'darius', units: ['p_kinsmen'] },
         { speaker: 'darius', text: 'Oxathres, have the other chariot brought up. The lighter one.', to: 'oxathres' },
       ],
     },

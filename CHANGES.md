@@ -2,6 +2,14 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.94.0
+
+- **Darius and Porus are objectives themselves.** At Issus and Gaugamela the Macedonians no longer go for a tile with Darius's chariot on it, nor at the Hydaspes for Porus's standard. The king is the objective, and it moves when he does. His health stands in the list ("Darius (74/100 health)"), and destroying his unit wins the battle. So does routing it, in the case of Darius. Nobody can block the objective by standing on it any more, or win by standing where he was.
+- **Their armies cannot break until the king has lost health,** as others cannot while nobody has begun to take their objective.
+- **The computer's general goes for the king with his whole army,** wherever he is.
+- **The computer's general holds the place that wins him the battle.** Once he has all the objectives he needs, every unit of the attack that has not moved yet holds them until the turn is over. He used to send most of them on to the next objective, such as Manassas Junction after Henry House Hill.
+- **Darius backs away from danger.** When the computer leads him he stays near the middle of his line and steps back from whoever could reach him. This holds for every general whose loss loses the battle: his Tenacity says how much danger it takes to move him, and his Overconfidence how far he leaves his post to attack. He never does that where more than one enemy unit at full health could reach him next turn.
+
 ## 2.93.0
 
 - **The Orders page says what an army led by a player seems to be doing.** At the end of each turn the game reads it from where the units stand and how they move, such as "Putting its weight on one wing (confidence 35%)". Two players on one computer see it for both armies. Against the computer, yours stands under the orders of its general. It needs Show commander orders in the options.

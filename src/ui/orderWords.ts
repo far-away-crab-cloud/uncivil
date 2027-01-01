@@ -1,5 +1,6 @@
 // The words of Show commander orders (commanderOrders.ts).
 
+import { hasFallen, holdsAll } from '../engine/rules';
 import { oneOrManyIn, otherSide, sideIn } from '../engine/sides';
 import { nextSpots, standingOrder } from '../engine/ai';
 import { hasPart, isLed, spotOf } from '../engine/commander';
@@ -115,7 +116,8 @@ export function orderParts(state: GameState, design: Design, foe = false): { abo
 }
 
 function partsOf(state: GameState, design: Design): { about: string; groups: OrderGroup[] } {
-  const place = state.objectives.find((o) => o.id === design.main)?.name;
+  const goal = state.objectives.find((o) => o.id === design.main);
+  const place = goal?.name;
   const those = (as: Task['as']): string[] => Object.keys(design.tasks).filter((id) => design.tasks[id].as === as);
   /** "3 to flank", or nothing if there is nobody. */
   const group = (who: string[], does: string, always = false): OrderGroup[] => (who.length || always ? [{ says: `${who.length} ${does}`, who }] : []);
@@ -127,9 +129,10 @@ function partsOf(state: GameState, design: Design): { about: string; groups: Ord
   if (design.plan === 'fight') return { about: design.go ? 'attack' : design.strategy?.id === 'heights' || design.strategy?.id === 'guard' ? 'take the high ground' : 'assemble to attack', groups: more };
   if (!place) return { about: NOTHING_LEFT, groups: more };
   if (design.strategy?.id === 'stop') return { about: `hold what is taken`, groups: [...group(those('take'), 'to attack'), ...group(those('keep'), 'to hold', true), ...more] };
+  if (goal && hasFallen(state, goal) && holdsAll(state) === goal.capturedBy) return { about: `hold ${place}, which wins the battle`, groups: [...group(those('keep'), 'to hold', true), ...more] };
   const bait = { recon: 'to scout', converge: 'on the way round', crossing: design.strategy?.go ? 'at the river' : 'at the other crossing' }[design.strategy?.id ?? ''] ?? 'as bait';
   return {
-    about: `${design.go ? 'take' : 'assemble for'} ${place}`,
+    about: goal?.unit ? `${design.go ? 'go for' : 'assemble to go for'} ${place}` : `${design.go ? 'take' : 'assemble for'} ${place}`,
     groups: [
       ...group(those('take'), 'to attack', true),
       ...group(those('flank'), `to ${design.strategy?.id === 'middle' ? 'ride through' : 'flank'}${design.strategy?.go ? '' : ' later'}`),

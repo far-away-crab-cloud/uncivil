@@ -97,7 +97,8 @@ export function strain(state: GameState, side: Side): number {
  * king it doesn't matter what it costs you").
  */
 export function decides(state: GameState, o: Objective): boolean {
-  if (!hasFallen(state, o) && o.capturePoints > CAPTURE_POINTS / 2) return false;
+  // (a unit decides it when it might be killed: `mates` asks that of every unit whose loss loses the battle)
+  if (o.unit || (!hasFallen(state, o) && o.capturePoints > CAPTURE_POINTS / 2)) return false;
   if (!state.scenario.needsAll?.includes(o.capturedBy)) return true;
   return state.objectives.every((q) => q === o || q.capturedBy !== o.capturedBy || hasFallen(state, q));
 }

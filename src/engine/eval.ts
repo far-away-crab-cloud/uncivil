@@ -40,6 +40,7 @@ function margin(state: GameState, side: Side): number {
 function objectiveThreat(state: GameState): number {
   const threat = forBoth(() => 0);
   for (const o of state.objectives) {
+    if (o.unit) continue; // it counts as the unit its army cannot fight on without (`special`)
     if (o.owner === o.capturedBy) {
       // it has fallen, and there is one turn to win it back
       if (hasFallen(state, o)) {

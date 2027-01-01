@@ -194,7 +194,21 @@ export function getUnit(state: GameState, id: string): Unit | undefined {
 }
 
 export function objectiveAt(state: GameState, x: number, y: number) {
-  return state.objectives.find((o) => o.x === x && o.y === y);
+  return state.objectives.find((o) => !o.unit && o.x === x && o.y === y);
+}
+
+/** An objective that is a unit goes where the unit goes, and has as many capture points left as the unit has health. */
+export function followUnits(state: GameState): void {
+  for (const o of state.objectives) {
+    if (!o.unit) continue;
+    const u = getUnit(state, o.unit);
+    if (u) [o.x, o.y] = [u.x, u.y];
+    const left = u?.hp ?? 0;
+    if (left === o.capturePoints) continue;
+    const safe = shielded(state, o.owner);
+    o.capturePoints = left;
+    breakNews(state, o, o.owner, safe);
+  }
 }
 
 export function manhattan(a: Point, b: Point): number {
@@ -1065,7 +1079,7 @@ export const DRIFT = 20;
 function winBack(state: GameState): void {
   if (!hasRule(state, 'contested') || crabAlive(state)) return;
   for (const o of state.objectives) {
-    if (o.owner !== state.active || o.owner === o.capturedBy || o.capturePoints >= wholeOf(o)) continue;
+    if (o.unit || o.owner !== state.active || o.owner === o.capturedBy || o.capturePoints >= wholeOf(o)) continue;
     const u = unitAt(state, o.x, o.y);
     if (u && u.side !== o.owner) continue;
     const by = u && fights(u) ? Math.max(DRIFT, holdingPoints(state, u)) : DRIFT;
@@ -1120,7 +1134,7 @@ function counterattack(state: GameState): void {
 export function resetAbandonedCaptures(state: GameState): void {
   if (hasRule(state, 'contested')) return; // it has to be won back
   for (const o of state.objectives) {
-    if (o.owner === o.capturedBy) continue;
+    if (o.unit || o.owner === o.capturedBy) continue;
     const u = unitAt(state, o.x, o.y);
     if (u?.side === o.capturedBy || o.capturePoints >= wholeOf(o)) continue;
     const safe = shielded(state, o.owner);
@@ -1178,6 +1192,7 @@ function whyTimeWon(state: GameState): string {
   const when = sc.clock || (part && !DUSK.includes(part)) ? 'Time runs out' : 'Night falls';
   if (kept.length > 1) return `${when}, and ${withPoints(kept, 'and')} are still ${whose}.`;
   const [o] = kept;
+  if (o.unit) return `${when}, and ${o.name} is still on the field, with ${o.capturePoints} of ${wholeOf(o)} health.`;
   const left = o.capturePoints >= wholeOf(o) ? `all ${wholeOf(o)} of its capture points` : `${o.capturePoints} of its ${wholeOf(o)} capture points`;
   return `${when}, and ${inSentence(o.name)} is still ${whose}: ${left} are left.`;
 }
@@ -1644,8 +1659,8 @@ export const namesOf = (places: readonly { name: string }[]): string => {
 };
 
 /** "the courthouse is at 200/200", "the hill and the mill are at 200/200", "the hill is at 200/200 and the depot at 300/300": the places that keep an army from breaking, untouched. */
-export const untouched = (places: readonly { name: string; whole?: number }[], at = 'at'): string => {
-  const full = (o: { whole?: number }) => `${wholeOf(o)}/${wholeOf(o)}`;
+export const untouched = (places: readonly { name: string; whole?: number; unit?: string }[], at = 'at'): string => {
+  const full = (o: { whole?: number; unit?: string }) => `${wholeOf(o)}/${wholeOf(o)}${o.unit ? ' health' : ''}`;
   if (places.every((o) => wholeOf(o) === wholeOf(places[0]))) return `${namesOf(places)} ${places.length > 1 ? 'are' : 'is'} ${at} ${full(places[0])}`;
   const each = places.map((o, i) => `${inSentence(o.name)} ${i ? '' : 'is '}${at} ${full(o)}`);
   return `${each.slice(0, -1).join(', ')} and ${each[each.length - 1]}`;
@@ -1664,6 +1679,7 @@ export const isHeart = (state: GameState, u: Pick<Unit, 'id' | 'side'>): boolean
 
 export function checkVictory(state: GameState): void {
   if (state.result) return;
+  followUnits(state);
   const sc = state.scenario;
   if (sc.tutorial) return; // the lesson ends when its last step is done
   if (crabAlive(state)) return; // the war waits while the giant crab lives

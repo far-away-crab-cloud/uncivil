@@ -241,6 +241,7 @@ Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuiras
    - **Friends beside it help.** Each friendly unit on one of the 4 tiles beside the place that could take it itself takes off 20 points more. Guns, cavalry on horseback, and units that are routed or stunned do not help. In a replay from before 1.0.1 nobody does.
 3. So a unit at full health needs two turns, if nobody drives it off, and no place is taken in one: 100 and four helpers make 180. For 300 points it needs three turns alone, and two with 3 friends beside it or more.
 4. **Contested ground:** a place that is part taken stays so when the attackers leave. At the end of its owner's turn, a unit of theirs on it that can fight wins back its health in points, and with nobody on it, it gets back 20. It gets back none while an attacker stands on it.
+5. **An objective can be a unit:** a king whose loss ends the battle ([the tables of the battles](#18-the-battles) say "beat Darius"). It is wherever he is, and its points are his health, 100 at most. Nobody captures it by standing there: his unit has to be destroyed, or routed where the battle says that is enough. His army cannot break while he has all his health.
 
 ### Winning by objectives, and the counterattack
 
@@ -1177,11 +1178,11 @@ A battle can also be won by breaking the enemy army: it breaks when the health i
 | --- | --- | --- | --- | --- | --- |
 | Chaeronea | Macedonian | 9 | Greek | Macedonian: take The road to Thebes | 20% each |
 | The Granicus | Macedonian | 9 | Persian | Macedonian: take The ridge | 20% each |
-| Issus | Macedonian | 10 | Persian | Macedonian: take Darius's chariot; Persian: do not lose King's Kinsmen | 20% each |
+| Issus | Macedonian | 10 | Persian | Macedonian: beat Darius; Persian: do not lose King's Kinsmen | 20% each |
 | Tyre | Macedonian | 14 | Tyrian | Macedonian: take The temple of Melqart | 20% each |
-| Gaugamela | Macedonian | 14 | Persian | Macedonian: take Darius's chariot; Persian: take Macedonian camp; Persian: do not lose King's Kinsmen | 20% each |
+| Gaugamela | Macedonian | 14 | Persian | Macedonian: beat Darius; Persian: take Macedonian camp; Persian: do not lose King's Kinsmen | 20% each |
 | The Persian Gates | Macedonian | 6 | Persian | Macedonian: take The Persian camp | 20% each |
-| The Hydaspes | Macedonian | 10 | Indian | Macedonian: take Porus's standard; Indian: do not lose Porus's Elephant | 20% each |
+| The Hydaspes | Macedonian | 10 | Indian | Macedonian: beat Porus; Indian: do not lose Porus's Elephant | 20% each |
 | The Trebia | Roman | 10 | Carthaginian | Roman: get 4 units off the map | 20% each |
 | Lake Trasimene | Carthaginian | 8 | Roman | Roman: do not lose Flaminius's Escort | 20% each |
 | Cannae | Roman | 10 | Carthaginian | Roman: take Hannibal's standard | 20% each |

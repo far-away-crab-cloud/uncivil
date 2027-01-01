@@ -159,7 +159,7 @@ describe('The boxes under Show commander orders', () => {
 });
 
 describe('The line about the whole army', () => {
-  const state = { objectives: [{ id: 'hill', name: 'hill' }], scenario: {}, units: [] } as unknown as GameState;
+  const state = { objectives: [{ id: 'hill', name: 'hill' }], scenario: { objectives: [] }, units: [] } as unknown as GameState;
   const design = {
     turn: 1, plan: 'take', main: 'hill', go: true, strategy: { id: 'flank', go: true, since: 1 },
     tasks: { a: { place: 'hill', as: 'take' }, b: { place: 'hill', as: 'take' }, c: { place: 'hill', as: 'flank' }, d: { place: 'x', as: 'strike' }, e: { place: 'y', as: 'strike' }, f: { place: 'hill', as: 'support' } },

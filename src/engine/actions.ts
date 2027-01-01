@@ -4,7 +4,7 @@
 
 import { crabById, fireTick, strikeCrab, type Burn, type CrabHit } from './crab';
 import { can } from './kinds';
-import { attack, capture, checkVictory, escape, fireEvents, getUnit, leavesMap, missed, moveUnit, ridesBack, strayTile, strikeMine, unitAt, wait } from './rules';
+import { attack, capture, checkVictory, escape, fireEvents, followUnits, getUnit, leavesMap, missed, moveUnit, ridesBack, strayTile, strikeMine, unitAt, wait } from './rules';
 import { scout } from './plans';
 import { errandsAfterMine } from './errand';
 import { settleFacing, type Facing } from './facing';
@@ -62,6 +62,12 @@ export const crabTarget = (id: number): string => `crab:${id}`;
 export const crabIdOf = (targetId: string | undefined): number | null => (targetId?.startsWith('crab:') ? Number(targetId.slice(5)) : null);
 
 export function performAction(state: GameState, action: UnitAction): ActionOutcome {
+  const outcome = perform(state, action);
+  followUnits(state); // whoever moved or was pushed back may be an objective himself
+  return outcome;
+}
+
+function perform(state: GameState, action: UnitAction): ActionOutcome {
   const unit = getUnit(state, action.unitId);
   if (!unit || unit.acted || unit.side !== state.active || state.result) return { ok: false, events: [] };
 

@@ -30,8 +30,9 @@ function pressed(state: GameState): string[] {
     .filter((o) => o.owner !== o.capturedBy || hasFallen(state, o))
     .flatMap((o) => {
       if (o.owner === o.capturedBy) return [`${o.name} has fallen.`];
+      if (o.unit && o.capturePoints < wholeOf(o)) return [`${o.name} has ${o.capturePoints} health left.`];
       if (o.capturePoints < wholeOf(o)) return [`${o.name}: ${sideIn(state.scenario, o.capturedBy).they} ${oneOrManyIn(state.scenario, o.capturedBy, 'has', 'have')} taken ${Math.round((1 - o.capturePoints / wholeOf(o)) * 100)}% of it.`];
-      return near(o.capturedBy, o, true) > near(o.owner, o, false) ? [`${o.name}: more ${sideIn(state.scenario, o.capturedBy).name} than ${sideIn(state.scenario, o.owner).name} troops are near it.`] : [];
+      return near(o.capturedBy, o, true) > near(o.owner, o, false) ? [`${o.name}: more ${sideIn(state.scenario, o.capturedBy).name} than ${sideIn(state.scenario, o.owner).name} troops are ${o.unit ? 'there' : 'near it'}.`] : [];
     })
     .slice(0, 2);
 }
@@ -73,7 +74,7 @@ export const lossLine = (result: GameResult, turn: number, below: number): strin
   `You lost on turn ${turn}. ${result.detail}${result.reason === 'rout' && below ? ` It was below ${Math.round(below * 100)}% of its health.` : ''}`;
 
 /** The same for the player who has to take them, and what to do about it: "Persians cannot break until you start to take the hill." */
-export const untilTaken = (heads: string, kept: readonly Objective[]): string => `${heads} cannot break until you start to take ${kept.length > 1 ? `one of these: ${namesOf(kept)}` : namesOf(kept)}.`;
+export const untilTaken = (heads: string, kept: readonly Objective[]): string => kept.length && kept.every((o) => o.unit) ? `${heads} cannot break until you do damage to ${namesOf(kept)}.` : `${heads} cannot break until you start to take ${kept.length > 1 ? `one of these: ${namesOf(kept)}` : namesOf(kept)}.`;
 
 /** `ends`: of the battles played on, or null while there are none. */
 export function why(state: GameState, ends: readonly End[] | null, reader: Side | null = null): string[] {
@@ -139,6 +140,6 @@ export function lastTurns(state: GameState, me: Side | null): string | null {
   // one captured objective wins the battle, unless the battle says that the side needs all of them
   const all = !!sc.needsAll?.includes(otherSide(h.winner));
   if (me === h.winner) return `${when}: keep ${withPoints(kept, all ? 'or' : 'and')} and you win`;
-  if (me) return `${when}: capture ${withPoints(kept, all ? 'and' : 'or')}, or you lose`;
-  return `${when}: ${wins} unless ${withPoints(kept, all ? 'and' : 'or')} ${kept.length > 1 && all ? 'are' : 'is'} captured`;
+  if (me) return `${when}: ${kept.every((o) => o.unit) ? 'beat' : 'capture'} ${withPoints(kept, all ? 'and' : 'or')}, or you lose`;
+  return `${when}: ${wins} unless ${withPoints(kept, all ? 'and' : 'or')} ${kept.length > 1 && all ? 'are' : 'is'} ${kept.every((o) => o.unit) ? 'beaten' : 'captured'}`;
 }

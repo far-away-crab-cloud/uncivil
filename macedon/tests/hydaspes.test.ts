@@ -32,12 +32,13 @@ describe('the ground at the Hydaspes', () => {
     for (const side of ['macedon', 'persia'] as const) expect(HYDASPES.briefing[side].join(' ')).toContain(`on turn ${craterus.turn},`);
     expect(HYDASPES.events.some((e) => e.id === craterus.eventId)).toBe(true);
   });
-  it('has the elephants in front of the foot, and Porus on his standard', () => {
+  it('has the elephants in front of the foot, and Porus behind them, who is the objective', () => {
     const s = game();
     const front = Math.min(...s.units.filter((u) => u.side === 'persia' && (u.type === 'levy' || u.type === 'archer')).map((u) => u.x));
     for (const id of ['p_elephants1', 'p_elephants2', 'p_elephants3']) expect(s.units.find((u) => u.id === id)!.x, id).toBeLessThan(front);
     const porus = s.units.find((u) => u.id === 'p_porus')!;
     expect([porus.x, porus.y]).toEqual([HYDASPES.objectives[0].x, HYDASPES.objectives[0].y]);
+    expect(HYDASPES.objectives[0].unit).toBe('p_porus');
     expect(inPersonWith(HYDASPES, porus)?.name).toBe('Porus');
     expect(inPersonWith(HYDASPES, s.units.find((u) => u.id === 'm_royal')!)?.name).toBe('Alexander');
   });

@@ -27,7 +27,7 @@ export function shieldLine(b: Scenario, side: Side): string | null {
   if (mine.length) return `Your army cannot break while ${untouched(mine)}.`;
   const theirs = shieldingAtStart(b, otherSide(side));
   if (!theirs.length) return null;
-  return `The ${sideIn(b, otherSide(side)).name} army cannot break while ${untouched(theirs)}: begin to take ${theirs.length > 1 ? 'one' : 'it'}, and it can.`;
+  return `The ${sideIn(b, otherSide(side)).name} army cannot break while ${untouched(theirs)}: ${theirs.every((o) => o.unit) ? 'damage that unit' : `begin to take ${theirs.length > 1 ? 'one' : 'it'}`}, and it can.`;
 }
 
 /** The line of the orders on a place that takes longer than the others to capture, to both sides. Null where they all have the usual capture points. */

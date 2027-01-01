@@ -17,8 +17,8 @@ import { worthOf } from './veterans';
 import { crabAlive } from './crab';
 import { isShooter } from './hits';
 import { can } from './kinds';
-import { mannerFor, USUAL, type Way } from './manner';
-import { CAPTURE_HELP, isUnready, isVital, comingArrivals, coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan, previewArrival } from './rules';
+import { mannerFor, TRAITS, USUAL, type Way } from './manner';
+import { CAPTURE_HELP, isUnready, isVital, comingArrivals, coverAt, dugIn, fights, hasFallen, holdsAll, isBoat, key, manhattan, previewArrival } from './rules';
 import { otherSide } from './sides';
 import { giveWay } from './tenacity';
 import { guess } from './hunch';
@@ -39,6 +39,24 @@ const more = (state: GameState, side: Side): number => {
   const [ours, theirs] = [true, false].map((own) => sum(state.units.filter((u) => (u.side === side) === own && inLine(u))));
   return Math.max(1, ours / Math.max(1, theirs));
 };
+
+/** What a unit does for itself whose loss loses the battle. Its danger comes first, and what its commander is like changes that only so far. */
+export const PRECIOUS = {
+  /** How many tiles beyond his post the most overconfident goes to attack somebody, and only while his army is the stronger. */
+  strays: 2,
+  /** How many whole enemy units may be able to reach him there next turn, at the most, whatever he is like. */
+  danger: 1,
+  /** What danger counts for with the least and the most tenacious, and for one in the middle 1: never so little that he stays to be killed. */
+  minds: [0.7, 1.5] as const,
+};
+export function preciousWay(state: GameState, side: Side): { strays: number; minds: number } {
+  const manner = mannerOf(state, side);
+  const [least, most] = PRECIOUS.minds;
+  return {
+    strays: more(state, side) > 1 ? Math.floor(PRECIOUS.strays * manner.confidence) : 0,
+    minds: mannerFor(state.scenario.chief?.[side]) === USUAL ? 1 : Math.min(most, Math.max(least, TRAITS.tenacity.levels[2] / manner.tenacity)),
+  };
+}
 
 /** Riders who have come away from their army, how far, and how far ours go after them. */
 export const LURE = { apart: 3, reach: 8, pack: 2 };
@@ -76,6 +94,8 @@ const TOO_FAR = 5;
 const FEW = 3;
 /** How many friends he counts on beside the unit that takes a place, of the 4 there is room for: the enemy has the other side of it. */
 const MATES = 2;
+/** How much health an attack on a unit that is an objective takes off it in a turn, as he reckons it. */
+const BEATEN = 50;
 /** An enemy this many turns from a place is always a danger to it. */
 const NEXT = 2;
 /** How many times as strong as the enemies who could come he wants those to be whom he leaves at a place he holds, if he is no more and no less careful than most: an even match can be lost. */
@@ -156,12 +176,16 @@ const wantedBy = (state: GameState, side: Side): Objective[] => state.objectives
 /** Whether this side is led from here. Everyone is, but against a crab. */
 export const isLed = (state: GameState): boolean => !crabAlive(state);
 
+/** Whether this side holds all it needs, and has won unless the enemy wins a place back in his next turn. (A besieger's plan goes by the walls.) */
+const hasWon = (state: GameState, side: Side): boolean => !state.asOrdered && !state.scenario.walls && holdsAll(state) === side;
+
 /** What the army of this side is about. */
 function planOf(state: GameState, side: Side): Design['plan'] {
   const { annihilation, exit, walls } = state.scenario;
   if (exit?.side === side) return 'leave';
   if (exit || annihilation) return 'fight';
   if (walls && walls.side !== side) return 'siege';
+  if (hasWon(state, side)) return 'take';
   if (wantedBy(state, side).length) return walls ? 'keep' : 'take';
   return state.units.some((u) => u.side === side && fights(u) && toldToGo(state, u)) && !state.objectives.some((o) => o.owner === side && !hasFallen(state, o)) ? 'fight' : 'keep';
 }
@@ -230,7 +254,7 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   });
   // what he must not lose: his places, and the unit that the battle is lost with, which is guarded in the same way
   const vital = state.asOrdered ? undefined : units.find((u) => u.side === side && isVital(state, u));
-  const places: (Point & { id: string })[] = [...objectives.filter((o) => o.owner === side && o.capturedBy !== side && !hasFallen(state, o)), ...(vital ? [vital] : [])];
+  const places: (Point & { id: string })[] = [...objectives.filter((o) => o.owner === side && o.capturedBy !== side && !hasFallen(state, o)), ...(vital && !objectives.some((o) => o.unit === vital.id) ? [vital] : [])];
   const spots: Point[] = [...places, ...posted.map((p) => p.post)];
   const bound = foes.filter(inLine).flatMap((e) => {
     const [to] = spots.map((at) => ({ at, t: turns(e, at) })).sort((a, b) => a.t - b.t);
@@ -439,6 +463,18 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
     free = free.filter((v) => v !== u);
   };
 
+  // it has won if it keeps what it has for one more turn: everybody holds that, and nobody goes for another place
+  if (hasWon(state, side)) {
+    const won = state.objectives.filter((o) => o.capturedBy === side && hasFallen(state, o));
+    design.main = won[0].id;
+    design.go = true;
+    for (const u of free) {
+      const [near] = won.map((o) => ({ o, t: turnsTo(u, o) })).sort((a, b) => a.t - b.t || (a.o.id < b.o.id ? -1 : 1));
+      if (isFinite(near.t)) give(u, { place: near.o.id, as: 'keep' });
+    }
+    return;
+  }
+
   // first what it holds already, or has just taken: stronger than what the enemy could bring there before most of the army is back, from where it
   // stands now, but never more than a third of it. So the line in front of it is no danger to what lies behind, and whoever gets past it is
   const backAt = (o: Point): number => {
@@ -469,6 +505,7 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
       const by = way[Math.min(FEW, way.length) - 1]?.t ?? 0;
       // and how long it takes those who can take it, once one of them stands there with MATES beside him: less for what is taken already
       const taken = (list: typeof way): number => {
+        if (o.unit) return o.capturePoints / BEATEN;
         const takers = list.filter((x) => UNIT_STATS[x.u.type].canCapture);
         const pace = takers.length ? takers.reduce((n, x) => n + x.u.hp, 0) / takers.length + CAPTURE_HELP * Math.min(MATES, takers.length - 1) : 0;
         return pace ? Math.min(SLOWEST, o.capturePoints / pace) : SLOWEST;
@@ -548,7 +585,7 @@ const HOLDER = 8;
 
 /** What it adds to an attack that the enemy at `at` stands on a place that this side is still to take: for every kind of unit that attacks, in every battle. */
 export const holderAt = (state: GameState, side: Side, at: Point): number =>
-  state.objectives.some((o) => o.x === at.x && o.y === at.y && o.capturedBy === side && o.owner !== side) ? HOLDER : 0;
+  state.objectives.some((o) => !o.unit && o.x === at.x && o.y === at.y && o.capturedBy === side && o.owner !== side) ? HOLDER : 0;
 
 /** Whether a unit has a part of its own in the design, and not only what is left for whoever has none (`everyone`). */
 export const hasPart = (task?: Task): task is Task => !!task && !['support', 'post', 'leave'].includes(task.as);
@@ -565,7 +602,7 @@ function everyone(state: GameState, side: Side, staff: Staff, design: Design): D
 export function designOf(state: GameState, side: Side, staff: Staff): Design | null {
   if (!isLed(state)) return null;
   const known = state.designs?.[side];
-  const still = known?.turn === state.turn && !!known.plan && (known.plan !== 'take' || wantedBy(state, side).some((o) => o.id === known.main));
+  const still = known?.turn === state.turn && !!known.plan && (known.plan !== 'take' || wantedBy(state, side).some((o) => o.id === known.main) || (hasWon(state, side) && !Object.values(known.tasks).some((t) => t.as === 'take')));
   // (whoever has come since it was worked out gets a task as well)
   const design = everyone(state, side, staff, still ? known : draw(state, side, staff));
   if (design !== known) state.designs = { ...state.designs, [side]: design };

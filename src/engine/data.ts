@@ -100,7 +100,9 @@ export const PLUNGING = 2;
 
 export const CAPTURE_POINTS = 200;
 /** The capture points of a place that is untouched: the usual number, unless it has its own. */
-export const wholeOf = (o: { whole?: number }): number => o.whole ?? CAPTURE_POINTS;
+export const wholeOf = (o: { whole?: number; unit?: string }): number => (o.unit ? FULL_HEALTH : o.whole ?? CAPTURE_POINTS);
+/** The health of a whole unit. */
+const FULL_HEALTH = 100;
 
 /** How far a mortar boat throws its shells (Scenario.mortars). */
 export const MORTAR_RANGE = { min: 3, max: 7 };

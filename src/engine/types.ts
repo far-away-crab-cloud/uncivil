@@ -172,6 +172,11 @@ export interface Objective {
   owner: Side;
   /** Side that wins the battle by capturing it. */
   capturedBy: Side;
+  /**
+   * It is no place but a unit of its owner's, by id: a king, say, whose loss ends the battle (`heart`). It is where that unit is, and its capture points
+   * are that unit's health (`followUnits` in rules.ts). Nobody takes it by standing there: the unit has to be beaten.
+   */
+  unit?: string;
   /** How much more than the others the army that takes it wants it, in turns of marching: for the computer's commander, where history went for one and not for another (commander.ts). */
   worth?: number;
   /** How many capture points it has when nothing of it has been taken, where that is not the usual number (CAPTURE_POINTS): a place that takes longer to secure. */
