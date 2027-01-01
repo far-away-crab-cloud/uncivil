@@ -59,9 +59,12 @@ for side, other in (('macedon', 'caesar'), ('rome', 'caesar'), ('persia', 'gaul'
 # the chariots of Porus: the driver's turban and the cloth are in the colors of the side
 for side in CELLS:
     CELLS[side]['bowchariot'] = 'chariot-indian-red' if side in ('macedon', 'rome', 'caesar') else 'chariot-indian'
-# heavy cavalry on foot: a man with a spear and a shield of each people, whom the game marks with a horseshoe
-for side, at in (('macedon', (0, 1)), ('persia', (0, 0)), ('rome', (3, 3)), ('carthage', (1, 0))):
-    CELLS[side]['trooper'] = at
+# heavy cavalry on foot: the rider himself without his horse, whom the game marks with a horseshoe. The Macedonian and Caesar's rider were drawn anew with a helmet:
+# the open one with a wide brim of Alexander's Companions, and the plain bronze one of the late Republic.
+for side in CELLS:
+    CELLS[side]['trooper'] = 'foot-' + {'pompey': 'caesar', 'german': 'gaul'}.get(side, side)
+    if side in ('macedon', 'caesar', 'pompey'):
+        CELLS[side]['lancer'] = 'rider-' + ('macedon' if side == 'macedon' else 'caesar')
 FACES_LEFT = ('persia', 'carthage', 'gaul', 'german', 'pompey')
 # What else is on the sheets: the king, mounted or in his chariot, a wagon or a camel, a tent, a trumpeter, a man at rest.
 EXTRA = dict(king=(2, 2), baggage=(3, 0), tent=(3, 1), herald=(3, 2), rest=(3, 3))
@@ -92,7 +95,8 @@ SHEETS = {side: in_blue(raw('sets', 'giants-caesar.png')) if side == 'pompey' el
 # How they move: 8 frames of each whole sheet, side by side, as PixelLab animated them from it (the first is the sheet itself), and of the ships and engines,
 # laid out in the order of ENGINES, 4 to a row.
 FRAMES = 8
-ENGINES = ['galley', 'galley-tyre', 'ramship', 'transport', 'engine', 'chariot-indian', 'chariot-indian-red', 'caesar-on-foot']
+ENGINES = ['galley', 'galley-tyre', 'ramship', 'transport', 'engine', 'chariot-indian', 'chariot-indian-red', 'caesar-on-foot',
+           *(f'foot-{side}' for side in ('macedon', 'persia', 'rome', 'carthage', 'caesar', 'gaul')), 'rider-macedon', 'rider-caesar']
 MOVING = {name: raw('sets' if name in CELLS else 'siege', f'{"giants-" if name in CELLS else ""}{name}-moving.png') for name in (*SHEETS, 'engines') if name != 'pompey'}
 MOVING['pompey'] = in_blue(MOVING['caesar'])
 GROUND = 62  # the row under a figure's feet, as SET_GROUND in src/ui/figures.ts
@@ -101,7 +105,8 @@ GROUND = 62  # the row under a figure's feet, as SET_GROUND in src/ui/figures.ts
 def cell(side, at):
     # a name is a picture of its own in pixellab/siege: the ships and the engines, drawn after the sheets were
     if isinstance(at, str):
-        return raw('siege', at + '.png')
+        im = raw('siege', at + '.png')
+        return in_blue(im) if side == 'pompey' and at.endswith('-caesar') else im
     r, c, *whose = at
     return SHEETS[whose[0] if whose else side].crop((c * 64, r * 64, c * 64 + 64, r * 64 + 64))
 
@@ -113,7 +118,8 @@ def moving(side, at, frame):
     else:
         r, c, *other = at
         whose = other[0] if other else side
-    return MOVING[whose].crop((frame * 256 + c * 64, r * 64, frame * 256 + c * 64 + 64, r * 64 + 64))
+    im = MOVING[whose].crop((frame * 256 + c * 64, r * 64, frame * 256 + c * 64 + 64, r * 64 + 64))
+    return in_blue(im) if side == 'pompey' and isinstance(at, str) and at.endswith('-caesar') else im
 
 
 def own_parts(im, still):
