@@ -32,20 +32,21 @@ export const fromTo = (least: number, most: number): string => (least === most ?
 /** Who holds a place: "Marye's Heights (Conf.)" for "(held)". */
 export const heldBy = (row: string, owner: Side, letters: boolean, battle?: NamesSides): string => row.replace('(held)', `(${brief(owner, letters, battle)})`);
 
-/** What the unit that must not be lost means to whoever is playing: `viewer`, or null when both sides or neither are played. `ship`: it can sink. */
-export function flagshipGoal(owner: Side, viewer: Side | null, ship: boolean, battle?: NamesSides): string {
-  if (viewer === null) return `${sideDoes(owner, 'lose', battle)} if ${ship ? 'she sinks' : 'they are destroyed'}`;
-  if (viewer === owner) return `You lose if ${ship ? 'she sinks' : 'they are destroyed'}`;
-  return ship ? 'Sink her to win' : 'Destroy them to win';
-}
+/**
+ * The line about the unit that must not be lost, with the health it has: "Flaminius must survive: 100 health left", and for whoever plays
+ * against it (`viewer`, null when both sides or neither are played) "Sink CSS Tennessee (100 health)". `ship`: it can sink.
+ */
+export const survivalGoal = (it: { side: Side; name: string; who?: string }, viewer: Side | null, ship: boolean, health: number): string =>
+  viewer === null || viewer === it.side ? `${it.who ?? it.name} must survive: ${health} health left` : `${ship ? 'Sink' : 'Destroy'} ${it.name} (${health} health)`;
 
 /** The one unit that a battle without places to capture is lost with: a flagship, or a commander (`heart`). Null if there is none, or one on each side. */
-export function preciousUnit(sc: Pick<Scenario, 'flagship' | 'heart' | 'objectives' | 'annihilation' | 'units'>): { side: Side; unit: string; name: string } | null {
+export function preciousUnit(sc: Pick<Scenario, 'flagship' | 'heart' | 'objectives' | 'annihilation' | 'units'>): { side: Side; unit: string; name: string; /** the commander in person, if it is one */ who?: string } | null {
   if (sc.flagship) return sc.flagship;
   const hearts = SIDES.filter((s) => sc.heart?.[s]);
   if (sc.annihilation || sc.objectives.length || hearts.length !== 1) return null;
   const { unit } = sc.heart![hearts[0]]!;
-  return { side: hearts[0], unit, name: sc.units.find((u) => u.id === unit)!.name };
+  const { name, leader } = sc.units.find((u) => u.id === unit)!;
+  return { side: hearts[0], unit, name, who: leader };
 }
 
 /** A side's words in a line with fewer letters: "Conf. win in" for "Confederates win in", or "C wins in" with the letters on. */
@@ -61,8 +62,7 @@ export const shortGoal = (line: string, letters: boolean, battle?: NamesSides): 
     .replace(/( in \d+ turns?) unless [^★]+$/, '$1')
     .replace(new RegExp(`(burned|scattered): (\\d+) of (\\d+) \\((?:${SIDES.map((s) => sideIn(battle, s).name).join('|')}) wins\\)`), '$1 $2/$3')
     .replace(/ {2,}★/g, ' ★')
-    .replace(/★ ([^★]+): (\d+) health left ★ (Sink|Destroy) (?:her|them) to win/, '★ $3 $1 ($2 health)')
-    .replace(/★ ([^★]+): (\d+) health left ★ You lose if (?:she sinks|they are destroyed)/, '★ Save $1 ($2 health)')
+    .replace(/ must survive: (\d+) health left/, ' must survive ($1 health)')
     // the turns left say the rest
     .replace(new RegExp(`: (${SIDES.map((s) => bareSideIn(battle, s)).join('|')}) holds? it ★ Whoever holds it \\S+(?: \\S+)? wins(?= ★ .* in \\d)`), (_, s: string) => ` (${brief(SIDES.find((x) => bareSideIn(battle, x) === s)!, letters, battle)})`)
     .replace(new RegExp(`\\((?:${SIDES.map((s) => bareSideIn(battle, s)).join('|')}) loses? at (\\d+)\\)`), '(lose at $1)')

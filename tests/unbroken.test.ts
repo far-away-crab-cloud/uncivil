@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CAPTURE_POINTS } from '../src/engine/data';
 import { attack, canRout, capture, endTurn, shielded, shielding } from '../src/engine/rules';
 import type { Scenario } from '../src/engine/types';
-import { breakingPoint, why } from '../src/engine/why';
+import { breakingPoint, why, untilTaken } from '../src/engine/why';
 import { BATTLES } from '@setting/scenario/index';
 import { field, the, u } from './field';
 
@@ -80,6 +80,8 @@ describe('an army that has its objectives at 200/200', () => {
     const s = stand();
     expect(breakingPoint(s, 'confederate')).toBe('Cannot break while the hill is at 200/200\nOnce it is below 200/200: breaks below 60%');
     expect(why(s, null).join('\n')).toContain('Confederate army: 100% left, cannot break while the hill is at 200/200.');
+    expect(untilTaken('Persians', s.objectives)).toBe('Persians cannot break until you start to take the hill.');
+    expect(untilTaken('Persians', [{ ...s.objectives[0], name: 'The ford' }, s.objectives[0]])).toBe('Persians cannot break until you start to take one of these: the ford and the hill.');
     capture(s, the(s, 'taker'));
     expect(breakingPoint(s, 'confederate')).toContain('Will break or rout below 60%');
     expect(breakingPoint(s, 'confederate')).toContain('Cannot break once the hill is back at 200/200');

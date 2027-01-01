@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atStart, flagshipGoal, fromTo, heldBy, holdWords, objectiveStatus, shortGoal, sideDoes } from '../src/ui/goalLine';
+import { atStart, fromTo, heldBy, holdWords, objectiveStatus, shortGoal, sideDoes, survivalGoal } from '../src/ui/goalLine';
 
 describe('the objectives on a phone', () => {
   it('say who holds a place, and leave the others as they are', () => {
@@ -21,20 +21,17 @@ describe('the objectives on a phone', () => {
     expect(shortGoal(`★ Babylon (held)   ${holdWords('Hold out: you win', 9, 'unless Babylon falls')}`, false)).toBe('★ Babylon (held) ★ You win in 9 turns');
   });
 
-  it('tell the player what to do about a ship that must not be lost', () => {
-    expect(flagshipGoal('confederate', 'union', true)).toBe('Sink her to win');
-    expect(flagshipGoal('confederate', 'confederate', true)).toBe('You lose if she sinks');
-    expect(flagshipGoal('confederate', 'union', false)).toBe('Destroy them to win');
-    expect(flagshipGoal('confederate', null, true)).toBe('Confederates lose if she sinks');
-    expect(flagshipGoal('union', null, true)).toBe('Union loses if she sinks');
-  });
-
-  it('name that ship and what to do with her in one', () => {
-    const goal = (what: string) => `★ CSS Tennessee: 100 health left   ★ ${what}   ★ Confederates win in 11 turns`;
-    expect(shortGoal(goal('Sink her to win'), false)).toBe('★ Sink CSS Tennessee (100 health) ★ Conf. win in 11 turns');
-    expect(shortGoal(goal('You lose if she sinks'), false)).toBe('★ Save CSS Tennessee (100 health) ★ Conf. win in 11 turns');
-    expect(shortGoal(goal('Confederates lose if she sinks'), false)).toBe('★ CSS Tennessee: 100 health left ★ Conf. lose if she sinks ★ Conf. win in 11 turns');
-    expect(shortGoal("★ Fort Henry's guns: 70 health left   ★ Destroy them to win", false)).toBe("★ Destroy Fort Henry's guns (70 health)");
+  it('tell the player what to do about a unit that must not be lost, with its health', () => {
+    const [owner, enemy] = ['confederate', 'union'] as const;
+    const ship = { side: owner, name: 'CSS Tennessee' };
+    expect(survivalGoal(ship, owner, true, 100)).toBe('CSS Tennessee must survive: 100 health left');
+    expect(survivalGoal(ship, null, true, 40)).toBe('CSS Tennessee must survive: 40 health left');
+    expect(survivalGoal(ship, enemy, true, 100)).toBe('Sink CSS Tennessee (100 health)');
+    // a commander goes by his own name, and it is his escort that has to be destroyed
+    const consul = { side: owner, name: "Flaminius's Escort", who: 'Flaminius' };
+    expect(survivalGoal(consul, owner, false, 85)).toBe('Flaminius must survive: 85 health left');
+    expect(survivalGoal(consul, enemy, false, 85)).toBe("Destroy Flaminius's Escort (85 health)");
+    expect(shortGoal('★ Flaminius must survive: 85 health left   ★ Hold out: you win in 8 turns', false)).toBe('★ Flaminius must survive (85 health) ★ You win in 8 turns');
   });
 
   it('leave out what the turns left say already', () => {
