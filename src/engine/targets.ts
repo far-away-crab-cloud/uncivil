@@ -11,7 +11,7 @@ import { moveOf } from './bonus';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
 import { getDifficulty } from './difficulty';
 import { givesTo, moraleForecast } from './morale';
-import { attackRange, canCounter, computeDamage, fights, hasFallen, isHeart, nearlyAway, shareLeft, shielded, winning, forecast, inCannonade, key, manhattan, neighbors, onTarget, strayTiles, stunChance, targetsFrom, terrainAt, unitAt, type Forecast } from './rules';
+import { attackRange, canCounter, computeDamage, fights, hasFallen, isHeart, nearlyAway, shareLeft, shielded, hasPrize, forecast, inCannonade, key, manhattan, neighbors, onTarget, strayTiles, stunChance, targetsFrom, terrainAt, unitAt, type Forecast } from './rules';
 import type { GameState, Objective, Point, Side, Unit } from './types';
 import { otherSide } from './sides';
 import { isShooter } from './hits';
@@ -88,7 +88,7 @@ function blow(state: GameState, a: Unit, d: Unit): number {
 /** How near an army is to breaking: 0 for a whole one, 1 for one that breaks. An army that never breaks is never near it. */
 export function strain(state: GameState, side: Side): number {
   const line = state.scenario.routThreshold[side];
-  return line > 0 && !shielded(state, side) && !winning(state, side) && !nearlyAway(state, side) ? Math.min(1, Math.max(0, (1 - shareLeft(state, side)) / (1 - line))) : 0;
+  return line > 0 && !shielded(state, side) && !hasPrize(state, side) && !nearlyAway(state, side) ? Math.min(1, Math.max(0, (1 - shareLeft(state, side)) / (1 - line))) : 0;
 }
 
 /**
@@ -134,17 +134,28 @@ function courageOf(state: GameState, u: Unit): number {
   return courage > 1 || (design?.strategy?.go && ['take', 'flank', 'strike'].includes(design.tasks[u.id]?.as ?? '')) ? courage : 1;
 }
 
+/** What does not depend on who asks: what each unit could hit, and how dangerous each enemy is. While all of an army is asked about one battle that nobody changes meanwhile (`asOne`), it is worked out once for all of them. */
+const SHARED = new WeakMap<GameState, Pick<Outlook, 'hits' | 'danger'>>();
+export function asOne<T>(state: GameState, think: () => T): T {
+  SHARED.set(state, { hits: new Map(), danger: new Map() });
+  try {
+    return think();
+  } finally {
+    SHARED.delete(state);
+  }
+}
+
 export const outlook = (state: GameState, u: Unit, fooled = true): Outlook => ({
   state,
   u,
   fooled,
-  danger: new Map(),
+  danger: SHARED.get(state)?.danger ?? new Map(),
   helpers: new Map(),
   blows: new Map(),
   crowd: new Map(),
   foes: state.units.filter((e) => e.side !== u.side && fights(e)),
   friends: state.units.filter((v) => v.side === u.side && v.id !== u.id && fights(v)),
-  hits: new Map(),
+  hits: SHARED.get(state)?.hits ?? new Map(),
   care: (chasing(state, u.side) ? 1 : 1 + CARE * strain(state, u.side) + (state.scenario.turnLimitWinner === u.side ? WAITING : 0)) * courageOf(state, u),
   press: 1 + PRESS_HOME * strain(state, otherSide(u.side)),
 });
@@ -251,10 +262,10 @@ export function together(o: Outlook, t: Unit, damage: number): number {
 }
 
 /** What one enemy could be expected to do to this unit at `at`: it has only one attack, and others of ours to choose from. */
-function harm(o: Outlook, e: Unit, at: Point): number {
+function harm(o: Outlook, e: Unit, at: Point, tile = key(at.x, at.y)): number {
   const { state, u } = o;
-  if (e.stunned || e.routed || !hitsOf(o, e).has(key(at.x, at.y))) return 0;
-  const id = `${e.id}|${terrainAt(state, at.x, at.y)}`;
+  if (e.stunned || e.routed || !hitsOf(o, e).has(tile)) return 0;
+  const id = `${e.id}|${tile}`;
   let hit = o.blows.get(id);
   if (hit === undefined) o.blows.set(id, (hit = blow(state, e, { ...u, x: at.x, y: at.y })));
   let crowd = o.crowd.get(e.id);
@@ -270,7 +281,8 @@ function harm(o: Outlook, e: Unit, at: Point): number {
 /** What standing at `at` could cost this unit on the enemy's next turn, in value. */
 export function exposure(o: Outlook, at: Point): number {
   let sum = 0;
-  for (const e of o.foes) sum += harm(o, e, at);
+  const tile = key(at.x, at.y);
+  for (const e of o.foes) sum += harm(o, e, at, tile);
   const { hp, type } = o.u;
   return EXPOSED * o.care * UNIT_STATS[type].value * ((Math.min(hp, sum) / 100) * 1.6 + (sum >= hp ? 0.8 : 0));
 }

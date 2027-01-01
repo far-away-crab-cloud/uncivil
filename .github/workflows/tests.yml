@@ -16,15 +16,18 @@ jobs:
     name: Vitest, ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Most of the time goes on the battles that the computer fights against itself (tests/battles-1 to -6), so they have two machines of their own
+    # Most of the time goes on the battles that the computer fights against itself (tests/battles-a1 to -b10), so they have three machines of their own,
+    # a third of the files each. Every machine runs as many files at once as it has cores
     strategy:
       fail-fast: false # the other parts still say what they found
       matrix:
         include:
-          - part: battles 1 to 3
-            what: --project game tests/battles-1 tests/battles-2 tests/battles-3
-          - part: battles 4 to 6
-            what: --project game tests/battles-4 tests/battles-5 tests/battles-6
+          - part: battles 1 of 3
+            what: --project game tests/battles- --shard=1/3
+          - part: battles 2 of 3
+            what: --project game tests/battles- --shard=2/3
+          - part: battles 3 of 3
+            what: --project game tests/battles- --shard=3/3
           - part: the rest
             without: battles
     steps:

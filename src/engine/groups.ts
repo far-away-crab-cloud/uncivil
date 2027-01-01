@@ -39,6 +39,15 @@ interface Member {
   /** What it gets by itself. */
   alone: number;
   ways: Candidate[];
+  /** What each of these attacks is worth against him as he stands before anybody has struck him. */
+  fresh: Map<Candidate, ReturnType<typeof attackWorth>>;
+}
+
+/** That, worked out once: every way to play the attack through asks for it again. */
+function freshly(m: Member, c: Candidate, t: Unit): ReturnType<typeof attackWorth> {
+  let known = m.fresh.get(c);
+  if (!known) m.fresh.set(c, (known = attackWorth(m.view, t, c.action.to)));
+  return known;
 }
 
 /** The enemy, and the battle with him as he is now, after those who have attacked him. */
@@ -58,19 +67,21 @@ function playThrough(state: GameState, t: Unit, members: Member[], first: { m: M
   const steps = [first.c];
   const tiles = new Set([key(first.c.action.to.x, first.c.action.to.y)]);
   const in_ = new Set([first.m.u]);
-  const opening = attackWorth(first.m.view, t, first.c.action.to);
+  const opening = freshly(first.m, first.c, t);
   let gain = sure(first.c) - first.m.alone;
   let now = struck(state, t, { c: first.c, damage: opening.damage, meets: true });
   let left = t.hp - opening.damage * TRUST;
   let best: Group | null = null;
   while (steps.length < MOST && left > 0) {
     let next: { m: Member; c: Candidate; gain: number; damage: number } | null = null;
+    const danger = new Map<string, number>(); // what he can still do as he stands now, the same whoever asks
     for (const m of members) {
       if (in_.has(m.u)) continue;
+      const view = { ...m.view, state: now.state, danger };
       for (const c of m.ways) {
         if (tiles.has(key(c.action.to.x, c.action.to.y))) continue;
-        const then = attackWorth({ ...m.view, state: now.state }, now.t, c.action.to);
-        const more = sure(c) - attackWorth(m.view, t, c.action.to).worth + then.worth - m.alone;
+        const then = attackWorth(view, now.t, c.action.to);
+        const more = sure(c) - freshly(m, c, t).worth + then.worth - m.alone;
         if (!next || more > next.gain) next = { m, c, gain: more, damage: then.damage };
       }
     }
@@ -101,7 +112,7 @@ export function groupsFor(state: GameState, army: { u: Unit; choices: Choices }[
       if (!ways.length) continue;
       // (from beside him every tile may count, as each is at another side of him)
       ways.sort((a, b) => b.score - a.score);
-      members.push({ u, view: views.get(u)!, alone: (given.has(u.id) ? sure(given.get(u.id)!) : 0) + (place && getsDown(state, u) ? KEPT_FREE : 0), ways: ways.slice(0, TILES) });
+      members.push({ u, view: views.get(u)!, alone: (given.has(u.id) ? sure(given.get(u.id)!) : 0) + (place && getsDown(state, u) ? KEPT_FREE : 0), ways: ways.slice(0, TILES), fresh: new Map() });
     }
     if (members.length < 2) return null;
     const openers = members.flatMap((m) => m.ways.map((c) => ({ m, c }))).sort((a, b) => sure(b.c) - b.m.alone - (sure(a.c) - a.m.alone));

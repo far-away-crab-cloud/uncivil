@@ -4,7 +4,7 @@
 // at nightfall. The weights were fitted to computer-vs-computer battles by scripts/evalfit.ts.
 
 import { CAPTURE_POINTS, UNIT_STATS } from './data';
-import { armyLeft, nearlyAway, shielded, winning, awayCount, hasFallen, contestHolder, dueTurn, fights, inLine, manhattan, pendingReinforcements, scattered, strength } from './rules';
+import { armyLeft, nearlyAway, shielded, hasPrize, awayCount, hasFallen, contestHolder, dueTurn, fights, inLine, manhattan, pendingReinforcements, scattered, strength } from './rules';
 import type { GameState, Side } from './types';
 import { FIRST, SECOND, SIDES, forBoth } from './sides';
 
@@ -28,7 +28,7 @@ function margin(state: GameState, side: Side): number {
   const fielded = army.of + extra;
   if (fielded <= 0) return 0;
   // an army that cannot break now is as far from it as it has men
-  const thr = state.scenario.annihilation || shielded(state, side) || winning(state, side) || nearlyAway(state, side) ? 0 : state.scenario.routThreshold[side];
+  const thr = state.scenario.annihilation || shielded(state, side) || hasPrize(state, side) || nearlyAway(state, side) ? 0 : state.scenario.routThreshold[side];
   const left = (army.left + extra) / fielded;
   return Math.max(0, Math.min(1, (left - thr) / (1 - thr)));
 }

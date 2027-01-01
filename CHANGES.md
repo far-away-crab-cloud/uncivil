@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.89.0
+
+- **An army cannot break while it is about to win by an objective.** One of its units stands on the last objective it needs, has begun to take it, and would be done within 2 turns. Destroy that unit, drive it off or weaken it enough, and an army below its mark breaks at once.
+- **The computer takes less time over its turn.**
+
 ## 2.88.0
 
 - **The computer attacks in groups,** on Normal and Hard. Its commander plays each attack through first: one unit strikes from the front, your unit turns to face it, and the next strikes it from behind. It does so much more often than before, and it wins more. Keep somebody beside a unit that stands in the open.

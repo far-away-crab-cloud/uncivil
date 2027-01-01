@@ -418,9 +418,9 @@ function fullReach(state: GameState, unit: Unit): Map<string, ReachNode> {
   const zone = enemyZone(state, unit.side);
   const enemies = new Set<string>();
   for (const v of state.units) if (v.side !== unit.side) enemies.add(key(v.x, v.y));
-  while (frontier.length) {
-    frontier.sort((a, b) => a.cost - b.cost);
-    const cur = frontier.shift()!;
+  // the nearest next, and of those as near whoever came first: kept in that order as they come
+  for (let i = 0; i < frontier.length; i++) {
+    const cur = frontier[i];
     if (cur !== start && zone.has(key(cur.x, cur.y))) continue; // stopped by the enemy
     for (const n of neighbors(state, cur.x, cur.y)) {
       const c = stepCost(state, unit.type, cur, n);
@@ -433,7 +433,9 @@ function fullReach(state: GameState, unit: Unit): Map<string, ReachNode> {
       if (existing && existing.cost <= nc) continue;
       const node: ReachNode = { x: n.x, y: n.y, cost: nc, prev: key(cur.x, cur.y) };
       all.set(k, node);
-      frontier.push(node);
+      let at = frontier.length;
+      while (at > i + 1 && frontier[at - 1].cost > nc) at--;
+      frontier.splice(at, 0, node);
     }
   }
   return all;
@@ -636,50 +638,53 @@ export const DOWNHILL = 0.1;
 export const isDownhill = (state: GameState, attacker: Unit, defender: Unit): boolean =>
   !state.scenario.oldSlope && attacker.side === state.active && manhattan(attacker, defender) === 1 && !isBoat(defender) && terrainAt(state, attacker.x, attacker.y) === 'hill' && !isHigh(terrainAt(state, defender.x, defender.y));
 
-export function computeDamage(
-  state: GameState,
-  attacker: Unit,
-  attackerHp: number,
-  defender: Unit,
-  defenderHp: number,
-  luck: number,
-): number {
+export const computeDamage = (state: GameState, attacker: Unit, attackerHp: number, defender: Unit, defenderHp: number, luck: number): number => damageBy(state, attacker, attackerHp, defender, defenderHp)(luck);
+
+/** The same for any luck, where more than one is asked about: what does not hang on the luck is worked out once. */
+function damageBy(state: GameState, attacker: Unit, attackerHp: number, defender: Unit, defenderHp: number): (luck: number) => number {
   const { oldHits, oldCover } = state.scenario;
-  const open = openHit(attacker.type, defender.type, luck, { old: oldHits, far: manhattan(attacker, defender) > 1, oldGrit: state.scenario.oldGrit });
-  if (open <= 0) return 0;
-  if (defender.routed) return defenderHp; // they are ridden down, or give themselves up
-  const power = powerOf(state, attackerHp);
-  // the few who are left hide as well behind a tree as the many did
-  const dHp = HITS && !oldHits && !oldCover ? 10 : Math.ceil(defenderHp / 10);
-  const ground = terrainAt(state, defender.x, defender.y);
-  const cover = coverAt(state, defender.x, defender.y) + (hidesIn(defender, ground) ? 1 : 0);
-  const stars = can(attacker.type, 'lobs') ? Math.max(0, cover - PLUNGING) : cover;
-  const lead =
-    (hasBonus(state, attacker, 'attack') ? ATTACK_BONUS : 1) *
-    (hasBonus(state, defender, 'defend') ? DEFEND_BONUS : 1) *
-    (1 - armorOf(state, defender)) *
-    ramFactor(state, attacker, defender) *
-    (manhattan(attacker, defender) > 1 ? 1 - darkness(state) : 1) *
-    (manhattan(attacker, defender) > 1 || (attacker.side !== state.active && (WET.close || oldHits)) ? 1 - wetPowder(state) : 1) *
-    (blindFire(state, attacker) && manhattan(attacker, defender) > attackRange(state, attacker, attacker, false).max ? 1 - blindFire(state, attacker)!.cut : 1) *
-    (trapIn(state, terrainAt(state, attacker.x, attacker.y)) ? 1 : 1 + trapIn(state, ground)) *
-    difficultyFactor(state, attacker.side, defender.side) *
-    flankFactor(state, attacker, defender) *
-    (givesTo(state, attacker, defender) ? 1 - GIVE_CUT : 1) *
-    (attacker.side === state.active ? angleDamage(state, attacker, defender) : 1) * // an attack, not the fire that answers one
-    (isDownhill(state, attacker, defender) ? 1 + DOWNHILL : 1) *
-    veteranFactor(state, attacker, defender) *
-    (1 - THIRST_CUT[thirstOf(attacker)]) *
-    squareFactor(attacker, defender) *
-    (isOut(state, attacker) ? BAYONET : 1) *
-    (chargeSpent(state, attacker) ? CHARGE_SPENT : 1) *
-    (1 + chargeBonus(state, attacker, defender)) *
-    (manhattan(attacker, defender) === 1 ? 1 + (chargeOf(state, attacker)?.more ?? 0) : 1) *
-    careerFactor(state, attacker) *
-    (UNIT_STATS[attacker.type].guns && spotter(state, attacker.side, defender) ? SPOTTED_BONUS : 1);
-  const raw = open * lead * power * ((100 - stars * dHp) / 100);
-  // with no clock to end it, two wrecks must still be able to finish each other
-  return Math.max(state.scenario.annihilation ? 1 : 0, wholeHit(raw, oldHits));
+  let known: { lead: number; power: number; rest: number } | undefined;
+  const work = () => {
+    const power = powerOf(state, attackerHp);
+    // the few who are left hide as well behind a tree as the many did
+    const dHp = HITS && !oldHits && !oldCover ? 10 : Math.ceil(defenderHp / 10);
+    const ground = terrainAt(state, defender.x, defender.y);
+    const cover = coverAt(state, defender.x, defender.y) + (hidesIn(defender, ground) ? 1 : 0);
+    const stars = can(attacker.type, 'lobs') ? Math.max(0, cover - PLUNGING) : cover;
+    const lead =
+      (hasBonus(state, attacker, 'attack') ? ATTACK_BONUS : 1) *
+      (hasBonus(state, defender, 'defend') ? DEFEND_BONUS : 1) *
+      (1 - armorOf(state, defender)) *
+      ramFactor(state, attacker, defender) *
+      (manhattan(attacker, defender) > 1 ? 1 - darkness(state) : 1) *
+      (manhattan(attacker, defender) > 1 || (attacker.side !== state.active && (WET.close || oldHits)) ? 1 - wetPowder(state) : 1) *
+      (blindFire(state, attacker) && manhattan(attacker, defender) > attackRange(state, attacker, attacker, false).max ? 1 - blindFire(state, attacker)!.cut : 1) *
+      (trapIn(state, terrainAt(state, attacker.x, attacker.y)) ? 1 : 1 + trapIn(state, ground)) *
+      difficultyFactor(state, attacker.side, defender.side) *
+      flankFactor(state, attacker, defender) *
+      (givesTo(state, attacker, defender) ? 1 - GIVE_CUT : 1) *
+      (attacker.side === state.active ? angleDamage(state, attacker, defender) : 1) * // an attack, not the fire that answers one
+      (isDownhill(state, attacker, defender) ? 1 + DOWNHILL : 1) *
+      veteranFactor(state, attacker, defender) *
+      (1 - THIRST_CUT[thirstOf(attacker)]) *
+      squareFactor(attacker, defender) *
+      (isOut(state, attacker) ? BAYONET : 1) *
+      (chargeSpent(state, attacker) ? CHARGE_SPENT : 1) *
+      (1 + chargeBonus(state, attacker, defender)) *
+      (manhattan(attacker, defender) === 1 ? 1 + (chargeOf(state, attacker)?.more ?? 0) : 1) *
+      careerFactor(state, attacker) *
+      (UNIT_STATS[attacker.type].guns && spotter(state, attacker.side, defender) ? SPOTTED_BONUS : 1);
+    return { lead, power, rest: (100 - stars * dHp) / 100 };
+  };
+  return (luck) => {
+    const open = openHit(attacker.type, defender.type, luck, { old: oldHits, far: manhattan(attacker, defender) > 1, oldGrit: state.scenario.oldGrit });
+    if (open <= 0) return 0;
+    if (defender.routed) return defenderHp; // they are ridden down, or give themselves up
+    const { lead, power, rest } = (known ??= work());
+    const raw = open * lead * power * rest;
+    // with no clock to end it, two wrecks must still be able to finish each other
+    return Math.max(state.scenario.annihilation ? 1 : 0, wholeHit(raw, oldHits));
+  };
 }
 
 
@@ -830,8 +835,8 @@ export function missed(state: GameState, attacker: Unit, aimedAt: Unit): void {
 /** Predict an attack as if the attacker stood at `from`. */
 export function forecast(state: GameState, attacker: Unit, defender: Unit, from: Point): Forecast {
   const moved = { ...attacker, x: from.x, y: from.y };
-  const minDamage = computeDamage(state, moved, attacker.hp, defender, defender.hp, 0);
-  const maxDamage = computeDamage(state, moved, attacker.hp, defender, defender.hp, 9);
+  const hit = damageBy(state, moved, attacker.hp, defender, defender.hp);
+  const [minDamage, maxDamage] = [hit(0), hit(9)];
   const counterOk = canCounter(state, moved, from, defender) && defender.hp - minDamage > 0;
   let counterMax = 0;
   if (counterOk) {
@@ -1036,7 +1041,8 @@ export function capture(state: GameState, unit: Unit, outright = false): { done:
     state.log.push(`${unit.name} seizes ${obj.name}!`);
     if (holdsAll(state) === unit.side && !state.scenario.tutorial) state.log.push(`${TheyIn(state.scenario, otherSide(unit.side))} ${oneOrManyIn(state.scenario, otherSide(unit.side), 'has', 'have')} one turn to win it back.${winning(state, unit.side) && !neverBreaks(state, unit.side) ? ` Until then the ${sideIn(state.scenario, unit.side).name} army cannot break.` : ''}`);
   } else {
-    state.log.push(`${unit.name} is taking ${obj.name} (${obj.capturePoints} of ${CAPTURE_POINTS} left)`);
+    const safeNow = closing(state, unit.side) === obj && !neverBreaks(state, unit.side);
+    state.log.push(`${unit.name} is taking ${obj.name} (${obj.capturePoints} of ${CAPTURE_POINTS} left)${safeNow ? `. The ${sideIn(state.scenario, unit.side).name} army cannot break while it keeps that up` : ''}`);
   }
   breakNews(state, obj, keeper, safe);
   checkVictory(state);
@@ -1569,6 +1575,26 @@ export const winning = (state: GameState, side: Side): boolean => {
   return !sc.oldHeld && !sc.tutorial && !sc.annihilation && !state.result && holdsAll(state) === side;
 };
 
+/** Within how many turns a unit has to finish taking the last place its army needs, as things stand, for the army not to break. */
+export const CLOSING = 2;
+/**
+ * The place that an army is about to win by: a unit of its own stands on it and has begun to take it, would be done within CLOSING turns,
+ * and the army then has all it needs. It cannot break while that is so. A unit that is too weak for that, or has run, does not count.
+ */
+export function closing(state: GameState, side: Side): Objective | undefined {
+  const sc = state.scenario;
+  if (sc.oldClosing || sc.tutorial || sc.annihilation || state.result) return undefined;
+  const wanted = state.objectives.filter((o) => o.capturedBy === side);
+  return wanted.find((o) => {
+    if (o.owner === side || o.capturePoints >= CAPTURE_POINTS) return false;
+    if (sc.needsAll?.includes(side) && wanted.some((q) => q !== o && !hasFallen(state, q))) return false;
+    const u = unitAt(state, o.x, o.y);
+    return !!u && u.side === side && UNIT_STATS[u.type].canCapture && !u.routed && captureRate(state, u) * CLOSING >= o.capturePoints;
+  });
+}
+/** Whether an army is kept from breaking by what it has taken, or is about to. */
+export const hasPrize = (state: GameState, side: Side): boolean => winning(state, side) || !!closing(state, side);
+
 /** How far from the way off the map its zone reaches, in tiles: a march of men on foot. */
 export const ZONE = 3;
 
@@ -1599,11 +1625,11 @@ export const neverBreaks = (state: GameState, side: Side): boolean => !state.sce
 
 /**
  * Whether a side can be routed yet. Some armies cannot before all of their men are up, and the one that wins when
- * time runs out cannot while every objective it has to keep is at 200/200. Nor can one that has taken all it needs, before the enemy's turn to win it back is over, or one with enough units at the way off the map.
+ * time runs out cannot while every objective it has to keep is at 200/200. Nor can one that has taken all it needs, before the enemy's turn to win it back is over, or is about to (`closing`), or one with enough units at the way off the map.
  */
 export function canRout(state: GameState, side: Side): boolean {
   if (state.turn < (state.scenario.noRoutBefore?.[side] ?? 0)) return false;
-  return !(state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side)) && !shielded(state, side) && !winning(state, side) && !nearlyAway(state, side);
+  return !(state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side)) && !shielded(state, side) && !hasPrize(state, side) && !nearlyAway(state, side);
 }
 
 /** "Marye's Heights and Prospect Hill", as a sentence names the objectives that keep an army from breaking. */

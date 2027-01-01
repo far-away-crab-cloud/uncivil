@@ -42,7 +42,7 @@ import {
   SIGNAL_REACH,
   armyLeft,
   shielded,
-  winning,
+  hasPrize,
   targetsFrom,
   takesNoOrders,
   terrainAt,
@@ -59,7 +59,7 @@ import { planOf, scout, tellsPlans } from './plans';
 import type { AIOrder, GameState, Objective, Point, Side, Terrain, Unit, UnitPlan, UnitType } from './types';
 import { type Candidate, choiceKey, type Choices, giveOut } from './army';
 import { groupsFor, without } from './groups';
-import { attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, outlook, relief, together, whim } from './targets';
+import { asOne, attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, outlook, relief, together, whim } from './targets';
 import { drinksAt, thirstOf } from './thirst';
 import { ablazeAt } from './wildfire';
 import { aidFor, aidLeft, getsDown, mineReady, ramTiles, tilesWithin, wallLeft, workTiles } from './works';
@@ -102,9 +102,9 @@ function spread(state: GameState, type: UnitType, goals: Point[], more?: Map<str
     dist.set(key(g.x, g.y), 0);
     frontier.push({ ...g, d: 0 });
   }
-  while (frontier.length) {
-    frontier.sort((a, b) => a.d - b.d);
-    const cur = frontier.shift()!;
+  // the nearest next, and of those as near whoever came first: kept in that order as they come
+  for (let i = 0; i < frontier.length; i++) {
+    const cur = frontier[i];
     for (const n of neighbors(state, cur.x, cur.y)) {
       // cost of stepping *from* n onto cur, approximated by cur's own cost
       const c = TERRAIN[terrainAt(state, n.x, n.y)].cost[type] + against(state, type, n, cur);
@@ -113,7 +113,9 @@ function spread(state: GameState, type: UnitType, goals: Point[], more?: Map<str
       const k = key(n.x, n.y);
       if ((dist.get(k) ?? Infinity) <= nd) continue;
       dist.set(k, nd);
-      frontier.push({ x: n.x, y: n.y, d: nd });
+      let at = frontier.length;
+      while (at > i + 1 && frontier[at - 1].d > nd) at--;
+      frontier.splice(at, 0, { x: n.x, y: n.y, d: nd });
     }
   }
   return dist;
@@ -172,7 +174,7 @@ function aboutToLose(state: GameState, side: Side): { x: number; y: number } | t
   if (taking) return taking;
   const line = state.scenario.routThreshold[side];
   const { left, of } = armyLeft(state, side);
-  if (LAST_STAND_ROUT && line > 0 && !shielded(state, side) && !winning(state, side) && !nearlyAway(state, side) && left < (line + LAST_STAND_MARGIN) * of) return true;
+  if (LAST_STAND_ROUT && line > 0 && !shielded(state, side) && !hasPrize(state, side) && !nearlyAway(state, side) && left < (line + LAST_STAND_MARGIN) * of) return true;
   return null;
 }
 
@@ -236,11 +238,17 @@ export function standingOrder(state: GameState, u: Unit): { as: 'attack' | 'exit
   return { as: at.x === own.x && at.y === own.y ? 'post' : 'help', at: { x: at.x, y: at.y } };
 }
 
+/** Where the way off the map is. */
+function exitTiles({ scenario: { exit, height } }: GameState): Point[] {
+  const [from, to] = exit?.rows ?? [0, height - 1];
+  return exit ? Array.from({ length: to - from + 1 }, (_, i) => ({ x: exit.x, y: from + i })) : [];
+}
+
 const waysOut = new WeakMap<GameState['terrain'], Map<string, number>>();
 /** Whether men on foot can walk from here to the way off the map, as the ground is now. */
 function wayOut(state: GameState, from: Point): boolean {
   let field = waysOut.get(state.terrain);
-  if (!field) waysOut.set(state.terrain, (field = distanceField(state, FOOT, goalsFor(state, state.units[0], { kind: 'exit' }))));
+  if (!field) waysOut.set(state.terrain, (field = distanceField(state, FOOT, exitTiles(state))));
   return field.has(key(from.x, from.y));
 }
 
@@ -327,9 +335,8 @@ function goalsFor(state: GameState, u: Unit, order: AIOrder, main?: Objective): 
   if (order.kind === 'defend') return [{ x: order.x, y: order.y }];
   const exit = state.scenario.exit;
   if (order.kind === 'exit' && exit) {
-    if (u !== state.units[0] && !wayOut(state, u) && nextOver(state, u)) return [state.scenario.raft!.at];
-    const [from, to] = exit.rows ?? [0, state.scenario.height - 1];
-    return Array.from({ length: to - from + 1 }, (_, i) => ({ x: exit.x, y: from + i }));
+    if (!wayOut(state, u) && nextOver(state, u)) return [state.scenario.raft!.at];
+    return exitTiles(state);
   }
   // Attack: go for capturable objectives if this side can win by capture,
   // otherwise toward the enemy army.
@@ -1159,7 +1166,8 @@ interface Orders {
 const SETTLED = 1e4;
 
 /** What each of these does now. The whole army is looked at together (army.ts), so a unit that fights never chooses for itself. */
-function ordersFor(state: GameState, units: Unit[], last?: Unit): Orders {
+const ordersFor = (state: GameState, units: Unit[], last?: Unit): Orders => asOne(state, () => makeOrders(state, units, last));
+function makeOrders(state: GameState, units: Unit[], last?: Unit): Orders {
   const could = new Map<string, Choices>();
   for (const u of units) {
     const choices: Choices = new Map();

@@ -7,6 +7,7 @@ import { angleOf } from '../src/engine/facing';
 import { groupsFor, MOST, without } from '../src/engine/groups';
 import { FOOT } from '../src/engine/kinds';
 import { otherSide, SIDES } from '../src/engine/sides';
+import { exposure, outlook } from '../src/engine/targets';
 import type { AIOrder, GameState, Side } from '../src/engine/types';
 import { field, the, u } from './field';
 
@@ -68,6 +69,28 @@ describe.each(SIDES)('A group of %s', (side) => {
     const rest = without(army, groups);
     expect(rest.length).toBe(army.length - steps.length);
     for (const { choices } of rest) expect(choices.size).toBe(beside.length - steps.length);
+  });
+});
+
+describe.each(SIDES)('What %s reckons does not hang on the order in which it is asked', (side) => {
+  it('for a group: it gains as much whoever comes first in the army', () => {
+    const s = set(side, 50); // (so weak that the first to strike leaves little of the danger he is)
+    the(s, 'b').hp = 50; // the two are not alike
+    // (one tile each, so that both ways to begin are always played through)
+    const army = [{ u: the(s, 'a'), choices: ways('a', 5, [[5, 4]]) }, { u: the(s, 'b'), choices: ways('b', 5, [[7, 4]]) }];
+    const gain = (who: typeof army) => groupsFor(s, who, new Map())[0].gain;
+    expect(gain([...army].reverse())).toBeCloseTo(gain(army), 9);
+  });
+
+  it('for a tile: what the enemy could do there is not what he could do on other ground of the same kind', () => {
+    const foe = otherSide(side);
+    // on the first of these tiles a second enemy stands beside the unit and helps the one who attacks it, on the other nobody does
+    const s = field(open, [u('a', side, 2, 4), u('e', foe, 6, 4), u('f', foe, 5, 2)], { advanced: ['flanking'] });
+    Object.assign(s, { active: side, computer: side, difficulty: 'normal' });
+    const [helped, alone] = [{ x: 4, y: 2 }, { x: 4, y: 6 }];
+    const fresh = [helped, alone].map((p) => exposure(outlook(s, the(s, 'a')), p));
+    const one = outlook(s, the(s, 'a'));
+    expect([helped, alone].map((p) => exposure(one, p))).toEqual(fresh);
   });
 });
 

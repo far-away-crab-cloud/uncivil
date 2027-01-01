@@ -189,15 +189,17 @@ export function bonusOf(state: GameState, u: Unit): Bonus | null {
 
 /** While the computer thinks about one move (`whileThinking`), nobody comes or goes, and whose bonus a unit has is looked up once. */
 let looked: Map<string, Bonus | null> | null = null;
+/** And whose number it has for its Nerve. */
+let led: Map<string, ReturnType<typeof leadOf>> | null = null;
 
 /** Run `think`, which looks at a battle and at copies of it with the same units, and changes nobody's commander. */
 export function whileThinking<T>(think: () => T): T {
-  const before = looked;
-  looked = new Map();
+  const before = [looked, led] as const;
+  [looked, led] = [new Map(), new Map()];
   try {
     return think();
   } finally {
-    looked = before;
+    [looked, led] = before;
   }
 }
 
@@ -229,10 +231,13 @@ export const surname = (name: string): string => name.replace(/"[^"]*"/g, ' ').r
 /** The commander whose number a unit has for its Nerve, and the number: null when it has none, or they are not on the field. */
 export function leadOf(state: GameState, u: Unit): { n: number; who: Character } | null {
   if (state.scenario.oldLead) return null;
+  const known = led?.get(u.id);
+  if (known !== undefined) return known;
   const c = commanderOf(state, u);
-  if (!c || !commanderPresent(state, c)) return null;
-  const n = leadOfCharacter(state, c);
-  return n ? { n, who: c } : null;
+  const n = c && commanderPresent(state, c) ? leadOfCharacter(state, c) : 0;
+  const out = c && n ? { n, who: c } : null;
+  led?.set(u.id, out);
+  return out;
 }
 
 /** Whether a unit stands firm: its commander is on the field, and is one whose men fire back at everyone. */

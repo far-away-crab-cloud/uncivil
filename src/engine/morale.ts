@@ -137,6 +137,9 @@ export function moraleMods(state: GameState, defender: Unit, share: number, from
   ];
 }
 
+const sumOf = (mods: { n: number }[]): number => mods.reduce((sum, m) => sum + m.n, 0);
+const nerveLeft = (n: number): number => Math.max(NERVE_LEAST, Math.min(NERVE_MOST, n));
+
 /**
  * The Nerve `defender` has, with all that counts for and against it, after a hit that took `damage` of the `before` it had (0-100).
  * Null when it does not test: the hit was light, or it is behind works, a ship, or already running.
@@ -146,7 +149,7 @@ export function moraleNeeds(state: GameState, defender: Unit, damage: number, be
   const nerve = nerveOf(state, defender);
   const share = damage / before;
   if (!nerve || share < MORALE_LEAST) return null;
-  return Math.max(NERVE_LEAST, Math.min(NERVE_MOST, nerve + moraleMods(state, defender, share, from).reduce((sum, m) => sum + m.n, 0)));
+  return nerveLeft(nerve + sumOf(moraleMods(state, defender, share, from)));
 }
 
 /**
@@ -407,11 +410,13 @@ export function routedTurn(state: GameState, side: Unit['side']): { fled: { id: 
 
 /** What an attack may do to its target's nerve, for the forecast: the chance that it fails, least and most, and what failing means. */
 export function moraleForecast(state: GameState, attackerAt: Point, defender: Unit, minDamage: number, maxDamage: number): { least: number; most: number; as: 'pinned' | 'back' | 'routed' | 'surrendered'; off?: string } | null {
-  const odds = (damage: number) => {
-    const needs = moraleNeeds(state, defender, damage, defender.hp, attackerAt);
-    return needs === null ? 0 : 1 - holdChance(needs);
-  };
-  const [least, most] = [odds(minDamage), odds(maxDamage)];
+  // what counts is the same for both but for how heavy the blow is, so where that is alike too it is added up once
+  const [light, heavy] = [minDamage / defender.hp, maxDamage / defender.hp];
+  const worst = moraleNeeds(state, defender, maxDamage, defender.hp, attackerAt);
+  const alike = worst !== null && light >= MORALE_LEAST && light >= MORALE_HARD === heavy >= MORALE_HARD;
+  const mild = alike ? worst : moraleNeeds(state, defender, minDamage, defender.hp, attackerAt);
+  const odds = (n: number | null) => (n === null ? 0 : 1 - holdChance(n));
+  const [least, most] = [odds(mild), odds(worst)];
   if (!most) return null;
   const fails = failsAs(attackerAt, defender, defender.hp - Math.min(defender.hp - 1, maxDamage));
   const as = hemmedIn(state, defender, attackerAt) && (fails === 'routed' ? stuck(state, defender) : fails === 'back' && !fallBackTile(state, defender, attackerAt)) ? 'surrendered' : fails;

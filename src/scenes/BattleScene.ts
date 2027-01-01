@@ -15,7 +15,7 @@ import { planHolds, planOf } from '../engine/plans';
 import { hasHistory, historicalEnding, historicalMove, historicalTime, inPersonWith, nextHistoricalAction, type HistoricalMove } from '../engine/history';
 import { CAPTURE_POINTS, MINE_CHANCE, MINE_DAMAGE, TERRAIN, trapped, UNIT_STATS } from '../engine/data';
 import { hitOf } from '../engine/hits';
-import {
+import { closing, hasPrize, namesOf,
   holdsAll,
   attackRange,
   blockedShots,
@@ -5275,7 +5275,7 @@ export class BattleScene extends Phaser.Scene {
       if (rout && canRout(this.state, side)) {
         marks = true;
         for (const [width, color] of [[6, 0xffffff], [3, 0x1a1a1a]]) g.lineStyle(width, color, 1).lineBetween(rx, y - 4, rx, y + 18);
-      } else if (rout && (shielded(this.state, side) || winning(this.state, side) || nearlyAway(this.state, side))) {
+      } else if (rout && (shielded(this.state, side) || hasPrize(this.state, side) || nearlyAway(this.state, side))) {
         // the mark is open in the middle: this army cannot break below it for now
         safe = side;
         for (const [width, color] of [[6, 0xffffff], [3, 0x1a1a1a]]) g.lineStyle(width, color, 1).lineBetween(rx, y - 4, rx, y + 1).lineBetween(rx, y + 13, rx, y + 18);
@@ -5292,7 +5292,7 @@ export class BattleScene extends Phaser.Scene {
     this.barText.setText(lines.join('\n'));
     this.tellBreak?.();
     // which army cannot break, and the objectives that keep it from breaking, by their names: to the player who has to take them, as what to do
-    const held = safe && this.onlyHuman() === otherSide(safe) && !winning(this.state, safe) && shielded(this.state, safe) ? untilTaken(sideIn(this.state.scenario, safe).heads, shielding(this.state, safe)) : safe ? `${sideIn(this.state.scenario, safe).heads} cannot break while ${winning(this.state, safe) ? `they have ${prizes(this.state, safe)}` : shielded(this.state, safe) ? whileFull(shielding(this.state, safe)) : enoughOut(this.state.scenario)}.` : '';
+    const held = safe && this.onlyHuman() === otherSide(safe) && !hasPrize(this.state, safe) && shielded(this.state, safe) ? untilTaken(sideIn(this.state.scenario, safe).heads, shielding(this.state, safe)) : safe ? `${sideIn(this.state.scenario, safe).heads} cannot break while ${winning(this.state, safe) ? `they have ${prizes(this.state, safe)}` : closing(this.state, safe) ? `they are about to take ${namesOf([closing(this.state, safe)!])}` : shielded(this.state, safe) ? whileFull(shielding(this.state, safe)) : enoughOut(this.state.scenario)}.` : '';
     // and the army that cannot break at all, which has no mark on its bar
     const never = SIDES.filter((s) => neverBreaks(this.state, s));
     const unbroken = never.length > 1 ? 'Neither army can break in this battle.' : never.length ? `${sideIn(this.state.scenario, never[0]).heads} cannot break in this battle.` : '';

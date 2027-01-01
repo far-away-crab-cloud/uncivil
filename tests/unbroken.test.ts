@@ -85,7 +85,8 @@ describe('an army that has its objectives at 200/200', () => {
     capture(s, the(s, 'taker'));
     expect(breakingPoint(s, 'confederate')).toContain('Will break or rout below 60%');
     expect(breakingPoint(s, 'confederate')).toContain('Cannot break once the hill is back at 200/200');
-    expect(breakingPoint(s, 'union')).not.toContain('Cannot break');
+    // (and whoever is about to take it from them cannot break either)
+    expect(breakingPoint(s, 'union')).toContain('Cannot break while it is about to take the hill');
   });
 
   it.each(BATTLES.map((b) => [b.id, b] as const))('%s: only the side that wins when time runs out, and only by objectives the other side can take', (_, b) => {
