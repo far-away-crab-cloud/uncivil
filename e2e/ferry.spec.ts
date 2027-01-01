@@ -5,7 +5,7 @@ const D = process.env.LOOK;
 
 test('a bridge dragged over the river is built turn by turn', async ({ game }) => {
   const p = game.page;
-  await p.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'williamsport-1863', mode: 'confederate' }));
+  await p.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'williamsport-1863', mode: 'confederate' }));
   await game.press('To battle');
   await game.listen();
   const crew = await game.unit('c_engineers');
@@ -24,7 +24,7 @@ test('a bridge dragged over the river is built turn by turn', async ({ game }) =
 
 test('the engineers build the landing, their buttons are all one size, and a wagon takes the ferry', async ({ game }) => {
   const p = game.page;
-  await p.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'williamsport-1863', mode: 'confederate' }));
+  await p.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'williamsport-1863', mode: 'confederate' }));
   await game.sees(/FIRST: build the landing to the ferry/);
   if (D) await p.screenshot({ path: `${D}/g0.png` });
   await game.press('To battle');

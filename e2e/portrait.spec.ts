@@ -6,7 +6,7 @@ type Panel = { infoPlate: Phaser.GameObjects.Container; leaving: unknown; select
 
 async function glorieta(game: Game) {
   await game.option('Skip dialog');
-  await game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'glorieta-1862', mode: 'union' }));
+  await game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'glorieta-1862', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
 }
@@ -60,7 +60,7 @@ test('a line parts the ground under the mouse from the lists below it', async ({
 
 test('a commander named in the panel is a link to their page', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.page.evaluate(() => window.__game!.scene.getScene('title').scene.start('battle', { battle: 'perryville-1862', mode: 'union' }));
+  await game.page.evaluate(() => void window.__game!.scene.getScene('title').scene.start('battle', { battle: 'perryville-1862', mode: 'union' }));
   await game.press('To battle');
   await game.ready();
   const unit = await game.battle((b) => b.state.units.filter((u) => u.id === 'u_starkweather' || u.side === 'union').map(({ x, y }) => ({ x, y }))[0]);
