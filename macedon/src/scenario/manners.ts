@@ -54,6 +54,11 @@ export const MANNERS: Record<string, Levels> = {
   // Pompey against Caesar: sat behind his ditches and let hunger work, found the weak place at Dyrrhachium and broke it at dawn with everything at once, and then did not follow, for fear of a trap. At Pharsalus he let his
   // friends talk him into it, told his line to stand still, put everything on his horse, and rode away to his tent when it was beaten (Civil War 3.62 to 3.70, 3.86, 3.92 to 3.94; Plutarch, Caesar 45).
   pompey: { sees: 4, timing: 2, courage: 3, tenacity: 2, odds: 5, patience: 4, losses: 2, reserve: 2, confidence: 3 },
+  // Metellus Scipio in Africa: kept to his hills all winter and let himself be taunted, then walked around a lagoon by night to shut Caesar in, and was caught with his camp half built (Afr. 30 to 35, 79 to 83). His name
+  // was thought to be enough.
+  'metellus-scipio': { sees: 2, timing: 2, courage: 3, tenacity: 2, odds: 4, patience: 4, losses: 3, reserve: 2, confidence: 4 },
+  // Gnaeus Pompey in Spain: would not come down from his hill, held it well nearly all day, and had nothing to fall back on (Sp. 28 to 32). Dio has him get off his horse and fight in the line (43.37).
+  'gnaeus-pompey': { sees: 2, timing: 3, courage: 4, tenacity: 4, odds: 3, patience: 3, losses: 4, reserve: 1, confidence: 3 },
   // Boduognatus at the Sabis: kept a whole army still in the woods until the first carts were seen, let it go at one moment, and brought the Nervii in close order to the one place that
   // was open. They held no one back, and did not give up (Gallic War 2.17 to 2.27).
   boduognatus: { sees: 3, timing: 4, courage: 5, tenacity: 5, odds: 2, patience: 4, losses: 5, reserve: 1, confidence: 3 },

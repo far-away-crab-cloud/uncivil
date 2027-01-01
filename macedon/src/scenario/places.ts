@@ -185,6 +185,26 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Battle_of_Pharsalus', own: false,
   },
   {
+    id: 'thapsus', name: 'Thapsus', where: 'On the coast of Tunisia, near Bekalta', on: 'thapsus-46bc',
+    about: 'A town on a low cape, with the sea on one side and a salt lagoon on the other. The land between them was so narrow that an army could shut it with a ditch. Scipio was busy doing that when Caesar came. After the battle sixty-four elephants were drawn up before the town with their towers on, so that the garrison could count them. It gave up a little later.',
+    page: 'Battle_of_Thapsus', own: false,
+  },
+  {
+    id: 'the-half-built-camp', name: 'The camp without gates', where: 'Between the lagoon and the sea', on: 'thapsus-46bc',
+    about: 'A Roman army on the march built a camp every evening, with a ditch and a rampart. It took some hours. Scipio had begun this one before sunrise, after marching all night. When the elephants turned around, they made for the gates, which were not finished, and the horsemen after them. Caesar\'s soldiers came in behind.',
+    page: 'Battle_of_Thapsus', own: false,
+  },
+  {
+    id: 'munda', name: 'Munda', where: 'In Andalusia, perhaps near Osuna', on: 'munda-45bc',
+    about: 'A walled town on a hill, which nobody can find any more. The best guess is a hill near La Lantejuela or Osuna, where sling bullets have been dug up. Those who got away from the battle held it for weeks. Caesar had left the siege to others by then.',
+    page: 'Battle_of_Munda', own: false,
+  },
+  {
+    id: 'the-bog-of-munda', name: 'The stream below Munda', where: 'At the foot of the hill', on: 'munda-45bc',
+    about: 'Between the two camps was a plain of five miles, which was good for horses, with a stream at the far end of it. On the right the ground was soft and full of holes. Caesar\'s soldiers thought that the others would come down and meet them in the plain. So did Caesar. They had to go through the bog and then up the hill.',
+    page: 'Battle_of_Munda', own: false,
+  },
+  {
     id: 'the-sabis', name: 'The Sabis', where: 'A river in the north of Gaul', on: 'sabis-57bc',
     about: 'Caesar calls the river the Sabis, and says that it was some three feet deep. For centuries everybody took it for the Sambre. Since 1955 most have it on the Selle, a smaller river to the west, near the village of Saulzoir. At the end of his story he makes it a very wide one.',
     page: 'Selle_(Scheldt_tributary)', own: true,
@@ -427,7 +447,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'dyrrhachium-48bc': 'the-ring-of-dyrrhachium', 'pharsalus-48bc': 'pharsalus', 'vosges-58bc': 'wagons-of-the-germans', 'sabis-57bc': 'the-sabis', 'wintercamp-54bc': 'ciceros-camp', 'gergovia-52bc': 'gergovia', 'alesia-52bc': 'alesia' };
+const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'dyrrhachium-48bc': 'the-ring-of-dyrrhachium', 'pharsalus-48bc': 'pharsalus', 'thapsus-46bc': 'thapsus', 'munda-45bc': 'munda', 'vosges-58bc': 'wagons-of-the-germans', 'sabis-57bc': 'the-sabis', 'wintercamp-54bc': 'ciceros-camp', 'gergovia-52bc': 'gergovia', 'alesia-52bc': 'alesia' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

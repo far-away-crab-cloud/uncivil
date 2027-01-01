@@ -42,6 +42,9 @@ export const GOALS: Record<string, Record<Side, [number, number]>> = {
   'alesia-52bc': { macedon: [45, 62], persia: [45, 62] },
   // Caesar lost 960 at Dyrrhachium (3.71), and 200 soldiers and some 30 centurions at Pharsalus (3.99), or 1,200 (Appian 2.82)
   'dyrrhachium-48bc': { macedon: [45, 62], persia: [50, 66] },
+  // fifty men at Thapsus, if the book is to be believed (Afr. 86), and a thousand at Munda, more than ever before (Sp. 31)
+  'thapsus-46bc': { macedon: [50, 66], persia: [45, 62] },
+  'munda-45bc': { macedon: [50, 66], persia: [45, 62] },
   'pharsalus-48bc': { macedon: [50, 66], persia: [45, 62] },
   'bibracte-58bc': { macedon: [50, 68], persia: [40, 55] },
 };

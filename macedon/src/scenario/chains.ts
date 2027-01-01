@@ -285,4 +285,29 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('In the Camp', 'Officers of Pompey', 'p_camp p_thracians'),
     ]),
   ],
+  // African War 80 and 81; who led the two wings of Caesar's army is not told
+  'thapsus-46bc': [
+    army("Caesar's Army", 'Caesar', 'm_caesar m_tenth m_seventh', [
+      corps('The Rest of the Line', 'Officers of Caesar', 'm_new1 m_new2 m_new3 m_new4 m_eighth m_ninth m_slingers1 m_slingers2 m_archers m_horse1 m_horse2'),
+      corps('Against the Elephants', 'Soldier of the Fifth', 'm_fifth1 m_fifth2'),
+      corps('Before the Town', 'Asprenas', 'm_siege m_camp'),
+    ]),
+    army("Scipio's Army", 'Metellus Scipio', 'p_scipio p_legion1 p_legion2 p_legion3 p_legion4 p_legion5 p_legion6 p_legion7 p_legion8 p_elephants1 p_elephants2 p_elephants3 p_elephants4 p_moors1 p_moors2 p_javelins p_spades1 p_spades2', [
+      corps('In Thapsus', 'Vergilius', 'p_vergilius1 p_vergilius2'),
+      corps('The King', 'King Juba', 'p_juba p_jubas_horse p_jubas_foot'),
+      corps('The Other Camp', 'Afranius', 'p_afranius'),
+    ]),
+  ],
+  // Spanish War 30 and 31, and Dio 43.36 for King Bogud; where Varus and Labienus stood is a guess
+  'munda-45bc': [
+    army("Caesar's Army", 'Caesar', 'm_caesar m_second1 m_second2 m_second3', [
+      corps('The Line', 'Officers of Caesar', 'm_third m_fifth m_sixth m_seventh m_twentyfirst m_thirtieth m_archers m_horse1 m_horse2 m_horse3 m_camp'),
+      corps('Right Wing', 'Soldier of the Tenth', 'm_tenth1 m_tenth2'),
+      corps('On Their Own', 'King Bogud', 'm_bogud m_moors1 m_moors2'),
+    ]),
+    army("Gnaeus Pompey's Army", 'Gnaeus Pompey', 'p_gnaeus p_new3 p_new4 p_native p_new5 p_new6 p_new8 p_slingers', [
+      corps('Right Wing', 'Attius Varus', 'p_new1 p_new2 p_second p_new7 p_horse p_javelins2'),
+      corps('Left Wing', 'Labienus', 'p_labienus p_facitas p_afranius p_new9 p_javelins1 p_camp p_camp2'),
+    ]),
+  ],
 };

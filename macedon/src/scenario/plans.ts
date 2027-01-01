@@ -111,9 +111,9 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: 'macedon',
     sides: ROMAN_SIDES,
-    battles: ['dyrrhachium-48bc', 'pharsalus-48bc'],
+    battles: ['dyrrhachium-48bc', 'pharsalus-48bc', 'thapsus-46bc', 'munda-45bc'],
     map: 'innersea',
-    about: 'Caesar against Pompey and the Senate, 48 BC. Caesar has brought his army home, which was not allowed. Lead it against other Romans: around the ditches of Dyrrhachium, and on the plain of Pharsalus.',
+    about: 'Caesar against Pompey and the Senate, 48 to 45 BC. Caesar has brought his army home, which was not allowed. Lead it against other Romans: at Dyrrhachium and Pharsalus in Greece, at Thapsus in Africa, and up the hill at Munda in Spain.',
     ending: ROMAN_ENDING,
   },
   {
@@ -124,9 +124,9 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: 'persia',
     sides: ROMAN_SIDES,
-    battles: ['dyrrhachium-48bc', 'pharsalus-48bc'],
+    battles: ['dyrrhachium-48bc', 'pharsalus-48bc', 'thapsus-46bc', 'munda-45bc'],
     map: 'innersea',
-    about: 'Pompey and the Senate against Caesar, 48 BC. That is what they called themselves. Lead Pompey the Great, who would rather wait, and all the former consuls in his camp, who would rather not.',
+    about: 'Pompey and the Senate against Caesar, 48 to 45 BC. The name is their own. Lead Pompey the Great, who would rather wait, then a Scipio with elephants and a king who minds his clothes, and at last the sons of Pompey, who are angry.',
     ending: ROMAN_ENDING,
   },
   {

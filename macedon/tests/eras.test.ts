@@ -14,7 +14,7 @@ it('has an era for every war of the campaigns, and a campaign for every battle',
 });
 
 it('says when each era was', () => {
-  expect(ERAS.map((e) => e.name)).toEqual(['Macedon - Alexander (338-326 BC)', 'Rome - Punic Wars (218-202 BC)', 'Rome - Julius Caesar (58-48 BC)']);
+  expect(ERAS.map((e) => e.name)).toEqual(['Macedon - Alexander (338-326 BC)', 'Rome - Punic Wars (218-202 BC)', 'Rome - Julius Caesar (58-45 BC)']);
 });
 
 it('has every formation and every place in one era only', () => {

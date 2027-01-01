@@ -7,6 +7,8 @@ import { WINTER_CAMP } from './wintercamp';
 import { VOSGES } from './vosges';
 import { DYRRHACHIUM } from './dyrrhachium';
 import { PHARSALUS } from './pharsalus';
+import { THAPSUS } from './thapsus';
+import { MUNDA } from './munda';
 import { GERGOVIA } from './gergovia';
 import { CANNAE } from './cannae';
 import { CHAERONEA } from './chaeronea';
@@ -28,7 +30,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, VOSGES, SABIS, WINTER_CAMP, GERGOVIA, ALESIA, DYRRHACHIUM, PHARSALUS];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, VOSGES, SABIS, WINTER_CAMP, GERGOVIA, ALESIA, DYRRHACHIUM, PHARSALUS, THAPSUS, MUNDA];
 
 export const findBattle = (id: string): Scenario | undefined => [TUTORIAL, ...BATTLES].find((b) => b.id === id);
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -124,6 +126,18 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'In January of 49 BC the Senate told Caesar to send his soldiers home. He came over a small river called the Rubicon with one legion instead. Pompey and most of the Senate left for Greece, and forgot to take the treasury. Caesar took it. He beat the armies of Pompey in Spain, came back, and followed him over the sea in the winter with half his men, since he had half the ships. Mark Antony brought the rest in the spring. Now they have dug a ditch around Pompey.',
     persia:
       'Caesar was to give up his army. He crossed the Rubicon with it. Pompey had said that he only had to stamp his foot, and soldiers would rise up all over Italy. He left for Greece and stamped there. He has nine legions by now, the fleet, the money of the East, and two hundred senators. Caesar has half of that, and has shut him in against the sea at Dyrrhachium. Pompey could have fought him in the open at any time. He thinks that hunger will do it for him. So far it is the horses who are hungry.',
+  },
+  [THAPSUS.id]: {
+    macedon:
+      'Caesar followed Pompey to Egypt and was given his head. He stayed for the winter, for a war over who should be king there, and for the queen, Cleopatra. Then he beat a king in Asia in five days, and wrote home about it in three words. In the meantime Pompey\'s friends had built up an army in Africa. Caesar landed there in the winter with a few thousand men, and fell on his face as he left the ship. He took hold of the sand and said that he had Africa now. His soldiers chose to believe it.',
+    persia:
+      'After Pharsalus everybody who would not ask for pardon went to Africa. Cato marched his men there through the desert, on foot. The army wanted him as its general. He said that Scipio had been consul, and he had not, and that rules were rules. Scipio has ten legions, and King Juba of Numidia has brought four of his own, and a hundred and twenty elephants. Juba expects to be given the province. Cato has told them to keep away from Caesar and wait. They have called him a coward for it.',
+  },
+  [MUNDA.id]: {
+    macedon:
+      'Caesar has held four triumphs in one month, for Gaul, Egypt, Asia and Africa. There were elephants with torches, and dinner for the whole city. In Spain the legions that he had left there have thrown out his governor, who was a thief, and have called in the sons of Pompey. Caesar traveled from Rome in less than a month, and wrote a poem on the way. His winter there has been cold, and there have been a great many sieges. Nobody is being spared any more.',
+    persia:
+      'Gnaeus Pompey is the elder son of Pompey the Great, and Sextus the younger. Labienus got away from Africa to join them, and so did Attius Varus. Spain remembers their father well, and Caesar\'s governor even better. They have thirteen legions now, though many of the men in them were slaves last year. All winter Gnaeus has kept to the hills, and his towns have begun to go over to Caesar. He has to win something soon, before he has nobody left to win it with.',
   },
   [PHARSALUS.id]: {
     macedon:

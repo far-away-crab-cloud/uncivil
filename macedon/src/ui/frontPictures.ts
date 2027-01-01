@@ -26,6 +26,8 @@ export const FRONT_PAGES: Record<string, (keyof typeof PAPER)[]> = {
   'bibracte-58bc': ['caesarsHorn', 'gaul', 'caesar', 'wagon', 'divico', 'caesarsLegion', 'carnyx', 'mule', 'boar', 'gaulsHorse', 'caesarsEagle', 'caesarsWounded'],
   'dyrrhachium-48bc': ['caesarsLegion', 'caesarsWounded', 'caesar', 'mule', 'caesarsHorn', 'caesarsEagle'],
   'pharsalus-48bc': ['caesarsHorn', 'caesar', 'caesarsEagle', 'caesarsLegion', 'mule', 'caesarsWounded'],
+  'thapsus-46bc': ['caesarsLegion', 'caesar', 'caesarsEagle', 'caesarsWounded', 'mule', 'caesarsHorn'],
+  'munda-45bc': ['caesarsEagle', 'caesarsLegion', 'caesarsHorn', 'caesar', 'caesarsWounded', 'mule'],
   'vosges-58bc': ['caesar', 'wagon', 'caesarsLegion', 'mule', 'gaulsHorse', 'caesarsHorn', 'caesarsEagle', 'caesarsWounded'],
   'sabis-57bc': ['caesarsHorn', 'gaul', 'caesar', 'caesarsLegion', 'carnyx', 'mule', 'boar', 'gaulsHorse', 'caesarsEagle', 'caesarsWounded'],
   'wintercamp-54bc': ['caesarsLegion', 'gaul', 'caesarsWounded', 'carnyx', 'caesar', 'gaulsHorse', 'boar', 'mule', 'caesarsEagle', 'caesarsHorn'],

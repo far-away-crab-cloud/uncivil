@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.85.0
+
+- **New battle: Thapsus, 46 BC,** in both campaigns of Caesar against Pompey. Scipio and his elephants stand before a camp that is half built, between the sea and a lagoon. Caesar has an enemy town behind him, and until the end of turn 11 to take the camp.
+- **New battle: Munda, 45 BC,** which ends both campaigns. Thirteen legions stand on a slope and will not come down. Caesar has to cross a bog and take their camp by the end of turn 13. King Bogud comes on turn 6, on the enemy's flank.
+
 ## 2.84.0
 
 - **Two new campaigns: Caesar against Pompey, 48 BC.** The Die Is Cast has the army of Caesar, and The Best Men that of Pompey and the Senate. Both armies are Roman: Caesar's has red shields, and Pompey's blue. The era is now called Julius Caesar.
