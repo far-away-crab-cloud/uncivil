@@ -2436,6 +2436,7 @@ export class BattleScene extends Phaser.Scene {
     if (!this.arena || this.arena.going) return;
     this.arenaBox?.destroy();
     this.arenaBox = null;
+    this.arenaAt = 'arena'; // the page with the score, whichever was open
     const run = newRun(this.arena.setup, true);
     if (run.setup.speed !== 'hidden') return this.arenaWith(run);
     this.arena = run;

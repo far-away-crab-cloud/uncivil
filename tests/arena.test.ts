@@ -4,7 +4,7 @@ import { mannerIn, mannerFor, TRAIT_IDS } from '../src/engine/manner';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
 import { inPersonWith } from '../src/engine/history';
-import { endTurn, followUnits } from '../src/engine/rules';
+import { capture, endTurn, followUnits, holdsAll } from '../src/engine/rules';
 import { otherSide, SIDES } from '../src/engine/sides';
 import type { Scenario } from '../src/engine/types';
 import { TERRAIN } from '@setting/units';
@@ -397,5 +397,31 @@ describe('what is kept of a setup', () => {
   it('has only kinds that can fight on a plain', () => {
     expect(arenaKinds().length).toBeGreaterThan(5);
     expect(unitsOf(usual, 0)).toMatchObject({ groups: usual.armies[0].groups });
+  });
+});
+
+describe('when each army has taken the flag of the other', () => {
+  /** Both flags fall, that of the second to move first or last, and the turns end. */
+  const fought = (first: 0 | 1, old = false) => {
+    const s = createBattle(arenaBattle({ ...usual, first }, 0), 1);
+    if (old) s.scenario.oldTaken = true;
+    for (const side of [SIDES[first], otherSide(SIDES[first])]) {
+      const o = s.objectives.find((q) => q.capturedBy === side)!;
+      const u = s.units.find((v) => v.side === side)!;
+      Object.assign(u, { x: o.x, y: o.y });
+      capture(s, u, true);
+      if (side === SIDES[first]) endTurn(s);
+    }
+    const holds = holdsAll(s);
+    endTurn(s);
+    return { holds, winner: s.result?.winner };
+  };
+
+  it.each([0, 1] as const)('the one that did it first wins, and it does not matter which of the two that is (%i)', (first) => {
+    expect(fought(first)).toEqual({ holds: SIDES[first], winner: SIDES[first] });
+  });
+
+  it('is as it was in an older replay', () => {
+    expect(fought(1, true).holds).toBe(SIDES[0]);
   });
 });

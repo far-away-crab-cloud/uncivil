@@ -248,7 +248,7 @@ Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuiras
 
 1. A side needs to hold one of the places it can take, or all of them at once where [the battle](#conditions-of-single-battles) says so.
 2. Once it does, the other side has its next turn to win one back: at the end of that turn a unit of theirs that can fight has to be standing on it. Whoever took it has to be driven off first.
-3. If they do, the place is theirs again, with as many capture points as the unit has health, and the battle goes on. If not, it is over.
+3. If they do, the place is theirs again, with as many capture points as the unit has health, and the battle goes on. If not, it is over. Taking all they need from the other side in that turn does not save them: whoever did it first wins.
 4. If the last turn ends before they had their turn, the place counts as taken.
 5. **From the moment a side holds all it needs until that turn is over, its army cannot break.** It can still be wiped out, or lose its king or commander where the battle hangs on one. If a place is won back, and the army is below its mark by then, it breaks at once.
 6. **Nor can it break while it is about to take the last place it needs.** A unit of its own stands there and has begun to take it, and at the rate it takes points off it now (its health, and 20 for each helper beside it) it would be done within its next 2 turns. That ends as soon as the unit is destroyed, routed, driven off or too weak for it. If the army is below its mark by then, it breaks at once.
