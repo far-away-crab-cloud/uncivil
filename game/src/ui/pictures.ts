@@ -27,7 +27,7 @@ export const PICTURES: WarPictures = {
 };
 
 export const placePicture = (id: string): string | undefined => ancient.placePicture(id) ?? crusades.placePicture(id) ?? sengoku.placePicture(id) ?? napoleon.placePicture(id) ?? civil.placePicture(id);
-export const scenePicture = (name: string): string | undefined => ancient.scenePicture(name) ?? civil.scenePicture(name);
+export const scenePicture = (name: string): string | undefined => ancient.scenePicture(name) ?? crusades.scenePicture(name) ?? sengoku.scenePicture(name) ?? napoleon.scenePicture(name) ?? civil.scenePicture(name);
 export const WALKS: Record<string, string> = { ...ancient.WALKS, ...civil.WALKS };
 export const SOUND_FILES: Record<string, string> = { ...ancient.SOUND_FILES, ...civil.SOUND_FILES };
 /** The sheet of one Army style, for the soldiers of an era (`of` in SET_SHEETS). */

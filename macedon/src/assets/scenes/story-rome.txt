@@ -1,0 +1,4 @@
+Rome behind its old wall.
+
+Made with PixelLab (create_image_pro, in the style of uncivil/src/assets/scenes/story-valley.png), 344x192 pixels, as it came.
+For the moving pictures before a campaign (scenario/openings.ts): no people, animals, vehicles or flags, and a plain road along the bottom to walk on.

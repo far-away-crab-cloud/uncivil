@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.81.0
+
+- **Every campaign now opens with moving pictures**, as the Civil War's did: three short scenes that tell what has happened and show who is on the road. The twelve campaigns of Alexander, Rome and Carthage, Caesar, the Crusades, Japan and Napoleon have them. They play when a campaign begins. For one under way, press **How it began** on the Campaign screen.
+
 ## 2.80.0
 
 - **New battle: Alesia, 52 BC.** The last of Caesar in Gaul, and both of its campaigns now go to the end. Vercingetorix is shut in the town, and the army of all Gaul has come to get him out. Hold the camp under the hill and the gate in the plain until the end of turn 11, or take one of them.

@@ -43,7 +43,9 @@ const PLACES = import.meta.glob<string>('../assets/places/*.png', { eager: true,
 export const placePicture = (id: string): string | undefined => PLACES[`../assets/places/${id}.png`];
 
 /** No scenes open a campaign of this war yet (macedon/src/scenario/openings.ts). */
-export const scenePicture = (_name: string): string | undefined => undefined;
+/** The backdrops of the moving pictures before the campaigns. */
+const STORY = import.meta.glob<string>('../assets/scenes/story-*.png', { query: '?url', import: 'default', eager: true });
+export const scenePicture = (name: string): string | undefined => STORY[`../assets/scenes/${name}.png`];
 export const WALKS: Record<string, string> = {};
 
 /** The recorded sound effects, by path: `name-1.mp3` and `name-2.mp3` are takes of one sound (src/audio/clips.ts). None yet: the engine makes each sound itself. */

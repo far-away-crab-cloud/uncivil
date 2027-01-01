@@ -74,6 +74,16 @@ export function whoIsWho({ battles, lives, stories, surname, titles, after = '' 
     return found.length === 1 ? found[0] : null;
   }
 
+  let called: Map<string, Set<string>> | null = null;
+  /** Every surname that a person has in any battle: General Bonaparte is the Emperor Napoleon later on. */
+  function surnamesOf({ character: { id, name } }: Person): string[] {
+    if (!called) {
+      called = new Map();
+      for (const ch of battles().flatMap((b) => b.characters)) called.set(ch.id, (called.get(ch.id) ?? new Set()).add(surname(ch.name)));
+    }
+    return [...new Set([surname(name), ...(called.get(id) ?? [])])];
+  }
+
   /** From a commander's name, as a battle or a chain of command spells it, to the person. */
   function personOf(battle: string, side: Side, leader: string): Character | null {
     const here = battles().find((b) => b.id === battle)?.characters.find((c) => c.side === side && surname(c.name) === surname(leader));
@@ -84,7 +94,7 @@ export function whoIsWho({ battles, lives, stories, surname, titles, after = '' 
   function namedIn(text: string, _battle?: Scenario | null): Named[] {
     const found: Named[] = [];
     for (const person of everyone()) {
-      const re = new RegExp(`(?:(?:${titles}) )?\\b${surname(person.character.name)}\\b${after}`, 'g');
+      const re = new RegExp(`(?:(?:${titles}) )?\\b(?:${surnamesOf(person).join('|')})\\b${after}`, 'g');
       for (let m = re.exec(text); m; m = re.exec(text)) found.push({ person, from: m.index, to: m.index + m[0].length });
     }
     return found.sort((a, b) => a.from - b.from).filter((n, i, list) => !i || n.from >= list[i - 1].to);
