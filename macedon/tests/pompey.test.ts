@@ -6,19 +6,24 @@ import { foughtFor } from '@core/war/peoples';
 import { BATTLES } from '../src/scenario';
 import { PEOPLES } from '../src/ui/armySets';
 import { BOATS, DYRRHACHIUM } from '../src/scenario/dyrrhachium';
+import { BOGUD, MUNDA } from '../src/scenario/munda';
 import { FOURTH_LINE, HORSE, PHARSALUS } from '../src/scenario/pharsalus';
+import { ELEPHANTS, THAPSUS } from '../src/scenario/thapsus';
 
-it.each([DYRRHACHIUM, PHARSALUS])('$title has two Roman armies that do not look the same, and are not called the same', (battle) => {
+const WAR = [DYRRHACHIUM, PHARSALUS, THAPSUS, MUNDA];
+
+it.each(WAR)('$title has two Roman armies that do not look the same, and are not called the same', (battle) => {
   expect(PEOPLES).toContain('pompey');
   const all = [...createGame(battle, 1).units, ...battle.reinforcements.flatMap((r) => r.units)];
-  for (const u of all) expect(u.people, u.name).toBe(u.side === 'persia' ? 'pompey' : 'caesar');
+  // the kings of Africa bring their own people, who look like those of Hannibal
+  for (const u of all) expect(u.type === 'cohort' ? [u.side === 'persia' ? 'pompey' : 'caesar'] : [u.side === 'persia' ? 'pompey' : 'caesar', 'carthage'], u.name).toContain(u.people);
   expect([battle.sides!.macedon!.name, battle.sides!.persia!.name]).toEqual(['Caesarian', 'Pompeian']);
 });
 
-it('each side has a campaign of both battles, in the era of Julius Caesar', () => {
+it('each side has a campaign of all four battles, in the era of Julius Caesar', () => {
   for (const [id, side] of [['die', 'macedon'], ['best-men', 'persia']] as const) {
     const plan = planOf(id);
-    expect([plan.side, plan.of, plan.battles]).toEqual([side, 'gaul', [DYRRHACHIUM.id, PHARSALUS.id]]);
+    expect([plan.side, plan.of, plan.battles]).toEqual([side, 'gaul', WAR.map((b) => b.id)]);
   }
 });
 
@@ -48,10 +53,26 @@ it('has the fourth line behind the right wing at Pharsalus, across from all the 
   for (const id of FOURTH_LINE) expect(at(id).x).toBeLessThan(at('m_horse').x);
 });
 
-it('time is on the side of whoever has the food', () => expect([DYRRHACHIUM.turnLimitWinner, PHARSALUS.turnLimitWinner]).toEqual(['macedon', 'persia']));
+it('time is on the side of whoever sits still', () => expect(WAR.map((b) => b.turnLimitWinner)).toEqual(['macedon', 'persia', 'persia', 'persia']));
 
 it('says on the page of somebody whom they fought for', () => {
   expect(foughtFor(BATTLES, 'pompey')).toEqual(['Pompeian']);
   expect(foughtFor(BATTLES, 'labienus')).toEqual(['Roman', 'Pompeian']);
   expect(foughtFor(BATTLES, 'cicero')).toEqual([]);
+});
+
+it('has slings across from the elephants at Thapsus, and gaps in the rampart behind them', () => {
+  const s = createGame(THAPSUS, 1);
+  const at = (id: string) => s.units.find((u) => u.id === id)!;
+  for (const id of ['m_slingers1', 'm_slingers2']) expect(ELEPHANTS.some((e) => at(e).y === at(id).y), id).toBe(true);
+  expect([...Array(9)].map((_, i) => terrainAt(s, 18, 3 + i)).filter((t) => t !== 'fort')).toHaveLength(2);
+});
+
+it('has Gnaeus Pompey up on the slope at Munda, and King Bogud near his camp, whom nobody was told about', () => {
+  const s = createGame(MUNDA, 1);
+  for (const u of s.units.filter((u) => u.side === 'persia' && u.type === 'cohort' && !u.id.startsWith('p_camp'))) expect(terrainAt(s, u.x, u.y), u.name).toBe('hill');
+  const camp = MUNDA.objectives.find((o) => o.id === 'pompeyscamp')!;
+  const bogud = MUNDA.reinforcements.find((r) => r.eventId === 'bogud')!;
+  expect(bogud.turn).toBe(BOGUD);
+  for (const u of bogud.units) expect(u.y - camp.y, u.name).toBeLessThanOrEqual(5);
 });

@@ -64,7 +64,7 @@ export const SITE_WORDS: SiteWords = {
   battles: (n, first, last, [from, to]) => ({
     title: `${n} ancient battles you can play, ${first.title} to ${last.title.replace(/^The /, 'the ')} | ${NAME}`,
     description: `The ${n} battles of ${NAME}, from ${first.title} (${from}) to ${last.title.replace(/^The /, 'the ')} (${to}): what each one is, who fights it, and how it is won. Free to play in your browser.`,
-    intro: `${NAME} has ${n} battles, in the order they were fought between ${from} and ${to}, from Greece to India, Italy, Africa, Gaul and back to Greece. Two campaigns follow the wars of Alexander the Great, one with the army of Macedon and one with those who fought it, and two the war between Rome and Carthage, from the Trebia to Zama. Two more follow Caesar in Gaul, from Bibracte to Alesia, and another two his war with Pompey, at Dyrrhachium and Pharsalus. Each battle can also be fought by itself, from either side.`,
+    intro: `${NAME} has ${n} battles, in the order they were fought between ${from} and ${to}, from Greece to India, Italy, Africa, Gaul and Spain. Two campaigns follow the wars of Alexander the Great, one with the army of Macedon and one with those who fought it, and two the war between Rome and Carthage, from the Trebia to Zama. Two more follow Caesar in Gaul, from Bibracte to Alesia, and another two his war with Pompey and his friends, from Dyrrhachium to Munda. Each battle can also be fought by itself, from either side.`,
   }),
   battle: {
     onMap: (b) => `${sideIn(b, 'macedon').name} and ${sideIn(b, 'persia').name} units`,

@@ -32,7 +32,7 @@ export const PICTURES: WarPictures = {
     // no war ends here yet
     surrender: DEFEAT,
   },
-  medalOrder: ['scouts-331bc', 'granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc', 'chaeronea-338bc', 'tyre-332bc', 'zama-202bc', 'ilipa-206bc', 'cannae-216bc', 'trebia-218bc', 'trasimene-217bc', 'metaurus-207bc', 'syracuse-213bc', 'bibracte-58bc', 'sabis-57bc', 'gergovia-52bc', 'alesia-52bc', 'wintercamp-54bc', 'vosges-58bc', 'dyrrhachium-48bc', 'pharsalus-48bc'],
+  medalOrder: ['scouts-331bc', 'granicus-334bc', 'issus-333bc', 'gaugamela-331bc', 'gates-330bc', 'hydaspes-326bc', 'chaeronea-338bc', 'tyre-332bc', 'zama-202bc', 'ilipa-206bc', 'cannae-216bc', 'trebia-218bc', 'trasimene-217bc', 'metaurus-207bc', 'syracuse-213bc', 'bibracte-58bc', 'sabis-57bc', 'gergovia-52bc', 'alesia-52bc', 'wintercamp-54bc', 'vosges-58bc', 'dyrrhachium-48bc', 'pharsalus-48bc', 'thapsus-46bc', 'munda-45bc'],
   campaignMedalOrder: ['alexander', 'darius', 'war:macedon', 'war:persia', 'rome', 'carthage', 'caesar', 'gaul', 'die', 'best-men'],
 };
 

@@ -1161,6 +1161,13 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Crastinus | You will thank me today, living or dead | +15% damage dealt | – | Pharsalus |
 | Pompey the Great | Stand still | -15% damage taken | – | Pharsalus |
 | Labienus | I was at all those battles | +15% damage dealt | – | Pharsalus |
+| Caesar | Good luck | +15% damage dealt | – | Thapsus |
+| Soldier of the Fifth | Goes for the trunk | -15% damage taken | – | Thapsus |
+| Metellus Scipio | A Scipio cannot lose in Africa | -15% damage taken | – | Thapsus |
+| Caesar | Will you hand me over to boys? | +15% damage dealt | – | Munda |
+| Soldier of the Tenth | The last of the Tenth | +15% damage dealt | – | Munda |
+| Gnaeus Pompey | Nobody goes down the hill | -15% damage taken | – | Munda |
+| Labienus | Knows how he thinks | -15% damage taken | – | Munda |
 
 ## 24. The ancient battles
 
@@ -1190,6 +1197,8 @@ A battle can also be won by breaking the enemy army: it breaks when the health i
 | Alesia | Gallic | 11 | Roman | Gallic: take The Camp under the Hill or The Gate in the Plain | 20% each |
 | Dyrrhachium | Pompeian | 12 | Caesarian | Caesarian: take The old camp; Pompeian: take Marcellinus's camp | 20% each |
 | Pharsalus | Caesarian | 12 | Pompeian | Caesarian: take Pompey's camp; Pompeian: take Caesar's camp | 20% each |
+| Thapsus | Caesarian | 11 | Pompeian | Caesarian: take Scipio's camp; Pompeian: take Caesar's camp | 20% each |
+| Munda | Caesarian | 13 | Pompeian | Caesarian: take Pompey's camp; Pompeian: take Caesar's camp | 20% each |
 
 An army that wins when time runs out does not break while its objective is untouched ([chapter 10](#10-winning)). At the Trebia, at Lake Trasimene and at Bibracte some men are still to come when the battle begins, and it keeps that secret: a player alone against the computer is told only if they are the player's own.
 
@@ -1217,6 +1226,8 @@ An army that wins when time runs out does not break while its objective is untou
 | Alesia | Six Cohorts of Labienus (+1); Tenth Legion, Left (+2); Tenth Legion, Right (+2); Legion of Antony, Left (+1); Legion of Trebonius, Left (+1); Picked Men, First (+1); Picked Men, Second (+1); Lemovices (+1) | Santones (−1); Bituriges (−1); Men of the Ocean Coast (−1) |
 | Dyrrhachium | Ninth Legion, by the Sea (+1); Ninth Legion, Center (+1); Ninth Legion, Right (+1); Ninth Legion, in the Camp (+1); First Legion, Left (+1); First Legion, Right (+1); Men at the Gate (+1); Antony's Cohorts, First (+1); Antony's Cohorts, Second (+1); Antony's Cohorts, Third (+1); Caesar's Left Wing, First (+1); Caesar's Left Wing, Second (+1); Caesar's Right Wing, First (+1); Caesar's Right Wing, Second (+1); Caesar's Second Line, Left (+1); Caesar's Second Line, Right (+1) | Legion of Lentulus, Left (−1); Legion of Lentulus, Right (−1); Twin Legion, Left (−1); Twin Legion, Right (−1) |
 | Pharsalus | Ninth Legion (+2); Eighth Legion (+2); Seventh Legion (+1); Eleventh Legion (+1); Twelfth Legion (+1); Thirteenth Legion (+1); Tenth Legion, Left (+2); Tenth Legion, with Crastinus (+2); Third Line, by the River (+1); Third Line, Left Center (+1); Third Line, Center (+1); Third Line, Right Center (+1); Third Line, Right (+1); Fourth Line, First (+2); Fourth Line, Second (+2); Caesar's Horsemen (+1); Young Men among the Horses (+1); Cilician Legion (+1); Spanish Cohorts (+1); Third Legion (+1); First Legion (+1) | Legion of Lentulus, Left (−1); New Legion, First (−1); Legion of Lentulus, Right (−1); Legion from Crete (−1); New Legion, Second (−1); New Legion, Third (−1); Horsemen of Cappadocia (−1); Horsemen of Thrace (−1); Horsemen of Syria (−1) |
+| Thapsus | Tenth Legion (+2); Seventh Legion (+2); Eighth Legion (+2); Ninth Legion (+2); Fifth Legion, by the Sea (+1); Fifth Legion, by the Lagoon (+1) | Twenty-Fifth Legion (−1); Twenty-Sixth Legion (−1); Twenty-Eighth Legion (−1); Twenty-Ninth Legion (−1); First Legion of Scipio (−1); Third Legion of Scipio (−1); Fifth Legion of Scipio (−1); Sixth Legion of Scipio (−1); Men with Spades, First (−1); Men with Spades, Second (−1) |
+| Munda | Third Legion (+2); Fifth Legion (+2); Sixth Legion (+1); Seventh Legion (+1); Twenty-First Legion (+1); Thirtieth Legion (+1); Tenth Legion, First (+3); Tenth Legion, Second (+3); Second Legion (+1); Native Legion (+1); Legion of the Settlers (+1); Old Soldiers of Afranius (+1) | New Legion, First (−1); New Legion, Second (−1); New Legion, Third (−1); New Legion, Fourth (−1); New Legion, Fifth (−1); New Legion, Sixth (−1); New Legion, Seventh (−1); New Legion, Eighth (−1); New Legion, Ninth (−1) |
 
 # Napoleon's wars
 

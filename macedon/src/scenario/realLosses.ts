@@ -178,6 +178,28 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'Pollio says that most of the others who died were servants, killed in the camp.',
   },
+  'thapsus-46bc': {
+    strength: {
+      macedon: { text: 'not counted; eight legions in the line, and two at the siege (African War)', men: 38000 },
+      persia: { text: 'not counted; ten legions of Scipio and four of Juba at the start of the war (African War)', men: 55000 },
+    },
+    losses: {
+      macedon: { total: '50 missing and a few wounded (African War)' },
+      persia: { total: '10,000 killed (African War), or 50,000 (Plutarch); 64 elephants taken' },
+    },
+    note: 'Many of the dead had already given up.',
+  },
+  'munda-45bc': {
+    strength: {
+      macedon: { text: '80 cohorts and 8,000 horse (Spanish War)', men: 36000 },
+      persia: { text: '13 legions, 6,000 light troops and about as many others (Spanish War)', men: 58000 },
+    },
+    losses: {
+      macedon: { total: '1,000 killed and 500 wounded (Spanish War)' },
+      persia: { total: 'about 30,000 killed, with Labienus and Attius Varus (Spanish War)' },
+    },
+    note: 'Thirteen eagles were taken. Those who got into the town held out for some time.',
+  },
   'vosges-58bc': {
     strength: {
       macedon: { text: 'six legions and their allies, not counted; perhaps 30,000', men: 32000 },

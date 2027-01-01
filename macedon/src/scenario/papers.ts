@@ -552,6 +552,74 @@ export const PAPERS: Record<string, BattlePapers> = {
       persia: { file: 'pompey-victory', caption: 'Legionaries with their eagle. Only the shields show whose they are. Drawn for this game.' },
     },
   },
+  'thapsus-46bc': {
+    place: 'Thapsus, in Africa',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Thapsus',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Scipio Loses in Africa',
+        deck: 'Old saying to be looked into.',
+        text: 'Caesar has beaten Scipio near Thapsus before his camp had gates. The battle was begun by a trumpeter, and Caesar would like a word with him. Sixty-four elephants have changed hands. The other Scipio, who was riding in front for luck, has asked whether he can go home now.',
+      },
+      persia: {
+        headline: 'Scipio Wins in Africa',
+        deck: 'Third of the name to do so.',
+        text: 'Scipio has beaten Caesar near Thapsus, with a camp that was only half built. He says that it is in the family. King Juba says that it was the elephants, and that they were his, and so is the purple cloak. Cato has sent a letter from Utica, in which he tells them not to do it again.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Camp Finished',
+        deck: 'Gates in by sunset.',
+        text: 'Scipio has held his camp beside the lagoon all day, and has now put in the gates. Caesar is shut in between the sea, a lagoon, and a town that is not his. Scipio has asked for it to be remembered who said that this could not go wrong.',
+      },
+    },
+    history: {
+      headline: 'Caesar Wins at Thapsus',
+      deck: 'The elephants went the wrong way.',
+      text: 'In April 46 BC Caesar besieged Thapsus, a town on the coast of what is now Tunisia, to make the friends of Pompey fight. Metellus Scipio marched around a lagoon by night to shut him in, and was still building his camp when Caesar came. His elephants stood on both wings. The slings and arrows drove them back into their own line and the open gates, and the soldiers of Caesar, who had attacked before he told them to, went in after them. King Juba of Numidia watched it and fled. The camps of all three generals were taken that day.',
+      losses: 'The book on the African War counts fifty of Caesar\'s men missing and ten thousand of the others dead. Many of those had laid down their arms and were killed all the same, while Caesar called to his soldiers to stop. Cato killed himself at Utica a few days later. Scipio, Juba and Afranius were all dead within weeks.',
+    },
+    pictures: {
+      macedon: { file: 'caesar-victory', caption: 'Legionaries with their eagle, ten years earlier. Drawn for this game.' },
+      persia: { file: 'pompey-victory', caption: 'Legionaries with their eagle. Only the shields show whose they are. Drawn for this game.' },
+    },
+  },
+  'munda-45bc': {
+    place: 'Munda, in Spain',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Munda',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Caesar Wins the Last One',
+        deck: 'Ran up the hill himself.',
+        text: 'Caesar has beaten the sons of Pompey at Munda, uphill. At one time he took a shield and went on alone, and his officers had to follow him, for shame. King Bogud of Mauretania had the idea of riding around to the camp. He had not told anybody. There is nobody left to fight.',
+      },
+      persia: {
+        headline: 'Caesar Stopped at Munda',
+        deck: 'Boys, he called them.',
+        text: 'The son of Pompey the Great has beaten Caesar at Munda, from the top of a hill, as his father would have liked. Caesar had asked his soldiers whether they meant to hand him over to boys. Gnaeus Pompey is about thirty. Labienus says that he always knew it, and this time he did.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Nobody Comes Down the Hill',
+        deck: 'Caesar still at the bottom of it.',
+        text: 'The army of Gnaeus Pompey has stood on its slope before Munda all day, and is standing there tonight. Caesar sent his legions through a bog and up at it, more than once. His soldiers had been told that this would be the last battle. They have asked which one he meant.',
+      },
+    },
+    history: {
+      headline: 'Caesar Wins at Munda',
+      deck: 'The last battle of the war, and the closest.',
+      text: 'On March 17, 45 BC, the sons of Pompey stood with thirteen legions on a slope in front of Munda, in the south of Spain. Caesar had eight legions and more horsemen, and had to come uphill. For most of the day nobody gave way, and Caesar himself went into the front rank to hold his men. The Tenth, on his right, pushed hard. Then, as Dio tells it, King Bogud rode for the camp of Pompey, Labienus turned back to stop him, and the line took that for a flight, and broke. The Spanish War gives the credit to the Tenth and the horsemen, and leaves the king out.',
+      losses: 'Some thirty thousand of the army of Pompey were killed, and Labienus with them, and a thousand of Caesar\'s. He had often fought for victory, he said afterward, but now for the first time for his life. Gnaeus Pompey was caught and killed some weeks later. Caesar himself was murdered in Rome on March 15 of the next year.',
+    },
+    pictures: {
+      macedon: { file: 'caesar-victory', caption: 'Legionaries with their eagle, ten years earlier. Drawn for this game.' },
+      persia: { file: 'pompey-victory', caption: 'Legionaries with their eagle. Only the shields show whose they are. Drawn for this game.' },
+    },
+  },
   'vosges-58bc': {
     place: 'Below the Vosges, in Alsace',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Vosges_(58_BC)',
