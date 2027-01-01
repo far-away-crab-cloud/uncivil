@@ -36,7 +36,7 @@ export function placeToHelp(state: GameState, u: Unit): Objective | null {
   const foes = state.units.filter((e) => e.side !== u.side && fights(e) && !e.routed);
   const sent = new Set<Unit>();
   for (const place of places) {
-    if (!foes.some((e) => UNIT_STATS[e.type].canCapture && manhattan(e, place) <= HELP_ALARM)) continue;
+    if (!foes.some((e) => (place.unit || UNIT_STATS[e.type].canCapture) && manhattan(e, place) <= HELP_ALARM)) continue;
     const able = state.units.filter((v) => v.side === u.side && !sent.has(v) && manhattan(v, place) <= HELP_REACH && canHelp(state, v) && !mindsHisOwn(v, place, foes));
     if (!able.includes(u)) continue;
     const near = (v: Unit) => manhattan(v, place);

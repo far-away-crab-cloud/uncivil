@@ -181,8 +181,9 @@ const battles = (): string =>
       const name = (s: Side) => sideIn(b, s).name;
       const goals: string[] = [];
       for (const side of ['macedon', 'persia'] as const) {
-        const takes = b.objectives.filter((o) => o.capturedBy === side && o.owner !== side).map((o) => `${o.name}${o.whole ? ` (${o.whole} points)` : ''}`);
+        const takes = b.objectives.filter((o) => o.capturedBy === side && o.owner !== side && !o.unit).map((o) => `${o.name}${o.whole ? ` (${o.whole} points)` : ''}`);
         if (takes.length) goals.push(`${name(side)}: ${b.needsAll?.includes(side) ? `hold ${takes.join(' and ')}` : `take ${takes.join(' or ')}`}`);
+        for (const o of b.objectives) if (o.unit && o.capturedBy === side) goals.push(`${name(side)}: beat ${o.name}`);
         const heart = b.heart?.[side];
         if (heart) goals.push(`${name(side)}: do not lose ${[...b.units, ...b.reinforcements.flatMap((r) => r.units)].find((u) => u.id === (typeof heart === 'string' ? heart : heart.unit))!.name}`);
       }

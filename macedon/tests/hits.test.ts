@@ -134,7 +134,7 @@ describe('base damage, armor and toughness', () => {
     const types = (sc: Scenario) => new Set(sc.units.map((u) => u.type));
     expect([types(HYDASPES).has('bowchariot'), types(HYDASPES).has('chariot')]).toEqual([true, false]);
     expect([types(battleBefore(HYDASPES, 52)).has('bowchariot'), types(battleBefore(HYDASPES, 52)).has('chariot')]).toEqual([false, true]);
-    expect(battleBefore(HYDASPES, 53)).toBe(HYDASPES);
+    expect(battleBefore(HYDASPES, 71)).toBe(HYDASPES);
     expect(kindRow('bowchariot')).toMatchObject({ both: 'Y', hit: { ranged: '14 (2)' } });
   });
 

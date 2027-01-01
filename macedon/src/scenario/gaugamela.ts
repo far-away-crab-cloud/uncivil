@@ -27,7 +27,7 @@
 // Main sources: Arrian, Anabasis 3.8 to 3.15; Plutarch, Alexander 31 to 33; Curtius 4.12 to 4.16; Diodorus 17.56 to 17.61;
 // E. W. Marsden, The Campaign of Gaugamela (1964).
 //
-// Map legend:  .=leveled plain  h=low hills  ~=Bumodus  F=ford  t=Gaugamela  k=iron spikes  *=Macedonian camp, Darius's chariot
+// Map legend:  .=leveled plain  h=low hills  ~=Bumodus  F=ford  t=Gaugamela  k=iron spikes  *=Macedonian camp
 
 import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 
@@ -54,7 +54,7 @@ export const GAUGAMELA: Scenario = {
     '......................',
     'h.....................',
     'h.....................',
-    '.*.............*......',
+    '.*....................',
     'h.....................',
     'h.....................',
     '......................',
@@ -65,7 +65,6 @@ export const GAUGAMELA: Scenario = {
   ],
   labels: [
     { text: 'Macedonian camp', aka: ['the camp', 'our camp', 'his camp'], x: 1, y: 6.6 },
-    { text: "Darius's chariot", aka: ["the Great King's chariot", "the King's chariot", 'the chariot of Darius', 'his chariot'], x: 15, y: 6.6 },
     { text: 'Gaugamela', aka: ['the village'], x: 19.5, y: 1.9, area: [[19, 1, 20, 1]] },
     { text: 'Bumodus', aka: ['the stream'], x: 17, y: 0.2, area: [[14, 0, 21, 0]] },
     { text: 'Iron spikes', aka: ['the spikes'], x: 8.5, y: 12.6, area: [[8, 13, 9, 14, 'k']] },
@@ -81,7 +80,7 @@ export const GAUGAMELA: Scenario = {
   turnLimitWinner: 'persia',
   routThreshold: { macedon: 0.2, persia: 0.2 },
   objectives: [
-    { id: 'chariot', name: "Darius's chariot", x: 15, y: 7, owner: 'persia', capturedBy: 'macedon' },
+    { id: 'darius', name: 'Darius', unit: 'p_kinsmen', x: 15, y: 7, owner: 'persia', capturedBy: 'macedon' },
     { id: 'camp', name: 'Macedonian camp', x: 1, y: 7, owner: 'macedon', capturedBy: 'persia' },
   ],
   heart: {
@@ -132,7 +131,7 @@ export const GAUGAMELA: Scenario = {
     { id: 'p_chariots1', side: 'persia', type: 'chariot', name: 'Scythed Chariots, Left', leader: 'Drivers of the left wing', x: 10, y: 11 },
     { id: 'p_chariots2', side: 'persia', type: 'chariot', name: 'Scythed Chariots, Left Center', leader: 'Drivers of the left wing', x: 10, y: 10 },
     // ---- the center, under the Great King ----
-    { id: 'p_kinsmen', side: 'persia', type: 'hero', name: "King's Kinsmen", leader: 'Darius, the Great King', x: 15, y: 7, order: stay(0) },
+    { id: 'p_kinsmen', side: 'persia', type: 'hero', name: "King's Kinsmen", leader: 'Darius, the Great King', x: 15, y: 7, order: stay(1) },
     { id: 'p_apple', side: 'persia', type: 'guard', name: 'Apple Bearers', leader: 'Officers of the royal guard', x: 13, y: 7, under: 'the spear butts of the royal guard are golden apples', order: guard(14, 7, 1) },
     { id: 'p_greeks1', side: 'persia', type: 'hoplite', name: 'Greek Mercenaries, Right', leader: 'Patron of Phocis', x: 13, y: 6, order: guard(13, 6, 1) },
     { id: 'p_greeks2', side: 'persia', type: 'hoplite', name: 'Greek Mercenaries, Left', leader: 'Glaucus of Aetolia', x: 13, y: 8, order: guard(13, 8, 1) },
@@ -165,7 +164,7 @@ export const GAUGAMELA: Scenario = {
     { id: 'nicanor', name: 'Nicanor', title: 'Commander of the Hypaspists', side: 'macedon', face: 'nicanor', units: ['m_hypaspists'] },
     { id: 'craterus', name: 'Craterus', title: 'Commander of the left of the phalanx', side: 'macedon', face: 'craterus', units: ['m_craterus', 'm_simmias', 'm_polyperchon'] },
     { id: 'coenus', name: 'Coenus', title: 'Commander of a brigade of the phalanx', side: 'macedon', face: 'coenus', units: ['m_coenus', 'm_perdiccas', 'm_meleager'] },
-    { id: 'darius', name: 'Darius', title: 'Great King of Persia', side: 'persia', face: 'darius', units: ['p_kinsmen', 'p_apple'], inPerson: true, at: "Darius's chariot" },
+    { id: 'darius', name: 'Darius', title: 'Great King of Persia', side: 'persia', face: 'darius', units: ['p_kinsmen', 'p_apple'], inPerson: true },
     { id: 'bessus', name: 'Bessus', title: 'Satrap of Bactria, commanding the left wing', side: 'persia', face: 'bessus', units: ['p_bactrians', 'p_vanguard', 'p_scythians', 'p_dahae', 'p_arachosians'], bonus: { kind: 'attack', name: 'The best cavalry of the empire' } },
     { id: 'mazaeus', name: 'Mazaeus', title: 'Satrap of Syria, commanding the right wing', side: 'persia', face: 'mazaeus', units: ['p_syrians', 'p_medes', 'p_armenians', 'p_cappadocians', 'p_parthians', 'p_hyrcanians'], bonus: { kind: 'attack', name: 'Knows this ground' } },
     { id: 'patron', name: 'Patron', title: 'of Phocis, commander of the Greek mercenaries', side: 'persia', face: 'patron', units: ['p_greeks1', 'p_greeks2'] },
@@ -188,7 +187,7 @@ export const GAUGAMELA: Scenario = {
       'Horses are afraid of elephants: your cavalry has 2 less Nerve beside the Indian Elephants. Send men on foot at them.',
       'There are iron spikes in the ground at the bottom of the map, in front of the Persian left wing. Horses cannot cross them.',
       "The Great King is in his chariot behind the middle of his line, with the King's Kinsmen. Parmenion holds your left wing at the top of the map, and will be outnumbered there. He needs to last until you are through.",
-      "VICTORY: If the King's Kinsmen are destroyed or routed, the Great King flees and you have won at once. You also win if your infantry captures Darius's chariot (it takes two or more turns), or if you reduce the Persian army below 20% of its strength.",
+      "VICTORY: If the King's Kinsmen are destroyed or routed, the Great King flees and you have won at once: they are your objective, and it moves when they do. You also win if you reduce the Persian army below 20% of its strength.",
       'DEFEAT: If the Persians capture the Macedonian camp at the left edge of the map, or if your army falls below 20% of its strength, or if the Great King is still in his chariot at the end of turn 14, then you will lose.',
     ],
     persia: [
@@ -199,7 +198,7 @@ export const GAUGAMELA: Scenario = {
       'Macedonian horses are afraid of your Indian Elephants: his cavalry has 2 less Nerve beside them. If the elephants are routed, they run through your own units beside them.',
       "You are in your chariot behind the middle of your line, with the King's Kinsmen. Alexander will come for you himself, with the Royal Squadron and the Companions.",
       'VICTORY: If you capture the Macedonian camp at the left edge of the map with infantry (it takes two or more turns), or if you reduce the Macedonian army below 20% of its strength, or if you are still in your chariot at the end of turn 14, then you have won.',
-      "DEFEAT: If the King's Kinsmen are destroyed or routed, or if Macedonian infantry captures Darius's chariot, or if your army falls below 20% of its strength, then you will lose.",
+      "DEFEAT: If the King's Kinsmen are destroyed or routed, or if your army falls below 20% of its strength, then you will lose.",
     ],
   },
 
@@ -220,7 +219,7 @@ export const GAUGAMELA: Scenario = {
       trigger: 'turnStart',
       when: (s) => s.active === 'persia' && s.turn === 1,
       lines: [
-        { speaker: 'darius', text: 'Bessus, Mazaeus: he has fewer men than we have, and he is coming all the same. Go around both ends of his line. I will be here, in my chariot, where everybody can see me.', to: 'bessus', places: ["Darius's chariot"] },
+        { speaker: 'darius', text: 'Bessus, Mazaeus: he has fewer men than we have, and he is coming all the same. Go around both ends of his line. I will be here, in my chariot, where everybody can see me.', to: 'bessus', units: ['p_kinsmen'] },
         { speaker: 'bessus', text: 'Great King, my Bactrians have ridden two months to be here. They would like it to have been for something.', to: 'darius', units: ['p_bactrians'] },
       ],
     },
@@ -254,7 +253,7 @@ export const GAUGAMELA: Scenario = {
       trigger: 'afterAction',
       when: (s) => { const k = at(s, 'p_kinsmen'); return !!k && s.units.some((u) => u.side === 'macedon' && !u.routed && Math.abs(u.x - k.x) + Math.abs(u.y - k.y) <= 2); },
       lines: [
-        { speaker: 'patron', text: 'Great King, the Macedonians are two tiles from your chariot. My Greeks are still here. I cannot say the same for everybody.', to: 'darius', places: ["Darius's chariot"] },
+        { speaker: 'patron', text: 'Great King, the Macedonians are two tiles from your chariot. My Greeks are still here. I cannot say the same for everybody.', to: 'darius', units: ['p_kinsmen'] },
         { speaker: 'darius', text: 'Patron, a Great King does not leave his army. I have been told so by a great many people, all of whom are behind me.', to: 'patron' },
       ],
     },
@@ -264,7 +263,7 @@ export const GAUGAMELA: Scenario = {
       when: (s) => left(s, 'macedon') < 0.5,
       lines: [
         { speaker: 'cleitus', text: 'King Alexander, half of the army is down, and the other half is three months from home in every direction.', to: 'alexander' },
-        { speaker: 'alexander', text: 'Then there is only one direction left, Cleitus, and the Great King is standing in it.', to: 'cleitus', places: ["Darius's chariot"] },
+        { speaker: 'alexander', text: 'Then there is only one direction left, Cleitus, and the Great King is standing in it.', to: 'cleitus', units: ['p_kinsmen'] },
       ],
     },
     {
@@ -272,7 +271,7 @@ export const GAUGAMELA: Scenario = {
       trigger: 'afterAction',
       when: (s) => left(s, 'persia') < 0.5,
       lines: [
-        { speaker: 'mazaeus', text: 'Great King, half of the army is gone. The half that is left is watching your chariot, to see which way it is facing.', to: 'darius', places: ["Darius's chariot"] },
+        { speaker: 'mazaeus', text: 'Great King, half of the army is gone. The half that is left is watching your chariot, to see which way it is facing.', to: 'darius', units: ['p_kinsmen'] },
       ],
     },
   ],

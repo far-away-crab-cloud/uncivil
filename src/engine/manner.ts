@@ -47,12 +47,12 @@ export const TRAITS: Record<keyof Manner, TraitOf> = {
   sees: { name: 'Judgment', tip: 'How well he sees through tricks and traps. At 5 none deceives him.', levels: [0, 0.3, 0.6, 0.8, 1] },
   timing: { name: 'Timing', tip: 'How well he waits for the right moment to strike, and then goes at once instead of waiting past it.', levels: [0, 0.25, 0.5, 0.75, 1] },
   courage: { name: 'Courage', tip: 'How much danger he accepts for himself when he leads an attack. It counts in battles where he has a unit of his own on the map.', levels: [2, 1.5, 1, 0.75, 0.5] },
-  tenacity: { name: 'Tenacity', tip: 'How well he holds when the enemy gets close to him in person. At 1 he soon pulls back, and those beside him with him; at 5 he never does. It counts in battles where he has a unit of his own on the map.', levels: [0.8, 1.2, 2, 3, Infinity] },
+  tenacity: { name: 'Tenacity', tip: 'How well he holds when the enemy gets close to him in person. At 1 he soon pulls back, and those beside him with him; at 5 he never does, unless losing his unit loses the battle: then he minds the danger less than others do. It counts in battles where he has a unit of his own on the map.', levels: [0.8, 1.2, 2, 3, Infinity] },
   odds: { name: 'Caution', tip: 'How much stronger than the enemy he wants to be before he attacks. At 1 he attacks an equal, at 5 he wants two to one.', levels: [1, 1.2, 1.5, 1.7, 2] },
   patience: { name: 'Patience', tip: 'How long he waits for all of his units to come up before he attacks.', levels: [0, 1, 2, 3, 4] },
   losses: { name: 'Stubbornness', tip: 'How much he sticks to his plan: how many losses he takes before he calls off an attack, and how much better another strategy has to look before he changes to it.', levels: [0.3, 0.4, 0.5, 0.7, 1] },
   reserve: { name: 'Reserve', tip: 'How much he keeps in hand instead of staking everything at once: the part of his army that he holds back when he attacks. At 1 everybody goes in.', levels: [0, 0.1, 0.2, 0.25, 0.33] },
-  confidence: { name: 'Overconfidence', tip: 'How much he relies on having the bigger army. It makes him attack too soon, and send cavalry after a decoy.', levels: [0, 0.25, 0.5, 0.8, 1] },
+  confidence: { name: 'Overconfidence', tip: 'How much he relies on having the bigger army. It makes him attack too soon, send cavalry after a decoy, and leave his post to fight in person.', levels: [0, 0.25, 0.5, 0.8, 1] },
 };
 export const TRAIT_IDS = Object.keys(TRAITS) as (keyof Manner)[];
 

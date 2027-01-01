@@ -2,8 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
-import { nextAIAction, settleDesign } from '../src/engine/ai';
-import { calledTo, comingFor, HELP, mannerOf } from '../src/engine/commander';
+import { nextAIAction, planUnit, settleDesign } from '../src/engine/ai';
+import { calledTo, comingFor, HELP, mannerOf, PRECIOUS, preciousWay } from '../src/engine/commander';
 import { DRAWS_BACK, drawsBack } from '../src/engine/tenacity';
 import { mannerFor, TRAIT_IDS, TRAITS, USUAL } from '../src/engine/manner';
 import { packState, unpackState } from '../src/engine/keep';
@@ -53,6 +53,24 @@ describe("The computer's commander", () => {
     const main = (whole?: number) => design(field(open(23, 12), [...['x', 'y', 'z'].map((id, i) => u(id, US, 11, i)), ...back], { turnLimit: 16, objectives: places(whole) })).main;
     expect(main(300)).toBe('b');
     expect(main()).toBe('a');
+  });
+
+  it('holds the place that wins the battle once it is taken, and sends nobody to another', () => {
+    const s = battle(24, [...[1, 2, 3, 4].map((y) => u(`a${y}`, US, 10, y)), u('by', US, 9, 2), ...[1, 2, 3].map((y) => u(`e${y}`, THEM, 14, y))], { objectives: [goal('hill', 10, 2), goal('depot', 20, 3)] });
+    nextAIAction(s);
+    Object.assign(s.objectives[0], { owner: US, capturePoints: 0 });
+    const { main, tasks } = design(s);
+    expect(main).toBe('hill');
+    expect(Object.values(tasks)).toEqual(Object.values(tasks).map(() => ({ place: 'hill', as: 'keep' })));
+    expect(orderLine(s, US, s.designs![US]!)).toContain('hold hill, which wins the battle');
+    // and it is not worked out anew with every move
+    const known = s.designs![US];
+    nextAIAction(s);
+    expect(s.designs![US]).toBe(known);
+    // where it needs both, it goes on for the other
+    const both = battle(24, [1, 2, 3, 4].map((y) => u(`a${y}`, US, 10, y)), { objectives: [{ ...goal('hill', 10, 2), owner: THEM }, goal('depot', 20, 3)], needsAll: [US] });
+    Object.assign(both.objectives[0], { owner: US, capturePoints: 0 });
+    expect(design(both).main).toBe('depot');
   });
 
   const strung = () =>
@@ -332,6 +350,29 @@ describe('What a commander is like', () => {
       expect(x, id).toBeLessThan(was.x);
     }
     expect(tasks.far.as).not.toBe('back');
+  });
+
+  it('has one whose loss loses the battle leave his post to fight only if he is sure of himself and nearly nobody can hit him there', () => {
+    const sure = (is: (n: number) => boolean) => Object.keys(MANNERS).find((id) => is(mannerFor(id).confidence));
+    const led = (id: string | undefined, foes: UnitSpec[]) => {
+      const friends = [4, 5, 6, 7, 8].map((y) => u(`f${y}`, US, 1, y));
+      const s = field(open(24, 10), [{ ...u('own', US, 8, 2), order: { kind: 'hold', radius: 0 } }, ...friends, ...foes], { turnLimit: 16, heart: { [US]: { unit: 'own', lost: 'lost' } }, ...(id ? { chief: { [US]: id } } : {}) });
+      return { s, way: preciousWay(s, US), plan: planUnit(s, s.units.find((v) => v.id === 'own')!) };
+    };
+    const weak = () => [{ ...u('weak', THEM, 11, 2), hp: 10 }];
+    const many = () => [...weak(), ...[1, 2, 3].map((y) => u(`e${y}`, THEM, 13, y))];
+    for (const id of [undefined, ...Object.keys(MANNERS)]) {
+      const { strays, minds } = led(id, weak()).way;
+      expect(strays, id).toBeLessThanOrEqual(PRECIOUS.strays);
+      expect(minds, id).toBeGreaterThanOrEqual(PRECIOUS.minds[0]);
+      const { plan } = led(id, many());
+      if (plan.then === 'attack') expect(manhattan(plan.to, { x: 8, y: 2 }), id).toBe(0);
+    }
+    const [bold, modest] = [sure((n) => n === 1), sure((n) => n === 0)];
+    if (bold) expect(led(bold, weak()).way.strays).toBe(PRECIOUS.strays);
+    if (modest) expect(led(modest, weak()).way.strays).toBe(0);
+    // however sure of himself he is, not while the enemy is the stronger
+    if (bold) expect(led(bold, [...many(), ...[4, 5, 6, 7, 8].map((y) => u(`g${y}`, THEM, 20, y))]).way.strays).toBe(0);
   });
 
   it('is told in STRATEGIES.md, by the names on the pages', () => {

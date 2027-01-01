@@ -19,8 +19,9 @@ export const atStart = (name: string): string => name.charAt(0).toUpperCase() + 
  * their units is on it, so the first enemy that walks onto it begins to take it. `enemy`: one stands on it now, and the player has to drive
  * it off. `driven`: its holder was driven off it this turn, and nobody takes it before the turn ends.
  */
-export function objectiveStatus(o: { owner: Side; capturedBy: Side; capturePoints: number; whole?: number; driven?: boolean }, empty: boolean, enemy = false): string {
+export function objectiveStatus(o: { owner: Side; capturedBy: Side; capturePoints: number; whole?: number; unit?: string; driven?: boolean }, empty: boolean, enemy = false): string {
   if (o.owner === o.capturedBy) return 'TAKEN';
+  if (o.unit) return `${o.capturePoints}/${wholeOf(o)} health`;
   if (enemy) return `enemy on it ${o.capturePoints}/${wholeOf(o)}`;
   if (o.driven) return 'safe this turn';
   if (o.capturePoints < wholeOf(o)) return `capture ${o.capturePoints}/${wholeOf(o)}`;
@@ -31,6 +32,17 @@ export function objectiveStatus(o: { owner: Side; capturedBy: Side; capturePoint
 export function objectiveNote(state: GameState, o: Objective): string {
   const sc = state.scenario;
   const [side, whole] = [o.capturedBy, wholeOf(o)];
+  const kept = shielded(state, o.owner) ? shieldingAtStart(sc, o.owner) : [];
+  if (o.unit) {
+    const unit = sc.units.find((u) => u.id === o.unit);
+    const army = `The ${sideIn(sc, o.owner).name} army`;
+    return [
+      `${atStart(o.name)}: ${o.capturePoints} of ${whole} health.`,
+      `This objective is a unit, ${unit?.name ?? o.name}, and goes where it goes.`,
+      `${TheyIn(sc, side)} ${oneOrManyIn(sc, side, 'wins', 'win')} by destroying it${sc.heart?.[o.owner]?.routs ? ' or making it run' : ''}.`,
+      ...(kept.some((q) => q.id === o.id) ? [`${army} cannot break until ${kept.length > 1 ? 'an objective is attacked' : 'it loses health'}.`] : []),
+    ].join('\n');
+  }
   const out = [`${atStart(o.name)}: ${o.capturePoints} of ${whole} capture points.`];
   if (o.owner === side) return [...out, hasFallen(state, o) ? `${TheyIn(sc, side)} ${oneOrManyIn(sc, side, 'has', 'have')} taken it.` : `${TheyIn(sc, side)} ${oneOrManyIn(sc, side, 'holds', 'hold')} it.`].join('\n');
   const turns = Math.ceil(o.capturePoints / 100);
@@ -39,7 +51,6 @@ export function objectiveNote(state: GameState, o: Objective): string {
   const others = state.objectives.filter((q) => q !== o && q.capturedBy === side);
   if (others.length && sc.needsAll?.includes(side)) out.push(`${TheyIn(sc, side)} ${oneOrManyIn(sc, side, 'needs', 'need')} ${namesOf(others)} as well to win.`);
   else out.push(`${TheyIn(sc, side)} ${oneOrManyIn(sc, side, 'wins', 'win')} by capturing it${others.length ? ', without any other' : ''}.`);
-  const kept = shielded(state, o.owner) ? shieldingAtStart(sc, o.owner) : [];
   if (kept.some((q) => q.id === o.id)) out.push(`The ${sideIn(sc, o.owner).name} army cannot break until somebody begins to take ${kept.length > 1 ? 'an objective' : 'it'}.`);
   return out.join('\n');
 }

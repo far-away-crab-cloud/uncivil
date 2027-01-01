@@ -43,7 +43,7 @@
 // Main sources: Arrian, Anabasis 5.8 to 5.19; Curtius 8.13 to 8.14; Diodorus 17.87 to 17.89; Plutarch, Alexander 60 to 62;
 // A. B. Bosworth, A Historical Commentary on Arrian's History of Alexander, volume 2 (1995).
 //
-// Map legend:  .=plain  f=woods  u=soft ground  w=the Hydaspes  F=the ford by the camps  t=Porus's camp  *=Porus's standard
+// Map legend:  .=plain  f=woods  u=soft ground  w=the Hydaspes  F=the ford by the camps  t=Porus's camp
 
 import type { AIOrder, GameState, Scenario, Side } from '@core/engine/types';
 
@@ -72,7 +72,7 @@ export const HYDASPES: Scenario = {
     '.........u............',
     '......................',
     '..........uu..........',
-    '................*.....',
+    '......................',
     '.........u............',
     '......................',
     '..........u........tt.',
@@ -94,7 +94,7 @@ export const HYDASPES: Scenario = {
   clock: { from: 9, each: 0.5 },
   turnLimitWinner: 'persia',
   routThreshold: { macedon: 0.2, persia: 0.2 },
-  objectives: [{ id: 'standard', name: "Porus's standard", x: 16, y: 5, owner: 'persia', capturedBy: 'macedon' }],
+  objectives: [{ id: 'porus', name: 'Porus', unit: 'p_porus', x: 16, y: 5, owner: 'persia', capturedBy: 'macedon' }],
   heart: {
     persia: { unit: 'p_porus', lost: 'Porus has been hit in the right shoulder, the one place his armor left bare, and his elephant has turned away at last. The Indians who are still standing have seen it.' },
   },
@@ -180,7 +180,7 @@ export const HYDASPES: Scenario = {
       'The elephants are for your foot. A brigade of the phalanx takes 30% less damage from an enemy in the tile in front of it. An elephant that is hit hard may rout, and a routed elephant runs through its own side\'s units beside it.',
       'It rained all night. On soft ground a unit moves slowly, and chariots cannot cross it at all. The whole bank of the river is soft.',
       'General Craterus is in the camp across the river with the rest of the army. He comes over the ford on turn 6, at the bottom right of the map, behind the Indian line.',
-      "VICTORY: If Porus's Elephant is destroyed, the Indians give up and you have won at once. You also win if your infantry captures Porus's standard (it takes two or more turns), or if you reduce the Indian army below 20% of its strength.",
+      "VICTORY: If Porus's Elephant is destroyed, the Indians give up and you have won at once: it is your objective, and it may move. You also win if you reduce the Indian army below 20% of its strength.",
       'DEFEAT: If your army falls below 20% of its strength, or if King Porus is still fighting at the end of turn 10, then you will lose.',
     ],
     persia: [
@@ -190,7 +190,7 @@ export const HYDASPES: Scenario = {
       'It rained all night. Your chariots cannot cross soft ground at all. They carry archers: ride up to 2 tiles from his men, shoot, and stay away from his spears.',
       'The rest of his army is in the camp across the river, under Craterus. It comes over the ford on turn 6, at the bottom right of the map, behind your line. The elephants you left on the bank are there to meet it.',
       "You are on your elephant behind the middle of the line. VICTORY: If you are still fighting at the end of turn 10, or if you reduce the Macedonian army below 20% of its strength, then you have won.",
-      "DEFEAT: If Porus's Elephant is destroyed, your army gives up, and you have lost at once. You also lose if Macedonian infantry captures your standard, or if your army falls below 20% of its strength.",
+      "DEFEAT: If Porus's Elephant is destroyed, your army gives up, and you have lost at once. You also lose if your army falls below 20% of its strength.",
     ],
   },
 
@@ -246,7 +246,7 @@ export const HYDASPES: Scenario = {
       trigger: 'afterAction',
       when: (s) => { const p = at(s, 'p_porus'); return !!p && s.units.some((u) => u.side === 'macedon' && !u.routed && Math.abs(u.x - p.x) + Math.abs(u.y - p.y) <= 2); },
       lines: [
-        { speaker: 'narrator', text: 'King Porus is a very tall man on a very tall elephant, and can be seen from all over the field. He is throwing javelins from its back. His wings have gone, and he has not looked round to see.', places: ["Porus's standard"] },
+        { speaker: 'narrator', text: 'King Porus is a very tall man on a very tall elephant, and can be seen from all over the field. He is throwing javelins from its back. His wings have gone, and he has not looked round to see.', units: ['p_porus'] },
       ],
     },
     {

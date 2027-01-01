@@ -11,7 +11,7 @@ import { crabTarget, performAction, type UnitAction } from './actions';
 import { isShooter, throwsLeft } from './hits';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
 import { wholeOf, TERRAIN, UNIT_STATS } from './data';
-import { AROUND, calledTo, designOf, firesAt, holderAt, inLine, taskOf } from './commander';
+import { AROUND, calledTo, designOf, firesAt, holderAt, inLine, PRECIOUS, preciousWay, taskOf } from './commander';
 import { breachWide, getsDownOn, HELP_ROOM, placeToHelp, relieveTheWorn, threatened } from './posts';
 export { DARES, DARES_TOGETHER, HELP_ALARM, HELP_REACH, HELP_ROOM, POST_ALARM, setHelpReach, threatened } from './posts';
 import { bends } from './strategies';
@@ -346,7 +346,7 @@ function goalsFor(state: GameState, u: Unit, order: AIOrder, main?: Objective): 
   const enemies = enemiesOf(state, u.side);
   if (getsDown(state, u)) {
     // riders make for one that nobody is guarding, to get down there
-    const open = objs.filter((o) => !state.units.some((v) => (v.side === u.side ? v !== u && UNIT_STATS[v.type].canCapture : fights(v)) && manhattan(v, o) <= 2));
+    const open = objs.filter((o) => !o.unit && !state.units.some((v) => (v.side === u.side ? v !== u && UNIT_STATS[v.type].canCapture : fights(v)) && manhattan(v, o) <= 2));
     if (open.length) return open.map((o) => ({ x: o.x, y: o.y }));
   }
   // in a siege the ships that fight go for the enemy's ships first: those keep the harbors shut, and sink the rams
@@ -702,7 +702,7 @@ function changeHorses(state: GameState, u: Unit): UnitAction | null {
   if (!hasRule(state, 'dismount') || (!UNIT_STATS[u.type].afoot && !UNIT_STATS[u.type].mounted)) return null;
   const enemies = enemiesOf(state, u.side).filter(fights);
   const near = (p: Point) => enemies.reduce((m, e) => Math.min(m, manhattan(e, p)), 99);
-  const wanted = state.objectives.filter((o) => o.owner !== u.side && o.capturedBy === u.side);
+  const wanted = state.objectives.filter((o) => !o.unit && o.owner !== u.side && o.capturedBy === u.side);
   if (UNIT_STATS[u.type].mounted) {
     const mine = objectiveAt(state, u.x, u.y);
     const busy = near(u) <= 2 || wanted.some((o) => manhattan(o, u) <= UNIT_STATS[u.type].move) || (!!mine && near(u) <= 6);
@@ -859,6 +859,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   const anchor: Point | null = order.kind === 'hold' ? u.home : order.kind === 'defend' ? { x: order.x, y: order.y } : null;
   const radius = 'radius' in order ? order.radius : 0;
   const enemies = enemiesOf(state, u.side);
+  const precious = !state.asOrdered && isVital(state, u) ? preciousWay(state, u.side) : null;
   const engaged = anchor ? enemies.some((e) => manhattan(e, anchor) <= radius + 2) : true;
 
   // under the Ammunition rule, one that is running out wants to be beside a wagon when its next turn starts
@@ -978,7 +979,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     if (pack.length) pos -= Math.max(0, Math.min(...pack.map((v) => manhattan(v, tile))) - FLANK.apart) * FLANK.straying;
     if (leads && !overdue) pos -= leaderAt(state, u, tile);
     // the unit its army cannot fight on without keeps out of what could be done to it next turn
-    if (isVital(state, u)) pos -= threatAt(state, u, tile) * HEART * (1 - stars / 4);
+    if (isVital(state, u)) pos -= threatAt(state, u, tile) * HEART * (precious?.minds ?? 1) * (1 - stars / 4);
 
     // Defenders: sit on threatened objectives so they cannot be captured.
     const obj = objectiveAt(state, tile.x, tile.y);
@@ -996,6 +997,13 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       const continuing = tile.x === u.x && tile.y === u.y && obj.capturePoints < wholeOf(obj);
       const s = pos + (continuing ? 60 : 40);
       offer(s, { unitId: u.id, to: tile, then: 'capture' });
+    }
+
+    // whoever his army cannot fight on without leaves his post to be safer, and to hit somebody only as far as he is sure of himself, where hardly anybody can get at him
+    const off = anchor ? manhattan(tile, anchor) : 0;
+    if (precious && off > Math.max(radius, anchor ? manhattan(u, anchor) : 0) && (off > radius + precious.strays || threatAt(state, u, tile) > PRECIOUS.danger)) {
+      if (plan?.kind !== 'attack') offer(pos, { unitId: u.id, to: tile, then: 'wait' });
+      continue;
     }
 
     // Attacks from this tile

@@ -40,12 +40,12 @@ Every commander has the same nine traits, each from 1 to 5. The levels are in `s
 | Judgment | 0, 0.3, 0.6, 0.8, 1 | 0 | How well he sees through a decoy or a front that looks weak. At 5 nothing deceives him. |
 | Timing | 0, 0.25, 0.5, 0.75, 1 | 0 | How many more turns he waits for the trigger of a strategy: his patience times this times 1.5, rounded, and at most a quarter of the turns that are left. A general with no patience misses his moment, however good his timing. From 0.75 he also keeps to a breakthrough once his assault group is in, and counts 3 or more tiles in a row with no enemy as a gap. |
 | Courage | 2, 1.5, 1, 0.75, 0.5 | 1 | How much danger to the unit he fights with counts: below 1 only while he goes in with a strategy whose second phase has begun, above 1 always. Only where he is on the map in person. |
-| Tenacity | 0.8, 1.2, 2, 3, Infinity | Infinity | How many times as strong as his own units within 2 tiles of him the enemies there have to be before he draws back up to 3 tiles, with up to 2 units next to him (`src/engine/tenacity.ts`). Only where he is on the map in person. |
+| Tenacity | 0.8, 1.2, 2, 3, Infinity | Infinity | How many times as strong as his own units within 2 tiles of him the enemies there have to be before he draws back up to 3 tiles, with up to 2 units next to him (`src/engine/tenacity.ts`). Only where he is on the map in person. Where losing his unit loses the battle, it also sets how much he minds a tile the enemy could reach next turn: 1.5, 1.5, 1, 0.7 or 0.7 times as much as usual. |
 | Caution | 1, 1.2, 1.5, 1.7, 2 | 1.5 | How many times as strong as the enemy he wants to be before he attacks. It also changes when a second phase starts, and how many he leaves behind at an objective he holds. |
 | Patience | 0, 1, 2, 3, 4 | 2 | How many turns he waits for his units to come up. |
 | Stubbornness | 0.3, 0.4, 0.5, 0.7, 1 | 1 | The share of the attackers he loses before he pulls back to regroup. 1 means he never does. It is also how much better another strategy has to fit before he leaves the one he has: 0.1, 0.25, 0.4, 0.6 or 0.8, usually 0.5. |
 | Reserve | 0, 0.1, 0.2, 0.25, 0.33 | 0 | The share of the attackers he holds back, rounded down: those farthest behind, and nobody with a part in a strategy that has begun. His strategy is judged by the others, and carried out by them. |
-| Overconfidence | 0, 0.25, 0.5, 0.8, 1 | 0 | How much his numbers lower the odds he wants, and how many cavalry units he sends after a decoy. |
+| Overconfidence | 0, 0.25, 0.5, 0.8, 1 | 0 | How much his numbers lower the odds he wants, and how many cavalry units he sends after a decoy. Where losing his unit loses the battle, it is also how many tiles beyond his post he goes to attack while his army is the stronger: 0, 0, 1, 1 or 2. He never does so where more than one enemy unit at full health could reach him next turn. |
 
 ## What a general believes
 

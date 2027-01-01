@@ -2,11 +2,16 @@
 
 import { describe, expect, it } from 'vitest';
 import { performAction } from '@core/engine/actions';
-import { CAPTURE_POINTS } from '@core/engine/data';
+import { settleDesign } from '@core/engine/ai';
+import { wholeOf } from '@core/engine/data';
 import { angleDamage } from '@core/engine/facing';
 import { can } from '@core/engine/kinds';
-import { chargeSpent, checkVictory, createGame, endTurn, getUnit, STANDARD_RULES } from '@core/engine/rules';
+import { chargeSpent, checkVictory, createGame, endTurn, followUnits, getUnit, shielded, shielding, STANDARD_RULES } from '@core/engine/rules';
+import { untilTaken } from '@core/engine/why';
+import { objectiveNote, objectiveStatus } from '@core/ui/goalLine';
+import { shieldLine } from '@core/war/nights';
 import type { GameState, Unit } from '@core/engine/types';
+import { battleBefore } from '@setting/scenario/before';
 import { BATTLES } from '@setting/scenario/index';
 import { GAUGAMELA } from '@setting/scenario/gaugamela';
 import { QUALITY } from '@setting/scenario/knownBrigades';
@@ -49,17 +54,51 @@ describe('how Gaugamela ends', () => {
     expect(s.result).toBeNull();
   });
 
-  it("is won by the Macedonians when men on foot take Darius's chariot", () => {
+  it('has Darius himself as the objective: it goes where he goes, and his health is its points', () => {
     const s = game();
-    const chariot = s.objectives.find((o) => o.id === 'chariot')!;
+    const king = s.objectives.find((o) => o.unit === 'p_kinsmen')!;
+    expect([king.name, king.x, king.y, king.capturePoints, wholeOf(king)]).toEqual(['Darius', 15, 7, 100, 100]);
+    expect(shielded(s, 'persia')).toBe(true);
+    endTurn(s);
+    expect(performAction(s, { unitId: 'p_kinsmen', to: { x: 16, y: 7 }, then: 'wait' }).ok).toBe(true);
+    expect([king.x, king.y]).toEqual([16, 7]);
+    expect(shielded(s, 'persia')).toBe(true);
+    unit(s, 'p_kinsmen').hp = 74;
+    checkVictory(s);
+    expect(king.capturePoints).toBe(74);
+    expect(shielded(s, 'persia')).toBe(false);
+    expect(s.result).toBeNull();
+    expect(s.log.some((l) => l.includes('can break now'))).toBe(true);
+  });
+
+  it('says of Darius that he has to be beaten, and not captured', () => {
+    const s = game();
+    const king = s.objectives.find((o) => o.unit)!;
+    expect(objectiveStatus(king, true, true)).toBe('100/100 health');
+    expect(objectiveNote(s, king)).toContain('win by destroying it or making it run');
+    expect(untilTaken('Persians', shielding(s, 'persia'))).toBe('Persians cannot break until you do damage to Darius.');
+    expect(shieldLine(GAUGAMELA, 'macedon')).toContain('Darius is at 100/100 health: damage that unit');
+    for (const o of [king]) expect([objectiveStatus(o, false), objectiveNote(s, o), shieldLine(GAUGAMELA, 'persia')].join(), o.name).not.toMatch(/captur|take it/);
+  });
+
+  it('gives nobody anything for standing where Darius was', () => {
+    const s = game();
     put(s, 'p_kinsmen', 21, 14);
-    put(s, 'm_hypaspists', chariot.x, chariot.y);
-    for (let turn = 0; turn < 12 && !s.result; turn++) {
-      if (s.active === 'macedon') expect(performAction(s, { unitId: 'm_hypaspists', to: { x: chariot.x, y: chariot.y }, then: 'capture' }).ok).toBe(true);
-      if (!s.result) endTurn(s);
+    put(s, 'm_hypaspists', 15, 7);
+    followUnits(s);
+    performAction(s, { unitId: 'm_hypaspists', to: { x: 15, y: 7 }, then: 'capture' });
+    expect(s.objectives.find((o) => o.unit)!.capturePoints).toBe(100);
+  });
+
+  it('sends the computer after Darius, or to the camp, and plays an old replay with the chariot', () => {
+    const s = game();
+    expect(settleDesign(s)?.main).toBe('darius');
+    for (const b of BATTLES.filter((x) => x.objectives.some((o) => o.unit))) {
+      expect(b.objectives.filter((o) => o.unit).map((o) => b.heart?.[o.owner]?.unit), b.id).toEqual(b.objectives.filter((o) => o.unit).map((o) => o.unit));
+      const then = battleBefore(b, 70).objectives;
+      expect(then.some((o) => o.unit), b.id).toBe(false);
+      expect(["Darius's chariot", "Porus's standard"], b.id).toContain(then[0].name);
     }
-    expect(s.result).toMatchObject({ winner: 'macedon', reason: 'objective' });
-    expect(s.result?.detail).toContain(chariot.name);
   });
 
   it('is won by the Persians when they take the Macedonian camp', () => {
@@ -82,14 +121,6 @@ describe('how Gaugamela ends', () => {
     expect(s.result?.winner).toBe('persia');
     expect(s.result?.detail).toContain(GAUGAMELA.nightfall);
     expect(s.turn).toBeGreaterThanOrEqual(GAUGAMELA.turnLimit);
-  });
-
-  it('has horsemen who cannot take the chariot: it takes men on foot', () => {
-    const s = game();
-    const chariot = s.objectives.find((o) => o.id === 'chariot')!;
-    put(s, 'm_companions', chariot.x, chariot.y);
-    performAction(s, { unitId: 'm_companions', to: { x: chariot.x, y: chariot.y }, then: 'capture' });
-    expect(chariot.capturePoints).toBe(CAPTURE_POINTS);
   });
 });
 
