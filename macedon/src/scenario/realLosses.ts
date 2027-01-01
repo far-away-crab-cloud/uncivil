@@ -156,6 +156,17 @@ export const REAL: Record<string, RealBattle> = {
     },
     note: 'No two ancient writers agree, and none of them was there. The Macedonian figures are believed to be low and the Persian ones far too high.',
   },
+  'vosges-58bc': {
+    strength: {
+      macedon: { text: 'six legions and their allies, not counted; perhaps 30,000', men: 32000 },
+      persia: { text: 'not counted; 120,000 Germans had come over the Rhine, with their families, and 24,000 more had just arrived (Caesar)', men: 55000 },
+    },
+    losses: {
+      macedon: { total: 'not told' },
+      persia: { total: '80,000 (Plutarch), which is too many; nearly all who ran for the Rhine (Caesar)' },
+    },
+    note: 'It was fifty miles to the river, and the Roman horse rode all the way. Women and children were among the dead.',
+  },
   'sabis-57bc': {
     strength: {
       macedon: { text: 'not counted; eight legions, some 30,000 to 45,000 with the horse and the light troops', men: 40000 },

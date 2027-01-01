@@ -43,6 +43,10 @@ CELLS = {
     'gaul': dict(pike=(0, 1), guard=(0, 2), hoplite=(0, 1), levy=(0, 1), lancer=(0, 3), lighthorse=(1, 0), horsearcher=(1, 0), javelin=(1, 3), archer=(1, 1),
                  chariot=(0, 3), elephant=(2, 1, 'carthage'), colors=(2, 2), galley='galley-tyre', ramship='ramship', transport='transport', garrison=(1, 1), engine='engine', hero=(2, 0),
                  legion=(0, 0), triarii=(0, 1), warband=(0, 0), slinger=(1, 2), trooper=(3, 2), cohort=(0, 0)),
+    # the Germans of Ariovistus, off the sheets of the Gauls and of Caesar's hired Germans: a knot in their hair, spears, and long shields
+    'german': dict(pike=(3, 2, 'gaul'), guard=(3, 2, 'gaul'), hoplite=(3, 2, 'gaul'), levy=(0, 1, 'gaul'), lancer=(0, 3, 'gaul'), lighthorse=(0, 3, 'gaul'), horsearcher=(1, 0, 'gaul'), javelin=(1, 3, 'gaul'),
+                   archer=(1, 1, 'gaul'), chariot=(0, 3, 'gaul'), elephant=(2, 1, 'carthage'), colors=(0, 1, 'gaul'), galley='galley-tyre', ramship='ramship', transport='transport', garrison=(1, 1, 'gaul'), engine='engine',
+                   hero=(1, 0, 'caesar'), legion=(3, 2, 'gaul'), triarii=(3, 2, 'gaul'), warband=(3, 2, 'gaul'), slinger=(1, 2, 'gaul'), trooper=(0, 1, 'gaul'), cohort=(3, 2, 'gaul')),
 }
 # the kinds that only that war has, in the rows of the two peoples of Alexander's: no battle shows them so
 for side, other in (('macedon', 'rome'), ('persia', 'carthage')):
@@ -55,7 +59,7 @@ for side in CELLS:
 # heavy cavalry on foot: a man with a spear and a shield of each people, whom the game marks with a horseshoe
 for side, at in (('macedon', (0, 1)), ('persia', (0, 0)), ('rome', (3, 3)), ('carthage', (1, 0))):
     CELLS[side]['trooper'] = at
-FACES_LEFT = ('persia', 'carthage', 'gaul')
+FACES_LEFT = ('persia', 'carthage', 'gaul', 'german')
 # What else is on the sheets: the king, mounted or in his chariot, a wagon or a camel, a tent, a trumpeter, a man at rest.
 EXTRA = dict(king=(2, 2), baggage=(3, 0), tent=(3, 1), herald=(3, 2), rest=(3, 3))
 # The sheets of the other war have their extras elsewhere: the general, a mule, and more kinds of men.
@@ -64,12 +68,12 @@ EXTRAS = {'macedon': EXTRA, 'persia': EXTRA,
           'carthage': dict(king=(2, 2), baggage=(3, 2), tent=(3, 1), herald=(3, 0), rest=(3, 3), ligurian=(0, 1)),
           'caesar': dict(king=(2, 0), baggage=(3, 0), tent=(2, 3), herald=(2, 2), rest=(3, 1), centurion=(2, 1)),
           'gaul': dict(king=(2, 0), baggage=(2, 3), tent=(3, 0), herald=(2, 1), rest=(3, 1), druid=(3, 3))}
-SHEETS = {side: raw('sets', f'giants-{side}.png') for side in CELLS}
+SHEETS = {side: raw('sets', f'giants-{side}.png') for side in CELLS if side != 'german'}
 # How they move: 8 frames of each whole sheet, side by side, as PixelLab animated them from it (the first is the sheet itself), and of the ships and engines,
 # laid out in the order of ENGINES, 4 to a row.
 FRAMES = 8
 ENGINES = ['galley', 'galley-tyre', 'ramship', 'transport', 'engine', 'chariot-indian', 'chariot-indian-red', 'caesar-on-foot']
-MOVING = {name: raw('sets' if name in CELLS else 'siege', f'{"giants-" if name in CELLS else ""}{name}-moving.png') for name in (*CELLS, 'engines')}
+MOVING = {name: raw('sets' if name in CELLS else 'siege', f'{"giants-" if name in CELLS else ""}{name}-moving.png') for name in (*SHEETS, 'engines')}
 GROUND = 62  # the row under a figure's feet, as SET_GROUND in src/ui/figures.ts
 
 
@@ -195,7 +199,7 @@ def notices():
 GOLD, GOLD_DARK = (240, 196, 60, 255), (168, 120, 28, 255)
 CLOTH = {'macedon': ((176, 36, 44, 255), (128, 22, 34, 255)), 'persia': ((38, 70, 150, 255), (24, 44, 104, 255)),
          'rome': ((168, 28, 32, 255), (116, 18, 24, 255)), 'carthage': ((44, 60, 132, 255), (28, 38, 92, 255)),
-         'caesar': ((190, 36, 36, 255), (134, 22, 26, 255)), 'gaul': ((36, 84, 140, 255), (22, 54, 98, 255))}
+         'caesar': ((190, 36, 36, 255), (134, 22, 26, 255)), 'gaul': ((36, 84, 140, 255), (22, 54, 98, 255)), 'german': ((36, 84, 140, 255), (22, 54, 98, 255))}
 OUTLINE = (16, 28, 68, 255)
 
 
@@ -214,7 +218,7 @@ def emblem(d, side, cx, cy):
         d.polygon([(cx - 4, cy + 5), (cx + 4, cy + 5), (cx, cy)], fill=GOLD)
         d.line((cx - 4, cy - 1, cx + 4, cy - 1), fill=GOLD)
         d.rectangle((cx - 1, cy - 5, cx + 1, cy - 3), fill=GOLD)
-    elif side == 'gaul':
+    elif side in ('gaul', 'german'):
         # a boar with its bristles up
         d.ellipse((cx - 5, cy - 2, cx + 4, cy + 2), fill=GOLD)
         d.rectangle((cx - 7, cy - 1, cx - 5, cy + 1), fill=GOLD)
@@ -265,7 +269,7 @@ def flags():
 METALS = [((190, 120, 62), (126, 72, 34), (232, 168, 108)), ((186, 192, 204), (112, 120, 136), (238, 242, 248)), ((238, 190, 56), (160, 112, 24), (255, 232, 140))]
 GRAY = ((150, 150, 150), (96, 96, 96), (196, 196, 196))
 RIBBONS = {'scouts': ((120, 52, 140), (232, 226, 210)), 'granicus': ((44, 110, 150), (232, 226, 210)), 'issus': ((70, 60, 130), (240, 196, 60)), 'gates': ((96, 96, 104), (232, 226, 210)), 'hydaspes': ((40, 120, 84), (240, 196, 60)), 'chaeronea': ((52, 96, 168), (232, 226, 210)), 'tyre': ((120, 40, 110), (232, 226, 210)), 'gaugamela': ((176, 36, 44), (240, 196, 60)), 'gray': ((140, 140, 140), (176, 176, 176)),
-           'trebia': ((90, 130, 170), (244, 246, 250)), 'trasimene': ((70, 120, 130), (208, 220, 222)), 'syracuse': ((40, 90, 150), (240, 226, 180)), 'metaurus': ((160, 110, 50), (246, 230, 196)), 'cannae': ((150, 60, 60), (232, 226, 210)), 'ilipa': ((60, 96, 72), (240, 196, 60)), 'zama': ((150, 70, 40), (240, 196, 60)), 'rome': ((168, 28, 32), (232, 226, 210)), 'carthage': ((92, 44, 120), (240, 196, 60)), 'bibracte': ((70, 110, 60), (236, 214, 140)), 'sabis': ((54, 92, 120), (222, 214, 190)), 'gergovia': ((74, 84, 96), (226, 206, 150)), 'alesia': ((120, 60, 44), (206, 186, 120)), 'wintercamp': ((96, 104, 112), (236, 140, 60)), 'caesar': ((190, 36, 36), (238, 238, 232)), 'gaul': ((36, 84, 140), (222, 180, 90)),
+           'trebia': ((90, 130, 170), (244, 246, 250)), 'trasimene': ((70, 120, 130), (208, 220, 222)), 'syracuse': ((40, 90, 150), (240, 226, 180)), 'metaurus': ((160, 110, 50), (246, 230, 196)), 'cannae': ((150, 60, 60), (232, 226, 210)), 'ilipa': ((60, 96, 72), (240, 196, 60)), 'zama': ((150, 70, 40), (240, 196, 60)), 'rome': ((168, 28, 32), (232, 226, 210)), 'carthage': ((92, 44, 120), (240, 196, 60)), 'bibracte': ((70, 110, 60), (236, 214, 140)), 'sabis': ((54, 92, 120), (222, 214, 190)), 'gergovia': ((74, 84, 96), (226, 206, 150)), 'alesia': ((120, 60, 44), (206, 186, 120)), 'wintercamp': ((96, 104, 112), (236, 140, 60)), 'vosges': ((40, 54, 84), (236, 228, 190)), 'caesar': ((190, 36, 36), (238, 238, 232)), 'gaul': ((36, 84, 140), (222, 180, 90)),
            'macedon': ((176, 36, 44), (240, 196, 60)), 'persia': ((38, 70, 150), (240, 196, 60))}
 
 
@@ -360,6 +364,11 @@ def medal(what, metal, size=(44, 64), big=1):
             d.rectangle((cx + k, cy - 8, cx + k + 1, cy - 6), fill=dark + (255,))
         d.line((cx - 9, cy + 4, cx + 9, cy + 4), fill=light + (255,), width=1)
         d.rectangle((cx - 1, cy - 5, cx, cy - 3), fill=light + (255,))
+    elif what == 'vosges':
+        # the thin new moon over the dark hills
+        d.ellipse((cx - 8, cy - 11, cx + 6, cy + 3), fill=light + (255,))
+        d.ellipse((cx - 11, cy - 12, cx + 2, cy + 1), fill=main + (255,))
+        d.polygon([(cx - 12, cy + 9), (cx - 7, cy + 2), (cx - 3, cy + 6), (cx + 3, cy), (cx + 12, cy + 9)], fill=dark + (255,))
     elif what == 'wintercamp':
         # a hut with its straw roof on fire
         d.rectangle((cx - 8, cy + 2, cx + 8, cy + 10), fill=dark + (255,))
@@ -448,7 +457,7 @@ def medal(what, metal, size=(44, 64), big=1):
 
 
 def medals():
-    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'chaeronea', 'tyre', 'zama', 'ilipa', 'cannae', 'trebia', 'trasimene', 'metaurus', 'syracuse', 'bibracte', 'sabis', 'gergovia', 'alesia', 'wintercamp', 'gray']
+    battles = ['scouts', 'granicus', 'issus', 'gaugamela', 'gates', 'hydaspes', 'chaeronea', 'tyre', 'zama', 'ilipa', 'cannae', 'trebia', 'trasimene', 'metaurus', 'syracuse', 'bibracte', 'sabis', 'gergovia', 'alesia', 'wintercamp', 'vosges', 'gray']
     sheet = Image.new('RGBA', (44 * len(battles), 192), (0, 0, 0, 0))
     for row, metal in enumerate(METALS):
         for col, what in enumerate(battles):
@@ -577,6 +586,7 @@ def generated():
     save(raw('raw', 'portraits-8.png'), 'portraits', 'portraits-8.png')
     save(raw('raw', 'portraits-9.png'), 'portraits', 'portraits-9.png')
     save(raw('raw', 'portraits-10.png'), 'portraits', 'portraits-10.png')
+    save(raw('raw', 'portraits-11.png'), 'portraits', 'portraits-11.png')
     # four pictures on one sheet: Caesar's camp, the wagons, Bibracte, and a track in the woods
     gaul = raw('raw', 'places-gaul-1.png').convert('RGB')
     for i, name in enumerate(('caesars-baggage', 'ring-of-wagons', 'road-to-bibracte', 'the-woods')):
@@ -593,6 +603,9 @@ def generated():
     winter = raw('raw', 'places-gaul-5.png').convert('RGB')
     for i, name in enumerate(('ciceros-camp', 'the-straw-roofs', 'the-line-of-the-nervii', 'the-stream-in-the-valley')):
         save(winter.crop((i % 2 * 192, i // 2 * 144, i % 2 * 192 + 192, i // 2 * 144 + 144)), 'places', name + '.png')
+    vosges = raw('raw', 'places-gaul-6.png').convert('RGB')
+    for i, name in enumerate(('wagons-of-the-germans', 'the-small-camp-58', 'the-mound', 'the-rhine')):
+        save(vosges.crop((i % 2 * 192, i // 2 * 144, i % 2 * 192 + 192, i // 2 * 144 + 144)), 'places', name + '.png')
     save(raw('raw', 'place-helvetian-hill.png').convert('RGB'), 'places', 'helvetian-hill.png')
     # what was drawn of the victories, in brown ink, for the scrolls
     for name in ('caesar-victory', 'gaul-victory'):
@@ -602,8 +615,8 @@ def generated():
     for name in ('macedon-victory', 'persia-victory', 'rome-victory', 'carthage-victory', 'caesar-victory', 'gaul-victory', 'defeat'):
         save(raw('raw', name + '.png'), 'scenes', name + '.png')
     save(raw('raw', 'place-gaugamela.png'), 'places', 'gaugamela.png')
-    sheet = Image.new('RGBA', (len(CELLS) * 132, 100), (0, 0, 0, 0))
-    for i, side in enumerate(CELLS):
+    sheet = Image.new('RGBA', (len(SHEETS) * 132, 100), (0, 0, 0, 0))
+    for i, side in enumerate(SHEETS):  # the Germans carry that of the Gauls
         sheet.paste(raw('raw', f'standard-{side}.png'), (i * 132 + 2, 2))
     save(sheet, 'flags', 'standards.png')
 

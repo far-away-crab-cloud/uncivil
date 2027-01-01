@@ -145,6 +145,26 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Bibracte', own: true,
   },
   {
+    id: 'wagons-of-the-germans', name: 'The wagons of the Germans', where: 'Behind their line', on: 'vosges-58bc',
+    about: 'The Germans had drawn up their carts and wagons around the back of their army, so that nobody could hope to run away. Their wives and children sat on top, and begged the men as they went out to battle not to let them become slaves of the Romans.',
+    page: 'Battle_of_Vosges_(58_BC)', own: false,
+  },
+  {
+    id: 'the-small-camp-58', name: 'The small camp', where: 'About six hundred paces from the Germans', on: 'vosges-58bc',
+    about: 'Ariovistus had put his camp across the road on which the grain came. So Caesar marched past him in three lines. Two of them stood and fought, and the third dug. By the evening there was a second camp, and the road was open again. The next day the Germans attacked it until the sun went down.',
+    page: 'Battle_of_Vosges_(58_BC)', own: false,
+  },
+  {
+    id: 'the-mound', name: 'The mound', where: 'In the middle of a wide plain', on: 'vosges-58bc',
+    about: 'Caesar and Ariovistus met here to talk, on horseback, with ten men each. The rest waited two hundred paces off. It went on for some time, and neither asked the other a question that he wanted answered. Then the horsemen of the Germans began to throw stones, and Caesar went home. Where it was nobody knows. Alsace has several mounds.',
+    page: 'Battle_of_Vosges_(58_BC)', own: false,
+  },
+  {
+    id: 'the-rhine', name: 'The Rhine', where: 'A long way behind the Germans', on: 'vosges-58bc',
+    about: 'Everybody who could still run ran for the river. A few swam it, and a few found boats. Ariovistus found a small one tied to the bank. Three years later Caesar crossed the Rhine as well. He thought a boat beneath his dignity, and built a bridge, and after eighteen days he took it down again.',
+    page: 'Rhine', own: true,
+  },
+  {
     id: 'the-sabis', name: 'The Sabis', where: 'A river in the north of Gaul', on: 'sabis-57bc',
     about: 'Caesar calls the river the Sabis, and says that it was some three feet deep. For centuries everybody took it for the Sambre. Since 1955 most have it on the Selle, a smaller river to the west, near the village of Saulzoir. At the end of his story he makes it a very wide one.',
     page: 'Selle_(Scheldt_tributary)', own: true,
@@ -387,7 +407,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'sabis-57bc': 'the-sabis', 'wintercamp-54bc': 'ciceros-camp', 'gergovia-52bc': 'gergovia', 'alesia-52bc': 'alesia' };
+const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'vosges-58bc': 'wagons-of-the-germans', 'sabis-57bc': 'the-sabis', 'wintercamp-54bc': 'ciceros-camp', 'gergovia-52bc': 'gergovia', 'alesia-52bc': 'alesia' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

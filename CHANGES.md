@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.83.0
+
+- **New battle: Below the Vosges, 58 BC,** between Bibracte and the Sabis in both campaigns of Caesar in Gaul. Ariovistus and seven Germanic peoples stand before their wagons and want to wait for the new moon. Caesar, who is cut off from his grain, has until dark to take the wagons. The Germans can also win by taking his small camp.
+
 ## 2.82.0
 
 - **New battle: Cicero's Winter Camp, 54 BC,** between the Sabis and Gergovia in both campaigns of Caesar in Gaul. One legion holds its camp against the Nervii and Ambiorix on all four sides, and Caesar comes with two small legions on turn 6. Hold or take Cicero's quarters in the middle of it until the end of turn 12.
