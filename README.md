@@ -1186,6 +1186,7 @@ src/
     rules.ts       Movement, combat, capture, turns, victory, scripted events, advanced rules
     actions.ts     One entry point to apply a unit action (UI, AI and sim share it)
     commander.ts   The head of the computer's army: which place it goes for, who goes, and when
+    posts.ts       What he decides for the whole army at once before every move: who saves a place, who gets down, who is relieved
     breakOut.ts    What its commander does with units that are surrounded
     closeGap.ts    What its commander does about an enemy who has broken into his line
     ai.ts, targets.ts  What each of its units does, and whom it attacks

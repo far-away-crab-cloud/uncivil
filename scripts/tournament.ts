@@ -86,6 +86,8 @@ function battle(field: string, a: Side, plans: Record<Side, string>, aLeft: bool
 let held: Partial<Record<Side, string>> = {};
 /** The sides whose strategy has run its course in this battle. */
 const over = new Set<Side>();
+/** Those it has fitted at some time: one that ends by itself, without a second part, is over when it no longer does. */
+const fitted = new Set<Side>();
 /**
  * From here on a side has its own strategy and no other, and has it from the first turn, whether a general would pick it here or not. Only when its
  * second part has begun and it says itself that it has ended, it is up to the strategy again whether it begins once more.
@@ -96,7 +98,8 @@ function hold(): void {
     s.fits = (look) => {
       if (held[look.side] !== s.id || (s.able && !s.able({ ...look, told: true }))) return 0;
       const fit = fits({ ...look, told: true });
-      if (look.has === s.id && look.state.designs?.[look.side]?.strategy?.go && !fit) over.add(look.side);
+      if (fit) fitted.add(look.side);
+      if (look.has === s.id && (look.state.designs?.[look.side]?.strategy?.go || (s.done && fitted.has(look.side))) && !fit) over.add(look.side);
       return over.has(look.side) ? fit : 1;
     };
     // and he knows that he was told to, so that he does it as well as this field allows (Look, told)
@@ -138,6 +141,7 @@ function playOne({ field, a, b }: Job, g: number): { points: number; picked: [nu
   const plans = { [A]: a, [B]: b } as Record<Side, string>;
   held = plans;
   over.clear();
+  fitted.clear();
   const s = createGame(battle(field, A, plans, g % 2 === 0, first), g);
   const used = new Set<Side>();
   for (let n = 0; !s.result && n < 6000; n++) {

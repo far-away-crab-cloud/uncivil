@@ -492,6 +492,7 @@ export function taskOf(state: GameState, u: Unit, staff: Staff): { place?: Objec
   const task = design?.tasks[u.id];
   if (!design || !task) return null;
   if (task.as === 'fight') return { as: task.as, waits: !design.go };
+  if (task.as === 'reserve' && !task.place) return { as: task.as, waits: true };
   const place = state.objectives.find((o) => o.id === task.place);
   return place ? { place, as: task.as, waits: task.as === 'reserve' || (task.as === 'flank' && !design.strategy?.go) || (task.as === 'take' && task.place === design.main && !design.go) } : null;
 }

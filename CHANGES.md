@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.86.0
+
+- **The computer's cavalry no longer misses the battle.** When it goes around your line, or through it, it now attacks those who are fighting its infantry from the side and from behind, before it rides on to the objective. Watch your flanks.
+- **Seven strategies work better:** pin and flank, break through the middle, diversion, hammer and anvil, force a crossing, hold the crossings lightly, and move to our kind of ground. Units that wait for their part in one fight back when you come close, and the army stops waiting when you attack it.
+- **An army with no objective has strategies too:** it may attack in oblique order or in echelon, beat you one part at a time, go for your guns or exploit a success.
+- **The commander sends help in the right number.** When an objective is in danger, only as many leave their posts as it takes, the nearest first.
+
 ## 2.85.0
 
 - **New battle: Thapsus, 46 BC,** in both campaigns of Caesar against Pompey. Scipio and his elephants stand before a camp that is half built, between the sea and a lagoon. Caesar has an enemy town behind him, and until the end of turn 11 to take the camp.
