@@ -195,14 +195,57 @@ export function usualSetup(): Setup {
   return { armies: [army(0), army(1)], mirror: true, ground: 'plain', first: 'turns', swap: true, turns: 30, breaks: false, seed: 0, games: 10, speed: 'watch' };
 }
 
-/** What was kept from another time, with the usual for whatever is missing or no longer in the game. */
+/** The one of these that it is, or undefined. */
+const among = <T>(all: readonly T[], it: unknown): T | undefined => all.find((x) => x === it);
+const whole = (n: unknown, least: number, most: number): number | undefined => (typeof n === 'number' && Number.isInteger(n) && n >= least && n <= most ? n : undefined);
+const isSpot = (p: unknown): p is Point => !!p && typeof p === 'object' && whole((p as Point).x, 0, WIDE / 2 - 1) !== undefined && whole((p as Point).y, 0, HIGH - 1) !== undefined;
+
+/** An army as it was kept, or null where it has something that the game does not know. */
+function readArmy(a: Partial<Army> | null | undefined): Army | null {
+  if (!a || typeof a !== 'object' || !Array.isArray(a.groups) || a.groups.length !== GROUPS) return null;
+  const chief = arenaChiefs().find((c) => c.id === a.chief)?.id;
+  const goal = among(Object.keys(GOALS) as Goal[], a.goal);
+  const [points, health, formation] = [among(POINTS, a.points), among(HEALTHS, a.health), among(Object.keys(FORMATIONS), a.formation)];
+  const groups = a.groups.flatMap((g): Group[] => {
+    const [kind, n] = [among(arenaKinds(), g?.kind), whole(g?.n, 0, MOST_OF_A_KIND)];
+    return kind && n !== undefined ? [{ kind, n }] : [];
+  });
+  const opening = STRATEGIES.find((s) => s.id === a.opening)?.id;
+  const levels = a.levels && TRAIT_IDS.map((t) => [t, whole(a.levels![t], 1, 5)] as const);
+  if (!chief || !goal || !points || !health || !formation || groups.length !== GROUPS || (a.opening !== undefined && !opening) || levels?.some(([, n]) => !n)) return null;
+  const places = Object.fromEntries(groups.flatMap(({ n }, k) => Array.from({ length: n }, (_, i) => `${k}-${i}`)).flatMap((id) => { const p = a.places?.[id]; return isSpot(p) ? [[id, { x: p.x, y: p.y }]] : []; }));
+  return {
+    chief, goal, points, health, formation, groups, places,
+    ...(levels && { levels: Object.fromEntries(levels) as Levels }),
+    ...(opening && { opening }),
+    ...(a.only === true && { only: true }),
+    ...(isSpot(a.flag) && { flag: { x: a.flag.x, y: a.flag.y } }),
+  };
+}
+
+/**
+ * What was kept from another time, or came with a link from who knows where: only what the game knows is taken from it, and the usual is put for
+ * whatever else there is or is missing. An army that does not make sense makes all of it the usual.
+ */
 export function readSetup(kept: unknown): Setup {
   const usual = usualSetup();
   const was = kept as Partial<Setup> | null;
-  if (!was || typeof was !== 'object' || was.armies?.length !== 2) return usual;
-  const kinds = arenaKinds();
-  const fine = was.armies.every((a) => !!ratedAs(a?.chief) && GOALS[a.goal] && POINTS.includes(a.points) && HEALTHS.includes(a.health) && FORMATIONS[a.formation] && (a.opening === undefined || STRATEGIES.some((s) => s.id === a.opening)) && (!a.levels || TRAIT_IDS.every((t) => a.levels![t] >= 1 && a.levels![t] <= 5)) && a.groups?.length === GROUPS && a.groups.every((g) => kinds.includes(g.kind) && g.n >= 0 && g.n <= MOST_OF_A_KIND) && a.places);
-  return fine && GROUNDS[was.ground ?? ''] ? { ...usual, ...was } : usual;
+  if (!was || typeof was !== 'object' || !Array.isArray(was.armies) || was.armies.length !== 2) return usual;
+  const [one, two] = was.armies.map(readArmy);
+  if (!one || !two) return usual;
+  const yes = (b: unknown, other: boolean) => (typeof b === 'boolean' ? b : other);
+  return {
+    armies: [one, two],
+    mirror: yes(was.mirror, usual.mirror),
+    ground: among(Object.keys(GROUNDS), was.ground) ?? usual.ground,
+    first: among(['turns', 0, 1] as const, was.first) ?? usual.first,
+    swap: yes(was.swap, usual.swap),
+    turns: whole(was.turns, 1, 60) ?? usual.turns,
+    breaks: yes(was.breaks, usual.breaks),
+    seed: whole(was.seed, 0, Number.MAX_SAFE_INTEGER) ?? usual.seed,
+    games: whole(was.games, 1, 1000) ?? usual.games,
+    speed: among(['watch', 'fast', 'hidden'] as const, was.speed) ?? usual.speed,
+  };
 }
 
 export const unitsOf = (setup: Setup, i: 0 | 1): Army => (setup.mirror ? { ...setup.armies[i], groups: setup.armies[0].groups, formation: setup.armies[0].formation, places: setup.armies[0].places, flag: setup.armies[0].flag } : setup.armies[i]);

@@ -236,7 +236,12 @@ describe('what is kept of a setup', () => {
   });
 
   it('is the usual one when it makes no sense', () => {
-    for (const bad of [null, 'x', {}, withArmy(0, { chief: 'nobody at all' }), withArmy(1, { formation: 'heap' }), withArmy(0, { points: 7 })]) expect(readSetup(bad)).toEqual(usual);
+    for (const bad of [null, 'x', {}, withArmy(0, { chief: 'nobody at all' }), withArmy(1, { formation: 'heap' }), withArmy(0, { points: 7 }), withArmy(0, { chief: 'constructor' }), withArmy(1, { formation: 'toString' })]) expect(readSetup(bad)).toEqual(usual);
+  });
+
+  it('takes nothing that the game does not know, and no number it cannot play', () => {
+    const odd = { ...usual, turns: 1e9, games: 0.5, seed: -1, ground: '__proto__', speed: 'warp', first: 7, mirror: 'yes', more: 'x', armies: usual.armies.map((a) => ({ ...a, hair: 'red', flag: { x: 99, y: 0 }, places: { '0-0': { x: 2, y: 3, z: 1 }, '0-1': { x: -1, y: 0 }, nobody: { x: 1, y: 1 } } })) };
+    expect(readSetup(odd)).toStrictEqual({ ...usual, armies: usual.armies.map((a) => ({ ...a, places: { '0-0': { x: 2, y: 3 } } })) });
   });
 
   it('has only kinds that can fight on a plain', () => {
