@@ -154,7 +154,7 @@ import { hasChin, talkingAt } from '../ui/chins';
 import { cutOutMouth } from '../ui/cutoutMouth';
 import { CROP, makeNewspaper, makePortrait } from '../ui/portraits';
 import { shake } from '../ui/shake';
-import { getActionAlert, getChainShown, getPanelHidden, setPanelHidden, getOrdersOpen, setOrdersOpen, getBalanceTest, getCommanderOrders, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
+import { getActionAlert, getArena, setArena, getArenaOrders, setArenaOrders, getChainShown, getPanelHidden, setPanelHidden, getOrdersOpen, setOrdersOpen, getBalanceTest, getCommanderOrders, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
 import { commandLine, standsWith } from '../war/command';
 import { bonusFor, BONUS_EFFECT, commanderOf, PROMOTION_BONUS, standsFirm, chargeOf, isLeaderless } from '../engine/bonus';
 import { corpsLabel, corpsOf, makeCorpsFlag, type CorpsEntry } from '../ui/corps';
@@ -166,6 +166,10 @@ import { drawPlans } from '../ui/plans';
 import { drawOrderPlate, drawOrders } from '../ui/commanderOrders';
 import { chiefOf, lookOf, type Orders, ordersOf, unitOfHead } from '../ui/orderWords';
 import { edgeTab, OrdersPage } from '../ui/ordersPanel';
+import { ArenaPage, chiefBox, kindBox, strategyBox } from '../ui/arenaPage';
+import { ARENA, type Army, arenaBattle, arenaGame, luckOf, openingsOf, strategiesFor, nextGame, newRun, place, readSetup, type Result, resultOf, type Run, type Setup, THE_FLAG, tidy } from '../war/arena';
+import { endingOf as endOf } from '../war/arenaPlay';
+import type { Play, Played } from '../war/arenaWorker';
 import { ordersKey } from '../ui/ordersKey';
 import { breathe } from '../ui/breathe';
 import { heldPlaces } from '../ui/heldPlaces';
@@ -251,6 +255,8 @@ export interface BattleOptions {
   from?: { scene: string; data?: object; label: string };
   /** The replay is being saved as a video. */
   film?: Film;
+  /** The arena (war/arena.ts), and how far its games have come. */
+  arena?: Run;
   /** Play on from this step of a replay, as `side`. */
   playOn?: { replay: Replay; at: number; side: Side };
 }
@@ -597,6 +603,11 @@ export class BattleScene extends Phaser.Scene {
     this.battleId = data.replay?.battle ?? data.battle ?? BATTLES[0].id;
     enterEra(battleById(this.battleId).firstSide); // first of all: the menu may have been in another era, and FIRST is somebody else there
     this.playMode = data.mode ?? FIRST;
+    this.arena = this.battleId === ARENA ? (data.arena ?? newRun(readSetup(getArena()))) : null;
+    this.arenaPages = null;
+    this.openings = null;
+    this.carried = null;
+    if (this.arena) this.playMode = 'watch';
     this.campaign = data.campaign ?? false;
     this.plan = data.plan ?? WAR;
     if (this.campaign) chooseCampaign(this.plan);
@@ -644,7 +655,7 @@ export class BattleScene extends Phaser.Scene {
     }
     this.player = data.replay ? new Player(data.replay) : null;
     this.from = data.from ?? { scene: 'title', label: 'Main menu' };
-    this.paused = data.paused ?? false;
+    this.paused = data.paused ?? (!!this.arena && !this.arena.going);
     this.bannerUp = false;
     this.skip = data.skip ?? 0;
     this.playBar = null;
@@ -730,6 +741,14 @@ export class BattleScene extends Phaser.Scene {
 
   /** The battle to fight, by the rules it is fought by. */
   private makeBattle(): GameState {
+    if (this.arena) {
+      const { setup, seed, going } = this.arena;
+      this.state = arenaGame(setup, seed, nextGame(this.arena));
+      crabOf(eraOf(this.battleId));
+      noteBattle(this.state, ARENA);
+      this.testing = going && setup.speed === 'fast';
+      return this.state;
+    }
     const on = this.playOn && playFrom(this.playOn.replay, this.playOn.at, this.playOn.side);
     if (on) {
       this.state = on.state;
@@ -864,6 +883,7 @@ export class BattleScene extends Phaser.Scene {
     this.aroundMap = new Set(this.children.list.filter((o) => !onMap.has(o)));
     this.zoom.over.add(this.orderPlate);
     this.buildOrdersPage();
+    this.buildArena();
     this.buildPanelTab();
     this.buildDialog();
     this.rebuildUnits();
@@ -989,7 +1009,7 @@ export class BattleScene extends Phaser.Scene {
 
   private askToLeave() {
     if (this.player) return this.leaveReplay();
-    if (this.state.result) return void this.scene.start('title'); // nothing left to come back to
+    if (this.state.result || this.arena) return void this.scene.start('title'); // nothing left to come back to
     this.ask('Go back to the main menu?', this.state.scenario.tutorial ? 'The tutorial will wait for you until you start a battle or close the game.' : this.playOn ? 'It waits for you until you start another battle or close the game. A battle taken up in a replay is not saved.' : 'The battle is saved as you play. You can resume it from the main menu, today or another day, until you start another one.', 'Main menu', () => this.scene.switch('title'), 'Keep fighting', ['Start this battle over', () => this.askToRestart()]);
   }
 
@@ -1232,7 +1252,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Save the battle in the browser, for whoever is playing, so that it can be resumed even after the page is closed. */
   private keep() {
-    if (this.player || this.testing || this.playOn) return;
+    if (this.player || this.testing || this.playOn || this.arena) return;
     const now = this.snapshot;
     if (now) putBattleAside(now);
   }
@@ -1250,6 +1270,10 @@ export class BattleScene extends Phaser.Scene {
     }
     // a loaded battle goes on with the side whose turn it was
     if (this.restore || this.playOn) return this.beginTurn([]);
+    if (this.arena) {
+      await this.whilePaused(); // until Start battle
+      return this.beginTurn([]);
+    }
     const sides: Side[] = isSide(this.playMode) ? [this.playMode] : [...SIDES];
     if (!this.testing && !this.player) for (const s of sides) await this.showBriefing(s);
     if (this.film?.options.title) await this.filmTitle(this.film);
@@ -1296,13 +1320,13 @@ export class BattleScene extends Phaser.Scene {
     }
     await this.playEvents(events);
     if (this.state.result) return this.gameOver();
-    const remarked = this.remarked ? null : remark(this.state);
+    const remarked = this.remarked || this.arena ? null : remark(this.state);
     if (remarked) {
       this.remarked = true;
       await this.playStory([remarked]);
     }
     await this.summonCrab();
-    await this.commanderQuip(this.state.active, 0.5); // with crabs about, a commander often has a word to say
+    if (!this.arena) await this.commanderQuip(this.state.active, 0.5); // with crabs about, a commander often has a word to say
     if (this.controllers[this.state.active] === 'ai') {
       await this.runAI();
     } else {
@@ -1536,6 +1560,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private canEndTurn(): boolean {
+    if (this.arena) return false;
     if (this.player || this.canPause) return this.mode !== 'over'; // the button pauses a replay, and a watched battle
     return !this.leaving && this.controllers[this.state.active] === 'human' && ['idle', 'selected', 'group', 'endWarning'].includes(this.mode);
   }
@@ -1765,7 +1790,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Whether this is a battle between two computers, which can be paused as a replay can. */
   private get canPause(): boolean {
-    return this.playMode === 'watch' && !this.player && !this.film && !this.testing && !this.leaving && this.mode !== 'over';
+    return this.playMode === 'watch' && !this.player && !this.film && !this.arena && !this.testing && !this.leaving && this.mode !== 'over';
   }
 
   /** Between two moves: goes on at once, or once Play is pressed. */
@@ -1794,7 +1819,7 @@ export class BattleScene extends Phaser.Scene {
     this.replayTalk = !this.replayTalk;
   }
 
-  private ordersOn = () => this.replayOrders ?? getCommanderOrders();
+  private ordersOn = () => this.replayOrders ?? (this.arena ? getArenaOrders() : getCommanderOrders());
 
   /** Whether it may be seen that this unit is about to give ground on purpose: whoever leads it knows, and everybody with the commander orders shown. */
   private tells = (u: Unit): boolean => this.ordersOn() || u.side === (this.reader ?? (this.playMode === 'watch' ? null : this.state.active));
@@ -2278,6 +2303,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.player) return this.replayOver();
     if (this.mode === 'over') return;
     this.mode = 'over';
+    if (this.arena) return this.arenaOver(this.arena);
     this.hasten(false);
     this.clearSelection();
     this.keepRecord();
@@ -2370,6 +2396,251 @@ export class BattleScene extends Phaser.Scene {
     this.popText(GAME_W / 2 - 160, MAP_Y + 40, `${sideIn(this.state.scenario, res.winner).name} victory on turn ${this.state.turn}`, '#ffd84a');
     await this.wait(900); // long enough to see how it ended
     if (this.scene.isActive()) this.scene.restart({ battle: this.battleId, mode: this.playMode, campaign: false, annihilation: this.annihilation, advanced: this.advanced } satisfies BattleOptions);
+  }
+
+  // ---------------------------------------------------------------------------
+  // The arena
+  // ---------------------------------------------------------------------------
+
+  /** What is set up in the arena and how its games went, if this is it. */
+  private arena: Run | null = null;
+  /** Its two pages of the side panel, with the tab of each as it is open and as it is not. */
+  private arenaPages: Record<'arena' | 'traits', { page: ArenaPage; tabs: Phaser.GameObjects.Container[] }> | null = null;
+  /** Which page of the panel is open there. */
+  private arenaAt: 'arena' | 'traits' | null = 'arena';
+  /** A unit or a flag that is being dragged to another tile before the first game. */
+  private carried: { army: 0 | 1; what: string; mark: Phaser.GameObjects.Graphics } | null = null;
+  private crew: Worker[] = [];
+  /** What both begin with, once somebody has asked. */
+  private openings: ReturnType<typeof openingsOf> | null = null;
+  /** The strategies that its page shows now. */
+  private goesBy: string | null = null;
+
+  /** The arena again, with this run. */
+  private arenaWith(run: Run) {
+    this.dismiss();
+    this.scene.restart({ battle: ARENA, arena: run } satisfies BattleOptions);
+  }
+
+  private arenaSet(setup: Setup) {
+    setArena(setup);
+    this.arenaWith(newRun(setup));
+  }
+
+  private arenaStart() {
+    if (!this.arena || this.arena.going) return;
+    const run = newRun(this.arena.setup, true);
+    if (run.setup.speed !== 'hidden') return this.arenaWith(run);
+    this.arena = run;
+    this.paused = false;
+    this.playHidden();
+    this.drawArena();
+  }
+
+  private arenaPause() {
+    const run = this.arena;
+    if (!run?.going) return;
+    this.paused = !this.paused;
+    if (run.setup.speed === 'hidden') {
+      if (this.paused) this.dismiss();
+      else this.playHidden();
+    } else if (!this.paused) {
+      this.goOn?.();
+      this.goOn = null;
+    }
+    this.drawArena();
+  }
+
+  /** Show the orders in the arena, or not: what the options say counts everywhere else. */
+  private arenaOrders(on: boolean) {
+    setArenaOrders(on);
+    this.rebuildUnits(); // (who is ready to give ground is marked with them on only)
+    this.showOrders();
+    this.drawPage();
+  }
+
+  /** Back to before the first game; and if nothing was played yet, everybody back in formation. */
+  private arenaReset() {
+    if (!this.arena) return;
+    const { setup, going, results } = this.arena;
+    if (going || results.length) this.arenaWith(newRun(setup));
+    else this.arenaSet(tidy(setup));
+  }
+
+  /** A game is over: count it, and go on to the next. */
+  private async arenaOver(run: Run) {
+    const result = resultOf(run.setup, nextGame(run), endOf(this.state));
+    run.results.push(result);
+    const more = run.results.length < run.setup.games;
+    if (!more) run.going = false;
+    this.hasten(false);
+    this.pace(false);
+    this.refreshPanel();
+    this.drawArena();
+    this.popText(GAME_W / 2 - 260, MAP_Y + 40, result.winner === null ? `A draw: nobody had won after ${run.setup.turns} turns` : `${sideIn(this.state.scenario, SIDES[result.winner]).name} wins on turn ${result.turns}`, '#ffd84a');
+    if (!more) return this.quieten(false);
+    await this.wait(run.setup.speed === 'fast' ? 500 : 2500);
+    await this.whilePaused();
+    if (this.scene.isActive() && this.arena === run) this.arenaWith(run);
+  }
+
+  /** The games that are played out of sight: a few workers, each with one game at a time. Their results are kept in the order of the games. */
+  private playHidden() {
+    const run = this.arena!;
+    const from = run.results.length;
+    const done = new Map<number, Result>();
+    let next = from;
+    const give = (w: Worker) => {
+      if (next >= run.setup.games) return;
+      w.postMessage({ battle: arenaBattle(run.setup, next), luck: luckOf(run.seed, next), game: next } satisfies Play);
+      next++;
+    };
+    const many = Math.min(run.setup.games - from, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)), 6);
+    this.crew = Array.from({ length: many }, () => new Worker(new URL('../war/arenaWorker.ts', import.meta.url), { type: 'module' }));
+    for (const w of this.crew) {
+      w.onmessage = ({ data: { game, ending } }: MessageEvent<Played>) => {
+        done.set(game, resultOf(run.setup, game, ending));
+        for (let r = done.get(run.results.length); r; r = done.get(run.results.length)) run.results.push(r);
+        if (run.results.length >= run.setup.games) {
+          run.going = false;
+          this.paused = true;
+          this.dismiss();
+        } else give(w);
+        this.drawArena();
+      };
+      w.onerror = () => {
+        this.dismiss();
+        run.going = false;
+        this.paused = true;
+        this.drawArena();
+        this.popText(GAME_W / 2 - 260, MAP_Y + 40, 'These games cannot be played out of sight here. Pick another speed.', '#ffd84a');
+      };
+      give(w);
+    }
+  }
+
+  private dismiss() {
+    for (const w of this.crew) w.terminate();
+    this.crew = [];
+  }
+
+  private buildArena() {
+    if (!this.arena) return;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dismiss());
+    const tips = this.add.container(0, 0).setDepth(60);
+    const help = makeHelp(this, tips);
+    help.raise();
+    this.zoom.over.add(tips);
+    const host = {
+      run: () => this.arena!,
+      paused: () => this.paused,
+      scenario: () => this.state.scenario,
+      change: (setup: Setup) => this.arenaSet(setup),
+      start: () => this.arenaStart(),
+      pause: () => this.arenaPause(),
+      reset: () => this.arenaReset(),
+      pick: (army: 0 | 1) => this.pickChief(army),
+      pickStrategy: (army: 0 | 1) => this.pickOpening(army),
+      pickKind: (army: 0 | 1, line: number) => this.pickKind(army, line),
+      strategy: (army: 0 | 1) => this.strategyThere(army),
+      help,
+    };
+    const made = (id: 'arena' | 'traits', label: string, row: number) => {
+      const page = new ArenaPage(this, host, id);
+      this.zoom.over.add(page.box);
+      const tabs = [true, false].map((open) => {
+        const c = edgeTab(this, PANEL_X, MAP_Y + 130 + row * 78, 74, label, open, () => {
+          sfx.play((s, at) => s.beep(at));
+          this.arenaAt = id;
+          this.drawPage();
+        }).setDepth(49).setVisible(false);
+        this.zoom.over.add(c);
+        return c;
+      });
+      return { page, tabs };
+    };
+    this.arenaPages = { arena: made('arena', 'Arena', 0), traits: made('traits', 'Traits', 1) };
+  }
+
+  private drawArena() {
+    for (const { page } of Object.values(this.arenaPages ?? {})) page.draw();
+  }
+
+  private pickChief(army: 0 | 1) {
+    if (this.leaving || !this.arena) return;
+    const { setup } = this.arena;
+    sfx.play((s, t) => s.beep(t));
+    this.leaving = chiefBox(this, setup.armies[army].chief, (id) => {
+      this.stay();
+      if (id) this.arenaSet({ ...setup, armies: setup.armies.map((a, i) => (i === army ? { ...a, chief: id, levels: undefined } : a)) as [Army, Army] });
+    }).setDepth(250);
+  }
+
+  /** What this army's commander goes by: now, while a game is on, and before that what he would begin with. */
+  private strategyThere(army: 0 | 1): string | undefined {
+    const run = this.arena!;
+    const now = run.going && run.setup.speed !== 'hidden' ? this.state.designs?.[SIDES[army]] : undefined;
+    return now ? now.strategy?.id : (this.openings ??= openingsOf(run.setup))[army].id;
+  }
+
+  private pickKind(army: 0 | 1, line: number) {
+    if (this.leaving || !this.arena) return;
+    const { setup } = this.arena;
+    sfx.play((s, t) => s.beep(t));
+    const { groups } = setup.armies[army];
+    this.leaving = kindBox(this, groups[line].kind, (id) => {
+      this.stay();
+      if (id) this.arenaSet({ ...setup, armies: setup.armies.map((a, i) => (i === army ? { ...a, groups: groups.map((g, n) => (n === line ? { kind: id as UnitType, n: g.n || 1 } : g)), places: {} } : a)) as [Army, Army] });
+    }).setDepth(250);
+  }
+
+  private pickOpening(army: 0 | 1) {
+    if (this.leaving || !this.arena) return;
+    const { setup } = this.arena;
+    sfx.play((s, t) => s.beep(t));
+    const { plan } = (this.openings ??= openingsOf(setup))[army];
+    this.leaving = strategyBox(this, strategiesFor(plan), setup.armies[army].opening, (id) => {
+      this.stay();
+      if (id !== undefined) this.arenaSet({ ...setup, armies: setup.armies.map((a, i) => (i === army ? { ...a, opening: id || undefined } : a)) as [Army, Army] });
+    }).setDepth(250);
+  }
+
+  /** Whether the armies can still be drawn up: nothing has been played. */
+  private get arranging(): boolean {
+    return !!this.arena && !this.arena.going && !this.arena.results.length && !this.leaving && !this.phone?.active;
+  }
+
+  /** Take hold of what stands on this tile: a unit, or else a flag. */
+  private carry(t: Point): boolean {
+    if (!this.arranging) return false;
+    const unit = unitAt(this.state, t.x, t.y);
+    // a flag flies over the tile to the right of its own as well
+    const flag = [t.x, t.x - 1].map((x) => this.state.objectives.find((o) => !o.unit && o.x === x && o.y === t.y)).find((o) => o);
+    if (!unit && !flag) return false;
+    const side = unit ? unit.side : flag!.owner;
+    this.carried = { army: SIDES.indexOf(side) as 0 | 1, what: unit ? unit.id.slice(2) : THE_FLAG, mark: this.add.graphics().setDepth(20) };
+    this.carryTo(t);
+    return true;
+  }
+
+  private carryTo(t: Point | null) {
+    const c = this.carried;
+    if (!c || !this.arena) return;
+    c.mark.clear();
+    if (!t) return;
+    const fits = !!place(this.arena.setup, c.army, c.what, t);
+    const [x, y] = [centerX(t.x), centerY(t.y)];
+    c.mark.lineStyle(4, 0x101c44, 1).strokeRect(x - TILE / 2, y - TILE / 2, TILE, TILE).lineStyle(2, fits ? 0xffd84a : 0xe0432e, 1).strokeRect(x - TILE / 2, y - TILE / 2, TILE, TILE);
+    // not by color alone
+    if (!fits) c.mark.lineBetween(x - 14, y - 14, x + 14, y + 14).lineBetween(x + 14, y - 14, x - 14, y + 14);
+  }
+
+  private putDown(t: Point | null) {
+    const c = this.carried;
+    this.carried = null;
+    c?.mark.destroy();
+    const setup = c && t && this.arena && place(this.arena.setup, c.army, c.what, t);
+    if (setup) this.arenaSet(setup);
   }
 
   /** Music and sounds off, or back to the player's settings. Their settings themselves are not changed. */
@@ -2504,6 +2775,7 @@ export class BattleScene extends Phaser.Scene {
 
   private onPointerMove(p: Phaser.Input.Pointer) {
     if (this.phone.active) return this.phone.move(p);
+    if (this.carried) return this.carryTo(this.tileFromPointer(p));
     if (this.box && this.dragBox(p)) return;
     if (this.zoom.drag(p)) return;
     const t = this.tileFromPointer(p);
@@ -2794,6 +3066,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.dialogResolve) return; // dialog has its own click zone
       if (p.rightButtonDown()) return this.held && this.watching ? this.letGo() : this.cancel();
       const t = this.tileFromPointer(p);
+      if (t && this.carry(t)) return;
       if (t && this.canDraw) return this.drawLine(t); // the order is given when the button is let go
       if (t && this.canBox(p)) {
         this.box = { from: this.overMap(p), at: { x: p.x, y: p.y }, tile: t, more: p.event.shiftKey, drawn: false };
@@ -2812,6 +3085,7 @@ export class BattleScene extends Phaser.Scene {
 
   private onLift(p: Phaser.Input.Pointer) {
     if (this.phone.active) return this.phone.lift(p);
+    if (this.carried) return this.putDown(this.tileFromPointer(p));
     if (this.box) return this.endBox();
     if (this.zoom.lift() && !p.wasTouch && !this.dialogResolve) return this.onTile(this.tileFromPointer(p));
     const f = this.finger;
@@ -4399,6 +4673,7 @@ export class BattleScene extends Phaser.Scene {
       const c = edgeTab(this, PANEL_X, MAP_Y + 362 + row * 78, 74, label, open, () => {
         sfx.play((s, at) => s.beep(at));
         setOrdersOpen(to);
+        this.arenaAt = null;
         this.turnedIn = this.mode;
         this.drawPage();
       }).setDepth(49).setVisible(false);
@@ -4412,17 +4687,27 @@ export class BattleScene extends Phaser.Scene {
   private ordersUp(): boolean {
     if (this.mode !== this.turnedIn) this.turnedIn = null;
     const battle = ['menu', 'targeting', 'endWarning'].includes(this.mode) && !this.turnedIn;
-    return !!this.told && getOrdersOpen() && !this.panelAway() && !this.phone?.active && !battle && this.mode !== 'over';
+    return (!!this.told || !!this.arena) && !this.arenaUp() && getOrdersOpen() && !this.panelAway() && !this.phone?.active && !battle && this.mode !== 'over';
   }
   /** What the player was doing when they turned the page themself: then it stays there until that is done. */
   private turnedIn: InputMode | null = null;
 
+  /** Which of the arena's pages is open now. */
+  private arenaUp = () => (this.arenaPages && !this.panelAway() && !this.phone?.active ? this.arenaAt : null);
+
   private drawPage() {
     const up = this.ordersUp();
-    const tabs = !!this.told && !this.panelAway() && !this.phone?.active && this.mode !== 'over';
-    this.pageTabs?.battle.forEach((t, i) => t.setVisible(tabs && up === !!i));
+    const tabs = (!!this.told || !!this.arena) && !this.panelAway() && !this.phone?.active && this.mode !== 'over';
+    const arena = this.arenaUp();
+    const beside = !!this.arenaPages && !this.panelAway() && !this.phone?.active;
+    for (const [id, { page, tabs: two }] of Object.entries(this.arenaPages ?? {})) {
+      page.show(arena === id);
+      two.forEach((t, i) => t.setVisible(beside && (arena === id) === !i));
+    }
+    this.pageTabs?.battle.forEach((t, i) => t.setVisible((tabs || beside) && (up || !!arena) === !!i));
     this.pageTabs?.orders.forEach((t, i) => t.setVisible(tabs && up !== !!i));
-    this.ordersPage?.show(up, this.state, this.told?.side, this.told?.orders ?? null, this.told?.led.length === 2 ? { picked: this.orderSide } : undefined);
+    const whole = this.arena ? { on: this.ordersOn(), set: (on: boolean) => this.arenaOrders(on) } : undefined;
+    this.ordersPage?.show(up, this.state, this.told?.side ?? (whole && this.state.active), this.told?.orders ?? null, this.told?.led.length === 2 ? { picked: this.orderSide } : undefined, whole);
   }
 
   /** Whether a player fights against the computer, and nobody only watches. */
@@ -4437,7 +4722,7 @@ export class BattleScene extends Phaser.Scene {
     const looks = this.state.scenario.tutorial ? [] : SIDES.filter((s) => !led.includes(s)).map((s) => lookOf(this.state, s));
     const side = ordersOf(active, led, (s) => !this.player || !!designs?.[s], this.orderSide) ?? (looks.length ? active : undefined);
     // for a computer's screen only: a phone has no room for them
-    const on = (this.film || !this.phone?.active) && (this.player ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result;
+    const on = (this.film || !this.phone?.active) && (this.player || this.arena ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result;
     this.ordersTo = 0;
     if (on) {
       const state = { ...this.state, designs };
@@ -4891,7 +5176,7 @@ export class BattleScene extends Phaser.Scene {
 
   private async banner() {
     const s = this.state.active;
-    const who = this.controllers[s] === 'human' ? (this.playMode === 'hotseat' ? `${sideIn(this.state.scenario, s).name} player` : 'Your move') : 'Enemy move';
+    const who = this.controllers[s] === 'human' ? (this.playMode === 'hotseat' ? `${sideIn(this.state.scenario, s).name} player` : 'Your move') : this.playMode === 'watch' ? 'Computer' : 'Enemy move';
     // in the last turns, who wins when they run out: nobody should find that out from the end of the battle
     // how long it stays is the player's choice (Options, Turn banner duration): a click or the space bar ends it sooner, or at all
     const watching = this.controllers[s] !== 'human' || !!this.player || !!this.film;
@@ -4976,14 +5261,15 @@ export class BattleScene extends Phaser.Scene {
     this.tallyText = null;
     // from the left: the dial with the time and the date, both kept current by refreshPanel, the battle's name over the middle of the map, and the weather
     const { time, name, weather } = PLATES;
-    if (!this.testing) {
+    const bare = this.testing && !this.arena;
+    if (!bare) {
       const plates = this.add.graphics();
       for (const p of [time, name, ...(this.state.sky ? [] : [weather])]) drawInfoPlate(plates, p.x, PLATE_Y, p.w, PLATE_H);
     }
-    this.timeDial = this.testing ? null : this.add.existing(new TimeDial(this, time.x + 8 + TimeDial.WIDTH / 2, -1));
+    this.timeDial = bare ? null : this.add.existing(new TimeDial(this, time.x + 8 + TimeDial.WIDTH / 2, -1));
     if (this.timeDial) this.tipUnder(time.x, time.w, () => this.timeWords());
-    this.momentText = this.testing ? null : this.add.text(DATE_X, PLATE_Y + 12, '', { ...lettering(14, 'bold'), color: '#fffdf0' }).setOrigin(0, 0.5);
-    this.dateText = this.testing ? null : this.add.text(DATE_X, PLATE_Y + 26, '', { ...lettering(13), color: '#b4c3ea' }).setOrigin(0, 0.5);
+    this.momentText = bare ? null : this.add.text(DATE_X, PLATE_Y + 12, '', { ...lettering(14, 'bold'), color: '#fffdf0' }).setOrigin(0, 0.5);
+    this.dateText = bare ? null : this.add.text(DATE_X, PLATE_Y + 26, '', { ...lettering(13), color: '#b4c3ea' }).setOrigin(0, 0.5);
     // a video has the game's address: over the side panel, or under the name where that is left out
     const address = this.film?.options.address ? TITLE.address : '';
     const beside = !!address && this.film!.options.panel;
@@ -4991,9 +5277,9 @@ export class BattleScene extends Phaser.Scene {
       drawInfoPlate(this.add.graphics(), PANEL_X, PLATE_Y, PANEL_W, PLATE_H);
       this.add.text(PANEL_X + PANEL_W / 2, PLATE_Y + PLATE_H / 2, address, { ...lettering(18), color: '#fffdf0' }).setOrigin(0.5);
     }
-    const under = this.testing ? '' : this.film ? (beside ? '' : address) : this.player ? 'Replay' : advancedRules(this.state) ? 'Advanced rules' : '';
+    const under = this.testing || this.arena ? '' : this.film ? (beside ? '' : address) : this.player ? 'Replay' : advancedRules(this.state) ? 'Advanced rules' : '';
     const title = this.state.scenario.title;
-    if (this.testing) {
+    if (bare) {
       // in a balance test the count follows the battle's name
       const words = this.add.text(14, 11, `${title}  ·  `, { ...lettering(20, 'bold'), color: '#fffdf0' });
       this.buildTally(words.x + words.width, words.y + 1);
@@ -5124,9 +5410,10 @@ export class BattleScene extends Phaser.Scene {
       this.endTurnBtn.setVisible(false);
       this.showReplayButtons();
     } else {
-      if (!this.state.scenario.tutorial) this.buildStepper();
+      if (!this.state.scenario.tutorial && !this.arena) this.buildStepper();
+      if (this.arena) this.endTurnBtn.setVisible(false);
       if (this.canPause) this.showPauseButton();
-      else this.undoBtn = makeButton(this, x + w - 124, GAME_H - 70, 110, 46, 'Undo', () => this.askToUndo(), { fontSize: 20 });
+      else if (!this.arena) this.undoBtn = makeButton(this, x + w - 124, GAME_H - 70, 110, 46, 'Undo', () => this.askToUndo(), { fontSize: 20 });
     }
   }
 
@@ -5329,6 +5616,12 @@ export class BattleScene extends Phaser.Scene {
 
   private refreshPanel() {
     this.drawPage();
+    // the page of the arena says what both commanders go by
+    const goes = this.arena?.going && this.arenaUp() === 'arena' ? SIDES.map((_, i) => this.strategyThere(i as 0 | 1)).join() : null;
+    if (goes !== null && goes !== this.goesBy) {
+      this.goesBy = goes;
+      this.drawArena();
+    }
     this.drawRaft();
     // the night over the map, under the units, thins out toward dawn, or thickens at dusk
     const { dark } = this.state.scenario;
@@ -5349,7 +5642,8 @@ export class BattleScene extends Phaser.Scene {
     const s = this.state.active;
     // by the name the battle gives the side: the second army is not the same people in every battle of a war
     const named = (side: Side) => sideIn(this.state.scenario, side).name;
-    this.headerText.setText(this.state.result ? `${named(this.state.result.winner)} victory` : `${bareSideIn(this.state.scenario, s)} to move`);
+    this.headerText.setText(this.state.result ? `${named(this.state.result.winner)} victory` : `${bareSideIn(this.state.scenario, s)} to move`).setScale(1);
+    this.headerText.setScale(Math.min(1, (PANEL_W - 96) / this.headerText.width));
     this.drawHeadPlate(this.state.result?.winner ?? s);
     const ctrl = this.controllers[s] === 'human' ? 'Human' : 'Computer';
     const time = getHistorical() && historicalTime(this.state);

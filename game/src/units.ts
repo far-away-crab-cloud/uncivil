@@ -22,7 +22,14 @@ export const VOLLEYS: Partial<Every<number>> = { ...ancient.VOLLEYS, ...crusades
 export const FIRE_CHANCE: Partial<Every<number>> = { ...ancient.FIRE_CHANCE, ...crusades.FIRE_CHANCE, ...sengoku.FIRE_CHANCE, ...napoleon.FIRE_CHANCE, ...civil.FIRE_CHANCE };
 export const CRAB_HURTS: Every<number> = { ...ancient.CRAB_HURTS, ...crusades.CRAB_HURTS, ...sengoku.CRAB_HURTS, ...napoleon.CRAB_HURTS, ...civil.CRAB_HURTS };
 
-const now = () => ofEra<typeof ancient | typeof crusades | typeof sengoku | typeof napoleon | typeof civil>(ancient, crusades, sengoku, napoleon, civil);
+const ALL = [ancient, crusades, sengoku, napoleon, civil];
+/** The ground of an era, with what every other era's units need to cross it as well: each goes as it does at home. Only the arena has them side by side, so they are not among the costs that are counted (they are inherited). */
+const forAll = <E extends { TERRAIN: Record<Terrain, TerrainInfo> }>(era: E): E => ({
+  ...era,
+  TERRAIN: Object.fromEntries(Object.entries(era.TERRAIN).map(([t, info]) => [t, { ...info, cost: Object.assign(Object.create(Object.assign({}, ...ALL.map((e) => e.TERRAIN[t as Terrain]?.cost))), info.cost) as TerrainInfo['cost'] }])) as Record<Terrain, TerrainInfo>,
+});
+const ERAS = [forAll(ancient), forAll(crusades), forAll(sengoku), forAll(napoleon), forAll(civil)] as const;
+const now = () => ofEra<typeof ancient | typeof crusades | typeof sengoku | typeof napoleon | typeof civil>(...ERAS);
 export let TERRAIN: Record<Terrain, TerrainInfo> = now().TERRAIN;
 export let FOOT: UnitType = now().FOOT;
 export let WET = now().WET;

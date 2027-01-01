@@ -10,6 +10,7 @@ import type { WorkKind } from './works';
 
 import { otherSide, type Side, type SideWords } from './sides';
 import type { UnitType } from '@setting/units';
+import type { Levels } from './manner';
 
 // (the two sides are the war's own: sides.ts asks it)
 export { otherSide };
@@ -388,6 +389,12 @@ export interface Scenario {
   oldMap?: string;
   /** Who leads each army, by character id: when the computer moves it, it fights in their way (@setting/scenario/manners). */
   chief?: Partial<Record<Side, string>>;
+  /** What those are like in this battle alone, in place of what the game has for them (the arena). */
+  manners?: Partial<Record<Side, Levels>>;
+  /** The strategy that a side's commander is told to begin with, whether he would pick it or not (the arena). Once its second part has begun he may go over to another. */
+  opening?: Partial<Record<Side, string>>;
+  /** Whose commander keeps to the strategy he begins with to the end, or fights on without one when it can no longer be done (the arena). */
+  oneStrategy?: Partial<Record<Side, boolean>>;
   /** The only side a player can lead: the other is the computer's, and two players cannot share the battle. */
   onlySide?: Side;
   /** The top left tile of Fort Sumter, which has a picture of its own, 5 by 4 tiles. */
@@ -526,6 +533,8 @@ export interface Scenario {
   /** The side named here wins when this many full turns have passed without a decision. */
   turnLimit: number;
   turnLimitWinner: Side;
+  /** Nobody wins when time runs out (the arena): `turnLimitWinner` is then only who is named in the result. */
+  draws?: true;
   /** What this battle calls its sides, where they are not the war's own two: `sideIn` in sides.ts. */
   sides?: Partial<Record<Side, Partial<SideWords>>>;
   /** Sides that cannot be routed while they still have reinforcements on the way. */
@@ -862,6 +871,8 @@ export interface Design {
   strategy?: { id: string; go: boolean; since: number; who?: string[]; shut?: [Point, Point]; at?: Point; tasks?: Record<string, Task> };
   /** The attack whose second part ran last turn, and how often one has ended without its place, by strategy and place: twice is enough (strategies.ts). */
   ran?: { id: string; place: string };
+  /** The first strategy he had, for a commander who may have no other (Scenario, oneStrategy). */
+  first?: string;
   failed?: Record<string, number>;
   /** Those of his who are surrounded and break out, and the enemy they all go for (breakOut.ts). By unit id. */
   breaks?: { at: string; who: string[] };

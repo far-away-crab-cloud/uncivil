@@ -135,6 +135,8 @@ export default defineConfig(({ mode }) => ({
   base: './',
   resolve: { alias: alias(SETTING) },
   plugins: [...(SETTING === 'game' ? [joined] : []), ...(existsSync(ofWar('page.json')) ? [warPage] : []), ...(TRIAL ? [notForSearch] : []), ...(mode === 'single' ? [viteSingleFile()] : [versionFile, fileList]), ...(!TRIAL && mode !== 'single' ? [sitePages] : [])],
+  // the workers are built by themselves, and without this they would know the units of one war only
+  worker: { plugins: () => (SETTING === 'game' ? [joined] : []) },
   // the commit the site was built from, for bug reports (GitHub Actions sets GITHUB_SHA)
   define: { __ROOM__: JSON.stringify(ROOM), __WAR__: JSON.stringify(SETTING), __VERSION__: JSON.stringify(process.env.npm_package_version ?? ''), __BUILD__: JSON.stringify(`${commit} ${new Date().toISOString().slice(0, 10)}`) },
   build: {

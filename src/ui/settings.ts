@@ -210,6 +210,13 @@ let ordersOpen = false;
 
 export const getOrdersOpen = (): boolean => ordersOpen;
 
+/** How the arena was set up last (war/arena.ts): `readSetup` says whether it still fits the game. */
+export const getArena = (): unknown => readKept().arena;
+export const setArena = (setup: object): void => keep('arena', setup);
+/** Whether the orders are shown there: they are, until the box on their page is cleared. */
+export const getArenaOrders = (): boolean => readKept().arenaOrders !== false;
+export const setArenaOrders = (on: boolean): void => keep('arenaOrders', on);
+
 export function setOrdersOpen(on: boolean) {
   ordersOpen = on;
   keep('ordersOpen', on);

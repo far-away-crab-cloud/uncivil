@@ -9,6 +9,9 @@ const TILE = 44, MAP_X = 8, MAP_Y = 52;
 
 /** What the tests look at in a battle. */
 interface Battle extends Phaser.Scene {
+  /** The arena alone has these (src/war/arena.ts). */
+  arena: { setup: { speed: string }; results: unknown[]; going: boolean };
+  arenaSet(setup: object): void;
   mode: string;
   recorder: { replay: { seed: number } } | null;
   state: { rngState: number; log: string[]; scenario: { turnLimit: number; startWeather?: string }; turn: number; active: string; result?: unknown; units: { id: string; name: string; x: number; y: number; hp: number; acted: boolean; side: string; type: string }[] };

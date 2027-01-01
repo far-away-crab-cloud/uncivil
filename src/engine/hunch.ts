@@ -3,7 +3,7 @@
 
 import { inLine } from './commander';
 import { can } from './kinds';
-import { mannerFor, TRAITS, USUAL, type Way } from './manner';
+import { mannerIn, TRAITS, USUAL, type Way } from './manner';
 import { otherSide } from './sides';
 import type { GameState, Hunch, Point, Side, Unit } from './types';
 
@@ -184,7 +184,7 @@ interface Reader { right: (sign: Sign) => boolean; surer: number }
 export function guess(state: GameState, side: Side): Hunch {
   const known = state.designs?.[side];
   if (known?.hunch && known.turn === state.turn) return known.hunch;
-  const way = mannerFor(state.scenario.chief?.[side]);
+  const way = mannerIn(state.scenario, side);
   return think(state, side, known?.hunch, { right: (sign) => roll(state, side, sign) < readsRight(way), surer: surer(way) });
 }
 
@@ -221,7 +221,7 @@ function readSigns(state: GameState, side: Side, before: Hunch | undefined, read
 
 /** What he acts on: what he thinks, once he is sure enough for a man as careful as he is. */
 export const actsOn = (state: GameState, side: Side, hunch: Hunch | undefined): string | undefined =>
-  hunch?.id && hunch.sure >= mannerFor(state.scenario.chief?.[side]).odds * ACTS ? hunch.id : undefined;
+  hunch?.id && hunch.sure >= mannerIn(state.scenario, side).odds * ACTS ? hunch.id : undefined;
 
 /** What that adds to how well one of his strategies fits. */
 export const sway = (thinks: string | undefined, strategy: string): number => HUNCHES[thinks ?? '']?.sways[strategy] ?? 0;

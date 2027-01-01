@@ -17,7 +17,7 @@ import { worthOf } from './veterans';
 import { crabAlive } from './crab';
 import { isShooter } from './hits';
 import { can } from './kinds';
-import { mannerFor, TRAITS, USUAL, type Way } from './manner';
+import { mannerIn, TRAITS, USUAL, type Way } from './manner';
 import { CAPTURE_HELP, isUnready, isVital, comingArrivals, coverAt, dugIn, fights, hasFallen, holdsAll, isBoat, key, manhattan, previewArrival } from './rules';
 import { otherSide } from './sides';
 import { giveWay } from './tenacity';
@@ -30,7 +30,7 @@ let ANSWERS = true;
 export const setAnswers = (v: boolean) => { ANSWERS = v; };
 
 export const mannerOf = (state: GameState, side: Side): Way => {
-  const manner = mannerFor(state.scenario.chief?.[side]);
+  const manner = mannerIn(state.scenario, side);
   return manner.confidence ? { ...manner, odds: manner.odds / (1 + (more(state, side) - 1) * manner.confidence) } : manner;
 };
 
@@ -54,7 +54,7 @@ export function preciousWay(state: GameState, side: Side): { strays: number; min
   const [least, most] = PRECIOUS.minds;
   return {
     strays: more(state, side) > 1 ? Math.floor(PRECIOUS.strays * manner.confidence) : 0,
-    minds: mannerFor(state.scenario.chief?.[side]) === USUAL ? 1 : Math.min(most, Math.max(least, TRAITS.tenacity.levels[2] / manner.tenacity)),
+    minds: mannerIn(state.scenario, side) === USUAL ? 1 : Math.min(most, Math.max(least, TRAITS.tenacity.levels[2] / manner.tenacity)),
   };
 }
 
@@ -416,6 +416,8 @@ function draw(now: GameState, side: Side, staff: Staff): Design {
   // the units always in the same order: which of two equals goes must not hang on how a battle happens to list them
   const state = { ...now, units: [...now.units].sort((a, b) => (a.id < b.id ? -1 : 1)) };
   const design: Design = { turn: state.turn, plan: planOf(state, side), main: null, go: true, since: state.turn, sent: 0, tasks: {} };
+  const first = state.designs?.[side]?.first;
+  if (first) design.first = first;
   learn(state, side, design);
   if (!state.asOrdered && ['take', 'keep', 'fight'].includes(design.plan)) design.hunch = guess(state, side);
   if (design.plan === 'take') take(state, side, staff, design);

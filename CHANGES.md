@@ -2,6 +2,15 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.95.0
+
+- **The Arena.** A new button under Play game sets any two commanders of any era against each other on the same field with the same few units, as many times as you like. On a computer only: everything about it is set in the side panel.
+- **What can be set there:** the commanders, what each has to do (destroy the enemy, take a flag, or beat a marked unit), how much the flag or the unit can take, the formation, the strategy that its commander begins with and whether he may switch to another, the kinds and numbers of units (any that fight on land, of every era, also against each other), the ground, who moves first, the most turns, the number of games and the luck, which can be the same every time. With Mirror both armies are the same, and without it each is set up by itself. Units and flags can be dragged to other tiles before the start.
+- **Ten formations and one of the game's own,** among them cavalry on one wing, the oblique order, the wedge and the square, with what Vegetius and Asclepiodotus say of them.
+- **The Traits tab changes what a commander is like,** for the arena only. There are also three plain commanders, Weak, Medium and Strong, to measure the others by.
+- **Copy link** on the Arena tab copies an address that opens the arena set up in the same way, to keep or to give to somebody.
+- **The games can be watched, hurried, or played out of sight for the score only,** and the score is kept in the panel. The Orders tab is always there, with a box that shows or hides the orders of both commanders.
+
 ## 2.94.0
 
 - **Darius and Porus are objectives themselves.** At Issus and Gaugamela the Macedonians no longer go for a tile with Darius's chariot on it, nor at the Hydaspes for Porus's standard. The king is the objective, and it moves when he does. His health stands in the list ("Darius (74/100 health)"), and destroying his unit wins the battle. So does routing it, in the case of Darius. Nobody can block the objective by standing on it any more, or win by standing where he was.

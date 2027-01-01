@@ -5,7 +5,7 @@
 // All of it is worked out from the battle as it stands and nothing else, so a battle that was saved and loaded goes on the same way.
 
 import { inPersonWith } from './history';
-import { mannerFor } from './manner';
+import { mannerIn } from './manner';
 import { believed } from './belief';
 import { moveOf } from './bonus';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
@@ -139,7 +139,7 @@ export interface Outlook {
 function courageOf(state: GameState, u: Unit): number {
   const chief = state.scenario.chief?.[u.side];
   if (!chief || inPersonWith(state.scenario, u)?.id !== chief) return 1;
-  const { courage } = mannerFor(chief);
+  const { courage } = mannerIn(state.scenario, u.side);
   const design = state.designs?.[u.side];
   return courage > 1 || (design?.strategy?.go && ['take', 'flank', 'strike'].includes(design.tasks[u.id]?.as ?? '')) ? courage : 1;
 }
@@ -166,7 +166,7 @@ export const outlook = (state: GameState, u: Unit, fooled = true): Outlook => ({
   foes: state.units.filter((e) => e.side !== u.side && fights(e)),
   friends: state.units.filter((v) => v.side === u.side && v.id !== u.id && fights(v)),
   hits: SHARED.get(state)?.hits ?? new Map(),
-  care: (chasing(state, u.side) ? 1 : 1 + CARE * strain(state, u.side) + (state.scenario.turnLimitWinner === u.side ? WAITING : 0)) * courageOf(state, u),
+  care: (chasing(state, u.side) ? 1 : 1 + CARE * strain(state, u.side) + (!state.scenario.draws && state.scenario.turnLimitWinner === u.side ? WAITING : 0)) * courageOf(state, u),
   press: 1 + PRESS_HOME * strain(state, otherSide(u.side)),
 });
 

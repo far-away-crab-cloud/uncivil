@@ -62,6 +62,7 @@ function objectiveThreat(state: GameState): number {
 /** Who wins if night falls now, +1 or -1, and how much of the day is gone, 0-1. */
 function nightfall(state: GameState): number {
   const sc = state.scenario;
+  if (sc.draws) return 0;
   const holder = sc.contest ? contestHolder(state) ?? sc.turnLimitWinner : sc.turnLimitWinner;
   return sign(holder) * Math.min(1, state.turn / sc.turnLimit);
 }

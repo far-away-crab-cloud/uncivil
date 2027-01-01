@@ -5,6 +5,8 @@
 import type * as Phaser from 'phaser';
 import { chooseCampaign } from '../campaign';
 import { putBattleAside } from '../profiles';
+import { ARENA, type Setup } from '../war/arena';
+import { setArena } from '../ui/settings';
 import type { Replay } from '../replay';
 import type { Film } from '../ui/film';
 import type { BattleOptions, BattleScene } from './BattleScene';
@@ -24,12 +26,24 @@ export function startBattle(scene: Phaser.Scene, options: BattleOptions) {
   scene.scene.start('battle', options);
 }
 
-/** Watch a replay in place of this scene, and go to `from` when done. With a `film` it is made into a video. A battle that is waiting is put aside, to be resumed as before. */
-export function watchReplay(scene: Phaser.Scene, replay: Replay, from: BattleOptions['from'], film?: Film) {
+/** Put a battle that is waiting aside, to be resumed as before, for something that is no battle of its own. */
+function setAside(scene: Phaser.Scene) {
   const waiting = waitingBattle(scene);
   const held = waiting?.snapshot;
   if (waiting) scene.scene.stop('battle');
   if (held && !held.practice) putBattleAside(held);
+}
+
+/** To the arena (war/arena.ts), set up like this if somebody followed a link to it, or as it was left. */
+export function openArena(scene: Phaser.Scene, setup?: Setup) {
+  setAside(scene);
+  if (setup) setArena(setup);
+  scene.scene.start('battle', { battle: ARENA, mode: 'watch' } satisfies BattleOptions);
+}
+
+/** Watch a replay in place of this scene, and go to `from` when done. With a `film` it is made into a video. */
+export function watchReplay(scene: Phaser.Scene, replay: Replay, from: BattleOptions['from'], film?: Film) {
+  setAside(scene);
   scene.scene.start('battle', { replay, from, film } satisfies BattleOptions);
 }
 
