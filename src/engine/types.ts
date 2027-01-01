@@ -862,6 +862,8 @@ export interface Design {
   /** The turn from which they have waited, and whether the first of them are up. */
   since: number;
   near?: boolean;
+  /** Those who have left a post, or a wait, for the attack: they stay in it, whatever comes of the strategy that called them. By unit id. */
+  joined?: string[];
   /** The strength that went in. */
   sent: number;
   /** By unit id. */

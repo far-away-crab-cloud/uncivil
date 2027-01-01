@@ -43,6 +43,17 @@ describe('Those who wait for their turn', () => {
     for (const id of ['r0', 'r1', 'r2']) expect(['flank', 'take'], id).toContain(d.tasks[id]?.as);
   });
 
+  it('do not go home when the strategy that called them is given up, and they were only fighting somebody last turn', () => {
+    const s = battle([...foot(), ...riders(until(15)), ...line]);
+    const strike = { place: 'g0', as: 'strike' } as const;
+    design(s);
+    // the turn after they were called: each of them goes for an enemy, and then the general has no strategy any more
+    s.designs = { [US]: { turn: 0, plan: 'take', main: 'hill', go: true, since: 0, sent: 5, joined: ['r0', 'r1', 'r2'], tasks: { r0: strike, r1: strike, r2: strike } } } as GameState['designs'];
+    const d = design(s);
+    for (const id of ['r0', 'r1', 'r2']) expect(d.tasks[id], id).toBeDefined();
+    expect(d.joined).toEqual(['r0', 'r1', 'r2']);
+  });
+
   it('stay where they are if their turn is a long way off, or if the wait is history itself', () => {
     for (const order of [until(soon + 1), until(soon, true)]) {
       const d = cavalry(order);

@@ -25,7 +25,7 @@ const arriving = () => FIVE_FORKS.reinforcements.flatMap((r) => r.units).filter(
 
 it("the computer's Fifth Corps has orders to form up where it arrives until turn 9, and to attack after that", () => {
   expect(arriving()).toHaveLength(FIFTH.length);
-  for (const v of arriving()) expect(v.order, v.id).toEqual({ kind: 'defend', x: v.x, y: v.y, radius: 1, untilTurn: 9, then: { kind: 'attack' } });
+  for (const v of arriving()) expect(v.order, v.id).toEqual({ kind: 'defend', x: v.x, y: v.y, radius: 1, untilTurn: 9, fixed: true, then: { kind: 'attack' } });
 });
 
 it('with the computer leading both armies, the Fifth Corps is still forming up when turn 9 begins, and at the breastworks by turn 12', () => {

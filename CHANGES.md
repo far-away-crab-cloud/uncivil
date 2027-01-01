@@ -6,6 +6,7 @@ The major changes to how the game plays, by version, the latest first. The main 
 
 - **More of the computer's generals fight by a strategy.** One who keeps a reserve back now uses a strategy with the rest of his army, and one who needs every objective plans with everybody who attacks. At Austerlitz, Napoleon never had a strategy before.
 - **The computer no longer waits for its turn when it is needed.** Once an attack has begun, its general may call in units up to 2 turns before their time, and a unit with an enemy beside it joins in at once. Waits that are history stay as they were, such as Soult's men in the mist.
+- **Units called into an attack stay in it.** When the general changed his strategy, they went back to where they had been told to wait, and stood there while the army was beaten: Parmenion's horse at Gaugamela did.
 
 ## 2.89.0
 

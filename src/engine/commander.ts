@@ -130,6 +130,12 @@ function withAll(design: Design, go: Unit[], called: Unit[], plan: (design: Desi
   plan(design, go);
 }
 
+/** Writes down who is in the attack without an order of the battle to attack, so that he does not go home when next turn's strategy has no part for him. */
+function noteJoined(design: Design, go: Unit[], called: Unit[], staff: Staff): void {
+  const those = [...go, ...called.filter((u) => design.tasks[u.id])].filter((u) => staff.orderOf(u).kind !== 'attack').map((u) => u.id);
+  if (those.length) design.joined = those;
+}
+
 /** Who fights in the line and is still to come for `whose` army, where he would come on, and in how many turns: only what the arrows at the edge of the map tell a player who leads `side`. */
 export const comingFor = (state: GameState, side: Side, whose: Side): { u: Unit; turns: number }[] =>
   comingArrivals(state, side).filter((a) => a.side === whose).flatMap((a) => previewArrival(state, a.units).filter(inLine).map((u) => ({ u, turns: a.turns })));
@@ -348,8 +354,9 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
  */
 function meet(state: GameState, side: Side, staff: Staff, design: Design): void {
   const before = state.designs?.[side];
-  const { go, called } = attackers(state, side, staff.orderOf, (u) => !state.asOrdered && before?.plan === 'fight' && ['fight', 'flank', 'bait'].includes(before.tasks[u.id]?.as ?? ''));
+  const { go, called } = attackers(state, side, staff.orderOf, (u) => !state.asOrdered && before?.plan === 'fight' && (!!before.joined?.includes(u.id) || ['fight', 'flank', 'bait'].includes(before.tasks[u.id]?.as ?? '')));
   withAll(design, go, called, (d, units) => meetWith(state, side, staff, d, units));
+  noteJoined(design, go, called, staff);
 }
 
 function meetWith(state: GameState, side: Side, staff: Staff, design: Design, units: Unit[]): void {
@@ -402,9 +409,10 @@ const offGuard = (state: GameState, side: Side): boolean => {
 function take(state: GameState, side: Side, staff: Staff, design: Design): void {
   const before = state.designs?.[side]?.plan === 'keep' ? undefined : state.designs?.[side];
   // who left a post for a strategy is in the attack from then on
-  const joined = (u: Unit): boolean => !state.asOrdered && (['take', 'flank', 'bait'].includes(before?.tasks[u.id]?.as ?? '') || !!before?.strategy?.who?.includes(u.id));
+  const joined = (u: Unit): boolean => !state.asOrdered && (!!before?.joined?.includes(u.id) || ['take', 'flank', 'bait'].includes(before?.tasks[u.id]?.as ?? '') || !!before?.strategy?.who?.includes(u.id));
   const { go, called } = attackers(state, side, staff.orderOf, joined);
   withAll(design, go, called, (d, units) => takeWith(state, side, staff, d, units));
+  noteJoined(design, go, called, staff);
 }
 
 function takeWith(state: GameState, side: Side, staff: Staff, design: Design, units: Unit[]): void {
