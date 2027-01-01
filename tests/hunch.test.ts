@@ -1,7 +1,7 @@
 // What a commander thinks the other side is up to (src/engine/hunch.ts), on open fields made for it.
 import { describe, expect, it } from 'vitest';
 import { nextAIAction } from '../src/engine/ai';
-import { ACTS, actsOn, expects, guess, HUNCHES, overrun, readsRight, READINGS, SIGNS, signsOf, SURE, sway } from '../src/engine/hunch';
+import { ACTS, actsOn, expects, guess, HUNCHES, readsRight, READINGS, SIGNS, signsOf, SURE, sway, wanted } from '../src/engine/hunch';
 import { packState, unpackState } from '../src/engine/keep';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { mannerFor, USUAL, type Way } from '../src/engine/manner';
@@ -202,26 +202,28 @@ describe('A hunch', () => {
     expect(expects(s, US, 'flank').map(({ unit, to }) => [unit.id, to.x, to.y])).toEqual([['r2', 3, 3], ['r1', 3, 9]]);
   });
 
-  it('sees it when more of them than of his own are around a place of his', () => {
+  it('sees it when they are after a place of his, however many of his own are there', () => {
     const camp = { id: 'camp', name: 'Our camp', x: 1, y: 12, owner: US, capturedBy: THEM };
     const near = (n: number) => Array.from({ length: n }, (_, i) => u(`c${i}`, THEM, 2 + i, 11, FOOT));
     const at = (n: number, more = [] as UnitSpec[]) => battle([...straight, ...near(n)], { objectives: [camp], units: [...ours, ...straight, ...near(n), ...more] });
-    expect(overrun(at(2), US)).toBeUndefined();
-    expect(overrun(at(3), US)).toBe('camp');
-    expect(overrun(at(3, [0, 1, 2].map((i) => u(`k${i}`, US, 1 + i, 12, FOOT))), US)).toBeUndefined();
+    expect(wanted(at(2), US)).toBeUndefined();
+    expect(wanted(at(3), US)).toBe('camp');
+    expect(wanted(at(3, [0, 1, 2, 3].map((i) => u(`k${i}`, US, 1 + i, 12, FOOT))), US)).toBe('camp');
+    expect(wanted(at(0, [u('on', THEM, 1, 12, FOOT)]), US)).toBe('camp'); // one of them, and it stands there
     const s = at(3);
     s.turn = 5;
     // whatever he thought before, and whatever his judgment
     s.designs = { [US]: { turn: 4, hunch: { id: 'flank', sign: 'round', sure: 0.88, seen: { round: 4 }, stood: {} } } as unknown as Design };
     const now = guess(s, US);
     expect(now).toMatchObject({ id: 'place', at: 'camp', sure: SURE.most });
-    expect(hunchLine(s, US, { hunch: now } as Design)).toMatch(/overrunning Our camp \(confidence 95%\)$/);
+    expect(hunchLine(s, US, { hunch: now } as Design)).toMatch(/trying to take Our camp \(confidence 95%\)$/);
     expect(expects(s, US, 'place', 'camp').map(({ unit, to }) => [unit.id, to.x, to.y])).toEqual(near(3).map((e) => [e.id, 1, 12]));
     // and once they are gone he thinks again what he thought before
     const gone = at(0);
     gone.turn = 6;
     gone.designs = { [US]: { turn: 5, hunch: now } as unknown as Design };
     expect(now.was).toMatchObject({ id: 'flank', sign: 'round' });
+    expect(actsOn(s, US, now)).toBe('flank'); // where they go says nothing about how
     const after = guess(gone, US);
     expect(after).toMatchObject({ id: 'flank', sign: 'round' });
     expect(after.was).toBeUndefined();

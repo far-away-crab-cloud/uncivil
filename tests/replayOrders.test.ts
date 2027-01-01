@@ -93,7 +93,7 @@ describe('The orders of the commander in a replay', () => {
     expect(ordersAt(replay, 99)).toEqual({});
   });
 
-  it('keep what he thought, and the place that was being overrun', async () => {
+  it('keep what he thought, and the place that they were after', async () => {
     const { replay } = fought(1);
     const head = replay.orders!.find(([, , h]) => h)!;
     const [at, side] = head;

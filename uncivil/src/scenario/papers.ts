@@ -974,8 +974,8 @@ export const PAPERS: Record<string, BattlePapers> = {
     realWinner: 'union',
     won: {
       union: {
-        headline: 'LEE BEATEN AT GETTYSBURG!',
-        deck: 'Meade wins the greatest battle of the war.',
+        headline: 'MEADE BEATS LEE AT GETTYSBURG!',
+        deck: 'The Union wins the greatest battle of the war.',
         text: "The invasion of the North is over. General Meade, in command for only a few days, has met General Lee's army among the hills of a small Pennsylvania town and beaten it.\n\nBells are ringing from Boston to St. Louis. At Gettysburg itself there is not a house without wounded men in it, and the townspeople have run out of bandages.",
       },
       confederate: {

@@ -55,7 +55,7 @@ export const HUNCHES: Record<string, { says: string; sways: Record<string, numbe
   middle: { says: 'massing to break through the middle', sways: { envelop: 0.2, mobile: 0.2 } },
   wing: { says: 'putting their weight on one wing', sways: { hook: 0.2, flank: 0.2, spoil: 0.1 } },
   /** Nothing to read here: he sees it. `{place}` is the objective. */
-  place: { says: 'overrunning {place}', sways: {} },
+  place: { says: 'trying to take {place}', sways: {} },
   holds: { says: 'only holding their ground', sways: { battery: 0.1, turning: 0.1, hook: -0.2 } },
 };
 
@@ -165,16 +165,14 @@ function roll(state: GameState, side: Side, sign: Sign): number {
   return ((h ^ (h >>> 13)) >>> 0) / 2 ** 32;
 }
 
-/** The objective of his that the enemy is overrunning: more of them are around it, by strength, than of his own. The one with the most of them, if there are several. */
-export function overrun(state: GameState, side: Side): string | undefined {
-  const around = (o: Point, units: Unit[]) => units.filter((u) => Math.max(Math.abs(u.x - o.x), Math.abs(u.y - o.y)) <= SIGNS.near);
-  const hp = (units: Unit[]) => units.reduce((n, u) => n + u.hp, 0);
-  const [foes, ours] = [seenBy(state, side), state.units.filter((u) => u.side === side && inLine(u))];
+/** The objective of his that the enemy is after: one of them stands on it, or several are close to it, however many of his own are there. The one with the most of them, if there are several. */
+export function wanted(state: GameState, side: Side): string | undefined {
+  const foes = seenBy(state, side);
   return state.objectives
     .filter((o) => o.owner === side && o.capturedBy !== side)
-    .map((o) => ({ id: o.id, foes: around(o, foes), ours: hp(around(o, ours)) }))
-    .filter((p) => p.foes.length >= SIGNS.there && hp(p.foes) > p.ours)
-    .sort((a, b) => hp(b.foes) - hp(a.foes))[0]?.id;
+    .map((o) => ({ id: o.id, far: foes.map((u) => Math.max(Math.abs(u.x - o.x), Math.abs(u.y - o.y))).filter((d) => d <= SIGNS.near) }))
+    .filter(({ far }) => far.length >= SIGNS.there || far.includes(0))
+    .sort((a, b) => Number(b.far.includes(0)) - Number(a.far.includes(0)) || b.far.length - a.far.length)[0]?.id;
 }
 
 /** Who reads the signs: whether rightly, and how much surer he gets for each turn that he sees one. */
@@ -199,9 +197,9 @@ export function look(state: GameState, side: Side): void {
 }
 
 function think(state: GameState, side: Side, last: Hunch | undefined, reader: Reader): Hunch {
-  const at = overrun(state, side);
-  // (once a place is no longer overrun, he thinks again what he thought before it was, and looks at the signs afresh)
-  const before = last?.id === 'place' ? { sure: 0, ...last.was, seen: at ? last.seen : {}, stood: last.stood } : last;
+  const at = wanted(state, side);
+  // (he goes on reading the signs meanwhile, and that is what he thinks again once they are gone from there)
+  const before = last?.id === 'place' ? { sure: 0, ...last.was, seen: last.seen, stood: last.stood } : last;
   const read = readSigns(state, side, before, reader);
   return at ? { ...read, id: 'place', sign: undefined, sure: SURE.most, at, ...(read.id ? { was: { id: read.id, sign: read.sign, sure: read.sure } } : {}) } : read;
 }
@@ -220,9 +218,11 @@ function readSigns(state: GameState, side: Side, before: Hunch | undefined, read
   return { ...before, sure: Math.min(SURE.most, before.sure + (signs.includes(before.sign as Sign) ? reader.surer : 0)), seen, stood };
 }
 
-/** What he acts on: what he thinks, once he is sure enough for a man as careful as he is. */
-export const actsOn = (state: GameState, side: Side, hunch: Hunch | undefined): string | undefined =>
-  hunch?.id && hunch.sure >= mannerIn(state.scenario, side).odds * ACTS ? hunch.id : undefined;
+/** What he acts on: what he thinks, once he is sure enough for a man as careful as he is. That they are after a place tells him nothing about how, so there it is what the signs say. */
+export const actsOn = (state: GameState, side: Side, hunch: Hunch | undefined): string | undefined => {
+  const h = hunch?.id === 'place' ? hunch.was : hunch;
+  return h?.id && h.sure >= mannerIn(state.scenario, side).odds * ACTS ? h.id : undefined;
+};
 
 /** What that adds to how well one of his strategies fits. */
 export const sway = (thinks: string | undefined, strategy: string): number => HUNCHES[thinks ?? '']?.sways[strategy] ?? 0;
