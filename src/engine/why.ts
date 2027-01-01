@@ -1,9 +1,9 @@
 // Why the eval bar stands where it does, in words: how the battles that the computer played on from here ended, and
 // what there is to see on the field.
 
-import { CAPTURE_POINTS, UNIT_STATS } from './data';
+import { wholeOf, UNIT_STATS } from './data';
 import type { End } from './lookahead';
-import { armyLeft, nearlyAway, hasFallen, holdOut, holdsAll, inSentence, namesOf, stillKept, withPoints, neverBreaks, pendingReinforcements, shielded, shielding, closing, winning, prizes, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
+import { untouched, armyLeft, nearlyAway, hasFallen, holdOut, holdsAll, inSentence, namesOf, stillKept, withPoints, neverBreaks, pendingReinforcements, shielded, shielding, closing, winning, prizes, comingArrivals, contestHolder, fights, inLine, manhattan, shareLeft, strength, wholePercent } from './rules';
 import { otherSide, type GameResult, type GameState, type Objective, type Scenario, type Side } from './types';
 import { SIDES, FIRST, SECOND, sideIn, oneOrManyIn } from './sides';
 
@@ -30,7 +30,7 @@ function pressed(state: GameState): string[] {
     .filter((o) => o.owner !== o.capturedBy || hasFallen(state, o))
     .flatMap((o) => {
       if (o.owner === o.capturedBy) return [`${o.name} has fallen.`];
-      if (o.capturePoints < CAPTURE_POINTS) return [`${o.name}: ${sideIn(state.scenario, o.capturedBy).they} ${oneOrManyIn(state.scenario, o.capturedBy, 'has', 'have')} taken ${Math.round((1 - o.capturePoints / CAPTURE_POINTS) * 100)}% of it.`];
+      if (o.capturePoints < wholeOf(o)) return [`${o.name}: ${sideIn(state.scenario, o.capturedBy).they} ${oneOrManyIn(state.scenario, o.capturedBy, 'has', 'have')} taken ${Math.round((1 - o.capturePoints / wholeOf(o)) * 100)}% of it.`];
       return near(o.capturedBy, o, true) > near(o.owner, o, false) ? [`${o.name}: more ${sideIn(state.scenario, o.capturedBy).name} than ${sideIn(state.scenario, o.owner).name} troops are near it.`] : [];
     })
     .slice(0, 2);
@@ -51,14 +51,14 @@ export function breakingPoint(state: GameState, side: Side): string {
   const average = Math.max(1, Math.round((lose * units) / Math.max(1, left)));
   const kept = shielding(state, side);
   const mark = `${Math.round(below * 100)}%`;
-  if (shielded(state, side)) return `Cannot break while ${whileFull(kept)}\nOnce ${kept.length > 1 ? 'one of them' : 'it'} is below ${FULL}: breaks below ${mark}`;
+  if (shielded(state, side)) return `Cannot break while ${untouched(kept)}\nOnce ${kept.length > 1 ? 'one of them' : 'it'} is below ${kept.every((o) => wholeOf(o) === wholeOf(kept[0])) ? `${wholeOf(kept[0])}/${wholeOf(kept[0])}` : 'that'}: breaks below ${mark}`;
   if (winning(state, side)) return `Cannot break while it has ${prizes(state, side)}\nThe enemy has one turn to win ${state.objectives.filter((o) => o.capturedBy === side && hasFallen(state, o)).length > 1 ? 'one' : 'it'} back`;
   const near = closing(state, side);
   if (near) return `Cannot break while it is about to take ${namesOf([near])}\nIf its unit there is stopped: breaks below ${mark}`;
   if (nearlyAway(state, side)) return `Cannot break while ${enoughOut(state.scenario)}\nOtherwise: breaks below ${mark}`;
   const before = state.scenario.noRoutBefore?.[side] ?? 0;
   const waits = state.turn < before ? `\nNot before turn ${before}` : state.scenario.noRoutWhileWaiting?.includes(side) && pendingReinforcements(state, side) ? '\nNot before all of its men are up' : '';
-  const again = kept.length && kept.every((o) => o.owner === side) ? `\nCannot break once ${whileFull(kept, 'back at')}` : '';
+  const again = kept.length && kept.every((o) => o.owner === side) ? `\nCannot break once ${untouched(kept, 'back at')}` : '';
   return `Will break or rout below ${mark} (black mark)\nAbout ${health} more health, or ${average} average unit${average === 1 ? '' : 's'}${waits}${again}`;
 }
 
@@ -72,11 +72,6 @@ export const starGoals = ([two, three]: readonly [number, number]): string => `\
 export const lossLine = (result: GameResult, turn: number, below: number): string =>
   `You lost on turn ${turn}. ${result.detail}${result.reason === 'rout' && below ? ` It was below ${Math.round(below * 100)}% of its health.` : ''}`;
 
-const FULL = `${CAPTURE_POINTS}/${CAPTURE_POINTS}`;
-
-/** "the courthouse is at 200/200", "Marye's Heights and Prospect Hill are at 200/200": what keeps an army from breaking. */
-export const whileFull = (kept: readonly Objective[], at = 'at'): string => `${namesOf(kept)} ${kept.length > 1 ? 'are' : 'is'} ${at} ${FULL}`;
-
 /** The same for the player who has to take them, and what to do about it: "Persians cannot break until you start to take the hill." */
 export const untilTaken = (heads: string, kept: readonly Objective[]): string => `${heads} cannot break until you start to take ${kept.length > 1 ? `one of these: ${namesOf(kept)}` : namesOf(kept)}.`;
 
@@ -87,7 +82,7 @@ export function why(state: GameState, ends: readonly End[] | null, reader: Side 
   out.push(
     SIDES.map((s) => {
       const left = wholePercent(shareLeft(state, s));
-      const breaks = neverBreaks(state, s) ? 'cannot break in this battle' : shielded(state, s) ? `cannot break while ${whileFull(shielding(state, s))}` : winning(state, s) ? `cannot break while it has ${prizes(state, s)}` : closing(state, s) ? `cannot break while it is about to take ${namesOf([closing(state, s)!])}` : nearlyAway(state, s) ? `cannot break while ${enoughOut(sc)}` : `breaks below ${Math.round(sc.routThreshold[s] * 100)}%`;
+      const breaks = neverBreaks(state, s) ? 'cannot break in this battle' : shielded(state, s) ? `cannot break while ${untouched(shielding(state, s))}` : winning(state, s) ? `cannot break while it has ${prizes(state, s)}` : closing(state, s) ? `cannot break while it is about to take ${namesOf([closing(state, s)!])}` : nearlyAway(state, s) ? `cannot break while ${enoughOut(sc)}` : `breaks below ${Math.round(sc.routThreshold[s] * 100)}%`;
       return `${sideIn(sc, s).name} army: ${left}% left${sc.annihilation ? '' : `, ${breaks}`}.`;
     }).join('\n'),
   );

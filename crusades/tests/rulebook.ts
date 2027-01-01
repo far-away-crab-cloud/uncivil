@@ -60,7 +60,7 @@ const battles = (): string =>
     ...BATTLES.map((b) => {
       const name = (s: Side) => sideIn(b, s).name;
       const goals = SIDES.map((side) => {
-        const takes = b.objectives.filter((o) => o.capturedBy === side && o.owner !== side).map((o) => o.name);
+        const takes = b.objectives.filter((o) => o.capturedBy === side && o.owner !== side).map((o) => `${o.name}${o.whole ? ` (${o.whole} points)` : ''}`);
         return `${name(side)}: ${b.needsAll?.includes(side) ? `hold ${takes.join(' and ')}` : `take ${takes.join(' or ')}`}`;
       });
       return [b.title, name(b.firstSide), b.turnLimit, name(b.turnLimitWinner), goals.join('; '), SIDES.map((s) => `${name(s)} ${Math.round(b.routThreshold[s] * 100)}%`).join(', ')];

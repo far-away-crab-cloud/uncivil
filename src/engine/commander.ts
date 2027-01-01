@@ -12,13 +12,13 @@
 
 import { breakOut } from './breakOut';
 import { closeGap } from './closeGap';
-import { CAPTURE_POINTS, UNIT_STATS } from './data';
+import { UNIT_STATS } from './data';
 import { worthOf } from './veterans';
 import { crabAlive } from './crab';
 import { isShooter } from './hits';
 import { can } from './kinds';
 import { mannerFor, type Way } from './manner';
-import { isUnready, comingArrivals, coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan, previewArrival } from './rules';
+import { CAPTURE_HELP, isUnready, isVital, comingArrivals, coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan, previewArrival } from './rules';
 import { otherSide } from './sides';
 import { giveWay } from './tenacity';
 import { guess } from './hunch';
@@ -74,6 +74,10 @@ export const AROUND = 3;
 const TOO_FAR = 5;
 /** How many units make an attack at the least, where there are as many. */
 const FEW = 3;
+/** How many friends he counts on beside the unit that takes a place, of the 4 there is room for: the enemy has the other side of it. */
+const MATES = 2;
+/** As many turns as he reckons with for a capture at most, as when nobody who could take the place is near enough to say. */
+const SLOWEST = 6;
 /** How much one star of cover adds to the strength of whoever holds the place. */
 const COVER = 0.1;
 /** What a place that was the main one last turn is worth more, so that an army does not turn round for a trifle: while it gathers, and once it has gone in. */
@@ -220,7 +224,9 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
     const post = postOf(u);
     return post && !objectives.some((o) => o.owner === side && o.x === post.x && o.y === post.y) ? [{ u, post }] : [];
   });
-  const places = objectives.filter((o) => o.owner === side && o.capturedBy !== side && !hasFallen(state, o));
+  // what he must not lose: his places, and the unit that the battle is lost with, which is guarded in the same way
+  const vital = state.asOrdered ? undefined : units.find((u) => u.side === side && isVital(state, u));
+  const places: (Point & { id: string })[] = [...objectives.filter((o) => o.owner === side && o.capturedBy !== side && !hasFallen(state, o)), ...(vital ? [vital] : [])];
   const spots: Point[] = [...places, ...posted.map((p) => p.post)];
   const bound = foes.filter(inLine).flatMap((e) => {
     const [to] = spots.map((at) => ({ at, t: turns(e, at) })).sort((a, b) => a.t - b.t);
@@ -252,9 +258,9 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
     // (and whoever it has given something to do has that to do)
     for (const u of units) if (design.tasks[u.id]?.as === 'back' || design.tasks[u.id]?.as === 'bait') mine.add(u);
   }
-  let free = posted.filter((p) => !mine.has(p.u) && settled(p) && idle(p));
+  let free = posted.filter((p) => p.u !== vital && !mine.has(p.u) && settled(p) && idle(p));
   // each enemy counts for one place only, the one he could be at first: or nobody would ever be sent from a place he has passed by
-  const threats = new Map<Objective, Unit[]>(places.map((o) => [o, []]));
+  const threats = new Map<Point, Unit[]>(places.map((o) => [o, []]));
   for (const e of foes.filter(inLine)) {
     const [to] = places.map((o) => ({ o, t: turns(e, o) })).sort((a, b) => a.t - b.t);
     if (to && to.t <= NEAR_PLACE) threats.get(to.o)!.push(e);
@@ -304,7 +310,7 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
     const facing = (u: Unit): boolean => threats.get(o)!.some((e) => turns(e, u) <= NEAR);
     let short = sum(threats.get(o)!) - sum(units.filter((u) => u.side === side && inLine(u) && (coming[u.id]?.as === 'help' ? coming[u.id].place === o.id : (turnsOf(u, o) <= 1 && nearestPlace(u) === o) || facing(u)))) - sum(relief.filter((u) => turnsOf(u, o) <= 1));
     if (short <= 0) continue;
-    const pool = posted.filter((p) => !mine.has(p.u) && !design.tasks[p.u.id] && !foes.some((e) => manhattan(e, p.u) <= 1) && !facing(p.u) && turnsOf(p.u, o) > 1 && turnsOf(p.u, o) <= CALL && spared(p.u, o)).sort((a, b) => turnsOf(a.u, o) - turnsOf(b.u, o) || (a.u.id < b.u.id ? -1 : 1));
+    const pool = posted.filter((p) => p.u !== vital && !mine.has(p.u) && !design.tasks[p.u.id] && !foes.some((e) => manhattan(e, p.u) <= 1) && !facing(p.u) && turnsOf(p.u, o) > 1 && turnsOf(p.u, o) <= CALL && spared(p.u, o)).sort((a, b) => turnsOf(a.u, o) - turnsOf(b.u, o) || (a.u.id < b.u.id ? -1 : 1));
     for (const { u } of pool) {
       if (short <= 0) break;
       if (!spared(u, o)) continue;
@@ -320,7 +326,7 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
     // (who has gone already, for this one or another, is no longer there for a place)
     const able: typeof posted = [];
     const fit = posted
-      .filter((p) => !design.tasks[p.u.id] && (!mine.has(p.u) || design.strategy?.id === 'being') && !dugIn(state, p.u) && settled(p) && idle(p, e) && ((staff.field(p.u.type, [e]).get(key(p.u.x, p.u.y)) ?? Infinity) - 1) <= UNIT_STATS[p.u.type].move)
+      .filter((p) => p.u !== vital && !design.tasks[p.u.id] && (!mine.has(p.u) || design.strategy?.id === 'being') && !dugIn(state, p.u) && settled(p) && idle(p, e) && ((staff.field(p.u.type, [e]).get(key(p.u.x, p.u.y)) ?? Infinity) - 1) <= UNIT_STATS[p.u.type].move)
       .sort((a, b) => strengthOf(b.u) - strengthOf(a.u) || (a.u.id < b.u.id ? -1 : 1));
     struck.add(e);
     for (const p of fit) {
@@ -459,8 +465,12 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
         there += strengthOf(u);
         when = Math.max(when, t);
       }
-      const late = when + 1 > left ? 30 : 0;
-      const rating = ((o.worth ?? 0) - when) * 3 + ((CAPTURE_POINTS - o.capturePoints) / CAPTURE_POINTS) * 10 - need * 0.1 - Math.max(0, need - there) * 0.3 - late + (before?.main !== o.id ? 0 : before.go ? GONE_IN : STAY);
+      // and how long it takes those who can take it, once one of them stands there with MATES beside him: less for what is taken already
+      const takers = way.filter((x) => x.t <= when && UNIT_STATS[x.u.type].canCapture);
+      const pace = takers.length ? takers.reduce((n, x) => n + x.u.hp, 0) / takers.length + CAPTURE_HELP * Math.min(MATES, takers.length - 1) : 0;
+      const taking = pace ? Math.min(SLOWEST, o.capturePoints / pace) : SLOWEST;
+      const late = when + Math.ceil(taking) - 1 > left ? 30 : 0;
+      const rating = ((o.worth ?? 0) - when - taking) * 3 - need * 0.1 - Math.max(0, need - there) * 0.3 - late + (before?.main !== o.id ? 0 : before.go ? GONE_IN : STAY);
       return { o, need, rating };
     })
     .sort((a, b) => b.rating - a.rating || (a.o.id < b.o.id ? -1 : 1));

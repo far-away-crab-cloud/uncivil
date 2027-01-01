@@ -146,7 +146,7 @@ here changes, change it here in the same commit.
   **time to win** if not. Units and places it is about have a gold star or a dotted outline on the map.
 - **What a click will do is shown before it is done:** blue tiles to move to, boxes for a longer march with the turn it arrives, red for
   attacks, and a forecast with the damage both ways and the chance of fire.
-- Each objective in the list says how it stands: held, capture 120/200, TAKEN. A place the player has to keep, with none of their units on it, says
+- Each objective in the list says how it stands: held, capture 120/200, TAKEN. A place with more than 200 capture points has a line in the orders of both sides (`pointsLine` in `src/war/nights.ts`). A place the player has to keep, with none of their units on it, says
   **no unit on it** instead of held: the first enemy to walk onto it begins to take it (`objectiveStatus` in `src/ui/goalLine.ts`). With an enemy
   on it, it says **enemy on it 120/200**: the player has to drive that unit off. In the turn its holder was driven off it, it says
   **safe this turn**: nobody can take it before the turn ends. A line too long for the panel is drawn smaller, never cut.

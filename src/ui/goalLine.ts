@@ -1,6 +1,6 @@
 // The objectives as a phone has them, in one line under the turn.
 
-import { CAPTURE_POINTS } from '../engine/data';
+import { wholeOf } from '../engine/data';
 import type { Scenario, Side } from '../engine/types';
 import { SIDES, sideIn, oneOrManyIn, bareSideIn, type NamesSides } from '../engine/sides';
 
@@ -18,11 +18,11 @@ export const atStart = (name: string): string => name.charAt(0).toUpperCase() + 
  * their units is on it, so the first enemy that walks onto it begins to take it. `enemy`: one stands on it now, and the player has to drive
  * it off. `driven`: its holder was driven off it this turn, and nobody takes it before the turn ends.
  */
-export function objectiveStatus(o: { owner: Side; capturedBy: Side; capturePoints: number; driven?: boolean }, empty: boolean, enemy = false): string {
+export function objectiveStatus(o: { owner: Side; capturedBy: Side; capturePoints: number; whole?: number; driven?: boolean }, empty: boolean, enemy = false): string {
   if (o.owner === o.capturedBy) return 'TAKEN';
-  if (enemy) return `enemy on it ${o.capturePoints}/${CAPTURE_POINTS}`;
+  if (enemy) return `enemy on it ${o.capturePoints}/${wholeOf(o)}`;
   if (o.driven) return 'safe this turn';
-  if (o.capturePoints < CAPTURE_POINTS) return `capture ${o.capturePoints}/${CAPTURE_POINTS}`;
+  if (o.capturePoints < wholeOf(o)) return `capture ${o.capturePoints}/${wholeOf(o)}`;
   return empty ? 'no unit on it' : 'held';
 }
 

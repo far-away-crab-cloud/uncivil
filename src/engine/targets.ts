@@ -11,7 +11,7 @@ import { moveOf } from './bonus';
 import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
 import { getDifficulty } from './difficulty';
 import { givesTo, moraleForecast } from './morale';
-import { attackRange, canCounter, computeDamage, fights, hasFallen, isHeart, nearlyAway, shareLeft, shielded, hasPrize, forecast, inCannonade, key, manhattan, neighbors, onTarget, strayTiles, stunChance, targetsFrom, terrainAt, unitAt, type Forecast } from './rules';
+import { attackRange, canCounter, computeDamage, fights, hasFallen, isVital, nearlyAway, shareLeft, shielded, hasPrize, forecast, inCannonade, key, manhattan, neighbors, onTarget, strayTiles, stunChance, targetsFrom, terrainAt, unitAt, type Forecast } from './rules';
 import type { GameState, Objective, Point, Side, Unit } from './types';
 import { otherSide } from './sides';
 import { isShooter } from './hits';
@@ -101,6 +101,15 @@ export function decides(state: GameState, o: Objective): boolean {
   if (!state.scenario.needsAll?.includes(o.capturedBy)) return true;
   return state.objectives.every((q) => q === o || q.capturedBy !== o.capturedBy || hasFallen(state, q));
 }
+
+/**
+ * Whether an attack on this unit now could decide the battle, by the same rule for a place and for a unit: it stands on a place that
+ * decides it (`decides`), or is one whose loss loses it (`isVital`), and this attack might destroy it.
+ */
+export const mates = (state: GameState, u: Unit, t: Unit, from: Point): boolean => {
+  const on = state.objectives.find((q) => q.x === t.x && q.y === t.y);
+  return (!!on && decides(state, on)) || (isVital(state, t) && killChance(forecast(state, u, t, from), t.hp) > 0);
+};
 
 /** Whether the enemy is trying to get away, so that this side has to go after him and can't sit and wait. */
 export const chasing = (state: GameState, side: Side): boolean => !!state.scenario.exit && state.scenario.exit.side !== side;
@@ -218,7 +227,7 @@ export function attackWorth(o: Outlook, t: Unit, from: Point, overdue = false): 
   const kill = killChance(f, t.hp);
   const [mine, theirs] = [UNIT_STATS[u.type].value, UNIT_STATS[t.type].value];
   // the unit his army cannot fight on without is worth the battle, and ours is not to be thrown away
-  const [prize, dear] = [isHeart(state, t) ? HEART : 1, isHeart(state, u) ? HEART : 1];
+  const [prize, dear] = [isVital(state, t) ? HEART : 1, isVital(state, u) ? HEART : 1];
   let worth = ((damage / 100) * theirs * 1.6 + kill * theirs * 0.8) * o.press * prize;
   worth += dangerOf(o, t) * (damage / t.hp) * DANGER;
   // our infantry can go in for nothing against someone who is stunned
@@ -303,8 +312,8 @@ export function guardTarget(state: GameState, u: Unit): Unit | null {
   const o = outlook(state, u, false); // a player's unit: no general of the computer's is deceived here
   let best: { t: Unit; worth: number } | null = null;
   for (const t of targetsFrom(state, u, u)) {
-    const place = state.objectives.find((q) => q.x === t.x && q.y === t.y && decides(state, q));
-    const worth = attackWorth(o, t, u, !!place).worth + (place ? MATE : 0);
+    const mate = mates(state, u, t, u);
+    const worth = attackWorth(o, t, u, mate).worth + (mate ? MATE : 0);
     if (!best || worth > best.worth) best = { t, worth };
   }
   return best?.t ?? null;

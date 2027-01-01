@@ -10,7 +10,7 @@ import { safestFacing } from './facing';
 import { crabTarget, performAction, type UnitAction } from './actions';
 import { isShooter, throwsLeft } from './hits';
 import { crabAlive, crabDamage, crabDistance, crabsInReach, crabTiles, liveCrabs, nearestCrab } from './crab';
-import { CAPTURE_POINTS, TERRAIN, UNIT_STATS } from './data';
+import { wholeOf, TERRAIN, UNIT_STATS } from './data';
 import { AROUND, calledTo, designOf, firesAt, holderAt, inLine, taskOf } from './commander';
 import { breachWide, getsDownOn, HELP_ROOM, placeToHelp, relieveTheWorn, threatened } from './posts';
 export { DARES, DARES_TOGETHER, HELP_ALARM, HELP_REACH, HELP_ROOM, POST_ALARM, setHelpReach, threatened } from './posts';
@@ -52,14 +52,14 @@ import {
   pendingReinforcements,
   mayLeave,
   nearlyAway,
-  isHeart,
+  isVital,
   captureRate, unitAt, } from './rules';
 import { besideOrdnance, volleysLeft, VOLLEYS } from './ammo';
 import { planOf, scout, tellsPlans } from './plans';
 import type { AIOrder, GameState, Objective, Point, Side, Terrain, Unit, UnitPlan, UnitType } from './types';
 import { type Candidate, choiceKey, type Choices, giveOut } from './army';
 import { groupsFor, without } from './groups';
-import { asOne, attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, outlook, relief, together, whim } from './targets';
+import { asOne, attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, mates, outlook, relief, together, whim } from './targets';
 import { drinksAt, thirstOf } from './thirst';
 import { ablazeAt } from './wildfire';
 import { aidFor, aidLeft, getsDown, mineReady, ramTiles, tilesWithin, wallLeft, workTiles } from './works';
@@ -169,7 +169,7 @@ export const setLastStandRout = (v: boolean) => { LAST_STAND_ROUT = v; };
  */
 function aboutToLose(state: GameState, side: Side): { x: number; y: number } | true | null {
   const taking = state.objectives.find(
-    (q) => q.capturedBy !== side && (hasFallen(state, q) || (q.capturePoints < CAPTURE_POINTS && state.units.some((e) => e.side !== side && e.x === q.x && e.y === q.y))),
+    (q) => q.capturedBy !== side && (hasFallen(state, q) || (q.capturePoints < wholeOf(q) && state.units.some((e) => e.side !== side && e.x === q.x && e.y === q.y))),
   );
   if (taking) return taking;
   const line = state.scenario.routThreshold[side];
@@ -353,7 +353,7 @@ function goalsFor(state: GameState, u: Unit, order: AIOrder, main?: Objective): 
   const afloat = state.scenario.walls && isBoat(u) && !can(u.type, 'batters') ? enemies.filter((e) => isBoat(e)) : [];
   if (afloat.length) return afloat.map((e) => ({ x: e.x, y: e.y }));
   // a ship makes for the one ship whose loss would win the battle
-  const prize = !state.scenario.annihilation && isBoat(u) && enemies.find((e) => e.id === state.scenario.flagship?.unit);
+  const prize = !state.scenario.annihilation && isBoat(u) && enemies.find((e) => isVital(state, e));
   if (prize) return [{ x: prize.x, y: prize.y }];
   if (objs.length && enemies.length) {
     // Non-infantry attackers escort: head for enemies near the objective.
@@ -849,7 +849,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
   const field = round ? fieldRound(state, u, round) : distanceField(state, u.type, goals);
   // riders who go round keep together, and an army's commander keeps near his men
   const pack = round ? state.units.filter((v) => v.id !== u.id && v.side === u.side && design!.tasks[v.id]?.as === task!.as) : [];
-  const leads = !crabAlive(state) && fights(u) && !isHeart(state, u) && !!inPersonWith(state.scenario, u);
+  const leads = !crabAlive(state) && fights(u) && !isVital(state, u) && !!inPersonWith(state.scenario, u);
   const here = field.get(key(u.x, u.y)) ?? 99;
   const reach = reachableTiles(state, u);
   // an enemy on the place he goes for, and no room left beside him: anywhere around it is as near as he can get, so he fights there and does not queue
@@ -978,7 +978,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     if (pack.length) pos -= Math.max(0, Math.min(...pack.map((v) => manhattan(v, tile))) - FLANK.apart) * FLANK.straying;
     if (leads && !overdue) pos -= leaderAt(state, u, tile);
     // the unit its army cannot fight on without keeps out of what could be done to it next turn
-    if (isHeart(state, u)) pos -= threatAt(state, u, tile) * HEART * (1 - stars / 4);
+    if (isVital(state, u)) pos -= threatAt(state, u, tile) * HEART * (1 - stars / 4);
 
     // Defenders: sit on threatened objectives so they cannot be captured.
     const obj = objectiveAt(state, tile.x, tile.y);
@@ -986,14 +986,14 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     else if (obj && obj.capturedBy === u.side && hasFallen(state, obj) && !stats.guns) pos += deciding.includes(obj) ? 40 : 14; // taken, and to be kept
     else if (obj && obj.owner === u.side && obj.capturedBy !== u.side && !stats.guns) {
       // or to win back what has been taken of them, under Contested ground
-      const threat = obj.capturePoints < CAPTURE_POINTS || enemies.some((e) => manhattan(e, obj) <= 8);
+      const threat = obj.capturePoints < wholeOf(obj) || enemies.some((e) => manhattan(e, obj) <= 8);
       if (threat) pos += deciding.includes(obj) ? 40 : 14;
     }
 
     // Capturing
     const moved = { ...u, x: tile.x, y: tile.y };
     if (obj && plan?.kind !== 'attack' && canCapture(state, moved)) {
-      const continuing = tile.x === u.x && tile.y === u.y && obj.capturePoints < CAPTURE_POINTS;
+      const continuing = tile.x === u.x && tile.y === u.y && obj.capturePoints < wholeOf(obj);
       const s = pos + (continuing ? 60 : 40);
       offer(s, { unitId: u.id, to: tile, then: 'capture' });
     }
@@ -1010,7 +1010,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     for (const t of targets) {
       if (plan?.kind === 'attack' && t.id !== plan.targetId) continue;
       const on = objectiveAt(state, t.x, t.y);
-      const { worth, damage, runs } = attackWorth(view, t, tile, overdue || (!!on && deciding.includes(on)));
+      const mate = mates(state, { ...u, x: tile.x, y: tile.y }, t, tile);
+      const { worth, damage, runs } = attackWorth(view, t, tile, overdue || mate);
       let s = worth + tempted(state, u, t, tile);
       const hope = sharp ? together(view, t, damage) * (1 - runs) : 0;
       if (sharp) s += hope + whim(state, u, t) + (shooter ? 0 : minds * relief(view, t, tile, damage));
@@ -1020,8 +1021,8 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       if (state.scenario.exit && !state.scenario.exit.civilians && state.scenario.exit.side === t.side && (!state.scenario.exit.units || state.scenario.exit.units.includes(t.id))) s += 4;
       // guns fire at whoever the commander has named, all of them at the same one
       if (t.id === mark) s += MARKED;
-      // Anyone capturing one of our objectives must be driven off.
-      if (on && deciding.includes(on)) s += MATE;
+      // whoever stands on a place that decides the battle, or is a unit whose loss does
+      if (mate) s += MATE;
       const tObj = on;
       if (tObj && tObj.capturedBy === t.side) s += hasFallen(state, tObj) ? 40 : tObj.owner === u.side ? 12 : 0;
       // and whoever holds one of theirs, if this unit attacks
@@ -1032,7 +1033,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       if (task?.as === 'take' && task.place && !on && manhattan(t, u) > 2 && manhattan(t, task.place) > manhattan(u, task.place)) s -= ASTRAY;
       // those who wait to ride round him start no fight of their own, and once they ride they do not stop for whoever stands along the way
       if (round && task!.waits && manhattan(t, u) > 1) s -= FLANK.early;
-      if (round && !task!.waits && !on && !isHeart(state, t) && manhattan(t, u) > 1 && manhattan(t, round) > (full ? AROUND : 2)) s -= ASTRAY;
+      if (round && !task!.waits && !on && !isVital(state, t) && manhattan(t, u) > 1 && manhattan(t, round) > (full ? AROUND : 2)) s -= ASTRAY;
       if (all) offerAttack(t, s, hope);
       else if (s > bestAttack) {
         bestAttack = s;
@@ -1217,7 +1218,7 @@ function findWork(state: GameState, units: Unit[], { given }: Orders): boolean {
 /** Whether this is a unit that fights, free to attack, that only stands where it is for no reason. */
 export function isIdle(state: GameState, u: Unit, action: UnitAction): boolean {
   if (action.then !== 'wait' || action.to.x !== u.x || action.to.y !== u.y || u.moved || u.routed || u.stunned) return false;
-  if (!fights(u) || isBoat(u) || can(u.type, 'builds') || can(u.type, 'signals') || u.hp <= HURT || isHeart(state, u) || !!inPersonWith(state.scenario, u)) return false;
+  if (!fights(u) || isBoat(u) || can(u.type, 'builds') || can(u.type, 'signals') || u.hp <= HURT || isVital(state, u) || !!inPersonWith(state.scenario, u)) return false;
   if (effectiveOrder(state, u).kind !== 'attack' || taskOf(state, u, staffOf(state))?.waits || objectiveAt(state, u.x, u.y)) return false;
   return !enemiesOf(state, u.side).some((e) => fights(e) && manhattan(e, u) <= 2);
 }

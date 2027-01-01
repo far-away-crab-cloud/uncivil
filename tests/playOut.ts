@@ -3,7 +3,7 @@
 import { expect } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction } from '../src/engine/ai';
-import { CAPTURE_POINTS, TERRAIN } from '../src/engine/data';
+import { wholeOf, TERRAIN } from '../src/engine/data';
 import { packState, unpackState } from '../src/engine/keep';
 import { ADVANCED_RULES, createGame, endTurn, fireEvents, STANDARD_RULES, type AdvancedRule } from '../src/engine/rules';
 import type { GameState, Scenario, ScenarioEvent } from '../src/engine/types';
@@ -36,7 +36,7 @@ function wrong(s: GameState): string[] {
     at.set(here, v.id);
   }
   if (new Set(s.units.map((v) => v.id)).size !== s.units.length) out.push('two units have the same id');
-  for (const o of s.objectives) if (!(o.capturePoints >= 0 && o.capturePoints <= CAPTURE_POINTS)) out.push(`${o.name} has ${o.capturePoints} points`);
+  for (const o of s.objectives) if (!(o.capturePoints >= 0 && o.capturePoints <= wholeOf(o))) out.push(`${o.name} has ${o.capturePoints} points`);
   return out;
 }
 

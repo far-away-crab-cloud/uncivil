@@ -99,6 +99,8 @@ export const MAP_LEGEND: Record<string, Terrain> = {
 export const PLUNGING = 2;
 
 export const CAPTURE_POINTS = 200;
+/** The capture points of a place that is untouched: the usual number, unless it has its own. */
+export const wholeOf = (o: { whole?: number }): number => o.whole ?? CAPTURE_POINTS;
 
 /** How far a mortar boat throws its shells (Scenario.mortars). */
 export const MORTAR_RANGE = { min: 3, max: 7 };

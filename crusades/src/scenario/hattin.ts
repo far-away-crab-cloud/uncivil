@@ -86,7 +86,7 @@ export const HATTIN: Scenario = {
   routThreshold: { crusader: 0.2, ayyubid: 0.2 },
   objectives: [
     { id: 'springs', name: 'The springs of Hattin', x: 11, y: 2, owner: 'ayyubid', capturedBy: 'crusader', worth: 3 },
-    { id: 'tiberias', name: 'Tiberias', x: 18, y: 11, owner: 'ayyubid', capturedBy: 'crusader' },
+    { id: 'tiberias', name: 'Tiberias', x: 18, y: 11, owner: 'ayyubid', capturedBy: 'crusader', whole: 300 },
   ],
 
   units: [

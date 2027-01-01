@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NIGHT_CUT } from '../src/engine/data';
 import { computeDamage, createGame, isDark, isNight, neverBreaks, shielded } from '../src/engine/rules';
 import { BATTLES } from '@setting/scenario/index';
-import { shieldLine, turnsInWords, withNights, zoneLine } from '../src/war/nights';
+import { pointsLine, shieldLine, turnsInWords, withNights, zoneLine } from '../src/war/nights';
 import { field, the, u } from './field';
 
 describe('a night', () => {
@@ -42,7 +42,7 @@ describe('the nights of the battles', () => {
     for (const b of nights) {
       for (const side of ['union', 'confederate'] as const) {
         const lines = withNights(b, side);
-        expect(lines.slice(0, -1).filter((l) => l !== shieldLine(b, side) && l !== zoneLine(b, side)), b.title).toEqual(b.briefing[side]);
+        expect(lines.slice(0, -1).filter((l) => l !== pointsLine(b) && l !== shieldLine(b, side) && l !== zoneLine(b, side)), b.title).toEqual(b.briefing[side]);
         expect(lines.at(-1), b.title).toMatch(/^It is night on turn/);
       }
     }
@@ -66,7 +66,7 @@ describe('the line of the orders on an army that cannot break yet', () => {
     const forks = battle('five-forks-1865');
     expect(shieldLine(forks, 'union')).toBe('The Confederate army cannot break while Five Forks is at 200/200: begin to take it, and it can.');
     expect(shieldLine(forks, 'confederate')).toBe('Your army cannot break while Five Forks is at 200/200.');
-    expect(shieldLine(battle('bull-run-1861'), 'union')).toBe('The Confederate army cannot break while Henry House Hill and Manassas Junction are at 200/200: begin to take one, and it can.');
+    expect(shieldLine(battle('bull-run-1861'), 'union')).toBe('The Confederate army cannot break while Henry House Hill is at 200/200 and Manassas Junction at 300/300: begin to take one, and it can.');
     expect(shieldLine(battle('appomattox-1865'), 'union')).toBe('Your army cannot break while the crossroads is at 200/200.');
   });
 
