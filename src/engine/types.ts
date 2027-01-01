@@ -794,6 +794,8 @@ export interface GameState {
   plans?: { turn: number; side: Side; list: UnitPlan[] };
   /** What the commander of a side that the computer moves means to do (commander.ts). */
   designs?: Partial<Record<Side, Design>>;
+  /** What the army of a side that no computer leads looks like it is doing, for the players to read (hunch.ts). Nothing in the battle goes by it. */
+  looks?: Partial<Record<Side, Hunch>>;
   log: string[];
   /** The giant crabs on the field ("Get crabby", engine/crab.ts). */
   crabs?: Crab[];

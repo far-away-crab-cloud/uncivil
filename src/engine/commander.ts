@@ -17,7 +17,7 @@ import { worthOf } from './veterans';
 import { crabAlive } from './crab';
 import { isShooter } from './hits';
 import { can } from './kinds';
-import { mannerFor, type Way } from './manner';
+import { mannerFor, USUAL, type Way } from './manner';
 import { CAPTURE_HELP, isUnready, isVital, comingArrivals, coverAt, dugIn, fights, hasFallen, isBoat, key, manhattan, previewArrival } from './rules';
 import { otherSide } from './sides';
 import { giveWay } from './tenacity';
@@ -76,6 +76,10 @@ const TOO_FAR = 5;
 const FEW = 3;
 /** How many friends he counts on beside the unit that takes a place, of the 4 there is room for: the enemy has the other side of it. */
 const MATES = 2;
+/** An enemy this many turns from a place is always a danger to it. */
+const NEXT = 2;
+/** How many times as strong as the enemies who could come he wants those to be whom he leaves at a place he holds, if he is no more and no less careful than most: an even match can be lost. */
+const OVERMATCH = 1.2;
 /** As many turns as he reckons with for a capture at most, as when nobody who could take the place is near enough to say. */
 const SLOWEST = 6;
 /** How much one star of cover adds to the strength of whoever holds the place. */
@@ -435,12 +439,18 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
     free = free.filter((v) => v !== u);
   };
 
-  // first what it holds already, or has just taken: as many as the enemy could bring there, but never more than a third of them
+  // first what it holds already, or has just taken: stronger than what the enemy could bring there before most of the army is back, from where it
+  // stands now, but never more than a third of it. So the line in front of it is no danger to what lies behind, and whoever gets past it is
+  const backAt = (o: Point): number => {
+    const ways = free.filter(inLine).map((u) => turnsTo(u, o)).sort((a, b) => a - b);
+    return Math.min(TOO_FAR, Math.max(NEXT, ways[Math.floor(ways.length / 2)] ?? 0));
+  };
   let spare = Math.floor(free.length / 3);
   for (const o of state.objectives) {
     if (!(o.owner === side && o.capturedBy !== side) && !(o.capturedBy === side && hasFallen(state, o))) continue;
-    const coming = state.units.filter((e) => e.side !== side && inLine(e) && turnsTo(e, o) <= 2);
-    let short = sum(coming) - sum(state.units.filter((u) => u.side === side && inLine(u) && !free.includes(u) && turnsTo(u, o) <= 1));
+    const within = backAt(o);
+    const coming = state.units.filter((e) => e.side !== side && inLine(e) && turnsTo(e, o) <= within);
+    let short = ((OVERMATCH * manner.odds) / USUAL.odds) * sum(coming) - sum(state.units.filter((u) => u.side === side && inLine(u) && !free.includes(u) && turnsTo(u, o) <= 1));
     // riders last: they are worth more in the attack
     for (const { u } of nearest(o, 3).sort((a, b) => Number(can(a.u.type, 'rides')) - Number(can(b.u.type, 'rides')))) {
       if (short <= 0 || spare <= 0) break;

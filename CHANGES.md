@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.93.0
+
+- **The Orders page says what an army led by a player seems to be doing.** At the end of each turn the game reads it from where the units stand and how they move, such as "Putting its weight on one wing (confidence 35%)". Two players on one computer see it for both armies. Against the computer, yours stands under the orders of its general. It needs Show commander orders in the options.
+- **The computer's general guards what he has taken by how far he goes from it.** He counts the enemies who could reach an objective of his before most of his army could be back there, not only those within 2 turns, and leaves 1.2 times their strength there, more or less by his Caution. He still leaves no more than a third of his free units behind.
+
 ## 2.92.1
 
 - **Both commanders' orders can be read when the computer leads both sides.** Two tabs at the top of the Orders page pick one of them, in battles that you watch and in their replays, and the lines on the map are his. Until you pick one, the page follows the side to move. Clicking the picked one again goes back to that.

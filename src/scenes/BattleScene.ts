@@ -164,7 +164,7 @@ import { drawBlocked } from '../ui/blocked';
 import { drawChain } from '../ui/chain';
 import { drawPlans } from '../ui/plans';
 import { drawOrderPlate, drawOrders } from '../ui/commanderOrders';
-import { chiefOf, type Orders, ordersOf, unitOfHead } from '../ui/orderWords';
+import { chiefOf, lookOf, type Orders, ordersOf, unitOfHead } from '../ui/orderWords';
 import { edgeTab, OrdersPage } from '../ui/ordersPanel';
 import { ordersKey } from '../ui/ordersKey';
 import { breathe } from '../ui/breathe';
@@ -4433,14 +4433,16 @@ export class BattleScene extends Phaser.Scene {
     // in a replay, those written down as they were given
     const designs = this.player ? ordersAt(this.player.replay, this.player.at) : this.state.designs;
     const led = SIDES.filter((s) => (this.player ? this.player.replay.orders?.some(([, whose]) => whose === s) : this.controllers[s] === 'ai'));
-    const side = ordersOf(active, led, (s) => !this.player || !!designs?.[s], this.orderSide);
+    // and what an army led by a player looks like it is doing; two players get that alone
+    const looks = this.state.scenario.tutorial ? [] : SIDES.filter((s) => !led.includes(s)).map((s) => lookOf(this.state, s));
+    const side = ordersOf(active, led, (s) => !this.player || !!designs?.[s], this.orderSide) ?? (looks.length ? active : undefined);
     // for a computer's screen only: a phone has no room for them
     const on = (this.film || !this.phone?.active) && (this.player ? this.ordersOn() : getCommanderOrders()) && side && !crabAlive(this.state) && !this.state.result;
     this.ordersTo = 0;
     if (on) {
       const state = { ...this.state, designs };
       const orders = drawOrders(this, this.orderMarks, state, side, this.againstComputer(), this.orderLit);
-      this.told = { side, orders, led };
+      this.told = { side, orders: looks.length ? { line: '', groups: [], marks: [], guesses: [], ...orders, looks } : orders, led };
       if (this.film && orders) this.ordersTo = drawOrderPlate(this, this.orderPlate, state, orders);
     } else {
       this.told = null;

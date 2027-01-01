@@ -152,7 +152,7 @@ export class OrdersPage {
     let down = 0;
     for (const roomy of [true, false]) {
       this.words.removeAll(true).setScale(1).setPosition(0, 0);
-      down = this.write(lines, roomy, chiefOf(state, side) && side, both && this.commanders(state, side, both.picked));
+      down = this.write(lines, roomy, orders?.looks?.length !== 2 && chiefOf(state, side) ? side : undefined, both && this.commanders(state, side, both.picked));
       if (down <= this.room) return;
     }
     const k = (this.room - TOP) / (down - TOP);

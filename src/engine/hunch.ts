@@ -4,6 +4,7 @@
 import { inLine } from './commander';
 import { can } from './kinds';
 import { mannerFor, TRAITS, USUAL, type Way } from './manner';
+import { otherSide } from './sides';
 import type { GameState, Hunch, Point, Side, Unit } from './types';
 
 /** What there is to see: his middle hangs back, his line goes back, his riders are out beyond our end, his weight is in the middle, or on one wing. */
@@ -176,31 +177,46 @@ export function overrun(state: GameState, side: Side): string | undefined {
     .sort((a, b) => hp(b.foes) - hp(a.foes))[0]?.id;
 }
 
+/** Who reads the signs: whether rightly, and how much surer he gets for each turn that he sees one. */
+interface Reader { right: (sign: Sign) => boolean; surer: number }
+
 /** What he thinks this turn: what he thought before, a little surer if he still sees why, or something else when there is a new sign. */
 export function guess(state: GameState, side: Side): Hunch {
   const known = state.designs?.[side];
   if (known?.hunch && known.turn === state.turn) return known.hunch;
+  const way = mannerFor(state.scenario.chief?.[side]);
+  return think(state, side, known?.hunch, { right: (sign) => roll(state, side, sign) < readsRight(way), surer: surer(way) });
+}
+
+/**
+ * At the end of its turn, what an army that no computer leads looks like it is doing. Nobody can ask the player, so it is read from the same signs,
+ * by someone who never takes one for another and gets as sure as a general of middling judgment.
+ */
+export function look(state: GameState, side: Side): void {
+  if (state.designs?.[side]) return;
+  state.looks = { ...state.looks, [side]: think(state, otherSide(side), state.looks?.[side], { right: () => true, surer: surer(USUAL) }) };
+}
+
+function think(state: GameState, side: Side, last: Hunch | undefined, reader: Reader): Hunch {
   const at = overrun(state, side);
   // (once a place is no longer overrun, he thinks again what he thought before it was, and looks at the signs afresh)
-  const last = known?.hunch;
   const before = last?.id === 'place' ? { sure: 0, ...last.was, seen: at ? last.seen : {}, stood: last.stood } : last;
-  const read = readSigns(state, side, before);
+  const read = readSigns(state, side, before, reader);
   return at ? { ...read, id: 'place', sign: undefined, sure: SURE.most, at, ...(read.id ? { was: { id: read.id, sign: read.sign, sure: read.sure } } : {}) } : read;
 }
 
-function readSigns(state: GameState, side: Side, before: Hunch | undefined): Hunch {
-  const way = mannerFor(state.scenario.chief?.[side]);
+function readSigns(state: GameState, side: Side, before: Hunch | undefined, reader: Reader): Hunch {
   const signs = signsOf(state, side, before?.stood);
   const stood: Hunch['stood'] = Object.fromEntries(seenBy(state, side).map((e) => [e.id, [e.x, e.y]]));
   const fresh = signs.find((s) => !(state.turn - (before?.seen[s] ?? -Infinity) <= SIGNS.gone));
   const seen = { ...before?.seen, ...Object.fromEntries(signs.map((s) => [s, state.turn])) };
   if (fresh) {
-    const id = READINGS[fresh][roll(state, side, fresh) < readsRight(way) ? 'right' : 'wrong'];
+    const id = READINGS[fresh][reader.right(fresh) ? 'right' : 'wrong'];
     // (a second sign of the same thing makes him surer of it)
-    return { id, sign: fresh, sure: Math.min(SURE.most, (before?.id === id ? before.sure : 0) + surer(way)), seen, stood };
+    return { id, sign: fresh, sure: Math.min(SURE.most, (before?.id === id ? before.sure : 0) + reader.surer), seen, stood };
   }
   if (!before?.id) return { sure: 0, seen, stood };
-  return { ...before, sure: Math.min(SURE.most, before.sure + (signs.includes(before.sign as Sign) ? surer(way) : 0)), seen, stood };
+  return { ...before, sure: Math.min(SURE.most, before.sure + (signs.includes(before.sign as Sign) ? reader.surer : 0)), seen, stood };
 }
 
 /** What he acts on: what he thinks, once he is sure enough for a man as careful as he is. */

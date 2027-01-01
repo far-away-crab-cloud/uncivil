@@ -6,6 +6,7 @@ import { inSquare, squareAtFirst, squareFactor } from './squares';
 import { drink, dryAtFirst, THIRST_CUT, thirstOf } from './thirst';
 import { GIVE_CUT, giveGround, givesTo, gotAway, hasMorale, leadNews, nerveReplies, replyChance, routedTurn, testMorale } from './morale';
 import { beginErrand, marchErrands } from './errand';
+import { look } from './hunch';
 import { type Mind, contingentOf, makeUpMinds } from './wavering';
 import { angleAsItStands, angleDamage, angleOf, faceAll, faceAtFirst, guardsFace, meetAttack, meetsPikes } from './facing';
 import { noLosses, recordLoss } from './casualties';
@@ -1236,6 +1237,7 @@ export function endTurn(state: GameState): TurnStartInfo {
   winBack(state);
   counterattack(state);
   if (state.result) return { arrived: [], events: [], scorched };
+  look(state, state.active);
   const next = otherSide(state.active);
   let weather: string | undefined;
   if (next === sc.firstSide) {

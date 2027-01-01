@@ -147,6 +147,20 @@ describe("The computer's commander", () => {
     expect(kept.every((t) => t.place === 'camp')).toBe(true);
   });
 
+  it('counts as danger to such a place whoever gets there before the attackers are back, and nobody else', () => {
+    // he is almost three turns from the camp, and they are about three turns from it, or one
+    const kept = (x: number, chief?: string) => {
+      const units = [...[0, 1, 2, 3, 4, 5].map((i) => u(`a${i}`, US, x, i)), u('raider', THEM, 3, 14)];
+      const d = design(field(open(24, 16), units, { turnLimit: 16, objectives: [goal('hill', 22, 3), goal('camp', 3, 3, US)], ...(chief ? { chief: { [US]: chief } } : {}) }));
+      return Object.values(d.tasks).filter((t) => t.as === 'keep').length;
+    };
+    expect(kept(14)).toBe(2); // one against one is not enough
+    expect(kept(6)).toBe(0);
+    // and a bold general thinks it is
+    const [bold, careful] = [TRAITS.odds.levels[0], TRAITS.odds.levels[4]].map((odds) => Object.keys(MANNERS).find((id) => mannerFor(id).odds === odds && !mannerFor(id).confidence)!);
+    expect([kept(14, bold), kept(14, careful)]).toEqual([1, 2]);
+  });
+
   it('goes for all its places at once when it has to have them all, and is too small for a strategy', () => {
     const units = [...[0, 1, 2, 3].map((i) => u(`a${i}`, US, i % 2 ? 8 : 14, i)), ...[1, 2, 3, 4].map((i) => guard(`g${i}`, 1, i)), ...[1, 2, 3, 4].map((i) => guard(`h${i}`, 22, i))];
     const places = (needsAll?: Side[]) => new Set(Object.values(design(battle(24, units, { objectives: [goal('west', 1, 3), goal('east', 22, 3)], needsAll })).tasks).map((t) => t.place).filter((id) => ['west', 'east'].includes(id))).size;
