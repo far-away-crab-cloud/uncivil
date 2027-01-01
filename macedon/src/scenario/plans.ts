@@ -81,9 +81,9 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: 'macedon',
     sides: GALLIC_SIDES,
-    battles: ['bibracte-58bc', 'sabis-57bc', 'wintercamp-54bc', 'gergovia-52bc', 'alesia-52bc'],
+    battles: ['bibracte-58bc', 'vosges-58bc', 'sabis-57bc', 'wintercamp-54bc', 'gergovia-52bc', 'alesia-52bc'],
     map: 'gaul',
-    about: 'Caesar in Gaul, from 58 BC. Lead his legions against the Helvetii, who are on their way to somewhere else, and the Nervii, who are at home. Hold a winter camp with straw roofs. Then follow Vercingetorix, first up a mountain and then inside a ring of ditches at Alesia.',
+    about: 'Caesar in Gaul, from 58 BC. Lead his legions against the Helvetii, who were leaving, the Germans, who were not, and the Nervii, who live there. Hold a winter camp with straw roofs. Then follow Vercingetorix up a mountain, and to Alesia.',
     ending: GALLIC_ENDING,
   },
   {
@@ -94,9 +94,9 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: 'persia',
     sides: GALLIC_SIDES,
-    battles: ['bibracte-58bc', 'sabis-57bc', 'wintercamp-54bc', 'gergovia-52bc', 'alesia-52bc'],
+    battles: ['bibracte-58bc', 'vosges-58bc', 'sabis-57bc', 'wintercamp-54bc', 'gergovia-52bc', 'alesia-52bc'],
     map: 'gaul',
-    about: 'Caesar in Gaul, from 58 BC. Lead the peoples whom he came to protect: the Helvetii with their wagons, the Nervii in their woods, Ambiorix with his good advice, and all of Gaul behind Vercingetorix, from Gergovia to Alesia.',
+    about: 'Caesar in Gaul, from 58 BC. Lead the peoples whom he came to protect: the Helvetii with their wagons, a German king with a certificate, the Nervii in their woods, Ambiorix with his good advice, and all of Gaul behind Vercingetorix, from Gergovia to Alesia.',
     ending: GALLIC_ENDING,
   },
   {

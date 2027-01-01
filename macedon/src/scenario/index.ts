@@ -4,6 +4,7 @@ import { BIBRACTE } from './bibracte';
 import { SABIS } from './sabis';
 import { ALESIA } from './alesia';
 import { WINTER_CAMP } from './wintercamp';
+import { VOSGES } from './vosges';
 import { GERGOVIA } from './gergovia';
 import { CANNAE } from './cannae';
 import { CHAERONEA } from './chaeronea';
@@ -25,7 +26,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, SABIS, WINTER_CAMP, GERGOVIA, ALESIA];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, VOSGES, SABIS, WINTER_CAMP, GERGOVIA, ALESIA];
 
 export const findBattle = (id: string): Scenario | undefined => [TUTORIAL, ...BATTLES].find((b) => b.id === id);
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -109,6 +110,12 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'Rome has owned the south coast of Gaul for sixty years, and has left the rest to the Gauls. Gaius Julius Caesar, consul last year, has it as his province, together with two others and a great many debts. The Helvetii, who live between the Alps and the Jura, want to move to the ocean. Caesar has kept them out of the province with a wall. They are going round it, and he has decided that this is a threat as well. He has raised two new legions, and has followed them for two weeks.',
     persia:
       'The Helvetii are shut in by the Rhine, the Jura and the lake of Geneva, with Germans over the river, and for two years they have been getting ready to leave. They have burned their towns and villages, and all the grain that they could not carry, so that nobody would think of going back. The new governor of the Roman province asked for two weeks to think about letting them through, and built a wall. They have gone round by the mountains instead. He is still behind them.',
+  },
+  [VOSGES.id]: {
+    macedon:
+      'The chiefs of Gaul have come to thank Caesar for the Helvetii, and to ask him for something else, in secret and in tears. Some years ago they hired Germans from over the Rhine to fight their neighbors. These won, liked it here, and sent for their friends. There are a hundred and twenty thousand of them by now, and King Ariovistus wants another third of the land. Caesar has asked him to stop. He answered that if Caesar wanted anything, Caesar could come to him. Caesar has come.',
+    persia:
+      'Ariovistus came over the Rhine because Gauls invited him, and beat all the other Gauls in one battle. They gave him land, hostages and tribute, as people do who have lost. Rome sent him presents and called him its Friend. Now Caesar has beaten the Helvetii, and says that the Gauls are under his protection. Ariovistus has met him on a mound, and told him that this is his part of Gaul, as the south is the Romans\'. He added that a number of people in Rome would be grateful to him for killing Caesar. They had written to him.',
   },
   [SABIS.id]: {
     macedon:

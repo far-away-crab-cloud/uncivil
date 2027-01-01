@@ -181,6 +181,20 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Boii and Tulingi', 'Chief of the Boii', 'p_boii1 p_boii2 p_tulingi p_boiilight'),
     ]),
   ],
+  // Caesar 1.51 and 1.52: a legate over each legion, whom he doesn't name, himself on the right, and Crassus with the horse, who sent in the third line
+  'vosges-58bc': [
+    army("Caesar's Army", 'Caesar', 'm_caesar m_ninth1 m_ninth2 m_tenth1 m_tenth2', [
+      corps('Left of the Line', 'Officers of Caesar', 'm_eleventh1 m_eleventh2 m_seventh1 m_seventh2 m_eighth1 m_eighth2 m_twelfth1 m_twelfth2'),
+      corps('Horse and Third Line', 'Publius Crassus', 'm_crassus m_horse m_third1 m_third2 m_third3 m_third4'),
+      corps('At the Small Camp', 'Officers of Caesar', 'm_allies1 m_allies2 m_allies3 m_guard'),
+    ]),
+    army('Army of the Germans', 'Ariovistus', 'p_ariovistus', [
+      corps('The Suebi', 'Ariovistus', 'p_suebi1 p_suebi2 p_suebi3 p_suebi4 p_suebi5'),
+      corps('The Other Peoples', 'Ariovistus', 'p_sedusii p_nemetes p_vangiones1 p_vangiones2 p_triboci p_marcomanni1 p_marcomanni2 p_harudes1 p_harudes2'),
+      corps('Horsemen and Runners', 'Officers of Ariovistus', 'p_riders1 p_runners1 p_riders2 p_runners2'),
+      corps('At the Wagons', 'Officers of Ariovistus', 'p_wagons'),
+    ]),
+  ],
   // Caesar 2.23 for who stood where, 2.25 for Baculus, and 2.19 and 2.26 for the two legions with the baggage. Labienus took the camp over the river with the Tenth (2.26)
   'sabis-57bc': [
     army("Caesar's Army", 'Caesar', 'm_caesar m_seventh1 m_seventh2 m_horse1 m_horse2 m_slingers m_numidians', [

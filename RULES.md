@@ -1134,6 +1134,9 @@ A commander's units have more Nerve while the commander is on the field ([chapte
 | Labienus | Looks to the right | -15% damage taken | – | Bibracte |
 | Divico | Has done this before | +15% damage dealt | – | Bibracte |
 | Chief of the Boii | The open side | +15% damage dealt | – | Bibracte |
+| Caesar | With the Tenth alone, if he must | +15% damage dealt | – | Below the Vosges |
+| Publius Crassus | Has a good view from here | +15% damage dealt | – | Below the Vosges |
+| Ariovistus | Fourteen years without a roof | +15% damage dealt | – | Below the Vosges |
 | Caesar | Knows the centurions by name | -15% damage taken | – | The Sabis |
 | Labienus | Downhill | +15% damage dealt | – | The Sabis |
 | Boduognatus | All at once | +15% damage dealt | – | The Sabis |
@@ -1170,6 +1173,7 @@ A battle can also be won by breaking the enemy army: it breaks when the health i
 | Ilipa | Roman | 10 | Carthaginian | Roman: take Hasdrubal's camp | 20% each |
 | Zama | Roman | 11 | Carthaginian | Roman: take Hannibal's camp | 20% each |
 | Bibracte | Roman | 12 | Helvetian | Roman: take The ring of wagons; Helvetian: take Caesar's baggage | 20% each |
+| Below the Vosges | Roman | 12 | Germanic | Roman: take The wagons of the Germans; Germanic: take The small camp | 20% each |
 | The Sabis | Belgic | 10 | Roman | Belgic: hold Caesar's camp and The baggage | 20% each |
 | Cicero's Winter Camp | Belgic | 12 | Roman | Belgic: take Cicero's Quarters | 20% each |
 | Gergovia | Roman | 11 | Gallic | Roman: take Gergovia | 20% each |
@@ -1194,6 +1198,7 @@ An army that wins when time runs out does not break while its objective is untou
 | The Metaurus | Nero's Picked Men, First (+1); Nero's Picked Men, Second (+1) | – |
 | Zama | Hastati, Fifth Legion (+1); Hastati, Sixth Legion (+1); Principes, Fifth Legion (+1); Principes, Sixth Legion (+1); Triarii, Fifth Legion (+1); Triarii, Sixth Legion (+1); Hannibal's Veterans, Right (+1); Hannibal's Veterans, Middle (+1); Hannibal's Veterans, Left (+1) | – |
 | Bibracte | Seventh Legion, Left (+1); Seventh Legion, Right (+1); Seventh Legion, Third Line (+1); Eighth Legion, Left (+1); Eighth Legion, Right (+1); Eighth Legion, Third Line (+1); Ninth Legion, Left (+1); Ninth Legion, Right (+1); Ninth Legion, Third Line (+1); Tenth Legion, Left (+1); Tenth Legion, Right (+1); Tenth Legion, Third Line (+1) | Eleventh Legion, Left (−1); Eleventh Legion, Right (−1); Twelfth Legion, Left (−1); Twelfth Legion, Right (−1) |
+| Below the Vosges | Seventh Legion, First Line (+1); Eighth Legion, First Line (+1); Ninth Legion, First Line (+1); Tenth Legion, First Line (+2); Seventh Legion, Second Line (+1); Eighth Legion, Second Line (+1); Ninth Legion, Second Line (+1); Tenth Legion, Second Line (+2); Horsemen, First (+1); Runners, First (+1); Horsemen, Second (+1); Runners, Second (+1) | Eleventh Legion, First Line (−1); Twelfth Legion, First Line (−1); Eleventh Legion, Second Line (−1); Twelfth Legion, Second Line (−1); Guard of the Small Camp (−1) |
 | The Sabis | Ninth Legion, Left (+1); Ninth Legion, Right (+1); Tenth Legion, Left (+1); Tenth Legion, Right (+1); Eighth Legion, Left (+1); Eighth Legion, Right (+1); Seventh Legion, Left (+1); Seventh Legion, Right (+1); Nervii, First (+1); Nervii, Second (+1); Nervii, Third (+1); Nervii, Fourth (+1); Nervii, Fifth (+1); Nervii, Sixth (+1); Nervii, Seventh (+1); Nervii, Eighth (+1); Nervii, Ninth (+1) | Thirteenth Legion, Left (−1); Thirteenth Legion, Right (−1); Fourteenth Legion, Left (−1); Fourteenth Legion, Right (−1) |
 | Cicero's Winter Camp | Men of Pullo (+1); Men of Vorenus (+1); Nervii, First (+1); Nervii, Second (+1) | Centrones (−1); Levaci and Grudii (−1); Geidumni and Pleumoxii (−1) |
 | Gergovia | Eighth Legion, Left (+1); Eighth Legion, Right (+1); Eleventh Legion, Left (+1); Eleventh Legion, Right (+1); Tenth Legion, Left (+2); Tenth Legion, Right (+2); Thirteenth Legion, Left (+1); Thirteenth Legion, Right (+1) | Mule Drivers in Helmets, First (−3); Mule Drivers in Helmets, Second (−3) |

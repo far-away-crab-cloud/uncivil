@@ -76,6 +76,8 @@ const LIVES: Record<string, [page: string, years: string]> = {
   baculus: ['Publius_Sextius_Baculus', 'first century BC'],
   diviciacus: ['Diviciacus_(Aedui)', 'first century BC'],
   divico: ['Divico', 'second and first centuries BC'],
+  ariovistus: ['Ariovistus', 'died before 54 BC'],
+  'publius-crassus': ['Publius_Licinius_Crassus_(son_of_triumvir)', 'died 53 BC'],
   'quintus-cicero': ['Quintus_Tullius_Cicero', '102–43 BC'],
   pullo: ['Vorenus_and_Pullo', 'first century BC'],
   vorenus: ['Vorenus_and_Pullo', 'first century BC'],

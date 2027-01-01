@@ -484,6 +484,40 @@ export const PAPERS: Record<string, BattlePapers> = {
       persia: { file: 'ilipa', caption: 'General Scipio in Spain, three years earlier: he gives a prisoner back to the man she is to marry. John Leech, about 1850.' },
     },
   },
+  'vosges-58bc': {
+    place: 'Below the Vosges, in Alsace',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Vosges_(58_BC)',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Friend of the Roman People Leaves Gaul',
+        deck: 'By boat.',
+        text: 'Governor Caesar reports that King Ariovistus has accepted his request to go home. The king had wished to wait for the new moon, and was not given the time. Publius Crassus, a young man on a horse, is said to have sent in the third line without orders. He will not be punished. It worked.',
+      },
+      persia: {
+        headline: 'King Ariovistus to Stay',
+        deck: 'Says that he was invited.',
+        text: 'The governor of the Roman province walked up to the wagons of the Germans with six legions this morning, and has gone away with fewer. King Ariovistus remains a Friend of the Roman People, and has the paper to prove it. Letters of thanks are expected from several senators, who would rather not be named.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Wagons Still There at Nightfall',
+        deck: 'New moon in a few days.',
+        text: 'The Romans came up to the camp of King Ariovistus, fought until it was dark, and did not get in. The king will see them again after the new moon. They have had no grain for a week, and are not expected to enjoy the wait.',
+      },
+    },
+    history: {
+      headline: 'Caesar Drives Ariovistus over the Rhine',
+      deck: 'The second war of one summer.',
+      text: 'In 58 BC the Gauls asked Caesar to help them against Ariovistus, a king whom some of them had hired years before, and who had settled on their land with his Germans. Talks failed. Ariovistus marched past Caesar, cut off his grain, and would not fight: prisoners said that the women who cast the lots had warned him not to before the new moon. So Caesar drew up six legions in three lines and walked up to his camp. The Germans formed up people by people before their wagons, and charged so fast that there was no time to throw a javelin. The Roman right, under Caesar, broke through. The left was nearly beaten when young Publius Crassus sent in the third line. The Germans ran for the Rhine.',
+      losses: 'Caesar does not count the dead of either side. Plutarch has heard of 80,000 Germans, which is hard to believe. The Roman horsemen followed those who ran all the way to the Rhine and killed nearly everybody they caught, women and children too. Both wives of Ariovistus died, and one of his daughters. He himself got across, and is not heard of again.',
+    },
+    pictures: {
+      macedon: { file: 'caesar-victory', caption: 'The legions before the wagons of the Helvetii, earlier the same summer. Drawn for this game.' },
+      persia: { file: 'gaul-victory', caption: 'Gauls after a battle, with a horn and a boar. Nobody has drawn the Germans yet.' },
+    },
+  },
   'sabis-57bc': {
     place: 'The Sabis, in the country of the Nervii',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_the_Sabis',
