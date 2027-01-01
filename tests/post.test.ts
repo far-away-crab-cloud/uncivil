@@ -4,7 +4,7 @@ import { performAction } from '../src/engine/actions';
 import { placeToHelp } from '../src/engine/posts';
 import { HELP_ALARM, HELP_REACH, nextAIAction, POST_ALARM, threatened } from '../src/engine/ai';
 import { UNIT_STATS } from '../src/engine/data';
-import type { GameState, Scenario, Side } from '../src/engine/types';
+import type { GameState, Scenario } from '../src/engine/types';
 import { setTerrain } from '../src/engine/works';
 import { field, the, u } from './field';
 
@@ -125,7 +125,7 @@ describe('When an enemy who could take the place is on it or within 2 tiles', ()
   });
 
   it('only as many come as it takes, the nearest first', () => {
-    const more = [3, 4, 5].map((n) => ({ ...u(`h${n}`, place.objectives![0].owner as Side, 2 + n, 3), order: { kind: 'hold' as const, radius: 1 } }));
+    const more = [3, 4, 5].map((n) => ({ ...u(`h${n}`, place.objectives![0].owner, 2 + n, 3), order: { kind: 'hold' as const, radius: 1 } }));
     const s = set(HELP_REACH, HELP_ALARM, more);
     const sent = ['h3', 'h4', 'h5', 'h'].filter((id) => placeToHelp(s, the(s, id)));
     expect(sent).toEqual(['h3', 'h4'].slice(0, sent.length));

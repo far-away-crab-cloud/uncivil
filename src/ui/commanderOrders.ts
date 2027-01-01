@@ -121,7 +121,7 @@ function tipCard(scene: Phaser.Scene, { x, says, tip }: OrderSpot, above: number
  * the line comes (other words keep below it; 0 when it is in the bar under the map), and where its parts are. The units of the one at `at`, where the pointer is, are framed, with their order, its line and their target, whatever boxes are ticked; at the name of a strategy there is a note about it.
  * `folded` leaves out a line at the top of the map; `right` is where its plate ends.
  */
-export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, plate: Phaser.GameObjects.Container, state: GameState, side: Side, foe = false, at: Point | null = null, folded = false): { to: number; spots: OrderSpot[]; right: number } {
+export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, plate: Phaser.GameObjects.Container, state: GameState, side: Side, foe = false, at: Point | null = null, folded = false, all = false): { to: number; spots: OrderSpot[]; right: number } {
   layer.removeAll(true);
   plate.removeAll(true);
   const orders = marksOf(state, side, foe);
@@ -145,14 +145,14 @@ export function drawOrders(scene: Phaser.Scene, layer: Phaser.GameObjects.Contai
   layer.add(g);
   for (const u of state.units) if (who.includes(u.id)) frame(g, { x: centerX(u.x), y: centerY(u.y) });
   // under the orders themselves: they are what is certain
-  if (getOrderPart('guess')) for (const { unit, to } of orders.guesses) {
+  if (all || getOrderPart('guess')) for (const { unit, to } of orders.guesses) {
     const from = { x: centerX(unit.x), y: centerY(unit.y) };
     if (to.x === unit.x && to.y === unit.y) stays(g, from);
     else suspect(g, from, { x: centerX(to.x), y: centerY(to.y) });
   }
   for (const mark of orders.marks) {
     const { unit: u, to = u } = mark;
-    const { line, next, target, word } = shownOf(mark, (part) => who.includes(u.id) || getOrderPart(part));
+    const { line, next, target, word } = shownOf(mark, (part) => all || who.includes(u.id) || getOrderPart(part));
     const [a, b] = [{ x: centerX(u.x), y: centerY(u.y) }, { x: centerX(to.x), y: centerY(to.y) }];
     if (line) course(g, a, b, line === 'waits');
     if (next) ring(g, a, { x: centerX(next.x), y: centerY(next.y) });

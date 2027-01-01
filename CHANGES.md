@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.87.0
+
+- **The commander now decides everything.** He looks at all that each of his units could do from every tile, and gives out the tiles and the targets so that the whole army gains the most, then thinks again after every move. Before, each unit chose for itself. No more units go for one of yours than it takes, and nobody stands about without a reason.
+- **Show commander orders is remembered,** and so are the boxes under it. Turning it on no longer ticks them all.
+
 ## 2.86.0
 
 - **The computer's cavalry no longer misses the battle.** When it goes around your line, or through it, it now attacks those who are fighting its infantry from the side and from behind, before it rides on to the objective. Watch your flanks.

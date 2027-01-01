@@ -1,7 +1,7 @@
 // The commander's plan of attack: whom the units of a side go for, planned together (src/engine/attacks.ts).
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
-import { nextAIAction, setNeeds } from '../src/engine/ai';
+import { nextAIAction } from '../src/engine/ai';
 import { otherSide } from '../src/engine/sides';
 import type { AIOrder, GameState, Side, UnitSpec } from '../src/engine/types';
 import { marksOf, underUnit } from '../src/ui/orderWords';
@@ -109,7 +109,6 @@ describe.each(SIDES)('The plan of attack of the computer as %s', (side) => {
 });
 
 describe.each(SIDES)('A tile that two of them want, the computer as %s', (side) => {
-  afterEach(() => setNeeds(1));
   /** What each of the two does in its turn: `b` stands nearer, and `a` has only one place that it could fire from. */
   const turn = (map: string[], a: [number, number], b: [number, number], e: [number, number], hp: number): string[] => {
     const foe = otherSide(side);
@@ -127,10 +126,7 @@ describe.each(SIDES)('A tile that two of them want, the computer as %s', (side) 
   it.each([
     [['wf.w.....', '.f....f..', 'wf.ffw...', '....f.w.w', '...w....w'], [6, 1], [5, 1], [4, 4], 40],
     [['f..fwwww.', 'ww.f.f.w.', '..wwfw..w', 'f.f.fwf..', 'w.wf.f...'], [5, 4], [0, 2], [2, 1], 100],
-  ] as [string[], [number, number], [number, number], [number, number], number][])('goes to the one who has no other, who goes first, so that both attack: %#', (...it) => {
-    setNeeds(Infinity);
-    expect(turn(...it)).toEqual(['b attack', 'a wait']);
-    setNeeds(1);
-    expect(turn(...it)).toEqual(['a attack', 'b attack']);
+  ] as [string[], [number, number], [number, number], [number, number], number][])('goes to the one who has no other, so that both attack: %#', (...it) => {
+    expect(turn(...it).sort()).toEqual(['a attack', 'b attack']);
   });
 });
