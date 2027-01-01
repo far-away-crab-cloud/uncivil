@@ -4,7 +4,7 @@
 // defend) shape where units want to be.
 
 import { tempted } from './belief';
-import { standsFirm } from './bonus';
+import { standsFirm, whileThinking } from './bonus';
 import { keeps, nerveReplies, steadies } from './morale';
 import { safestFacing } from './facing';
 import { crabTarget, performAction, type UnitAction } from './actions';
@@ -1263,7 +1263,7 @@ const pitsNow = (state: GameState, u: Unit, plan: UnitAction, enemy: number): bo
 /** What `think` makes of the battle without those who wait to see who wins (wavering.ts). What it remembers is kept. */
 function asSeen<T>(state: GameState, think: (seen: GameState) => T): T {
   const seen = withoutWaiting(state);
-  const out = think(seen);
+  const out = whileThinking(() => think(seen));
   if (seen !== state) Object.assign(state, { rngState: seen.rngState, ...(seen.designs && { designs: seen.designs }) });
   return out;
 }
