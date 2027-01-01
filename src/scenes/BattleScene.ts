@@ -2507,8 +2507,10 @@ export class BattleScene extends Phaser.Scene {
     const from = run.results.length;
     const done = new Map<number, Result>();
     let next = from;
+    const at = new Map<Worker, number>();
     const give = (w: Worker) => {
       if (next >= run.setup.games) return;
+      at.set(w, next);
       w.postMessage({ battle: arenaBattle(run.setup, next), luck: luckOf(run.seed, next), game: next } satisfies Play);
       next++;
     };
@@ -2526,12 +2528,12 @@ export class BattleScene extends Phaser.Scene {
         } else give(w);
         this.drawArena();
       };
-      w.onerror = () => {
+      w.onerror = (e) => {
         this.dismiss();
         run.going = false;
         this.paused = true;
         this.drawArena();
-        this.popText(GAME_W / 2 - 260, MAP_Y + 40, 'These games cannot be played out of sight here. Pick another speed.', '#ffd84a');
+        this.popText(GAME_W / 2 - 260, MAP_Y + 40, e.message ? `Game ${(at.get(w) ?? 0) + 1} stopped with an error. Please report it with the link.` : 'These games cannot be played out of sight here. Pick another speed.', '#ffd84a');
       };
       give(w);
     }
