@@ -3475,9 +3475,10 @@ export class BattleScene extends Phaser.Scene {
     return this.threatened.at;
   }
 
-  /** The unit that the telescope is on: the one that was clicked last, the player's own or the enemy's. */
+  /** The unit that the telescope is on: the one that was clicked last, the player's own or the enemy's. An enemy that was clicked is looked at without it too: engines behind a wall hardly move, and strike far beyond it. */
   private scopedUnit(): Unit | undefined {
-    if (!this.reachOn || this.lesson || this.state.result) return undefined;
+    if (this.lesson || this.state.result) return undefined;
+    if (!this.reachOn) return this.enemyPreview ? this.state.units.find((v) => v.id === this.selectedPreviewId && v.side !== this.state.active) : undefined;
     const u = this.selected ?? this.steppedUnit() ?? this.chainUnit ?? undefined;
     return u && this.state.units.includes(u) ? u : undefined;
   }
