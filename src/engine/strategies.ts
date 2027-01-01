@@ -2340,7 +2340,7 @@ export const STRATEGIES: Strategy[] = [
     counts: () => true,
     picks: ({ state, force }) => strongest(force.filter((u) => !leads(state, u))).reverse().slice(0, RECON.scouts).map((u) => u.id),
     tasks: ({ state, force, foes, who }, go) => {
-      if (go) return [];
+      if (go || !foes.length) return []; // (who may do nothing else is asked even when nobody is left to look at)
       const given = new Set<string>();
       return force.filter((u) => who?.includes(u.id)).map((u) => {
         const to = nearestOf(foes, u)!;

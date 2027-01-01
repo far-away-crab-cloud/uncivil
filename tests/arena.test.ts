@@ -246,6 +246,18 @@ describe('the strategy to begin with', () => {
     const keeps = withArmy(0, { goal: 'destroy', opening: 'mobile', only: true }, { ...usual, mirror: false, turns: 12 });
     for (const game of [0, 2]) expect(new Set(courseOf(keeps, game)), `game ${game + 1}`).toEqual(new Set(['mobile']));
   });
+
+  it('leaves one who may not switch something to do when none of the enemy is left', () => {
+    for (const { id } of STRATEGIES) {
+      const s = arenaGame(withArmy(0, { opening: id, only: true }), 1, 0);
+      followUnits(s);
+      s.units = s.units.filter((u) => u.side === s.active);
+      for (let n = 0; n < 40 && !s.result; n++) {
+        const act = nextAIAction(s);
+        if (!act || !performAction(s, act).ok) endTurn(s);
+      }
+    }
+  });
 });
 
 describe('the games', () => {
