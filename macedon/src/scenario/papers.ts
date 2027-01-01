@@ -484,6 +484,74 @@ export const PAPERS: Record<string, BattlePapers> = {
       persia: { file: 'ilipa', caption: 'General Scipio in Spain, three years earlier: he gives a prisoner back to the man she is to marry. John Leech, about 1850.' },
     },
   },
+  'dyrrhachium-48bc': {
+    place: 'Dyrrhachium, on the Adriatic',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Dyrrhachium_(48_BC)',
+    realWinner: 'persia',
+    won: {
+      macedon: {
+        headline: 'Pompey Still Inside',
+        deck: 'Army of fifty thousand unable to leave.',
+        text: 'Pompey the Great has tried to get out of the ring that Caesar has dug around him, and is back where he was this morning. Caesar had half as many men, and no bread. He asks for grain, and for the names of two Gauls. The senators who are with Pompey have complained about the view.',
+      },
+      persia: {
+        headline: 'Pompey Out',
+        deck: 'Caesar seen running, or near people who were.',
+        text: 'Pompey the Great has broken out by the sea, and his men have hailed him as victorious general. Caesar took hold of a standard to stop his soldiers, and was left holding it. Labienus, who used to work for him, says that he always knew it. The houses near the Forum are going fast.',
+      },
+    },
+    onTime: {
+      macedon: {
+        headline: 'The Ring Holds',
+        deck: 'Last piece of wall to be finished tomorrow.',
+        text: 'Pompey has tried all day to get past the Ninth Legion on the shore, and has been stopped. Caesar regrets that one piece of wall was not ready. It was on the list. His soldiers would like it to be known that bread can be made of roots, and that they will make it of bark if they have to.',
+      },
+    },
+    history: {
+      headline: 'Pompey Breaks Out at Dyrrhachium',
+      deck: 'The only great battle that Caesar lost to another Roman.',
+      text: 'In 48 BC Caesar shut Pompey in against the coast of what is now Albania, with seventeen miles of ditch and rampart, though Pompey had twice as many men. In July two Gauls went over to Pompey and told him that the line was not finished at the shore. He attacked there at dawn with sixty cohorts, and with light troops from boats, and broke through the Ninth Legion. Mark Antony stopped him. Later that day Caesar tried to take an old camp with one legion of Pompey in it. His right wing lost its way, Pompey came, and the whole army ran. Pompey did not follow. He thought that it might be a trap.',
+      losses: 'Caesar lost 960 soldiers, 32 officers and 32 standards. Most of them died in the ditches, trampled by others who were running away. Labienus had the prisoners put to death in front of the army. Caesar marched off in the night, and a month later the two met again at Pharsalus.',
+    },
+    pictures: {
+      macedon: { file: 'caesar-victory', caption: 'Legionaries with their eagle, ten years earlier. Drawn for this game.' },
+      persia: { file: 'pompey-victory', caption: 'Legionaries with their eagle. Only the shields show whose they are. Drawn for this game.' },
+    },
+  },
+  'pharsalus-48bc': {
+    place: 'Pharsalus, in Thessaly',
+    wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Pharsalus',
+    realWinner: 'macedon',
+    won: {
+      macedon: {
+        headline: 'Caesar Beats Pompey',
+        deck: 'Dinner was already on the table.',
+        text: 'Caesar has beaten an army twice the size of his own on the plain of Pharsalus. Seven thousand horsemen rode around his right wing and met six cohorts who had not been mentioned. In the camp of Pompey the tables were laid and the tents hung with ivy. The elections in Rome will go ahead with fewer candidates.',
+      },
+      persia: {
+        headline: 'Pompey Saves the Republic',
+        deck: 'Three men claim the post of high priest.',
+        text: 'Pompey the Great has beaten Caesar at Pharsalus, a month earlier than he would have liked. The former consuls in his camp say that it was their idea. Domitius, Scipio and Lentulus have each been promised the priesthood of Caesar, and have stopped speaking to each other.',
+      },
+    },
+    onTime: {
+      persia: {
+        headline: 'Pompey Still on His Hill',
+        deck: 'Caesar still hungry.',
+        text: 'Caesar attacked Pompey on the plain of Pharsalus from the morning until the evening, and did not get into his camp. Pompey says that this is what he had in mind all along. He would be grateful if everybody would now let him get on with waiting.',
+      },
+    },
+    history: {
+      headline: 'Caesar Wins at Pharsalus',
+      deck: 'The battle that decided who would rule Rome.',
+      text: 'On August 9, 48 BC, Pompey came down from his hill and offered battle, because the senators in his camp would not wait any longer. He had about twice as many soldiers as Caesar and seven times as many horsemen, whom he put all on his left. Caesar saw it, took six cohorts from his third line, and hid them behind his right as a fourth. When the horsemen had driven off his own and came around the end of the line, the six cohorts ran at them, and they fled. The cohorts then came in behind the line of Pompey, while the third line attacked from the front. Pompey left the field before it was over. By noon Caesar was in his camp.',
+      losses: 'Caesar says that he lost 200 soldiers and 30 centurions, and that 15,000 of the others were killed and more than 24,000 taken. Asinius Pollio, who was there, counted 6,000 soldiers among the dead, and says that the rest were servants. Caesar pardoned nearly everybody who asked for it. Pompey fled to Egypt and was murdered as he landed.',
+    },
+    pictures: {
+      macedon: { file: 'caesar-victory', caption: 'Legionaries with their eagle, ten years earlier. Drawn for this game.' },
+      persia: { file: 'pompey-victory', caption: 'Legionaries with their eagle. Only the shields show whose they are. Drawn for this game.' },
+    },
+  },
   'vosges-58bc': {
     place: 'Below the Vosges, in Alsace',
     wikipedia: 'https://en.wikipedia.org/wiki/Battle_of_Vosges_(58_BC)',

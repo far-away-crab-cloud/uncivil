@@ -102,6 +102,12 @@ export const SHEETS: { key: string; url: string; who: string[]; cell?: { w: numb
     url: new URL('../assets/portraits/portraits-11.png', import.meta.url).href,
     who: ['procillus', 'tenth-soldier', 'lot-caster', 'pompey'],
   },
+  {
+    // Caesar against Pompey: the centurion, and three who wait for Africa, one of whom was at Pharsalus first
+    key: 'portraits-12',
+    url: new URL('../assets/portraits/portraits-12.png', import.meta.url).href,
+    who: ['crastinus', 'metellus-scipio', 'cato', 'juba'],
+  },
 ];
 
 /** Where someone's portrait is: the sheet's file, and the part of it to cut out. Null for someone who is drawn in code. */

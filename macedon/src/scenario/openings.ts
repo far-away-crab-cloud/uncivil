@@ -36,5 +36,15 @@ export const OPENINGS: Record<string, Shot[]> = {
     { place: 'gaul', text: 'They have towns, gold, good roads, and druids who study for twenty years. What they have hardly ever had is an agreement.', columns: [line(1, 4, 'gaul/warband'), line(-1, 4, 'gaul/warband', { y: 172 })] },
     { place: 'legion-camp', text: 'In 58 BC a whole people sets out for the west with its wagons: 368,000 of them, by Caesar\'s count. He is on his way to stop them, and is not planning to go home again.', columns: [line(1, 9, 'caesar/cohort')] },
   ],
+  die: [
+    { place: 'gaul', text: 'January, 49 BC. Caesar has conquered Gaul, and his time as its governor is up. The Senate wants him to send his army home and come to Rome by himself. There are some people there who would like to see him in court.', columns: [line(1, 9, 'caesar/cohort')] },
+    { place: 'legion-camp', text: 'A small river called the Rubicon is the edge of his province. To bring an army over it is treason. He stops for a while to think about it. Then he says that the die is cast, and gets his feet wet.', columns: [line(1, 8, 'caesar/cohort')] },
+    { place: 'rome', text: 'Most of the Senate leaves Rome in such a hurry that it forgets the treasury. Pompey the Great has taken it over the sea to Greece, where he is collecting another army. The Senate, that is. Caesar has the treasury.', columns: [line(-1, 7, 'pompey/cohort')] },
+  ],
+  'best-men': [
+    { place: 'rome', text: 'Rome, 49 BC. Pompey the Great has been the first man in the city for twenty years. Caesar was his father-in-law once, and his friend. Now Caesar is coming home from Gaul, and has brought his army.', columns: [line(-1, 8, 'pompey/cohort')] },
+    { place: 'rome', text: 'The best people in Rome, who call themselves the Best Men, are all on his side. They follow him to Greece, with their servants, their silver and their advice.', columns: [mixed(-1, ['pompey/lancer', 1], null, ['pompey/cohort', 6])] },
+    { place: 'legion-camp', text: 'He has nine legions, all the ships, and the kings of the East. He only has to wait until Caesar is hungry. He is good at waiting. Nobody else in his camp is.', columns: [line(-1, 9, 'pompey/cohort')] },
+  ],
 };
 export const HANDOVERS: Record<string, Shot> = {};

@@ -26,3 +26,4 @@ All but the last two come from Wikimedia Commons, which lists them as public dom
 | `crab.jpg` | Ernst Haeckel, Kunstformen der Natur, 1904, plate 86 (Decapoda), cropped | Public domain | [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Haeckel_Decapoda.jpg>) |
 | `caesar-victory.jpg` | Made with PixelLab for this game | This game's own | `macedon/art/pixellab/raw/caesar-victory.png` |
 | `gaul-victory.jpg` | Made with PixelLab for this game | This game's own | `macedon/art/pixellab/raw/gaul-victory.png` |
+| `pompey-victory.jpg` | Made with PixelLab for this game; that of Caesar in blue, without the wagons | This game's own | `macedon/art/pixellab/raw/pompey-victory.png` |

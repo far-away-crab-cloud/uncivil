@@ -12,12 +12,16 @@ const WEST = { west: -8.0, east: 20.5, south: 34.2, north: 46.4, url: new URL('.
 /** Gaul, from the ocean to the Alps, for Caesar. */
 const GAUL = { west: -8.0, east: 12.5, south: 43.2, north: 51.0, url: new URL('../assets/campaign/map-gaul.png', import.meta.url).href };
 
+/** From Spain to Greece, with Africa: Caesar against Pompey and his friends. */
+const INNER_SEA = { west: -8.0, east: 26.0, south: 33.2, north: 47.75, url: new URL('../assets/campaign/map-innersea.png', import.meta.url).href };
+
 export const REGIONS = {
   // the engine asks for a map of the whole war by this name
   war: ASIA,
   asia: ASIA,
   west: WEST,
   gaul: GAUL,
+  innersea: INNER_SEA,
   assyria: ASSYRIA,
 };
 export type RegionId = keyof typeof REGIONS;

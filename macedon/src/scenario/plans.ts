@@ -3,6 +3,7 @@ import type { Side } from '@core/engine/types';
 import { WAR, type Plan } from '@core/war/campaignShape';
 import { BIBRACTE } from './bibracte';
 import { ZAMA } from './zama';
+import { ROMAN_SIDES } from './dyrrhachium';
 
 /** The year its battles are placed in time from: 338 BC, the year of Chaeronea. */
 export const YEAR_ONE = -338;
@@ -21,6 +22,9 @@ const GALLIC_SIDES = { macedon: BIBRACTE.sides!.macedon!, persia: { ...BIBRACTE.
 
 const GALLIC_ENDING =
   'However your battle went, this is how the real war went on. The Helvetii were sent home, and the Nervii were nearly wiped out. Caesar stayed in Gaul for eight years, and conquered all of it. Plutarch says that a million people were killed and a million more were made slaves. Nobody could count them, but it was a great many. Then the Senate told him to give up his army, and he brought it to Rome instead.';
+
+const ROMAN_ENDING =
+  'However your battle went, this is how the real war went on. Pompey was killed on a beach in Egypt by people who hoped to please Caesar. His friends and his sons fought on, in Africa and then in Spain. Caesar beat them all and pardoned most of them. He was made dictator for life, which turned out to be five weeks. Some of those whom he had pardoned stabbed him in the Senate on March 15, 44 BC. He fell at the feet of a statue of Pompey.';
 
 export const PLANS: Plan[] = [
   {
@@ -100,6 +104,32 @@ export const PLANS: Plan[] = [
     ending: GALLIC_ENDING,
   },
   {
+    id: 'die',
+    name: 'The Die Is Cast',
+    army: "Caesar's Veterans",
+    of: 'gaul',
+    numeral: '',
+    side: 'macedon',
+    sides: ROMAN_SIDES,
+    battles: ['dyrrhachium-48bc', 'pharsalus-48bc'],
+    map: 'innersea',
+    about: 'Caesar against Pompey and the Senate, 48 BC. Caesar has brought his army home, which was not allowed. Lead it against other Romans: around the ditches of Dyrrhachium, and on the plain of Pharsalus.',
+    ending: ROMAN_ENDING,
+  },
+  {
+    id: 'best-men',
+    name: 'The Best Men',
+    army: "Pompey's Army",
+    of: 'gaul',
+    numeral: '',
+    side: 'persia',
+    sides: ROMAN_SIDES,
+    battles: ['dyrrhachium-48bc', 'pharsalus-48bc'],
+    map: 'innersea',
+    about: 'Pompey and the Senate against Caesar, 48 BC. That is what they called themselves. Lead Pompey the Great, who would rather wait, and all the former consuls in his camp, who would rather not.',
+    ending: ROMAN_ENDING,
+  },
+  {
     id: WAR,
     name: 'The Whole War',
     army: 'The war for Asia',
@@ -113,4 +143,4 @@ export const PLANS: Plan[] = [
 ];
 
 /** The order of the campaigns when the whole war is played. */
-export const WAR_ORDER: Record<Side, string[]> = { macedon: ['alexander', 'rome', 'caesar'], persia: ['darius', 'carthage', 'gaul'] };
+export const WAR_ORDER: Record<Side, string[]> = { macedon: ['alexander', 'rome', 'caesar', 'die'], persia: ['darius', 'carthage', 'gaul', 'best-men'] };

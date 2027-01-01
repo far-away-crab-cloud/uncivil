@@ -51,6 +51,9 @@ export const MANNERS: Record<string, Levels> = {
   // Ariovistus: sat in his camp and in the marshes for months until the Gauls lost patience, and then fell on them; marched round Caesar and cut off his grain, and kept in his camp for five days while he fretted in
   // front of it. He struck at the small camp when the Romans were going home for the day. In talk he was all pride. When it was lost he went (Gallic War 1.40, 1.44, 1.48 to 1.53).
   ariovistus: { sees: 4, timing: 4, courage: 4, tenacity: 3, odds: 4, patience: 5, losses: 3, reserve: 1, confidence: 4 },
+  // Pompey against Caesar: sat behind his ditches and let hunger work, found the weak place at Dyrrhachium and broke it at dawn with everything at once, and then did not follow, for fear of a trap. At Pharsalus he let his
+  // friends talk him into it, told his line to stand still, put everything on his horse, and rode away to his tent when it was beaten (Civil War 3.62 to 3.70, 3.86, 3.92 to 3.94; Plutarch, Caesar 45).
+  pompey: { sees: 4, timing: 2, courage: 3, tenacity: 2, odds: 5, patience: 4, losses: 2, reserve: 2, confidence: 3 },
   // Boduognatus at the Sabis: kept a whole army still in the woods until the first carts were seen, let it go at one moment, and brought the Nervii in close order to the one place that
   // was open. They held no one back, and did not give up (Gallic War 2.17 to 2.27).
   boduognatus: { sees: 3, timing: 4, courage: 5, tenacity: 5, odds: 2, patience: 4, losses: 5, reserve: 1, confidence: 3 },

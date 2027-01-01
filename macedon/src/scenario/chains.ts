@@ -256,4 +256,33 @@ export const COMMANDS: Record<string, Command[]> = {
       corps('Behind the Hill', 'Vercassivellaunus', 'p_cousin p_pick1 p_pick2 p_lemovices p_ruteni p_pictones p_carnutes p_slingers'),
     ]),
   ],
+  // Caesar 3.62 for Marcellinus and the Ninth, 3.65 for Antony, 3.67 for his own two wings and for Pulcio, and 3.69 for the Fifth
+  'dyrrhachium-48bc': [
+    army("Caesar's Army", 'Caesar', 'm_caesar m_relief1 m_relief2 m_relief3 m_relief4 m_relief5 m_relief6 m_horse', [
+      corps('At the Sea', 'Marcellinus', 'm_ninth1 m_ninth2 m_ninth3 m_ninth4 m_outer m_slingers'),
+      corps('From the Next Fort', 'Mark Antony', 'm_antony1 m_antony2 m_antony3'),
+    ]),
+    army("Pompey's Army", 'Pompey', 'p_pompey p_fifth1 p_fifth2', [
+      corps('Sixty Cohorts', 'Officers of Pompey', 'p_first1 p_first2 p_third1 p_third2 p_lentulus1 p_lentulus2 p_cilicia1 p_cilicia2 p_archers1 p_archers2'),
+      corps('In the Boats', 'Officers of Pompey', 'p_boats1 p_boats2'),
+      corps('Horsemen', 'Labienus', 'p_labienus p_horse'),
+      corps('In the Old Camp', 'Titus Pullo', 'p_pullo p_camp'),
+    ]),
+  ],
+  // Caesar 3.88 and 3.89, and Plutarch for Pompey's left wing under Domitius (Caesar 44)
+  'pharsalus-48bc': [
+    army("Caesar's Army", 'Caesar', 'm_caesar m_fourth1 m_fourth2 m_horse m_runners', [
+      corps('Left Wing', 'Mark Antony', 'm_ninth m_eighth m_third1'),
+      corps('Center', 'Domitius Calvinus', 'm_seventh m_eleventh m_twelfth m_third2 m_third3'),
+      corps('Right Wing', 'Publius Sulla', 'm_thirteenth m_tenth1 m_third4 m_third5', [corps('The Volunteers', 'Crastinus', 'm_tenth2')]),
+      corps('In the Camp', 'Officers of Caesar', 'm_camp'),
+    ]),
+    army("Pompey's Army", 'Pompey', 'p_pompey', [
+      corps('Right Wing', 'Lentulus', 'p_cilicia1 p_spain1 p_spain2'),
+      corps('Center', 'Metellus Scipio', 'p_lentulus1 p_lentulus2 p_syria1 p_syria2 p_crete p_recruits1 p_recruits2 p_recruits3'),
+      corps('Left Wing', 'Domitius', 'p_third1 p_first1 p_first2'),
+      corps('The Horse', 'Labienus', 'p_horse1 p_horse2 p_horse3 p_horse4 p_horse5 p_archers p_slingers'),
+      corps('In the Camp', 'Officers of Pompey', 'p_camp p_thracians'),
+    ]),
+  ],
 };

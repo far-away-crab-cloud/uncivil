@@ -165,6 +165,26 @@ const PLACES: { id: string; name: string; where: string; about: string; page: st
     page: 'Rhine', own: true,
   },
   {
+    id: 'the-ring-of-dyrrhachium', name: 'The ring around Pompey', where: 'On the hills south of Dyrrhachium', on: 'dyrrhachium-48bc',
+    about: 'Caesar took the hilltops around the camp of Pompey, built a fort on each, and joined them with a ditch and a rampart: seventeen miles of it, with twenty-four forts or more. Pompey built a ring of his own inside it, fifteen miles around. Nobody had ever besieged an army that was larger than the one outside, and had more to eat.',
+    page: 'Battle_of_Dyrrhachium_(48_BC)', own: false,
+  },
+  {
+    id: 'the-old-camp', name: 'The old camp', where: 'By a wood, near the sea', on: 'dyrrhachium-48bc',
+    about: 'The Ninth had begun this camp, and left it. Then Pompey took it, built a larger one around it, and left that as well. On the day of the battle one of his legions was there by itself. In the gate was a beam full of iron spikes. From the corner of the camp a rampart ran down to a stream, for fetching water. Caesar\'s right wing followed it, looking for a gate, and was soon a long way from everybody else.',
+    page: 'Battle_of_Dyrrhachium_(48_BC)', own: false,
+  },
+  {
+    id: 'pharsalus', name: 'The plain of Pharsalus', where: 'In Thessaly, in the middle of Greece', on: 'pharsalus-48bc',
+    about: 'A wide flat plain full of ripe grain, with a river with steep banks, the Enipeus. Lucan wrote a whole poem about the battle a century later. Even so nobody is sure where it was: on the north bank or the south, and near which of two towns. Historians have had at least eight opinions.',
+    page: 'Battle_of_Pharsalus', own: false,
+  },
+  {
+    id: 'pompeys-camp', name: 'The camp of Pompey', where: 'On a hill over the plain', on: 'pharsalus-48bc',
+    about: 'When Caesar\'s soldiers got into it they found arbors with tables laid for a feast, a great deal of silver, floors of fresh turf, and the tents of Lentulus and some others shaded with ivy. These people, Caesar writes, had called his poor and hungry army spoiled.',
+    page: 'Battle_of_Pharsalus', own: false,
+  },
+  {
     id: 'the-sabis', name: 'The Sabis', where: 'A river in the north of Gaul', on: 'sabis-57bc',
     about: 'Caesar calls the river the Sabis, and says that it was some three feet deep. For centuries everybody took it for the Sambre. Since 1955 most have it on the Selle, a smaller river to the west, near the village of Saulzoir. At the end of his story he makes it a very wide one.',
     page: 'Selle_(Scheldt_tributary)', own: true,
@@ -407,7 +427,7 @@ export function everyPlace(): Place[] {
 }
 
 /** The place whose picture stands for a battle on the lists. */
-const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'vosges-58bc': 'wagons-of-the-germans', 'sabis-57bc': 'the-sabis', 'wintercamp-54bc': 'ciceros-camp', 'gergovia-52bc': 'gergovia', 'alesia-52bc': 'alesia' };
+const FACE: Record<string, string> = { 'trebia-218bc': 'trebia', 'trasimene-217bc': 'trasimene', 'syracuse-213bc': 'syracuse', 'metaurus-207bc': 'metaurus', 'cannae-216bc': 'cannae', 'ilipa-206bc': 'ilipa', 'zama-202bc': 'zama', 'tyre-332bc': 'the-mole', 'chaeronea-338bc': 'chaeronea', 'granicus-334bc': 'granicus', 'issus-333bc': 'pinarus', 'gaugamela-331bc': 'gaugamela', 'gates-330bc': 'the-gorge', 'hydaspes-326bc': 'the-hydaspes', 'bibracte-58bc': 'ring-of-wagons', 'dyrrhachium-48bc': 'the-ring-of-dyrrhachium', 'pharsalus-48bc': 'pharsalus', 'vosges-58bc': 'wagons-of-the-germans', 'sabis-57bc': 'the-sabis', 'wintercamp-54bc': 'ciceros-camp', 'gergovia-52bc': 'gergovia', 'alesia-52bc': 'alesia' };
 export const faceOf = (battle: string): Place | undefined => everyPlace().find((p) => p.id === FACE[battle]);
 
 export const captionOf = (p: Place): string => p.name;

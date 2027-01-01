@@ -106,10 +106,9 @@ The Civil War becomes an era beside Alexander's and Rome's, in one game (README.
   - Vercingetorix has the figure on horseback of the older chiefs, with a white beard. He was young: he needs one of his own.
   - [ ] old pictures of the war, all in the public domain, for the front pages or the surrender after Alesia (on Wikimedia Commons, each with its file page; credit them): Lionel Royer, *Vercingetorix Throwing down His Weapons* (1899; he died in 1926); Henri-Paul Motte, *Vercingétorix se rend à César* (1886; died 1922); Melchior Feselen, *The Siege of Alesia* (1533); Alphonse de Neuville's engraving in Guizot's history of France (1872-75; died 1885).
   - [ ] the toga crab has the art of the war with Hannibal and words of its own (`crabGaul.ts`); a growling carnyx for the sounds.
-- [ ] **Caesar's Civil War**, the campaign after it: Dyrrhachium (48 BC, which he lost), Pharsalus (48 BC), Thapsus and Munda. Agrippa comes into it if it goes on to Actium (31 BC). His own books are one side's story.
+- [ ] **Caesar's Civil War** (the same era, campaigns The Die Is Cast and The Best Men). Done: Dyrrhachium (48 BC, which he lost) and Pharsalus (48 BC), with Pompey's army in blue. Not tried yet: a game of each by hand to its end. Still to come: Thapsus (46 BC) and Munda (45 BC), for which the portraits of Cato and Juba are drawn. Agrippa comes into it if it goes on to Actium (31 BC). His own books are one side's story.
   - Around him: Carrhae (53 BC, horse archers again), Philippi (42 BC) and Actium (31 BC).
-  - In the civil war Romans fight Romans, so the two sides have to look clearly different.
-  - The legionaries of Rome and Carthage are a start, but they are of 150 years earlier: what had changed by his time comes from the sources.
+  - Places for a general who can be deceived (`belief.ts`), to be talked about first: the fourth line at Pharsalus, which Pompey did not see and a player of his army does; and Dyrrhachium, where Pompey did not follow, for fear of a trap.
 - [ ] **Later eras**, none of them begun:
   - **The Mongols**: Ain Jalut (1260), with the horse archers of the Crusades. The invasions of Japan (1274 and 1281) could join them to an earlier Japan, with the Genpei War (1180s): there the samurai is a horse archer first.
   - **The Roman Empire**: the Teutoburg Forest (9), a battle of Trajan's in Dacia, and then **The Fall of Rome**, a short campaign of its own: Adrianople (378), the Catalaunian Plains (451), and Belisarius at Dara (530).

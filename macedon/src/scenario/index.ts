@@ -5,6 +5,8 @@ import { SABIS } from './sabis';
 import { ALESIA } from './alesia';
 import { WINTER_CAMP } from './wintercamp';
 import { VOSGES } from './vosges';
+import { DYRRHACHIUM } from './dyrrhachium';
+import { PHARSALUS } from './pharsalus';
 import { GERGOVIA } from './gergovia';
 import { CANNAE } from './cannae';
 import { CHAERONEA } from './chaeronea';
@@ -26,7 +28,7 @@ export type PlayMode = Side | 'hotseat' | 'watch';
 
 /** The lesson: a morning's drill before the battle. */
 export const TUTORIAL: Scenario = DRILL;
-export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, VOSGES, SABIS, WINTER_CAMP, GERGOVIA, ALESIA];
+export const BATTLES: Scenario[] = [CHAERONEA, GRANICUS, ISSUS, TYRE, GAUGAMELA, GATES, HYDASPES, TREBIA, TRASIMENE, CANNAE, SYRACUSE, METAURUS, ILIPA, ZAMA, BIBRACTE, VOSGES, SABIS, WINTER_CAMP, GERGOVIA, ALESIA, DYRRHACHIUM, PHARSALUS];
 
 export const findBattle = (id: string): Scenario | undefined => [TUTORIAL, ...BATTLES].find((b) => b.id === id);
 export const battleById = (id: string): Scenario => findBattle(id) ?? GAUGAMELA;
@@ -116,6 +118,18 @@ export const CAMPAIGN_STORY: Record<string, Record<Side, string>> = {
       'The chiefs of Gaul have come to thank Caesar for the Helvetii, and to ask him for something else, in secret and in tears. Some years ago they hired Germans from over the Rhine to fight their neighbors. These won, liked it here, and sent for their friends. There are a hundred and twenty thousand of them by now, and King Ariovistus wants another third of the land. Caesar has asked him to stop. He answered that if Caesar wanted anything, Caesar could come to him. Caesar has come.',
     persia:
       'Ariovistus came over the Rhine because Gauls invited him, and beat all the other Gauls in one battle. They gave him land, hostages and tribute, as people do who have lost. Rome sent him presents and called him its Friend. Now Caesar has beaten the Helvetii, and says that the Gauls are under his protection. Ariovistus has met him on a mound, and told him that this is his part of Gaul, as the south is the Romans\'. He added that a number of people in Rome would be grateful to him for killing Caesar. They had written to him.',
+  },
+  [DYRRHACHIUM.id]: {
+    macedon:
+      'In January of 49 BC the Senate told Caesar to send his soldiers home. He came over a small river called the Rubicon with one legion instead. Pompey and most of the Senate left for Greece, and forgot to take the treasury. Caesar took it. He beat the armies of Pompey in Spain, came back, and followed him over the sea in the winter with half his men, since he had half the ships. Mark Antony brought the rest in the spring. Now they have dug a ditch around Pompey.',
+    persia:
+      'Caesar was to give up his army. He crossed the Rubicon with it. Pompey had said that he only had to stamp his foot, and soldiers would rise up all over Italy. He left for Greece and stamped there. He has nine legions by now, the fleet, the money of the East, and two hundred senators. Caesar has half of that, and has shut him in against the sea at Dyrrhachium. Pompey could have fought him in the open at any time. He thinks that hunger will do it for him. So far it is the horses who are hungry.',
+  },
+  [PHARSALUS.id]: {
+    macedon:
+      'Caesar has lost a battle, and has told his soldiers to blame Fortune and then to help her. He has gone into Thessaly, where the corn is ripe, and has stormed a town that would not let him in. His men got drunk there and were cured of everything that they had. Pompey has followed him. For some days Caesar has led his army out in front of Pompey\'s hill, a little nearer every morning. Pompey has looked at it.',
+    persia:
+      'Since Dyrrhachium everybody in Pompey\'s camp has known that the war is won. They have sent to Rome to rent houses near the Forum for the elections. Domitius, Scipio and Lentulus all want to be high priest when Caesar is dead. Pompey would like to follow him about until he starves. They say that he only wants to be in command a little longer. Yesterday he told the council that the horsemen would win it for him, before the lines had even met.',
   },
   [SABIS.id]: {
     macedon:
