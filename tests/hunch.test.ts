@@ -2,12 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import { nextAIAction } from '../src/engine/ai';
 import { ACTS, actsOn, expects, guess, HUNCHES, overrun, readsRight, READINGS, SIGNS, signsOf, SURE, sway } from '../src/engine/hunch';
+import { packState, unpackState } from '../src/engine/keep';
 import { FOOT, kindsThat } from '../src/engine/kinds';
 import { mannerFor, USUAL, type Way } from '../src/engine/manner';
+import { endTurn } from '../src/engine/rules';
 import { oneOrManyIn, sideIn, SIDES } from '../src/engine/sides';
 import { STRATEGIES } from '../src/engine/strategies';
 import type { Design, GameState, Hunch, Scenario, UnitSpec } from '../src/engine/types';
-import { hunchLine } from '../src/ui/orderWords';
+import { hunchLine, lookOf } from '../src/ui/orderWords';
 import { MANNERS } from '@setting/scenario/manners';
 import { ROSTER_ORDER } from '@setting/units';
 import { field, u } from './field';
@@ -223,6 +225,26 @@ describe('A hunch', () => {
     const after = guess(gone, US);
     expect(after).toMatchObject({ id: 'flank', sign: 'round' });
     expect(after.was).toBeUndefined();
+  });
+
+  it('reads an army that no computer leads at the end of its turn, never wrongly, and keeps that with the battle', () => {
+    const s = battle(straight);
+    s.active = THEM;
+    s.looks = { [THEM]: { id: 'flank', sign: 'round', sure: 0.35, seen: { round: s.turn }, stood: {} } };
+    endTurn(s);
+    expect(s.looks[THEM]).toMatchObject({ id: 'flank', sure: 0.35 }); // no new sign, and not the old one either
+    expect(lookOf(s, THEM)).toEqual({ side: THEM, says: "coming around the enemy's wing", sure: 'confidence 35%' });
+    expect(lookOf(s, US)).toEqual({ side: US });
+    const again = battle(straight);
+    unpackState(again, packState(s));
+    expect(again.looks).toEqual(s.looks);
+    // one that a computer leads has a commander who can be asked
+    const led = battle(straight);
+    led.active = THEM;
+    led.designs = { [THEM]: {} as Design };
+    endTurn(led);
+    expect(led.looks).toBeUndefined();
+    for (const id of Object.keys(HUNCHES)) expect(lookOf({ ...s, looks: { [THEM]: { id, sure: 0.5, seen: {}, stood: {} } } }, THEM).says).not.toMatch(/\b(him|his|their)\b/);
   });
 
   it('expects something for everything he can think, or that they stay', () => {

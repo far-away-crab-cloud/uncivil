@@ -77,6 +77,13 @@ describe('The page of his orders', () => {
     expect(says(US, orders({ really: { aim: 'hold the ground' } })).slice(6)).toEqual(['head: What the enemy is really doing', 'text: Hold the ground.', 'quiet: No strategy']);
   });
 
+  it('says what an army led by a player seems to be doing, under the orders or for both players alone', () => {
+    const [mine, yours] = [{ side: US, says: 'coming around', sure: 'confidence 44%' }, { side: THEM }];
+    expect(says(US, orders({ looks: [yours] })).slice(-2)).toEqual([expect.stringMatching(/^head: What .+ seems? to be doing$/), "quiet: Can't tell yet."]);
+    const both = says(US, orders({ parts: undefined, looks: [mine, yours] }));
+    expect(both).toEqual([expect.stringMatching(/^head: What .+ seems? to be doing$/), 'text: Coming around (confidence 44%).', expect.stringMatching(/^head: What .+ seems? to be doing$/), "quiet: Can't tell yet.", expect.stringMatching(/^quiet: Guessed/)]);
+  });
+
   it('is about the side to move until a commander is picked, and then about that one', () => {
     const all = () => true;
     expect(SIDES.map((active) => ordersOf(active, SIDES, all))).toEqual([...SIDES]);
