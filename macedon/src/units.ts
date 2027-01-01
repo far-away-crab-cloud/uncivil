@@ -199,8 +199,8 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     canCapture: false,
     value: 10,
     nerve: 6,
-    can: ['sails'],
-    description: 'Ships of three banks of oars with a bronze ram at the bow, and archers on deck. They sink other ships, and keep them away from the ones that carry the rams and the troops.',
+    can: ['sails', 'corners'],
+    description: 'Ships of three banks of oars with a bronze ram at the bow, and archers on deck. They sink other ships, and keep them away from the ones that carry the rams and the troops. They turn fast, and attack at the corners of their tile too.',
   },
   ramship: {
     label: 'Siege ships',

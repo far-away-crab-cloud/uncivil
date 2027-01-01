@@ -143,6 +143,40 @@ describe('an attack on a wall with somebody on it', () => {
   });
 });
 
+describe('a war galley', () => {
+  /** A galley of each side at each other's corner, out at sea, and a siege ship two tiles off. */
+  const meet = (more: Partial<Scenario> = {}) => {
+    const s = createGame({ ...TYRE, advanced: [...STANDARD_RULES], ...more }, 7);
+    const sea = s.terrain.flatMap((row, y) => row.map((t, x) => ({ t, x, y }))).filter(({ t, x, y }) => t === 'water' && s.terrain[y + 1]?.[x + 1] === 'water' && s.terrain[y + 1]?.[x] === 'water' && s.terrain[y]?.[x + 2] === 'water')[0];
+    const [a, b] = [0, 1].map((i) => s.units.find((u) => u.type === 'galley' && u.side === (i ? 'persia' : 'macedon'))!);
+    s.units = s.units.filter((u) => u === a || u === b);
+    Object.assign(a, { x: sea.x, y: sea.y, hp: 100 });
+    Object.assign(b, { x: sea.x + 1, y: sea.y + 1, hp: 100 });
+    s.active = a.side;
+    return { s, a, b };
+  };
+  it('attacks at the corner of its tile hand to hand, and answers an attack from there', () => {
+    const { s, a, b } = meet();
+    expect(targetsFrom(s, a, a).map((t) => t.id)).toEqual([b.id]);
+    const corner = forecast(s, a, a, b);
+    expect(corner.canCounter).toBe(true);
+    Object.assign(b, { y: a.y });
+    expect(forecast(s, a, a, b).maxDamage).toBe(corner.maxDamage);
+  });
+  it('reaches no farther than that, and nobody else does it', () => {
+    const { s, a, b } = meet();
+    Object.assign(b, { x: a.x + 2, y: a.y });
+    expect(targetsFrom(s, a, a)).toEqual([]);
+    Object.assign(b, { x: a.x + 1, y: a.y + 1 });
+    a.type = 'ramship';
+    expect(targetsFrom(s, a, a)).toEqual([]);
+  });
+  it('does not in a replay from before', () => {
+    const { s, a } = meet({ oldCorners: true });
+    expect(targetsFrom(s, a, a)).toEqual([]);
+  });
+});
+
 describe('landing', () => {
   const ship = (y = 1) => unit('ship', 'macedon', 'transport', 1, y, { carries: 'guard', hp: 80 });
   it('needs a free tile beside the ship that the troops can stand on', () => {

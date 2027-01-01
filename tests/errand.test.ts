@@ -151,7 +151,7 @@ describe('Chickamauga', () => {
 
   it('is replayed without the order if it was fought before there was one', () => {
     const record = new Recorder(start(b, 'standard', 1), { battle: b.id, mode: 'watch', annihilation: false, advanced: [], build: 'test' }).finish(null, 1);
-    expect(record.fires).toBe(73);
+    expect(record.fires).toBe(74);
     expect(new Player(record).begin()!.scenario.errand).toEqual(b.errand);
     expect(new Player({ ...record, fires: 24 }).begin()!.scenario.errand).toBeUndefined();
   });

@@ -472,6 +472,8 @@ export interface Scenario {
   oldGive?: boolean;
   /** Fought before an attack from a hill did more damage to whoever stands lower beside it. */
   oldSlope?: boolean;
+  /** A replay from before a galley could attack an enemy at the corner of its tile. */
+  oldCorners?: boolean;
   /** A replay from before an army that had taken all it needed could not break while the enemy had its turn to win it back. */
   oldHeld?: boolean;
   /** A replay from before 2.97.1: when each side had taken all it needed, the first of the two sides won, whoever was there first. */

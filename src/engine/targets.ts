@@ -11,7 +11,7 @@ import { moveOf } from './bonus';
 import { CAPTURE_POINTS, UNIT_STATS } from './data';
 import { getDifficulty } from './difficulty';
 import { givesTo, moraleForecast } from './morale';
-import { attackRange, canCounter, computeDamage, fights, type Forecast, forecast, groundAt, hasFallen, hasPrize, inCannonade, isVital, key, manhattan, nearlyAway, neighbors, onTarget, shareLeft, shielded, strayTiles, stunChance, targetsFrom, unitAt } from './rules';
+import { attackRange, canCounter, computeDamage, fights, type Forecast, forecast, groundAt, hasFallen, hasPrize, inCannonade, isVital, key, manhattan, nearlyAway, neighbors, onTarget, shareLeft, shielded, strayTiles, stunChance, targetsFrom, unitAt, reachTo } from './rules';
 import type { GameState, Objective, Point, Side, Unit } from './types';
 import { otherSide } from './sides';
 import { isShooter } from './hits';
@@ -71,7 +71,7 @@ export function strikes(state: GameState, u: Unit): Set<string> {
     const [x, y] = at.split(',').map(Number);
     for (let dy = -max; dy <= max; dy++)
       for (let dx = -max; dx <= max; dx++) {
-        const d = Math.abs(dx) + Math.abs(dy);
+        const d = reachTo(state, u, { x: 0, y: 0 }, { x: dx, y: dy });
         if (d >= min && d <= max) out.add(key(x + dx, y + dy));
       }
   }
@@ -81,7 +81,7 @@ export function strikes(state: GameState, u: Unit): Set<string> {
 
 /** The damage to expect if `a` came and hit `d` where it stands. */
 function blow(state: GameState, a: Unit, d: Unit): number {
-  const near = isShooter(a.type) || manhattan(a, d) <= 1 ? a : { ...a, x: d.x, y: d.y };
+  const near = isShooter(a.type) || reachTo(state, a, a, d) <= 1 ? a : { ...a, x: d.x, y: d.y };
   return computeDamage(state, near, a.hp, d, d.hp, LUCK) * onTarget(state, a, d);
 }
 
