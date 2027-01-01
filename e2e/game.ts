@@ -25,6 +25,19 @@ export class Game {
   async open() {
     await this.page.goto('./');
     await this.page.waitForFunction(() => window.__game?.scene.isActive('title'));
+    await this.drawLess();
+    await this.sees('Options');
+  }
+
+  /** Straight to a screen by its address, past the main menu. */
+  async openLink(link: string, scene: string) {
+    await this.page.goto(link);
+    await this.page.waitForFunction((key) => window.__game?.scene.isActive(key), scene);
+    await this.drawLess();
+  }
+
+  /** Once the page is loaded, and before anything in it is pressed: `frames` needs it. */
+  private async drawLess() {
     // Without a graphics card a picture takes far longer to draw than the game to think: draw one frame in four, and
     // every one while a test waits to see something drawn
     await this.page.evaluate(() => {
@@ -39,7 +52,6 @@ export class Game {
         for (const f of w.__drawn!) f();
       };
     });
-    await this.sees('Options');
   }
 
   /** The words on the screen, those on top last, with the middle of each on the canvas. */

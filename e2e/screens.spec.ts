@@ -118,8 +118,7 @@ test.describe('the first time', () => {
   test('a link opens without a name, which is asked for at the menu', async ({ game }) => {
     const box = game.page.getByRole('dialog', { name: 'Who is playing?' });
     for (const [link, scene] of [['./?show=people', 'people'], ['./?battle=gettysburg', 'select']]) {
-      await game.page.goto(link);
-      await game.at(scene);
+      await game.openLink(link, scene);
       await expect(box).toHaveCount(0);
     }
     await game.press('Main menu');

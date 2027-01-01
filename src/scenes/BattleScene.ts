@@ -5632,6 +5632,8 @@ export class BattleScene extends Phaser.Scene {
     };
     // a unit with very much to say under its card gets by with fewer lines of notes on it, so that nothing is written over the log
     while (!fit() && lines > 1 && row) top = under + tall(--lines);
+    // and one that would still go on under the log, into the arrows below it, with its lines a pixel closer together
+    if (this.infoText.y + this.infoText.height > this.logFoot) this.infoText.setLineSpacing(-1);
     // (drawn once, when its size is known: a table drawn anew closes the heading that is pointed at)
     this.showUnitTable(firing ? null : focus, under, lines);
     this.brief = focus && !firing ? { y: MAP_Y + 217 + this.low + plate, h: top - (MAP_Y + 217 + this.low + plate) } : null;
