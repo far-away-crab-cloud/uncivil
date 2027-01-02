@@ -72,7 +72,7 @@ A commander who attacks may also cut a wait short (`attackers` and `withAll` in 
 
 - Once at least one of his units attacks, he looks for a strategy with everybody whose turn comes within 2 turns (`CALL_IN.early`) as well. If he finds one, they are all in the attack from then on, whatever becomes of the strategy (`joined` in the design). If not, they go on waiting, and he looks again with the others alone.
 - A unit that waits for its turn and has an enemy beside it (`CALL_IN.upon`) is in the attack at once.
-- Not if the order says `fixed`: that wait is history itself, such as Soult's men in the mist at Austerlitz, Tyler's division at the Stone Bridge at First Bull Run, Longstreet at Second Bull Run or the crusaders' march to Arsuf. Nor if the unit is in works, or has a second order to go to (`then`).
+- Not if the order says `fixed`: that wait is history itself, such as Soult's men in the mist at Austerlitz, Tyler's division at the Stone Bridge at First Bull Run, Longstreet at Second Bull Run or the crusaders' march to Arsuf. Nor if the unit is in works, or has a second order to go to (`then`). A unit that waits like that does not go to help another post either, only a place that is in danger.
 
 A side that needs every place (`needsAll`) sends each unit to the nearest one, but picks its strategy with all of them, not only with those who go for the main one.
 
