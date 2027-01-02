@@ -130,6 +130,9 @@ export const toldToGo = (state: GameState, u: Unit): boolean => {
 /** How many turns before its time a general may send a unit that waits into an attack that has begun, and how near an enemy is upon it, so that it need not wait at all. */
 export const CALL_IN = { early: 2, upon: 1 };
 
+/** Who waits for a turn that is history itself: he leaves his post before it for a place in danger, and not to help another post. */
+const bidesHisTime = (state: GameState, u: Unit): boolean => (u.order.kind === 'hold' || u.order.kind === 'defend') && !!u.order.fixed && state.turn < (u.order.untilTurn ?? 0);
+
 /** Who waits for a turn to attack and may be called into the attack before it, but for waits that are history itself (`fixed`). */
 const mayCall = (state: GameState, u: Unit, orderOf: Staff['orderOf']): boolean => {
   const o = u.order;
@@ -338,8 +341,10 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
   if (free.length) {
     const keep = places.map((o) => ({ at: o as Point, id: o.id, short: shortAt(o) }));
     const lines = posted.filter((p) => !free.includes(p)).map(({ u, post }) => ({ at: post, id: u.id, short: shortAt(post) }));
-    for (const list of [keep, lines])
+    for (const list of [keep, lines]) {
+      if (list === lines) free = free.filter((p) => !bidesHisTime(state, p.u));
       for (const { at, id } of list.filter((s) => s.short > 0).sort((a, b) => b.short - a.short || (a.id < b.id ? -1 : 1))) send(at, shortAt(at), { place: id, as: 'help' });
+    }
   }
   // a place that is still in danger is worth more than a post: with nobody free left, those come whose post is only a line to hold, and who
   // have no enemy upon them. Whoever stands against one of those who threaten the place does its part where it is

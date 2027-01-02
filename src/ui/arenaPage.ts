@@ -27,6 +27,8 @@ export interface Host {
   start(): void;
   pause(): void;
   reset(): void;
+  /** Another speed: while a battle on the map goes on, without beginning anything anew. */
+  hurry(speed: Setup['speed']): void;
   /** Ask for a commander, over the map. */
   pick(army: 0 | 1): void;
   /** Ask for the strategy to begin with, over the map. */
@@ -131,6 +133,8 @@ export class ArenaPage {
   private page: Phaser.GameObjects.Container;
   private y = 0;
   private high = ROWS.usual;
+  /** The line whose help is up, by the name of its zone. */
+  private told = '';
 
   constructor(protected scene: Phaser.Scene, protected host: Host, private about: 'arena' | 'traits' | 'tourney') {
     this.box = scene.add.container(0, 0).setDepth(48.5).setVisible(false).setName(`${about} page`);
@@ -140,15 +144,27 @@ export class ArenaPage {
   }
 
   show(on: boolean) {
-    if (this.box.visible && !on) this.host.help.hide();
+    if (this.box.visible && !on) this.hush();
     this.box.setVisible(on);
   }
 
+  /** Draws it all again, as after every game. Help that is up stays: on a line of this page until the pointer leaves it, and what a table over the map says is not this page's to close. */
   draw() {
-    this.host.help.hide();
     this.page.removeAll(true);
     this.y = TOP + 2;
     this.fill();
+    if (!this.told) return;
+    const zone = this.page.getByName(this.told) as Phaser.GameObjects.Zone | null;
+    if (!zone) return this.hush();
+    // (the new zone has not seen the pointer come, so nobody would tell it that it went)
+    this.scene.input.once('pointermove', (p: Phaser.Input.Pointer) => {
+      if (zone.active && !zone.getBounds().contains(p.worldX, p.worldY)) this.hush();
+    });
+  }
+
+  private hush() {
+    if (this.told) this.host.help.hide();
+    this.told = '';
   }
 
   protected fill() {
@@ -208,7 +224,7 @@ export class ArenaPage {
       const cannot = !none && mine.opening && goes !== mine.opening && !locked;
       this.row('Strategy', shown ? `All ${many}, one by one` : none ? 'No strategy' : cannot ? `${says(mine.opening)} (cannot)` : mine.opening || locked ? `${says(goes)}${this.host.idle(i) ? ' (not now)' : ''}` : `${says(goes)} (his own)`, {
         go: () => this.host.pickStrategy(i),
-        help: many ? `He goes through these, ${setup.games} ${setup.games === 1 ? 'game' : 'games'} with each: his own choice, no strategy, and then by name the ${many - 2} that he can begin with as the armies stand now. He keeps to each of them in all of its games.${locked ? '' : '\n\nClick to tell him one of them instead.'}` : none ? 'Nobody has a part in any plan: every unit goes by the simple rules. Good to measure a strategy by.' : cannot ? `There is nothing to do this with here, so he begins with this instead: ${says(goes)}.` : `${mine.opening ? 'You told him to begin with this. Without the box below he may go over to another later.' : 'What he would pick himself, as the armies stand now.'}${!locked ? '\n\nClick to tell him what to begin with.' : this.host.canTell() ? '\n\nClick to tell him something else, from his next move on.' : '\n\nPause, and you can tell him something else.'}${mine.only || !run.results.length ? '' : `\n\n${usesText(usesOf(run.results, i), run.results.length)}`}`,
+        help: many ? `He goes through these, ${setup.games} ${setup.games === 1 ? 'game' : 'games'} with each: their own choice, no strategy, and then by name the ${many - 2} that he can begin with as the armies stand now. He keeps to each of them in all of its games.${locked ? '' : '\n\nClick to tell him one of them instead.'}` : none ? 'Nobody has a part in any plan: every unit goes by the simple rules. Good to measure a strategy by.' : cannot ? `There is nothing to do this with here, so he begins with this instead: ${says(goes)}.` : `${mine.opening ? 'You told him to begin with this. Without the box below he may go over to another later.' : 'What he would pick himself, as the armies stand now.'}${!locked ? '\n\nClick to tell him what to begin with.' : this.host.canTell() ? '\n\nClick to tell him something else, from his next move on.' : '\n\nPause, and you can tell him something else.'}${mine.only || !run.results.length ? '' : `\n\n${usesText(usesOf(run.results, i), run.results.length)}`}`,
         locked: told,
       });
       // (who goes through all of them keeps to each: in that place is the order then)
@@ -243,8 +259,9 @@ export class ArenaPage {
     this.row('Turns at most', `${setup.turns}`, { turn: (by) => set({ turns: turnedTo(TURNS, setup.turns, by) }), help: 'A game that lasts longer is a draw.', locked });
     this.row('Luck', setup.seed ? `Number ${setup.seed}` : 'Always new', { turn: (by) => set({ seed: (setup.seed + by + 100) % 100 }), help: 'With a number, the same setup plays the same games every time, blow for blow. Another number is other luck.', locked });
     this.row('Number of games', gamesOf(setup) === setup.games ? `${setup.games}` : `${setup.games} each, ${gamesOf(setup)} in all`, { turn: (by) => set({ games: turnedTo(GAMES, setup.games, by) }), help: 'How many games Start battle plays, one after another.', locked });
-    const speeds = Object.keys(SPEEDS) as Setup['speed'][];
-    this.row('Speed', SPEEDS[setup.speed][0], { turn: (by) => set({ speed: turnedTo(speeds, setup.speed, by) }), help: SPEEDS[setup.speed][1], locked });
+    // (games on the map can go faster or slower at any time; those that are played out of sight stay there, and no others join them)
+    const speeds = (Object.keys(SPEEDS) as Setup['speed'][]).filter((s) => !run.going || s !== 'hidden');
+    this.row('Speed', SPEEDS[setup.speed][0], { turn: (by) => this.host.hurry(turnedTo(speeds, setup.speed, by)), help: SPEEDS[setup.speed][1], locked: run.going && setup.speed === 'hidden' });
 
     const score = this.heading('Score');
     if (series.some(Boolean) && run.results.length) this.beside(score, 'By strategy', 'How every strategy has done so far.', () => this.host.table());
@@ -304,10 +321,12 @@ export class ArenaPage {
     const color = lit.style.color as string;
     onPoint(z, () => {
       if (go) lit.setColor('#b4500a');
-      if (help && !touching()) this.host.help.show(PANEL_X - 24, y + high / 2, 'left', help);
+      if (!help || touching()) return;
+      this.told = name;
+      this.host.help.show(PANEL_X - 24, y + high / 2, 'left', help);
     }, () => {
       lit.setColor(color);
-      this.host.help.hide();
+      if (this.told === name) this.hush();
     });
     z.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
       ev.stopPropagation();
@@ -369,7 +388,7 @@ export const chiefBox = (scene: Phaser.Scene, now: string, done: (id?: string) =
 /** The strategies an army can begin with, by name, and before them whatever its commander picks ('' then), and none. */
 export const strategyBox = (scene: Phaser.Scene, list: { id: string; name: string; tag: string }[], might: Set<string>, now: string | undefined, done: (id?: string) => void): Phaser.GameObjects.Container =>
   pickBox(scene, 'What does he go by?  (★ he might pick it himself)', [
-    { id: '', name: 'His own choice' }, { id: NO_STRATEGY, name: 'No strategy' },
+    { id: '', name: 'Own choice' }, { id: NO_STRATEGY, name: 'No strategy' },
     ...[...list].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ ...s, name: might.has(s.id) ? `★ ${s.name}` : s.name })),
   ], 3, now ?? '', done, (id) => id === NO_STRATEGY ? 'Every unit goes by the simple rules, for the whole battle.' : STRATEGY_TIPS[id] ?? 'He picks what fits the ground and both armies best.');
 
@@ -408,7 +427,7 @@ export function overBox(scene: Phaser.Scene, run: Run, names: string[], again: (
 
 /** What an army was told to go by, to come after its commander's name. */
 const goesBy = ({ opening, only }: Army): string =>
-  !opening ? 'with his own choice' : opening === NO_STRATEGY && only ? 'with no strategy' : `${only ? 'with' : 'beginning with'} ${STRATEGIES.find((s) => s.id === opening)?.name ?? opening}`;
+  !opening ? 'with their own choice' : opening === NO_STRATEGY && only ? 'with no strategy' : `${only ? 'with' : 'beginning with'} ${STRATEGIES.find((s) => s.id === opening)?.name ?? opening}`;
 
 /**
  * Over the map: how every strategy did for whoever goes through all of them. If both do, it is the table of a round robin: the first army's strategies
@@ -420,6 +439,22 @@ export interface TableDoes {
   close(): void;
   save(): void;
   restore(): void;
+}
+/** Over the top left corner of a table, while its games are played: how many of them have been, as a bar and in words. */
+export function progressBar(scene: Phaser.Scene, x: number, y: number, w: number): { box: Phaser.GameObjects.Container; show: (done: number, all: number, more?: string) => void } {
+  const h = 22;
+  const full = scene.add.rectangle(x + 2, y + 2, 1, h - 4, 0x9fd0a8).setOrigin(0);
+  const says = scene.add.text(x + w / 2, y + h / 2, '', { ...lettering(13, 'bold'), color: INK }).setOrigin(0.5);
+  const box = scene.add.container(0, 0, [scene.add.rectangle(x, y, w, h, 0xfffdf0).setOrigin(0).setStrokeStyle(2, 0x55607f), full, says]);
+  return {
+    box,
+    show: (done, all, more = '') => {
+      box.setVisible(done < all);
+      full.setSize(Math.max(1, ((w - 4) * done) / Math.max(1, all)), h - 4);
+      says.setText(`${done} of ${all} games${more}`);
+      says.setScale(Math.min(1, (w - 12) / says.width));
+    },
+  };
 }
 /** Over the top right corner of a table: what can be done with it. */
 export function tableButtons(scene: Phaser.Scene, right: number, y: number, text: () => string, { save, restore }: Pick<TableDoes, 'save' | 'restore'>): Phaser.GameObjects.Container[] {
@@ -578,12 +613,15 @@ export function triedBox(scene: Phaser.Scene, run: Run, names: string[], does: T
       for (const end of [half - 14, 2 * half - 14]) ['Won', 'Lost', 'Drawn', '%', ...(was ? ['+/-'] : [])].forEach((s, k) => write(s, k > 3 ? end : end - wider - 138 + k * 46, 10, 13, 'right', true));
     }
     sheet.refresh();
+    if (shown || !run.going) bar.box.setVisible(false);
+    else bar.show(run.results.length, gamesOf(run.setup));
   };
+  const bar = progressBar(scene, x + 18, y + 27, w - 380);
   fill();
   const at = y + h - 50;
   const picture = scene.add.image(x + 18, y + HEAD, key).setOrigin(0).setScale(1 / SHARP);
   const against = past && (before(0) || before(1)) ? `+/- is against the run of ${dayOf(past.when)}, ${past.games} games. In bold: more than luck.` : '';
-  const hint = shown ? `Saved ${dayOf(shown.when)}, ${shown.games} games.` : both ? 'Point at a square to read it.' : 'Point at His own choice to see what it was.';
+  const hint = shown ? `Saved ${dayOf(shown.when)}, ${shown.games} games.` : both ? 'Point at a square to read it.' : 'Point at Own choice to see what it was.';
   const about = scene.add.text(x + 20, at + 20, [hint, against].filter(Boolean).join('\n'), { ...lettering(14), color: INK }).setOrigin(0, 0.5).setWordWrapWidth(w - 340);
   // behind a commander's own choice are many strategies: which, and how they did, beside the place that is pointed at
   const series = seriesOf(run.setup); // (once: it takes a while, and there are thousands of games)
@@ -624,7 +662,7 @@ export function triedBox(scene: Phaser.Scene, run: Run, names: string[], does: T
   const replay = makeButton(scene, x + w - 308, at, 140, 38, run.going ? 'Still playing' : 'Play again', () => does.again(), { fontSize: 16 });
   replay.setEnabled(!run.going);
   if (shown) replay.setVisible(false);
-  box.add([picture, about, replay, ...tableButtons(scene, x + w - 18, y + 24, () => tableText(shown ? look() : run, names), does), makeButton(scene, x + w - 160, at, 140, 38, 'Close', () => does.close(), { fontSize: 16 })]);
+  box.add([picture, about, bar.box, replay, ...tableButtons(scene, x + w - 18, y + 24, () => tableText(shown ? look() : run, names), does), makeButton(scene, x + w - 160, at, 140, 38, 'Close', () => does.close(), { fontSize: 16 })]);
   return { box, fill };
 }
 

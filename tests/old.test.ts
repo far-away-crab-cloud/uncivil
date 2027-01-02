@@ -132,6 +132,11 @@ describe('a replay from before the weather changed', () => {
     expect(now.oldYield).toBe(true);
   });
 
+  it('lets a routed unit run whichever way is farthest from the enemy, when it is from before it ran home', () => {
+    const [then, now] = [74, 75].map((fires) => new Player({ ...record('bull-run-1861'), fires: fires as Replay['fires'] }).begin()!.scenario);
+    expect([then.oldFlight, now.oldFlight]).toEqual([true, undefined]);
+  });
+
   it('leaves a unit standing as it stood when it is attacked, when it is from before it turned to face the first attack', () => {
     const [then, now] = [38, 39].map((fires) => new Player({ ...record('bull-run-1861'), fires: fires as Replay['fires'] }).begin()!.scenario);
     expect([then.oldFront, now.oldFront]).toEqual([true, undefined]);
@@ -140,7 +145,7 @@ describe('a replay from before the weather changed', () => {
   it('has none, and one of today has the same as the battle', () => {
     for (const id of ['atlanta-1864', 'gettysburg-1863']) {
       const r = record(id);
-      expect(r.fires).toBe(74);
+      expect(r.fires).toBe(75);
       expect(new Player(r).begin()!.sky).toEqual(start(findBattle(id)!, 'standard', 1).sky);
       expect(new Player({ ...r, fires: 6 }).begin()!.sky).toBeUndefined();
     }

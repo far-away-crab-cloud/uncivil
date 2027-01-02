@@ -4,6 +4,7 @@ import { performAction } from '../src/engine/actions';
 import { placeToHelp } from '../src/engine/posts';
 import { HELP_ALARM, HELP_REACH, nextAIAction, POST_ALARM, threatened } from '../src/engine/ai';
 import { UNIT_STATS } from '../src/engine/data';
+import { otherSide } from '../src/engine/sides';
 import type { GameState, Scenario } from '../src/engine/types';
 import { setTerrain } from '../src/engine/works';
 import { field, the, u } from './field';
@@ -50,6 +51,20 @@ describe('A place the computer has to keep', () => {
     // and from there it still attacks what comes beside it
     const near = field(open(16), [u('d', 'confederate', 2, 2), u('a', 'union', 3, 2)], place);
     expect(nextAIAction(near)).toMatchObject({ unitId: 'd', to: { x: 2, y: 2 }, then: 'attack' });
+  });
+
+  it('is handed over by a worn-out unit to a fresh one that can get there, and never left empty', () => {
+    const keeper = place.firstSide!;
+    const make = (hp: number, fresh: number) => field(open(16), [u('d', keeper, 2, 2, 'infantry', hp), u('e', keeper, 0, 2, 'infantry', fresh), u('a', otherSide(keeper), 6, 2)], place);
+    const holds = (hp: number, fresh: number) => {
+      const s = make(hp, fresh);
+      turn(s);
+      return onIt(s);
+    };
+    expect(holds(20, 100)).toEqual(['e']);
+    // nobody much better off, and one who is not worn out yet: he stays
+    expect(holds(20, 45)).toEqual(['d']);
+    expect(holds(60, 100)).toEqual(['d']);
   });
 
   it('is filled again in the same turn, once the enemy on it is gone', () => {

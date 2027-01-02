@@ -4,7 +4,7 @@ import { BATTLES } from '@setting/scenario/index';
 import { QUALITY_MOST, worthOf } from '../src/engine/veterans';
 import { describe, expect, it } from 'vitest';
 import { UNIT_STATS } from '../src/engine/data';
-import { CORNERED, fallBackTile, gotAway, hasMorale, holdChance, NERVE_LEAST, NERVE_MOST, nerveOf, moraleForecast, moraleMods, moraleNeeds, rallies, ROUT_AT } from '../src/engine/morale';
+import { CORNERED, fallBackTile, fleeTile, gotAway, hasMorale, holdChance, NERVE_LEAST, NERVE_MOST, nerveOf, moraleForecast, moraleMods, moraleNeeds, rallies, ROUT_AT, toOwnEdge } from '../src/engine/morale';
 import { attack, canCapture, canCounter, endTurn, forecast, manhattan, reachableTiles, STANDARD_RULES, targetsFrom, unitAt } from '../src/engine/rules';
 import { otherSide, SIDES } from '../src/engine/sides';
 import { attackWorth, outlook } from '../src/engine/targets';
@@ -214,6 +214,31 @@ describe('The test of nerve', () => {
     const now = run();
     expect([now.from, now.to, now.path]).toEqual([{ x: 3, y: 1 }, { x: 5, y: 1 }, [{ x: 4, y: 1 }, { x: 5, y: 1 }]]);
     expect(manhattan(run({ oldRun: true }).to!, { x: 3, y: 1 })).toBe(UNIT_STATS.infantry.move);
+  });
+
+  it('runs toward the edge its army came from, not out behind the enemy, as it did in a replay from before', () => {
+    const [side] = SIDES;
+    // the whole of its army is in the west, and the enemy stands north of it: east is as far from him as west
+    const make = (more: Partial<Scenario> = {}) => field(open(15, 9), [u('a', side, 7, 3), u('b', side, 12, 0), u('d', otherSide(side), 7, 4, 'infantry', 45), u('own', otherSide(side), 0, 4)], { ...RULE, ...more });
+    const to = (more?: Partial<Scenario>) => outcomes(() => make(more)).find((o) => o.after?.routed)!.result.morale!.to!;
+    expect(to().x).toBeLessThan(7);
+    expect(manhattan(to(), { x: 7, y: 3 })).toBeGreaterThan(1);
+    expect(to({ oldFlight: true }).x).toBeGreaterThanOrEqual(7);
+  });
+
+  it('runs toward the edge it came in at, if it is a reinforcement, and another way if the enemy is there', () => {
+    const [side] = SIDES;
+    const late = { ...u('late', otherSide(side), 7, 8), from: undefined };
+    const s = field(open(15, 9), [u('a', side, 14, 0), u('own', otherSide(side), 0, 4)], { ...RULE, reinforcements: [{ turn: 2, side: otherSide(side), units: [late] }] });
+    const at = { ...the(s, 'own'), id: 'late', x: 7, y: 4, home: { x: 7, y: 8 } };
+    s.units.push(at);
+    expect(toOwnEdge(s, at, at)).toBe(4);
+    expect(fleeTile(s, at).y).toBeGreaterThan(4);
+    // with the enemy between it and that edge, it gets away from him first
+    Object.assign(the(s, 'a'), { x: 7, y: 5 });
+    const away = fleeTile(s, at);
+    expect(manhattan(away, { x: 7, y: 5 })).toBeGreaterThan(1);
+    expect(away.y).toBeLessThanOrEqual(4);
   });
 
   it('lets a unit get away in the turn it was routed: only cavalry can attack it before the turn ends', () => {

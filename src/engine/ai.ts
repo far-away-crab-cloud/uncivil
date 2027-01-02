@@ -1041,7 +1041,7 @@ function postAUnit(state: GameState, mine: Unit[]): UnitAction | null {
       if (sent) return sent;
       continue;
     }
-    const fit = able.filter((v) => v.hp > 40);
+    const fit = able.filter((v) => v.hp > HOLDER_WORN);
     const best = (fit.length ? fit : able).reduce((a, b) => {
       const d = fit.length ? manhattan(a, o) - manhattan(b, o) : 0;
       return d < 0 || (d === 0 && a.hp >= b.hp) ? a : b;
@@ -1116,6 +1116,26 @@ function changePlaces(state: GameState): UnitAction | null {
     }
     if (u.side !== state.active || u.acted || !canCapture(state, u) || captureRate(state, u) >= o.capturePoints) continue;
     if (!bestCapturer({ ...state, units: state.units.filter((v) => v !== u) }, o, u.hp + RELIEF)) continue;
+    const aside = planUnit(state, u, o);
+    if (aside.to.x !== o.x || aside.to.y !== o.y) return aside; // it may have nowhere to go
+  }
+  return null;
+}
+
+/** At this much health or less, whoever stands on a place his side has to keep is relieved: less than that nobody else would be sent there with. */
+const HOLDER_WORN = 40;
+
+/**
+ * Whoever is nearly spent on a place his side has to keep makes way, if an enemy could soon walk onto it and somebody much stronger,
+ * still to act, can get there this turn. That one is sent next (`postAUnit`), so that the place is never empty when the enemy's turn comes.
+ */
+function relieveTheHolder(state: GameState, mine: Unit[]): UnitAction | null {
+  for (const o of state.objectives) {
+    const u = mine.find((v) => v.x === o.x && v.y === o.y);
+    if (!u || u.hp > HOLDER_WORN || !inLine(u) || !keeps(state, u) || !threatened(state, o)) continue;
+    const gone = { ...state, units: state.units.filter((v) => v !== u) };
+    const fresh = mine.some((v) => v !== u && v.hp >= u.hp + RELIEF && v.hp > HOLDER_WORN && inLine(v) && UNIT_STATS[v.type].canCapture && !keeps(state, v) && manhattan(v, o) <= UNIT_STATS[v.type].move && reachableTiles(gone, v).has(key(o.x, o.y)));
+    if (!fresh) continue;
     const aside = planUnit(state, u, o);
     if (aside.to.x !== o.x || aside.to.y !== o.y) return aside; // it may have nowhere to go
   }
@@ -1303,7 +1323,7 @@ function chooseAction(state: GameState): UnitAction | null {
   const crabs = crabAlive(state);
   const change = !crabs && hasRule(state, 'contested') && changePlaces(state);
   if (change) return change;
-  const post = crabs ? null : postAUnit(state, mine);
+  const post = crabs ? null : relieveTheHolder(state, mine) ?? postAUnit(state, mine);
   if (post) return post;
   const relief = crabs ? null : relieveTheWorn(state, mine);
   if (relief) return relief;

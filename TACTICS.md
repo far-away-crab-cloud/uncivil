@@ -72,7 +72,7 @@ A commander who attacks may also cut a wait short (`attackers` and `withAll` in 
 
 - Once at least one of his units attacks, he looks for a strategy with everybody whose turn comes within 2 turns (`CALL_IN.early`) as well. If he finds one, they are all in the attack from then on, whatever becomes of the strategy (`joined` in the design). If not, they go on waiting, and he looks again with the others alone.
 - A unit that waits for its turn and has an enemy beside it (`CALL_IN.upon`) is in the attack at once.
-- Not if the order says `fixed`: that wait is history itself, such as Soult's men in the mist at Austerlitz, Tyler's division at the Stone Bridge at First Bull Run, Longstreet at Second Bull Run or the crusaders' march to Arsuf. Nor if the unit is in works, or has a second order to go to (`then`).
+- Not if the order says `fixed`: that wait is history itself, such as Soult's men in the mist at Austerlitz, Tyler's division at the Stone Bridge at First Bull Run, Longstreet at Second Bull Run or the crusaders' march to Arsuf. Nor if the unit is in works, or has a second order to go to (`then`). A unit that waits like that does not go to help another post either, only a place that is in danger.
 
 A side that needs every place (`needsAll`) sends each unit to the nearest one, but picks its strategy with all of them, not only with those who go for the main one.
 
@@ -131,6 +131,8 @@ because every objective it has to keep is at 200/200, is not near breaking howev
 has to be begun first.
 
 **Sieges** (`planSiege`): in a battle with a city wall, a unit that batters does that before anything else. It attacks the weakest wall it can reach this turn, of two as weak as each other the one with somebody on it, and otherwise goes toward the weakest it can get to. What throws stones stays where it is and throws at the weakest wall in range, the nearest of several; it moves only when it has none in range. Once there is a breach in its range (a tile more counts) that is wide enough, it throws at the units behind it instead, if one is worth a stone: wide enough is a tile for every 3 of its side's foot and troop ships close by and still outside, and never more than 3 tiles (`breachWide`). An attack that may stray is worth its chance to hit, plus what the tiles around the target are worth: the enemies on them, less its own side's men. A ship with troops aboard never attacks: it lands them where they can walk to their objective by the shortest way, and until there is such a place it waits two tiles behind the battering ships. Other ships go for the enemy's ships first.
+
+**Relieving whoever holds an objective** (`relieveTheHolder`): a unit at 40 health or less on a place its side has to keep, with an enemy near who could take it, moves off if another that can capture, has at least 30 more health and has not acted yet can get there this turn. That one goes there next (`postAUnit`), so the place is not empty in the enemy's turn. With nobody to take over, it stays.
 
 **Lines that change places** (`relieveTheWorn`): once a unit that fights in lines has done what it could this turn, stands beside an enemy and is at 60 health or less, the freshest unit of such a kind that can get next to it, has at least 25 more health and has no enemy beside it takes its place. The worst hurt are relieved first.
 

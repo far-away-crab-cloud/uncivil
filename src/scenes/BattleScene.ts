@@ -2441,6 +2441,20 @@ export class BattleScene extends Phaser.Scene {
     this.arenaWith(newRun(setup));
   }
 
+  /** How fast the games go. Between the two speeds on the map it can change in the middle of a battle. */
+  private arenaHurry(speed: Setup['speed']) {
+    const run = this.arena!;
+    const setup = { ...run.setup, speed };
+    if (!run.going) return this.arenaSet(setup);
+    if ([speed, run.setup.speed].includes('hidden')) return;
+    setArena(setup);
+    run.setup = setup;
+    this.testing = speed === 'fast';
+    this.quieten(this.testing);
+    this.pace(this.testing);
+    this.drawArena();
+  }
+
   private arenaStart() {
     if (!this.arena || this.arena.going) return;
     // one at a time: the computer has only so much to give. The tournament waits, and can go on afterwards
@@ -2673,6 +2687,7 @@ export class BattleScene extends Phaser.Scene {
       paused: () => this.paused,
       scenario: () => this.state.scenario,
       change: (setup: Setup) => this.arenaSet(setup),
+      hurry: (speed: Setup['speed']) => this.arenaHurry(speed),
       start: () => this.arenaStart(),
       pause: () => this.arenaPause(),
       reset: () => this.arenaReset(),
@@ -4761,7 +4776,7 @@ export class BattleScene extends Phaser.Scene {
     const commands = !this.player && this.controllers[this.state.active] === 'human';
     for (const u of this.state.units) {
       const mine = u.side === this.state.active;
-      const v = makeUnitCounter(this, this.tells(u) ? u : { ...u, yields: undefined }, mine, corpsOf(this.state).byUnit.get(u.id), commands && (getActionAlert() || this.alerted) && awaitsOrders(this.state, u), qualityOf(u), isKeyUnit(this.state, u), spent(this.state, u), hasRule(this.state, 'reprisal') && standsFirm(this.state, u), volleysLeft(this.state, u));
+      const v = makeUnitCounter(this, this.tells(u) ? u : { ...u, yields: undefined }, mine, corpsOf(this.state).byUnit.get(u.id), commands && (getActionAlert() || this.alerted) && awaitsOrders(this.state, u), qualityOf(u), isKeyUnit(this.state, u), spent(this.state, u), hasRule(this.state, 'reprisal') && standsFirm(this.state, u), volleysLeft(this.state, u), this.arena ? { middle: this.state.scenario.width / 2 } : undefined);
       // its army's commander is with it in person: a crown on top of its head, clear of the face, unless the figure wears one already
       if (inPersonWith(this.state.scenario, u) && !wearsCrown(u.type, u.people ?? u.side)) {
         const figure = v.list[0];

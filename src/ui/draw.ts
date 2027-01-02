@@ -123,10 +123,11 @@ export type CorpsMark = { color: number; mark: string };
  * A unit on the map in the chosen style. `grayIfActed` takes its colors once it has acted; `ready` puts a gold ! on its
  * upper left corner while it waits for orders. `quality`: how good it is for its kind, a chevron at the bottom.
  * `volleys`: what it has left under the Ammunition rule, marked once it is down to its last.
+ * `arena`: either army may stand at either end and have the same soldiers, so each looks where it faces, or else toward the middle column, and stands on its side's base.
  * `spent`: it does not fire back again this turn (rules.ts). `firm`: it stands firm under its general, a shield.
  */
-export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true, corps?: CorpsMark, ready = false, quality = 0, key = false, spent = false, firm = false, volleys: number | null = null): Phaser.GameObjects.Container {
-  const c = styleOf(u.people ?? u.side) === 'traditional' ? makeTraditionalUnit(scene, u, grayIfActed) : makeModernUnit(scene, u, grayIfActed);
+export function makeUnitCounter(scene: Phaser.Scene, u: Unit, grayIfActed = true, corps?: CorpsMark, ready = false, quality = 0, key = false, spent = false, firm = false, volleys: number | null = null, arena?: { middle: number }): Phaser.GameObjects.Container {
+  const c = styleOf(u.people ?? u.side) === 'traditional' ? makeTraditionalUnit(scene, u, grayIfActed) : makeModernUnit(scene, u, grayIfActed, arena);
   if (u.stunned || u.shaken) {
     // dazed: three small stars over its head
     const g = scene.add.graphics();
@@ -368,10 +369,10 @@ function makeTraditionalUnit(scene: Phaser.Scene, u: Unit, grayIfActed: boolean)
 }
 
 /** Every style but the counters: a figure on the ground, and its strength at the middle of the bottom, the one place that no ! of a neighbor reaches. One that has acted stands still. */
-function makeModernUnit(scene: Phaser.Scene, u: Unit, grayIfActed: boolean): Phaser.GameObjects.Container {
+function makeModernUnit(scene: Phaser.Scene, u: Unit, grayIfActed: boolean, arena?: { middle: number }): Phaser.GameObjects.Container {
   const c = scene.add.container(centerX(u.x), centerY(u.y));
   const gray = u.acted && grayIfActed;
-  c.add(makeUnitFigure(scene, u.type, u.side, u.id, { moves: !gray, gray, people: u.people }));
+  c.add(makeUnitFigure(scene, u.type, u.side, u.id, { moves: !gray, gray, people: u.people, ...(arena && { marked: true, looks: u.facing === 'e' || u.facing === 'w' ? u.facing : u.x < arena.middle ? 'e' : 'w' }) }));
   c.setData(FRONT, c.length);
   addSideTag(scene, c, u.side, u.people);
   if (u.hp < 100) addStrength(scene, c, u.hp);
