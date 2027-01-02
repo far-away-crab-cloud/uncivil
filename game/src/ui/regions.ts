@@ -6,7 +6,7 @@ import * as civil from '../../../uncivil/src/ui/regions';
 import { onEra } from '@core/engine/sides';
 import { ofEra } from '../era';
 
-/** The maps of all eras. The one of the whole war is the Civil War's: the ancient wars have none together. */
+/** The maps of all eras. Which of them shows a whole era is in its `COUNTRY.wholes`. */
 export const REGIONS: Record<string, (typeof civil.REGIONS)['war']> = { ...ancient.REGIONS, ...crusades.REGIONS, ...sengoku.REGIONS, ...napoleon.REGIONS, ...civil.REGIONS };
 export type RegionId = string;
 

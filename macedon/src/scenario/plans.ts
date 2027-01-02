@@ -136,7 +136,7 @@ export const PLANS: Plan[] = [
     numeral: '',
     side: null,
     battles: null,
-    map: 'war',
+    map: 'asia',
     about: 'Every battle of the war, from either side.',
     ending: ENDING,
   },

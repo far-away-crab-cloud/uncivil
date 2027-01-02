@@ -7,6 +7,7 @@ import { BATTLE_PLACES } from '@setting/scenario/where';
 import { getSideLetters } from './settings';
 import { lettering, INK } from './theme';
 import { makeButton } from './widgets';
+import { wholeMap } from './wholeMap';
 import { COUNTRIES, COUNTRY, REGIONS, type RegionId } from '@setting/ui/regions';
 import { inWords, onPoint, onTap, touching } from './touch';
 import { SIDE } from '../engine/sides';
@@ -94,7 +95,7 @@ const FILL: Record<MarkerState, number> = { next: 0xffc21a, open: 0xffc21a, clos
 /** Where the map is looking, kept between visits to the campaign screen. Center in whole-map units. */
 const view = { zoom: 1, cx: MAP_W / 2, cy: MAP_H / 2 };
 /** Which map is shown. It stays when the scene is drawn again. */
-let region: RegionId = 'war';
+let region = COUNTRY.wholes[0] as RegionId;
 /** What the view was last put on by itself: a campaign, and how far it had got. */
 let viewOf = '';
 const MAX_ZOOM = 6;
@@ -145,7 +146,8 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
   const left = x;
   const top = y;
   if (area && area.key !== viewOf) region = area.map;
-  else if (!area) region = 'war';
+  const whole = wholeMap(markers.map((m) => m.id));
+  if (!area) region = whole;
   const here = () => REGIONS[region];
   const degrees = () => here().east - here().west;
   // a place on the whole map, 0 to MAP_W across and 0 to MAP_H down
@@ -253,7 +255,7 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
       .setPosition(left - ox * z, top - oy * z);
     const onScreen = (p: Phaser.Math.Vector2) => new Phaser.Math.Vector2(left + (p.x - ox) * z, top + (p.y - oy) * z);
     const inside = (p: Phaser.Math.Vector2, margin: number) => p.x >= left + margin && p.x <= left + MAP_W - margin && p.y >= top + margin && p.y <= top + high - margin;
-    small.setVisible(region !== 'war' || z > least);
+    small.setVisible(region !== whole || z > least);
     box.clear().setVisible(small.visible);
     if (small.visible) {
       // over the wooden frame of the picture
@@ -507,7 +509,7 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
   };
   /** The whole war, or the battles of one theater. */
   const show = (theater?: Theater) => {
-    turnTo('war');
+    turnTo(whole);
     const which = markers.map((_, i) => i).filter((i) => markers[i].theater === theater);
     if (theater && which.length) Object.assign(view, fit(which, 80, 50, theater === 'East' ? cities.map((c) => base(c.at)) : []));
     view.zoom = Math.max(least, Math.min(view.zoom, 4)); // a single battle needs some country around it
@@ -515,7 +517,7 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
   };
   /** The map of the campaign's own country. */
   const showArea = () => {
-    turnTo(area?.map ?? 'war');
+    turnTo(area?.map ?? whole);
     // a high map doesn't show all of it: what can be fought next has to be in it
     const next = homes[markers.findIndex((m) => m.state === 'next')];
     const half = MAP_W / view.zoom / 2 - R - 8;
@@ -583,8 +585,9 @@ export function drawWarMap(scene: Phaser.Scene, x: number, y: number, markers: M
   button(right, top + high - 2 * tall - 14, zoomWide, '+', () => zoomAt(left + MAP_W / 2, top + high / 2, 1.5));
   button(right, top + high - tall - 8, zoomWide, '−', () => zoomAt(left + MAP_W / 2, top + high / 2, 1 / 1.5));
   const views: [string, number, () => void][] = [['All', 66, () => show()]];
-  if (area?.ids) views.push(['Campaign', 104, showArea]);
-  else views.push(['West', 66, () => show('West')], ['East', 66, () => show('East')]);
+  if (area?.ids) {
+    if (area.map !== whole) views.push(['Campaign', 104, showArea]);
+  } else if (markers.some((m) => m.theater === 'West')) views.push(['West', 66, () => show('West')], ['East', 66, () => show('East')]);
   let vx = left + 8;
   for (const [label, usual, act] of views) {
     const w = Math.round(usual * (lens ? 1.25 : 1));

@@ -16,8 +16,6 @@ const GAUL = { west: -8.0, east: 12.5, south: 43.2, north: 51.0, url: new URL('.
 const INNER_SEA = { west: -8.0, east: 26.0, south: 33.2, north: 47.75, url: new URL('../assets/campaign/map-innersea.png', import.meta.url).href };
 
 export const REGIONS = {
-  // the engine asks for a map of the whole war by this name
-  war: ASIA,
   asia: ASIA,
   west: WEST,
   gaul: GAUL,
@@ -26,8 +24,8 @@ export const REGIONS = {
 };
 export type RegionId = keyof typeof REGIONS;
 
-/** The small map in the corner: from Spain to India. */
-export const COUNTRY = { west: -10, east: 76, south: 10, north: 50, url: new URL('../assets/campaign/country.png', import.meta.url).href };
+/** The small map in the corner: from Spain to India. `wholes`: the maps that a click on it can open (src/ui/wholeMap.ts). */
+export const COUNTRY = { wholes: ['asia', 'innersea', 'gaul'], west: -10, east: 76, south: 10, north: 50, url: new URL('../assets/campaign/country.png', import.meta.url).href };
 
 /** Every such map of the game: one for each era. */
 export const COUNTRIES = [COUNTRY];
