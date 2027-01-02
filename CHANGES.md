@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.105.0
+
+- **Everybody who fights on foot can take an objective.** Javelineers, archers, slingers, crossbowmen, foot bowmen, ashigaru archers, matchlock gunners and sharpshooters can now capture a place, as infantry does. Riders still have to dismount first.
+- **Armies in the arena that are only to destroy each other mind their losses.** The computer threw its units away there from the first turn.
+
 ## 2.104.0
 
 - **The computer's general keeps the initiative.** While his attack will reach the enemy's objective about as soon as theirs reaches his, or sooner, he goes on with it and lets them turn around. He also sends fewer units back when he does have to defend, so less of his army is missing from the attack.

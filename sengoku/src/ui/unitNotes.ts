@@ -23,7 +23,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     arms: { melee: 'A spear of 15 feet or longer, brought down like a stick as often as it is thrust', armor: 'A lacquered breastplate, and an iron hat to boil the rice in (2)' },
     tips: [
       'It does 30% more to anybody on a horse.',
-      'It takes objectives. Archers, gunners and riders cannot.',
+      'It takes objectives, as everybody on foot can. Riders cannot.',
       'There are always more of them. Put them in front, and the samurai where it matters.',
     ],
   },
@@ -32,7 +32,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     arms: { melee: 'A short sword', ranged: 'A bow of bamboo and wood, seven feet tall', armor: 'A light breastplate and a hat (1)' },
     tips: [
       'It shoots 3 tiles, over the heads of others.',
-      'It cannot move and shoot in one turn, and cannot take an objective.',
+      'It cannot move and shoot in one turn. It can take an objective.',
       'A wet bowstring is a poor thing. In the rain it does less damage.',
     ],
   },
@@ -42,7 +42,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     arms: { melee: 'The other end of the gun, and a short sword', ranged: 'A matchlock: a slow-burning cord sets off the powder', armor: 'A light breastplate and a hat (1)' },
     tips: [
       'It shoots 2 tiles, and nothing here hits harder from there.',
-      'It can move and shoot in one turn, but cannot take an objective.',
+      'It can move and shoot in one turn, and take an objective.',
       'Keep somebody with a spear in front of it. Hand to hand it does less than half as much.',
       'Look at the sky first. In the rain it does less damage.',
     ],

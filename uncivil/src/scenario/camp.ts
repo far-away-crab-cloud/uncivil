@@ -315,7 +315,7 @@ export const CAMP: Scenario = {
         title: 'Ironclad: fire from close by',
         lines: [
           { speaker: 'narrator', text: 'And the ironclad, from right beside them. It does not mind if they fire back.' },
-          { speaker: 'narrator', text: 'Only infantry can take places, so boats support an army and cannot replace it. In a battle of ships, such as Mobile Bay, look out for torpedoes in the water too.' },
+          { speaker: 'narrator', text: 'Only men on foot can take places, so boats support an army and cannot replace it. In a battle of ships, such as Mobile Bay, look out for torpedoes in the water too.' },
         ],
         hint: 'Click the barge marked "Ironclad", then click it again to stay put. Choose Attack, then click the River Pickets.',
         task: { unit: IRONCLAD, to: { x: 20, y: 9 }, target: PICKETS },
@@ -369,7 +369,7 @@ export const CAMP: Scenario = {
         title: 'Infantry: start a capture',
         lines: [
           { speaker: 'mcclellan', text: 'The crossroads is empty. Take it!' },
-          { speaker: 'narrator', text: 'In most battles you win by taking marked places. Only infantry can, and cavalry on foot. Move onto one and choose Capture: each turn takes away its health, from 200 points. Move off, and the enemy begins to win them back.' },
+          { speaker: 'narrator', text: 'In most battles you win by taking marked places. Only men on foot can: infantry, sharpshooters, and cavalry that has dismounted. Move onto one and choose Capture: each turn takes away its health, from 200 points. Move off, and the enemy begins to win them back.' },
         ],
         hint: "Move the 6th Maine onto Bailey's Cross Roads (gold outline), then choose Capture.",
         task: { unit: MAINE, to: CROSSROADS, capture: true },

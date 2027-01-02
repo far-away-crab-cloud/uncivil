@@ -238,7 +238,7 @@ Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuiras
 
 ## 6. Objectives
 
-1. Some battles have places to take, each by one side only. Infantry can take them, and cavalry only while it is dismounted: on horseback it cannot. Dismounting ends its turn, so it can start on the place on its next one.
+1. Some battles have places to take, each by one side only. Everybody who fights on foot can take them: infantry, sharpshooters, archers and others who shoot or throw. Cavalry can only while it is dismounted: on horseback it cannot. Nor can guns, engines, engineers, signalmen, ships, chariots, elephants, or anybody who does not fight. Dismounting ends its turn, so it can start on the place on its next one.
 2. An objective has 200 capture points, and a few that take longer to secure have 300: [the tables of the battles](#18-the-battles) name them. A unit on it that captures takes off its health. At 0 the place is taken. It goes on capturing at the end of each of its side's turns, until the place is taken or it gets another order.
    - **Friends beside it help.** Each friendly unit on one of the 4 tiles beside the place that could take it itself takes off 20 points more. Guns, cavalry on horseback, and units that are routed or stunned do not help. In a replay from before 1.0.1 nobody does.
 3. So a unit at full health needs two turns, if nobody drives it off, and no place is taken in one: 100 and four helpers make 180. For 300 points it needs three turns alone, and two with 3 friends beside it or more.
@@ -370,7 +370,7 @@ The units, the ground, the commanders and the battles of the Civil War.
 | Artillery | 4 | 2–3 | no | no | 7 |
 | Horse Artillery | 5 | 2 | yes | no | 7 |
 | Mortars | 2 | 3–5 | no | no | 7 |
-| Sharpshooters | 4 | 1–3 | no | no | 7 |
+| Sharpshooters | 4 | 1–3 | no | yes | 7 |
 | Civilians | 4 | – | – | no | – |
 | Wagons | 4 | – | – | no | 5 |
 | Engineers | 4 | 1–2 | yes | no | 6 |
@@ -831,8 +831,8 @@ The units, the ground, the sieges, the commanders and the battles of the ancient
 | Horsemen on foot (HoF) | 3 | 1 | yes | yes | 7 | – |
 | Light cavalry (LC) | 7 | 1 | yes | no | 5 | – |
 | Horse archers (HAr) | 7 | 1–2 | yes | no | 5 | – |
-| Javelineers (Jav) | 4 | 1–2 | yes | no | 5 | – |
-| Archers (Arc) | 4 | 1–3 | no | no | 5 | – |
+| Javelineers (Jav) | 4 | 1–2 | yes | yes | 5 | – |
+| Archers (Arc) | 4 | 1–3 | no | yes | 5 | – |
 | Scythed chariots (Cha) | 6 | 1 | yes | no | – | One charge |
 | Indian chariots (ICh) | 5 | 1–2 | yes | no | 5 | – |
 | Elephants (Ele) | 3 | 1–2 | yes | no | 6 | Frightens horses |
@@ -845,14 +845,14 @@ The units, the ground, the sieges, the commanders and the battles of the ancient
 | Caesar's legionaries (CLe) | 3 | 1–2 | yes | yes | 7 | Line relief |
 | Triarii (Tri) | 3 | 1 | yes | yes | 8 | Line relief |
 | Warriors (War) | 4 | 1 | yes | yes | 5 | Gives ground |
-| Slingers (Sli) | 4 | 1–3 | no | no | 5 | – |
+| Slingers (Sli) | 4 | 1–3 | no | yes | 5 | – |
 | Hero (Hero) | 6 | 1 | yes | no | 8 | Hero |
 
 - **Nerve** is how many times in 10 a unit holds when it is hit hard. Scythed chariots make no nerve checks, and neither do ships when they are hit.
 - **Move:** men on foot move 4 tiles and horses 7, and armor of 3 or more costs 1. The phalanx is the exception: its pikes slow it to 3.
 - **Moves and attacks:** a unit with "no" may move, or attack, but not both in one turn, and it answers an attack only hand to hand. Siege engines never answer.
 - **Horsemen on foot** are heavy cavalry that has dismounted. They take objectives, and can mount up again; either one ends their turn. Light cavalry, horse archers and heroes stay in the saddle.
-- **Mounted units** cannot take an objective, and nor can elephants, ships, engines, or men who only throw and shoot. Men on foot with a shield and a spear or a sword can.
+- **Mounted units** cannot take an objective, and nor can chariots, elephants, ships or engines. Everybody who fights on foot can, javelineers, archers and slingers too.
 - **Special:** what these words mean is in [chapter 7](#7-what-only-some-units-can-do).
 - **Charge:** heavy cavalry and heroes do 30% more damage hand to hand, warriors 25% and light cavalry 15%, when they attack 2 tiles or more from where they began the turn. There is no charge into the front of a phalanx. The rest is as in [facing](#facing).
 - **Indian chariots** have archers aboard and no scythes. They shoot 2 tiles, can move and shoot in one turn, and have no single charge.
@@ -1446,8 +1446,8 @@ The units, the ground, the commanders and the battles of the Crusades.
 | Unit | Move | Range | Moves and attacks | Takes objectives | Nerve |
 | --- | --- | --- | --- | --- | --- |
 | Spearmen (Spear) | 4 | 1 | yes | yes | 6 |
-| Crossbowmen (XBow) | 4 | 1–2 | yes | no | 6 |
-| Foot bowmen (Bow) | 4 | 1–3 | no | no | 5 |
+| Crossbowmen (XBow) | 4 | 1–2 | yes | yes | 6 |
+| Foot bowmen (Bow) | 4 | 1–3 | no | yes | 5 |
 | Knights on foot (KnF) | 3 | 1 | yes | yes | 8 |
 | Knights (Kn) | 6 | 1 | yes | no | 7 |
 | Brother knights (Bro) | 6 | 1 | yes | no | 9 |
@@ -1631,8 +1631,8 @@ The units, the ground, the commanders and the battles of Japan's Warring States.
 | Unit | Move | Range | Moves and attacks | Takes objectives | Nerve |
 | --- | --- | --- | --- | --- | --- |
 | Ashigaru Spearmen (Spear) | 4 | 1 | yes | yes | 5 |
-| Ashigaru Archers (Bow) | 4 | 1–3 | no | no | 5 |
-| Matchlock Gunners (Gun) | 4 | 1–2 | yes | no | 5 |
+| Ashigaru Archers (Bow) | 4 | 1–3 | no | yes | 5 |
+| Matchlock Gunners (Gun) | 4 | 1–2 | yes | yes | 5 |
 | Samurai on Foot (Sam) | 4 | 1 | yes | yes | 7 |
 | Mounted Samurai (SamH) | 6 | 1 | yes | no | 7 |
 | Household Guard (Guard) | 4 | 1 | yes | yes | 9 |

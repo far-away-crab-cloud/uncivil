@@ -23,11 +23,11 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     description: "Farmers' sons in a lord's pay, with a lacquered breastplate, a hat like a pot lid, and a spear three times as long as a man. In a row they are a fence with points on it.",
   },
   yumi: {
-    ...FOOTMEN, label: 'Ashigaru Archers', move: 4, maxRange: 3, indirect: true, canCapture: false, value: 8, nerve: 5,
+    ...FOOTMEN, label: 'Ashigaru Archers', move: 4, maxRange: 3, indirect: true, canCapture: true, tookNone: true, value: 8, nerve: 5,
     description: 'Their bow is taller than they are. They shoot over the heads of the men in front, at up to 3 tiles, and do not like to be visited.',
   },
   teppo: {
-    ...FOOTMEN, label: 'Matchlock Gunners', move: 4, maxRange: 2, canCapture: false, value: 11, nerve: 5,
+    ...FOOTMEN, label: 'Matchlock Gunners', move: 4, maxRange: 2, canCapture: true, tookNone: true, value: 11, nerve: 5,
     description: 'Shipwrecked Portuguese brought the first matchlock in 1543, and within a few years Japan was making its own. From 2 tiles away nothing on this field hits harder. In the rain it is a stick.',
   },
   samurai: {

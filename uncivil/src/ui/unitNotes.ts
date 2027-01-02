@@ -35,7 +35,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     group: 'Field arms',
     arms: { melee: 'The bayonet, and the musket as a club', ranged: 'Rifled and smoothbore muskets', armor: 'None: a wool coat' },
     tips: [
-      'Bring it to the objective: nothing else can take one, but for cavalry on foot.',
+      'Bring it to the objective: only it, sharpshooters and cavalry on foot can take one.',
       'Muskets reach 2 tiles. The bayonet does more, to an enemy beside it, and its men answer in kind.',
       'Defend from woods, hills and walls. Attack after the guns have.',
       'It fires back with the health it had before it was hit, so a frontal attack hurts both sides.',

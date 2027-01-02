@@ -788,6 +788,11 @@ function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAc
   return { goto: open.filter((b) => b.left === least).map((b) => b.p) };
 }
 
+/** The turn up to which no fight to the end has gone on too long, also where nobody had any orders to begin with. */
+const LONG = 20;
+/** Whether a fight to the end has gone on far too long: then nobody minds any more what it costs. */
+export const isOverdue = (state: GameState): boolean => !!state.scenario.annihilation && state.turn > Math.max(state.scenario.annihilation.ordersEnd * 3, LONG);
+
 /** The best action, or the best that carries out `plan`: null if none does any more. */
 function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan, only?: Point, all?: Choices): UnitAction | null {
   if (crabAlive(state)) return planVsCrab(state, u);
@@ -855,7 +860,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
 
   // a fight to the end that has gone on far too long: stop minding what it costs
   const last = state.scenario.annihilation;
-  const overdue = !!last && state.turn > last.ordersEnd * 3;
+  const overdue = isOverdue(state);
   let best: Candidate = { action: { unitId: u.id, to: { x: u.x, y: u.y }, then: 'wait' }, score: -Infinity };
   // A unit holding a post in a trench keeps to it: leaving for worse ground costs dearly,
   // unless the enemy is standing on one of the side's objectives and has to be thrown off.

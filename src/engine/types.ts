@@ -498,6 +498,8 @@ export interface Scenario {
   oldRun?: boolean;
   /** A replay from before a unit stopped firing back at an enemy at its side toward whom it could not turn: only an attack from behind went unanswered. */
   oldSide?: boolean;
+  /** In a replay from before everybody on foot could take an objective. */
+  oldTakers?: boolean;
   /** A replay from before routed troops ran toward their own side's edge of the map: they ran as far from the enemy as they could, whichever way that was. */
   oldFlight?: boolean;
   /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */

@@ -1066,15 +1066,18 @@ export function attack(state: GameState, attacker: Unit, defender: Unit, outrigh
   return result;
 }
 
+/** Whether a kind can take an objective: everybody who fights on foot. In a replay from before that was the rule, those who shoot or throw cannot. */
+export const takesPlaces = (state: GameState, type: UnitType): boolean => UNIT_STATS[type].canCapture && !(state.scenario.oldTakers && UNIT_STATS[type].tookNone);
+
 export function canCapture(state: GameState, unit: Unit): boolean {
-  if (!UNIT_STATS[unit.type].canCapture || unit.routed || crabAlive(state)) return false;
+  if (!takesPlaces(state, unit.type) || unit.routed || crabAlive(state)) return false;
   const obj = objectiveAt(state, unit.x, unit.y);
   return !!obj && obj.owner !== unit.side && obj.capturedBy === unit.side && !obj.driven;
 }
 
 /** The objective a unit stands on and could begin to capture, had its defenders not been driven off it on this very turn: canCapture says no, and this says why. */
 export function waitsToCapture(state: GameState, unit: Unit): Objective | undefined {
-  if (!UNIT_STATS[unit.type].canCapture || unit.routed || crabAlive(state)) return undefined;
+  if (!takesPlaces(state, unit.type) || unit.routed || crabAlive(state)) return undefined;
   const obj = objectiveAt(state, unit.x, unit.y);
   return obj && obj.owner !== unit.side && obj.capturedBy === unit.side && obj.driven ? obj : undefined;
 }
@@ -1091,7 +1094,7 @@ export const captureHelpers = (state: GameState, unit: Pick<Unit, 'side' | 'id'>
     ? []
     : neighbors(state, at.x, at.y)
         .map((p) => unitAt(state, p.x, p.y))
-        .filter((v): v is Unit => !!v && v.id !== unit.id && v.side === unit.side && v.hp > 0 && UNIT_STATS[v.type].canCapture && !v.routed && !v.stunned);
+        .filter((v): v is Unit => !!v && v.id !== unit.id && v.side === unit.side && v.hp > 0 && takesPlaces(state, v.type) && !v.routed && !v.stunned);
 
 /** The capture points a unit takes off the objective under it in one turn: its health, and CAPTURE_HELP for each helper beside it. Never the whole 200 at once. */
 export const captureRate = (state: GameState, unit: Unit, at: Point = unit): number => holdingPoints(state, unit) + CAPTURE_HELP * captureHelpers(state, unit, at).length;
@@ -1666,7 +1669,7 @@ export function closing(state: GameState, side: Side): Objective | undefined {
     if (o.owner === side || o.capturePoints >= wholeOf(o)) return false;
     if (sc.needsAll?.includes(side) && wanted.some((q) => q !== o && !hasFallen(state, q))) return false;
     const u = unitAt(state, o.x, o.y);
-    return !!u && u.side === side && UNIT_STATS[u.type].canCapture && !u.routed && captureRate(state, u) * CLOSING >= o.capturePoints;
+    return !!u && u.side === side && takesPlaces(state, u.type) && !u.routed && captureRate(state, u) * CLOSING >= o.capturePoints;
   });
 }
 /** Whether an army is kept from breaking by what it has taken, or is about to. */

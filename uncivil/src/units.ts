@@ -110,7 +110,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     rangeBefore: 2,
     indirect: true,
     guns: false,
-    canCapture: false,
+    canCapture: true, tookNone: true,
     value: 9,
     nerve: 7,
     can: ['hides'],
