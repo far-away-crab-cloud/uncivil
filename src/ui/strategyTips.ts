@@ -1,5 +1,8 @@
 // What each of the commander's strategies is, in a sentence or two: the note at its name in Show commander orders. The whole of it is in STRATEGIES.md.
 
+/** What a strategy is, in a line or two, and nothing for what is none. */
+export const strategyTipOf = (id: string): string => STRATEGY_TIPS[id] ?? '';
+
 export const STRATEGY_TIPS: Record<string, string> = {
   flank: 'The infantry keeps the enemy line busy, and the cavalry rides around it to the objective.',
   middle: 'The strongest units attack together where the enemy line is thinnest, and the cavalry goes through behind them.',

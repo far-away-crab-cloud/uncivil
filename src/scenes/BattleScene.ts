@@ -154,7 +154,7 @@ import { hasChin, talkingAt } from '../ui/chins';
 import { cutOutMouth } from '../ui/cutoutMouth';
 import { CROP, makeNewspaper, makePortrait } from '../ui/portraits';
 import { shake } from '../ui/shake';
-import { getActionAlert, getArena, setArena, getArenaOrders, setArenaOrders, getChainShown, getPanelHidden, setPanelHidden, getOrdersOpen, setOrdersOpen, getBalanceTest, getCommanderOrders, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
+import { getActionAlert, getCup, getTable, setTable, getCupPlan, setCup, setCupPlan, getArena, setArena, getArenaOrders, setArenaOrders, getChainShown, getPanelHidden, setPanelHidden, getOrdersOpen, setOrdersOpen, getBalanceTest, getCommanderOrders, watchCrabby, watchDespawn, getDifficulty, getAutoDialog, getDialogSeconds, getDialogVoice, nextVoice, voiceChoices, getTurnSpeed, setTurnSpeed, getUnitTextSeconds, bannerMs, inTime, TURN_SPEEDS, getHistorical, getNextUnit, getSideLetters, getSkipDialog, getSkipNotes, getTypeDialog, unitLook, setDialogVoice } from '../ui/settings';
 import { commandLine, standsWith } from '../war/command';
 import { bonusFor, BONUS_EFFECT, commanderOf, PROMOTION_BONUS, standsFirm, chargeOf, isLeaderless } from '../engine/bonus';
 import { corpsLabel, corpsOf, makeCorpsFlag, type CorpsEntry } from '../ui/corps';
@@ -166,10 +166,16 @@ import { drawPlans } from '../ui/plans';
 import { drawOrderPlate, drawOrders } from '../ui/commanderOrders';
 import { chiefOf, lookOf, type Orders, ordersOf, unitOfHead } from '../ui/orderWords';
 import { edgeTab, OrdersPage } from '../ui/ordersPanel';
-import { ArenaButtons, ArenaPage, chiefBox, kindBox, peopleBox, strategyBox, overBox, triedBox } from '../ui/arenaPage';
+import { crossBox, oneBox, TourneyPage } from '../ui/tourneyPage';
+import { type Entrant, entrantsOf, isDone, newTourney, type Plan, playedIn, readPlan, readTourney, type Tourney } from '../war/tourney';
+import { TourneyRun } from '../war/tourneyRun';
+import { ArenaButtons, type Host, ArenaPage, chiefBox, kindBox, peopleBox, strategyBox, overBox, triedBox } from '../ui/arenaPage';
+import { download, pickFile } from '../saves';
+import { crewSize } from '../war/crew';
+import { keep as keepTable, type Kept, type Past, pastOf, pastOfTourney, readCup, readKept } from '../war/kept';
 import { NO_STRATEGY } from '../engine/strategies';
 import { ARENA, type Army, asPeople, arenaBattle, arenaGame, gamesOf, roundOf, seriesOf, luckOf, openingsOf, defencesFor, choiceIn, tellAnew, useOf, strategiesFor, nextGame, newRun, place, readSetup, type Result, resultOf, type Run, type Setup, THE_FLAG, tidy, usualSetup } from '../war/arena';
-import { endingOf as endOf } from '../war/arenaPlay';
+import { endingOf as endOf, noteUsed, type Used } from '../war/arenaPlay';
 import type { Play, Played } from '../war/arenaWorker';
 import { ordersKey } from '../ui/ordersKey';
 import { breathe } from '../ui/breathe';
@@ -605,6 +611,8 @@ export class BattleScene extends Phaser.Scene {
     enterEra(battleById(this.battleId).firstSide); // first of all: the menu may have been in another era, and FIRST is somebody else there
     this.playMode = data.mode ?? FIRST;
     this.arena = this.battleId === ARENA ? (data.arena ?? newRun(readSetup(getArena()))) : null;
+    this.used = {};
+    this.usedAt = '';
     this.arenaPages = null;
     this.arenaButtons = null;
     this.arenaBox = null;
@@ -1945,6 +1953,7 @@ export class BattleScene extends Phaser.Scene {
         : this.replaying()
           ? nextHistoricalAction(this.state)
           : nextAIAction(this.state);
+      if (this.arena && this.usedAt !== (this.usedAt = `${this.state.turn} ${this.state.active}`)) noteUsed(this.used, this.state);
       if (!action) break;
       this.hasten(true); // each time, for a crab came up at the usual speed, and the player may choose another
       await this.playNote(action.unitId);
@@ -2410,9 +2419,9 @@ export class BattleScene extends Phaser.Scene {
   /** What is set up in the arena and how its games went, if this is it. */
   private arena: Run | null = null;
   /** Its two pages of the side panel, with the tab of each as it is open and as it is not. */
-  private arenaPages: Record<'arena' | 'traits', { page: ArenaPage; tabs: Phaser.GameObjects.Container[] }> | null = null;
+  private arenaPages: Record<'arena' | 'traits' | 'tourney', { page: ArenaPage; tabs: Phaser.GameObjects.Container[] }> | null = null;
   /** Which page of the panel is open there. */
-  private arenaAt: 'arena' | 'traits' | null = 'arena';
+  private arenaAt: 'arena' | 'traits' | 'tourney' | null = 'arena';
   /** A unit or a flag that is being dragged to another tile before the first game. */
   private carried: { army: 0 | 1; what: string; mark: Phaser.GameObjects.Graphics } | null = null;
   private crew: Worker[] = [];
@@ -2434,11 +2443,19 @@ export class BattleScene extends Phaser.Scene {
 
   private arenaStart() {
     if (!this.arena || this.arena.going) return;
+    // one at a time: the computer has only so much to give. The tournament waits, and can go on afterwards
+    if (this.cupRun?.going) this.cupPause();
+    this.cupClose();
     window.clearTimeout(this.resetting);
     this.resetting = 0;
     this.arenaBox?.destroy();
     this.arenaBox = null;
     this.arenaAt = 'arena'; // the page with the score, whichever was open
+    this.arenaShown = null;
+    this.arenaKeep(this.arena);
+    const last = getTable('arenaLast');
+    if (last) setTable('arenaPast', last);
+    setTable('arenaLast', null);
     const run = newRun(this.arena.setup, true);
     if (run.setup.speed !== 'hidden') return this.arenaWith(run);
     this.arena = run;
@@ -2488,13 +2505,18 @@ export class BattleScene extends Phaser.Scene {
   private arenaAgain() {
     if (!this.arena) return;
     const { setup, going, results } = this.arena;
+    this.arenaKeep(this.arena);
     if (going || results.length) this.arenaWith(newRun(setup));
     else this.arenaSet(tidy(setup));
   }
 
+  /** What each side has gone by in the game of the arena that is on, and the turn that was noted last. */
+  private used: Used = {};
+  private usedAt = '';
+
   /** A game is over: count it, and go on to the next. */
   private async arenaOver(run: Run) {
-    const result = resultOf(run.setup, nextGame(run), endOf(this.state));
+    const result = resultOf(run.setup, nextGame(run), endOf(this.state, this.used));
     run.results.push(result);
     const more = run.results.length < gamesOf(run.setup);
     if (!more) run.going = false;
@@ -2516,6 +2538,7 @@ export class BattleScene extends Phaser.Scene {
   private arenaBox: Phaser.GameObjects.Container | null = null;
 
   private arenaDone(run: Run) {
+    this.arenaKeep(run);
     if (seriesOf(run.setup).some(Boolean)) return this.arenaTable();
     this.arenaBox?.destroy();
     const box = this.arenaBox = overBox(this, run, SIDES.map((s) => sideIn(this.state.scenario, s).name), () => this.arenaStart()).setDepth(59);
@@ -2526,21 +2549,68 @@ export class BattleScene extends Phaser.Scene {
   private tried: (() => void) | null = null;
   private triedAt = 0;
 
+  /** A table that was restored with nothing played since. */
+  private arenaShown: Kept | null = null;
+
   private arenaTable() {
     const run = this.arena!;
     this.arenaBox?.destroy();
     const close = () => {
       this.tried = null;
+      this.arenaShown = null;
       this.arenaBox?.destroy();
       this.arenaBox = null;
     };
-    const { box, fill } = triedBox(this, run, SIDES.map((s) => sideIn(this.state.scenario, s).name), () => {
-      close();
-      this.arenaStart();
-    }, close);
+    const shown = this.arenaShown;
+    const names = shown?.names ?? SIDES.map((s) => sideIn(this.state.scenario, s).name);
+    const past = shown ? null : readKept(getTable('arenaPast'));
+    const does = {
+      again: () => {
+        close();
+        this.arenaStart();
+      },
+      close,
+      save: () => this.saveTable('strategies', shown ?? keepTable(run, names)),
+      restore: () => this.arenaRestore(),
+    };
+    const { box, fill } = triedBox(this, run, names, does, this.arenaHelp!, past && pastOf(past), shown);
     this.arenaBox = box.setDepth(59);
     this.zoom.over.add(box);
     this.tried = fill;
+  }
+
+  /** What the next run is held against: the one before it, unless a file was restored since. */
+  private arenaKeep(run: Run) {
+    if (run.results.length && seriesOf(run.setup).some(Boolean)) setTable('arenaLast', keepTable(run, SIDES.map((s) => sideIn(this.state.scenario, s).name)));
+  }
+
+  private saveTable(what: string, table: object) {
+    download(`arena-${what}-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.json`, JSON.stringify(table));
+  }
+
+  /** Ask for a file, and hand over what is in it if it can be read. */
+  private async pickTable<T>(read: (what: unknown) => T | null, done: (table: T) => void) {
+    const text = await pickFile();
+    if (text === null || !this.scene.isActive()) return;
+    let table: T | null = null;
+    try {
+      table = read(JSON.parse(text));
+    } catch {
+      // not one of ours: said below
+    }
+    if (table) done(table);
+    else this.popText(GAME_W / 2 - 260, MAP_Y + 40, 'This file is not a table that was saved here.', '#ffd84a');
+  }
+
+  /** A table from a file: what was played since is held against it, and with nothing played it is shown itself. */
+  private arenaRestore() {
+    void this.pickTable(readKept, (table) => {
+      setTable('arenaPast', table);
+      setTable('arenaLast', null);
+      const run = this.arena!;
+      this.arenaShown = run.results.length && seriesOf(run.setup).some(Boolean) ? null : table;
+      this.arenaTable();
+    });
   }
 
   /** The games that are played out of sight: a few workers, each with one game at a time. Their results are kept in the order of the games. */
@@ -2557,7 +2627,7 @@ export class BattleScene extends Phaser.Scene {
       w.postMessage({ battle: arenaBattle(run.setup, next), luck: luckOf(run.seed, roundOf(run.setup, next)), game: next } satisfies Play);
       next++;
     };
-    const many = Math.min(all - from, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)), 6);
+    const many = Math.min(all - from, crewSize());
     this.crew = Array.from({ length: many }, () => new Worker(new URL('../war/arenaWorker.ts', import.meta.url), { type: 'module' }));
     for (const w of this.crew) {
       w.onmessage = ({ data: { game, ending } }: MessageEvent<Played>) => {
@@ -2589,10 +2659,14 @@ export class BattleScene extends Phaser.Scene {
 
   private buildArena() {
     if (!this.arena) return;
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dismiss());
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.dismiss();
+      this.cupStop();
+    });
     const tips = this.add.container(0, 0).setDepth(60);
     const help = makeHelp(this, tips);
     help.raise();
+    this.arenaHelp = help;
     this.zoom.over.add(tips);
     const host = {
       run: () => this.arena!,
@@ -2607,6 +2681,7 @@ export class BattleScene extends Phaser.Scene {
       canTell: () => this.canTell(),
       tell: (army: 0 | 1, part: Partial<Army>) => this.arenaTell(army, part),
       table: () => this.arenaTable(),
+      restore: () => this.arenaRestore(),
       pickPeople: (army: 0 | 1) => this.pickPeople(army),
       pickKind: (army: 0 | 1, line: number) => this.pickKind(army, line),
       strategy: (army: 0 | 1) => this.strategyThere(army),
@@ -2617,11 +2692,12 @@ export class BattleScene extends Phaser.Scene {
       },
       help,
     };
-    const made = (id: 'arena' | 'traits', label: string, row: number) => {
-      const page = new ArenaPage(this, host, id);
+    const made = (id: 'arena' | 'traits' | 'tourney', label: string, at: number, high = 74) => {
+      const page = id === 'tourney' ? new TourneyPage(this, { ...host, ...this.cupHost() }) : new ArenaPage(this, host, id);
+      page.draw();
       this.zoom.over.add(page.box);
       const tabs = [true, false].map((open) => {
-        const c = edgeTab(this, PANEL_X, MAP_Y + 130 + row * 78, 74, label, open, () => {
+        const c = edgeTab(this, PANEL_X, MAP_Y + at, high, label, open, () => {
           sfx.play((s, at) => s.beep(at));
           this.arenaAt = id;
           this.drawPage();
@@ -2631,12 +2707,138 @@ export class BattleScene extends Phaser.Scene {
       });
       return { page, tabs };
     };
-    this.arenaPages = { arena: made('arena', 'Arena', 0), traits: made('traits', 'Traits', 1) };
+    this.arenaPages = { arena: made('arena', 'Arena', 40), traits: made('traits', 'Traits', 118), tourney: made('tourney', 'Tournament', 196, 98) };
     this.arenaButtons = new ArenaButtons(this, host);
     this.zoom.over.add(this.arenaButtons.box);
   }
 
   private arenaButtons: ArenaButtons | null = null;
+  private arenaHelp: Host['help'] | null = null;
+
+  /** The tournament that was begun, also one that waits, and who plays its games. It is kept, and so goes on another day. */
+  private cup: Tourney | null = null;
+  private cupRun: TourneyRun | null = null;
+  private cupBox: Phaser.GameObjects.Container | null = null;
+  private cupFill: (() => void) | null = null;
+  private cupDrawn = 0;
+  private cupKept = 0;
+
+  private cupHost() {
+    const held = getCup();
+    this.cup = held ? readTourney(held) : null;
+    return {
+      plan: () => readPlan(getCupPlan()),
+      setPlan: (plan: Plan) => {
+        setCupPlan(plan);
+        this.drawArena();
+      },
+      tourney: () => this.cup,
+      playing: () => !!this.cupRun?.going,
+      pickOne: (list: Entrant[]) => {
+        if (this.leaving) return;
+        const plan = readPlan(getCupPlan());
+        this.leaving = oneBox(this, list, plan.one ?? list[0].id, (id) => {
+          this.stay();
+          if (id) setCupPlan({ ...plan, one: id });
+          this.drawArena();
+        }).setDepth(250);
+      },
+      cross: () => this.cupTable(),
+      restoreCup: () => this.cupRestore(),
+    };
+  }
+
+  private cupStart() {
+    if (!this.arena || this.cup) return;
+    // one at a time: the computer has only so much to give
+    if (this.arena.going) return this.popText(GAME_W / 2 - 260, MAP_Y + 40, 'The games of the arena are still on. Reset them first.', '#ffd84a');
+    const plan = readPlan(getCupPlan());
+    const list = entrantsOf(plan, this.arena.setup);
+    this.cup = newTourney({ ...plan, one: list.some((e) => e.id === plan.one) ? plan.one : undefined }, this.arena.setup, list);
+    this.cupGo();
+  }
+
+  private cupGo() {
+    const cup = this.cup!;
+    this.cupRun = new TourneyRun(cup, () => this.cupDraw(isDone(cup)), (why) => {
+      this.cupDraw(true);
+      this.popText(GAME_W / 2 - 260, MAP_Y + 40, why ? `A game stopped with an error: ${why}` : 'These games cannot be played out of sight here.', '#ffd84a');
+    });
+    this.cupRun.start();
+    this.cupTable();
+    this.cupDraw(true);
+  }
+
+  private cupPause() {
+    if (!this.cup || isDone(this.cup)) return;
+    if (this.cupRun?.going) {
+      this.cupStop();
+      this.cupDraw(true);
+    } else this.cupGo();
+  }
+
+  private cupStop() {
+    if (!this.cupRun?.going) return;
+    this.cupRun.stop();
+    setCup(this.cup);
+  }
+
+  private cupReset() {
+    this.cupRun?.stop();
+    this.cupRun = null;
+    // the next of the same kind is held against this one
+    if (this.cup?.meetings.some(playedIn)) setTable('cupPast', { when: new Date().toISOString(), tourney: { ...this.cup, uses: {} } });
+    this.cup = null;
+    setCup(null);
+    this.cupClose();
+    this.drawArena();
+  }
+
+  /** The page and the table, a few times a second while the games are played, and what is kept every few seconds. */
+  private cupDraw(now: boolean) {
+    if (!now && this.time.now - this.cupDrawn < 300) return;
+    this.cupDrawn = this.time.now;
+    if (now || this.time.now - this.cupKept > 5000) {
+      this.cupKept = this.time.now;
+      setCup(this.cup);
+    }
+    this.cupFill?.();
+    this.drawArena();
+  }
+
+  private cupTable() {
+    if (!this.cup) return;
+    this.cupClose();
+    const { box, fill } = crossBox(this, this.cup, () => this.cupRun?.playing ?? new Set(), {
+      close: () => this.cupClose(),
+      save: () => this.saveTable('tournament', { when: new Date().toISOString(), tourney: this.cup! }),
+      restore: () => this.cupRestore(),
+    }, this.arenaHelp!, this.cupPast());
+    this.cupBox = box.setDepth(59);
+    this.zoom.over.add(box);
+    this.cupFill = fill;
+  }
+
+  private cupPast(): Past | null {
+    const past = readCup(getTable('cupPast'));
+    return past?.tourney.plan.what === this.cup?.plan.what && past ? pastOfTourney(past.tourney, past.when) : null;
+  }
+
+  /** A tournament from a file: the one that is on is held against it, and with none begun it is there again, and can go on. */
+  private cupRestore() {
+    void this.pickTable(readCup, ({ when, tourney }) => {
+      if (this.cup) setTable('cupPast', { when, tourney });
+      else setCup(this.cup = tourney);
+      this.drawArena();
+      this.cupTable();
+    });
+  }
+
+  private cupClose() {
+    this.cupBox?.destroy();
+    this.cupBox = null;
+    this.cupFill = null;
+  }
 
   private drawArena() {
     if (this.tried && (!this.arena?.going || this.time.now - this.triedAt > 1000)) {
@@ -4819,6 +5021,11 @@ export class BattleScene extends Phaser.Scene {
     const arena = this.arenaUp();
     const beside = !!this.arenaPages && !this.panelAway() && !this.phone?.active;
     this.arenaButtons?.box.setVisible(beside);
+    const cup = arena === 'tourney';
+    if (this.arenaButtons && cup !== !!this.arenaButtons.cup) {
+      this.arenaButtons.cup = cup ? { going: () => !!this.cup, waits: () => !this.cupRun?.going, start: () => this.cupStart(), pause: () => this.cupPause(), reset: () => this.cupReset() } : null;
+      this.arenaButtons.draw();
+    }
     for (const [id, { page, tabs: two }] of Object.entries(this.arenaPages ?? {})) {
       page.show(arena === id);
       two.forEach((t, i) => t.setVisible(beside && (arena === id) === !i));

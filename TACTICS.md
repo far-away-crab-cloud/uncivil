@@ -176,6 +176,7 @@ A player's units on guard choose their target by `attackWorth` too, at every lev
 
 ## Rules for changes
 
+- **When something is played badly, look first for an old rule that causes it,** and take it out before adding a new one. Many were made for a weaker commander.
 - The same battle must always give the same choice, whether it was saved and loaded or not, and choosing must not use up the battle's own luck.
 - It has to be quick: the eval bar plays whole battles with it, and leaves out what only Normal and Hard do (`quick`).
 - Measure a change against the computer as it was, from both sides, over many battles, and look at each battle by itself. The first version of

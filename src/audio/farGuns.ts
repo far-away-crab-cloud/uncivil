@@ -2,14 +2,14 @@
 // trumpet, swords on shields or riders. Those come in place of a cannon, not on top of it, so that it stays as quiet as it is.
 // They follow the Sounds tick box and volume.
 
-import { WITHOUT_GUNS } from '@setting/audio/tuneSets';
+import { farFights } from '@setting/audio/tuneSets';
 import { music } from './music';
 import { sfx, type FarSound } from './sfx';
 
 /** How loud the loudest of them are. In a battle a cannon is 1.8. */
 const CANNON = 0.6;
 const VOLLEY = 0.55;
-/** Those without guns, and how loud the loudest of each is. */
+/** Those without guns (the trumpet is an elephant's), and how loud the loudest of each is. */
 const BLADES: [FarSound, number][] = [['trumpet', 0.3], ['clash', 0.35], ['ride', 0.35]];
 /** How many of the times something is heard, it is a volley. */
 const VOLLEYS = 0.3;
@@ -38,8 +38,10 @@ export function startFarGuns() {
 function fire() {
   sfx.play(() => {}); // the first sound of a visit loads the clips
   const side = Math.random() < 0.5 ? 0 : 1;
-  if (Math.random() < WITHOUT_GUNS) {
-    const [what, loudest] = BLADES[Math.floor(Math.random() * BLADES.length)];
+  const { withoutGuns, elephants } = farFights(music.onMainMenu);
+  if (Math.random() < withoutGuns) {
+    const heard = BLADES.filter(([what]) => elephants || what !== 'trumpet');
+    const [what, loudest] = heard[Math.floor(Math.random() * heard.length)];
     return later(1.5, what, loudest, side);
   }
   if (Math.random() < VOLLEYS) return later(1.5, 'volley', VOLLEY, side);

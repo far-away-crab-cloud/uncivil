@@ -12,6 +12,7 @@ import { fileName, readReplay } from '@core/replays';
 import type { Replay } from '@core/replay';
 import { readSave } from '@core/saves';
 import { peopleOf } from '@core/war/peoples';
+import { farFights } from '@setting/audio/tuneSets';
 import { BATTLES, findBattle, TUTORIAL } from '@setting/scenario';
 import { FRAMES } from '@setting/scenario/flags';
 import { PLANS } from '@setting/scenario/plans';
@@ -121,5 +122,23 @@ describe('the joined sheets of pictures (game/art/join.py)', () => {
         expect(PEOPLES, people).toContain(people);
         expect(SET_SHEETS.filter((sheet) => sheet.peoples.includes(people)), people).toHaveLength(1);
       }
+  });
+});
+
+describe('what is heard far away on the menus', () => {
+  const heard = (side: (typeof ALL_SIDES)[number]) => {
+    enterEra(side);
+    return farFights(false);
+  };
+  it('goes by the era that is shown: no guns for the ancients, and no elephants for anybody else', () => {
+    expect(heard(ANCIENT[0])).toEqual({ withoutGuns: 1, elephants: true });
+    expect(heard(CRUSADES[0])).toEqual({ withoutGuns: 1, elephants: false });
+    for (const side of [NAPOLEON[0], CIVIL[0]]) expect(heard(side)).toEqual({ withoutGuns: 0, elephants: false });
+  });
+  it('is from every era on the main menu', () => {
+    const { withoutGuns, elephants } = farFights(true);
+    expect(withoutGuns).toBeGreaterThan(0);
+    expect(withoutGuns).toBeLessThan(1);
+    expect(elephants).toBe(true);
   });
 });

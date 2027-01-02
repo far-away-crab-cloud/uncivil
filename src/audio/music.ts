@@ -15,7 +15,7 @@ import type { Tape } from './tape';
 import { FIRST, type Side } from '../engine/sides';
 import { CAMPAIGN_TUNE, CAMPAIGN_TUNES, COSTLY_TUNE, DEFEAT_TUNE, IDLE_TUNE, MARCHES, MENU_TUNES } from '@setting/audio/tunes';
 import { ownBand } from '@setting/audio/ownBand';
-import { ALL_TUNES, crabPiece, isCrabTune, OPENING_SET } from './allTunes';
+import { ALL_TUNES, crabPiece, isCrabTune, THEMES } from './allTunes';
 import type { TuneDef } from './tune';
 import { store } from '../store';
 
@@ -93,6 +93,11 @@ class MusicPlayer {
   /** On the menus, rather than in a battle or with the crab. True even while the music is muted. */
   get onMenus(): boolean {
     return !this.tape && this.playlist === 'title' || this.playlist === 'idle' || this.playlist === 'campaign';
+  }
+
+  /** On the main menu, which belongs to no era. */
+  get onMainMenu(): boolean {
+    return this.playlist === 'title' || this.playlist === 'idle';
   }
 
   /** The tune now playing, even while muted, and how far through it is, 0 to 1. */
@@ -331,7 +336,7 @@ export function listOf(list: GameList, side: Side | null, place: string | null =
 function tunesOf(list: GameList, side: Side | null): TuneDef[] {
   switch (list) {
     case 'title':
-      return [OPENING_SET.TITLE_TUNE, ...shuffle([...OPENING_SET.MENU_TUNES])];
+      return shuffle([...THEMES]);
     case 'campaign':
       return [CAMPAIGN_TUNE, ...shuffle([...CAMPAIGN_TUNES, ...MENU_TUNES])];
     case 'idle':

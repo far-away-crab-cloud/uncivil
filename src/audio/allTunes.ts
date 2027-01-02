@@ -18,5 +18,5 @@ export const erasOfTune = (id: string | undefined): readonly string[] => [...new
 /** The giant crab's boss music, which goes round and round. Null for any other tune. */
 export const crabPiece = (def: TuneDef): Performance | null => TUNE_SETS.find((s) => s.tunes.CRAB_TUNE === def)?.tunes.crabPerformance() ?? null;
 export const isCrabTune = (def: TuneDef): boolean => TUNE_SETS.some((s) => s.tunes.CRAB_TUNE === def);
-/** The set that opens the main menu: any era's, another each time the game is opened. */
-export const OPENING_SET: TuneSet = TUNE_SETS[Math.floor(Math.random() * TUNE_SETS.length)].tunes;
+/** What the main menu plays, in any order: the menu tunes of every era. */
+export const THEMES: readonly TuneDef[] = TUNE_SETS.flatMap(({ tunes }) => [tunes.TITLE_TUNE, ...tunes.MENU_TUNES]);
