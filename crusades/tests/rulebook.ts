@@ -14,7 +14,7 @@ import { UNIT_STATS, type UnitType } from '../src/units';
 
 const TYPES = Object.keys(UNIT_STATS) as UnitType[];
 const table = (rows: (string | number)[][]): string => rows.flatMap((r, i) => [`| ${r.join(' | ')} |`, ...(i ? [] : [`|${' --- |'.repeat(r.length)}`])]).join('\n');
-const SHORT: Record<UnitType, string> = { spearman: 'Spear', crossbow: 'XBow', bowman: 'Bow', footknight: 'KnF', knight: 'Kn', brother: 'Bro', mountedbow: 'MBow', mamluk: 'Mam', raider: 'Raid', standard: 'Std', wallguard: 'Wall', miner: 'Min', mangonel: 'Mang' };
+const SHORT: Record<UnitType, string> = { spearman: 'Spear', crossbow: 'XBow', bowman: 'Bow', footknight: 'MoF', knight: 'Kn', brother: 'Bro', mountedbow: 'MBow', mamluk: 'Mam', raider: 'Raid', standard: 'Std', wallguard: 'Wall', miner: 'Min', mangonel: 'Mang' };
 
 const units = (): string =>
   table([

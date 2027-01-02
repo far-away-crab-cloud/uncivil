@@ -52,7 +52,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     group: FOOT,
     arms: { melee: 'A long sword, or an ax', armor: 'Mail from head to foot, a great helmet and a shield (4)' },
     tips: [
-      'Knights can get down to hold a place, or to take an objective, and mount again later. Either one ends their turn.',
+      'Knights and mamluks can get down to hold a place, or to take an objective, and mount again later. Either one ends their turn.',
       'Nobody on foot is harder to hurt. Few are slower.',
     ],
   },
@@ -73,7 +73,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     tips: [
       'They charge like other knights, for 35% more.',
       'With 9 Nerve they stay where others run. Put them where it will be worst.',
-      'They do not get down from their horses, so they cannot take an objective.',
+      'They can get down and fight on foot, and take an objective then.',
     ],
   },
   mountedbow: {

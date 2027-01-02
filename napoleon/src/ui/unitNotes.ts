@@ -54,7 +54,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
       'Start 2 tiles away or more, in the open: the charge does 35% more.',
       'It beats other cavalry, and rides down guns.',
       'Its armor turns musket balls and sabers, and helps little against cannon.',
-      'It cannot take an objective.',
+      'It cannot take an objective from the saddle. Dismount it there first.',
     ],
   },
   dragoon: {
@@ -70,7 +70,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
   footdragoon: {
     group: HORSE,
     arms: { melee: 'The bayonet', ranged: 'A dragoon musket', armor: 'A brass helmet' },
-    seen: 'Wherever there are dragoons',
+    seen: 'Wherever there is cavalry',
     tips: [
       'It can take an objective, and hold a village until the infantry comes.',
       'It hits less hard than the line. Mount again when the infantry is there.',

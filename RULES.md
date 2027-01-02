@@ -851,7 +851,7 @@ The units, the ground, the sieges, the commanders and the battles of the ancient
 - **Nerve** is how many times in 10 a unit holds when it is hit hard. Scythed chariots make no nerve checks, and neither do ships when they are hit.
 - **Move:** men on foot move 4 tiles and horses 7, and armor of 3 or more costs 1. The phalanx is the exception: its pikes slow it to 3.
 - **Moves and attacks:** a unit with "no" may move, or attack, but not both in one turn, and it answers an attack only hand to hand. Siege engines never answer.
-- **Horsemen on foot** are heavy cavalry that has dismounted. They take objectives, and can mount up again; either one ends their turn. Light cavalry, horse archers and heroes stay in the saddle.
+- **Dismounting:** all cavalry can dismount and mount up again; either one ends its turn. On foot it takes objectives. Heavy cavalry becomes horsemen on foot, light cavalry javelineers, and horse archers archers, each with everything that kind has. Heroes stay in the saddle, and nobody gets down from a chariot or an elephant.
 - **Mounted units** cannot take an objective, and nor can chariots, elephants, ships or engines. Everybody who fights on foot can, javelineers, archers and slingers too.
 - **Special:** what these words mean is in [chapter 7](#7-what-only-some-units-can-do).
 - **Charge:** heavy cavalry and heroes do 30% more damage hand to hand, warriors 25% and light cavalry 15%, when they attack 2 tiles or more from where they began the turn. There is no charge into the front of a phalanx. The rest is as in [facing](#facing).
@@ -1248,7 +1248,7 @@ The units, the ground, the commanders and the battles of Napoleon's wars.
 | Guards and Grenadiers (Gren) | 4 | 1–2 | yes | yes | 8 |
 | Cuirassiers (Cui) | 6 | 1 | yes | no | 7 |
 | Dragoons (Dra) | 7 | 1 | yes | no | 6 |
-| Dragoons on Foot (DoF) | 4 | 1–2 | yes | yes | 6 |
+| Cavalry on Foot (CaF) | 4 | 1–2 | yes | yes | 6 |
 | Light Cavalry (LCav) | 8 | 1 | yes | no | 6 |
 | Cossacks (Cos) | 8 | 1 | yes | no | 5 |
 | Foot Artillery (Foot) | 4 | 2–3 | no | no | 7 |
@@ -1256,7 +1256,7 @@ The units, the ground, the commanders and the battles of Napoleon's wars.
 
 - **Nerve** is how many times in 10 a unit holds when it is hit hard.
 - **Moves and attacks:** foot artillery may move, or fire, but not both in one turn. Horse artillery can do both, and fires back at range 2. From a hill, foot artillery reaches 1 tile farther.
-- **Mounted units** cannot take an objective. Dragoons can dismount: on foot they take objectives like infantry, and can mount up again. Either one ends their turn.
+- **Mounted units** cannot take an objective. All cavalry can dismount: it becomes cavalry on foot, which takes objectives like infantry, and can mount up again. Either one ends its turn.
 - **Charge:** cuirassiers do 35% more damage, and all other cavalry 25%, when they attack 2 tiles or more from where they began the turn, at a target in the open. The rest is as in [facing](#facing).
 - **Muskets are smoothbores.** They reach 2 tiles, and do less there than the rifles of the Civil War. Light infantry aims, and is the other way about: more from 2 tiles away, and less hand to hand.
 
@@ -1273,7 +1273,7 @@ The equation, and what each part of it is, are in [chapter 5](#damage). These ar
 | Guards and Grenadiers | foot | 42 | 25 | 0 | 3 | – |
 | Cuirassiers | horse | 34 | – | 4 | 2 | horse ×1.25, guns ×1.5, a charge +35% |
 | Dragoons | horse | 29 | – | 0 | 2 | horse ×1.25, guns ×1.5, a charge +25% |
-| Dragoons on Foot | foot | 25 | 17 | 0 | 2 | – |
+| Cavalry on Foot | foot | 25 | 17 | 0 | 2 | – |
 | Light Cavalry | horse | 25 | – | 0 | 2 | horse ×1.25, guns ×1.6, a charge +25% |
 | Cossacks | horse | 21 | – | 0 | 1 | horse ×1.1, guns ×1.6, a charge +25% |
 | Foot Artillery | guns | – | 36 | 0 | 1 | ranged: guns ×0.8 |
@@ -1285,25 +1285,25 @@ Of the cavalry only cuirassiers wear armor, a steel breastplate. The Russian hea
 
 With the attacker at full power, on open ground, with average luck and no bonuses. Rows attack, columns are hit, and – is none at all.
 
-| Attacker | Line | Light | Gren | Cui | Dra | DoF | LCav | Cos | Foot | Horse |
+| Attacker | Line | Light | Gren | Cui | Dra | CaF | LCav | Cos | Foot | Horse |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Line Infantry | 28 | 28 | 25 | 25 | 28 | 28 | 28 | 32 | 32 | 32 |
 | Light Infantry | 23 | 23 | 20 | 20 | 23 | 23 | 23 | 26 | 26 | 26 |
 | Guards and Grenadiers | 34 | 34 | 29 | 30 | 34 | 34 | 34 | 38 | 38 | 38 |
 | Cuirassiers | 27 | 27 | 24 | 30 | 34 | 27 | 34 | 38 | 46 | 46 |
 | Dragoons | 23 | 23 | 20 | 25 | 29 | 23 | 29 | 33 | 39 | 39 |
-| Dragoons on Foot | 20 | 20 | 18 | 17 | 20 | 20 | 20 | 23 | 23 | 23 |
+| Cavalry on Foot | 20 | 20 | 18 | 17 | 20 | 20 | 20 | 23 | 23 | 23 |
 | Light Cavalry | 20 | 20 | 18 | 21 | 25 | 20 | 25 | 28 | 36 | 36 |
 | Cossacks | 17 | 17 | 15 | 15 | 18 | 17 | 18 | 21 | 30 | 30 |
 
 ### Napoleonic damage table: ranged
 
-| Attacker | Line | Light | Gren | Cui | Dra | DoF | LCav | Cos | Foot | Horse |
+| Attacker | Line | Light | Gren | Cui | Dra | CaF | LCav | Cos | Foot | Horse |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Line Infantry | 18 | 18 | 15 | 14 | 18 | 18 | 18 | 20 | 20 | 20 |
 | Light Infantry | 21 | 21 | 18 | 18 | 21 | 21 | 21 | 23 | 30 | 30 |
 | Guards and Grenadiers | 20 | 20 | 18 | 17 | 20 | 20 | 20 | 23 | 23 | 23 |
-| Dragoons on Foot | 14 | 14 | 12 | 10 | 14 | 14 | 14 | 15 | 15 | 15 |
+| Cavalry on Foot | 14 | 14 | 12 | 10 | 14 | 14 | 14 | 15 | 15 | 15 |
 | Foot Artillery | 29 | 29 | 25 | 26 | 29 | 29 | 29 | 32 | 26 | 26 |
 | Horse Artillery | 25 | 25 | 22 | 22 | 25 | 25 | 25 | 28 | 22 | 22 |
 
@@ -1311,7 +1311,7 @@ With the attacker at full power, on open ground, with average luck and no bonuse
 
 The number is what a tile costs to enter, and – means that the unit cannot go there. Each ★ takes 10% off a hit on a unit there.
 
-| Terrain | Cover | Nerve | Line, Light, Gren, DoF | Cui, Dra, LCav, Cos | Foot, Horse |
+| Terrain | Cover | Nerve | Line, Light, Gren, CaF | Cui, Dra, LCav, Cos | Foot, Horse |
 | --- | --- | --- | --- | --- | --- |
 | Fields | ★ shots | – | 1 | 1 | 1 |
 | Road | – | – | 1 | 1 | 1 |
@@ -1448,7 +1448,7 @@ The units, the ground, the commanders and the battles of the Crusades.
 | Spearmen (Spear) | 4 | 1 | yes | yes | 6 |
 | Crossbowmen (XBow) | 4 | 1–2 | yes | yes | 6 |
 | Foot bowmen (Bow) | 4 | 1–3 | no | yes | 5 |
-| Knights on foot (KnF) | 3 | 1 | yes | yes | 8 |
+| Mailed men on foot (MoF) | 3 | 1 | yes | yes | 8 |
 | Knights (Kn) | 6 | 1 | yes | no | 7 |
 | Brother knights (Bro) | 6 | 1 | yes | no | 9 |
 | Mounted bowmen (MBow) | 7 | 1–2 | yes | no | 5 |
@@ -1462,7 +1462,7 @@ The units, the ground, the commanders and the battles of the Crusades.
 - **Nerve** is how many times in 10 a unit holds when it is hit hard.
 - **Shoot and ride back:** mounted bowmen who move, attack from more than 1 tile away, and needed no more than half their Move to get there, go back at once to where they began the turn. The target answers first, if it can reach them. They stay where they are if they are routed, or if somebody else stands there by then.
 - **Moves and attacks:** foot bowmen may move, or shoot, but not both in one turn.
-- **Mounted units** cannot take an objective. Knights can dismount: on foot they take objectives, and can mount up again. Either one ends their turn. Brother knights stay on their horses.
+- **Mounted units** cannot take an objective. All of them can dismount: on foot they take objectives, and can mount up again. Either one ends their turn. Knights, brother knights and mamluks become mailed men on foot, mounted bowmen foot bowmen, and raiders spearmen, each with everything that kind has.
 - **Charge:** knights and brother knights do 35% more damage, mamluks 20% and raiders 15%, when they attack 2 tiles or more from where they began the turn, at a target in the open. The rest is as in [facing](#facing).
 - **The great standard** gives a friendly unit on one of the 4 tiles beside it 2 more Nerve, in place of the 1 more for any other friend beside it. It takes no objectives.
 
@@ -1477,7 +1477,7 @@ The equation, and what each part of it is, are in [chapter 5](#damage). These ar
 | Spearmen | foot | 19 | – | 2 | 2 | horse ×1.25 |
 | Crossbowmen | foot | 11 | 18 | 2 | 1 | – |
 | Foot bowmen | light troops | 8 | 14 | 0 | 1 | – |
-| Knights on foot | foot | 21 | – | 4 | 2 | – |
+| Mailed men on foot | foot | 21 | – | 4 | 2 | – |
 | Knights | horse | 23 | – | 4 | 2 | a charge +35% |
 | Brother knights | horse | 23 | – | 4 | 2 | a charge +35% |
 | Mounted bowmen | horse | 10 | 14 | 0 | 2 | – |
@@ -1492,12 +1492,12 @@ The equation, and what each part of it is, are in [chapter 5](#damage). These ar
 
 With the attacker at full power, on open ground, with average luck and no bonuses. Rows attack, columns are hit, and – is none at all.
 
-| Attacker | Spear | XBow | Bow | KnF | Kn | Bro | MBow | Mam | Raid | Std | Wall | Min | Mang |
+| Attacker | Spear | XBow | Bow | MoF | Kn | Bro | MBow | Mam | Raid | Std | Wall | Min | Mang |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Spearmen | 14 | 15 | 17 | 12 | 15 | 15 | 19 | 16 | 19 | 10 | 15 | 14 | 11 |
 | Crossbowmen | 7 | 8 | 10 | 6 | 6 | 6 | 9 | 6 | 9 | 5 | 8 | 7 | 6 |
 | Foot bowmen | 5 | 5 | 7 | 3 | 3 | 3 | 6 | 4 | 6 | 3 | 5 | 5 | 4 |
-| Knights on foot | 15 | 17 | 19 | 14 | 14 | 14 | 17 | 14 | 17 | 11 | 17 | 16 | 13 |
+| Mailed men on foot | 15 | 17 | 19 | 14 | 14 | 14 | 17 | 14 | 17 | 11 | 17 | 16 | 13 |
 | Knights | 17 | 19 | 21 | 15 | 15 | 15 | 18 | 16 | 18 | 12 | 19 | 18 | 14 |
 | Brother knights | 17 | 19 | 21 | 15 | 15 | 15 | 18 | 16 | 18 | 12 | 19 | 18 | 14 |
 | Mounted bowmen | 6 | 7 | 9 | 5 | 5 | 5 | 8 | 6 | 8 | 4 | 7 | 6 | 5 |
@@ -1509,7 +1509,7 @@ With the attacker at full power, on open ground, with average luck and no bonuse
 
 ### Damage table of the Crusades: ranged
 
-| Attacker | Spear | XBow | Bow | KnF | Kn | Bro | MBow | Mam | Raid | Std | Wall | Min | Mang |
+| Attacker | Spear | XBow | Bow | MoF | Kn | Bro | MBow | Mam | Raid | Std | Wall | Min | Mang |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Crossbowmen | 13 | 14 | 16 | 11 | 11 | 11 | 14 | 12 | 14 | 9 | 14 | 14 | 11 |
 | Foot bowmen | 10 | 11 | 13 | 8 | 8 | 8 | 11 | 9 | 11 | 7 | 11 | 10 | 8 |
@@ -1522,7 +1522,7 @@ With the attacker at full power, on open ground, with average luck and no bonuse
 
 The number is what a tile costs to enter, and – means that the unit cannot go there. Each ★ takes 10% off a hit on a unit there.
 
-| Terrain | Cover | Nerve | Spear, XBow, Bow, KnF, Min | Kn, Bro, MBow, Mam, Raid | Std, Mang | Wall |
+| Terrain | Cover | Nerve | Spear, XBow, Bow, MoF, Min | Kn, Bro, MBow, Mam, Raid | Std, Mang | Wall |
 | --- | --- | --- | --- | --- | --- | --- |
 | Plain | ★ shots | – | 1 | 1 | 1 | 1 |
 | Road | – | – | 1 | 1 | 1 | 1 |

@@ -33,8 +33,8 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     description: 'They shoot over the heads of the men in front, at up to 3 tiles. They wear nothing that would stop anything, and do not stand when somebody reaches them.',
   },
   footknight: {
-    ...FOOTMEN, label: 'Knights on foot', move: 3, value: 12, nerve: 8, mounted: 'knight',
-    description: 'Knights who have got down, or whose horses have been shot. Slow, in mail from head to foot, and very hard to move from a place.',
+    ...FOOTMEN, label: 'Mailed men on foot', move: 3, value: 12, nerve: 8, mounted: 'knight',
+    description: 'Knights and mamluks who have got down, or whose horses have been shot. Slow, in mail from head to foot, and very hard to move from a place.',
   },
   knight: {
     ...RIDERS, label: 'Knights', move: 6, value: 14, nerve: 7, can: ['rides', 'horses'], afoot: 'footknight',
@@ -42,18 +42,22 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
   brother: {
     ...RIDERS, label: 'Brother knights', move: 6, value: 16, nerve: 9, can: ['rides', 'horses'],
+    afoot: 'footknight',
     description: 'The knights of the Temple and of the Hospital, who have sworn never to leave the field while a banner of theirs is up. They charge like other knights, and hardly ever give way.',
   },
   mountedbow: {
     ...RIDERS, label: 'Mounted bowmen', move: 7, maxRange: 2, value: 10, nerve: 5, can: ['horses', 'ridesOff'],
+    afoot: 'bowman',
     description: 'Turkoman riders, and those whom the Crusaders hired to do the same. They ride up, shoot from 2 tiles away, and are back where they came from before anybody can catch them.',
   },
   mamluk: {
     ...RIDERS, label: 'Mamluks', move: 6, maxRange: 2, value: 14, nerve: 7, can: ['rides', 'horses'],
+    afoot: 'footknight',
     description: 'Soldiers bought as boys and trained for nothing else, and the emirs who ride with them. They have mail, a lance, a sword and a bow, and are good with all of them.',
   },
   raider: {
     ...RIDERS, label: 'Raiders', move: 8, value: 9, nerve: 5, can: ['rides', 'horses'],
+    afoot: 'spearman',
     description: 'Kurds and Bedouin on light, fast horses. They go around a line, and go for whatever is behind it.',
   },
   standard: {

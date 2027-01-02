@@ -97,6 +97,8 @@ export interface Unit {
   order: AIOrder;
   /** Where the unit started or arrived; anchor for 'hold' orders. */
   home: Point;
+  /** What it rode as before it got off its horses (works.ts), and is again when it mounts. */
+  rode?: UnitType;
   /** Where an attacking unit stood when its order's halt began. */
   haltedAt?: Point;
   /** Which way its front is, with the Facing rule (facing.ts): up, right, down or left on the map. Ships and those who do not fight have none. */

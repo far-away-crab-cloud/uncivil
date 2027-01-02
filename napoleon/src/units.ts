@@ -34,6 +34,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
   cuirassier: {
     ...RIDERS, label: 'Cuirassiers', move: 6, value: 14, nerve: 7, can: ['rides'],
+    afoot: 'footdragoon',
     description: 'Big men in steel breastplates on big horses. Slower than other cavalry. From 2 tiles away or more they charge, for 35% more in the open, and the steel turns some of what hits them.',
   },
   dragoon: {
@@ -41,15 +42,17 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     description: 'Cavalry with a sword and a long musket. They charge like the others, and can get down and fight on foot, where they can take an objective.',
   },
   footdragoon: {
-    ...FOOTMEN, label: 'Dragoons on Foot', move: 4, value: 10, nerve: 6, mounted: 'dragoon',
-    description: 'Dragoons who have left their horses behind the line. They walk like infantry and can take objectives, but hit less hard: one man in four is holding the horses.',
+    ...FOOTMEN, label: 'Cavalry on Foot', move: 4, value: 10, nerve: 6, mounted: 'dragoon',
+    description: 'Dragoons and other horsemen who have left their horses behind the line. They walk like infantry and can take objectives, but hit less hard: one man in four is holding the horses.',
   },
   hussar: {
     ...RIDERS, label: 'Light Cavalry', move: 8, value: 10, nerve: 6, can: ['rides'],
+    afoot: 'footdragoon',
     description: 'Hussars, chasseurs and lancers on small fast horses. At the side of a unit and behind it they do twice the extra damage that others do. Weak against the front of a line.',
   },
   cossack: {
     ...RIDERS, label: 'Cossacks', move: 8, value: 8, nerve: 5, can: ['rides'],
+    afoot: 'footdragoon',
     description: 'Horsemen of the Don with long lances. Nobody is faster, or better at riding around behind an army. They do not stand long against anybody who stands.',
   },
   fieldgun: {

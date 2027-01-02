@@ -8,7 +8,7 @@ const NONE = undefined;
 /** Every field of a unit. The compiler says so when one is missing here. */
 const FIELDS: { [K in keyof Required<Unit>]: undefined } = {
   id: NONE, side: NONE, type: NONE, x: NONE, y: NONE, hp: NONE, moved: NONE, acted: NONE, facing: NONE, order: NONE, home: NONE, began: NONE, routed: NONE, stunned: NONE, pinned: NONE,
-  name: NONE, leader: NONE, quality: NONE, carries: NONE, people: NONE, dress: NONE, haltedAt: NONE, errand: NONE, waits: NONE, march: NONE, via: NONE, line: NONE, yields: NONE, guard: NONE,
+  name: NONE, leader: NONE, quality: NONE, carries: NONE, people: NONE, dress: NONE, rode: NONE, haltedAt: NONE, errand: NONE, waits: NONE, march: NONE, via: NONE, line: NONE, yields: NONE, guard: NONE,
   taking: NONE, start: NONE, under: NONE, fired: NONE, dry: NONE, square: NONE, nursed: NONE, tended: NONE, volleys: NONE, stood: NONE, replied: NONE, replies: NONE, thrown: NONE,
   silent: NONE, shaken: NONE, pinnedNext: NONE, hunts: NONE, faced: NONE, charged: NONE, fled: NONE, burning: NONE,
 };
