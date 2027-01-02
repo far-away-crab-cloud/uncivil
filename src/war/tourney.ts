@@ -99,7 +99,7 @@ export function entrantsOf(plan: Plan, setup: Setup): Entrant[] {
     const men = plan.era ? menOf(plan.era) : null;
     return arenaChiefs().filter((c) => !men || men.has(c.id)).map(({ id, name }) => ({ id, name }));
   }
-  if (plan.what === 'kinds') return kindsByEra().filter((e) => !plan.era || e.era === plan.era).flatMap((e) => e.types).map((id) => ({ id, name: UNIT_STATS[id].label }));
+  if (plan.what === 'kinds') return [...new Set(kindsByEra().filter((e) => !plan.era || e.era === plan.era).flatMap((e) => e.types))].map((id) => ({ id, name: UNIT_STATS[id].label }));
   if (plan.what === 'formations') return Object.entries(FORMATIONS).map(([id, { name }]) => ({ id, name }));
   return [1, 2, 3, 4, 5].map((n) => ({ id: `${n}`, name: `${TRAITS[plan.trait ?? TRAIT_IDS[0]].name} ${n}` }));
 }
@@ -122,11 +122,12 @@ function as(army: Army, { what, trait }: Plan, id: string): Army {
   return { ...army, people: undefined, places: {}, groups: army.groups.map((g, i) => ({ kind: i ? g.kind : (id as Army['groups'][number]['kind']), n: i ? 0 : many })) };
 }
 
-/** One game of a pair: its battle and its luck, which every pair has alike. */
+/** One game of a pair: its battle and its luck, which every pair has alike. Against himself each has luck of his own: with the same, much the same game would be counted for everybody. */
 export function gameOf(t: Tourney, m: Pick<Meeting, 'a' | 'b'>, game: number): { battle: Scenario; luck: number } {
   const both = bothAs(t.setup);
   const setup = { ...both, armies: [as(both.armies[0], t.plan, m.a), as(both.armies[1], t.plan, m.b)] as [Army, Army] };
-  return { battle: arenaBattle(setup, game), luck: luckOf(t.seed, game) };
+  const own = isSelf(m) ? 1e6 * (1 + t.entrants.findIndex((e) => e.id === m.a)) : 0;
+  return { battle: arenaBattle(setup, game), luck: luckOf(t.seed + own, game) };
 }
 
 export function newTourney(plan: Plan, setup: Setup, entrants = entrantsOf(plan, setup)): Tourney {
@@ -256,6 +257,43 @@ export function selfShare(t: Tourney): { share: number; games: number } | null {
   const own = t.meetings.filter(isSelf);
   const games = own.reduce((n, m) => n + playedIn(m), 0);
   return games ? { share: (100 * own.reduce((n, m) => n + m.won + m.drawn / 2, 0)) / games, games } : null;
+}
+
+/** How likely luck alone is to bring two equals at least this far apart. Draws say nothing either way. */
+export function chanceOf(won: number, lost: number): number {
+  const n = won + lost;
+  // (in logarithms: half to the power of a thousand games is too small for a number)
+  let [term, sum] = [n * Math.log(0.5), 0];
+  for (let k = 0; k <= Math.min(won, lost); k++) {
+    sum += Math.exp(term);
+    term += Math.log((n - k) / (k + 1));
+  }
+  return Math.min(1, 2 * sum);
+}
+const LUCK = 0.05;
+
+export interface SelfCheck {
+  /** Whose games against himself are further from even than luck explains. */
+  flagged: Set<string>;
+  /** Whether all of them together are, or null while some are still to be played. */
+  all: boolean | null;
+  /** Whether there are enough games a pair to flag anybody, even if the same army won every one. */
+  enough: boolean;
+}
+/**
+ * Whether two who are equal come out even. Of a hundred rows five would be past the usual limit by luck alone, so the limit for a row is the stricter the
+ * more rows there are: in 19 tables of 20 luck flags none. Only whoever has played all his games is judged, since a run in the first few means nothing.
+ */
+export function selfCheck(t: Tourney): SelfCheck {
+  const own = t.meetings.filter(isSelf);
+  const limit = LUCK / Math.max(1, own.length);
+  const done = own.filter((m) => playedIn(m) >= t.plan.games);
+  const sum = (of: 'won' | 'lost') => own.reduce((n, m) => n + m[of], 0);
+  return {
+    flagged: new Set(done.filter((m) => chanceOf(m.won, m.lost) < limit).map((m) => m.a)),
+    all: done.length < own.length || !own.length ? null : chanceOf(sum('won'), sum('lost')) < LUCK,
+    enough: chanceOf(t.plan.games, 0) < limit,
+  };
 }
 
 /** What this one went by, in words, unless he was kept to one thing. */

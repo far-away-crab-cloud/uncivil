@@ -765,7 +765,9 @@ export function pickBox(scene: Phaser.Scene, title: string, from: Item[] | (() =
     // each with the heading it stands under, which finds it too
     let under = '';
     const all = (typeof from === 'function' ? from() : from).map((c) => ({ ...c, under: c.id === undefined ? (under = c.name) : under }));
-    const list = finder.typed ? search(all.filter((c) => c.id !== undefined), finder.typed, (c) => c.name, (c) => `${c.under} ${over ? '' : aboutIt(c.id!)}`) : all;
+    // (one that stands under several headings is found once)
+    const once = (c: Item, i: number, found: Item[]) => found.findIndex((o) => o.id === c.id) === i;
+    const list = finder.typed ? search(all.filter((c) => c.id !== undefined), finder.typed, (c) => c.name, (c) => `${c.under} ${over ? '' : aboutIt(c.id!)}`).filter(once) : all;
     // as many to a column as when all are there, so that they stay where one looks
     const high = Math.ceil(all.length / columns);
     const [cw, rh] = [(w - 48) / columns, Math.min(28, (h - 130 - head) / high)];

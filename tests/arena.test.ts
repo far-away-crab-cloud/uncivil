@@ -229,10 +229,11 @@ describe('the kinds of unit', () => {
     for (const kind of arenaKinds()) for (const row of s.terrain) for (const t of row) expect(TERRAIN[t].cost[kind], `${kind} on ${t}`).toBeGreaterThan(0);
   });
 
-  it('are of every era, each in one place, and can play', () => {
+  it('are of every era, and can play', () => {
     const all = kindsByEra();
     expect(all.length).toBe(ERAS.length);
     expect(new Set(arenaKinds()).size).toBe(arenaKinds().length);
+    for (const { types } of all) expect(new Set(types).size).toBe(types.length);
     for (const kind of arenaKinds()) {
       const groups = [{ kind, n: 4 }, ...usual.armies[0].groups.slice(1)];
       expect(playHidden(withArmy(0, { groups }, { ...usual, turns: 2 }), 1, 0).turns, kind).toBeGreaterThan(1);

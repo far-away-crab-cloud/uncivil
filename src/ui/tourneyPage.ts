@@ -5,7 +5,7 @@ import * as Phaser from 'phaser';
 import { TRAIT_IDS, TRAITS } from '../engine/manner';
 import { NO_STRATEGY } from '../engine/strategies';
 import { type Army, GOALS, type Goal, GROUNDS, nameOfTry, POINTS, type Setup } from '../war/arena';
-import { crossText, type Entrant, entrantsOf, erasOf, type Field, FIELDS, GAMES_A_PAIR, gamesIn, isDone, type Kind, KINDS, newTourney, type Plan, playedIn, rankingOf, roundNow, ROUNDS, roundsOf, selfShare, type Tourney, usesIn } from '../war/tourney';
+import { crossText, type Entrant, entrantsOf, erasOf, type Field, FIELDS, GAMES_A_PAIR, gamesIn, isDone, type Kind, KINDS, newTourney, type Plan, playedIn, rankingOf, roundNow, ROUNDS, roundsOf, selfCheck, selfShare, shareOf, type Tourney, usesIn } from '../war/tourney';
 import { changeOf, dayOf, type Past, signed } from '../war/kept';
 import { ArenaPage, HEAD, type Host, nameOfArenaChief, pickBox, progressBar, markChange, shadeOf, type TableDoes, tableButtons, turnedTo, TURNS } from './arenaPage';
 import { strategyTipOf } from './strategyTips';
@@ -54,7 +54,7 @@ export class TourneyPage extends ArenaPage {
     if (plan.kind === 'one') this.row('The one', (list.find((e) => e.id === plan.one) ?? list[0]).name, { go: () => cup.pickOne(list), help: 'Who meets each of the others.', locked });
     if (plan.kind === 'swiss') this.row('Rounds', `${plan.rounds}`, { turn: (by) => put({ rounds: turnedTo(ROUNDS, plan.rounds, by) }), help: 'How many others everybody meets. About 7 rounds find the best of 100, and more tell the next ones apart.', locked });
     this.row('Games a pair', `${plan.games}`, { turn: (by) => put({ games: turnedTo(GAMES_A_PAIR, plan.games, by) }), help: 'How many games two play when they meet. They change ends and take turns at moving first. With few games luck decides much.', locked });
-    this.tick('Play self', !!plan.self, () => put({ self: !plan.self || undefined }), 'Everybody also plays himself, once. It does not count in the ranking. The numbers are what the first army made: near 50, but for luck.', locked);
+    this.tick('Play self', !!plan.self, () => put({ self: !plan.self || undefined }), 'Everybody also plays himself, once. It does not count in the ranking. The numbers are what the first army made, and should be near 50. Whoever is further off than luck explains has a ! on his row.', locked);
     const counted = on ?? newTourney({ ...plan, one: list.some((e) => e.id === plan.one) ? plan.one : undefined }, setup, list);
     this.line(`${list.length} take part: ${gamesIn(counted)} games`, '#55607f');
 
@@ -82,7 +82,11 @@ export class TourneyPage extends ArenaPage {
     this.line(isDone(on) ? `All ${n} games are over` : `${n} of ${gamesIn(on)} games${roundsOf(on) > 1 ? `, round ${roundNow(on)} of ${roundsOf(on)}` : ''}${cup.playing() ? '' : ': paused'}`);
     rankingOf(on).slice(0, 5).forEach((r, i) => { if (r.share !== null) this.line(`${i + 1}. ${r.name}: ${r.share.toFixed(0)}%`); });
     const self = selfShare(on);
-    if (self) this.line(`Against themselves: first army ${self.share.toFixed(0)}%`);
+    if (self) {
+      const { all, flagged, enough } = selfCheck(on);
+      this.line(`Against themselves: first army ${self.share.toFixed(0)}%`);
+      this.line(`${all === null ? 'Not all played yet' : all ? '! More than luck' : 'Within luck'}. ${enough ? `Rows with a !: ${flagged.size}` : 'Too few games for a !'}`);
+    }
     this.line('Reset, and you can change what is above.', '#55607f');
   }
 }
@@ -127,11 +131,13 @@ export function crossBox(scene: Phaser.Scene, t: Tourney, playing: () => Set<num
   };
   let from = 0;
   let order: string[] = [];
+  let odd = new Set<string>();
   let pairs = new Map<string, { points: number; games: number }>();
   const fill = () => {
     const ranks = rankingOf(t);
     order = ranks.map((r) => r.id);
     const now = playing();
+    odd = selfCheck(t).flagged;
     pairs = new Map();
     const live = new Set<string>();
     t.meetings.forEach((m, i) => {
@@ -149,7 +155,13 @@ export function crossBox(scene: Phaser.Scene, t: Tourney, playing: () => Set<num
     ranks.slice(from, from + rows).forEach((r, i) => {
       const py = top + i * rh;
       write(`${from + i + 1}`, 22, py + rh / 2, 'right');
-      write(r.name, 30, py + rh / 2, 'left', side - more - 128);
+      const end = side - more - 94;
+      if (odd.has(r.id)) {
+        ctx.fillStyle = '#ffd84a';
+        ctx.fillRect(26, py, end - 26, rh - 1);
+        write('!', end - 7, py + rh / 2, 'center', 12, size, true);
+      }
+      write(r.name, 30, py + rh / 2, 'left', end - (odd.has(r.id) ? 46 : 34));
       write(`${r.points}`, side - more - 50, py + rh / 2, 'right');
       if (r.share !== null) {
         ctx.fillStyle = shadeOf(r.share);
@@ -179,14 +191,15 @@ export function crossBox(scene: Phaser.Scene, t: Tourney, playing: () => Set<num
   const bar = progressBar(scene, x + 18, y + 27, w - 380);
   fill();
   const at = y + h - 50;
-  const about = scene.add.text(x + 20, at + 20, `${before ? `+/- is against the one of ${dayOf(past!.when)}. In bold: more than luck.` : 'Point at a square to read it.'}${t.plan.kind === 'swiss' && n % 2 ? ' In each round one has nobody to meet, and gets the points.' : ''}`, { ...lettering(14), color: INK }).setOrigin(0, 0.5).setWordWrapWidth(w - 400);
+  const about = scene.add.text(x + 20, at + 20, `${before ? `+/- is against the one of ${dayOf(past!.when)}. In bold: more than luck.` : 'Point at a square to read it.'}${t.plan.kind === 'swiss' && n % 2 ? ' In each round one has nobody to meet, and gets the points.' : ''}${!t.plan.self ? '' : selfCheck(t).enough ? ' ! is for whoever is further from 50 against himself than luck explains.' : ` ${t.plan.games} games a pair are too few to tell whether somebody is even against himself.`}`, { ...lettering(14), color: INK }).setOrigin(0, 0.5).setWordWrapWidth(w - 400);
   const nameOf = (id: string) => t.entrants.find((e) => e.id === id)?.name ?? id;
   // who was free to choose: which strategies they were, beside the name
   let shown: string | undefined;
   const tell = (id: string | undefined, px: number, py: number) => {
     if (id === shown) return;
     shown = id;
-    const says = id && usesIn(t, id);
+    const own = id && odd.has(id) ? shareOf(t, id, id) : null;
+    const says = id && [own && `! Against himself the first army made ${own.share.toFixed(0)}% of ${own.games} games. That is more than luck.`, usesIn(t, id)].filter(Boolean).join('\n');
     if (says) help.show(x + px + 24, y + py, 'right', says);
     else help.hide();
   };
