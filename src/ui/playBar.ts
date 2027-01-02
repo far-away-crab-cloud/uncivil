@@ -1,7 +1,7 @@
 import { GameObjects, Math as PhaserMath, type Input, type Scene, type Types } from 'phaser';
 import { sfx } from '../audio/sfx';
 import { turnAt, turnOver } from '../replay';
-import { lettering } from './theme';
+import { INK, lettering } from './theme';
 import { touching } from './touch';
 import { barParts, partAt, type BarParts } from './playBarParts';
 
@@ -28,6 +28,8 @@ export interface Played {
   steps: number;
   /** The step each turn begins with. */
   turns: number[];
+  /** What is going on at this step, for whoever points at it. */
+  tell: (step: number) => string;
   /** Go on from this step. */
   seek: (step: number) => void;
 }
@@ -39,6 +41,8 @@ export interface Played {
 export class PlayBar extends GameObjects.Container {
   private g: GameObjects.Graphics;
   private words: GameObjects.Text;
+  /** Over the place that is pointed at, or dragged to. */
+  private tip: GameObjects.Text;
   private zone: GameObjects.Zone;
   /** At first, so that it stays open under the mouse when the battle is set up anew at another step. */
   private open = true;
@@ -59,7 +63,8 @@ export class PlayBar extends GameObjects.Container {
     this.g = scene.add.graphics();
     this.words = scene.add.text(long - 12, -this.tall / 2, '', { ...lettering(15, 'bold'), color: '#fffdf0' }).setOrigin(1, 0.5);
     this.zone = scene.add.zone(0, -this.tall, long, this.tall).setOrigin(0).setInteractive({ useHandCursor: true });
-    this.add([this.g, this.words, this.zone]);
+    this.tip = scene.add.text(0, -this.tall - 10, '', { ...lettering(15), color: INK, backgroundColor: '#fffdf0', padding: { x: 10, y: 6 }, align: 'center' }).setOrigin(0.5, 1).setName('replay: turn there');
+    this.add([this.g, this.words, this.zone, this.tip]);
     if (keys) this.add((this.rate = scene.add.text(this.parts.speedAt + this.parts.speedW / 2, -this.tall / 2, '', { ...lettering(15, 'bold'), color: '#fffdf0' }).setOrigin(0.5)));
     this.zone.on('pointerdown', (p: Input.Pointer, _x: number, _y: number, ev: Types.Input.EventData) => {
       if (!this.open && !this.near(p)) return; // on the map above the thin line
@@ -130,6 +135,13 @@ export class PlayBar extends GameObjects.Container {
     if (key === this.drawn) return;
     this.drawn = key;
     const part = (n: number) => n / Math.max(1, steps);
+    const there = this.want ?? aim;
+    this.tip.setVisible(there !== null);
+    if (there !== null) {
+      this.tip.setText(this.played.tell(there));
+      const half = this.tip.width / 2 + 6;
+      this.tip.setX(PhaserMath.Clamp(this.from + this.track * part(there), half, this.long - half));
+    }
     const g = this.g.clear();
     this.words.setVisible(this.open).setText(aim === null ? `Turn ${turnAt(turns, step)} of ${turns.length}` : `Go to turn ${turnAt(turns, aim)}`);
     // a hand only where a press does something

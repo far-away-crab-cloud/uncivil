@@ -6,16 +6,18 @@ import { nextAIAction } from '../src/engine/ai';
 import { inPersonWith } from '../src/engine/history';
 import { capture, endTurn, followUnits, holdsAll } from '../src/engine/rules';
 import { otherSide, SIDES } from '../src/engine/sides';
-import type { Scenario } from '../src/engine/types';
+import type { Scenario, Unit } from '../src/engine/types';
 import { TERRAIN, UNIT_STATS } from '@setting/units';
 import { MANNERS } from '@setting/scenario/manners';
 import {
-  arenaBattle, arenaChiefs, chiefsBy, listedAs, asPeople, peopleIn, peoples, defencesFor, choiceIn, tellAnew, kindsByEra, arenaGame, arenaKinds, type Army, FORMATIONS, HIGH, levelsOf, lineUp, newRun, nextGame, openingsOf, strategiesFor, place, PLAIN_CHIEFS, playHidden,
+  ARENA, goalsLeft, arenaBattle, arenaChiefs, chiefsBy, listedAs, asPeople, peopleIn, peoples, defencesFor, choiceIn, tellAnew, kindsByEra, arenaGame, arenaKinds, type Army, FORMATIONS, HIGH, levelsOf, lineUp, newRun, nextGame, openingsOf, strategiesFor, place, PLAIN_CHIEFS, playHidden,
   gamesOf, OWN_CHOICE, pairOf, readSetup, resultOf, scoreOf, seriesOf, tableOf, tableText, triesIn, type Setup, THE_FLAG, tidy, unitsOf, usualSetup, WIDE, withLevel,
 } from '../src/war/arena';
 import { arenaLink, askedArena } from '../src/arenaLink';
 import { createGame as createBattle } from '../src/engine/rules';
 import { NO_STRATEGY, STRATEGIES } from '../src/engine/strategies';
+import { endOf, Recorder } from '../src/replay';
+import { readReplay, replayFile, replayOk } from '../src/replays';
 import { ERAS } from '../src/war/eras';
 import { endingOf } from '../src/war/arenaPlay';
 
@@ -114,6 +116,73 @@ describe('the units', () => {
     expect(new Set(names).size).toBe(names.length);
     for (const n of ['1st', '2nd', '3rd']) expect(names.filter((name) => name.endsWith(`'s ${n} ${UNIT_STATS[kind].label}`))).toHaveLength(2);
   });
+});
+
+describe('Same stats', () => {
+  const all = arenaKinds().slice(0, 6);
+  const setup = { ...withArmy(1, { groups: all.slice(3).map((kind) => ({ kind, n: 2 })), people: undefined }, withArmy(0, { groups: all.slice(0, 3).map((kind) => ({ kind, n: 2 })), people: undefined })), mirror: false, same: true };
+  const [ours, theirs] = [0, 1].map((i) => createBattle(arenaBattle(setup, 0), 1).units.filter((u) => u.side === SIDES[i]));
+
+  it('makes every line of the second army fight as the same line of the first', () => {
+    const fights = ({ id, type, hp, quality, order }: Unit) => ({ id: id.slice(2), type, hp, quality, order });
+    expect(theirs.map(fights)).toEqual(ours.map(fights));
+  });
+
+  it('and leaves it its own looks and names', () => {
+    expect(new Set(theirs.map((u) => u.dress))).toEqual(new Set(all.slice(3)));
+    for (const u of theirs) expect(u.name).toContain(UNIT_STATS[u.dress!].label);
+    expect(ours.some((u) => u.dress)).toBe(false);
+  });
+
+  it('comes along in a link, and is left alone by a mirror', () => {
+    expect(readSetup(JSON.parse(JSON.stringify(setup))).same).toBe(true);
+    expect(arenaBattle({ ...setup, mirror: true }, 0).units.some((u) => u.dress)).toBe(false);
+  });
+});
+
+describe('what is left of the goals', () => {
+  const marks = (goal: Army['goal']) => withArmy(1, { goal }, withArmy(0, { goal }));
+  it('is the points of a flag, and the health of a marked unit', () => {
+    const flags = arenaGame(usual, 1, 0);
+    flags.objectives.find((o) => o.id === 'flag-0')!.capturePoints -= 30;
+    const [one, two] = goalsLeft(flags);
+    expect(one).toEqual({ what: 'Flag', left: two!.whole - 30, whole: two!.whole });
+    expect(two!.left).toBe(two!.whole);
+    const units = arenaGame(marks('unit'), 1, 0);
+    const marked = units.units.find((u) => u.id === units.objectives.find((o) => o.id === 'unit-1')!.unit)!;
+    marked.hp = 40;
+    expect(goalsLeft(units)[1]).toMatchObject({ what: 'Marked unit', left: 40 });
+    units.units = units.units.filter((u) => u !== marked);
+    expect(goalsLeft(units)[1]!.left).toBe(0);
+  });
+  it('is nothing to tell where everything has to be beaten', () => {
+    expect(goalsLeft(arenaGame(marks('destroy'), 1, 0))).toEqual([null, null]);
+  });
+});
+
+describe('a replay of a game', () => {
+  it('is kept in a file, and plays out as the game did', async () => {
+    const setup = { ...usual, turns: 4 };
+    const state = arenaGame(setup, 5, 1);
+    const recorder = new Recorder(state, { battle: ARENA, mode: 'watch', arena: { setup, game: 1 }, annihilation: false, advanced: [], build: '' });
+    while (!state.result && state.turn <= 3) {
+      for (let a = nextAIAction(state); a && !state.result; a = nextAIAction(state)) {
+        const told = structuredClone(a);
+        performAction(state, a);
+        recorder.note(state, 'a', told);
+      }
+      if (state.result) break;
+      endTurn(state);
+      recorder.note(state, 'e');
+    }
+    const back = await readReplay(replayFile(recorder.finish(state.result, 1)).text);
+    if (typeof back === 'string') throw new Error(back);
+    const end = endOf(back)!;
+    const stands = (s: typeof state) => s.units.map(({ id, x, y, hp }) => `${id} ${x},${y} ${hp}`);
+    expect(stands(end)).toEqual(stands(state));
+    expect(end.turn).toBe(state.turn);
+    expect(replayOk({ ...back, arena: undefined })).toBe(false);
+  }, 30_000);
 });
 
 describe('the commanders', () => {

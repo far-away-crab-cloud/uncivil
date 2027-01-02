@@ -165,6 +165,7 @@ export class ReplaysScene extends Phaser.Scene {
     const r = await readReplay(text);
     if (!this.scene.isActive()) return;
     if (typeof r === 'string') this.says = r;
+    else if (r.arena) this.says = 'That is a game of the arena. Load it there, with Load, beside Replay.';
     else {
       const kept = keepReplay(r);
       this.finder.close(); // it may not fit what is typed

@@ -86,9 +86,24 @@ test("a commander's name opens his page", async ({ game }) => {
   }
 });
 
+test('a game on the map can be watched again, and the arena is as it was after it', async ({ game }) => {
+  const army = { chief: 'medium', goal: 'flag', points: 200, health: 100, formation: 'balanced', places: {}, groups: [{ kind: 'pike', n: 1 }, { kind: 'lancer', n: 0 }, { kind: 'javelin', n: 0 }] };
+  await game.openLink(`?arena=${btoa(JSON.stringify({ armies: [army, army], games: 1, seed: 3, turns: 10, speed: 'fast' }))}`, 'battle');
+  await game.press('Start battle');
+  await expect.poll(() => game.battle((b) => b.arena.results.length), { timeout: 90_000 }).toBe(1);
+  await game.sees('The battle is over');
+  await game.press('Watch replay');
+  await game.sees(/Flag 200\/200/);
+  await game.page.mouse.move(600, 717); // the bar along the foot of the map, a thin line until the mouse is on it
+  await game.sees(/^Turn \d+ .+ to move$/);
+  await game.press('Leave');
+  await game.sees(/1 of 1 played/);
+});
+
 test('a link opens the arena as it was set up', async ({ game }) => {
   await game.openLink(`?arena=${btoa(JSON.stringify({ games: 50, seed: 7 }))}`, 'battle');
-  await game.sees('Number 7');
+  await game.sees('Seed');
+  expect(await game.battle((b) => (b.arena.setup as { seed?: number }).seed)).toBe(7);
   await game.sees('50');
   expect(new URL(game.page.url()).search).toBe('');
 });

@@ -5,6 +5,7 @@ import { why } from '../engine/why';
 import { makeHelp } from './help';
 import { lettering, SIDE_COLORS } from './theme';
 import type { Outlook } from './outlook';
+import { getSquares } from './settings';
 import { onPoint, touching } from './touch';
 import { otherSide } from '../engine/sides';
 import { SIDE, FIRST, sideIn } from '../engine/sides';
@@ -46,7 +47,7 @@ export function makeEvalBar(scene: Phaser.Scene, state: () => GameState, outlook
     const pct = Math.round(Math.max(shown, 1 - shown) * 100);
     const lead = ahead ? bottom : top;
     label.setText(hover ? `${sideIn(state().scenario, lead).name} ${pct}% to win` : `${pct}%`).setColor(SIDE[lead].inkOnDark);
-    label.setY(ahead ? y + h - label.height - 4 : y + 4);
+    label.setY(ahead ? y + h - label.height - (getSquares() ? 16 : 4) : y + 4);
   };
 
   const zone = scene.add.zone(x - 2, y - 2, W + (touching() ? 14 : 8), h + 4).setOrigin(0).setDepth(depth).setInteractive({ cursor: 'help' });

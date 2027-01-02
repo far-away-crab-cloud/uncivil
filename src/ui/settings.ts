@@ -109,6 +109,15 @@ export function setEvalShown(on: boolean) {
   keep('evalShown', on);
 }
 
+/** Name the squares of the map as on a chess board: along its edge, and where the player points. */
+let squaresShown = true;
+export const getSquares = (): boolean => squaresShown;
+
+export function setSquares(on: boolean) {
+  squaresShown = on;
+  keep('squares', on);
+}
+
 /** The era that the game shows, by its id, 'all', or empty where nobody has chosen (src/war/eras.ts). */
 let era = '';
 export const getEra = (): string => era;
@@ -564,6 +573,7 @@ export function reloadOptions() {
   nextUnit = flag('nextUnit', true);
   chainShown = flag('chainShown', false);
   evalShown = flag('evalShown', true);
+  squaresShown = flag('squares', true);
   commanderOrders = flag('commanderOrders', false);
   ordersOpen = flag('ordersOpen', false);
   orderParts.clear();

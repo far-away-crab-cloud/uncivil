@@ -2,6 +2,14 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.102.0
+
+- **Same stats in the arena.** With Mirror off, a new box makes each line of the second army fight exactly as the same line of the first, while it keeps its own looks: two equal armies that are easy to tell apart.
+- **Replays of the arena's games.** When a game on the map is over, watch it again or save it as a file, and load one that was saved. In every replay, pointing at the bar along the foot of the map says which turn it was there, and whose.
+- **How the battle stands, on every tab in the arena:** how strong each army still is, and under it how much is left of its flag or its marked unit.
+- **The squares have names,** as on a chess board: letters along the foot of the map and numbers up its left side. Point at any square to read its name, such as C10. Name the squares, under Colors and UI in Options, turns this off.
+- **The arena's Luck is called Seed now:** a number, or Random.
+
 ## 2.101.0
 
 - **A unit fights back only at an enemy it faces.** It turns toward the first enemy beside it that attacks it in a turn. After that an attack at its side goes unanswered, as one from behind already did. So attack from two directions: the first takes the answer, and the second gets off free.
@@ -62,7 +70,7 @@ The major changes to how the game plays, by version, the latest first. The main 
 ## 2.95.0
 
 - **The Arena.** A new button under Play game sets any two commanders of any era against each other on the same field with the same few units, as many times as you like. On a computer only: everything about it is set in the side panel.
-- **What can be set there:** the commanders, what each has to do (destroy the enemy, take a flag, or beat a marked unit), how much the flag or the unit can take, the formation, the strategy that its commander begins with and whether he may switch to another, the kinds and numbers of units (any that fight on land, of every era, also against each other), the ground, who moves first, the most turns, the number of games and the luck, which can be the same every time. With Mirror both armies are the same, and without it each is set up by itself. Units and flags can be dragged to other tiles before the start.
+- **What can be set there:** the commanders, what each has to do (destroy the enemy, take a flag, or beat a marked unit), how much the flag or the unit can take, the formation, the strategy that its commander begins with and whether he may switch to another, the kinds and numbers of units (any that fight on land, of every era, also against each other), the ground, who moves first, the most turns, the number of games and the seed, which makes them the same every time. With Mirror both armies are the same, and without it each is set up by itself. Units and flags can be dragged to other tiles before the start.
 - **Ten formations and one of the game's own,** among them cavalry on one wing, the oblique order, the wedge and the square, with what Vegetius and Asclepiodotus say of them.
 - **The Traits tab changes what a commander is like,** for the arena only. There are also three plain commanders, Weak, Medium and Strong, to measure the others by.
 - **Copy link** on the Arena tab copies an address that opens the arena set up in the same way, to keep or to give to somebody.

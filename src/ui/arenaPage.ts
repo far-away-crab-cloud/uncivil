@@ -13,6 +13,7 @@ import { arenaChiefs, chiefsBy, kindsByEra, peopleIn, peoples, type Army, FORMAT
 import { changeOf, dayOf, type Kept, type Past, signed, tableFrom } from '../war/kept';
 import { peopleOf } from '../war/peoples';
 import { makeSideFlag } from './flags';
+import { UNDER_BARS } from './ordersPanel';
 import { Finder } from './finder';
 import { search } from './search';
 import { dialogPanel, icon, makeButton, picture, plaque } from './widgets';
@@ -53,10 +54,12 @@ export interface Host {
   table(): void;
   /** Ask for a file with a table that was saved. */
   restore(): void;
+  /** The game that was over last: show it again, or save it as a file; and show one from a file. */
+  replay: { watch(): void; save(): void; load(): void };
   help: { show(ax: number, cy: number, side: 'left' | 'right', text: string): void; hide(): void };
 }
 
-const TOP = MAP_Y + 64;
+const TOP = UNDER_BARS;
 /** How high a row is: lower where both armies are set up by themselves, which takes more of them. */
 const ROWS = { usual: 17, more: 15 };
 /** Where a page has to end, over the three buttons, and how close its lines can come together for that before they get smaller too. */
@@ -254,7 +257,7 @@ export class ArenaPage {
         locked: told,
       });
       // (who goes through all of them keeps to each: in that place is the order then)
-      if (many) this.tick('Randomize order', !!mine.mixed, () => army(i, { mixed: mine.mixed ? undefined : true }), 'The strategies come in an order of their own in each run, and not by name. With a number for the luck it is the same order every time.', locked, 'left');
+      if (many) this.tick('Randomize order', !!mine.mixed, () => army(i, { mixed: mine.mixed ? undefined : true }), 'The strategies come in an order of their own in each run, and not by name. With a number for the seed it is the same order every time.', locked, 'left');
       else this.tick("Can't switch", !!mine.only, () => this.host.tell(i, { only: !mine.only }), 'He keeps to the strategy he begins with, whoever picked it, in every game. When it has run its course he begins it again. On a turn on which it cannot be done ("not now") everybody fights by the simple rules, and he tries again on the next.', !this.host.canTell(), 'left');
       this.tick('All strategies', !!many, () => army(i, many ? { all: undefined, mixed: undefined } : { all: true, opening: undefined, only: undefined }), 'He plays the number of games below with his own choice, then as many with no strategy, and then with every strategy that can be done here, one after the other. A table says how each of them did. If both commanders do it, every strategy meets every other, a round robin, which takes very many games.', locked, 'right');
       const goals = Object.keys(GOALS) as Goal[];
@@ -276,25 +279,37 @@ export class ArenaPage {
     }
     this.copier(setup, this.heading('Games'));
     this.tick('Mirror', setup.mirror, () => set({ mirror: !setup.mirror, armies: setup.mirror ? [setup.armies[0], { ...unitsOf(setup, 1) }] : setup.armies }), 'The second army has the same units in the same places as the first, and its flag too. Without it each army is set up by itself.', locked, 'left');
-    this.tick('Change ends', setup.swap, () => set({ swap: !setup.swap }), 'They change ends after every game.', locked, 'right');
+    if (setup.mirror) this.nextRow();
+    else this.tick('Same stats', !!setup.same, () => set({ same: setup.same ? undefined : true }), 'Each line of the second army fights exactly as the same line of the first, and only looks like what it is: two equal armies that are easy to tell apart. How many there are of each is still up to you.', locked, 'right');
+    this.tick('Change ends', setup.swap, () => set({ swap: !setup.swap }), 'They change ends after every game.', locked, 'left');
+    this.tick('Armies can break', setup.breaks, () => set({ breaks: !setup.breaks }), 'An army flees when less than a fifth of it is left, as in other battles. Without it they fight to the last unit.', locked, 'right');
     const grounds = Object.keys(GROUNDS);
     this.row('Ground', GROUNDS[setup.ground].name, { turn: (by) => set({ ...tidy(setup), ground: turnedTo(grounds, setup.ground, by) }), help: 'The same from both ends.', locked });
     const firsts = ['turns', 0, 1] as const;
     this.row('First to move', setup.first === 'turns' ? 'Each in turn' : sideIn(scenario, SIDES[setup.first]).name, { turn: (by) => set({ first: turnedTo(firsts, setup.first, by) }), help: 'Moving first can decide a battle between equals, so they take turns at it unless you say otherwise.', locked });
-    this.tick('Armies can break', setup.breaks, () => set({ breaks: !setup.breaks }), 'An army flees when less than a fifth of it is left, as in other battles. Without it they fight to the last unit.', locked);
     this.row('Turns at most', `${setup.turns}`, { turn: (by) => set({ turns: turnedTo(TURNS, setup.turns, by) }), help: 'A game that lasts longer is a draw.', locked });
-    this.row('Luck', setup.seed ? `Number ${setup.seed}` : 'Always new', { turn: (by) => set({ seed: (setup.seed + by + 100) % 100 }), help: 'With a number, the same setup plays the same games every time, blow for blow. Another number is other luck.', locked });
+    this.row('Seed', setup.seed ? `${setup.seed}` : 'Random', { turn: (by) => set({ seed: (setup.seed + by + 100) % 100 }), help: 'With a number, the same setup plays the same games every time, blow for blow. Another number gives other games, and Random new ones each time.', locked });
     this.row('Number of games', gamesOf(setup) === setup.games ? `${setup.games}` : `${setup.games} each, ${gamesOf(setup)} in all`, { turn: (by) => set({ games: turnedTo(GAMES, setup.games, by) }), help: 'How many games Start battle plays, one after another.', locked });
     // (games on the map can go faster or slower at any time; those that are played out of sight stay there, and no others join them)
     const speeds = (Object.keys(SPEEDS) as Setup['speed'][]).filter((s) => !run.going || s !== 'hidden');
     this.row('Speed', SPEEDS[setup.speed][0], { turn: (by) => this.host.hurry(turnedTo(speeds, setup.speed, by)), help: SPEEDS[setup.speed][1], locked: run.going && setup.speed === 'hidden' });
+
+    if (!run.going) {
+      const { replay } = this.host;
+      const one = run.last ? 'the game on the map that was over last' : 'a game: play one on the map first, with the speed on Watch or Fast';
+      this.choices('Replay', [
+        ['Watch', run.last ? () => replay.watch() : null, `Shows ${one}.`],
+        ['Save', run.last ? () => replay.save() : null, `Saves ${one}${run.last ? ', as a file' : ''}.`],
+        ['Load', () => replay.load(), 'Shows a game from a file that was saved here.'],
+      ]);
+    }
 
     const score = this.heading('Score');
     if (series.some(Boolean) && run.results.length) this.beside(score, 'By strategy', 'How every strategy has done so far.', () => this.host.table());
     else if (series.some(Boolean) && !run.going) this.beside(score, 'Restore a table', 'Opens a table of strategies that you saved as a file. The next run shows how much better or worse each did than in it.', () => this.host.restore());
     const names = SIDES.map((s) => sideIn(scenario, s).name);
     for (const line of scoreLines(run, names)) this.line(line);
-    if (!run.going && !run.results.length) this.line(isMoved(setup) ? 'Reset puts everybody back in formation.' : 'Drag units and flags to other tiles. Click Reset twice for the usual setup.', '#55607f');
+    if (!run.going && !run.results.length) this.line(isMoved(setup) ? 'Reset puts everybody back in formation.' : 'Drag units and flags to other tiles.', '#55607f');
   }
 
   /** A band with a heading. Returns where its top is. */
@@ -330,7 +345,7 @@ export class ArenaPage {
       const failed = () => void window.prompt('Copy this address:', address);
       if (!navigator.clipboard) return failed();
       void navigator.clipboard.writeText(address).then(() => t.active && t.setText('Copied'), failed);
-    }, t, 'Copies an address that opens the arena set up like this: commanders and their traits, strategies, units and where they stand, goals, luck and games. Keep it, or give it to somebody.');
+    }, t, 'Copies an address that opens the arena set up like this: commanders and their traits, strategies, units and where they stand, goals, the seed and how many games. Keep it, or give it to somebody.');
     this.y = was;
   }
 
@@ -384,6 +399,18 @@ export class ArenaPage {
     this.count++;
   }
 
+  /** What can be done with one thing, side by side. */
+  private choices(label: string, all: [string, (() => void) | null, string][]) {
+    this.words(X + 4, label, 90);
+    const each = (W - 104) / all.length;
+    all.forEach(([says, go, help], i) => {
+      const at = X + 104 + i * each;
+      this.zone(at, each, `arena: ${says} replay`, go, this.words(at + each / 2, says, each - 6, 0.5, go ? '#1c4fa3' : '#55607f'), help);
+    });
+    this.y += this.high;
+    this.count++;
+  }
+
   /** A kind of unit and how many of them. */
   private unitRow(kind: string, n: number, pick: () => void, more: (by: 1 | -1) => void, locked: boolean) {
     const split = X + W - 76;
@@ -406,7 +433,10 @@ export class ArenaPage {
     const mark = icon(this.scene, on ? 'ticked' : 'box', x + w - 12, this.y + this.high / 2)?.setScale(0.6) ?? this.words(x + w - 4, on ? 'on' : 'off', 30, 1);
     this.page.add(mark);
     this.zone(x, w, `arena: ${label}`, locked ? null : flip, name, help);
-    if (half === 'left') return;
+    if (half !== 'left') this.nextRow();
+  }
+
+  private nextRow() {
     this.y += this.high;
     this.count++;
   }
@@ -449,11 +479,12 @@ export const kindBox = (scene: Phaser.Scene, now: UnitType, done: (id?: string) 
   });
 
 /** Over the map when the last game has been played, until it is closed: how they all went. */
-export function overBox(scene: Phaser.Scene, run: Run, names: string[], again: () => void): Phaser.GameObjects.Container {
+export function overBox(scene: Phaser.Scene, run: Run, names: string[], again: () => void, last?: { watch(): void; save(): void }): Phaser.GameObjects.Container {
   const layer = scene.add.container(0, 0);
   const n = run.results.length;
   const lines = scoreLines(run, names);
-  const [w, h] = [460, 130 + lines.length * 22];
+  const buttons: [string, () => void][] = [['Play again', again], ...(last ? [['Watch replay', () => last.watch()], ['Save replay', () => last.save()]] as [string, () => void][] : []), ['Close', () => layer.destroy()]];
+  const [w, h] = [Math.max(460, 40 + buttons.length * 150), 130 + lines.length * 22];
   const [x, y] = [Math.round((PANEL_X - w) / 2), MAP_Y + 70];
   const wall = scene.add.zone(x, y, w, h).setOrigin(0).setInteractive();
   wall.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => ev.stopPropagation());
@@ -462,10 +493,7 @@ export function overBox(scene: Phaser.Scene, run: Run, names: string[], again: (
     const t = scene.add.text(x + w / 2, y + 46 + i * 22, says, { ...lettering(16, i ? '' : 'bold'), color: INK }).setOrigin(0.5);
     layer.add(t.setScale(Math.min(1, (w - 40) / t.width)));
   });
-  layer.add([
-    makeButton(scene, x + w / 2 - 160, y + h - 62, 150, 42, 'Play again', again, { fontSize: 17 }),
-    makeButton(scene, x + w / 2 + 10, y + h - 62, 150, 42, 'Close', () => layer.destroy(), { fontSize: 17 }),
-  ]);
+  buttons.forEach(([says, go], i) => layer.add(makeButton(scene, x + w / 2 + (i - buttons.length / 2) * 150 + 5, y + h - 62, 140, 42, says, go, { fontSize: 17 })));
   return layer;
 }
 

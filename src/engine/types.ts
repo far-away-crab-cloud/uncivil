@@ -90,6 +90,8 @@ export interface Unit {
   carries?: UnitType;
   /** Whose soldiers it is drawn as, where they are not its side's own. Only for looks. */
   people?: string;
+  /** The kind it is drawn as, where that is not its own: in the arena, to tell two armies with the same stats apart. Only for looks. */
+  dress?: UnitType;
   moved: boolean;
   acted: boolean;
   order: AIOrder;
@@ -237,6 +239,8 @@ export interface UnitSpec {
   carries?: UnitType;
   /** Whose soldiers it is drawn as, where they are not its side's own: set for a whole battle by src/war/peoples.ts. */
   people?: string;
+  /** The kind it is drawn as, where that is not its own. */
+  dress?: UnitType;
 }
 
 export interface Character {

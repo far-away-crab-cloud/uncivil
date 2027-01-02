@@ -5,6 +5,7 @@ import { ruleList } from './engine/rules';
 import { own } from './profiles';
 import { PLANS, TASKS, WORKS, type Replay } from './replay';
 import { findBattle } from '@setting/scenario/index';
+import { ARENA } from './war/arena';
 import { SIDES, isSide } from './engine/sides';
 import { store } from './store';
 import { TITLE } from '@setting/title';
@@ -25,7 +26,8 @@ const isLevel = (v: unknown) => v === 'easy' || v === 'normal' || v === 'hard';
 
 /** Whether a replay from outside is whole, and of a battle this game has. */
 export function replayOk(r: unknown): r is Replay {
-  if (!isObj(r) || r.v !== 1 || typeof r.battle !== 'string' || !findBattle(r.battle)) return false;
+  if (!isObj(r) || r.v !== 1 || typeof r.battle !== 'string') return false;
+  if (r.battle === ARENA ? !isObj(r.arena) || !isObj(r.arena.setup) || !isInt(r.arena.game) || r.arena.game < 0 : !findBattle(r.battle)) return false;
   const map = r.map;
   if (!Array.isArray(map) || !map.length || map.length > 15 || !map.every((row) => typeof row === 'string' && row.length === (map[0] as string).length) || !map[0].length || map[0].length > 22) return false;
   const [w, h] = [map[0].length as number, map.length];
@@ -113,7 +115,9 @@ export const wipeReplays = (id: string) => void write([], own(KEY, id));
 // --- files and codes ------------------------------------------------------------
 
 /** A name for a file about it, without what comes after the dot. */
-export const fileName = (r: Replay): string => `${GAME}-${r.battle.replace(/[^a-z0-9]+/gi, '-').slice(0, 80)}-${new Date(r.when).toISOString().slice(0, 10)}`;
+/** What it is about: the battle, or who met in the arena and in which game of how many. */
+const about = ({ battle, arena }: Replay): string => (arena ? `${battle} ${arena.setup.armies.map((a) => a.chief).join(' v ')} game ${arena.game + 1}` : battle);
+export const fileName = (r: Replay): string => `${GAME}-${about(r).replace(/[^a-z0-9]+/gi, '-').slice(0, 80)}-${new Date(r.when).toISOString().slice(0, 10)}`;
 
 export const replayFile = (r: Replay): { name: string; text: string } => ({
   name: `${fileName(r)}.json`,
