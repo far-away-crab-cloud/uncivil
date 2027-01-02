@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { performAction } from '../src/engine/actions';
 import { nextAIAction, planUnit, settleDesign } from '../src/engine/ai';
-import { calledTo, caught, comingFor, HELP, mannerOf, PRECIOUS, preciousWay } from '../src/engine/commander';
+import { calledTo, caught, comingFor, HELP, mannerOf, PRECIOUS, preciousWay, isMoment, late, FAILED } from '../src/engine/commander';
 import { DRAWS_BACK, drawsBack } from '../src/engine/tenacity';
-import { mannerFor, TRAIT_IDS, TRAITS, USUAL } from '../src/engine/manner';
+import { mannerFor, TRAIT_IDS, TRAITS, USUAL, type Level, type Levels } from '../src/engine/manner';
 import { packState, unpackState } from '../src/engine/keep';
 import { createGame, endTurn, manhattan, STANDARD_RULES } from '../src/engine/rules';
 import { otherSide, SIDE } from '../src/engine/sides';
@@ -29,6 +29,9 @@ const design = (s: GameState) => {
 const turn = (s: GameState) => {
   for (let a = nextAIAction(s); a; a = nextAIAction(s)) performAction(s, a);
 };
+
+/** A general of ours who is in the middle of everything but for these. */
+const led = (levels: Partial<Levels>): Pick<Scenario, 'manners'> => ({ manners: { [US]: { ...Object.fromEntries(TRAIT_IDS.map((id) => [id, 3])), reserve: 1, confidence: 1, ...levels } as Levels } });
 
 describe("The computer's commander", () => {
   it('sends the army for one place together, the nearer of two alike', () => {
@@ -156,7 +159,7 @@ describe("The computer's commander", () => {
     expect(design(s).go).toBe(true);
   });
 
-  it('keeps enough of them back for a place of its own that is in danger, and no more than a third', () => {
+  it('keeps enough of them back for a place of its own that is in danger, and goes on with the others', () => {
     const units = [...[0, 1, 2, 3, 4, 5].map((i) => u(`a${i}`, US, 6, i)), u('raider', THEM, 1, 3), guard('g', 20, 3)];
     const d = design(battle(24, units, { objectives: [goal('hill', 20, 3), goal('camp', 3, 3, US)] }));
     const kept = Object.values(d.tasks).filter((t) => t.as === 'keep');
@@ -165,18 +168,44 @@ describe("The computer's commander", () => {
     expect(kept.every((t) => t.place === 'camp')).toBe(true);
   });
 
+  it('brings back more of them the better his judgment, when the whole army comes for it', () => {
+    const kept = (sees: Level) => {
+      const units = [...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => u(`a${i}`, US, 6, i)), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => u(`b${i}`, THEM, 5 - (i % 2), 8 + Math.floor(i / 2)))];
+      return Object.values(design(field(open(24, 16), units, { turnLimit: 16, objectives: [goal('hill', 22, 3), goal('camp', 3, 7, US)], ...led({ sees }) })).tasks).filter((t) => t.as === 'keep').length;
+    };
+    const all = ([1, 2, 3, 4, 5] as const).map(kept);
+    expect(all).toEqual([...all].sort((a, b) => a - b));
+    expect(all[4]).toBeGreaterThan(all[0]);
+  });
+
+  it('sees less of who comes for it the surer he is of himself', () => {
+    const kept = (confidence: Level) => {
+      const units = [...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => u(`a${i}`, US, 6, i)), ...[0, 1, 2, 3, 4].map((i) => u(`b${i}`, THEM, 5 - (i % 2), 8 + Math.floor(i / 2)))];
+      return Object.values(design(field(open(24, 16), units, { turnLimit: 16, objectives: [goal('hill', 22, 3), goal('camp', 3, 7, US)], ...led({ sees: 5, confidence }) })).tasks).filter((t) => t.as === 'keep').length;
+    };
+    expect(kept(5)).toBeLessThan(kept(1));
+  });
+
+  it('brings more of them back with a reserve, and nobody from the attack without need', () => {
+    const kept = (reserve: Level, y: number) => {
+      const units = [...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => u(`a${i}`, US, 6, i)), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => u(`b${i}`, THEM, y > 20 ? 23 : 5 - (i % 2), y > 20 ? i : y + Math.floor(i / 2)))];
+      return Object.values(design(field(open(24, 16), units, { turnLimit: 16, objectives: [goal('hill', 22, 3), goal('camp', 3, 7, US)], ...led({ reserve }) })).tasks).filter((t) => t.as === 'keep').length;
+    };
+    expect(kept(5, 8)).toBeGreaterThan(kept(1, 8));
+    expect(kept(5, 99)).toBe(0);
+  });
+
   it('counts as danger to such a place whoever gets there before the attackers are back, and nobody else', () => {
     // he is almost three turns from the camp, and they are about three turns from it, or one
-    const kept = (x: number, chief?: string) => {
+    const kept = (x: number, odds?: Level) => {
       const units = [...[0, 1, 2, 3, 4, 5].map((i) => u(`a${i}`, US, x, i)), u('raider', THEM, 3, 14)];
-      const d = design(field(open(24, 16), units, { turnLimit: 16, objectives: [goal('hill', 22, 3), goal('camp', 3, 3, US)], ...(chief ? { chief: { [US]: chief } } : {}) }));
+      const d = design(field(open(24, 16), units, { turnLimit: 16, objectives: [goal('hill', 22, 3), goal('camp', 3, 3, US)], ...(odds ? led({ odds, sees: 5 }) : {}) }));
       return Object.values(d.tasks).filter((t) => t.as === 'keep').length;
     };
     expect(kept(14)).toBe(2); // one against one is not enough
     expect(kept(6)).toBe(0);
     // and a bold general thinks it is
-    const [bold, careful] = [TRAITS.odds.levels[0], TRAITS.odds.levels[4]].map((odds) => Object.keys(MANNERS).find((id) => mannerFor(id).odds === odds && !mannerFor(id).confidence)!);
-    expect([kept(14, bold), kept(14, careful)]).toEqual([1, 2]);
+    expect([kept(14, 1), kept(14, 5)]).toEqual([1, 2]);
   });
 
   it('goes for all its places at once when it has to have them all, and is too small for a strategy', () => {
@@ -309,18 +338,85 @@ describe('An army within the reach of the enemy', () => {
     expect(caught(army(10, []), US, force(army(10, [])))).toBe(false);
   });
   it('does not wait for the rest of it, which would only give the enemy the first blow', () => {
-    expect(design(army(10)).go).toBe(true);
-    expect(design(army(16)).go).toBe(false);
+    // (with the best timing, for others may see it a turn late, and with nobody called back to the camp)
+    const sharp = (far: number) => {
+      const s = army(far);
+      Object.assign(s.scenario, led({ timing: 5, odds: 5, patience: 5, sees: 1 }));
+      return s;
+    };
+    expect(design(sharp(10)).go).toBe(true);
+    expect(design(sharp(16)).go).toBe(false);
+  });
+});
+
+describe('The moment to strike', () => {
+  /** Six stand before two of the enemy, whose other four are far behind, and want more men than they have for the whole of them. */
+  const split = (timing: Level, turn = 1) => {
+    const s = battle(24, [...[1, 2, 3, 4, 5, 6].map((y) => u(`a${y}`, US, 9, y)), ...[3, 4].map((y) => guard(`g${y}`, 13, y)), ...[2, 3, 4, 5].map((y) => guard(`h${y}`, 21, y))], { objectives: [goal('hill', 21, 3)], ...led({ timing }) });
+    s.turn = turn;
+    return s;
+  };
+  const force = (s: GameState) => s.units.filter((v) => v.side === US);
+  const often = (timing: Level, asks: (s: GameState) => boolean) => Array.from({ length: 60 }, (_, i) => asks(split(timing, 1 + i))).filter(Boolean).length;
+
+  it('is when a part of the enemy can be beaten before the others help it, and goes unseen with no timing', () => {
+    expect(often(5, (s) => isMoment(s, US, force(s)))).toBe(60);
+    expect(often(1, (s) => isMoment(s, US, force(s)))).toBe(0);
+    const some = often(3, (s) => isMoment(s, US, force(s)));
+    expect(some).toBeGreaterThan(0);
+    expect(some).toBeLessThan(60);
+  });
+
+  it('is not when they all stand together', () => {
+    const s = split(5);
+    for (const e of s.units) if (e.id.startsWith('h')) e.x = 14;
+    for (const e of force(s)) e.hp = 60;
+    expect(isMoment(s, US, force(s))).toBe(false);
+  });
+
+  it('is missed by a turn or more the poorer his timing, and never with the best', () => {
+    const [good, fair, poor] = ([5, 3, 1] as const).map((t) => often(t, (s) => late(s, US)));
+    expect(good).toBe(0);
+    expect(fair).toBeGreaterThan(0);
+    expect(poor).toBeGreaterThan(fair);
+  });
+
+  it('is nothing to a general nobody has rated: he goes when his plan says so', () => {
+    const s = split(3);
+    delete s.scenario.manners;
+    expect([isMoment(s, US, force(s)), late(s, US)]).toEqual([false, false]);
+  });
+});
+
+describe('An attack that goes badly', () => {
+  /** Seven have gone in against six on the hill, and since then have lost this share, the enemy nothing. */
+  const fight = (losses: Level, lost: number, turn = 5) => {
+    const s = battle(24, [...[0, 1, 2, 3, 4, 5, 6].map((y) => u(`a${y}`, US, 9, y)), ...[1, 2, 3, 4, 5, 6].map((y) => guard(`g${y}`, 14, y))], { objectives: [goal('hill', 14, 3)], ...led({ losses, timing: 1 }) });
+    s.turn = turn;
+    for (const v of s.units) if (v.side === US) v.hp = 100 * (1 - lost);
+    s.designs = { [US]: { turn: turn - 1, plan: 'take', main: 'hill', go: true, since: 1, sent: 700, began: [700, 600], tasks: {} } };
+    return design(s);
+  };
+
+  it('is called off for some turns, the sooner the less stubborn he is, and never by the most stubborn', () => {
+    expect(fight(1, 0.5)).toMatchObject({ go: false, off: 5 + FAILED.rest });
+    expect(fight(1, 0.5).strategy).toBeUndefined();
+    expect(fight(5, 0.5)).toMatchObject({ go: true });
+    expect(fight(5, 0.5).off).toBeUndefined();
+  });
+
+  it('goes on in the last turns', () => {
+    expect(fight(1, 0.5, 15).go).toBe(true);
   });
 });
 
 describe('How a general leads', () => {
   it('sets whether the army waits: one who wants more men for it waits where another goes in', () => {
-    const led = (chief: string) => {
-      const s = battle(24, [u('a', US, 8, 2), { ...u('b', US, 8, 4), hp: 70 }, u('c', US, 0, 3), guard('g1', 14, 3)], { objectives: [goal('hill', 14, 3)], chief: { [US]: chief } });
+    const goes = (odds: Level) => {
+      const s = battle(24, [u('a', US, 8, 2), { ...u('b', US, 8, 4), hp: 70 }, u('c', US, 0, 3), guard('g1', 14, 3)], { objectives: [goal('hill', 14, 3)], ...led({ odds, timing: 5 }) });
       return design(s).go;
     };
-    expect([led('hood'), led('mcclellan')]).toEqual([true, false]);
+    expect([goes(1), goes(5)]).toEqual([true, false]);
   });
 
   it('is the usual way without a name, and every battle that names one names somebody in it who has a way of his own', () => {
@@ -394,8 +490,8 @@ describe('What a commander is like', () => {
     if (bold) expect(led(bold, [...many(), ...[4, 5, 6, 7, 8].map((y) => u(`g${y}`, THEM, 20, y))]).way.strays).toBe(0);
   });
 
-  it('is told in STRATEGIES.md, by the names on the pages', () => {
-    const text = readFileSync('STRATEGIES.md', 'utf8').split('## What a commander is like')[1].split('\n## ')[0];
+  it('is told in TRAITS.md, by the names on the pages', () => {
+    const text = readFileSync('TRAITS.md', 'utf8');
     for (const t of TRAIT_IDS) expect(text, t).toContain(`| ${TRAITS[t].name} | ${TRAITS[t].levels.join(', ')} |`);
   });
 });

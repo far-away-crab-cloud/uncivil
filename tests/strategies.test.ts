@@ -239,15 +239,19 @@ describe('Breaking through the middle', () => {
 });
 
 describe('A general who is sure of himself', () => {
-  const sure = (id: string | undefined, more: UnitSpec[] = []) =>
-    battle([...foot(3), ...riders(5, 11), ...more, u('lone', THEM, 9, 12, RIDER), guard('last', 20, 6)], id ? { chief: { [US]: id } } : {});
+  const sure = (id: string | undefined, more: UnitSpec[] = [], x = 12) =>
+    battle([...foot(3), ...riders(5, 11), ...more, u('lone', THEM, x, 12, RIDER), guard('last', 20, 6)], id ? { chief: { [US]: id } } : {});
   const chasers = (s: GameState) => Object.values(design(s).tasks).filter((t) => t.as === 'strike' && t.place === 'lone').length;
   const known = Object.keys(MANNERS).find((id) => MANNERS[id].confidence >= 4);
 
   it.runIf(known)('asks for lower odds the more he outnumbers the enemy, and rides after a bait', () => {
     expect(mannerOf(sure(known), US).odds).toBeLessThan(USUAL.odds);
-    expect(chasers(sure(known))).toBeGreaterThanOrEqual(LURE.pack);
+    expect(chasers(sure(known))).toBeGreaterThan(0);
     expect(chasers(sure(undefined))).toBe(0);
+  });
+
+  it('is not the only one to go after riders whom his own can attack at once, and beat', () => {
+    expect(chasers(sure(undefined, [], 9))).toBeGreaterThan(0);
   });
 });
 

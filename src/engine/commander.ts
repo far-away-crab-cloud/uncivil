@@ -21,7 +21,7 @@ import { mannerIn, TRAITS, USUAL, type Way } from './manner';
 import { CAPTURE_HELP, isUnready, isVital, comingArrivals, coverClose, dugIn, fights, hasFallen, holdsAll, isBoat, key, manhattan, previewArrival } from './rules';
 import { otherSide } from './sides';
 import { giveWay } from './tenacity';
-import { guess } from './hunch';
+import { atHome, guess, reckons, roll, WARY } from './hunch';
 import { learn, NO_STRATEGY, pickStrategy, STAY_BEHIND, STRATEGIES } from './strategies';
 import { strikes } from './targets';
 import type { AIOrder, Design, GameState, Objective, Point, Side, Task, Unit, UnitType } from './types';
@@ -60,20 +60,24 @@ export function preciousWay(state: GameState, side: Side): { strays: number; min
 }
 
 /** Riders who have come away from their army, how far, and how far ours go after them. */
-export const LURE = { apart: 3, reach: 8, pack: 2 };
+export const LURE = { apart: 3, reach: 8, pack: 2, easy: 1.2 };
 
-/** One who is sure of himself sends riders after those who ride off to draw them, and has fewer where he needs them. */
-function chase(state: GameState, side: Side, design: Design): void {
-  const { confidence } = mannerOf(state, side);
-  if (!confidence) return;
+/**
+ * Riders of the enemy who have come away from their army. Every general sends his own after one whom they can attack this turn and are strong enough to beat.
+ * One who is too sure of himself also sends them after those who only ride off to draw them, whether they can be caught and beaten or not, and has fewer where he needs them.
+ */
+function chase(state: GameState, side: Side, staff: Staff, design: Design): void {
+  const { confidence, odds } = mannerOf(state, side);
   const foes = state.units.filter((e) => e.side !== side && inLine(e));
   const off = foes.filter((e) => can(e.type, 'rides') && !foes.some((f) => !can(f.type, 'rides') && manhattan(f, e) <= LURE.apart));
   const sent = new Set<Unit>();
   for (const e of off.sort((a, b) => (a.id < b.id ? -1 : 1))) {
-    const after = state.units
+    const near = state.units
       .filter((u) => u.side === side && inLine(u) && can(u.type, 'rides') && !sent.has(u) && ['take', 'flank'].includes(design.tasks[u.id]?.as ?? '') && manhattan(u, e) <= LURE.reach && !foes.some((f) => manhattan(f, u) <= 1))
-      .sort((a, b) => manhattan(a, e) - manhattan(b, e) || (a.id < b.id ? -1 : 1))
-      .slice(0, Math.round(LURE.pack * confidence * more(state, side)));
+      .sort((a, b) => manhattan(a, e) - manhattan(b, e) || (a.id < b.id ? -1 : 1));
+    const at = near.filter((u) => (staff.field(u.type, [e]).get(key(u.x, u.y)) ?? Infinity) - 1 <= UNIT_STATS[u.type].move).slice(0, LURE.pack);
+    const easy = at.length > 0 && sum(at) >= strengthOf(e) * (LURE.easy * odds) / USUAL.odds;
+    const after = easy ? at : near.slice(0, Math.round(LURE.pack * confidence * more(state, side)));
     for (const u of after) {
       design.tasks[u.id] = { place: e.id, as: 'strike' };
       sent.add(u);
@@ -434,7 +438,7 @@ function draw(now: GameState, side: Side, staff: Staff): Design {
   const his = state.scenario.oneStrategy?.[side] && !state.asOrdered && (state.scenario.opening?.[side] ?? first);
   if (his && his !== NO_STRATEGY && !design.strategy) design.strategy = { id: his, go: false, since: state.turn, idle: true };
   answer(state, side, staff, design);
-  if (design.plan === 'take' && !state.asOrdered) chase(state, side, design);
+  if (design.plan === 'take' && !state.asOrdered) chase(state, side, staff, design);
   if (design.plan === 'keep' && !state.scenario.walls && !state.asOrdered) closeGap(state, side, design);
   if (design.plan !== 'leave' && design.plan !== 'siege' && !state.asOrdered) {
     breakOut(state, side, design);
@@ -450,6 +454,33 @@ const OFF_GUARD = 0.25;
 const offGuard = (state: GameState, side: Side): boolean => {
   const line = state.units.filter((e) => e.side !== side && inLine(e));
   return line.length > 0 && sum(line.filter((e) => isUnready(state, e))) >= sum(line) * OFF_GUARD;
+};
+
+/** The right moment to strike: how many times as strong as the enemies there he wants those to be who can be upon them at once; how near to them others stand who would help them; and what one counts for who is not ready. */
+export const MOMENT = { odds: 0.8, help: 2, unready: 0.5, least: 0.3 };
+
+/**
+ * Whether now is the moment: enough of the attackers can be upon a part of the enemy's army at once to beat it, with everybody who stands near enough to help.
+ * So it comes when he is split up, when he is worn, and when he is not ready. Each turn his timing is the chance that he sees it: one with none never does.
+ */
+export const isMoment = (state: GameState, side: Side, force: Unit[]): boolean => {
+  const { timing } = mannerIn(state.scenario, side);
+  if (state.asOrdered || !force.length || roll(state, side, 'moment') >= timing) return false;
+  const foes = state.units.filter((e) => e.side !== side && inLine(e));
+  const upon = (u: Unit, e: Unit) => manhattan(u, e) <= UNIT_STATS[u.type].move + UNIT_STATS[u.type].maxRange;
+  const hit = foes.filter((e) => force.some((u) => upon(u, e)));
+  const ours = sum(force.filter((u) => hit.some((e) => upon(u, e))));
+  if (!hit.length || ours < sum(force) * MOMENT.least) return false;
+  const theirs = foes.filter((e) => hit.some((f) => manhattan(e, f) <= MOMENT.help)).reduce((n, e) => n + strengthOf(e) * (1 + COVER * coverClose(state, e.x, e.y)) * (isUnready(state, e) ? MOMENT.unready : 1), 0);
+  return ours >= theirs * MOMENT.odds;
+};
+
+/** The chance that one with no timing goes in on a turn on which the time for it has come, and not a turn or more later. With the best he always does. */
+export const SLOW = { least: 0.1 };
+/** Whether he still waits although the time has come: one with poor timing sees it late. One whom nobody has rated never does. */
+export const late = (state: GameState, side: Side): boolean => {
+  const way = mannerIn(state.scenario, side);
+  return way !== USUAL && roll(state, side, 'go') >= SLOW.least + (1 - SLOW.least) * way.timing;
 };
 
 /** What share of the attackers the enemy can hit where they stand, before there is nothing left to assemble for. */
@@ -470,6 +501,17 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
   withAll(design, go, called, (d, units) => takeWith(state, side, staff, d, units));
   noteJoined(design, go, called, staff);
 }
+
+/**
+ * When a general calls an attack off. Either his army has lost a bigger share since it began than the enemy's: by his stubbornness less `worse`. Or those left
+ * in it are fewer than `of`, less his stubbornness, of those he wants for it, also because he has sent some of them home. Then nobody goes in for `rest` turns.
+ */
+export const FAILED = { worse: 0.2, of: 1.3, rest: 2 };
+
+/** A general with a reserve sends back more than he needs to hold a place of his own: this times the share of his army that it is. */
+export const SAFE = 2;
+/** How many of so many units his reserve is. */
+export const reserveOf = (n: number, share: number): number => Math.round(n * share);
 
 function takeWith(state: GameState, side: Side, staff: Staff, design: Design, units: Unit[]): void {
   const before = state.designs?.[side]?.plan === 'keep' ? undefined : state.designs?.[side];
@@ -503,16 +545,20 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
     const ways = free.filter(inLine).map((u) => turnsTo(u, o)).sort((a, b) => a - b);
     return Math.min(TOO_FAR, Math.max(NEXT, ways[Math.floor(ways.length / 2)] ?? 0));
   };
-  let spare = Math.floor(free.length / 3);
+  // (whom he holds in reserve comes on top of those his judgment sends)
+  let spare = Math.floor(free.length * atHome(state, side)) + reserveOf(free.length, manner.reserve);
   for (const o of state.objectives) {
     if (!(o.owner === side && o.capturedBy !== side) && !(o.capturedBy === side && hasFallen(state, o))) continue;
     const within = backAt(o);
-    const coming = state.units.filter((e) => e.side !== side && inLine(e) && turnsTo(e, o) <= within);
-    let short = ((OVERMATCH * manner.odds) / USUAL.odds) * sum(coming) - sum(state.units.filter((u) => u.side === side && inLine(u) && !free.includes(u) && turnsTo(u, o) <= 1));
+    const those = state.units.filter((e) => e.side !== side && inLine(e) && turnsTo(e, o) <= within).map((e) => ({ t: turnsTo(e, o), n: strengthOf(e) * reckons(state, side, e, o.id, turnsTo(e, o), design.hunch) })).filter((x) => x.n > 0);
+    const coming = those.reduce((n, x) => n + x.n, 0);
+    const first = Math.min(Infinity, ...those.map((x) => x.t));
+    let short = ((OVERMATCH * manner.odds) / USUAL.odds) * (1 + SAFE * manner.reserve) * coming - sum(state.units.filter((u) => u.side === side && inLine(u) && !free.includes(u) && turnsTo(u, o) <= 1));
     // riders last: they are worth more in the attack
-    for (const { u } of nearest(o, 3).sort((a, b) => Number(can(a.u.type, 'rides')) - Number(can(b.u.type, 'rides')))) {
+    for (const { u, t } of nearest(o, 3).sort((a, b) => Number(can(a.u.type, 'rides')) - Number(can(b.u.type, 'rides')))) {
       if (short <= 0 || spare <= 0) break;
       if (before?.tasks[u.id]?.as === 'flank') continue; // who has a part in a strategy keeps it
+      if (t + WARY.late < first) continue; // he would still be there in time if he left next turn
       give(u, { place: o.id, as: 'keep' });
       short -= strengthOf(u);
       spare--;
@@ -579,7 +625,9 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
   const up = sum(force.filter((x) => x.t <= force[0].t + 1).map((x) => x.u));
   const going = before?.main === design.main && before.go;
   const last = left <= Math.ceil(force[Math.floor(force.length / 2)]?.t ?? 0) + 3;
-  const drawnOff = going && !last && strong < (1 - manner.losses) * before.sent;
+  const both = [true, false].map((mine) => sum(state.units.filter((u) => (u.side === side) === mine && inLine(u)))) as [number, number];
+  const lost = (k: 0 | 1) => (before?.began ? 1 - both[k] / Math.max(1, before.began[k]) : 0);
+  const drawnOff = going && !last && manner.losses < 1 && (lost(0) - lost(1) > manner.losses - FAILED.worse || strong < main.need * (FAILED.of - manner.losses));
   // it counts the turns from when the first of them are up
   design.since = before?.main === design.main && !drawnOff && before.near ? before.since : state.turn;
   design.near = force.length > 0 && force[0].t <= 2;
@@ -590,16 +638,20 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
   const helped = strong < main.need && waited < Math.min(patience + HELP, Math.floor(left / 4)) && strong + sum(ours.filter((c) => c.turns <= HELP && c.turns + turnsTo(c.u, main.o) <= front + HELP + 1).map((c) => c.u)) >= main.need;
   const hurry = design.near && up >= holdersOf(state, side, main.o, turnsTo) && theirs.some((c) => c.turns + turnsTo(c.u, main.o) <= patience + 1);
   const now = offGuard(state, side);
-  design.go = last || now || caught(state, side, force.map((x) => x.u)) || (going && !drawnOff) || !main.need || hurry || up >= (helped ? main.need : Math.min(main.need, strong * 0.8)) || (!drawnOff && !helped && design.near && waited >= patience);
+  design.go = last || now || isMoment(state, side, force.map((x) => x.u)) || caught(state, side, force.map((x) => x.u)) || (going && !drawnOff) || !main.need || hurry || up >= (helped ? main.need : Math.min(main.need, strong * 0.8)) || (!drawnOff && !helped && design.near && waited >= patience);
+  if (design.go && !going && !last && late(state, side)) design.go = false;
   design.sent = going && !drawnOff ? Math.max(before.sent, strong) : strong;
+  const off = drawnOff ? state.turn + FAILED.rest : before?.main === design.main ? before.off : undefined;
+  const rests = !last && off !== undefined && off > state.turn;
+  if (rests) {
+    design.off = off;
+    design.go = false;
+  }
+  if (design.go) design.began = going && !drawnOff ? before.began : both;
   // (a side that has to have them all has one attack on all of them, and its plan is for everybody in it)
   const needsAll = !state.asOrdered && state.scenario.needsAll?.includes(side);
   const inIt = needsAll ? units.filter((u) => design.tasks[u.id]?.as === 'take').map((u) => ({ u, t: turnsTo(u, main.o) })).sort((a, b) => a.t - b.t || (a.u.id < b.u.id ? -1 : 1)) : force;
-  // whom he keeps back: those who are farthest behind, but nobody with a part in what has begun
-  const back = manner.reserve && !last && strong > design.sent * 0.75 ? force.map((x) => x.u).filter((u) => !before?.strategy?.who?.includes(u.id)) : [];
-  const kept = back.slice(back.length - Math.min(back.length, Math.floor(force.length * manner.reserve)));
-  const picked = pickStrategy(state, side, design, main.o, inIt.map((x) => x.u), false, last || now, kept);
-  if (!picked?.spares) for (const u of kept) design.tasks[u.id].as = 'reserve';
+  if (!rests) pickStrategy(state, side, design, main.o, inIt.map((x) => x.u), false, last || now);
 }
 
 /** How much more a commander wants whoever stands on a place he has to take hit than anybody else: that man is in the best cover, and would be left for last. */

@@ -2,6 +2,17 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.98.0
+
+- **What a commander is like matters more.** Each trait was tried in the arena, the same general with it high and low, and four of them now decide games.
+- **Judgment:** he sees sooner who is coming for his objectives, sends back as many as it takes, and only when they would be too late a turn later. A general with poor judgment sends too few, or sends them after somebody who only passes by.
+- **Timing:** he sees when a part of the enemy's army can be beaten before the rest can help it, and goes in on that turn. With poor timing he goes in a turn or more too late.
+- **Reserve:** he has more men to send back when his own objectives are in danger, and nobody stands idle behind the attack any more.
+- **An attack that fails is called off** for two turns, when it costs far more than it gains or too few are left in it. How soon goes by his Stubbornness, and the most stubborn never do.
+- **Overconfidence:** he sees less of what the enemy is up to, and sends too few back.
+- **Every general goes after cavalry that has come too close to his own,** if his can beat it.
+- **Whose army, in the arena.** Pick the army of any people in the game, and its units are put in. Any line can still be changed, so Alexander can have Union guns.
+
 ## 2.97.5
 
 - **War galleys attack at the corners too.** They reach all eight tiles around them, hand to hand, and answer an attack from any of these.

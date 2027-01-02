@@ -1,12 +1,10 @@
 // Those who wait for their turn, those kept back, and an army that needs every place: who counts when a general looks for a strategy (src/engine/commander.ts).
 import { describe, expect, it } from 'vitest';
 import { nextAIAction } from '../src/engine/ai';
-import { CALL_IN, mannerOf } from '../src/engine/commander';
+import { CALL_IN } from '../src/engine/commander';
 import { FOOT, kindsThat } from '../src/engine/kinds';
-import { mannerFor } from '../src/engine/manner';
 import { otherSide, SIDES } from '../src/engine/sides';
 import type { AIOrder, GameState, Scenario, Side, UnitSpec } from '../src/engine/types';
-import { MANNERS } from '@setting/scenario/manners';
 import { ROSTER_ORDER } from '@setting/units';
 import { field, parts, u } from './field';
 
@@ -80,17 +78,5 @@ describe('Who counts for a strategy', () => {
     const units = [...[0, 1, 2, 3, 4].map((i) => u(`f${i}`, US, 3, i, FOOT)), ...[0, 1, 2].map((i) => u(`r${i}`, US, 11 - i, 12, RIDER)), ...[0, 1, 2, 3, 4].map((i) => guard(`g${i}`, 11, i)), guard('miller', 16, 12)];
     const d = design(battle(units, { objectives: places, needsAll: [US] }));
     expect(d.strategy).toBeDefined();
-  });
-
-  it('is the army without those a general keeps back, and they stay out of it', () => {
-    const chief = Object.keys(MANNERS).find((id) => mannerFor(id).reserve >= 0.2)!;
-    const s = battle([...Array.from({ length: 9 }, (_, i) => u(`f${i}`, US, 13 - (i % 2), 2 + i, FOOT)), guard('last', 20, 6), guard('g0', 19, 5), guard('g1', 19, 7), guard('g2', 19, 6)], { chief: { [US]: chief } });
-    const kept = Math.floor(9 * mannerOf(s, US).reserve);
-    expect(kept).toBeGreaterThan(0);
-    const d = design(s);
-    expect(d.strategy?.id).toBe('converge');
-    const parts = Object.keys(d.strategy!.tasks!);
-    expect(parts).toHaveLength(9 - kept);
-    for (const [id, t] of Object.entries(d.tasks)) if (!parts.includes(id)) expect(t.as, id).toBe('reserve');
   });
 });

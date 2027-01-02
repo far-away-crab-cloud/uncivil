@@ -6,7 +6,7 @@
 
 import { actsOn, sway } from './hunch';
 import { seesThrough } from './belief';
-import { AROUND, caught, comingFor, inLine, mannerOf, sum, toldToGo } from './commander';
+import { AROUND, caught, comingFor, inLine, isMoment, late, mannerOf, sum, toldToGo } from './commander';
 import { TERRAIN, UNIT_STATS } from './data';
 import { slowsSome } from './ground';
 import { worthOf } from './veterans';
@@ -69,8 +69,6 @@ interface Strategy {
   early?: 'start' | 'moment';
   /** Whether it goes ahead of all the others, even of one that has begun. */
   first?: boolean;
-  /** Whether it keeps some out of the fight itself: they are the reserve then, for a general who holds one back. */
-  spares?: boolean;
   /** Whether those it sends to a spot of their own fight whoever comes at them, and do not only stand there. */
   fights?: boolean;
   /** Whether its end is no failure: it has done what it is for. */
@@ -104,8 +102,6 @@ const wedgeOf = (state: GameState, force: Unit[]): Unit[] => {
 };
 const onFoot = (list: Unit[]) => list.filter((u) => !can(u.type, 'rides') && !can(u.type, 'horses'));
 
-/** Whether this side's general keeps some of these back himself (commander.ts, `reserve`): then he has his reserve already. */
-const holdsBack = (state: GameState, side: Side, force: Unit[]): boolean => Math.floor(force.length * mannerOf(state, side).reserve) > 0;
 
 /** Pin and flank, in numbers. */
 export const FLANK = {
@@ -2037,8 +2033,8 @@ export const STRATEGIES: Strategy[] = [
     id: 'reserve',
     name: 'reserve strike',
     plan: 'take',
-    // a general with a way of his own to keep a reserve does it that way, and whoever needs every man at the front keeps none
-    fits: ({ state, side, force, foes, has, who }) => (holdsBack(state, side, force) ? 0 : has === 'reserve' ? (force.some((u) => who?.includes(u.id)) ? 0.4 : 0) : force.length >= RESERVE.army && sum(force) * (1 - 1 / RESERVE.share) >= sum(foes) ? 0.4 : 0),
+    // whoever needs every man at the front keeps none
+    fits: ({ force, foes, has, who }) => (has === 'reserve' ? (force.some((u) => who?.includes(u.id)) ? 0.4 : 0) : force.length >= RESERVE.army && sum(force) * (1 - 1 / RESERVE.share) >= sum(foes) ? 0.4 : 0),
     begins: (look) => stretches(look).some((s) => isWorn(look, s)),
     // (fresh men are not thrown into a fight that is being lost)
     counts: (look) => stretches(look).length > 0 && sum(look.force) >= sum(look.foes) * RESERVE.odds * look.care,
@@ -2888,7 +2884,6 @@ export const STRATEGIES: Strategy[] = [
     plan: 'take',
     // (only the weakest hang back, and the others go in at once)
     quick: true,
-    spares: true,
     fits: (look) => {
       const { force, care, has } = look;
       const his = strongMiddle(look);
@@ -3357,12 +3352,9 @@ export const STRATEGIES: Strategy[] = [
 
 /** How many turns more than he waits for his army (Manner) a general waits for the moment of the second part. Then it begins anyway: better late than never. */
 export const LONGER = 1;
-/** And how many more for each turn of his patience, with the best timing: whoever has none misses his moment all the same. */
-export const FOR_THE_MOMENT = 1.5;
 /** How long this side's general waits for the trigger, and what comes on top of the usual never more than a quarter of the turns that are left. */
 function waits(state: GameState, side: Side): number {
-  const { patience, timing } = mannerOf(state, side);
-  return patience + LONGER + Math.min(Math.round(timing * patience * FOR_THE_MOMENT), Math.floor((state.scenario.turnLimit - state.turn) / 4));
+  return mannerOf(state, side).patience + LONGER;
 }
 
 /** More than anything can fit, for what he was told to do. */
@@ -3389,7 +3381,7 @@ export function fitting(think: () => void): Set<string> {
   return all;
 }
 
-export function pickStrategy(state: GameState, side: Side, design: Design, place: Point & { id: string }, force: Unit[], early = false, hurry = false, kept: Unit[] = []): Strategy | undefined {
+export function pickStrategy(state: GameState, side: Side, design: Design, place: Point & { id: string }, force: Unit[], early = false, hurry = false): Strategy | undefined {
   const was = state.designs?.[side];
   // (one for the attack means nothing to an army that keeps what it has, nor the other way around)
   const before = was?.plan === design.plan && (was.main ?? '') === place.id && !was.strategy?.idle ? was.strategy : undefined;
@@ -3402,17 +3394,16 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
   if (told && (held || only) && early && !told.early) return undefined;
   // what has begun is not given up for one that would only wait
   if (early && before?.go && !STRATEGIES.find((s) => s.id === before.id)?.early) return undefined;
-  // whom he keeps back has no part in a strategy, but for one that says itself who stays behind (`spares`)
-  const all = state.units.filter((u) => u.side === side && design.tasks[u.id]?.as === 'take' && !kept.includes(u));
+  const all = state.units.filter((u) => u.side === side && design.tasks[u.id]?.as === 'take');
   const foes = state.units.filter((e) => e.side !== side && inLine(e));
   const middle = (of: 'x' | 'y') => Math.round(foes.reduce((n, e) => n + e[of], 0) / Math.max(1, foes.length));
-  const look: Look = { state, side, place: design.plan === 'fight' ? { id: '', x: middle('x'), y: middle('y') } : place, force: force.filter((u) => !kept.includes(u)), all, foes, care: mannerOf(state, side).odds / USUAL.odds, in: design.go, thinks: actsOn(state, side, design.hunch), has: before?.id, who: before?.who, at: before?.at };
+  const look: Look = { state, side, place: design.plan === 'fight' ? { id: '', x: middle('x'), y: middle('y') } : place, force, all, foes, care: mannerOf(state, side).odds / USUAL.odds, in: design.go, thinks: actsOn(state, side, design.hunch), has: before?.id, who: before?.who, at: before?.at };
   // what he thinks the other side is up to counts for what fits at all, but not against what has begun
   // (who may have no other begins his again when it has run its course, if it can still be done)
   let again = false;
   const fitOf = (s: Strategy): number => {
     const mine = s.id === before?.id;
-    const his = { ...look, ...(s.spares ? { force, all: [...all, ...kept] } : {}), ...(s === told ? { told: true } : {}) };
+    const his = { ...look, ...(s === told ? { told: true } : {}) };
     if (s === told && held) return !s.able || s.able(his) ? TOLD : 0;
     const fit = s.fits(mine ? his : { ...his, who: undefined, at: undefined });
     if (s === told && only && fit <= 0 && (!s.able || s.able(his))) {
@@ -3427,13 +3418,14 @@ export function pickStrategy(state: GameState, side: Side, design: Design, place
     .sort((a, b) => Number(!!b.s.first) - Number(!!a.s.first) || b.fit - a.fit);
   if (!best) return undefined;
   if (best.s === told) look.told = true;
-  if (best.s.spares) Object.assign(look, { force, all: [...all, ...kept] });
   const same = best.s.id === before?.id && !again ? before : undefined;
   look.at = same ? same.at : best.s.spot?.(look);
   look.who = same ? same.who : best.s.picks?.(look);
   if (best.s.picks && !look.who?.length) return undefined;
   const since = same?.since && (same.go || best.s.counts(look)) ? same.since : state.turn;
-  const go = !!same?.go || (best.s.counts(look) && state.turn - since >= waits(state, side)) || best.s.begins(look) || (design.plan === 'take' && caught(state, side, force));
+  // (a trap, or what meets one of his, lives by its first phase: it waits for its own sign, however good the moment looks)
+  const ripe = !!same?.go || (best.s.counts(look) && state.turn - since >= waits(state, side)) || best.s.begins(look) || (design.plan === 'take' && (caught(state, side, force) || (!best.s.first && !best.s.trap && isMoment(state, side, force))));
+  const go = ripe && (!!same?.go || design.plan !== 'take' || only || !late(state, side));
   const shut = same?.go ? same.shut : best.s.shut?.(look);
   design.strategy = { id: best.s.id, since, go, ...(look.who ? { who: look.who } : {}), ...(shut ? { shut } : {}), ...(look.at ? { at: look.at } : {}) };
   design.strategy.tasks = Object.fromEntries((asMet(best.s.fights ? fightBack(look.foes, best.s.tasks(look, go)) : best.s.tasks(look, go))).map(([u, task]) => [u.id, task]));

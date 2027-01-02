@@ -10,7 +10,7 @@ import type { Scenario } from '../src/engine/types';
 import { TERRAIN } from '@setting/units';
 import { MANNERS } from '@setting/scenario/manners';
 import {
-  arenaBattle, arenaChiefs, defencesFor, choiceIn, tellAnew, kindsByEra, arenaGame, arenaKinds, type Army, FORMATIONS, HIGH, levelsOf, lineUp, newRun, nextGame, openingsOf, strategiesFor, place, PLAIN_CHIEFS, playHidden,
+  arenaBattle, arenaChiefs, asPeople, peopleIn, peoples, defencesFor, choiceIn, tellAnew, kindsByEra, arenaGame, arenaKinds, type Army, FORMATIONS, HIGH, levelsOf, lineUp, newRun, nextGame, openingsOf, strategiesFor, place, PLAIN_CHIEFS, playHidden,
   gamesOf, OWN_CHOICE, pairOf, readSetup, resultOf, scoreOf, seriesOf, tableOf, tableText, triesIn, type Setup, THE_FLAG, tidy, unitsOf, usualSetup, WIDE, withLevel,
 } from '../src/war/arena';
 import { arenaLink, askedArena } from '../src/arenaLink';
@@ -423,5 +423,45 @@ describe('when each army has taken the flag of the other', () => {
 
   it('is as it was in an older replay', () => {
     expect(fought(1, true).holds).toBe(SIDES[0]);
+  });
+});
+
+describe('whose army it is', () => {
+  const put = (id: string, i: 0 | 1 = 0, setup: Setup = usual): Setup => ({ ...setup, armies: setup.armies.map((a, n) => (n === i ? asPeople(a, id) : a)) as [Army, Army] });
+
+  it('is the first there is to begin with, and every army has three kinds that can fight here', () => {
+    expect(peopleIn(usual.armies[0])).toEqual({ name: peoples()[0].name, mixed: false });
+    for (const p of peoples()) {
+      expect(p.kinds.every((k) => arenaKinds().includes(k)), p.id).toBe(true);
+      expect(p.had.has(p.kinds[0]), p.id).toBe(true);
+    }
+    expect(new Set(peoples().map((p) => p.id)).size).toBe(peoples().length);
+  });
+
+  it('puts the kinds of another on the lines, as many of each as before', () => {
+    for (const p of peoples()) {
+      const army = put(p.id).armies[0];
+      expect(army.groups.map((g) => g.kind), p.id).toEqual(p.kinds);
+      expect(army.groups.map((g) => g.n)).toEqual(usual.armies[0].groups.map((g) => g.n));
+      const b = arenaBattle(put(p.id), 0);
+      for (const side of SIDES) expect(b.units.filter((w) => w.side === side), p.id).toHaveLength(8);
+    }
+  });
+
+  it('lets any line be changed after that, and says so', () => {
+    const last = peoples().at(-1)!;
+    const army = put(last.id).armies[0];
+    const own = arenaKinds().find((k) => !last.had.has(k));
+    if (!own) return;
+    const mixed = { ...army, groups: army.groups.map((g, i) => (i === 1 ? { ...g, kind: own } : g)) };
+    expect(peopleIn(mixed)).toEqual({ name: last.name, mixed: true });
+    const b = arenaBattle(withArmy(0, mixed), 0);
+    expect(b.units.filter((w) => w.side === SIDES[0] && w.type === own)).toHaveLength(3);
+  });
+
+  it('goes with the setup, also in a link, and a name nobody has is left out', () => {
+    const last = peoples().at(-1)!.id;
+    expect(readSetup(JSON.parse(JSON.stringify(put(last)))).armies[0].people).toBe(last);
+    expect(readSetup({ ...usual, armies: [{ ...usual.armies[0], people: 'nobody' }, usual.armies[1]] }).armies[0].people).toBeUndefined();
   });
 });

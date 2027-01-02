@@ -158,7 +158,7 @@ export const readsRight = (way: Way): number => (READS.least + READS.more * judg
 const surer = (way: Way): number => SURE.least + SURE.more * judges(way);
 
 /** A number from 0 to 1 that goes by the battle's own luck, without taking anything from it. */
-function roll(state: GameState, side: Side, sign: Sign): number {
+export function roll(state: GameState, side: Side, sign: Sign | 'moment' | 'go'): number {
   let h = (state.rngState ^ (state.turn * 0x9e3779b1)) | 0;
   for (const c of side + sign) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
@@ -173,6 +173,42 @@ export function wanted(state: GameState, side: Side): string | undefined {
     .map((o) => ({ id: o.id, far: foes.map((u) => Math.max(Math.abs(u.x - o.x), Math.abs(u.y - o.y))).filter((d) => d <= SIGNS.near) }))
     .filter(({ far }) => far.length >= SIGNS.there || far.includes(0))
     .sort((a, b) => Number(b.far.includes(0)) - Number(a.far.includes(0)) || b.far.length - a.far.length)[0]?.id;
+}
+
+/** What his judgment does for his objectives: how many turns off he notices an enemy unit, with none and what the best adds; and how much stronger than it is he takes one that comes, with none. */
+export const WARY = { least: 1, more: 4, panic: 0.75, home: 0.25, late: 1, vain: 0.6 };
+/** The share of his attackers he brings back to his objectives at the most: from `home` with no judgment to all of them with the best, if it takes that many. */
+export const atHome = (state: GameState, side: Side): number => WARY.home + (1 - WARY.home) * judges(mannerIn(state.scenario, side)) ** 3;
+
+/** Which of his objectives each enemy unit makes for: the one it has come nearest to since last turn. One that stood still makes for what it did before. */
+function headsOf(state: GameState, side: Side, last: Hunch | undefined): Record<string, string> {
+  const places = state.objectives.filter((o) => o.owner === side && o.capturedBy !== side);
+  const out: Record<string, string> = {};
+  for (const e of places.length ? seenBy(state, side) : []) {
+    const was = last?.stood[e.id];
+    const far = (o: Point, x: number, y: number) => Math.abs(x - o.x) + Math.abs(y - o.y);
+    // one that has only just come into sight: as far as he can tell, it is after the nearest
+    if (!was) {
+      out[e.id] = [...places].sort((a, b) => far(a, e.x, e.y) - far(b, e.x, e.y) || (a.id < b.id ? -1 : 1))[0].id;
+      continue;
+    }
+    const [to] = places.map((o) => ({ id: o.id, by: far(o, ...was) - far(o, e.x, e.y), left: far(o, e.x, e.y) })).sort((a, b) => b.by - a.by || a.left - b.left || (a.id < b.id ? -1 : 1));
+    if (to.by > 0) out[e.id] = to.id;
+    else if (e.x === was[0] && e.y === was[1] && last.heads?.[e.id]) out[e.id] = last.heads[e.id];
+  }
+  return out;
+}
+
+/**
+ * How much of an enemy unit's strength he reckons with at one of his objectives, which it could be at in so many turns. With good judgment he notices it early,
+ * and tells one that makes for the place from one that only could. With poor judgment he notices it late, counts everybody near, and is frightened of more than there is.
+ */
+export function reckons(state: GameState, side: Side, e: Unit, place: string, turns: number, hunch: Hunch | undefined): number {
+  const way = mannerIn(state.scenario, side);
+  const judgment = judges(way);
+  if (turns > WARY.least + WARY.more * judgment) return 0;
+  // (who is too sure of himself does not think that it will come to that)
+  return (hunch?.heads?.[e.id] === place || turns <= 1 ? 1 + WARY.panic * (1 - judgment) : 1 - judgment) * (1 - WARY.vain * way.confidence);
 }
 
 /** Who reads the signs: whether rightly, and how much surer he gets for each turn that he sees one. */
@@ -200,7 +236,7 @@ function think(state: GameState, side: Side, last: Hunch | undefined, reader: Re
   const at = wanted(state, side);
   // (he goes on reading the signs meanwhile, and that is what he thinks again once they are gone from there)
   const before = last?.id === 'place' ? { sure: 0, ...last.was, seen: last.seen, stood: last.stood } : last;
-  const read = readSigns(state, side, before, reader);
+  const read = { ...readSigns(state, side, before, reader), heads: headsOf(state, side, last) };
   return at ? { ...read, id: 'place', sign: undefined, sure: SURE.most, at, ...(read.id ? { was: { id: read.id, sign: read.sign, sure: read.sure } } : {}) } : read;
 }
 

@@ -1,6 +1,6 @@
 // What a commander is like: the same few traits for everybody, each from 1 to 5, and what each level is in the numbers the computer plays by.
-// The generals of a war have theirs in its scenario/manners.ts, and their pages on the People screen show the same levels. STRATEGIES.md,
-// What a commander is like, says what each one does.
+// The generals of a war have theirs in its scenario/manners.ts, and their pages on the People screen show the same levels. TRAITS.md,
+// says what each one does.
 
 import { MANNERS } from '@setting/scenario/manners';
 import type { Scenario, Side } from './types';
@@ -15,13 +15,13 @@ export interface Manner {
   patience: number;
   /** The share of those who went in that may be lost before the rest are drawn off to gather again. 1: they never are. */
   losses: number;
-  /** The share of them that is kept back until the others have lost a quarter, or time is short. */
+  /** What share of his army he can send back to defend on top of those his judgment sends. 0: none. */
   reserve: number;
   /** How sure he is of his own numbers: the more he outnumbers the enemy, the lower the odds he asks for, and the more of his riders go after whoever rides off to draw them. 0: not at all. */
   confidence: number;
   /** How well he sees through what is meant to deceive him (belief.ts), 0 to 1. 0: he takes everything for what it looks like. 1: he is never deceived. */
   sees: number;
-  /** How well he picks the moment to strike, 0 to 1: how much longer he waits for the chance he planned for, and, from GOOD_TIMING, whether he keeps to a breakthrough once his men are in it. */
+  /** How well he picks the moment to strike, 0 to 1: the chance that he sees it on a turn (`isMoment`), and goes in at once when the time has come (`late`). From GOOD_TIMING he also keeps to a breakthrough once his men are in it. */
   timing: number;
   /** What danger to the unit he fights with himself counts for when he goes in with a strike: 1 as for anybody, less for a brave one. */
   courage: number;
@@ -45,15 +45,15 @@ export interface TraitOf {
 
 /** Every trait there is, in the order the pages have them. */
 export const TRAITS: Record<keyof Manner, TraitOf> = {
-  sees: { name: 'Judgment', tip: 'How well he sees through tricks and traps. At 5 none deceives him.', levels: [0, 0.3, 0.6, 0.8, 1] },
-  timing: { name: 'Timing', tip: 'How well he waits for the right moment to strike, and then goes at once instead of waiting past it.', levels: [0, 0.25, 0.5, 0.75, 1] },
+  sees: { name: 'Judgment', tip: 'How well he sees through tricks and traps, and how soon he sees what the enemy is after and sends enough men back to hold it. At 5 no trick deceives him.', levels: [0, 0.3, 0.6, 0.8, 1] },
+  timing: { name: 'Timing', tip: 'How well he sees the right moment to strike, and how soon he acts on it. At 5 he goes in on that very turn, at 1 often a turn or more too late.', levels: [0, 0.25, 0.5, 0.75, 1] },
   courage: { name: 'Courage', tip: 'How much danger he accepts for himself when he leads an attack. It counts in battles where he has a unit of his own on the map.', levels: [2, 1.5, 1, 0.75, 0.5] },
   tenacity: { name: 'Tenacity', tip: 'How well he holds when the enemy gets close to him in person. At 1 he soon pulls back, and those beside him with him; at 5 he never does, unless losing his unit loses the battle: then he minds the danger less than others do. It counts in battles where he has a unit of his own on the map.', levels: [0.8, 1.2, 2, 3, Infinity] },
   odds: { name: 'Caution', tip: 'How much stronger than the enemy he wants to be before he attacks. At 1 he attacks an equal, at 5 he wants two to one.', levels: [1, 1.2, 1.5, 1.7, 2] },
   patience: { name: 'Patience', tip: 'How long he waits for all of his units to come up before he attacks.', levels: [0, 1, 2, 3, 4] },
   losses: { name: 'Stubbornness', tip: 'How much he sticks to his plan: how many losses he takes before he calls off an attack, and how much better another strategy has to look before he changes to it.', levels: [0.3, 0.4, 0.5, 0.7, 1] },
-  reserve: { name: 'Reserve', tip: 'How much he keeps in hand instead of staking everything at once: the part of his army that he holds back when he attacks. At 1 everybody goes in.', levels: [0, 0.1, 0.2, 0.25, 0.33] },
-  confidence: { name: 'Overconfidence', tip: 'How much he relies on having the bigger army. It makes him attack too soon, send cavalry after a decoy, and leave his post to fight in person.', levels: [0, 0.25, 0.5, 0.8, 1] },
+  reserve: { name: 'Reserve', tip: 'How many men he has in hand when something goes wrong: the part of his army that he can send back to defend his own objectives, on top of those his judgment sends. At 1 he has none.', levels: [0, 0.07, 0.13, 0.19, 0.25] },
+  confidence: { name: 'Overconfidence', tip: 'How much he relies on having the bigger army. It makes him attack too soon, send cavalry after a decoy, leave his post to fight in person, and think little of an enemy who comes for his objectives.', levels: [0, 0.25, 0.5, 0.8, 1] },
 };
 export const TRAIT_IDS = Object.keys(TRAITS) as (keyof Manner)[];
 

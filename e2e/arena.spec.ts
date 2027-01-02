@@ -22,6 +22,19 @@ test('games are set up, played without pictures and counted, and taken back agai
   await game.sees('No games yet');
 });
 
+test('two quick clicks on Reset put back the usual setup', async ({ game }) => {
+  await game.press('Play game');
+  await game.press('Arena');
+  await game.at('battle');
+  const turns = () => game.battle((b) => (b.arena.setup as unknown as { turns: number }).turns);
+  const usual = await turns();
+  await game.battle((b) => b.arenaSet({ ...b.arena.setup, turns: 10 }));
+  await expect.poll(turns).toBe(10);
+  await game.frames(4);
+  await game.battle((b) => { (b as unknown as { arenaReset(): void }).arenaReset(); (b as unknown as { arenaReset(): void }).arenaReset(); });
+  await expect.poll(turns).toBe(usual);
+});
+
 test('a battle can be paused and gone on with from every tab of the panel', async ({ game }) => {
   await game.press('Play game');
   await game.press('Arena');
