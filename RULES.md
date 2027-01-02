@@ -830,8 +830,8 @@ The units, the ground, the sieges, the commanders and the battles of the ancient
 | Heavy cavalry (HC) | 6 | 1 | yes | no | 7 | – |
 | Horsemen on foot (HoF) | 3 | 1 | yes | yes | 7 | – |
 | Light cavalry (LC) | 7 | 1 | yes | no | 5 | – |
-| Horse archers (HAr) | 7 | 1–2 | yes | no | 5 | – |
-| Javelineers (Jav) | 4 | 1–2 | yes | yes | 5 | – |
+| Horse archers (HAr) | 7 | 1–3 | yes | no | 5 | – |
+| Javelineers (Jav) | 4 | 1–3 | yes | yes | 5 | – |
 | Archers (Arc) | 4 | 1–3 | no | yes | 5 | – |
 | Scythed chariots (Cha) | 6 | 1 | yes | no | – | One charge |
 | Indian chariots (ICh) | 5 | 1–2 | yes | no | 5 | – |
