@@ -165,6 +165,24 @@ export function arenaChiefs(): Chief[] {
 }
 const nameOfChief = (id: string): string => arenaChiefs().find((c) => c.id === id)?.name ?? id;
 
+/** A name as a list by name has it, what he is known by first: "Grant, Ulysses S.". One that has no such part stays as it is. */
+export function listedAs(name: string): string {
+  const short = name.replace(/^The .* of /, '');
+  if (short !== name) return `${short}, ${name.slice(0, -short.length - 1)}`;
+  if (/ (of|the) | Bey$/.test(name)) return name;
+  const [, first, last] = /^(.*?) ((?:Van )?\S+)$/.exec(name) ?? [];
+  return last ? `${last}, ${first}` : name;
+}
+
+/** The commanders to pick from: by name, the plain ones first, or by how much they have of a trait, the most first. */
+export function chiefsBy(trait?: keyof Levels): { id: string; name: string; tag?: string }[] {
+  const plain = (id: string) => (id in PLAIN_CHIEFS ? 0 : 1);
+  const all = arenaChiefs().map(({ id, name }) => ({ id, name: listedAs(name), level: trait && ratedAs(id)[trait] }));
+  return all
+    .sort((a, b) => (trait ? b.level! - a.level! : plain(a.id) - plain(b.id)) || (plain(a.id) + plain(b.id) ? a.name.localeCompare(b.name) : 0))
+    .map(({ id, name, level }) => ({ id, name, ...(level ? { tag: `${level}` } : {}) }));
+}
+
 let kinds: { era: string; types: UnitType[] }[] | null = null;
 /** The kinds that can fight in the arena, those of each era together: whoever fights on land, but no heroes, no siege engines and nobody with other work to do. */
 export function kindsByEra(): { era: string; types: UnitType[] }[] {
@@ -435,6 +453,13 @@ export function triesIn(setup: Setup, game: number, [one, two] = seriesOf(setup)
   return [one?.[Math.floor(part / many) % one.length], two?.[part % many]];
 }
 
+const nth = (n: number): string => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
+/** Which one of its kind in its army it is, line by line. */
+const nthOf = (up: readonly { id: string; kind: UnitType }[], u: { id: string; kind: UnitType }): number => {
+  const at = ({ id }: { id: string }) => id.split('-').reduce((n, d) => n * 100 + Number(d), 0);
+  return up.filter((o) => o.kind === u.kind && at(o) <= at(u)).length;
+};
+
 /** The battle of this game. The first army is always the first side, so that it keeps its color and its flag. */
 export function arenaBattle(setup: Setup, game: number, told?: (string | undefined)[]): Scenario {
   const tries = triesIn(setup, game);
@@ -447,7 +472,7 @@ export function arenaBattle(setup: Setup, game: number, told?: (string | undefin
   if (names[0] === names[1]) names[1] += ' II';
   const blank = () => Object.fromEntries(SIDES.map((s) => [s, []])) as unknown as Scenario['briefing'];
   const ups = two.map((i) => lineUp(setup, i));
-  const units = two.flatMap((i) => ups[i].map((u): UnitSpec => ({ id: `${i}-${u.id}`, side: SIDES[i], type: u.kind, ...wears(u.kind, i, setup.armies[i].chief, unitsOf(setup, i).people, setup.mirror), x: x(i, u.x), y: u.y, hp: u.marked ? setup.armies[i === 0 ? 1 : 0].health : 100, name: `${names[i]} ${Number(u.id.split('-')[0]) + 1}.${Number(u.id.split('-')[1]) + 1}`, leader: '', ...(u.marked ? { order: { kind: 'hold', radius: 1 } } : {}) })));
+  const units = two.flatMap((i) => ups[i].map((u): UnitSpec => ({ id: `${i}-${u.id}`, side: SIDES[i], type: u.kind, ...wears(u.kind, i, setup.armies[i].chief, unitsOf(setup, i).people, setup.mirror), x: x(i, u.x), y: u.y, hp: u.marked ? setup.armies[i === 0 ? 1 : 0].health : 100, name: `${names[i]}'s ${nth(nthOf(ups[i], u))} ${UNIT_STATS[u.kind].label}`, leader: '', ...(u.marked ? { order: { kind: 'hold', radius: 1 } } : {}) })));
   const objectives = two.flatMap((i): Objective[] => {
     const { goal, points } = setup.armies[i === 0 ? 1 : 0];
     const of = { owner: SIDES[i], capturedBy: otherSide(SIDES[i]) };

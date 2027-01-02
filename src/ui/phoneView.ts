@@ -95,9 +95,11 @@ export interface PhoneHost {
   /** What the button that ends the turn says: it pauses a battle between two computers. */
   endLabel(): string;
   canGoBack(): boolean;
-  /** Whether the last order can be taken back. Undo asks first. */
+  /** Whether there is an order or an end of a turn to take back, and one taken back to put back. */
   canUndo(): boolean;
+  canRedo(): boolean;
   undo(): void;
+  redo(): void;
   /** What the unit can be told to do where it now stands, the likeliest first, while the player is choosing. */
   actions(): Deed[] | null;
   /** What a second tap on the target would do. */
@@ -1074,6 +1076,7 @@ export class PhoneView {
     const pace = hidden || replay ? null : host.pace();
     const back = !hidden && host.canGoBack();
     const undo = !hidden && !back && host.canUndo();
+    const redo = !hidden && !back && host.canRedo();
     const step = !hidden && host.canStep();
     const end = !hidden && !back && host.canEndTurn();
     const press = end && host.pressEnd();
@@ -1083,7 +1086,7 @@ export class PhoneView {
     const reach = step || end ? host.reach() : null;
     const ask = hidden || !this.hasStrip ? null : host.asks();
     const corps = !hidden && this.showGoals ? host.corps() : [];
-    const says = hidden ? 'hidden' : [corps.map((c) => `${c.name}${c.on}`).join(),threats?.on, reach?.on, !!orders, deeds?.map((d) => d.label), ask?.title, sure?.label, pace?.label, back, undo, step, end && host.endLabel(), press, left, replay && [replay.button, replay.speed], this.foot].join('|');
+    const says = hidden ? 'hidden' : [corps.map((c) => `${c.name}${c.on}`).join(),threats?.on, reach?.on, !!orders, deeds?.map((d) => d.label), ask?.title, sure?.label, pace?.label, back, undo, redo, step, end && host.endLabel(), press, left, replay && [replay.button, replay.speed], this.foot].join('|');
     if (says !== this.dockKey) {
       this.dockKey = says;
       this.putTipAway();
@@ -1179,7 +1182,8 @@ export class PhoneView {
             x -= GAP;
           }
           if (back) put(150, 'Back', () => host.back());
-          if (undo) put(150, 'Undo', () => host.undo());
+          if (redo) put(104, 'Redo', () => host.redo());
+          if (undo) put(104, 'Undo', () => host.undo());
           if (pace) put(250, pace.label, pace.go);
         }
         if (x < right) behind(x, y - GAP, false);

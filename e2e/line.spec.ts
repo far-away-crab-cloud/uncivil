@@ -46,7 +46,6 @@ test('engineers dig a line that is dragged over the map, turn after turn', async
   expect((await line(game, id))?.tiles).toHaveLength(3);
 
   await game.page.keyboard.press('u');
-  await game.press('Undo');
   await game.listen();
   expect(await ground(game, row)).toEqual([false, false, false]);
   expect(await line(game, id)).toBeUndefined();
@@ -72,7 +71,6 @@ test('a drag that goes back is a shorter line, and a click still digs in one pla
   await game.listen();
   expect((await line(game, id))?.tiles).toHaveLength(2);
   await game.page.keyboard.press('u');
-  await game.press('Undo');
   await game.listen();
   await game.clickTile(...row[0]);
   await game.clickTile(...row[0]);

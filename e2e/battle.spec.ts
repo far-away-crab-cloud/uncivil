@@ -27,11 +27,32 @@ test('a unit moves and attacks, and undo takes it all back', { tag: '@smoke' }, 
   expect((await game.unit(enemies[0].id))?.hp ?? 0).toBeLessThan(enemies[0].hp);
 
   await game.page.keyboard.press('u');
-  await game.press('Undo');
   await game.ready();
   expect(await game.unit(KERBER.id)).toMatchObject({ x: KERBER.from[0], y: KERBER.from[1], acted: false });
   const units = (s: string) => (JSON.parse(s) as { units: unknown }).units;
   expect(units(await game.battle((b) => JSON.stringify(b.snapshot!.state)))).toEqual(units(before));
+});
+
+test('Undo goes back over ended turns, and Redo forward again', async ({ game }) => {
+  await game.option('Skip dialog');
+  await game.fight(BATTLE);
+  await game.press('To battle');
+  await game.ready();
+  const now = () => game.battle((b) => ({ turn: b.state.turn, units: JSON.stringify((b.snapshot!.state as { units: unknown }).units), steps: (b as unknown as { recorder: { replay: { steps: unknown[] } } }).recorder.replay.steps.length }));
+  const first = await now();
+  await game.press('End Turn');
+  await game.press(/^End turn anyway/);
+  await expect.poll(() => game.battle((b) => b.state.turn), { timeout: 60_000 }).toBe(2);
+  await game.ready();
+  const second = await now();
+  await game.press('Undo');
+  expect(await now()).toEqual(first);
+  await game.press('Redo');
+  expect(await now()).toEqual(second);
+  await game.page.keyboard.press('u');
+  expect(await now()).toEqual(first);
+  await game.page.keyboard.press(',');
+  expect(await now()).toEqual(second);
 });
 
 test("a double-click on a unit shows all of its kind on its side, the enemy's too", async ({ game }) => {
@@ -82,7 +103,6 @@ test.describe('with Go to the next unit on, as it is for a player', () => {
 
     // and Undo selects the unit whose order was taken back
     await game.page.keyboard.press('u');
-    await game.press('Undo');
     await expect.poll(() => game.battle((b) => (b as unknown as Chosen).selected?.id ?? null), { timeout: 30_000 }).toBe(KERBER.id);
     expect(await game.battle((b) => (b as unknown as Chosen).mode)).toBe('selected');
     expect((await game.unit(KERBER.id))?.acted).toBe(false);

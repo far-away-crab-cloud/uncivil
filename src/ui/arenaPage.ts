@@ -9,11 +9,13 @@ import { STRATEGY_TIPS } from './strategyTips';
 import { arenaLink } from '../arenaLink';
 import { sideIn, SIDES } from '../engine/sides';
 import type { Scenario, UnitType } from '../engine/types';
-import { arenaChiefs, kindsByEra, peopleIn, peoples, type Army, FORMATIONS, gamesOf, type Goal, GOALS, GROUNDS, HEALTHS, isMoved, levelsOf, MOST_OF_A_KIND, nameOfTry, nextGame, POINTS, ratedAs, type Run, scoreOf, seriesOf, type Setup, tableOf, tableText, pairOf, type Tried, tidy, triesIn, unitsOf, withLevel, OWN_CHOICE, usesOf, usesText } from '../war/arena';
+import { arenaChiefs, chiefsBy, kindsByEra, peopleIn, peoples, type Army, FORMATIONS, gamesOf, type Goal, GOALS, GROUNDS, HEALTHS, isMoved, levelsOf, MOST_OF_A_KIND, nameOfTry, nextGame, POINTS, ratedAs, type Run, scoreOf, seriesOf, type Setup, tableOf, tableText, pairOf, type Tried, tidy, triesIn, unitsOf, withLevel, OWN_CHOICE, usesOf, usesText } from '../war/arena';
 import { changeOf, dayOf, type Kept, type Past, signed, tableFrom } from '../war/kept';
 import { peopleOf } from '../war/peoples';
 import { makeSideFlag } from './flags';
-import { dialogPanel, icon, makeButton, plaque } from './widgets';
+import { Finder } from './finder';
+import { search } from './search';
+import { dialogPanel, icon, makeButton, picture, plaque } from './widgets';
 import { GAME_H, GAME_W, INK, lettering, MAP_Y, PANEL_W, PANEL_X } from './theme';
 import { onPoint, touching } from './touch';
 
@@ -57,6 +59,9 @@ export interface Host {
 const TOP = MAP_Y + 64;
 /** How high a row is: lower where both armies are set up by themselves, which takes more of them. */
 const ROWS = { usual: 17, more: 15 };
+/** Where a page has to end, over the three buttons, and how close its lines can come together for that before they get smaller too. */
+const FOOT = GAME_H - 62;
+const CLOSEST = 13;
 const X = PANEL_X + 12;
 const W = PANEL_W - 24;
 const GAMES = [1, 2, 4, 10, 20, 50, 100, 200, 500, 1000];
@@ -133,6 +138,11 @@ export class ArenaPage {
   private page: Phaser.GameObjects.Container;
   private y = 0;
   private high = ROWS.usual;
+  /** How tall the words without a setting are, and how much closer together all lines come where there are too many. */
+  private tall = 15;
+  private closer = 0;
+  /** How many lines there are, with the others. */
+  private count = 0;
   /** The line whose help is up, by the name of its zone. */
   private told = '';
 
@@ -150,9 +160,16 @@ export class ArenaPage {
 
   /** Draws it all again, as after every game. Help that is up stays: on a line of this page until the pointer leaves it, and what a table over the map says is not this page's to close. */
   draw() {
-    this.page.removeAll(true);
-    this.y = TOP + 2;
-    this.fill();
+    this.page.setScale(1).setPosition(0, 0);
+    this.closer = 0;
+    this.write();
+    if (this.y > FOOT) {
+      this.closer = (this.y - FOOT) / this.count;
+      this.write();
+    }
+    // with even that too long, all of it is a little smaller
+    const k = Math.min(1, (FOOT - TOP) / (this.y - TOP));
+    this.page.setScale(k).setPosition((PANEL_X + PANEL_W / 2) * (1 - k), TOP * (1 - k));
     if (!this.told) return;
     const zone = this.page.getByName(this.told) as Phaser.GameObjects.Zone | null;
     if (!zone) return this.hush();
@@ -160,6 +177,15 @@ export class ArenaPage {
     this.scene.input.once('pointermove', (p: Phaser.Input.Pointer) => {
       if (zone.active && !zone.getBounds().contains(p.worldX, p.worldY)) this.hush();
     });
+  }
+
+  private write() {
+    this.page.removeAll(true);
+    this.y = TOP + 2;
+    this.count = 0;
+    this.high = Math.max(CLOSEST, ROWS.usual - this.closer);
+    this.tall = Math.max(CLOSEST, 15 - this.closer);
+    this.fill();
   }
 
   private hush() {
@@ -203,7 +229,7 @@ export class ArenaPage {
     const set = (part: Partial<Setup>) => this.host.change({ ...setup, ...part });
     const locked = run.going;
     const army = (i: 0 | 1, part: Partial<Army>) => set({ armies: setup.armies.map((a, n) => (n === i ? { ...a, ...part } : a)) as [Army, Army] });
-    this.high = setup.mirror ? ROWS.usual : ROWS.more;
+    this.high = Math.max(CLOSEST, (setup.mirror ? ROWS.usual : ROWS.more) - this.closer);
     const series = seriesOf(setup);
     for (const i of [0, 1] as const) {
       const mine = setup.armies[i];
@@ -311,7 +337,8 @@ export class ArenaPage {
   protected line(says: string, color = INK) {
     const t = this.scene.add.text(X + 4, this.y, says, { ...lettering(13), color });
     this.page.add(t.setScale(Math.min(1, (W - 8) / t.width)));
-    this.y += 15;
+    this.y += this.tall;
+    this.count++;
   }
 
   /** A zone that does something when it is clicked, and says what it is about when it is pointed at. */
@@ -354,6 +381,7 @@ export class ArenaPage {
       this.zone(X + W - 20, 20, `arena: ${label} >`, () => turn(1), this.words(X + W - 10, '>', 20, 0.5), help);
     } else this.zone(from, X + W - from, `arena: ${label} pick`, locked ? null : (go ?? null), mid, help);
     this.y += this.high;
+    this.count++;
   }
 
   /** A kind of unit and how many of them. */
@@ -369,6 +397,7 @@ export class ArenaPage {
       this.zone(split + 50, 24, `arena: more ${kind}`, () => more(1), this.words(split + 62, '+', 20, 0.5), help);
     } else this.zone(split + 30, 20, `arena: ${kind} count`, null, count, help);
     this.y += this.high;
+    this.count++;
   }
 
   protected tick(label: string, on: boolean, flip: () => void, help: string, locked: boolean, half?: 'left' | 'right') {
@@ -377,13 +406,28 @@ export class ArenaPage {
     const mark = icon(this.scene, on ? 'ticked' : 'box', x + w - 12, this.y + this.high / 2)?.setScale(0.6) ?? this.words(x + w - 4, on ? 'on' : 'off', 30, 1);
     this.page.add(mark);
     this.zone(x, w, `arena: ${label}`, locked ? null : flip, name, help);
-    if (half !== 'left') this.y += this.high;
+    if (half === 'left') return;
+    this.y += this.high;
+    this.count++;
   }
 }
 
-/** Everybody who can lead an army in the arena, in a box over the map. */
+/** What the commanders are sorted by, until the game is closed: a trait, or their names. */
+let chiefsSorted: keyof Levels | undefined;
+
+/** Everybody who can lead an army in the arena, in a box over the map, with buttons at the top for what they are sorted by. */
 export const chiefBox = (scene: Phaser.Scene, now: string, done: (id?: string) => void): Phaser.GameObjects.Container =>
-  pickBox(scene, 'Who commands?', arenaChiefs(), 5, now, done, (id) => traitLines(ratedAs(id)).replaceAll('\n', '  ·  '));
+  pickBox(scene, 'Who commands?', () => chiefsBy(chiefsSorted), 5, now, done, (id) => traitLines(ratedAs(id)).replaceAll('\n', '  ·  '), (again) => {
+    const by = [undefined, ...TRAIT_IDS];
+    const [x, y, w] = [84, 76, (GAME_W - 168 - 60) / by.length];
+    return [
+      scene.add.text(x, y + 14, 'Sort by', { ...lettering(15, 'bold'), color: INK }).setOrigin(0, 0.5),
+      ...by.map((trait, i) => makeButton(scene, x + 60 + i * w, y, w - 6, 28, trait ? TRAITS[trait].name : 'Name', () => {
+        chiefsSorted = trait;
+        again();
+      }, { fontSize: 14, look: trait === chiefsSorted ? 'gold' : undefined })),
+    ];
+  });
 
 /** The strategies an army can begin with, by name, and before them whatever its commander picks ('' then), and none. */
 export const strategyBox = (scene: Phaser.Scene, list: { id: string; name: string; tag: string }[], might: Set<string>, now: string | undefined, done: (id?: string) => void): Phaser.GameObjects.Container =>
@@ -666,7 +710,11 @@ export function triedBox(scene: Phaser.Scene, run: Run, names: string[], does: T
   return { box, fill };
 }
 
-export function pickBox(scene: Phaser.Scene, title: string, list: { id?: string; name: string; tag?: string }[], columns: number, now: string, done: (id?: string) => void, aboutIt: (id: string) => string): Phaser.GameObjects.Container {
+/** One that can be picked, with a small word at its right; without an id, a heading for those after it. */
+type Item = { id?: string; name: string; tag?: string };
+
+/** A box over everything to pick one of many from, in columns, with a search. `over`: what stands over the list, which can have it drawn again. */
+export function pickBox(scene: Phaser.Scene, title: string, from: Item[] | (() => Item[]), columns: number, now: string, done: (id?: string) => void, aboutIt: (id: string) => string, over?: (again: () => void) => Phaser.GameObjects.GameObject[]): Phaser.GameObjects.Container {
   const layer = scene.add.container(0, 0);
   const shade = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.55).setOrigin(0).setInteractive();
   const stop = (ev: Phaser.Types.Input.EventData) => ev.stopPropagation();
@@ -678,27 +726,44 @@ export function pickBox(scene: Phaser.Scene, title: string, list: { id?: string;
   const board = dialogPanel(scene, x, y, w, h);
   const wall = scene.add.zone(x, y, w, h).setOrigin(0).setInteractive();
   wall.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => stop(ev));
-  layer.add([shade, board, wall, plaque(scene, GAME_W / 2, y, title, 'brown', { size: 24, centered: true })]);
-  const rows = Math.ceil(list.length / columns);
-  const [cw, rh] = [(w - 48) / columns, Math.min(28, (h - 130) / rows)];
+  const heading = plaque(scene, GAME_W / 2, y, title, 'brown', { size: 24, centered: true });
   const about = scene.add.text(x + 28, y + h - 46, '', { ...lettering(14), color: INK }).setOrigin(0, 0.5).setWordWrapWidth(w - 220);
   const tell = (id: string) => about.setText(aboutIt(id));
   tell(now);
-  list.forEach((c, i) => {
-    const [cx, cy] = [x + 24 + Math.floor(i / rows) * cw, y + 48 + (i % rows) * rh];
-    const { id } = c;
-    if (id === undefined) return void layer.add(scene.add.text(cx + 2, cy + (rh - 3) / 2, c.name, { ...lettering(15, 'bold'), color: INK }).setOrigin(0, 0.5));
-    const back = scene.add.rectangle(cx, cy, cw - 8, rh - 3, c.id === now ? 0xffd84a : 0xd9e2f7, c.id === now ? 1 : 0.5).setOrigin(0).setInteractive({ useHandCursor: true }).setName(`pick ${id}`);
-    const t = scene.add.text(cx + 8, cy + (rh - 3) / 2, c.name, { ...lettering(14, c.id === now ? 'bold' : ''), color: INK }).setOrigin(0, 0.5);
-    const tag = c.tag ? scene.add.text(cx + cw - 16, cy + (rh - 3) / 2, c.tag, { ...lettering(12), color: '#55607f' }).setOrigin(1, 0.5) : null;
-    t.setScale(Math.min(1, (cw - 22 - (tag ? tag.width + 8 : 0)) / t.width));
-    onPoint(back, () => { t.setColor('#b4500a'); tell(id); }, () => { t.setColor(INK); tell(now); });
-    back.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
-      stop(ev);
-      done(id);
+  const rows = scene.add.container(0, 0);
+  const head = over ? 40 : 0;
+  const draw = () => {
+    rows.removeAll(true);
+    // each with the heading it stands under, which finds it too
+    let under = '';
+    const all = (typeof from === 'function' ? from() : from).map((c) => ({ ...c, under: c.id === undefined ? (under = c.name) : under }));
+    const list = finder.typed ? search(all.filter((c) => c.id !== undefined), finder.typed, (c) => c.name, (c) => `${c.under} ${over ? '' : aboutIt(c.id!)}`) : all;
+    // as many to a column as when all are there, so that they stay where one looks
+    const high = Math.ceil(all.length / columns);
+    const [cw, rh] = [(w - 48) / columns, Math.min(28, (h - 130 - head) / high)];
+    if (over) rows.add(over(draw));
+    if (!list.length) rows.add(scene.add.text(x + w / 2, y + 120, 'Nothing here is called that.', { ...lettering(18), color: INK }).setOrigin(0.5));
+    list.forEach((c, i) => {
+      const [cx, cy] = [x + 24 + Math.floor(i / high) * cw, y + 48 + head + (i % high) * rh];
+      const { id } = c;
+      if (id === undefined) return void rows.add(scene.add.text(cx + 2, cy + (rh - 3) / 2, c.name, { ...lettering(15, 'bold'), color: INK }).setOrigin(0, 0.5));
+      const back = scene.add.rectangle(cx, cy, cw - 8, rh - 3, c.id === now ? 0xffd84a : 0xd9e2f7, c.id === now ? 1 : 0.5).setOrigin(0).setInteractive({ useHandCursor: true }).setName(`pick ${id}`);
+      const t = scene.add.text(cx + 8, cy + (rh - 3) / 2, c.name, { ...lettering(14, c.id === now ? 'bold' : ''), color: INK }).setOrigin(0, 0.5);
+      const tag = c.tag ? scene.add.text(cx + cw - 16, cy + (rh - 3) / 2, c.tag, { ...lettering(12), color: '#55607f' }).setOrigin(1, 0.5) : null;
+      t.setScale(Math.min(1, (cw - 22 - (tag ? tag.width + 8 : 0)) / t.width));
+      onPoint(back, () => { t.setColor('#b4500a'); tell(id); }, () => { t.setColor(INK); tell(now); });
+      back.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
+        stop(ev);
+        done(id);
+      });
+      rows.add(tag ? [back, t, tag] : [back, t]);
     });
-    layer.add(tag ? [back, t, tag] : [back, t]);
-  });
-  layer.add([about, makeButton(scene, x + w - 160, y + h - 66, 132, 42, 'Cancel', () => done(), { fontSize: 17 })]);
+  };
+  const finder = new Finder(scene, { at: () => ({ x: GAME_W / 2 - 180, y: y - 14, w: 360, h: 38 }), hidden: () => false, heading: () => heading, changed: draw });
+  layer.once(Phaser.GameObjects.Events.DESTROY, finder.remove);
+  layer.add([shade, board, wall, heading, rows, about,
+    makeButton(scene, x + w - 66, y + 11, 42, 32, '', () => finder.toggle(), { icon: picture(scene, 'magnifier', 0, 0, 1) ?? undefined }).setName('search'),
+    makeButton(scene, x + w - 160, y + h - 66, 132, 42, 'Cancel', () => done(), { fontSize: 17 })]);
+  draw();
   return layer;
 }

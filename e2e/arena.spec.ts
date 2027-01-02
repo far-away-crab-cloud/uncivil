@@ -92,3 +92,31 @@ test('a link opens the arena as it was set up', async ({ game }) => {
   await game.sees('50');
   expect(new URL(game.page.url()).search).toBe('');
 });
+
+test('the commanders to pick from can be sorted and searched', async ({ game }) => {
+  await game.press('Play game');
+  await game.press('Arena');
+  await game.at('battle');
+  await game.battle((b) => (b as unknown as { pickChief(army: 0 | 1): void }).pickChief(0));
+  /** Who is in the list, from the top. */
+  const list = () => game.battle((b) => {
+    const names: string[] = [];
+    const walk = (o: Phaser.GameObjects.GameObject) => {
+      if (o.name.startsWith('pick ')) names.push(o.name.slice(5));
+      (o as Phaser.GameObjects.Container).list?.forEach(walk);
+    };
+    b.children.list.forEach(walk);
+    return names;
+  });
+  const byName = await list();
+  await game.press('Timing');
+  const byTiming = await list();
+  expect(byTiming).not.toEqual(byName);
+  expect([...byTiming].sort()).toEqual([...byName].sort());
+  await game.page.keyboard.type('hannibal');
+  await expect.poll(list).toEqual(['hannibal']);
+  await game.page.keyboard.press('Escape'); // the search goes, and the list is whole again
+  await expect.poll(async () => (await list()).length).toBe(byName.length);
+  await game.page.keyboard.press('Escape');
+  await expect.poll(async () => (await list()).length).toBe(0);
+});

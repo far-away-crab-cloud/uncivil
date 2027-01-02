@@ -7,7 +7,7 @@ import type { GameState, Side } from '../engine/types';
 import { peopleOf } from '../war/peoples';
 import { makeSideFlag } from './flags';
 import { chiefOf, ORDER_PARTS, type Orders, type PageLine, pageLines } from './orderWords';
-import { getChainShown, getOrderPart, setChainShown, setOrderPart } from './settings';
+import { getChainShown, getEvalShown, getOrderPart, setChainShown, setEvalShown, setOrderPart } from './settings';
 import { GAME_H, INK, lettering, MAP_Y, PANEL_W, PANEL_X, PAPER_DARK } from './theme';
 import { onPoint, touching } from './touch';
 import { icon, makeButton } from './widgets';
@@ -64,6 +64,7 @@ export class OrdersPage {
     const flips: { name: string; help: string; on: () => boolean; set: (on: boolean) => void }[] = [
       ...ORDER_PARTS.map(({ part, name, help }) => ({ name, help, on: () => getOrderPart(part), set: (on: boolean) => setOrderPart(part, on) })),
       { name: 'Chain of command', help: 'Click a unit, and stars mark its commanders on the map, with lines from each to the next.', on: getChainShown, set: setChainShown },
+      { name: 'Eval bar', help: 'The bar down the left edge of the map: who is winning, and by how much. Point at it to see why.', on: getEvalShown, set: setEvalShown },
     ];
     const buttons = FOOT - 30;
     const first = buttons - 6 - flips.length * ROW;
