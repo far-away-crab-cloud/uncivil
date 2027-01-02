@@ -9,6 +9,7 @@ import { UNIT_LOOKS } from '@setting/ui/unitLooks';
 import type { Side, UnitType } from '../engine/types';
 import { turnGray } from './gray';
 import { headTop } from './headTop';
+import { coatTwin } from './coats';
 import { keepApart } from './sheets';
 import { inkOn, labelColor } from './labelColors';
 import { isArmySet, SET_CELL, SET_SHEETS, type ArmySet, type UnitStyle } from '@setting/ui/armySets';
@@ -150,8 +151,10 @@ function setFigure(scene: Phaser.Scene, set: ArmySet, sheet: SetSheet, type: Uni
   const frames = rows / peoples.length;
   const size = how.boxed ? 42 : setSize(set);
   const y = how.boxed ? -1 : 15 - (SET_GROUND / SET_CELL - 0.5) * size;
-  const sprite = scene.add.sprite(0, y, key, column + across * frames * columns).setDisplaySize(size, size);
-  const motion = `${key}-${column + across * columns}`;
+  const first = column + across * frames * columns;
+  const coat = how.coat ? coatTwin(scene, key, Array.from({ length: frames }, (_, f) => first + f * columns), SIDE_COLORS[side].main, 1000 / SET_BEAT) : null;
+  const sprite = scene.add.sprite(0, y, coat ?? key, coat ? 0 : first).setDisplaySize(size, size);
+  const motion = coat ?? `${key}-${column + across * columns}`;
   if (how.moves && getUnitMotion() && scene.anims.exists(motion)) {
     // in step with the clock, so that a unit drawn anew goes on where it was, and not with its neighbors
     sprite.play({ key: motion, startFrame: (Math.floor(performance.now() / SET_BEAT) + pick) % frames });
@@ -167,6 +170,8 @@ export interface FigureLook {
   people?: string;
   /** Which way it is to look. Without it, as its people or its side are drawn: everybody does but in the arena, where either army can stand at either end. */
   looks?: 'e' | 'w';
+  /** In the color of its side: for two armies that may have the same uniforms. */
+  coat?: boolean;
   /** On a base with its side's shape and color: for two armies with the same soldiers. */
   marked?: boolean;
 }

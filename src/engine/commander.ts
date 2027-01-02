@@ -386,6 +386,13 @@ function answer(state: GameState, side: Side, staff: Staff, design: Design): voi
     }
     for (const { u } of able) design.tasks[u.id] = { place: e.id, as: 'strike' };
   }
+  // whoever was called to a place and has nothing else to do stays with it while there are enemies about: he would only be called back next turn.
+  // A place to keep comes before a post, so he stays even if somebody comes for the one he left
+  for (const { u } of posted) {
+    const was = before?.[u.id];
+    const o = was?.as === 'help' && !design.tasks[u.id] && !mine.has(u) ? places.find((p) => p.id === was.place) : undefined;
+    if (o && threats.get(o)!.length) design.tasks[u.id] = { place: o.id, as: 'help' };
+  }
   // once he goes around the enemy, or through him, the whole army is in it: those with a post too, even one to be kept until some turn, but for works and for a wait that is history itself. The riders go around whichever end
   // is the shorter way for them, so an army with riders on both wings closes on him from both sides
   if (!state.asOrdered && design.plan === 'take' && design.main && STRATEGIES.find((s) => s.id === design.strategy?.id)?.everyone)

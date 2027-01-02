@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.103.0
+
+- **Red and blue coats in the arena.** Each army wears the color of its side, whatever its soldiers wear at home, so two armies of the same people are easy to tell apart. Those in white, gray or brown keep their clothes, and have only the base under them.
+- **A reserve stays where it was called.** The computer's units that come to the help of an objective stay there while the enemy is near it. Some rode back to their old post and out again, turn after turn, and never fought.
+
 ## 2.102.0
 
 - **Same stats in the arena.** With Mirror off, a new box makes each line of the second army fight exactly as the same line of the first, while it keeps its own looks: two equal armies that are easy to tell apart.

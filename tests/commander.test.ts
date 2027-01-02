@@ -255,6 +255,17 @@ describe('The commander of an army that has nothing to take', () => {
     expect(manhattan(the(s, 'west'), { x: 12, y: 6 })).toBeLessThan(off);
   });
 
+  it('leaves whoever was called to a place there while the enemy is about it, and does not send him to and fro', () => {
+    // one of them is at the western post again, and the others are still at the hill
+    const s = lines([u('a', US, 1, 2), u('b', US, 12, 1), u('c', US, 13, 1)]);
+    Object.assign(the(s, 'west'), { x: 9, y: 6 });
+    expect(design(s).tasks.west).toBeUndefined();
+    const called = lines([u('a', US, 1, 2), u('b', US, 12, 1), u('c', US, 13, 1)]);
+    Object.assign(the(called, 'west'), { x: 9, y: 6 });
+    called.designs = { [THEM]: { plan: 'keep', go: false, since: 1, tasks: { west: { place: 'hill', as: 'help' } } } };
+    expect(design(called).tasks.west).toEqual({ place: 'hill', as: 'help' });
+  });
+
   it('sends them back when he turns to their posts again', () => {
     const s = lines([u('a', US, 1, 2), u('b', US, 12, 1), u('c', US, 2, 1), u('d', US, 3, 1)]);
     Object.assign(the(s, 'west'), { x: 4, y: 6 });

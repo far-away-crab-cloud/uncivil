@@ -32,9 +32,9 @@ export interface Roster {
  * The units of one side, no more than `w` wide and as large as fit in `h`. One that has acted (`done`) is faded and ticked off.
  * A silhouette in a dark box heads the units of a kind. `point` gets the units pointed at, or none, and what they are together; `pickKind` the kind whose silhouette is clicked.
  */
-export function makeRoster(scene: Phaser.Scene, x: number, y: number, w: number, h: number, units: Unit[], done: (u: Unit) => boolean, point: (units: Unit[], what?: string) => void, pick: (u: Unit) => void, pickKind: (type: UnitType) => void, crowned: (u: Unit) => boolean = () => false): Roster {
+export function makeRoster(scene: Phaser.Scene, x: number, y: number, w: number, h: number, units: Unit[], done: (u: Unit) => boolean, point: (units: Unit[], what?: string) => void, pick: (u: Unit) => void, pickKind: (type: UnitType) => void, crowned: (u: Unit) => boolean = () => false, coat = false): Roster {
   const layer = scene.add.container(0, 0);
-  const groups = ORDER.map((t) => units.filter((u) => u.type === t)).filter((g) => g.length);
+  const groups = [...new Set([...ORDER, ...units.map((u) => u.type)])].map((t) => units.filter((u) => u.type === t)).filter((g) => g.length);
   const color = parseInt(INK.slice(1), 16);
   // the name of the kind in words, if there is no picture of it
   const words = groups.map((g) => (hasSilhouettes(scene) ? null : scene.add.text(0, 0, UNIT_STATS[g[0].type].label, { ...lettering(12, 'bold'), color: INK })));
@@ -93,7 +93,7 @@ export function makeRoster(scene: Phaser.Scene, x: number, y: number, w: number,
       const cy = y + at[i].units[k].y + box / 2;
       const ring = scene.add.rectangle(cx, cy, size + 4, size + 4, 0xb4500a).setVisible(false);
       const over = done(u);
-      layer.add([ring, makeUnitIcon(scene, u, cx, cy, size).setAlpha(over ? 0.4 : 1)]);
+      layer.add([ring, makeUnitIcon(scene, u, cx, cy, size, coat).setAlpha(over ? 0.4 : 1)]);
       // its army's commander is with it in person: a small crown over its corner
       if (crowned(u)) layer.add(drawCrown(scene, cx + size * 0.08, cy - size * 0.62, size * 0.5, size * 0.4));
       if (over) {
