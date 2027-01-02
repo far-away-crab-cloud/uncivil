@@ -255,11 +255,15 @@ function wears(kind: UnitType, i: 0 | 1, chief: string, army: string | undefined
   const other = mirror && i === 1 && own && peoples().find((p) => p.era === own.era && p.looks !== own.looks && p.had.has(kind));
   if (own?.had.has(kind) && (other || !mirror || i === 0)) return { people: (other || own).looks };
   if (kindsByEra()[0].types.includes(kind)) return {};
-  const who = wearersOf(BATTLES, kind);
+  let who = WEARERS.get(kind);
+  if (!who) WEARERS.set(kind, (who = wearersOf(BATTLES, kind)));
   const his = BATTLES.flatMap((b) => Object.entries(b.chief ?? {})).find(([, c]) => c === chief)?.[0];
   const one = who.find((w) => w.side === his) ?? who[i] ?? who[0];
   return one ? { people: one.people ?? one.side } : {};
 }
+
+/** Who wore what in all the battles there are: looked up once for each kind, as every game of a tournament asks again. */
+const WEARERS = new Map<UnitType, ReturnType<typeof wearersOf>>();
 
 /** The kind on foot that shoots farthest in the arena's own era, and of two the one that more battles have. */
 function shooter(): UnitType {
