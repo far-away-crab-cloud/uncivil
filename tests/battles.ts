@@ -13,6 +13,7 @@ const open = offeredBattles();
 export function battlesPart(part: number) {
   for (const sc of open.filter((_, i) => i % PARTS === part - 1))
     describe(sc.id, () => {
-      for (const kind of KINDS) it(`is fought to its end: ${kind}`, () => tryBattle(sc, kind, 1861));
+      // (the largest take a slow machine close to a minute)
+      for (const kind of KINDS) it(`is fought to its end: ${kind}`, { timeout: 120_000 }, () => tryBattle(sc, kind, 1861));
     });
 }

@@ -19,7 +19,7 @@ What a commander is like, as the computer plays him. Every commander has the sam
 | Caution | 1, 1.2, 1.5, 1.7, 2 | 1.5 | How many times as strong as the enemy he wants to be before he attacks. It also changes when a second phase starts, and how many he leaves behind at an objective he holds. |
 | Patience | 0, 1, 2, 3, 4 | 2 | How many turns he waits for his units to come up. |
 | Stubbornness | 0.3, 0.4, 0.5, 0.7, 1 | 1 | How bad an attack has to go before he calls it off ([below](#when-he-calls-it-off)). 1 means he never does. It is also how much better another strategy has to fit before he leaves the one he has: 0.1, 0.25, 0.4, 0.6 or 0.8, usually 0.5. |
-| Reserve | 0, 0.07, 0.13, 0.19, 0.25 | 0 | The share of his army, rounded, that he can send back to defend on top of those his judgment sends. He also sends back more than he needs for it: twice this share more. |
+| Reserve | 0, 0.07, 0.13, 0.19, 0.25 | 0 | The share of his army, rounded, that he can send back to defend on top of those his judgment sends. |
 | Overconfidence | 0, 0.25, 0.5, 0.8, 1 | 0 | How much his numbers lower the odds he wants, and how many cavalry units he sends after a decoy. It hides what the enemy is up to from him: he counts up to 60% less of those who come for his objectives, and reads their signs up to 60% worse. Where losing his unit loses the battle, it is also how many tiles beyond his post he goes to attack while his army is the stronger: 0, 0, 1, 1 or 2. He never does so where more than one enemy unit at full health could reach him next turn. |
 
 ## Who comes back to defend
@@ -72,11 +72,11 @@ Measured in the arena on January 1, 2027: two commanders alike in everything but
 |---|---|---|---|
 | Judgment 5 | 56% | 3 | 864 |
 | Timing 5 | 62% | 3 | 288 |
-| Timing 5 | 81% | 1 | 192 |
-| Reserve 5 | 71% | 1 | 192 |
-| Overconfidence 1 | 79% | 5 | 192 |
+| Timing 5 | 88% | 1 | 288 |
+| Reserve 5 | 55%, within luck | 1 | 192 |
+| Overconfidence 1 | 80% | 5 | 288 |
 | Stubbornness 1 | 47% | 5 | 288 |
-| The plain Strong | 68% | the plain Medium | 288 |
+| The plain Strong | 69% | the plain Medium | 96 |
 
 - **Courage and Tenacity** do nothing in the arena, where nobody is on the map in person.
 - **Stubbornness** decides nothing by itself there: 1 against 5 is about even. But calling off an attack matters for Judgment: without that rule Judgment 5 won only 47% against 3.

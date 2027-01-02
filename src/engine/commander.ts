@@ -508,8 +508,6 @@ function take(state: GameState, side: Side, staff: Staff, design: Design): void 
  */
 export const FAILED = { worse: 0.2, of: 1.3, rest: 2 };
 
-/** A general with a reserve sends back more than he needs to hold a place of his own: this times the share of his army that it is. */
-export const SAFE = 2;
 /** How many of so many units his reserve is. */
 export const reserveOf = (n: number, share: number): number => Math.round(n * share);
 
@@ -553,7 +551,7 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
     const those = state.units.filter((e) => e.side !== side && inLine(e) && turnsTo(e, o) <= within).map((e) => ({ t: turnsTo(e, o), n: strengthOf(e) * reckons(state, side, e, o.id, turnsTo(e, o), design.hunch) })).filter((x) => x.n > 0);
     const coming = those.reduce((n, x) => n + x.n, 0);
     const first = Math.min(Infinity, ...those.map((x) => x.t));
-    let short = ((OVERMATCH * manner.odds) / USUAL.odds) * (1 + SAFE * manner.reserve) * coming - sum(state.units.filter((u) => u.side === side && inLine(u) && !free.includes(u) && turnsTo(u, o) <= 1));
+    let short = ((OVERMATCH * manner.odds) / USUAL.odds) * coming - sum(state.units.filter((u) => u.side === side && inLine(u) && !free.includes(u) && turnsTo(u, o) <= 1));
     // riders last: they are worth more in the attack
     for (const { u, t } of nearest(o, 3).sort((a, b) => Number(can(a.u.type, 'rides')) - Number(can(b.u.type, 'rides')))) {
       if (short <= 0 || spare <= 0) break;
