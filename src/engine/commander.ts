@@ -103,8 +103,10 @@ const MATES = 2;
 const BEATEN = 50;
 /** An enemy this many turns from a place is always a danger to it. */
 const NEXT = 2;
-/** How many times as strong as the enemies who could come he wants those to be whom he leaves at a place he holds, if he is no more and no less careful than most: an even match can be lost. */
-const OVERMATCH = 1.2;
+/** How strong those are to be whom he sends back to a place he holds, against the enemies who come for it: they stand there, and whoever comes has to attack them. */
+export const GUARD = 0.8;
+/** Nobody goes back for an enemy who would be at his place less than this many turns before half of his own army is at the place it wants: that one has to turn around himself, or loses his own first. */
+export const INITIATIVE = 1;
 /** As many turns as he reckons with for a capture at most, as when nobody who could take the place is near enough to say. */
 const SLOWEST = 6;
 /** How much one star of cover adds to the strength of whoever holds the place. */
@@ -555,15 +557,20 @@ function takeWith(state: GameState, side: Side, staff: Staff, design: Design, un
     const ways = free.filter(inLine).map((u) => turnsTo(u, o)).sort((a, b) => a - b);
     return Math.min(TOO_FAR, Math.max(NEXT, ways[Math.floor(ways.length / 2)] ?? 0));
   };
+  // who has the initiative: how soon half of his army is at the nearest place it wants. With none to take he has nothing to win by going on
+  const there = Math.min(Infinity, ...wantedBy(state, side).map((o) => {
+    const ways = nearest(o).filter((x) => inLine(x.u));
+    return ways[Math.floor(ways.length / 2)]?.t ?? Infinity;
+  }));
   // (whom he holds in reserve comes on top of those his judgment sends)
   let spare = Math.floor(free.length * atHome(state, side)) + reserveOf(free.length, manner.reserve);
   for (const o of state.objectives) {
     if (!(o.owner === side && o.capturedBy !== side) && !(o.capturedBy === side && hasFallen(state, o))) continue;
     const within = backAt(o);
-    const those = state.units.filter((e) => e.side !== side && inLine(e) && turnsTo(e, o) <= within).map((e) => ({ t: turnsTo(e, o), n: strengthOf(e) * reckons(state, side, e, o.id, turnsTo(e, o), design.hunch) })).filter((x) => x.n > 0);
+    const those = state.units.filter((e) => e.side !== side && inLine(e) && turnsTo(e, o) <= within && turnsTo(e, o) < there - INITIATIVE).map((e) => ({ t: turnsTo(e, o), n: strengthOf(e) * reckons(state, side, e, o.id, turnsTo(e, o), design.hunch) })).filter((x) => x.n > 0);
     const coming = those.reduce((n, x) => n + x.n, 0);
     const first = Math.min(Infinity, ...those.map((x) => x.t));
-    let short = ((OVERMATCH * manner.odds) / USUAL.odds) * coming - sum(state.units.filter((u) => u.side === side && inLine(u) && !free.includes(u) && turnsTo(u, o) <= 1));
+    let short = GUARD * coming - sum(state.units.filter((u) => u.side === side && inLine(u) && !free.includes(u) && turnsTo(u, o) <= 1));
     // riders last: they are worth more in the attack
     for (const { u, t } of nearest(o, 3).sort((a, b) => Number(can(a.u.type, 'rides')) - Number(can(b.u.type, 'rides')))) {
       if (short <= 0 || spare <= 0) break;

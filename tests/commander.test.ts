@@ -197,15 +197,17 @@ describe("The computer's commander", () => {
 
   it('counts as danger to such a place whoever gets there before the attackers are back, and nobody else', () => {
     // he is almost three turns from the camp, and they are about three turns from it, or one
-    const kept = (x: number, odds?: Level) => {
-      const units = [...[0, 1, 2, 3, 4, 5].map((i) => u(`a${i}`, US, x, i)), u('raider', THEM, 3, 14)];
+    const kept = (x: number, odds?: Level, y = 9) => {
+      const units = [...[0, 1, 2, 3, 4, 5].map((i) => u(`a${i}`, US, x, i)), u('raider', THEM, 3, y)];
       const d = design(field(open(24, 16), units, { turnLimit: 16, objectives: [goal('hill', 22, 3), goal('camp', 3, 3, US)], ...(odds ? led({ odds, sees: 5 }) : {}) }));
       return Object.values(d.tasks).filter((t) => t.as === 'keep').length;
     };
-    expect(kept(14)).toBe(2); // one against one is not enough
-    expect(kept(6)).toBe(0);
-    // and a bold general thinks it is
-    expect([kept(14, 1), kept(14, 5)]).toEqual([1, 2]);
+    expect(kept(12)).toBe(2); // he takes the one who comes for more than it is
+    expect(kept(5, undefined, 14)).toBe(0);
+    // who judges it right sends one, which is enough: whoever comes has to attack him. And that does not go by how careful he is
+    expect([kept(12, 1), kept(12, 5)]).toEqual([1, 1]);
+    // but for one who would be there about when the army is at the hill, nobody turns around: that one has to
+    expect([kept(12, undefined, 15), kept(17)]).toEqual([0, 0]);
   });
 
   it('goes for all its places at once when it has to have them all, and is too small for a strategy', () => {

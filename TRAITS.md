@@ -16,7 +16,7 @@ What a commander is like, as the computer plays him. Every commander has the sam
 | Timing | 0, 0.25, 0.5, 0.75, 1 | 0 | How well he sees the moment to strike, and how promptly he acts on it ([below](#the-moment-to-strike)). From 0.75 he also keeps to a breakthrough once his assault group is in, and counts 3 or more tiles in a row with no enemy as a gap. |
 | Courage | 2, 1.5, 1, 0.75, 0.5 | 1 | How much danger to the unit he fights with counts: below 1 only while he goes in with a strategy whose second phase has begun, above 1 always. Only where he is on the map in person. |
 | Tenacity | 0.8, 1.2, 2, 3, Infinity | Infinity | How many times as strong as his own units within 2 tiles of him the enemies there have to be before he draws back up to 3 tiles, with up to 2 units next to him (`src/engine/tenacity.ts`). Only where he is on the map in person. Where losing his unit loses the battle, it also sets how much he minds a tile the enemy could reach next turn: 1.5, 1.5, 1, 0.7 or 0.7 times as much as usual. |
-| Caution | 1, 1.2, 1.5, 1.7, 2 | 1.5 | How many times as strong as the enemy he wants to be before he attacks. It also changes when a second phase starts, and how many he leaves behind at an objective he holds. |
+| Caution | 1, 1.2, 1.5, 1.7, 2 | 1.5 | How many times as strong as the enemy he wants to be before he attacks. It also changes when a second phase starts. |
 | Patience | 0, 1, 2, 3, 4 | 2 | How many turns he waits for his units to come up. |
 | Stubbornness | 0.3, 0.4, 0.5, 0.7, 1 | 1 | How bad an attack has to go before he calls it off ([below](#when-he-calls-it-off)). 1 means he never does. It is also how much better another strategy has to fit before he leaves the one he has: 0.1, 0.25, 0.4, 0.6 or 0.8, usually 0.5. |
 | Reserve | 0, 0.07, 0.13, 0.19, 0.25 | 0 | The share of his army, rounded, that he can send back to defend on top of those his judgment sends. |
@@ -28,7 +28,8 @@ A general who attacks also has to hold what is his. How well he does it goes by 
 
 - **How early he sees it:** he notices an enemy unit that could be at his objective in 1 turn with Judgment 1, and in up to 5 turns with Judgment 5.
 - **Who is really coming:** each turn he looks where every enemy unit has moved since the last one. With Judgment 5 he counts only those that have come closer to the objective, or could be there next turn. The poorer his judgment, the more he also counts those that only pass by, and the more he overrates those that do come: by up to 75% with Judgment 1. So a few units that only pretend to attack draw more men away from a poor general.
-- **How many he sends:** enough to beat those he reckons with, as strong as his Caution wants it. At the most it is 25% of his attackers with Judgment 1, 41% with 3, 63% with 4, and with 5 all of them if it takes that many.
+- **How many he sends:** enough to stop those he reckons with: 0.8 times as strong, whatever his Caution, because they stand there and the enemy has to attack them. At the most it is 25% of his attackers with Judgment 1, 41% with 3, 63% with 4, and with 5 all of them if it takes that many.
+- **Who has the initiative:** he sends nobody back for an enemy who would get there less than a turn before half of his own army is at the nearest objective it wants, or after that. That enemy has to turn around himself, or loses his own objective first (`GUARD` and `INITIATIVE` in `src/engine/commander.ts`).
 - **When they go:** the nearest first and the cavalry last, and each only when he would be too late if he left a turn later. Until then he goes on attacking.
 
 ## The moment to strike
@@ -66,7 +67,7 @@ On screen they are on a commander's page (`src/ui/traitList.ts`) and on the Trai
 
 ## How much each one matters
 
-Measured in the arena on January 1, 2027: two commanders alike in everything but one trait, Medium otherwise, with the same five units of hoplites and three of cavalry on a plain field, changing ends. With 96 games a pair 10% either way is luck, with 288 about 6%.
+Measured in the arena on January 1, 2027: two commanders alike in everything but one trait, Medium otherwise, with the same five units of hoplites and three of cavalry on a plain field, changing ends. With 96 games a pair 10% either way is luck, with 288 about 6%. All of them began from the same lineup on the same ground, where only the luck differs, so a small change can turn most of them at once: compare commanders over many armies, formations and grounds instead, a few games on each.
 
 | Trait | Games won | Against | Games |
 |---|---|---|---|
