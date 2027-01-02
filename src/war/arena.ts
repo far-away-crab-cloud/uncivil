@@ -600,7 +600,7 @@ export interface Tried {
 }
 const newTry = (id: string): Tried => ({ id, name: nameOfTry(id), won: 0, lost: 0, drawn: 0, share: null });
 export const nameOfTry = (id: string): string => {
-  const name = id === OWN_CHOICE ? 'his own choice' : id === NO_STRATEGY ? 'no strategy' : (STRATEGIES.find((s) => s.id === id)?.name ?? id);
+  const name = id === OWN_CHOICE ? 'own choice' : id === NO_STRATEGY ? 'no strategy' : (STRATEGIES.find((s) => s.id === id)?.name ?? id);
   return name[0].toUpperCase() + name.slice(1);
 };
 /** What came of a run in which somebody goes through all strategies: each list with the best first and those not yet tried last, and if both do, how each did against each, as the first army sees it. */

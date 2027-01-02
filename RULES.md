@@ -101,7 +101,8 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 4. A unit that fails the check, and has more than 30 health left, is
    - **pinned**, if the attacker is 2 or more tiles away: on its side's next turn it may act where it stands, but not move, and until that turn is over it does not turn to face an attack ([facing](#facing));
    - **driven back**, if the attacker is beside it: it goes one tile away from the attacker, to a free tile that it can stand on, out of the enemy's reach if it can be. If its own men stand in the way, it passes through one of them to the free tile straight behind him. If there is neither, it stays and loses 10 more health, or surrenders if it is hemmed in (rule 5).
-5. A unit that fails the check, if it has 30 health or less left, is **routed**: it runs as far from the enemy as half its move takes it, rounded up, and its orders are forgotten. If half its move is not enough for any tile beside it, it runs one tile.
+5. A unit that fails the check, if it has 30 health or less left, is **routed**: it runs toward its own side's edge of the map and away from the enemy, with half its move, rounded up, and its orders are forgotten. If half its move is not enough for any tile beside it, it runs one tile.
+   - Its own side's edge is the one behind its army as the battle begins, and for reinforcements the one they came in at. If no tile it can reach is both nearer to that edge and farther from the enemy, it runs as far from the enemy as it can, whichever way that is. In a replay from before 2.100.0 it always does.
    - At the start of each of its side's turns it rallies, and can act at once, if no enemy that can fight is within 3 tiles: 2 tiles for a veteran, and 4 for a green unit. If one is, it runs on and does nothing else.
    - It does not fire back, takes no objectives, and has no zone of control.
    - An attack on it destroys it.

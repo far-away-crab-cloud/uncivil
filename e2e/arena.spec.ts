@@ -22,6 +22,26 @@ test('games are set up, played without pictures and counted, and taken back agai
   await game.sees('No games yet');
 });
 
+/** What the scene has of its own for this, which the tests' idea of it does not know. */
+type Hurried = { arenaHurry(speed: string): void; arena: { going: boolean; setup: { speed: string } }; testing: boolean };
+
+test('the speed on the map can change during a battle, and games out of sight stay there', async ({ game }) => {
+  await game.press('Play game');
+  await game.press('Arena');
+  await game.at('battle');
+  await game.battle((b) => b.arenaSet({ ...b.arena.setup, speed: 'watch', games: 1, turns: 10 }));
+  await game.frames(4);
+  await game.press('Start battle');
+  await expect.poll(() => game.battle((b) => b.arena.going)).toBe(true);
+  await game.battle((b) => (b as unknown as Hurried).arenaHurry('fast'));
+  const now = () => game.battle((b) => [(b as unknown as Hurried).arena.setup.speed, (b as unknown as Hurried).testing, b.arena.going]);
+  expect(await now()).toEqual(['fast', true, true]);
+  await game.battle((b) => (b as unknown as Hurried).arenaHurry('watch'));
+  expect(await now()).toEqual(['watch', false, true]);
+  await game.battle((b) => (b as unknown as Hurried).arenaHurry('hidden'));
+  expect(await now()).toEqual(['watch', false, true]);
+});
+
 test('two quick clicks on Reset put back the usual setup', async ({ game }) => {
   await game.press('Play game');
   await game.press('Arena');

@@ -8,8 +8,9 @@ import { inPersonWith } from './history';
 import { crabOn } from './crab';
 import { GIVE_CUT, PITS_STEADY, UNIT_STATS } from './data';
 import { angleNerve, angleAsItStands, angleOf, faceAtFirst } from './facing';
-import { dugIn, fights, groundAt, hasRule, isBoat, key, manhattan, neighbors, objectiveAt, pathFromReach, pitAt, pitsCount, rand, reachableTiles, stepCost, unitAt } from './rules';
-import type { GameState, Objective, Point, Unit, UnitType } from './types';
+import { dugIn, fights, groundAt, hasRule, isBoat, key, manhattan, neighbors, objectiveAt, pathFromReach, pitAt, pitsCount, rand, reachableTiles, reinforcementEdge, stepCost, unitAt } from './rules';
+import { otherSide } from './sides';
+import type { Edge, GameState, Objective, Point, Scenario, Side, Unit, UnitType } from './types';
 import { qualityOf, veteranStars } from './veterans';
 import { THIRST_NERVE, thirstOf } from './thirst';
 import { kindsThat } from './kinds';
@@ -277,13 +278,51 @@ export function giveGround(state: GameState, attacker: Unit, defender: Unit, to:
   return { from, to, followed };
 }
 
-/** Where a routed unit runs to: as far from the enemy as half its move takes it, rounded up, or one tile if that is not enough for any, and toward where it came from. */
+/** The edge of the map that an army came from: for reinforcements the one they came in at, for the others that which is farthest behind them, seen from the enemy. */
+type Behind = { all: Record<string, Edge>; came: Record<string, Edge> };
+const behind = new WeakMap<Scenario, Behind>();
+function behindThem({ scenario }: GameState): Behind {
+  const known = behind.get(scenario);
+  if (known) return known;
+  const waves = scenario.reinforcements;
+  const came = Object.fromEntries(waves.flatMap((r) => r.units.map((u) => [u.id, reinforcementEdge(scenario, r, u)])));
+  const middle = (mine: boolean, side: Side): Point => {
+    const all = [...scenario.units, ...waves.flatMap((r) => r.units)].filter((u) => (u.side === side) === mine);
+    return { x: all.reduce((n, u) => n + u.x, 0) / (all.length || 1), y: all.reduce((n, u) => n + u.y, 0) / (all.length || 1) };
+  };
+  const edge = (side: Side): Edge => {
+    const [us, them] = [middle(true, side), middle(false, side)];
+    const [dx, dy] = [us.x - them.x, us.y - them.y];
+    return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'west' : 'east') : dy < 0 ? 'north' : 'south';
+  };
+  const found = { all: Object.fromEntries([scenario.firstSide, otherSide(scenario.firstSide)].map((s) => [s, edge(s)])), came };
+  behind.set(scenario, found);
+  return found;
+}
+/** How many tiles it is from `p` to the edge that this unit's own side is at. */
+export function toOwnEdge(state: GameState, u: Unit, p: Point): number {
+  const { all, came } = behindThem(state);
+  const { width: w, height: h } = state.scenario;
+  return { west: p.x, east: w - 1 - p.x, north: p.y, south: h - 1 - p.y }[came[u.id] ?? all[u.side]];
+}
+
+/**
+ * Where a routed unit runs to, with half its move, rounded up, or one tile if that is not enough for any: toward its own side's edge of
+ * the map, and away from the enemy. If no tile is both, as far from the enemy as it can, and toward where it came from.
+ */
 export function fleeTile(state: GameState, u: Unit): Point {
+  const { oldRun, oldFlight } = state.scenario;
+  const far = oldRun ? Infinity : Math.ceil(moveOf(state, u) / 2);
+  const tiles = [...reachableTiles(state, u).values()].filter((n) => n.cost <= far || n.prev === key(u.x, u.y));
+  const [foe, edge] = [nearestFoe(state, u, u), oldFlight ? 0 : toOwnEdge(state, u, u)];
+  const home = oldFlight ? [] : tiles.map((n) => ({ n, away: nearestFoe(state, u, n) - foe, back: edge - toOwnEdge(state, u, n) })).filter((t) => t.away > 0 && t.back > 0);
+  if (home.length) {
+    const { n } = home.reduce((a, b) => (b.away + b.back > a.away + a.back || (b.away + b.back === a.away + a.back && b.back > a.back) ? b : a));
+    return { x: n.x, y: n.y };
+  }
   let best: Point = { x: u.x, y: u.y };
-  let most = nearestFoe(state, u, u) * 100 - manhattan(u, u.home);
-  const far = state.scenario.oldRun ? Infinity : Math.ceil(moveOf(state, u) / 2);
-  for (const n of reachableTiles(state, u).values()) {
-    if (n.cost > far && n.prev !== key(u.x, u.y)) continue;
+  let most = foe * 100 - manhattan(u, u.home);
+  for (const n of tiles) {
     const score = nearestFoe(state, u, n) * 100 - manhattan(n, u.home);
     if (score > most) [best, most] = [{ x: n.x, y: n.y }, score];
   }

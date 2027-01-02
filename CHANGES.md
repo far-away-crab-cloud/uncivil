@@ -2,6 +2,14 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.100.0
+
+- **Routed units run home.** They run toward their own side's edge of the map, and no longer whichever way is farthest from the enemy, which could be through his line and out behind it.
+- **The computer relieves a worn-out unit on an objective** it has to keep, when a fresher one can get there in the same turn.
+- **Two armies that are told apart in the arena.** Figures look the way their unit faces, also after the armies changed ends, and stand on a base with their side's color and shape.
+- **The arena's speed can be changed during a battle,** between Watch and Fast.
+- **A bar over the arena's tables** shows how many of the games have been played, and the round of a Swiss.
+
 ## 2.99.0
 
 - **Tournaments in the arena.** A new tab sets strategies, commanders, kinds of unit, formations or the levels of a trait against each other, with everything else the same for both sides: a Swiss, a round robin, or one against all. A cross table fills while the games are played.

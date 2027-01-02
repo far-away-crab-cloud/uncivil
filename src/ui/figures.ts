@@ -165,6 +165,30 @@ export interface FigureLook {
   boxed?: boolean;
   gray?: boolean;
   people?: string;
+  /** Which way it is to look. Without it, as its people or its side are drawn: everybody does but in the arena, where either army can stand at either end. */
+  looks?: 'e' | 'w';
+  /** On a base with its side's shape and color: for two armies with the same soldiers. */
+  marked?: boolean;
+}
+
+/** Turns a figure that is drawn looking the other way. */
+function lookTo(figure: Phaser.GameObjects.Image, left: boolean, looks: FigureLook['looks']) {
+  if (looks) figure.setFlipX((looks === 'w') !== left);
+}
+
+/** What lies under a figure: its shadow, or its side's base. */
+function underIt(scene: Phaser.Scene, side: Side, wide: number, dark: number, { marked, gray }: FigureLook): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics();
+  if (!marked) return g.fillStyle(0x000000, dark).fillEllipse(0, 14, wide, 9);
+  const shape = (color: number, half: number, high: number) => {
+    g.fillStyle(color, gray ? 0.6 : 1);
+    if (SIDE[side].square) g.fillRect(-half, 14 - high, half * 2, high * 2);
+    else g.fillEllipse(0, 14, half * 2, high * 2);
+  };
+  shape(0x1a1a1a, 21, 7.5);
+  shape(0xffffff, 20, 6.5);
+  shape(SIDE_COLORS[side].main, 18.5, 5);
+  return g;
 }
 
 /**
@@ -290,9 +314,9 @@ export function makeUnitFigure(scene: Phaser.Scene, type: UnitType, side: Side, 
   const set = setOf(sheet, getUnitStyle());
   if (set) {
     const show = () => {
-      const shadow = scene.add.graphics();
-      if (!how.boxed) shadow.fillStyle(0x000000, 0.3).fillEllipse(0, 14, 40, 9);
+      const shadow = how.boxed ? scene.add.graphics() : underIt(scene, side, 40, 0.3, how);
       const figure = setFigure(scene, set, sheet, type, side, id, how);
+      lookTo(figure, sheet.left ? sheet.left.includes(how.people ?? side) : SIDE[side].facesLeft, how.looks);
       if (how.gray) turnGray(figure);
       c.add([shadow, figure]);
     };
@@ -310,8 +334,8 @@ export function makeUnitFigure(scene: Phaser.Scene, type: UnitType, side: Side, 
   const sprite = spriteFigure(scene, type, side, id);
   if (sprite) {
     // the figure stands on the ground itself, with only a shadow under it
-    const shadow = scene.add.graphics();
-    shadow.fillStyle(0x000000, 0.35).fillEllipse(0, 14, 30, 9);
+    const shadow = underIt(scene, side, 30, 0.35, how);
+    lookTo(sprite, SIDE[side].facesLeft, how.looks);
     if (how.gray) turnGray(sprite);
     c.add([shadow, sprite]);
     return c;

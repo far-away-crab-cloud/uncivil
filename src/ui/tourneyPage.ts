@@ -7,7 +7,7 @@ import { NO_STRATEGY } from '../engine/strategies';
 import { type Army, GOALS, type Goal, GROUNDS, nameOfTry, POINTS, type Setup } from '../war/arena';
 import { crossText, type Entrant, entrantsOf, erasOf, type Field, FIELDS, GAMES_A_PAIR, gamesIn, isDone, type Kind, KINDS, newTourney, type Plan, playedIn, rankingOf, roundNow, ROUNDS, roundsOf, type Tourney, usesIn } from '../war/tourney';
 import { changeOf, dayOf, type Past, signed } from '../war/kept';
-import { ArenaPage, HEAD, type Host, nameOfArenaChief, pickBox, markChange, shadeOf, type TableDoes, tableButtons, turnedTo, TURNS } from './arenaPage';
+import { ArenaPage, HEAD, type Host, nameOfArenaChief, pickBox, progressBar, markChange, shadeOf, type TableDoes, tableButtons, turnedTo, TURNS } from './arenaPage';
 import { strategyTipOf } from './strategyTips';
 import { dialogPanel, makeButton, plaque } from './widgets';
 import { GAME_H, INK, lettering, MAP_Y, PANEL_X } from './theme';
@@ -171,7 +171,9 @@ export function crossBox(scene: Phaser.Scene, t: Tourney, playing: () => Set<num
       });
     });
     sheet.refresh();
+    bar.show(t.meetings.reduce((s, m) => s + playedIn(m), 0), gamesIn(t), roundsOf(t) > 1 ? `, round ${roundNow(t)} of ${roundsOf(t)}` : '');
   };
+  const bar = progressBar(scene, x + 18, y + 27, w - 380);
   fill();
   const at = y + h - 50;
   const about = scene.add.text(x + 20, at + 20, `${before ? `+/- is against the one of ${dayOf(past!.when)}. In bold: more than luck.` : 'Point at a square to read it.'}${t.plan.kind === 'swiss' && n % 2 ? ' In each round one has nobody to meet, and gets the points.' : ''}`, { ...lettering(14), color: INK }).setOrigin(0, 0.5).setWordWrapWidth(w - 400);
@@ -198,7 +200,7 @@ export function crossBox(scene: Phaser.Scene, t: Tourney, playing: () => Set<num
     from = Math.max(0, Math.min(n - rows, from + by * rows));
     fill();
   };
-  box.add([scene.add.image(x + 18, y + HEAD, key).setOrigin(0).setScale(1 / SHARP), about, ...tableButtons(scene, x + w - 18, y + 24, () => crossText(t), does), makeButton(scene, x + w - 150, at, 130, 38, 'Close', () => does.close(), { fontSize: 16 })]);
+  box.add([scene.add.image(x + 18, y + HEAD, key).setOrigin(0).setScale(1 / SHARP), about, bar.box, ...tableButtons(scene, x + w - 18, y + 24, () => crossText(t), does), makeButton(scene, x + w - 150, at, 130, 38, 'Close', () => does.close(), { fontSize: 16 })]);
   if (rows < n) box.add([makeButton(scene, x + w - 370, at, 100, 38, 'Up', () => turn(-1), { fontSize: 16 }), makeButton(scene, x + w - 262, at, 100, 38, 'Down', () => turn(1), { fontSize: 16 })]);
   return { box, fill };
 }
