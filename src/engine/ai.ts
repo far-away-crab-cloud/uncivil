@@ -32,7 +32,7 @@ import { can } from './kinds';
 import { FOOT } from './kinds';
 import { ROSTER_ORDER } from '@setting/units';
 import { kindsThat } from './kinds';
-import { uniform } from './uniform';
+import { isStill, uniform } from './uniform';
 import { withoutWaiting } from './wavering';
 
 /** The kind that builds, for asking what ground its men can stand on. */
@@ -61,28 +61,40 @@ export function distanceField(state: GameState, type: UnitType, goals: Point[]):
 
 /** The way from every tile to the nearest goal, with what some tiles cost on top of their ground. */
 function spread(state: GameState, type: UnitType, goals: Point[], more?: Map<string, number>): Map<string, number> {
+  const { width, height } = state.scenario;
+  // by tile, and the tiles in the order in which they were found. A goal may lie off the map: it is kept by its name
   const dist = new Map<string, number>();
+  const best: (number | undefined)[] = [];
+  const at = (p: Point) => p.y * width + p.x;
   const frontier: { x: number; y: number; d: number }[] = [];
   for (const g of goals) {
     dist.set(key(g.x, g.y), 0);
-    frontier.push({ ...g, d: 0 });
+    if (g.x >= 0 && g.y >= 0 && g.x < width && g.y < height) best[at(g)] = 0;
+    frontier.push({ x: g.x, y: g.y, d: 0 });
   }
+  const found: Point[] = [];
   // the nearest next, and of those as near whoever came first: kept in that order as they come
   for (let i = 0; i < frontier.length; i++) {
     const cur = frontier[i];
-    for (const n of neighbors(state, cur.x, cur.y)) {
+    for (const way of DIRS) {
+      const n = { x: cur.x + way.x, y: cur.y + way.y };
+      if (n.x < 0 || n.y < 0 || n.x >= width || n.y >= height) continue;
+      const tile = at(n);
+      const known = best[tile];
+      if (known !== undefined && known <= cur.d) continue;
       // cost of stepping *from* n onto cur, approximated by cur's own cost
-      const c = groundAt(state, n.x, n.y).cost[type] + against(state, type, n, cur);
-      if (!isFinite(c)) continue;
-      const nd = cur.d + c + (more?.get(key(n.x, n.y)) ?? 0);
-      const k = key(n.x, n.y);
-      if ((dist.get(k) ?? Infinity) <= nd) continue;
-      dist.set(k, nd);
-      let at = frontier.length;
-      while (at > i + 1 && frontier[at - 1].d > nd) at--;
-      frontier.splice(at, 0, { x: n.x, y: n.y, d: nd });
+      const nd = cur.d + groundAt(state, n.x, n.y).cost[type] + against(state, type, n, cur) + (more?.get(key(n.x, n.y)) ?? 0);
+      if (!isFinite(nd) || (known !== undefined && known <= nd)) continue;
+      if (known === undefined) found.push(n);
+      best[tile] = nd;
+      const next = { x: n.x, y: n.y, d: nd };
+      let to = frontier.length;
+      while (to > i + 1 && frontier[to - 1].d > nd) to--;
+      if (to === frontier.length) frontier.push(next);
+      else frontier.splice(to, 0, next);
     }
   }
+  for (const p of found) dist.set(key(p.x, p.y), best[at(p)]!);
   return dist;
 }
 
@@ -254,9 +266,15 @@ function planLanding(state: GameState, u: Unit): { action?: UnitAction; goto?: P
   return { goto: spots[0] };
 }
 
-function enemiesOf(state: GameState, side: Side): Unit[] {
-  return state.units.filter((u) => u.side !== side);
+function enemiesOf(state: GameState, side: Side): readonly Unit[] {
+  if (!isStill(state)) return state.units.filter((u) => u.side !== side);
+  let known = ENEMIES.get(state);
+  if (!known) ENEMIES.set(state, (known = new Map()));
+  let them = known.get(side);
+  if (!them) known.set(side, (them = state.units.filter((u) => u.side !== side)));
+  return them;
 }
+const ENEMIES = new WeakMap<GameState, Map<Side, readonly Unit[]>>();
 
 /** What the side's commander (commander.ts) has to ask of what is known here. */
 const staffOf = (state: GameState) => ({ orderOf: (u: Unit) => battleOrder(state, u), field: (type: UnitType, to: Point[]) => distanceField(state, type, to) });
@@ -705,6 +723,8 @@ const MINDS_HOLDING = 0.5;
  * leaves the wall alone once the hole in it is wide enough, as long as it has somebody worth a stone in range.
  */
 function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAction; goto?: Point[] } | null {
+  const breaks = can(u.type, 'batters') && !!state.scenario.walls && state.scenario.walls.side !== u.side; // the engines of a city throw at whoever comes
+  if (!u.carries && !breaks) return null;
   const free = (p: Point) => (unitAt(state, p.x, p.y)?.id ?? u.id) === u.id;
   const stands = [...reachableTiles(state, u).values()].filter(free);
   if (u.carries) {
@@ -737,7 +757,6 @@ function planSiege(state: GameState, u: Unit, order: AIOrder): { action?: UnitAc
     const next = way && (shores.length && !safe.length ? stands : safe).sort((a, b) => (way.get(key(a.x, a.y)) ?? 99) - (way.get(key(b.x, b.y)) ?? 99))[0];
     return { action: { unitId: u.id, to: next ? { x: next.x, y: next.y } : { x: u.x, y: u.y }, then: 'wait' } };
   }
-  if (!can(u.type, 'batters') || !state.scenario.walls || state.scenario.walls.side === u.side) return null; // the engines of a city throw at whoever comes
   const { maxRange, indirect } = UNIT_STATS[u.type];
   if (indirect && breachWide(state, u)) {
     const shot = bestAction(state, u, undefined, undefined, { x: u.x, y: u.y });
@@ -900,6 +919,9 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     }
     return at;
   };
+  // the way off counts for far more than a fight, and so may an objective
+  const press = order.kind === 'attack' && order.press && u.type === FOOT && wanted.length ? order.press : 1.5;
+  const vital = isVital(state, u);
   // one that shoots and goes back is not where it shot from when he does
   const rides = can(u.type, 'ridesOff');
   const dangerHere = rides ? danger(u) : 0;
@@ -927,8 +949,6 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
       if (order.kind === 'defend') pos += ((field.get(key(u.x, u.y)) ?? 99) - (field.get(key(tile.x, tile.y)) ?? 99)) * 0.8;
     } else {
       const d = full && manhattan(tile, full) <= AROUND ? nearby : field.get(key(tile.x, tile.y)) ?? 99;
-      // the way off counts for far more than a fight, and so may an objective
-      const press = order.kind === 'attack' && order.press && u.type === FOOT && state.objectives.some((o) => o.capturedBy === u.side && o.owner !== u.side) ? order.press : 1.5;
       // (a commander who is badly hurt is done with going forward, unless that would keep a fight to the end from ever ending)
       if (!(leads && !overdue && u.hp <= HURT && order.kind === 'attack')) pos += (here - d) * (order.kind === 'exit' ? (fights(u) ? 4 : 2.5) : press);
       // those who are to gather come up, but not to where the enemy could get at them one by one
@@ -945,7 +965,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     if (pack.length) pos -= Math.max(0, Math.min(...pack.map((v) => manhattan(v, tile))) - FLANK.apart) * FLANK.straying;
     if (leads && !overdue) pos -= leaderAt(state, u, tile);
     // the unit its army cannot fight on without keeps out of what could be done to it next turn
-    if (isVital(state, u)) pos -= threatAt(state, u, tile, true) * HEART * (precious?.minds ?? 1);
+    if (vital) pos -= threatAt(state, u, tile, true) * HEART * (precious?.minds ?? 1);
 
     // Defenders: sit on threatened objectives so they cannot be captured.
     const obj = objectiveAt(state, tile.x, tile.y);
@@ -958,8 +978,7 @@ function bestAction(state: GameState, u: Unit, keepOff?: Point, plan?: UnitPlan,
     }
 
     // Capturing
-    const moved = { ...u, x: tile.x, y: tile.y };
-    if (obj && plan?.kind !== 'attack' && canCapture(state, moved)) {
+    if (obj && plan?.kind !== 'attack' && canCapture(state, { ...u, x: tile.x, y: tile.y })) {
       const continuing = tile.x === u.x && tile.y === u.y && obj.capturePoints < wholeOf(obj);
       const s = pos + (continuing ? 60 : 40);
       offer(s, { unitId: u.id, to: tile, then: 'capture' });

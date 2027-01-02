@@ -23,7 +23,11 @@ const TRUST = 0.85;
 /** How often it is looked at again when too many go for the same enemy. */
 const ROUNDS = 3;
 const NEVER = -1e6;
-const filled = <T>(length: number, value: T): T[] => Array.from<T>({ length }).fill(value);
+function filled<T>(length: number, value: T): T[] {
+  const out: T[] = [];
+  for (let i = 0; i < length; i++) out.push(value);
+  return out;
+}
 
 /**
  * Who gets which column, so that the sum is the highest there is (the Hungarian method). `worth[i][j]` is what row i gets from column j.

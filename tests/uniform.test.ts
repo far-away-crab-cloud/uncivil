@@ -1,8 +1,9 @@
 // What makes the computer think faster without changing what it thinks (src/engine/uniform.ts, `key` and `reachableTiles` in rules.ts).
 import { describe, expect, it } from 'vitest';
-import { nextAIAction } from '../src/engine/ai';
+import { distanceField, nextAIAction } from '../src/engine/ai';
 import { performAction } from '../src/engine/actions';
-import { createGame, endTurn, key, reachableTiles } from '../src/engine/rules';
+import { createGame, endTurn, key, reachableTiles, terrainAt } from '../src/engine/rules';
+import { TERRAIN } from '../src/engine/data';
 import { isStill, uniform } from '../src/engine/uniform';
 import { arenaBattle, usualSetup } from '../src/war/arena';
 
@@ -61,4 +62,25 @@ describe('where a unit can go', () => {
 
 it('a tile has the same name whether it is on the map or not', () => {
   for (const [x, y] of [[0, 0], [3, 12], [127, 127], [128, 0], [0, 128], [-1, 4], [4, -1], [1.5, 2]]) for (let twice = 0; twice < 2; twice++) expect(key(x, y)).toBe(`${x},${y}`);
+});
+
+describe('the way to a place', () => {
+  it('costs what the ground does, step by step, and a goal off the map spoils nothing', () => {
+    const s = game();
+    const { width, height } = s.scenario;
+    const [u] = s.units;
+    const goal = { x: 3, y: 4 };
+    const field = distanceField(s, u.type, [goal]);
+    expect([field.get(key(3, 4)), field.size]).toEqual([0, width * height]);
+    for (const [name, d] of field) {
+      if (!d) continue;
+      const [x, y] = name.split(',').map(Number);
+      const next = Math.min(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => field.get(key(x + dx, y + dy)) ?? Infinity));
+      expect(d, name).toBe(next + TERRAIN[terrainAt(s, x, y)].cost[u.type]);
+    }
+    // the tile left of the map in one row is not the last of the row above it
+    const off = distanceField(s, u.type, [goal, { x: -1, y: 5 }]);
+    expect(off.get(key(width - 1, 4))).toBe(field.get(key(width - 1, 4)));
+    expect([off.get(key(-1, 5)), off.get(key(0, 5))]).toEqual([0, Math.min(field.get(key(0, 5))!, TERRAIN[terrainAt(s, 0, 5)].cost[u.type])]);
+  });
 });
