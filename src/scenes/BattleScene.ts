@@ -6574,7 +6574,7 @@ export class BattleScene extends Phaser.Scene {
         const name = this.add.text(x + 50, y + 2, u.name, { ...lettering(16, 'bold'), color: INK });
         const kind = this.add.text(x + 50, y + 23, u.carries ? `${UNIT_STATS[u.carries].label} aboard` : `${sideIn(this.state.scenario, u.side).name} ${this.state.scenario.kindNames?.[u.side]?.[u.type] ?? UNIT_STATS[u.type].label}`, { ...lettering(14), color: INK });
         for (const t of [name, kind]) t.setScale(Math.min(1, tw / t.width));
-        this.unitHead.add([makeUnitIcon(this, u, x + 21, y + 21, 42), name, kind]);
+        this.unitHead.add([makeUnitIcon(this, u, x + 21, y + 21, 42, this.ofArena), name, kind]);
         // routed, pinned, stunned or out of ammunition: stamped across its picture, where nobody can miss it
         if (stamp) this.unitHead.add(makeStamp(this, stamp, x + 21, y + 21, 58));
         // its army's commander is with it in person: a crown at the end of the row
@@ -6805,7 +6805,7 @@ export class BattleScene extends Phaser.Scene {
     const most = Math.max(...sides.map((s) => s.rows.length));
     // the key's lines draw closer together where there are many, to leave the units some room
     const need = (step: number) => 24 + most * step + 16;
-    const list = units.length ? makeRoster(this, PANEL_X + 16, 0, PANEL_W - 32, end - y - need(most > 5 ? 13 : 16), units, this.hasActed, (us, what) => this.pointedAt(us, what), (u) => this.stepTo(u), (type) => this.keepKind(listed.side, type), (u) => !!inPersonWith(this.state.scenario, u)) : null;
+    const list = units.length ? makeRoster(this, PANEL_X + 16, 0, PANEL_W - 32, end - y - need(most > 5 ? 13 : 16), units, this.hasActed, (us, what) => this.pointedAt(us, what), (u) => this.stepTo(u), (type) => this.keepKind(listed.side, type), (u) => !!inPersonWith(this.state.scenario, u), this.ofArena) : null;
     const step = most ? Math.min(17, (end - y - (list?.height ?? 0) - 40) / most) : 0;
     const hasKey = step >= 11 || (!most && !this.lesson);
     if (hasKey) this.drawCorpsKey(layer, y, step);

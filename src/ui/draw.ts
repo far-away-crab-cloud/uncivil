@@ -272,7 +272,7 @@ export function drawUnitBoxes(scene: Phaser.Scene, units: Unit[]): Phaser.GameOb
 }
 
 /** A small picture of what a unit is, on its side's color, for the side panel: a soldier, a horse, a gun, a ship. */
-export function makeUnitIcon(scene: Phaser.Scene, u: Unit, x: number, y: number, size: number): Phaser.GameObjects.Container {
+export function makeUnitIcon(scene: Phaser.Scene, u: Unit, x: number, y: number, size: number, coat = false): Phaser.GameObjects.Container {
   const g = scene.add.graphics();
   const pale = SIDE[u.side].pale;
   // a small one has one thin frame, and the room goes to the figure
@@ -283,7 +283,7 @@ export function makeUnitIcon(scene: Phaser.Scene, u: Unit, x: number, y: number,
     g.fillStyle(SIDE_COLORS[u.side].main, 1).fillRoundedRect(-22, -22, 44, 44, 3);
     g.fillStyle(pale, 1).fillRect(-19, -19, 38, 38);
   }
-  return scene.add.container(x, y, [g, makeUnitFigure(scene, u.dress ?? u.type, u.side, u.id, { boxed: true, people: u.people }).setScale(small ? 1.05 : 0.9)]).setScale(size / 48);
+  return scene.add.container(x, y, [g, makeUnitFigure(scene, u.dress ?? u.type, u.side, u.id, { boxed: true, people: u.people, coat }).setScale(small ? 1.05 : 0.9)]).setScale(size / 48);
 }
 
 /** Traditional style drawn by hand: the side's tile with a NATO-style symbol, for when the counter art is missing. */
@@ -372,7 +372,7 @@ function makeTraditionalUnit(scene: Phaser.Scene, u: Unit, grayIfActed: boolean)
 function makeModernUnit(scene: Phaser.Scene, u: Unit, grayIfActed: boolean, arena?: { middle: number }): Phaser.GameObjects.Container {
   const c = scene.add.container(centerX(u.x), centerY(u.y));
   const gray = u.acted && grayIfActed;
-  c.add(makeUnitFigure(scene, u.dress ?? u.type, u.side, u.id, { moves: !gray, gray, people: u.people, ...(arena && { marked: true, looks: u.facing === 'e' || u.facing === 'w' ? u.facing : u.x < arena.middle ? 'e' : 'w' }) }));
+  c.add(makeUnitFigure(scene, u.dress ?? u.type, u.side, u.id, { moves: !gray, gray, people: u.people, ...(arena && { marked: true, coat: true, looks: u.facing === 'e' || u.facing === 'w' ? u.facing : u.x < arena.middle ? 'e' : 'w' }) }));
   c.setData(FRONT, c.length);
   addSideTag(scene, c, u.side, u.people);
   if (u.hp < 100) addStrength(scene, c, u.hp);
