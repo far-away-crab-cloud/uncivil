@@ -13,6 +13,7 @@ import { noLosses, recordLoss } from './casualties';
 import { hazeNow, isBlinding, isHarsh, mire, openSky, turnWeather, wetPowder } from './weather';
 import { timeOf } from './clock';
 import { setTerrain, strikesWall } from './works';
+import { isStill } from './uniform';
 import { ablazeAt, BURN_ROUNDS, burnDown, catchFire, scorch, shutByFire, type Scorched } from './wildfire';
 import { blazeSpreads, blazeTurn, blazing, hotShot, powderLeft, usesPowder } from './blaze';
 import { crabAlive, crabOn } from './crab';
@@ -143,7 +144,14 @@ export function createGame(plain: Scenario, seed = Date.now(), extra: UnitSpec[]
 // Queries
 // ---------------------------------------------------------------------------
 
-export const key = (x: number, y: number) => `${x},${y}`;
+/** The names of the tiles, each made once: they are asked for millions of times while the computer thinks. */
+const KEYS: string[] = [];
+const KEYS_WIDE = 128;
+/** The name of a tile, as "3,12". */
+export function key(x: number, y: number): string {
+  if (x !== (x & (KEYS_WIDE - 1)) || y !== (y & (KEYS_WIDE - 1))) return `${x},${y}`; // off the map, and so seldom
+  return (KEYS[y * KEYS_WIDE + x] ??= `${x},${y}`);
+}
 
 export function rand(state: GameState): number {
   // mulberry32: small, fast, seedable
@@ -265,11 +273,20 @@ export interface ReachNode {
  * enemies, and may only stop on empty tiles (or stay where they are).
  */
 export function reachableTiles(state: GameState, unit: Unit): Map<string, ReachNode> {
+  const still = isStill(state);
+  const known = still && REACH.get(state)?.get(unit);
+  if (known) return known;
   const all = fullReach(state, unit);
   // Units can pass through friends but cannot stop on them (own tile is fine).
   for (const v of state.units) if (v.id !== unit.id) all.delete(key(v.x, v.y));
+  if (still) {
+    if (!REACH.has(state)) REACH.set(state, new Map());
+    REACH.get(state)!.set(unit, all);
+  }
   return all;
 }
+/** What was found while the computer thinks about a battle (uniform.ts): every question about a unit asks for it again. */
+const REACH = new WeakMap<GameState, Map<Unit, Map<string, ReachNode>>>();
 
 /**
  * Whether a unit that goes to `to` and attacks `target` from there goes back afterward to where it stands now: one that shoots
@@ -592,7 +609,7 @@ export function attackRange(state: GameState, unit: Unit, from: Point, blind = t
   // its javelins are thrown: the sword
   if (throwsLeft(state, unit) === 0) return { min: 1, max: 1 };
   // out of ammunition: the bayonet, for those who have one
-  if (isOut(state, { ...unit, x: from.x, y: from.y })) return { min: 1, max: s.guns ? 0 : 1 };
+  if (isOut(state, unit, from)) return { min: 1, max: s.guns ? 0 : 1 };
   if (blind) max = Math.max(max, blindFire(state, unit)?.range ?? 0);
   return { min: s.minRange, max: max > s.minRange ? max - less : max };
 }

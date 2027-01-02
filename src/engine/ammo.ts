@@ -20,9 +20,9 @@ export const BAYONET = 0.5;
 const usesRule = (sc: Scenario): boolean => !sc.tutorial && !!sc.advanced?.includes('ammo');
 
 /** The volleys a unit has left, or null if it does not count them. A fort has a magazine of its own. */
-export function volleysLeft(state: GameState, u: Unit): number | null {
+export function volleysLeft(state: GameState, u: Unit, at: Point = u): number | null {
   const full = VOLLEYS[u.type];
-  if (full === undefined || !usesRule(state.scenario) || state.terrain[u.y]?.[u.x] === 'fort') return null;
+  if (full === undefined || !usesRule(state.scenario) || state.terrain[at.y]?.[at.x] === 'fort') return null;
   return u.volleys ?? full;
 }
 
@@ -32,7 +32,8 @@ export function throwsRocks(state: GameState, u: Pick<Unit, 'id'>): boolean {
   return !!rocks && state.turn >= rocks.from && state.turn <= rocks.until && rocks.units.includes(u.id);
 }
 
-export const isOut = (state: GameState, u: Unit): boolean => throwsRocks(state, u) || volleysLeft(state, u) === 0;
+/** Whether it has nothing left to fight with from a distance, where it is or would be. */
+export const isOut = (state: GameState, u: Unit, at: Point = u): boolean => throwsRocks(state, u) || volleysLeft(state, u, at) === 0;
 
 /** An attack uses up a volley. */
 export function spendVolley(state: GameState, u: Unit): void {

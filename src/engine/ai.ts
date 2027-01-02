@@ -32,6 +32,7 @@ import { can } from './kinds';
 import { FOOT } from './kinds';
 import { ROSTER_ORDER } from '@setting/units';
 import { kindsThat } from './kinds';
+import { uniform } from './uniform';
 import { withoutWaiting } from './wavering';
 
 /** The kind that builds, for asking what ground its men can stand on. */
@@ -1269,9 +1270,9 @@ const pitsNow = (state: GameState, u: Unit, plan: UnitAction, enemy: number): bo
 
 /** What `think` makes of the battle without those who wait to see who wins (wavering.ts). What it remembers is kept. */
 function asSeen<T>(state: GameState, think: (seen: GameState) => T): T {
-  const seen = withoutWaiting(state);
+  const seen = uniform(withoutWaiting(state));
   const out = whileThinking(() => think(seen));
-  if (seen !== state) Object.assign(state, { rngState: seen.rngState, ...(seen.designs && { designs: seen.designs }) });
+  if (seen !== state) Object.assign(state, { rngState: seen.rngState, ...(seen.designs && { designs: seen.designs }), ...(seen.looks && { looks: seen.looks }) });
   return out;
 }
 
