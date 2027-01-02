@@ -1,5 +1,5 @@
 // What a commander on the field does when the enemy comes for him in person: he stays, or draws back, and those beside him go with him. How much
-// it takes is his tenacity (manner.ts). STRATEGIES.md, What a commander is like, says how it goes: it is changed there first.
+// it takes is his tenacity (manner.ts). TRAITS.md says how it goes: it is changed there first.
 
 import { inLine, sum } from './commander';
 import { mannerIn } from './manner';

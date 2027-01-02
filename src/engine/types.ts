@@ -863,6 +863,8 @@ export interface Hunch {
   /** When he last saw each sign, and where the enemies stood this turn, by unit id: only what is new tells him something else. */
   seen: Record<string, number>;
   stood: Record<string, [number, number]>;
+  /** Which of his objectives each enemy unit has been making for, by unit id. */
+  heads?: Record<string, string>;
 }
 
 export interface Design {
@@ -894,6 +896,10 @@ export interface Design {
   joined?: string[];
   /** The strength that went in. */
   sent: number;
+  /** How strong his whole line and the enemy's were when the attack began. */
+  began?: [ours: number, theirs: number];
+  /** He has called it off, and until this turn nobody goes in. */
+  off?: number;
   /** By unit id. */
   tasks: Record<string, Task>;
   /** Whom each unit goes for, or went for, this turn, by unit id. */

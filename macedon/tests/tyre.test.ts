@@ -382,7 +382,7 @@ describe('Tyre', () => {
     expect(s.units.filter((u) => u.carries).map((u) => [u.id, u.carries])).toEqual([['m_royal', 'guard'], ['m_admetus', 'guard'], ['m_coenus', 'pike'], ['m_marines_s', 'hoplite'], ['m_marines_n', 'hoplite']]);
     // the panel says which troops a ship has aboard, and stops saying it once they have landed
     const coenus = s.units.find((u) => u.id === 'm_coenus')!;
-    expect(unitRow(s, coenus).notes.join(' · ')).toContain(`Aboard: ${UNIT_STATS.pike.label}`);
+    expect(unitRow(s, coenus).notes.join(' · ')).toContain(`Ashore: ${UNIT_STATS.pike.label}, move ${UNIT_STATS.pike.move}, melee `);
     expect(unitRow(s, { ...coenus, type: 'pike', carries: undefined }).notes.join(' · ')).not.toContain('Aboard');
     expect(inPersonWith(TYRE, s.units.find((u) => u.id === 'm_royal')!)?.name).toBe('Alexander');
     expect(inPersonWith(TYRE, s.units.find((u) => u.id === 'p_temple')!)?.name).toBe('Azemilcus');

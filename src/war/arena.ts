@@ -5,17 +5,18 @@
 import { MANNERS } from '@setting/scenario/manners';
 import { BATTLES } from '@setting/scenario/index';
 import { FOOT, ROSTER_ORDER, UNIT_STATS } from '@setting/units';
-import { ERAS } from './eras';
+import { offeredBattles } from './campaigns';
+import { ERAS, eraOf } from './eras';
 import { kindsIn } from './kindsIn';
 import { wearersOf } from './peoples';
 import { type Ending, playOut } from './arenaPlay';
 import { CAPTURE_POINTS } from '../engine/data';
-import { canAny, kindsThat } from '../engine/kinds';
+import { can, canAny, kindsThat } from '../engine/kinds';
 import { type Level, type Levels, TRAIT_IDS } from '../engine/manner';
 import { designAs } from '../engine/ai';
 import { fitting, NO_STRATEGY, STRATEGIES } from '../engine/strategies';
 import { createGame, rand, STANDARD_RULES } from '../engine/rules';
-import { otherSide, SIDES } from '../engine/sides';
+import { otherSide, sideIn, SIDES } from '../engine/sides';
 import type { Character, Design, GameState, Objective, Point, Scenario, UnitSpec, UnitType } from '../engine/types';
 
 export const ARENA = 'arena';
@@ -99,6 +100,8 @@ export interface Army {
   /** One of FORMATIONS. */
   formation: string;
   groups: Group[];
+  /** Whose army it is (`peoples`): its kinds of unit were put in, and those it really had look like its own. Missing: the arena's own era. */
+  people?: string;
   /** Units that the player put somewhere else, by their name in `lineUp`, as seen from the left end. */
   places: Record<string, Point>;
   /** Where its flag was put, seen the same way. */
@@ -176,8 +179,60 @@ export function kindsByEra(): { era: string; types: UnitType[] }[] {
 }
 export const arenaKinds = (): UnitType[] => kindsByEra().flatMap((e) => e.types);
 
+export interface People {
+  id: string;
+  name: string;
+  era: string;
+  /** What fills the three lines of an army: what it had most of on foot, on horseback, and of those who shoot or throw. */
+  kinds: [UnitType, UnitType, UnitType];
+  /** Every kind it had, and whose soldiers they are shown as. */
+  had: Set<UnitType>;
+  looks: string;
+}
+let armies: People[] | null = null;
+/** The armies there have been, those of each era together, from who fought in its battles. */
+export function peoples(): People[] {
+  if (armies) return armies;
+  const fit = new Set(arenaKinds());
+  const all = new Map<string, { name: string; era: string; looks: string; n: Map<UnitType, number> }>();
+  for (const { id: era, short } of ERAS.length ? ERAS : [{ id: null, short: '' }])
+    for (const b of offeredBattles().filter((o) => eraOf(o.id) === era))
+      for (const side of [b.firstSide, otherSide(b.firstSide)]) {
+        const { name, people } = sideIn(b, side);
+        const id = `${era ?? ''}/${name}`;
+        const one = all.get(id) ?? { name, era: short, looks: people ?? side, n: new Map<UnitType, number>() };
+        for (const u of [...b.units, ...b.reinforcements.flatMap((r) => r.units)]) if (u.side === side && fit.has(u.type)) one.n.set(u.type, (one.n.get(u.type) ?? 0) + 1);
+        all.set(id, one);
+      }
+  return (armies = [...all].flatMap(([id, { n, ...one }]) => {
+    const most = [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k);
+    const mounted = (k: UnitType) => canAny(k, 'rides', 'horses');
+    const foot = most.find((k) => !mounted(k) && !UNIT_STATS[k].guns && !can(k, 'frightensHorses'));
+    if (!foot) return [];
+    const others = most.filter((k) => k !== foot);
+    const rider = others.find((k) => canAny(k, 'rides')) ?? others.find((k) => !UNIT_STATS[k].guns) ?? foot;
+    const far = others.filter((k) => k !== rider && !canAny(k, 'rides') && UNIT_STATS[k].maxRange > 1)[0] ?? others.find((k) => k !== rider) ?? foot;
+    return [{ id, ...one, kinds: [foot, rider, far] as People['kinds'], had: new Set(n.keys()) }];
+  }));
+}
+/** This army with the units of another people in its lines, as many of each as before. */
+export const asPeople = (army: Army, id: string): Army => {
+  const one = peoples().find((p) => p.id === id);
+  return one ? { ...army, people: id, groups: army.groups.map((g, k) => ({ ...g, kind: one.kinds[k] })), places: {} } : army;
+};
+/** Whose army it is, and whether the player has changed its kinds since. Without one, the army of the first era that has these kinds, if there is one. */
+export function peopleIn(army: Army): { name: string; mixed: boolean } {
+  const same = (p: People) => p.kinds.every((k, i) => army.groups[i].kind === k || !army.groups[i].n);
+  const one = peoples().find((p) => p.id === army.people) ?? peoples().find((p) => p.era === peoples()[0].era && same(p));
+  return one ? { name: one.name, mixed: !same(one) } : { name: 'Mixed', mixed: false };
+}
+
 /** Whose soldiers a kind is shown as, for one that is not of the era the arena is in: those of its commander, if he fought with them, or else one people's for each side. */
-function wears(kind: UnitType, i: 0 | 1, chief: string): { people?: string } {
+function wears(kind: UnitType, i: 0 | 1, chief: string, army: string | undefined, mirror: boolean): { people?: string } {
+  const own = peoples().find((p) => p.id === army);
+  // (mirrored, the second army has the same units in the looks of somebody they fought, or of its own side, or nobody could tell one from the other)
+  const other = mirror && i === 1 && own && peoples().find((p) => p.era === own.era && p.looks !== own.looks && p.had.has(kind));
+  if (own?.had.has(kind) && (other || !mirror || i === 0)) return { people: (other || own).looks };
   if (kindsByEra()[0].types.includes(kind)) return {};
   const who = wearersOf(BATTLES, kind);
   const his = BATTLES.flatMap((b) => Object.entries(b.chief ?? {})).find(([, c]) => c === chief)?.[0];
@@ -197,7 +252,7 @@ export function usualSetup(): Setup {
   const rider = kindsThat('rides').find((k) => ROSTER_ORDER.includes(k)) ?? FOOT;
   const led = BATTLES.find((b) => b.chief && Object.values(b.chief).length === 2 && Object.values(b.chief).every((c) => c && MANNERS[c]));
   const two = Object.values(led?.chief ?? {}).filter((c) => c !== undefined).concat(Object.keys(MANNERS)); // (by themselves: that battle is of another era than the one the game is in)
-  const army = (i: number): Army => ({ chief: two[i], goal: 'flag', points: CAPTURE_POINTS, health: 100, formation: 'balanced', groups: [{ kind: FOOT, n: 5 }, { kind: rider, n: 3 }, { kind: shooter(), n: 0 }], places: {} });
+  const army = (i: number): Army => asPeople({ chief: two[i], goal: 'flag', points: CAPTURE_POINTS, health: 100, formation: 'balanced', groups: [{ kind: FOOT, n: 5 }, { kind: rider, n: 3 }, { kind: shooter(), n: 0 }], places: {} }, peoples()[0].id);
   return { armies: [army(0), army(1)], mirror: true, ground: 'plain', first: 'turns', swap: true, turns: 30, breaks: false, seed: 0, games: 10, speed: 'watch' };
 }
 
@@ -223,6 +278,7 @@ function readArmy(a: Partial<Army> | null | undefined): Army | null {
   return {
     chief, goal, points, health, formation, groups, places,
     ...(levels && { levels: Object.fromEntries(levels) as Levels }),
+    ...(peoples().some((p) => p.id === a.people) && { people: a.people }),
     ...(opening && { opening }),
     ...(a.only === true && { only: true }),
     ...(a.all === true && { all: true }),
@@ -256,7 +312,7 @@ export function readSetup(kept: unknown): Setup {
   };
 }
 
-export const unitsOf = (setup: Setup, i: 0 | 1): Army => (setup.mirror ? { ...setup.armies[i], groups: setup.armies[0].groups, formation: setup.armies[0].formation, places: setup.armies[0].places, flag: setup.armies[0].flag } : setup.armies[i]);
+export const unitsOf = (setup: Setup, i: 0 | 1): Army => (setup.mirror ? { ...setup.armies[i], people: setup.armies[0].people, groups: setup.armies[0].groups, formation: setup.armies[0].formation, places: setup.armies[0].places, flag: setup.armies[0].flag } : setup.armies[i]);
 
 export interface Placed extends Point {
   id: string;
@@ -391,7 +447,7 @@ export function arenaBattle(setup: Setup, game: number, told?: (string | undefin
   if (names[0] === names[1]) names[1] += ' II';
   const blank = () => Object.fromEntries(SIDES.map((s) => [s, []])) as unknown as Scenario['briefing'];
   const ups = two.map((i) => lineUp(setup, i));
-  const units = two.flatMap((i) => ups[i].map((u): UnitSpec => ({ id: `${i}-${u.id}`, side: SIDES[i], type: u.kind, ...wears(u.kind, i, setup.armies[i].chief), x: x(i, u.x), y: u.y, hp: u.marked ? setup.armies[i === 0 ? 1 : 0].health : 100, name: `${names[i]} ${Number(u.id.split('-')[0]) + 1}.${Number(u.id.split('-')[1]) + 1}`, leader: '', ...(u.marked ? { order: { kind: 'hold', radius: 1 } } : {}) })));
+  const units = two.flatMap((i) => ups[i].map((u): UnitSpec => ({ id: `${i}-${u.id}`, side: SIDES[i], type: u.kind, ...wears(u.kind, i, setup.armies[i].chief, unitsOf(setup, i).people, setup.mirror), x: x(i, u.x), y: u.y, hp: u.marked ? setup.armies[i === 0 ? 1 : 0].health : 100, name: `${names[i]} ${Number(u.id.split('-')[0]) + 1}.${Number(u.id.split('-')[1]) + 1}`, leader: '', ...(u.marked ? { order: { kind: 'hold', radius: 1 } } : {}) })));
   const objectives = two.flatMap((i): Objective[] => {
     const { goal, points } = setup.armies[i === 0 ? 1 : 0];
     const of = { owner: SIDES[i], capturedBy: otherSide(SIDES[i]) };

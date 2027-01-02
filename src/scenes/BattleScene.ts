@@ -166,9 +166,9 @@ import { drawPlans } from '../ui/plans';
 import { drawOrderPlate, drawOrders } from '../ui/commanderOrders';
 import { chiefOf, lookOf, type Orders, ordersOf, unitOfHead } from '../ui/orderWords';
 import { edgeTab, OrdersPage } from '../ui/ordersPanel';
-import { ArenaButtons, ArenaPage, chiefBox, kindBox, strategyBox, overBox, triedBox } from '../ui/arenaPage';
+import { ArenaButtons, ArenaPage, chiefBox, kindBox, peopleBox, strategyBox, overBox, triedBox } from '../ui/arenaPage';
 import { NO_STRATEGY } from '../engine/strategies';
-import { ARENA, type Army, arenaBattle, arenaGame, gamesOf, roundOf, seriesOf, luckOf, openingsOf, defencesFor, choiceIn, tellAnew, useOf, strategiesFor, nextGame, newRun, place, readSetup, type Result, resultOf, type Run, type Setup, THE_FLAG, tidy } from '../war/arena';
+import { ARENA, type Army, asPeople, arenaBattle, arenaGame, gamesOf, roundOf, seriesOf, luckOf, openingsOf, defencesFor, choiceIn, tellAnew, useOf, strategiesFor, nextGame, newRun, place, readSetup, type Result, resultOf, type Run, type Setup, THE_FLAG, tidy, usualSetup } from '../war/arena';
 import { endingOf as endOf } from '../war/arenaPlay';
 import type { Play, Played } from '../war/arenaWorker';
 import { ordersKey } from '../ui/ordersKey';
@@ -2434,6 +2434,8 @@ export class BattleScene extends Phaser.Scene {
 
   private arenaStart() {
     if (!this.arena || this.arena.going) return;
+    window.clearTimeout(this.resetting);
+    this.resetting = 0;
     this.arenaBox?.destroy();
     this.arenaBox = null;
     this.arenaAt = 'arena'; // the page with the score, whichever was open
@@ -2467,8 +2469,23 @@ export class BattleScene extends Phaser.Scene {
     this.drawPage();
   }
 
-  /** Back to before the first game; and if nothing was played yet, everybody back in formation. */
+  /** Reset waits this long for a second click, which puts everything back as it is for a new player. It has to wait: to begin anew builds the scene again, and a click meanwhile is lost. */
+  private resetting = 0;
+
   private arenaReset() {
+    if (this.resetting) {
+      window.clearTimeout(this.resetting);
+      this.resetting = 0;
+      return this.arenaSet(usualSetup());
+    }
+    this.resetting = window.setTimeout(() => {
+      this.resetting = 0;
+      if (this.scene.isActive()) this.arenaAgain();
+    }, 350);
+  }
+
+  /** Back to before the first game; and if nothing was played yet, everybody back in formation. */
+  private arenaAgain() {
     if (!this.arena) return;
     const { setup, going, results } = this.arena;
     if (going || results.length) this.arenaWith(newRun(setup));
@@ -2590,6 +2607,7 @@ export class BattleScene extends Phaser.Scene {
       canTell: () => this.canTell(),
       tell: (army: 0 | 1, part: Partial<Army>) => this.arenaTell(army, part),
       table: () => this.arenaTable(),
+      pickPeople: (army: 0 | 1) => this.pickPeople(army),
       pickKind: (army: 0 | 1, line: number) => this.pickKind(army, line),
       strategy: (army: 0 | 1) => this.strategyThere(army),
       idle: (army: 0 | 1) => this.idleThere(army),
@@ -2649,6 +2667,16 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private idleThere = (army: 0 | 1): boolean => !!this.arena?.going && this.arena.setup.speed !== 'hidden' && !!this.state.designs?.[SIDES[army]]?.strategy?.idle;
+
+  private pickPeople(army: 0 | 1) {
+    if (this.leaving || !this.arena) return;
+    const { setup } = this.arena;
+    sfx.play((s, t) => s.beep(t));
+    this.leaving = peopleBox(this, setup.armies[army].people ?? '', (id) => {
+      this.stay();
+      if (id) this.arenaSet({ ...setup, armies: setup.armies.map((a, i) => (i === army ? asPeople(a, id) : a)) as [Army, Army] });
+    }).setDepth(250);
+  }
 
   private pickKind(army: 0 | 1, line: number) {
     if (this.leaving || !this.arena) return;
@@ -6224,7 +6252,7 @@ export class BattleScene extends Phaser.Scene {
         const x = PANEL_X + 16;
         const tw = PANEL_W - 32 - 50 - (crowned ? 40 : 0);
         const name = this.add.text(x + 50, y + 2, u.name, { ...lettering(16, 'bold'), color: INK });
-        const kind = this.add.text(x + 50, y + 23, `${sideIn(this.state.scenario, u.side).name} ${this.state.scenario.kindNames?.[u.side]?.[u.type] ?? UNIT_STATS[u.type].label}`, { ...lettering(14), color: INK });
+        const kind = this.add.text(x + 50, y + 23, u.carries ? `${UNIT_STATS[u.carries].label} aboard` : `${sideIn(this.state.scenario, u.side).name} ${this.state.scenario.kindNames?.[u.side]?.[u.type] ?? UNIT_STATS[u.type].label}`, { ...lettering(14), color: INK });
         for (const t of [name, kind]) t.setScale(Math.min(1, tw / t.width));
         this.unitHead.add([makeUnitIcon(this, u, x + 21, y + 21, 42), name, kind]);
         // routed, pinned, stunned or out of ammunition: stamped across its picture, where nobody can miss it

@@ -18,7 +18,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 - All strategies are in one list, `STRATEGIES`, shared by every army in every era. No battle names one, and none is made for a single map.
 - Each strategy scores how well it fits (`fits`, from 0 to 1), based on the terrain, the available units and where the enemy is. The commander uses the best fit, or none, when he attacks a place (`take` in `src/engine/commander.ts`), defends one (`answer`, same file) or has none and goes for the enemy (`meet`).
 - **No third try:** an attack strategy that has failed twice at the same place isn't chosen there again in that battle. It has failed when its second phase has started and it ends without the place being taken. Stop in time and reconnaissance in force don't count.
-- Each has two phases. The first starts right away, and the second when its trigger is met (`begins`). An attacker starts it after 3 turns of waiting at most (one more than the usual general's `patience`; good timing adds to that, see [What a commander is like](#what-a-commander-is-like)). Once the second phase has started, it doesn't go back.
+- Each has two phases. The first starts right away, and the second when its trigger is met (`begins`). An attacker starts it after 3 turns of waiting at most (one more than the usual general's `patience`; good timing lets him start sooner, when he sees his moment: see [TRAITS.md](TRAITS.md)). Once the second phase has started, it doesn't go back.
 - The commanding general's personality (`Manner`) changes it: one who wants better odds than most before attacking (`care`) also wants better odds before the second phase, and is quicker to pick a strategy that avoids a fight: delay, keep out of reach, hold the narrows, or draw the defenders off.
 - When time is nearly out (3 turns more than half of the army needs to get there), the commander only picks strategies that get nearly everybody into the fight at once: pin and flank, the breakthrough, cavalry takes the guns, and win on the wings. A second phase that has already started continues.
 - **An enemy who is caught off guard isn't waited for.** While at least a quarter of his line, by strength, isn't ready for an attack (Montgisard, Chancellorsville, Okehazama), the commander chooses as if time were nearly out, and the army goes in at once. Tempting out an enemy who is having his lunch only gives him time to finish it.
@@ -34,19 +34,7 @@ This file is where strategies are decided: which ones exist, when each fits, whe
 
 ## What a commander is like
 
-Every commander has the same nine traits, each from 1 to 5. The levels are in `scenario/manners.ts` of each war, each with what it is based on, and `src/engine/manner.ts` turns them into the numbers below. The People screen shows them on the commander's page. A trait is what somebody is like, not one thing he does in one battle, and no trait names a strategy or a map. A battle names who commands in `chief`; a commander nobody has rated plays the usual way and has no traits on his page.
-
-| Trait | Levels 1 to 5 | Usual | What it does |
-|---|---|---|---|
-| Judgment | 0, 0.3, 0.6, 0.8, 1 | 0 | How well he sees through a decoy or a front that looks weak. At 5 nothing deceives him. |
-| Timing | 0, 0.25, 0.5, 0.75, 1 | 0 | How many more turns he waits for the trigger of a strategy: his patience times this times 1.5, rounded, and at most a quarter of the turns that are left. A general with no patience misses his moment, however good his timing. From 0.75 he also keeps to a breakthrough once his assault group is in, and counts 3 or more tiles in a row with no enemy as a gap. |
-| Courage | 2, 1.5, 1, 0.75, 0.5 | 1 | How much danger to the unit he fights with counts: below 1 only while he goes in with a strategy whose second phase has begun, above 1 always. Only where he is on the map in person. |
-| Tenacity | 0.8, 1.2, 2, 3, Infinity | Infinity | How many times as strong as his own units within 2 tiles of him the enemies there have to be before he draws back up to 3 tiles, with up to 2 units next to him (`src/engine/tenacity.ts`). Only where he is on the map in person. Where losing his unit loses the battle, it also sets how much he minds a tile the enemy could reach next turn: 1.5, 1.5, 1, 0.7 or 0.7 times as much as usual. |
-| Caution | 1, 1.2, 1.5, 1.7, 2 | 1.5 | How many times as strong as the enemy he wants to be before he attacks. It also changes when a second phase starts, and how many he leaves behind at an objective he holds. |
-| Patience | 0, 1, 2, 3, 4 | 2 | How many turns he waits for his units to come up. |
-| Stubbornness | 0.3, 0.4, 0.5, 0.7, 1 | 1 | The share of the attackers he loses before he pulls back to regroup. 1 means he never does. It is also how much better another strategy has to fit before he leaves the one he has: 0.1, 0.25, 0.4, 0.6 or 0.8, usually 0.5. |
-| Reserve | 0, 0.1, 0.2, 0.25, 0.33 | 0 | The share of the attackers he holds back, rounded down: those farthest behind, and nobody with a part in a strategy that has begun. His strategy is judged by the others, and carried out by them. |
-| Overconfidence | 0, 0.25, 0.5, 0.8, 1 | 0 | How much his numbers lower the odds he wants, and how many cavalry units he sends after a decoy. Where losing his unit loses the battle, it is also how many tiles beyond his post he goes to attack while his army is the stronger: 0, 0, 1, 1 or 2. He never does so where more than one enemy unit at full health could reach him next turn. |
+Every commander has the same nine traits, each from 1 to 5: [TRAITS.md](TRAITS.md) says what they are, what each level does, and which of his units come back to defend while he attacks. No trait names a strategy or a map.
 
 ## What a general believes
 
@@ -187,7 +175,7 @@ Against fortifications. All the guns fire at one spot, and the infantry waits fo
 
 The best units stay out of the fight until part of the enemy line is worn down, then attack there together.
 
-- **Fits:** 8 attacking units or more, as strong as the whole enemy line even without the reserve, when pin and flank doesn't fit. Not for a general who manages his reserve in his own way (the trait Reserve).
+- **Fits:** 8 attacking units or more, as strong as the whole enemy line even without the reserve, when pin and flank doesn't fit.
 - **The reserve:** one unit in 4, the strongest of those that aren't within 2 tiles of an enemy yet. It doesn't change.
 - **Trigger:** an enemy in the fight and those next to him average 60 health or less. The wait limit counts from when the fight begins, but only while the attacking units, with the reserve, are at least as strong as the enemy line. An army that is losing keeps its reserve until there is a worn spot to use it on.
 - **Where:** the weakest such spot, and among equals the one nearest the place. When no enemy is left there, the next one. When there are none left, the reserve joins the others in going for the place.

@@ -9,7 +9,7 @@ import { STRATEGY_TIPS } from './strategyTips';
 import { arenaLink } from '../arenaLink';
 import { sideIn, SIDES } from '../engine/sides';
 import type { Scenario, UnitType } from '../engine/types';
-import { arenaChiefs, kindsByEra, type Army, FORMATIONS, gamesOf, type Goal, GOALS, GROUNDS, HEALTHS, isMoved, levelsOf, MOST_OF_A_KIND, nameOfTry, nextGame, POINTS, ratedAs, type Run, scoreOf, seriesOf, type Setup, tableOf, tableText, pairOf, type Tried, tidy, triesIn, unitsOf, withLevel } from '../war/arena';
+import { arenaChiefs, kindsByEra, peopleIn, peoples, type Army, FORMATIONS, gamesOf, type Goal, GOALS, GROUNDS, HEALTHS, isMoved, levelsOf, MOST_OF_A_KIND, nameOfTry, nextGame, POINTS, ratedAs, type Run, scoreOf, seriesOf, type Setup, tableOf, tableText, pairOf, type Tried, tidy, triesIn, unitsOf, withLevel } from '../war/arena';
 import { peopleOf } from '../war/peoples';
 import { makeSideFlag } from './flags';
 import { dialogPanel, icon, makeButton, plaque } from './widgets';
@@ -34,6 +34,8 @@ interface Host {
   canTell(): boolean;
   /** Tell him, and begin nothing anew if a battle is on. */
   tell(army: 0 | 1, part: Partial<Army>): void;
+  /** Ask whose army it is, over the map. */
+  pickPeople(army: 0 | 1): void;
   /** Ask for the kind of unit on this line, over the map. */
   pickKind(army: 0 | 1, line: number): void;
   /** The strategy he goes by, or would begin with. */
@@ -213,6 +215,8 @@ export class ArenaPage {
       const units = unitsOf(setup, i);
       const shapes = Object.keys(FORMATIONS);
       this.row('Formation', `${FORMATIONS[units.formation].name}${Object.keys(units.places).length ? ' *' : ''}`, { turn: (by) => army(i, { formation: turnedTo(shapes, units.formation, by), places: {} }), help: `${FORMATIONS[units.formation].help}${Object.keys(units.places).length ? '\n\n* You moved some of it.' : ''}`, locked });
+      const whose = peopleIn(units);
+      this.row('Army', `${whose.name}${whose.mixed ? ' *' : ''}`, { go: () => this.host.pickPeople(i), help: 'Whose army it is. Picking another puts its units on the lines below, as many of each as now. Every line can still be changed to any kind of any era. * means that it was.', locked });
       units.groups.forEach((g, k) => {
         const put = (part: Partial<typeof g>) => army(i, { groups: units.groups.map((o, n) => (n === k ? { ...o, ...part } : o)), places: {} });
         this.unitRow(UNIT_STATS[g.kind].label, g.n, () => this.host.pickKind(i, k), (by) => put({ n: Math.max(0, Math.min(MOST_OF_A_KIND, g.n + by)) }), locked);
@@ -236,7 +240,7 @@ export class ArenaPage {
     if (series.some(Boolean) && run.results.length) this.beside(score, 'By strategy', 'How every strategy has done so far.', () => this.host.table());
     const names = SIDES.map((s) => sideIn(scenario, s).name);
     for (const line of scoreLines(run, names)) this.line(line);
-    if (!run.going && !run.results.length) this.line(isMoved(setup) ? 'Reset puts everybody back in formation.' : 'Drag units and flags to other tiles.', '#55607f');
+    if (!run.going && !run.results.length) this.line(isMoved(setup) ? 'Reset puts everybody back in formation.' : 'Drag units and flags to other tiles. Click Reset twice for the usual setup.', '#55607f');
   }
 
   /** A band with a heading. Returns where its top is. */
@@ -357,6 +361,11 @@ export const strategyBox = (scene: Phaser.Scene, list: { id: string; name: strin
     { id: '', name: 'His own choice' }, { id: NO_STRATEGY, name: 'No strategy' },
     ...[...list].sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ ...s, name: might.has(s.id) ? `★ ${s.name}` : s.name })),
   ], 3, now ?? '', done, (id) => id === NO_STRATEGY ? 'Every unit goes by the simple rules, for the whole battle.' : STRATEGY_TIPS[id] ?? 'He picks what fits the ground and both armies best.');
+
+/** Every army there has been, those of each era under its name. */
+export const peopleBox = (scene: Phaser.Scene, now: string, done: (id?: string) => void): Phaser.GameObjects.Container =>
+  pickBox(scene, 'Whose army?', [...new Set(peoples().map((p) => p.era))].flatMap((era) => [{ name: era }, ...peoples().filter((p) => p.era === era).map(({ id, name }) => ({ id, name }))]), 4, now, done, (id) =>
+    [...new Set(peoples().find((p) => p.id === id)?.kinds.map((k) => UNIT_STATS[k].label))].join(', '));
 
 /** Every kind that can fight here, those of each era under its name. */
 export const kindBox = (scene: Phaser.Scene, now: UnitType, done: (id?: string) => void): Phaser.GameObjects.Container =>
