@@ -79,6 +79,11 @@ describe('The orders of the commander in a replay', () => {
     go(rec, s);
     const on = structuredClone(rec.replay);
     expect(on.orders!.length).toBeGreaterThan(before.orders!.length);
+    // Redo writes the same down again, and it can be taken back once more
+    const redo = undo();
+    expect(rec.replay).toEqual(before);
+    redo();
+    expect(rec.replay).toEqual(on);
     undo();
     expect(rec.replay.orders).toEqual(before.orders);
     const again = new Recorder({ ...loaded, scenario: battle }, { battle: battle.id, mode: 'watch', annihilation: false, advanced: [], build: 'test' }, before);

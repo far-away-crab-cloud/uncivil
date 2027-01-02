@@ -100,6 +100,15 @@ export function setChainShown(on: boolean) {
   keep('chainShown', on);
 }
 
+/** Show the eval bar down the map's left edge: who is winning, and by how much. */
+let evalShown = true;
+export const getEvalShown = (): boolean => evalShown;
+
+export function setEvalShown(on: boolean) {
+  evalShown = on;
+  keep('evalShown', on);
+}
+
 /** The era that the game shows, by its id, 'all', or empty where nobody has chosen (src/war/eras.ts). */
 let era = '';
 export const getEra = (): string => era;
@@ -554,6 +563,7 @@ export function reloadOptions() {
   sideLetters = flag('sideLetters', false);
   nextUnit = flag('nextUnit', true);
   chainShown = flag('chainShown', false);
+  evalShown = flag('evalShown', true);
   commanderOrders = flag('commanderOrders', false);
   ordersOpen = flag('ordersOpen', false);
   orderParts.clear();

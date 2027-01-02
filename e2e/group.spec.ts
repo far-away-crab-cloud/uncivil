@@ -36,7 +36,6 @@ test('a box over three units sends them all, and Undo brings them all back', asy
   await game.listen();
 
   await game.page.keyboard.press('u');
-  await game.press('Undo');
   await expect.poll(at).toEqual([[4, 4], [4, 5], [4, 6]]);
   expect(await chosen(game)).toEqual({ mode: 'group', n: 3 });
 });

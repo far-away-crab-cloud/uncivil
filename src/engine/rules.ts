@@ -344,7 +344,7 @@ export const ADVANCED_RULES = [
   {
     id: 'facing',
     name: 'Facing',
-    help: 'Every unit that fights on land has a front: the small arrow in the upper right corner of its tile points that way. A unit turns to face the first enemy beside it that attacks it in a turn, and not again that turn. Fire from 2 or more tiles away turns nobody, and a pinned unit does not turn at all. An enemy beside it at its side then does 15% more damage, and its Nerve counts 1 less. An enemy beside it behind it does 30% more, its Nerve counts 2 less, and it does not fire back. Cavalry on horseback does twice as much more: 30% at the side and 60% from behind. If it attacks 2 tiles or more from where it began its turn, it does 25% more again, from any side, but not at a unit in cover. Fire from behind it from 2 or more tiles away costs it 1 Nerve. A unit turns toward whom it attacks. When it has done anything else, it turns by itself toward the nearest enemy within 3 tiles, or the way you say with Face. Ships, and troops in a fort, earthworks or a sunken road, have no side or rear.',
+    help: 'Every unit that fights on land has a front: the small arrow in the upper right corner of its tile points that way. A unit turns to face the first enemy beside it that attacks it in a turn, and not again that turn. Fire from 2 or more tiles away turns nobody, and a pinned unit does not turn at all. An enemy beside it at its side then does 15% more damage, and its Nerve counts 1 less. An enemy beside it behind it does 30% more, and its Nerve counts 2 less. It fires back at neither. Cavalry on horseback does twice as much more: 30% at the side and 60% from behind. If it attacks 2 tiles or more from where it began its turn, it does 25% more again, from any side, but not at a unit in cover. Fire from behind it from 2 or more tiles away costs it 1 Nerve. A unit turns toward whom it attacks. When it has done anything else, it turns by itself toward the nearest enemy within 3 tiles, or the way you say with Face. Ships, and troops in a fort, earthworks or a sunken road, have no side or rear.',
   },
   { id: 'evalbar', name: 'Eval bar', help: "A bar down the map's left edge shows who is winning and by how much, like a chess engine's. Hover over it to see why." },
   {
@@ -841,7 +841,10 @@ export function canCounter(state: GameState, _attacker: Unit, attackerPos: Point
   const d = reachTo(state, defender, defender, attackerPos);
   // one that has to stand still to shoot can still defend itself hand to hand, where the war has a number for that
   const handToHand = d === 1 && !state.scenario.oldHits && !!hitOf(defender.type)?.damage;
-  if ((ds.indirect && !handToHand) || defender.stunned || defender.shaken || defender.routed || isUnready(state, defender) || spent(state, defender) || outOfItsLine(state, defender, _attacker) || angleOf(state, attackerPos, defender) === 'rear') return false;
+  if ((ds.indirect && !handToHand) || defender.stunned || defender.shaken || defender.routed || isUnready(state, defender) || spent(state, defender) || outOfItsLine(state, defender, _attacker)) return false;
+  // it fights back only at an enemy it faces: one at its side or behind it, toward whom it can't turn any more, gets off free
+  const angle = angleOf(state, attackerPos, defender);
+  if (angle === 'rear' || (angle === 'side' && !state.scenario.oldSide)) return false;
   // the few throws it has are for its own attacks
   if (d > 1 && throwsLeft(state, defender) !== null) return false;
   const { min, max } = attackRange(state, defender, defender, false);

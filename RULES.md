@@ -70,7 +70,7 @@ Nerve is how many times in 10 a unit holds when it is hit hard ([morale](#morale
 
 ### Firing back
 
-1. A unit fires back if it survived, the attacker is within its range with a clear line of fire, and it is one that fires back ([the units](#3-the-units)).
+1. A unit fires back if it survived, the attacker is within its range with a clear line of fire and not beside it at its side or behind it ([facing](#facing)), and it is one that fires back ([the units](#3-the-units)).
 2. It fires back with 100% of the health it had before the hit: the two volleys count as fired together.
 3. It always fires back at the first enemy that attacks it in each side's turn. To fire back at another it makes a **nerve check** ([morale](#morale)), with the same things counting for and against its Nerve as when it is hit, and also
    - 2 less for each time after the first that it has already fired back this turn: a unit with Nerve 6 fires back 6 times in 10 at the second attacker, 4 times in 10 at the third and 2 times in 10 at the fourth;
@@ -129,7 +129,7 @@ Who they are: [the Civil War](#green-and-veteran-units), [the ancient battles](#
 
 1. Every unit that fights on land has a **front**: it faces north, east, south or west, north being the top of the map, and a small arrow in the upper right corner of its tile points that way. Ships and units that do not fight have none.
 2. Seen from the unit, the tile before it is its front, the two tiles beside it are its sides, and the tile behind it is its rear. At a distance, an attacker is behind it if he is farther back than he is to either side.
-3. An attack by an enemy **beside the unit at its side** does 15% more damage.
+3. An attack by an enemy **beside the unit at its side** does 15% more damage, and the unit does not fire back: it fights only whom it faces. In a replay from before 2.101.0 it does.
 4. An attack by an enemy **beside the unit behind it** does 30% more damage, and the unit does not fire back.
    - **Cavalry on horseback does twice as much more**: 30% at the side and 60% from behind. On foot it does what the others do.
    - **A charge.** Cavalry on horseback that attacks an enemy beside it, 2 tiles or more from where it began its turn, does 25% more damage on top of that, from any side. The enemy has to be in the open: there is no charge against a unit with any cover but that of an open field. The tiles are counted in a straight line from where the turn began, not along the way ridden.

@@ -7,10 +7,10 @@ import { inPersonWith } from '../src/engine/history';
 import { capture, endTurn, followUnits, holdsAll } from '../src/engine/rules';
 import { otherSide, SIDES } from '../src/engine/sides';
 import type { Scenario } from '../src/engine/types';
-import { TERRAIN } from '@setting/units';
+import { TERRAIN, UNIT_STATS } from '@setting/units';
 import { MANNERS } from '@setting/scenario/manners';
 import {
-  arenaBattle, arenaChiefs, asPeople, peopleIn, peoples, defencesFor, choiceIn, tellAnew, kindsByEra, arenaGame, arenaKinds, type Army, FORMATIONS, HIGH, levelsOf, lineUp, newRun, nextGame, openingsOf, strategiesFor, place, PLAIN_CHIEFS, playHidden,
+  arenaBattle, arenaChiefs, chiefsBy, listedAs, asPeople, peopleIn, peoples, defencesFor, choiceIn, tellAnew, kindsByEra, arenaGame, arenaKinds, type Army, FORMATIONS, HIGH, levelsOf, lineUp, newRun, nextGame, openingsOf, strategiesFor, place, PLAIN_CHIEFS, playHidden,
   gamesOf, OWN_CHOICE, pairOf, readSetup, resultOf, scoreOf, seriesOf, tableOf, tableText, triesIn, type Setup, THE_FLAG, tidy, unitsOf, usualSetup, WIDE, withLevel,
 } from '../src/war/arena';
 import { arenaLink, askedArena } from '../src/arenaLink';
@@ -105,11 +105,34 @@ describe('drawing up', () => {
   });
 });
 
+describe('the units', () => {
+  it('are called by what they are, each with a name of its own', () => {
+    const setup = usualSetup();
+    const [kind] = setup.armies[0].groups.map((g) => g.kind);
+    setup.armies[0].groups = [{ kind, n: 2 }, { kind, n: 1 }];
+    const names = arenaBattle(setup, 0).units.map((u) => u.name);
+    expect(new Set(names).size).toBe(names.length);
+    for (const n of ['1st', '2nd', '3rd']) expect(names.filter((name) => name.endsWith(`'s ${n} ${UNIT_STATS[kind].label}`))).toHaveLength(2);
+  });
+});
+
 describe('the commanders', () => {
   it('are three plain ones and then everybody with traits', () => {
     const ids = arenaChiefs().map((c) => c.id);
     expect(ids.slice(0, 3)).toEqual(Object.keys(PLAIN_CHIEFS));
     expect(ids).toEqual(expect.arrayContaining(Object.keys(MANNERS)));
+  });
+
+  it('are listed by the name they are known by, the plain ones first, or by a trait, the most first', () => {
+    expect(['Strong', 'Ann B. Cobb', 'Earl Van Dyke', 'King Ned', 'The Duke of York', 'Ned the Great', 'Balian of Ibelin'].map(listedAs)).toEqual(
+      ['Strong', 'Cobb, Ann B.', 'Van Dyke, Earl', 'Ned, King', 'York, The Duke of', 'Ned the Great', 'Balian of Ibelin']);
+    const all = chiefsBy();
+    expect(all.slice(0, 3).map((c) => c.id)).toEqual(Object.keys(PLAIN_CHIEFS));
+    const names = all.slice(3).map((c) => c.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    const levels = chiefsBy('odds').map((c) => Number(c.tag));
+    expect(levels).toHaveLength(arenaChiefs().length);
+    expect(levels).toEqual([...levels].sort((a, b) => b - a));
   });
 
   it('can be changed for the arena, and are as before everywhere else', () => {

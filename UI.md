@@ -64,7 +64,7 @@ here changes, change it here in the same commit.
 - The up and down keys move through a list, and the chosen row stays in sight.
 - **The magnifying glass** opens a search box in place of the heading. The list narrows with each letter. It looks at names
   first, then at what is said about them. Esc closes it and brings everything back. Whoever just starts typing
-  on such a screen means the search: it opens by itself, with that letter in it. So no letter or digit is a key for anything else there. It comes after the other tabs or buttons (`Finder`).
+  on such a screen means the search: it opens by itself, with that letter in it. So no letter or digit is a key for anything else there. It comes after the other tabs or buttons (`Finder`). The boxes of the arena to pick from have it too, at the top right (`pickBox`), and the commanders can be sorted by name or by a trait.
 - Nothing found is said in words, not shown as an empty box.
 - Tables may color what is good green and what is bad red, with a number or a mark that says the same.
 
@@ -199,7 +199,7 @@ here changes, change it here in the same commit.
 - As the player's turn begins on a phone, an objective under the buttons comes out from under them, unless a unit would go out of view for it.
 - Choosing Attack on a map that is zoomed in brings every target into view.
 - Once a battle is over, the panel and a phone's bar say who won, and no unit has a pin.
-- **Undo** takes back the last order. End Turn warns of units that could still act.
+- **Undo** takes back the last order, then the one before it, over ended turns too, and **Redo** puts them back. Neither asks first, as the other takes it back. End Turn warns of units that could still act.
 - The battle is saved after every order and every turn. There is no Save button.
 - Whatever a rule does is seen on the map, too: earthworks appear when a unit digs in, and a burnt house is a burnt house.
 

@@ -50,7 +50,7 @@ test('Show commander orders opens the page about the army, and each box under it
 
 test('The tabs on the side panel turn it to the orders and back, and a box on the page changes the map', async ({ game }) => {
   await game.option('Skip dialog');
-  await game.fight('glorieta-1862');
+  await game.fight('glorieta-1862', undefined, ['evalbar']);
   await game.press('To battle');
   expect(await game.shows('Orders')).toBe(false); // no tabs while the orders are not shown
   await game.listen();
@@ -69,6 +69,14 @@ test('The tabs on the side panel turn it to the orders and back, and a box on th
   await expect.poll(async () => (await drawn(game)).words).toBeGreaterThan(0);
   await game.press('None');
   await expect.poll(async () => (await drawn(game)).words).toBe(0);
+  // the eval bar has a box there too
+  const bar = () => game.battle((b) => (b.children.list as Phaser.GameObjects.Zone[]).some((o) => o.type === 'Zone' && o.width < 30 && o.height > 300 && o.visible));
+  expect(await bar()).toBe(true);
+  const box = await game.whereIs('Eval bar');
+  await game.clickAt(box.x, box.y);
+  await expect.poll(bar).toBe(false);
+  await game.clickAt(box.x, box.y);
+  await expect.poll(bar).toBe(true);
   await game.press('Battle');
   await expect.poll(async () => (await drawn(game)).page).toBe(false);
   await game.press('Orders');

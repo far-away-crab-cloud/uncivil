@@ -164,12 +164,19 @@ describe('an attack at the side or from behind', () => {
     expect(computeDamage(s, the(s, 'd'), 100, the(s, 'front'), 100, 5)).toBe(computeDamage(plain, the(plain, 'd'), 100, the(plain, 'front'), 100, 5));
   });
 
-  it('is not fired back at from behind, and the forecast says so', () => {
-    const s = met([u('side', 'union', 3, 1), u('rear', 'union', 2, 2)]);
+  it('is not fired back at from the side or from behind once the unit has turned, and the forecast says so', () => {
+    const beside = u('side', 'union', 3, 1);
+    const s = met([beside, u('rear', 'union', 2, 2)]);
     the(s, 'd').facing = 'e';
     const d = the(s, 'd');
     expect(canCounter(s, the(s, 'front'), the(s, 'front'), d)).toBe(true);
-    expect(canCounter(s, the(s, 'side'), the(s, 'side'), d)).toBe(true);
+    expect(canCounter(s, the(s, 'side'), the(s, 'side'), d)).toBe(false);
+    expect(forecast(s, the(s, 'side'), d, the(s, 'side'))).toMatchObject({ canCounter: false, counterMax: 0 });
+    // the first to attack it is always answered: it turns to him. And a replay from before keeps to the old rule
+    const fresh = ring([beside]);
+    expect(canCounter(fresh, the(fresh, 'side'), the(fresh, 'side'), the(fresh, 'd'))).toBe(true);
+    const old = met([beside], { ...RULE, oldSide: true });
+    expect(canCounter(old, the(old, 'side'), the(old, 'side'), the(old, 'd'))).toBe(true);
     expect(canCounter(s, the(s, 'rear'), the(s, 'rear'), d)).toBe(false);
     expect(forecast(s, the(s, 'rear'), d, the(s, 'rear'))).toMatchObject({ canCounter: false, counterMax: 0 });
     expect(forecast(s, the(s, 'front'), d, { x: 2, y: 2 }).canCounter).toBe(false); // as if it had gone round

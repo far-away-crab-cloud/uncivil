@@ -15,10 +15,12 @@ interface FinderOptions {
   changed: () => void;
 }
 
-/** Make one each time that the scene is created; it goes away with the scene. */
+/** Make one each time that the scene is created; it goes away with the scene, or with `remove`. */
 export class Finder {
   typed = '';
   private box: SearchBox | null = null;
+  /** Take it away for good, where what it searches goes before the scene does. */
+  readonly remove: () => void;
 
   constructor(private scene: Phaser.Scene, private opts: FinderOptions) {
     const place = () => this.place();
@@ -33,12 +35,14 @@ export class Finder {
       this.box?.type(letter);
     };
     window.addEventListener('keydown', onKey, true);
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    this.remove = () => {
+      scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.remove);
       scene.events.off(Phaser.Scenes.Events.UPDATE, place);
       window.removeEventListener('keydown', onKey, true);
       this.box?.remove();
       this.box = null;
-    });
+    };
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.remove);
   }
 
   /** Whether a box of the page lies over the game. */

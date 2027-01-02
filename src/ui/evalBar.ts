@@ -16,9 +16,9 @@ const W = 8;
  * like a chess engine's evaluation. `bottom` is the side whose share grows up from the foot of the bar, the
  * player's own where there is one. The leading side's chance shows beside its end, and hovering over the bar
  * names it and tells why (engine/why.ts). Call the returned function whenever the battle may have changed; the bar slides to its new place.
- * While a giant crab is up it steps aside for the crab's own, much larger one (crabBar.ts).
+ * `wanted`: whether the player has it on. While a giant crab is up it steps aside for the crab's own, much larger one (crabBar.ts).
  */
-export function makeEvalBar(scene: Phaser.Scene, state: () => GameState, outlook: Outlook, x: number, y: number, h: number, bottom: Side, depth: number, reader: Side | null = null) {
+export function makeEvalBar(scene: Phaser.Scene, state: () => GameState, outlook: Outlook, x: number, y: number, h: number, bottom: Side, depth: number, reader: Side | null = null, wanted: () => boolean = () => true) {
   const top: Side = otherSide(bottom);
   const g = scene.add.graphics().setDepth(depth);
   const label = scene.add.text(x + W + 4, 0, '', { ...lettering(13, 'bold'), color: '#fff8e0' }).setStroke('#101c44', 4).setDepth(depth);
@@ -29,10 +29,10 @@ export function makeEvalBar(scene: Phaser.Scene, state: () => GameState, outlook
   const tip = scene.add.container(0, 0).setDepth(depth + 15).setName('eval why'); // over the units, under anything that is said
   const help = makeHelp(scene, tip, 330);
   help.raise();
-  const explain = () => (hover && !crabs ? help.show(x + W + 10, y + h / 2, 'right', why(state(), outlook.ends(), reader).join('\n'), scene.cameras.main.worldView) : help.hide());
+  const explain = () => (hover && !crabs && wanted() ? help.show(x + W + 10, y + h / 2, 'right', why(state(), outlook.ends(), reader).join('\n'), scene.cameras.main.worldView) : help.hide());
 
   const draw = () => {
-    const on = !crabs;
+    const on = !crabs && wanted();
     for (const o of [g, label, zone]) o.setVisible(on);
     if (!on) return;
     const split = y + h * (1 - shown);
@@ -61,7 +61,7 @@ export function makeEvalBar(scene: Phaser.Scene, state: () => GameState, outlook
     const s = state();
     crabs = liveCrabs(s).length > 0;
     explain();
-    if (crabs) return draw(); // hidden: nothing to work out
+    if (crabs || !wanted()) return draw(); // hidden: nothing to work out
     outlook.look();
     const v = outlook.value();
     const target = (bottom === FIRST ? v + 1 : 1 - v) / 2;

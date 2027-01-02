@@ -2,6 +2,13 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.101.0
+
+- **A unit fights back only at an enemy it faces.** It turns toward the first enemy beside it that attacks it in a turn. After that an attack at its side goes unanswered, as one from behind already did. So attack from two directions: the first takes the answer, and the second gets off free.
+- **Undo goes back as far as you like, and Redo forward again.** Undo takes back one order after another, ended turns too, with all that the enemy did in them. Redo brings them back, until you give another order. Neither asks first. The luck stays the same: the same orders end the same way.
+- **The eval bar is a choice.** Eval bar, under Show on the map on the Orders page, turns it off and on. The arena has it too now.
+- **Finding a commander in the arena.** They are listed by name, and can be sorted by any trait, the most first. The magnifying glass searches the commanders, strategies, armies and units.
+
 ## 2.100.0
 
 - **Routed units run home.** They run toward their own side's edge of the map, and no longer whichever way is farthest from the enemy, which could be through his line and out behind it.
