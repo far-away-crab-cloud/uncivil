@@ -64,8 +64,8 @@ describe('base damage, armor and toughness', () => {
     expect(walkers.filter((t) => UNIT_STATS[t].move !== should(t))).toEqual(['pike']);
   });
 
-  it('archers and wall guards reach farther than javelins, and a replay from before keeps the old reach of the wall', () => {
-    for (const t of ['archer', 'garrison'] as const) expect(UNIT_STATS[t].maxRange, t).toBe(UNIT_STATS.javelin.maxRange + 1);
+  it('archers, javelineers and wall guards reach 3 tiles, and a replay from before keeps the old reach of the wall', () => {
+    for (const t of ['archer', 'javelin', 'garrison'] as const) expect(UNIT_STATS[t].maxRange, t).toBe(3);
     const reach = (oldHits?: boolean) => {
       const s = createGame({ ...TYRE, oldHits, advanced: [...STANDARD_RULES] }, 332);
       const u = s.units.find((v) => v.type === 'garrison')!;
@@ -176,6 +176,15 @@ describe('base damage, armor and toughness', () => {
     const { s, a, d } = pair('javelin', 2);
     expect(canCounter(s, d, d, a)).toBe(false);
     expect(canCounter(s, a, a, d), 'a javelineer answers from 2 tiles').toBe(true);
+  });
+
+  it('javelineers and horse archers reach 3 tiles and legionaries 2, and in a replay from before all three 2', () => {
+    const reach = (t: UnitType, extra?: Partial<Scenario>) => {
+      const { s, d } = pair(t, 3, extra);
+      return attackRange(s, d, d).max;
+    };
+    expect((['javelin', 'horsearcher', 'legion'] as const).map((t) => reach(t))).toEqual([3, 3, 2]);
+    expect((['javelin', 'horsearcher', 'legion'] as const).map((t) => reach(t, { oldReach: true }))).toEqual([2, 2, 2]);
   });
 
   it('archers answer hand to hand and not from afar, engines never do, and in a replay from before neither does', () => {

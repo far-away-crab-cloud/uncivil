@@ -608,7 +608,7 @@ export function attackRange(state: GameState, unit: Unit, from: Point, blind = t
   // in torrential rain nobody sees as far
   const less = isHarsh(state) ? 1 : 0;
   if (isMortar(state, unit)) return { ...MORTAR_RANGE, max: MORTAR_RANGE.max - less };
-  let max = (state.scenario.oldHits && s.rangeBefore) || s.maxRange;
+  let max = (state.scenario.oldHits && s.rangeBefore) || (state.scenario.oldReach && s.reachBefore) || s.maxRange;
   if (gainsHeight(unit.type) && isHigh(terrainAt(state, from.x, from.y))) max += 1;
   if (hasBonus(state, unit, 'guns')) max += 1;
   if (inCannonade(state, unit)) max += 1;

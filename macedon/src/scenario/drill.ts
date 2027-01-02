@@ -89,7 +89,7 @@ export const DRILL: Scenario = {
       {
         title: 'Javelineers: attack from 2 tiles',
         lines: [
-          { speaker: 'narrator', text: 'Javelineers hit from 1 or 2 tiles away, and archers from up to 3. They are what you send at scythed chariots and at elephants, whose drivers they bring down.' },
+          { speaker: 'narrator', text: 'Javelineers and archers hit from up to 3 tiles away. They are what you send at scythed chariots and at elephants, whose drivers they bring down.' },
           { speaker: 'narrator', text: 'To attack, move first, then click an enemy in a red tile. The side panel shows the damage to expect before you choose.' },
         ],
         hint: 'Move the Agrianians to the gold tile, then click the Persian Picket to attack it.',

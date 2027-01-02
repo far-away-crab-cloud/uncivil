@@ -153,14 +153,14 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     group: 'Horse',
     arms: { melee: 'Knife or short axe', ranged: 'Bow, from the saddle', armor: 'None' },
     tips: [
-      'Shoot from 2 tiles away: only javelineers, elephants, wall guards and other horse archers can answer.',
+      'Shoot from 3 tiles away: only javelineers, wall guards and other horse archers can answer.',
       'Stay out of reach of lancers. It has no armor, and its Nerve is low.',
     ],
   },
   javelin: {
     group: 'Missiles',
     arms: { melee: 'Knife or short sword', ranged: 'A bundle of javelins', armor: 'A small light shield at most' },
-    card: 'Throws 2 tiles',
+    card: 'Throws 3 tiles',
     tips: [
       'Throw at chariots and elephants before they arrive. That is what Alexander\'s did.',
       'Stand it in front of the line until the enemy is close, then behind it.',
@@ -171,7 +171,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     arms: { melee: 'Knife', ranged: 'Bow', armor: 'None' },
     card: 'Shoots 3 tiles, over its own men',
     tips: [
-      'It reaches 3 tiles, one more than javelineers, and shoots over the units in front of it. Keep it in the second rank: hand to hand it does little.',
+      'It reaches 3 tiles, like javelineers, but shoots over the units in front of it. Keep it in the second rank: hand to hand it does little.',
       'It does little to men behind big shields, and most to chariots. Elephants are as easy to hurt as light troops are.',
     ],
   },
@@ -180,7 +180,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     arms: { melee: 'Knife', ranged: 'Sling, with stones or bullets of lead', armor: 'None' },
     card: 'Slings 3 tiles, over its own men',
     tips: [
-      'It reaches 3 tiles, one more than javelineers. Of all men on foot only wall guards can answer from there.',
+      'It reaches 3 tiles. Of all men on foot only wall guards and javelineers can answer from there.',
       'It does little to men behind big shields. Aim at light troops and horsemen.',
       'Keep it behind the line: hand to hand it does little. Like the archers, it cannot move and throw in the same turn.',
     ],

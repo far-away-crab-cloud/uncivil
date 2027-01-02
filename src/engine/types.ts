@@ -500,6 +500,8 @@ export interface Scenario {
   oldSide?: boolean;
   /** In a replay from before everybody on foot could take an objective. */
   oldTakers?: boolean;
+  /** In a replay from before javelineers and horse archers reached 3 tiles. */
+  oldReach?: boolean;
   /** A replay from before routed troops ran toward their own side's edge of the map: they ran as far from the enemy as they could, whichever way that was. */
   oldFlight?: boolean;
   /** A replay from before a unit got away in the turn it was routed: anyone can attack it at once, as it was. */
