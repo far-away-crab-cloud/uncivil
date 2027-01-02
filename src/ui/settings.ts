@@ -214,6 +214,31 @@ export const getOrdersOpen = (): boolean => ordersOpen;
 export const getArena = (): unknown => readKept().arena;
 export const setArena = (setup: object): void => keep('arena', setup);
 /** Whether the orders are shown there: they are, until the box on their page is cleared. */
+/** The arena's tournament (war/tourney.ts): what is to be played, and the one that was begun, with its results so far. */
+export const getCupPlan = (): unknown => readKept().cupPlan;
+export const setCupPlan = (plan: object): void => keep('cupPlan', plan);
+export const getCup = (): unknown => readLarge('cup');
+export const setCup = (cup: object | null): void => keepLarge('cup', cup);
+/** The tables the next ones are held against, the strategies' and the tournament's (war/kept.ts). `arenaLast` is of the run that was over last: the next one is held against that. */
+export const getTable = (which: 'arenaPast' | 'arenaLast' | 'cupPast'): unknown => readLarge(which);
+export const setTable = (which: 'arenaPast' | 'arenaLast' | 'cupPast', table: object | null): void => keepLarge(which, table);
+/** What takes much room has a place of its own: everything else is read many times a second. */
+function readLarge(name: string): unknown {
+  try {
+    return JSON.parse(store.getItem(own(`${OPTIONS_KEY}.${name}`)) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+function keepLarge(name: string, value: object | null): void {
+  try {
+    if (value) store.setItem(own(`${OPTIONS_KEY}.${name}`), JSON.stringify(value));
+    else store.removeItem(own(`${OPTIONS_KEY}.${name}`));
+  } catch {
+    // no room, or not allowed: it is there until the game is closed
+  }
+}
+
 export const getArenaOrders = (): boolean => readKept().arenaOrders !== false;
 export const setArenaOrders = (on: boolean): void => keep('arenaOrders', on);
 

@@ -2,9 +2,16 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.99.0
+
+- **Tournaments in the arena.** A new tab sets strategies, commanders, kinds of unit, formations or the levels of a trait against each other, with everything else the same for both sides: a Swiss, a round robin, or one against all. A cross table fills while the games are played.
+- **Tables can be saved and restored,** and say how much better or worse each did than in the run before.
+- **What a commander picked himself.** Point at His own choice in a table to read which strategies he went by, and how often he won with them.
+- **Games played out of sight use the whole processor** but for one thread, and not half of it.
+
 ## 2.98.0
 
-- **What a commander is like matters more.** Each trait was tried in the arena, the same general with it high and low, and four of them now decide games.
+- **What a commander is like matters more.** Each trait was tried in the arena, the same general with it high and low, and three of them now decide games: Judgment, Timing and Overconfidence.
 - **Judgment:** he sees sooner who is coming for his objectives, sends back as many as it takes, and only when they would be too late a turn later. A general with poor judgment sends too few, or sends them after somebody who only passes by.
 - **Timing:** he sees when a part of the enemy's army can be beaten before the rest can help it, and goes in on that turn. With poor timing he goes in a turn or more too late.
 - **Reserve:** he has more men to send back when his own objectives are in danger, and nobody stands idle behind the attack any more.

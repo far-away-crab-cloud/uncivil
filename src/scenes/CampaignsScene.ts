@@ -178,6 +178,7 @@ export class CampaignsScene extends Phaser.Scene {
     this.time.delayedCall(0, () => {
       const was = this.picked;
       if (to.plan) this.look(to.plan, to.side);
+      music.play('campaign'); // the tunes of its era: nothing changes within one
       this.opened = to.opened ?? this.opened;
       this.tab = to.tab ?? this.tab;
       // the whole war opens on its campaigns, and nothing else has that page

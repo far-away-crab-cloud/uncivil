@@ -480,13 +480,16 @@ export interface Result {
   first: 0 | 1;
   turns: number;
   how: string;
+  /** What each army went by, and on how many turns. */
+  used?: [Record<string, number>, Record<string, number>];
 }
-export const resultOf = (setup: Setup, game: number, { winner, turns, how }: Ending): Result => ({
+export const resultOf = (setup: Setup, game: number, { winner, turns, how, used }: Ending): Result => ({
   game,
   winner: winner === null ? null : (SIDES.indexOf(winner) as 0 | 1),
   first: turnsIn(setup, game).first,
   turns,
   how,
+  used: [used[SIDES[0]] ?? {}, used[SIDES[1]] ?? {}],
 });
 
 /** The luck of one game of a run. */
@@ -563,6 +566,28 @@ export function scoreOf(results: readonly Result[]): Score {
   return { games: n, won, draws, share: won.map((w) => (n ? (100 * (w + draws / 2)) / n : 50)) as [number, number], turns: n ? results.reduce((s, r) => s + r.turns, 0) / n : 0, firstWon: results.filter((r) => r.winner === r.first).length, how };
 }
 
+/** A strategy that somebody went by, in how many of so many games, and how many of those he won: a draw is a half. */
+export type Uses = Map<string, { games: number; won: number }>;
+export function addUse(uses: Uses, used: Record<string, number>, points: number): void {
+  for (const id of Object.keys(used)) {
+    const was = uses.get(id) ?? { games: 0, won: 0 };
+    uses.set(id, { games: was.games + 1, won: was.won + points });
+  }
+}
+/** What an army went by in these games. */
+export function usesOf(results: readonly Result[], army: 0 | 1): Uses {
+  const uses: Uses = new Map();
+  for (const r of results) if (r.used) addUse(uses, r.used[army], r.winner === null ? 0.5 : Number(r.winner === army));
+  return uses;
+}
+/** The same in words, the most used first, and nothing before the first game. One game can have several: he may change his mind. */
+export function usesText(uses: Uses, games: number, most = 12): string {
+  const list = [...uses].sort(([, a], [, b]) => b.games - a.games || b.won - a.won);
+  if (!games || !list.length) return '';
+  const lines = list.slice(0, most).map(([id, u]) => `${nameOfTry(id)}: ${Math.round((100 * u.games) / games)}%, won ${Math.round((100 * u.won) / u.games)}%`);
+  return ['What he went by, in how many of his games, and how many of those he won:', ...lines, ...(list.length > most ? [`and ${list.length - most} more`] : [])].join('\n');
+}
+
 /** How one strategy did for a commander who goes through all of them. */
 export interface Tried {
   id: string;
@@ -604,8 +629,8 @@ export function tableOf(run: Run): Table {
   return { lists: rows.map((all) => all && [...all.values()].sort((a, b) => (b.share ?? -1) - (a.share ?? -1))), pairs };
 }
 /** The same to paste into a spreadsheet: a line for each strategy, or one for each pair if both go through all. */
-export function tableText(run: Run, names: readonly string[]): string {
-  const { lists: [one, two], pairs } = tableOf(run);
+export function tableText(run: Run | Table, names: readonly string[]): string {
+  const { lists: [one, two], pairs } = 'lists' in run ? run : tableOf(run);
   const numbers = (r?: Tried) => (r ? [r.won, r.lost, r.drawn, r.share?.toFixed(1) ?? ''] : ['', '', '', '']);
   const head = ['Won', 'Lost', 'Drawn', '%'];
   const lines = one && two

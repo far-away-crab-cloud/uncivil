@@ -143,7 +143,7 @@ class ShelfScene extends Phaser.Scene {
     drawBackdrop(this, phone);
     this.heading = phone ? null : drawHeading(this, { people: 'People', places: 'Places', music: 'Music and Sound' }[this.kind]);
     music.play('title');
-    const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, 206, GAME_H - 52, () => sfx.speak('Form line of battle!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 }), undefined, { size: MENU_OPTIONS, button: !phone });
+    const options = addAudioControls(this, MENU_OPTIONS.x, MENU_OPTIONS.y, GAME_W - 40, GAME_H - 52, () => sfx.speak('Form line of battle!', { pitch: 120, size: 1, speed: 1.1, rough: 0.3, seed: 0 }), undefined, { size: MENU_OPTIONS, button: !phone });
     const off = music.onChange(() => {
       if (music.current?.id !== BREVET_TUNE.id) sfx.hush(); // nobody sings on after the band has stopped
       if (this.tab !== 'music') return;
@@ -405,7 +405,7 @@ class ShelfScene extends Phaser.Scene {
     const { left, top, tuneW, tuneH, tuneRows } = this.at;
     const big = !!this.phone;
     const [bw, bh] = big ? [140, 76] : [96, 42]; // the Play button
-    const [y1, y2, s1, s2] = big ? [14, 54, 26, 19] : [7, 34, 21, 17];
+    const [y1, y2, s1, s2] = big ? [8, 44, 26, 19] : [3, 27, 21, 15];
     tunes.slice(this.tuneRow, this.tuneRow + tuneRows).forEach((t, n) => {
       const y = top + n * tuneH;
       const on = t.id === now;
@@ -415,14 +415,13 @@ class ShelfScene extends Phaser.Scene {
       }
       const seconds = Math.round(tuneLength(t));
       const where = isCrabTune(t) ? 'The giant crab' : t === BREVET_TUNE ? "Chamberlain's page" : (t.heard ?? WHERE[t.where ?? 'battle']) + (t.side ? `  ·  ${tabOf(t.side)}` : '');
-      const note = this.add.text(left + bw + 30, y + y2, t.note, { ...lettering(s2), color: FAINT });
-      note.setScale(Math.min(1, (tuneW - bw - 120) / note.width));
+      const note = this.add.text(left + bw + 30, y + y2, t.note, { ...lettering(s2), color: FAINT, wordWrap: { width: tuneW - bw - 120 } }); // (all of one size: a long one has two lines)
       grid.add([
         makeButton(this, left + 10, y + 9, bw, bh, on ? 'Stop' : 'Play', () => (on ? music.stop() : music.playChosen([...every.slice(every.indexOf(t)), ...every.slice(0, every.indexOf(t))])), { look: on ? 'gold' : 'cream', fontSize: big ? 24 : 17 }),
         this.add.text(left + bw + 30, y + y1, t.title, { ...lettering(s1, 'bold'), color: INK }),
         note,
         this.add.text(left + tuneW - 20, y + y1, where, { ...lettering(big ? 21 : 17, 'bold'), color: INK }).setOrigin(1, 0),
-        this.add.text(left + tuneW - 20, y + y2, `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, { ...lettering(s2), color: FAINT }).setOrigin(1, 0),
+        this.add.text(left + tuneW - 20, y + y2, `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, { ...lettering(big ? 19 : 17), color: FAINT }).setOrigin(1, 0),
       ]);
     });
     if (big) return;

@@ -7,6 +7,7 @@ import { mouthAt, SONG } from '../src/audio/brevet';
 import { ALL_TUNES, listOf, perform, tuneOf } from '../src/audio/music';
 import type { Players } from '../src/audio/players';
 import { CAMPAIGN_TUNE, IDLE_TUNE, MARCHES } from '@setting/audio/tunes';
+import { TUNE_SETS } from '@setting/audio/tuneSets';
 import { BATTLES } from '@setting/scenario';
 import { PLANS } from '../src/war/campaigns';
 
@@ -53,6 +54,12 @@ describe('the tunes', () => {
 });
 
 describe('where they are heard', () => {
+  test('the main menu opens with any menu tune of any era', () => {
+    const themes = TUNE_SETS.flatMap((s) => [s.tunes.TITLE_TUNE, ...s.tunes.MENU_TUNES]).map((t) => t.id).sort();
+    const first = new Set(Array.from({ length: 2000 }, () => listOf('title', null)[0].id));
+    expect([...first].sort()).toEqual(themes);
+    expect(listOf('title', null).map((t) => t.id).sort()).toEqual(themes);
+  });
   test('a place with a tune of its own is a real campaign or battle', () => {
     const ids = new Set([...PLANS.map((c) => c.id), ...BATTLES.map((b) => b.id)]);
     for (const t of ALL_TUNES) for (const p of t.places ?? []) expect(ids.has(p), `${t.id}: ${p}`).toBe(true);

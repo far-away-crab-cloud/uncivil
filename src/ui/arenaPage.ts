@@ -9,14 +9,15 @@ import { STRATEGY_TIPS } from './strategyTips';
 import { arenaLink } from '../arenaLink';
 import { sideIn, SIDES } from '../engine/sides';
 import type { Scenario, UnitType } from '../engine/types';
-import { arenaChiefs, kindsByEra, peopleIn, peoples, type Army, FORMATIONS, gamesOf, type Goal, GOALS, GROUNDS, HEALTHS, isMoved, levelsOf, MOST_OF_A_KIND, nameOfTry, nextGame, POINTS, ratedAs, type Run, scoreOf, seriesOf, type Setup, tableOf, tableText, pairOf, type Tried, tidy, triesIn, unitsOf, withLevel } from '../war/arena';
+import { arenaChiefs, kindsByEra, peopleIn, peoples, type Army, FORMATIONS, gamesOf, type Goal, GOALS, GROUNDS, HEALTHS, isMoved, levelsOf, MOST_OF_A_KIND, nameOfTry, nextGame, POINTS, ratedAs, type Run, scoreOf, seriesOf, type Setup, tableOf, tableText, pairOf, type Tried, tidy, triesIn, unitsOf, withLevel, OWN_CHOICE, usesOf, usesText } from '../war/arena';
+import { changeOf, dayOf, type Kept, type Past, signed, tableFrom } from '../war/kept';
 import { peopleOf } from '../war/peoples';
 import { makeSideFlag } from './flags';
 import { dialogPanel, icon, makeButton, plaque } from './widgets';
 import { GAME_H, GAME_W, INK, lettering, MAP_Y, PANEL_W, PANEL_X } from './theme';
 import { onPoint, touching } from './touch';
 
-interface Host {
+export interface Host {
   run(): Run;
   /** Whether it waits between two moves. */
   paused(): boolean;
@@ -46,6 +47,8 @@ interface Host {
   idle(army: 0 | 1): boolean;
   /** Show how every strategy has done, over the map. */
   table(): void;
+  /** Ask for a file with a table that was saved. */
+  restore(): void;
   help: { show(ax: number, cy: number, side: 'left' | 'right', text: string): void; hide(): void };
 }
 
@@ -55,7 +58,7 @@ const ROWS = { usual: 17, more: 15 };
 const X = PANEL_X + 12;
 const W = PANEL_W - 24;
 const GAMES = [1, 2, 4, 10, 20, 50, 100, 200, 500, 1000];
-const TURNS = [10, 15, 20, 25, 30, 40, 60];
+export const TURNS = [10, 15, 20, 25, 30, 40, 60];
 const SPEEDS: Record<Setup['speed'], [name: string, help: string]> = {
   watch: ['Watch', 'Each game at the speed of a battle that you watch.'],
   fast: ['Fast', 'As fast as the map can show it, without a sound.'],
@@ -65,7 +68,7 @@ const SPEEDS: Record<Setup['speed'], [name: string, help: string]> = {
 /** The one before or after it in a list, round and round. */
 export const turnedTo = <T>(list: readonly T[], now: T, by: 1 | -1): T => list[(list.indexOf(now) + by + list.length) % list.length];
 
-const nameOf = (chief: string): string => arenaChiefs().find((c) => c.id === chief)?.name ?? chief;
+export const nameOfArenaChief = (chief: string): string => arenaChiefs().find((c) => c.id === chief)?.name ?? chief;
 
 /** What somebody is like, a line for each trait. */
 export const traitLines = (levels: Levels): string => TRAIT_IDS.map((t) => `${TRAITS[t].name} ${levels[t]}`).join('\n');
@@ -92,6 +95,9 @@ export function scoreLines(run: Run, names: readonly string[]): string[] {
 
 /** Start, Pause and Reset, at the bottom of the side panel whichever of its pages is open. */
 export class ArenaButtons {
+  /** What they are for now: the games of the arena, or a tournament. */
+  cup: { going: () => boolean; waits: () => boolean; start: () => void; pause: () => void; reset: () => void } | null = null;
+
   readonly box: Phaser.GameObjects.Container;
   private row: Phaser.GameObjects.Container;
 
@@ -106,13 +112,14 @@ export class ArenaButtons {
 
   draw() {
     this.row.removeAll(true);
-    const { going } = this.host.run();
+    const { cup, host } = this;
+    const going = cup ? cup.going() : host.run().going;
     const third = (W - 12) / 3;
     const [at, h] = [GAME_H - 52, 36];
-    const waits = going && this.host.paused();
-    const go = makeButton(this.scene, X, at, third + 16, h, 'Start battle', () => this.host.start(), { fontSize: 13, look: going ? undefined : 'gold' });
-    const pause = makeButton(this.scene, X + third + 22, at, third - 8, h, waits ? 'Resume' : 'Pause', () => this.host.pause(), { fontSize: 13, look: waits ? 'gold' : undefined });
-    const reset = makeButton(this.scene, X + 2 * third + 20, at, third - 8, h, 'Reset', () => this.host.reset(), { fontSize: 13 });
+    const waits = going && (cup ? cup.waits() : host.paused());
+    const go = makeButton(this.scene, X, at, third + 16, h, cup ? 'Start' : 'Start battle', () => (cup ?? host).start(), { fontSize: 13, look: going ? undefined : 'gold' });
+    const pause = makeButton(this.scene, X + third + 22, at, third - 8, h, waits ? 'Resume' : 'Pause', () => (cup ?? host).pause(), { fontSize: 13, look: waits ? 'gold' : undefined });
+    const reset = makeButton(this.scene, X + 2 * third + 20, at, third - 8, h, 'Reset', () => (cup ?? host).reset(), { fontSize: 13 });
     go.setEnabled(!going);
     pause.setEnabled(going);
     this.row.add([go, pause, reset]);
@@ -125,12 +132,11 @@ export class ArenaPage {
   private y = 0;
   private high = ROWS.usual;
 
-  constructor(private scene: Phaser.Scene, private host: Host, private about: 'arena' | 'traits') {
+  constructor(protected scene: Phaser.Scene, protected host: Host, private about: 'arena' | 'traits' | 'tourney') {
     this.box = scene.add.container(0, 0).setDepth(48.5).setVisible(false).setName(`${about} page`);
     const back = scene.add.rectangle(PANEL_X + 9, TOP, PANEL_W - 18, GAME_H - 12 - TOP, 0xfffdf0).setOrigin(0).setInteractive();
     this.page = scene.add.container(0, 0);
     this.box.add([back, this.page]);
-    this.draw();
   }
 
   show(on: boolean) {
@@ -142,6 +148,10 @@ export class ArenaPage {
     this.host.help.hide();
     this.page.removeAll(true);
     this.y = TOP + 2;
+    this.fill();
+  }
+
+  protected fill() {
     if (this.about === 'traits') this.drawTraits();
     else this.drawSetup();
   }
@@ -155,7 +165,7 @@ export class ArenaPage {
       const mine = setup.armies[i];
       const [now, real] = [levelsOf(mine), ratedAs(mine.chief)];
       const top = this.heading(sideIn(scenario, SIDES[i]).name, makeSideFlag(this.scene, SIDES[i], 0, 0, peopleOf(scenario, SIDES[i])));
-      this.beside(top, nameOf(mine.chief), 'Opens his page.', this.host.page(mine.chief));
+      this.beside(top, nameOfArenaChief(mine.chief), 'Opens his page.', this.host.page(mine.chief));
       for (const t of TRAIT_IDS) {
         const idle = t === 'courage' || t === 'tenacity';
         const step = (by: 1 | -1) => change(i, withLevel(mine, t, by));
@@ -183,7 +193,7 @@ export class ArenaPage {
       const mine = setup.armies[i];
       const top = this.heading(sideIn(scenario, SIDES[i]).name, makeSideFlag(this.scene, SIDES[i], 0, 0, peopleOf(scenario, SIDES[i])));
       if (!locked) this.beside(top, 'Pick another', 'Picks another commander.', () => this.host.pick(i));
-      const his = `${nameOf(mine.chief)}${mine.levels ? ' *' : ''}`;
+      const his = `${nameOfArenaChief(mine.chief)}${mine.levels ? ' *' : ''}`;
       const page = this.host.page(mine.chief);
       this.row('Commander', his, { go: page, help: `${page ? 'Click to open his page.\n\n' : ''}${traitLines(levelsOf(mine))}\n\nThe Traits tab can change them.`, locked: !page });
       const goes = this.host.strategy(i);
@@ -198,7 +208,7 @@ export class ArenaPage {
       const cannot = !none && mine.opening && goes !== mine.opening && !locked;
       this.row('Strategy', shown ? `All ${many}, one by one` : none ? 'No strategy' : cannot ? `${says(mine.opening)} (cannot)` : mine.opening || locked ? `${says(goes)}${this.host.idle(i) ? ' (not now)' : ''}` : `${says(goes)} (his own)`, {
         go: () => this.host.pickStrategy(i),
-        help: many ? `He goes through these, ${setup.games} ${setup.games === 1 ? 'game' : 'games'} with each: his own choice, no strategy, and then by name the ${many - 2} that he can begin with as the armies stand now. He keeps to each of them in all of its games.${locked ? '' : '\n\nClick to tell him one of them instead.'}` : none ? 'Nobody has a part in any plan: every unit goes by the simple rules. Good to measure a strategy by.' : cannot ? `There is nothing to do this with here, so he begins with this instead: ${says(goes)}.` : `${mine.opening ? 'You told him to begin with this. Without the box below he may go over to another later.' : 'What he would pick himself, as the armies stand now.'}${!locked ? '\n\nClick to tell him what to begin with.' : this.host.canTell() ? '\n\nClick to tell him something else, from his next move on.' : '\n\nPause, and you can tell him something else.'}`,
+        help: many ? `He goes through these, ${setup.games} ${setup.games === 1 ? 'game' : 'games'} with each: his own choice, no strategy, and then by name the ${many - 2} that he can begin with as the armies stand now. He keeps to each of them in all of its games.${locked ? '' : '\n\nClick to tell him one of them instead.'}` : none ? 'Nobody has a part in any plan: every unit goes by the simple rules. Good to measure a strategy by.' : cannot ? `There is nothing to do this with here, so he begins with this instead: ${says(goes)}.` : `${mine.opening ? 'You told him to begin with this. Without the box below he may go over to another later.' : 'What he would pick himself, as the armies stand now.'}${!locked ? '\n\nClick to tell him what to begin with.' : this.host.canTell() ? '\n\nClick to tell him something else, from his next move on.' : '\n\nPause, and you can tell him something else.'}${mine.only || !run.results.length ? '' : `\n\n${usesText(usesOf(run.results, i), run.results.length)}`}`,
         locked: told,
       });
       // (who goes through all of them keeps to each: in that place is the order then)
@@ -238,13 +248,14 @@ export class ArenaPage {
 
     const score = this.heading('Score');
     if (series.some(Boolean) && run.results.length) this.beside(score, 'By strategy', 'How every strategy has done so far.', () => this.host.table());
+    else if (series.some(Boolean) && !run.going) this.beside(score, 'Restore a table', 'Opens a table of strategies that you saved as a file. The next run shows how much better or worse each did than in it.', () => this.host.restore());
     const names = SIDES.map((s) => sideIn(scenario, s).name);
     for (const line of scoreLines(run, names)) this.line(line);
     if (!run.going && !run.results.length) this.line(isMoved(setup) ? 'Reset puts everybody back in formation.' : 'Drag units and flags to other tiles. Click Reset twice for the usual setup.', '#55607f');
   }
 
   /** A band with a heading. Returns where its top is. */
-  private heading(says: string, flag?: Phaser.GameObjects.GameObject): number {
+  protected heading(says: string, flag?: Phaser.GameObjects.GameObject): number {
     const t = this.scene.add.text(X + (flag ? 26 : 4), this.y + 9, says, { ...lettering(14, 'bold'), color: INK }).setOrigin(0, 0.5);
     this.page.add([this.scene.add.rectangle(PANEL_X + 10, this.y, PANEL_W - 20, 18, 0xdbe5fb).setOrigin(0), t]);
     if (flag) this.page.add(this.scene.add.container(X + 3, this.y + 2, [flag]).setScale(0.55));
@@ -253,7 +264,7 @@ export class ArenaPage {
   }
 
   /** At the right end of a heading: what opens something, in blue, or only words if there is nothing to open. */
-  private beside(y: number, says: string, help: string, go?: () => void) {
+  protected beside(y: number, says: string, help: string, go?: () => void) {
     const t = this.scene.add.text(X + W - 4, y + 9, says, { ...lettering(13), color: go ? '#1c4fa3' : '#55607f' }).setOrigin(1, 0.5);
     t.setScale(Math.min(1, 150 / t.width));
     this.page.add(t);
@@ -280,7 +291,7 @@ export class ArenaPage {
     this.y = was;
   }
 
-  private line(says: string, color = INK) {
+  protected line(says: string, color = INK) {
     const t = this.scene.add.text(X + 4, this.y, says, { ...lettering(13), color });
     this.page.add(t.setScale(Math.min(1, (W - 8) / t.width)));
     this.y += 15;
@@ -312,7 +323,7 @@ export class ArenaPage {
   }
 
   /** What it is on the left, and what it is set to on the right, with an arrow on either side to turn it. */
-  private row(label: string, value: string, { turn, go, help, locked, wide = 104, quiet = false }: { turn?: (by: 1 | -1) => void; go?: () => void; help: string; locked: boolean; wide?: number; quiet?: boolean }) {
+  protected row(label: string, value: string, { turn, go, help, locked, wide = 104, quiet = false }: { turn?: (by: 1 | -1) => void; go?: () => void; help: string; locked: boolean; wide?: number; quiet?: boolean }) {
     const from = X + wide;
     const name = this.words(X + 4, label, wide - 6, 0, quiet ? '#55607f' : INK);
     this.zone(X, wide, `arena: ${label}`, null, name, help);
@@ -341,7 +352,7 @@ export class ArenaPage {
     this.y += this.high;
   }
 
-  private tick(label: string, on: boolean, flip: () => void, help: string, locked: boolean, half?: 'left' | 'right') {
+  protected tick(label: string, on: boolean, flip: () => void, help: string, locked: boolean, half?: 'left' | 'right') {
     const [x, w] = half ? [half === 'left' ? X : X + W / 2 + 6, W / 2 - 6] : [X, W];
     const name = this.words(x + 4, label, w - 30, 0, locked ? '#55607f' : INK);
     const mark = icon(this.scene, on ? 'ticked' : 'box', x + w - 12, this.y + this.high / 2)?.setScale(0.6) ?? this.words(x + w - 4, on ? 'on' : 'off', 30, 1);
@@ -395,47 +406,109 @@ export function overBox(scene: Phaser.Scene, run: Run, names: string[], again: (
   return layer;
 }
 
+/** What an army was told to go by, to come after its commander's name. */
+const goesBy = ({ opening, only }: Army): string =>
+  !opening ? 'with his own choice' : opening === NO_STRATEGY && only ? 'with no strategy' : `${only ? 'with' : 'beginning with'} ${STRATEGIES.find((s) => s.id === opening)?.name ?? opening}`;
+
 /**
  * Over the map: how every strategy did for whoever goes through all of them. If both do, it is the table of a round robin: the first army's strategies
  * down the side, the other's across the top, and in each square what the first made of it, out of 100. Otherwise it is one list, the best first.
  * It is drawn as one picture, which a thousand squares need. `fill` brings it up to date while games are played.
  */
-export function triedBox(scene: Phaser.Scene, run: Run, names: string[], again: () => void, close: () => void): { box: Phaser.GameObjects.Container; fill: () => void } {
+export interface TableDoes {
+  again(): void;
+  close(): void;
+  save(): void;
+  restore(): void;
+}
+/** Over the top right corner of a table: what can be done with it. */
+export function tableButtons(scene: Phaser.Scene, right: number, y: number, text: () => string, { save, restore }: Pick<TableDoes, 'save' | 'restore'>): Phaser.GameObjects.Container[] {
+  let timer = 0;
+  const say = (label: string) => copy.list.find((o) => o instanceof Phaser.GameObjects.Text)?.setText(label);
+  const copy: ReturnType<typeof makeButton> = makeButton(scene, right - 330, y, 130, 28, 'Copy table', () => {
+    const says = text();
+    const failed = () => void window.prompt('Copy this:', says);
+    if (!navigator.clipboard) return failed();
+    navigator.clipboard.writeText(says).then(() => {
+      if (!copy.active) return;
+      say('Copied');
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => copy.active && say('Copy table'), 1500);
+    }, failed);
+  }, { fontSize: 15 });
+  return [copy, makeButton(scene, right - 192, y, 84, 28, 'Save', save, { fontSize: 15 }), makeButton(scene, right - 100, y, 100, 28, 'Restore', restore, { fontSize: 15 })];
+}
+/** Green above an even score and red below it, the deeper the farther from it. The number is always there too, or is said when the square is pointed at: not everybody can tell the two apart. */
+export function shadeOf(share: number): string {
+  const far = Math.min(1, Math.abs(share - 50) / 50);
+  return far < 0.005 ? 'rgba(85, 96, 127, 0.07)' : `rgba(${share > 50 ? '22, 140, 52' : '208, 42, 30'}, ${(0.08 + far * 0.62).toFixed(3)})`;
+}
+/** The same for a change: one of 25 is as deep as it gets. */
+export const shadeOfChange = (by: number): string => shadeOf(50 + Math.max(-50, Math.min(50, by * 2)));
+/** The ground a change stands on, with an arrow at its left end: up for better, down for worse, and none for the same. */
+export function markChange(ctx: CanvasRenderingContext2D, by: number, x: number, y: number, wide: number, high: number): void {
+  ctx.fillStyle = shadeOfChange(by);
+  ctx.fillRect(x, y, wide, high);
+  const way = Math.sign(Math.round(by));
+  if (!way) return;
+  const [cx, cy, s] = [x + 7, y + high / 2, Math.min(4, high / 2 - 1)];
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - way * s);
+  ctx.lineTo(cx - s, cy + way * s);
+  ctx.lineTo(cx + s, cy + way * s);
+  ctx.fill();
+}
+/** From the top of such a box to its table. */
+export const HEAD = 58;
+
+export function triedBox(scene: Phaser.Scene, run: Run, names: string[], does: TableDoes, help: Host['help'], past: Past | null, shown: Kept | null): { box: Phaser.GameObjects.Container; fill: () => void } {
   const box = scene.add.container(0, 0);
-  const { lists: [one, two] } = tableOf(run);
+  // one that was restored with nothing played since is shown itself
+  const look = () => (shown ? tableFrom(shown) : tableOf(run));
+  const { lists: [one, two] } = look();
   const both = !!one && !!two;
+  const before = (i: 0 | 1) => past?.lists[i] ?? null;
+  const more = both && before(0) ? 44 : 0;
+  const since = (t: Tried, was: Map<string, { share: number; games: number }> | null, at = t.id) => changeOf({ share: t.share, games: t.won + t.lost + t.drawn }, was?.get(at));
   const list = (one ?? two)!;
-  const [x, y, w] = [14, MAP_Y + 12, PANEL_X - 28];
+  const [x, y, w] = [10, MAP_Y + 12, PANEL_X - 40];
   const room = GAME_H - y - 8;
   const top = both ? 132 : 24;
   const rows = both ? one.length + 1 : Math.ceil(list.length / 2);
-  const rh = Math.min(both ? 18 : 24, Math.floor((room - 98 - top) / rows));
+  const rh = Math.min(both ? 18 : 24, Math.floor((2 * (room - 66 - HEAD - top)) / rows) / 2);
   const [cw, ch] = [w - 36, top + rows * rh];
-  const h = 98 + ch;
+  const h = 66 + HEAD + ch;
   const wall = scene.add.zone(x, y, w, h).setOrigin(0).setInteractive();
   wall.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => ev.stopPropagation());
-  box.add([dialogPanel(scene, x, y, w, h), wall, plaque(scene, x + w / 2, y, both ? 'Round robin' : `${names[one ? 0 : 1]} with every strategy`, 'brown', { size: 20, centered: true })]);
+  box.add([dialogPanel(scene, x, y, w, h), wall, plaque(scene, x + w / 2, y, both ? `Every strategy: ${names[0]} v ${names[1]}` : `${names[one ? 0 : 1]} with every strategy v ${names[one ? 1 : 0]} ${goesBy((shown ?? run).setup.armies[one ? 1 : 0])}`, 'brown', { size: both || names.join('').length < 24 ? 20 : 15, centered: true })]);
   const key = 'arena-table';
   if (scene.textures.exists(key)) scene.textures.remove(key);
   const SHARP = 2;
   const sheet = scene.textures.createCanvas(key, cw * SHARP, ch * SHARP)!;
   const ctx = sheet.getContext();
-  const write = (says: string, px: number, py: number, size: number, align: CanvasTextAlign = 'left', bold = false, most = Infinity) => {
+  const write = (says: string, px: number, py: number, size: number, align: CanvasTextAlign = 'left', bold = false, most = Infinity, color = INK) => {
     const { fontFamily, fontSize, fontStyle } = lettering(size, bold ? 'bold' : '');
     ctx.font = `${fontStyle} ${fontSize} ${fontFamily}`;
-    ctx.fillStyle = INK;
+    ctx.fillStyle = color;
     ctx.textAlign = align;
     ctx.textBaseline = 'middle';
     ctx.fillText(says, px, py, Math.min(most, 1e4));
   };
-  // blue above an even score and orange below it, the deeper the farther from it; the number says it as well
-  const shade = (share: number) => (share >= 50 ? `rgba(28, 79, 163, ${((share - 50) / 50) * 0.5})` : `rgba(214, 110, 20, ${((50 - share) / 50) * 0.5})`);
   const side = 168;
-  const square = both ? (cw - side - 44) / two.length : 0;
+  const square = both ? (cw - side - 44 - more) / two.length : 0;
   const size = Math.min(14, rh - 1);
+  let ranked: Tried[] = [];
   let squares: { a: Tried; b: Tried; pair?: Tried }[][] = [];
   const fill = () => {
-    const { lists, pairs } = tableOf(run);
+    const { lists, pairs } = look();
+    // what is being played now has a frame, and says how far it is: 5 to 0 is nothing yet with 45 to go
+    const now = run.going && !shown && run.results.length < gamesOf(run.setup) ? triesIn(run.setup, nextGame(run)) : null;
+    const frame = (px: number, py: number, wide: number) => {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(px + 0.5, py + 0.5, wide - 2, rh - 2);
+    };
     ctx.setTransform(SHARP, 0, 0, SHARP, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     if (both) {
@@ -443,7 +516,7 @@ export function triedBox(scene: Phaser.Scene, run: Run, names: string[], again: 
       squares = down.map((a) => across.map((b) => ({ a, b, pair: pairs.get(pairOf(a.id, b.id)) })));
       const cell = (share: number | null | undefined, px: number, py: number, wide: number) => {
         if (share === null || share === undefined) return;
-        ctx.fillStyle = shade(share);
+        ctx.fillStyle = shadeOf(share);
         ctx.fillRect(px, py, wide - 1, rh - 1);
         write(share.toFixed(0), px + wide / 2, py + rh / 2, size, 'center', false, wide - 1);
       };
@@ -456,12 +529,19 @@ export function triedBox(scene: Phaser.Scene, run: Run, names: string[], again: 
         write(b.name, 0, 0, Math.min(13, square - 1), 'left', false, top - 6);
         ctx.restore();
       });
-      write('All', cw - 22, top - 10, 14, 'center', true);
+      write('All', cw - 22 - more, top - 10, 14, 'center', true);
+      if (more) write('+/-', cw - 20, top - 10, 14, 'center', true);
       down.forEach((a, r) => {
         const py = top + r * rh;
         write(a.name, 2, py + rh / 2, size, 'left', false, side - 6);
         across.forEach((_, c) => cell(squares[r][c].pair?.share, side + c * square, py, square));
-        cell(a.share, cw - 42, py, 40);
+        across.forEach((b, c) => { if (now?.[0] === a.id && now[1] === b.id) frame(side + c * square, py, square); });
+        cell(a.share, cw - 42 - more, py, 40);
+        const change = since(a, before(0));
+        if (change) {
+          markChange(ctx, change.by, cw - 40, py, 40, rh - 1);
+          write(signed(change.by), cw - 4, py + rh / 2, size, 'right', change.sure);
+        }
       });
       // what the other made of all his games, under each of his
       const py = top + down.length * rh;
@@ -469,43 +549,86 @@ export function triedBox(scene: Phaser.Scene, run: Run, names: string[], again: 
       across.forEach((b, c) => cell(b.share, side + c * square, py, square));
     } else {
       const half = cw / 2;
-      (lists[0] ?? lists[1])!.forEach((s, n) => {
+      const was = before(one ? 0 : 1);
+      const wider = was ? 52 : 0;
+      ranked = (lists[0] ?? lists[1])!;
+      ranked.forEach((s, n) => {
         const [c, r] = [Math.floor(n / rows), n % rows];
         const [px, py] = [c * half + (c ? 14 : 2), top + r * rh + rh / 2];
-        write(s.name, px, py, size, 'left', false, half - 200);
-        const end = (c + 1) * half - 14;
+        const plays = now?.[one ? 0 : 1] === s.id;
+        if (plays) {
+          ctx.fillStyle = 'rgba(255, 210, 60, 0.45)';
+          ctx.fillRect(px - 2, py - rh / 2, half - 10, rh - 1);
+          frame(px - 2, py - rh / 2, half - 9);
+        }
+        write(plays ? `${s.name}: game ${s.won + s.lost + s.drawn + 1} of ${run.setup.games}` : s.name, px + 2, py, size, 'left', plays, half - 204 - wider, s.id === OWN_CHOICE && !shown ? '#1c4fa3' : INK); // (blue, like a link: it says more)
+        const end = (c + 1) * half - 14 - wider;
         if (s.share === null) return write('-', end, py, size, 'right');
+        const tint = (color: string, to: number, wide: number) => {
+          ctx.fillStyle = color;
+          ctx.fillRect(to - wide + 4, py - rh / 2 + 1, wide, rh - 2);
+        };
+        tint(shadeOf(s.share), end, 42);
+        const change = since(s, was);
+        if (change) markChange(ctx, change.by, (c + 1) * half - 52, py - rh / 2 + 1, 42, rh - 2);
+        if (change) write(signed(change.by), (c + 1) * half - 14, py, size, 'right', change.sure);
         [s.won, s.lost, s.drawn].forEach((v, k) => write(`${v}`, end - 138 + k * 46, py, size, 'right'));
         write(`${s.share.toFixed(0)}%`, end, py, size, 'right', true);
       });
-      for (const end of [half - 14, 2 * half - 14]) ['Won', 'Lost', 'Drawn', ''].forEach((s, k) => write(s, end - 138 + k * 46, 10, 13, 'right', true));
+      for (const end of [half - 14, 2 * half - 14]) ['Won', 'Lost', 'Drawn', '%', ...(was ? ['+/-'] : [])].forEach((s, k) => write(s, k > 3 ? end : end - wider - 138 + k * 46, 10, 13, 'right', true));
     }
     sheet.refresh();
   };
   fill();
   const at = y + h - 50;
-  const picture = scene.add.image(x + 18, y + 32, key).setOrigin(0).setScale(1 / SHARP);
-  const about = scene.add.text(x + 20, at + 20, both ? 'Point at a square to read it.' : '', { ...lettering(14), color: INK }).setOrigin(0, 0.5).setWordWrapWidth(w - 500);
+  const picture = scene.add.image(x + 18, y + HEAD, key).setOrigin(0).setScale(1 / SHARP);
+  const against = past && (before(0) || before(1)) ? `+/- is against the run of ${dayOf(past.when)}, ${past.games} games. In bold: more than luck.` : '';
+  const hint = shown ? `Saved ${dayOf(shown.when)}, ${shown.games} games.` : both ? 'Point at a square to read it.' : 'Point at His own choice to see what it was.';
+  const about = scene.add.text(x + 20, at + 20, [hint, against].filter(Boolean).join('\n'), { ...lettering(14), color: INK }).setOrigin(0, 0.5).setWordWrapWidth(w - 340);
+  // behind a commander's own choice are many strategies: which, and how they did, beside the place that is pointed at
+  const series = seriesOf(run.setup); // (once: it takes a while, and there are thousands of games)
+  const mine = (army: 0 | 1, other?: string) => {
+    if (shown) return ''; // (what he picked is not in the file)
+    const games = run.results.filter((g) => {
+      const tries = triesIn(run.setup, g.game, series);
+      return tries[army] === OWN_CHOICE && (other === undefined || tries[1 - army] === other);
+    });
+    return usesText(usesOf(games, army), games.length);
+  };
+  let told = '';
+  const tell = (which: string, text: () => string, px: number, py: number) => {
+    if (which === told) return;
+    told = which;
+    const says = which && text();
+    if (says) help.show(x + px + 24, y + py, 'right', says);
+    else help.hide();
+  };
+  wall.on('pointerout', () => tell('', () => '', 0, 0));
   wall.on('pointermove', (_p: Phaser.Input.Pointer, px: number, py: number) => {
-    const [c, r] = [Math.floor((px - 18 - side) / square), Math.floor((py - 32 - top) / rh)];
+    const r = Math.floor((py - HEAD - top) / rh);
+    if (!both) {
+      const row = r >= 0 && r < rows ? ranked[Math.floor((px - 18) / (cw / 2)) * rows + r] : undefined;
+      return tell(row?.id === OWN_CHOICE ? 'row' : '', () => mine(one ? 0 : 1), px, py);
+    }
+    const c = Math.floor((px - 18 - side) / square);
+    if (c < 0) return tell(squares[r]?.[0]?.a.id === OWN_CHOICE ? 'row' : '', () => mine(0), px, py);
     const s = squares[r]?.[c];
-    if (!s) return;
+    if (!s) return tell('', () => '', 0, 0);
     const { won, lost, drawn } = s.pair ?? { won: 0, lost: 0, drawn: 0 };
-    about.setText(`${s.a.name} v ${s.b.name}: ${won} won, ${lost} lost, ${drawn} drawn`);
+    const change = s.pair && since(s.pair, past?.pairs ?? null, pairOf(s.a.id, s.b.id));
+    about.setText(`${s.a.name} v ${s.b.name}: ${won} won, ${lost} lost, ${drawn} drawn${change ? ` (${signed(change.by)} since ${dayOf(past!.when)})` : ''}`);
+    const who = s.a.id === OWN_CHOICE ? 0 : s.b.id === OWN_CHOICE ? 1 : null;
+    tell(who === null ? '' : `${r} ${c}`, () => mine(who!, who ? s.a.id : s.b.id), px, py);
   });
-  const copy = makeButton(scene, x + w - 308, at, 140, 38, 'Copy', () => {
-    const text = tableText(run, names);
-    const failed = () => void window.prompt('Copy this:', text);
-    if (!navigator.clipboard) return failed();
-    void navigator.clipboard.writeText(text).catch(failed);
-  }, { fontSize: 16 });
-  const more = makeButton(scene, x + w - 456, at, 140, 38, 'Play again', again, { fontSize: 16 });
-  more.setEnabled(!run.going);
-  box.add([picture, about, more, copy, makeButton(scene, x + w - 160, at, 140, 38, 'Close', close, { fontSize: 16 })]);
+  // (why it cannot be pressed stands on it)
+  const replay = makeButton(scene, x + w - 308, at, 140, 38, run.going ? 'Still playing' : 'Play again', () => does.again(), { fontSize: 16 });
+  replay.setEnabled(!run.going);
+  if (shown) replay.setVisible(false);
+  box.add([picture, about, replay, ...tableButtons(scene, x + w - 18, y + 24, () => tableText(shown ? look() : run, names), does), makeButton(scene, x + w - 160, at, 140, 38, 'Close', () => does.close(), { fontSize: 16 })]);
   return { box, fill };
 }
 
-function pickBox(scene: Phaser.Scene, title: string, list: { id?: string; name: string; tag?: string }[], columns: number, now: string, done: (id?: string) => void, aboutIt: (id: string) => string): Phaser.GameObjects.Container {
+export function pickBox(scene: Phaser.Scene, title: string, list: { id?: string; name: string; tag?: string }[], columns: number, now: string, done: (id?: string) => void, aboutIt: (id: string) => string): Phaser.GameObjects.Container {
   const layer = scene.add.container(0, 0);
   const shade = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.55).setOrigin(0).setInteractive();
   const stop = (ev: Phaser.Types.Input.EventData) => ev.stopPropagation();
