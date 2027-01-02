@@ -42,6 +42,8 @@ export interface Plan {
   trait?: keyof Levels;
   /** Only commanders or kinds of unit of this era, by its short name. Missing: all. */
   era?: string;
+  /** Everybody also meets himself, once. It counts for nothing: it shows what luck and the sides do between two who are equal. */
+  self?: boolean;
 }
 export const usualPlan = (): Plan => ({ what: 'strategies', kind: 'swiss', rounds: 7, games: 8 });
 
@@ -49,7 +51,7 @@ export const usualPlan = (): Plan => ({ what: 'strategies', kind: 'swiss', round
 export function readPlan(kept: unknown): Plan {
   const p = { ...usualPlan(), ...(kept && typeof kept === 'object' ? (kept as Partial<Plan>) : {}) };
   const fits = FIELDS[p.what] && KINDS[p.kind] && ROUNDS.includes(p.rounds) && GAMES_A_PAIR.includes(p.games) && (!p.trait || TRAIT_IDS.includes(p.trait)) && (!p.era || erasOf(p.what).includes(p.era));
-  return fits ? p : usualPlan();
+  return fits ? { ...p, self: p.self === true || undefined } : usualPlan();
 }
 
 export interface Entrant {
@@ -134,8 +136,11 @@ export function newTourney(plan: Plan, setup: Setup, entrants = entrantsOf(plan,
   if (plan.kind === 'one') for (const id of ids) { if (id !== (plan.one ?? ids[0])) meet(plan.one ?? ids[0], id, 1); }
   else if (plan.kind === 'all') ids.forEach((a, i) => { for (const b of ids.slice(i + 1)) meet(a, b, 1); });
   else pairUp(t);
+  if (plan.self) t.meetings.unshift(...(plan.kind === 'one' ? [plan.one ?? ids[0]] : ids).map((id) => ({ a: id, b: id, round: 1, won: 0, lost: 0, drawn: 0 })));
   return t;
 }
+/** Somebody against himself. */
+const isSelf = (m: Pick<Meeting, 'a' | 'b'>): boolean => m.a === m.b;
 
 /** How many rounds there are at the most: nobody meets anybody twice. */
 export const roundsOf = ({ plan, entrants: { length: n } }: Pick<Tourney, 'plan' | 'entrants'>): number => (plan.kind === 'swiss' ? Math.min(plan.rounds, Math.max(1, n % 2 ? n : n - 1)) : 1);
@@ -143,7 +148,7 @@ export const roundNow = (t: Tourney): number => Math.max(0, ...t.meetings.map((m
 const over = (t: Tourney): boolean => t.meetings.every((m) => playedIn(m) >= t.plan.games);
 export const isDone = (t: Tourney): boolean => over(t) && roundNow(t) >= roundsOf(t);
 /** How many games it takes in all. */
-export const gamesIn = (t: Tourney): number => t.plan.games * (t.plan.kind === 'swiss' ? roundsOf(t) * Math.floor(t.entrants.length / 2) : t.meetings.length);
+export const gamesIn = (t: Tourney): number => t.plan.games * (t.plan.kind === 'swiss' ? roundsOf(t) * Math.floor(t.entrants.length / 2) + t.meetings.filter(isSelf).length : t.meetings.length);
 
 /** The next round of a Swiss: from the top of the ranking down, each with the nearest below whom he has not met. */
 function pairUp(t: Tourney): void {
@@ -178,7 +183,7 @@ export const winnerOf = ({ winner }: Ending): 0 | 1 | null => (winner === null ?
 /** Counts a game, and pairs up the next round when it was the last of this one. */
 export function count(t: Tourney, meeting: number, winner: 0 | 1 | null, used?: Used): void {
   const m = t.meetings[meeting];
-  if (used)
+  if (used && !isSelf(m))
     for (const i of [0, 1] as const) {
       const id = i ? m.b : m.a;
       const uses: Uses = new Map(Object.entries(t.uses[id] ?? {}));
@@ -212,7 +217,8 @@ export interface Rank extends Entrant {
 /** Everybody, the best first. In a Swiss by points, and otherwise by share, which is the same once all is played. */
 export function rankingOf(t: Tourney): Rank[] {
   const of = new Map(t.entrants.map((e) => [e.id, { ...e, points: 0, games: 0, share: null as number | null, hard: 0 }]));
-  for (const m of t.meetings) {
+  const meetings = t.meetings.filter((m) => !isSelf(m));
+  for (const m of meetings) {
     const n = playedIn(m);
     const [a, b] = [of.get(m.a)!, of.get(m.b)!];
     a.points += m.won + m.drawn / 2;
@@ -224,7 +230,7 @@ export function rankingOf(t: Tourney): Rank[] {
   // (once the round is over: nobody leads for having had nobody to meet)
   for (const { id, round } of t.byes) if (t.meetings.every((m) => m.round > round || playedIn(m) >= t.plan.games)) of.get(id)!.points += t.plan.games;
   const points = new Map([...of].map(([id, r]) => [id, r.points]));
-  for (const m of t.meetings) {
+  for (const m of meetings) {
     if (!playedIn(m)) continue;
     of.get(m.a)!.hard += points.get(m.b)!;
     of.get(m.b)!.hard += points.get(m.a)!;
@@ -233,7 +239,7 @@ export function rankingOf(t: Tourney): Rank[] {
   return [...of.values()].sort((a, b) => by(b) - by(a) || b.hard - a.hard || a.name.localeCompare(b.name));
 }
 
-/** What the one did against the other, out of 100, and null where they have not met. */
+/** What the one did against the other, out of 100, and null where they have not met. Against himself it is what the first army made. */
 export function shareOf(t: Tourney, a: string, b: string): { share: number; games: number } | null {
   let [points, games] = [0, 0];
   for (const m of t.meetings) {
@@ -243,6 +249,13 @@ export function shareOf(t: Tourney, a: string, b: string): { share: number; game
     games += playedIn(m);
   }
   return games ? { share: (100 * points) / games, games } : null;
+}
+
+/** What the first army made in all the games of somebody against himself, out of 100, and null before the first. About 50 if neither side has an advantage. */
+export function selfShare(t: Tourney): { share: number; games: number } | null {
+  const own = t.meetings.filter(isSelf);
+  const games = own.reduce((n, m) => n + playedIn(m), 0);
+  return games ? { share: (100 * own.reduce((n, m) => n + m.won + m.drawn / 2, 0)) / games, games } : null;
 }
 
 /** What this one went by, in words, unless he was kept to one thing. */
@@ -256,7 +269,7 @@ export function usesIn(t: Tourney, id: string): string {
 export function crossText(t: Tourney): string {
   const ranks = rankingOf(t);
   const head = ['', 'Name', 'Points', 'Games', '%', ...ranks.map((_, i) => `${i + 1}`)];
-  const lines = ranks.map((r, i) => [`${i + 1}`, r.name, `${r.points}`, `${r.games}`, r.share?.toFixed(1) ?? '', ...ranks.map((o) => (o === r ? 'x' : (shareOf(t, r.id, o.id)?.share.toFixed(0) ?? '')))]);
+  const lines = ranks.map((r, i) => [`${i + 1}`, r.name, `${r.points}`, `${r.games}`, r.share?.toFixed(1) ?? '', ...ranks.map((o) => shareOf(t, r.id, o.id)?.share.toFixed(0) ?? (o === r ? 'x' : ''))]);
   return [head, ...lines].map((l) => l.join('\t')).join('\n');
 }
 

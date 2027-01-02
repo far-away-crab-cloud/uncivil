@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { SIDES } from '../src/engine/sides';
 import { usualSetup } from '../src/war/arena';
-import { count, crossText, type Entrant, entrantsOf, type Field, FIELDS, gameOf, gamesIn, isDone, newTourney, nextOf, type Plan, playedIn, rankingOf, readTourney, shareOf, type Tourney, usualPlan } from '../src/war/tourney';
+import { count, crossText, type Entrant, entrantsOf, type Field, FIELDS, gameOf, gamesIn, isDone, newTourney, nextOf, type Plan, playedIn, rankingOf, readPlan, readTourney, selfShare, shareOf, type Tourney, usualPlan } from '../src/war/tourney';
 
 const setup = { ...usualSetup(), seed: 7 };
 const some = (n: number): Entrant[] => Array.from({ length: n }, (_, i) => ({ id: `e${String(i).padStart(3, '0')}`, name: `E${String(i).padStart(3, '0')}` }));
@@ -53,6 +53,36 @@ describe('who meets whom', () => {
     expect(nextOf(t, new Map([[0, 3]]))).toEqual({ meeting: 0, game: 3 });
     expect(nextOf(t, new Map([[0, 4]]))).toEqual({ meeting: 1, game: 0 });
     expect(nextOf(t, new Map([[0, 4], [1, 4], [2, 4]]))).toBeNull();
+  });
+});
+
+describe('with Play self', () => {
+  it.each([['swiss', 8], ['swiss', 9], ['all', 6]] as const)('in a %s of %i everybody meets himself once, and the ranking is as without', (kind, n) => {
+    const [t, without] = [true, undefined].map((self) => played(newTourney(plan({ kind, rounds: 3, self }), setup, some(n))));
+    expect(t.meetings.filter((m) => m.a === m.b).map((m) => m.a).sort()).toEqual(some(n).map((e) => e.id));
+    expect(t.meetings.filter((m) => m.a !== m.b)).toEqual(without.meetings);
+    expect(rankingOf(t)).toEqual(rankingOf(without));
+    expect(gamesIn(t)).toBe(gamesIn(without) + 4 * n);
+    expect([isDone(t), t.meetings.reduce((s, m) => s + playedIn(m), 0)]).toEqual([true, gamesIn(t)]);
+  });
+
+  it('in one against all only the one meets himself', () => {
+    const t = newTourney(plan({ kind: 'one', one: 'e002', self: true }), setup, some(4));
+    expect(t.meetings.filter((m) => m.a === m.b).map((m) => m.a)).toEqual(['e002']);
+  });
+
+  it('shows what the first army made, in the table and in all', () => {
+    const t = newTourney(plan({ kind: 'all', self: true }), setup, some(3));
+    expect(selfShare(t)).toBeNull();
+    for (const winner of [0, 0, 0, 1] as const) count(t, 0, winner);
+    for (const winner of [1, 1, null, null] as const) count(t, 1, winner);
+    expect([shareOf(t, 'e000', 'e000'), shareOf(t, 'e001', 'e001'), shareOf(t, 'e002', 'e002')]).toEqual([{ share: 75, games: 4 }, { share: 25, games: 4 }, null]);
+    expect(selfShare(t)).toEqual({ share: 50, games: 8 });
+    expect(crossText(t).split('\n').slice(1).map((l, i) => l.split('\t')[5 + i])).toEqual(['75', '25', 'x']);
+  });
+
+  it('is off unless it was ticked, and is kept', () => {
+    expect([readPlan(null).self, readPlan({ self: true }).self]).toEqual([undefined, true]);
   });
 });
 
