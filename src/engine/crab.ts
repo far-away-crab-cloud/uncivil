@@ -61,7 +61,7 @@ export interface Crab {
 /** The crabs on the field, alive. */
 export const liveCrabs = (state: GameState): Crab[] => (state.crabs ?? []).filter((c) => c.hp > 0);
 
-export const crabAlive = (state: GameState): boolean => liveCrabs(state).length > 0;
+export const crabAlive = (state: GameState): boolean => !!state.crabs?.some((c) => c.hp > 0);
 
 export const crabById = (state: GameState, id: number): Crab | undefined => liveCrabs(state).find((c) => c.id === id);
 
@@ -69,7 +69,7 @@ const covers = (c: Crab, x: number, y: number) => x >= c.x && x < c.x + CRAB_SIZ
 
 /** The live crab covering this tile, if any. */
 export function crabAt(state: GameState, x: number, y: number): Crab | undefined {
-  return liveCrabs(state).find((c) => covers(c, x, y));
+  return state.crabs?.length ? liveCrabs(state).find((c) => covers(c, x, y)) : undefined;
 }
 
 /** Whether a live crab covers this tile. */

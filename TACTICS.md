@@ -9,6 +9,7 @@ How the computer decides what a unit does: where it goes, whom it attacks, and w
   stockfish here that will crush any human").
 - How hard it is belongs in [LEVELS.md](LEVELS.md): don't make the computer worse here to make a battle easier.
 - What the computer wants belongs to its commander (`src/engine/commander.ts`, `strategies.ts`, `belief.ts`): one rule for every kind of unit, every map and every campaign. That goes for what is there to balance a battle too. No switch on one battle, and no special case in what a unit does by itself.
+- While it thinks about a move it looks at copies of the units that nobody changes (`src/engine/uniform.ts`). They are much faster to copy and to read, and what was worked out about them once, such as where each can go, still holds. So nothing in there may change a unit.
 
 ## Strategy
 
