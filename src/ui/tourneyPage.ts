@@ -5,7 +5,7 @@ import * as Phaser from 'phaser';
 import { TRAIT_IDS, TRAITS } from '../engine/manner';
 import { NO_STRATEGY } from '../engine/strategies';
 import { type Army, GOALS, type Goal, GROUNDS, nameOfTry, POINTS, type Setup } from '../war/arena';
-import { crossText, type Entrant, entrantsOf, erasOf, type Field, FIELDS, GAMES_A_PAIR, gamesIn, isDone, type Kind, KINDS, newTourney, type Plan, playedIn, rankingOf, roundNow, ROUNDS, roundsOf, type Tourney, usesIn } from '../war/tourney';
+import { crossText, type Entrant, entrantsOf, erasOf, type Field, FIELDS, GAMES_A_PAIR, gamesIn, isDone, type Kind, KINDS, newTourney, type Plan, playedIn, rankingOf, roundNow, ROUNDS, roundsOf, selfShare, type Tourney, usesIn } from '../war/tourney';
 import { changeOf, dayOf, type Past, signed } from '../war/kept';
 import { ArenaPage, HEAD, type Host, nameOfArenaChief, pickBox, progressBar, markChange, shadeOf, type TableDoes, tableButtons, turnedTo, TURNS } from './arenaPage';
 import { strategyTipOf } from './strategyTips';
@@ -54,6 +54,7 @@ export class TourneyPage extends ArenaPage {
     if (plan.kind === 'one') this.row('The one', (list.find((e) => e.id === plan.one) ?? list[0]).name, { go: () => cup.pickOne(list), help: 'Who meets each of the others.', locked });
     if (plan.kind === 'swiss') this.row('Rounds', `${plan.rounds}`, { turn: (by) => put({ rounds: turnedTo(ROUNDS, plan.rounds, by) }), help: 'How many others everybody meets. About 7 rounds find the best of 100, and more tell the next ones apart.', locked });
     this.row('Games a pair', `${plan.games}`, { turn: (by) => put({ games: turnedTo(GAMES_A_PAIR, plan.games, by) }), help: 'How many games two play when they meet. They change ends and take turns at moving first. With few games luck decides much.', locked });
+    this.tick('Play self', !!plan.self, () => put({ self: !plan.self || undefined }), 'Everybody also plays himself, once. It does not count in the ranking. The numbers are what the first army made: near 50, but for luck.', locked);
     const counted = on ?? newTourney({ ...plan, one: list.some((e) => e.id === plan.one) ? plan.one : undefined }, setup, list);
     this.line(`${list.length} take part: ${gamesIn(counted)} games`, '#55607f');
 
@@ -80,6 +81,8 @@ export class TourneyPage extends ArenaPage {
     const n = on.meetings.reduce((s, m) => s + playedIn(m), 0);
     this.line(isDone(on) ? `All ${n} games are over` : `${n} of ${gamesIn(on)} games${roundsOf(on) > 1 ? `, round ${roundNow(on)} of ${roundsOf(on)}` : ''}${cup.playing() ? '' : ': paused'}`);
     rankingOf(on).slice(0, 5).forEach((r, i) => { if (r.share !== null) this.line(`${i + 1}. ${r.name}: ${r.share.toFixed(0)}%`); });
+    const self = selfShare(on);
+    if (self) this.line(`Against themselves: first army ${self.share.toFixed(0)}%`);
     this.line('Reset, and you can change what is above.', '#55607f');
   }
 }
@@ -136,7 +139,7 @@ export function crossBox(scene: Phaser.Scene, t: Tourney, playing: () => Set<num
       if (now.has(i)) for (const k of [`${m.a} ${m.b}`, `${m.b} ${m.a}`]) live.add(k);
       if (!games) return;
       pairs.set(`${m.a} ${m.b}`, { points: m.won + m.drawn / 2, games });
-      pairs.set(`${m.b} ${m.a}`, { points: m.lost + m.drawn / 2, games });
+      if (m.a !== m.b) pairs.set(`${m.b} ${m.a}`, { points: m.lost + m.drawn / 2, games });
     });
     ctx.setTransform(SHARP, 0, 0, SHARP, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
@@ -161,7 +164,7 @@ export function crossBox(scene: Phaser.Scene, t: Tourney, playing: () => Set<num
       order.forEach((id, c) => {
         const px = side + c * square;
         const s = pairs.get(`${r.id} ${id}`);
-        ctx.fillStyle = id === r.id ? '#55607f' : s ? shadeOf((100 * s.points) / s.games) : 'rgba(85, 96, 127, 0.07)';
+        ctx.fillStyle = s ? shadeOf((100 * s.points) / s.games) : id === r.id ? '#55607f' : 'rgba(85, 96, 127, 0.07)';
         ctx.fillRect(px, py, square - 1, rh - 1);
         if (s && square >= 18) write(((100 * s.points) / s.games).toFixed(0), px + square / 2, py + rh / 2, 'center', square - 2);
         if (!live.has(`${r.id} ${id}`)) return;
@@ -192,8 +195,12 @@ export function crossBox(scene: Phaser.Scene, t: Tourney, playing: () => Set<num
     const [c, r] = [Math.floor((px - 18 - side) / square), Math.floor((py - HEAD - top) / rh)];
     const [a, b] = [order[from + r], order[c]];
     tell(c < 0 && r >= 0 && r < rows ? a : undefined, px, py);
-    if (r < 0 || r >= rows || !a || !b || a === b) return;
+    if (r < 0 || r >= rows || !a || !b) return;
     const s = pairs.get(`${a} ${b}`);
+    if (a === b) {
+      if (t.plan.self) about.setText(`${nameOf(a)} v ${nameOf(a)}: ${s ? `the first army made ${s.points} of ${s.games}` : 'not played'}`);
+      return;
+    }
     about.setText(`${nameOf(a)} v ${nameOf(b)}: ${s ? `${s.points} of ${s.games}` : 'not played'}`);
   });
   const turn = (by: number) => {
