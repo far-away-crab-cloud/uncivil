@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { SIDES } from '../src/engine/sides';
 import { usualSetup } from '../src/war/arena';
-import { count, crossText, type Entrant, entrantsOf, type Field, FIELDS, gameOf, gamesIn, isDone, newTourney, nextOf, type Plan, playedIn, rankingOf, readPlan, readTourney, selfShare, shareOf, type Tourney, usualPlan } from '../src/war/tourney';
+import { chanceOf, count, crossText, type Entrant, entrantsOf, type Field, FIELDS, gameOf, gamesIn, isDone, newTourney, nextOf, type Plan, playedIn, rankingOf, readPlan, readTourney, selfCheck, selfShare, shareOf, type Tourney, usualPlan } from '../src/war/tourney';
 
 const setup = { ...usualSetup(), seed: 7 };
 const some = (n: number): Entrant[] => Array.from({ length: n }, (_, i) => ({ id: `e${String(i).padStart(3, '0')}`, name: `E${String(i).padStart(3, '0')}` }));
@@ -79,6 +79,50 @@ describe('with Play self', () => {
     expect([shareOf(t, 'e000', 'e000'), shareOf(t, 'e001', 'e001'), shareOf(t, 'e002', 'e002')]).toEqual([{ share: 75, games: 4 }, { share: 25, games: 4 }, null]);
     expect(selfShare(t)).toEqual({ share: 50, games: 8 });
     expect(crossText(t).split('\n').slice(1).map((l, i) => l.split('\t')[5 + i])).toEqual(['75', '25', 'x']);
+  });
+
+  it('knows how far luck goes', () => {
+    expect(chanceOf(5, 5)).toBe(1);
+    expect(chanceOf(0, 0)).toBe(1);
+    expect(chanceOf(4, 0)).toBeCloseTo(0.125, 10);
+    expect(chanceOf(8, 2)).toBeCloseTo(112 / 1024, 10);
+    expect(chanceOf(2, 8)).toBeCloseTo(112 / 1024, 10);
+    expect(chanceOf(60, 40)).toBeCloseTo(0.0569, 4);
+    expect(chanceOf(1040, 1040)).toBeCloseTo(1, 6);
+  });
+
+  /** Each against himself, with so many of his 40 games won by the first army. */
+  const against = (wins: number[], games = 40) => {
+    const t = newTourney(plan({ kind: 'all', games, self: true }), setup, some(wins.length));
+    wins.forEach((won, i) => { for (let g = 0; g < games; g++) count(t, i, g < won ? 0 : 1); });
+    return t;
+  };
+
+  it('flags whoever is further from even than luck explains, either way, and nobody else', () => {
+    const check = selfCheck(against([20, 26, 31, 9, 14]));
+    expect([...check.flagged]).toEqual(['e002', 'e003']);
+    expect([check.all, check.enough]).toEqual([false, true]);
+  });
+
+  it('sees a lean in all of them together that no row shows alone', () => {
+    const check = selfCheck(against([25, 25, 25, 25, 25, 25]));
+    expect([check.flagged.size, check.all]).toEqual([0, true]);
+  });
+
+  it('judges nobody before all his games are played, or when they are too few', () => {
+    const t = newTourney(plan({ kind: 'all', games: 40, self: true }), setup, some(3));
+    for (let g = 0; g < 39; g++) count(t, 0, 0);
+    expect([selfCheck(t).flagged.size, selfCheck(t).all]).toEqual([0, null]);
+    count(t, 0, 0);
+    expect([...selfCheck(t).flagged]).toEqual(['e000']);
+    expect([selfCheck(against([4, 4, 4], 4)).flagged.size, selfCheck(against([4, 4, 4], 4)).enough]).toEqual([0, false]);
+  });
+
+  it('gives each of them luck of his own', () => {
+    const p = plan({ kind: 'all', self: true });
+    const t = newTourney(p, setup);
+    const lucks = t.meetings.filter((m) => m.a === m.b).flatMap((m) => [0, 1, 2, 3].map((g) => gameOf(t, m, g).luck));
+    expect(new Set(lucks).size).toBe(4 * t.entrants.length);
   });
 
   it('is off unless it was ticked, and is kept', () => {

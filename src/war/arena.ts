@@ -187,18 +187,18 @@ export function chiefsBy(trait?: keyof Levels): { id: string; name: string; tag?
 }
 
 let kinds: { era: string; types: UnitType[] }[] | null = null;
-/** The kinds that can fight in the arena, those of each era together: whoever fights on land, but no heroes, no siege engines and nobody with other work to do. */
+/** The kinds that can fight in the arena, with every era all that its battles have, so that one that was there in several is under each: whoever fights on land, but no heroes, no siege engines and nobody with other work to do. */
 export function kindsByEra(): { era: string; types: UnitType[] }[] {
   if (kinds) return kinds;
-  const seen = new Set<UnitType>();
   return (kinds = (ERAS.length ? ERAS : [{ id: null, short: '' }])
     .map(({ id, short }) => ({
       era: short,
-      types: kindsIn(id).filter((k) => !seen.has(k) && UNIT_STATS[k].move > 1 && !canAny(k, 'sails', 'noncombatant', 'inspires', 'batters', 'builds', 'signals', 'heals', 'supplies') && !!seen.add(k)),
+      types: kindsIn(id).filter((k) => UNIT_STATS[k].move > 1 && !canAny(k, 'sails', 'noncombatant', 'inspires', 'batters', 'builds', 'signals', 'heals', 'supplies')),
     }))
     .filter((e) => e.types.length));
 }
-export const arenaKinds = (): UnitType[] => kindsByEra().flatMap((e) => e.types);
+/** Each of them once. */
+export const arenaKinds = (): UnitType[] => [...new Set(kindsByEra().flatMap((e) => e.types))];
 
 export interface People {
   id: string;
