@@ -31,6 +31,8 @@ interface Host {
 
 /** Where the page begins, under the plate that says whose turn it is, which both pages have. */
 const TOP = MAP_Y + 66;
+/** And where it begins in the arena, whose pages all leave the bars in view: how strong each army still is, and how much is left of its goal. */
+export const UNDER_BARS = MAP_Y + 138;
 /** Where it ends, over the arrows for the next unit and End Turn. */
 const FOOT = GAME_H - 112;
 const ROW = 20;
@@ -51,13 +53,13 @@ export class OrdersPage {
   private orders: Orders | null | undefined;
   private side?: Side;
 
-  constructor(private scene: Phaser.Scene, private host: Host) {
+  constructor(private scene: Phaser.Scene, private host: Host, private top = TOP) {
     const x = PANEL_X;
     const w = PANEL_W;
     this.box = scene.add.container(0, 0).setDepth(48).setVisible(false).setName('orders page');
     this.words = scene.add.container(0, 0);
     // over the page of the battle, and no click goes through to it
-    const back = scene.add.rectangle(x + 9, TOP, w - 18, FOOT - TOP, 0xfffdf0).setOrigin(0).setInteractive();
+    const back = scene.add.rectangle(x + 9, this.top, w - 18, FOOT - this.top, 0xfffdf0).setOrigin(0).setInteractive();
     this.box.add([back, this.words]);
 
     // the boxes stand at the foot, always in the same place
@@ -159,13 +161,13 @@ export class OrdersPage {
     let down = 0;
     for (const roomy of [true, false]) {
       this.words.removeAll(true).setScale(1).setPosition(0, 0);
-      const top = whole ? this.wholeTick(whole) : TOP;
+      const top = whole ? this.wholeTick(whole) : this.top;
       const shown = !whole || whole.on;
       down = this.write(lines, roomy, shown && orders?.looks?.length !== 2 && chiefOf(state, side) ? side : undefined, both && shown ? this.commanders(state, side, both.picked, top) : top + 4);
       if (down <= this.room) return;
     }
-    const k = (this.room - TOP) / (down - TOP);
-    this.words.setScale(k).setPosition(PANEL_X + 10 - (PANEL_X + 10) * k, TOP - TOP * k);
+    const k = (this.room - this.top) / (down - this.top);
+    this.words.setScale(k).setPosition(PANEL_X + 10 - (PANEL_X + 10) * k, this.top - this.top * k);
   }
 
   /** While this is pointed at, the commander of that side is lit up on the map. */
@@ -183,21 +185,21 @@ export class OrdersPage {
   /** The box at the top that turns all of it on and off, where the page is there either way. Returns where the page goes on. */
   private wholeTick({ on, set }: Whole): number {
     const { scene } = this;
-    const [x, w, mid] = [PANEL_X + 16, PANEL_W - 32, TOP + 12];
+    const [x, w, mid] = [PANEL_X + 16, PANEL_W - 32, this.top + 12];
     const t = scene.add.text(x, mid, 'Show the orders', { ...lettering(14, 'bold'), color: INK }).setOrigin(0, 0.5);
     const mark = icon(scene, on ? 'ticked' : 'box', x + w - 11, mid)?.setScale(0.66) ?? scene.add.text(x + w, mid, on ? 'on' : 'off', { ...lettering(14), color: INK }).setOrigin(1, 0.5);
-    const zone = scene.add.zone(x, TOP + 2, w, 20).setOrigin(0).setInteractive({ useHandCursor: true }).setName('orders: show them');
+    const zone = scene.add.zone(x, this.top + 2, w, 20).setOrigin(0).setInteractive({ useHandCursor: true }).setName('orders: show them');
     onPoint(zone, () => t.setColor('#b4500a'), () => t.setColor(INK));
     zone.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
       ev.stopPropagation();
       set(!on);
     });
     this.words.add([t, mark, zone]);
-    return TOP + 24;
+    return this.top + 24;
   }
 
   /** A tab for each commander, by his army and its flag. Returns where the page goes on. */
-  private commanders(state: GameState, side: Side, picked?: Side, top = TOP): number {
+  private commanders(state: GameState, side: Side, picked?: Side, top = this.top): number {
     const { scene } = this;
     const [x, y, w] = [PANEL_X + 12, top + 2, (PANEL_W - 24 - 4) / 2];
     const line = scene.add.rectangle(PANEL_X + 10, y + TAB, PANEL_W - 20, 2, 0x101c44).setOrigin(0);
@@ -225,7 +227,7 @@ export class OrdersPage {
   }
 
   /** Write the page from `y` on, with the name at the top as a link to the page of `who`'s commander, and return how far down it comes. */
-  private write(lines: PageLine[], roomy: boolean, who?: Side, y = TOP + 4): number {
+  private write(lines: PageLine[], roomy: boolean, who?: Side, y = this.top + 4): number {
     const { scene } = this;
     const [x, w] = [PANEL_X + 16, PANEL_W - 32];
     const text = (says: string, size: number, color = INK, bold = false) => {

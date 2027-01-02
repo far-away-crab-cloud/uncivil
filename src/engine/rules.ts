@@ -84,6 +84,7 @@ function makeUnit(spec: UnitSpec, scenario: Scenario): Unit {
     ...(spec.under && { under: spec.under }),
     ...(spec.carries && { carries: spec.carries }),
     ...(spec.people && { people: spec.people }),
+    ...(spec.dress && { dress: spec.dress }),
     ...(contingentOf(scenario, spec.id) && { waits: true as const }),
     moved: false,
     acted: false,

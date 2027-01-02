@@ -10,10 +10,11 @@ import { ERAS, eraOf } from './eras';
 import { kindsIn } from './kindsIn';
 import { wearersOf } from './peoples';
 import { type Ending, playOut } from './arenaPlay';
-import { CAPTURE_POINTS } from '../engine/data';
+import { CAPTURE_POINTS, wholeOf } from '../engine/data';
 import { can, canAny, kindsThat } from '../engine/kinds';
 import { type Level, type Levels, TRAIT_IDS } from '../engine/manner';
 import { designAs } from '../engine/ai';
+import type { Replay } from '../replay';
 import { fitting, NO_STRATEGY, STRATEGIES } from '../engine/strategies';
 import { createGame, rand, STANDARD_RULES } from '../engine/rules';
 import { otherSide, sideIn, SIDES } from '../engine/sides';
@@ -111,6 +112,8 @@ export interface Setup {
   armies: [Army, Army];
   /** The second army has the units of the first, in the same places, and its flag too. */
   mirror: boolean;
+  /** Without `mirror`: each line of the second army fights as the same line of the first, and only looks like what it is. */
+  same?: boolean;
   ground: string;
   /** Who moves first: each in turn, or always the first army or the second. */
   first: 'turns' | 0 | 1;
@@ -319,6 +322,7 @@ export function readSetup(kept: unknown): Setup {
   return {
     armies: [one, two],
     mirror: yes(was.mirror, usual.mirror),
+    ...(was.same === true && { same: true }),
     ground: among(Object.keys(GROUNDS), was.ground) ?? usual.ground,
     first: among(['turns', 0, 1] as const, was.first) ?? usual.first,
     swap: yes(was.swap, usual.swap),
@@ -335,6 +339,8 @@ export const unitsOf = (setup: Setup, i: 0 | 1): Army => (setup.mirror ? { ...se
 export interface Placed extends Point {
   id: string;
   kind: UnitType;
+  /** What it looks like, where that is another kind (`Setup.same`). */
+  dress?: UnitType;
   /** The one that the enemy has to beat. */
   marked?: true;
 }
@@ -342,6 +348,7 @@ export interface Placed extends Point {
 export function lineUp(setup: Setup, i: 0 | 1): Placed[] {
   const army = unitsOf(setup, i);
   const marks = setup.armies[i === 0 ? 1 : 0].goal === 'unit';
+  const fights = (k: number) => (i === 1 && setup.same && !setup.mirror ? (setup.armies[0].groups[k] ?? setup.armies[0].groups[0]).kind : army.groups[k].kind);
   const out: Placed[] = [];
   const taken = new Set<string>();
   const open = (p: Point) => p.x >= 0 && p.x < WIDE / 2 && p.y >= 0 && p.y < HIGH && GROUNDS[setup.ground].at(p.x, p.y) !== '~' && !taken.has(`${p.x},${p.y}`);
@@ -356,7 +363,7 @@ export function lineUp(setup: Setup, i: 0 | 1): Placed[] {
     taken.add(`${u.x},${u.y}`);
     out.push(u);
   };
-  const units = army.groups.flatMap((g, k) => Array.from({ length: g.n }, (_, n) => ({ id: `${k}-${n}`, kind: g.kind, k, n, of: g.n })));
+  const units = army.groups.flatMap((g, k) => Array.from({ length: g.n }, (_, n) => ({ id: `${k}-${n}`, kind: fights(k), dress: g.kind, k, n, of: g.n })));
   const marked = marks ? units.find((u) => u.k === units[0].k && u.n === Math.floor(u.of / 2))?.id : undefined;
   // those the player has placed come first: the others make room for them
   const own = (id: string) => army.places[id];
@@ -364,7 +371,7 @@ export function lineUp(setup: Setup, i: 0 | 1): Placed[] {
     const shape = FORMATIONS[army.formation];
     const spot = u.k === 2 ? { ...spread(u.n, u.of, 0), ahead: -2 } : (u.k ? shape.second : shape.line)(u.n, u.of, army.groups[0].n);
     const at = own(u.id) ?? (u.id === marked ? { x: LINE - 2, y: MIDDLE } : { x: LINE + spot.ahead, y: Math.floor(MIDDLE + spot.down) });
-    put({ id: u.id, kind: u.kind, x: at.x, y: at.y, ...(u.id === marked ? { marked: true as const } : {}) });
+    put({ id: u.id, kind: u.kind, ...(u.dress !== u.kind && { dress: u.dress }), x: at.x, y: at.y, ...(u.id === marked ? { marked: true as const } : {}) });
   }
   return out.sort((a, b) => (a.id < b.id ? -1 : 1));
 }
@@ -419,8 +426,8 @@ function mixed<T>(list: T[], by: number): T[] {
 /** What each commander goes through who is to try all strategies, and null for one who is not: his own choice, none at all, and then by name those that can be begun as the armies stand. */
 export function seriesOf(setup: Setup): Series {
   if (!setup.armies.some((a) => a.all)) return [null, null];
-  const { armies, mirror, ground, first, swap, turns, breaks, order } = setup;
-  const key = JSON.stringify([SIDES, armies, mirror, ground, first, swap, turns, breaks, order]);
+  const { armies, mirror, same, ground, first, swap, turns, breaks, order } = setup;
+  const key = JSON.stringify([SIDES, armies, mirror, same, ground, first, swap, turns, breaks, order]);
   let series = SERIES.get(key);
   if (!series) {
     const alone = { ...setup, armies: armies.map((a) => ({ ...a, all: undefined, mixed: undefined })) as [Army, Army] };
@@ -455,9 +462,9 @@ export function triesIn(setup: Setup, game: number, [one, two] = seriesOf(setup)
 
 const nth = (n: number): string => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
 /** Which one of its kind in its army it is, line by line. */
-const nthOf = (up: readonly { id: string; kind: UnitType }[], u: { id: string; kind: UnitType }): number => {
+const nthOf = (up: readonly Placed[], u: Placed): number => {
   const at = ({ id }: { id: string }) => id.split('-').reduce((n, d) => n * 100 + Number(d), 0);
-  return up.filter((o) => o.kind === u.kind && at(o) <= at(u)).length;
+  return up.filter((o) => (o.dress ?? o.kind) === (u.dress ?? u.kind) && at(o) <= at(u)).length;
 };
 
 /** The battle of this game. The first army is always the first side, so that it keeps its color and its flag. */
@@ -472,7 +479,7 @@ export function arenaBattle(setup: Setup, game: number, told?: (string | undefin
   if (names[0] === names[1]) names[1] += ' II';
   const blank = () => Object.fromEntries(SIDES.map((s) => [s, []])) as unknown as Scenario['briefing'];
   const ups = two.map((i) => lineUp(setup, i));
-  const units = two.flatMap((i) => ups[i].map((u): UnitSpec => ({ id: `${i}-${u.id}`, side: SIDES[i], type: u.kind, ...wears(u.kind, i, setup.armies[i].chief, unitsOf(setup, i).people, setup.mirror), x: x(i, u.x), y: u.y, hp: u.marked ? setup.armies[i === 0 ? 1 : 0].health : 100, name: `${names[i]}'s ${nth(nthOf(ups[i], u))} ${UNIT_STATS[u.kind].label}`, leader: '', ...(u.marked ? { order: { kind: 'hold', radius: 1 } } : {}) })));
+  const units = two.flatMap((i) => ups[i].map((u): UnitSpec => ({ id: `${i}-${u.id}`, side: SIDES[i], type: u.kind, ...(u.dress && { dress: u.dress }), ...wears(u.dress ?? u.kind, i, setup.armies[i].chief, unitsOf(setup, i).people, setup.mirror), x: x(i, u.x), y: u.y, hp: u.marked ? setup.armies[i === 0 ? 1 : 0].health : 100, name: `${names[i]}'s ${nth(nthOf(ups[i], u))} ${UNIT_STATS[u.dress ?? u.kind].label}`, leader: '', ...(u.marked ? { order: { kind: 'hold', radius: 1 } } : {}) })));
   const objectives = two.flatMap((i): Objective[] => {
     const { goal, points } = setup.armies[i === 0 ? 1 : 0];
     const of = { owner: SIDES[i], capturedBy: otherSide(SIDES[i]) };
@@ -516,6 +523,15 @@ export const resultOf = (setup: Setup, game: number, { winner, turns, how, used 
   how,
   used: [used[SIDES[0]] ?? {}, used[SIDES[1]] ?? {}],
 });
+
+/** What each army must not lose, and how much of it is left: its flag's points, or its marked unit's health. Null where all of it has to be beaten: how strong it still is says that already. */
+export const goalsLeft = (state: GameState): ({ what: string; left: number; whole: number } | null)[] =>
+  SIDES.map((side, i) => {
+    const flag = state.objectives.find((o) => o.id === `flag-${i}`);
+    if (flag) return { what: 'Flag', left: flag.owner === side ? flag.capturePoints : 0, whole: wholeOf(flag) };
+    const marked = state.scenario.objectives.find((o) => o.id === `unit-${i}`);
+    return marked ? { what: 'Marked unit', left: state.units.find((u) => u.id === marked.unit)?.hp ?? 0, whole: wholeOf(marked) } : null;
+  });
 
 /** The luck of one game of a run. */
 export const luckOf = (seed: number, game: number): number => seed + game;
@@ -561,6 +577,8 @@ export interface Run {
   results: Result[];
   /** Start battle was pressed, and it has not come to its end or been taken back. */
   going: boolean;
+  /** The game on the map that was over last, as it was played. */
+  last?: Replay;
   /** In which games (from 0) a commander was told something else while a battle waited: the score is then not that of one strategy. */
   retold?: number[];
 }

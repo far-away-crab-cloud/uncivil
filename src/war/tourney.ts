@@ -107,7 +107,7 @@ const OWN = 'own';
 /** The arena's setup with the first army on both sides, each set up by itself. */
 function bothAs(setup: Setup): Setup {
   const one: Army = { ...setup.armies[0], all: undefined, mixed: undefined };
-  return { ...setup, armies: [one, { ...one }], mirror: false, swap: true, first: 'turns' };
+  return { ...setup, armies: [one, { ...one }], mirror: false, same: undefined, swap: true, first: 'turns' };
 }
 
 /** An army as this one brings it. */

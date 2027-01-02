@@ -14,6 +14,7 @@ import { annihilationVersion } from './war/annihilation';
 import { battleBefore as scenarioBefore, waitingBefore } from '@setting/scenario/before';
 import { FALLS_SINCE, HITS_SINCE } from '@setting/units';
 import { findBattle } from '@setting/scenario/index';
+import { ARENA, arenaBattle, readSetup, type Setup } from './war/arena';
 
 
 /** The battle as it was at a level of the rules. Before 70 every place had the same capture points. */
@@ -63,6 +64,8 @@ export interface Replay {
   historical?: boolean;
   /** The name of the campaign it was part of. */
   campaign?: string;
+  /** A game of the arena: how it was set up, and which game of its run it was. */
+  arena?: { setup: Setup; game: number };
   annihilation: boolean;
   advanced: AdvancedRule[];
   difficulty: Difficulty;
@@ -125,6 +128,7 @@ export interface HowFought {
   battle: string;
   mode: Replay['mode'];
   campaign?: string;
+  arena?: Replay['arena'];
   annihilation: boolean;
   advanced: AdvancedRule[];
   historical?: boolean;
@@ -290,6 +294,9 @@ export function turnsOf(replay: Replay): number[] {
 /** The turn that a step belongs to, from 1. */
 export const turnAt = (turns: number[], step: number): number => Math.max(1, turns.filter((t) => t <= step).length);
 
+/** Whether the side that moves first is at it before this step, or the other: each ends its turn with an `e`. */
+export const firstMoves = (replay: Replay, step: number): boolean => replay.steps.slice(0, step).filter(([kind]) => kind === 'e').length % 2 === 0;
+
 /** Where a press of the button for a turn back (-1) or on (1) goes. Back goes to the start of the turn first, unless it has only just begun. */
 export function turnOver(turns: number[], steps: number, at: number, by: 1 | -1): number {
   if (by > 0) return turns.find((t) => t > at) ?? steps;
@@ -355,7 +362,7 @@ export class Player {
   /** The battle as it began, or null if this version of the game does not have it. */
   begin(): GameState | null {
     const r = this.replay;
-    let sc = findBattle(r.battle);
+    let sc = r.battle === ARENA ? r.arena && arenaBattle(readSetup(r.arena.setup), r.arena.game) : findBattle(r.battle);
     if (!sc) return null;
     if (r.annihilation) sc = annihilationVersion(sc);
     if (r.advanced.length) sc = { ...sc, advanced: r.advanced };

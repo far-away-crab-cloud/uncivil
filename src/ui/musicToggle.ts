@@ -20,6 +20,8 @@ import {
   getScreenShake,
   getSideLetters,
   getActionAlert,
+  getSquares,
+  setSquares,
   getNextUnit,
   getChainShown,
   setChainShown,
@@ -208,6 +210,7 @@ let toldRinger = false;
 const LETTERS = 'Visual cue on unit';
 const NEXT = 'Go to the next unit';
 const CHAIN = 'Show chain of command arrows';
+const SQUARES = 'Name the squares';
 const ALERT = 'Always show action alert';
 const HELP: Record<string, string> = {
   Music: 'Tick to play music (or press {music}), and slide to set how loud it plays.',
@@ -230,6 +233,7 @@ const HELP: Record<string, string> = {
   // in a game with eras a unit has the letter of its people, and not always that of the side
   [LETTERS]: `Puts a letter on every unit, flagpole and badge${ERAS.length ? '' : `: ${SIDES.map((s) => `${SIDE[s].letter} for the ${SIDE[s].cause}`).join(', ')}`}. It helps if you find the two sides hard to tell apart.`,
   [NEXT]: 'When an order ends a unit\'s turn, the nearest of your units that still waits for an order is selected, so you need not click it.',
+  [SQUARES]: 'Letters and numbers along the edge of the map, as on a chess board. Point at a square to read its name, such as C10.',
   [CHAIN]: 'Click a unit, and stars mark its commanders on the map, with lines from each to the next: gold ones up to whoever leads the army, and white ones to the others beside them.',
   [ALERT]: 'Puts a ! on each of your units that can still act, all through your turn. Off, the ! is there only once you press End turn while some units can still act.',
   'Label colors': 'Your own colors for the labels that tell units apart: the badge of the side, and the flags of the corps, for your units and for the enemy.',
@@ -671,12 +675,17 @@ function openOptions(scene: Phaser.Scene, right: number, y: number, sampleSpeech
     setChainShown(on);
     battle?.refresh();
   };
-  submenu(at.colors, 'Colors and UI', 7, (rows, row, sub, subX) => {
+  const squares = (on: boolean) => {
+    setSquares(on);
+    battle?.refresh();
+  };
+  submenu(at.colors, 'Colors and UI', 8, (rows, row, sub, subX) => {
     rows.addSwitch(row(1), LETTERS, getSideLetters, letters);
     rows.addSwitch(row(3), NEXT, getNextUnit, setNextUnit);
     rows.addSwitch(row(4), ALERT, getActionAlert, alerts);
     rows.addSwitch(row(5), CHAIN, getChainShown, chain);
-    rows.pickRow(row(6), 'Time format', TIME_CHOICES, getTimeFormat, retime);
+    rows.addSwitch(row(6), SQUARES, getSquares, squares);
+    rows.pickRow(row(7), 'Time format', TIME_CHOICES, getTimeFormat, retime);
     rows.buttonRow(row(2), 'Label colors', 'Choose colors', () => openLabelBox(battle?.labels() ?? labelKinds(), () => battle?.refresh()));
     sub.add(rows.label(row(0), 'Color filter'));
     addColorChoice(scene, sub, subX + sliderX, row(0) - 13, w - sliderX - 28, 26); // its list lies over the rest
@@ -1016,7 +1025,7 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
     },
     // and what helps with telling things apart: "Colors and UI" on a computer
     Colors: () => {
-      const line = (i: number) => y + 62 + (i * ROW * 6) / 7; // one more than the other pages have
+      const line = (i: number) => y + 62 + (i * ROW * 6) / 8; // two more than the other pages have
       label(line(0), 'Color filter');
       flip(line(1), LETTERS, getSideLetters, (on) => {
         setSideLetters(on);
@@ -1034,7 +1043,11 @@ function openPhoneOptions(scene: Phaser.Scene, sampleSpeech: () => void, close: 
         setChainShown(on);
         battle?.refresh();
       });
-      words(line(7), 'Time format', TIME_CHOICES, getTimeFormat, (f) => {
+      flip(line(7), SQUARES, getSquares, (on) => {
+        setSquares(on);
+        battle?.refresh();
+      });
+      words(line(8), 'Time format', TIME_CHOICES, getTimeFormat, (f) => {
         setTimeFormat(f);
         battle?.refresh();
       });

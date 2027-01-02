@@ -5,7 +5,7 @@ import { crabTurn, liveCrabs, spawnCrab } from '../src/engine/crab';
 import { createGame, endTurn } from '../src/engine/rules';
 import { otherSide, SIDES } from '../src/engine/sides';
 import type { GameState } from '../src/engine/types';
-import { endOf, playFrom, Player, Recorder, turnAt, turnOver, turnsOf, type Replay } from '../src/replay';
+import { endOf, firstMoves, playFrom, Player, Recorder, turnAt, turnOver, turnsOf, type Replay } from '../src/replay';
 import { withClimate } from '@setting/scenario/climate';
 import { findBattle } from '@setting/scenario/index';
 
@@ -79,6 +79,9 @@ it('the buttons of the bar go to the start of this turn, the one before and the 
   expect([0, 19, 20, 59].map((at) => turnAt(turns, at))).toEqual([1, 1, 2, 3]);
   expect([30, 21, 5, 1].map((at) => turnOver(turns, 60, at, -1))).toEqual([20, 0, 0, 0]);
   expect([0, 20, 45].map((at) => turnOver(turns, 60, at, 1))).toEqual([20, 40, 60]);
+  // and who is at it: each side ends its turn with a step of its own
+  const halves = { steps: ['a', 'e', 'a', 'e', 'a'].map((kind) => [kind, [], []]) } as unknown as Replay;
+  expect([0, 1, 2, 3, 4].map((at) => firstMoves(halves, at))).toEqual([true, true, false, false, true]);
 });
 
 describe('playing on from a step of a replay', () => {
