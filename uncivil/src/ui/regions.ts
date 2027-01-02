@@ -18,8 +18,8 @@ export const REGIONS = {
 };
 export type RegionId = keyof typeof REGIONS;
 
-/** The small map of the whole country. */
-export const COUNTRY = { west: -125.5, east: -66, south: 24, north: 50, url: new URL('../assets/campaign/country.png', import.meta.url).href };
+/** The small map of the whole country. `wholes`: the maps that a click on it can open (src/ui/wholeMap.ts). */
+export const COUNTRY = { wholes: ['war'], west: -125.5, east: -66, south: 24, north: 50, url: new URL('../assets/campaign/country.png', import.meta.url).href };
 
 /** Every such map of the game: one for each era. */
 export const COUNTRIES = [COUNTRY];

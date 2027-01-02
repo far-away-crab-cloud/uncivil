@@ -4,6 +4,7 @@ import { enterEra } from '@core/engine/sides';
 import { battlesIn, campaignList, listLines, spanOf, timelineSpan } from '@core/war/campaigns';
 import { capitalsFor } from '@core/war/capitals';
 import { WAR } from '@core/war/campaignShape';
+import { isOn, wholeMap } from '@core/ui/wholeMap';
 import { BATTLES } from '@setting/scenario';
 
 const ANCIENT = ['The Army of Macedon', "The Great King's Army", 'The Legions of Rome', "Hannibal's Army"];
@@ -51,4 +52,17 @@ it('the map marks the capitals of the war it shows, and no other', () => {
   expect(names('gaugamela-331bc')).toEqual(['Pella', 'Babylon']);
   expect(names('pharsalus-48bc')).toEqual(['Rome']);
   expect(names('bull-run-1861')).toContain('Richmond');
+});
+
+it('the small map in the corner opens a map of the same era, with the battles of the campaign on it', () => {
+  const opens: Record<string, string> = {};
+  for (const { plan } of campaignList()) {
+    const battles = battlesIn(plan.id);
+    enterEra(battles[0].firstSide);
+    const ids = battles.map((b) => b.id);
+    opens[plan.name] = wholeMap(ids);
+    if (!CIVIL.includes(plan.name)) expect(ids.filter((id) => !isOn(id, wholeMap(ids))), plan.name).toEqual([]);
+  }
+  const on = (names: string[]) => [...new Set(names.map((n) => opens[n]))];
+  expect([on(ANCIENT.slice(0, 2)), on(ANCIENT.slice(2)), on(CRUSADES), on(JAPAN), on(NAPOLEON), on(CIVIL)]).toEqual([['asia'], ['innersea'], ['kingdom'], ['tokai'], ['empire'], ['war']]);
 });
