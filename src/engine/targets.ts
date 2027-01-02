@@ -121,7 +121,8 @@ export interface Outlook {
   u: Unit;
   danger: Map<string, number>;
   helpers: Map<string, number[]>;
-  blows: Map<string, number>;
+  /** What each enemy could do to it, by enemy and by tile. */
+  blows: Map<string, Map<string, number>>;
   /** How many of our units each enemy who can fight could hit where they are. */
   crowd: Map<string, number>;
   foes: Unit[];
@@ -271,13 +272,14 @@ export function together(o: Outlook, t: Unit, damage: number): number {
   return 0;
 }
 
-/** What one enemy could be expected to do to this unit at `at`: it has only one attack, and others of ours to choose from. */
-function harm(o: Outlook, e: Unit, at: Point, tile = key(at.x, at.y)): number {
+/** What one enemy could be expected to do to this unit at `at` (`there`: the unit as it would stand there): it has only one attack, and others of ours to choose from. */
+function harm(o: Outlook, e: Unit, at: Point, tile = key(at.x, at.y), there?: Unit): number {
   const { state, u } = o;
   if (e.stunned || e.routed || !hitsOf(o, e).has(tile)) return 0;
-  const id = `${e.id}|${tile}`;
-  let hit = o.blows.get(id);
-  if (hit === undefined) o.blows.set(id, (hit = blow(state, e, { ...u, x: at.x, y: at.y })));
+  let known = o.blows.get(e.id);
+  if (!known) o.blows.set(e.id, (known = new Map()));
+  let hit = known.get(tile);
+  if (hit === undefined) known.set(tile, (hit = blow(state, e, there ?? { ...u, x: at.x, y: at.y })));
   let crowd = o.crowd.get(e.id);
   if (crowd === undefined) {
     const hits = hitsOf(o, e);
@@ -292,7 +294,8 @@ function harm(o: Outlook, e: Unit, at: Point, tile = key(at.x, at.y)): number {
 export function exposure(o: Outlook, at: Point): number {
   let sum = 0;
   const tile = key(at.x, at.y);
-  for (const e of o.foes) sum += harm(o, e, at, tile);
+  const there = { ...o.u, x: at.x, y: at.y };
+  for (const e of o.foes) sum += harm(o, e, at, tile, there);
   const { hp, type } = o.u;
   return EXPOSED * o.care * UNIT_STATS[type].value * ((Math.min(hp, sum) / 100) * 1.6 + (sum >= hp ? 0.8 : 0));
 }

@@ -467,33 +467,39 @@ export function against(state: GameState, type: Unit['type'], from: Point, to: P
 
 function fullReach(state: GameState, unit: Unit): Map<string, ReachNode> {
   const move = unit.pinned ? 0 : moveOf(state, unit); // pinned troops fight where they stand
-  const all = new Map<string, ReachNode>();
+  const { width, height } = state.scenario;
   const start: ReachNode = { x: unit.x, y: unit.y, cost: 0, prev: null };
-  all.set(key(unit.x, unit.y), start);
+  // by tile, and the tiles in the order in which they were found
+  const best: (ReachNode | undefined)[] = [];
+  const found: number[] = [unit.y * width + unit.x];
+  best[found[0]] = start;
   const frontier: ReachNode[] = [start];
   const zone = enemyZone(state, unit.side);
-  const enemies = new Set<string>();
-  for (const v of state.units) if (v.side !== unit.side) enemies.add(key(v.x, v.y));
+  const taken = new Set<number>();
+  for (const v of state.units) if (v.side !== unit.side) taken.add(v.y * width + v.x);
   // the nearest next, and of those as near whoever came first: kept in that order as they come
   for (let i = 0; i < frontier.length; i++) {
     const cur = frontier[i];
-    if (cur !== start && zone.has(key(cur.x, cur.y))) continue; // stopped by the enemy
-    for (const n of neighbors(state, cur.x, cur.y)) {
-      const c = stepCost(state, unit.type, cur, n);
-      if (!isFinite(c) || crabOn(state, n.x, n.y)) continue;
-      const nc = cur.cost + c;
-      if (nc > move) continue;
-      const k = key(n.x, n.y);
-      if (enemies.has(k)) continue;
-      const existing = all.get(k);
-      if (existing && existing.cost <= nc) continue;
-      const node: ReachNode = { x: n.x, y: n.y, cost: nc, prev: key(cur.x, cur.y) };
-      all.set(k, node);
+    if (cur !== start && zone.size && zone.has(key(cur.x, cur.y))) continue; // stopped by the enemy
+    for (const [dx, dy] of DIRS) {
+      const to = { x: cur.x + dx, y: cur.y + dy };
+      if (to.x < 0 || to.y < 0 || to.x >= width || to.y >= height) continue;
+      const tile = to.y * width + to.x;
+      const known = best[tile];
+      if ((known && known.cost <= cur.cost) || taken.has(tile)) continue;
+      const nc = cur.cost + stepCost(state, unit.type, cur, to);
+      if (!(nc <= move) || (known && known.cost <= nc) || crabOn(state, to.x, to.y)) continue;
+      const node: ReachNode = { x: to.x, y: to.y, cost: nc, prev: key(cur.x, cur.y) };
+      if (!known) found.push(tile);
+      best[tile] = node;
       let at = frontier.length;
       while (at > i + 1 && frontier[at - 1].cost > nc) at--;
-      frontier.splice(at, 0, node);
+      if (at === frontier.length) frontier.push(node);
+      else frontier.splice(at, 0, node);
     }
   }
+  const all = new Map<string, ReachNode>();
+  for (const tile of found) all.set(key(best[tile]!.x, best[tile]!.y), best[tile]!);
   return all;
 }
 
@@ -704,7 +710,9 @@ export const computeDamage = (state: GameState, attacker: Unit, attackerHp: numb
 function damageBy(state: GameState, attacker: Unit, attackerHp: number, defender: Unit, defenderHp: number): (luck: number) => number {
   const { oldHits, oldCover } = state.scenario;
   let known: { lead: number; power: number; rest: number } | undefined;
+  const gap = reachTo(state, attacker, attacker, defender);
   const work = () => {
+    const blind = blindFire(state, attacker);
     const power = powerOf(state, attackerHp);
     // the few who are left hide as well behind a tree as the many did
     const dHp = HITS && !oldHits && !oldCover ? 10 : Math.ceil(defenderHp / 10);
@@ -716,9 +724,9 @@ function damageBy(state: GameState, attacker: Unit, attackerHp: number, defender
       (hasBonus(state, defender, 'defend') ? DEFEND_BONUS : 1) *
       (1 - armorOf(state, defender)) *
       ramFactor(state, attacker, defender) *
-      (reachTo(state, attacker, attacker, defender) > 1 ? 1 - darkness(state) : 1) *
-      (reachTo(state, attacker, attacker, defender) > 1 || (attacker.side !== state.active && (WET.close || oldHits)) ? 1 - wetPowder(state) : 1) *
-      (blindFire(state, attacker) && reachTo(state, attacker, attacker, defender) > attackRange(state, attacker, attacker, false).max ? 1 - blindFire(state, attacker)!.cut : 1) *
+      (gap > 1 ? 1 - darkness(state) : 1) *
+      (gap > 1 || (attacker.side !== state.active && (WET.close || oldHits)) ? 1 - wetPowder(state) : 1) *
+      (blind && gap > attackRange(state, attacker, attacker, false).max ? 1 - blind.cut : 1) *
       (trapIn(state, terrainAt(state, attacker.x, attacker.y)) ? 1 : 1 + trapIn(state, ground)) *
       difficultyFactor(state, attacker.side, defender.side) *
       flankFactor(state, attacker, defender) *
@@ -731,13 +739,13 @@ function damageBy(state: GameState, attacker: Unit, attackerHp: number, defender
       (isOut(state, attacker) ? BAYONET : 1) *
       (chargeSpent(state, attacker) ? CHARGE_SPENT : 1) *
       (1 + chargeBonus(state, attacker, defender)) *
-      (reachTo(state, attacker, attacker, defender) === 1 ? 1 + (chargeOf(state, attacker)?.more ?? 0) : 1) *
+      (gap === 1 ? 1 + (chargeOf(state, attacker)?.more ?? 0) : 1) *
       careerFactor(state, attacker) *
       (UNIT_STATS[attacker.type].guns && spotter(state, attacker.side, defender) ? SPOTTED_BONUS : 1);
     return { lead, power, rest: (100 - stars * dHp) / 100 };
   };
   return (luck) => {
-    const open = openHit(attacker.type, defender.type, luck, { old: oldHits, far: reachTo(state, attacker, attacker, defender) > 1, oldGrit: state.scenario.oldGrit });
+    const open = openHit(attacker.type, defender.type, luck, { old: oldHits, far: gap > 1, oldGrit: state.scenario.oldGrit });
     if (open <= 0) return 0;
     if (defender.routed) return defenderHp; // they are ridden down, or give themselves up
     const { lead, power, rest } = (known ??= work());
