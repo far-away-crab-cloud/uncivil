@@ -5080,7 +5080,7 @@ export class BattleScene extends Phaser.Scene {
         this.showOrders();
       },
       help,
-    }, this.ofArena ? UNDER_BARS : undefined);
+    }, this.ofArena ? UNDER_BARS : MAP_Y + 213 + this.low);
     this.zoom.over.add(this.ordersPage.box);
     // each tab as it is open and as it is not
     const tab = (row: number, label: string, to: boolean) => [true, false].map((open) => {

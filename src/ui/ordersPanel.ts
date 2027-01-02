@@ -29,9 +29,7 @@ interface Host {
   help: { show(ax: number, cy: number, side: 'left' | 'right', text: string): void; hide(): void };
 }
 
-/** Where the page begins, under the plate that says whose turn it is, which both pages have. */
-const TOP = MAP_Y + 66;
-/** And where it begins in the arena, whose pages all leave the bars in view: how strong each army still is, and how much is left of its goal. */
+/** Where the page begins in the arena, whose pages all leave the bars in view: how strong each army still is, and how much is left of its goal. */
 export const UNDER_BARS = MAP_Y + 138;
 /** Where it ends, over the arrows for the next unit and End Turn. */
 const FOOT = GAME_H - 112;
@@ -53,7 +51,7 @@ export class OrdersPage {
   private orders: Orders | null | undefined;
   private side?: Side;
 
-  constructor(private scene: Phaser.Scene, private host: Host, private top = TOP) {
+  constructor(private scene: Phaser.Scene, private host: Host, private top: number) {
     const x = PANEL_X;
     const w = PANEL_W;
     this.box = scene.add.container(0, 0).setDepth(48).setVisible(false).setName('orders page');
@@ -69,10 +67,11 @@ export class OrdersPage {
       { name: 'Eval bar', help: 'The bar down the left edge of the map: who is winning, and by how much. Point at it to see why.', on: getEvalShown, set: setEvalShown },
     ];
     const buttons = FOOT - 30;
-    const first = buttons - 6 - flips.length * ROW;
+    const first = buttons - 6 - Math.ceil(flips.length / 2) * ROW;
     this.heading(this.box, first - 23, 'Show on the map');
-    flips.forEach((f, i) => this.tick(first + i * ROW, f));
     const half = (w - 36) / 2;
+    const down = Math.ceil(flips.length / 2);
+    flips.forEach((f, i) => this.tick(x + 14 + Math.floor(i / down) * (half + 8), first + (i % down) * ROW, half, f));
     const all = (on: boolean) => () => {
       for (const { part } of ORDER_PARTS) setOrderPart(part, on);
       this.refresh();
@@ -89,9 +88,9 @@ export class OrdersPage {
   /** How far down the words may come. */
   private room: number;
 
-  private heading(into: Phaser.GameObjects.Container, y: number, says: string) {
-    const t = this.scene.add.text(PANEL_X + 16, y + 9.5, says, { ...lettering(14, 'bold'), color: INK }).setOrigin(0, 0.5);
-    into.add([this.scene.add.rectangle(PANEL_X + 10, y, PANEL_W - 20, 19, 0xdbe5fb).setOrigin(0), t.setScale(Math.min(1, (PANEL_W - 32) / t.width))]);
+  private heading(into: Phaser.GameObjects.Container, y: number, says: string, tall = 19) {
+    const t = this.scene.add.text(PANEL_X + 16, y + tall / 2, says, { ...lettering(Math.min(14, tall - 4), 'bold'), color: INK }).setOrigin(0, 0.5);
+    into.add([this.scene.add.rectangle(PANEL_X + 10, y, PANEL_W - 20, tall, 0xdbe5fb).setOrigin(0), t.setScale(Math.min(1, (PANEL_W - 32) / t.width))]);
     return t;
   }
 
@@ -108,10 +107,11 @@ export class OrdersPage {
     this.finds(zone, side);
   }
 
-  private tick(y: number, f: { name: string; help: string; on: () => boolean; set: (on: boolean) => void }) {
+  private tick(x: number, y: number, w: number, f: { name: string; help: string; on: () => boolean; set: (on: boolean) => void }) {
     const { scene } = this;
-    const [x, w, mid] = [PANEL_X + 16, PANEL_W - 32, y + ROW / 2];
+    const mid = y + ROW / 2;
     const name = scene.add.text(x, mid, f.name, { ...lettering(14), color: INK }).setOrigin(0, 0.5);
+    name.setScale(Math.min(1, (w - 26) / name.width));
     const [empty, ticked] = (['box', 'ticked'] as const).map((k) => icon(scene, k, x + w - 11, mid)?.setScale(0.66));
     const plain = empty ? null : scene.add.text(x + w, mid, '', { ...lettering(14), color: INK }).setOrigin(1, 0.5);
     const draw = () => {
@@ -157,13 +157,13 @@ export class OrdersPage {
     this.host.help.hide();
     this.host.light();
     this.host.find();
-    // with the notes on the strategies written out if there is room; otherwise only where one is pointed at, with short lines side by side; and smaller if even that is too long
+    // with the notes on the strategies written out if there is room; otherwise only where one is pointed at, with short lines side by side; and in smaller letters if even that is too long
     let down = 0;
-    for (const roomy of [true, false]) {
+    for (const size of [0, 14, 13, 12, 11]) {
       this.words.removeAll(true).setScale(1).setPosition(0, 0);
       const top = whole ? this.wholeTick(whole) : this.top;
       const shown = !whole || whole.on;
-      down = this.write(lines, roomy, shown && orders?.looks?.length !== 2 && chiefOf(state, side) ? side : undefined, both && shown ? this.commanders(state, side, both.picked, top) : top + 4);
+      down = this.write(lines, !size, size || 14, shown && orders?.looks?.length !== 2 && chiefOf(state, side) ? side : undefined, both && shown ? this.commanders(state, side, both.picked, top) : top + 4);
       if (down <= this.room) return;
     }
     const k = (this.room - this.top) / (down - this.top);
@@ -227,13 +227,15 @@ export class OrdersPage {
   }
 
   /** Write the page from `y` on, with the name at the top as a link to the page of `who`'s commander, and return how far down it comes. */
-  private write(lines: PageLine[], roomy: boolean, who?: Side, y = this.top + 4): number {
+  private write(lines: PageLine[], roomy: boolean, letters: number, who?: Side, y = this.top + 4): number {
     const { scene } = this;
     const [x, w] = [PANEL_X + 16, PANEL_W - 32];
+    const less = 14 - letters;
+    const tall = 19 - less;
     const text = (says: string, size: number, color = INK, bold = false) => {
-      const t = scene.add.text(x, y, says, { ...lettering(size, bold ? 'bold' : ''), color, lineSpacing: 1 }).setWordWrapWidth(w);
+      const t = scene.add.text(x, y, says, { ...lettering(size - less, bold ? 'bold' : ''), color, lineSpacing: 1 }).setWordWrapWidth(w);
       this.words.add(t);
-      y += t.height + 2;
+      y += t.height + (less ? 0 : 2);
       return t;
     };
     const point = (t: Phaser.GameObjects.Text, over: () => void, out: () => void, go?: () => void) => {
@@ -249,10 +251,10 @@ export class OrdersPage {
     let beside: Phaser.GameObjects.Text | undefined;
     lines.forEach((l, i) => {
       if (l.kind === 'head') {
-        if (i) y += 6;
-        const name = this.heading(this.words, y, l.says);
+        if (i) y += less ? 3 : 6;
+        const name = this.heading(this.words, y, l.says, tall);
         if (!i && who) this.link(name, who);
-        y += 23;
+        y += tall + (less ? 1 : 4);
       } else if (l.kind === 'text') text(l.says, 14);
       else if (l.kind === 'quiet') text(l.says, 14, '#55607f');
       else if (l.kind === 'group') {

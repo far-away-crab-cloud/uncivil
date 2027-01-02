@@ -2,6 +2,11 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.107.0
+
+- **Formations in the Archives.** The Strategies screen has a second tab with every formation drawn up. Both tabs can be shown with the soldiers of any army, or with NATO symbols.
+- **Strength and objectives stay in view beside the orders.** The Orders page of the side panel begins under them now.
+
 ## 2.106.0
 
 - **All riders can dismount.** Light cavalry, horse archers, brother knights, mamluks, mounted bowmen, raiders, cuirassiers, hussars and cossacks can get off their horses now, and take an objective on foot. They can mount up again later. Chariots, elephants and heroes cannot.

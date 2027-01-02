@@ -11,6 +11,7 @@ import { everyone } from '@setting/scenario/people';
 import { everyPlace } from '@setting/scenario/places';
 import { PLANS } from '@setting/scenario/plans';
 import { eraOf, ERAS, eraShown, livedIn, showEra, sidesOf } from './war/eras';
+import { FORMATIONS } from './war/arena';
 import { fielded } from './war/fielded';
 
 /** The screens that have an address, as it names them, and the scene of each. */
@@ -26,12 +27,16 @@ export interface Shown {
   open?: string | null;
 }
 
+/** A formation among the strategies, of which one may have the same id. */
+export const formationId = (id: string): string => `formation-${id}`;
+
 /** What can be open on each screen, by id: the name it has in an address, and the eras it belongs to. */
 const THINGS: Record<Screen, () => { id: string; name: string; eras: () => readonly string[] }[]> = {
   people: () => everyone().map((p) => ({ id: p.character.id, name: p.character.name, eras: () => ERAS.filter((e) => livedIn(e.id, p)).map((e) => e.id) })),
   units: () => (Object.keys(UNIT_STATS) as UnitType[]).map((id) => ({ id, name: UNIT_STATS[id].label, eras: () => ERAS.filter((e) => fielded(e.id).has(id)).map((e) => e.id) })),
   places: () => everyPlace().map((p) => ({ id: p.id, name: p.name, eras: () => p.battles.flatMap((b) => eraOf(b.id) ?? []) })),
-  strategies: () => STRATEGIES.map((s) => ({ id: s.id, name: s.name, eras: () => [] })),
+  // (the formations are on a tab of the same screen)
+  strategies: () => [...STRATEGIES, ...Object.entries(FORMATIONS).map(([id, f]) => ({ id: formationId(id), name: f.name }))].map((s) => ({ id: s.id, name: s.name, eras: () => [] })),
   music: () => tunesIn(null).map((t) => ({ id: t.id, name: t.title, eras: () => erasOfTune(t.id) })),
   campaigns: () => PLANS.filter((p) => !notOffered(p.id)).map((p) => ({ id: p.id, name: p.name, eras: () => [] })),
   sounds: () => [],

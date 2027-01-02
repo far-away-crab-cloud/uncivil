@@ -229,6 +229,12 @@ let ordersOpen = false;
 export const getOrdersOpen = (): boolean => ordersOpen;
 
 /** How the arena was set up last (war/arena.ts): `readSetup` says whether it still fits the game. */
+/** Whose soldiers the strategies and formations in the Archives are shown with (ui/troops.ts), once the player has picked. */
+export const getGalleryArmy = (): string | undefined => {
+  const id = readKept().galleryArmy;
+  return typeof id === 'string' ? id : undefined;
+};
+export const setGalleryArmy = (id: string): void => keep('galleryArmy', id);
 export const getArena = (): unknown => readKept().arena;
 export const setArena = (setup: object): void => keep('arena', setup);
 /** Whether the orders are shown there: they are, until the box on their page is cleared. */

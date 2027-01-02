@@ -17,7 +17,7 @@ import { designAs } from '../engine/ai';
 import type { Replay } from '../replay';
 import { fitting, NO_STRATEGY, STRATEGIES } from '../engine/strategies';
 import { createGame, rand, STANDARD_RULES } from '../engine/rules';
-import { otherSide, sideIn, SIDES } from '../engine/sides';
+import { otherSide, type Side, sideIn, SIDES } from '../engine/sides';
 import type { Character, Design, GameState, Objective, Point, Scenario, UnitSpec, UnitType } from '../engine/types';
 
 export const ARENA = 'arena';
@@ -206,22 +206,24 @@ export interface People {
   era: string;
   /** What fills the three lines of an army: what it had most of on foot, on horseback, and of those who shoot or throw. */
   kinds: [UnitType, UnitType, UnitType];
-  /** Every kind it had, and whose soldiers they are shown as. */
+  /** Every kind it had, what it had most of first, and whose soldiers they are shown as. */
   had: Set<UnitType>;
   looks: string;
+  /** The side it fought on, whose color it has. */
+  side: Side;
 }
 let armies: People[] | null = null;
 /** The armies there have been, those of each era together, from who fought in its battles. */
 export function peoples(): People[] {
   if (armies) return armies;
   const fit = new Set(arenaKinds());
-  const all = new Map<string, { name: string; era: string; looks: string; n: Map<UnitType, number> }>();
+  const all = new Map<string, { name: string; era: string; looks: string; side: Side; n: Map<UnitType, number> }>();
   for (const { id: era, short } of ERAS.length ? ERAS : [{ id: null, short: '' }])
     for (const b of offeredBattles().filter((o) => eraOf(o.id) === era))
       for (const side of [b.firstSide, otherSide(b.firstSide)]) {
         const { name, people } = sideIn(b, side);
         const id = `${era ?? ''}/${name}`;
-        const one = all.get(id) ?? { name, era: short, looks: people ?? side, n: new Map<UnitType, number>() };
+        const one = all.get(id) ?? { name, era: short, looks: people ?? side, side, n: new Map<UnitType, number>() };
         for (const u of [...b.units, ...b.reinforcements.flatMap((r) => r.units)]) if (u.side === side && fit.has(u.type)) one.n.set(u.type, (one.n.get(u.type) ?? 0) + 1);
         all.set(id, one);
       }
@@ -233,7 +235,7 @@ export function peoples(): People[] {
     const others = most.filter((k) => k !== foot);
     const rider = others.find((k) => canAny(k, 'rides')) ?? others.find((k) => !UNIT_STATS[k].guns) ?? foot;
     const far = others.filter((k) => k !== rider && !canAny(k, 'rides') && UNIT_STATS[k].maxRange > 1)[0] ?? others.find((k) => k !== rider) ?? foot;
-    return [{ id, ...one, kinds: [foot, rider, far] as People['kinds'], had: new Set(n.keys()) }];
+    return [{ id, ...one, kinds: [foot, rider, far] as People['kinds'], had: new Set(most) }];
   }));
 }
 /** This army with the units of another people in its lines, as many of each as before. */
