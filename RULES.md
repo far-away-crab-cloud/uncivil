@@ -255,7 +255,7 @@ Those that apply are all multiplied together. Ancient cavalry, Napoleon's cuiras
 
 ## 7. What only some units can do
 
-These rules are for kinds of unit, and of ground, that only some battles have. The ancient eras have the first eight, the Crusades the two after them, and Napoleon's wars the last. The Civil War has none, and Japan has only the great standard of the ancient ones. The table of [the ancient units](#19-the-ancient-units) says who has which.
+These rules are for kinds of unit, and of ground, that only some battles have. The ancient eras have the first eight, the Crusades the two after them, and Napoleon's wars the eleventh. The last is for the galleys of the ancient eras. The Civil War has none, and Japan has only the great standard of the ancient ones. The table of [the ancient units](#19-the-ancient-units) says who has which.
 
 1. **A hedge of pikes.** With the [Facing](#facing) rule, a kind that is strong to its front takes 30% less damage from an attack by an enemy in the tile before it. Fire from a distance is not lessened. It cannot turn its pikes: an attack at its side or from behind does the bonus of the Facing rule once more, 30% at the side and 60% from behind, and for cavalry on horseback 45% and 90%.
 2. **One charge.** A kind with one charge in it does its full damage the first time it attacks. In every attack after that, and whenever it answers an attack, it does 25% of it.
@@ -268,6 +268,7 @@ These rules are for kinds of unit, and of ground, that only some battles have. T
 9. **Shoot and ride back.** A kind that shoots from the saddle goes back to where it began the turn after an attack from more than 1 tile away, if it needed no more than half its Move to get there. The target answers before that, if it can reach it. Only the mounted bowmen of [the Crusades](#30-the-units-of-the-crusades) do it.
 10. **Thirst.** In a battle that says so, one army is without water. A unit of it that has begun 1 to 4 turns away from water is thirsty: 1 less Nerve, and 10% less damage. From the fifth such turn on it is parched: 2 less Nerve, and 20% less damage. The battle says how many of these turns the army has behind it when it begins. A unit that begins its turn on or beside a river, a brook, a ford or a lake has drunk: it has neither, and counts from nothing again.
 11. **Squares.** A battle can say that an army's infantry fights in squares, with bayonets on every side. A square has no side and no rear, so nobody gets anything for coming from there. A charge gets nothing more for being one, and an attack by men on horseback does 30% less damage. Guns do 25% more. A square can move and attack like any other unit. When it is routed it is a square no longer.
+12. **Around the corner.** For a war galley, a unit at the corner of its tile is beside it too. It attacks that unit hand to hand, as if it were in the next tile, and answers an attack from there. Cover is never in the way. Other units reach only the 4 tiles beside them hand to hand.
 
 ## 8. Commanders
 

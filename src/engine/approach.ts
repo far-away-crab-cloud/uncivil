@@ -4,7 +4,7 @@
 import { powderLeft, usesPowder } from './blaze';
 import { trapped } from './data';
 import { crabAlive } from './crab';
-import { attackRange, canFireAt, canFireFrom, coverAt, key, manhattan, reachableTiles, targetsFrom, terrainAt } from './rules';
+import { attackRange, canFireAt, canFireFrom, coverAt, key, manhattan, reachableTiles, targetsFrom, terrainAt, reachTo } from './rules';
 import type { GameState, Point, Side, Unit } from './types';
 
 /**
@@ -47,7 +47,7 @@ export function threats(state: GameState, side: Side, only?: Unit): Map<string, 
       const { min, max } = attackRange(state, unit, at);
       for (let ty = Math.max(0, y - max); ty <= Math.min(height - 1, y + max); ty++) {
         for (let tx = Math.max(0, x - max); tx <= Math.min(width - 1, x + max); tx++) {
-          const d = manhattan(at, { x: tx, y: ty });
+          const d = reachTo(state, unit, at, { x: tx, y: ty });
           if (d >= Math.max(1, min) && d <= max && !struck.has(key(tx, ty)) && canFireAt(state, unit, at, { x: tx, y: ty })) struck.add(key(tx, ty));
         }
       }
@@ -77,7 +77,7 @@ export function sheltered(state: GameState, side: Side, only?: Unit): Set<string
       const { min, max } = attackRange(state, unit, at);
       for (let ty = Math.max(0, y - max); ty <= Math.min(height - 1, y + max); ty++) {
         for (let tx = Math.max(0, x - max); tx <= Math.min(width - 1, x + max); tx++) {
-          const d = manhattan(at, { x: tx, y: ty });
+          const d = reachTo(state, unit, at, { x: tx, y: ty });
           const k = key(tx, ty);
           if (d >= Math.max(1, min) && d <= max && !struck.has(k) && !safe.has(k) && !canFireAt(state, unit, at, { x: tx, y: ty })) safe.add(k);
         }

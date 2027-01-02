@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.97.5
+
+- **War galleys attack at the corners too.** They reach all eight tiles around them, hand to hand, and answer an attack from any of these.
+
 ## 2.97.1
 
 - **When each army has taken the other's objective, the one that did it first wins,** unless the other wins its own back on its next turn. Until now the same side won every time, whoever was there first. In the arena that gave the first army about 6 games in 10 between equal commanders.

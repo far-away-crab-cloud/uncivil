@@ -572,9 +572,9 @@ export function clearShot(state: GameState, from: Point, to: Point, by?: { type:
   return pass(from.x, from.y);
 }
 
-/** Whether nothing stands in the way of this unit's fire. Mortars throw theirs over everything, and so do guns that fire over a hill (Scenario.blindFire). */
+/** Whether nothing stands in the way of this unit's fire. One beside it, at the corner too for whoever reaches there, has nothing in between. Mortars throw theirs over everything, and so do guns that fire over a hill (Scenario.blindFire). */
 export const canFireAt = (state: GameState, unit: Unit, from: Point, to: Point): boolean =>
-  state.scenario.fireRules === 0 || can(unit.type, 'lobs') || isMortar(state, unit) || !!blindFire(state, unit) || clearShot(state, from, to, unit);
+  state.scenario.fireRules === 0 || reachTo(state, unit, from, to) === 1 || can(unit.type, 'lobs') || isMortar(state, unit) || !!blindFire(state, unit) || clearShot(state, from, to, unit);
 
 /** `blind`: also as far as it can fire without seeing its target. */
 export function attackRange(state: GameState, unit: Unit, from: Point, blind = true): { min: number; max: number } {
@@ -596,6 +596,10 @@ export function attackRange(state: GameState, unit: Unit, from: Point, blind = t
   return { min: s.minRange, max: max > s.minRange ? max - less : max };
 }
 
+/** How far apart they are for an attack by this unit: for a kind that reaches around the corner (`corners`) the corner of its tile is 1 too. */
+export const reachTo = (state: GameState, unit: { type: UnitType }, from: Point, to: Point): number =>
+  Math.abs(from.x - to.x) === 1 && Math.abs(from.y - to.y) === 1 && can(unit.type, 'corners') && !state.scenario.oldCorners ? 1 : manhattan(from, to);
+
 /** Can this unit attack at all from `from`, given whether it has moved? */
 export function canFireFrom(unit: Unit, from: Point): boolean {
   const s = UNIT_STATS[unit.type];
@@ -610,7 +614,7 @@ export function targetsFrom(state: GameState, unit: Unit, from: Point): Unit[] {
   const { min, max } = attackRange(state, unit, from);
   return state.units.filter((t) => {
     if (t.side === unit.side || outOfItsLine(state, unit, t) || gotAway(unit, t)) return false;
-    const d = manhattan(from, t);
+    const d = reachTo(state, unit, from, t);
     return d >= min && d <= max && canFireAt(state, unit, from, t);
   });
 }
@@ -620,7 +624,7 @@ export function blockedShots(state: GameState, unit: Unit, from: Point): { targe
   if (!canFireFrom(unit, from) || crabAlive(state) || (usesPowder(state, unit) && !powderLeft(state))) return [];
   const { min, max } = attackRange(state, unit, from);
   return state.units
-    .filter((t) => t.side !== unit.side && !outOfItsLine(state, unit, t) && manhattan(from, t) >= min && manhattan(from, t) <= max && !canFireAt(state, unit, from, t))
+    .filter((t) => t.side !== unit.side && !outOfItsLine(state, unit, t) && reachTo(state, unit, from, t) >= min && reachTo(state, unit, from, t) <= max && !canFireAt(state, unit, from, t))
     .map((target) => ({ target, by: inTheWay(state, from, target, unit) }));
 }
 
@@ -694,9 +698,9 @@ function damageBy(state: GameState, attacker: Unit, attackerHp: number, defender
       (hasBonus(state, defender, 'defend') ? DEFEND_BONUS : 1) *
       (1 - armorOf(state, defender)) *
       ramFactor(state, attacker, defender) *
-      (manhattan(attacker, defender) > 1 ? 1 - darkness(state) : 1) *
-      (manhattan(attacker, defender) > 1 || (attacker.side !== state.active && (WET.close || oldHits)) ? 1 - wetPowder(state) : 1) *
-      (blindFire(state, attacker) && manhattan(attacker, defender) > attackRange(state, attacker, attacker, false).max ? 1 - blindFire(state, attacker)!.cut : 1) *
+      (reachTo(state, attacker, attacker, defender) > 1 ? 1 - darkness(state) : 1) *
+      (reachTo(state, attacker, attacker, defender) > 1 || (attacker.side !== state.active && (WET.close || oldHits)) ? 1 - wetPowder(state) : 1) *
+      (blindFire(state, attacker) && reachTo(state, attacker, attacker, defender) > attackRange(state, attacker, attacker, false).max ? 1 - blindFire(state, attacker)!.cut : 1) *
       (trapIn(state, terrainAt(state, attacker.x, attacker.y)) ? 1 : 1 + trapIn(state, ground)) *
       difficultyFactor(state, attacker.side, defender.side) *
       flankFactor(state, attacker, defender) *
@@ -709,13 +713,13 @@ function damageBy(state: GameState, attacker: Unit, attackerHp: number, defender
       (isOut(state, attacker) ? BAYONET : 1) *
       (chargeSpent(state, attacker) ? CHARGE_SPENT : 1) *
       (1 + chargeBonus(state, attacker, defender)) *
-      (manhattan(attacker, defender) === 1 ? 1 + (chargeOf(state, attacker)?.more ?? 0) : 1) *
+      (reachTo(state, attacker, attacker, defender) === 1 ? 1 + (chargeOf(state, attacker)?.more ?? 0) : 1) *
       careerFactor(state, attacker) *
       (UNIT_STATS[attacker.type].guns && spotter(state, attacker.side, defender) ? SPOTTED_BONUS : 1);
     return { lead, power, rest: (100 - stars * dHp) / 100 };
   };
   return (luck) => {
-    const open = openHit(attacker.type, defender.type, luck, { old: oldHits, far: manhattan(attacker, defender) > 1, oldGrit: state.scenario.oldGrit });
+    const open = openHit(attacker.type, defender.type, luck, { old: oldHits, far: reachTo(state, attacker, attacker, defender) > 1, oldGrit: state.scenario.oldGrit });
     if (open <= 0) return 0;
     if (defender.routed) return defenderHp; // they are ridden down, or give themselves up
     const { lead, power, rest } = (known ??= work());
@@ -834,7 +838,7 @@ export function stunChance(state: GameState, attacker: Unit, defender: Unit, dam
 export function canCounter(state: GameState, _attacker: Unit, attackerPos: Point, defender: Unit): boolean {
   if (chargeOf(state, _attacker) && manhattan(attackerPos, defender) === 1) return false;
   const ds = UNIT_STATS[defender.type];
-  const d = manhattan(attackerPos, defender);
+  const d = reachTo(state, defender, defender, attackerPos);
   // one that has to stand still to shoot can still defend itself hand to hand, where the war has a number for that
   const handToHand = d === 1 && !state.scenario.oldHits && !!hitOf(defender.type)?.damage;
   if ((ds.indirect && !handToHand) || defender.stunned || defender.shaken || defender.routed || isUnready(state, defender) || spent(state, defender) || outOfItsLine(state, defender, _attacker) || angleOf(state, attackerPos, defender) === 'rear') return false;
