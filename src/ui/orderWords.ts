@@ -12,6 +12,8 @@ import { GAME_H, MAP_Y, TILE } from './theme';
 
 /** Those who come up and wait for the others. */
 export const ASSEMBLE = 'Assemble';
+/** What stands under one that has come up, and stays where it is until the army goes in. */
+export const WAITING = 'Waiting';
 
 /** Whether he has laid a trap that has not closed yet. */
 const isTrap = (design: Design): boolean => !design.strategy?.go && !!STRATEGIES.find((s) => s.id === design.strategy?.id)?.trap;
@@ -73,6 +75,7 @@ export function fitAtEnd(heights: readonly number[], room: number): number {
 /** And of the words under the units: every one there is. */
 export const WORDS_KEY: readonly (readonly [word: string, says: string])[] = [
   [ASSEMBLE, 'Comes up, and waits for the others out of the enemy\'s reach.'],
+  [WAITING, 'Is in place, and goes in when the commander gives the word.'],
   ['Take', 'Goes for an objective.'],
   ['Attack', 'Goes for the enemy, wherever he is.'],
   ['Strike', 'Goes for one enemy, picked by the commander.'],
@@ -196,8 +199,8 @@ export function hunchLine(state: GameState, side: Side, design: Design, reader =
 /** The word on a unit, the place it is about, if it is to be anywhere but where it is, where the enemy is whom it attacks this turn, and for one who assembles, about where it moves next. */
 export interface Mark { unit: Unit; word: string; to?: Point; target?: Point; next?: Point }
 
-/** What stands under the unit: its order, and that it attacks, where that is not the order itself. */
-export const underUnit = ({ word, target }: Mark): string => (target && word !== 'Attack' ? `${word},\nattacking` : word);
+/** What stands under the unit: its order, and that it attacks, where that is not the order itself. One that is to assemble and is in its place already only waits. */
+export const underUnit = ({ word, target, next }: Mark): string => (target && word !== 'Attack' ? `${word},\nattacking` : word === ASSEMBLE && !target && !next ? WAITING : word);
 
 export interface Orders { line: string; thinks?: string; /** the same in parts, for the page of his orders beside the map; missing before his first turn */ parts?: ReturnType<typeof orderParts>; hunch?: ReturnType<typeof hunchParts>; really?: ReturnType<typeof reallyOf>; lost?: string; /** what each army that no computer leads looks like it is doing */ looks?: Look[]; groups: OrderGroup[]; marks: Mark[]; guesses: { unit: Unit; to: Point }[] }
 

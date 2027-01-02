@@ -93,6 +93,9 @@ describe.each(SIDES)('The plan of attack of the computer as %s', (side) => {
     const mark = marksOf(s, side)!.marks.find((m) => m.unit.id === first.unitId)!;
     expect(['Take', 'Attack'].map((word) => underUnit({ ...mark, word }))).toEqual(['Take,\nattacking', 'Attack']);
     expect(underUnit({ ...mark, word: 'Take', target: undefined })).toBe('Take');
+    // one who is to assemble says so while he still comes up, and that he waits once he is there
+    const up = { ...mark, word: 'Assemble', target: undefined };
+    expect([underUnit({ ...up, next: { x: 1, y: 1 } }), underUnit({ ...up, next: undefined }), underUnit({ ...mark, word: 'Assemble', next: undefined })]).toEqual(['Assemble', 'Waiting', 'Assemble,\nattacking']);
     performAction(s, first);
     if (s.units.some((x) => x.id === 'weak')) expect(aim(first.unitId)).toEqual({ x: the(s, 'weak').x, y: the(s, 'weak').y });
     s.units = s.units.filter((x) => x.id !== 'weak');
