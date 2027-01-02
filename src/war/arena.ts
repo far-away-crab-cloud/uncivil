@@ -169,7 +169,7 @@ const nameOfChief = (id: string): string => arenaChiefs().find((c) => c.id === i
 export function listedAs(name: string): string {
   const short = name.replace(/^The .* of /, '');
   if (short !== name) return `${short}, ${name.slice(0, -short.length - 1)}`;
-  if (/ (of|the) | Bey$/.test(name)) return name;
+  if (/ (?:of|the) /.test(name) || name.endsWith(' Bey')) return name;
   const [, first, last] = /^(.*?) ((?:Van )?\S+)$/.exec(name) ?? [];
   return last ? `${last}, ${first}` : name;
 }
