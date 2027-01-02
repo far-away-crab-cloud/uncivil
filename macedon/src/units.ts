@@ -85,7 +85,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
   },
   // Heavy cavalry that has got down. At Cannae the horsemen of both sides did (Polybius 3.115), and Alexander had half of his Companions
   // ready to fight on foot among the others at Pelium (Arrian 1.6). For the horse of Persia there is no such account: it has this as the kind it is.
-  // Light horse and horse archers stay in the saddle.
+  // Light horse and horse archers fight on foot as what they are from the saddle: men with javelins, and archers.
   trooper: {
     label: 'Horsemen on foot',
     move: 3,
@@ -110,6 +110,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     value: 9,
     nerve: 5,
     can: ['rides', 'horses'],
+    afoot: 'javelin',
     description: 'Scouts and lancers without armor. Fast enough to get around a flank, and to get away again.',
   },
   horsearcher: {
@@ -124,6 +125,7 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     value: 10,
     nerve: 5,
     can: ['horses'],
+    afoot: 'archer',
     description: 'Riders of the steppe who shoot from the saddle, close in when a line wavers, and are gone when it turns on them.',
   },
   javelin: {

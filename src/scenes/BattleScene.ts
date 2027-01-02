@@ -3,7 +3,7 @@ import { crabIdOf, crabTarget, performAction, type UnitAction } from '../engine/
 import { ablazeAt, BURN_HURT, chanceOfFire, inHistory, type Scorched } from '../engine/wildfire';
 import { blazing, fireChance, powderLeft, usesPowder } from '../engine/blaze';
 import { backTo, momentOf, packState, unpackState, type Moment, type SavedState } from '../engine/keep';
-import { batterOf, WORK_HELP, WORK_LABEL, wallFull, wallLeft, workOptions, workTiles, type WorkKind } from '../engine/works';
+import { batterOf, WORK_HELP, WORK_LABEL, wallFull, wallLeft, workOptions, workTiles, type WorkKind, mountOf } from '../engine/works';
 import { mapTexture } from '../ui/mapart';
 import { pitBank } from '../ui/pitBank';
 import { MAX_CRABS, canHitCrab, crabAlive, crabAt, crabById, crabDistance, crabMiddle, crabsInReach, crabTiles, crabTurn, inSmash, liveCrabs, spawnCrab, CRAB_HIT, CRAB_HIT_LUCK, CRAB_HP, CRAB_MISSILE, CRAB_MOVE, CRAB_SIZE, CRAB_SMASH, CRAB_SMASH_LUCK, FIRE_DAMAGE, LASER_DAMAGE, type Burn, type Crab, type CrabHit, type CrabTurn } from '../engine/crab';
@@ -6328,7 +6328,7 @@ export class BattleScene extends Phaser.Scene {
           out.push(`In person: ${king.name}${king.title ? `, ${king.title}` : ''}`);
         }
       }
-      if (!firing && hasRule(this.state, 'dismount') && (UNIT_STATS[focus.type].afoot || UNIT_STATS[focus.type].mounted)) out.push(UNIT_STATS[focus.type].afoot ? 'Mounted  ·  can dismount, to take objectives' : 'On foot  ·  takes objectives  ·  can mount up again');
+      if (!firing && hasRule(this.state, 'dismount') && (UNIT_STATS[focus.type].afoot || mountOf(focus))) out.push(UNIT_STATS[focus.type].afoot ? 'Mounted  ·  can dismount, to take objectives' : 'On foot  ·  takes objectives  ·  can mount up again');
       const armor = armorOf(this.state, focus);
       if (armor) out.push(`${!isBoat(focus) ? this.state.scenario.armorName ?? 'Good cover' : can(focus.type, 'armored') ? 'Heavy armor' : isRam(this.state, focus) ? 'Thick timber sides' : 'Shallow water around her'}: -${Math.round(armor * 100)}% damage taken`);
       const blind = blindFire(this.state, focus);

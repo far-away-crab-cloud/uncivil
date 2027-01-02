@@ -38,12 +38,12 @@ export const WORK_HELP: Record<WorkKind, string> = {
   douse: 'Put out a fire in the barracks, here or next door. Infantry and engineers can do it after moving. If too much burns at once, the fire reaches the powder magazine.',
   spike: 'Set logs with sharpened stakes on a free tile of field or road next door. Men on foot push through slowly and are hit 20% harder there, and horses, guns and wagons cannot cross: not the enemy\'s, and not yours.',
   clear: 'Clear away spiked logs next door, or where the engineers stand, whoever set them. The ground is as it was before.',
-  dismount: 'Dismount and fight on foot from next turn: 3 tiles a turn, and able to take objectives, but with weaker hits than infantry. The unit is done for this turn.',
+  dismount: 'Dismount and fight on foot from next turn: slower, but able to take objectives. The unit is done for this turn.',
   batter: `Attack a city wall next to the unit, diagonally too for a ship, or within its range if it throws stones: up to ${BATTER} off the wall's strength, which is shown on its bar, less if the unit is hurt, and its full damage to whoever stands on that part of the wall. At 0 the wall is a breach, which men on foot can climb.`,
   land: 'Put the troops aboard ashore on a free tile next to the ship: a breach, a quay or a beach. From then on the unit is those troops, and the ship is gone. They are done for this turn.',
   relieve: 'Change places with a worn unit of the same army\'s lines next door, which may have attacked this turn already: this one goes into the line, and the worn one comes back to where this one stood. Both are done for this turn.',
   give: `Be ready to step back. Until your next turn, an attack on the unit's front does ${Math.round(GIVE_CUT * 100)}% less damage and never tests its nerve. The unit goes back a tile, and the attacker has to follow it. That can draw the enemy in between your other units. It does not work at the side, from behind, or with no free tile to go to.`,
-  mount: 'Back on the horses: from next turn the unit rides as cavalry again, and can no longer take objectives. It is done for this turn.',
+  mount: 'Back on the horses: from next turn the unit rides again, and can no longer take objectives. It is done for this turn.',
 };
 
 /** The strength a tile of city wall starts with: the battle's, or that of the stretch it belongs to. 0 where there is no wall. */
@@ -165,6 +165,9 @@ function patients(state: GameState, u: Unit, from: Point): Point[] {
 /** Whether this is a rider who can get down in this battle, and take a place on foot. */
 export const getsDown = (state: GameState, u: Unit): boolean => !!UNIT_STATS[u.type].afoot && hasRule(state, 'dismount');
 
+/** The kind it is again once it mounts: what it got down as, or what its kind rides, or nothing for who has no horse. */
+export const mountOf = (u: Unit): UnitType | undefined => u.rode ?? UNIT_STATS[u.type].mounted;
+
 /** Whether this unit could get off its horses, or on them, at `at`: after moving too, and only where it can be both. */
 const canChange = (state: GameState, u: Unit, at: Point, to: UnitType | undefined): boolean =>
   !!to && !u.acted && hasRule(state, 'dismount') && !crabAlive(state) && [u.type, to].every((t) => isFinite(groundAt(state, at.x, at.y).cost[t]));
@@ -194,7 +197,7 @@ export function workTiles(state: GameState, u: Unit, from: Point, kind: WorkKind
   if (kind === 'land') return landings(state, u, from);
   if (kind === 'relieve') return worn(state, u, from);
   if (kind === 'give') return can(u.type, 'givesGround') && !u.acted && !u.routed && !crabAlive(state) ? [{ x: from.x, y: from.y }] : [];
-  if (kind === 'dismount' || kind === 'mount') return canChange(state, u, from, kind === 'mount' ? UNIT_STATS[u.type].mounted : UNIT_STATS[u.type].afoot) ? [from] : [];
+  if (kind === 'dismount' || kind === 'mount') return canChange(state, u, from, kind === 'mount' ? mountOf(u) : UNIT_STATS[u.type].afoot) ? [from] : [];
   if (kind === 'douse') return crabAlive(state) ? [] : fireNear(state, u, from);
   if (kind === 'pit') return pitsHere(state, u, from) ? [{ x: from.x, y: from.y }] : [];
   if (kind === 'dig' && digsItself(state, u, from)) return worksHere(state, u, from, 'dig', from) ? [{ x: from.x, y: from.y }] : [];
@@ -298,7 +301,9 @@ export function doWork(state: GameState, u: Unit, kind: WorkKind, at: Point): Wo
   if (kind === 'mine') return fireMine(state, u);
   const was = terrainAt(state, at.x, at.y);
   if (kind === 'dismount' || kind === 'mount') {
-    u.type = (kind === 'mount' ? UNIT_STATS[u.type].mounted : UNIT_STATS[u.type].afoot) ?? u.type;
+    const before = u.type;
+    u.type = (kind === 'mount' ? mountOf(u) : UNIT_STATS[u.type].afoot) ?? u.type;
+    u.rode = kind === 'mount' ? undefined : before;
     u.acted = u.moved = true;
     state.log.push(`${u.name} ${kind === 'mount' ? 'mounts up' : 'dismounts'}.`);
     return { x: at.x, y: at.y, terrain: was, was };

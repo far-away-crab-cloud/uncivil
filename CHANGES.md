@@ -2,6 +2,10 @@
 
 The major changes to how the game plays, by version, the latest first. The main menu shows this list under **Changes**, beside the version. New ones go at the top, under the version that brings them. The first days of the game had no version numbers of their own: all of that is 0.1.0.
 
+## 2.106.0
+
+- **All riders can dismount.** Light cavalry, horse archers, brother knights, mamluks, mounted bowmen, raiders, cuirassiers, hussars and cossacks can get off their horses now, and take an objective on foot. They can mount up again later. Chariots, elephants and heroes cannot.
+
 ## 2.105.1
 
 - **Javelineers and horse archers reach 3 tiles.** They reached 2, one less than archers and slingers. Legionaries still throw theirs 2 tiles.

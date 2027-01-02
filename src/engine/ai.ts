@@ -26,7 +26,7 @@ import { groupsFor, without } from './groups';
 import { asOne, attackWorth, chasing, decides, exposure, HEART, isSharp, MATE, mates, outlook, relief, together, whim } from './targets';
 import { drinksAt, thirstOf } from './thirst';
 import { ablazeAt } from './wildfire';
-import { aidFor, aidLeft, getsDown, mineReady, ramTiles, tilesWithin, wallLeft, workTiles } from './works';
+import { aidFor, aidLeft, getsDown, mountOf, mineReady, ramTiles, tilesWithin, wallLeft, workTiles } from './works';
 import { otherSide } from './sides';
 import { can } from './kinds';
 import { FOOT } from './kinds';
@@ -683,11 +683,11 @@ function standAfoot(state: GameState, u: Unit): UnitAction | null {
  * on its horses once there is nothing left to do on foot.
  */
 function changeHorses(state: GameState, u: Unit): UnitAction | null {
-  if (!hasRule(state, 'dismount') || (!UNIT_STATS[u.type].afoot && !UNIT_STATS[u.type].mounted)) return null;
+  if (!hasRule(state, 'dismount') || (!UNIT_STATS[u.type].afoot && !mountOf(u))) return null;
   const enemies = enemiesOf(state, u.side).filter(fights);
   const near = (p: Point) => enemies.reduce((m, e) => Math.min(m, manhattan(e, p)), 99);
   const wanted = state.objectives.filter((o) => !o.unit && o.owner !== u.side && o.capturedBy === u.side);
-  if (UNIT_STATS[u.type].mounted) {
+  if (mountOf(u)) {
     const mine = objectiveAt(state, u.x, u.y);
     const busy = near(u) <= 2 || wanted.some((o) => manhattan(o, u) <= UNIT_STATS[u.type].move) || (!!mine && near(u) <= 6);
     return !busy && workTiles(state, u, u, 'mount').length ? { unitId: u.id, to: { x: u.x, y: u.y }, then: 'work', work: 'mount', at: { x: u.x, y: u.y } } : null;

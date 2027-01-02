@@ -1,4 +1,4 @@
-// Riders of this war who get off their horses: heavy cavalry does, and the others stay in the saddle.
+// Riders of this war who get off their horses: all of them, but not a hero, and nobody from a chariot or an elephant.
 import { describe, expect, it } from 'vitest';
 import { performAction } from '@core/engine/actions';
 import { nextAIAction } from '@core/engine/ai';
@@ -16,9 +16,9 @@ const riders = (type: UnitType): GameState =>
 const the = (s: GameState, id: string) => getUnit(s, id)!;
 
 describe('Horsemen on foot', () => {
-  it('are heavy cavalry, and no other riders', () => {
+  it('are all cavalry, and no hero, chariot or elephant', () => {
     const able = (Object.keys(UNIT_STATS) as UnitType[]).filter((t) => workOptions(riders(t), the(riders(t), 'a'), { x: 1, y: 2 }).some((o) => o.kind === 'dismount'));
-    expect(able).toEqual(['lancer']);
+    expect(able).toEqual(['lancer', 'lighthorse', 'horsearcher']);
   });
 
   it('are what the computer sends to a place that nobody guards, and they take it', () => {
