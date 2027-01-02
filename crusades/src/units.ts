@@ -25,11 +25,11 @@ export const UNIT_STATS: Record<UnitType, UnitStats> = {
     description: 'Men on foot in felt and mail, with a long spear and a shield. They are the wall that everybody else stands behind, and horses do not like the look of it.',
   },
   crossbow: {
-    ...FOOTMEN, label: 'Crossbowmen', move: 4, maxRange: 2, canCapture: false, value: 10, nerve: 6,
+    ...FOOTMEN, label: 'Crossbowmen', move: 4, maxRange: 2, canCapture: true, tookNone: true, value: 10, nerve: 6,
     description: 'They hit harder from 2 tiles away than anybody else on foot. A bolt goes through mail, and through a horse. The answer to archers on horses.',
   },
   bowman: {
-    ...FOOTMEN, label: 'Foot bowmen', move: 4, maxRange: 3, indirect: true, canCapture: false, value: 8, nerve: 5,
+    ...FOOTMEN, label: 'Foot bowmen', move: 4, maxRange: 3, indirect: true, canCapture: true, tookNone: true, value: 8, nerve: 5,
     description: 'They shoot over the heads of the men in front, at up to 3 tiles. They wear nothing that would stop anything, and do not stand when somebody reaches them.',
   },
   footknight: {

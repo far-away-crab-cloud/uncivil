@@ -19,6 +19,8 @@ export interface UnitStats {
   /** Cannon: they reach a tile further from high ground, and look and sound like guns. */
   guns: boolean;
   canCapture: boolean;
+  /** It could not before version 77 of the rules (`fires` in src/replay.ts). */
+  tookNone?: true;
   /** Rough worth used by the AI when weighing trades. */
   value: number;
   /** How steady it is, 1 to 9: how many times in 10 it holds when it is hit hard, and fires back again (morale.ts). A ship has one for firing back only. 0: it makes no nerve checks. */

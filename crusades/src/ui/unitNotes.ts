@@ -35,7 +35,7 @@ export const UNIT_NOTES: Record<UnitType, UnitNotes> = {
     tips: [
       'It reaches 2 tiles, and does more there than hand to hand.',
       'It answers mounted bowmen when they shoot from 2 tiles away. Few others can.',
-      'It cannot take an objective.',
+      'It can take an objective, and shoot at whoever comes to take it back.',
     ],
   },
   bowman: {
